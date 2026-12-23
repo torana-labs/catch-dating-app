@@ -1,0 +1,31 @@
+{
+  "id": "contracts:public-page-layout",
+  "category": "contracts",
+  "path": "tool/contracts/generate_public_page_layout.mjs",
+  "command": "node tool/contracts/generate_public_page_layout.mjs --check",
+  "surface": "local-writes-repo",
+  "status": "active",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node",
+      "functions-npm"
+    ]
+  },
+  "impactPaths": [
+    "contracts/catalogs/public_page_layout.json",
+    "contracts/shared/public_page_layout.schema.json",
+    "tool/contracts/generate_public_page_layout.mjs",
+    "tool/contracts/generate_public_page_layout.test.mjs",
+    "packages/l10n/lib/app_en.arb",
+    "packages/catch_pages/lib/public_page_layout.dart",
+    "website/src/shared/pages/generated/publicPageLayout.ts"
+  ],
+  "role": "gate",
+  "description": "Keeps contracts/catalogs/public_page_layout.json the one source of the section order, the headings and the one home of each fact on the public event and organizer pages: validates it against contracts/shared/public_page_layout.schema.json, fails when the app's or the website's generated copy is stale, and fails when an app string says a heading differently.",
+  "checks": [
+    "node --check tool/contracts/generate_public_page_layout.mjs",
+    "node --test tool/contracts/generate_public_page_layout.test.mjs",
+    "node tool/contracts/generate_public_page_layout.mjs --check"
+  ]
+}

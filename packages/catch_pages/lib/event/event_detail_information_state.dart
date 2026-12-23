@@ -13,61 +13,35 @@ class EventDetailFactRow {
   final String body;
 }
 
-/// What a guest booking here needs beyond the page record: the distance and
-/// pace of a run, what happens once it is full, and a price that can move.
+/// What a guest booking here needs beyond the page record: a price that can
+/// move and, once the event is full ([showsWaitlist]), how places reopen.
 /// Everything else on the page, cancelling included, is the record's.
 List<EventDetailFactRow> eventDetailInformationRowsFrom({
   required Event event,
   required AppLocalizations l10n,
+  required bool showsWaitlist,
 }) {
   final policy = event.effectiveEventPolicy;
+  final waitlist = !showsWaitlist
+      ? null
+      : switch (policy.admissionPolicy.waitlistPolicy.mode) {
+          EventWaitlistMode.disabled => null,
+          EventWaitlistMode.rankedOffer =>
+            l10n.eventsEventDetailDesignPrimitivesDetailSpotsFreeUpIn,
+          EventWaitlistMode.broadcastFirstComeFirstServed =>
+            l10n.eventsEventDetailInformationStateBodyEligiblePeopleAreNotified,
+          EventWaitlistMode.manualReview =>
+            l10n.eventsEventDetailInformationStateBodyTheHostReviewsWaitingRequests,
+        };
   return [
-    if (event.eventFormat.isDistanceBased)
-      EventDetailFactRow(
-        title: l10n
-            .eventsEventDetailOverviewSectionVisiblecopyTostringasfixedKmTolowercaseTolowercase2(
-              toStringAsFixed: event.distanceKm.toStringAsFixed(1),
-              toLowerCase: event.pace.label.toLowerCase(),
-              toLowerCase2: event.eventFormat.label.toLowerCase(),
-            ),
-        body: l10n.eventsEventDetailOverviewSectionVisiblecopyArriveReadyForThe,
-      ),
-    ..._waitlistRows(policy.admissionPolicy.waitlistPolicy, l10n),
+    if (waitlist != null)
+      EventDetailFactRow(title: l10n.eventPageWaitlistTitle, body: waitlist),
     ..._pricingRows(
       policy.pricingPolicy,
       currencyCode: event.currency,
       l10n: l10n,
     ),
   ];
-}
-
-List<EventDetailFactRow> _waitlistRows(
-  EventWaitlistPolicy policy,
-  AppLocalizations l10n,
-) {
-  return switch (policy.mode) {
-    EventWaitlistMode.disabled => const <EventDetailFactRow>[],
-    EventWaitlistMode.rankedOffer => <EventDetailFactRow>[
-      EventDetailFactRow(
-        title: l10n.eventsEventDetailDesignPrimitivesTitleIfItFillsA,
-        body: l10n.eventsEventDetailDesignPrimitivesDetailSpotsFreeUpIn,
-      ),
-    ],
-    EventWaitlistMode.broadcastFirstComeFirstServed => <EventDetailFactRow>[
-      EventDetailFactRow(
-        title: l10n.eventsEventDetailInformationStateTitleIfItFillsSpotsReopen,
-        body:
-            l10n.eventsEventDetailInformationStateBodyEligiblePeopleAreNotified,
-      ),
-    ],
-    EventWaitlistMode.manualReview => <EventDetailFactRow>[
-      EventDetailFactRow(
-        title: l10n.eventsEventDetailInformationStateTitleHostManagedWaitlist,
-        body: l10n
-            .eventsEventDetailInformationStateBodyTheHostReviewsWaitingRequests,
-      ),
-    ],
-  };
 }
 
 List<EventDetailFactRow> _pricingRows(

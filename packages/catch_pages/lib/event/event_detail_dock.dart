@@ -5,13 +5,17 @@ import 'package:catch_bookings/actions/event_booking_controller.dart';
 import 'package:catch_bookings/data/event_viewer_state_provider.dart';
 import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_bookings/domain/waitlist_offer_acceptance.dart';
+import 'package:catch_connections/data/cross_paths_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_kernel/organizer_supply_capabilities.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_pages/event/cross_paths_event_consent_controller.dart';
+import 'package:catch_pages/event/cross_paths_event_consent_state.dart';
 import 'package:catch_pages/event/event_action_keys.dart';
 import 'package:catch_pages/event/event_book_sheet.dart';
 import 'package:catch_pages/event/event_detail_screen_state.dart';
 import 'package:catch_pages/event/event_joined_celebration_screen.dart';
+import 'package:catch_pages/event/event_page_state.dart';
 import 'package:catch_pages/event/organizer_event_checkout_controller.dart';
 import 'package:catch_pages/event/widgets/event_booking_dock.dart';
 import 'package:catch_pages/event/widgets/organizer_payment_method_sheet.dart';
@@ -25,7 +29,6 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:catch_platform/routing/route_contract.dart';
-import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
@@ -51,6 +54,7 @@ class EventDetailDock extends ConsumerStatefulWidget {
     this.inviteCode,
     this.inviteLinkId,
     this.now,
+    this.price,
   });
 
   final Event event;
@@ -65,6 +69,10 @@ class EventDetailDock extends ConsumerStatefulWidget {
   final String? inviteLinkId;
   final DateTime? now;
 
+  /// The page's price and places left. The guest's own quote replaces the
+  /// amount when booking here gives one.
+  final EventPagePrice? price;
+
   @override
   ConsumerState<EventDetailDock> createState() => _EventDetailDockState();
 }
@@ -77,6 +85,7 @@ class _EventDetailDockState extends ConsumerState<EventDetailDock>
     if (content == null) return const SizedBox.shrink();
     return CatchDock(
       primary: content.primary,
+      secondary: content.secondary,
       summary: content.summary,
       header: content.header,
       footer: content.footer,
@@ -88,6 +97,35 @@ class _EventDetailDockState extends ConsumerState<EventDetailDock>
 /// screen that shows it, so the provider reads stay at the route boundary.
 mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
     on ConsumerState<W> {
+  /// Whether the guest may be shown to others going to the event, and whether
+  /// they can change that now.
+  CrossPathsEventConsentSectionState resolveCrossPathsConsent(
+    EventDetailDock booking,
+  ) {
+    final consent = catchAsyncStateFromAsyncValue(
+      ref.watch(
+        watchCrossPathsEventConsentProvider(
+          booking.event.id,
+          booking.userProfile.uid,
+        ),
+      ),
+    );
+    return crossPathsEventConsentSectionStateFrom(
+      eligibleToEnable: crossPathsEventConsentEligible(
+        event: booking.event,
+        participation: booking.participation,
+        userProfile: booking.userProfile,
+        now: booking.now ?? ref.watch(appClockProvider).now(),
+      ),
+      loaded: consent.hasData,
+      enabled: consent.value?.enabled == true,
+      pending: ref
+          .watch(CrossPathsEventConsentController.setConsentMutation)
+          .isPending,
+      unavailable: consent.hasError,
+    );
+  }
+
   /// What the booking dock [dock] describes shows, or null when there is
   /// nothing to book.
   EventDockContent? resolveBookingDock(EventDetailDock dock) {
@@ -101,10 +139,9 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
       :inviteCode,
       :inviteLinkId,
       :now,
+      :price,
     ) = dock;
     if (!organizerCapabilities.bookable) return null;
-    final activity = ActivityPalette.resolve(context, event.activityKind);
-    final bookingAccent = activity.accent;
     final referenceNow = now ?? ref.watch(appClockProvider).now();
 
     final supportsPaid = ref.watch(
@@ -136,6 +173,7 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
         label: pending
             ? context.l10n.eventsEventViewerCheckingBooking
             : context.l10n.eventsEventViewerRetryBooking,
+        price: price,
         isLoading: pending,
         onPressed: pending || uid == null ? null : () => retryViewerState(uid),
         errorMessage: error == null
@@ -289,7 +327,9 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
         context,
         event: event,
         price: eventBookSheetPrice(event, priceInPaise),
-        placesNote: dockState.priceNote,
+        placesNote:
+            dockState.priceNote ??
+            (price != null && price.scarce ? price.places : null),
         phoneNumber: userProfile.phoneNumber,
         runQuestionsFor: dockState.asksRunQuestions ? userProfile : null,
       );
@@ -455,41 +495,36 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
       }
     }
 
-    final leadingContent = switch (dockState.leadingKind) {
-      EventDetailBookingDockLeadingKind.none => null,
-      EventDetailBookingDockLeadingKind.price => EventPriceText(
-        price: dockState.price ?? '',
-        note: dockState.priceNote,
-        warn: dockState.priceWarn,
-      ),
-      EventDetailBookingDockLeadingKind.booked => EventDockStatusText(
-        icon: CatchIcons.success,
-        label: context.l10n.eventsEventDetailCtaLabelYouReIn,
-      ),
-      EventDetailBookingDockLeadingKind.waitlistOffer => WaitlistOfferNotice(
-        expiresAt: dockState.waitlistOfferExpiresAt,
-        isDeclining: dockState.isSecondaryLoading,
-        onDecline: dockState.isSecondaryActionEnabled
-            ? () => runBookingDockAction(context, dockState.secondaryAction)
-            : null,
-      ),
-      EventDetailBookingDockLeadingKind.attended => EventDockStatusText(
-        icon: CatchIcons.activity,
-        label: context.l10n.eventsEventDetailCtaLabelCompleted,
-      ),
-    };
-
+    final quoted = dockState.price;
     return EventBookingDock(
       buttonKey: _buttonKeyFor(dockState.buttonKey),
       label: dockState.label,
+      action: dockState.primaryAction,
       onPressed: dockState.isPrimaryActionEnabled
           ? () => runBookingDockAction(context, dockState.primaryAction)
           : null,
       isLoading: dockState.isLoading,
-      buttonAccentColor: dockState.useAccent ? bookingAccent : null,
-      catchLine: dockState.catchLine,
-      catchLineAccent: dockState.catchLine == null ? null : bookingAccent,
-      leadingContent: leadingContent,
+      secondary: dockState.secondaryAction == EventDetailBookingDockAction.none
+          ? null
+          : CatchDockAction(
+              label: context.l10n.eventsEventDetailCtaLabelDecline,
+              loading: dockState.isSecondaryLoading,
+              onPressed: dockState.isSecondaryActionEnabled
+                  ? () =>
+                        runBookingDockAction(context, dockState.secondaryAction)
+                  : null,
+            ),
+      price: dockState.leadingKind == EventDetailBookingDockLeadingKind.status
+          ? null
+          : quoted == null
+          ? price
+          : EventPagePrice(
+              label: quoted,
+              unit: viewer.quotedPriceInPaise == 0 ? null : price?.unit,
+              places: dockState.priceNote ?? price?.places,
+              scarce: dockState.priceNote == null && (price?.scarce ?? false),
+            ),
+      note: dockState.note,
       errorMessage: errorMessage,
       footnote: dockState.membershipNote,
       upsell: switch (dockState.membershipOffer) {

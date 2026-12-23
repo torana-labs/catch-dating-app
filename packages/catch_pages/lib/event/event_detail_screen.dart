@@ -3,22 +3,16 @@ import 'dart:async';
 import 'package:catch_bookings/actions/event_booking_controller.dart';
 import 'package:catch_bookings/domain/event_arrival_action.dart';
 import 'package:catch_bookings/domain/event_participation.dart';
-import 'package:catch_connections/data/cross_paths_repository.dart';
 import 'package:catch_events/data/event_calendar_links.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/event_profile_requirements.dart';
 import 'package:catch_events/domain/page_event.dart';
 import 'package:catch_kernel/organizer_supply_capabilities.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/data/event_chat_repository.dart';
+import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_pages/event/attendee_event_share_controller.dart';
-import 'package:catch_pages/event/cross_paths_event_consent_controller.dart';
-import 'package:catch_pages/event/cross_paths_event_consent_section.dart';
-import 'package:catch_pages/event/cross_paths_event_consent_state.dart';
-import 'package:catch_pages/event/event_chat_entry_section.dart'
-    show EventChatEntrySection, eventChatEntryShows;
 import 'package:catch_pages/event/event_detail_body.dart';
 import 'package:catch_pages/event/event_detail_controller.dart';
 import 'package:catch_pages/event/event_detail_display_state.dart';
@@ -26,10 +20,9 @@ import 'package:catch_pages/event/event_detail_dock.dart';
 import 'package:catch_pages/event/event_detail_route_transition.dart';
 import 'package:catch_pages/event/event_detail_screen_state.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
+import 'package:catch_pages/event/event_manage_booking_sheet.dart';
 import 'package:catch_pages/event/event_page_state.dart';
 import 'package:catch_pages/event/event_share_card.dart';
-import 'package:catch_pages/event/messages/event_message_preferences_navigation_section.dart'
-    show EventMessagePreferencesNavigationSection;
 import 'package:catch_pages/event/widgets/event_booking_dock.dart';
 import 'package:catch_pages/organizer/organizer_host_contact_controller.dart';
 import 'package:catch_pages/reviews/reviews_section.dart'
@@ -64,12 +57,12 @@ import 'package:go_router/go_router.dart';
 
 part 'event_detail_screen_actions.dart';
 
-/// The shared event page: one page model ([EventPageState]) in the website's
-/// section order, with the booking dock at the foot.
+/// The shared event page: one page model ([EventPageState]) in the order the
+/// website shares, with the booking bar at the foot while a guest can still
+/// take a place.
 ///
-/// It watches the event, the guest, the organiser and the organiser's coming
-/// events, builds the page model and turns the body's callbacks into
-/// navigation. Only the frame changes with the width: a subject top bar over
+/// It watches the event, the guest and the organizer, builds the page model
+/// and turns the body's callbacks into navigation. Only the frame changes with the width: a subject top bar over
 /// an edge-to-edge photo on phones, a tool top bar over the 600 px lane from
 /// medium, and the dock floats beside the lane on wide windows.
 class EventDetailScreen extends ConsumerStatefulWidget {
@@ -173,17 +166,15 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
 
     // The frame's parts, set by whichever state the page is in.
     String? title;
-    // The subject bar floats over a bleed photo; an event without one shows
-    // an inset poster, which floating buttons would cover.
+    // The subject bar floats over the photo, or the format's color.
     var overPhoto = false;
     var isSaved = false;
     var savePending = false;
     VoidCallback? onToggleSaved;
     ValueChanged<BuildContext>? onShare;
     ValueChanged<BuildContext>? onAddToCalendar;
+    var calendarInStatus = false;
     EventDockContent? dock;
-    EventPageStatus? status;
-    Widget? summary;
     final Widget body;
 
     final page = vm?.page;
@@ -223,40 +214,6 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       final saveMutation = ref.watch(
         EventDetailController.toggleSavedEventMutation,
       );
-      final crossPathsConsentMutation = ref.watch(
-        CrossPathsEventConsentController.setConsentMutation,
-      );
-      final crossPathsConsentAsync = vm.userProfile == null
-          ? null
-          : ref.watch(
-              watchCrossPathsEventConsentProvider(
-                event.id,
-                vm.userProfile!.uid,
-              ),
-            );
-      final crossPathsConsentSnapshotState = crossPathsConsentAsync == null
-          ? null
-          : catchAsyncStateFromAsyncValue(crossPathsConsentAsync);
-      final crossPathsConsentState = crossPathsEventConsentSectionStateFrom(
-        eligibleToEnable: crossPathsEventConsentEligible(
-          event: event,
-          participation: vm.participation,
-          userProfile: vm.userProfile,
-          now: now,
-        ),
-        loaded: crossPathsConsentSnapshotState?.hasData == true,
-        enabled: crossPathsConsentSnapshotState?.value?.enabled == true,
-        pending: crossPathsConsentMutation.isPending,
-        unavailable: crossPathsConsentSnapshotState?.hasError == true,
-      );
-      final hasMessages =
-          !isHostApp &&
-          vm.isAuthenticated &&
-          (vm.participation != null ||
-              crossPathsConsentState.visible ||
-              eventChatEntryShows(
-                ref.watch(eventChatAccessProvider(event.id)),
-              ));
       final share = ref.watch(externalShareControllerProvider);
       final calendar = ref.watch(eventCalendarControllerProvider);
       final canOpenCompanion = eventDetailCanOpenCompanion(
@@ -281,6 +238,69 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         participation: vm.participation,
         now: now,
       );
+      final capabilities =
+          organizer?.supplyCapabilities ??
+          const OrganizerSupplyCapabilities.unclaimedReadOnly(claimable: false);
+      final participation = vm.participation;
+      final guest = vm.isAuthenticated && !isHostApp ? vm.userProfile : null;
+      // The price and places left are the page's; a guest's own quote
+      // replaces the amount in the bar.
+      final price = eventPageStateFrom(
+        page: page,
+        event: event,
+        l10n: l10n,
+        now: now,
+      ).price;
+      final booking = guest == null
+          ? null
+          : EventDetailDock(
+              event: event,
+              userProfile: guest,
+              organizerId: widget.organizerId,
+              participation: participation,
+              organizerCapabilities: capabilities,
+              isSaved: vm.isSaved,
+              isHosted: vm.isHost,
+              isOrganizerMember: vm.isOrganizerMember,
+              inviteCode: widget.inviteCode,
+              inviteLinkId: widget.inviteLinkId,
+              now: now,
+              price: price,
+            );
+      final bar =
+          _showsEventDetailBottomNavigation(
+            event: event,
+            userProfile: vm.userProfile,
+            isAuthenticated: vm.isAuthenticated,
+            organizerCapabilities: capabilities,
+            now: now,
+            sectionVisibility: sectionVisibility,
+          )
+          ? _dockFor(
+              event: event,
+              userProfile: vm.userProfile,
+              isAuthenticated: vm.isAuthenticated,
+              booking: booking,
+              price: price,
+              now: now,
+            )
+          : null;
+      final status = eventPageStatusFrom(
+        event: event,
+        participation: participation,
+        now: now,
+        l10n: l10n,
+        isOrganizerMember: vm.isOrganizerMember,
+        approvedToBook: bar?.action == EventDetailBookingDockAction.book,
+        canReview: socialState.reviews.canWrite,
+        hasReviewed: guest != null && _ownReview(vm.reviews, guest.uid) != null,
+      );
+      if (status == null || status.kind.canBook) dock = bar;
+      final checkInOpen = isSelfCheckInOpenForParticipationStatus(
+        event: event,
+        status: participation?.status,
+        now: now,
+      );
       final state = eventPageStateFrom(
         page: page,
         event: event,
@@ -288,34 +308,23 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         l10n: l10n,
         now: now,
         currentUid: vm.userProfile?.uid,
-        canWriteReview: socialState.reviews.canWrite,
-        yourPlace: EventPageYourPlace(
-          companion: canOpenCompanion,
-          invite: sectionVisibility.showInviteLoop,
-          chat:
-              hasMessages &&
-              (ref.watch(eventChatAccessProvider(event.id)).value?.isRoomOpen ??
-                  false),
-          manage:
-              hasMessages &&
-              vm.participation?.status == EventParticipationStatus.signedUp &&
-              event.startTime.isAfter(now),
-        ),
-        status: status = _statusOf(
-          event: event,
-          participation: vm.participation,
-          now: now,
-        ),
+        yourBooking: booking == null
+            ? const EventPageYourBooking()
+            : _yourBookingFor(
+                booking,
+                status: status,
+                invite: sectionVisibility.showInviteLoop,
+                companion: canOpenCompanion,
+                canLeave: bar?.leaves ?? false,
+              ),
+        status: status,
       );
 
       if (vm.isAuthenticated) _listenToBookingOutcomes(event);
       listenToCatchMutationErrors(
         context,
         ref,
-        mutations: [
-          EventDetailController.toggleSavedEventMutation,
-          CrossPathsEventConsentController.setConsentMutation,
-        ],
+        mutations: [EventDetailController.toggleSavedEventMutation],
         errorContext: AppErrorContext.event,
       );
 
@@ -333,9 +342,6 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
       final reviewer = vm.userProfile;
       final hostUid = hostState.hostUid;
       final hostOrganizerId = hostState.organizerId;
-      final capabilities =
-          organizer?.supplyCapabilities ??
-          const OrganizerSupplyCapabilities.unclaimedReadOnly(claimable: false);
 
       title = page.title;
       overPhoto = true;
@@ -351,6 +357,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         now: now,
       );
       onShare = shareEvent;
+      calendarInStatus = status != null;
       onAddToCalendar =
           _canAddEventToCalendar(
             event: event,
@@ -360,54 +367,37 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           )
           ? (anchor) => unawaited(_addEventToCalendar(anchor, event, calendar))
           : null;
-      dock =
-          _showsEventDetailBottomNavigation(
-            event: event,
-            userProfile: vm.userProfile,
-            isAuthenticated: vm.isAuthenticated,
-            organizerCapabilities: capabilities,
-            now: now,
-            sectionVisibility: sectionVisibility,
-          )
-          ? _dockFor(
-              event: event,
-              userProfile: vm.userProfile,
-              isAuthenticated: vm.isAuthenticated,
-              isSaved: vm.isSaved,
-              isHosted: vm.isHost,
-              isOrganizerMember: vm.isOrganizerMember,
-              participation: vm.participation,
-              organizerCapabilities: capabilities,
-              now: now,
-            )
-          : null;
-      final dockAction = dock?.primary.onPressed;
-      final sells =
-          dock != null &&
-          (status == null || status.kind == EventPageStatusKind.offer);
-      if (sells) {
-        summary = EventPriceText(
-          price: page.priceLabel,
-          note: switch (page.spotsLeft) {
-            _ when status != null => null,
-            _ when page.isFull => 'Full',
-            1 => '1 place left',
-            final left? => '$left places left',
-            null => null,
-          },
-          warn: page.isFull || (page.spotsLeft ?? 99) <= 3,
-        );
-      }
       body = EventDetailBody(
         state: state,
-        showsPrice: !sells && status == null,
-        checkInOpen: isSelfCheckInOpenForParticipationStatus(
-          event: event,
-          status: vm.participation?.status,
-          now: now,
-        ),
+        showsPrice: dock == null && status == null,
+        checkInOpen: checkInOpen,
         onAddToCalendar: onAddToCalendar,
-        onManage: dockAction ?? () {},
+        onManage: booking == null
+            ? null
+            : () => unawaited(
+                showEventManageBookingSheet(
+                  context,
+                  title: switch (status) {
+                    EventPageStatus(
+                      kind: EventPageStatusKind.waitlisted ||
+                          EventPageStatusKind.requested,
+                      :final title,
+                    ) =>
+                      title,
+                    _ when state.yourBooking.canLeave =>
+                      l10n.eventPageManageTitle,
+                    _ => l10n.eventPagePreferencesTitle,
+                  },
+                  booking: booking,
+                ),
+              ),
+        onOpenChat: () => unawaited(
+          context.pushNamed(
+            Routes.eventChatScreen.name,
+            pathParameters: {'eventId': event.id},
+          ),
+        ),
+        onRetryChat: () => ref.invalidate(eventChatAccessProvider(event.id)),
         heroTag: widget.heroTag,
         enableMapNetworkTiles: widget.enableMapNetworkTiles,
         onOpenOrganizer: () => _openOrganizer(event.organizerId, isHostApp),
@@ -491,7 +481,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
                 tooltip: isSaved ? l10n.eventPageSaved : l10n.eventPageSave,
                 onPressed: savePending ? null : toggleSaved,
               ),
-            if (addToCalendar != null && status == null)
+            if (addToCalendar != null && !calendarInStatus)
               Builder(
                 builder: (anchor) => CatchIconAction.toolbar(
                   key: const ValueKey<String>('event-detail-calendar'),
@@ -514,90 +504,53 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           ],
         ),
         body: body,
-        dock: dockContent == null || summary == null
+        dock: dockContent == null
             ? null
             : CatchDock(
-                primary: CatchDockAction(
-                  label: switch (dockContent.primary.label) {
-                    final label when label.startsWith('Join event') =>
-                      'Join event',
-                    'Accept spot' => 'Accept your place',
-                    final label => label,
-                  },
-                  onPressed: dockContent.primary.onPressed,
-                  loading: dockContent.primary.loading,
-                ),
-                secondary: status?.kind == EventPageStatusKind.offer
-                    ? CatchDockAction(label: 'Decline', onPressed: () {})
-                    : null,
-                summary: status?.kind == EventPageStatusKind.offer
-                    ? null
-                    : summary,
+                primary: dockContent.primary,
+                secondary: dockContent.secondary,
+                summary: dockContent.summary,
+                header: dockContent.header,
+                footer: dockContent.footer,
               ),
       ),
     );
   }
 
-  EventPageStatus? _statusOf({
-    required Event event,
-    required EventParticipation? participation,
-    required DateTime now,
+  /// What this guest can open or change: the companion, the chat, and their
+  /// message, privacy and cancelling options.
+  EventPageYourBooking _yourBookingFor(
+    EventDetailDock booking, {
+    required EventPageStatus? status,
+    required bool invite,
+    required bool companion,
+    required bool canLeave,
   }) {
-    if (event.isCancelled) {
-      return EventPageStatus(
-        kind: EventPageStatusKind.cancelled,
-        title: 'This event is cancelled',
-        body: switch (event.cancellationReason?.trim()) {
-          final reason? when reason.isNotEmpty => reason,
-          _ => context.l10n.eventPageCancelledNote,
-        },
-      );
-    }
-    final status = participation?.status;
-    if (!event.endTime.isAfter(now)) {
-      return status == EventParticipationStatus.attended
-          ? const EventPageStatus(
-              kind: EventPageStatusKind.attended,
-              title: 'You were there. How was it?',
-            )
-          : const EventPageStatus(
-              kind: EventPageStatusKind.ended,
-              title: 'This event has ended',
-            );
-    }
-    if (participation == null) return null;
-    final snapshot = ParticipationStatusSnapshot.of(participation, now: now);
-    if (snapshot.isWaitlistOfferActive || snapshot.isWaitlistOfferAccepted) {
-      final until = participation.waitlistOfferExpiresAt;
-      return EventPageStatus(
-        kind: EventPageStatusKind.offer,
-        title: 'A place has opened for you.',
-        body: until == null
-            ? null
-            : 'It’s yours until ${EventFormatters.time(until)}. After that it '
-                  'goes to the next person.',
-      );
-    }
-    return switch (status) {
-      EventParticipationStatus.signedUp => EventPageStatus(
-        kind: EventPageStatusKind.booked,
-        title: 'You’re in.',
-        body:
-            isSelfCheckInOpenForParticipationStatus(
-              event: event,
-              status: status,
-              now: now,
-            )
-            ? 'Check-in is open.'
-            : null,
-      ),
-      EventParticipationStatus.waitlisted => const EventPageStatus(
-        kind: EventPageStatusKind.waitlisted,
-        title: 'You’re on the waitlist',
-        body: 'Places open in order. We’ll message you when one is yours.',
-      ),
-      _ => null,
-    };
+    final chat = ref.watch(eventChatAccessProvider(booking.event.id));
+    final standing = booking.participation?.status;
+    final hasPlace =
+        standing == EventParticipationStatus.signedUp ||
+        standing == EventParticipationStatus.attended;
+    return EventPageYourBooking(
+      companion: companion,
+      invite: invite,
+      chat: switch (chat) {
+        AsyncValue(value: EventChatAccess(isRoomOpen: true)) =>
+          EventPageChat.open,
+        // Someone without a place is refused, and sees nothing about it.
+        AsyncValue(hasValue: false, hasError: true, :final error)
+            when hasPlace &&
+                error is! PermissionException &&
+                error is! DocumentNotFoundException =>
+          EventPageChat.failed,
+        _ => EventPageChat.hidden,
+      },
+      // A waiting guest gives their request back from the status block.
+      canLeave: hasPlace && canLeave,
+      // A choice to be shown to others stays here to take back after the
+      // booking is gone.
+      preferences: hasPlace || resolveCrossPathsConsent(booking).visible,
+    );
   }
 
   /// The booking dock for this guest: sign in, finish the booking profile,
@@ -606,34 +559,32 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
     required Event event,
     required UserProfile? userProfile,
     required bool isAuthenticated,
-    required bool isSaved,
-    required bool isHosted,
-    required bool isOrganizerMember,
-    required EventParticipation? participation,
-    required OrganizerSupplyCapabilities organizerCapabilities,
+    required EventDetailDock? booking,
+    required EventPagePrice price,
     required DateTime now,
   }) {
     if (!isAuthenticated) {
-      return EventDockContent(
-        primary: CatchDockAction(
-          label: context.l10n.eventsEventDetailBodyLabelSignInToBook,
-          onPressed: () => _openEventSignIn(
-            context,
-            organizerId: widget.organizerId,
-            eventId: event.id,
-            inviteCode: widget.inviteCode,
-            inviteLinkId: widget.inviteLinkId,
-          ),
+      return EventBookingDock(
+        label: context.l10n.eventsEventDetailBodyLabelSignInToBook,
+        price: price,
+        onPressed: () => _openEventSignIn(
+          context,
+          organizerId: widget.organizerId,
+          eventId: event.id,
+          inviteCode: widget.inviteCode,
+          inviteLinkId: widget.inviteLinkId,
         ),
-      );
+      ).content;
     }
-    if (!eventDetailHasBookingReadyProfile(
-      userProfile,
-      now: now,
-      event: event,
-    )) {
+    if (booking == null ||
+        !eventDetailHasBookingReadyProfile(
+          userProfile,
+          now: now,
+          event: event,
+        )) {
       return EventBookingDock(
         label: context.l10n.eventsEventDetailScreenLabelCompleteBookingProfile,
+        price: price,
         onPressed: () => _openEventProfileCompletion(
           context,
           event: event,
@@ -642,21 +593,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         ),
       ).content;
     }
-    return resolveBookingDock(
-      EventDetailDock(
-        event: event,
-        userProfile: userProfile!,
-        organizerId: widget.organizerId,
-        participation: participation,
-        organizerCapabilities: organizerCapabilities,
-        isSaved: isSaved,
-        isHosted: isHosted,
-        isOrganizerMember: isOrganizerMember,
-        inviteCode: widget.inviteCode,
-        inviteLinkId: widget.inviteLinkId,
-        now: now,
-      ),
-    );
+    return resolveBookingDock(booking);
   }
 
   void _listenToBookingOutcomes(Event event) {

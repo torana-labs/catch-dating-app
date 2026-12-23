@@ -3,7 +3,6 @@ import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_bookings/domain/event_viewer_state.dart';
 import 'package:catch_bookings/domain/viewer_event_availability.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_events/domain/event_capacity_labels.dart';
 import 'package:catch_events/domain/event_eligibility.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/event_profile_requirements.dart';
@@ -11,6 +10,7 @@ import 'package:catch_kernel/organizer_supply_capabilities.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/event/event_detail_display_state.dart';
+import 'package:catch_pages/event/event_price_copy.dart';
 import 'package:catch_payments/domain/host_membership_event_facts.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_profiles/domain/profile_readiness.dart';
@@ -40,13 +40,9 @@ enum EventDetailBookingDockAction {
 
 enum EventDetailBookingDockButtonKey { book, cancelBooking, joinWaitlist }
 
-enum EventDetailBookingDockLeadingKind {
-  none,
-  price,
-  booked,
-  waitlistOffer,
-  attended,
-}
+/// What the dock says beside its action: what a place costs, or nothing,
+/// because the page's status block already explains the offer or booking.
+enum EventDetailBookingDockLeadingKind { price, status }
 
 class EventDetailBookingDockState {
   const EventDetailBookingDockState._({
@@ -56,14 +52,11 @@ class EventDetailBookingDockState {
     required this.buttonKey,
     required this.leadingKind,
     required this.isLoading,
-    required this.useAccent,
     this.price,
     this.priceNote,
-    this.priceWarn = false,
-    this.waitlistOfferExpiresAt,
     this.secondaryAction = EventDetailBookingDockAction.none,
     this.isSecondaryLoading = false,
-    this.catchLine,
+    this.note,
     this.error,
     this.membershipNote,
     this.membershipOffer,
@@ -76,9 +69,8 @@ class EventDetailBookingDockState {
         label: '',
         primaryAction: EventDetailBookingDockAction.none,
         buttonKey: null,
-        leadingKind: EventDetailBookingDockLeadingKind.none,
+        leadingKind: EventDetailBookingDockLeadingKind.price,
         isLoading: false,
-        useAccent: false,
       );
 
   const EventDetailBookingDockState({
@@ -86,17 +78,14 @@ class EventDetailBookingDockState {
     required EventDetailBookingDockAction primaryAction,
     EventDetailBookingDockButtonKey? buttonKey,
     EventDetailBookingDockLeadingKind leadingKind =
-        EventDetailBookingDockLeadingKind.none,
+        EventDetailBookingDockLeadingKind.price,
     bool isLoading = false,
-    bool useAccent = false,
     String? price,
     String? priceNote,
-    bool priceWarn = false,
-    DateTime? waitlistOfferExpiresAt,
     EventDetailBookingDockAction secondaryAction =
         EventDetailBookingDockAction.none,
     bool isSecondaryLoading = false,
-    String? catchLine,
+    String? note,
     Object? error,
     bool asksRunQuestions = false,
   }) : this._(
@@ -106,14 +95,11 @@ class EventDetailBookingDockState {
          buttonKey: buttonKey,
          leadingKind: leadingKind,
          isLoading: isLoading,
-         useAccent: useAccent,
          price: price,
          priceNote: priceNote,
-         priceWarn: priceWarn,
-         waitlistOfferExpiresAt: waitlistOfferExpiresAt,
          secondaryAction: secondaryAction,
          isSecondaryLoading: isSecondaryLoading,
-         catchLine: catchLine,
+         note: note,
          error: error,
          asksRunQuestions: asksRunQuestions,
        );
@@ -124,14 +110,13 @@ class EventDetailBookingDockState {
   final EventDetailBookingDockButtonKey? buttonKey;
   final EventDetailBookingDockLeadingKind leadingKind;
   final bool isLoading;
-  final bool useAccent;
   final String? price;
   final String? priceNote;
-  final bool priceWarn;
-  final DateTime? waitlistOfferExpiresAt;
   final EventDetailBookingDockAction secondaryAction;
   final bool isSecondaryLoading;
-  final String? catchLine;
+
+  /// Why the action is not there, over it.
+  final String? note;
   final Object? error;
 
   /// Paid host membership context: why the price is what it is.
@@ -156,14 +141,11 @@ class EventDetailBookingDockState {
     buttonKey: buttonKey,
     leadingKind: leadingKind,
     isLoading: isLoading,
-    useAccent: useAccent,
     price: price,
     priceNote: priceNote ?? this.priceNote,
-    priceWarn: priceNote == null && priceWarn,
-    waitlistOfferExpiresAt: waitlistOfferExpiresAt,
     secondaryAction: secondaryAction,
     isSecondaryLoading: isSecondaryLoading,
-    catchLine: catchLine,
+    note: note,
     error: error,
     membershipNote: membershipNote ?? this.membershipNote,
     membershipOffer: membershipOffer ?? this.membershipOffer,
@@ -243,7 +225,7 @@ EventDetailBookingDockState eventDetailBookingDockStateFrom({
   if (!state.visible ||
       facts == null ||
       currentViewer!.hasAdmission ||
-      state.leadingKind == EventDetailBookingDockLeadingKind.waitlistOffer ||
+      state.leadingKind == EventDetailBookingDockLeadingKind.status ||
       !event.startTime.isAfter(now)) {
     return state;
   }
@@ -266,6 +248,7 @@ EventDetailBookingDockState eventDetailBookingDockStateFrom({
         : null,
     priceNote:
         facts.memberPriceApplied &&
+            currentViewer.quotedPriceInPaise != 0 &&
             state.leadingKind == EventDetailBookingDockLeadingKind.price &&
             listPrice != null
         ? l10n.membershipsEventMemberPriceNote(price: formatPrice(listPrice))
@@ -313,36 +296,10 @@ EventDetailBookingDockState _baseBookingDockState({
           currentViewer.organizerId != event.organizerId)) {
     throw const FormatException('Mismatched current viewer scope');
   }
-  if (event.isCancelled) {
-    return EventDetailBookingDockState(
-      label: l10n.eventsEventDetailScreenStateLabelEventCancelled,
-      primaryAction: EventDetailBookingDockAction.none,
-      error: mutationState.error,
-    );
-  }
-  if (!event.endTime.isAfter(now)) {
-    if (currentViewer == null
-        ? participation?.status == EventParticipationStatus.attended
-        : currentViewer.attendance == EventViewerAttendance.attended) {
-      return EventDetailBookingDockState(
-        label: l10n.eventsEventDetailScreenStateLabelYouAttendedThisEvent,
-        primaryAction: EventDetailBookingDockAction.none,
-        leadingKind: EventDetailBookingDockLeadingKind.attended,
-        error: mutationState.error,
-      );
-    }
-    return EventDetailBookingDockState(
-      label: l10n.eventsEventDetailScreenStateLabelThisEventHasEnded,
-      primaryAction: EventDetailBookingDockAction.none,
-      error: mutationState.error,
-    );
-  }
-  if (!event.startTime.isAfter(now)) {
-    return EventDetailBookingDockState(
-      label: l10n.eventsEventDetailScreenStateLabelEventInProgress,
-      primaryAction: EventDetailBookingDockAction.none,
-      error: mutationState.error,
-    );
+  // The page's status block says how a cancelled, finished or started event
+  // stands, so there is nothing for the dock to do.
+  if (event.isCancelled || !event.startTime.isAfter(now)) {
+    return const EventDetailBookingDockState.hidden();
   }
   // Tickets sold elsewhere: Catch registration stays closed, so the dock
   // links out to where guests buy them.
@@ -430,12 +387,10 @@ EventDetailBookingDockState _baseBookingDockState({
       primaryAction: paidUnsupported || !currentOfferAllows
           ? EventDetailBookingDockAction.none
           : EventDetailBookingDockAction.acceptWaitlistOffer,
-      leadingKind: EventDetailBookingDockLeadingKind.waitlistOffer,
-      waitlistOfferExpiresAt: participation?.waitlistOfferExpiresAt,
+      leadingKind: EventDetailBookingDockLeadingKind.status,
       secondaryAction: EventDetailBookingDockAction.declineWaitlistOffer,
       isLoading: mutationState.acceptWaitlistOfferPending,
       isSecondaryLoading: mutationState.declineWaitlistOfferPending,
-      useAccent: true,
       error: mutationState.error,
     );
   }
@@ -462,7 +417,6 @@ EventDetailBookingDockState _baseBookingDockState({
       primaryAction: EventDetailBookingDockAction.joinWaitlist,
       buttonKey: EventDetailBookingDockButtonKey.joinWaitlist,
       isLoading: mutationState.joinWaitlistPending,
-      useAccent: true,
       asksRunQuestions: needsRunPreferences,
       error: mutationState.error,
     );
@@ -514,17 +468,8 @@ EventDetailBookingDockState _baseBookingDockState({
       isLoading: mutationState.leaveWaitlistPending,
       error: mutationState.error,
     ),
-    EventSignUpStatus.attended => EventDetailBookingDockState(
-      label: l10n.eventsEventDetailScreenStateLabelYouAttendedThisEvent,
-      primaryAction: EventDetailBookingDockAction.none,
-      leadingKind: EventDetailBookingDockLeadingKind.attended,
-      error: mutationState.error,
-    ),
-    EventSignUpStatus.past => EventDetailBookingDockState(
-      label: l10n.eventsEventDetailScreenStateLabelThisEventHasEnded,
-      primaryAction: EventDetailBookingDockAction.none,
-      error: mutationState.error,
-    ),
+    EventSignUpStatus.attended ||
+    EventSignUpStatus.past => const EventDetailBookingDockState.hidden(),
     EventSignUpStatus.ineligible => EventDetailBookingDockState(
       label: switch (eligibility) {
         AgeTooYoung(:final minAge) =>
@@ -561,9 +506,6 @@ EventDetailBookingDockState _eligibleBookingDockState({
   String? paidUnavailableNote,
 }) {
   final paidUnsupported = !isFreeForViewer && !supportsPaidBookings;
-  final presenter = EventCapacityLabels(event);
-  final spotsRemaining = presenter.spotsRemaining;
-  final isScarce = spotsRemaining > 0 && spotsRemaining <= 3;
 
   return EventDetailBookingDockState(
     label: paidUnsupported
@@ -573,35 +515,16 @@ EventDetailBookingDockState _eligibleBookingDockState({
               ? l10n.eventsEventDetailScreenStateLabelJoinApprovedEvent
               : l10n.eventsEventDetailScreenStateLabelCompleteApprovedBooking
         : isFreeForViewer
-        ? l10n.eventsEventDetailScreenStateLabelJoinEventJoinctaavailabilitylabel(
-            joinCtaAvailabilityLabel: presenter.joinCtaAvailabilityLabel,
-          )
+        ? l10n.eventPageJoinEvent
         : l10n.eventsEventDetailScreenStateLabelBookEvent,
     primaryAction: paidUnsupported
         ? EventDetailBookingDockAction.none
         : EventDetailBookingDockAction.book,
     buttonKey: EventDetailBookingDockButtonKey.book,
     asksRunQuestions: needsRunPreferences,
-    leadingKind: isFreeForViewer
-        ? EventDetailBookingDockLeadingKind.none
-        : EventDetailBookingDockLeadingKind.price,
-    price: isFreeForViewer
-        ? null
-        : EventFormatters.priceInPaise(
-            quotedPriceInPaise,
-            currencyCode: event.currency,
-          ),
-    priceNote: !isFreeForViewer && isScarce
-        ? l10n.eventsEventDetailScreenStateVisiblecopySpotsremainingSpotsLeft(
-            spotsRemaining: spotsRemaining,
-          )
-        : null,
-    priceWarn: !isFreeForViewer && isScarce,
+    price: eventPriceLabel(l10n, event, quotedPriceInPaise: quotedPriceInPaise),
     isLoading: mutationState.bookPending,
-    useAccent: true,
-    catchLine: paidUnsupported && paidUnavailableNote != null
-        ? paidUnavailableNote
-        : l10n.eventsEventDetailScreenStateVisiblecopyMatchingOpensForEveryone,
+    note: paidUnsupported ? paidUnavailableNote : null,
     error: mutationState.error,
   );
 }
@@ -625,7 +548,7 @@ EventDetailBookingDockState _signedUpBookingDockState({
     label: l10n.eventsEventDetailScreenStateLabelCancelBooking,
     primaryAction: EventDetailBookingDockAction.cancelBooking,
     buttonKey: EventDetailBookingDockButtonKey.cancelBooking,
-    leadingKind: EventDetailBookingDockLeadingKind.booked,
+    leadingKind: EventDetailBookingDockLeadingKind.status,
     isLoading: mutationState.cancelPending,
     error: mutationState.error,
   );

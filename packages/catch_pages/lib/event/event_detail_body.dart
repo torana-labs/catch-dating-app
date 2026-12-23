@@ -4,15 +4,15 @@ import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event/event_page_state.dart';
 import 'package:catch_pages/event/widgets/event_page_section.dart';
+import 'package:catch_pages/public_page_layout.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// The event page, section by section in the page model's order: the photo,
-/// the head and three facts, what it is, the guest's own place, the plan,
-/// where, good to know, who's going, the organiser, what people say and
-/// more from the organiser. A section the model leaves empty is not drawn.
+/// The event page: the photo or the format's colour, then every section in
+/// the order [EventPageLayout] sets for the website and the app alike. A
+/// section the model leaves empty is not drawn.
 ///
 /// On phones the photo runs edge to edge under the subject top bar; from
 /// medium it sits framed in the 600 px reading lane with everything else.
@@ -25,6 +25,8 @@ class EventDetailBody extends StatelessWidget {
     required this.onOpenEvent,
     required this.onOpenCompanion,
     required this.onInvite,
+    this.onOpenChat,
+    this.onRetryChat,
     this.onWriteReview,
     this.onRespondToReview,
     this.onMessageHost,
@@ -44,20 +46,26 @@ class EventDetailBody extends StatelessWidget {
   final ValueChanged<PageEvent> onOpenEvent;
   final VoidCallback onOpenCompanion;
 
-  /// Takes the row's context, so the share sheet anchors to it.
+  /// Takes the button's context, so the share sheet anchors to it.
   final ValueChanged<BuildContext> onInvite;
+  final VoidCallback? onOpenChat;
+  final VoidCallback? onRetryChat;
   final VoidCallback? onWriteReview;
 
   /// Null unless the viewer hosts the event and can answer reviews.
   final ValueChanged<Review>? onRespondToReview;
 
-  /// Null unless the guest can write to the organiser's host.
+  /// Null unless the guest can write to the organizer's host.
   final VoidCallback? onMessageHost;
 
   /// False when the booking bar carries the price.
   final bool showsPrice;
   final ValueChanged<BuildContext>? onAddToCalendar;
+
+  /// Opens what a guest with a place or a request can change.
   final VoidCallback? onManage;
+
+  /// The guest can check themselves in now.
   final bool checkInOpen;
 
   /// Carries the card the guest opened into the page's photo.
@@ -76,77 +84,92 @@ class EventDetailBody extends StatelessWidget {
       framed: !compact,
     );
     final tag = heroTag;
-    final hero = tag == null
-        ? photo
-        : CatchHeroViewport(tag: tag, child: photo);
-    final hasPhoto = CatchHeroImage.hasImage(state.photoUrl);
-    final status = state.status;
-    final booked = status?.kind == EventPageStatusKind.booked;
-    final over = status?.kind.isOver ?? false;
-    final description = state.description;
-    final more = state.more == null
-        ? null
-        : EventMoreSection(more: state.more!, onOpenEvent: onOpenEvent);
-    final sections = <Widget>[
-      CatchStack(
-        gap: CatchStackGap.g20,
-        children: [
-          if (hasPhoto) EventHeading(kicker: state.kicker, title: state.title),
-          if (status != null)
-            EventStatusSection(
-              status: status,
-              onAddToCalendar: booked ? onAddToCalendar : null,
-              onInvite: booked && state.yourPlace.invite ? onInvite : null,
-              onCheckIn: checkInOpen ? onOpenCompanion : null,
-              onManage: status.kind == EventPageStatusKind.waitlisted
-                  ? onManage
-                  : null,
-              onWriteReview: status.kind == EventPageStatusKind.attended
-                  ? onWriteReview
-                  : null,
-              writeReviewLabel: state.reviews?.writeLabel,
-            ),
-          EventFactsSection(
-            state: state,
-            showsPrice: showsPrice,
-            onOpenOrganizer: onOpenOrganizer,
-            onOpenMap: onOpenMap,
-            onMessage: onMessageHost,
-          ),
-        ],
+    final layout = state.isOver ? EventPageLayout.over : EventPageLayout.open;
+    return _EventPageLane(
+      hero: tag == null ? photo : CatchHeroViewport(tag: tag, child: photo),
+      compact: compact,
+      children: [
+        CatchStack(
+          gap: CatchStackGap.g20,
+          children: [
+            for (final section in layout.intro)
+              if (state.shows(section)) _EventPageSection(section, this),
+          ],
+        ),
+        for (final section in layout.body)
+          if (state.shows(section)) _EventPageSection(section, this),
+      ],
+    );
+  }
+}
+
+/// One section of [page], which the model has something for.
+class _EventPageSection extends StatelessWidget {
+  const _EventPageSection(this.section, this.page);
+
+  final EventPageSection section;
+  final EventDetailBody page;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = page.state;
+    final kind = state.status?.kind;
+    final booked = kind == EventPageStatusKind.booked;
+    final waiting =
+        kind == EventPageStatusKind.waitlisted ||
+        kind == EventPageStatusKind.requested;
+    return switch (section) {
+      EventPageSection.heading => EventHeading(
+        kicker: state.kicker,
+        title: state.title,
       ),
-      if (!state.yourPlace.isEmpty)
-        EventYourPlaceSection(
-          state: state.yourPlace,
-          over: over,
-          checkInOpen: checkInOpen,
-          onOpenCompanion: onOpenCompanion,
-          onManage: onManage,
-        ),
-      if (over) ?more,
-      if (description != null) CatchText(description),
-      if (!over && state.welcome.isNotEmpty)
-        EventWelcomeSection(welcome: state.welcome, quiet: status != null),
-      if (state.plan case final plan? when !over) EventPlanSection(plan: plan),
-      if (!over && EventWhereSection.hasContent(state.place))
-        EventWhereSection(
-          place: state.place,
-          onOpenMap: onOpenMap,
-          enableNetworkTiles: enableMapNetworkTiles,
-        ),
-      if (!over && state.goodToKnow.isNotEmpty)
-        EventGoodToKnowSection(notes: state.goodToKnow),
-      if (state.going case final going?) EventGoingSection(going: going),
-      if (state.reviews case final reviews?)
-        EventPageReviewsSection(
-          reviews: reviews,
-          onWrite: over ? null : onWriteReview,
-          showsWrite: status?.kind != EventPageStatusKind.attended,
-          onRespond: onRespondToReview,
-        ),
-      if (!over) ?more,
-    ];
-    return _EventPageLane(hero: hero, compact: compact, children: sections);
+      EventPageSection.status => EventStatusSection(
+        status: state.status!,
+        onAddToCalendar: booked ? page.onAddToCalendar : null,
+        onInvite: booked && state.yourBooking.invite ? page.onInvite : null,
+        onCheckIn: page.checkInOpen ? page.onOpenCompanion : null,
+        onManage: waiting ? page.onManage : null,
+        onWriteReview: page.onWriteReview,
+      ),
+      EventPageSection.facts => EventFactsSection(
+        state: state,
+        showsPrice: page.showsPrice,
+        onOpenOrganizer: page.onOpenOrganizer,
+        onOpenMap: page.onOpenMap,
+        onMessage: page.onMessageHost,
+      ),
+      EventPageSection.yourBooking => EventYourBookingSection(
+        state: state.yourBooking,
+        over: state.isOver,
+        checkInOpen: page.checkInOpen,
+        onOpenCompanion: page.onOpenCompanion,
+        onOpenChat: page.onOpenChat,
+        onRetryChat: page.onRetryChat,
+        onManage: page.onManage,
+      ),
+      EventPageSection.description => CatchText(state.description!),
+      EventPageSection.welcome => EventWelcomeSection(
+        welcome: state.welcome,
+        quiet: kind != null,
+      ),
+      EventPageSection.plan => EventPlanSection(plan: state.plan!),
+      EventPageSection.gettingThere => EventGettingThereSection(
+        place: state.place,
+        enableNetworkTiles: page.enableMapNetworkTiles,
+      ),
+      EventPageSection.goodToKnow => EventGoodToKnowSection(
+        notes: state.goodToKnow,
+      ),
+      EventPageSection.going => EventGoingSection(count: state.goingCount!),
+      EventPageSection.reviews => EventPageReviewsSection(
+        reviews: state.reviews,
+        onRespond: page.onRespondToReview,
+      ),
+      EventPageSection.more => EventMoreSection(
+        events: state.more,
+        onOpenEvent: page.onOpenEvent,
+      ),
+    };
   }
 }
 
@@ -169,6 +192,7 @@ class EventDetailLoadingBody extends StatelessWidget {
       title: l10n.eventPageWhereTitle,
       subtitle: l10n.eventPageOpenMap,
       onTap: null,
+      end: const CatchRowEnd.none(),
       density: CatchIndexRowSize.roomy,
     );
     final sections = CatchSkeleton.content(
@@ -207,7 +231,10 @@ class EventDetailLoadingBody extends StatelessWidget {
       compact: compact,
       children: [
         if (CatchHeroImage.hasImage(opening.photoUrl))
-          CatchText(opening.title, variant: CatchTextVariant.pageTitle),
+          EventHeading(
+            kicker: opening.activityKind.label,
+            title: opening.title,
+          ),
         sections,
       ],
     );
