@@ -16,6 +16,10 @@ import {formConversionReceiptId} from
 import {genericFormApplicationId} from
   "../organizers/organizerApplicationAccess";
 
+import {decideAttestedPayment, pendingAttestedPayment} from
+  "../payments/attestedPayments/attestedPayment";
+import {GUEST_PAYMENTS} from "../payments/guestPayments";
+
 import {commitOrganizerFormAdmission} from "./admissionService";
 import {publishedEventSetup} from "../domain/events/testing/eventSetupFixture";
 
@@ -246,6 +250,54 @@ export function approvedApplicationFixture() {
     assignedReviewerUid: actorUid, reviewNote: "Accepted", revision: 2,
     submittedAt: ts(1100), updatedAt: ts(1500), reviewedAt: ts(1500)});
   return {...current, applicationId};
+}
+
+/**
+ * Gives the fixture offer a 500 INR price that the organizer reviewed and
+ * marked received, the way the offer service stores it.
+ * @param {Store} store The fixture store.
+ * @return {Row} The offer.
+ */
+export function paidOffer(store: Store): Row {
+  const offer = store.get(`organizerEventOffers/${offerId}`)!;
+  offer.paymentSnapshot = {...offer.paymentSnapshot as Row,
+    expectedAmountMinor: 500, collectionMode: "manualInstructions",
+    paymentInstructions: "Pay at the counter"};
+  offer.manualPayment = {status: "hostAttestedReceived",
+    evidenceReference: "bank-123", evidenceRecordedAtMillis: 1600,
+    reviewedByUid: actorUid, reviewedAtMillis: 1800,
+    reviewNote: "Checked bank statement", bankReceiptChecked: true,
+    attestedAmountMinor: 500, attestedCurrency: "INR",
+    attestedEventPaymentRevision: 1,
+    attestedEventPaymentHash: "a".repeat(64)};
+  return offer;
+}
+
+/**
+ * Stores the fixture offer's attested payment record, received unless told
+ * otherwise, for 500 INR unless told otherwise.
+ * @param {Store} store The fixture store.
+ * @param {object} options The record's status, amount and currency.
+ * @return {string} The record's id.
+ */
+export function putAttestedRecord(store: Store, options: {
+  status?: "pending" | "received" | "rejected";
+  amountMinor?: number; currency?: string;
+} = {}): string {
+  const now = ts(1700);
+  const {paymentId, payment} = pendingAttestedPayment({offerId,
+    generation: 1, organizerId: org, eventId, contactId, responseId,
+    countryIsoCode: "IN", method: "localTransfer", rail: "upi",
+    reference: {kind: "transfer", value: "412345678901"},
+    amountMinor: options.amountMinor ?? 500,
+    currency: options.currency ?? "INR", termsRevision: 1,
+    termsHash: "a".repeat(64), recordedByUid: actorUid, note: null}, now);
+  const status = options.status ?? "received";
+  const stored = status === "pending" ? payment :
+    decideAttestedPayment(payment, {status, byUid: actorUid,
+      statementChecked: status === "received"}, ts(1800));
+  store.put(`${GUEST_PAYMENTS}/${paymentId}`, stored as unknown as Row);
+  return paymentId;
 }
 
 const SERVER_TIMESTAMP = FieldValue.serverTimestamp();
