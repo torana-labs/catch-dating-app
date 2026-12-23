@@ -1,6 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -440,7 +439,7 @@ void main() {
         views.select(view);
         await tester.pump();
         while (tester.binding.hasScheduledFrame) {
-          await tester.pump(const Duration(milliseconds: 16));
+          await pumpUiFor(tester, const Duration(milliseconds: 16));
           expect(find.text('messages 0', skipOffstage: false), findsNothing);
         }
         expect(_left(tester, view), 200);
@@ -649,8 +648,8 @@ void main() {
       final people = tester.state<_TickingState>(find.byType(_Ticking));
       Future<bool> ticks() async {
         final before = people.ticks;
-        await tester.pump(const Duration(milliseconds: 16));
-        await tester.pump(const Duration(milliseconds: 16));
+        await pumpUiFor(tester, const Duration(milliseconds: 16));
+        await pumpUiFor(tester, const Duration(milliseconds: 16));
         return people.ticks > before;
       }
 
