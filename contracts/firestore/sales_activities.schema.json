@@ -237,6 +237,29 @@
         "person"
       ],
       "description": "Who a queue send went to: the organizer's own account or a person."
+    },
+    "followUpTaskId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+      "description": "The follow-up a recorded message opened."
+    },
+    "newConversationDate": {
+      "type": "string",
+      "format": "date",
+      "description": "Local date a message logged outside the queue counts against the daily new-conversation cap. Absent when it opened no conversation that day."
+    },
+    "backfilled": {
+      "const": true,
+      "description": "Logged on a later local date than it happened."
+    },
+    "loggedByClientId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+      "description": "The assistant client that logged it; absent for an employee."
     }
   },
   "x-document-id-field": "activityId",
@@ -291,6 +314,7 @@
             "enum": [
               "email",
               "whatsapp",
+              "instagram_dm",
               "other"
             ]
           },
@@ -306,7 +330,9 @@
           },
           "outcome": {
             "type": "null"
-          }
+          },
+          "followUpTaskId": false,
+          "newConversationDate": false
         }
       }
     },

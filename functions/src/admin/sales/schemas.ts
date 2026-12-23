@@ -204,9 +204,11 @@ export const SALES_READ_SCHEMAS: Record<SalesReadAction, Schema> = {
     },
     ownerUid: id,
     researchStatus,
+    city: shortText,
+    stage: opportunityStage,
   }),
   "hosts.get": strict(["organizerId"], {organizerId: id}),
-  "tasks.list": page({ownerUid: id, status: taskStatus}),
+  "tasks.list": page({ownerUid: id, status: taskStatus, dueBefore: dateTime}),
   "opportunities.list": page({ownerUid: id, stage: opportunityStage}),
   "fields.list": strict([], {}),
   "outreach.status": strict([], {}),
@@ -414,9 +416,9 @@ const baseActionSchemas = {
         primary: {type: "boolean"},
         endpoints: {
           type: "array",
-          maxItems: 3,
+          maxItems: 8,
           items: strict(["kind", "value", "verificationStatus"], {
-            kind: {enum: ["email", "phone"]},
+            kind: {enum: ["email", "phone", "instagram", "website"]},
             value: {type: "string", minLength: 3, maxLength: 160},
             verificationStatus: {enum: ["unverified", "verified"]},
             evidenceId: nullableId,
@@ -594,8 +596,9 @@ export function validateSalesAction(
   assertValid(actionValidators[action], payload);
 }
 
-function assertValid(validator: ValidateFunction, payload: unknown,
-  maxKib = 128): void {
+/** Refuses a payload its schema doesn't allow, naming each problem. */
+export function assertValid(validator: ValidateFunction | undefined,
+  payload: unknown, maxKib = 128): void {
   if (!validator) {
     throw new HttpsError("invalid-argument", "Unknown Sales action.");
   }

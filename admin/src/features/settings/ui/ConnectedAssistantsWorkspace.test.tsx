@@ -1,19 +1,20 @@
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {cleanup, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
-import {afterEach, beforeEach, expect, it, vi} from "vitest";
+import {afterEach, beforeAll, beforeEach, expect, it, vi} from "vitest";
 import {AdminPendingOperationProvider} from "../../../shared/pendingOperation";
 import type {ConnectedAssistant} from "../api/assistantConnectionRepository";
 import {useConnectedAssistantsController} from "../controllers/useConnectedAssistantsController";
 import {ConnectedAssistantsWorkspace} from "./ConnectedAssistantsWorkspace";
 
-const repository = vi.hoisted(() => ({listConnectedAssistants: vi.fn(), updateConnectedAssistant: vi.fn()}));
+const repository = vi.hoisted(() => ({listConnectedAssistants: vi.fn(), updateConnectedAssistant: vi.fn(),
+  searchAssistantOrganizers: vi.fn()}));
 vi.mock("../api/assistantConnectionRepository", () => repository);
 
 const sender: ConnectedAssistant = {clientId: "sender", appName: "Example Assistant", connected: true,
-  lastActiveAt: "2026-12-22T09:30:00.000Z", permissions: ["send"], otherActions: [], organizers: "queue",
+  lastActiveAt: "2026-12-22T09:30:00.000Z", permissions: ["send"], otherActions: [], missingActions: ["activities.log"], organizers: "queue",
   delegationId: "send-live", expiresAt: "2027-02-01T10:00:00.000Z", ended: false};
 const drafter: ConnectedAssistant = {clientId: "drafter", appName: null, connected: false, lastActiveAt: null,
-  permissions: ["send", "draft"], otherActions: ["hosts.get"],
+  permissions: ["send", "draft"], otherActions: ["hosts.get"], missingActions: [],
   organizers: [{organizerId: "org-one", name: "Example Run Club"}, {organizerId: "org-two", name: null}],
   delegationId: "draft-ended", expiresAt: "2026-12-20T10:00:00.000Z", ended: true};
 
@@ -39,7 +40,7 @@ it("says what each assistant may do, where, and until when", async () => {
   expect(await screen.findByText("Example Assistant")).toBeTruthy();
   expect(screen.getByText("Can send approved messages for the whole outreach queue")).toBeTruthy();
   expect(screen.getByText("Until 1 Feb")).toBeTruthy();
-  expect(screen.getByText("Last active 22 Dec")).toBeTruthy();
+  expect(screen.getByText("Last active 22 Dec · Change its access to let it work on every host")).toBeTruthy();
   expect(screen.getByText("drafter")).toBeTruthy();
   expect(screen.getByText("Can send approved messages, draft messages, and 1 other action for Example Run Club and org-two")).toBeTruthy();
   expect(screen.getByText("Ended 20 Dec")).toBeTruthy();
@@ -52,6 +53,33 @@ it("renews the access the Owner is looking at, then reloads", async () => {
   await waitFor(() => expect(repository.listConnectedAssistants).toHaveBeenCalledTimes(2));
   expect(repository.updateConnectedAssistant.mock.calls[0]?.[0]).toEqual(
     {clientId: "drafter", decision: "renew", delegationId: "draft-ended"});
+});
+
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function showModal() { this.open = true; };
+  HTMLDialogElement.prototype.close = function close() { this.open = false; };
+});
+const save = () => screen.getByRole<HTMLButtonElement>("button", {name: "Give this access for 90 days"});
+
+it("widens an assistant to every host without revoking it", async () => {
+  draw();
+  fireEvent.click(await screen.findByRole("button", {name: "Change what Example Assistant may do"}));
+  expect((screen.getByRole("checkbox", {name: /Send approved messages/u}) as HTMLInputElement).checked).toBe(true);
+  expect(screen.getByText("Works on every host in Sales")).toBeTruthy();
+  for (const name of [/Draft messages/u, /Prepare demos/u, /Sales records/u]) fireEvent.click(screen.getByRole("checkbox", {name}));
+  fireEvent.click(save());
+  await waitFor(() => expect(repository.updateConnectedAssistant.mock.calls[0]?.[0]).toEqual({clientId: "sender", decision: "change",
+    delegationId: "send-live", access: {permissions: ["send", "draft", "demo", "records"]}}));
+  await waitFor(() => expect(screen.queryByRole("button", {name: "Give this access for 90 days"})).toBeNull());
+});
+
+it("an assistant limited to named hosts keeps that limit until the Owner lifts it", async () => {
+  draw();
+  fireEvent.click(await screen.findByRole("button", {name: "Change what drafter may do"}));
+  fireEvent.click(screen.getByRole("checkbox", {name: /Prepare demos/u}));
+  fireEvent.click(save());
+  await waitFor(() => expect(repository.updateConnectedAssistant.mock.calls[0]?.[0]).toMatchObject({
+    access: {permissions: ["send", "draft", "demo"], organizerIds: ["org-one", "org-two"]}}));
 });
 
 it("asks before revoking", async () => {

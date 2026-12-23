@@ -16,6 +16,11 @@ export const DRAFTING_SCHEMAS: Record<string, Record<string, unknown>> = {
   "drafting.catalog": strict(["organizerId"], {organizerId: id}),
   "drafting.job": strict(["organizerId", "requestId"],
     {organizerId: id, requestId}),
+  "drafting.drafts": strict([], {
+    organizerId: id,
+    status: {enum: ["pending_review", "approved", "rejected"]},
+    limit: {type: "integer", minimum: 1, maximum: 50},
+  }),
   "drafting.saveClause": strict(["requestId", "clauseId", "organizerId",
     "expectedRevision", "kind", "text", "evidenceIds", "validUntil",
     "permission"], {

@@ -2,6 +2,7 @@ import {brand} from "@catch/brand";
 import type {
   SalesLifecycleStage,
   SalesContact,
+  SalesEndpoint,
   SalesEvidence,
   SalesHoldStatus,
   SalesOpportunity,
@@ -117,6 +118,15 @@ export const decisionInfluences = [
   {value: "influencer", label: "Influences"}, {value: "operator", label: "Runs things day to day"},
 ] as const;
 
+/** The ways to reach a person, in the order a form asks for them. */
+export const endpointLabels: Record<SalesEndpoint["kind"], {title: string; hint: string}> = {
+  email: {title: "Email address", hint: "kavya@example.com"}, phone: {title: "Phone number", hint: "+91 90000 00000"},
+  instagram: {title: "Instagram handle", hint: "A handle or a profile link"}, website: {title: "Website", hint: "example.com"},
+};
+
+/** How an address reads in a list: "@handle" for Instagram, the rest as they are. */
+export const endpointText = ({kind, value}: Pick<SalesEndpoint, "kind" | "value">) => kind === "instagram" ? `@${value}` : value;
+
 /** A person's contact review. None of these gives permission to send anything. */
 export const contactReviewLabels: Record<SalesContact["relationship"]["contactabilityStatus"], {text: string; tone?: "success" | "warning" | "danger"}> = {
   unknown: {text: "Not reviewed"},
@@ -183,14 +193,23 @@ export const moneyLabel = (amountMinor: number, currency: string) =>
 
 /**
  * What logging an activity changed. A reply closes the follow-ups of the
- * messages before it and moves the deal into conversation, so say so.
+ * messages before it and moves the deal into conversation; a message opens a
+ * follow-up and counts toward today's limit, so say so.
  */
-export function activityLoggedNotice(result?: {closedTaskIds?: string[]; opportunityStage?: string | null}): string {
+export function activityLoggedNotice(result?: {closedTaskIds?: string[]; opportunityStage?: string | null;
+  followUpDueAt?: string | null; countsTowardDailyLimit?: boolean; alreadyRecorded?: boolean}): string {
+  if (result?.alreadyRecorded) return "That was already logged. Nothing changed.";
   const closed = result?.closedTaskIds?.length ?? 0;
   const parts = [closed === 1 ? "Closed 1 follow-up." : closed > 1 ? `Closed ${closed} follow-ups.` : null,
-    result?.opportunityStage ? `Deal stage: ${stageLabel(result.opportunityStage)}.` : null].filter(Boolean);
+    result?.opportunityStage ? `Deal stage: ${stageLabel(result.opportunityStage)}.` : null,
+    result?.followUpDueAt ? `Follow-up due ${new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short"}).format(new Date(result.followUpDueAt))}.` : null,
+    result?.countsTowardDailyLimit ? "Counts toward today's limit." : null].filter(Boolean);
   return ["Logged.", ...parts].join(" ");
 }
+
+/** What the "I messaged them elsewhere" choice will do, shown before it is logged. */
+export const messageLogEffect =
+  "Logging a message moves the deal to Contacted and adds a follow-up. A new conversation today counts toward today's limit.";
 
 /** What the "They replied" choice will do, shown before it is logged. */
 export const replyLogEffect =

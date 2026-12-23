@@ -1,23 +1,16 @@
-import {SALES_ACTION_SCHEMAS, SALES_READ_SCHEMAS} from
-  "../admin/sales/schemas";
-import {ASSISTANT_ACTIONS, READ_ACTIONS} from "./actions";
-import {DEMO_SCHEMAS} from "./demoSchemas";
-import {DRAFTING_SCHEMAS} from "./draftingSchemas";
+import {ASSISTANT_ACTIONS} from "./actions";
+import {actionSchema} from "./actionSchemas";
 import {BRAND} from "../shared/generated/brand";
 
 const actionPaths = Object.fromEntries(ASSISTANT_ACTIONS.map((action) => {
-  const read = READ_ACTIONS.includes(action as typeof READ_ACTIONS[number]);
-  const schema = DRAFTING_SCHEMAS[action] ??
-    DEMO_SCHEMAS[action] ?? (read ? SALES_READ_SCHEMAS[
-    action as keyof typeof SALES_READ_SCHEMAS] : SALES_ACTION_SCHEMAS[
-    action as keyof typeof SALES_ACTION_SCHEMAS]);
+  const schema = actionSchema(action);
   return [`/v1/actions/${action}`, {post: {
     operationId: action.replace(".", "_"),
     security: [{clientBearer: []}],
-    description: "Requires a live delegation containing the exact action, " +
-      "explicit host IDs (or, for outreach queue actions alone, the whole " +
-      "queue), optional private field IDs, expiry, and budgets. " +
-      "Mutations require a stable requestId for receipt replay.",
+    description: "Requires a live delegation that holds this action and " +
+      "covers the host: every Sales host, or the ones it names. Mutations " +
+      "need a stable requestId; the same one replays the first answer. " +
+      "A refusal has the shape {error, code, remedy}.",
     parameters: [
       {in: "header", name: "X-Assistant-Client-ID", required: true,
         schema: {type: "string"}},
@@ -30,7 +23,7 @@ const actionPaths = Object.fromEntries(ASSISTANT_ACTIONS.map((action) => {
       "400": {description: "Invalid payload"},
       "401": {description: "Missing or invalid Firebase client identity"},
       "403": {description: "Current authority or scope denied"},
-      "409": {description: "Revision or request material conflict"},
+      "409": {description: "Not possible in the record's current state"},
       "429": {description: "Delegation budget exceeded"},
     },
   }}];
@@ -89,8 +82,12 @@ export const SALES_ASSISTANT_OPENAPI = {
             items: {type: "string", enum: ASSISTANT_ACTIONS}},
           organizerIds: {type: "array", minItems: 0, maxItems: 30,
             uniqueItems: true, items: {type: "string"},
-            description: "Empty only for a delegation holding outreach " +
-              "queue actions alone; it then covers the whole queue."},
+            description: "The only hosts it covers. Empty with hostScope " +
+              "all, or for outreach queue actions alone, which then cover " +
+              "the whole queue."},
+          hostScope: {const: "all",
+            description: "Covers every Sales host. Needs an empty " +
+              "organizerIds."},
           fieldIds: {type: "array", maxItems: 50, uniqueItems: true,
             items: {type: "string", pattern: "^sales\\."}},
           expiresAt: {type: "string", format: "date-time"},

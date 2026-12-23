@@ -1,18 +1,21 @@
 import * as admin from "firebase-admin";
 import {createHash} from "node:crypto";
 import type {Request, Response} from "express";
-import {HttpsError} from "firebase-functions/v2/https";
 import {adminRolesFromToken} from "../platform/adminAuth";
 import {createAdminAuditLogInTransaction} from "../platform/adminAudit";
 import type {SalesPrincipal} from "../admin/sales/types";
-import {ASSISTANT_ACTIONS, QUEUE_ACTIONS, READ_ACTIONS, WRITE_ACTIONS} from
-  "./actions";
+import {ALL_HOSTS_ACTIONS, ASSISTANT_ACTIONS, QUEUE_ACTIONS, READ_ACTIONS,
+  WRITE_ACTIONS} from "./actions";
 import {ACCESS_DAYS, ACCESS_MS, prepareDelegation} from "./access";
+import {assistantFailure, GatewayError} from "./failures";
 import {SALES_ASSISTANT_OPENAPI} from "./openapi";
+
+export {GatewayError} from "./failures";
 
 const ID = /^[A-Za-z0-9_-]{3,128}$/u;
 const REQUEST_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{7,95}$/u;
 const MAX_BODY_BYTES = 16_384;
+const MAX_ACTIONS = 40;
 
 export interface AssistantPrincipal {
   uid: string;
@@ -24,7 +27,10 @@ export interface AssistantPrincipal {
   allowedActions: readonly string[];
   fieldIds: readonly string[];
   readEndpoints: false;
+  /** An older delegation of outreach queue actions that names no hosts. */
   queueWide?: boolean;
+  /** The Owner approved every Sales host. */
+  allHosts?: boolean;
 }
 
 export interface AssistantAuthorization {
@@ -65,12 +71,6 @@ export const firebaseAssistantGatewayDeps = {
   getUser: (uid: string) => admin.auth().getUser(uid),
   now: () => new Date(),
 };
-
-export class GatewayError extends Error {
-  constructor(public readonly status: number, message: string) {
-    super(message);
-  }
-}
 
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
@@ -126,7 +126,8 @@ function fieldScope(value: unknown): string[] {
 }
 
 function actions(value: unknown): string[] {
-  if (!Array.isArray(value) || value.length === 0 || value.length > 20 ||
+  if (!Array.isArray(value) || value.length === 0 ||
+      value.length > MAX_ACTIONS ||
       value.some((part) => typeof part !== "string" ||
         !ASSISTANT_ACTIONS.includes(part))) {
     throw new GatewayError(403, "Delegation actions are invalid.");
@@ -134,21 +135,40 @@ function actions(value: unknown): string[] {
   return [...new Set(value as string[])];
 }
 
+interface OrganizerScope {
+  queueWide: boolean;
+  allHosts: boolean;
+  organizerIds: string[];
+}
+
 /**
- * A delegation names its organizers, or names none and holds only outreach
- * queue actions, which then reach every approved message in the queue.
+ * The hosts a delegation covers. It says `hostScope: "all"` and covers every
+ * Sales host; or names its organizers; or, as older ones do, names none and
+ * holds only outreach queue actions, which then reach every approved message
+ * in the queue. An empty list alone never means every host, so a delegation
+ * issued before `hostScope` existed keeps exactly the access it had.
  */
 function organizerScope(organizerIds: unknown,
-  allowedActions: readonly string[]):
-  {queueWide: boolean; organizerIds: string[]} {
+  allowedActions: readonly string[], hostScope: unknown): OrganizerScope {
+  if (hostScope === "all") {
+    if (!Array.isArray(organizerIds) || organizerIds.length > 0) {
+      throw new GatewayError(403, "Delegation scope is invalid.");
+    }
+    return {queueWide: false, allHosts: true, organizerIds: []};
+  }
+  if (hostScope !== undefined ||
+      allowedActions.some((action) => ALL_HOSTS_ACTIONS.includes(action))) {
+    throw new GatewayError(403, "Delegation scope is invalid.");
+  }
   if (Array.isArray(organizerIds) && organizerIds.length === 0) {
     if (!allowedActions.every((action) => QUEUE_ACTIONS.includes(action))) {
       throw new GatewayError(403,
-        "Only an outreach queue delegation may leave out its organizers.");
+        "Name the organizers, or set hostScope to all.");
     }
-    return {queueWide: true, organizerIds: []};
+    return {queueWide: true, allHosts: false, organizerIds: []};
   }
-  return {queueWide: false, organizerIds: strings(organizerIds, 30)};
+  return {queueWide: false, allHosts: false,
+    organizerIds: strings(organizerIds, 30)};
 }
 
 function sameScope(a: readonly string[], b: readonly string[]): boolean {
@@ -333,8 +353,8 @@ async function manageDelegation(req: Request, deps: AssistantGatewayDeps):
     exactKeys(body, [
       "requestId", "expectedRevision", "delegationId", "actorUid",
       "clientId", "allowedActions",
-      "organizerIds", "fieldIds", "expiresAt", "maxRequestsPerMinute",
-      "maxRequestsPerDay",
+      "organizerIds", "hostScope", "fieldIds", "expiresAt",
+      "maxRequestsPerMinute", "maxRequestsPerDay",
     ]);
     const stableRequestId = requestId(body.requestId);
     const expected = expectedRevision(body.expectedRevision);
@@ -342,7 +362,9 @@ async function manageDelegation(req: Request, deps: AssistantGatewayDeps):
     const actorUid = id(body.actorUid);
     const clientId = id(body.clientId);
     const allowedActions = actions(body.allowedActions);
-    const {organizerIds} = organizerScope(body.organizerIds, allowedActions);
+    const {organizerIds, allHosts} = organizerScope(body.organizerIds,
+      allowedActions, body.hostScope);
+    const hostScope = allHosts ? {hostScope: "all" as const} : {};
     const fieldIds = fieldScope(body.fieldIds);
     const expiresAt = expiry(body.expiresAt);
     const maxRequestsPerMinute = positiveInteger(
@@ -355,7 +377,8 @@ async function manageDelegation(req: Request, deps: AssistantGatewayDeps):
     return managementMutation(deps, issuerUid, "assistant.delegations.issue",
       delegationId, ref.path, stableRequestId,
       {expectedRevision: expected, actorUid, clientId, allowedActions,
-        organizerIds, fieldIds, expiresAt: new Date(expiresAt).toISOString(),
+        organizerIds, ...hostScope, fieldIds,
+        expiresAt: new Date(expiresAt).toISOString(),
         maxRequestsPerMinute, maxRequestsPerDay}, async (tx) => {
         const [existing, clientDoc] = await Promise.all([
           tx.get(ref),
@@ -383,7 +406,7 @@ async function manageDelegation(req: Request, deps: AssistantGatewayDeps):
         }
         const issue = await prepareDelegation(tx, deps.db, issuerUid,
           deps.now().toISOString(), {delegationId, actorUid, clientId,
-            allowedActions, organizerIds, fieldIds,
+            allowedActions, organizerIds, ...hostScope, fieldIds,
             expiresAt: new Date(expiresAt).toISOString(),
             maxRequestsPerMinute, maxRequestsPerDay});
         return {result: issue(), beforeRevision: 0, afterRevision: 1};
@@ -417,6 +440,19 @@ async function manageDelegation(req: Request, deps: AssistantGatewayDeps):
   throw new GatewayError(404, "Unknown endpoint.");
 }
 
+/** Whether a delegation covers a host, by its scope alone. */
+export function coversOrganizer(principal: Pick<SalesPrincipal,
+  "queueWide" | "allHosts" | "organizerIds">, organizerId: string): boolean {
+  return principal.queueWide === true || principal.allHosts === true ||
+    (principal.organizerIds ?? []).includes(organizerId);
+}
+
+/** Refuses a host the delegation doesn't cover. */
+export const outsideHosts = () => new GatewayError(403,
+  "Host is outside delegation.", "host_not_covered",
+  "This assistant works on named hosts only. The Owner can widen its " +
+  "access in Admin, at Settings → Assistants.");
+
 export function assertPayload(action: string, payload: Record<string, unknown>,
   principal: AssistantPrincipal): void {
   if (Buffer.byteLength(JSON.stringify(payload), "utf8") >
@@ -431,9 +467,9 @@ export function assertPayload(action: string, payload: Record<string, unknown>,
   }
   const requestedOrg = payload.organizerId;
   if (requestedOrg !== undefined &&
-      (typeof requestedOrg !== "string" || (!principal.queueWide &&
-       !principal.organizerIds.includes(requestedOrg)))) {
-    throw new GatewayError(403, "Host is outside delegation.");
+      (typeof requestedOrg !== "string" ||
+       !coversOrganizer(principal, requestedOrg))) {
+    throw outsideHosts();
   }
   if (action === "hosts.search" && payload.limit !== undefined &&
       (!Number.isInteger(payload.limit) ||
@@ -443,7 +479,8 @@ export function assertPayload(action: string, payload: Record<string, unknown>,
   if (action === "fields.setValue" &&
       (typeof payload.fieldId !== "string" ||
        !principal.fieldIds.includes(payload.fieldId))) {
-    throw new GatewayError(403, "Field is outside delegation.");
+    throw new GatewayError(403, "Field is outside delegation.",
+      "field_not_covered", "fields.list shows the fields you may set.");
   }
   if (action === "fields.create" &&
       (!principal.allowedActions.includes("fields.create") ||
@@ -499,7 +536,8 @@ export function createSalesAssistantAuthorization(
     ]);
     const currentRoles = adminRolesFromToken(currentEmployee.customClaims);
     const liveActions = actions(liveDelegation?.allowedActions);
-    const liveScope = organizerScope(liveDelegation?.organizerIds, liveActions);
+    const liveScope = organizerScope(liveDelegation?.organizerIds, liveActions,
+      liveDelegation?.hostScope);
     if (!liveClient || liveClient.active !== true ||
         liveClient.authUid !== principal.clientAuthUid || !liveDelegation ||
         liveDelegation.revoked === true ||
@@ -512,15 +550,17 @@ export function createSalesAssistantAuthorization(
           role === "admin" || role === "adminOwner") ||
         !sameScope(principal.allowedActions ?? [], liveActions) ||
         (principal.queueWide === true) !== liveScope.queueWide ||
+        (principal.allHosts === true) !== liveScope.allHosts ||
         !sameScope(principal.organizerIds ?? [], liveScope.organizerIds) ||
         !sameScope(principal.fieldIds ?? [],
           fieldScope(liveDelegation.fieldIds)) ||
         !liveActions.includes(action) ||
-        (organizerId !== null && !liveScope.queueWide &&
-          !liveScope.organizerIds.includes(organizerId)) ||
+        (organizerId !== null && !coversOrganizer(liveScope, organizerId)) ||
         (fieldId !== null && fieldId !== undefined &&
           !fieldScope(liveDelegation.fieldIds).includes(fieldId))) {
-      throw new GatewayError(403, "Delegation changed before execution.");
+      throw new GatewayError(403, "Delegation changed before execution.",
+        "access_changed", "The Owner changed or ended this access. Read " +
+        "what you may do now, then retry.");
     }
   };
   return {
@@ -592,16 +632,19 @@ export async function delegatedPrincipal(
   }
   const allowedActions = actions(delegation.allowedActions);
   if (action !== null && !allowedActions.includes(action)) {
-    throw new GatewayError(403, "Action is outside delegation.");
+    throw new GatewayError(403, "Action is outside delegation.",
+      "action_not_allowed", "The Owner can allow it in Admin, at Settings → " +
+      "Assistants.");
   }
-  const {queueWide, organizerIds} =
-    organizerScope(delegation.organizerIds, allowedActions);
+  const {queueWide, allHosts, organizerIds} = organizerScope(
+    delegation.organizerIds, allowedActions, delegation.hostScope);
   const fieldIds = fieldScope(delegation.fieldIds);
   return {
     principal: {uid: employeeUid, roles, clientId, clientAuthUid: clientUid,
       delegationId,
       organizerIds, allowedActions, fieldIds, readEndpoints: false,
       ...(queueWide ? {queueWide} : {}),
+      ...(allHosts ? {allHosts} : {}),
     },
     perMinute: positiveInteger(delegation.maxRequestsPerMinute, 60),
     perDay: positiveInteger(delegation.maxRequestsPerDay, 1000),
@@ -625,7 +668,9 @@ export async function chargeBudget(db: FirebaseFirestore.Firestore,
     if (snapshots.some((snap, index) =>
       (snap.data()?.count ?? 0) >=
       (index === 0 ? limits.perMinute : limits.perDay))) {
-      throw new GatewayError(429, "Delegation budget reached.");
+      throw new GatewayError(429, "Delegation budget reached.",
+        "budget_reached", "Wait a minute. If it still refuses, the day's " +
+        "budget is used up and opens again at midnight UTC.");
     }
     refs.forEach((ref, index) => tx.set(ref, {
       schemaVersion: 1, classification: "sales_private",
@@ -688,16 +733,8 @@ export function createSalesAssistantGateway(deps: AssistantGatewayDeps) {
       res.status(200).json({schemaVersion: 1, asOf: deps.now().toISOString(),
         result});
     } catch (error) {
-      const status = error instanceof GatewayError ? error.status :
-        error instanceof HttpsError ? ({
-          "invalid-argument": 400, "unauthenticated": 401,
-          "permission-denied": 403, "not-found": 404,
-          "already-exists": 409, "aborted": 409,
-          "failed-precondition": 409, "resource-exhausted": 429,
-        } as Record<string, number>)[error.code] ?? 503 : 503;
-      res.status(status).json({error: error instanceof GatewayError ||
-        error instanceof HttpsError ? error.message :
-        "Assistant gateway unavailable."});
+      const {status, code, message, remedy} = assistantFailure(error);
+      res.status(status).json({error: message, code, remedy});
     }
   };
 }

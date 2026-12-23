@@ -3,6 +3,7 @@ import {createHash} from "node:crypto";
 import {test} from "node:test";
 import type {Request, Response} from "express";
 import {HttpsError} from "firebase-functions/v2/https";
+import {salesError} from "../admin/sales/errors";
 import {executeSalesRead} from "../admin/sales/service";
 import {AssistantGatewayDeps, createSalesAssistantGateway} from "./gateway";
 
@@ -340,8 +341,29 @@ test("business errors retain their HTTP meaning", async () => {
     const result = await call(deps, request("/v1/actions/hosts.get",
       {organizerId: "host-one"}));
     assert.equal(result.status, status);
+    assert.ok(result.body.code && result.body.remedy,
+      "every refusal has a stable code and says what to do");
   }
 });
+
+test("a refusal keeps its own code, and a crash gives nothing away",
+  async () => {
+    const {deps} = fixture();
+    const ask = () => call(deps, request("/v1/actions/hosts.get",
+      {organizerId: "host-one"}));
+    deps.executeRead = async () => {
+      throw salesError("failed-precondition", "example_reason",
+        "It can't be done yet.", "Do the other thing first.");
+    };
+    assert.deepEqual((await ask()).body, {error: "It can't be done yet.",
+      code: "example_reason", remedy: "Do the other thing first."});
+    deps.executeRead = async () => {
+      throw new Error("secret at host 10.0.0.1");
+    };
+    const {status, body} = await ask();
+    assert.deepEqual([status, body.code], [503, "unavailable"]);
+    assert.equal(JSON.stringify(body).includes("secret"), false);
+  });
 
 test("only current owner may issue and revoke delegation", async () => {
   const {db, deps, dispatched} = fixture();
@@ -529,4 +551,37 @@ test("an outreach-only delegation may cover the whole queue, nothing else",
     assert.equal((await call(deps, request("/v1/actions/hosts.get",
       {organizerId: "host-one"},
       {"x-assistant-delegation-id": "queue-only"}))).status, 403);
+  });
+
+test("access issued before every-host access stays exactly as narrow",
+  async () => {
+    const {db, deps} = fixture();
+    let seen: Record<string, unknown> = {};
+    deps.executeRead = async (_db, principal) => {
+      seen = {...principal};
+      return {organizerId: "host-one"};
+    };
+    // Empty organizers without hostScope never read as every host.
+    db.docs.set("assistantDelegations/delegation-1", {
+      ...db.docs.get("assistantDelegations/delegation-1"),
+      allowedActions: ["hosts.get", "hosts.search"], organizerIds: []});
+    const blank = await call(deps, request("/v1/actions/hosts.get",
+      {organizerId: "host-one"}));
+    assert.equal(blank.status, 403);
+    db.docs.set("assistantDelegations/delegation-1", {
+      ...db.docs.get("assistantDelegations/delegation-1"),
+      organizerIds: ["host-one"]});
+    const other = await call(deps, request("/v1/actions/hosts.get",
+      {organizerId: "host-two"}));
+    assert.equal(other.status, 403);
+    assert.equal(typeof other.body.remedy, "string");
+    // The Owner's approval is what widens it.
+    db.docs.set("assistantDelegations/delegation-1", {
+      ...db.docs.get("assistantDelegations/delegation-1"),
+      hostScope: "all", organizerIds: [], maxRequestsPerMinute: 10});
+    const wide = await call(deps, request("/v1/actions/hosts.get",
+      {organizerId: "host-two"}));
+    assert.equal(wide.status, 200, JSON.stringify(wide.body));
+    assert.deepEqual([seen.allHosts, seen.queueWide, seen.readEndpoints],
+      [true, undefined, false]);
   });

@@ -1,16 +1,24 @@
+import Ajv from "ajv";
 import {createHash} from "node:crypto";
 import {getDraftJob, jobIdFor} from "../admin/salesIntelligence/job";
 import {generateSalesOutreachDraft} from "../admin/salesIntelligence/runtime";
 import {
   getIntelligenceCatalog,
+  listDraftOutcomes,
   saveIntelligenceClause,
   type IntelligenceDeps,
 } from "../admin/salesIntelligence/service";
+import {assertValid} from "../admin/sales/schemas";
 import type {SalesPrincipal} from "../admin/sales/types";
-import {GatewayError, type AssistantAuthorization,
+import {DRAFTING_SCHEMAS} from "./draftingSchemas";
+import {coversOrganizer, GatewayError, outsideHosts,
+  type AssistantAuthorization,
   type AssistantPrincipal} from "./gateway";
 
 export {DRAFTING_ACTIONS} from "./actions";
+
+const validateDrafts = new Ajv({allErrors: true, strict: true})
+  .compile(DRAFTING_SCHEMAS["drafting.drafts"]);
 
 /*
  * Drafting through the assistant door. An agent reads an organizer's clauses
@@ -23,7 +31,7 @@ export {DRAFTING_ACTIONS} from "./actions";
  * admin/salesIntelligence saveIntelligenceClause).
  *
  * The Sales intelligence services take employee principals only. Here they
- * run as the employee the delegation acts for, with the Owner role removed,
+ * run as the employee the delegation acts for, without Owner authority,
  * and their authorize hook re-runs the delegation check for the one
  * organizer the request names: current client and employee users, the live
  * delegation, its actions and its organizers. Request IDs are namespaced by
@@ -48,18 +56,50 @@ export function scopedRequestId(principal: AssistantPrincipal,
   return `asst-${client}:${value}`;
 }
 
+/**
+ * The roles the delegating employee brings to the services behind this door:
+ * an Owner acts as an admin, so nothing here ever carries Owner authority.
+ */
+export function employeeRoles(principal: AssistantPrincipal): string[] {
+  return [...new Set(principal.roles.map((role) =>
+    role === "adminOwner" ? "admin" : role))];
+}
+
+/**
+ * What became of the drafts: waiting, rejected with the reason, approved or
+ * sent. Approved words are left out; they come through outreach.next alone.
+ */
+async function draftOutcomes(db: FirebaseFirestore.Firestore,
+  principal: AssistantPrincipal, payload: Record<string, unknown>,
+  now: () => Date, authorization: AssistantAuthorization): Promise<unknown> {
+  assertValid(validateDrafts, payload);
+  const organizerId = (payload.organizerId ?? null) as string | null;
+  if (principal.queueWide ||
+      (organizerId && !coversOrganizer(principal, organizerId))) {
+    throw outsideHosts();
+  }
+  await authorization.authorizeRead(db, principal, "drafting.drafts",
+    organizerId);
+  return listDraftOutcomes({db, now, authorize: async () => undefined},
+    (id) => coversOrganizer(principal, id),
+    {...payload, limit: Number(payload.limit ?? 25)});
+}
+
 /** Runs one drafting action for a delegated client. */
 export async function executeDrafting(db: FirebaseFirestore.Firestore,
   principal: AssistantPrincipal, action: string,
   payload: Record<string, unknown>, now: () => Date,
   authorization: AssistantAuthorization): Promise<unknown> {
+  if (action === "drafting.drafts") {
+    return draftOutcomes(db, principal, payload, now, authorization);
+  }
   const organizerId = draftingOrganizer(payload);
   if (typeof organizerId !== "string" || principal.queueWide ||
-      !principal.organizerIds.includes(organizerId)) {
-    throw new GatewayError(403, "Host is outside delegation.");
+      !coversOrganizer(principal, organizerId)) {
+    throw outsideHosts();
   }
   const employee: SalesPrincipal = {uid: principal.uid,
-    roles: principal.roles.filter((role) => role !== "adminOwner")};
+    roles: employeeRoles(principal)};
   const deps: IntelligenceDeps = {db, now, authorize: async (_actor, owner) => {
     if (owner) {
       throw new GatewayError(403, "Owner review stays in Admin.");

@@ -116,6 +116,13 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 180
+    },
+    "sentActivityId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+      "description": "The recorded message this follow-up is for. Its message already went out, so it needs no reviewed person."
     }
   },
   "x-document-id-field": "taskId"

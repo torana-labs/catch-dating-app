@@ -39,6 +39,38 @@ describe("useSalesHostsController", () => {
     expect(result.current.tab).toBe("deals");
   });
 
+  it("keeps the last rows while a search runs, and never pages from them", async () => {
+    const {wrapper} = createQueryHarness();
+    const {result} = renderHook(() => useSalesHostsController({ownerUid: null, selectedOrganizerId: null, uid: "riya", onError: vi.fn(), onNotice: vi.fn()}), {wrapper});
+    await waitFor(() => expect(result.current.rows).toHaveLength(1));
+    expect(result.current).toMatchObject({hasNextPage: true, offset: 0, isSearching: false});
+    let answer!: (value: unknown) => void;
+    repository.listSalesAccounts.mockReturnValueOnce(new Promise((resolve) => { answer = resolve; }));
+    act(() => result.current.setQuery("bandra"));
+    expect(result.current).toMatchObject({isSearching: true, isLoading: false, hasNextPage: false});
+    expect(result.current.rows.map((row) => row.organizerId)).toEqual(["harbor"]);
+    await act(async () => answer({rows: [], nextCursor: null}));
+    await waitFor(() => expect(result.current).toMatchObject({rows: [], isSearching: false, isFailed: false}));
+    repository.listSalesAccounts.mockRejectedValueOnce(new Error("Offline"));
+    act(() => result.current.setQuery("goa"));
+    await waitFor(() => expect(result.current).toMatchObject({rows: [], isFailed: true}));
+  });
+
+  it("says what logging a message elsewhere did", async () => {
+    const {wrapper} = createQueryHarness();
+    const onNotice = vi.fn();
+    const {result} = renderHook(() => useSalesHostsController({ownerUid: null, selectedOrganizerId: "harbor", uid: "riya", onError: vi.fn(), onNotice}), {wrapper});
+    const log = () => act(async () => { await result.current.logActivity({type: "outreach_sent_manual", note: "Said hello", channel: "instagram_dm",
+      attestation: "sent_elsewhere_by_actor"}); });
+    repository.recordSalesActivity.mockResolvedValueOnce({closedTaskIds: [], opportunityStage: "contacted", followUpDueAt: "2026-12-27T05:00:00.000Z",
+      countsTowardDailyLimit: true});
+    await log();
+    expect(onNotice).toHaveBeenLastCalledWith("Logged. Deal stage: Contacted. Follow-up due 27 Dec. Counts toward today's limit.");
+    repository.recordSalesActivity.mockResolvedValueOnce({alreadyRecorded: true});
+    await log();
+    expect(onNotice).toHaveBeenLastCalledWith("That was already logged. Nothing changed.");
+  });
+
   it("logs, adds and completes next steps and moves a deal, then reloads the host", async () => {
     const {wrapper} = createQueryHarness();
     const onError = vi.fn();

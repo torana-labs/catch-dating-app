@@ -12,7 +12,7 @@ import {useSalesSettingsController, type SalesSettingsController} from "../contr
 import {SalesHeldLeadsWorkspace, SalesHeldLeadWorkspace} from "./SalesHeldLeadsWorkspace";
 import {SalesImportCorrectionWorkspace} from "./SalesImportCorrectionWorkspace";
 import {SalesImportSheetWorkspace} from "./SalesImportSheetWorkspace";
-import {SalesOutreachWorkspace} from "./SalesOutreachWorkspace";
+import {SalesOutreachPolicyWorkspace} from "./SalesOutreachWorkspace";
 
 const typeLabels: Record<SalesCustomFieldType, string> = {
   string: "Text", number: "Number", boolean: "Yes or no", date: "Date", enum: "A choice",
@@ -161,7 +161,7 @@ export function SalesSettingsRouteScreen({canCorrect, currentUserUid, onError, o
     <>
       <CatchWorkspaceHeader title="Sales" kicker="Settings" />
       <CatchGap size="section">
-        <SalesOutreachWorkspace canSetPolicy={canCorrect} controller={outreach} />
+        {canCorrect ? <SalesOutreachPolicyWorkspace controller={outreach} /> : null}
         <FieldsSection controller={controller} onAdd={() => setAddingField(true)} />
         <ImportsSection canCorrect={canCorrect} controller={controller} currentUserUid={currentUserUid}
           onCorrect={setCorrecting} onImport={() => setImporting(true)} />

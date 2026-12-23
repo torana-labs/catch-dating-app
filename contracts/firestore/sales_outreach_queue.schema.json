@@ -284,6 +284,14 @@
           "maxLength": 120
         }
       }
+    },
+    "recipientHandle": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 160,
+      "description": "The organizer's public Instagram handle at approval, for a direct message; outreach.next holds the message if the handle has changed. Absent for other channels and older entries."
     }
   }
 }

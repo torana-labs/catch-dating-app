@@ -27,7 +27,8 @@ const host = (revision: number, suppressionStatus: "clear" | "held" = "clear") =
     organizerSummary: {name: "Harbor"}, activities: [], opportunities: [], tasks: []}) as unknown as SalesAccountDetail;
 
 const model = (overrides: Partial<SalesHostsModel> = {}): SalesHostsModel => ({query: "", setQuery: noop, validSearch: true, researchStatus: null, setResearchStatus: vi.fn(), mineOnly: false, setMineOnly: vi.fn(), rows: [], hasNextPage: false,
-  hasPreviousPage: false, nextPage: noop, previousPage: noop, tab: "overview", setTab: noop, logActivity: vi.fn(), addNextStep: vi.fn(),
+  hasPreviousPage: false, nextPage: noop, previousPage: noop, isLoading: false, isFailed: false, isSearching: false, retry: vi.fn(), offset: 0,
+  hostFailed: false, retryHost: vi.fn(), savePerson: vi.fn(), tab: "overview", setTab: noop, logActivity: vi.fn(), addNextStep: vi.fn(),
   completeNextStep: vi.fn(), saveDeal: vi.fn(), saveHost: vi.fn(), addPerson: vi.fn(), setHold: vi.fn().mockResolvedValue(true), uid: "dev", host: host(1),
   contacts: [], contactsFailed: false, retryContacts: vi.fn(), hasMoreContacts: false, moreContacts: vi.fn(), importedRoutes: [],
   reviewContact: vi.fn().mockResolvedValue(true), evidence: [], evidenceSignals: [], evidenceFailed: false,
@@ -301,4 +302,85 @@ it("lets a reviewer label a suggestion before accepting it", async () => {
   fireEvent.change(screen.getByLabelText(/^Why/u), {target: {value: "Checked the page"}});
   fireEvent.click(screen.getByRole("button", {name: "Accept"}));
   await waitFor(() => expect(current.reviewSuggestion).toHaveBeenCalledWith(suggestion, "accept", "Checked the page", "watch-a"));
+});
+
+const listFor = (overrides: Partial<SalesHostsModel>) => <SalesHostsScreen model={model({host: null, ...overrides})} selectedOrganizerId={null}
+  onSelect={noop} onOpenFit={noop} onOpenFitQueue={noop} onOpenPrivacy={noop} onOpenDemo={noop} onAddHost={noop} onOpenOrganizer={noop} />;
+const listed = [{organizerId: "harbor", name: "Harbor", researchStatus: "qualified" as const, stage: null, nextAction: null}] as SalesHostsModel["rows"];
+
+it("tells loading, a failed read and an empty list apart", () => {
+  const retry = vi.fn();
+  const drawn = render(listFor({isLoading: true}));
+  expect(screen.getByText("Loading hosts…")).toBeTruthy();
+  drawn.rerender(listFor({isFailed: true, retry}));
+  expect(screen.queryByText("No hosts yet")).toBeNull();
+  fireEvent.click(screen.getByRole("button", {name: "Try again"}));
+  expect(retry).toHaveBeenCalled();
+  drawn.rerender(listFor({}));
+  expect(screen.getByText("No hosts yet")).toBeTruthy();
+  drawn.rerender(listFor({query: "harbour"}));
+  expect(screen.getByText("No hosts match")).toBeTruthy();
+});
+
+it("says which part of a longer list is on screen, and that a search is still running", () => {
+  const drawn = render(listFor({rows: listed, hasNextPage: true}));
+  expect(screen.getByText("1–1, more on the next page")).toBeTruthy();
+  drawn.rerender(listFor({rows: listed, offset: 25, hasPreviousPage: true}));
+  expect(screen.getByText("26–26")).toBeTruthy();
+  drawn.rerender(listFor({rows: listed, isSearching: true}));
+  expect(screen.getByText("searching…")).toBeTruthy();
+  expect(screen.getByText("Harbor")).toBeTruthy();
+});
+
+it("a host that can't be read says so instead of showing the list", () => {
+  const retryHost = vi.fn();
+  const drawn = render(screenFor(model({host: null, rows: listed})));
+  expect(screen.getByText("Loading this host…")).toBeTruthy();
+  drawn.rerender(screenFor(model({host: null, rows: listed, hostFailed: true, retryHost})));
+  expect(screen.getByText("This host could not be loaded")).toBeTruthy();
+  expect(screen.queryByText("Harbor")).toBeNull();
+  fireEvent.click(screen.getByRole("button", {name: "Try again"}));
+  expect(retryHost).toHaveBeenCalled();
+});
+
+it("adds a person with an Instagram handle and a website", async () => {
+  const current = peopleModel({contacts: [], addPerson: vi.fn().mockResolvedValue(true)});
+  render(peopleScreen(current));
+  const people = screen.getByText("People").closest("section") as HTMLElement;
+  fireEvent.click(within(people).getByRole("button", {name: "Add"}));
+  fireEvent.change(screen.getByLabelText(/^Name/u), {target: {value: "Kavya Rao"}});
+  fireEvent.change(screen.getByLabelText(/^Role with the host/u), {target: {value: "Founder"}});
+  fireEvent.change(screen.getByLabelText(/^Instagram handle/u), {target: {value: " @kavya.example "}});
+  fireEvent.change(screen.getByLabelText(/^Website/u), {target: {value: "example.com"}});
+  const sheet = screen.getByText("Add a person").closest("dialog") as HTMLElement;
+  fireEvent.click(within(sheet).getByRole("button", {name: "Add"}));
+  await waitFor(() => expect(current.addPerson).toHaveBeenCalledWith({contact: {displayName: "Kavya Rao"},
+    relationship: {role: "Founder", decisionInfluence: "unknown", primary: false, endpoints: [
+      {kind: "instagram", value: "@kavya.example", verificationStatus: "unverified"},
+      {kind: "website", value: "example.com", verificationStatus: "unverified"}]}}));
+});
+
+it("editing a person keeps every other way to reach them, and leaves them alone when none changed", async () => {
+  const verified = {kind: "email" as const, value: "kavya@example.test", verificationStatus: "verified" as const, evidenceId: "e1"};
+  const second = {kind: "email" as const, value: "bookings@example.test", verificationStatus: "unverified" as const};
+  const kavya = {contactId: "kavya", displayName: "Kavya Rao", relationship: {revision: 4, role: "Founder", decisionInfluence: "unknown", primary: true,
+    contactabilityStatus: "unknown", sendAuthority: false, endpoints: [verified, second]}} as SalesContact;
+  const current = peopleModel({contacts: [kavya], savePerson: vi.fn().mockResolvedValue(true)});
+  render(peopleScreen(current));
+  expect(screen.getByText("kavya@example.test · bookings@example.test (unverified)")).toBeTruthy();
+  const open = () => fireEvent.click(screen.getByRole("button", {name: "Edit Kavya Rao"}));
+  open();
+  expect(screen.queryByLabelText(/^Name/u)).toBeNull();
+  fireEvent.change(screen.getByLabelText(/^Role with the host/u), {target: {value: "Owner"}});
+  fireEvent.click(screen.getByRole("button", {name: "Save"}));
+  const saved = vi.mocked(current.savePerson).mock.calls;
+  await waitFor(() => expect(saved).toHaveLength(1));
+  expect(saved[0]![0]).toBe(kavya);
+  expect(saved[0]![1].relationship).toEqual({role: "Owner", decisionInfluence: "unknown", primary: true});
+  await waitFor(() => expect(screen.queryByRole("button", {name: "Save"})).toBeNull());
+  open();
+  fireEvent.change(screen.getByLabelText(/^Instagram handle/u), {target: {value: "kavya.example"}});
+  fireEvent.click(screen.getByRole("button", {name: "Save"}));
+  await waitFor(() => expect(saved).toHaveLength(2));
+  expect(saved[1]![1].relationship.endpoints).toEqual([verified, second, {kind: "instagram", value: "kavya.example", verificationStatus: "unverified"}]);
 });

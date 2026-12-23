@@ -34,7 +34,7 @@
           "host-overview"
         ]
       },
-      "notes": "Sales · Hosts: the accounts in Sales, searchable, on CatchTable; a host page on CatchPaneLayout reading with four CatchPageTabBar tabs (overview, conversations, deals, notes)."
+      "notes": "Sales · Hosts: the accounts in Sales, searchable, on CatchTable; a host page on CatchPaneLayout reading with four CatchPageTabBar tabs (overview, conversations, deals, notes). A search keeps the last rows until the new ones arrive; loading, a failed read and an empty list each say so, and a longer list says which part is on screen. A person has an email, phone, Instagram handle and website, and can be edited."
     },
     {
       "id": "route_sales_live_controller",
@@ -108,7 +108,7 @@
           "log-dock"
         ]
       },
-      "notes": "Sales · Today: a sales associate's tasks by when they are due (the team's for the owner) on CatchWorkspaceHeader and CatchTable, with the task's host beside it on CatchPaneLayout queue and CatchDock pane: log what happened (completes the task), snooze to Monday, or done."
+      "notes": "Sales · Today: a sales associate's tasks by when they are due (the team's for the owner) on CatchWorkspaceHeader and CatchTable, with the task's host beside it on CatchPaneLayout queue and CatchDock pane: log what happened (completes the task), snooze to Monday, or done. For the owner and admins, a Messages section comes first: how many messages wait for approval, opening the oldest, and how many are in hand to send and report."
     },
     {
       "id": "workspace_sales_add_host",
@@ -274,16 +274,16 @@
       "exportName": "SalesOutreachWorkspace",
       "css": [],
       "preview": {
-        "status": "planned",
+        "status": "ready",
+        "story": "admin/src/stories/AdminSales.stories.tsx",
+        "exportName": "SalesMessagesSendStory",
         "states": [
-          "no-limit-set",
-          "nothing-in-hand",
-          "messages-in-hand",
-          "owner-limits",
-          "owner-qualification-policy"
+          "in-hand",
+          "unconfirmed",
+          "held"
         ]
       },
-      "notes": "Outreach under Settings → Sales: today's count against the daily limit, the approved messages leased to this person with copy, sent and not-sent marks, and the Owner's limit and qualification policy sheets bound to the revision read."
+      "notes": "Sales · Messages · To send: today's count against the limit, why approved messages wait, the ones this person has in hand (read back from the queue, so a refresh keeps them) to copy and mark sent or not, and the ones a sender never reported."
     },
     {
       "id": "workspace_sales_import_correction",
@@ -343,6 +343,79 @@
         ]
       },
       "notes": "The host's referral partner from More on the host page: one CatchIndexRow reading the current reservation, an offer sheet when nobody has the host, and a revoke sheet (this host or the partner's whole account) when someone does."
+    },
+    {
+      "id": "route_sales_messages",
+      "kind": "route",
+      "owner": "features/sales",
+      "source": "admin/src/features/sales/ui/SalesMessagesScreen.tsx",
+      "exportName": "SalesMessagesScreen",
+      "css": [],
+      "preview": {
+        "status": "ready",
+        "story": "admin/src/stories/AdminSales.stories.tsx",
+        "exportName": "SalesMessagesStory",
+        "states": [
+          "to-approve",
+          "exact-text",
+          "evidence",
+          "review-dock"
+        ]
+      },
+      "notes": "Sales · Messages: the messages waiting for approval, oldest first, beside the open one on CatchPaneLayout queue, and the approved ones to send. Both chips carry a count."
+    },
+    {
+      "id": "workspace_sales_approvals",
+      "kind": "workspace",
+      "owner": "features/sales",
+      "source": "admin/src/features/sales/ui/SalesApprovalsWorkspace.tsx",
+      "exportName": "SalesApprovalsWorkspace",
+      "css": [],
+      "preview": {
+        "status": "planned",
+        "states": [
+          "waiting",
+          "loading",
+          "load-error",
+          "nothing-to-approve",
+          "more-than-a-page"
+        ]
+      },
+      "notes": "The table of messages waiting for approval. Loading, a failed read and an empty queue each look different."
+    },
+    {
+      "id": "workspace_sales_approval",
+      "kind": "workspace",
+      "owner": "features/sales",
+      "source": "admin/src/features/sales/ui/SalesApprovalsWorkspace.tsx",
+      "exportName": "SalesApprovalWorkspace",
+      "css": [],
+      "preview": {
+        "status": "planned",
+        "states": [
+          "waiting",
+          "cannot-be-approved",
+          "editing"
+        ]
+      },
+      "notes": "One message as it will go out: recipient, channel, exact words, and the evidence they rest on. Approve, edit (it then needs approving again) or send back with a reason the writer can read; each decision opens the next message."
+    },
+    {
+      "id": "workspace_sales_outreach_policy",
+      "kind": "workspace",
+      "owner": "features/sales",
+      "source": "admin/src/features/sales/ui/SalesOutreachWorkspace.tsx",
+      "exportName": "SalesOutreachPolicyWorkspace",
+      "css": [],
+      "preview": {
+        "status": "planned",
+        "states": [
+          "set",
+          "not-set",
+          "load-error"
+        ]
+      },
+      "notes": "Settings · Sales: the Owner's daily limits, qualification policy and message templates."
     }
   ]
 }

@@ -19,7 +19,7 @@
       "clientId": {"type": "string"}, "authUid": {"type": "string"},
       "active": {"type": "boolean"}, "delegationId": {"type": "string"},
       "actorUid": {"type": "string"}, "allowedActions": {"type": "array", "items": {"type": "string"}},
-      "organizerIds": {"type": "array", "items": {"type": "string"}},
+      "hostScope": {"const": "all"}, "organizerIds": {"type": "array", "items": {"type": "string"}},
       "fieldIds": {"type": "array", "items": {"type": "string"}},
       "expiresAt": {"type": "string", "format": "date-time"},
       "revoked": {"type": "boolean"}, "revokedByUid": {"type": "string"},

@@ -15,7 +15,8 @@ beforeEach(() => {
   repository.getAssistantConnection.mockResolvedValue({requestId: "request-0000000000000001",
     clientName: "Example Assistant", redirectHost: "client.example.test", expiresAt: "2026-12-21T10:10:00.000Z",
     assistants: [{clientId: "agent-one", displayName: "agent-one", delegation: {
-      allowedActions: ["outreach.status", "outreach.next", "outreach.confirm"], organizers: "queue",
+      allowedActions: ["outreach.status", "outreach.next", "outreach.confirm"], permissions: ["send"],
+      organizers: "queue", namedOrganizers: [],
       expiresAt: "2026-12-27T10:00:00.000Z"}}]});
   repository.decideAssistantConnection.mockResolvedValue({redirectUrl: "https://client.example.test/callback?code=x"});
 });
@@ -55,13 +56,30 @@ it("with no assistant accounts, ticking a permission and approving is enough", a
   expect(sent()).toEqual({requestId: "request-0000000000000001", decision: "approve", access: {permissions: ["send"]}});
 });
 
-it("drafting needs the organizers it may work on", async () => {
+it("every permission covers every host, without naming any", async () => {
+  draw("request-0000000000000001");
+  for (const name of [/Send approved messages/u, /Draft messages/u, /Prepare demos/u, /Sales records/u]) {
+    fireEvent.click(await screen.findByRole("checkbox", {name}));
+  }
+  expect(screen.getByText("Works on every host in Sales")).toBeTruthy();
+  expect(screen.queryByRole("textbox", {name: /Search hosts/u})).toBeNull();
+  fireEvent.click(approveButton());
+  await waitFor(() => expect(sent()).toEqual({requestId: "request-0000000000000001", decision: "approve",
+    access: {permissions: ["send", "draft", "demo", "records"]}}));
+  expect(repository.searchAssistantOrganizers).not.toHaveBeenCalled();
+});
+
+it("the Owner can still limit it to certain hosts, and take that back", async () => {
   repository.searchAssistantOrganizers.mockResolvedValue([
     {organizerId: "example-run-club", name: "Example Run Club", city: "Mumbai"}]);
   draw("request-0000000000000001");
   fireEvent.click(await screen.findByRole("checkbox", {name: /Draft messages/u}));
+  fireEvent.click(screen.getByRole("button", {name: /Limit to some/u}));
   expect(approveButton().disabled).toBe(true);
-  fireEvent.change(screen.getByRole("textbox", {name: /Search organizers/u}), {target: {value: "run"}});
+  fireEvent.click(screen.getByRole("button", {name: "Cover every host"}));
+  expect(approveButton().disabled).toBe(false);
+  fireEvent.click(screen.getByRole("button", {name: /Limit to some/u}));
+  fireEvent.change(screen.getByRole("textbox", {name: /Search hosts/u}), {target: {value: "run"}});
   fireEvent.click(await screen.findByRole("button", {name: /Add/u}));
   fireEvent.click(approveButton());
   await waitFor(() => expect(sent()).toEqual({requestId: "request-0000000000000001", decision: "approve",
@@ -75,6 +93,17 @@ it("an existing assistant keeps the access it has", async () => {
   expect(screen.queryByRole("checkbox")).toBeNull();
   fireEvent.click(approveButton());
   await waitFor(() => expect(sent()).toEqual({requestId: "request-0000000000000001", decision: "approve", clientId: "agent-one"}));
+});
+
+it("reconnecting can widen an assistant that already has access", async () => {
+  draw("request-0000000000000001");
+  fireEvent.click(await screen.findByText("agent-one"));
+  fireEvent.click(screen.getByRole("button", {name: "Change its access"}));
+  expect((screen.getByRole("checkbox", {name: /Send approved messages/u}) as HTMLInputElement).checked).toBe(true);
+  fireEvent.click(screen.getByRole("checkbox", {name: /Sales records/u}));
+  fireEvent.click(approveButton());
+  await waitFor(() => expect(sent()).toEqual({requestId: "request-0000000000000001", decision: "approve", clientId: "agent-one",
+    access: {permissions: ["send", "records"]}}));
 });
 
 it("denies without choosing an assistant", async () => {

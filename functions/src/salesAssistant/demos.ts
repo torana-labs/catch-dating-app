@@ -2,7 +2,8 @@ import {adminGetBlueprint, adminGetCapability, saveBlueprint,
   type DemoActor, type DemoDeps} from "../salesDemo/service";
 import type {CurrentUser} from "../salesDemo/model";
 import {scopedRequestId} from "./drafting";
-import {GatewayError, type AssistantAuthorization,
+import {coversOrganizer, GatewayError, outsideHosts,
+  type AssistantAuthorization,
   type AssistantPrincipal} from "./gateway";
 
 export {DEMO_ACTIONS} from "./actions";
@@ -29,8 +30,8 @@ export async function executeDemos(db: FirebaseFirestore.Firestore,
   getUser: (uid: string) => Promise<CurrentUser>): Promise<unknown> {
   const organizerId = payload.organizerId;
   if (typeof organizerId !== "string" || principal.queueWide ||
-      !principal.organizerIds.includes(organizerId)) {
-    throw new GatewayError(403, "Host is outside delegation.");
+      !coversOrganizer(principal, organizerId)) {
+    throw outsideHosts();
   }
   const actor: DemoActor = {organizerId,
     roles: principal.roles.filter((role) => role !== "adminOwner"),

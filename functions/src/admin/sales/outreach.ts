@@ -6,16 +6,18 @@ import {
   type SuppressionCheck,
   type SuppressionReader,
 } from "../../listingSuppressions/registry";
-import {appendOpportunityStageHistory} from "../salesCommercial/service";
 import {foundingPlacesOpen} from "./foundingOffer";
 import {draftTrackedLink, linkMatches, trackedOutreachMessage} from
   "./outreachLinks";
 import {PRIVACY_RESTRICTIONS} from "../salesPrivacy/model";
 import {evaluateQualification} from "./qualificationPolicy";
+import {salesError} from "./errors";
+import {outreachWording, sameHandle} from "./outreachApprovals";
 import {salesRelationshipId} from "./records";
+import {opensNewConversation, prepareSentMessage, readMessageHistory} from
+  "./sentMessages";
 import {hasCurrentDraftContact} from "./suppression";
-import type {SalesActivity, SalesOpportunity, SalesPrincipal,
-  SalesTask} from "./types";
+import type {SalesAccount, SalesActivity, SalesPrincipal} from "./types";
 
 /**
  * The outreach queue: one entry per approved outreach draft. An agent asks
@@ -111,6 +113,11 @@ export interface OutreachQueueEntry {
   closedAt: string | null;
   closedBy: string | null;
   updatedAt: string;
+  /**
+   * The organizer's Instagram handle the approver saw, for a direct message.
+   * Absent for other channels and for messages approved before it was kept.
+   */
+  recipientHandle?: string | null;
   /** The tracked link approved beside the text; absent for older drafts. */
   trackedLink?: {linkId: string; url: string};
 }
@@ -157,7 +164,8 @@ export function queueEntryForApprovedDraft(draft: {
   draftId: string; organizerId: string; contactId: string;
   opportunityId: string; channel: OutreachDraftChannel; contentHash: string;
 }, now: string, foundingOffer = false,
-trackedLink: {linkId: string; url: string} | null = null): OutreachQueueEntry {
+trackedLink: {linkId: string; url: string} | null = null,
+recipientHandle: string | null = null): OutreachQueueEntry {
   return {schemaVersion: 1, classification: "sales_private",
     draftId: draft.draftId, organizerId: draft.organizerId,
     contactId: draft.contactId, opportunityId: draft.opportunityId,
@@ -166,23 +174,92 @@ trackedLink: {linkId: string; url: string} | null = null): OutreachQueueEntry {
     newThreadDate: null, sentAt: null, activityId: null,
     followUpTaskId: null, notSentReason: null, closedAt: null,
     closedBy: null, updatedAt: now,
+    ...(draft.channel === "message" ? {recipientHandle} : {}),
     // contentHash covers the text; this pins the link approved beside it.
     ...(trackedLink ? {trackedLink: {linkId: trackedLink.linkId,
       url: trackedLink.url}} : {})};
 }
 
-async function readPolicy(tx: FirebaseFirestore.Transaction,
-  db: FirebaseFirestore.Firestore): Promise<OutreachPolicy> {
+/** The private outreach policy, or null before the Owner sets one. */
+export async function outreachPolicy(tx: FirebaseFirestore.Transaction,
+  db: FirebaseFirestore.Firestore): Promise<OutreachPolicy | null> {
   const snap = await tx.get(db.collection(OUTREACH_POLICY.collection)
     .doc(OUTREACH_POLICY.id));
   const policy = snap.data()?.outreach as OutreachPolicy | undefined;
-  if (!snap.exists || snap.data()?.classification !== "sales_private" ||
-      !policy) {
-    throw new HttpsError("failed-precondition",
-      "The outreach policy isn't set, so no messages are handed out.");
+  return snap.exists && snap.data()?.classification === "sales_private" &&
+    policy ? policy : null;
+}
+
+async function readPolicy(tx: FirebaseFirestore.Transaction,
+  db: FirebaseFirestore.Firestore): Promise<OutreachPolicy> {
+  const policy = await outreachPolicy(tx, db);
+  if (!policy) {
+    throw salesError("failed-precondition", "policy_not_set",
+      "The outreach policy isn't set, so no messages are handed out.",
+      EMPTY_REMEDIES.policy_not_set);
   }
   return policy;
 }
+
+/** New conversations a day already has: queue messages and logged ones. */
+async function conversationsOn(tx: FirebaseFirestore.Transaction,
+  db: FirebaseFirestore.Firestore, date: string): Promise<number> {
+  const [queued, logged] = await Promise.all([
+    tx.get(db.collection(OUTREACH_QUEUE).where("newThreadDate", "==", date)
+      .limit(1000)),
+    tx.get(db.collection("salesActivities")
+      .where("newConversationDate", "==", date).limit(1000)),
+  ]);
+  return queued.docs.map((doc) => doc.data() as OutreachQueueEntry)
+    .filter(takesPlace).length + logged.docs.length;
+}
+
+/** Why a waiting message is held back, and who can clear it. */
+export const HELD_REMEDIES: Record<string, string> = {
+  privacy_restricted: "This organizer asked us not to use their data. " +
+    "Don't contact them.",
+  account_unavailable: "The host is archived. An employee reopens it in " +
+    "Sales, or rejects the message.",
+  account_suppressed: "The host is on hold or marked do not contact. Only " +
+    "an employee can lift that.",
+  identity_review: "The host may be a duplicate. An employee settles which " +
+    "one it is.",
+  draft_changed: "The text no longer matches what was approved. Draft it " +
+    "again and have it approved.",
+  recipient_changed: "The organizer's Instagram handle changed after " +
+    "approval. Draft it again, so the new recipient is approved.",
+  qualification_expired: "The evidence is out of date. Propose newer " +
+    "evidence, and an employee qualifies the host again.",
+  founding_places_gone: "The founding offer is used up in this market. " +
+    "Draft a message without it.",
+  contact_not_reviewed: "The person on the draft needs a current review by " +
+    "an employee.",
+  no_recipient: "The host has no public address for this channel. Propose " +
+    "their Instagram handle as identity evidence.",
+  endpoint_hidden: "Email messages go out from Admin, because an assistant " +
+    "can't read the address.",
+  listing_suppressed: "This organizer is on the do-not-contact list. Don't " +
+    "contact them.",
+  suppression_check_unavailable: "The do-not-contact list couldn't be " +
+    "checked. Try again in a few minutes.",
+  daily_cap_reached: "Today's new conversations are used up. More open " +
+    "tomorrow; follow-ups can still go out.",
+};
+
+/** Why there is nothing to hand out, and what to do about it. */
+export const EMPTY_REMEDIES = {
+  policy_not_set: "The Owner sets the daily limit in Admin, at Settings " +
+    "→ Sales.",
+  report_in_hand: "Report each message you have in hand with " +
+    "outreach.confirm, then ask for more.",
+  waiting_held: "Every approved message is held back. The counts by reason " +
+    "say what clears each one.",
+  awaiting_approval: "Drafts are waiting for approval in Admin, at Sales → " +
+    "Messages.",
+  drafts_rejected: "Read why with drafting.drafts, then draft again.",
+  nothing_drafted: "Find a host with hosts.search, add what is missing, " +
+    "and draft a message with drafting.generate.",
+} as const;
 
 const liveLease = (entry: OutreachQueueEntry, now: string) =>
   entry.state === "leased" && !!entry.lease && entry.lease.expiresAt > now;
@@ -200,7 +277,8 @@ const takesPlace = (entry: OutreachQueueEntry) =>
   entry.state === "sent" || entry.state === "leased";
 
 const inScope = (principal: SalesPrincipal, organizerId: string) =>
-  principal.queueWide === true || !Array.isArray(principal.organizerIds) ||
+  principal.queueWide === true || principal.allHosts === true ||
+  !Array.isArray(principal.organizerIds) ||
   principal.organizerIds.includes(organizerId);
 
 export interface OutreachNextInput {
@@ -216,6 +294,139 @@ interface Candidate {
   item?: Record<string, unknown>;
 }
 
+/** One queue message as its sender gets it. */
+function messageItem(entry: OutreachQueueEntry,
+  stored: FirebaseFirestore.DocumentData | undefined, name: string,
+  recipient: Record<string, unknown>, newThread: boolean):
+  Record<string, unknown> {
+  const wording = outreachWording(stored);
+  const link = draftTrackedLink(stored);
+  // `text` is what to send, link included; contentHash covers
+  // `approvedText`, and the queue entry pins the link approved with it.
+  return {draftId: entry.draftId, organizerId: entry.organizerId,
+    organizerName: name, opportunityId: entry.opportunityId, ...recipient,
+    subject: wording?.subject ?? null,
+    text: trackedOutreachMessage(wording?.text ?? "", link),
+    approvedText: wording?.text ?? "", link: link?.url ?? null,
+    contentHash: entry.contentHash, newThread};
+}
+
+/** The queue still holds exactly what was approved. */
+function approvalHolds(entry: OutreachQueueEntry,
+  stored: FirebaseFirestore.DocumentData | undefined): boolean {
+  return stored?.status === "approved" &&
+    stored.organizerId === entry.organizerId &&
+    outreachWording(stored)?.contentHash === entry.contentHash &&
+    linkMatches(draftTrackedLink(stored), entry.trackedLink) &&
+    (!entry.trackedLink ||
+      draftTrackedLink(stored)?.url === entry.trackedLink.url);
+}
+
+/**
+ * Whether each approved message may go out now, and to whom. Reads only, so
+ * outreach.next can decide before it writes and outreach.status can say why
+ * nothing is ready.
+ */
+async function assessCandidates(tx: FirebaseFirestore.Transaction,
+  db: FirebaseFirestore.Firestore, principal: SalesPrincipal,
+  candidates: Candidate[], today: string, now: string,
+  suppression: OutreachSuppressionCheck | null): Promise<void> {
+  const reader = tx as unknown as SuppressionReader;
+  const qualificationPolicy = candidates.length ? (await tx.get(db
+    .collection("salesSettings").doc("qualificationPolicy"))).data() : null;
+  for (const candidate of candidates) {
+    const {entry} = candidate;
+    const [account, draft, organizer, relationship, privacy, history,
+      evidence] = await Promise.all([
+      tx.get(db.collection("organizerSalesAccounts").doc(entry.organizerId)),
+      tx.get(db.collection("salesOutreachDrafts").doc(entry.draftId)),
+      tx.get(db.collection("organizers").doc(entry.organizerId)),
+      tx.get(db.collection("salesContactRelationships")
+        .doc(salesRelationshipId(entry.organizerId, entry.contactId))),
+      tx.get(db.collection(PRIVACY_RESTRICTIONS).doc(entry.organizerId)),
+      readMessageHistory(tx, db, entry.organizerId),
+      tx.get(db.collection("salesEvidence")
+        .where("organizerId", "==", entry.organizerId).limit(51)),
+    ]);
+    const accountData = account.data();
+    const stored = draft.data();
+    const name = String(organizer.data()?.name ?? "");
+    const handle = typeof organizer.data()?.instagramHandle === "string" &&
+      organizer.data()?.instagramHandle ?
+      String(organizer.data()?.instagramHandle) : null;
+    if (privacy.exists) candidate.held = "privacy_restricted";
+    else if (!account.exists || accountData?.researchStatus === "archived") {
+      candidate.held = "account_unavailable";
+    } else if (accountData?.suppressionStatus !== "clear") {
+      candidate.held = "account_suppressed";
+    } else if (accountData?.duplicateReviewRequired) {
+      candidate.held = "identity_review";
+    } else if (!approvalHolds(entry, stored)) {
+      candidate.held = "draft_changed";
+    } else if (handle && entry.recipientHandle !== undefined &&
+        !sameHandle(entry.recipientHandle, handle)) {
+      candidate.held = "recipient_changed";
+    } else if (!qualifiedNow(qualificationPolicy, accountData,
+      entry.organizerId, evidence.docs.map((doc) => doc.data()), now)) {
+      candidate.held = "qualification_expired";
+    } else if (entry.foundingOffer &&
+        !await foundingPlacesOpen(tx, db, organizer.data(), now)) {
+      candidate.held = "founding_places_gone";
+    } else if (!await hasCurrentDraftContact(db, entry.organizerId,
+      entry.contactId, now, tx)) {
+      candidate.held = "contact_not_reviewed";
+    }
+    if (candidate.held) continue;
+    let recipient: Record<string, unknown> | null = null;
+    if (entry.draftChannel === "message" && handle) {
+      recipient = {channel: "instagram_dm", recipientType: "organizer_account",
+        instagramHandle: handle};
+    } else if (entry.draftChannel === "email") {
+      if (principal.readEndpoints === false) {
+        candidate.held = "endpoint_hidden";
+        continue;
+      }
+      const email = emailOf(relationship.data());
+      if (email) recipient = {channel: "email", recipientType: "person", email};
+    }
+    if (!recipient) {
+      candidate.held = "no_recipient";
+      continue;
+    }
+    const check = suppression ? await suppression(reader, db,
+      {name, instagramHandle: handle}) : null;
+    if (check && check.state !== "clear") {
+      candidate.held = check.state === "suppressed" ?
+        "listing_suppressed" : "suppression_check_unavailable";
+      continue;
+    }
+    candidate.newThread = opensNewConversation(history, today);
+    candidate.item = messageItem(entry, stored, name, recipient,
+      candidate.newThread);
+  }
+}
+
+function emailOf(relationship: FirebaseFirestore.DocumentData | undefined):
+  string | null {
+  return (relationship?.endpoints as Array<{kind: string; value: string}> |
+    undefined)?.find((endpoint) => endpoint.kind === "email")?.value ?? null;
+}
+
+/** The oldest waiting message of each host with none in hand. */
+function firstPerHost(entries: OutreachQueueEntry[],
+  busy: ReadonlySet<string>): Candidate[] {
+  const seen = new Set<string>();
+  return [...entries].sort((a, b) => a.readyAt.localeCompare(b.readyAt) ||
+      a.draftId.localeCompare(b.draftId))
+    .filter((entry) => {
+      if (busy.has(entry.organizerId) || seen.has(entry.organizerId)) {
+        return false;
+      }
+      seen.add(entry.organizerId);
+      return true;
+    }).map((entry) => ({entry}));
+}
+
 /** Leases the next approved messages, under the daily new-thread cap. */
 export async function nextOutreach(tx: FirebaseFirestore.Transaction,
   db: FirebaseFirestore.Firestore, principal: SalesPrincipal,
@@ -229,140 +440,38 @@ export async function nextOutreach(tx: FirebaseFirestore.Transaction,
   const [ready, leased, counted] = await Promise.all([
     tx.get(queue.where("state", "==", "ready").limit(SCAN_LIMIT)),
     tx.get(queue.where("state", "==", "leased").limit(1000)),
-    tx.get(queue.where("newThreadDate", "==", today).limit(1000)),
+    conversationsOn(tx, db, today),
   ]);
-  const entries = ready.docs.map((doc) => doc.data() as OutreachQueueEntry);
-  let used = counted.docs.map((doc) => doc.data() as OutreachQueueEntry)
-    .filter(takesPlace).length;
+  let used = counted;
   // One message per organizer at a time; an unreported one still counts.
-  const busy = new Set(leased.docs.map((doc) =>
-    (doc.data() as OutreachQueueEntry).organizerId));
-  const seen = new Set<string>();
-  const candidates: Candidate[] = entries
+  const candidates = firstPerHost(ready.docs
+    .map((doc) => doc.data() as OutreachQueueEntry)
     .filter((entry) => inScope(principal, entry.organizerId) &&
-      (!input.channel || entry.draftChannel === input.channel))
-    .sort((a, b) => a.readyAt.localeCompare(b.readyAt) ||
-      a.draftId.localeCompare(b.draftId))
-    .filter((entry) => {
-      if (busy.has(entry.organizerId) || seen.has(entry.organizerId)) {
-        return false;
-      }
-      seen.add(entry.organizerId);
-      return true;
-    })
-    .slice(0, Math.min(input.limit * 4, 40))
-    .map((entry) => ({entry}));
-
+      (!input.channel || entry.draftChannel === input.channel)),
+  new Set(leased.docs.map((doc) =>
+    (doc.data() as OutreachQueueEntry).organizerId)))
+    .slice(0, Math.min(input.limit * 4, 40));
   // Every read happens before any write.
-  const reader = tx as unknown as SuppressionReader;
-  const qualificationPolicy = candidates.length ? (await tx.get(db
-    .collection("salesSettings").doc("qualificationPolicy"))).data() : null;
-  for (const candidate of candidates) {
-    const {entry} = candidate;
-    const [account, draft, organizer, relationship, privacy, priorQueue,
-      priorActivity, evidence] = await Promise.all([
-      tx.get(db.collection("organizerSalesAccounts").doc(entry.organizerId)),
-      tx.get(db.collection("salesOutreachDrafts").doc(entry.draftId)),
-      tx.get(db.collection("organizers").doc(entry.organizerId)),
-      tx.get(db.collection("salesContactRelationships")
-        .doc(salesRelationshipId(entry.organizerId, entry.contactId))),
-      tx.get(db.collection(PRIVACY_RESTRICTIONS).doc(entry.organizerId)),
-      tx.get(queue.where("organizerId", "==", entry.organizerId)
-        .where("state", "==", "sent").limit(1)),
-      tx.get(db.collection("salesActivities")
-        .where("organizerId", "==", entry.organizerId)
-        .where("type", "==", "outreach_sent_manual").limit(1)),
-      tx.get(db.collection("salesEvidence")
-        .where("organizerId", "==", entry.organizerId).limit(51)),
-    ]);
-    const accountData = account.data();
-    const stored = draft.data();
-    if (privacy.exists) candidate.held = "privacy_restricted";
-    else if (!account.exists || accountData?.researchStatus === "archived") {
-      candidate.held = "account_unavailable";
-    } else if (accountData?.suppressionStatus !== "clear") {
-      candidate.held = "account_suppressed";
-    } else if (accountData?.duplicateReviewRequired) {
-      candidate.held = "identity_review";
-    } else if (stored?.status !== "approved" ||
-        stored.organizerId !== entry.organizerId ||
-        stored.draft?.contentHash !== entry.contentHash ||
-        !linkMatches(draftTrackedLink(stored), entry.trackedLink) ||
-        (entry.trackedLink &&
-          draftTrackedLink(stored)?.url !== entry.trackedLink.url)) {
-      candidate.held = "draft_changed";
-    } else if (!qualifiedNow(qualificationPolicy, accountData,
-      entry.organizerId, evidence.docs.map((doc) => doc.data()), now)) {
-      candidate.held = "qualification_expired";
-    } else if (entry.foundingOffer &&
-        !await foundingPlacesOpen(tx, db, organizer.data(), now)) {
-      candidate.held = "founding_places_gone";
-    } else if (!await hasCurrentDraftContact(db, entry.organizerId,
-      entry.contactId, now, tx)) {
-      candidate.held = "contact_not_reviewed";
-    }
-    if (candidate.held) continue;
-    const name = String(organizer.data()?.name ?? "");
-    const handle = typeof organizer.data()?.instagramHandle === "string" &&
-      organizer.data()?.instagramHandle ?
-      String(organizer.data()?.instagramHandle) : null;
-    let recipient: Record<string, unknown> | null = null;
-    if (entry.draftChannel === "message" && handle) {
-      recipient = {channel: "instagram_dm", recipientType: "organizer_account",
-        instagramHandle: handle};
-    } else if (entry.draftChannel === "email") {
-      if (principal.readEndpoints === false) {
-        candidate.held = "endpoint_hidden";
-        continue;
-      }
-      const email = (relationship.data()?.endpoints as Array<{
-        kind: string; value: string;
-      }> | undefined)?.find((endpoint) => endpoint.kind === "email");
-      if (email) {
-        recipient = {channel: "email", recipientType: "person",
-          email: email.value};
-      }
-    }
-    if (!recipient) {
-      candidate.held = "no_recipient";
-      continue;
-    }
-    const check = await suppression(reader, db,
-      {name, instagramHandle: handle});
-    if (check.state !== "clear") {
-      candidate.held = check.state === "suppressed" ?
-        "listing_suppressed" : "suppression_check_unavailable";
-      continue;
-    }
-    candidate.newThread = priorQueue.docs.length === 0 &&
-      priorActivity.docs.length === 0;
-    const link = draftTrackedLink(stored);
-    // `text` is what to send, link included; contentHash covers
-    // `approvedText`, and the queue entry pins the link approved with it.
-    candidate.item = {draftId: entry.draftId, organizerId: entry.organizerId,
-      organizerName: name, opportunityId: entry.opportunityId, ...recipient,
-      subject: stored?.draft.subject ?? null,
-      text: trackedOutreachMessage(String(stored?.draft.text ?? ""), link),
-      approvedText: stored?.draft.text, link: link?.url ?? null,
-      contentHash: entry.contentHash, newThread: candidate.newThread};
-  }
+  await assessCandidates(tx, db, principal, candidates, today, now,
+    suppression);
 
   const expiresAt = new Date(Date.parse(now) + LEASE_MINUTES * 60_000)
     .toISOString();
   const items: Record<string, unknown>[] = [];
-  const held: Array<{draftId: string; organizerId: string; reason: string}> =
-    [];
+  const held: Array<{draftId: string; organizerId: string; reason: string;
+    remedy: string}> = [];
+  const hold = (entry: OutreachQueueEntry, reason: string) => held.push({
+    draftId: entry.draftId, organizerId: entry.organizerId, reason,
+    remedy: HELD_REMEDIES[reason] ?? ""});
   for (const candidate of candidates) {
     const {entry} = candidate;
     if (candidate.held) {
-      held.push({draftId: entry.draftId, organizerId: entry.organizerId,
-        reason: candidate.held});
+      hold(entry, candidate.held);
       continue;
     }
     if (items.length >= input.limit || !candidate.item) continue;
     if (candidate.newThread && used >= cap) {
-      held.push({draftId: entry.draftId, organizerId: entry.organizerId,
-        reason: "daily_cap_reached"});
+      hold(entry, "daily_cap_reached");
       continue;
     }
     if (candidate.newThread) used++;
@@ -438,8 +547,9 @@ export async function confirmOutreach(tx: FirebaseFirestore.Transaction,
     (entry.lease.holderClientId ?? null) === (principal.clientId ?? null);
   const employeeDecides = !principal.clientId && unconfirmed(entry, now);
   if (!entry.lease || !(holder || employeeDecides)) {
-    throw new HttpsError("failed-precondition",
-      "This message isn't leased to you. Ask for the next messages again.");
+    throw salesError("failed-precondition", "message_not_in_hand",
+      "This message isn't leased to you. Ask for the next messages again.",
+      "Call outreach.status to see the messages you have in hand.");
   }
   if (input.outcome === "send_again") {
     if (!employeeDecides) {
@@ -460,16 +570,21 @@ export async function confirmOutreach(tx: FirebaseFirestore.Transaction,
       state: "not_sent", revision: entry.revision + 1}};
   }
   const policy = await readPolicy(tx, db);
-  const opportunityRef = db.collection("salesOpportunities")
-    .doc(entry.opportunityId);
-  const opportunitySnap = await tx.get(opportunityRef);
+  const [accountSnap, history] = await Promise.all([
+    tx.get(db.collection("organizerSalesAccounts").doc(entry.organizerId)),
+    readMessageHistory(tx, db, entry.organizerId)]);
+  const account = accountSnap.data() as SalesAccount | undefined;
+  if (!account) throw new HttpsError("not-found", "Sales account not found.");
   const lease = entry.lease;
   const activityId =
     `activity-${sha(`${principal.uid}\u0000${input.requestId}`).slice(0, 24)}`;
-  const followUpTaskId =
-    `task-${sha(`outreach\u0000${entry.draftId}`).slice(0, 24)}`;
-  const dueAt = new Date(Date.parse(input.occurredAt) +
-    policy.followUpDays * DAY_MS).toISOString();
+  const effects = await prepareSentMessage(tx, db, principal, {account,
+    history, activityId, requestId: input.requestId,
+    occurredAt: input.occurredAt, now, opportunityId: entry.opportunityId,
+    contactId: entry.contactId, followUpDays: policy.followUpDays,
+    followUpTaskId:
+      `task-${sha(`outreach\u0000${entry.draftId}`).slice(0, 24)}`});
+  const {followUpTaskId} = effects;
   const activity: SalesActivity = {schemaVersion: 1,
     classification: "sales_private", activityId,
     organizerId: entry.organizerId, opportunityId: entry.opportunityId,
@@ -480,35 +595,18 @@ export async function confirmOutreach(tx: FirebaseFirestore.Transaction,
       "Sent from the outreach queue. Its sender didn't report back, so an " +
       "employee checked and recorded it."),
     actorUid: principal.uid, draftId: entry.draftId,
-    recipientType: lease.recipientType};
-  const task: SalesTask = {schemaVersion: 1, classification: "sales_private",
-    taskId: followUpTaskId, organizerId: entry.organizerId,
-    contactId: entry.contactId, revision: 1, kind: "follow_up",
-    title: "Follow up on outreach", dueAt, ownerUid: principal.uid,
-    status: "open", createdAt: now, updatedAt: now, updatedBy: principal.uid};
+    recipientType: lease.recipientType,
+    ...(followUpTaskId ? {followUpTaskId} : {})};
   // Writes start here.
   tx.create(db.collection("salesActivities").doc(activityId), activity);
-  tx.create(db.collection("salesTasks").doc(followUpTaskId), task);
-  const current = opportunitySnap.data() as SalesOpportunity | undefined;
-  let stage = current?.stage ?? null;
-  if (current && current.organizerId === entry.organizerId &&
-      (current.stage === "new_enquiry" ||
-        current.stage === "ready_to_contact")) {
-    const next: SalesOpportunity = {...current, stage: "contacted",
-      nextStep: "Follow up on outreach", nextStepAt: dueAt,
-      stageEnteredAt: now, revision: current.revision + 1, updatedAt: now,
-      updatedBy: principal.uid};
-    appendOpportunityStageHistory(tx, db, principal, current, next,
-      input.requestId, null);
-    tx.set(opportunityRef, next);
-    stage = next.stage;
-  }
+  effects.apply();
   tx.update(ref, {state: "sent", sentAt: input.occurredAt, activityId,
     followUpTaskId, closedAt: now, closedBy: principal.uid,
     revision: entry.revision + 1, updatedAt: now});
   return {message: {draftId: entry.draftId, organizerId: entry.organizerId,
     state: "sent", revision: entry.revision + 1, activityId, followUpTaskId,
-    followUpDueAt: dueAt, opportunityStage: stage}};
+    followUpDueAt: effects.followUpDueAt,
+    opportunityStage: effects.opportunityStage}};
 }
 
 export interface OutreachPolicyInput {
@@ -599,10 +697,78 @@ export function readTemplates(data: FirebaseFirestore.DocumentData |
 /** How many unreported messages the status lists for an employee. */
 const UNCONFIRMED_LIST_LIMIT = 20;
 
-/** Today's cap and usage, how many messages wait, and which went
- * unreported. */
+/** How many waiting messages the status checks for a reason to hold them. */
+const ASSESS_LIMIT = 20;
+
+export interface OutreachBlocker {
+  reason: string;
+  count: number;
+  remedy: string;
+}
+
+/**
+ * The messages the caller took and hasn't reported. While the lease lives
+ * they come with their exact text, so a refreshed page or a restarted
+ * assistant picks up where it left off. After it ends the text is gone: the
+ * message may already be sent, so it is reported, never sent again.
+ */
+async function messagesInHand(db: FirebaseFirestore.Firestore,
+  principal: SalesPrincipal, handedOut: OutreachQueueEntry[], now: string):
+  Promise<Record<string, unknown>[]> {
+  const own = handedOut.filter((entry) =>
+    entry.lease?.holderUid === principal.uid &&
+    (entry.lease.holderClientId ?? null) === (principal.clientId ?? null));
+  const items = await Promise.all(own.map(async (entry) => {
+    const [draft, organizer, relationship] = await Promise.all([
+      db.collection("salesOutreachDrafts").doc(entry.draftId).get(),
+      db.collection("organizers").doc(entry.organizerId).get(),
+      db.collection("salesContactRelationships")
+        .doc(salesRelationshipId(entry.organizerId, entry.contactId)).get(),
+    ]);
+    const name = String(organizer.data()?.name ?? "");
+    const {lease} = entry;
+    if (!lease) return null;
+    const reportable = {draftId: entry.draftId,
+      organizerId: entry.organizerId, organizerName: name,
+      channel: lease.channel, leasedAt: lease.leasedAt,
+      leaseExpiresAt: lease.expiresAt};
+    if (!liveLease(entry, now) || !approvalHolds(entry, draft.data())) {
+      return {...reportable, leaseExpired: true};
+    }
+    const recipient = lease.channel === "instagram_dm" ?
+      {instagramHandle: entry.recipientHandle ??
+        organizer.data()?.instagramHandle ?? null} :
+      principal.readEndpoints === false ? {} :
+        {email: emailOf(relationship.data())};
+    return {...messageItem(entry, draft.data(), name, {...recipient,
+      channel: lease.channel, recipientType: lease.recipientType},
+    lease.newThread), ...reportable, leaseExpired: false};
+  }));
+  return items.filter((item) => item !== null);
+}
+
+/** How many drafts wait for approval, and how many came back rejected. */
+async function draftCounts(db: FirebaseFirestore.Firestore,
+  principal: SalesPrincipal): Promise<{pending: number; rejected: number}> {
+  const count = async (status: string) => (await db
+    .collection("salesOutreachDrafts").where("status", "==", status)
+    .limit(SCAN_LIMIT).get()).docs.map((doc) => doc.data())
+    .filter((draft) => !draft.participantScope &&
+      inScope(principal, String(draft.organizerId))).length;
+  const [pending, rejected] = await Promise.all([
+    count("pending_review"), count("rejected")]);
+  return {pending, rejected};
+}
+
+/**
+ * Today's cap and usage, how many messages wait, what the caller has in
+ * hand, which messages went unreported, and, when nothing can go out, why
+ * and what to do next.
+ */
 export async function outreachStatus(db: FirebaseFirestore.Firestore,
-  principal: SalesPrincipal, now: string): Promise<Record<string, unknown>> {
+  principal: SalesPrincipal, now: string,
+  suppression: OutreachSuppressionCheck = checkOrganizerSuppression,
+): Promise<Record<string, unknown>> {
   const snap = await db.collection(OUTREACH_POLICY.collection)
     .doc(OUTREACH_POLICY.id).get();
   const policy = snap.data()?.outreach as OutreachPolicy | undefined;
@@ -611,13 +777,15 @@ export async function outreachStatus(db: FirebaseFirestore.Firestore,
     (await queue.where("state", "==", state).limit(limit).get()).docs
       .map((doc) => doc.data() as OutreachQueueEntry)
       .filter((entry) => inScope(principal, entry.organizerId));
-  const [ready, handedOut] = await Promise.all([
-    inState("ready", SCAN_LIMIT), inState("leased", 1000)]);
+  const [ready, handedOut, drafts] = await Promise.all([
+    inState("ready", SCAN_LIMIT), inState("leased", 1000),
+    draftCounts(db, principal)]);
   const waiting = ready.length;
   const unreported = handedOut.filter((entry) => unconfirmed(entry, now))
     .sort((a, b) => String(a.lease?.leasedAt)
       .localeCompare(String(b.lease?.leasedAt)));
   const leased = handedOut.length - unreported.length;
+  const inHand = await messagesInHand(db, principal, handedOut, now);
   // Employees decide these, so only they get the list; agents get the count.
   const unconfirmedMessages = {count: unreported.length,
     items: principal.clientId ? [] : await Promise.all(unreported
@@ -651,17 +819,46 @@ export async function outreachStatus(db: FirebaseFirestore.Firestore,
     OUTREACH_TEMPLATES.collection).doc(OUTREACH_TEMPLATES.id).get()).data());
   const templates = library ?
     {revision: library.revision, items: library.templates} : null;
+  const shared = {waiting, leased, inHand, drafts,
+    unconfirmed: unconfirmedMessages, qualification, templates};
   if (!policy) {
-    return {policy: null, quota: null, waiting, leased,
-      unconfirmed: unconfirmedMessages, qualification, templates};
+    return {policy: null, quota: null, ...shared, sendable: 0, blockers: [],
+      next: nextStep("policy_not_set")};
   }
   const today = localDate(new Date(now), policy.timeZone);
   const cap = dailyNewThreadCap(policy, today);
-  const used = (await queue.where("newThreadDate", "==", today).limit(1000)
-    .get()).docs.map((doc) => doc.data() as OutreachQueueEntry)
-    .filter(takesPlace).length;
+  // The Admin callable has no do-not-contact key, so only the assistant door
+  // checks that list here. outreach.next checks it for everyone.
+  const {used, sendable, blockers} = await db.runTransaction(async (tx) => {
+    const counted = await conversationsOn(tx, db, today);
+    const busy = new Set(handedOut.map((entry) => entry.organizerId));
+    const candidates = firstPerHost(ready, busy).slice(0, ASSESS_LIMIT);
+    await assessCandidates(tx, db, principal, candidates, today, now,
+      principal.clientId ? suppression : null);
+    let left = Math.max(0, cap - counted);
+    let free = 0;
+    const reasons = new Map<string, number>();
+    for (const candidate of candidates) {
+      const reason = candidate.held ??
+        (candidate.newThread && left-- <= 0 ? "daily_cap_reached" : null);
+      if (reason) reasons.set(reason, (reasons.get(reason) ?? 0) + 1);
+      else free++;
+    }
+    return {used: counted, sendable: free,
+      blockers: [...reasons].map(([reason, count]): OutreachBlocker =>
+        ({reason, count, remedy: HELD_REMEDIES[reason] ?? ""}))
+        .sort((a, b) => b.count - a.count)};
+  });
   return {policy: {...policy, revision: snap.data()?.revision ?? 0},
     quota: {date: today, timeZone: policy.timeZone, cap, used,
-      left: Math.max(0, cap - used)}, waiting, leased,
-    unconfirmed: unconfirmedMessages, qualification, templates};
+      left: Math.max(0, cap - used)}, ...shared, sendable, blockers,
+    next: sendable ? null : nextStep(
+      inHand.length ? "report_in_hand" :
+        drafts.pending ? "awaiting_approval" :
+          blockers.length ? "waiting_held" :
+            drafts.rejected ? "drafts_rejected" : "nothing_drafted")};
+}
+
+function nextStep(reason: keyof typeof EMPTY_REMEDIES) {
+  return {reason, remedy: EMPTY_REMEDIES[reason]};
 }

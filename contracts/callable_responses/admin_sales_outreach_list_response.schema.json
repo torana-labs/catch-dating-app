@@ -22,7 +22,8 @@
           "status",
           "contentHash",
           "createdAt",
-          "reviewedAt"
+          "reviewedAt",
+          "reviewReason"
         ],
         "properties": {
           "draftId": {
@@ -44,7 +45,8 @@
           "status": {
             "enum": [
               "pending_review",
-              "approved"
+              "approved",
+              "rejected"
             ]
           },
           "contentHash": {
@@ -61,9 +63,171 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "reviewReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
           }
         }
       }
+    },
+    "approvals": {
+      "type": "array",
+      "maxItems": 25,
+      "description": "Only without an organizer: the messages waiting for approval, oldest first, each as it would go out.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "draftId",
+          "organizerId",
+          "organizerName",
+          "contactName",
+          "channel",
+          "recipient",
+          "subject",
+          "text",
+          "sendText",
+          "contentHash",
+          "edited",
+          "purpose",
+          "evidence",
+          "problem",
+          "createdAt"
+        ],
+        "properties": {
+          "draftId": {
+            "$ref": "#/definitions/id"
+          },
+          "organizerId": {
+            "$ref": "#/definitions/id"
+          },
+          "organizerName": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "contactName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300
+          },
+          "channel": {
+            "enum": [
+              "instagram_dm",
+              "email"
+            ]
+          },
+          "recipient": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 160
+          },
+          "subject": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 2500
+          },
+          "sendText": {
+            "type": "string",
+            "maxLength": 2700,
+            "description": "The message as it will be sent, link included."
+          },
+          "contentHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "edited": {
+            "type": "boolean"
+          },
+          "purpose": {
+            "enum": [
+              "first_message",
+              "follow_up"
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "claim",
+                "sources"
+              ],
+              "properties": {
+                "claim": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "sources": {
+                  "type": "array",
+                  "maxItems": 8,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "sourceRef",
+                      "observedAt",
+                      "excerpt"
+                    ],
+                    "properties": {
+                      "sourceRef": {
+                        "type": "string",
+                        "maxLength": 2000
+                      },
+                      "observedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "excerpt": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 4000
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "problem": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500,
+            "description": "Why approving would be refused now: something the draft rests on has changed."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "waiting": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "moreWaiting": {
+      "type": "boolean"
     }
   },
   "definitions": {

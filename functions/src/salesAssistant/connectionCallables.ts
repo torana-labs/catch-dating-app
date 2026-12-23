@@ -24,7 +24,7 @@ import {
   validateAdminUpdateAssistantConnectionCallablePayload,
 } from "../shared/generated/validators/adminUpdateAssistantConnectionInput";
 import {
-  listAssistantConnections, renewAssistantConnection,
+  changeAssistantAccess, listAssistantConnections, renewAssistantConnection,
   revokeAssistantConnection, type AssistantConnectionRow,
 } from "./connections";
 import {
@@ -35,7 +35,7 @@ import {
 // The Admin Owner's side of connecting an MCP client (oauth.ts): read the
 // pending request, then approve it for an assistant account, new or existing,
 // with the access they tick, or deny it. Then list the assistants that have
-// access, and renew or revoke it (connections.ts).
+// access, and renew, change or revoke it (connections.ts).
 
 function rethrow(error: unknown): never {
   if (error instanceof OAuthError) {
@@ -96,7 +96,7 @@ export const adminListAssistantConnections = callable<
     handle: () => listAssistantConnections(deps()).catch(rethrow),
   });
 
-/** Renews an assistant's access for 90 days, or ends it at once. */
+/** Renews an assistant's access, changes what it may do, or ends it. */
 export const adminUpdateAssistantConnection = callable<
   AdminUpdateAssistantConnectionCallablePayload, AdminContext,
   {expiresAt: string | null}>({
@@ -104,9 +104,18 @@ export const adminUpdateAssistantConnection = callable<
     policy: adminRoles(["adminOwner"]),
     input: validateAdminUpdateAssistantConnectionCallablePayload,
     handle: ({data, actor}) => {
-      const {clientId, decision, delegationId} = data;
+      const {clientId, decision, delegationId, access} = data;
       if (decision === "revoke") {
         return revokeAssistantConnection(accountDeps(), actor.uid, {clientId})
+          .catch(rethrow);
+      }
+      if (decision === "change") {
+        if (!access) {
+          throw new HttpsError("invalid-argument",
+            "Choose what this assistant may do.");
+        }
+        return changeAssistantAccess(accountDeps(), actor.uid,
+          {clientId, delegationId: delegationId ?? null, access})
           .catch(rethrow);
       }
       if (!delegationId) {

@@ -12,7 +12,7 @@ export default defineArea({
   frame: "redrawn",
   roles: ["admin", "adminOwner", "salesStaff"],
   navigation: {
-    owner: {order: 50, section: "Work", pinned: true, alsoActive: ["sales-hosts", "sales-deals"]},
+    owner: {order: 50, section: "Work", pinned: true, alsoActive: ["sales-hosts", "sales-deals", "sales-messages"]},
     sales: {order: 10, section: "Sales", pinned: true, label: "Today"},
   },
   routes: [

@@ -54,7 +54,7 @@ function fixture() {
   saveClause: vi.fn(), reviewClause: vi.fn(),
   generate: vi.fn(async () => ({status: "completed" as const,
     result: {draftId: "draft-one", contentHash: hash}})),
-  review: vi.fn(), copy: vi.fn(async () => ({draftId: "draft-one",
+  copy: vi.fn(async () => ({draftId: "draft-one",
     exactContentHash: hash, subject: "Private note", text: "Approved text",
     copiedAt: evaluatedAt, sendAuthority: false, providerConfirmed: false}))} as
     IntelligenceApi;
@@ -224,21 +224,18 @@ for (const changedScope of ["actor", "host"] as const) {
   });
 }
 
-it("requires new factual and tone review for an automatically replaced draft", async () => {
+it("sends a waiting draft to Messages to be approved, and says why one was sent back", async () => {
   const {api, view, client} = fixture();
   const original = await api.draft("draft-one");
   vi.mocked(api.draft).mockResolvedValue({...original, status: "pending_review"});
   view();
   fireEvent.click(await screen.findByRole("button", {name: "Open draft"}));
-  const facts = await screen.findByLabelText("I checked every factual claim against the current source.");
-  fireEvent.click(facts);
-  fireEvent.click(screen.getByLabelText("I approve the tone and understand this is manual copy only."));
-  expect(screen.getByRole("button", {name: "Approve exact draft"})).toHaveProperty("disabled", false);
+  expect((await screen.findByRole("link", {name: "Open it in Messages"})).getAttribute("href")).toBe("/sales/messages/draft-one");
+  expect(screen.queryByRole("button", {name: /Approve exact|Copy approved/u})).toBeNull();
   act(() => client.setQueryData(["sales-intelligence", "employee-one", "org-one", "draft", "draft-one"],
-    {...original, draftId: "draft-two", status: "pending_review",
-      draft: {...original.draft, draftId: "draft-two", contentHash: "b".repeat(64)}}));
-  await waitFor(() => expect(screen.getByRole("button", {name: "Approve exact draft"})).toHaveProperty("disabled", true));
-  expect(api.review).not.toHaveBeenCalled();
+    {...original, status: "rejected", reviewReason: "Name their next event"}));
+  expect(await screen.findByText("Sent back: Name their next event")).toBeTruthy();
+  expect(screen.queryByRole("button", {name: "Copy approved text"})).toBeNull();
 });
 
 it("shares public citations only after an owner's explicit selection", async () => {

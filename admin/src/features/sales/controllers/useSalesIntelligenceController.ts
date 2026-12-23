@@ -199,14 +199,6 @@ export function useSalesIntelligenceController({actorUid, organizerId,
         }
       }});
   }, [api, submit]);
-  const review = useCallback((draftId: string, expectedContentHash: string) => {
-    const frozen = {requestId: crypto.randomUUID(), draftId,
-      expectedContentHash, factualValidity: "verified" as const,
-      tone: "approved" as const, channelReadiness: "manual_copy_only" as const};
-    return submit({label: "Draft review", kind: "mutation",
-      requestId: frozen.requestId,
-      run: () => api.review(frozen), accept: () => {}});
-  }, [api, submit]);
   const copy = useCallback((draftId: string, expectedContentHash: string) => {
     const frozen = {requestId: crypto.randomUUID(), draftId,
       expectedContentHash};
@@ -233,7 +225,7 @@ export function useSalesIntelligenceController({actorUid, organizerId,
     pending: retryTicket, busy, error,
     notice, retry, refresh, assess, savePolicy, confirmedPolicy,
     saveClause, reviewClause, generate,
-    review, copy,
+    copy,
     contactHistory, evidenceHistory, nextContactPage, previousContactPage,
     nextEvidencePage, previousEvidencePage};
 }

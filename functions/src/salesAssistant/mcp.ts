@@ -1,10 +1,7 @@
-import {HttpsError} from "firebase-functions/v2/https";
-import {SALES_ACTION_SCHEMAS, SALES_READ_SCHEMAS} from "../admin/sales/schemas";
-import type {SalesMutationAction, SalesReadAction} from "../admin/sales/types";
 import {liveDelegation} from "./access";
 import {ASSISTANT_ACTIONS, READ_ACTIONS} from "./actions";
-import {DEMO_SCHEMAS} from "./demoSchemas";
-import {DRAFTING_SCHEMAS} from "./draftingSchemas";
+import {actionSchema} from "./actionSchemas";
+import {assistantFailure} from "./failures";
 import {
   assertPayload, chargeBudget, createSalesAssistantAuthorization,
   delegatedPrincipal, GatewayError, type AssistantGatewayDeps,
@@ -25,19 +22,40 @@ import {SALES_OAUTH_DOOR} from "./oauth";
 // the HTTP API runs.
 
 const TOOL_DESCRIPTIONS: Record<string, string> = {
-  "hosts.search": "Search the hosts this delegation covers by name.",
-  "hosts.get": "Read one host's Sales account, contacts and history.",
-  "tasks.list": "List open Sales tasks for a host.",
-  "opportunities.list": "List a host's deals.",
+  "hosts.search": "Find Sales hosts by name, exact Instagram handle " +
+    "(query @handle or a profile link), city or deal stage, a page at a " +
+    "time. Search before you add a host.",
+  "hosts.get": "Read one host: its Sales account, deals, tasks, history, " +
+    "which channels each person has, and its holds, each with what clears " +
+    "it. People's addresses are never included.",
+  "hosts.add": "Add an organizer you found as a private host, by its " +
+    "public name, city, and Instagram handle or website. It is matched " +
+    "against every known host and the do-not-contact list first, so the " +
+    "answer may be exists, or needs_person when it could be several hosts.",
+  "hosts.update": "Update a host's summary or next action. An employee " +
+    "sets everything else.",
+  "contacts.list": "List the people at a host and which channels each has.",
+  "contacts.upsert": "Add a person to a host, or correct their role, " +
+    "without any address. An employee adds and reviews how to reach them.",
+  "leads.list": "List imported leads that wait for missing details, with " +
+    "what each needs.",
+  "leads.complete": "Add the missing city, Instagram handle or website to " +
+    "a waiting lead. It then becomes a host, or joins the one it matches.",
+  "tasks.list": "List Sales tasks across hosts, soonest due first. Use " +
+    "status open and dueBefore for what is due.",
+  "opportunities.list": "List deals across hosts, by stage or owner.",
   "fields.list": "List the private Sales fields this delegation may set.",
   "receipts.get": "Read the receipt of an earlier write by its requestId.",
-  "outreach.status": "Today's new-conversation count against the daily " +
-    "limit, and how many approved messages are waiting.",
-  "activities.log": "Log a call, message or meeting on a host. Log the " +
-    "host's reply as type reply: it closes the follow-ups of messages sent " +
-    "before it and moves the deal into conversation. An assistant that " +
-    "covers the whole outreach queue logs only replies, from hosts it " +
-    "messaged, without an opportunityId.",
+  "outreach.status": "Start here. Today's new conversations against the " +
+    "daily limit, the messages you have in hand with their text, what waits " +
+    "and why it is held, with counts by reason, and what to do next.",
+  "activities.log": "Log what happened with a host. A message you sent " +
+    "outside the queue is type outreach_sent_manual, with channel and " +
+    "attestation sent_elsewhere_by_actor: it moves the deal, opens a " +
+    "follow-up and, if it opened a conversation today, counts toward the " +
+    "daily limit. Log past days with their real occurredAt. A host's reply " +
+    "is type reply, and needs an earlier message on record. Never log a " +
+    "message from the queue; report it with outreach_confirm.",
   "tasks.upsert": "Create or update a Sales task.",
   "opportunities.upsert": "Create or update a deal.",
   "fields.create": "Create a private Sales field.",
@@ -60,6 +78,8 @@ const TOOL_DESCRIPTIONS: Record<string, string> = {
   "drafting.generate": "Ask for a draft built only from a host's approved " +
     "clauses. An employee reviews the exact text before it can be sent.",
   "drafting.job": "Read the draft a drafting_generate request made.",
+  "drafting.drafts": "List drafts and what became of them: waiting for " +
+    "approval, approved, sent, or rejected with the reason.",
   "demos.capability": "Read the demo gate: the evidenceRevision a " +
     "blueprint must carry and the reviewed form templates.",
   "demos.blueprint": "Read one of a host's demo blueprints.",
@@ -93,25 +113,22 @@ export function toolsFor(allowedActions: readonly string[]): McpTool[] {
   return ASSISTANT_ACTIONS.filter((action) => allowedActions.includes(action))
     .map((action) => {
       const read = isRead(action);
-      const inputSchema = DRAFTING_SCHEMAS[action] ??
-    DEMO_SCHEMAS[action] ?? (read ?
-        SALES_READ_SCHEMAS[action as SalesReadAction] :
-        SALES_ACTION_SCHEMAS[action as SalesMutationAction]);
       return {
         name: toolName(action),
         title: action,
         description: `${TOOL_DESCRIPTIONS[action] ?? action}${read ? "" :
           WRITE_NOTE}`,
-        inputSchema: inputSchema ?? {type: "object"},
+        inputSchema: actionSchema(action),
         annotations: {readOnlyHint: read, destructiveHint: false,
           idempotentHint: !read, openWorldHint: false},
       };
     });
 }
 
+/** A refusal the assistant can parse: what happened, and what to do. */
 function message(error: unknown): string {
-  return error instanceof GatewayError || error instanceof HttpsError ?
-    error.message : "The Sales service is unavailable. Try again.";
+  const {code, message: text, remedy} = assistantFailure(error);
+  return JSON.stringify({code, message: text, remedy});
 }
 
 export type McpDeps = AssistantGatewayDeps & {allowedHosts?: readonly string[]};
@@ -125,8 +142,14 @@ export function salesMcpDoor(deps: McpDeps): McpDoor {
     instructions: "Sales tools for one assistant account. You act under " +
       "a delegation the Owner issued: only its actions and hosts are " +
       "available, and every write is recorded under your account. " +
-      "Outreach: call outreach_next, send each message exactly as " +
-      "written to its recipient, then call outreach_confirm.",
+      "Before sending: find a host with hosts_search, or add one with " +
+      "hosts_add; read its holds with hosts_get; propose evidence, add " +
+      "people, then draft from approved clauses. A person reviews and " +
+      "approves every message in Admin. Sending: call outreach_status, " +
+      "then outreach_next, send each message exactly as written to its " +
+      "recipient, then call outreach_confirm, and log replies with " +
+      "activities_log. A refusal is JSON with a code, a message and a " +
+      "remedy.",
     describeError: message,
     open: (grant, current) => salesSession(deps, grant, current),
   };
