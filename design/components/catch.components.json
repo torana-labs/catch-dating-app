@@ -25,6 +25,7 @@
         "choices",
         "optionCards",
         "stepper",
+        "slider",
         "inputActions",
         "add",
         "select"
@@ -74,6 +75,7 @@
         "horizontal",
         "rows",
         "loadingRows",
+        "controls",
         "containedRows",
         "containedLoadingRows",
         "dependentFieldRows",

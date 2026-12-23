@@ -18,7 +18,7 @@
   "absorbs": [
     "CatchNavigationViewport"
   ],
-  "summary": "One local viewport owner with named size-class, explicit-width, sliver geometry and bounded-scene recipes.",
+  "summary": "One local viewport owner with named size-class, explicit-width, sliver geometry, readable sliver lane and bounded-scene recipes.",
   "dart": {
     "symbol": "CatchViewport",
     "file": "packages/catch_ui/lib/src/patterns/catch_viewport.dart",
@@ -27,6 +27,7 @@
       "CatchViewport.atWidth",
       "CatchViewport.sliver",
       "CatchViewport.scene",
+      "CatchViewport.sliverLane",
       "CatchViewport.box"
     ]
   },
@@ -106,8 +107,17 @@
         "type": "widget",
         "required": true,
         "dartType": "Widget",
-        "notes": "The page body inside the app frame: CatchAppShell's child in Flutter, children in React.",
+        "notes": "Required sliver content for sliverLane; stays direct below the width cap.",
         "tsType": "ReactNode"
+      },
+      {
+        "name": "maxExtent",
+        "type": "number",
+        "required": false,
+        "dartType": "double",
+        "default": "CatchLayout.screenPageMaxExtent",
+        "notes": "Positive local cross-axis width cap for sliverLane; wide lanes are centered without gutters.",
+        "tsType": "number"
       },
       {
         "name": "register",
@@ -220,7 +230,8 @@
       "atWidth selects below versus at-or-above a caller-owned threshold; feature ComponentBreakpoints stay in the app.",
       "sliver supplies its cross-axis extent and size class without reading global window metrics.",
       "scene caps width, takes bounded local height and preserves inherited media padding; only unbounded axes fall back to MediaQuery size.",
-      "Master/detail viewport owns two-pane composition, index width and a divider. This viewport instead measures local geometry for caller-owned content; it owns no product selection or navigation."
+      "Master/detail viewport owns two-pane composition, index width and a divider. This viewport instead measures local geometry for caller-owned content; it owns no product selection or navigation.",
+      "sliverLane applies the same local-width ownership to sliver content: direct at or below maxExtent, centered with equal flexible sides above it. The compact and width-capped states retain their existing meaning; page-body padding and scroll ownership remain with PageBody and its screen owner."
     ]
   },
   "governance": {

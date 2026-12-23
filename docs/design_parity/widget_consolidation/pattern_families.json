@@ -3690,8 +3690,8 @@
     },
     {
       "id": "local-viewport-sliver-lane",
-      "title": "A readable sliver width is viewport geometry",
-      "intent": "Readable sliver width is local viewport geometry, not a second page body. PageBody owns gutters. The named lane recipe was retired on 2026-12-23 because no screen used it.",
+      "title": "Readable sliver lanes share the viewport owner",
+      "intent": "Readable sliver width is local viewport geometry, not a second page body. CatchViewport.sliverLane shares the sliver measurement path, passes compact content directly and retains the same equal flexible sides plus constrained center on wide layouts. PageBody still owns gutters; Host Sends retains its existing width token.",
       "priority": "P1",
       "status": "approved",
       "targetContract": "catch.viewport",
@@ -3709,9 +3709,10 @@
         },
         {
           "symbol": "CatchSliverContentWidth",
-          "disposition": "discard",
+          "disposition": "unify",
+          "target": "CatchViewport",
           "preview": "not-applicable",
-          "rationale": "Its replacement, CatchViewport.sliverLane, was retired on 2026-12-23 because no screen used it. PageBody owns page width and gutters."
+          "rationale": "Readable sliver width is local viewport geometry, not a second page body. CatchViewport.sliverLane shares the sliver measurement path, passes compact content directly and retains the same equal flexible sides plus constrained center on wide layouts. PageBody still owns gutters; Host Sends retains its existing width token."
         }
       ]
     },

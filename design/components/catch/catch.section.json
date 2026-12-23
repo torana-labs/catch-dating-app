@@ -136,6 +136,15 @@
         "layouts",
         "navigable"
       ],
+      "CatchSection.controls": [
+        "sortLabel",
+        "onSort",
+        "filtersLabel",
+        "onFilters",
+        "activeFilters",
+        "clearLabel",
+        "onClear"
+      ],
       "CatchSection.containedRows": [
         "title",
         "count",
@@ -846,6 +855,7 @@
       "CatchSection.horizontal",
       "CatchSection.rows",
       "CatchSection.loadingRows",
+      "CatchSection.controls",
       "CatchSection.containedRows",
       "CatchSection.containedLoadingRows",
       "CatchSection.sliverRows",
