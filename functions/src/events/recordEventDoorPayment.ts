@@ -95,7 +95,9 @@ export function eventDoorPaymentSpec(
             ...((attendee.revenueAmountMinor ?? null) !== null ? {} : {
               revenueAmountMinor: payment.amountMinor,
               revenueCurrency: payment.currency,
-              revenueSource: "hostAttested",
+              // No source means the organizer attested it; installed Host
+              // apps cannot read a row whose source is "hostAttested".
+              revenueSource: null,
               revenueAllocation: "perAttendee",
               revenueOrderReference: null, revenueOrderAmountMinor: null}),
             updatedAt: now,
