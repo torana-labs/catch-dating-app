@@ -69,7 +69,7 @@ import {
   "../shared/organizerCommunicationPreferences";
 import {grantFromReceipt, nextContactPermission,
   readContactPermissionState, writeContactPermissionState} from
-  "../messaging/contactPermissions";
+  "../domain/profiles/contactPermissions";
 import {
   contactPermissionReceiptRef,
   type ContactGrant,

@@ -5,12 +5,8 @@ import type {
 } from "../shared/generated/firestoreAdminTypes";
 import {organizerFollowerWhatsappRoute} from
   "../platform/delivery/communicationRoutes";
-import {
-  contactPermissionStatus,
-  type ContactGrant,
-  type ContactPermission,
-  type ContactPermissionReceipt,
-} from "../shared/contactPermissions";
+import {type ContactPermission, contactPermissionStatus} from
+  "../shared/contactPermissions";
 
 /**
  * Follower updates on WhatsApp (route organizerFollowerWhatsapp).
@@ -44,24 +40,6 @@ export const organizerFollowerUpdateTemplateSpec = {
   exampleUpdateText:
     "Sunday 7am run from Cubbon Park is open. Book on our page.",
 } as const;
-
-/** Reviewed consent copy for the follow-by-phone WhatsApp tick. */
-export const followerWhatsappTermsVersion = "follower-whatsapp-v1";
-const followerWhatsappConsentCopy = {
-  [followerWhatsappTermsVersion]:
-    "Send me this organiser\u2019s updates on WhatsApp. Reply STOP to stop.",
-} as const;
-
-
-/** Returns the reviewed follower consent copy hash, or null when unknown. */
-export function followerWhatsappConsentCopyHash(
-  termsVersion: string,
-): string | null {
-  const copy = followerWhatsappConsentCopy[
-    termsVersion as keyof typeof followerWhatsappConsentCopy];
-  return copy ? sha256(`${termsVersion}|whatsapp|followerUpdates|${copy}`) :
-    null;
-}
 
 /**
  * The purpose gate, over the follower's contact permission for this
@@ -148,62 +126,6 @@ export function followerUpdateTemplateReady(params: {
  */
 export function followerUpdateTemplateText(text: string): string {
   return text.replace(/[\r\n\t]+/gu, " ").replace(/ {2,}/gu, " ").trim();
-}
-
-/** Builds the immutable grant receipt for an explicit follow-by-phone tick. */
-export function followByPhonePermissionReceipt(params: {
-  organizerId: string;
-  uid: string;
-  endpointE164: string;
-  requestId: string;
-  supersedesReceiptId: string | null;
-  now: FirebaseFirestore.Timestamp;
-}): {id: string; document: ContactPermissionReceipt} {
-  const consentCopyHash = followerWhatsappConsentCopyHash(
-    followerWhatsappTermsVersion)!;
-  const id = `ocpr_${sha256([params.organizerId, params.uid, "whatsapp",
-    "optedIn", "organizerFollowByPhone", followerWhatsappPurpose,
-    params.endpointE164, params.requestId].join("|")).slice(0, 48)}`;
-  return {id, document: {
-    senderKind: "organizer",
-    senderId: params.organizerId,
-    uid: params.uid,
-    channel: "whatsapp",
-    purpose: followerWhatsappPurpose,
-    endpointE164: params.endpointE164,
-    decision: "optedIn",
-    evidenceStatus: "complete",
-    termsVersion: followerWhatsappTermsVersion,
-    consentCopyHash,
-    source: "organizerFollowByPhone",
-    sourceEventId: null,
-    sourceFormId: null,
-    sourceResponseId: null,
-    sourceProviderEventId: null,
-    actorClass: "participant",
-    actorUid: params.uid,
-    identityStrength: "phoneVerified",
-    grantedAt: params.now,
-    revokedAt: null,
-    supersedesReceiptId: params.supersedesReceiptId,
-    createdAt: params.now,
-  }};
-}
-
-/** The followerUpdates grant that references a grant receipt. */
-export function followerWhatsappGrant(params: {
-  receiptId: string;
-  endpointE164: string;
-  now: FirebaseFirestore.Timestamp;
-}): ContactGrant {
-  return {
-    status: "optedIn",
-    endpointE164: params.endpointE164,
-    receiptId: params.receiptId,
-    termsVersion: followerWhatsappTermsVersion,
-    source: "organizerFollowByPhone",
-    updatedAt: params.now,
-  };
 }
 
 export function sha256(value: string): string {

@@ -21,14 +21,13 @@ import {
   classifyMetaError,
   isWhatsappStopCommand,
   nextCampaignRecipientStatus,
-  organizerContactChannelStateId,
   verifyMetaWebhookSignature,
 } from "./organizerCampaignModel";
 import {hashEndpoint} from "../platform/delivery/endpointHash";
 import {equalSecret} from "../platform/delivery/webhookSignature";
 import {grantFromReceipt, nextContactPermission,
   readContactPermissionState, writeContactPermissionState} from
-  "../messaging/contactPermissions";
+  "../domain/profiles/contactPermissions";
 import {contactPermissionReceiptRef, organizerWhatsappKeys} from
   "../shared/contactPermissions";
 import {metaWhatsappAppSecret} from "./organizerMessagingSetup";
@@ -36,6 +35,8 @@ import {persistInboundWhatsappMessage} from "./organizerWhatsappThreads";
 import {prepareWhatsappStop} from "../shared/organizerWhatsappStops";
 import {routeProgramWhatsappInbound} from
   "../programs/programWhatsapp/inbound";
+import {organizerContactChannelStateId} from
+  "../domain/audience/contactChannelState";
 
 export const metaWhatsappWebhookVerifyToken = defineSecret(
   "META_WHATSAPP_WEBHOOK_VERIFY_TOKEN"

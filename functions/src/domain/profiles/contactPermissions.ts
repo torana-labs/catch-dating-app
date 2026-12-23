@@ -1,5 +1,5 @@
 import type {GuestMessagingPermissionDocument} from
-  "../shared/generated/firestoreAdminTypes";
+  "../../shared/generated/firestoreAdminTypes";
 import {
   contactPermissionReceiptRef,
   contactPermissionRef,
@@ -11,9 +11,9 @@ import {
   type ContactPermission,
   type ContactPermissionReceipt,
   type ContactSender,
-} from "../shared/contactPermissions";
+} from "../../shared/contactPermissions";
 import {organizerCommunicationPreferenceId} from
-  "../shared/organizerCommunicationPreferences";
+  "../../shared/organizerCommunicationPreferences";
 import {catchPermissionViewId, guestMessagingPermissionsCollection,
   guestPermissionSummary} from "./guestMessagingPermissionStore";
 

@@ -43,16 +43,12 @@ import {
   organizerContactOriginId,
 } from "../shared/organizerContactOrigins";
 
-import {formAdmissionContactId} from "./organizerFormAdmissionIdentity";
 import {organizerContactProjectedFields} from "./organizerContactFields";
 import {validateHostMembershipDocument} from
   "../shared/generated/validators/hostMembershipDocument";
 import {membershipIsEntitled} from "../hostMemberships/entitlement";
-import {readEventContactPermission} from "../shared/eventContactPermissions";
-import {enqueueEventContactPermissionWork} from
-  "../eventSuccess/operations/eventContactPermissionWork";
-import {enqueueApprovalForChoices} from
-  "../events/approvalNotifications/work";
+import {type EventContactPermission, readEventContactPermission} from
+  "../shared/eventContactPermissions";
 import {hostMembershipId} from "../hostMemberships/ids";
 import {
   isStaleSourceEvent,
@@ -67,7 +63,31 @@ export interface AudienceProjectionDeps {
   identitySecret: () => string;
 }
 
-const defaultDeps: AudienceProjectionDeps = {
+export interface AttendeeProjectionDeps extends AudienceProjectionDeps {
+  /** The contact a reviewed form admission names; forms owns that lookup. */
+  admissionContactId: (params: {
+    db: FirebaseFirestore.Firestore;
+    attendeeId: string;
+    attendee: EventAttendeeDocument;
+  }) => Promise<string | null>;
+}
+
+/** What an event-day consent change starts in later contexts. */
+export interface EventContactPermissionSteps {
+  /** Live: wakes the guest work the changed grants cover. */
+  enqueueLiveWork: (db: FirebaseFirestore.Firestore, change: {
+    triggerEventId: string;
+    eventId: string;
+    occurredAt: number;
+    before: {value: EventContactPermission; generation: unknown} | null;
+    after: {value: EventContactPermission; generation: unknown} | null;
+  }) => Promise<unknown>;
+  /** Messaging: queues the approval notification the choices allow. */
+  enqueueApproval: (db: FirebaseFirestore.Firestore, uid: string,
+    eventId: string) => Promise<void>;
+}
+
+export const audienceProjectionDefaultDeps: AudienceProjectionDeps = {
   firestore: () => admin.firestore(),
   timestamp: () => admin.firestore.Timestamp.now(),
   identitySecret: () => organizerContactIdentityKey.value(),
@@ -78,8 +98,8 @@ export async function projectEventAttendeeToOrganizerAudience(
   attendeeId: string,
   before: EventAttendeeDocument | undefined,
   after: EventAttendeeDocument | undefined,
-  projectionEventId?: string,
-  deps: AudienceProjectionDeps = defaultDeps,
+  projectionEventId: string | undefined,
+  deps: AttendeeProjectionDeps,
   attempt = 0
 ): Promise<void> {
   if (!before && !after) return;
@@ -141,7 +161,7 @@ export async function projectEventAttendeeToOrganizerAudience(
     .collection("organizerContactIdentityClaims")
     .doc(organizerIdentityClaimId(item.identityHash)));
   const admissionContactId = existingEdge ? null :
-    await formAdmissionContactId({db, attendeeId, attendee: after});
+    await deps.admissionContactId({db, attendeeId, attendee: after});
   const fallbackContactId = existingEdge?.contactId ?? admissionContactId ??
     organizerContactId(after.organizerId, attendeeId);
   const proposedCandidateIds = new Set<string>();
@@ -354,7 +374,7 @@ export async function projectEventAttendeeToOrganizerAudience(
 export async function rebuildOrganizerContact(
   contactId: string,
   summaryEventId: string,
-  deps: AudienceProjectionDeps = defaultDeps
+  deps: AudienceProjectionDeps = audienceProjectionDefaultDeps
 ): Promise<void> {
   const db = deps.firestore();
   const contactRef = db.collection("organizerContacts").doc(contactId);
@@ -521,7 +541,7 @@ export async function applyOrganizerCommunicationStatuses(params: {
   organizerId: string;
   uid: string;
   eventVersion?: SourceVersion;
-}, deps: AudienceProjectionDeps = defaultDeps): Promise<string[]> {
+}, deps: AudienceProjectionDeps = audienceProjectionDefaultDeps): Promise<string[]> {
   const {organizerId, uid, eventVersion} = params;
   const db = deps.firestore();
   const sender = {kind: "organizer" as const, organizerId};
@@ -569,7 +589,7 @@ export async function projectContactPermission(
   after: ContactPermission | undefined,
   eventVersion?: SourceVersion,
   projectionEventId?: string,
-  deps: AudienceProjectionDeps = defaultDeps
+  deps: AudienceProjectionDeps = audienceProjectionDefaultDeps
 ): Promise<void> {
   const permission = after ?? before;
   if (!permission || permission.senderKind !== "organizer" ||
@@ -596,7 +616,7 @@ export async function applyOrganizerAudienceSummaryDelta(
   eventId: string,
   before: OrganizerContactTraitDocument | undefined,
   after: OrganizerContactTraitDocument | undefined,
-  deps: AudienceProjectionDeps = defaultDeps
+  deps: AudienceProjectionDeps = audienceProjectionDefaultDeps
 ): Promise<void> {
   const organizerId = after?.organizerId ?? before?.organizerId;
   if (!organizerId) return;
@@ -638,7 +658,7 @@ export async function applyOrganizerAudienceSummaryDelta(
 export async function rebuildOrganizerAudienceSummary(
   organizerId: string,
   sourceCoverage: OrganizerAudienceSummaryDocument["sourceCoverage"],
-  deps: Pick<AudienceProjectionDeps, "firestore" | "timestamp"> = defaultDeps
+  deps: Pick<AudienceProjectionDeps, "firestore" | "timestamp"> = audienceProjectionDefaultDeps
 ): Promise<OrganizerAudienceSummaryDocument> {
   const db = deps.firestore();
   const traits = db.collection("organizerContactTraits")
@@ -784,84 +804,13 @@ function deterministicAttendeeReceiptId(
     `${attendee.status}:${attendee.linkedUid ?? "unlinked"}`;
 }
 
-// Retried: many roster rows for one organizer written together (a roster
-// import, a copy-forward) contend on the organizer's audience documents, and
-// an aborted transaction would otherwise drop that row's contact edge. Each
-// run is idempotent: receipts are keyed by the event id and a stale write is
-// ignored by sourceUpdatedAt.
-//
-// Accepted payload trust (#2472): the contact's name and phone come from the
-// attendee `after` rather than a re-read, but the projecting transaction
-// re-reads the edge and refuses any `after` older than its sourceUpdatedAt,
-// and a removal re-reads the attendee. So an older delivery that lands after
-// a newer one writes nothing, and one that lands first is overwritten by the
-// newer one when it runs; the same fence as the shared sourceVersion guard,
-// keyed on the attendee's own updatedAt.
-export const onEventAttendeeAudienceProjected = onDocumentWritten(
-  {
-    document: "eventAttendees/{attendeeId}",
-    secrets: [organizerContactIdentityKey],
-    retry: true,
-  },
-  async (event) => {
-    const before = event.data?.before.data() as
-      EventAttendeeDocument | undefined;
-    const after = event.data?.after.data() as
-      EventAttendeeDocument | undefined;
-    await projectEventAttendeeToOrganizerAudience(
-      event.params.attendeeId,
-      before,
-      after,
-      event.id
-    );
-  }
-);
-
-// Retried: the status is re-read from the contact permission in each
-// contact's transaction, stale events write nothing, and rebuild receipts
-// are keyed by the event id, so a rerun is idempotent. It replaced
-// onOrganizerCommunicationPreferenceAudienceProjected (issue #2460): a new
-// name, so the deploy deletes the old trigger and creates this one rather
-// than patching a live trigger's document filter.
-//
-// Event documents (event_{eventId}, issue #2494) never reach an audience.
-// Their channel grants wake live work and their approval-notification
-// choices enqueue approval notifications, which onAssistancePermissionChanged
-// and onEventApprovalNotificationPreference did before; both are idempotent
-// per trigger event, so a retry is safe.
-export const onContactPermissionAudienceProjected =
-  onDocumentWritten(
-    {document: "users/{uid}/contactPermissions/{senderKey}", retry: true,
-      timeoutSeconds: 120},
-    async (event) => {
-      const senderKey = event.params.senderKey;
-      if (senderKey.startsWith("event_")) {
-        await dispatchEventContactPermission(event.params.uid,
-          senderKey.slice("event_".length), event.id, Date.parse(event.time),
-          event.data?.before, event.data?.after);
-        return;
-      }
-      const before = event.data?.before.data() as
-        ContactPermission | undefined;
-      const after = event.data?.after.data() as
-        ContactPermission | undefined;
-      await projectContactPermission(
-        event.params.uid,
-        event.params.senderKey,
-        before,
-        after,
-        sourceVersionOf(event.data?.after),
-        event.id
-      );
-    }
-  );
-
 type PermissionSnapshot = FirebaseFirestore.DocumentSnapshot | undefined;
 
 /** Live work and approval notifications for one event document write. */
 export async function dispatchEventContactPermission(uid: string,
   eventId: string, triggerEventId: string, occurredAt: number,
   beforeSnap: PermissionSnapshot, afterSnap: PermissionSnapshot,
+  steps: EventContactPermissionSteps,
   db: FirebaseFirestore.Firestore = admin.firestore()): Promise<void> {
   const side = (snap: PermissionSnapshot) => {
     if (!snap?.exists) return null;
@@ -876,14 +825,14 @@ export async function dispatchEventContactPermission(uid: string,
   };
   const before = side(beforeSnap);
   const after = side(afterSnap);
-  await enqueueEventContactPermissionWork(db,
+  await steps.enqueueLiveWork(db,
     {triggerEventId, eventId, occurredAt, before, after});
   const choices = (value: typeof after) => JSON.stringify([
     value?.value.grants["phone:bookingUpdates"] ?? null,
     value?.value.grants["email:bookingUpdates"] ?? null]);
   if (after?.value.grants["phone:bookingUpdates"] &&
       choices(before) !== choices(after)) {
-    await enqueueApprovalForChoices(db, uid, eventId);
+    await steps.enqueueApproval(db, uid, eventId);
   }
 }
 
@@ -901,7 +850,7 @@ export function contactMembershipProjection(raw: unknown, organizerId: string,
 /** Rebuilds every contact linked to a member after their membership moves. */
 export async function projectHostMembershipToContacts(params: {
   organizerId: string; uid: string; projectionEventId: string;
-}, deps: AudienceProjectionDeps = defaultDeps): Promise<number> {
+}, deps: AudienceProjectionDeps = audienceProjectionDefaultDeps): Promise<number> {
   const db = deps.firestore();
   const contacts = await db.collection("organizerContacts")
     .where("organizerId", "==", params.organizerId)
@@ -945,3 +894,28 @@ export const onHostMembershipAudienceProjected = onDocumentWritten(
       projectionEventId: `hostMembership:${event.id}`});
   }
 );
+
+/**
+ * One contact-permission document write: an event document starts live work
+ * and approval notifications, any other sender's updates its contacts.
+ */
+export async function projectContactPermissionWrite(params: {
+  uid: string;
+  senderKey: string;
+  triggerEventId: string;
+  occurredAt: number;
+  before: FirebaseFirestore.DocumentSnapshot | undefined;
+  after: FirebaseFirestore.DocumentSnapshot | undefined;
+}, steps: EventContactPermissionSteps): Promise<void> {
+  const {uid, senderKey, triggerEventId, before, after} = params;
+  if (senderKey.startsWith("event_")) {
+    await dispatchEventContactPermission(uid,
+      senderKey.slice("event_".length), triggerEventId, params.occurredAt,
+      before, after, steps);
+    return;
+  }
+  await projectContactPermission(uid, senderKey,
+    before?.data() as ContactPermission | undefined,
+    after?.data() as ContactPermission | undefined,
+    sourceVersionOf(after), triggerEventId);
+}

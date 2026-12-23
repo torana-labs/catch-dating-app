@@ -29,9 +29,10 @@ export {
   resolveEventInviteLanding,
 } from "./inviteLinks";
 export {onOrganizerContactEventEdgeInviteAttributed} from
-  "./eventInviteAttributionProjection";
+  "./wiring/inviteAttribution";
 export {decideEventJoinRequest} from "./decideEventJoinRequest";
-export {markEventAttendance} from "./markEventAttendance";
+export {markEventAttendance, selfCheckInAttendance} from
+  "./wiring/attendance";
 export {
   importEventAttendees,
   markEventAttendeeAttendance,
@@ -49,7 +50,6 @@ export {
   createEventRosterHandoff,
   ingestEventRosterWebhook,
 } from "./eventRosterHandoffs";
-export {selfCheckInAttendance} from "./selfCheckInAttendance";
 export {createEventVenueSession} from "./venueSessions";
 export {
   createEvent,

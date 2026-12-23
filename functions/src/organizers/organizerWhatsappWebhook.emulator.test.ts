@@ -12,7 +12,8 @@ import type {OrganizerMessagingWebhookEventDocument} from
   "../shared/generated/firestoreAdminTypes";
 import {organizerCommunicationPreferenceId} from
   "../shared/organizerCommunicationPreferences";
-import {organizerContactChannelStateId} from "./organizerCampaignModel";
+import {organizerContactChannelStateId} from
+  "../domain/audience/contactChannelState";
 import {hashEndpoint} from "../platform/delivery/endpointHash";
 import {validateOrganizerMessagingWebhookEventDocument} from
   "../shared/generated/validators/organizerMessagingWebhookEventDocument";

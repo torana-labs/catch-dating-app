@@ -1,4 +1,4 @@
-import {CallableRequest, onCall, HttpsError} from
+import {CallableRequest, HttpsError} from
   "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {loadVerifiedRosterPhone, participationAfterPatch,
@@ -15,7 +15,6 @@ import {
 } from "../shared/generated/validators/markEventAttendanceInput";
 import {validateCallableWithAjv} from "../shared/validation";
 import {checkRateLimit} from "../shared/rateLimit";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {
   eventParticipationId,
   eventParticipationPatch,
@@ -25,10 +24,6 @@ import {
   eventSuccessGuestCueAllowed,
   eventSuccessPrimitivesFor,
 } from "../domain/formats/formatPrimitives";
-import {buildAttendanceSignalFact} from "../marketplace/signalBuilders";
-import {
-  recordParticipantSignalFactsBestEffort,
-} from "../marketplace/participantSignals";
 import {
   incrementInviteLinkCounterBestEffort,
 } from "./inviteLinks";
@@ -44,15 +39,27 @@ import {
   sendFcmNotification,
 } from "../shared/notifications";
 import {readConsumerPushToken} from "../shared/consumerPushToken";
-import {deferCompanionReadyCue} from "../eventSuccess/deferredGuestCues";
 import {updateEventBookingCounters} from "../domain/events/eventDocumentWrites";
 
-interface MarkEventAttendanceDeps {
+export interface MarkEventAttendanceDeps {
   firestore: () => FirebaseFirestore.Firestore;
   now: () => Date;
   increment: (value: number) => FirebaseFirestore.FieldValue;
   checkRateLimit: typeof checkRateLimit;
-  recordSignalFacts: typeof recordParticipantSignalFactsBestEffort;
+  /** Reports the check-in to insights, which owns the signal facts. */
+  recordAttendanceSignal: (db: FirebaseFirestore.Firestore, attendance: {
+    eventId: string;
+    organizerId: string;
+    uid: string;
+    attended: boolean;
+    sourceId: string;
+  }) => Promise<void>;
+  /** Holds the companion cue for a guest whose phone is away; live owns it. */
+  deferCompanionReadyCue: (db: FirebaseFirestore.Firestore, params: {
+    eventId: string;
+    organizerId: string;
+    uid: string;
+  }) => Promise<void>;
   sendNotification: typeof sendFcmNotification;
 }
 
@@ -64,12 +71,12 @@ interface EventSuccessPlanLike {
 const CONTEXTUAL_OPENERS_MODULE_ID = "contextual_openers";
 const DECOMPOSED_FEEDBACK_MODULE_ID = "decomposed_feedback";
 
-const defaultDeps: MarkEventAttendanceDeps = {
+export const markEventAttendancePlatformDeps: Omit<MarkEventAttendanceDeps,
+  "recordAttendanceSignal" | "deferCompanionReadyCue"> = {
   firestore: () => admin.firestore(),
   now: () => new Date(),
   increment: (value) => admin.firestore.FieldValue.increment(value),
   checkRateLimit,
-  recordSignalFacts: recordParticipantSignalFactsBestEffort,
   sendNotification: sendFcmNotification,
 };
 
@@ -87,7 +94,7 @@ const defaultDeps: MarkEventAttendanceDeps = {
  */
 export async function markEventAttendanceHandler(
   request: CallableRequest<unknown>,
-  deps: MarkEventAttendanceDeps = defaultDeps
+  deps: MarkEventAttendanceDeps
 ): Promise<{userId: string; attended: boolean}> {
   const uid = requireAuth(request);
   const {eventId, userId} =
@@ -191,15 +198,13 @@ export async function markEventAttendanceHandler(
     field: "checkedInCount",
     delta: attended ? 1 : -1,
   });
-  await deps.recordSignalFacts(db, [
-    buildAttendanceSignalFact({
-      eventId,
-      organizerId: event.organizerId,
-      uid: userId,
-      attended,
-      sourceId: `host_attendance_${eventId}_${userId}_${attended}`,
-    }),
-  ]);
+  await deps.recordAttendanceSignal(db, {
+    eventId,
+    organizerId: event.organizerId,
+    uid: userId,
+    attended,
+    sourceId: `host_attendance_${eventId}_${userId}_${attended}`,
+  });
 
   if (attended) {
     await notifyCompanionReadyBestEffort({
@@ -213,10 +218,6 @@ export async function markEventAttendanceHandler(
 
   return {userId, attended};
 }
-
-export const markEventAttendance = onCall(appCheckCallableOptions, async (
-  request
-) => markEventAttendanceHandler(request));
 
 /**
  * Sends a best-effort background companion deep link after host check-in.
@@ -251,7 +252,7 @@ async function notifyCompanionReadyBestEffort(params: {
         !companionPushRespectsPhoneAvailability(params.event, now)) {
       // Phones are away while the activity runs: hold the push for the
       // next planned stop or the finish instead of dropping it.
-      await deferCompanionReadyCue(params.db, {
+      await params.deps.deferCompanionReadyCue(params.db, {
         eventId: params.eventId,
         organizerId: params.event.organizerId,
         uid: params.userId,

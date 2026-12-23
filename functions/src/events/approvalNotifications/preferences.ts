@@ -25,7 +25,7 @@ import {loadIdentity, readApplication, type LoadIdentity} from "./source";
 import {preferenceId, terms} from "./model";
 import {bookingUpdatesFromPreference} from "./contactGrants";
 import {EventContactPermissionWriter} from
-  "../../messaging/eventContactPermissions";
+  "../../domain/profiles/eventContactPermissions";
 export const preferences = "eventApprovalNotificationPreferences";
 export const receipts = "eventApprovalNotificationReceipts";
 export const settings = "eventApprovalNotificationSettings";

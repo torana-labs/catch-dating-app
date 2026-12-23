@@ -1,5 +1,5 @@
 export {whatsappPermissionSummary as guestPermissionSummary} from
-  "../shared/contactPermissions";
+  "../../shared/contactPermissions";
 
 /**
  * The guest-readable copy of each WhatsApp permission row on the guest's

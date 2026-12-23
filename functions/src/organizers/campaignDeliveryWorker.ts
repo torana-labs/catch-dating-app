@@ -45,15 +45,14 @@ import {
   readContactPermission,
   type ContactPermission,
 } from "../shared/contactPermissions";
-import {
-  classifyMetaError,
-  hashCanonical,
-  organizerCampaignFrequencyCapMillis,
-  organizerContactChannelStateId,
-} from "./organizerCampaignModel";
+import {classifyMetaError, organizerCampaignFrequencyCapMillis} from
+  "./organizerCampaignModel";
 import {hashEndpoint} from "../platform/delivery/endpointHash";
 import {campaignVariables} from "./organizerCampaigns";
 import {followerRecipientSuppression} from "./organizerFollowerWhatsappLeg";
+import {organizerContactChannelStateId} from
+  "../domain/audience/contactChannelState";
+import {hashCanonical} from "../platform/canonicalHash";
 
 type CampaignRouteId = ProviderBinding["routeId"];
 

@@ -9,6 +9,7 @@ import {
   isReferralCredit,
   projectEventInviteAttributionEvent,
 } from "./eventInviteAttributionProjection";
+import {attributionProjectionDeps} from "./wiring/inviteAttribution";
 
 test("registration and check-in transitions credit and reverse once", () => {
   assert.deepEqual(attributionTransitions(undefined, edge({
@@ -49,9 +50,9 @@ test("registration events in any order end at the edge's latest state " +
     // The edge is registered, then cancelled; both writes have landed.
     fake.put("organizerContactEventEdges/edge-1", stored(cancelledEdge));
     const created = () => projectEventInviteAttributionEvent("edge-1",
-      undefined, undefined, deps);
+      undefined, undefined, {...attributionProjectionDeps, ...deps});
     const cancelled = () => projectEventInviteAttributionEvent("edge-1",
-      registeredEdge, undefined, deps);
+      registeredEdge, undefined, {...attributionProjectionDeps, ...deps});
     if (order === "inOrder") {
       // The creation's event ran while the edge was still registered.
       fake.put("organizerContactEventEdges/edge-1", stored(registeredEdge));

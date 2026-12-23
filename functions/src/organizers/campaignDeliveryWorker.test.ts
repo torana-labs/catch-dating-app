@@ -23,10 +23,7 @@ import {whatsappEndpointHash} from
   "../eventSuccess/operations/whatsappReplyProtocol";
 import {MetaProviderError} from
   "../platform/delivery/organizerWhatsappProvider";
-import {
-  hashCanonical,
-  organizerContactChannelStateId,
-} from "./organizerCampaignModel";
+import {hashCanonical} from "../platform/canonicalHash";
 import {hashEndpoint} from "../platform/delivery/endpointHash";
 import {
   contactPermissionDocument,
@@ -34,6 +31,8 @@ import {
   optedInGrant,
   optedOutGrant,
 } from "../shared/testing/contactPermissionFixtures";
+import {organizerContactChannelStateId} from
+  "../domain/audience/contactChannelState";
 
 const NOW_MS = 1_800_000_000_000;
 const NOW = admin.firestore.Timestamp.fromMillis(NOW_MS);

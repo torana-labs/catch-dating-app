@@ -43,15 +43,14 @@ import {
   type ContactPermission,
 } from "../shared/contactPermissions";
 import {isOrganizerManager} from "../shared/organizerHosts";
-import {
-  organizerCampaignFrequencyCapMillis,
-  organizerContactChannelStateId,
-} from "./organizerCampaignModel";
+import {organizerCampaignFrequencyCapMillis} from "./organizerCampaignModel";
 import {hashEndpoint} from "../platform/delivery/endpointHash";
 import {
   organizerAutomationDueMillis, readOrganizerAutomationEventTx,
 } from "./organizerAutomationSource";
 import {momentFromDocument} from "../moments/momentDocuments";
+import {organizerContactChannelStateId} from
+  "../domain/audience/contactChannelState";
 
 /** Claim-time submission evidence for webhook status correlation. */
 export const AUTOMATION_WHATSAPP_DISPATCHES = WHATSAPP_DISPATCHES;

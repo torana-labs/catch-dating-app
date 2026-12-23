@@ -103,7 +103,7 @@ export {
 export {
   completeEventSuccessFirstHelloMission,
   startEventSuccessFirstHelloMission,
-} from "./firstHelloCheckIn";
+} from "./wiring/firstHello";
 export {resolveEventAssistanceCase} from
   "./operations/hostCasesHandlers";
 export {repairEventAssistanceDelivery} from

@@ -54,12 +54,10 @@ import {assertOutboundContentAllowed} from
 import {
   emptyCampaignAudienceCounts,
   emptyCampaignDeliveryCounts,
-  hashCanonical,
   organizerCampaignAudienceLimit,
   organizerCampaignFrequencyCapMillis,
   organizerCampaignId,
   organizerCampaignRecipientId,
-  organizerContactChannelStateId,
 } from "./organizerCampaignModel";
 import {hashEndpoint} from "../platform/delivery/endpointHash";
 import {
@@ -70,6 +68,7 @@ import {
   resolveSavedAudienceRows,
   SavedAudienceEvaluationRow,
 } from "./organizerSavedAudiences";
+import {organizerApplicationAccess} from "./organizerApplicationAccess";
 import {
   resolveProgramSelection,
   type ProgramSelectionResolution,
@@ -81,6 +80,9 @@ import type {
   FunctionLike,
 } from "../programRsvp/functionInvitation";
 import {BRAND} from "../shared/generated/brand";
+import {organizerContactChannelStateId} from
+  "../domain/audience/contactChannelState";
+import {hashCanonical} from "../platform/canonicalHash";
 
 
 type CampaignBlocker = OrganizerCampaignCallableResponse["blockers"][number];
@@ -1034,6 +1036,7 @@ async function loadSavedAudienceCampaignRows(params: {
     organizerId: params.organizerId,
     definition: params.savedAudience.definition,
     now: params.now,
+    applicationAccess: organizerApplicationAccess,
   });
   return {
     rows: evaluateAudienceRows(

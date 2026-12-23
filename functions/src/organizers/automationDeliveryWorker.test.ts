@@ -24,7 +24,8 @@ import {whatsappEndpointHash} from
   "../eventSuccess/operations/whatsappReplyProtocol";
 import {MetaProviderError} from
   "../platform/delivery/organizerWhatsappProvider";
-import {organizerContactChannelStateId} from "./organizerCampaignModel";
+import {organizerContactChannelStateId} from
+  "../domain/audience/contactChannelState";
 import {hashEndpoint} from "../platform/delivery/endpointHash";
 import {
   contactPermissionDocument,

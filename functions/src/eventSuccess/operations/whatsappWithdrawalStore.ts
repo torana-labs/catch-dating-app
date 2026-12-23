@@ -21,7 +21,7 @@ import {
 } from "./whatsappWithdrawalRecords";
 import {withdrawalGrantId} from "./messageConsentCollections";
 import {EventContactPermissionWriter} from
-  "../../messaging/eventContactPermissions";
+  "../../domain/profiles/eventContactPermissions";
 import {writeEventChannelDecision} from "./eventContactGrants";
 
 interface Facts {authority: WithdrawalGrant; permission: Permission}

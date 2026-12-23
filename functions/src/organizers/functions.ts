@@ -85,9 +85,9 @@ export {
 } from "./organizerContactMergeReview";
 export {
   archiveOrganizerSavedAudience,
-  previewOrganizerSavedAudience,
   upsertOrganizerSavedAudience,
 } from "./organizerSavedAudiences";
+export {previewOrganizerSavedAudience} from "./wiring/savedAudiences";
 export {
   markOrganizerManualSendTask,
   openOrganizerManualSendTask,
@@ -125,11 +125,12 @@ export {
   onOrganizerMessagingWebhookEventCreated,
   organizerWhatsappWebhook,
 } from "./organizerWhatsappWebhook";
+export {onHostMembershipAudienceProjected} from
+  "./organizerAudienceProjection";
 export {
   onEventAttendeeAudienceProjected,
-  onHostMembershipAudienceProjected,
   onContactPermissionAudienceProjected,
-} from "./organizerAudienceProjection";
+} from "./wiring/audienceProjection";
 export {
   adminDecideOrganizerClaim,
   requestOrganizerClaim,

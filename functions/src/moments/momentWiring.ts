@@ -41,7 +41,7 @@ import {deliverAutomationMessage} from
 import {contactPermissionRef, contactPermissionStatus,
   readContactPermission} from "../shared/contactPermissions";
 import {organizerContactChannelStateId} from
-  "../organizers/organizerCampaignModel";
+  "../domain/audience/contactChannelState";
 
 /**
  * Production seams for the moment runner. The runner decides who/whether;

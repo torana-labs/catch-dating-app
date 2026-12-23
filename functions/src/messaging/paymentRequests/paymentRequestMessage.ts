@@ -5,7 +5,7 @@ import type {EventOffer} from "../../organizerEventOffers/eventOfferDomain";
 import {parseStoredEventOffer} from
   "../../organizerEventOffers/eventOfferFirestoreRepository";
 import {organizerContactChannelStateId} from
-  "../../organizers/organizerCampaignModel";
+  "../../domain/audience/contactChannelState";
 import {hashEndpoint} from "../../platform/delivery/endpointHash";
 import {organizerPaymentLink} from "../../platform/paymentLink";
 import {

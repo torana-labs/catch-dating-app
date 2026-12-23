@@ -9,10 +9,12 @@ import {organizerContactTraits, organizerContactEventEdge,
   organizerIdentityClaimId, organizerIdentityHash} from
   "./organizerAudienceModel";
 import {AudienceTestStore} from "./organizerAudienceTestStore";
-import {applyOrganizerAudienceSummaryDelta, onEventAttendeeAudienceProjected,
-  onlySavingsChanged, projectEventAttendeeToOrganizerAudience,
+import {applyOrganizerAudienceSummaryDelta, onlySavingsChanged,
+  projectEventAttendeeToOrganizerAudience,
   rebuildOrganizerContact} from
   "./organizerAudienceProjection";
+import {attendeeProjectionDeps, onEventAttendeeAudienceProjected} from
+  "./wiring/audienceProjection";
 
 const at = Timestamp.fromMillis;
 const now = at(100_000);
@@ -171,7 +173,7 @@ test("full attendee projection never replays a standalone contact snapshot",
     const source = attendee({phoneE164: "+918888888888",
       email: "event@example.test"});
     await projectEventAttendeeToOrganizerAudience("attendee-1", undefined,
-      source, "new-event", deps);
+      source, "new-event", {...attendeeProjectionDeps, ...deps});
     const person = store.docs["organizerContacts/person"];
     assert.equal(person.phoneE164, "+919999999999");
     assert.equal(person.email, "submitted@example.test");
@@ -201,7 +203,8 @@ test("a delayed event cannot overwrite a newer edge inside the transaction",
       return run(body);
     };
     await projectEventAttendeeToOrganizerAudience("attendee-1", undefined,
-      attendee({linkedUid: null}), "stale-event", deps);
+      attendee({linkedUid: null}), "stale-event",
+      {...attendeeProjectionDeps, ...deps});
     assert.equal(store.docs["organizerContactEventEdges/attendee-1"].phoneE164,
       "+915555555555");
     assert.equal(store.docs["organizerContacts/person"].revision, 1);
@@ -214,11 +217,11 @@ test("deletion preserves a recreated attendee and removes only absent history",
     store.docs["organizerContactEventEdges/attendee-1"] = edge();
     store.docs["eventAttendees/attendee-1"] = attendee({updatedAt: at(3000)});
     await projectEventAttendeeToOrganizerAudience("attendee-1", before,
-      undefined, "old-delete", deps);
+      undefined, "old-delete", {...attendeeProjectionDeps, ...deps});
     assert.ok(store.docs["organizerContactEventEdges/attendee-1"]);
     delete store.docs["eventAttendees/attendee-1"];
     await projectEventAttendeeToOrganizerAudience("attendee-1", before,
-      undefined, "delete", deps);
+      undefined, "delete", {...attendeeProjectionDeps, ...deps});
     assert.equal(store.docs["organizerContactEventEdges/attendee-1"],
       undefined);
     assert.equal(store.docs["organizerContacts/person"].deletedAt,
@@ -245,11 +248,12 @@ test("a redelivered projection after an aborted commit lands one edge",
       return original(body);
     }) as typeof store.runTransaction;
     await assert.rejects(projectEventAttendeeToOrganizerAudience("attendee-1",
-      undefined, attendee(), "delivery-1", deps), /ABORTED/u);
+      undefined, attendee(), "delivery-1",
+      {...attendeeProjectionDeps, ...deps}), /ABORTED/u);
     await projectEventAttendeeToOrganizerAudience("attendee-1", undefined,
-      attendee(), "delivery-1", deps);
+      attendee(), "delivery-1", {...attendeeProjectionDeps, ...deps});
     await projectEventAttendeeToOrganizerAudience("attendee-1", undefined,
-      attendee(), "delivery-1", deps);
+      attendee(), "delivery-1", {...attendeeProjectionDeps, ...deps});
     assert.equal(store.docs["organizerContactEventEdges/attendee-1"]
       ?.attendeeId, "attendee-1");
     assert.equal(Object.keys(store.docs).filter((path) =>

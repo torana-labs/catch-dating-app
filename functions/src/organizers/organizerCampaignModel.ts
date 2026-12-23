@@ -52,19 +52,6 @@ export function organizerMessageTemplateId(
   ).slice(0, 48)}`;
 }
 
-/** Organizer/contact endpoint suppression record id. */
-export function organizerContactChannelStateId(
-  organizerId: string,
-  contactId: string
-): string {
-  return `occs_${sha256(`${organizerId}|${contactId}|whatsapp`)
-    .slice(0, 48)}`;
-}
-
-export function hashCanonical(value: unknown): string {
-  return sha256(JSON.stringify(canonicalize(value)));
-}
-
 export function emptyCampaignAudienceCounts(): CampaignAudienceCounts {
   return {
     total: 0,
@@ -150,14 +137,6 @@ OrganizerCampaignRecipientDocument["providerErrorCategory"] {
   if (code >= 132000 && code < 133000) return "template";
   if (code >= 200 && code < 300) return "policy";
   return "provider";
-}
-
-function canonicalize(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(canonicalize);
-  if (typeof value !== "object" || value === null) return value;
-  return Object.fromEntries(Object.entries(value as Record<string, unknown>)
-    .sort(([left], [right]) => left.localeCompare(right))
-    .map(([key, child]) => [key, canonicalize(child)]));
 }
 
 function sha256(value: crypto.BinaryLike): string {

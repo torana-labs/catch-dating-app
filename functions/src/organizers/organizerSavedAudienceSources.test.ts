@@ -9,6 +9,7 @@ import {assertSavedAudienceSources, savedAudienceFilterOptions,
   savedAudienceSourceMatches} from "./organizerSavedAudienceSources";
 import {savedAudienceDefinitionMatches, SavedAudienceEvaluationRow} from
   "./organizerSavedAudiences";
+import {organizerApplicationAccess} from "./organizerApplicationAccess";
 
 type Definition = OrganizerSavedAudienceDocument["definition"];
 type Predicate = Definition["predicates"][number];
@@ -59,7 +60,7 @@ test("choice, false boolean and event filters use current organizer facts",
     const db = store();
     const boolean: Predicate = {...answer, questionId: "member", value: false};
     const matches = await savedAudienceSourceMatches(db.asFirestore(), "org-1",
-      definition(answer, boolean, attendance));
+      definition(answer, boolean, attendance), organizerApplicationAccess);
     for (const ids of matches.values()) {
       assert.deepEqual([...ids], ["survivor"]);
     }
@@ -81,7 +82,7 @@ test("withdrawn, wrong-version and foreign responses never target a " +
     const db = store();
     Object.assign(db.docs["organizerFormResponses/r1"], change);
     const matches = await savedAudienceSourceMatches(db.asFirestore(), "org-1",
-      definition(answer));
+      definition(answer), organizerApplicationAccess);
     assert.deepEqual([...matches.get(JSON.stringify(answer))!], []);
   }
 });
@@ -113,7 +114,7 @@ test("application status uses approved source evidence and follows " +
   const predicate: Predicate = {kind: "applicationStatus", formId: "form-1",
     reviewStatus: "approved"};
   const run = () => savedAudienceSourceMatches(db.asFirestore(), "org-1",
-    definition(predicate));
+    definition(predicate), organizerApplicationAccess);
   assert.deepEqual([...((await run()).get(JSON.stringify(predicate))!)],
     ["survivor"]);
   db.docs["organizerFormResponses/r1"].status = "withdrawn";
@@ -141,7 +142,8 @@ test("over-limit evidence fails instead of returning an incomplete " +
     };
   }
   await assert.rejects(savedAudienceSourceMatches(db.asFirestore(), "org-1",
-    definition(attendance)), {code: "resource-exhausted"});
+    definition(attendance), organizerApplicationAccess),
+  {code: "resource-exhausted"});
 });
 
 interface SourceRead {
@@ -207,7 +209,7 @@ test("same-form predicates reuse one bounded query across questions " +
   const newer: Predicate = {...answer, versionId: "v2"};
   const reads: SourceRead[] = [];
   const matches = await savedAudienceSourceMatches(countSourceReads(db, reads),
-    "org-1", definition(answer, boolean, newer));
+    "org-1", definition(answer, boolean, newer), organizerApplicationAccess);
   assert.equal(matches.get(JSON.stringify(answer))!.size, 500);
   assert.deepEqual(matches.get(JSON.stringify(boolean)),
     matches.get(JSON.stringify(answer)));
@@ -236,7 +238,8 @@ test("application predicates reuse query rows but retain real source " +
   const submitted: Predicate = {...approved, reviewStatus: "submitted"};
   const reads: SourceRead[] = [];
   const run = () => savedAudienceSourceMatches(countSourceReads(db, reads),
-    "org-1", definition(approved, submitted, answer));
+    "org-1", definition(approved, submitted, answer),
+    organizerApplicationAccess);
   const matches = await run();
   assert.equal(matches.get(JSON.stringify(approved))!.size, 500);
   assert.deepEqual([...matches.get(JSON.stringify(submitted))!], ["survivor"]);
@@ -267,7 +270,7 @@ test("source reuse keeps forms separate and revalidates each question",
       versionId: "other-v"};
     const reads: SourceRead[] = [];
     const result = await savedAudienceSourceMatches(countSourceReads(db, reads),
-      "org-1", definition(answer, other));
+      "org-1", definition(answer, other), organizerApplicationAccess);
     assert.equal(result.get(JSON.stringify(answer))!.size, 1);
     assert.equal(result.get(JSON.stringify(other))!.size, 0);
     assert.deepEqual(reads.filter((r) =>
@@ -275,7 +278,7 @@ test("source reuse keeps forms separate and revalidates each question",
     [1, 0]);
     reads.length = 0;
     await assert.rejects(savedAudienceSourceMatches(countSourceReads(db, reads),
-      "org-1", definition(answer, {...answer, questionId: "private"})),
+      "org-1", definition(answer, {...answer, questionId: "private"}), organizerApplicationAccess),
     {code: "failed-precondition"});
     assert.equal(reads.length, 0);
   });
@@ -297,7 +300,7 @@ test("source reuse preserves exact 5000 cap and fresh retry after failure",
       }
     });
     const run = () => savedAudienceSourceMatches(observed, "org-1",
-      definition(answer, coffee));
+      definition(answer, coffee), organizerApplicationAccess);
     await assert.rejects(run(), /transient source read/);
     fail = false;
     const matches = await run();
@@ -324,6 +327,6 @@ test("a native application outside Generic Forms has no source access",
     const approved: Predicate = {kind: "applicationStatus", formId: "form-1",
       reviewStatus: "approved"};
     const run = () => savedAudienceSourceMatches(db.asFirestore(), "org-1",
-      definition(approved));
+      definition(approved), organizerApplicationAccess);
     assert.equal((await run()).get(JSON.stringify(approved))!.size, 0);
   });
