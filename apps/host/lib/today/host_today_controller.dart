@@ -12,6 +12,7 @@ import 'package:catch_insights/data/host_attention_repository.dart';
 import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_insights/parts/host_analytics_metric_tile.dart';
 import 'package:catch_kernel/city_catalog.dart';
+import 'package:catch_organizers/data/agent_connections_repository.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/schema_contracts/generated/host_attention_policies.g.dart';
@@ -68,10 +69,10 @@ Future<HostAttendanceOutboxSummary> hostTodayAttendanceOutbox(
 /// Today, composed from its read owners: the organizer's events, the
 /// attention queue, everyone waiting across the coming events
 /// (`hostEventRequestViews`) and the roster of the featured event are
-/// listeners, the
-/// thirty-day report is the cached host-reports read, and the local
-/// attendance outbox joins the attention queue. Nothing here invalidates a
-/// read after a write.
+/// listeners, the thirty-day report is the cached host-reports read, what the
+/// host's agents ask them to approve is read again on every return, and the
+/// local attendance outbox joins the attention queue. Nothing here
+/// invalidates a read after a write.
 @riverpod
 HostTodayState hostTodayController(Ref ref, HostTodayRequest request) {
   final now = request.now;
@@ -198,8 +199,21 @@ HostTodayNeedsYou _needsYou(
     ref.watch(hostOrganizerRequestsProvider(request.organizerId)),
   );
   final waiting = requests.value;
+  final session = ref.watch(authenticatedSessionProvider).value;
+  final approvals = session == null
+      ? null
+      : catchAsyncStateFromAsyncValue(
+          ref.watch(agentApprovalsProvider(session)),
+        );
+  final asked = approvals?.value ?? const [];
   final doors = featured?.startTime;
   return HostTodayNeedsYou(
+    agentApprovals: asked.isEmpty
+        ? null
+        : HostTodayAgentApprovals(
+            headline: asked.first.headline,
+            count: asked.length,
+          ),
     items: List<HostAttentionItem>.unmodifiable(items),
     requests: waiting?.rows ?? const <HostRequest>[],
     requestGroups: waiting == null
@@ -213,7 +227,11 @@ HostTodayNeedsYou _needsYou(
         projection == null ||
         !projection.isComplete ||
         outbox.isLoading ||
-        (waiting == null && !requests.hasError),
+        (waiting == null && !requests.hasError) ||
+        // A failed read is left to the push and Connected agents: it is a
+        // function call, so offline at the door it would always fail, while
+        // the listeners above still answer.
+        (approvals != null && approvals.value == null && !approvals.hasError),
     failed:
         (attention.hasError && projection == null) ||
         outbox.hasError ||

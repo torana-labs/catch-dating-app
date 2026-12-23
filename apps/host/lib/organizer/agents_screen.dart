@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_host_app/organizer/agents_body.dart';
 import 'package:catch_host_app/organizer/agents_state.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
@@ -7,12 +8,14 @@ import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/agent_connections_repository.dart';
+import 'package:catch_organizers/domain/agent_approval.dart';
 import 'package:catch_organizers/domain/agent_connection.dart';
 import 'package:catch_organizers/domain/organizer_tags.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
@@ -27,9 +30,15 @@ import 'package:material_ui/material_ui.dart';
 /// Ends one agent's access. One runs at a time.
 final organizerAgentDisconnectMutation = Mutation<void>();
 
+/// Answers one request from an agent. One runs at a time.
+final organizerAgentAnswerMutation =
+    Mutation<({AgentApprovalResult result, AgentApproval approval})>();
+
 /// The outside AI agents connected to one organizer: who connected each and
-/// when it was last active, and Disconnect. Connecting one starts in the
-/// agent itself, so the empty screen gives the address to add there.
+/// when it was last active, what it did, and Disconnect. What the member's
+/// own agents ask them to approve comes first, whichever organizer it is for.
+/// Connecting one starts in the agent itself, so the empty screen gives the
+/// address to add there.
 class OrganizerAgentsScreen extends ConsumerStatefulWidget {
   const OrganizerAgentsScreen({super.key, this.initialOrganizerId});
 
@@ -49,6 +58,15 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
   /// From the tap on Disconnect until its answer, the question included.
   bool _asking = false;
   String? _disconnectingId;
+
+  /// Requests answered here, hidden while the list is read again.
+  final _over = <String>{};
+
+  /// New versions of requests that changed before they were approved, until
+  /// the list is read again.
+  final _changed = <String, AgentApproval>{};
+  ({String id, AgentApprovalDecision decision})? _answering;
+  OrganizerAgentAnswer? _answer;
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +93,22 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
       final value = catchAsyncStateFromAsyncValue(ref.watch(provider));
       final agents = value.value;
       final error = value.error;
-      if (agents != null) {
+      final session = ref.watch(authenticatedSessionProvider).value;
+      final requests = session == null ? null : agentApprovalsProvider(session);
+      final approvals = requests == null
+          ? null
+          : catchAsyncStateFromAsyncValue(ref.watch(requests));
+      if (requests != null) {
+        ref.listen(requests, (_, next) {
+          // Only a list the server just sent replaces them; a failed read
+          // still carries the old one.
+          if (next is AsyncData && !next.isLoading) _changed.clear();
+        });
+      }
+      // Both are read at once; a request never pops in over the agents.
+      if (agents != null &&
+          approvals != null &&
+          (approvals.value != null || approvals.hasError)) {
         body = OrganizerAgentsBody(
           state: OrganizerAgentsState(
             agents: [
@@ -84,8 +117,30 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
             ],
             now: ref.watch(appClockProvider).now(),
             disconnectingId: _disconnectingId,
+            approvals: OrganizerAgentApprovalsState(
+              approvals: [
+                for (final approval
+                    in approvals.value ?? const <AgentApproval>[])
+                  if (!_over.contains(approval.id))
+                    _changed[approval.id] ?? approval,
+              ],
+              failed: approvals.hasError && approvals.value == null,
+              answering: _answering,
+              answer: _answer,
+            ),
           ),
           address: _address,
+          onDecide: (approval, decision) =>
+              unawaited(_decide(approval, decision)),
+          onRetryApprovals: () => ref.invalidate(requests!),
+          onActivity: (agent) => context.goNamed(
+            Routes.hostOrganizerScreen.name,
+            queryParameters: {
+              'organizerId': organizer.id,
+              'tab': 'agents',
+              'agentId': agent.id,
+            },
+          ),
           onDisconnect: (agent) => unawaited(_disconnect(organizer.id, agent)),
           onCopyAddress: () => unawaited(_copyAddress()),
         );
@@ -128,7 +183,7 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
     _asking = true;
     try {
       final l10n = context.l10n;
-      final name = organizerAgentName(l10n, agent);
+      final name = organizerAgentName(l10n, agent.agentName);
       final confirmed = await showCatchConfirmDialog(
         copy: catchDialogCopy(l10n),
         context: context,
@@ -146,7 +201,11 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
             .get(agentConnectionsRepositoryProvider)
             .disconnect(organizerId: organizerId, connectionId: agent.id);
         _ended.add(agent.id);
-        tags.invalidate({OrganizerTags.connectedAgents(organizerId)});
+        // Its requests end with it.
+        tags.invalidate({
+          OrganizerTags.connectedAgents(organizerId),
+          OrganizerTags.agentApprovals,
+        });
       });
       if (!mounted) return;
       showCatchNotice(
@@ -159,6 +218,66 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
       _asking = false;
       if (mounted) setState(() => _disconnectingId = null);
     }
+  }
+
+  Future<void> _decide(
+    AgentApproval approval,
+    AgentApprovalDecision decision,
+  ) async {
+    if (_answering != null) return;
+    setState(() {
+      _answering = (id: approval.id, decision: decision);
+      _answer = null;
+    });
+    OrganizerAgentAnswer answer;
+    try {
+      final (:result, approval: after) = await organizerAgentAnswerMutation.run(
+        ref,
+        (tx) async {
+          final tags = tx.get(cacheTagsProvider);
+          try {
+            return await tx
+                .get(agentConnectionsRepositoryProvider)
+                .decide(approval, decision);
+          } finally {
+            // Also after a failure: the server may have started on it.
+            tags.invalidate({OrganizerTags.agentApprovals});
+          }
+        },
+      );
+      if (result == AgentApprovalResult.changed) {
+        _changed[approval.id] = after;
+      } else {
+        _over.add(approval.id);
+      }
+      answer = OrganizerAgentAnswer(
+        switch (result) {
+          AgentApprovalResult.approved => OrganizerAgentAnswerKind.approved,
+          AgentApprovalResult.declined => OrganizerAgentAnswerKind.declined,
+          AgentApprovalResult.changed => OrganizerAgentAnswerKind.changed,
+        },
+        headline: after.headline,
+        lines: after.lines,
+      );
+    } on AppException catch (error) {
+      final gone = error.code == AgentApprovalErrorCodes.gone;
+      if (gone) _over.add(approval.id);
+      answer = gone
+          ? const OrganizerAgentAnswer(OrganizerAgentAnswerKind.gone)
+          : error.code == AgentApprovalErrorCodes.refused
+          ? OrganizerAgentAnswer(
+              OrganizerAgentAnswerKind.refused,
+              headline: error.message,
+            )
+          : const OrganizerAgentAnswer(OrganizerAgentAnswerKind.unconfirmed);
+    } on Object {
+      answer = const OrganizerAgentAnswer(OrganizerAgentAnswerKind.unconfirmed);
+    }
+    if (!mounted) return;
+    setState(() {
+      _answering = null;
+      _answer = answer;
+    });
   }
 
   Future<void> _copyAddress() async {

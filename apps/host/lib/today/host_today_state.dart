@@ -64,11 +64,22 @@ class HostTodayRequestGroup {
   final int count;
 }
 
+/// What the host's own AI agents ask them to approve: the newest request in
+/// the server's words, and how many wait.
+@immutable
+class HostTodayAgentApprovals {
+  const HostTodayAgentApprovals({required this.headline, required this.count});
+
+  final String headline;
+  final int count;
+}
+
 /// The open attention items, most urgent first, and everyone waiting across
 /// the organizer's coming events.
 @immutable
 class HostTodayNeedsYou {
   const HostTodayNeedsYou({
+    this.agentApprovals,
     this.items = const <HostAttentionItem>[],
     this.requests = const <HostRequest>[],
     this.requestGroups = const <HostTodayRequestGroup>[],
@@ -78,6 +89,9 @@ class HostTodayNeedsYou {
     this.failed = false,
   });
 
+  /// Null when no agent waits for an answer. They run out after a day, so
+  /// they come before [items].
+  final HostTodayAgentApprovals? agentApprovals;
   final List<HostAttentionItem> items;
 
   /// Everyone waiting across the coming events (join requests and

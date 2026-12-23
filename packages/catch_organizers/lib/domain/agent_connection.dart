@@ -68,8 +68,8 @@ AgentConnection _agent(Object? data) {
   } when id.isNotEmpty) {
     return AgentConnection(
       id: id,
-      agentName: _shownName(agentName),
-      memberName: memberName == null ? null : _shownName(memberName),
+      agentName: agentShownName(agentName),
+      memberName: memberName == null ? null : agentShownName(memberName),
       mine: mine,
       scopeTitles: [
         for (final scope in scopes)
@@ -92,7 +92,7 @@ final _unsafeInName = RegExp(
 
 /// A name somebody else chose, without the characters that could rewrite the
 /// sentence it sits in; null when nothing is left.
-String? _shownName(String name) {
+String? agentShownName(String name) {
   final shown = name.replaceAll(_unsafeInName, '').trim();
   return shown.isEmpty ? null : shown;
 }

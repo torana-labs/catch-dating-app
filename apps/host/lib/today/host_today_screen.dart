@@ -171,6 +171,7 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
         onOpenEvent: (_) {},
         onOpenAttention: (_) {},
         onOpenRequests: (_) {},
+        onOpenAgentApprovals: () {},
         onAction: (_) {},
         onViewEvents: () {},
         onOpenInsights: () {},
@@ -240,6 +241,10 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
                   organizerId: organizer.id,
                   focus: focus,
                 ),
+              ),
+              onOpenAgentApprovals: () => context.goNamed(
+                Routes.hostOrganizerScreen.name,
+                queryParameters: {'organizerId': organizer.id, 'tab': 'agents'},
               ),
               onAction: (action) => _act(organizer, state, action),
               onViewEvents: () => context.goNamed(Routes.hostEventsScreen.name),

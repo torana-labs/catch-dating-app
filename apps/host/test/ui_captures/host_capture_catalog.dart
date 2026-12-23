@@ -226,6 +226,7 @@ import 'entries/host_live_tablet_suppers.dart';
 import 'entries/host_live_tablet_teams.dart';
 import 'entries/host_live_tablet_venues.dart';
 import 'entries/host_live_tablet_workshops.dart';
+import 'entries/host_organizer_agents.dart';
 import 'entries/host_organizer_memberships.dart';
 import 'entries/host_organizer_pages.dart';
 import 'entries/host_organizer_payments_phone.dart';
@@ -2457,6 +2458,7 @@ final marketingScreenCaptures = <String, ScreenCaptureEntry Function()>{
 final screenCaptureCatalog = <ScreenCaptureEntry>[
   ...hostChatPageCaptures,
   ...hostEventPageCaptures,
+  ...hostOrganizerAgentCaptures,
   ...hostOrganizerPageCaptures,
   ...hostPeopleOfferPageCaptures,
   ...hostStatePageCaptures,

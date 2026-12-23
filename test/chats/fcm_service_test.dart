@@ -98,6 +98,23 @@ void main() {
     }
   });
 
+  group('hostOrganizerAgentsRouteFromMessageData', () {
+    tearDown(AppConfig.resetEntrypointRoleOverrideForTesting);
+
+    for (final type in ['agentApprovalAsked', 'agentUnusualReading']) {
+      test('a $type notice opens Connected agents in the Host app only', () {
+        final data = {'type': type, 'organizerId': 'club-1'};
+        expect(routeFromMessageData(data), isNull);
+        AppConfig.configureEntrypointRole(AppRole.host);
+        expect(
+          routeFromMessageData(data),
+          '/host/organizer?organizerId=club-1&tab=agents',
+        );
+        expect(routeFromMessageData({'type': type}), isNull);
+      });
+    }
+  });
+
   group('eventChatRouteFromMessageData', () {
     test('routes a validated room payload for either app role', () {
       expect(

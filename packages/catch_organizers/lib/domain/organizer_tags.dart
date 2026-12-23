@@ -10,6 +10,10 @@ abstract final class OrganizerTags {
   /// one changes.
   static CacheTag connectedAgents(String organizerId) =>
       _ConnectedAgentsTag(organizerId);
+
+  /// What the signed-in member's agents asked them to approve, which each
+  /// answer changes, and disconnecting an agent.
+  static const CacheTag agentApprovals = _AgentApprovalsTag();
 }
 
 final class _EventStaffTag extends CacheTag {
@@ -28,4 +32,11 @@ final class _ConnectedAgentsTag extends CacheTag {
 
   @override
   List<Object?> get props => [organizerId];
+}
+
+final class _AgentApprovalsTag extends CacheTag {
+  const _AgentApprovalsTag();
+
+  @override
+  List<Object?> get props => const [];
 }

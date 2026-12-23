@@ -16,7 +16,8 @@ import 'package:flutter/widgets.dart';
 /// poster, actions and week on the left and Needs you and the stats on the
 /// right.
 ///
-/// Needs you is one list: the attention items, then the coming events
+/// Needs you is one list: what the host's own agents ask them to approve, the
+/// attention items, then the coming events
 /// whose join requests or waitlist no item covers yet. A join request or
 /// waitlist row with someone waiting opens the requests queue there.
 class HostTodayBody extends StatelessWidget {
@@ -27,6 +28,7 @@ class HostTodayBody extends StatelessWidget {
     required this.onOpenEvent,
     required this.onOpenAttention,
     required this.onOpenRequests,
+    required this.onOpenAgentApprovals,
     required this.onAction,
     required this.onViewEvents,
     required this.onOpenInsights,
@@ -43,6 +45,9 @@ class HostTodayBody extends StatelessWidget {
 
   /// Opens the requests queue on the first person waiting there.
   final ValueChanged<HostTodayRequestFocus> onOpenRequests;
+
+  /// Opens Connected agents, where the requests are read and answered.
+  final VoidCallback onOpenAgentApprovals;
   final ValueChanged<HostTodayAction> onAction;
   final VoidCallback onViewEvents;
   final VoidCallback onOpenInsights;
@@ -120,6 +125,21 @@ class HostTodayBody extends StatelessWidget {
             title: l10n.hostTodayAddNameTitle,
             subtitle: l10n.hostTodayAddNameBody,
             onTap: addName,
+            marker: CatchIndexRowTone.info,
+            end: const CatchRowEnd.opens(),
+            density: CatchIndexRowSize.roomy,
+          ),
+        if (needsYou.agentApprovals case final approvals?)
+          CatchIndexRow(
+            key: const ValueKey<String>('host-today-agent-approvals'),
+            title: l10n.hostTodayAgentApprovalsTitle,
+            subtitle: approvals.count == 1
+                ? approvals.headline
+                : l10n.hostTodayAgentApprovalsMore(
+                    headline: approvals.headline,
+                    count: approvals.count - 1,
+                  ),
+            onTap: onOpenAgentApprovals,
             marker: CatchIndexRowTone.info,
             end: const CatchRowEnd.opens(),
             density: CatchIndexRowSize.roomy,
