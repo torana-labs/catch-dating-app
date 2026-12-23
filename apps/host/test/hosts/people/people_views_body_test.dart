@@ -269,11 +269,13 @@ void main() {
     expect(find.text('Around each event'), findsOneWidget);
     expect(find.text('Keeping people coming'), findsOneWidget);
     // The note runs under the switch at the card's full width, uncut.
-    final note = tester.widget<Text>(find.textContaining('Outmore bill.'));
+    final note = tester.widget<Text>(
+      find.textContaining('You pay what WhatsApp charges'),
+    );
     expect(note.maxLines, isNull);
     final whatsappRow = find.byKey(const ValueKey('host-automations-whatsapp'));
     expect(
-      tester.getRect(find.textContaining('Outmore bill.')).top,
+      tester.getRect(find.textContaining('You pay what WhatsApp charges')).top,
       greaterThanOrEqualTo(
         tester
             .getRect(
