@@ -159,24 +159,24 @@ class _DoorPaymentSheetState extends State<DoorPaymentSheet> {
                 ),
               ),
             ),
+          CatchChoiceInput<DoorPaymentMethod>.form(
+            key: const ValueKey<String>('door-payment-method'),
+            label: l10n.doorPaymentMethod,
+            copy: copy.label,
+            values: DoorPaymentMethod.values,
+            itemLabelBuilder: (method) => switch (method) {
+              DoorPaymentMethod.cash => l10n.doorPaymentCash,
+              DoorPaymentMethod.localTransfer =>
+                rail?.label ?? l10n.doorPaymentTransfer,
+            },
+            mode: CatchChipMode.single,
+            selected: {_method},
+            onChanged: _sending
+                ? null
+                : (selected) => setState(() => _method = selected.single),
+          ),
           CatchFieldLanes.divided(
             children: [
-              CatchField.choices<DoorPaymentMethod>(
-                key: const ValueKey<String>('door-payment-method'),
-                copy: copy,
-                title: l10n.doorPaymentMethod,
-                values: DoorPaymentMethod.values,
-                itemLabelBuilder: (method) => switch (method) {
-                  DoorPaymentMethod.cash => l10n.doorPaymentCash,
-                  DoorPaymentMethod.localTransfer =>
-                    rail?.label ?? l10n.doorPaymentTransfer,
-                },
-                selected: {_method},
-                disclosureMode: CatchFieldMode.localExpanded,
-                onSelectionChanged: _sending
-                    ? null
-                    : (selected) => setState(() => _method = selected.single),
-              ),
               CatchField.input(
                 key: const ValueKey<String>('door-payment-amount'),
                 copy: copy,
@@ -201,8 +201,11 @@ class _DoorPaymentSheetState extends State<DoorPaymentSheet> {
                   key: const ValueKey<String>('door-payment-reference'),
                   copy: copy,
                   title: rail?.referenceLabel ?? l10n.doorPaymentReference,
-                  contract: CatchContractConstraints
-                      .recordEventDoorPaymentCallablePayloadReference,
+                  contractExemption:
+                      'The contract allows none for cash; a transfer needs it.',
+                  maxLength: CatchContractConstraints
+                      .recordEventDoorPaymentCallablePayloadReference
+                      .maxLength,
                   controller: _reference,
                   helperText: rail?.referenceHint,
                   onChanged: (_) => setState(() {}),
