@@ -9,7 +9,7 @@
     "keeps organizer form state server-only"
   ],
   "owner": "publishOrganizerForm callable",
-  "writerContext": "organizers",
+  "writerContext": "forms",
   "read": "server only; public and manager surfaces receive purpose-built projections",
   "write": "immutable server-created version only",
   "exportedFunctions": [

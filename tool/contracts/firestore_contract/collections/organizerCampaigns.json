@@ -5,7 +5,7 @@
   "typescriptInterface": "OrganizerCampaignDocument",
   "rulesTestFile": "functions/test/rules/host_summary_reads.rules.test.cjs",
   "owner": "organizer campaign callables and dispatcher",
-  "writerContext": "organizers",
+  "writerContext": "messaging",
   "read": "server only",
   "write": "server only"
 }

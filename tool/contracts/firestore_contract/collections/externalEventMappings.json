@@ -6,7 +6,7 @@
   "dartModel": null,
   "rulesTestFile": "functions/test/rules/organizers.rules.test.cjs",
   "owner": "external event provider mapping and reconciliation callables",
-  "writerContext": "organizers",
+  "writerContext": "bookings",
   "read": "current organizer managers get their event's mapping by its derived id under rules (an event without one reads as missing); nobody lists the collection",
   "write": "server only",
   "exportedFunctions": [

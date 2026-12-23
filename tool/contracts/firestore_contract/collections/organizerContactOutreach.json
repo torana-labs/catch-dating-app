@@ -6,7 +6,7 @@
   "dartModel": null,
   "rulesTestFile": "functions/test/rules/organizers.rules.test.cjs",
   "owner": "manager-only organizer contact outreach callable",
-  "writerContext": "organizers",
+  "writerContext": "audience",
   "read": "server only; bounded manager access is embedded in contact detail",
   "write": "server only",
   "exportedFunctions": [

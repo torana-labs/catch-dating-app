@@ -9,7 +9,7 @@
     "lets current managers list the by-hand queue and never write it"
   ],
   "owner": "manager-only organizer manual-send task callables",
-  "writerContext": "organizers",
+  "writerContext": "messaging",
   "read": "current organizer managers get and list (organizerId equality) while their account is not deleted; the Sends by-hand queue listens to active tasks",
   "write": "server only with deterministic idempotency and optimistic revisions",
   "exportedFunctions": [

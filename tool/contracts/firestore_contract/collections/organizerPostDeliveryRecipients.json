@@ -6,7 +6,7 @@
   "dartModel": null,
   "rulesTestFile": "functions/test/rules/relationship_documents.rules.test.cjs",
   "owner": "createOrganizerPost callable and dispatchPendingOrganizerFollowerUpdates scheduler",
-  "writerContext": "organizers",
+  "writerContext": "messaging",
   "read": "server/admin only; recipient identifiers are hashed and clients receive aggregate counts only",
   "write": "server only",
   "exportedFunctions": [

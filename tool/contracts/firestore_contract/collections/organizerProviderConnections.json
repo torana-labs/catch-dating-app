@@ -6,7 +6,7 @@
   "dartModel": null,
   "rulesTestFile": "functions/test/rules/relationship_documents.rules.test.cjs",
   "owner": "organizer booking-provider connection callables",
-  "writerContext": "organizers",
+  "writerContext": "bookings",
   "read": "server only; managers read the manager-safe projection in hostProviderConnectionViews",
   "write": "server only; credentials remain in Secret Manager",
   "exportedFunctions": [

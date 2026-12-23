@@ -6,7 +6,7 @@
   "dartModel": null,
   "rulesTestFile": "functions/test/rules/private_workspace_relationship_authority.rules.test.cjs",
   "owner": "explicit organizer community membership callable",
-  "writerContext": "payments",
+  "writerContext": "forms",
   "read": "server only; scoped callable projections",
   "write": "server only",
   "exportedFunctions": [
