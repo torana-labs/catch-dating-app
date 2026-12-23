@@ -14,14 +14,14 @@ import {
   type CatchMetricData,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
-import {currencyExponent, currencySymbol, formatHomeAmount, homeCurrency} from "../../../shared/config/money";
-import {generatedMarketCountries} from "../../../shared/config/generated/marketCatalog";
+import {currencyExponent, currencySymbol, formatCompactHomeAmount, formatHomeAmount, homeCurrency} from "../../../shared/config/money";
 import type {CostCategory, FinanceMonth} from "../api/financeMonthRepository";
 import type {FinanceMonthController} from "../controllers/useFinanceMonthController";
 
 type CostLine = FinanceMonth["costs"]["lines"][number];
 
 const india = "Asia/Kolkata";
+const homeSymbol = currencySymbol(homeCurrency).trim();
 const monthLong = new Intl.DateTimeFormat("en-IN", {month: "long", timeZone: india});
 const monthShort = new Intl.DateTimeFormat("en-IN", {month: "short", timeZone: india});
 
@@ -79,15 +79,10 @@ function money(minor: number): string {
   return formatHomeAmount(minor, {whole: true});
 }
 
-const homeLocale = generatedMarketCountries
-  .find((country) => country.currencyCode === homeCurrency)?.locale ?? "en";
-
 /** A large amount, short in the home market's own words ("₹1.5L"); in full below 100,000. */
 function compact(minor: number): string {
   const major = minor / 10 ** currencyExponent(homeCurrency);
-  if (Math.abs(major) < 100_000) return money(minor);
-  return `${minor < 0 ? "−" : ""}${currencySymbol(homeCurrency)}` +
-    new Intl.NumberFormat(homeLocale, {notation: "compact", maximumFractionDigits: 1}).format(Math.abs(major));
+  return Math.abs(major) < 100_000 ? money(minor) : formatCompactHomeAmount(minor);
 }
 
 function Line({title, subtitle, amount, action}: {title: string; subtitle?: string; amount: string; action?: ReactNode}) {
@@ -219,14 +214,14 @@ export function FinanceScreen({
       <CatchSection dividers="none" title={`${brand.name} earned each month`}>
         <CatchBarIndicator
           bars={data.series.map((point) => ({label: monthShort.format(monthDate(point.month)), value: Math.round(point.earnedMinor / 100_000), partial: point.partial}))}
-          label={`${brand.name} earned each month, ₹ thousand`}
+          label={`${brand.name} earned each month, ${homeSymbol} thousand`}
           recipe="chart"
         />
       </CatchSection>
       <CatchSection dividers="none" title="Ticket sales each month">
         <CatchBarIndicator
           bars={data.series.map((point) => ({label: monthShort.format(monthDate(point.month)), value: Math.round(point.salesMinor / 10_000_000), partial: point.partial}))}
-          label={`Ticket sales through ${brand.name} each month, ₹ lakh`}
+          label={`Ticket sales through ${brand.name} each month, ${homeSymbol} lakh`}
           recipe="chart"
         />
       </CatchSection>
@@ -267,7 +262,7 @@ function CostDialog({line, month, isSaving, onSave, onClose}: {
 }) {
   const [amount, setAmount] = useState(line.source === "estimate" ? "" : String(Math.round(line.amountMinor / 100)));
   const [note, setNote] = useState(line.note ?? "");
-  const value = amount.trim() === "" ? null : Number(amount.replace(/[,₹\s]/gu, ""));
+  const value = amount.trim() === "" ? null : Number(amount.replace(homeSymbol, "").replace(/[,\s]/gu, ""));
   const invalid = value !== null && (!Number.isFinite(value) || value < 0);
   return (
     <CatchDialog
@@ -282,10 +277,10 @@ function CostDialog({line, month, isSaving, onSave, onClose}: {
     >
       <CatchGap size="related">
         <CatchField
-          errorText={invalid ? "Enter an amount in rupees, like 4600." : undefined}
+          errorText={invalid ? "Enter an amount, like 4600." : undefined}
           keyboardType="decimal"
           onChanged={setAmount}
-          prefixText="₹"
+          prefixText={homeSymbol}
           recipe="input"
           title="Amount"
           value={amount}

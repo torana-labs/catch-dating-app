@@ -1,5 +1,5 @@
 import {describe, expect, it} from "vitest";
-import {currencySymbol, formatHomeAmount, formatMinorAmount, homeCurrency} from "./money";
+import {currencySymbol, formatCompactHomeAmount, formatHomeAmount, formatMinorAmount, homeCurrency} from "./money";
 
 describe("money from the market catalog", () => {
   it("formats each currency with its own symbol, decimals and grouping", () => {
@@ -17,5 +17,7 @@ describe("money from the market catalog", () => {
   it("reads bills in the catalog's default country's currency", () => {
     expect(homeCurrency).toBe("INR");
     expect(formatHomeAmount(1_000_000)).toBe("₹10,000");
+    expect(formatCompactHomeAmount(39_000_000)).toBe("₹3.9L");
+    expect(formatCompactHomeAmount(-15_000_000)).toBe("−₹1.5L");
   });
 });

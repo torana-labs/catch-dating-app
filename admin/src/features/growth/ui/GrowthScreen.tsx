@@ -28,13 +28,13 @@ import type {
 import {
   channelLabels,
   channelShortLabels,
-  compactRupees,
+  compactHomeAmount,
   countAndShare,
   days,
+  homeAmount,
   monthAbbreviation,
   monthName,
   nominatorRoleLabels,
-  rupees,
   share,
   signupSourceLabels,
   trendLabel,
@@ -231,7 +231,7 @@ function cohortsView(data: Growth): [ReactNode, ReactNode, CatchMetricData[]] {
   const spendRows: SpendRow[] = data.salesByMonthOnCatch.map((row, index) => ({
     key: row.month,
     month: {title: monthName(row.month, index === 0), subtitle: `${row.organizers} organizers`},
-    ...Object.fromEntries(row.salesPerOrganizerMinor.map((value, month) => [`m${month + 1}`, value === null ? "" : compactRupees(value)])),
+    ...Object.fromEntries(row.salesPerOrganizerMinor.map((value, month) => [`m${month + 1}`, value === null ? "" : compactHomeAmount(value)])),
   }) as SpendRow);
   const main = (
     <CatchGap size="section">
@@ -286,12 +286,12 @@ const channelColumns: CatchTableColumn<ChannelRow>[] = [
 function channelCost(channel: Growth["channels"][number]): {text: string; tone?: Tone} {
   if (channel.costKind === "salaries") return {text: "Salaries", tone: "secondary"};
   if (channel.costMinor === null || channel.costKind === "none") return {text: "—", tone: "secondary"};
-  return {text: rupees(channel.costMinor)};
+  return {text: homeAmount(channel.costMinor)};
 }
 
 function perPaying(channel: Growth["channels"][number]): {text: string; tone?: Tone} {
   if (channel.costMinor === null || channel.costKind === "none" || channel.costKind === "salaries") return {text: "—", tone: "secondary"};
-  return channel.paying === 0 ? {text: "None yet", tone: "danger"} : {text: rupees(Math.round(channel.costMinor / channel.paying))};
+  return channel.paying === 0 ? {text: "None yet", tone: "danger"} : {text: homeAmount(Math.round(channel.costMinor / channel.paying))};
 }
 
 function channelsView(data: Growth): [ReactNode, ReactNode, CatchMetricData[]] {
@@ -299,20 +299,20 @@ function channelsView(data: Growth): [ReactNode, ReactNode, CatchMetricData[]] {
   const {metaMinor, googleMinor} = data.adSpend;
   const spend = metaMinor === null && googleMinor === null ? null : (metaMinor ?? 0) + (googleMinor ?? 0);
   const platformSpend = (platform: string, minor: number | null, connected: boolean) =>
-    `${platform} ${minor !== null ? rupees(minor) : connected ? "none" : "not connected"}`;
+    `${platform} ${minor !== null ? homeAmount(minor) : connected ? "none" : "not connected"}`;
   const priced = data.channels.filter((channel) => channel.paying > 0 && channel.costMinor !== null &&
     (channel.costKind === "ads" || channel.costKind === "credit"));
   const cheapest = [...priced].sort((a, b) => (a.costMinor ?? 0) / a.paying - (b.costMinor ?? 0) / b.paying)[0];
   const stats: CatchMetricData[] = [
-    {label: `Ad spend, ${monthName(data.adSpend.month)}`, value: spend === null ? "Not connected" : rupees(spend),
+    {label: `Ad spend, ${monthName(data.adSpend.month)}`, value: spend === null ? "Not connected" : homeAmount(spend),
       note: `${platformSpend("Meta", metaMinor, data.adSpend.metaConnected)} · ${platformSpend("Google", googleMinor, data.adSpend.googleConnected)}`,
       noteTone: spend === null ? "warning" : "secondary"},
-    {label: "Cost per claim", value: spend !== null && data.adSpend.adClaims > 0 ? rupees(Math.round(spend / data.adSpend.adClaims)) : "None yet",
+    {label: "Cost per claim", value: spend !== null && data.adSpend.adClaims > 0 ? homeAmount(Math.round(spend / data.adSpend.adClaims)) : "None yet",
       note: `from ads, ${data.adSpend.adClaims} ${data.adSpend.adClaims === 1 ? "claim" : "claims"}`},
-    {label: "Cost per paying organizer", value: ads && ads.paying > 0 && ads.costMinor !== null ? rupees(Math.round(ads.costMinor / ads.paying)) : "None yet",
+    {label: "Cost per paying organizer", value: ads && ads.paying > 0 && ads.costMinor !== null ? homeAmount(Math.round(ads.costMinor / ads.paying)) : "None yet",
       note: ads && ads.paying > 0 ? `${ads.paying} paying from ads` : "no ad organizer paying", noteTone: ads && ads.paying > 0 ? "secondary" : "warning"},
     {label: "Cheapest channel", value: cheapest ? channelLabels[cheapest.channel] : "—",
-      note: cheapest ? `${rupees(Math.round((cheapest.costMinor ?? 0) / cheapest.paying))} per paying` : "nothing paid for yet", noteTone: "success"},
+      note: cheapest ? `${homeAmount(Math.round((cheapest.costMinor ?? 0) / cheapest.paying))} per paying` : "nothing paid for yet", noteTone: "success"},
   ];
   const rows: ChannelRow[] = data.channels.map((channel) => ({
     key: channel.channel,
@@ -320,7 +320,7 @@ function channelsView(data: Growth): [ReactNode, ReactNode, CatchMetricData[]] {
     listed: String(channel.listed),
     claimed: String(channel.claimed),
     paying: String(channel.paying),
-    earned: channel.earnedMinor > 0 ? rupees(channel.earnedMinor) : "—",
+    earned: channel.earnedMinor > 0 ? homeAmount(channel.earnedMinor) : "—",
     cost: channelCost(channel),
     perPaying: perPaying(channel),
   }));
@@ -409,7 +409,7 @@ const nominatorColumns: CatchTableColumn<NominatorTableRow>[] = [
 
 function creditCell(row: NominatorRow): {text: string; tone?: Tone} {
   if (row.role === "associate") return {text: "Salary", tone: "secondary"};
-  return row.creditOwedMinor > 0 ? {text: rupees(row.creditOwedMinor)} : {text: "—", tone: "secondary"};
+  return row.creditOwedMinor > 0 ? {text: homeAmount(row.creditOwedMinor)} : {text: "—", tone: "secondary"};
 }
 
 function NominatorTable({controller, onSelect}: {controller: GrowthController; onSelect: (uid: string) => void}) {
@@ -442,8 +442,8 @@ function organizerLine(organizer: NominatorRow["organizers"][number]): {subtitle
   const month = organizer.creditMonthIndex === null ? "" : ` · month ${organizer.creditMonthIndex} of 12`;
   if (!organizer.claimed) return {subtitle: "Not claimed yet", value: "—"};
   if (!bill) return {subtitle: "Claimed · no bill yet", value: "—"};
-  const billText = `${monthName(bill.month)} bill ${rupees(bill.totalMinor)}`;
-  if (bill.status === "paid") return {subtitle: `${billText}, paid${month}`, value: bill.creditMinor === null ? "—" : rupees(bill.creditMinor)};
+  const billText = `${monthName(bill.month)} bill ${homeAmount(bill.totalMinor)}`;
+  if (bill.status === "paid") return {subtitle: `${billText}, paid${month}`, value: bill.creditMinor === null ? "—" : homeAmount(bill.creditMinor)};
   if (bill.status === "free") return {subtitle: `${monthName(bill.month)} · free month`, value: "—"};
   return {subtitle: `${billText}, not paid yet${month}`, value: "Waiting"};
 }
@@ -466,9 +466,9 @@ function NominatorInspector({controller, nominator, onSelect, onClose}: {
     {label: "Role", value: nominatorRoleLabels[nominator.role]},
     {label: "Nominated", value: `${nominator.nominated} · ${nominator.claimed} claimed (${share(nominator.claimed, nominator.nominated)})`, tone: nominator.claimed > 0 ? "success" as const : undefined},
     {label: "Paying", value: `${nominator.paying} ${nominator.paying === 1 ? "organizer" : "organizers"}`},
-    {label: `Their organizers paid ${brand.name}`, value: rupees(nominator.paidToCatchMinor)},
-    {label: "Credit owed", value: nominator.role === "associate" ? "None; their pay covers it" : rupees(nominator.creditOwedMinor)},
-    {label: "Credit paid so far", value: rupees(nominator.creditPaidMinor)},
+    {label: `Their organizers paid ${brand.name}`, value: homeAmount(nominator.paidToCatchMinor)},
+    {label: "Credit owed", value: nominator.role === "associate" ? "None; their pay covers it" : homeAmount(nominator.creditOwedMinor)},
+    {label: "Credit paid so far", value: homeAmount(nominator.creditPaidMinor)},
   ];
   const run = async (action: (note: string | null) => Promise<boolean>) => {
     if (await action(note)) setNote("");
@@ -479,15 +479,15 @@ function NominatorInspector({controller, nominator, onSelect, onClose}: {
     <CatchDock
       next={following ? `Then: ${following.name}` : undefined}
       note={{label: "Note", placeholder: "How it was paid", value: note, onChanged: setNote}}
-      primary={{label: `Record ${rupees(approved)} paid`, isLoading: controller.isActing, onPressed: controller.isActing ? null : () => void run(controller.markCreditPaid)}}
+      primary={{label: `Record ${homeAmount(approved)} paid`, isLoading: controller.isActing, onPressed: controller.isActing ? null : () => void run(controller.markCreditPaid)}}
       recipe="pane"
     />
   ) : owed > 0 ? (
     <CatchDock
-      next={credit && !credit.payable && minimum !== null ? `Under ${rupees(minimum)}, so it rolls over to next month` :
+      next={credit && !credit.payable && minimum !== null ? `Under ${homeAmount(minimum)}, so it rolls over to next month` :
         "Paid on the 10th with the other partners"}
       note={{label: "Note", placeholder: "Optional", value: note, onChanged: setNote}}
-      primary={{label: `Approve ${rupees(owed)}`, isLoading: controller.isActing,
+      primary={{label: `Approve ${homeAmount(owed)}`, isLoading: controller.isActing,
         onPressed: controller.isActing || (credit !== null && !credit.payable) ? null : () => void run(controller.approveCredit)}}
       recipe="pane"
     />
@@ -558,8 +558,8 @@ function BestTable({rows}: {rows: Growth["best"]}) {
   const tableRows: BestRow[] = rows.map((row) => ({
     key: row.organizerId,
     organizer: {title: row.name, subtitle: [row.marketId ? row.marketId.charAt(0).toUpperCase() + row.marketId.slice(1) : null, row.ownTerms ? "own terms" : null].filter(Boolean).join(" · ")},
-    sales: compactRupees(row.salesMinor),
-    earned: row.inTrial ? {text: "In trial", tone: "secondary"} : {text: rupees(row.earnedMinor)},
+    sales: compactHomeAmount(row.salesMinor),
+    earned: row.inTrial ? {text: "In trial", tone: "secondary"} : {text: homeAmount(row.earnedMinor)},
     events: String(row.events),
     trend: trendLabel(row.trendPercent, row.inTrial),
     from: channelShortLabels[row.channel],

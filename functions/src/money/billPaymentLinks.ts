@@ -1,4 +1,4 @@
-import {HOME_CURRENCY} from "../locations/marketConfig";
+import {formatMinorAmount, HOME_CURRENCY} from "../locations/marketConfig";
 import {createHash} from "node:crypto";
 import type Razorpay from "razorpay";
 import type {OrganizerBillDocument} from
@@ -73,7 +73,8 @@ export function razorpayBillPaymentLinks(razorpay: Razorpay,
   return {
     async create(bill) {
       if (!bill.invoiceNumber || bill.totalMinor < 100) {
-        throw new Error("Only a sent bill of at least ₹1 gets a link.");
+        throw new Error("Only a sent bill of at least " +
+          `${formatMinorAmount(100, HOME_CURRENCY)} gets a link.`);
       }
       const link = await razorpay.paymentLink.create({
         amount: bill.totalMinor, currency: HOME_CURRENCY, accept_partial: false,
@@ -88,7 +89,8 @@ export function razorpayBillPaymentLinks(razorpay: Razorpay,
     },
     async createForPlan(input) {
       if (input.amountMinor < 100) {
-        throw new Error("A tools-only purchase must be at least ₹1.");
+        throw new Error("A tools-only purchase must be at least " +
+          `${formatMinorAmount(100, HOME_CURRENCY)}.`);
       }
       const link = await razorpay.paymentLink.create({
         amount: input.amountMinor, currency: HOME_CURRENCY,

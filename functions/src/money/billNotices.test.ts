@@ -220,6 +220,12 @@ test("a tools-only bill says so and the reminder names its due date", () => {
     `Reminder: ${BRAND.name} bill 2026-27/031 is due `));
   assert.match(email.text, /Tools-only plan for this billing cycle/u);
   assert.match(email.text, /Amount: ₹5,000/u);
+  const large = billNoticeEmail({bill: {...sentBill, totalMinor: 15_000_050},
+    notice: {noticeId: "org_c2026-11-09_issued", kind: "issued"} as
+      OrganizerBillNoticeDocument,
+    from: `billing@${BRAND.senders.emailDomain}`, to: "owner@example.com",
+    nowMillis: end});
+  assert.match(large.text, /Amount: ₹1,50,000\.50/u);
 });
 
 test("the Razorpay invoice carries the bill, no Razorpay notifications and " +

@@ -187,6 +187,9 @@ test("amounts use the catalog's symbol and decimal places", () => {
   assert.equal(formatMinorAmount(900, "JPY"), "¥900");
   assert.equal(formatMinorAmount(150_000, "NPR"), "Rs 1,500");
   assert.equal(formatMinorAmount(1550, "XTS"), "15.50 XTS");
+  // Digits group as the currency's own country writes them.
+  assert.equal(formatMinorAmount(15_000_050, "INR"), "₹1,50,000.50");
+  assert.equal(formatMinorAmount(15_000_000, "USD"), "$150,000");
   assert.throws(() => formatMinorAmount(-1, "USD"));
 });
 
