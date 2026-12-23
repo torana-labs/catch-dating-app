@@ -813,8 +813,6 @@
   "@hostOnboardingFoundTitle": {"description": "Organiser setup step one title when Outmore found a page for the phone number.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostOnboardingFoundLead": "Outmore found a page that may be yours from your phone number. Claim it to start from what it already has, or start a new page.",
   "@hostOnboardingFoundLead": {"description": "Organiser setup lead over the pages found for the number.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
-  "hostOnboardingFoundClaim": "This is me",
-  "@hostOnboardingFoundClaim": {"description": "Action on a found page to claim it.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostOnboardingFoundNotMe": "None of these, start a new page",
   "@hostOnboardingFoundNotMe": {"description": "Action to dismiss the found pages and start a new page.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.onboarding"},
   "hostOnboardingFoundPending": "Claim waiting for review",
@@ -27633,13 +27631,6 @@
   "hostTodayAddNameBody": "Until you add it, your team sees a placeholder.",
   "@hostTodayAddNameBody": {
     "description": "Why the add-name row matters: the team list shows a placeholder until the member names themselves.",
-    "x-audience": "host",
-    "x-owner": "product",
-    "x-surface": "hosts.today"
-  },
-  "hostTodayAddNameAction": "Add name",
-  "@hostTodayAddNameAction": {
-    "description": "Button on the add-name row that opens the name sheet.",
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.today"
