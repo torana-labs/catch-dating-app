@@ -36,6 +36,21 @@ test("rows of one batch that share a key in one market become one organizer", as
   assert.notEqual(plans.get("row-4"), plans.get("row-2"), "another market is another organizer");
 });
 
+test("two Instagram accounts with one phone are two organizers; a row with only the phone joins one", async () => {
+  const phone = "98765 43210";
+  const {plans} = await planNewOrganizers("source-a", [
+    {sourceRowId: "row-2", name: "Example Club", identity: {instagram: "@example.club", phone, city: "Mumbai"}},
+    {sourceRowId: "row-3", name: "Lantern Readers", identity: {instagram: "@lantern.readers", phone, city: "Mumbai"}},
+  ]);
+  assert.notEqual(plans.get("row-2"), plans.get("row-3"));
+  assert.equal(plans.get("row-3")?.instagramHandle, "lantern.readers");
+  const shared = await planNewOrganizers("source-a", [
+    {sourceRowId: "row-2", name: "Example Club", identity: {instagram: "@example.club", phone, city: "Mumbai"}},
+    {sourceRowId: "row-3", name: "Example Club", identity: {phone, city: "Mumbai"}},
+  ]);
+  assert.equal(shared.plans.get("row-2"), shared.plans.get("row-3"));
+});
+
 test("only real web links become sources; Instagram stays the handle", async () => {
   const {plans} = await planNewOrganizers("source-a", [{sourceRowId: "row-2", name: "Example Club",
     identity: {city: "Mumbai", website: "example-club.example/events; https://www.instagram.com/example.club/; not a link; mailto:host@example.com"}}]);

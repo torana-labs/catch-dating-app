@@ -298,3 +298,25 @@ test("the forecast counts rows that match hosts earlier batches will add, as app
     forecast.counts);
   assert.equal(s.db.paths("organizers/").length, 30);
 });
+
+test("a shared phone joins neither two Instagram accounts nor a retired host, within a batch or across two", async () => {
+  const phone = "98765 43210";
+  const first = row("row-2", "Harbor Supper Club", {instagram: "@synthetic.harbor", phone, city: "Mumbai"});
+  const second = row("row-3", "Lantern Book Circle", {instagram: "@synthetic.lantern", phone, city: "Mumbai"});
+  const together = sales();
+  assert.equal(((await together.importFile(file([first, second]))).counts as Doc).created, 2);
+
+  const apart = sales();
+  const added = (await apart.importFile(file([first]))).rows as Doc[];
+  assert.equal(((await apart.importFile(file([second]))).counts as Doc).created, 1);
+  // A row with only the phone could be either host, so a person chooses.
+  const phoneOnly = file([row("row-4", "Orchard Film Society", {phone, city: "Mumbai"})]);
+  assert.equal(((await apart.read("imports.preview", phoneOnly)).rows as Doc[])[0].reason, "identity_ambiguous");
+
+  // Once one of them is retired, the phone means the other.
+  const retiredHost = apart.db.doc(`organizers/${added[0].organizerId}`);
+  await retiredHost.set({...(await retiredHost.get()).data(), archived: true});
+  const [left] = (await apart.read("imports.preview", phoneOnly)).rows as Doc[];
+  assert.equal(left.disposition, "matched");
+  assert.notEqual(left.organizerId, added[0].organizerId);
+});

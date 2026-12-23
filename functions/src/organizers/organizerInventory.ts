@@ -58,7 +58,8 @@ export function organizerReference(organizerId: string, document: Record<string,
   return withCanonicalMarket(toReference(organizerId, document), document);
 }
 
-function retired(data: Record<string, unknown>): boolean {
+/** A retired organizer is never matched. */
+export function retired(data: Record<string, unknown>): boolean {
   return data.archived === true || data.status === "archived";
 }
 

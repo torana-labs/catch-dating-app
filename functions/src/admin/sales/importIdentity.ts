@@ -4,13 +4,15 @@ import {pathToFileURL} from "node:url";
 import {marketForIdOrAlias} from "../../locations/marketConfig";
 import {identityKeyKind, identityKeys, normalizeEmail, normalizePhone} from "../../organizers/phoneLeads/identityKeys";
 import {identityLeadId} from "../../organizers/phoneLeads/store";
-import {organizerReference, readOrganizerInventory, type OrganizerReference} from "../../organizers/organizerInventory";
+import {organizerReference, readOrganizerInventory, retired, type OrganizerReference} from "../../organizers/organizerInventory";
 
 // Resolves an import row that names no organizer id to the organizer it
 // describes. Two sources answer, and they must agree:
 //   1. A phone or email Sales already holds for an organizer: in the
 //      identity-lead index (keyed hashes only; see docs/shadow_profiles.md),
-//      or in the lineage of a row an earlier import added or matched.
+//      or in the lineage of a row an earlier import added or matched. A host
+//      with another Instagram account is another host: one person may run
+//      several from one phone.
 //   2. Supply Intake's organizer matcher over the organizer inventory, for
 //      Instagram handles, sites and names. The matcher is advisory; a row is
 //      resolved by it only when its single strong candidate shares an
@@ -46,14 +48,15 @@ export interface MatchCandidate {
 }
 
 export interface IdentityLookup {
-  /** For each phone or email key, the organizers its lead entry names. */
-  leadOrganizers(keys: string[]): Promise<Map<string, string[]>>;
+  /** For each phone or email key, the organizers it belongs to, less any an import named under another Instagram. */
+  leadOrganizers(keys: string[], instagramKeys?: string[]): Promise<Map<string, string[]>>;
   match(subject: {name: string; identityKeys: string[]; markets: string[]}):
     Promise<{verdict: "match" | "ambiguous" | "none"; candidates: MatchCandidate[]}>;
 }
 
 export const MAX_REVIEW_CANDIDATES = 5;
 const LEAD_KINDS = new Set(["phone", "email"]);
+const INSTAGRAM_KEY = "instagram:";
 const SPLIT = /\s*(?:[;,|\n]|\s\/\s)\s*/u;
 const EMAIL_IN_TEXT = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/giu;
 const URL_IN_TEXT = /\b(?:https?:\/\/|www\.)[^\s,;()<>"']+/giu;
@@ -117,7 +120,8 @@ export async function resolveImportIdentity(row: {organizerId: string | null; na
   const keys = await identityKeys(values, values.dialCode ? {dialCode: values.dialCode} : {});
   const leadKeys = keys.filter((key) => LEAD_KINDS.has(identityKeyKind(key) ?? ""));
   const linkKeys = keys.filter((key) => !LEAD_KINDS.has(identityKeyKind(key) ?? ""));
-  const leads = leadKeys.length ? await lookup.leadOrganizers(leadKeys) : new Map<string, string[]>();
+  const leads = leadKeys.length ? await lookup.leadOrganizers(leadKeys,
+    linkKeys.filter((key) => key.startsWith(INSTAGRAM_KEY))) : new Map<string, string[]>();
   const leadIds = [...new Set([...leads.values()].flat())].sort();
   const matched = await lookup.match({name: row.name, identityKeys: linkKeys, markets: values.markets});
   const strong = matched.verdict === "match" && matched.candidates[0]?.sharedIdentityKeys.length ?
@@ -173,6 +177,14 @@ function loadMatcherModule(): Promise<MatcherModule> {
 
 const CONTACT_ROW_LIMIT = 20;
 
+/** True when an organizer can't be the host a row with these Instagram keys names. */
+function isAnotherHost(organizer: Record<string, unknown> | undefined, instagramKeys: readonly string[]): boolean {
+  if (!organizer || retired(organizer)) return true;
+  const handle = typeof organizer.instagramHandle === "string" ?
+    organizer.instagramHandle.trim().replace(/^@/u, "").toLowerCase() : "";
+  return !!handle && instagramKeys.length > 0 && !instagramKeys.includes(INSTAGRAM_KEY + handle);
+}
+
 /** Organizers whose imported rows named this phone or email. */
 async function importedOrganizers(db: FirebaseFirestore.Firestore, key: string): Promise<string[]> {
   const split = key.indexOf(":");
@@ -203,7 +215,7 @@ export function firestoreIdentityLookup(db: FirebaseFirestore.Firestore,
         }
       }
     },
-    async leadOrganizers(keys) {
+    async leadOrganizers(keys, instagramKeys = []) {
       const [ids, imported] = await Promise.all([
         Promise.all(keys.map((key) => options.secret === undefined ?
           identityLeadId(key) : identityLeadId(key, options.secret))),
@@ -219,10 +231,15 @@ export function firestoreIdentityLookup(db: FirebaseFirestore.Firestore,
         return [pairs[index][0], entries.map((entry) => entry?.organizerId)
           .filter((id): id is string => typeof id === "string")] as const;
       }));
+      const fromImports = keys.map((key, index) => [...imported[index], ...plannedContacts.get(key) ?? []]);
+      const unread = [...new Set(fromImports.flat())].filter((id) => !plannedOrganizers.has(id));
+      const read = new Map((unread.length ?
+        await db.getAll(...unread.map((id) => db.collection("organizers").doc(id))) : [])
+        .map((snap, index) => [unread[index], snap.exists ? snap.data() : undefined]));
       const result = new Map<string, string[]>();
       keys.forEach((key, index) => {
-        const organizerIds = [...new Set([...indexed.get(key) ?? [], ...imported[index],
-          ...plannedContacts.get(key) ?? []])];
+        const organizerIds = [...new Set([...indexed.get(key) ?? [], ...fromImports[index].filter((id) =>
+          !isAnotherHost(plannedOrganizers.get(id) ?? read.get(id), instagramKeys))])];
         if (organizerIds.length) result.set(key, organizerIds);
       });
       return result;
