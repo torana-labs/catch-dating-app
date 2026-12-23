@@ -162,6 +162,17 @@
         }
       ]
     },
+    "payment": {
+      "description": "Where this admission's payment is recorded: a pointer to its guestPayments document. Null for free admissions and for payments recorded before the payment record existed; absent on older receipts.",
+      "anyOf": [
+        {
+          "$ref": "../shared/collection_methods.schema.json#/definitions/paymentPointer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "providerPayment": {
       "description": "Frozen server-verified payment authority for automatic admission; absent on manual/free admissions.",
       "type": "object",
