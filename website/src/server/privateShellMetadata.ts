@@ -9,10 +9,12 @@ const families = {
   itinerary: "programme_link", ids: "programme_link", hotel: "programme_link",
   trip: "programme_link", runsheet: "programme_link", hampers: "programme_link",
   family: "programme_link",
-  // Under /host/, only the owner's billing (/host/billing/) and the connected agents (/host/agents/);
+  // Under /host/, only the owner's billing (/host/billing/), the connected agents (/host/agents/) and
+  // the event review (/host/events/review/);
   // every other /host/ path is a public page.
   host: "host_billing",
   "host-agents": "host_agents",
+  "event-review": "event_review",
   // The agent consent page (/agents/connect/) only.
   agents: "agent_connect",
   // The walkthrough booking's manage page (/start/walkthrough/manage/) only.
@@ -22,8 +24,9 @@ const families = {
 /** Only a public route-family enum enters the rewrite; never the credential URL. */
 export function privateShellFamily(pathname: string): keyof typeof families | null {
   if (/^\/host\/agents\/?$/.test(pathname)) return "host-agents";
+  if (/^\/host\/events\/review\/?$/.test(pathname)) return "event-review";
   const first = pathname.split("/")[1];
-  if (first === "host-agents" || !Object.hasOwn(families, first) || (first === "offer" && !/^\/offer\/?$/.test(pathname)) ||
+  if (first === "host-agents" || first === "event-review" || !Object.hasOwn(families, first) || (first === "offer" && !/^\/offer\/?$/.test(pathname)) ||
     (first === "account" && !/^\/account\/?$/.test(pathname)) ||
     (first === "host" && !/^\/host\/billing\/?$/.test(pathname)) ||
     (first === "agents" && !/^\/agents\/connect\/?$/.test(pathname)) ||

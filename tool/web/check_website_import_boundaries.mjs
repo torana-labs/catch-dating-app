@@ -39,6 +39,8 @@ const allowedFeatureImports = new Map([
   // The agent consent page and the connected agents sign members in with the
   // one shared sign-in sheet.
   ["agents", new Set(["account"])],
+  // So does the event review page an agent links to.
+  ["eventReview", new Set(["account"])],
   // The host billing portal signs owners in with the one shared sign-in sheet.
   ["hostBilling", new Set(["account"])],
   ["host", new Set(["marketing"])],

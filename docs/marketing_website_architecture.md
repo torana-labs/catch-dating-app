@@ -136,8 +136,8 @@ picks one explicitly:
 | Variant | Bar | Routes |
 |---|---|---|
 | `guest` (default) | What's on, New to the city (on a page with a city), Safety and For hosts; Get the app (or Get notified) | home, Explore, city pages, `/cities/`, the discovery pages, organiser pages, event pages, account, legal and help pages, 404 |
-| `host` | What's on, the For hosts menu, Pricing and Help; a WhatsApp link; Start free trial | `/host/`, every playbook host page (the organiser types, product pages, ways in, About, Safety, `/programmes/`), `/host/billing/`, `/weddings/`, `/claim/` and `/claim/:listing/`, the demo continuation |
-| `minimal` | the wordmark alone | one-job flows on the site chrome: `/booking/…`, `/invite/…`, `/offer/`, `/f/…` |
+| `host` | What's on, the For hosts menu, Pricing and Help; a WhatsApp link; Start free trial | `/host/`, every playbook host page (the organiser types, product pages, ways in, About, Safety, `/programmes/`), `/host/billing/`, `/host/agents/`, `/weddings/`, `/claim/` and `/claim/:listing/`, the demo continuation |
+| `minimal` | the wordmark alone | one-job flows on the site chrome: `/agents/connect/`, `/host/events/review/`, `/booking/…`, `/invite/…`, `/offer/`, `/f/…` |
 
 The bar opens pages, never a section of the current one (navigation proposal,
 15 Nov). The For hosts menu is the canvas's (`KitHeader` with nav `hosts`,

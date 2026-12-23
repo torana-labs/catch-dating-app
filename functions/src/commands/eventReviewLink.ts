@@ -1,0 +1,10 @@
+import {BRAND} from "../shared/generated/brand";
+
+/**
+ * The website page where a person on the team checks a private draft, picks
+ * its exact place and publishes it (website/src/features/eventReview).
+ */
+export function eventReviewUrl(eventId: string): string {
+  return `${BRAND.web.origin}/host/events/review/?eventId=${
+    encodeURIComponent(eventId)}`;
+}

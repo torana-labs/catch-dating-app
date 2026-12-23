@@ -5,6 +5,7 @@ import {AgentConnectView} from "../features/agents/AgentConnectPage";
 import type {AgentConnection, AgentScope, ConnectedOrganizer} from "../features/agents/agentsModel";
 import {ConnectedAgentsView} from "../features/agents/ConnectedAgentsPage";
 import type {AgentConnectController} from "../features/agents/useAgentConnectController";
+import type {NewOrganizerController} from "../features/agents/useNewOrganizerController";
 import type {ConnectedAgentsController} from "../features/agents/useConnectedAgentsController";
 
 // The agent consent page (/agents/connect/) and the connected agents
@@ -21,7 +22,10 @@ const scopes: AgentScope[] = [
 const connection: AgentConnection = {requestId: "synthetic-request-000001", clientName: "Example Agent",
   redirectHost: "agent.example", expiresAt: "2026-12-22T10:10:00Z", scopes, organizers: [harbor]};
 
+const newOrganizer: NewOrganizerController = {name: "", setName: noop, cityId: null, setCity: noop, missing: {name: false, city: false},
+  summary: null, busy: false, problem: null, review: noop, back: noop, create: noop};
 const connect: AgentConnectController = {
+  newOrganizer,
   phase: "ready", connection, organizer: harbor, chooseOrganizer: noop, ticked: ["events:read", "events:write"], tick: noop,
   canAllow: true, deciding: null, decideFailed: false, allow: noop, cancel: noop, returnToAgent: noop, refresh: noop,
 };
@@ -80,6 +84,13 @@ export const ConnectSignedOut: Story = {args: {phase: "signedOut", connection: n
 export const ConnectPhoneNeeded: Story = {args: {phase: "phoneNeeded", connection: null, organizer: null}};
 export const ConnectLoading: Story = {args: {phase: "loading", connection: null, organizer: null}};
 export const ConnectNoOrganizers: Story = {args: {phase: "noOrganizers", connection: {...connection, organizers: []}, organizer: null}};
+export const ConnectNoOrganizersDesktop: Story = {...desktop, args: ConnectNoOrganizers.args};
+export const ConnectNewOrganizerProblem: Story = {args: {...ConnectNoOrganizers.args, newOrganizer: {...newOrganizer,
+  missing: {name: true, city: true}, problem: "rateLimited"}}};
+/** What will be set up, in the workspace.ensure command's words. */
+export const ConnectNewOrganizerReview: Story = {args: {...ConnectNoOrganizers.args, newOrganizer: {...newOrganizer,
+  name: harbor.name, summary: {headline: "This creates your private organizer profile \"Harbor Lane Runners\" in Mumbai.",
+    lines: ["Only you can see it until you publish it.", "If you don't use it, we remove it after 30 days."]}}}};
 export const ConnectExpired: Story = {args: {phase: "expired", connection: null, organizer: null}};
 export const ConnectFailed: Story = {args: {phase: "failed", connection: null, organizer: null}};
 export const ConnectAnswered: Story = {args: {phase: "answered"}};
