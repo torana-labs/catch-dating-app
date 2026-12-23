@@ -142,7 +142,7 @@
         "type": "callback",
         "required": false,
         "dartType": "VoidCallback?",
-        "tsType": null,
+        "tsType": "() => void",
         "notes": "Field mode only. Draws the grey filter button at the end of the field and opens the caller's choices; null draws none. No web surface uses it yet."
       },
       {
@@ -151,7 +151,7 @@
         "required": false,
         "default": null,
         "dartType": "String?",
-        "tsType": null,
+        "tsType": "string",
         "notes": "The filter button's caller-localized word; required with onFilter."
       },
       {
@@ -160,7 +160,7 @@
         "required": false,
         "default": 0,
         "dartType": "int",
-        "tsType": null,
+        "tsType": "number",
         "notes": "How many filters are on; zero draws no count."
       },
       {
@@ -169,7 +169,7 @@
         "required": false,
         "default": null,
         "dartType": "String?",
-        "tsType": null,
+        "tsType": "string",
         "notes": "What a screen reader says for the filter button, count included."
       }
     ],
@@ -224,7 +224,8 @@
         "light",
         "dark"
       ]
-    }
+    },
+    "members": []
   },
   "handoff": {
     "allowedChildren": [],
