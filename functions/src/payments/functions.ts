@@ -33,6 +33,6 @@ export {
   createRazorpayHostPaymentAccount,
   refreshRazorpayHostPaymentAccount,
 } from "./razorpayHostAccounts";
-export {stripeWebhook} from "./stripeWebhook";
+export {stripeWebhook} from "./wiring/stripeWebhook";
 export {onCancelledNativeEventRefunds, onBookingCancellationRefund,
   recoverNativeCancellationRefunds} from "./legacyRefunds/recovery";

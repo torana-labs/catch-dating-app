@@ -12,7 +12,7 @@ import {assertPaymentRouteSnapshot, paymentRoutingSnapshotsMatch,
 import type {RazorpayPlatformPaymentConfig} from
   "../razorpayPlatformPaymentConfig";
 import type {FormPaymentAuthority, FormPaymentMerchant} from
-  "./formPaymentProcessor";
+  "./formPaymentAuthority";
 import {BRAND} from "../../shared/generated/brand";
 
 /** A ready Route linked account: its connection id (the binding) and the

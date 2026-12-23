@@ -9,6 +9,7 @@ import {
   StripeCheckoutSessionSnapshot,
   StripeClient,
 } from "./stripe";
+import {stripeWebhookDeps} from "./wiring/stripeWebhook";
 
 test("stripeWebhookHandler signs up and completes trusted checkout sessions",
   async () => {
@@ -31,6 +32,7 @@ test("stripeWebhookHandler signs up and completes trusted checkout sessions",
       stripeSignature(payload),
       "whsec_test",
       {
+        ...stripeWebhookDeps,
         firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
         stripe: () => stripeClient({
           retrieveCheckoutSession: async () => checkoutSession(),
@@ -77,6 +79,7 @@ test("stripeWebhookHandler queues a refund when admission rejects a capture",
 
     await assert.rejects(
       stripeWebhookHandler(payload, stripeSignature(payload), "whsec_test", {
+        ...stripeWebhookDeps,
         firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
         stripe: () => stripeClient({
           retrieveCheckoutSession: async () => checkoutSession(),
@@ -117,6 +120,7 @@ test("Stripe webhook records refund intent before provider work",
 
     await assert.rejects(
       stripeWebhookHandler(payload, stripeSignature(payload), "whsec_test", {
+        ...stripeWebhookDeps,
         firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
         stripe: () => stripeClient({
           retrieveCheckoutSession: async () => checkoutSession(),
@@ -156,6 +160,7 @@ test("stripeWebhookHandler marks expired checkout sessions as failed",
       stripeSignature(payload),
       "whsec_test",
       {
+        ...stripeWebhookDeps,
         firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
         stripe: () => stripeClient({}),
         serverTimestamp: () => "server-now",
@@ -186,7 +191,7 @@ test("late Stripe failure preserves paid and refund records", async () => {
       });
       const payload = checkoutEventPayload(type);
       await stripeWebhookHandler(payload, stripeSignature(payload),
-        "whsec_test", {firestore: () => firestore as unknown as
+        "whsec_test", {...stripeWebhookDeps, firestore: () => firestore as unknown as
           FirebaseFirestore.Firestore, stripe: () => stripeClient({}),
         serverTimestamp: () => "server-now",
         signUpForEvent: async () => undefined});
@@ -209,7 +214,7 @@ test("Stripe failure rechecks current payment authority",
       };
       const payload = checkoutEventPayload("checkout.session.expired");
       await stripeWebhookHandler(payload, stripeSignature(payload),
-        "whsec_test", {firestore: () => firestore as unknown as
+        "whsec_test", {...stripeWebhookDeps, firestore: () => firestore as unknown as
           FirebaseFirestore.Firestore, stripe: () => stripeClient({}),
         serverTimestamp: () => "server-now",
         signUpForEvent: async () => undefined});
@@ -223,6 +228,7 @@ test("stripeWebhookHandler rejects invalid webhook signatures", async () => {
 
   await assert.rejects(
     stripeWebhookHandler(payload, "t=123,v1=bad", "whsec_test", {
+      ...stripeWebhookDeps,
       firestore: () => new FakeFirestore({}) as unknown as
         FirebaseFirestore.Firestore,
       stripe: () => stripeClient({}),

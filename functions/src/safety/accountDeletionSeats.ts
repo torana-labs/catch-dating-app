@@ -13,6 +13,8 @@ import {
   prepareFirestoreSeat,
 } from "../events/seatAuthority/firestoreAdapter";
 import {deriveEventSeatPolicy} from "../domain/events/eventSeatPolicy";
+import {type EventBookingCountersPatch, updateEventBookingCounters} from
+  "../domain/events/eventDocumentWrites";
 
 const ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/u;
 
@@ -248,7 +250,7 @@ export async function deleteAccountEventParticipations(params: {
               nowMillis}});
         }
       }
-      const patch: Record<string, unknown> = {};
+      const patch: EventBookingCountersPatch = {};
       if (active) {
         const expected = ledger.occupied - (retainHostSeat ? 0 : 1);
         if (expected < 0) unavailable("Seat count needs reconciliation.");
@@ -286,7 +288,9 @@ export async function deleteAccountEventParticipations(params: {
             {status: "cancelled"} : {}),
           ...deletedBookingFields(row.data(), now), updatedAt: now});
       }
-      if (Object.keys(patch).length > 0) tx.update(eventRef, patch);
+      if (Object.keys(patch).length > 0) {
+        updateEventBookingCounters(tx, eventRef, patch);
+      }
       if (current && status !== "deleted") {
         tx.set(found!.ref, {status: "deleted", updatedAt: now,
           deletedAt: now}, {merge: true});

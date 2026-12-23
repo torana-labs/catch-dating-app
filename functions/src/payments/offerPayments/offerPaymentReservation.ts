@@ -13,7 +13,7 @@ import type {OrganizerEventOfferPaymentDocument as Payment} from
   "../../shared/generated/firestoreAdminTypes";
 import {validateOrganizerEventOfferPaymentDocument} from
   "../../shared/generated/validators/organizerEventOfferPaymentDocument";
-import {readVerifiedOfferRecipient, type LoadRecipientAuth} from
+import {readVerifiedOfferRecipient} from
   "../../organizerEventOfferRecipients/recipientGrant";
 import {prepareCrmOriginSeatIdentity} from
   "../../events/seatIdentityAuthority";
@@ -35,6 +35,7 @@ import {assertPaymentRouteSnapshot, type PaymentRoutingSnapshot} from
   "../paymentRouting";
 import {assertCollectionRoutingCurrent} from
   "../collectionRouting";
+import {type LoadRecipientAuth} from "../../platform/recipientAuth";
 
 export const OFFER_PAYMENT_COLLECTION = GUEST_PAYMENTS;
 export function offerPaymentId(grantId: string, uid: string,

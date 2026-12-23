@@ -6,8 +6,7 @@ import type {
   OrganizerDocument,
   PublicEventPaymentDocument as Payment,
 } from "../../shared/generated/firestoreAdminTypes";
-import type {LoadRecipientAuth} from
-  "../../organizerEventOfferRecipients/recipientGrant";
+import type {LoadRecipientAuth} from "../../platform/recipientAuth";
 import type {PaymentRoutingSnapshot} from "../../payments/paymentRouting";
 import {assertCollectionRoutingCurrent} from
   "../../payments/collectionRouting";

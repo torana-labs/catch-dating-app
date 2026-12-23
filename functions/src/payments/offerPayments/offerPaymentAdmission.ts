@@ -11,7 +11,7 @@ import {validateOrganizerFormAdmissionDocument} from
   "../../shared/generated/validators/organizerFormAdmissionDocument";
 import {validateEventAttendeeDocument} from
   "../../shared/generated/validators/eventAttendeeDocument";
-import {readVerifiedOfferRecipient, type LoadRecipientAuth} from
+import {readVerifiedOfferRecipient} from
   "../../organizerEventOfferRecipients/recipientGrant";
 import {OfferDomainError} from "../../organizerEventOffers/eventOfferDomain";
 import {canonicalJson} from
@@ -41,6 +41,7 @@ import {markEventPaymentAdmitted, markEventPaymentRefundPending} from
   "../eventCheckout/eventPaymentState";
 
 import {assertPaidOfferAdmission} from "./offerPaymentAdmissionProof";
+import {type LoadRecipientAuth} from "../../platform/recipientAuth";
 
 type Result = "admitted" | "refundPending" | "unchanged";
 function unavailable(): never {

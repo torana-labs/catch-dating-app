@@ -5,8 +5,7 @@ import type {EventAttendeeDocument} from
   "../../shared/generated/firestoreAdminTypes";
 import type {PublicEventAdmissionReceiptDocument as Receipt} from
   "../../shared/generated/publicEventAdmissionReceiptDocument";
-import type {LoadRecipientAuth} from
-  "../../organizerEventOfferRecipients/recipientGrant";
+import type {LoadRecipientAuth} from "../../platform/recipientAuth";
 import {validatePublicEventAdmissionReceiptDocument} from
   "../../shared/generated/validators/publicEventAdmissionReceiptDocument";
 import {validateEventAttendeeDocument} from

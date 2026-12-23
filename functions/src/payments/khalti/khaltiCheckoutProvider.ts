@@ -185,3 +185,13 @@ function observed(lookup: KhaltiLookup): ProviderPayment | null {
     amountRefunded: refunded ? lookup.totalAmountPaisa : 0,
     fee: lookup.feePaisa, tax: null};
 }
+
+/**
+ * The page a hosted checkout sends the guest to and back from, whichever
+ * provider runs it. The return URL names the payment, so the page asks the
+ * server for its status; the hold's end bounds the provider's own page.
+ */
+export interface HostedCheckoutPage extends KhaltiCheckoutPage {
+  /** When the payment's hold ends. */
+  expiresAtMillis: number;
+}

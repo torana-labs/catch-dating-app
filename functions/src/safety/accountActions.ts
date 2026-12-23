@@ -3,7 +3,6 @@ import * as admin from "firebase-admin";
 import {Timestamp} from "firebase-admin/firestore";
 import {CallableRequest, HttpsError} from
   "firebase-functions/v2/https";
-import {onSchedule} from "firebase-functions/v2/scheduler";
 import * as logger from "firebase-functions/logger";
 import {AdminContext} from "../platform/adminAuth";
 import {setAdminAuditLogInTransaction} from "../platform/adminAudit";
@@ -42,7 +41,6 @@ import {
   SafetyBookingDeps,
   SafetyBookingOutcome,
   cancelFutureBookingsForSafety,
-  defaultSafetyBookingDeps,
 } from "./accountActionBookings";
 import {
   BLOCKED_SIGNUP_ATTEMPTS,
@@ -59,8 +57,6 @@ import {
   safetyReasonLabel,
 } from "./safetyPolicy";
 import {
-  callable,
-  callableWithLimits,
   type CallableContext,
   type CallableSpec,
   runCallable,
@@ -82,13 +78,13 @@ export interface AccountActionDeps {
   checkRateLimit?: typeof defaultCheckRateLimit;
 }
 
-export const defaultAccountActionDeps: AccountActionDeps = {
+/** Everything but the booking cancellations, which bookings owns. */
+export const accountActionPlatformDeps: Omit<AccountActionDeps, "bookings"> = {
   firestore: () => admin.firestore(),
   auth: () => admin.auth(),
   now: () => Timestamp.now(),
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
   newActionId: () => randomUUID().replace(/-/gu, ""),
-  bookings: defaultSafetyBookingDeps,
   checkRateLimit: defaultCheckRateLimit,
 };
 
@@ -476,7 +472,7 @@ function endedTitle(kind: Kind): string {
  * @return {CallableSpec} The callable.
  */
 export function adminTakeAccountSafetyActionSpec(
-  deps: AccountActionDeps = defaultAccountActionDeps):
+  deps: AccountActionDeps):
   CallableSpec<
     AdminTakeAccountSafetyActionCallablePayload,
     AdminContext,
@@ -492,7 +488,7 @@ export function adminTakeAccountSafetyActionSpec(
 /** The deployed path of adminTakeAccountSafetyAction, for tests. */
 export function adminTakeAccountSafetyActionHandler(
   request: CallableRequest<unknown>,
-  deps: AccountActionDeps = defaultAccountActionDeps):
+  deps: AccountActionDeps):
   Promise<AdminTakeAccountSafetyActionCallableResponse> {
   return runCallable(adminTakeAccountSafetyActionSpec(deps), request);
 }
@@ -532,7 +528,7 @@ async function adminTakeAccountSafetyActionWork(
  * @return {CallableSpec} The callable.
  */
 export function adminLiftAccountSafetyActionSpec(
-  deps: AccountActionDeps = defaultAccountActionDeps):
+  deps: AccountActionDeps):
   CallableSpec<
     AdminLiftAccountSafetyActionCallablePayload,
     AdminContext,
@@ -548,7 +544,7 @@ export function adminLiftAccountSafetyActionSpec(
 /** The deployed path of adminLiftAccountSafetyAction, for tests. */
 export function adminLiftAccountSafetyActionHandler(
   request: CallableRequest<unknown>,
-  deps: AccountActionDeps = defaultAccountActionDeps):
+  deps: AccountActionDeps):
   Promise<AdminLiftAccountSafetyActionCallableResponse> {
   return runCallable(adminLiftAccountSafetyActionSpec(deps), request);
 }
@@ -582,7 +578,7 @@ async function adminLiftAccountSafetyActionWork(
  * @return {CallableSpec} The callable.
  */
 export function adminListAccountSafetyActionsSpec(
-  deps: AccountActionDeps = defaultAccountActionDeps):
+  deps: AccountActionDeps):
   CallableSpec<
     AdminListAccountSafetyActionsCallablePayload,
     AdminContext,
@@ -598,7 +594,7 @@ export function adminListAccountSafetyActionsSpec(
 /** The deployed path of adminListAccountSafetyActions, for tests. */
 export function adminListAccountSafetyActionsHandler(
   request: CallableRequest<unknown>,
-  deps: AccountActionDeps = defaultAccountActionDeps):
+  deps: AccountActionDeps):
   Promise<AdminListAccountSafetyActionsCallableResponse> {
   return runCallable(adminListAccountSafetyActionsSpec(deps), request);
 }
@@ -681,7 +677,7 @@ async function adminListAccountSafetyActionsWork(
  * @return {Promise<number>} Actions ended.
  */
 export async function expireAccountSafetyActionsNow(
-  deps: AccountActionDeps = defaultAccountActionDeps
+  deps: AccountActionDeps
 ): Promise<number> {
   const db = deps.firestore();
   const due = await db.collection(ACCOUNT_SAFETY_ACTIONS)
@@ -708,22 +704,3 @@ export async function expireAccountSafetyActionsNow(
   }
   return ended;
 }
-
-// Suspensions and bans cancel every future booking, so allow five minutes.
-export const adminTakeAccountSafetyAction = callableWithLimits(
-  {timeoutSeconds: 300},
-  adminTakeAccountSafetyActionSpec());
-
-export const adminLiftAccountSafetyAction = callableWithLimits(
-  {timeoutSeconds: 120},
-  adminLiftAccountSafetyActionSpec());
-
-export const adminListAccountSafetyActions = callable(
-  adminListAccountSafetyActionsSpec());
-
-export const expireAccountSafetyActions = onSchedule(
-  {schedule: "every 15 minutes", timeZone: "UTC"},
-  async () => {
-    await expireAccountSafetyActionsNow();
-  }
-);

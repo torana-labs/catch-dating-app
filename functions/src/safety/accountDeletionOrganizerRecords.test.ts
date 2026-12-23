@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {applicationDetailFormResponseChanged} from
   "../hostReadModels/applicationDetailViewTriggers";
-import {deleteRunnerOne} from "./accountDeletionTestHarness";
+import {deleteRunnerOneWith, type FakeDocumentData} from
+  "./accountDeletionTestHarness";
+import {accountDeletionContextSteps} from "./wiring/accountDeletion";
+
+const deleteRunnerOne = (seed: Record<string, FakeDocumentData>) =>
+  deleteRunnerOneWith(seed, accountDeletionContextSteps);
 
 // One test per collection of #2468 group 2 that organisers hold. runner-1
 // is the deleted account; runner-2 is another guest.

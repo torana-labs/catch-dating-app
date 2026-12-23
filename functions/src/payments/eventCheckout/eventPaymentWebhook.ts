@@ -1,4 +1,4 @@
-import {InvalidFormPaymentWebhook} from "../formPayments/formPaymentWebhook";
+import {InvalidFormPaymentWebhook} from "../invalidPaymentWebhook";
 import type {ProviderCheckout} from "../providerPort";
 import type {
   EventPaymentLedger,

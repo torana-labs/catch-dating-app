@@ -3,16 +3,9 @@ import type {
   EventDocument,
   OrganizerDocument,
 } from "../../shared/generated/firestoreAdminTypes";
-import {
-  setup,
-  uid,
-  phone,
-  now,
-} from "../../payments/offerPayments/offerPaymentTestFixture";
-import {
-  eventId,
-  org,
-} from "../../organizerFormAdmission/admissionTestFixture";
+import {eventId, org, seatFixtureStore} from
+  "../seatAuthority/seatTestFixture";
+import {now, phone, putSeatCheckoutRoute, uid} from "./checkoutTestFixture";
 import {deriveEventSeatPolicy} from "../../domain/events/eventSeatPolicy";
 import {publicCheckoutQuote} from "./policy";
 import {reservePublicPayment} from "./reservation";
@@ -22,18 +15,12 @@ import {PUBLIC_PAYMENT_COLLECTION} from
 export {uid, phone, now, eventId, org};
 
 export async function publicFixture() {
-  const h = await setup();
-  // Public checkout has no form, contact, application, grant or offer.
-  for (const key of h.store.rows.keys()) {
-    if (
-      /^organizer(Form|Contact|EventOffer|Applications)/u
-        .test(
-          key,
-        )
-    ) {
-      h.store.rows.delete(key);
-    }
-  }
+  const store = seatFixtureStore();
+  const h = {
+    store,
+    ...putSeatCheckoutRoute(store),
+    auth: async () => ({uid, phoneNumber: phone}),
+  };
   const event = h.store.get(`events/${eventId}`)!;
   Object.assign(event, {
     name: "Sunday Run",

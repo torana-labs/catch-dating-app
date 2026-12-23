@@ -3,8 +3,7 @@ import {readCommunityMembership} from
 import * as admin from "firebase-admin";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {EventDocument} from "../../shared/generated/firestoreAdminTypes";
-import type {LoadRecipientAuth} from
-  "../../organizerEventOfferRecipients/recipientGrant";
+import type {LoadRecipientAuth} from "../../platform/recipientAuth";
 import {
   isEventOrganizerManager,
   eventOrganizerRef,

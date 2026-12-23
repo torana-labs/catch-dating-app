@@ -1,7 +1,8 @@
 import {bookingPaymentRef, bookingPayments} from "./bookingPayments";
-import {onRequest} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
+import type {Request} from "firebase-functions/v2/https";
+import type {Response} from "express";
 import {signUpUserForEvent} from "../events/signUpUserForEvent";
 import {eventParticipationId} from "../shared/relationshipDocuments";
 import {hasHostApprovedJoinRequest} from "../events/eventPolicy";
@@ -13,39 +14,50 @@ import {
   normalizeStripeAccount,
   StripeCheckoutSessionSnapshot,
   StripeClient,
-  stripeSecretKey,
-  stripeWebhookSecret,
   verifyStripeWebhookSignature,
 } from "./stripe";
 import {NativePaidBooking, stageRejectedNativeBooking} from "./nativeBooking";
-import {releaseCrossPathsPairHold} from "../crossPaths/pairHolds";
 import {
   syncStripeConnectionByAccountId,
 } from "./stripeHostAccounts";
-import {handleStripeLedgerEvent} from "./stripe/stripeLedgerWebhook";
 
-interface StripeWebhookDeps {
+export interface StripeWebhookDeps {
   firestore: () => FirebaseFirestore.Firestore;
   stripe: () => StripeClient;
   serverTimestamp: () => unknown;
   signUpForEvent: typeof signUpUserForEvent;
-  /** Guest payment ledger sessions (public event, offer, form). */
-  ledgerEvent?: typeof handleStripeLedgerEvent;
+  /**
+   * Reconciles a session that names a guest payment ledger (public event,
+   * offer or form) and says whether it was one. Forms owns it.
+   */
+  ledgerEvent: (input: {
+    db: FirebaseFirestore.Firestore;
+    eventId: string;
+    eventType: string;
+    object: unknown;
+  }) => Promise<boolean>;
+  /** Releases the pair hold a rejected booking paid for. Connections. */
+  releasePairHold: (input: {
+    db: FirebaseFirestore.Firestore;
+    holdId: string;
+    reason: "payment_failed";
+  }) => Promise<unknown>;
 }
 
-const defaultDeps: StripeWebhookDeps = {
+/** Everything bookings and payments own. */
+export const stripeWebhookBookingDeps:
+Omit<StripeWebhookDeps, "ledgerEvent" | "releasePairHold"> = {
   firestore: () => admin.firestore(),
   stripe: createStripeClient,
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
   signUpForEvent: signUpUserForEvent,
-  ledgerEvent: handleStripeLedgerEvent,
 };
 
 export async function stripeWebhookHandler(
   payload: Buffer,
   signatureHeader: string | undefined,
   secret: string,
-  deps: StripeWebhookDeps = defaultDeps
+  deps: StripeWebhookDeps
 ): Promise<void> {
   if (!verifyStripeWebhookSignature({
     payload,
@@ -59,7 +71,7 @@ export async function stripeWebhookHandler(
   const db = deps.firestore();
   // A session that names a guest payment ledger is reconciled by that
   // payment's own execution; only booking sessions take the legacy path.
-  if (await (deps.ledgerEvent ?? handleStripeLedgerEvent)({db,
+  if (await deps.ledgerEvent({db,
     eventId: event.id, eventType: event.type, object: event.data.object})) {
     return;
   }
@@ -171,7 +183,7 @@ async function fulfillStripeCheckoutSession({
       booking: paidBooking});
     if (outcome === "admitted") return;
     if (crossPathsPairHoldId) {
-      await releaseCrossPathsPairHold({
+      await deps.releasePairHold({
         db,
         holdId: crossPathsPairHoldId,
         reason: "payment_failed",
@@ -275,24 +287,34 @@ function optionalMetadata(
   return value;
 }
 
-export const stripeWebhook = onRequest(
-  {secrets: [stripeSecretKey, stripeWebhookSecret]},
-  async (request, response) => {
-    const rawBody = (request as {rawBody?: Buffer}).rawBody;
-    if (!rawBody) {
-      response.status(400).send("Missing raw Stripe webhook body.");
-      return;
-    }
-    try {
-      await stripeWebhookHandler(
-        rawBody,
-        request.header("stripe-signature"),
-        stripeWebhookSecret.value()
-      );
-      response.status(200).send("ok");
-    } catch (error) {
-      logger.error("Stripe webhook failed", error);
-      response.status(400).send("Stripe webhook failed.");
-    }
+/**
+ * The deployed Stripe webhook: verifies the raw body, then handles it.
+ * @param {Request} request HTTP request with its raw body.
+ * @param {Response} response HTTP response.
+ * @param {string} secret Webhook signing secret.
+ * @param {StripeWebhookDeps} deps Dependencies.
+ */
+export async function serveStripeWebhook(
+  request: Request,
+  response: Response,
+  secret: string,
+  deps: StripeWebhookDeps
+): Promise<void> {
+  const rawBody = (request as {rawBody?: Buffer}).rawBody;
+  if (!rawBody) {
+    response.status(400).send("Missing raw Stripe webhook body.");
+    return;
   }
-);
+  try {
+    await stripeWebhookHandler(
+      rawBody,
+      request.header("stripe-signature"),
+      secret,
+      deps
+    );
+    response.status(200).send("ok");
+  } catch (error) {
+    logger.error("Stripe webhook failed", error);
+    response.status(400).send("Stripe webhook failed.");
+  }
+}

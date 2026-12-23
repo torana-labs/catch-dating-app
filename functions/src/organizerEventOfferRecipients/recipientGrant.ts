@@ -8,12 +8,10 @@ import {validateOrganizerEventOfferRecipientDocument} from
   "../shared/generated/validators/organizerEventOfferRecipientDocument";
 import {OfferRecipientScope, readOfferRecipientSource,
   recipientId, recipientUnavailable} from "./sourceAuthority";
+import {CurrentRecipientAuth, LoadRecipientAuth} from
+  "../platform/recipientAuth";
 
 const COLLECTION = "organizerEventOfferRecipients";
-export interface CurrentRecipientAuth {
-  uid: string; phoneNumber?: string | null; disabled?: boolean;
-}
-export type LoadRecipientAuth = (uid: string) => Promise<CurrentRecipientAuth>;
 const loadAuth: LoadRecipientAuth = (uid) => admin.auth().getUser(uid);
 
 /** Token is only returned to the manager once; storage contains its hash. */

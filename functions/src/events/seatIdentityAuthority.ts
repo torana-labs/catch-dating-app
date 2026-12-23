@@ -2,8 +2,9 @@ import {createHash} from "crypto";
 import {advanceEventSeatLedgerRevision} from
   "../domain/events/eventSeatLedgers";
 import {normalizeRosterPhone} from "../platform/rosterIdentity";
-import {readVerifiedOfferRecipient, type LoadRecipientAuth} from
+import {readVerifiedOfferRecipient} from
   "../organizerEventOfferRecipients/recipientGrant";
+import {type LoadRecipientAuth} from "../platform/recipientAuth";
 
 /** Structural adapter compatibility until the seat core is integrated. */
 export class SeatIdentityAuthorityError extends Error {

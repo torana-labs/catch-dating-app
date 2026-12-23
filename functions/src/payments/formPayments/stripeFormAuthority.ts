@@ -7,7 +7,7 @@ import type {CheckoutMerchant} from "../checkout/checkoutProcessor";
 import {assertStripeBindingReady, isStripeRoute} from
   "../stripe/stripeCollection";
 import type {FormPaymentAuthority, FormPaymentMerchant} from
-  "./formPaymentProcessor";
+  "./formPaymentAuthority";
 
 /**
  * A form fee paid through the organizer's Stripe account (#2956), on a

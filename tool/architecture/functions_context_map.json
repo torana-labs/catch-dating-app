@@ -243,6 +243,7 @@
     {"path": "functions/src/listingSuppressions/", "layer": "platform"},
     {"path": "functions/src/profiles/", "context": "profiles"},
     {"path": "functions/src/safety/", "context": "safety"},
+    {"path": "functions/src/safety/accountDeletionSeats.ts", "context": "bookings"},
     {"path": "functions/src/moderation/", "context": "safety"},
     {"path": "functions/src/organizers/eventSetupDefaults/", "context": "formats"},
     {"path": "functions/src/events/", "context": "events"},
@@ -394,7 +395,6 @@
     {"path": "functions/src/events/publicRegistration/", "context": "bookings"},
     {"path": "functions/src/events/seatAuthority/", "context": "bookings"},
     {"path": "functions/src/reviews/", "context": "reviews"},
-    {"path": "functions/src/guestImport/", "context": "audience"},
     {"path": "functions/src/organizerEventOffers/", "context": "forms"},
     {"path": "functions/src/organizerEventOfferHandoff/", "context": "forms"},
     {"path": "functions/src/organizerEventOfferRecipients/", "context": "forms"},
@@ -467,6 +467,7 @@
     {"path": "functions/src/organizerInsights/ownerPage.ts", "surface": "website"},
     {"path": "functions/src/cityPlans/", "surface": "website"},
     {"path": "functions/src/commands/", "surface": "website"},
-    {"path": "functions/src/demoOps/", "surface": "ops"}
+    {"path": "functions/src/demoOps/", "surface": "ops"},
+    {"path": "functions/src/guestImport/", "context": "bookings"}
   ]
 }

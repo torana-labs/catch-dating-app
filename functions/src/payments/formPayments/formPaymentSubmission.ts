@@ -27,7 +27,7 @@ import {requireReadyFormPaymentConnection} from "./formPaymentConnectionPolicy";
 import {formPaymentId} from "./formPaymentIdentity";
 import {assertPaymentRouteCurrent, assertPaymentRouteSnapshot,
   type PaymentRoutingSnapshot} from "../paymentRouting";
-import type {FormPaymentAuthority} from "./formPaymentProcessor";
+import type {FormPaymentAuthority} from "./formPaymentAuthority";
 
 /** Reserves capacity and freezes the draft before any provider side effect. */
 export async function reserveFormPayment(params: {

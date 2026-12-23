@@ -37,6 +37,33 @@ export function bookingPayments(
 }
 
 /**
+ * Marks a deleted account's booking payments. The records stay, out of any
+ * user-facing view.
+ * @param {FirebaseFirestore.Firestore} db Firestore instance.
+ * @param {string} uid The account being deleted.
+ * @param {FirebaseFirestore.FieldValue} now Deletion time.
+ * @param {object} writer Queues the writes.
+ */
+export async function queueDeletedAccountBookingPayments(
+  db: FirebaseFirestore.Firestore,
+  uid: string,
+  now: FirebaseFirestore.FieldValue,
+  writer: {set(
+    ref: FirebaseFirestore.DocumentReference,
+    data: FirebaseFirestore.DocumentData,
+    options: FirebaseFirestore.SetOptions
+  ): void}
+): Promise<void> {
+  const payments = await bookingPayments(db)
+    .where("userId", "==", uid)
+    .get();
+  payments.forEach((doc) => writer.set(doc.ref, {
+    userDeleted: true,
+    userDeletedAt: now,
+  }, {merge: true}));
+}
+
+/**
  * Whether stored ledger data is a booking payment.
  * @param {unknown} data Document data.
  * @return {boolean} True for purpose `booking`.

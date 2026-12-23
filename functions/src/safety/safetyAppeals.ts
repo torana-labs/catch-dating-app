@@ -1,8 +1,7 @@
-import {CallableRequest, HttpsError, onCall} from
+import {CallableRequest, HttpsError} from
   "firebase-functions/v2/https";
 import {setAdminAuditLogInTransaction} from "../platform/adminAudit";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {validateCallableWithAjv} from "../shared/validation";
 import type {AccountSafetyActionDocument} from
   "../shared/generated/firestoreAdminTypes";
@@ -20,7 +19,6 @@ import {validateAdminDecideSafetyAppealCallablePayload} from
   "../shared/generated/validators/adminDecideSafetyAppealInput";
 import {
   AccountActionDeps,
-  defaultAccountActionDeps,
   endAccountSafetyAction,
   takeAccountSafetyAction,
 } from "./accountActions";
@@ -31,7 +29,6 @@ import {
 } from "./accountStanding";
 import {SAFETY_OPS_ROLES, safetyActorRole} from "./safetyPolicy";
 import {
-  callable,
   type CallableContext,
   type CallableSpec,
   runCallable,
@@ -51,7 +48,7 @@ type ActionDoc = AccountSafetyActionDocument;
  */
 export async function submitSafetyAppealHandler(
   request: CallableRequest<unknown>,
-  deps: AccountActionDeps = defaultAccountActionDeps
+  deps: AccountActionDeps
 ): Promise<SubmitSafetyAppealCallableResponse> {
   const uid = requireAuth(request);
   const payload = validateCallableWithAjv<SubmitSafetyAppealCallablePayload>(
@@ -101,7 +98,7 @@ export async function submitSafetyAppealHandler(
  * @return {CallableSpec} The callable.
  */
 export function adminDecideSafetyAppealSpec(
-  deps: AccountActionDeps = defaultAccountActionDeps):
+  deps: AccountActionDeps):
   CallableSpec<
     AdminDecideSafetyAppealCallablePayload,
     AdminContext,
@@ -117,7 +114,7 @@ export function adminDecideSafetyAppealSpec(
 /** The deployed path of adminDecideSafetyAppeal, for tests. */
 export function adminDecideSafetyAppealHandler(
   request: CallableRequest<unknown>,
-  deps: AccountActionDeps = defaultAccountActionDeps):
+  deps: AccountActionDeps):
   Promise<AdminDecideSafetyAppealCallableResponse> {
   return runCallable(adminDecideSafetyAppealSpec(deps), request);
 }
@@ -224,8 +221,3 @@ async function adminDecideSafetyAppealWork(
   return {actionId: action.actionId, outcome: payload.outcome,
     replacementActionId};
 }
-
-export const submitSafetyAppeal = onCall(appCheckCallableOptions,
-  (request) => submitSafetyAppealHandler(request));
-
-export const adminDecideSafetyAppeal = callable(adminDecideSafetyAppealSpec());

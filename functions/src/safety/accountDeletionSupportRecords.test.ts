@@ -3,7 +3,12 @@ import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
 import {DELETED_ACCOUNT_UID} from "./accountDeletionSupportRecords";
 import {supportExpiresAtMillis} from "../shared/supportRetention";
-import {deleteRunnerOne} from "./accountDeletionTestHarness";
+import {deleteRunnerOneWith, type FakeDocumentData} from
+  "./accountDeletionTestHarness";
+import {accountDeletionContextSteps} from "./wiring/accountDeletion";
+
+const deleteRunnerOne = (seed: Record<string, FakeDocumentData>) =>
+  deleteRunnerOneWith(seed, accountDeletionContextSteps);
 
 // One test per collection of #2468 group 2 that Catch holds about the
 // guest outside events. runner-1 is the deleted account; runner-2 is

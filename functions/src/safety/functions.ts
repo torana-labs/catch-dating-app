@@ -2,16 +2,16 @@
 // (read by functions/scripts/functionExports.cjs).
 
 export {blockUser, unblockUser, onBlockCreated} from "./blocking";
-export {requestAccountDeletion} from "./accountDeletion";
-export {reportGuest, reportUser} from "./reporting";
+export {requestAccountDeletion} from "./wiring/accountDeletion";
+export {reportGuest, reportUser} from "./wiring/accountActions";
 export {
   adminLiftAccountSafetyAction,
   adminListAccountSafetyActions,
   adminTakeAccountSafetyAction,
   expireAccountSafetyActions,
-} from "./accountActions";
+} from "./wiring/accountActions";
 export {adminDecideSafetyAppeal, submitSafetyAppeal} from
-  "./safetyAppeals";
+  "./wiring/accountActions";
 export {adminGetSafetySettings, adminUpdateSafetySettings} from
   "./safetySettings";
 export {listOrganizerGuestBlocks, manageOrganizerGuestBlock} from
