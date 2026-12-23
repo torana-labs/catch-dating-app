@@ -161,17 +161,16 @@ describe("playbook page", () => {
       walkthrough: {preferredTime: "Tue 4pm", organisation: "Sunday Runners", whatYouRun: "A run club, three chapters"}}});
   });
 
-  it("sends every walkthrough action on the host pages to the request page, not WhatsApp", async () => {
-    for (const path of ["/host/run-clubs/", "/host/brands/", "/host/demo/", "/how-it-works/"]) {
+  // One case per page: each renders a whole page, and four in one test outran the time limit on a busy CI runner.
+  it.each(["/host/run-clubs/", "/host/brands/", "/host/demo/", "/how-it-works/"])(
+    "sends every walkthrough action on %s to the request page, not WhatsApp", async (path) => {
       const host = (await loadPlaybookPage(resolvePlaybookPage(path)!))!;
-      const {unmount} = render(<PlaybookPage captures={captures} page={host} />);
+      render(<PlaybookPage captures={captures} page={host} />);
       const main = within(screen.getByRole("main"));
       const walkthroughs = main.getAllByRole("link", {name: /walkthrough/iu});
       expect(walkthroughs.length, path).toBeGreaterThan(0);
       for (const link of walkthroughs) expect(link.getAttribute("href"), path).toBe("/host/walkthrough/");
-      unmount();
-    }
-  });
+    });
 
   it("draws About's cities band from the market catalog: an open city links its page, the rest the launch notice", async () => {
     const about = (await loadPlaybookPage(resolvePlaybookPage("/about/")!))!;
