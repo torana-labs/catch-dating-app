@@ -20,6 +20,11 @@ abstract final class CatchComponentLayout {
   /// The shortest a choice tile row card draws.
   static const double choiceTileMinHeight = CatchSpacing.s16 + CatchSpacing.s3;
 
+  /// What an add tile takes above, below and beside its title: its padding,
+  /// its plus and the gap under the plus.
+  static const double choiceTileAddChrome =
+      CatchSpacing.micro14 * 2 + CatchIconSize.lg + CatchSpacing.s1;
+
   /// The ring a selected choice tile's radio draws: 7 px of ink.
   static const double choiceTileSelectedRingWidth =
       CatchSpacing.micro6 + CatchStroke.hairline;

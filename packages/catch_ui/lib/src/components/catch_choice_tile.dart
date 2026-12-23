@@ -76,6 +76,17 @@ class CatchChoiceTile extends StatefulWidget {
   /// [CatchChoiceTileEmphasis.vacant] at rest.
   final CatchChoiceTileEmphasis emphasis;
 
+  /// The smallest square an add card with a two-line title fits, at the
+  /// reader's text size: a grid of photos picks its columns from it.
+  static double addExtentOf(BuildContext context) {
+    final style = CatchTextVariant.labelAction.style(
+      CatchRootScope.sizeClassOf(context),
+    );
+    final line =
+        MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
+    return CatchComponentLayout.choiceTileAddChrome + line.ceilToDouble() * 2;
+  }
+
   @override
   State<CatchChoiceTile> createState() => _CatchChoiceTileState();
 }

@@ -30,11 +30,6 @@ class CatchRowEndRule extends AnalysisRule {
     '/packages/catch_insights/lib/',
   };
 
-  /// The create flow. Left out on 23 Dec 2026 because its own change is
-  /// rewriting these screens; that change converts their rows and deletes this
-  /// line.
-  static const _createFlow = '/apps/host/lib/create/';
-
   static const _retiring = <String>{
     'trailing',
     'status',
@@ -56,7 +51,7 @@ class CatchRowEndRule extends AnalysisRule {
     RuleContext context,
   ) {
     final path = context.definingUnit.file.path.replaceAll(r'\', '/');
-    if (!_moved.any(path.contains) || path.contains(_createFlow)) return;
+    if (!_moved.any(path.contains)) return;
     registry.addInstanceCreationExpression(this, _Visitor(this));
   }
 }

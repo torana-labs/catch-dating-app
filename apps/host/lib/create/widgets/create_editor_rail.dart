@@ -36,6 +36,7 @@ class CreateStepRail extends StatelessWidget {
             },
             selected: step == state.step,
             density: CatchIndexRowSize.compact,
+            end: const CatchRowEnd.opens(),
             onTap: state.working ? null : () => onStep(step),
           ),
       ],

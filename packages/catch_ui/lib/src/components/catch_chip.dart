@@ -134,7 +134,7 @@ class CatchChip extends StatefulWidget {
   ///
   /// The system Chip with `kind="choice"`: a [dot] puts an event format's
   /// colour before the label, and [colourWhenSelected] fills a selected chip
-  /// with that colour instead of ink. [size] sm is the 32 px chip. A [count]
+  /// with that colour instead of ink, with a check where the dot was. [size] sm is the 32 px chip. A [count]
   /// follows the label, muted; [leading] goes before it when there is no dot.
   const CatchChip.choice({
     Key? key,
@@ -406,11 +406,14 @@ class _CatchChipState extends State<CatchChip> {
             : t.ink;
         border = widget._selected ? Colors.transparent : t.line2;
         // A selected chip shows by its fill alone, as the system draws it:
-        // no tick and no shadow; a format chip keeps its dot.
-        leading = dot != null
+        // no tick and no shadow. A chip filled with its format's colour would
+        // hide the dot, so a check takes the dot's place.
+        leading = formatFill
+            ? const _ChipDot.check()
+            : dot != null
             ? _ChipDot(
                 color: dot.accent,
-                ring: widget._selected && !formatFill ? foreground : null,
+                ring: widget._selected ? foreground : null,
               )
             : widget.leading;
         textStyle = small
@@ -613,11 +616,17 @@ TextStyle _smallLabel(Color color) => CatchTextVariant.labelAction
     .copyWith(color: color);
 
 /// The 8 px format dot before the label of a chip, ringed in the ink of the
-/// chip when the chip is selected in ink.
+/// chip when the chip is selected in ink. On a chip filled with the format's
+/// own colour the dot would vanish, so [_ChipDot.check] puts a check in the
+/// chip's ink there. The check keeps the dot's width and draws past it on both
+/// sides, so choosing a chip never moves the ones after it.
 class _ChipDot extends StatelessWidget {
-  const _ChipDot({required this.color, this.ring});
+  const _ChipDot({required Color this.color, this.ring});
 
-  final Color color;
+  const _ChipDot.check() : color = null, ring = null;
+
+  /// Null draws the check.
+  final Color? color;
   final Color? ring;
 
   @override
@@ -625,15 +634,21 @@ class _ChipDot extends StatelessWidget {
     final ring = this.ring;
     return SizedBox.square(
       dimension: CatchSpacing.s2,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-          boxShadow: ring == null
-              ? null
-              : CatchElevation.ring(ring, CatchStroke.emphasis),
-        ),
-      ),
+      child: color == null
+          ? OverflowBox(
+              maxWidth: CatchIconSize.sm,
+              maxHeight: CatchIconSize.sm,
+              child: Icon(CatchIcons.check, size: CatchIconSize.sm),
+            )
+          : DecoratedBox(
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+                boxShadow: ring == null
+                    ? null
+                    : CatchElevation.ring(ring, CatchStroke.emphasis),
+              ),
+            ),
     );
   }
 }

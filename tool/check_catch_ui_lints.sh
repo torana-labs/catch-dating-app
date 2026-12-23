@@ -1277,11 +1277,11 @@ DART
 expect_probe exact "catch_top_bar_button_uses_slot" 3
 
 # A Host list row names its one end. A row without one, or with a setting the
-# end replaced, is a step back; the create flow has not moved yet.
+# end replaced, is a step back.
 for row_end_scope in \
   "apps/host/lib/events/row_end_probe_body.dart 3" \
   "packages/catch_insights/lib/parts/row_end_probe.dart 3" \
-  "apps/host/lib/create/row_end_probe_body.dart 0" \
+  "apps/host/lib/create/row_end_probe_body.dart 3" \
   "packages/catch_forms/lib/parts/row_end_probe.dart 0"; do
   probe_path="$probe_root/${row_end_scope% *}"
   stage_probe "row without its one end (${row_end_scope% *})" <<'DART'

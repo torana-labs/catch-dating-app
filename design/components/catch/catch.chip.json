@@ -229,7 +229,7 @@
         "dartType": "bool",
         "tsType": "boolean",
         "default": false,
-        "notes": "CatchChip.choice: a selected chip fills with the dot's colour."
+        "notes": "CatchChip.choice: a selected chip fills with the dot's colour, and a check in the chip's ink takes the dot's place at the same width."
       },
       {
         "name": "size",
