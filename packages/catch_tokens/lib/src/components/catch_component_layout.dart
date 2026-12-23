@@ -68,6 +68,10 @@ abstract final class CatchComponentLayout {
   static const double navigationViewportDividerHalfWidth =
       navigationViewportDividerWidth / 2;
 
+  /// Between a page's floating action and what covers the bottom of the page:
+  /// the shell's bar, the dock or the home indicator.
+  static const double floatingActionGap = CatchSpacing.s4;
+
   /// The end padding of a search field that ends in its filter button. The
   /// field's surface already reserves its emphasis stroke, so the button sits
   /// exactly [CatchSpacing.s2] in from the field's edge.
