@@ -193,6 +193,18 @@ describe("organizerPageView", () => {
     expect(view(generatedOrganizerPage).photos).toEqual([]);
   });
 
+  it("shows a photo once, however many events in a series use it", () => {
+    const [latest, ...older] = claimedOrganizerPage.pastMoments;
+    if (latest?.source !== "catch") throw new Error("The fixture's latest event is one of ours.");
+    const using = (eventId: string, photoUrl: string) => ({...latest, eventId, event: {...latest.event, photoUrl}});
+    const series = {...claimedOrganizerPage, upcomingEvents: [], pastMoments: [
+      using("a", "https://media.example.test/cover.jpg"), using("b", "https://media.example.test/series.jpg"),
+      using("c", "https://media.example.test/series.jpg"), using("d", "https://media.example.test/cover.jpg"),
+      ...older.map((item) => ({...item, event: {...item.event, photoUrl: undefined}} as typeof item)),
+    ]};
+    expect(view(series).photos.map((photo) => photo.key)).toEqual(["photo-b"]);
+  });
+
   describe("with the host's own logo and photos", () => {
     const photosOf = (count: number) => Array.from({length: count}, (_, index) => ({
       url: `https://media.example.test/photo-${index + 1}.jpg`,

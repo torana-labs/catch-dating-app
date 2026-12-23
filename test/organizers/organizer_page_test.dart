@@ -226,6 +226,8 @@ void main() {
     expect(moments(1, ['a', 'b', 'c']), ['a', 'b']);
     // The latest event's photo is the cover until they add one.
     expect(moments(0, ['a', 'b']), ['b']);
+    // Events in a series often share a photo: it shows once.
+    expect(moments(0, ['a', 'b', 'b', 'a']), ['b']);
     // Every photo of theirs shows, however many there are.
     expect(moments(12, ['a']), hasLength(11));
     expect(

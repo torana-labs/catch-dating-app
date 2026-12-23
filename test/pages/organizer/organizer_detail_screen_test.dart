@@ -1,9 +1,11 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_organizers/actions/organizer_follow_controller.dart';
 import 'package:catch_organizers/data/organizer_follow_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_pages/organizer/organizer_action_keys.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
@@ -27,6 +29,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod/misc.dart' show Override;
+
+final _l10n = AppLocalizationsEn();
 
 const _error = 'Something went wrong. Please try again.';
 
@@ -93,8 +97,9 @@ Future<void> _pumpScreen(
   required List<Override> overrides,
   String organizerId = 'club-1',
   Organizer? initialOrganizer,
+  Size size = const Size(390, 844),
 }) async {
-  tester.view.physicalSize = const Size(390, 844);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -471,4 +476,79 @@ void main() {
     expect(find.text('Write a review'), findsNothing);
     expect(find.text('Edit your review'), findsNothing);
   });
+
+  // Long names on a narrow phone and at large text. The window is tall enough
+  // to lay the whole page out, and any overflow fails.
+  for (final (label, width, scale) in [
+    ('320 wide', 320.0, 1.0),
+    ('320 wide with larger text', 320.0, 1.3),
+    ('390 wide with text doubled', 390.0, 2.0),
+  ]) {
+    for (final claim in [
+      OrganizerPageClaim.verified,
+      OrganizerPageClaim.unclaimed,
+    ]) {
+      testWidgets('a page that is ${claim.name} fits $label', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        final organizer = buildOrganizer(
+          name: 'Bandra Dawn and Dusk Running Collective',
+          rating: 4.8,
+          reviewCount: 42,
+          memberCount: 21400,
+          instagramHandle: '@bandradawnandduskcollective.example',
+        );
+        final page = buildOrganizerPage(
+          organizer,
+          claim: claim,
+          verified: claim == OrganizerPageClaim.verified,
+          category: 'Run club',
+          headline: 'Low-pressure miles along the sea face, twice a week.',
+          facts: const [
+            OrganizerPageFact(
+              label: 'Where we meet',
+              value: 'Bandstand promenade, north entrance, Bandra West',
+            ),
+          ],
+          events: [
+            for (final day in [3, 6, 9])
+              buildEvent(
+                id: 'event-$day',
+                startTime: DateTime.now().add(Duration(days: day)),
+                priceInPaise: 129900,
+              ),
+          ],
+          reviews: [
+            buildReview(
+              reviewerName: 'Neha Venkataraghavan',
+              comment: 'Friendly hosts, clear routes, zero awkward hovering.',
+            ),
+          ],
+        );
+        await _pumpScreen(
+          tester,
+          size: Size(width, 6000),
+          overrides: _overrides(
+            organizerId: organizer.id,
+            viewModel: AsyncData(
+              OrganizerDetailViewModel(
+                page: page,
+                organizer: organizer,
+                isHost: false,
+                isMember: false,
+                upcomingEvents: page.upcomingEvents,
+                userProfile: buildUser(uid: 'runner-1'),
+                uid: 'runner-1',
+                isAuthenticated: true,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        expect(find.text(_l10n.organizerPageMoreDates), findsOneWidget);
+        expect(find.text(_l10n.eventPageReviewsTitle), findsOneWidget);
+      });
+    }
+  }
 }

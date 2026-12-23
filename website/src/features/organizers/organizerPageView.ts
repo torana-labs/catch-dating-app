@@ -158,6 +158,7 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
   // The host's first photo is the cover, as in the app; an event's photo stands in until they add one.
   const hostCover = record.identity.photos?.[0]?.url ?? null;
   const coverEvent = hostCover ? undefined : allEvents.find((item) => item.source === "catch" && item.event.photoUrl?.trim());
+  const eventCover = coverEvent?.source === "catch" ? coverEvent.event.photoUrl?.trim() || null : null;
   const titles = new Map(allEvents.map((item) => [item.eventId, item.event.title]));
   const reviews = readable ? record.latestReviews.slice(0, reviewLimit).map((review, index) =>
     publicPageReview(review, index, review.eventId ? titles.get(review.eventId) : undefined)) : [];
@@ -170,7 +171,7 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
     name: record.identity.name,
     shareUrl: `${siteOrigin}${record.path}`,
     header: {
-      coverUrl: hostCover ?? (coverEvent?.source === "catch" ? coverEvent.event.photoUrl ?? null : null),
+      coverUrl: hostCover ?? eventCover,
       coverAlt: coverEvent ? coverEvent.event.title : undefined,
       logoUrl: record.identity.logo.imageUrl ?? null,
       monogram: record.identity.logo.text || catchAvatarInitialsOf(record.identity.name),
@@ -192,7 +193,7 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
     moreDates: upcoming.slice(1),
     upcoming,
     links: linksOf(record, readAt),
-    photos: generated ? [] : photosOf(record, coverEvent?.eventId),
+    photos: generated ? [] : photosOf(record, hostCover ?? eventCover),
     reviews: {
       readable,
       writable: readable && record.capabilities.supply.reviewPolicy === "after_event_end" && record.pastMoments.length > 0,
@@ -341,7 +342,9 @@ function sourceLinksOf(record: OrganizerPageRecord): OrganizerLinkView[] {
  * event photo standing in for the cover does not show again. The app has the
  * same rule (OrganizerPage.moments).
  */
-function photosOf(record: OrganizerPageRecord, coverEventId?: string): OrganizerPhotoView[] {
+function photosOf(record: OrganizerPageRecord, coverUrl: string | null): OrganizerPhotoView[] {
+  // No photo shows twice: events in a series often share one.
+  const shown = new Set([coverUrl, ...(record.identity.photos ?? []).map((photo) => photo.url)]);
   const own = (record.identity.photos ?? []).slice(1).map((photo, index): OrganizerPhotoView => ({
     key: `host-photo-${index}`,
     imageUrl: photo.thumbnailUrl ?? photo.url,
@@ -349,7 +352,8 @@ function photosOf(record: OrganizerPageRecord, coverEventId?: string): Organizer
   }));
   const events = record.pastMoments.flatMap((item): OrganizerPhotoView[] => {
     const imageUrl = item.source === "catch" ? item.event.photoUrl?.trim() : null;
-    if (item.source !== "catch" || !imageUrl || item.eventId === coverEventId) return [];
+    if (item.source !== "catch" || !imageUrl || shown.has(imageUrl)) return [];
+    shown.add(imageUrl);
     const month = formatDate(new Date(item.event.startTime), item.event.timezone ?? defaultZone, {month: "long"});
     return [{
       key: `photo-${item.eventId}`,

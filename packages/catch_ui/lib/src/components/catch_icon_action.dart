@@ -409,9 +409,9 @@ class _IconActionPalette {
               tokens.surface.withValues(
                 alpha: CatchOpacity.iconButtonFloatFill,
               ),
-          foreground: active
-              ? activeColor
-              : CatchIconButtonColors.floatingForeground,
+          // The circle is the theme's surface, so the glyph is the theme's
+          // ink: a fixed dark one vanished on it in dark mode.
+          foreground: active ? activeColor : tokens.ink,
           borderColor: borderColor,
           shadow: CatchElevation.iconButtonFloat,
         );

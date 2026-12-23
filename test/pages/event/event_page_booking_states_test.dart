@@ -3,6 +3,7 @@ import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_bookings/domain/event_viewer_state.dart';
 import 'package:catch_connections/data/cross_paths_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_messaging/data/event_chat_repository.dart';
@@ -18,6 +19,7 @@ import 'package:catch_test_support/event_viewer_state_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -183,4 +185,93 @@ void main() {
       findsOneWidget,
     );
   });
+
+  // Every state on a narrow phone and at large text, with long names. The
+  // window is tall enough to lay the whole page out, and any overflow fails.
+  for (final (label, width, scale) in [
+    ('320 wide', 320.0, 1.0),
+    ('320 wide with larger text', 320.0, 1.3),
+    ('390 wide with text doubled', 390.0, 2.0),
+  ]) {
+    for (final (name, status, viewer, offer) in [
+      ('to book', null, viewerFixture(price: 49900), null),
+      ('full', null, viewerFixture(reason: 'full'), null),
+      (
+        'booked',
+        EventParticipationStatus.signedUp,
+        viewerFixture(admission: 'nativeParticipation'),
+        null,
+      ),
+      (
+        'waiting',
+        EventParticipationStatus.waitlisted,
+        viewerFixture(reason: 'full', waitlisted: true),
+        null,
+      ),
+      (
+        'offered',
+        EventParticipationStatus.waitlisted,
+        viewerFixture(route: 'catchWaitlistOffer', price: 39900),
+        EventWaitlistOfferStatus.active,
+      ),
+    ]) {
+      testWidgets('an event $name fits $label', (tester) async {
+        tester.view.physicalSize = Size(width, 6000);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        final event = buildEvent(
+          name: 'Thursday Evening Long Table Supper and Storytelling',
+          startTime: start,
+          priceInPaise: 49900,
+          meetingPoint: 'Carter Road Amphitheatre, north entrance steps',
+          locationDetails: 'Meet by the sea-facing steps, past the kiosk',
+          itinerary: const [
+            EventItineraryItem(
+              id: 'step-1',
+              kind: EventItineraryKind.gather,
+              offsetMinutes: 0,
+              title: 'Meet, stretch and warm up together',
+              description: 'Bags go in the van. Say hello to your host.',
+              routeDistanceMeters: 6000,
+            ),
+          ],
+        );
+        await open(
+          tester,
+          event: event,
+          viewer: AsyncData(viewer),
+          participation: status == null
+              ? null
+              : standing(event, status, offer: offer),
+          page: buildEventPage(
+            event,
+            organizer: buildOrganizer(
+              name: 'Bandra Dawn and Dusk Running Collective',
+            ),
+            verified: true,
+            included: 'Coffee and a banana at the finish.',
+            requirements: 'Ages 21 and over. Bring water and running shoes.',
+            accessibility: 'Flat, paved route.',
+            reviews: [
+              buildReview(
+                reviewerName: 'Neha Venkataraghavan',
+                comment: 'Warm hosting, clear route, and easy conversation.',
+              ),
+            ],
+            moreEvents: [
+              buildEvent(
+                id: 'event-2',
+                name: 'Wednesday Morning Recovery Run and Breakfast',
+                startTime: start.add(const Duration(days: 7)),
+                priceInPaise: 129900,
+              ),
+            ],
+          ),
+        );
+        expect(find.text(_l10n.eventPageMoreTitle), findsOneWidget);
+      });
+    }
+  }
 }

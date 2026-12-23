@@ -188,7 +188,7 @@ class OrganizerPage {
   /// `organizerPageView.ts`).
   List<OrganizerPageMoment> get moments {
     if (!isClaimed) return const [];
-    final cover = coverUrl;
+    final shown = {?coverUrl, for (final photo in photos) photo.url};
     final own = [
       for (final (index, photo) in photos.indexed.skip(1))
         // The cover is photo one.
@@ -198,7 +198,7 @@ class OrganizerPage {
       ...own,
       for (final event in pastEvents)
         if (event.photoUrl case final url?
-            when event.soldBy == null && url != cover)
+            when event.soldBy == null && shown.add(url))
           OrganizerPageMoment(url: url, eventTitle: event.title),
     ].take(math.max(momentLimit, own.length)).toList();
     final fillsUnevenly =

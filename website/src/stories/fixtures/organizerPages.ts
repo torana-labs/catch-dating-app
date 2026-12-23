@@ -90,7 +90,7 @@ const upcoming: OrganizerPageEvent[] = [
 const past: OrganizerPageEvent[] = [
   catchEvent("lantern-night-oct", "Lantern Night", "2026-10-17T17:30:00", "Worli Sea Face", {checkedIn: 212, photo, past: true}),
   catchEvent("lantern-sun-oct-25", "Sunday Social Run", "2026-10-25T06:30:00", "Lantern Lane jetty", {checkedIn: 51, past: true}),
-  catchEvent("lantern-night-5k", "Night 5K", "2026-09-20T20:00:00", "Worli Sea Face", {checkedIn: 64, photo, past: true}),
+  catchEvent("lantern-night-5k", "Night 5K", "2026-09-20T20:00:00", "Worli Sea Face", {checkedIn: 64, photo: "/assets/marketing/home-dinner.jpg", past: true}),
   ...["2024-01-07", "2024-02-04", "2024-03-03", "2024-04-07", "2024-05-05", "2024-06-02", "2024-07-07", "2024-08-04", "2024-09-01"]
     .map((date, index) => catchEvent(`lantern-sun-${date}`, "Sunday Social Run", `${date}T06:30:00`, "Lantern Lane jetty",
       {checkedIn: 30 + index * 3, past: true})),
