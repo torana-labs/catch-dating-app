@@ -212,7 +212,7 @@ test("ranking splits a screen's own problems from kit-wide ones", () => {
   assert.deepEqual(screenIssues(findings, 1024, rules), [], "gap and edge count only on phone widths");
   const kit = kitFindings(findings, rules);
   assert.deepEqual(kit.map(k => k.key), ["btnH|CatchButton|34"]);
-  assert.match(kit[0].text, /34 tall; the rules allow 48, 40, 32/u);
+  assert.match(kit[0].text, /34 tall; the rules allow 48, 40, 36, 32/u);
 });
 
 test("brand-font findings are kit-wide work and carry no screen points", () => {

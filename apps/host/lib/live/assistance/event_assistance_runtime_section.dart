@@ -175,6 +175,7 @@ class _EventAssistanceRuntimeSectionState
                   subtitle: _senderSummary(entry.$2),
                   density: CatchIndexRowSize.compact,
                   onTap: null,
+                  end: const CatchRowEnd.none(),
                 ),
             ],
           ),

@@ -116,7 +116,7 @@ void main() {
     );
 
     expect(find.text('Add to People first'), findsOneWidget);
-    await tester.tap(find.text('Add to People'));
+    await tester.tap(find.widgetWithText(CatchButton, 'Add'));
     expect(calls.added, ['response-tara']);
   });
 

@@ -1,4 +1,9 @@
+import 'dart:async';
+
+import 'package:catch_host_app/people/automations_screen.dart';
+import 'package:catch_host_app/people/messages_menu.dart';
 import 'package:catch_host_app/people/people_screen.dart';
+import 'package:catch_host_app/people/sends/sends_screen.dart';
 import 'package:catch_host_app/routing/host_router.dart' as app_router;
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
@@ -34,7 +39,25 @@ void main() {
         GoRoute(
           path: Routes.hostInboxScreen.path,
           name: Routes.hostInboxScreen.name,
-          builder: (context, state) => const Text('INBOX PAGE'),
+          builder: (context, state) =>
+              state.uri.queryParameters['compose'] == 'choose'
+              ? HostSendsScreen(startOnChooser: true, now: peopleNow)
+              : const Text('INBOX PAGE'),
+        ),
+        GoRoute(
+          path: Routes.hostAudienceAutomationsScreen.path,
+          name: Routes.hostAudienceAutomationsScreen.name,
+          builder: (context, state) => HostAutomationsScreen(
+            organizerId: state.uri.queryParameters['organizerId']!,
+            now: peopleNow,
+          ),
+        ),
+        // The organizer is part of the path, as in the app's own route.
+        GoRoute(
+          path: Routes.hostOrganizerMessagingScreen.path,
+          name: Routes.hostOrganizerMessagingScreen.name,
+          builder: (context, state) =>
+              Text('WHATSAPP PAGE ${state.pathParameters['organizerId']}'),
         ),
       ],
     );
@@ -102,6 +125,121 @@ void main() {
     // Messages stays alive offstage, so it comes back as it was left.
     expect(find.text('Zoya Merchant', skipOffstage: false), findsOneWidget);
     expect(find.text('Zoya Merchant'), findsNothing);
+  });
+
+  testWidgets('the Messages menu opens Automatic messages, with how many are '
+      'on, and WhatsApp settings', (tester) async {
+    final router = await pump(tester);
+    await tester.tap(switcherItem('Messages'));
+    await pumpFeatureUi(tester);
+
+    final menu = find.byType(HostMessagesMenu);
+    await tester.tap(menu);
+    await pumpFeatureUi(tester);
+    expect(find.textContaining(RegExp(r'^\d+ on$')), findsOneWidget);
+    await tester.tap(find.text('Automatic messages'));
+    await pumpFeatureUi(tester);
+    expect(find.byType(HostAutomationsScreen), findsOneWidget);
+
+    router.pop();
+    await pumpFeatureUi(tester);
+    await tester.tap(menu);
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('WhatsApp settings'));
+    await pumpFeatureUi(tester);
+    expect(find.text('WHATSAPP PAGE ${peopleOrganizer.id}'), findsOneWidget);
+  });
+
+  testWidgets(
+    'the WhatsApp row on Automatic messages opens the same settings',
+    (tester) async {
+      final router = await pump(tester);
+      unawaited(
+        router.pushNamed(
+          Routes.hostAudienceAutomationsScreen.name,
+          queryParameters: {'organizerId': peopleOrganizer.id},
+        ),
+      );
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Messages on WhatsApp'));
+      await pumpFeatureUi(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.text('WHATSAPP PAGE ${peopleOrganizer.id}'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'New message is a word on a phone, and a glyph that says it where '
+    'large text leaves the title no room',
+    (tester) async {
+      await pump(tester);
+      await tester.tap(switcherItem('Messages'));
+      await pumpFeatureUi(tester);
+      final compose = find.byKey(const ValueKey('host-messages-compose'));
+      expect(tester.widget(compose), isA<CatchButton>());
+      expect(find.text('New message'), findsOneWidget);
+
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      tester.view.physicalSize = const Size(320, 1240);
+      await pumpFeatureUi(tester);
+      expect(tester.widget<CatchIconAction>(compose).tooltip, 'New message');
+      expect(find.text('New message'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('New message asks what to do, and back returns to Messages', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(switcherItem('Messages'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.byKey(const ValueKey('host-messages-compose')));
+    await pumpFeatureUi(tester);
+    expect(find.text('What do you want to do?'), findsOneWidget);
+    for (final intent in [
+      'conversation',
+      'saved-audience',
+      'event-announcement',
+      'follower-update',
+    ]) {
+      expect(find.byKey(ValueKey('host-send-intent-$intent')), findsOneWidget);
+    }
+    // The handoffs still to send by hand came along; the history did not.
+    expect(
+      find.byKey(const ValueKey('host-manual-send-queue')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('host-send-announcement-broadcast-1')),
+      findsNothing,
+    );
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Zoya Merchant'), findsOneWidget);
+    expect(find.text('INBOX PAGE'), findsNothing);
+  });
+
+  testWidgets('the filter sheet narrows the list as a choice is tapped', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(switcherItem('Messages'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.text('Filter'));
+    await pumpFeatureUi(tester);
+    await tester.tap(find.byKey(const ValueKey('host-messages-filter-unread')));
+    await pumpFeatureUi(tester);
+    // Still open: the choice applied behind it.
+    expect(find.text('Filter messages'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Filter messages'), findsNothing);
+    expect(find.text('Showing'), findsOneWidget);
+    await tester.tap(find.text('Clear'));
+    await pumpFeatureUi(tester);
+    expect(find.text('Showing'), findsNothing);
   });
 
   testWidgets('a plain inbox link opens the People route on Messages', (

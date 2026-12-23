@@ -146,7 +146,6 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
           )?.navigationPlacement) {
             null || CatchTabBarPlacement.bottom => CatchTopBarButton(
               label: l10n.hostEventsNew,
-              icon: CatchIcons.add,
               onPressed: organizer == null
                   ? null
                   : () => unawaited(_create(organizer)),

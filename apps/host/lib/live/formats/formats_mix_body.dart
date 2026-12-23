@@ -144,13 +144,15 @@ class HostFormatsMixBody extends StatelessWidget {
               subtitle: l10n.hostFormatsOpenersNote,
               onTap: null,
               density: CatchIndexRowSize.roomy,
-              trailing: CatchToggleInput(
-                key: const ValueKey<String>('formats-mix-openers'),
-                value: state.openers,
-                semanticLabel: l10n.hostFormatsOpeners,
-                contract: CatchContractConstraints
-                    .eventSuccessPlanDocumentContextualOpenersEnabled,
-                onChanged: savingOpeners ? null : onOpeners,
+              end: CatchRowEnd.control(
+                CatchToggleInput(
+                  key: const ValueKey<String>('formats-mix-openers'),
+                  value: state.openers,
+                  semanticLabel: l10n.hostFormatsOpeners,
+                  contract: CatchContractConstraints
+                      .eventSuccessPlanDocumentContextualOpenersEnabled,
+                  onChanged: savingOpeners ? null : onOpeners,
+                ),
               ),
             ),
           ],

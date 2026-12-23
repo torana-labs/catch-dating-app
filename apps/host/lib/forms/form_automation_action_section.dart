@@ -262,10 +262,12 @@ class HostFormAutomationActionSection extends StatelessWidget {
             if (action.campaignId != null)
               CatchIndexRow(
                 title: l10n.hostAutomationCurrentDraft,
-                value: action.loadingMessage
-                    ? l10n.hostFormAutomationRunning
-                    : '${l10n.hostAutomationConfigured} · '
-                          'v${action.campaignRevision ?? 0}',
+                end: CatchRowEnd.value(
+                  action.loadingMessage
+                      ? l10n.hostFormAutomationRunning
+                      : '${l10n.hostAutomationConfigured} · '
+                            'v${action.campaignRevision ?? 0}',
+                ),
                 onTap: null,
               ),
             if (page.error case final error?)

@@ -153,10 +153,7 @@ class HostEventPlanBody extends StatelessWidget {
                           ),
                     time: EventFormatters.time(step.startsAt),
                     density: CatchIndexRowSize.compact,
-                    trailing: CatchIcon(
-                      CatchIcons.edit,
-                      label: l10n.hostEventsPlanEditStep,
-                    ),
+                    end: const CatchRowEnd.opens(),
                     onTap: () => onEditStep!(index),
                   )
                 else
@@ -249,12 +246,14 @@ class _HostEventPlanOptionRow extends StatelessWidget {
       title: title,
       subtitle: subtitle,
       onTap: null,
-      trailing: CatchToggleInput(
-        value: on,
-        semanticLabel: title,
-        contractExemption:
-            'A live guide option saved with the plan, not a form field value.',
-        onChanged: onChanged,
+      end: CatchRowEnd.control(
+        CatchToggleInput(
+          value: on,
+          semanticLabel: title,
+          contractExemption:
+              'A live guide option saved with the plan, not a form field value.',
+          onChanged: onChanged,
+        ),
       ),
     );
   }

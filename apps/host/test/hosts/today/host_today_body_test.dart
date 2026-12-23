@@ -32,12 +32,7 @@ HostTodayState _content({
   bool statsPending = false,
 }) => HostTodayState(
   status: HostTodayStatus.content,
-  tonight: HostTodayTonight(
-    event: _tonight,
-    isLive: live,
-    newFaces: 9,
-    people: const ['Aanya Mehta', 'Kabir Rao', 'Ishaan Sen'],
-  ),
+  tonight: HostTodayTonight(event: _tonight, isLive: live, newFaces: 9),
   needsYou:
       needsYou ??
       HostTodayNeedsYou(
@@ -152,7 +147,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byKey(const ValueKey<String>('host-today-attention-join')),
-        matching: find.widgetWithText(CatchButton, 'Review'),
+        matching: find.byIcon(CatchIcons.disclosure),
       ),
     );
     expect(calls.attention.single.id, 'join');
@@ -187,7 +182,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byKey(const ValueKey<String>('host-today-attention-join')),
-        matching: find.widgetWithText(CatchButton, 'Review'),
+        matching: find.byIcon(CatchIcons.disclosure),
       ),
     );
     expect(calls.requests, const [
@@ -248,10 +243,7 @@ void main() {
     expect(find.textContaining('Showing the first people'), findsOneWidget);
 
     await tester.tap(
-      find.descendant(
-        of: row,
-        matching: find.widgetWithText(CatchButton, 'Review'),
-      ),
+      find.descendant(of: row, matching: find.byIcon(CatchIcons.disclosure)),
     );
     expect(calls.requests, [focus]);
   });

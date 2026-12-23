@@ -180,6 +180,7 @@ class StaffDoorBody extends StatelessWidget {
                     icon: CatchIcons.offline,
                   ),
                   onTap: null,
+                  end: const CatchRowEnd.none(),
                 ),
           ],
         ),

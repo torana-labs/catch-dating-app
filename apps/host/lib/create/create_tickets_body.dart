@@ -290,13 +290,15 @@ class CreateTicketsBody extends StatelessWidget {
                 title: context.l10n.hostCreateWaitlist,
                 subtitle: context.l10n.hostCreateWaitlistBody,
                 onTap: null,
-                trailing: CatchToggleInput(
-                  key: const ValueKey<String>('create-waitlist'),
-                  value: state.waitlist,
-                  semanticLabel: context.l10n.hostCreateWaitlist,
-                  contractExemption:
-                      'An event preference saved with the tickets step.',
-                  onChanged: onWaitlist,
+                end: CatchRowEnd.control(
+                  CatchToggleInput(
+                    key: const ValueKey<String>('create-waitlist'),
+                    value: state.waitlist,
+                    semanticLabel: context.l10n.hostCreateWaitlist,
+                    contractExemption:
+                        'An event preference saved with the tickets step.',
+                    onChanged: onWaitlist,
+                  ),
                 ),
               ),
               if (!reviewed)
@@ -304,13 +306,15 @@ class CreateTicketsBody extends StatelessWidget {
                   title: context.l10n.hostCreateApproveEach,
                   subtitle: context.l10n.hostCreateApproveEachBody,
                   onTap: null,
-                  trailing: CatchToggleInput(
-                    key: const ValueKey<String>('create-approve-each'),
-                    value: state.approveEach,
-                    semanticLabel: context.l10n.hostCreateApproveEach,
-                    contractExemption:
-                        'An event preference saved with the tickets step.',
-                    onChanged: onApproveEach,
+                  end: CatchRowEnd.control(
+                    CatchToggleInput(
+                      key: const ValueKey<String>('create-approve-each'),
+                      value: state.approveEach,
+                      semanticLabel: context.l10n.hostCreateApproveEach,
+                      contractExemption:
+                          'An event preference saved with the tickets step.',
+                      onChanged: onApproveEach,
+                    ),
                   ),
                 ),
             ],

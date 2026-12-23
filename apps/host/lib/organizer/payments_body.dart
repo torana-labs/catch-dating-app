@@ -144,8 +144,9 @@ class OrganizerPaymentsBody extends StatelessWidget {
                 ),
                 density: CatchIndexRowSize.regular,
                 onTap: null,
-                action: CatchIndexRowAction(
-                  label: l10n.hostOrganizerRefundMarkRefunded,
+                end: CatchRowEnd.action(
+                  label: l10n.hostSaleRefunded,
+                  semanticLabel: l10n.hostOrganizerRefundMarkRefunded,
                   onPressed: confirmingRefund || onConfirmRefund == null
                       ? null
                       : () => confirmRefund(refund),
@@ -450,13 +451,13 @@ class OrganizerPaymentsBody extends StatelessWidget {
                           HostPaymentConnectionState.ready
                       ? state.readyConnection?.accountId
                       : l10n.hostOrganizerSetUpRazorpayNote,
-                  value:
-                      state.connectionOf(provider) ==
-                          HostPaymentConnectionState.ready
-                      ? l10n.hostOrganizerRazorpayConnected
-                      : l10n.hostOrganizerRazorpayNotConnected,
+                  end: CatchRowEnd.value(
+                    state.connectionOf(provider) ==
+                            HostPaymentConnectionState.ready
+                        ? l10n.hostOrganizerRazorpayConnected
+                        : l10n.hostOrganizerRazorpayNotConnected,
+                  ),
                   density: CatchIndexRowSize.regular,
-                  chevron: true,
                   onTap:
                       state.connectionPending || state.setup?.available != true
                       ? null
@@ -475,7 +476,7 @@ class OrganizerPaymentsBody extends StatelessWidget {
               title: l10n.hostOrganizerSetUpRefunds,
               subtitle: l10n.hostOrganizerSetUpRefundsNote,
               density: CatchIndexRowSize.regular,
-              chevron: true,
+              end: const CatchRowEnd.opens(),
               onTap: () => onAction(OrganizerPaymentsAction.refunds),
             ),
           ],

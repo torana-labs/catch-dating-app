@@ -100,9 +100,6 @@ class CreatePlanBody extends StatelessWidget {
                       minutes: step.durationMinutes ?? 0,
                     ),
                   },
-                  editLabel: context.l10n.hostCreateEditStepLabel(
-                    title: step.title,
-                  ),
                   onEdit: frozen ? null : () => onEdit(step),
                 ),
             ],
@@ -121,12 +118,14 @@ class CreatePlanBody extends StatelessWidget {
             title: context.l10n.hostCreatePlanVisible,
             subtitle: context.l10n.hostCreatePlanVisibleBody,
             onTap: null,
-            trailing: CatchToggleInput(
-              key: const ValueKey<String>('create-plan-visible'),
-              value: state.planVisible,
-              semanticLabel: context.l10n.hostCreatePlanVisible,
-              contractExemption: 'An event detail saved when it publishes.',
-              onChanged: onPlanVisible,
+            end: CatchRowEnd.control(
+              CatchToggleInput(
+                key: const ValueKey<String>('create-plan-visible'),
+                value: state.planVisible,
+                semanticLabel: context.l10n.hostCreatePlanVisible,
+                contractExemption: 'An event detail saved when it publishes.',
+                onChanged: onPlanVisible,
+              ),
             ),
           ),
         ...trailing,

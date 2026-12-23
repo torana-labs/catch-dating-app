@@ -5,6 +5,7 @@ import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_search_field_copy.dart';
 import 'package:catch_ui/src/components/catch_search_field_mode.dart';
 import 'package:catch_ui/src/components/catch_search_field_status.dart';
+import 'package:catch_ui/src/components/catch_search_filter_button.dart';
 import 'package:catch_ui/src/components/catch_toolbar_metrics.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
@@ -15,6 +16,11 @@ import 'package:material_ui/material_ui.dart';
 
 /// Handoff `SearchField`: raised pill input with search glyph and quiet clear
 /// target.
+///
+/// The field mode can end in a grey filter button ([onFilter]) for the list
+/// it searches, drawn like the dial code inside a phone field. It names
+/// itself with [filterLabel] and counts the filters that are on
+/// ([filterCount]); the caller opens the choices.
 class CatchSearchField extends StatefulWidget {
   /// Full interactive line box shared with the top-bar slot owner.
   static double heightFor(
@@ -48,7 +54,15 @@ class CatchSearchField extends StatefulWidget {
     this.borderColor,
     this.foregroundColor,
     this.mutedForegroundColor,
-  }) : mode = CatchSearchFieldMode.field,
+    this.onFilter,
+    this.filterLabel,
+    this.filterCount = 0,
+    this.filterSemanticLabel,
+  }) : assert(
+         onFilter == null || filterLabel != null,
+         'A filter button needs its label.',
+       ),
+       mode = CatchSearchFieldMode.field,
        status = CatchSearchFieldStatus.expanded,
        progress = null,
        maxWidth = null,
@@ -80,6 +94,10 @@ class CatchSearchField extends StatefulWidget {
     this.foregroundColor,
     this.mutedForegroundColor,
   }) : mode = CatchSearchFieldMode.expanded,
+       onFilter = null,
+       filterLabel = null,
+       filterCount = 0,
+       filterSemanticLabel = null,
        status = CatchSearchFieldStatus.expanded,
        progress = null,
        maxWidth = null,
@@ -117,7 +135,11 @@ class CatchSearchField extends StatefulWidget {
     this.borderColor,
     this.foregroundColor,
     this.mutedForegroundColor,
-  }) : mode = CatchSearchFieldMode.expanding;
+  }) : mode = CatchSearchFieldMode.expanding,
+       onFilter = null,
+       filterLabel = null,
+       filterCount = 0,
+       filterSemanticLabel = null;
 
   final CatchSearchFieldCopy copy;
   final String value;
@@ -145,6 +167,20 @@ class CatchSearchField extends StatefulWidget {
   final Color? borderColor;
   final Color? foregroundColor;
   final Color? mutedForegroundColor;
+
+  /// Opens the filters of the list this field searches; null draws no
+  /// filter button. Field mode only.
+  final VoidCallback? onFilter;
+
+  /// The filter button's caller-localized word, such as "Filter".
+  final String? filterLabel;
+
+  /// How many filters are on; zero draws no count.
+  final int filterCount;
+
+  /// What a screen reader says for the button, count included; null reads
+  /// [filterLabel].
+  final String? filterSemanticLabel;
 
   @override
   State<CatchSearchField> createState() => _CatchSearchFieldState();
@@ -471,6 +507,44 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
       );
     }
 
+    final onFilter = widget.onFilter;
+    final searchParts = <Widget>[
+      Icon(
+        CatchIcons.search,
+        size: CatchLayout.searchFieldIconSize,
+        color: mutedForeground,
+      ),
+      const SizedBox(width: CatchLayout.searchFieldIconGap),
+      Expanded(child: textInput),
+      ValueListenableBuilder<TextEditingValue>(
+        valueListenable: _controller,
+        builder: (context, value, _) {
+          if (value.text.isEmpty) {
+            if (onFilter != null) {
+              return const SizedBox(width: CatchSpacing.s2);
+            }
+            return SizedBox(
+              width: CatchIconAction.targetExtentFor(
+                CatchLayout.searchFieldClearSize,
+              ),
+            );
+          }
+
+          return CatchIconAction(
+            size: CatchLayout.searchFieldClearSize,
+            variant: CatchIconActionVariant.plain,
+            tooltip: widget.copy.clearTooltip(placeholder),
+            onPressed: widget.enabled ? _clear : null,
+            child: Icon(
+              CatchIcons.clear,
+              size: CatchLayout.searchFieldClearIconSize,
+              color: mutedForeground,
+            ),
+          );
+        },
+      ),
+    ];
+
     return Semantics(
       label: widget.semanticLabel ?? placeholder,
       textField: true,
@@ -484,45 +558,37 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
         tone: CatchControlSurfaceTone.raised,
         enabled: widget.enabled,
 
-        padding: const EdgeInsets.only(
+        padding: EdgeInsets.only(
           left: CatchSpacing.s4,
-          right: CatchSpacing.s2,
+          right: onFilter == null
+              ? CatchSpacing.s2
+              : CatchComponentLayout.searchFieldFilterInset,
         ),
-        child: Row(
-          children: [
-            Icon(
-              CatchIcons.search,
-              size: CatchLayout.searchFieldIconSize,
-              color: mutedForeground,
-            ),
-            const SizedBox(width: CatchLayout.searchFieldIconGap),
-            Expanded(child: textInput),
-            ValueListenableBuilder<TextEditingValue>(
-              valueListenable: _controller,
-              builder: (context, value, _) {
-                if (value.text.isEmpty) {
-                  return SizedBox(
-                    width: CatchIconAction.targetExtentFor(
-                      CatchLayout.searchFieldClearSize,
+        child: onFilter == null
+            ? Row(children: searchParts)
+            : LayoutBuilder(
+                builder: (context, constraints) => Row(
+                  children: [
+                    ...searchParts,
+                    CatchSearchFilterButton(
+                      label: widget.filterLabel!,
+                      semanticLabel: widget.filterSemanticLabel,
+                      count: widget.filterCount,
+                      // The name being searched keeps at least half the
+                      // field: large text leaves the button its glyph and
+                      // count.
+                      glyphOnly:
+                          CatchSearchFilterButton.widthOf(
+                            context,
+                            label: widget.filterLabel!,
+                            count: widget.filterCount,
+                          ) >
+                          constraints.maxWidth / 2,
+                      onPressed: widget.enabled ? onFilter : null,
                     ),
-                  );
-                }
-
-                return CatchIconAction(
-                  size: CatchLayout.searchFieldClearSize,
-                  variant: CatchIconActionVariant.plain,
-                  tooltip: widget.copy.clearTooltip(placeholder),
-                  onPressed: widget.enabled ? _clear : null,
-                  child: Icon(
-                    CatchIcons.clear,
-                    size: CatchLayout.searchFieldClearIconSize,
-                    color: mutedForeground,
-                  ),
-                );
-              },
-            ),
-          ],
-        ),
+                  ],
+                ),
+              ),
       ),
     );
   }

@@ -120,6 +120,7 @@ class StaffGuestsBody extends StatelessWidget {
                     ],
                   ),
                   onTap: () => onEditGuest(guest, entry.$1?.label),
+                  end: const CatchRowEnd.opens(),
                 ),
             ],
           ),

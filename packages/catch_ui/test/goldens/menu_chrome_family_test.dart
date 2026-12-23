@@ -29,7 +29,6 @@ void main() {
                 ),
                 button: CatchTopBarButton(
                   label: 'Add person',
-                  icon: CatchIcons.add,
                   onPressed: _noop,
                 ),
                 actions: [

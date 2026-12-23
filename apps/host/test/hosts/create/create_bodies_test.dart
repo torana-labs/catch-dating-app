@@ -199,7 +199,7 @@ void main() {
       final calls = <Object>[];
       await _pump(tester, body(_state(), calls: calls));
       expect(find.text(l10n.hostCreateAddPhotoLater), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('create-add-photo-0')));
+      await tester.tap(find.byKey(const ValueKey('create-add-photo')));
       expect(calls, isEmpty);
 
       await _pump(
@@ -207,7 +207,7 @@ void main() {
         body(_state(eventId: 'event-1', canAddPhotos: true), calls: calls),
       );
       expect(find.text(l10n.hostCreateAddPhotoLater), findsNothing);
-      await tester.tap(find.byKey(const ValueKey('create-add-photo-0')));
+      await tester.tap(find.byKey(const ValueKey('create-add-photo')));
       expect(calls, ['photo']);
     });
   });
@@ -235,7 +235,6 @@ void main() {
       expect(find.textContaining('7:30'), findsOneWidget);
       expect(find.textContaining('10:00'), findsOneWidget);
       expect(find.text('Harbour Room'), findsOneWidget);
-      expect(find.text(l10n.hostCreateChange), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('create-pick-date')));
       await tester.tap(find.byKey(const ValueKey('create-day-28')));
       expect(calls, ['calendar', DateTime(2026, 10, 28)]);

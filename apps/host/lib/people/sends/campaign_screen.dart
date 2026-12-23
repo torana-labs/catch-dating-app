@@ -214,7 +214,7 @@ class _HostCampaignScreenState extends ConsumerState<HostCampaignScreen> {
               ? l10n.hostSendsSendNow
               : AppTimeFormatters.dateTime(_scheduledAt!),
           icon: CatchIcons.event,
-          action: CatchIndexRowAction(
+          end: CatchRowEnd.action(
             label: l10n.hostSendsSchedule,
             onPressed: locked || _busy ? null : _pickSchedule,
           ),

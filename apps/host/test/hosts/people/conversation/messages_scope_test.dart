@@ -1,4 +1,5 @@
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_audience/data/crm/host_campaign_repository.dart';
 import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
 import 'package:catch_audience/domain/crm/host_messaging_setup.dart';
 import 'package:catch_audience/domain/crm/host_whatsapp_thread.dart';
@@ -11,6 +12,7 @@ import 'package:catch_host_app/people/automations_controller.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/messages_controller.dart';
 import 'package:catch_host_app/people/messages_state.dart';
+import 'package:catch_organizers/data/organizer_posts_repository.dart';
 import 'package:catch_pages/inbox/chats_list_view_model.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_programmes/data/program_setup_repository.dart';
@@ -85,6 +87,13 @@ void main() {
             ),
           ),
         ),
+        hostSendPagesProvider(_org).overrideWithBuild(
+          (ref, notifier) =>
+              Stream.value(const LivePages(items: [], hasMore: false)),
+        ),
+        watchOrganizerPostTextsProvider(
+          _org,
+        ).overrideWith((ref) => Stream.value(const {})),
         hostWhatsappThreadPagesProvider(_org).overrideWithBuild(
           (ref, notifier) => Stream.value(
             LivePages(

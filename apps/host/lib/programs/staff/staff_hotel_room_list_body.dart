@@ -65,10 +65,10 @@ class StaffHotelRoomListBody extends StatelessWidget {
                   _dates(l10n, staffHotelRoomStay(room)),
                   if (room.roomLabel == null) room.roomType,
                 ].join(' · '),
-                value: switch (room.roomLabel) {
+                end: CatchRowEnd.value(switch (room.roomLabel) {
                   final label? => l10n.hostStaffHotelRoom(room: label),
                   null => l10n.hostProgramLodgingProvisional,
-                },
+                }),
                 onTap: null,
               ),
           ],

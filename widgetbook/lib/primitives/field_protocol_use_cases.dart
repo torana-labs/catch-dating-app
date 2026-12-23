@@ -353,7 +353,7 @@ class _ObstructedDisclosureState extends State<_ObstructedDisclosure> {
 }
 
 @widgetbook.UseCase(
-  name: 'Single, custom and divided rows',
+  name: 'Single, custom, divided and paired rows',
   type: CatchFieldLanes,
   path: '[Core primitives]/Field protocols',
 )
@@ -399,6 +399,24 @@ Widget fieldLaneStates(BuildContext context) => WidgetbookCatalogFrame(
         ),
       ],
     ),
+    for (final (starts, ends) in const [
+      ('7:30 PM', '10:00 PM'),
+      ('Thursday at 7:30 in the evening', 'Friday at 1:00 in the morning'),
+    ])
+      CatchFieldLanes.paired(
+        values: [starts, ends],
+        children: [
+          for (final (title, value) in [('Starts', starts), ('Ends', ends)])
+            CatchField.input(
+              copy: catchFieldCopy(context.l10n),
+              title: title,
+              contractExemption: 'A Widgetbook sample; nothing is saved.',
+              initialValue: value,
+              inputMode: CatchTextInputMode.readOnlyWithoutSelection,
+              onTap: () {},
+            ),
+        ],
+      ),
   ],
 );
 

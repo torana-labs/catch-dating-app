@@ -10,6 +10,13 @@ typedef CatchRowBand = ({EdgeInsets outsets, BorderRadius radius});
 typedef CatchRowBandResolver =
     CatchRowBand Function(BuildContext context, double width);
 
+/// What a [CatchRowPressSurface] adds to the semantics tree: a button, only
+/// its focusable node, or nothing.
+///
+/// A caller that names the row itself keeps [focus]. A row whose text and end
+/// are separate nodes takes [none].
+enum CatchRowPressSurfaceMode { button, focus, none }
+
 /// Full-row interaction layer for list and field rows.
 ///
 /// The child owns its content padding, lanes, and dividers. This surface owns
@@ -24,7 +31,7 @@ class CatchRowPressSurface extends StatefulWidget {
     super.key,
     required this.child,
     this.onTap,
-    this.semanticButton = true,
+    this.semantics = CatchRowPressSurfaceMode.button,
     this.expandToMaxWidth = true,
     this.bandBuilder,
     this.selectedColor,
@@ -36,11 +43,19 @@ class CatchRowPressSurface extends StatefulWidget {
   /// Paints a selected tile in the band's shape under the row.
   final Color? selectedColor;
 
+  static int? _shieldedPointer;
+
+  /// Keeps a press from reaching the row it lands in: the `onPointerDown` of a
+  /// [Listener] around a part with its own press, such as a row's action, even
+  /// while that part is disabled.
+  static void shieldPress(PointerDownEvent event) =>
+      _shieldedPointer = event.pointer;
+
   static const overlayKey = ValueKey<String>('catch-row-press-overlay');
 
   final Widget child;
   final VoidCallback? onTap;
-  final bool semanticButton;
+  final CatchRowPressSurfaceMode semantics;
   final bool expandToMaxWidth;
 
   @override
@@ -51,8 +66,28 @@ class _CatchRowPressSurfaceState extends State<CatchRowPressSurface> {
   bool _pressed = false;
   bool _hovered = false;
   bool _focused = false;
+  final FocusNode _focusNode = FocusNode(debugLabel: 'CatchRowPressSurface');
+
+  /// Whether the last press landed on a shielded part of the row.
+  bool _pressIsShielded = false;
 
   bool get _enabled => widget.onTap != null;
+
+  @override
+  void initState() {
+    super.initState();
+    // Focus moving between the row and a button inside it changes only which
+    // of the two holds it.
+    _focusNode.addListener(_onFocusMoved);
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  void _onFocusMoved() => setState(() {});
 
   @override
   Widget build(BuildContext context) {
@@ -115,8 +150,11 @@ class _CatchRowPressSurfaceState extends State<CatchRowPressSurface> {
           onEnter: (_) => _setHovered(true),
           onExit: (_) => _setHovered(false),
           child: FocusableActionDetector(
+            focusNode: _focusNode,
             mouseCursor: SystemMouseCursors.click,
             onShowFocusHighlight: _setFocused,
+            includeFocusSemantics:
+                widget.semantics != CatchRowPressSurfaceMode.none,
             actions: <Type, Action<Intent>>{
               ActivateIntent: CallbackAction<ActivateIntent>(
                 onInvoke: (_) {
@@ -125,20 +163,29 @@ class _CatchRowPressSurfaceState extends State<CatchRowPressSurface> {
                 },
               ),
             },
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: widget.onTap,
-              onTapDown: (_) => _setPressed(true),
-              onTapUp: (_) => _setPressed(false),
-              onTapCancel: () => _setPressed(false),
-              child: stack,
+            child: Listener(
+              // A shield inside the row hears the pointer first.
+              onPointerDown: (event) => _pressIsShielded =
+                  event.pointer == CatchRowPressSurface._shieldedPointer,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  if (!_pressIsShielded) widget.onTap?.call();
+                },
+                onTapDown: (_) => _setPressed(!_pressIsShielded),
+                onTapUp: (_) => _setPressed(false),
+                onTapCancel: () => _setPressed(false),
+                child: stack,
+              ),
             ),
           ),
         );
       },
     );
 
-    if (!widget.semanticButton || !_enabled) return surface;
+    if (widget.semantics != CatchRowPressSurfaceMode.button || !_enabled) {
+      return surface;
+    }
     return Semantics(button: true, child: surface);
   }
 
@@ -146,7 +193,7 @@ class _CatchRowPressSurfaceState extends State<CatchRowPressSurface> {
     if (_pressed) {
       return t.ink.withValues(alpha: CatchOpacity.controlOverlayPressed);
     }
-    if (_hovered || _focused) {
+    if (_hovered || _focused && _focusNode.hasPrimaryFocus) {
       return t.ink.withValues(alpha: CatchOpacity.controlOverlayHover);
     }
     return Colors.transparent;

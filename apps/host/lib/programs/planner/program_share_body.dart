@@ -98,6 +98,7 @@ class HostProgramShareBody extends StatelessWidget {
                         label: state.functionName(function.functionId),
                       ),
                 onTap: null,
+                end: const CatchRowEnd.none(),
               ),
           ],
         ),
@@ -137,7 +138,9 @@ class HostProgramShareBody extends StatelessWidget {
                   'host-programme-share-waiting-${function.functionId}',
                 ),
                 title: state.functionName(function.functionId),
-                value: l10n.hostProgramPeople(count: function.rsvpPending),
+                end: CatchRowEnd.value(
+                  l10n.hostProgramPeople(count: function.rsvpPending),
+                ),
                 onTap: null,
               ),
           ],
@@ -153,9 +156,11 @@ class HostProgramShareBody extends StatelessWidget {
                   ),
                   icon: CatchIcons.hotel,
                   title: state.hotelName(hotel.hotelId),
-                  value: l10n.hostProgramShareArrived(
-                    arrived: hotel.arrivedGuestCount,
-                    total: hotel.routedGuestCount,
+                  end: CatchRowEnd.value(
+                    l10n.hostProgramShareArrived(
+                      arrived: hotel.arrivedGuestCount,
+                      total: hotel.routedGuestCount,
+                    ),
                   ),
                   onTap: null,
                 ),

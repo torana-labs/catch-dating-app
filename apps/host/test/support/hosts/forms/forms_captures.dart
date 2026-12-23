@@ -74,7 +74,6 @@ Widget hostFormsCapture() => CatchRoot(
             label: l10n.hostPeopleViewForms,
             button: CatchTopBarButton(
               label: l10n.hostFormsNewFormShort,
-              icon: CatchIcons.add,
               onPressed: () {},
             ),
             body: HostFormsBody(

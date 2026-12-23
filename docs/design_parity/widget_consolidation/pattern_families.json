@@ -3889,6 +3889,12 @@
           "disposition": "canonical",
           "preview": "required",
           "rationale": "Owns a controlled browse query, local text controller and focus, clear-before-close behavior, and the fixed or transient header search lifecycle. CatchField owns labelled form values, validation and commit orchestration; SelectionField owns a discrete nullable choice. Search recipes reuse one CatchTextInput configuration while retaining their established field and animated header surfaces."
+        },
+        {
+          "symbol": "CatchSearchFilterButton",
+          "disposition": "canonical",
+          "preview": "required",
+          "rationale": "The filter button inside the field's own box. The field measures it to decide whether its word fits beside the query; it opens the caller's choices and holds no query or filter state."
         }
       ]
     },

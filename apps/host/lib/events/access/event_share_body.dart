@@ -2,7 +2,7 @@ import 'package:catch_events/domain/event_invite_link.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The longest invite link name the server takes.
 const int hostEventInviteLabelLimit = 80;
@@ -167,8 +167,9 @@ class HostEventShareBody extends StatelessWidget {
   }
 }
 
-/// One named invite link: its name, how many opened and booked through
-/// it (or that it is turned off), and Copy and Turn off while it works.
+/// One named invite link: its name and how many opened and booked through it
+/// (or that it is turned off). While it works the row ends in Copy, with Turn
+/// off as quiet text under the counts.
 class HostEventInviteLinkRow extends StatelessWidget {
   const HostEventInviteLinkRow({
     super.key,
@@ -197,31 +198,27 @@ class HostEventInviteLinkRow extends StatelessWidget {
             ),
       onTap: null,
       density: CatchIndexRowSize.roomy,
-      trailing: off
+      end: off
+          ? const CatchRowEnd.none()
+          : CatchRowEnd.action(
+              key: ValueKey<String>('host-event-invite-copy-${invite.id}'),
+              label: l10n.hostEventsShareCopyShort,
+              onPressed: pending || onCopy == null
+                  ? null
+                  : () => onCopy!(invite),
+            ),
+      footer: off
           ? null
-          : CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g8,
-              children: [
-                CatchButton(
-                  key: ValueKey<String>('host-event-invite-copy-${invite.id}'),
-                  label: l10n.hostEventsShareCopyShort,
-                  size: CatchButtonSize.sm,
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: pending || onCopy == null
-                      ? null
-                      : () => onCopy!(invite),
-                ),
-                CatchButton(
-                  key: ValueKey<String>('host-event-invite-off-${invite.id}'),
-                  label: l10n.hostEventsShareTurnOff,
-                  size: CatchButtonSize.sm,
-                  variant: CatchButtonVariant.secondary,
-                  onPressed: pending || onTurnOff == null
-                      ? null
-                      : () => onTurnOff!(invite),
-                ),
-              ],
+          : CatchButton.text(
+              key: ValueKey<String>('host-event-invite-off-${invite.id}'),
+              label: l10n.hostEventsShareTurnOff,
+              tone: CatchButtonTone.neutral,
+              padding: CatchInsets.startTextAction,
+              alignment: AlignmentDirectional.centerStart,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              onPressed: pending || onTurnOff == null
+                  ? null
+                  : () => onTurnOff!(invite),
             ),
     );
   }

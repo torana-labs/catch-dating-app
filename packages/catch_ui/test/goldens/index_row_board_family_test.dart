@@ -46,7 +46,6 @@ class _Rows extends StatelessWidget {
                 action: CatchIndexRowAction(
                   label: 'Check in',
                   onPressed: _noop,
-                  variant: CatchIndexRowActionVariant.primary,
                 ),
               ),
               CatchIndexRow(

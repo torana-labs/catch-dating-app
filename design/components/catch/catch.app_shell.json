@@ -54,6 +54,14 @@
         "notes": "A CatchTabBar; auto layout follows the size class."
       },
       {
+        "name": "navigationYieldsToDock",
+        "type": "bool",
+        "required": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "notes": "The bottom bar steps aside while the page on top has back or close and a bar dock of its own. Host sets it."
+      },
+      {
         "name": "child",
         "type": "widget",
         "required": true,
@@ -130,6 +138,7 @@
     "notes": [
       "One shell per app, inside a CatchRoot. Pass the app's CatchTabBar as navigation and the router's navigator as child; every route brings its own CatchScreen.",
       "The shell draws nothing: the navigation and the screen own their grounds and lines. It keeps the screen in place in the tree across placements, so rotation and the keyboard never rebuild the navigator.",
+      "With navigationYieldsToDock, an inner page's bar dock takes the place of the bottom bar; CatchScreen reports the dock itself, so no screen sets anything. A tab's root keeps the bar, and a rail or sidebar never hides.",
       "While the keyboard is up the bottom bar steps aside. Where the platform floats the bottom bar over the screen, CatchShellScope reports how much it covers, and legacy screens read the same through CatchTabViewportScope."
     ]
   },

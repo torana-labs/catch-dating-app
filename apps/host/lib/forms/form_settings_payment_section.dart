@@ -136,6 +136,7 @@ class HostFormFeeSection extends StatelessWidget {
           titleMaxLines: 3,
           subtitle: fee?.refundPolicy,
           onTap: null,
+          end: const CatchRowEnd.none(),
         ),
         CatchButton(
           key: const ValueKey<String>('host-form-fee-edit'),
@@ -201,6 +202,7 @@ class HostFormFeeSection extends StatelessWidget {
                   '${_connectionStatus(l10n, connection)} · '
                   '${connection.mode == HostFormPaymentMode.test ? l10n.hostFormPaymentTest : l10n.hostFormPaymentLive}',
               onTap: null,
+              end: const CatchRowEnd.none(),
             ),
             CatchButton(
               key: ValueKey<String>(
@@ -258,6 +260,7 @@ class HostFormFeeSection extends StatelessWidget {
           title: l10n.hostFormPaymentRefresh,
           icon: CatchIcons.refresh,
           onTap: busy ? null : onRefresh,
+          end: const CatchRowEnd.opens(),
         ),
         if (state.error case final error?)
           CatchLocalizedErrorState(

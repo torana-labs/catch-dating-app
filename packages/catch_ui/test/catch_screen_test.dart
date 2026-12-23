@@ -128,7 +128,7 @@ void main() {
     expect(tester.getRect(find.byType(CatchTopBar)).top, 0);
   });
 
-  testWidgets('the dock sits below the body and takes the device inset', (
+  testWidgets('the body runs under the dock, which takes the device inset', (
     tester,
   ) async {
     await _pump(
@@ -142,8 +142,31 @@ void main() {
     final dock = tester.getRect(find.byKey(const ValueKey('dock')));
     expect(dock.bottom, 800);
     final viewport = tester.getRect(find.byType(SingleChildScrollView));
-    expect(viewport.bottom, dock.top);
+    expect(viewport.bottom, 800);
+    expect(
+      _bodyPadding(tester),
+      EdgeInsets.only(bottom: dock.height + CatchDockTokens.fadeExtent),
+    );
     expect(find.byKey(const ValueKey('catch_dock.bar')), findsOneWidget);
+  });
+
+  testWidgets('a card dock on a wide window stays below the body', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const CatchScreen(
+        body: SizedBox(key: ValueKey('body'), height: 2000),
+        dock: _dock,
+      ),
+      width: 1000,
+    );
+    expect(
+      tester.getRect(find.byType(SingleChildScrollView)).bottom,
+      tester.getRect(find.byKey(const ValueKey('dock'))).top,
+    );
+    expect(_bodyPadding(tester), EdgeInsets.zero);
+    expect(find.byKey(const ValueKey('catch_screen.fade')), findsNothing);
   });
 
   testWidgets('inside a shell the dock clears a floating bottom bar', (

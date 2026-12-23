@@ -48,6 +48,8 @@ void main() {
           Routes.hostOrganizerEventPolicyScreen,
       '/host/organizers/live-guide?organizerId=club-1':
           Routes.hostOrganizerLiveGuideScreen,
+      // Its organizer is in the path, not a query parameter.
+      '/host/organizer/club-1/messaging': Routes.hostOrganizerMessagingScreen,
     };
     for (final MapEntry(key: link, value: route) in links.entries) {
       final match = router.configuration.findMatch(Uri.parse(link));

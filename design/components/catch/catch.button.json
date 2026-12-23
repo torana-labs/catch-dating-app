@@ -45,7 +45,8 @@
       "CatchButton.selection",
       "CatchButton.floating",
       "CatchButton.text",
-      "CatchButton.sheet"
+      "CatchButton.sheet",
+      "CatchButton.row"
     ]
   },
   "react": {

@@ -181,9 +181,11 @@ class HostProgramSetupBody extends StatelessWidget {
                   ),
                   icon: CatchIcons.taxi,
                   title: vendor.name,
-                  value: vendor.boundToProgram
-                      ? l10n.hostProgramSetupVendorHere
-                      : null,
+                  end: CatchRowEnd.value(
+                    vendor.boundToProgram
+                        ? l10n.hostProgramSetupVendorHere
+                        : null,
+                  ),
                   onTap: null,
                 ),
             ],

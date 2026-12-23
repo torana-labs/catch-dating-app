@@ -358,8 +358,7 @@ class _HostProgramLodgingBodyState extends State<HostProgramLodgingBody> {
               key: const ValueKey<String>('host-programme-lodging-board'),
               icon: CatchIcons.hotel,
               title: l10n.hostProgramLodgingRoomBoard,
-              value: '${review.units.length}',
-              chevron: true,
+              end: CatchRowEnd.value('${review.units.length}'),
               onTap: () => setState(() => _boardOpen = true),
             ),
           ],
@@ -374,7 +373,9 @@ class _HostProgramLodgingBodyState extends State<HostProgramLodgingBody> {
                 ),
                 title: party.label,
                 titleMaxLines: 2,
-                status: party.canMove ? null : l10n.hostProgramLodgingLocked,
+                end: CatchRowEnd.value(
+                  party.canMove ? null : l10n.hostProgramLodgingLocked,
+                ),
                 selected: party.id == _partyId,
                 leading: CatchAvatar.system(
                   size: CatchAvatarSize.sm,

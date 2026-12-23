@@ -130,7 +130,7 @@ class HostEventCloseOutBody extends StatelessWidget {
                 ])
                   CatchIndexRow(
                     title: label,
-                    value: '$count',
+                    end: CatchRowEnd.value('$count'),
                     density: CatchIndexRowSize.compact,
                     onTap: null,
                   ),
@@ -191,12 +191,14 @@ class HostEventCloseOutOptionRow extends StatelessWidget {
       title: title,
       subtitle: subtitle,
       onTap: null,
-      trailing: CatchToggleInput(
-        value: on,
-        semanticLabel: title,
-        contractExemption:
-            'An after-closing choice saved with close-out, not a form field.',
-        onChanged: onChanged,
+      end: CatchRowEnd.control(
+        CatchToggleInput(
+          value: on,
+          semanticLabel: title,
+          contractExemption:
+              'An after-closing choice saved with close-out, not a form field.',
+          onChanged: onChanged,
+        ),
       ),
     );
   }

@@ -104,7 +104,7 @@ class HostPersonBody extends StatelessWidget {
                     date: AppTimeFormatters.weekdayDayMonth(merge.mergedAt),
                   ),
                   density: CatchIndexRowSize.compact,
-                  action: CatchIndexRowAction(
+                  end: CatchRowEnd.action(
                     label: l10n.hostPeopleUndoMerge,
                     onPressed: undoing ? null : () => undo(merge),
                   ),

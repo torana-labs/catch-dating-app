@@ -1,0 +1,29 @@
+{
+  "id": "catch.search_field.filter_button",
+  "symbol": "CatchSearchFilterButton",
+  "summary": "The grey button a search field ends in when its list has filters: a filter glyph, the caller's word and a count of the filters that are on, in the look of the dial code in a phone field. The field places it and drops the word when the query needs the room.",
+  "states": [
+    "rest",
+    "counted",
+    "glyph-only",
+    "disabled"
+  ],
+  "file": "packages/catch_ui/lib/src/components/catch_search_filter_button.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.search_field",
+    "parentConceptId": "catch.search_field",
+    "qualifier": "anatomy",
+    "decisionRef": "pattern-family:search-field-query-owner"
+  },
+  "level": "L3",
+  "roleNoun": "Button",
+  "naming": {
+    "useCase": "SearchFilter",
+    "comparedWith": [
+      "catch.search_field",
+      "catch.button"
+    ],
+    "reason": "The field owns the query. This part owns the filter chip inside it: its measured width, which lets the field leave the word out, and a touch target taller than the chip. An ordinary Button has neither, and does not sit inside another control's box."
+  }
+}

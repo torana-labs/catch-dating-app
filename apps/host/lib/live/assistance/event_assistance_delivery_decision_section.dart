@@ -168,6 +168,7 @@ class EventAssistanceDeliveryDecisionSection extends StatelessWidget {
                   meta: deliveryTimeLabel(context, attempt.at),
                   density: CatchIndexRowSize.regular,
                   onTap: null,
+                  end: const CatchRowEnd.none(),
                 ),
             ],
           ),

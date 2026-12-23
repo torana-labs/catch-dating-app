@@ -398,7 +398,6 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
                 button: CatchTopBarButton(
                   key: const ValueKey<String>('host-programme-team-invite'),
                   label: l10n.hostProgramTeamInviteShort,
-                  icon: CatchIcons.addPerson,
                   onPressed: program == null || archived
                       ? null
                       : () => unawaited(_invite(program.endsAt)),

@@ -201,7 +201,7 @@ class HostLiveBody extends StatelessWidget {
               minutes: alerts.leftOutMinutes,
             ),
             marker: CatchIndexRowTone.warning,
-            chevron: true,
+            end: const CatchRowEnd.opens(),
             density: expanded
                 ? CatchIndexRowSize.compact
                 : CatchIndexRowSize.roomy,
@@ -211,8 +211,7 @@ class HostLiveBody extends StatelessWidget {
           CatchIndexRow(
             key: const ValueKey<String>('host-live-intros'),
             title: l10n.eventSuccessEventSuccessHostSharedTextHelpMeSayHi,
-            value: '${alerts.intros.length}',
-            chevron: true,
+            end: CatchRowEnd.value('${alerts.intros.length}'),
             density: expanded
                 ? CatchIndexRowSize.compact
                 : CatchIndexRowSize.roomy,

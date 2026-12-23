@@ -36,7 +36,7 @@ class MessagingThreadRow extends StatelessWidget {
   Widget build(BuildContext context) => CatchIndexRow(
     title: name,
     subtitle: preview,
-    value: time,
+    end: CatchRowEnd.value(time),
     leading: CatchAvatar.system(
       size: CatchAvatarSize.md,
       name: name,

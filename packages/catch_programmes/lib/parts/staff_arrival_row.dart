@@ -171,9 +171,6 @@ class StaffArrivalRow extends StatelessWidget {
           ? null
           : CatchIndexRowAction(
               label: staffArrivalMoveLabel(l10n, first),
-              variant: row.claimedByMe || first == StaffArrivalMove.ready
-                  ? CatchIndexRowActionVariant.primary
-                  : CatchIndexRowActionVariant.secondary,
               onPressed: blocked ? null : () => onMove(first),
             ),
     );

@@ -18,7 +18,6 @@ class HostTodayTonight {
     required this.event,
     required this.isLive,
     this.newFaces,
-    this.people = const <String>[],
   });
 
   final Event event;
@@ -27,9 +26,6 @@ class HostTodayTonight {
   /// Booked guests with no earlier event with this organizer; null until
   /// the roster view has counted them.
   final int? newFaces;
-
-  /// The first names on the roster, for the poster's faces.
-  final List<String> people;
 }
 
 /// Where the requests queue opens: the first person of [kind] waiting on

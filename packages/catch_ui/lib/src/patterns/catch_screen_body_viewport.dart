@@ -10,9 +10,9 @@ import 'package:flutter/widgets.dart';
 /// a page's vertical scroll.
 ///
 /// It is the primary scroll view, so a tap on the iOS status bar scrolls it
-/// to the top, and a drag dismisses the keyboard. The body ends [clearance]
-/// above the bottom edge, which the frame takes from
-/// `CatchTabViewportScope.scrollTerminalClearanceOf`. Short content is held
+/// to the top, and a drag dismisses the keyboard. The body ends clear of
+/// whatever covers the bottom edge
+/// (`CatchTabViewportScope.scrollTerminalClearanceOf`). Short content is held
 /// open to the visible height above that clearance, so a page's sole empty
 /// state centers without the page scrolling. With [fill] the body is laid out
 /// at least that tall, measured for its intrinsic height, so a column inside
@@ -21,17 +21,16 @@ import 'package:flutter/widgets.dart';
 class CatchScreenBodyViewport extends StatelessWidget {
   const CatchScreenBodyViewport({
     super.key,
-    required this.clearance,
     required this.child,
     this.fill = false,
   });
 
-  final double clearance;
   final bool fill;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
+    final clearance = CatchTabViewportScope.scrollTerminalClearanceOf(context);
     if (fill) {
       return CustomScrollView(
         primary: true,
@@ -66,21 +65,22 @@ class CatchScreenBodyViewport extends StatelessWidget {
 }
 
 /// What covers the bottom of a screen frame's body, for everything in it
-/// that ends a scroll or places an overlay: with [unobstructed], nothing, as
-/// for a body above a dock, which stands clear of the shell's bar and the
-/// device inset itself; otherwise what the shell and the device report.
-/// An opening field reveals its commit controls above the same obstruction.
+/// that ends a scroll or places an overlay. With a dock it is [covered]: the
+/// dock over the body's end, its fade and the shell's bar or device inset the
+/// dock stands clear of, or zero for a dock below the body. Without one
+/// ([covered] null) it is what the shell and the device report. An opening
+/// field and a focused input reveal themselves above the same obstruction.
 ///
 /// It is always in the frame and only its data changes, so a dock coming or
 /// going never changes the body's ancestry or loses its state.
 class CatchScreenBodyInset extends StatelessWidget {
   const CatchScreenBodyInset({
     super.key,
-    required this.unobstructed,
+    required this.covered,
     required this.child,
   });
 
-  final bool unobstructed;
+  final double? covered;
   final Widget child;
 
   @override
@@ -88,16 +88,15 @@ class CatchScreenBodyInset extends StatelessWidget {
     final scope = context
         .dependOnInheritedWidgetOfExactType<CatchTabViewportScope>();
     final media = MediaQuery.of(context);
-    final bottomOverlayInset = unobstructed
-        ? 0.0
-        : scope?.bottomOverlayInset ?? 0;
+    final covered = this.covered;
+    final bottomOverlayInset = covered ?? scope?.bottomOverlayInset ?? 0;
     return MediaQuery(
-      data: unobstructed ? media.removePadding(removeBottom: true) : media,
+      data: covered != null ? media.removePadding(removeBottom: true) : media,
       child: CatchTabViewportScope(
         index: scope?.index ?? 0,
         bottomOverlayInset: bottomOverlayInset,
-        bottomBarPlacement: unobstructed
-            ? CatchTabViewportScopePlacement.anchored
+        bottomBarPlacement: covered != null
+            ? CatchTabViewportScopePlacement.floating
             : scope?.bottomBarPlacement ?? CatchTabViewportScopePlacement.none,
         child: CatchFieldVisibilityScope(
           bottomObstruction: bottomOverlayInset,

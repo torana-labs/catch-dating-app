@@ -56,7 +56,6 @@ class HostProgramsHomeScreen extends ConsumerWidget {
             label: plannerRoot
                 ? l10n.hostPlannerNavigationNewWedding
                 : l10n.hostProgramsHomeNew,
-            icon: CatchIcons.add,
             onPressed: create,
           ),
         ),

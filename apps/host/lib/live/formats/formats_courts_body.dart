@@ -207,6 +207,7 @@ class HostFormatsCourtsBody extends StatelessWidget {
                         subtitle: _nextRound(context),
                         titleMaxLines: 2,
                         onTap: null,
+                        end: const CatchRowEnd.none(),
                         density: CatchIndexRowSize.compact,
                       ),
                     ],

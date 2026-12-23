@@ -807,7 +807,7 @@ void main() {
       final row = tester.widget<CatchIndexRow>(find.byType(CatchIndexRow));
       expect(row.title, 'Event starts tomorrow');
       expect(row.body, 'Sundowner 5K meets at the harbour steps.');
-      expect(row.value, '2h');
+      expect(find.text('2h'), findsOneWidget);
       expect(row.icon, CatchIcons.notifications);
       expect(row.iconTone, CatchIndexRowTone.neutral);
       expect(row.emphasis, CatchIndexRowEmphasis.unread);
@@ -843,7 +843,11 @@ void main() {
 
       final row = tester.widget<CatchIndexRow>(find.byType(CatchIndexRow));
       expect(row.body, isNull);
-      expect(row.value, isNull);
+      // Only the title: no body and no time.
+      expect(
+        tester.widgetList<Text>(find.byType(Text)).map((text) => text.data),
+        ['Event cancelled'],
+      );
       expect(row.emphasis, CatchIndexRowEmphasis.regular);
       expect(row.iconTone, CatchIndexRowTone.danger);
       expect(row.onTap, isNull);

@@ -167,6 +167,7 @@ class HostResponsesQueryBody extends StatelessWidget {
                       title: l10n.hostFormsAnonymous,
                       subtitle: l10n.hostFormsQuestionShortAnswer,
                       onTap: null,
+                      end: const CatchRowEnd.none(),
                       density: CatchIndexRowSize.compact,
                     ),
                 ],
@@ -233,12 +234,16 @@ class HostResponsesQueryBody extends StatelessWidget {
                       : null,
                   onTap: () => onOpen(row.responseId),
                   density: CatchIndexRowSize.compact,
-                  action:
+                  end:
                       onOffer == null ||
                           !view.availableIds.contains(row.responseId)
-                      ? null
-                      : CatchIndexRowAction(
+                      ? const CatchRowEnd.opens()
+                      : CatchRowEnd.action(
                           label: view.selectedIds.contains(row.responseId)
+                              ? l10n.hostsEventSuccessStepRoomLayoutSelected
+                              : l10n.coreCatchFieldVisiblecopySelect,
+                          semanticLabel:
+                              view.selectedIds.contains(row.responseId)
                               ? l10n.hostResponseQueryDeselect
                               : l10n.hostResponseQuerySelect,
                           onPressed: () => onToggle(row.responseId),

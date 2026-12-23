@@ -86,7 +86,7 @@ class HostFormAutomationsBody extends StatelessWidget {
                     ].join(' · '),
                     body: hostFormAutomationRuleSummary(l10n, rule, sources),
                     icon: CatchIcons.magic,
-                    chevron: true,
+                    end: const CatchRowEnd.opens(),
                     onTap: () => onEdit(rule),
                   ),
               ],
@@ -145,6 +145,7 @@ class HostFormAutomationsBody extends StatelessWidget {
                         '${AppTimeFormatters.compactRelativeTime(run.createdAt)}',
                     body: hostFormAutomationRunBody(l10n, run),
                     onTap: null,
+                    end: const CatchRowEnd.none(),
                   ),
                 if (state.hasMore)
                   CatchButton(

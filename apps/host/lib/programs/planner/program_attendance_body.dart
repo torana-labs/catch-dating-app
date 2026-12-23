@@ -86,13 +86,15 @@ class HostProgramAttendanceBody extends StatelessWidget {
                   coming: function.attendingGuests,
                   missed: function.noShowGuests,
                 ),
-                value: l10n.hostProgramPercent(
-                  value: function.attendingGuests == 0
-                      ? 0
-                      : (function.checkedInGuests *
-                                100 /
-                                function.attendingGuests)
-                            .round(),
+                end: CatchRowEnd.value(
+                  l10n.hostProgramPercent(
+                    value: function.attendingGuests == 0
+                        ? 0
+                        : (function.checkedInGuests *
+                                  100 /
+                                  function.attendingGuests)
+                              .round(),
+                  ),
                 ),
                 progress: function.attendingGuests == 0
                     ? null
@@ -113,7 +115,7 @@ class HostProgramAttendanceBody extends StatelessWidget {
               icon: CatchIcons.download,
               title: l10n.hostProgramAttendanceExport,
               subtitle: l10n.hostProgramAttendanceExportBody,
-              action: CatchIndexRowAction(
+              end: CatchRowEnd.action(
                 label: l10n.hostProgramAttendanceExportAction,
                 onPressed: exporting ? null : onExport,
               ),
@@ -124,7 +126,7 @@ class HostProgramAttendanceBody extends StatelessWidget {
               icon: CatchIcons.archive,
               title: l10n.hostProgramAttendanceArchive,
               subtitle: l10n.hostProgramAttendanceArchiveBody,
-              action: CatchIndexRowAction(
+              end: CatchRowEnd.action(
                 label: l10n.hostProgramAttendanceArchiveAction,
                 onPressed: archiving ? null : onArchive,
               ),

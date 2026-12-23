@@ -126,12 +126,14 @@ class HostProgramAssistantBody extends StatelessWidget {
                   : l10n.hostProgramInboxAssistantShowsAs(
                       name: sender!.verifiedName!,
                     ),
-              status: sender?.connected == true
-                  ? l10n.hostProgramInboxAssistantConnected
-                  : l10n.hostProgramInboxAssistantNotConnected,
-              statusTone: sender?.connected == true
-                  ? CatchIndexRowTone.success
-                  : CatchIndexRowTone.warning,
+              end: CatchRowEnd.value(
+                sender?.connected == true
+                    ? l10n.hostProgramInboxAssistantConnected
+                    : l10n.hostProgramInboxAssistantNotConnected,
+                tone: sender?.connected == true
+                    ? CatchIndexRowTone.success
+                    : CatchIndexRowTone.warning,
+              ),
               onTap: null,
             ),
             CatchText(
@@ -149,15 +151,18 @@ class HostProgramAssistantBody extends StatelessWidget {
               title: l10n.hostProgramInboxAssistantOn,
               subtitle: l10n.hostProgramInboxAssistantOnNote,
               onTap: null,
-              trailing: CatchToggleInput(
-                key: const ValueKey<String>('host-programme-assistant-on'),
-                value: settings.enabled,
-                semanticLabel: l10n.hostProgramInboxAssistantOn,
-                contractExemption: _exemption,
-                onChanged: busy
-                    ? null
-                    : (on) =>
-                          onChange(ProgramAssistantSettingsChange(enabled: on)),
+              end: CatchRowEnd.control(
+                CatchToggleInput(
+                  key: const ValueKey<String>('host-programme-assistant-on'),
+                  value: settings.enabled,
+                  semanticLabel: l10n.hostProgramInboxAssistantOn,
+                  contractExemption: _exemption,
+                  onChanged: busy
+                      ? null
+                      : (on) => onChange(
+                          ProgramAssistantSettingsChange(enabled: on),
+                        ),
+                ),
               ),
             ),
           ],
@@ -170,24 +175,26 @@ class HostProgramAssistantBody extends StatelessWidget {
                 title: title,
                 subtitle: note,
                 onTap: null,
-                trailing: CatchToggleInput(
-                  key: ValueKey<String>(
-                    'host-programme-assistant-topic-${topic.name}',
-                  ),
-                  value: settings.answerTopics.contains(topic),
-                  semanticLabel: title,
-                  contractExemption: _exemption,
-                  onChanged: busy
-                      ? null
-                      : (on) => onChange(
-                          ProgramAssistantSettingsChange(
-                            answerTopics: toggled(
-                              settings.answerTopics,
-                              topic,
-                              on,
+                end: CatchRowEnd.control(
+                  CatchToggleInput(
+                    key: ValueKey<String>(
+                      'host-programme-assistant-topic-${topic.name}',
+                    ),
+                    value: settings.answerTopics.contains(topic),
+                    semanticLabel: title,
+                    contractExemption: _exemption,
+                    onChanged: busy
+                        ? null
+                        : (on) => onChange(
+                            ProgramAssistantSettingsChange(
+                              answerTopics: toggled(
+                                settings.answerTopics,
+                                topic,
+                                on,
+                              ),
                             ),
                           ),
-                        ),
+                  ),
                 ),
               ),
           ],
@@ -200,24 +207,26 @@ class HostProgramAssistantBody extends StatelessWidget {
                 title: title,
                 subtitle: note,
                 onTap: null,
-                trailing: CatchToggleInput(
-                  key: ValueKey<String>(
-                    'host-programme-assistant-read-${attachment.name}',
-                  ),
-                  value: settings.attachmentReads.contains(attachment),
-                  semanticLabel: title,
-                  contractExemption: _exemption,
-                  onChanged: busy
-                      ? null
-                      : (on) => onChange(
-                          ProgramAssistantSettingsChange(
-                            attachmentReads: toggled(
-                              settings.attachmentReads,
-                              attachment,
-                              on,
+                end: CatchRowEnd.control(
+                  CatchToggleInput(
+                    key: ValueKey<String>(
+                      'host-programme-assistant-read-${attachment.name}',
+                    ),
+                    value: settings.attachmentReads.contains(attachment),
+                    semanticLabel: title,
+                    contractExemption: _exemption,
+                    onChanged: busy
+                        ? null
+                        : (on) => onChange(
+                            ProgramAssistantSettingsChange(
+                              attachmentReads: toggled(
+                                settings.attachmentReads,
+                                attachment,
+                                on,
+                              ),
                             ),
                           ),
-                        ),
+                  ),
                 ),
               ),
           ],
@@ -235,24 +244,26 @@ class HostProgramAssistantBody extends StatelessWidget {
                   name: member.displayName ?? '',
                 ),
                 onTap: null,
-                trailing: CatchToggleInput(
-                  key: ValueKey<String>(
-                    'host-programme-assistant-staff-${member.uid}',
-                  ),
-                  value: settings.escalationStaffUids.contains(member.uid),
-                  semanticLabel: member.displayName ?? member.uid,
-                  contractExemption: _exemption,
-                  onChanged: busy
-                      ? null
-                      : (on) => onChange(
-                          ProgramAssistantSettingsChange(
-                            escalationStaffUids: toggled(
-                              settings.escalationStaffUids,
-                              member.uid,
-                              on,
+                end: CatchRowEnd.control(
+                  CatchToggleInput(
+                    key: ValueKey<String>(
+                      'host-programme-assistant-staff-${member.uid}',
+                    ),
+                    value: settings.escalationStaffUids.contains(member.uid),
+                    semanticLabel: member.displayName ?? member.uid,
+                    contractExemption: _exemption,
+                    onChanged: busy
+                        ? null
+                        : (on) => onChange(
+                            ProgramAssistantSettingsChange(
+                              escalationStaffUids: toggled(
+                                settings.escalationStaffUids,
+                                member.uid,
+                                on,
+                              ),
                             ),
                           ),
-                        ),
+                  ),
                 ),
               ),
           ],
@@ -351,6 +362,7 @@ class HostProgramAssistantBody extends StatelessWidget {
                 icon: CatchIcons.block,
                 title: hostProgramAssistantNeverDoesText(l10n, rule),
                 onTap: null,
+                end: const CatchRowEnd.none(),
               ),
           ],
         ),

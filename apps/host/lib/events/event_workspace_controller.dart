@@ -1,7 +1,6 @@
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
-import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/data/read_models/host_event_setup_view_reads.dart';
 import 'package:catch_events/domain/event.dart';
@@ -49,8 +48,8 @@ Future<HostEventStaffList> hostEventWorkspaceStaff(
       .listStaff(organizerId: request.organizerId, eventId: request.eventId);
 }
 
-/// The event workspace: the event, its roster insight view and attendees,
-/// tonight's plan through their listeners; the door team from the staff
+/// The event workspace: the event, its roster insight view and tonight's
+/// plan through their listeners; the door team from the staff
 /// read; ticket sales and the arrival message from the setup view's facts,
 /// with the cached host report standing in for sales before they exist.
 @riverpod
@@ -83,9 +82,6 @@ HostEventWorkspaceState hostEventWorkspaceController(
   final roster = catchAsyncStateFromAsyncValue(
     ref.watch(hostEventRosterInsightsProvider(event.id)),
   ).value;
-  final attendees = catchAsyncStateFromAsyncValue(
-    ref.watch(watchEventAttendeesProvider(event.id)),
-  ).value;
   final plan = catchAsyncStateFromAsyncValue(
     ref.watch(watchEventSuccessPlanProvider(event.id)),
   );
@@ -113,10 +109,6 @@ HostEventWorkspaceState hostEventWorkspaceController(
                     row.signals.contains(HostRosterInsightSignal.firstTime),
               )
               .length,
-    people: [
-      for (final attendee in (attendees ?? const []).take(3))
-        attendee.displayName,
-    ],
     plan: plan.whenData(
       (plan) => plan == null
           ? 0
@@ -185,7 +177,6 @@ class HostEventWorkspaceReadActions {
     _ref
       ..invalidate(watchEventProvider(eventId))
       ..invalidate(hostEventRosterInsightsProvider(eventId))
-      ..invalidate(watchEventAttendeesProvider(eventId))
       ..invalidate(watchEventSuccessPlanProvider(eventId))
       ..invalidate(
         privateEventSetupViewProvider(

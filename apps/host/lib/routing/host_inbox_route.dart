@@ -71,17 +71,23 @@ Widget hostMessagesScreenForUri(Uri uri, {String? initialOrganizerId}) {
   final query = uri.queryParameters;
   final organizerId = initialOrganizerId ?? query['organizerId'];
   bool present(String key) => query[key]?.trim().isNotEmpty ?? false;
-  // Sends: a new campaign to a saved audience (`compose=1&audienceId=`)
+  // Sends: a new campaign to a saved audience (`compose=1&audienceId=`),
+  // what to send (`compose=choose`), one campaign's report (`campaignId`)
   // and an announcement that prefers the linked `eventId`.
   if (query['workspace'] == 'campaigns') {
     final audienceId = query['audienceId']?.trim();
     final eventId = query['eventId']?.trim();
+    final campaignId = query['campaignId']?.trim();
     return HostSendsScreen(
       initialOrganizerId: organizerId,
       initialSavedAudienceId:
           query['compose'] == '1' && audienceId != null && audienceId.isNotEmpty
           ? audienceId
           : null,
+      startOnChooser: query['compose'] == 'choose',
+      initialCampaignId: campaignId == null || campaignId.isEmpty
+          ? null
+          : campaignId,
       preferredEventId: eventId == null || eventId.isEmpty ? null : eventId,
     );
   }

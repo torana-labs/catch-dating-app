@@ -51,7 +51,7 @@ class OrganizerBody extends StatelessWidget {
               title: l10n.hostsHostOrganizerCrmTitle,
               subtitle: l10n.hostsHostAnalyticsLabelAllTime,
               density: CatchIndexRowSize.regular,
-              chevron: true,
+              end: const CatchRowEnd.opens(),
               onTap: () => onAction(OrganizerAction.audience),
             ),
             if (state.statsPending)
@@ -67,23 +67,25 @@ class OrganizerBody extends StatelessWidget {
               key: const ValueKey<String>('organizer-row-payments'),
               title: l10n.hostOrganizerRowPayments,
               subtitle: l10n.hostOrganizerRowPaymentsNote,
-              value: billMinor == null || currency == null
-                  ? null
-                  : hostOrganizerMoney(
-                      locale,
-                      currency,
-                    ).format(currencyMajorUnits(billMinor, currency)),
+              end: CatchRowEnd.value(
+                billMinor == null || currency == null
+                    ? null
+                    : hostOrganizerMoney(
+                        locale,
+                        currency,
+                      ).format(currencyMajorUnits(billMinor, currency)),
+              ),
               density: CatchIndexRowSize.regular,
-              chevron: true,
               onTap: () => onAction(OrganizerAction.payments),
             ),
             CatchIndexRow(
               key: const ValueKey<String>('organizer-row-team'),
               title: l10n.hostOrganizerRowTeam,
               subtitle: l10n.hostOrganizerRowTeamNote,
-              value: l10n.hostOrganizerRowTeamCount(count: state.teamCount),
+              end: CatchRowEnd.value(
+                l10n.hostOrganizerRowTeamCount(count: state.teamCount),
+              ),
               density: CatchIndexRowSize.regular,
-              chevron: true,
               onTap: () => onAction(OrganizerAction.team),
             ),
             CatchIndexRow(
@@ -91,7 +93,7 @@ class OrganizerBody extends StatelessWidget {
               title: l10n.hostOrganizerRowMemberships,
               subtitle: l10n.hostOrganizerRowMembershipsNote,
               density: CatchIndexRowSize.regular,
-              chevron: true,
+              end: const CatchRowEnd.opens(),
               onTap: () => onAction(OrganizerAction.memberships),
             ),
             CatchIndexRow(
@@ -99,7 +101,7 @@ class OrganizerBody extends StatelessWidget {
               title: l10n.hostOrganizerRowDefaults,
               subtitle: l10n.hostOrganizerRowDefaultsNote,
               density: CatchIndexRowSize.regular,
-              chevron: true,
+              end: const CatchRowEnd.opens(),
               onTap: () => onAction(OrganizerAction.eventDefaults),
             ),
             CatchIndexRow(
@@ -107,30 +109,30 @@ class OrganizerBody extends StatelessWidget {
               title: l10n.hostsHostOrganizerEditTabLabelLiveEventGuide,
               subtitle: l10n
                   .hostsOrganizerEventSuccessDefaultsStepSubtitleNewEventsStartWithAReadyToRunPlanForThisActivity,
-              value:
-                  state.organizer.hostDefaults
-                      .eventSuccessForActivity(
-                        state.organizer.hostDefaults.primaryActivityKind,
-                      )
-                      .enabled
-                  ? l10n.hostsHostOrganizerEditTabValueOn
-                  : l10n.hostsHostOrganizerEditTabValueOff,
+              end: CatchRowEnd.value(
+                state.organizer.hostDefaults
+                        .eventSuccessForActivity(
+                          state.organizer.hostDefaults.primaryActivityKind,
+                        )
+                        .enabled
+                    ? l10n.hostsHostOrganizerEditTabValueOn
+                    : l10n.hostsHostOrganizerEditTabValueOff,
+              ),
               density: CatchIndexRowSize.regular,
-              chevron: true,
               onTap: () => onAction(OrganizerAction.liveGuide),
             ),
             CatchIndexRow(
               key: const ValueKey<String>('organizer-row-journey'),
               title: l10n.hostJourneyTitle,
               density: CatchIndexRowSize.regular,
-              chevron: true,
+              end: const CatchRowEnd.opens(),
               onTap: () => onAction(OrganizerAction.journey),
             ),
             CatchIndexRow(
               key: const ValueKey<String>('organizer-row-tracking'),
               title: l10n.hostsTrackingSettingsTitle,
               density: CatchIndexRowSize.regular,
-              chevron: true,
+              end: const CatchRowEnd.opens(),
               onTap: () => onAction(OrganizerAction.tracking),
             ),
             CatchIndexRow(
@@ -138,7 +140,7 @@ class OrganizerBody extends StatelessWidget {
               title: l10n.hostOrganizerRowRehearse,
               subtitle: l10n.hostOrganizerRowRehearseNote,
               density: CatchIndexRowSize.regular,
-              chevron: true,
+              end: const CatchRowEnd.opens(),
               onTap: () => onAction(OrganizerAction.rehearse),
             ),
           ],
@@ -150,9 +152,8 @@ class OrganizerBody extends StatelessWidget {
               key: const ValueKey<String>('organizer-row-settings'),
               title: l10n.hostOrganizerRowSettings,
               subtitle: l10n.hostOrganizerRowSettingsNote,
-              value: state.accountName,
+              end: CatchRowEnd.value(state.accountName),
               density: CatchIndexRowSize.regular,
-              chevron: true,
               onTap: () => onAction(OrganizerAction.settings),
             ),
             CatchIndexRow(
@@ -160,7 +161,7 @@ class OrganizerBody extends StatelessWidget {
               title: l10n.hostOrganizerSwitcherStartAnother,
               subtitle: l10n.hostOrganizerRowStartAnotherNote,
               density: CatchIndexRowSize.regular,
-              chevron: true,
+              end: const CatchRowEnd.opens(),
               onTap: () => onAction(OrganizerAction.startAnother),
             ),
             if (state.helpAvailable)
@@ -169,7 +170,7 @@ class OrganizerBody extends StatelessWidget {
                 title: l10n.hostOrganizerRowHelp,
                 subtitle: l10n.hostOrganizerRowHelpNote,
                 density: CatchIndexRowSize.regular,
-                chevron: true,
+                end: const CatchRowEnd.opens(),
                 onTap: () => onAction(OrganizerAction.help),
               ),
           ],

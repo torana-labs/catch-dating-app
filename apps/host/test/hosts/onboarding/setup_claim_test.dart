@@ -147,7 +147,7 @@ void main() {
   });
 
   group('bodies', () {
-    testWidgets('found pages show why and offer This is me and Not me', (
+    testWidgets('found pages show why, open on tap and offer Not me', (
       tester,
     ) async {
       final calls = <String>[];
@@ -166,7 +166,7 @@ void main() {
         find.text('${Brand.name}’s team confirmed your number'),
         findsOneWidget,
       );
-      await tester.tap(find.text('This is me'));
+      await tester.tap(find.text('Lantern Lane Social'));
       await tester.tap(find.text('None of these, start a new page'));
       expect(calls, ['claim:org-lantern', 'not-me']);
     });
@@ -210,7 +210,7 @@ void main() {
       );
 
       expect(find.text('Is this you?'), findsOneWidget);
-      await tester.tap(find.text('This is me'));
+      await tester.tap(find.text('Lantern Lane Social'));
       await pumpFeatureUi(tester);
 
       expect(find.text('Claim your page'), findsOneWidget);

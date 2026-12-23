@@ -9,6 +9,8 @@ Use **poster** for the one event a screen is about (Today, a host's next night).
 `variant`, `title`, `format`, `formatLabel`, `when`, `place`, `flag`, `counts`, `people` + `peopleTotal`, `price`, `imageUrl`, `source`, `status`, `href` or `onPress`, `transitionName`.
 
 ## How it adapts
+Poster `counts` are one to three equal boxes across the card, label over number; they stack at large text. `people` go on their own line under them.
+
 Posters set the format scope, so badges, avatar rings and markers inside take the event colour. Without a photo, covers show the title on the format colour.
 
 ## States and motion

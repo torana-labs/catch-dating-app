@@ -125,6 +125,7 @@ class HostProgramLodgingMembershipBody extends StatelessWidget {
                   ),
                   titleMaxLines: 3,
                   onTap: null,
+                  end: const CatchRowEnd.none(),
                 ),
               for (final groupId in membership.groupIds)
                 if (!membership.evidence.any(
@@ -138,6 +139,7 @@ class HostProgramLodgingMembershipBody extends StatelessWidget {
                     ),
                     titleMaxLines: 3,
                     onTap: null,
+                    end: const CatchRowEnd.none(),
                   ),
             ],
           ),

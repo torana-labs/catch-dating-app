@@ -147,10 +147,11 @@ class HostProgramCreateBody extends StatelessWidget {
               icon: CatchIcons.date,
               title: l10n.hostProgramCreateFirstDay,
               subtitle: message(ProgramCreateField.start),
-              value: start == null
-                  ? l10n.hostProgramCreatePick
-                  : AppTimeFormatters.weekdayDayMonth(start),
-              chevron: true,
+              end: CatchRowEnd.value(
+                start == null
+                    ? l10n.hostProgramCreatePick
+                    : AppTimeFormatters.weekdayDayMonth(start),
+              ),
               onTap: locked ? null : () => onDay(HostProgramCreateDay.first),
             ),
             CatchIndexRow(
@@ -158,10 +159,11 @@ class HostProgramCreateBody extends StatelessWidget {
               icon: CatchIcons.date,
               title: l10n.hostProgramCreateLastDay,
               subtitle: message(ProgramCreateField.end),
-              value: end == null
-                  ? l10n.hostProgramCreatePick
-                  : AppTimeFormatters.weekdayDayMonth(end),
-              chevron: true,
+              end: CatchRowEnd.value(
+                end == null
+                    ? l10n.hostProgramCreatePick
+                    : AppTimeFormatters.weekdayDayMonth(end),
+              ),
               onTap: locked ? null : () => onDay(HostProgramCreateDay.last),
             ),
           ],

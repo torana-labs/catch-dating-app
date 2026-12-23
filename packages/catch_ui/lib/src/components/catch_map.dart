@@ -173,7 +173,7 @@ class CatchMap extends StatelessWidget {
               borderRadius: BorderRadius.circular(CatchRadius.lg),
               child: CatchRowPressSurface(
                 onTap: onOpen,
-                semanticButton: false,
+                semantics: CatchRowPressSurfaceMode.focus,
                 child: map,
               ),
             ),

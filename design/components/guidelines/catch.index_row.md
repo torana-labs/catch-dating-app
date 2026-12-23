@@ -3,10 +3,22 @@ One row for every list: events, people, guests, settings, tasks, notifications, 
 **Registry:** `catch.index_row` · Flutter and React: `CatchIndexRow` · In this system: `Catch.ListRow`
 
 ## When to use
-Use inside a Section (or any `.c-list`) so lines come out right. Pick the leading slot that says what the row is about (a date tile for events, an avatar for people, an icon for settings and notices, a marker for tasks, a time for plan steps, a rank for scores) and the trailing slot for what you can do or read (a value, a switch, a small button, a badge, a chevron).
+Use inside a Section (or any `.c-list`) so lines come out right. Pick the leading slot that says what the row is about (a date tile for events, an avatar for people, an icon for settings and notices, a marker for tasks, a time for plan steps, a rank for scores) and one end for what you can do or read.
+
+A row has named parts in fixed places: an optional leading part, the text, and exactly one end. Things set side by side as equals must be the same kind; anything that isn't one of the row's defined parts gets its own line. In Flutter the end is `end:`, a `CatchRowEnd`:
+
+| End | Draws | Use |
+|---|---|---|
+| `none` | Nothing | The row is not tappable |
+| `opens` | A chevron, always | Tapping the row opens something |
+| `value` | A count, an amount, a time or a status, then a chevron if the row also opens | The row says one short thing |
+| `action` | One quiet chip, no chevron | Something other than opening the row: check in, let in, collect |
+| `control` | A kit switch, checkbox or stepper | The row is a setting |
+
+A button that does what tapping the row does is not an action: the row `opens`. The end never squeezes the text; it drops under it when it would take more than half the width.
 
 ## What you provide
-`title`, `subtitle`, `body` (wrapping text such as a review), `meta` with `metaTone`, `progress`; leading `avatar`, `date`, `icon` + `iconTone`, `marker`, `time` (with or without a marker), `rank` or any `leading`; `badge` after the title; `status`; trailing `value`, `trailing` (or children), `action`, `chevron`; `density` (compact 10, regular 12, roomy 14); `wrap` (titles wrap instead of ending in …); `childrenSlot` (trailing, or below: chips or a strip of badges under the text); `unread`, `selected`, `done`, `disabled`; `href` or `onPress`.
+`title`, `subtitle`, `body` (wrapping text such as a review), `meta` with `metaTone`, `progress`; leading `avatar`, `date`, `icon` + `iconTone`, `marker`, `time` (with or without a marker), `rank` or any `leading`; `badge` after the title, or under it where the two do not fit on one line, so a badge never cuts the title; `status`; one `end` (in React still `value`, `trailing` or children, `action`, `chevron`); `density` (compact 10, regular 12, roomy 14); `wrap` (titles wrap instead of ending in …); `childrenSlot` (trailing, or below: chips or a strip of badges under the text); `unread`, `selected`, `done`, `disabled`; `href` or `onPress`.
 
 ## How it adapts
 Icon tiles turn white on a tile; everything flips on night. Rows that link show a chevron unless they have another control.

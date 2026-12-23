@@ -141,7 +141,7 @@ class HostAttentionRow extends StatelessWidget {
       subtitle: copy.body,
       onTap: onOpen,
       marker: hostAttentionTone(item),
-      action: CatchIndexRowAction(label: copy.action, onPressed: onOpen),
+      end: const CatchRowEnd.opens(),
       density: CatchIndexRowSize.roomy,
     );
   }

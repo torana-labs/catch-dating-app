@@ -45,7 +45,7 @@ void main() {
     expect(find.byType(CatchSurface), findsOneWidget);
   });
 
-  testWidgets('a bar puts the quiet secondary before a large full primary', (
+  testWidgets('a bar puts the text secondary before a large primary', (
     tester,
   ) async {
     var published = 0;
@@ -62,7 +62,7 @@ void main() {
     );
     expect(_button(tester, 'Publish').size, CatchButtonSize.lg);
     expect(_button(tester, 'Publish').fullWidth, isTrue);
-    expect(_button(tester, 'Preview').variant, CatchButtonVariant.quiet);
+    expect(_button(tester, 'Preview').isTextAction, isTrue);
     expect(
       tester.getRect(find.text('Preview')).right,
       lessThan(tester.getRect(find.text('Publish')).left),

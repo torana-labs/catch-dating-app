@@ -1,9 +1,10 @@
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
+import 'package:catch_host_app/people/messages_groups.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:flutter/foundation.dart';
 
-/// The Messages chips that a read can answer: every conversation, the ones
+/// What the filter's Show group can answer: every conversation, the ones
 /// waiting on the host, and the ones about tonight.
 enum HostMessagesFilter { all, unread, tonight }
 
@@ -54,7 +55,7 @@ class HostMessageThread {
   final bool? booked;
 }
 
-/// What the scope menu offers: the organizer's events (live, then
+/// What the filter's Event group offers: the organizer's events (live, then
 /// upcoming, then past), their programs and General inquiries.
 @immutable
 class HostMessagesScopes {
@@ -84,9 +85,8 @@ class HostMessagesState {
     required this.status,
     this.filter = HostMessagesFilter.all,
     this.threads = const <HostMessageThread>[],
+    this.groups = const <HostGroupThread>[],
     this.unreadCount = 0,
-    this.automationsOn,
-    this.automationsSent,
     this.error,
     this.scope,
     this.segment = HostInboxAudienceSegment.booked,
@@ -99,6 +99,7 @@ class HostMessagesState {
     this.partialFailed = false,
     this.moreCatch = HostMessagesMore.none,
     this.moreWhatsapp = HostMessagesMore.none,
+    this.moreSends = HostMessagesMore.none,
     this.program,
   });
 
@@ -110,17 +111,16 @@ class HostMessagesState {
   final HostMessagesStatus status;
   final HostMessagesFilter filter;
 
-  /// The conversations the chip holds, newest first.
+  /// The conversations the filters leave, newest first.
   final List<HostMessageThread> threads;
 
-  /// Conversations waiting on the host, whatever the chip.
+  /// The group threads the filters leave, newest first; the list places
+  /// them among [threads] by time.
+  final List<HostGroupThread> groups;
+
+  /// Conversations waiting on the host, whatever the filter shows.
   final int unreadCount;
 
-  /// Automatic messages turned on; null until the rules are read.
-  final int? automationsOn;
-
-  /// Automatic messages that ran this month; null until read.
-  final int? automationsSent;
   final Object? error;
 
   /// The event, program or General inquiries the list is narrowed to;
@@ -151,8 +151,16 @@ class HostMessagesState {
   final HostMessagesMore moreCatch;
   final HostMessagesMore moreWhatsapp;
 
+  /// Older sends, which may hold further group threads.
+  final HostMessagesMore moreSends;
+
   /// Set in a program scope.
   final HostMessagesProgram? program;
+
+  /// How many filters are away from their default: what to show, and which
+  /// event.
+  int get filtersOn =>
+      (filter == HostMessagesFilter.all ? 0 : 1) + (scope == null ? 0 : 1);
 }
 
 /// Whether a source has older conversations to load: none, more, loading

@@ -425,6 +425,17 @@ abstract final class CatchInsets {
     vertical: CatchSpacing.s4,
   );
 
+  /// A text action at the end of a line: its padding is all on the text's
+  /// side, so the word ends on the page's content edge.
+  static const EdgeInsetsDirectional endTextAction = EdgeInsetsDirectional.only(
+    start: CatchSpacing.s3,
+  );
+
+  /// A text action on its own line under a row's text: its padding is all at
+  /// the end, so the word starts where the text starts.
+  static const EdgeInsetsDirectional startTextAction =
+      EdgeInsetsDirectional.only(end: CatchSpacing.s3);
+
   /// Compact but prominent vertical padding for filter rows and dense tiles.
   static const EdgeInsets tileVerticalCompact = EdgeInsets.symmetric(
     vertical: CatchSpacing.micro18,

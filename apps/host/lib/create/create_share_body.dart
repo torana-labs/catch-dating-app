@@ -6,8 +6,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
 /// After publishing, in board order: the Published badge, the headline and
-/// the two-day sentence, the poster, the link with Copy link, the door QR
-/// with Print, and the two share buttons.
+/// the two-day sentence, the poster, the link with Copy link, the door QR,
+/// and the two share buttons.
 class CreateShareBody extends StatelessWidget {
   const CreateShareBody({
     super.key,
@@ -94,10 +94,7 @@ class CreateShareBody extends StatelessWidget {
           subtitle: context.l10n.hostCreateQrNote,
           icon: CatchIcons.qrCode,
           onTap: onPrint,
-          action: CatchIndexRowAction(
-            label: context.l10n.hostCreatePrint,
-            onPressed: onPrint,
-          ),
+          end: const CatchRowEnd.opens(),
         ),
         CatchStack(
           gap: CatchStackGap.g8,

@@ -170,9 +170,11 @@ class HostFormatsRunBody extends StatelessWidget {
                   marker: pod.back >= pod.total
                       ? CatchIndexRowTone.success
                       : CatchIndexRowTone.warning,
-                  status: l10n.hostFormatsRunPodBack(
-                    back: pod.back,
-                    total: pod.total,
+                  end: CatchRowEnd.value(
+                    l10n.hostFormatsRunPodBack(
+                      back: pod.back,
+                      total: pod.total,
+                    ),
                   ),
                 ),
             ],

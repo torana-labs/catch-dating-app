@@ -55,6 +55,7 @@ import 'package:catch_host_app/organizer/team_screen.dart';
 import 'package:catch_host_app/people/add_person_screen.dart';
 import 'package:catch_host_app/people/automations_screen.dart';
 import 'package:catch_host_app/people/compose_screen.dart';
+import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_screen.dart';
 import 'package:catch_host_app/people/host_audience_view.dart';
@@ -329,6 +330,12 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     builder: (context, state) => HostComposeScreen(
       organizerId: state.uri.queryParameters['organizerId'],
       eventId: state.uri.queryParameters['eventId'],
+      audience: HostComposeAudience.values
+          .where(
+            (audience) =>
+                audience.name == state.uri.queryParameters['audience'],
+          )
+          .firstOrNull,
     ),
   ),
   HostWorkspaceDestination(

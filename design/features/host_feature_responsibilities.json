@@ -658,7 +658,7 @@
           "id": "messages_inbox_body",
           "file": "apps/host/lib/people/messages_screen.dart",
           "symbol": "HostMessagesInboxBody",
-          "role": "The People screen's Messages view. Actions: retry_inbox, select_scope, select_audience_segment, search_inquiries, open_conversation, open_sends."
+          "role": "The People screen's Messages view. Actions: retry_inbox, select_scope, select_audience_segment, search_inquiries, open_conversation, open_group_thread."
         },
         {
           "id": "broadcast_composer",

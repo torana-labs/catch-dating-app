@@ -47,7 +47,7 @@
         "required": false,
         "dartType": "CatchDockAction?",
         "tsType": "CatchDockAction",
-        "notes": "A quiet action before the primary in a bar or card; a secondary button in a pane."
+        "notes": "In a bar, text at the leading edge, its label on the page's content edge; a quiet button over the primary in a card; a secondary button in a pane."
       },
       {
         "name": "summary",
@@ -195,9 +195,9 @@
       "catch.icon_button"
     ],
     "notes": [
-      "Put the dock in CatchScreen's dock slot; the screen keeps it below the body and the dock picks bar or card from the size class. Use pane at the foot of a detail pane.",
-      "One primary action fills the bar; a summary or a quiet secondary sits before it. A pane adds the note field, what comes next, and the refusing action as a quiet danger button before the secondary and primary.",
-      "Every bottom bar is a CatchDock: it paints the ground of the page above it through the home indicator and draws its top hairline only while the body runs on beneath it (catch_dock_owns_bottom_bar). Controls the caller lays out go in CatchDock.custom. The BottomActionOverlay member pins multi-action form controls above a scrolling body. Tab navigation keeps its own contract."
+      "Put the dock in CatchScreen's dock slot. The dock picks bar or card from the size class: the page scrolls under a bar and fades into its own ground above the actions, and ends above a card. Use pane at the foot of a detail pane.",
+      "One primary action fills the bar. Beside a secondary action the primary keeps to its label's width at the trailing edge (150 px to 60% of the row), and at large text the secondary takes its own line above; a summary sits before a primary that fills the rest. A pane adds the note field, what comes next, and the refusing action as a quiet danger button before the secondary and primary.",
+      "Every bottom bar is a CatchDock: it paints the ground of the page above it through the home indicator, and a bar never draws a line; only a pane shows a top hairline, while the body runs on beneath it (catch_dock_owns_bottom_bar). The fade above a bar is CatchScreen's, sized by CatchDockTokens. Controls the caller lays out go in CatchDock.custom. The BottomActionOverlay member pins multi-action form controls above a scrolling body. Tab navigation keeps its own contract."
     ]
   },
   "governance": {

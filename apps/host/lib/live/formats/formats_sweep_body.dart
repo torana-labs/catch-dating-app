@@ -3,7 +3,7 @@ import 'package:catch_host_app/events/event_close_out_state.dart';
 import 'package:catch_host_app/live/formats/formats_sweep_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The return sweep in board order: how many are back of everyone checked
 /// in, who is still out (each with Back or Home, and Call when they gave a
@@ -136,8 +136,8 @@ class HostFormatsSweepBody extends StatelessWidget {
   }
 }
 
-/// Someone still out: their name, their group, Back or Home, and Call when
-/// they gave a number.
+/// Someone still out: their name and group, ending in Back or Home, with Call
+/// as quiet text under them when they gave a number.
 class HostFormatsOutRow extends StatelessWidget {
   const HostFormatsOutRow({
     super.key,
@@ -168,29 +168,24 @@ class HostFormatsOutRow extends StatelessWidget {
       onTap: null,
       marker: CatchIndexRowTone.warning,
       density: CatchIndexRowSize.roomy,
-      trailing: CatchStack(
-        direction: CatchStackDirection.row,
-        gap: CatchStackGap.g8,
-        children: [
-          CatchButton(
-            key: ValueKey<String>('formats-out-mark-${person.attendeeId}'),
-            label: crawl
-                ? l10n.hostFormatsSweepMarkHome
-                : l10n.hostFormatsSweepMarkBack,
-            size: CatchButtonSize.sm,
-            variant: CatchButtonVariant.secondary,
-            onPressed: pending ? null : onAccounted,
-          ),
-          if (phone != null)
-            CatchButton(
+      end: CatchRowEnd.action(
+        key: ValueKey<String>('formats-out-mark-${person.attendeeId}'),
+        label: crawl
+            ? l10n.hostFormatsSweepMarkHome
+            : l10n.hostFormatsSweepMarkBack,
+        onPressed: pending ? null : onAccounted,
+      ),
+      footer: phone == null
+          ? null
+          : CatchButton.text(
               key: ValueKey<String>('formats-out-call-${person.attendeeId}'),
               label: l10n.hostFormatsSweepCall,
-              size: CatchButtonSize.sm,
-              variant: CatchButtonVariant.secondary,
+              tone: CatchButtonTone.neutral,
+              padding: CatchInsets.startTextAction,
+              alignment: AlignmentDirectional.centerStart,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               onPressed: () => onCall(phone),
             ),
-        ],
-      ),
     );
   }
 }

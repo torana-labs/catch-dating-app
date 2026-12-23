@@ -132,7 +132,7 @@
         "required": false,
         "dartType": "CatchTopBarAction?",
         "tsType": "CatchTopBarAction",
-        "notes": "The one text action, drawn as a quiet button."
+        "notes": "A quieter text action, before the button: ink text, no fill, outline or icon. On a compact row it takes a second line before the title is cut."
       },
       {
         "name": "button",
@@ -140,7 +140,7 @@
         "required": false,
         "dartType": "CatchTopBarButton?",
         "tsType": "CatchTopBarButton",
-        "notes": "The one labelled button, after the text action. The bar sizes it, medium on compact windows and small on the wide row; the screen picks its label, icon, variant and status. compact: icon (CatchTopBarButtonMode) shows it on a compact row as an icon action whose tooltip and accessible name are the label, for a bar whose title would otherwise be cut."
+        "notes": "The screen's main action, last in the bar, drawn as ink text like action: never filled, outlined or with an icon beside the label. Its label ends on the page's content edge. The screen picks its label and status. On a compact row an icon (icon) stands in for the label when the label and the title do not both fit at the reader's text size, as an icon action whose tooltip and accessible name are the label; without one the label takes a second line. compact: icon (CatchTopBarButtonMode) always shows the icon on a compact row."
       },
       {
         "name": "actions",
@@ -149,7 +149,7 @@
         "default": "const []",
         "dartType": "List<Widget>",
         "tsType": "ReactNode",
-        "notes": "Toolbar actions and menus after the button; CatchIconAction.toolbar inside the bar draws as a bare glyph through CatchTopBarScope. A labelled button goes in button and a quiet text button in action."
+        "notes": "Toolbar glyphs and menus before the text actions; CatchIconAction.toolbar inside the bar draws as a bare glyph through CatchTopBarScope. A labelled action goes in button or action."
       },
       {
         "name": "step",
@@ -255,7 +255,7 @@
     "notes": [
       "Put the top bar in CatchScreen's topBar slot; the screen tells it when the body has scrolled. A subject bar sits over the hero, transparent with its titles hidden until then.",
       "tabHome is a tab's own screen (the tab's name, actions at the end); tool is a pushed screen with back and an optional context line over the title and status under it; step adds the position and a segmented meter; live adds the live badge; moment shows close only, at the start. Every title is the same size.",
-      "On medium and expanded windows every variant but moment is one 56px row that lines up with the navigation's header and every pane header: back as a small ghost icon button, the kicker as a breadcrumb, the title on one line, then the live badge, the text action and actions.",
+      "On medium and expanded windows every variant but moment is one 56px row that lines up with the navigation's header and every pane header: back as a small ghost icon button, the kicker as a breadcrumb, the title on one line, then the live badge, the toolbar glyphs and the text actions.",
       "A top bar never holds search or a footer; those are body content, and a pane header (CatchWorkspaceHeader) keeps its filters."
     ]
   },

@@ -76,7 +76,6 @@ Widget workspacePaneScaffold(BuildContext context) =>
                         title: 'Events',
                         button: CatchTopBarButton(
                           label: 'Create event',
-                          icon: CatchIcons.add,
                           onPressed: () {},
                         ),
                       ),

@@ -61,13 +61,13 @@ class HostLiveRoomBody extends StatelessWidget {
                   title: unit.label,
                   onTap: null,
                   density: CatchIndexRowSize.compact,
-                  value: switch (unit.size) {
+                  end: CatchRowEnd.value(switch (unit.size) {
                     final size? => l10n.hostLiveRoomPlaces(
                       seated: unit.seated,
                       size: size,
                     ),
                     null => numbers.format(unit.seated),
-                  },
+                  }),
                 ),
             ],
           ),

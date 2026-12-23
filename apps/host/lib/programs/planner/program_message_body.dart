@@ -136,11 +136,12 @@ class HostProgramMessageBody extends StatelessWidget {
                 key: const ValueKey<String>('host-programme-message-date'),
                 icon: CatchIcons.date,
                 title: l10n.hostProgramMessageSendOn,
-                value: draft.scheduledAt == null
-                    ? l10n.hostProgramCreatePick
-                    : '${AppTimeFormatters.weekdayDayMonth(draft.scheduledAt!)}'
-                          ' · ${AppTimeFormatters.time(draft.scheduledAt!)}',
-                chevron: true,
+                end: CatchRowEnd.value(
+                  draft.scheduledAt == null
+                      ? l10n.hostProgramCreatePick
+                      : '${AppTimeFormatters.weekdayDayMonth(draft.scheduledAt!)}'
+                            ' · ${AppTimeFormatters.time(draft.scheduledAt!)}',
+                ),
                 onTap: onPickDate,
               )
             else

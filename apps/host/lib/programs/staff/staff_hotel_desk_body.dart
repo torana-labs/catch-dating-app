@@ -140,9 +140,8 @@ class StaffHotelDeskBody extends StatelessWidget {
                     l10n.hostStaffHotelRoom(room: room),
                   if (stay.roomReadyAt != null) l10n.hostStaffHotelRoomReady,
                 ].join(' · '),
-                action: CatchIndexRowAction(
+                end: CatchRowEnd.action(
                   label: l10n.hostStaffHotelGiveKeys,
-                  variant: CatchIndexRowActionVariant.primary,
                   onPressed: busy.contains(stay.stayId)
                       ? null
                       : () => onGiveKeys(stay),
@@ -177,7 +176,7 @@ class StaffHotelDeskBody extends StatelessWidget {
                         ? l10n.hostStaffArrivalsDisrupted
                         : l10n.hostStaffArrivalsNoEstimate,
                 },
-                value: state.rooms[leg.guestDisplayName],
+                end: CatchRowEnd.value(state.rooms[leg.guestDisplayName]),
                 onTap: null,
               ),
           ],
@@ -189,7 +188,7 @@ class StaffHotelDeskBody extends StatelessWidget {
                 key: const ValueKey<String>('staff-hotel-room-list'),
                 title: l10n.hostStaffHotelRoomList,
                 icon: CatchIcons.hotel,
-                chevron: true,
+                end: const CatchRowEnd.opens(),
                 onTap: open,
               ),
             ],

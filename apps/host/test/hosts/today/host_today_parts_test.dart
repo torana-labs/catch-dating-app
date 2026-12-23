@@ -47,12 +47,7 @@ void main() {
     testWidgets('binds the event to the poster card', (tester) async {
       await _pump(
         tester,
-        HostEventPoster(
-          event: evening,
-          now: todayNow,
-          newFaces: 9,
-          people: const ['Aanya Mehta', 'Kabir Rao'],
-        ),
+        HostEventPoster(event: evening, now: todayNow, newFaces: 9),
       );
 
       final card = tester.widget<CatchEventCard>(find.byType(CatchEventCard));
@@ -65,11 +60,8 @@ void main() {
         '4 Waitlist',
         '9 New faces',
       ]);
-      expect(card.people.map((person) => person.name), [
-        'Aanya Mehta',
-        'Kabir Rao',
-      ]);
-      expect(card.peopleTotal, 26);
+      // Faces are not numbers, so the poster leaves them out.
+      expect(card.people, isEmpty);
     });
 
     testWidgets('leaves New faces out until the roster counted them', (
@@ -79,8 +71,6 @@ void main() {
 
       final card = tester.widget<CatchEventCard>(find.byType(CatchEventCard));
       expect(card.counts, hasLength(2));
-      expect(card.people, isEmpty);
-      expect(card.peopleTotal, isNull);
     });
 
     testWidgets('reads live, today and a later day from the clock', (
@@ -142,8 +132,7 @@ void main() {
       expect(row.date!.date, '1');
       expect(row.date!.format, CatchFormat.run);
       expect(row.meta, '6:30 AM · 32 of 40 booked');
-      expect(row.status, '8 left');
-      expect(row.statusTone, CatchIndexRowTone.neutral);
+      expect(find.text('8 left'), findsOneWidget);
       expect(row.progress!.value, 32);
       expect(row.progress!.max, 40);
     });
@@ -161,14 +150,15 @@ void main() {
         ),
       );
 
-      final row = tester.widget<CatchIndexRow>(find.byType(CatchIndexRow));
-      expect(row.status, 'Full');
-      expect(row.statusTone, CatchIndexRowTone.success);
+      final full = tester.widget<CatchText>(
+        find.widgetWithText(CatchText, 'Full'),
+      );
+      expect(full.tone, CatchTextTone.success);
     });
   });
 
   group('HostAttentionRow', () {
-    testWidgets('marks urgency and gives the one action', (tester) async {
+    testWidgets('marks urgency and opens on tap', (tester) async {
       var opened = 0;
       await _pump(
         tester,
@@ -181,10 +171,11 @@ void main() {
       final row = tester.widget<CatchIndexRow>(find.byType(CatchIndexRow));
       expect(row.marker, CatchIndexRowTone.warning);
       expect(row.title, 'Review join requests');
-      expect(row.action!.label, 'Review');
-      row.action!.onPressed!();
-      row.onTap!();
-      expect(opened, 2);
+      // Reviewing is what the tap does, so there is no button for it.
+      expect(row.end, isA<CatchRowEndOpens>());
+      expect(find.byType(CatchButton), findsNothing);
+      await tester.tap(find.text('Review join requests'));
+      expect(opened, 1);
     });
 
     test('tones follow urgency', () {

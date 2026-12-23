@@ -2,11 +2,12 @@
   "id": "catch.field.lanes",
   "symbol": "CatchFieldLanes",
   "file": "packages/catch_ui/lib/src/components/catch_field_lanes.dart",
-  "summary": "Single, custom or divided field composition boundary; divided lanes own sibling separators and inherit the existing geometry policy.",
+  "summary": "Single, custom, divided or paired field composition boundary; paired boxes sit in equal halves and stack when a value would not fit in one; divided lanes own sibling separators and inherit the existing geometry policy.",
   "states": [
     "single",
     "custom",
-    "divided"
+    "divided",
+    "paired"
   ],
   "governance": {
     "conceptRole": "member",

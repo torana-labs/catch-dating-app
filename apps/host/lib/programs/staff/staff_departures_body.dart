@@ -121,18 +121,20 @@ class StaffDepartureRow extends StatelessWidget {
           l10n.hostStaffDeparturesRoom(room: room),
         l10n.hostStaffDeparturesPeople(count: row.passengers),
       ].join(' · '),
-      status: switch (row.state) {
-        ProgramDepartureState.checkedOut => l10n.hostStaffDeparturesStateOut,
-        ProgramDepartureState.carNotNeeded =>
-          l10n.hostStaffDeparturesStateNoCar,
-        ProgramDepartureState.left => l10n.hostStaffDeparturesStateLeft,
-        ProgramDepartureState.inRoom => l10n.hostStaffDeparturesStateRoom,
-      },
-      statusTone: late
-          ? CatchIndexRowTone.warning
-          : row.state == ProgramDepartureState.checkedOut
-          ? CatchIndexRowTone.success
-          : CatchIndexRowTone.neutral,
+      end: CatchRowEnd.value(
+        switch (row.state) {
+          ProgramDepartureState.checkedOut => l10n.hostStaffDeparturesStateOut,
+          ProgramDepartureState.carNotNeeded =>
+            l10n.hostStaffDeparturesStateNoCar,
+          ProgramDepartureState.left => l10n.hostStaffDeparturesStateLeft,
+          ProgramDepartureState.inRoom => l10n.hostStaffDeparturesStateRoom,
+        },
+        tone: late
+            ? CatchIndexRowTone.warning
+            : row.state == ProgramDepartureState.checkedOut
+            ? CatchIndexRowTone.success
+            : CatchIndexRowTone.neutral,
+      ),
     );
   }
 }

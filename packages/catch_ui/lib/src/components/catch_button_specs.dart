@@ -18,6 +18,14 @@ class _ButtonSizeSpec {
   /// button past [height].
   final double paddingY;
 
+  /// The chip a list row ends in ([CatchButton.row]).
+  static const _ButtonSizeSpec row = _ButtonSizeSpec(
+    height: CatchButtonTokens.rowHeight,
+    padding: CatchButtonTokens.rowPaddingX,
+    textStyle: _rowLabel,
+    paddingY: CatchSpacing.s1,
+  );
+
   // D20: S 32, M 40 and L 48; labels are 15/600, or 13/600 at S. S pads 4
   // above and below its label so one line paints 32, as D22 keeps it.
   static _ButtonSizeSpec from(CatchButtonSize size) => switch (size) {
@@ -45,6 +53,9 @@ class _ButtonSizeSpec {
 TextStyle _smallLabel(BuildContext context) =>
     CatchTextStyles.bodyS(context).copyWith(fontWeight: FontWeight.w600);
 
+TextStyle _rowLabel(BuildContext context) =>
+    CatchTextVariant.labelAction.style(CatchRootScope.sizeClassOf(context));
+
 class _ButtonPalette {
   const _ButtonPalette({
     required this.background,
@@ -67,6 +78,36 @@ class _ButtonPalette {
       border: border ?? this.border,
     );
   }
+
+  /// The secondary button on a tile or a format-colour spotlight: white, with
+  /// no outline; on a night tile, a faint cream fill. On the page it keeps its
+  /// outline.
+  _ButtonPalette secondaryOn(CatchGround ground, CatchTokens t) =>
+      ground == CatchGround.nightTile
+      ? copyWith(
+          background: t.ink.withValues(alpha: CatchOpacity.tabBarPillFill),
+          border: Colors.transparent,
+        )
+      : copyWith(
+          background: CatchTokens.editorialWhite,
+          foreground: CatchTokens.light.ink,
+          border: Colors.transparent,
+        );
+
+  /// A row's chip: the tile fill, or the next surface up where the tile would
+  /// sink into a dark page or into the tile the row stands on.
+  factory _ButtonPalette.row(CatchGround ground, CatchTokens t) =>
+      _ButtonPalette(
+        background: switch (ground) {
+          CatchGround.ground || CatchGround.nested => t.tile,
+          CatchGround.tile ||
+          CatchGround.colour ||
+          CatchGround.night ||
+          CatchGround.nightTile => t.nested,
+        },
+        foreground: t.ink,
+        border: Colors.transparent,
+      );
 
   static bool _isDarkTheme(CatchTokens t) =>
       ThemeData.estimateBrightnessForColor(t.bg) == Brightness.dark;
