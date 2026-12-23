@@ -20,12 +20,6 @@ sealed class PaymentNextAction {
   }) {
     if (value is! Map) return null;
     switch (value['type']) {
-      // The legacy spelling of sdkCheckout for Razorpay, which servers emit
-      // until every installed app reads sdkCheckout.
-      case 'razorpayCheckout':
-        return _exactly(value, const {'type'}) && hasCheckout
-            ? const SdkCheckoutAction(SdkCheckoutAction.razorpay)
-            : null;
       case 'sdkCheckout':
         final provider = value['provider'];
         return _exactly(value, const {'type', 'provider'}) &&

@@ -1,26 +1,21 @@
 import {describe, expect, it, vi} from "vitest";
-import {canPay, hostedPaymentPage, openHostedPaymentPage, openSdkCheckout, readNextAction,
+import {canPay, hostedPaymentPage, openHostedPaymentPage, openSdkCheckout,
   sdkCheckoutAction, validNextAction, type PaymentNextAction} from "./nextAction";
 
 const razorpay = vi.hoisted(() => vi.fn());
 vi.mock("./razorpayCheckout", () => ({openRazorpayCheckout: razorpay}));
 
 describe("payment next action", () => {
-  it("pairs Razorpay with a checkout block and provider pages with none", () => {
-    expect(validNextAction({type: "razorpayCheckout"}, true)).toBe(true);
-    expect(validNextAction({type: "razorpayCheckout"}, false)).toBe(false);
+  it("follows provider pages without a checkout block, on provider hosts only", () => {
     const khalti = {type: "redirect", url: "https://pay.khalti.com/?pidx=abc"};
     expect(validNextAction(khalti, false)).toBe(true);
     expect(validNextAction(khalti, true)).toBe(false);
     expect(validNextAction({...khalti, url: "https://pay.khalti.com.evil.test/"}, false)).toBe(false);
   });
 
-  it("reads both SDK spellings as one provider-keyed action", () => {
+  it("reads the SDK step by its provider", () => {
     const keyed = {type: "sdkCheckout", provider: "razorpay"} as const;
-    expect(readNextAction({type: "razorpayCheckout"})).toEqual(keyed);
-    expect(readNextAction(keyed)).toEqual(keyed);
     const checkout = {orderId: "order_1"};
-    expect(sdkCheckoutAction({checkout, nextAction: {type: "razorpayCheckout"}})).toEqual(keyed);
     expect(sdkCheckoutAction({checkout, nextAction: keyed})).toEqual(keyed);
     // Older servers send no nextAction: a checkout block means Razorpay's.
     expect(sdkCheckoutAction({checkout})).toEqual(keyed);
@@ -31,6 +26,8 @@ describe("payment next action", () => {
     expect(validNextAction(keyed, false)).toBe(false);
     expect(validNextAction({...keyed, extra: 1}, true)).toBe(false);
     expect(validNextAction({type: "sdkCheckout"}, true)).toBe(false);
+    // The spelling sdkCheckout replaced (#3186) is no step at all now.
+    expect(validNextAction({type: "razorpayCheckout"}, true)).toBe(false);
     expect(hostedPaymentPage({nextAction: keyed})).toBeNull();
   });
 
@@ -65,7 +62,6 @@ describe("payment next action", () => {
       nextAction: {type: "redirect" as const, url: "https://checkout.stripe.com/c/pay/cs_test_a"}};
     expect(canPay(hosted)).toBe(true);
     expect(hostedPaymentPage(hosted)).toEqual(hosted.nextAction);
-    expect(hostedPaymentPage({nextAction: {type: "razorpayCheckout"}})).toBeNull();
   });
 
   it("redirects to a provider page", () => {

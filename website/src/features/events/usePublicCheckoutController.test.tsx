@@ -209,10 +209,8 @@ it("recovers an existing checkout without creating a second order", async () => 
   await act(async () => {await result.current.pay();});
   expect(api.call.mock.calls.every(([input]) => input.action === "find" || input.action === "status")).toBe(true);
 });
-it.each([
-  ["legacy Razorpay step", {type: "razorpayCheckout"}],
-  ["provider-keyed SDK step", {type: "sdkCheckout", provider: "razorpay"}],
-])("opens Razorpay's checkout for the %s", async (_name, nextAction) => {
+it("opens Razorpay's checkout for the server's SDK step", async () => {
+  const nextAction = {type: "sdkCheckout", provider: "razorpay"};
   api.call.mockResolvedValue(response({...ready, nextAction}));
   const {result} = renderHook(() => usePublicCheckoutController("event1", null), {wrapper});
   await waitFor(() => expect(result.current.payment?.paymentId).toBe(ready.paymentId));

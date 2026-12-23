@@ -1,11 +1,11 @@
-import {canPay, hostedPaymentPage, openHostedPaymentPage} from "../../shared/payments/nextAction";
+import {canPay, hostedPaymentPage, openHostedPaymentPage, openSdkCheckout, sdkCheckoutAction}
+  from "../../shared/payments/nextAction";
 import {useCallback, useEffect, useRef, useState} from "react";
 import {useMutation} from "@tanstack/react-query";
 import {findOrganizerFormPayment, getOrganizerFormPayment, prepareOrganizerFormPayment,
   type PublicOrganizerFormPayment, type PublicOrganizerFormPaymentRequest,
   type PublicOrganizerFormReceipt} from "../../firebase";
 import type {FormStatus} from "../../shared/forms/types";
-import {openFormCheckout} from "./razorpayFormCheckout";
 import {readFormStorage, writeFormStorage, removeFormStorage} from "./publicFormStorage";
 
 interface PendingPayment {
@@ -175,11 +175,12 @@ export function usePublicFormPayment(publicFormId: string,
       openHostedPaymentPage(hosted);
       return;
     }
-    if (!latest.checkout) return;
+    const sdk = sdkCheckoutAction(latest);
+    if (!sdk || !latest.checkout) return;
     checkoutRef.current?.abort();
     const abort = new AbortController();
     checkoutRef.current = abort;
-    const callback = await openFormCheckout(latest.checkout, organizerName, abort.signal);
+    const callback = await openSdkCheckout(sdk, latest.checkout, organizerName, abort.signal);
     if (abort.signal.aborted || !mountedRef.current || epoch !== epochRef.current) return;
     apply(await getOrganizerFormPayment({paymentId: latest.paymentId, callback}), current, epoch);
   });

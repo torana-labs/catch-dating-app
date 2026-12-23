@@ -4,21 +4,8 @@
   "title": "PaymentNextAction",
   "definitions": {
     "paymentNextAction": {
-      "description": "What the guest's client does next to pay, whatever the provider. sdkCheckout opens the named provider's own checkout SDK over the page with the payment's checkout block (razorpayCheckout is its legacy spelling for Razorpay). redirect sends the guest to the provider's hosted page (Khalti, Stripe Checkout). formPost submits the fields to the provider's page (eSewa). The provider returns the guest to the page they paid from, which then asks the server for the payment's status: a return is never evidence of payment. Only provider hosts are allowed, so a response cannot send a guest anywhere else.",
+      "description": "What the guest's client does next to pay, whatever the provider. sdkCheckout opens the named provider's own checkout SDK over the page with the payment's checkout block. redirect sends the guest to the provider's hosted page (Khalti, Stripe Checkout). formPost submits the fields to the provider's page (eSewa). The provider returns the guest to the page they paid from, which then asks the server for the payment's status: a return is never evidence of payment. Only provider hosts are allowed, so a response cannot send a guest anywhere else.",
       "oneOf": [
-        {
-          "description": "Legacy spelling of sdkCheckout with provider razorpay. Servers emit it until every installed app reads sdkCheckout; readers treat the two as one action.",
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "type"
-          ],
-          "properties": {
-            "type": {
-              "const": "razorpayCheckout"
-            }
-          }
-        },
         {
           "type": "object",
           "additionalProperties": false,
