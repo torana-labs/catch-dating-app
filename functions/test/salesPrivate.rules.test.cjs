@@ -39,6 +39,8 @@ const privatePaths = [
   "salesOutreachDrafts/synthetic-private",
   "trackedLinks/synthetic-private",
   "trackedLinks/synthetic-private/trackedLinkEvents/event-one",
+  "salesOutreachLinks/synthetic-private",
+  "salesOutreachLinks/synthetic-private/outreachLinkOpens/open-one",
 
   "organizerSalesAccounts/host-one",
   "organizerSalesAccounts/host-one/customValues/sales.language",

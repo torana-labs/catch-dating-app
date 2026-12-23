@@ -848,6 +848,10 @@ test("a recorded draft carries one tracked link, and copying gives the message w
     expectedContentHash: contentHash});
   assert.deepEqual([copied.text, copied.approvedText, copied.link],
     [`${approvedText}\n\n${tracked.url}`, approvedText, tracked.url]);
+  // What an assistant reads about its drafts never holds the link.
+  const outcomes = await listDraftOutcomes(f.deps, () => true, {limit: 5});
+  assert.equal((outcomes.rows as unknown[]).length, 1);
+  assert.equal(JSON.stringify(outcomes).includes(tracked.url.slice(-12)), false);
   // A link swapped after approval is refused, as the queue refuses it.
   f.db.docs.set(`salesOutreachDrafts/${draftId}`, {...f.db.docs.get(`salesOutreachDrafts/${draftId}`),
     trackedLink: {...tracked, linkId: "b".repeat(64)}});

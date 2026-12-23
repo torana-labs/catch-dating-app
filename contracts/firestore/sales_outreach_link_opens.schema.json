@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/sales_outreach_link_opens.schema.json",
+  "title": "SalesOutreachLinkOpenDocument",
+  "description": "One recorded open of a tracked outreach link. Holds no IP address, user agent string or cookie; deleted by Firestore TTL on expiresAt. Retired: nothing writes or reads it now; TTL deletes any that remain.",
+  "x-firestore-collection": "outreachLinkOpens",
+  "x-firestore-path": "salesOutreachLinks/{linkId}/outreachLinkOpens/{openId}",
+  "x-owner": "private Sales outreach links",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "classification",
+    "linkId",
+    "draftId",
+    "organizerId",
+    "channel",
+    "occurredAt",
+    "kind",
+    "reason",
+    "client",
+    "sendState",
+    "secondsSinceSend",
+    "expiresAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "classification": {
+      "const": "sales_private"
+    },
+    "linkId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "draftId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "organizerId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "channel": {
+      "enum": [
+        "message",
+        "email"
+      ]
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "kind": {
+      "enum": [
+        "person_likely",
+        "automated",
+        "unknown"
+      ]
+    },
+    "reason": {
+      "enum": [
+        "browser",
+        "head_request",
+        "prefetch",
+        "no_user_agent",
+        "preview_fetcher",
+        "link_scanner",
+        "too_soon_after_send",
+        "send_time_unknown"
+      ]
+    },
+    "client": {
+      "enum": [
+        "instagram_in_app",
+        "facebook_in_app",
+        "browser",
+        "preview_fetcher",
+        "link_scanner",
+        "unknown"
+      ]
+    },
+    "sendState": {
+      "enum": [
+        "confirmed",
+        "unconfirmed",
+        "not_sent"
+      ],
+      "description": "The queue's send state when the link was opened. Sales counts an open once its send is confirmed, shows unconfirmed ones apart (including a hand-copied message no one has marked as sent) and never counts not_sent."
+    },
+    "secondsSinceSend": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "expiresAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp",
+      "x-firestore-ttl": true
+    }
+  }
+}

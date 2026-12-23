@@ -1,7 +1,10 @@
+import {createHash} from "node:crypto";
 import {BRAND} from "../../shared/generated/brand";
-import {hostHomeDestination} from "../../platform/links/destinations";
-import {LINK_URL_LENGTH, issueLink, storedSiteLink, type LinkMessageReaders,
-  type SiteLink} from "../../platform/links/siteLinks";
+import {destinationPath, hostHomeDestination} from
+  "../../platform/links/destinations";
+import {LINK_URL_LENGTH, issueLink, linkToken, storedSiteLink,
+  type FollowedLink, type LinkMessageReaders, type SiteLink} from
+  "../../platform/links/siteLinks";
 
 /**
  * Tracked links in Sales outreach. Sales asks platform/links for one link per
@@ -98,3 +101,20 @@ export const outreachLinkMessage: LinkMessageReaders["salesOutreach"] =
         entry.sentAt : null,
     };
   };
+
+/**
+ * A link from before platform/links, which kept only a hash of its token.
+ * It still leads to the host page and records nothing. Remove this with the
+ * salesOutreachLinks contract once production is known to hold none.
+ */
+export async function findEarlierOutreachLink(
+  db: FirebaseFirestore.Firestore, requestPath: unknown):
+  Promise<Pick<FollowedLink, "path"> | null> {
+  const token = linkToken(requestPath);
+  if (!token) return null;
+  const linkId = createHash("sha256").update(`outreach-link\0${token}`)
+    .digest("hex");
+  const path = destinationPath({kind: "hostHome", id: null});
+  return path && (await db.collection("salesOutreachLinks").doc(linkId).get())
+    .exists ? {path} : null;
+}

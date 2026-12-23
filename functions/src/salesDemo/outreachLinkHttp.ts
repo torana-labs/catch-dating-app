@@ -2,8 +2,8 @@ import {onRequest} from "firebase-functions/v2/https";
 
 /**
  * Holds the `/go/` address until Hosting points it at `openLink`
- * (publicPages/openLink.ts), then goes. No link has been issued yet, so it
- * only sends visitors to the host page and records nothing.
+ * (publicPages/openLink.ts), then goes. Every link sent before then leads to
+ * the host page, so it sends visitors there and records nothing.
  */
 export const openOutreachLink = onRequest(
   {region: "asia-south1", maxInstances: 10, timeoutSeconds: 10,

@@ -1,10 +1,11 @@
 /* eslint-disable max-len */
 import {strict as assert} from "node:assert";
+import {createHash} from "node:crypto";
 import {test} from "node:test";
 import {LinkTestDb} from "../../platform/links/linkTestDb";
 import {recordLinkOpen} from "../../platform/links/siteLinks";
 import {BRAND} from "../../shared/generated/brand";
-import {TRACKED_LINKS_ENABLED, issueOutreachLink, linkMatches, outreachLinkMessage,
+import {TRACKED_LINKS_ENABLED, findEarlierOutreachLink, issueOutreachLink, linkMatches, outreachLinkMessage,
   outreachLinkNotice, trackedOutreachMessage} from "./outreachLinks";
 
 const domain = BRAND.web.domain;
@@ -80,6 +81,15 @@ test("an open writes nothing outside the link and its history", async () => {
   const changed = [...db.docs.keys()].filter((key) => before.get(key) !== db.docs.get(key));
   assert.ok(changed.length > 0);
   assert.ok(changed.every((key) => key.startsWith("trackedLinks/")), changed.join(", "));
+});
+
+test("an address sent before links were shared still leads to the host page", async () => {
+  const db = new LinkTestDb();
+  const linkId = createHash("sha256").update("outreach-link\0Ab3dEf6hIj9k").digest("hex");
+  db.docs.set(`salesOutreachLinks/${linkId}`, {linkId});
+  assert.deepEqual(await findEarlierOutreachLink(db.firestore, "/go/Ab3dEf6hIj9k"), {path: "/host/"});
+  assert.equal(await findEarlierOutreachLink(db.firestore, "/go/Zz3dEf6hIj9k"), null);
+  assert.equal(await findEarlierOutreachLink(db.firestore, "/go/nope"), null);
 });
 
 test("wording that already links to the site, or is too long, gets no link", () => {

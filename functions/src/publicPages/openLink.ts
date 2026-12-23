@@ -1,7 +1,8 @@
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import {onRequest} from "firebase-functions/v2/https";
-import {outreachLinkMessage} from "../admin/sales/outreachLinks";
+import {findEarlierOutreachLink, outreachLinkMessage} from
+  "../admin/sales/outreachLinks";
 import type {OpenRequest} from "../platform/links/classifyOpen";
 import {findLink, recordLinkOpen, type LinkMessageReaders} from
   "../platform/links/siteLinks";
@@ -17,9 +18,15 @@ const RECORD_LIMIT_MS = 1500;
  */
 const RECORDED_PER_MINUTE = 300;
 
-/** The messages the alerts match. */
+/**
+ * Each open we could not keep leaves one line here, so a drop in opens can be
+ * told from opens we missed. Failures are errors, which the "Functions
+ * errors" alert emails about (infra/firebase/monitoring.tf); a skip by the
+ * rate limit is a warning.
+ */
 export const LOOKUP_FAILED_MESSAGE = "site_link_lookup_failed";
 export const RECORD_FAILED_MESSAGE = "site_link_record_failed";
+export const RECORD_SKIPPED_MESSAGE = "site_link_record_skipped";
 
 const FAILURE_CODES = new Set(["aborted", "deadline-exceeded", "unavailable",
   "resource-exhausted", "permission-denied", "internal", "not-found",
@@ -55,9 +62,13 @@ async function within<T>(work: Promise<T>, limitMs: number): Promise<T> {
 const readers: LinkMessageReaders = {salesOutreach: outreachLinkMessage};
 
 export interface OpenLinkDeps {
-  find: (path: string) => ReturnType<typeof findLink>;
+  /** A link without an id only redirects. */
+  find: (path: string) => Promise<{linkId?: string; path: string} | null>;
+  /** Asked only for a link that exists, so stray paths use no allowance. */
+  mayRecord: () => boolean;
   record: (linkId: string, request: OpenRequest) => Promise<unknown>;
   logFailure: (message: string, code: string) => void;
+  logSkip: (message: string) => void;
   lookupLimitMs: number;
   recordLimitMs: number;
 }
@@ -68,8 +79,8 @@ export interface OpenLinkDeps {
  * from getting there.
  */
 export async function followLink(path: string, request: OpenRequest,
-  mayRecord: boolean, deps: OpenLinkDeps): Promise<string> {
-  let link: Awaited<ReturnType<typeof findLink>>;
+  deps: OpenLinkDeps): Promise<string> {
+  let link: Awaited<ReturnType<OpenLinkDeps["find"]>>;
   try {
     link = await within(deps.find(path), deps.lookupLimitMs);
   } catch (error) {
@@ -77,12 +88,16 @@ export async function followLink(path: string, request: OpenRequest,
     return LINK_UNAVAILABLE_PATH;
   }
   if (!link) return LINK_UNAVAILABLE_PATH;
-  if (mayRecord) {
-    try {
-      await within(deps.record(link.linkId, request), deps.recordLimitMs);
-    } catch (error) {
-      deps.logFailure(RECORD_FAILED_MESSAGE, failureCode(error));
-    }
+  if (!link.linkId) return link.path;
+  if (!deps.mayRecord()) {
+    deps.logSkip(RECORD_SKIPPED_MESSAGE);
+    return link.path;
+  }
+  try {
+    await within(deps.record(link.linkId, request), deps.recordLimitMs);
+  } catch (error) {
+    // Out of time counts as missed, though a late write may still land.
+    deps.logFailure(RECORD_FAILED_MESSAGE, failureCode(error));
   }
   return link.path;
 }
@@ -106,20 +121,25 @@ export const openLink = onRequest(
     response.set("Referrer-Policy", "no-referrer");
     response.set("X-Content-Type-Options", "nosniff");
     const db = admin.firestore();
-    const mayRecord =
-      (request.method === "GET" || request.method === "HEAD") &&
-      checkIpRateLimit(request.ip ?? "unknown", RECORDED_PER_MINUTE,
-        60 * 1000);
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      response.set("Allow", "GET, HEAD");
+      response.status(405).end();
+      return;
+    }
     response.redirect(302, await followLink(request.path, {
       method: request.method,
       userAgent: header(request.headers["user-agent"]),
       purpose: header(request.headers["sec-purpose"]) ??
         header(request.headers["purpose"]),
-    }, mayRecord, {
-      find: (path) => findLink(db, path),
+    }, {
+      find: async (path) => await findLink(db, path) ??
+        findEarlierOutreachLink(db, path),
+      mayRecord: () => checkIpRateLimit(request.ip ?? "unknown",
+        RECORDED_PER_MINUTE, 60 * 1000),
       record: (linkId, open) =>
         recordLinkOpen(db, linkId, open, readers, new Date()),
       logFailure: (message, code) => logger.error(message, {code}),
+      logSkip: (message) => logger.warn(message),
       lookupLimitMs: LOOKUP_LIMIT_MS,
       recordLimitMs: RECORD_LIMIT_MS,
     }));

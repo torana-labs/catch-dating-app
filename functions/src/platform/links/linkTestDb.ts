@@ -9,6 +9,10 @@ class Ref {
   collection(name: string) {
     return new Collection(this.db, `${this.path}/${name}`);
   }
+  async get() {
+    const data = this.db.docs.get(this.path);
+    return {id: this.id, exists: data !== undefined, data: () => data};
+  }
 }
 
 class Collection {
@@ -42,8 +46,7 @@ class Tx {
   async get(ref: Ref) {
     // As Firestore does, refuse a read after a write.
     if (this.writes.length > 0) throw new Error("Read after write");
-    const data = this.db.docs.get(ref.path);
-    return {id: ref.id, exists: data !== undefined, data: () => data};
+    return ref.get();
   }
   create(ref: Ref, value: Doc) {
     if (this.db.docs.has(ref.path)) throw new Error(`Exists: ${ref.path}`);
