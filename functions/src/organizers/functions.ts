@@ -70,12 +70,14 @@ export {
 } from "./organizerFormConversions";
 export {
   createOrganizerFormAutomation,
+  setOrganizerFormAutomationState,
+} from "./organizerFormAutomations";
+export {
   onOrganizerFormResponseAutomated,
   onOrganizerApplicationAutomated,
   onOrganizerAttendanceAutomated,
   retryOrganizerAutomations,
-  setOrganizerFormAutomationState,
-} from "./organizerFormAutomations";
+} from "./wiring/formAutomations";
 export {
   mergeOrganizerContacts,
   unmergeOrganizerContacts,
@@ -96,16 +98,18 @@ export {
   validateOrganizerManualSendTaskLaunch,
 } from "./organizerManualSendTasks";
 export {
-  approveOrganizerCampaign,
   cancelOrganizerCampaign,
   getOrganizerCampaignReport,
+} from "./organizerCampaigns";
+export {
+  approveOrganizerCampaign,
   previewOrganizerCampaign,
   upsertOrganizerCampaign,
-} from "./organizerCampaigns";
+} from "./wiring/campaigns";
 export {
   dispatchOrganizerCampaign,
   dispatchScheduledOrganizerCampaigns,
-} from "./organizerCampaignDispatcher";
+} from "./wiring/campaignDispatch";
 export {sendOrganizerWhatsappReply} from
   "./organizerWhatsappThreads";
 export {

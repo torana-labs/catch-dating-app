@@ -7,8 +7,9 @@ import {FakeFirestore} from "../shared/testing/programFirestore";
 import {momentToDocument} from "../moments/momentDocuments";
 import type {ProgramDeliveryMessageDocument} from
   "../shared/generated/programDeliveryMessageDocument";
-import {deliverProgramActivity, type ProgramActivityRequest} from
-  "./programActivityDelivery";
+import type {ProgramActivityRequest} from
+  "../domain/messaging/programMomentSends";
+import {deliverProgramActivity} from "./programActivityDelivery";
 
 export const ACTIVITY_NOW = 12 * 60 * 60_000;
 export const ACTIVITY_WINDOW = 6 * 60 * 60_000;

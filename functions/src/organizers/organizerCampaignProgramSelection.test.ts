@@ -31,6 +31,8 @@ import {MetaProviderError} from
 import {organizerCampaignFrequencyCapMillis} from "./organizerCampaignModel";
 import {hashEndpoint} from "../platform/delivery/endpointHash";
 import {FakeFirestore} from "../shared/testing/programFirestore";
+import {readProgramAudience, readProgramGuestPhone} from
+  "../domain/programmes/campaignAudience";
 
 const NOW = admin.firestore.Timestamp.fromMillis(1_800_000_000_000);
 const OWNER = "owner-1";
@@ -45,6 +47,7 @@ function request(data: Record<string, unknown>): CallableRequest<unknown> {
 
 function deps(db: FakeFirestore) {
   return {
+    readProgramAudience,
     firestore: () => db as unknown as FirebaseFirestore.Firestore,
     checkRateLimit: async () => undefined,
     now: () => NOW,
@@ -339,6 +342,7 @@ function dispatcherDeps(db: FakeFirestore) {
     firestore: () => db as unknown as FirebaseFirestore.Firestore,
     checkRateLimit: async () => undefined,
     tokenStore: {accessBound: async () => "test-token"} as never,
+    readProgramGuestPhone,
     provider: () => ({
       sendTemplate: async () => ({providerMessageId: "wamid-test-1"}),
     }) as never,
@@ -473,6 +477,7 @@ test(
       firestore: () => db as unknown as FirebaseFirestore.Firestore,
       checkRateLimit: async () => undefined,
       tokenStore: {accessBound: async () => "test-token"} as never,
+      readProgramGuestPhone,
       provider: () => ({
         sendTemplate: async (args: {toE164: string}) => {
           sends += 1;

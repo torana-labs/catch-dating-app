@@ -39,6 +39,7 @@ import {withEventSeatLedgers} from
   "../events/seatAuthority/eventSeatLedgerTestSupport";
 import {savedAudiencePreviewDeps} from "./wiring/savedAudiences";
 import {attendeeProjectionDeps} from "./wiring/audienceProjection";
+import {readProgramAudience} from "../domain/programmes/campaignAudience";
 
 type Definition = UpdateOrganizerFormDraftCallablePayload["definition"];
 type Question = Definition["sections"][number]["questions"][number];
@@ -231,7 +232,7 @@ for (const rsvp of [true, false]) {
       connectionId: "fixture-sender", templateId: "fixture-template",
       templateVariables: {payment_link: "https://example.com/pay/pilot"},
       eventId: "event-1",
-    }), {...h.deps, now: () => now});
+    }), {...h.deps, readProgramAudience, now: () => now});
     assert.equal(campaign.savedAudienceId, audience.audienceId);
     assert.deepEqual(
       h.store.docs[`organizerCampaigns/${campaign.campaignId}`]

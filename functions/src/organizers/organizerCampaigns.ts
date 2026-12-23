@@ -1,5 +1,3 @@
-import {readProgramGuestFields} from
-  "../workspaces/workspaceFieldAuthority";
 import * as admin from "firebase-admin";
 import {
   CallableRequest,
@@ -20,10 +18,6 @@ import type {
   OrganizerProgramDocument,
   OrganizerSavedAudienceDocument,
   OrganizerSenderConnectionDocument,
-  ProgramFunctionDocument,
-  ProgramFunctionGuestDocument,
-  ProgramGuestDocument,
-  ProgramHouseholdDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import type {OrganizerCampaignActionCallablePayload} from
   "../shared/generated/organizerCampaignActionCallablePayload";
@@ -46,7 +40,9 @@ import {
 import {requireOrganizerManager} from "../shared/organizerManagerAuthority";
 import {checkRateLimit, RateLimitConfig} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
-import {eventInviteToken, inviteLinkTokenHash} from "../events/inviteLinks";
+import {campaignInviteLinkDocuments, stageEventInviteLink} from
+  "../domain/events/inviteLinkWrites";
+import {eventInviteToken} from "../events/inviteLinks";
 import {organizerWhatsappCampaignRoute} from
   "../platform/delivery/communicationRoutes";
 import {assertOutboundContentAllowed} from
@@ -69,16 +65,8 @@ import {
   SavedAudienceEvaluationRow,
 } from "./organizerSavedAudiences";
 import {organizerApplicationAccess} from "./organizerApplicationAccess";
-import {
-  resolveProgramSelection,
-  type ProgramSelectionResolution,
-  type SelectionGuest,
-  type SelectionRecipient,
-} from "../programRsvp/programSelection";
-import type {
-  FunctionGuestRowLike,
-  FunctionLike,
-} from "../programRsvp/functionInvitation";
+import type {ProgramAudienceRecipient, ReadProgramAudience} from
+  "../domain/messaging/programAudience";
 import {BRAND} from "../shared/generated/brand";
 import {organizerContactChannelStateId} from
   "../domain/audience/contactChannelState";
@@ -88,13 +76,19 @@ import {hashCanonical} from "../platform/canonicalHash";
 type CampaignBlocker = OrganizerCampaignCallableResponse["blockers"][number];
 type ExclusionReason = OrganizerCampaignRecipientDocument["exclusionReason"];
 
-interface CampaignDeps {
+interface CampaignReadDeps {
   firestore: () => FirebaseFirestore.Firestore;
   checkRateLimit: typeof checkRateLimit;
   now: () => FirebaseFirestore.Timestamp;
 }
 
-const defaultDeps: CampaignDeps = {
+/** What drafting, previewing and approving need: the audience too. */
+export interface CampaignDeps extends CampaignReadDeps {
+  /** Programmes: who a programme selection reaches. */
+  readProgramAudience: ReadProgramAudience;
+}
+
+export const campaignPlatformDeps: CampaignReadDeps = {
   firestore: () => admin.firestore(),
   checkRateLimit,
   now: () => admin.firestore.Timestamp.now(),
@@ -114,24 +108,6 @@ interface AudienceRow {
   programRecipient?: ProgramAudienceRecipient;
 }
 
-// The program-native recipient identity written onto the campaign
-// recipient document. messagingConsent is the approve-time snapshot;
-// dispatch re-reads the household doc for a live grant check.
-interface ProgramAudienceRecipient {
-  programId: string;
-  recipientKey: string;
-  guestIds: string[];
-  householdId: string | null;
-  endpointGuestId: string;
-  phoneE164: string | null;
-  messagingConsent: {
-    granted: boolean;
-    grantedAt: FirebaseFirestore.Timestamp | null;
-    source:
-      "householdRsvpLink" | "staff" | "import" | "whatsappStop" | null;
-  } | null;
-}
-
 interface CampaignContext {
   campaignId: string;
   campaign: OrganizerCampaignDocument;
@@ -147,7 +123,7 @@ interface CampaignContext {
 
 export async function upsertOrganizerCampaignHandler(
   request: CallableRequest<unknown>,
-  deps: CampaignDeps = defaultDeps,
+  deps: CampaignDeps,
 ): Promise<OrganizerCampaignCallableResponse> {
   const actorUid = requireAuth(request);
   const data = validateCallableWithAjv<UpsertOrganizerCampaignCallablePayload>(
@@ -314,7 +290,8 @@ export async function upsertOrganizerCampaignHandler(
     else tx.create(campaignRef, next);
   });
   return campaignResponse(
-    await campaignContext(db, data.organizerId, campaignId, deps.now()),
+    await campaignContext(db, data.organizerId, campaignId, deps.now(),
+      deps.readProgramAudience),
     deps.now(),
   );
 }
@@ -332,7 +309,7 @@ export async function validateAutomationCampaignRecipe(
     organizerId,
     campaignId,
     now,
-    false,
+    null,
   );
   const recipe = context.campaign;
   if (
@@ -364,7 +341,7 @@ export async function validateAutomationCampaignRecipe(
 
 export async function previewOrganizerCampaignHandler(
   request: CallableRequest<unknown>,
-  deps: CampaignDeps = defaultDeps,
+  deps: CampaignDeps,
 ): Promise<OrganizerCampaignCallableResponse> {
   const {data, db} = await authorizeAction(
     request,
@@ -377,6 +354,7 @@ export async function previewOrganizerCampaignHandler(
     data.organizerId,
     data.campaignId,
     deps.now(),
+    deps.readProgramAudience,
   );
   assertExpectedRevision(context.campaign, data.expectedRevision ?? null);
   if (!["draft", "previewed"].includes(context.campaign.status)) {
@@ -407,14 +385,15 @@ export async function previewOrganizerCampaignHandler(
       revision: admin.firestore.FieldValue.increment(1),
     });
   return campaignResponse(
-    await campaignContext(db, data.organizerId, data.campaignId, deps.now()),
+    await campaignContext(db, data.organizerId, data.campaignId, deps.now(),
+      deps.readProgramAudience),
     deps.now(),
   );
 }
 
 export async function approveOrganizerCampaignHandler(
   request: CallableRequest<unknown>,
-  deps: CampaignDeps = defaultDeps,
+  deps: CampaignDeps,
 ): Promise<OrganizerCampaignCallableResponse> {
   const actorUid = requireAuth(request);
   const data = validateCallableWithAjv<OrganizerCampaignActionCallablePayload>(
@@ -436,6 +415,7 @@ export async function approveOrganizerCampaignHandler(
     data.organizerId,
     data.campaignId,
     deps.now(),
+    deps.readProgramAudience,
   );
   assertExpectedRevision(initial.campaign, data.expectedRevision ?? null);
   const blockers = campaignBlockers(initial, deps.now());
@@ -544,6 +524,7 @@ export async function approveOrganizerCampaignHandler(
         db,
         organizerId: data.organizerId,
         campaign: liveCampaign,
+        readProgramAudience: deps.readProgramAudience,
         tx,
       })).rows :
       audienceRowsFromSnapshots({
@@ -660,7 +641,7 @@ export async function approveOrganizerCampaignHandler(
       data.organizerId,
       data.campaignId,
       deps.now(),
-      false,
+      null,
     ),
     deps.now(),
   );
@@ -668,7 +649,7 @@ export async function approveOrganizerCampaignHandler(
 
 export async function cancelOrganizerCampaignHandler(
   request: CallableRequest<unknown>,
-  deps: CampaignDeps = defaultDeps,
+  deps: CampaignReadDeps = campaignPlatformDeps,
 ): Promise<OrganizerCampaignCallableResponse> {
   const {data, db} = await authorizeAction(
     request,
@@ -706,7 +687,7 @@ export async function cancelOrganizerCampaignHandler(
       data.organizerId,
       data.campaignId,
       deps.now(),
-      false,
+      null,
     ),
     deps.now(),
   );
@@ -714,7 +695,7 @@ export async function cancelOrganizerCampaignHandler(
 
 export async function getOrganizerCampaignReportHandler(
   request: CallableRequest<unknown>,
-  deps: CampaignDeps = defaultDeps,
+  deps: CampaignReadDeps = campaignPlatformDeps,
 ): Promise<OrganizerCampaignCallableResponse> {
   const {data, db} = await authorizeAction(
     request,
@@ -728,7 +709,7 @@ export async function getOrganizerCampaignReportHandler(
       data.organizerId,
       data.campaignId,
       deps.now(),
-      false,
+      null,
     ),
     deps.now(),
   );
@@ -738,7 +719,7 @@ async function authorizeAction(
   request: CallableRequest<unknown>,
   operation: string,
   limit: RateLimitConfig,
-  deps: CampaignDeps,
+  deps: CampaignReadDeps,
 ): Promise<{
   actorUid: string;
   data: OrganizerCampaignActionCallablePayload;
@@ -765,7 +746,8 @@ async function campaignContext(
   organizerId: string,
   campaignId: string,
   now: FirebaseFirestore.Timestamp,
-  loadAudience = true,
+  /** Null leaves the audience unresolved. */
+  readProgramAudience: ReadProgramAudience | null,
 ): Promise<CampaignContext> {
   const campaignSnap = await db
     .collection("organizerCampaigns")
@@ -826,9 +808,10 @@ async function campaignContext(
     organizerId,
     storedCoverage: summaryForOrganizer?.sourceCoverage,
   });
-  const audience = !loadAudience ? {rows: [], tooLarge: false} :
+  const audience = !readProgramAudience ? {rows: [], tooLarge: false} :
     campaign.recipientSource?.kind === "programSelection" ?
-      await loadProgramSelectionRows({db, organizerId, campaign}) :
+      await loadProgramSelectionRows({db, organizerId, campaign,
+        readProgramAudience}) :
       campaign.savedAudienceId && activeSavedAudience && !savedAudienceChanged ?
         await loadSavedAudienceCampaignRows({
           db,
@@ -876,149 +859,29 @@ async function loadProgramSelectionRows(params: {
   db: FirebaseFirestore.Firestore;
   organizerId: string;
   campaign: OrganizerCampaignDocument;
+  readProgramAudience: ReadProgramAudience;
   tx?: FirebaseFirestore.Transaction;
 }): Promise<{ rows: AudienceRow[]; tooLarge: boolean }> {
-  const source = params.campaign.recipientSource;
-  const programId = source?.kind === "programSelection" ?
-    source.programId ?? null : null;
-  if (programId === null) {
-    throw new HttpsError("failed-precondition",
-      "programSelection campaigns require a programId.");
-  }
-  const getQuery = (query: FirebaseFirestore.Query) =>
-    params.tx ? params.tx.get(query) : query.get();
-  const programRef = params.db.collection("organizerPrograms").doc(programId);
-  const [programSnap, functionsSnap, guestsSnap, rowsSnap,
-    householdsSnap] = await Promise.all([
-    params.tx ? params.tx.get(programRef) : programRef.get(),
-    getQuery(params.db.collection("programFunctions")
-      .where("programId", "==", programId)),
-    getQuery(params.db.collection("programGuests")
-      .where("programId", "==", programId)),
-    getQuery(params.db.collection("programFunctionGuests")
-      .where("programId", "==", programId)),
-    getQuery(params.db.collection("programHouseholds")
-      .where("programId", "==", programId)),
-  ]);
-  const program = programSnap.data() as OrganizerProgramDocument | undefined;
-  if (!program || program.organizerId !== params.organizerId) {
-    throw new HttpsError("failed-precondition",
-      "Program not found for this organizer.");
-  }
-  const functions = new Map<string, FunctionLike>();
-  for (const doc of functionsSnap.docs) {
-    const fn = doc.data() as ProgramFunctionDocument;
-    if (fn.programId !== programId ||
-        fn.organizerId !== params.organizerId) {
-      throw new HttpsError("failed-precondition",
-        "Program audience ownership needs reconciliation.");
-    }
-    functions.set(doc.id, {
-      functionId: doc.id,
-      status: fn.status,
-      invitationMode: fn.invitationMode ?? "allGuests",
-    });
-  }
-  const guests: SelectionGuest[] = [];
-  for (const doc of guestsSnap.docs) {
-    const guest = doc.data() as ProgramGuestDocument;
-    guests.push({
-      guestId: doc.id,
-      householdId: guest.householdId,
-      phoneE164: (await readProgramGuestFields({db: params.db, tx: params.tx,
-        programId, organizerId: params.organizerId, guestId: doc.id,
-        guest, fields: ["phoneE164"], includeAlternatives: false}))
-        .values.phoneE164,
-      invitationStatus: guest.invitationStatus,
-    });
-  }
-  const rows: FunctionGuestRowLike[] = [];
-  for (const doc of rowsSnap.docs) {
-    const row = doc.data() as ProgramFunctionGuestDocument;
-    if (row.programId !== programId ||
-        row.organizerId !== params.organizerId) {
-      throw new HttpsError("failed-precondition",
-        "Program audience ownership needs reconciliation.");
-    }
-    rows.push({
-      functionId: row.functionId,
-      guestId: row.guestId,
-      invited: row.invited,
-      rsvpStatus: row.rsvpStatus,
-      attendanceStatus: row.attendanceStatus,
-    });
-  }
-  const consentByHousehold = new Map<string,
-    ProgramAudienceRecipient["messagingConsent"]>();
-  for (const doc of householdsSnap.docs) {
-    const household = doc.data() as ProgramHouseholdDocument;
-    if (household.programId !== programId ||
-        household.organizerId !== params.organizerId) {
-      throw new HttpsError("failed-precondition",
-        "Program audience ownership needs reconciliation.");
-    }
-    consentByHousehold.set(doc.id, household.messagingConsent ? {
-      granted: household.messagingConsent.granted,
-      grantedAt: household.messagingConsent.grantedAt,
-      source: household.messagingConsent.source,
-    } : null);
-  }
-  const resolution: ProgramSelectionResolution =
-    resolveProgramSelection({
-      functionIds: source?.functionIds?.length ?
-        [...source.functionIds] : null,
-      rsvpStatuses: source?.rsvpStatuses?.length ?
-        [...source.rsvpStatuses] :
-        ["pending", "attending", "maybe", "declined"],
-      householdDedupe: source?.householdDedupe ?? true,
-    }, functions, guests, rows);
-  const toRow = (recipient: SelectionRecipient): AudienceRow => {
-    const messagingConsent = recipient.householdId === null ? null :
-      consentByHousehold.get(recipient.householdId) ?? null;
-    const declined = messagingConsent?.granted === false;
+  const recipients = await params.readProgramAudience({db: params.db,
+    organizerId: params.organizerId, source: params.campaign.recipientSource,
+    tx: params.tx});
+  const audienceRows = recipients.map((recipient): AudienceRow => {
+    const declined = recipient.messagingConsent?.granted === false;
     return {
       contactId: recipient.recipientKey,
       contact: null,
       trait: null,
       permission: null,
       channelState: null,
-      eligibility: declined ? "excluded" : "eligible",
-      exclusionReason: declined ? "optedOut" : null,
-      endpointHash: hashEndpoint(recipient.phoneE164),
-      programRecipient: {
-        programId,
-        recipientKey: recipient.recipientKey,
-        guestIds: recipient.guestIds,
-        householdId: recipient.householdId,
-        endpointGuestId: recipient.endpointGuestId,
-        phoneE164: recipient.phoneE164,
-        messagingConsent,
-      },
+      eligibility: recipient.phoneE164 === null || declined ?
+        "excluded" : "eligible",
+      exclusionReason: recipient.phoneE164 === null ? "noVerifiedEndpoint" :
+        declined ? "optedOut" : null,
+      endpointHash: recipient.phoneE164 === null ? null :
+        hashEndpoint(recipient.phoneE164),
+      programRecipient: recipient,
     };
-  };
-  const audienceRows: AudienceRow[] = resolution.recipients.map(toRow);
-  for (const unreachable of resolution.noPhoneRecipients) {
-    audienceRows.push({
-      contactId: unreachable.recipientKey,
-      contact: null,
-      trait: null,
-      permission: null,
-      channelState: null,
-      eligibility: "excluded",
-      exclusionReason: "noVerifiedEndpoint",
-      endpointHash: null,
-      programRecipient: {
-        programId,
-        recipientKey: unreachable.recipientKey,
-        guestIds: unreachable.guestIds,
-        householdId: unreachable.recipientKey.startsWith("household:") ?
-          unreachable.recipientKey.slice("household:".length) : null,
-        endpointGuestId: unreachable.guestIds[0],
-        phoneE164: null,
-        messagingConsent: null,
-      },
-    });
-  }
+  });
   const tooLarge = audienceRows.length > organizerCampaignAudienceLimit;
   return {rows: audienceRows.slice(0, organizerCampaignAudienceLimit),
     tooLarge};
@@ -1480,55 +1343,18 @@ function createCampaignInviteLink(params: {
   event: EventDocument;
   now: FirebaseFirestore.Timestamp;
 }): void {
-  const organizerId = params.event.organizerId;
-  const linkRef = params.db
-    .collection("eventInviteLinks")
-    .doc(params.inviteLinkId);
-  const secretRef = params.db
-    .collection("eventInviteLinkSecrets")
-    .doc(params.inviteLinkId);
-  params.tx.create(linkRef, {
-    eventId: params.campaign.eventId,
-    organizerId,
-    hostUid: params.hostUid,
-    label: params.campaign.name.slice(0, 80),
-    source: "campaign",
-    tokenHash: inviteLinkTokenHash(params.token),
-    contractVersion: 2,
-    linkKind: "directRecipient",
-    ownerContactId: null,
-    ownerUid: null,
-    intendedRecipientContactId: params.contactId,
-    campaignId: params.campaignId,
-    issuanceChannel: "campaign",
-    destinationKind: params.campaign.inviteDestinationKind,
-    tokenVersion: 2,
-    attributionWindowEndsAt: admin.firestore.Timestamp.fromMillis(
-      params.now.toMillis() + 30 * 24 * 60 * 60 * 1000,
-    ),
-    openCount: 0,
-    likelyHumanOpenCount: 0,
-    shareIntentCount: 0,
-    verifiedRegistrationCount: 0,
-    referredRegistrationCount: 0,
-    referredCheckedInCount: 0,
-    requestCount: 0,
-    confirmedCount: 0,
-    paidCount: 0,
-    checkedInCount: 0,
-    disabledAt: null,
-    createdAt: params.now,
-    updatedAt: params.now,
-  });
-  params.tx.create(secretRef, {
-    eventId: params.campaign.eventId,
-    organizerId,
-    token: params.token,
-    tokenHash: inviteLinkTokenHash(params.token),
-    tokenVersion: 2,
-    createdAt: params.now,
-    updatedAt: params.now,
-  });
+  stageEventInviteLink(params.tx, params.db, params.inviteLinkId,
+    campaignInviteLinkDocuments({
+      eventId: params.campaign.eventId,
+      organizerId: params.event.organizerId,
+      hostUid: params.hostUid,
+      label: params.campaign.name.slice(0, 80),
+      inviteToken: params.token,
+      contactId: params.contactId,
+      campaignId: params.campaignId,
+      destinationKind: params.campaign.inviteDestinationKind,
+      now: params.now,
+    }));
 }
 
 function assertExpectedRevision(
@@ -1630,24 +1456,12 @@ function deletedTrait(
   };
 }
 
-const campaignCallableLimits = {
+export const campaignCallableLimits = {
   timeoutSeconds: 60,
   maxInstances: 30,
   concurrency: 40,
 };
 
-export const upsertOrganizerCampaign = onCall(
-  appCheckCallableOptionsWithLimits(campaignCallableLimits),
-  (request) => upsertOrganizerCampaignHandler(request),
-);
-export const previewOrganizerCampaign = onCall(
-  appCheckCallableOptionsWithLimits(campaignCallableLimits),
-  (request) => previewOrganizerCampaignHandler(request),
-);
-export const approveOrganizerCampaign = onCall(
-  appCheckCallableOptionsWithLimits(campaignCallableLimits),
-  (request) => approveOrganizerCampaignHandler(request),
-);
 export const cancelOrganizerCampaign = onCall(
   appCheckCallableOptionsWithLimits(campaignCallableLimits),
   (request) => cancelOrganizerCampaignHandler(request),

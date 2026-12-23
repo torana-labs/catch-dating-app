@@ -33,6 +33,7 @@ import {
 } from "../shared/testing/contactPermissionFixtures";
 import {organizerContactChannelStateId} from
   "../domain/audience/contactChannelState";
+import {readProgramGuestPhone} from "../domain/programmes/campaignAudience";
 
 const NOW_MS = 1_800_000_000_000;
 const NOW = admin.firestore.Timestamp.fromMillis(NOW_MS);
@@ -118,6 +119,7 @@ function worker(db: FakeFirestore, provider: unknown,
     db as unknown as Firestore,
     provider as never,
     {accessBound: async () => "test-token"},
+    readProgramGuestPhone,
     clock,
   );
 }

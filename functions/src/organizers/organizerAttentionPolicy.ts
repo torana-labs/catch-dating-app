@@ -24,6 +24,7 @@ import type {
 import {
   hostAttentionPolicyCatalog,
 } from "../shared/generated/catalogs/hostAttentionPolicyCatalog";
+import {momentAttentionWindowMillis} from "../moments/momentDocuments";
 
 /** A provider an organizer takes payment through: one its event's market
  *  offers (platform/paymentMarkets). */
@@ -158,7 +159,6 @@ const immediateMillis = hostAttentionPolicyCatalog.immediateHours * hourMillis;
 const soonMillis = hostAttentionPolicyCatalog.soonHours * hourMillis;
 export const hostAttentionHorizonMillis =
   hostAttentionPolicyCatalog.horizonHours * hourMillis;
-export const momentAttentionWindowMillis = 24 * hourMillis;
 export const minEvaluationDelayMillis = 60 * 1000;
 export const maxEvaluationDelayMillis = 24 * hourMillis;
 

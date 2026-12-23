@@ -5,32 +5,17 @@ import {operationContentHash} from "../operations/durableActions";
 import {FirestoreDeliveryOutbox} from "../delivery/firestoreDeliveryOutbox";
 import type {ProgramDeliveryMessageIntent as MessageIntent} from
   "../shared/generated/programDeliveryMessageIntent";
-import type {AnchorFacts, MomentDefinition, RunRecord} from
-  "../moments/momentModel";
-import {MOMENT_SENDS_COLLECTION, runFromDocument,
-  type ResolvedRecipient} from "../moments/momentDocuments";
+import type {RunRecord} from "../moments/momentModel";
+import {MOMENT_SENDS_COLLECTION, runFromDocument} from
+  "../moments/momentDocuments";
 import type {SuppressionReason} from "../moments/momentPolicy";
 import {isTravelOccurrence} from "../moments/momentConditions";
 import {programDeliveryAdapter, programDeliveryMessageId,
   parseProgramDeliveryRecord, type MessageRecord} from "./programDelivery";
 import {ProgramDeliveryWorker} from "./programDeliveryWorker";
-import {programActivityDescriptor, type ProgramFcmSender} from
-  "./programActivityChannel";
-
-export interface ProgramActivityRequest {
-  moment: MomentDefinition;
-  run: RunRecord;
-  facts: AnchorFacts;
-  recipient: ResolvedRecipient;
-  copy: {title: string; body: string};
-}
-
-export type ProgramActivityOutcome =
-  | {kind: "sent"; deliveryMessageId: string;
-    deliveryState: "accepted" | "unknown" | "delivered" | "read"}
-  | {kind: "suppressed"; reason: SuppressionReason;
-    deliveryMessageId?: string; activityRecorded?: true}
-  | {kind: "retry"; reason: string; notBefore?: number};
+import {programActivityDescriptor} from "./programActivityChannel";
+import type {ProgramActivityOutcome, ProgramActivityRequest,
+  ProgramFcmSender} from "../domain/messaging/programMomentSends";
 
 export function programActivityIntent(params: ProgramActivityRequest):
   MessageIntent {

@@ -13,6 +13,7 @@ import {
   type MomentCallablesDeps,
 } from "./momentCallables";
 import {MOMENTS_COLLECTION} from "./momentDocuments";
+import {programMomentSends} from "../domain/programmes/momentSends";
 
 const ts = (millis: number) => admin.firestore.Timestamp.fromMillis(millis);
 const NOW = 1_000_000;
@@ -322,6 +323,7 @@ test("runOrganizerMomentHandler requires armed + requestKey, fires once",
       quietHoursFor: () => null, dailyCapFor: () => 0,
       pushCopyFor: async () => ({title: "t", body: "b"}),
       deliverProgramReminder: async () => ({kind: "sent" as const}),
+      programActivityJournals: programMomentSends.journals,
       deliverAutomationMessage: async () =>
         ({kind: "suppressed" as const, reason: "hostReview" as const}),
       sendPushToUid: async () => {}, writeStaffAttention: async () => {},

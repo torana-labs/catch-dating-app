@@ -10,6 +10,7 @@ import {momentToDocument} from "./momentDocuments";
 import type {MomentDefinition} from "./momentModel";
 import {runMomentSweep} from "./momentRunner";
 import {buildMomentRunnerDeps} from "./momentWiring";
+import {programMomentSends} from "../domain/programmes/momentSends";
 
 const NOW = 1_700_000_000_000;
 const fixture = JSON.parse(readFileSync(resolve(__dirname,
@@ -46,7 +47,7 @@ function setup(event: Record<string, unknown> = {
       {token: "token-one", appRole: "consumer"},
   });
   const messages: Message[] = [];
-  const deps = buildMomentRunnerDeps({firestore: () => db as never,
+  const deps = buildMomentRunnerDeps(programMomentSends, {firestore: () => db as never,
     nowMillis: () => NOW, quietEndMillis: () => null,
     quietHoursFor: () => null, dailyCapFor: () => 0,
     localDayKey: () => "day", localMinuteOfDay: () => 720,

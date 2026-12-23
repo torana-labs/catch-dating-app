@@ -4,6 +4,7 @@ import {FakeFirestore} from "../shared/testing/programFirestore";
 import {MOMENTS_COLLECTION, MOMENT_RUNS_COLLECTION} from "./momentDocuments";
 import type {MomentDefinition} from "./momentModel";
 import {runMomentSweep, type MomentRunnerDeps} from "./momentRunner";
+import {programMomentSends} from "../domain/programmes/momentSends";
 
 const NOW = 1_700_000_000_000;
 
@@ -36,6 +37,7 @@ function seed(db: FakeFirestore, value: MomentDefinition): void {
 function runner(db: FakeFirestore) {
   const pushed: string[] = [];
   const deps: MomentRunnerDeps = {
+    programActivityJournals: programMomentSends.journals,
     firestore: () => db as never, nowMillis: () => NOW,
     quietEndMillis: () => null, localDayKey: () => "day",
     localMinuteOfDay: () => 600, quietHoursFor: () => null,
