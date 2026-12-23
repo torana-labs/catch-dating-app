@@ -141,6 +141,7 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
       sheet = CatchSheet.contained(
         key: ValueKey<String>('explore-map-sheet-${event.id}'),
         scrim: false,
+        overMap: true,
         // Side by side while both labels fit in half the card; a narrow phone
         // or large text stacks them.
         footer: CatchStack(
@@ -205,6 +206,7 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
       sheet = CatchSheet.contained(
         key: ValueKey<String>('explore-map-sheet-external-${event.id}'),
         scrim: false,
+        overMap: true,
         footer: CatchButton(
           key: const ValueKey<String>('explore-map-open'),
           label: l10n.exploreMapOpenSource(platform: event.platformLabel),
@@ -263,8 +265,11 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
       child: CatchButton.floating(
         key: distanceKey,
         icon: CatchIcons.nearMe,
-        label: distanceLabel,
-        value: hasDeviceLocation ? distanceValue : null,
+        // A set distance speaks for itself; "Any" alone does not.
+        label: hasDeviceLocation && !locationLoading && ringKm != null
+            ? distanceValue
+            : distanceLabel,
+        value: hasDeviceLocation && ringKm == null ? distanceValue : null,
         semanticsLabel: distanceSemantics,
         onPressed: changeDistance,
       ),

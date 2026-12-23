@@ -77,6 +77,13 @@
         "dartType": "String?"
       },
       {
+        "name": "maxLabelWidth",
+        "type": "number",
+        "required": false,
+        "default": 160,
+        "dartType": "double"
+      },
+      {
         "name": "onTap",
         "type": "callback",
         "required": false,

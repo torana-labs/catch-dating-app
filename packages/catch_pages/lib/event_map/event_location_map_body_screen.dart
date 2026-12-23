@@ -52,6 +52,7 @@ class EventLocationMapScreen extends StatelessWidget {
             initialCenter: state.startingPoint!,
             initialZoom: 15.5,
             selectedEventId: state.event.id,
+            labelFillsWidth: true,
             enableNetworkTiles: state.enableNetworkTiles,
           ),
         ),

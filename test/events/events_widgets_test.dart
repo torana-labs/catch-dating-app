@@ -115,6 +115,13 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Race Course Road main gate'), findsNWidgets(2));
+      // The one pin's label may run on to the page margin.
+      expect(
+        tester
+            .widget<CatchMapMarker>(find.byType(CatchMapMarker))
+            .maxLabelWidth,
+        greaterThan(CatchMapMarker.labelMaxWidth),
+      );
       expect(
         find.text('Look for the Catch demo pacer near the entrance.'),
         findsOneWidget,

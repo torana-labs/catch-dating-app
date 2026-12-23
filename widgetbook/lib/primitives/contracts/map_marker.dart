@@ -20,6 +20,7 @@ Widget catchMapMarkerContractStates(BuildContext context) {
       'long-label',
       'tappable',
       'night',
+      'wide-label',
     ],
     children: [
       const WidgetbookContractStateCard(
@@ -76,6 +77,17 @@ Widget catchMapMarkerContractStates(BuildContext context) {
               label: 'Social run · Sun',
             ),
           ),
+        ),
+      ),
+      const WidgetbookContractStateCard(
+        label: 'wide-label',
+        description:
+            'A map of one place gives its label a wider limit than the usual '
+            'one.',
+        child: CatchMapMarker(
+          format: CatchFormat.dinner,
+          label: 'The amphitheatre steps beside the harbour',
+          maxLabelWidth: CatchMapMarker.labelMaxWidth * 2,
         ),
       ),
     ],

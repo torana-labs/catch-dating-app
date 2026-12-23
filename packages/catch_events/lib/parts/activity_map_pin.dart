@@ -11,12 +11,16 @@ class ActivityMapPin extends StatelessWidget {
     required this.activityKind,
     this.selected = false,
     this.label,
+    this.maxLabelWidth = CatchMapMarker.labelMaxWidth,
     this.onTap,
   });
 
   final ActivityKind activityKind;
   final bool selected;
   final String? label;
+
+  /// The widest the label's pill grows at the standard text size.
+  final double maxLabelWidth;
 
   /// Called when the dot or its label is tapped; null leaves the pin inert.
   final VoidCallback? onTap;
@@ -26,6 +30,7 @@ class ActivityMapPin extends StatelessWidget {
     format: catchFormatForActivity(activityKind),
     selected: selected,
     label: label,
+    maxLabelWidth: maxLabelWidth,
     onTap: onTap,
   );
 }

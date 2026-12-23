@@ -136,6 +136,18 @@ void main() {
     });
   }
 
+  testWidgets('the label is a floating pill with no outline', (tester) async {
+    await tester.pumpWidget(
+      _frame(const CatchDistanceOverlay.label(label: '3 km')),
+    );
+    final surface = tester.widget<CatchPaintSurface>(
+      find.byType(CatchPaintSurface),
+    );
+    expect(surface.boxShadow, CatchElevation.iconButtonFloat);
+    expect(surface.borderRole, isNull);
+    expect(surface.borderSpec, isNull);
+  });
+
   testWidgets('a passive native annotation is not a disabled button', (
     tester,
   ) async {

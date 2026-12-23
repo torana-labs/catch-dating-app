@@ -33,6 +33,7 @@ class EventPinsMap extends StatefulWidget {
     this.showOverviewControl = false,
     this.overviewRequest = 0,
     this.chromePadding = EdgeInsets.zero,
+    this.labelFillsWidth = false,
     this.onEventSelected,
     this.onExternalEventSelected,
     this.onMapTapped,
@@ -60,6 +61,10 @@ class EventPinsMap extends StatefulWidget {
   /// What the screen's own controls cover at each edge. Pins and the
   /// distance ring's label are framed clear of it.
   final EdgeInsets chromePadding;
+
+  /// For a map of one centred pin: its label may run to the page margin at
+  /// the far edge, rather than stop at the marker's usual width.
+  final bool labelFillsWidth;
   final ValueChanged<Event>? onEventSelected;
   final ValueChanged<ExternalEvent>? onExternalEventSelected;
   final VoidCallback? onMapTapped;
@@ -163,6 +168,7 @@ class _EventPinsMapState extends State<EventPinsMap> {
         distanceRingLabel: widget.distanceRingLabel,
         distanceRingSemanticHint: widget.distanceRingSemanticHint,
         chromePadding: widget.chromePadding,
+        maxLabelWidth: _maxLabelWidth,
         onEventSelected: onEventSelected,
         onExternalEventSelected: onExternalEventSelected,
         onMapTapped: widget.onMapTapped,
@@ -186,9 +192,7 @@ class _EventPinsMapState extends State<EventPinsMap> {
             tiltGesturesEnabled: false,
             // The far edge keeps room for the labels, which hang to the right
             // of their pins and are not part of the bounds the camera fits.
-            padding: widget.chromePadding.copyWith(
-              right: widget.chromePadding.right + CatchSpacing.s16,
-            ),
+            padding: _cameraPadding,
             onTap: widget.onMapTapped == null
                 ? null
                 : (_) => widget.onMapTapped!(),
@@ -242,6 +246,27 @@ class _EventPinsMapState extends State<EventPinsMap> {
             ),
           ),
       ],
+    );
+  }
+
+  EdgeInsets get _cameraPadding => widget.chromePadding.copyWith(
+    right: widget.chromePadding.right + CatchSpacing.s16,
+  );
+
+  /// From the centred pin's dot to the page margin, when the label may fill
+  /// it.
+  double get _maxLabelWidth {
+    if (!widget.labelFillsWidth) return CatchMapMarker.labelMaxWidth;
+    final width = MediaQuery.sizeOf(context).width;
+    final padding = _cameraPadding;
+    final place = padding.left + (width - padding.horizontal) / 2;
+    return math.max(
+      0,
+      width -
+          CatchSpacing.screenPx -
+          place -
+          CatchMapMarker.anchorX(selected: true) -
+          CatchMapMarker.labelGap,
     );
   }
 
@@ -320,6 +345,7 @@ class _EventPinsMapState extends State<EventPinsMap> {
       activityKindName: item.activityKind.name,
       selected: false,
       label: eventMapPinLabel(item),
+      maxLabelWidth: _maxLabelWidth,
     );
     final bitmapState = eventMapPinBitmapState(
       selectedBitmap: _pinBitmaps[iconKey],
@@ -542,6 +568,7 @@ class _EventPinsMapState extends State<EventPinsMap> {
               ink: t.ink,
               selected: key.selected,
               label: key.label,
+              maxLabelWidth: key.maxLabelWidth,
               pixelRatio: pixelRatio,
               textStyle: textStyle,
             )
@@ -576,6 +603,7 @@ class _EventPinsMapState extends State<EventPinsMap> {
       activityKindName: item.activityKind.name,
       selected: item.mapId == widget.selectedEventId,
       label: eventMapPinLabel(item),
+      maxLabelWidth: _maxLabelWidth,
     );
   }
 
@@ -592,51 +620,6 @@ class _EventPinsMapState extends State<EventPinsMap> {
         widget.onExternalEventSelected?.call(event);
     }
   }
-}
-
-@visibleForTesting
-LocationCoordinate eventMapCoordinateNorthOf(
-  LocationCoordinate center, {
-  required double distanceMeters,
-}) {
-  const earthRadiusMeters = 6371008.8;
-  final latitudeDeltaDegrees =
-      (distanceMeters / earthRadiusMeters) * (180 / math.pi);
-  return LocationCoordinate(
-    (center.latitude + latitudeDeltaDegrees).clamp(-90.0, 90.0),
-    center.longitude,
-  );
-}
-
-@visibleForTesting
-List<LocationCoordinate> eventMapRingBoundsCoordinates(
-  LocationCoordinate center, {
-  required double distanceMeters,
-}) {
-  const earthRadiusMeters = 6371008.8;
-  final latitudeRadians = center.latitude * math.pi / 180;
-  final latitudeDelta = (distanceMeters / earthRadiusMeters) * (180 / math.pi);
-  final longitudeScale = math.max(math.cos(latitudeRadians).abs(), 0.01);
-  final longitudeDelta =
-      (distanceMeters / (earthRadiusMeters * longitudeScale)) * (180 / math.pi);
-  return <LocationCoordinate>[
-    LocationCoordinate(
-      (center.latitude + latitudeDelta).clamp(-90.0, 90.0),
-      center.longitude,
-    ),
-    LocationCoordinate(
-      center.latitude,
-      (center.longitude + longitudeDelta).clamp(-180.0, 180.0),
-    ),
-    LocationCoordinate(
-      (center.latitude - latitudeDelta).clamp(-90.0, 90.0),
-      center.longitude,
-    ),
-    LocationCoordinate(
-      center.latitude,
-      (center.longitude - longitudeDelta).clamp(-180.0, 180.0),
-    ),
-  ];
 }
 
 Duration _mapOverlayMotionDuration(BuildContext context) {
@@ -672,6 +655,7 @@ class EventPinsFallbackMap extends StatelessWidget {
     this.distanceRingLabel,
     this.distanceRingSemanticHint,
     this.chromePadding = EdgeInsets.zero,
+    this.maxLabelWidth = CatchMapMarker.labelMaxWidth,
     required this.onEventSelected,
     this.onExternalEventSelected,
     this.onMapTapped,
@@ -685,6 +669,7 @@ class EventPinsFallbackMap extends StatelessWidget {
   final String? distanceRingLabel;
   final String? distanceRingSemanticHint;
   final EdgeInsets chromePadding;
+  final double maxLabelWidth;
   final ValueChanged<Event>? onEventSelected;
   final ValueChanged<ExternalEvent>? onExternalEventSelected;
   final VoidCallback? onMapTapped;
@@ -765,6 +750,7 @@ class EventPinsFallbackMap extends StatelessWidget {
                         activityKind: indexed.$2.activityKind,
                         selected: selectedEventId == indexed.$2.mapId,
                         label: eventMapPinLabel(indexed.$2),
+                        maxLabelWidth: maxLabelWidth,
                         onTap:
                             !_canSelectMapItem(
                               indexed.$2,

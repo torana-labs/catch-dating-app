@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 /// with its [label] in a pill to the right.
 ///
 /// A [selected] marker has a larger dot and its pill takes the format colour.
-/// A label longer than [labelMaxWidth] ends in an ellipsis; a blank or null
+/// A label longer than [maxLabelWidth] ends in an ellipsis; a blank or null
 /// one draws the dot alone.
 ///
 /// The dot's centre is the place: it sits [anchorX] from the marker's left
@@ -26,6 +26,7 @@ class CatchMapMarker extends StatelessWidget {
     required this.format,
     this.selected = false,
     this.label,
+    this.maxLabelWidth = labelMaxWidth,
     this.onTap,
   });
 
@@ -36,13 +37,16 @@ class CatchMapMarker extends StatelessWidget {
 
   /// A short name beside the dot: "Trivia · Tue", "Carter Road gate".
   final String? label;
+
+  /// The widest the label's pill grows at the standard text size.
+  final double maxLabelWidth;
   final VoidCallback? onTap;
 
   static const double _dot = 16;
   static const double _dotSelected = 22;
   static const double _ring = 3;
 
-  /// The widest a label's pill grows at the standard text size.
+  /// The default [maxLabelWidth].
   static const double labelMaxWidth = 160;
 
   /// Between the dot's ring and the pill.
@@ -111,7 +115,7 @@ class CatchMapMarker extends StatelessWidget {
                   maxHeight: labelHeight,
                   maxWidth: MediaQuery.textScalerOf(
                     context,
-                  ).scale(labelMaxWidth),
+                  ).scale(maxLabelWidth),
                 ),
                 child: DecoratedBox(
                   decoration: labelDecoration(

@@ -8,13 +8,15 @@ import 'package:flutter/widgets.dart';
 // the maps adapter in the shape it takes.
 
 /// A `CatchMapMarker` for a native map: a dot in the [format] colour with its
-/// [label] in a pill to the right. The bitmap's anchor is the dot's centre.
+/// [label] in a pill to the right, at most [maxLabelWidth] wide. The
+/// bitmap's anchor is the dot's centre.
 Future<MapMarkerBitmap> buildMapPinBitmap({
   required CatchFormat format,
   required Color ground,
   required Color ink,
   required bool selected,
   required String? label,
+  double maxLabelWidth = CatchMapMarker.labelMaxWidth,
   required double pixelRatio,
   required TextStyle textStyle,
 }) async => _bitmap(
@@ -24,6 +26,7 @@ Future<MapMarkerBitmap> buildMapPinBitmap({
     ink: ink,
     selected: selected,
     label: label,
+    maxLabelWidth: maxLabelWidth,
     pixelRatio: pixelRatio,
     textStyle: textStyle,
   ),

@@ -108,6 +108,29 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a wider limit lets a long label run past the usual one', (
+    tester,
+  ) async {
+    const limit = CatchMapMarker.labelMaxWidth * 2;
+    await tester.pumpWidget(
+      _host(
+        const CatchMapMarker(
+          format: _format,
+          label: 'The amphitheatre steps beside the old harbour gate',
+          maxLabelWidth: limit,
+        ),
+      ),
+    );
+
+    expect(
+      tester.getSize(find.byType(CatchMapMarker)).width,
+      CatchMapMarker.dotExtent(selected: false) +
+          CatchMapMarker.labelGap +
+          limit,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('the night label takes the night ground and ink', (tester) async {
     await tester.pumpWidget(
       _host(

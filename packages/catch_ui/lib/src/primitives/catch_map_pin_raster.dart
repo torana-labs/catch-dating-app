@@ -34,13 +34,14 @@ class CatchMapPinRaster {
   /// [ground] fills the ring and a resting pill. [textStyle] is the label's
   /// type role; its colour comes from [ink], or the format's ink when
   /// [selected]. The label keeps the standard text size, as a map's own
-  /// labels do.
+  /// labels do. Its pill stops at [maxLabelWidth].
   static Future<CatchMapPinRaster> pin({
     required CatchFormat format,
     required Color ground,
     required Color ink,
     required bool selected,
     required String? label,
+    double maxLabelWidth = CatchMapMarker.labelMaxWidth,
     required double pixelRatio,
     required TextStyle textStyle,
   }) async {
@@ -61,8 +62,10 @@ class CatchMapPinRaster {
             textDirection: TextDirection.ltr,
             textScaler: TextScaler.noScaling,
           )..layout(
-            maxWidth:
-                CatchMapMarker.labelMaxWidth - CatchMapMarker.labelPadding * 2,
+            maxWidth: math.max(
+              0,
+              maxLabelWidth - CatchMapMarker.labelPadding * 2,
+            ),
           ));
     final pillSize = painter == null
         ? Size.zero

@@ -66,6 +66,13 @@
         "dartType": "String?"
       },
       {
+        "name": "maxLabelWidth",
+        "type": "number",
+        "required": false,
+        "default": 160,
+        "dartType": "double"
+      },
+      {
         "name": "onTap",
         "type": "callback",
         "required": false,
@@ -78,7 +85,8 @@
       "selected",
       "long-label",
       "tappable",
-      "night"
+      "night",
+      "wide-label"
     ],
     "slots": [],
     "tokens": [

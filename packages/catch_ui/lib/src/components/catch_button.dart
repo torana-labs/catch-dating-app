@@ -473,16 +473,15 @@ class _CatchButtonState extends State<CatchButton> {
       final count = widget.count!;
       final content = LayoutBuilder(
         builder: (context, constraints) {
+          final hasValue = value != null && value.isNotEmpty;
+          // Beside a value both keep to one line; the label gives way first.
+          final style = CatchTextStyles.control(context, color: t.ink);
           final labelText = Text(
             label,
-            style: CatchTextStyles.control(context, color: t.ink),
+            maxLines: hasValue ? 1 : null,
+            overflow: hasValue ? TextOverflow.ellipsis : null,
+            style: style,
           );
-          final valueText = value == null || value.isEmpty
-              ? null
-              : Text(
-                  value,
-                  style: CatchTextStyles.control(context, color: t.ink),
-                );
           return ConstrainedBox(
             constraints: BoxConstraints(
               minHeight: CatchPlatformTokens.minimumInteractiveExtent,
@@ -495,21 +494,25 @@ class _CatchButtonState extends State<CatchButton> {
                 if (icon != null)
                   Icon(icon, size: CatchLayout.countPillIconSize, color: t.ink),
                 if (icon != null) gapW8,
-                if (constraints.hasBoundedWidth)
-                  Flexible(child: labelText)
-                else
-                  labelText,
-                if (valueText != null) ...[
+                Flexible(child: labelText),
+                if (hasValue) ...[
                   gapW6,
                   Text(
                     '·',
                     style: CatchTextStyles.buttonSm(context, color: t.ink3),
                   ),
                   gapW6,
-                  if (constraints.hasBoundedWidth)
-                    Flexible(child: valueText)
-                  else
-                    valueText,
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: constraints.maxWidth / 2,
+                    ),
+                    child: Text(
+                      value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: style,
+                    ),
+                  ),
                 ],
               ],
             ),

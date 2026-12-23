@@ -544,17 +544,22 @@ void main() {
   testWidgets('a labelled pin bitmap hangs its label right of the anchor', (
     tester,
   ) async {
-    Future<MapMarkerBitmap> build(String? label, {bool selected = false}) =>
-        buildMapPinBitmap(
-          format: CatchFormat.games,
-          ground: Colors.white,
-          ink: Colors.black,
-          selected: selected,
-          label: label,
-          pixelRatio: 2,
-          textStyle: const TextStyle(fontSize: 12),
-        );
+    Future<MapMarkerBitmap> build(
+      String? label, {
+      bool selected = false,
+      double maxLabelWidth = CatchMapMarker.labelMaxWidth,
+    }) => buildMapPinBitmap(
+      format: CatchFormat.games,
+      ground: Colors.white,
+      ink: Colors.black,
+      selected: selected,
+      label: label,
+      maxLabelWidth: maxLabelWidth,
+      pixelRatio: 2,
+      textStyle: const TextStyle(fontSize: 12),
+    );
     late MapMarkerBitmap dot;
+    late MapMarkerBitmap wide;
     late MapMarkerBitmap labelled;
     late MapMarkerBitmap long;
     late MapMarkerBitmap picked;
@@ -563,6 +568,10 @@ void main() {
       dot = await build(null);
       labelled = await build('Trivia · Tue');
       long = await build('The amphitheatre steps beside the old harbour gate');
+      wide = await build(
+        'The amphitheatre steps beside the old harbour gate',
+        maxLabelWidth: CatchMapMarker.labelMaxWidth * 2,
+      );
       picked = await build('Trivia · Tue', selected: true);
 
       // The pixel under the anchor belongs to the dot.
@@ -601,6 +610,12 @@ void main() {
       lessThanOrEqualTo(
         CatchMapMarker.labelGap + CatchMapMarker.labelMaxWidth + 1,
       ),
+    );
+    // A wider limit moves the cut, not the place.
+    expect(wide.logicalSize.width, greaterThan(long.logicalSize.width));
+    expect(
+      wide.anchor.dx * wide.logicalSize.width,
+      closeTo(dot.anchor.dx * dot.logicalSize.width, 0.001),
     );
   });
 

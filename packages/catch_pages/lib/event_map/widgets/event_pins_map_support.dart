@@ -5,22 +5,26 @@ class _EventMapPinIconKey {
     required this.activityKindName,
     required this.selected,
     required this.label,
+    required this.maxLabelWidth,
   });
 
   final String activityKindName;
   final bool selected;
   final String? label;
+  final double maxLabelWidth;
 
   @override
   bool operator ==(Object other) {
     return other is _EventMapPinIconKey &&
         other.activityKindName == activityKindName &&
         other.selected == selected &&
-        other.label == label;
+        other.label == label &&
+        other.maxLabelWidth == maxLabelWidth;
   }
 
   @override
-  int get hashCode => Object.hash(activityKindName, selected, label);
+  int get hashCode =>
+      Object.hash(activityKindName, selected, label, maxLabelWidth);
 }
 
 class _MapMarkerGroup {
@@ -220,4 +224,49 @@ double _clusterCellDegrees(double zoom) {
   final clampedZoom = zoom.clamp(10.0, 14.0);
   final t = (clampedZoom - 10.0) / 4.0;
   return 0.045 - (0.033 * t);
+}
+
+@visibleForTesting
+LocationCoordinate eventMapCoordinateNorthOf(
+  LocationCoordinate center, {
+  required double distanceMeters,
+}) {
+  const earthRadiusMeters = 6371008.8;
+  final latitudeDeltaDegrees =
+      (distanceMeters / earthRadiusMeters) * (180 / math.pi);
+  return LocationCoordinate(
+    (center.latitude + latitudeDeltaDegrees).clamp(-90.0, 90.0),
+    center.longitude,
+  );
+}
+
+@visibleForTesting
+List<LocationCoordinate> eventMapRingBoundsCoordinates(
+  LocationCoordinate center, {
+  required double distanceMeters,
+}) {
+  const earthRadiusMeters = 6371008.8;
+  final latitudeRadians = center.latitude * math.pi / 180;
+  final latitudeDelta = (distanceMeters / earthRadiusMeters) * (180 / math.pi);
+  final longitudeScale = math.max(math.cos(latitudeRadians).abs(), 0.01);
+  final longitudeDelta =
+      (distanceMeters / (earthRadiusMeters * longitudeScale)) * (180 / math.pi);
+  return <LocationCoordinate>[
+    LocationCoordinate(
+      (center.latitude + latitudeDelta).clamp(-90.0, 90.0),
+      center.longitude,
+    ),
+    LocationCoordinate(
+      center.latitude,
+      (center.longitude + longitudeDelta).clamp(-180.0, 180.0),
+    ),
+    LocationCoordinate(
+      (center.latitude - latitudeDelta).clamp(-90.0, 90.0),
+      center.longitude,
+    ),
+    LocationCoordinate(
+      center.latitude,
+      (center.longitude - longitudeDelta).clamp(-180.0, 180.0),
+    ),
+  ];
 }

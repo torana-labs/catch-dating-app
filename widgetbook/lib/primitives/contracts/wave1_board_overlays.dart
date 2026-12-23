@@ -99,7 +99,12 @@ Widget catchSheetBoardStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchSheet.contained',
     contractId: 'catch.sheet',
-    states: const ['contained', 'contained-floating-success', 'page'],
+    states: const [
+      'contained',
+      'contained-floating-success',
+      'contained-over-map',
+      'page',
+    ],
     children: [
       _state(
         context,
@@ -157,6 +162,28 @@ Widget catchSheetBoardStates(BuildContext context) {
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+      _state(
+        context,
+        label: 'contained-over-map',
+        description:
+            'A picked event floats over the map on the ground, like its pins.',
+        night: true,
+        child: const SizedBox(
+          height: WidgetbookPreviewLayout.wideContractWidth,
+          child: CatchSheet.contained(
+            title: 'Trivia night',
+            scrim: false,
+            overMap: true,
+            footer: CatchButton(
+              label: 'Directions',
+              onPressed: widgetbookNoop,
+              variant: CatchButtonVariant.secondary,
+              fullWidth: true,
+            ),
+            child: CatchText('Tue, 7:30 PM · 12 places left'),
           ),
         ),
       ),

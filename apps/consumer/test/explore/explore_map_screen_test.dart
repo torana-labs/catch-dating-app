@@ -403,6 +403,10 @@ void main() {
       );
       final control = find.byKey(const ValueKey('explore-map-distance'));
       // Once located, the control always shows the value a tap changes.
+      expect(
+        find.descendant(of: control, matching: find.text('Distance')),
+        findsOneWidget,
+      );
       expect(find.text('Any'), findsOneWidget);
       expect(_tooltip('Distance, Any. Tap to change'), findsOneWidget);
       expect(
@@ -421,7 +425,13 @@ void main() {
         await pumpFeatureUi(tester);
         expect(container.read(exploreFiltersProvider).distanceFilter, filter);
         expect(find.text('Within $km km'), findsOneWidget);
+        // The value alone; the tooltip keeps the full meaning.
         expect(find.text('$km km'), findsOneWidget);
+        expect(
+          find.descendant(of: control, matching: find.text('Distance')),
+          findsNothing,
+        );
+        expect(_tooltip('Distance, $km km. Tap to change'), findsOneWidget);
       }
 
       await tester.tap(control);
