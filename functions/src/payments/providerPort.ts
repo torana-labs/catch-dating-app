@@ -169,6 +169,32 @@ export interface HeldSettlementProvider extends CheckoutProvider {
   }): Promise<HeldSettlement>;
 }
 
+/** What a provider sent to a webhook endpoint, and what should have signed
+ * it. `accountId` is the merchant account the endpoint serves. */
+export interface ProviderWebhookInput {
+  rawBody: Buffer;
+  signature: string | undefined;
+  secret: string;
+  accountId: string;
+}
+
+/** What a verified webhook names. It only says which payment to look up;
+ * the payment's own lookup decides what happened. */
+export interface ProviderWebhookEvent {
+  event: string;
+  /** False for an event that needs no work here. */
+  supported: boolean;
+  orderId: string | null;
+  paymentId: string | null;
+}
+
+/** A provider that reports payments to a webhook. `parseWebhook` checks the
+ * signature over the exact bytes and the merchant account, and throws
+ * `InvalidPaymentWebhook` for anything else. */
+export interface WebhookProvider extends CheckoutProvider {
+  parseWebhook(input: ProviderWebhookInput): ProviderWebhookEvent;
+}
+
 /** Whether a checkout provider can hold and release a marketplace split. */
 export function holdsSettlement(provider: CheckoutProvider):
   provider is HeldSettlementProvider {

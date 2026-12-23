@@ -113,7 +113,10 @@ test("a test-mode Khalti payment sends the guest to Khalti and admits them " +
   assert.equal(h.payment().providerPaymentId, "KhaltiTxn0001");
   assert.equal(h.seats().occupied, 1);
   assert.equal(h.seats().checkoutHeld, 0);
-  assert.equal((await h.project()).payment!.nextAction, undefined);
+  // With no page left to open, the payment still says who ran it.
+  const paid = (await h.project()).payment!;
+  assert.equal(paid.nextAction, undefined);
+  assert.equal(paid.provider, "khalti");
 });
 
 test("an abandoned Khalti payment expires and releases the held place",
