@@ -135,7 +135,9 @@ class HostEventShareBody extends StatelessWidget {
               ],
             ),
           if (inviteOnly)
-            CatchSection(
+            // One stack, not a list of rows: no line between the name and the
+            // button that makes the link.
+            CatchStack(
               children: [
                 CatchField.input(
                   key: const ValueKey<String>('host-event-invite-new-label'),
