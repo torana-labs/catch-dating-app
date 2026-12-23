@@ -199,13 +199,16 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                       onChanged: setQuery,
                     )
                   : null,
-              button: CatchTopBarButton(
-                key: const ValueKey<String>('explore-map'),
-                label: l10n.exploreMap,
-                icon: CatchIcons.map,
-                compact: CatchTopBarButtonMode.icon,
-                onPressed: canOpenMap ? openMap : null,
-              ),
+              // No Map button when no event on screen has a place on the map.
+              button: canOpenMap
+                  ? CatchTopBarButton(
+                      key: const ValueKey<String>('explore-map'),
+                      label: l10n.exploreMap,
+                      icon: CatchIcons.map,
+                      compact: CatchTopBarButtonMode.icon,
+                      onPressed: openMap,
+                    )
+                  : null,
               actions: [
                 if (expanded && state.status != ExploreStatus.launching)
                   CatchIconAction.counted(

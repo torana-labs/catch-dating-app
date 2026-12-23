@@ -609,6 +609,38 @@ void main() {
       expect(harness.pushed, contains('map'));
     });
 
+    testWidgets('there is no map button when no event has a place on it', (
+      tester,
+    ) async {
+      final organizer = buildOrganizer(id: 'club-unmapped');
+      await _pumpExplore(
+        tester,
+        feed: AsyncData(
+          ExploreFeedViewModel(
+            items: [
+              ExploreEventItem(
+                event: event_test
+                    .buildEvent(
+                      id: 'unmapped',
+                      organizerId: organizer.id,
+                      startTime: DateTime(2026, 7, 1, 20),
+                    )
+                    .copyWith(
+                      meetingLocation: null,
+                      startingPointLat: null,
+                      startingPointLng: null,
+                    ),
+                organizer: organizer,
+                status: EventTileStatus.open,
+              ),
+            ],
+          ),
+        ),
+      );
+
+      expect(find.byKey(const ValueKey('explore-map')), findsNothing);
+    });
+
     testWidgets('organisers list three, then show the rest in place', (
       tester,
     ) async {
