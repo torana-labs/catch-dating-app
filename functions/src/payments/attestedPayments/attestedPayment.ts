@@ -64,8 +64,10 @@ export interface CheckedReference {
  * A reference that fits how the guest paid, trimmed. A local transfer
  * names a rail the catalog offers in the organizer's country and quotes a
  * transfer reference; one that misses the rail's reference pattern is
- * accepted and reported as not looking right. In a country with no
- * catalog rails (the US, say) a local transfer names none. A payment link
+ * accepted and reported as not looking right. Where the catalog offers no
+ * rail (the US, say, or an organizer with no known country) a local
+ * transfer names none, so an off-checkout payment is never refused for a
+ * rail nobody could pick. A payment link
  * quotes the page's reference, or the record's own id when the page gave
  * none. Cash quotes the record's own id. Only a local transfer names a
  * rail.
@@ -99,7 +101,7 @@ export function validateReference(countryIsoCode: string | null,
   }
   const rails: string[] = countryIsoCode === null ? [] :
     transferRailsForCountry(countryIsoCode);
-  if (rail === null && countryIsoCode !== null && rails.length === 0) {
+  if (rail === null && rails.length === 0) {
     return {reference: trimmed, looksRight: true};
   }
   if (rail === null || !rails.includes(rail)) {

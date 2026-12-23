@@ -1088,19 +1088,30 @@ test("a transfer offer in a country without rails names none",
       {kind: "transfer", value: "Bank transfer 4417"});
   });
 
-test("a transfer the record cannot name a rail for fails the whole action",
+test("a transfer for an organizer with no known country names no rail",
   async () => {
     const {store, offer} = await offeredOn(transferTerms);
     store.state.organizerSetups.set(row.organizerId,
       {countryIsoCode: null, defaultTransferRail: null});
-    const audits = store.state.audit.length;
-    await assert.rejects(recordEvidence(store, offer, "412345678901"),
-      (error) => (error as {code?: string}).code === "invalid-argument");
+    await recordEvidence(store, offer, "412345678901");
     assert.equal(store.state.offers.get(offer.offerId)!.manualPayment.status,
-      "none");
-    assert.equal(store.state.attested.size, 0);
-    assert.equal(store.state.audit.length, audits);
+      "evidenceSubmitted");
+    const payment = store.state.attested.get(
+      attestedPaymentId(offer.offerId, offer.generation))!;
+    assert.equal(payment.rail, null);
   });
+
+test("a transfer the record refuses fails the whole action", async () => {
+  const {store, offer} = await offeredOn(transferTerms);
+  const audits = store.state.audit.length;
+  // An India organizer's reference longer than the record keeps.
+  await assert.rejects(recordEvidence(store, offer, "4".repeat(181)),
+    (error) => (error as {code?: string}).code === "invalid-argument");
+  assert.equal(store.state.offers.get(offer.offerId)!.manualPayment.status,
+    "none");
+  assert.equal(store.state.attested.size, 0);
+  assert.equal(store.state.audit.length, audits);
+});
 
 test("the host's review marks the record received or rejected",
   async () => {

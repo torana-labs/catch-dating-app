@@ -63,7 +63,8 @@ test("a transfer names a rail of the organizer's country and is checked " +
   // PayID has no reference pattern: nothing to warn about.
   assert.deepEqual(check("AU", "payId", "Riverside run club"),
     {reference: transfer("Riverside run club"), looksRight: true});
-  // A rail outside the country, an unknown rail, or no country at all.
+  // A rail outside the country, an unknown rail, a rail with no country,
+  // or no rail where the country has one.
   for (const [country, rail] of [["NP", "upi"], ["IN", "nepalQr"],
     ["IN", "swift"], [null, "upi"], ["IN", null]] as const) {
     assert.throws(() => check(country, rail, "412345678901"),
@@ -89,12 +90,14 @@ test("a transfer in a country without catalog rails names none", () => {
     {kind: "paymentRecord", value: "ap_1"}), refusal("invalid-argument"));
   assert.throws(() => validateReference("US", "localTransfer", "upi",
     transfer), refusal("invalid-argument"));
-  // A country with rails still needs one, and no known country is not a
-  // country without rails.
-  for (const country of ["IN", "AU", "NP", null]) {
+  // A country with rails still needs one. No known country offers no
+  // rail either, so the transfer is recorded without one.
+  for (const country of ["IN", "AU", "NP"]) {
     assert.throws(() => validateReference(country, "localTransfer", null,
       transfer), refusal("invalid-argument"));
   }
+  assert.equal(validateReference(null, "localTransfer", null, transfer)
+    .looksRight, true);
   const {payment} = pendingAttestedPayment(attestedInput({
     countryIsoCode: "US", rail: null, currency: "USD",
     reference: transfer}), now);
