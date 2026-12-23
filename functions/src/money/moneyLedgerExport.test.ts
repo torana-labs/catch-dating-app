@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {csvField, istDate, ledgerCsv} from "./moneyLedgerExport";
+import {istDate, ledgerCsv} from "./moneyLedgerExport";
 import {HOME_CURRENCY} from "../locations/marketConfig";
 
 test("ledger rows render as CSV in rupees, oldest first", () => {
@@ -21,10 +21,7 @@ test("ledger rows render as CSV in rupees, oldest first", () => {
   ].join("\n") + "\n");
 });
 
-test("CSV fields defuse spreadsheet formulas and quote separators", () => {
-  assert.equal(csvField("=HYPERLINK(1)"), "'=HYPERLINK(1)");
-  assert.equal(csvField("-12.50"), "-12.50");
-  assert.equal(csvField("say \"hi\""), "\"say \"\"hi\"\"\"");
+test("ledger dates are India's calendar dates", () => {
   assert.equal(istDate(Date.UTC(2026, 9, 31, 19)), "2026-11-01");
 });
 

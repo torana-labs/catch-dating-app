@@ -1,21 +1,17 @@
 import 'dart:ui';
 
-import 'package:catch_bookings/data/event_participation_repository.dart';
-import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_invite_link.dart';
-import 'package:catch_host_app/events/attendance_sheet_view_model.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
-import 'package:catch_insights/domain/host_report_export.dart';
+import 'package:catch_insights/data/event_report_repository.dart';
 import 'package:catch_l10n/generated/app_localizations.dart';
+import 'package:catch_l10n/generated/structured_domain_copy.g.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/event/event_invite_share_copy.dart';
-import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
-import 'package:catch_profiles/data/public_profile_repository.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -51,17 +47,12 @@ abstract interface class HostEventManageActions {
     Rect? origin,
   });
 
-  Future<void> shareOpsReport({
-    required AttendanceSheetViewModel viewModel,
-    required Map<String, (String, String?)> profiles,
-    Rect? origin,
-  });
+  /// Shares the event's guest list as the server's CSV file.
+  Future<void> shareOpsReport({required Event event, Rect? origin});
 
-  Future<void> shareRevenueReport({
-    required AttendanceSheetViewModel viewModel,
-    required Map<String, (String, String?)> profiles,
-    Rect? origin,
-  });
+  /// Shares the event's payments as the server's CSV file. The server refuses
+  /// anyone but the organizer's owner.
+  Future<void> shareRevenueReport({required Event event, Rect? origin});
 
   Future<void> cancelHostedEvent({required Event event});
 
@@ -162,46 +153,22 @@ class HostEventManageController implements HostEventManageActions {
   }
 
   @override
-  Future<void> shareOpsReport({
-    required AttendanceSheetViewModel viewModel,
-    required Map<String, (String, String?)> profiles,
-    Rect? origin,
-  }) async {
-    final clock = _ref.read(appClockProvider);
-    final share = _ref.read(externalShareControllerProvider);
-    final reportData = await _loadReportExportData(
-      viewModel: viewModel,
-      profiles: profiles,
-    );
-    final export = buildHostOpsReportExport(
-      event: viewModel.event,
-      participations: reportData.participations,
-      namesByUid: reportData.namesByUid,
-      exportedAt: clock.now(),
-    );
-    await _shareExport(share, export: export, origin: origin);
-  }
+  Future<void> shareOpsReport({required Event event, Rect? origin}) =>
+      _shareReport(
+        event,
+        EventReport.guests,
+        subjectPrefix: StructuredDomainCopy.hostOpsReportSubjectPrefix,
+        origin: origin,
+      );
 
   @override
-  Future<void> shareRevenueReport({
-    required AttendanceSheetViewModel viewModel,
-    required Map<String, (String, String?)> profiles,
-    Rect? origin,
-  }) async {
-    final clock = _ref.read(appClockProvider);
-    final share = _ref.read(externalShareControllerProvider);
-    final reportData = await _loadReportExportData(
-      viewModel: viewModel,
-      profiles: profiles,
-    );
-    final export = buildHostRevenueReportExport(
-      event: viewModel.event,
-      participations: reportData.participations,
-      namesByUid: reportData.namesByUid,
-      exportedAt: clock.now(),
-    );
-    await _shareExport(share, export: export, origin: origin);
-  }
+  Future<void> shareRevenueReport({required Event event, Rect? origin}) =>
+      _shareReport(
+        event,
+        EventReport.sales,
+        subjectPrefix: StructuredDomainCopy.hostRevenueReportSubjectPrefix,
+        origin: origin,
+      );
 
   @override
   Future<void> cancelHostedEvent({required Event event}) => _ref
@@ -213,39 +180,26 @@ class HostEventManageController implements HostEventManageActions {
       .read(hostEventBookingControllerProvider.notifier)
       .deleteHostedEvent(event: event);
 
-  Future<
-    ({List<EventParticipation> participations, Map<String, String> namesByUid})
-  >
-  _loadReportExportData({
-    required AttendanceSheetViewModel viewModel,
-    required Map<String, (String, String?)> profiles,
-  }) async {
-    final participationReads = _ref.read(eventParticipationRepositoryProvider);
-    final publicProfiles = _ref.read(publicProfileRepositoryProvider);
-    final participations = await participationReads
-        .fetchHostReportParticipationsForEvent(eventId: viewModel.event.id);
-    final profileIds = _uniqueOrdered([
-      ...participations.map((participation) => participation.uid),
-      ...profiles.keys,
-    ]);
-    final exportProfiles = await publicProfiles.fetchPublicProfiles(profileIds);
-    final namesByUid = <String, String>{
-      for (final entry in profiles.entries) entry.key: entry.value.$1,
-      for (final profile in exportProfiles) profile.uid: profile.name,
-    };
-    return (participations: participations, namesByUid: namesByUid);
-  }
-
-  Future<void> _shareExport(
-    ExternalShareController share, {
-    required HostReportExport export,
+  Future<void> _shareReport(
+    Event event,
+    EventReport report, {
+    required String subjectPrefix,
     required Rect? origin,
-  }) {
-    return share.shareCsvFile(
-      csv: export.csv,
-      fileName: export.fileName,
-      subject: export.subject,
-      text: export.subject,
+  }) async {
+    final share = _ref.read(externalShareControllerProvider);
+    final file = await _ref
+        .read(eventReportRepositoryProvider)
+        .export(
+          organizerId: event.organizerId,
+          eventId: event.id,
+          report: report,
+        );
+    final subject = '$subjectPrefix${event.title}';
+    await share.shareCsvFile(
+      csv: file.csv,
+      fileName: file.fileName,
+      subject: subject,
+      text: subject,
       origin: origin,
     );
   }
@@ -268,12 +222,4 @@ String hostInviteLinkUrl({
     inviteCode: inviteCode,
     inviteLinkId: inviteLinkId,
   ).toString();
-}
-
-List<String> _uniqueOrdered(Iterable<String> values) {
-  final seen = <String>{};
-  return [
-    for (final value in values)
-      if (seen.add(value)) value,
-  ];
 }

@@ -1,7 +1,7 @@
 import 'dart:async';
 
+import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_host_app/events/attendance_sheet_view_model.dart';
 import 'package:catch_host_app/events/host_event_manage_controller.dart';
 import 'package:catch_host_app/insights/host_event_report_body.dart';
 import 'package:catch_host_app/insights/host_event_report_photos_section.dart';
@@ -54,6 +54,7 @@ class HostEventReportScreen extends ConsumerWidget {
       cityName: organizer.location,
     );
     final state = ref.watch(hostEventReportControllerProvider(request));
+    final isOwner = organizer.isOwnedBy(ref.watch(uidProvider).value);
     listenToCatchMutationErrors(
       context,
       ref,
@@ -81,14 +82,6 @@ class HostEventReportScreen extends ConsumerWidget {
 
     Future<void> downloadReport(HostEventReportDownload download) async {
       final origin = _origin(context);
-      final viewModel = AttendanceSheetViewModel(
-        event: event,
-        attendeeIds: const [],
-        attendedIds: const {},
-        waitlistedIds: const [],
-        profileIds: const [],
-        participationsByUid: const {},
-      );
       try {
         switch (download) {
           case HostEventReportDownload.guestList:
@@ -96,22 +89,14 @@ class HostEventReportScreen extends ConsumerWidget {
               ref,
               (tx) => tx
                   .get(hostEventManageActionsProvider)
-                  .shareOpsReport(
-                    viewModel: viewModel,
-                    profiles: const {},
-                    origin: origin,
-                  ),
+                  .shareOpsReport(event: event, origin: origin),
             );
           case HostEventReportDownload.payments:
             await HostEventManageController.shareRevenueReportMutation.run(
               ref,
               (tx) => tx
                   .get(hostEventManageActionsProvider)
-                  .shareRevenueReport(
-                    viewModel: viewModel,
-                    profiles: const {},
-                    origin: origin,
-                  ),
+                  .shareRevenueReport(event: event, origin: origin),
             );
         }
       } on Object {
@@ -146,6 +131,11 @@ class HostEventReportScreen extends ConsumerWidget {
               )
             : HostEventReportBody(
                 state: state,
+                downloads: [
+                  HostEventReportDownload.guestList,
+                  // The server gives payments to the organizer's owner alone.
+                  if (isOwner) HostEventReportDownload.payments,
+                ],
                 onAllReviews: () => context.pushNamed(
                   Routes.hostEventReviewsScreen.name,
                   pathParameters: {

@@ -53,7 +53,6 @@ import 'package:catch_host_app/create/edit_event_screen.dart';
 import 'package:catch_host_app/create/widgets/create_calendar_sheet.dart';
 import 'package:catch_host_app/door/door_scan_screen.dart';
 import 'package:catch_host_app/door/door_state.dart';
-import 'package:catch_host_app/events/attendance_sheet_view_model.dart';
 import 'package:catch_host_app/events/event_route_screen.dart';
 import 'package:catch_host_app/events/events_controller.dart'
     show HostEventsRequest, hostEventsControllerProvider;
@@ -134,7 +133,6 @@ import 'package:catch_test_support/design_fixtures/matches_chat_surface_fixtures
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/fixtures/host_audience_journey_fixture.dart';
-import 'package:catch_test_support/ui_captures/fixtures/sales_demo_synthetic_fixtures.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/app_role_capture.dart';
 import 'package:catch_test_support/ui_captures/shared/capture_fixtures.dart';
@@ -1400,7 +1398,6 @@ List<Object> _hostManageRouteProviderOverrides({
   Event? event,
   AsyncValue<Organizer?>? organizerValue,
   AsyncValue<Event?>? eventValue,
-  AsyncValue<AttendanceSheetViewModel?>? attendanceValue,
   AsyncValue<EventPrivateAccess?>? privateAccessValue,
   AsyncValue<List<EventInviteLink>>? inviteLinksValue,
   AsyncValue<EventSuccessPlan?>? planValue,
@@ -1427,14 +1424,6 @@ List<Object> _hostManageRouteProviderOverrides({
   final roster = EventParticipationRoster.fromParticipations(
     effectiveParticipations,
   );
-  final effectiveAttendanceValue =
-      attendanceValue ??
-      buildAttendanceSheetViewModel(
-        eventAsync: AsyncData<Event?>(effectiveEvent),
-        participationsAsync: AsyncData<List<EventParticipation>>(
-          effectiveParticipations,
-        ),
-      );
   final firestore = FakeFirebaseFirestore();
   // Roster labels listen to the view the server writes ahead of time.
   unawaited(
@@ -1480,9 +1469,6 @@ List<Object> _hostManageRouteProviderOverrides({
     watchEventParticipationsForEventProvider(
       effectiveEvent.id,
     ).overrideWith((ref) => Stream.value(effectiveParticipations)),
-    attendanceSheetViewModelProvider(
-      effectiveEvent.id,
-    ).overrideWithValue(effectiveAttendanceValue),
     watchEventPrivateAccessProvider(effectiveEvent.id).overrideWithValue(
       privateAccessValue ??
           AsyncData<EventPrivateAccess?>(HostOperationsFixtures.privateAccess),
@@ -2213,22 +2199,6 @@ EventRehearsalBootstrap _eventRehearsalRuntimeCaptureBootstrap() {
 
 // The seated night behind `host_live_room_workspace`: a saved room layout,
 // its assignments and roster, opened on the rebuilt live console.
-final _hostAttendanceViewModel = AttendanceSheetViewModel(
-  event: _hostEvent,
-  attendeeIds: _hostAttendeeIds,
-  attendedIds: {
-    for (final participation in _hostParticipations)
-      if (participation.status == EventParticipationStatus.attended)
-        participation.uid,
-  },
-  waitlistedIds: _hostWaitlistedIds,
-  profileIds: _hostProfileIds,
-  participationsByUid: {
-    for (final participation in _hostParticipations)
-      participation.uid: participation,
-  },
-);
-
 final _hostLiveReferenceOperationalAttendees = List<EventAttendee>.generate(
   24,
   (index) => EventAttendee(
@@ -2338,20 +2308,6 @@ final _hostLiveRoomRoster = EventParticipationRoster(
   },
 );
 
-final _hostProfileIds = [
-  for (final participation in _hostParticipations) participation.uid,
-];
-
-final _hostAttendeeIds = [
-  for (final participation in _hostParticipations)
-    if (participation.status != EventParticipationStatus.waitlisted)
-      participation.uid,
-];
-
-final _hostGuestProfiles = captureFixtures.rosterProfiles(
-  count: (_hostEvent.bookedCount ?? 0) + (_hostEvent.waitlistedCount ?? 0),
-);
-
 final _hostLiveReferenceEvent = _hostEvent.copyWith(
   startTime: DateTime(2026, 6, 9, 20),
   endTime: DateTime(2026, 6, 9, 22),
@@ -2404,23 +2360,6 @@ const _hostLiveRoomAssignmentUnitIds = <String>[
 ];
 
 const _hostLiveRoomUnconfirmedIndexes = <int>{0, 8, 15};
-
-final _hostParticipations = captureFixtures.participationsForProfiles(
-  event: _hostEvent,
-  profiles: _hostGuestProfiles,
-  attendedCount:
-      _hostEvent.checkedInCount ?? salesDemoHostScenario.defaultCheckedInCount,
-  waitlistedCount:
-      _hostEvent.waitlistedCount ??
-      salesDemoHostScenario.defaultWaitlistedCount,
-  createdAt: DateTime(2026, 5, 28, 10),
-);
-
-final _hostWaitlistedIds = [
-  for (final participation in _hostParticipations)
-    if (participation.status == EventParticipationStatus.waitlisted)
-      participation.uid,
-];
 
 /// Marketing captures by catalog id. Each is built only when requested, so a
 /// marketing render never evaluates another capture's fixtures.
@@ -4435,9 +4374,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ).overrideWith(
         (ref) => Stream.value(const <EventSuccessWingmanRequest>[]),
       ),
-      attendanceSheetViewModelProvider(
-        _hostLiveRoomReferenceEvent.id,
-      ).overrideWithValue(AsyncData(_hostAttendanceViewModel)),
     ],
     builder: (context) => HostLiveScreen(
       organizer: _hostLiveReferenceOrganizer,

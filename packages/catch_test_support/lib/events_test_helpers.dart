@@ -824,14 +824,6 @@ class FakeEventParticipationRepository extends Fake
   }
 
   @override
-  Future<List<EventParticipation>> fetchHostReportParticipationsForEvent({
-    required String eventId,
-  }) async {
-    lastFetchedEventId = eventId;
-    return eventParticipations[eventId] ?? const [];
-  }
-
-  @override
   Stream<List<EventParticipation>> watchParticipationsForEvent({
     required String eventId,
   }) => Stream.value(eventParticipations[eventId] ?? const []);
