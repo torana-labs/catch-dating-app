@@ -8516,6 +8516,11 @@ request to `/host/`.
   kept logs `site_link_record_failed` (an error, which raises the Functions
   errors alert) or `site_link_record_skipped` (the rate limit). A link that
   can't be found leads to `/link-unavailable/`.
+- Deleting a recipient's data deletes their links and opens. `LINK_DELETION`
+  names the code that does it for each kind of recipient, and a new kind
+  doesn't compile without one. For a Sales account it is the privacy cleanup:
+  the restriction that comes first stops new opens, each plan lists the opens
+  before their link, and opens past one plan's limit wait for the next.
 - Both collections are closed to every client. They hold no IP address, user
   agent string or cookie; the platform's own request log still records each
   request. TTL deletes an open 180 days after it happened, a personal link 180

@@ -2,7 +2,7 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import {invalidateFitQueueInTransaction} from "../salesFitQueue/service";
 import type {SalesPrincipal} from "../sales/types";
-import {firestoreInventoryPort, inventorySalesOrganizer,
+import {firestoreInventoryPort, inventorySalesOrganizer, isLinkPath,
   type SalesPrivacyInventory, type InventoryItem} from "./inventory";
 import {MAX_BATCH_ITEMS, PRIVACY_BATCH_RECEIPTS, PRIVACY_PLANS,
   PRIVACY_POLICIES, PRIVACY_RESTRICTIONS, privacyHash, privacyId,
@@ -335,7 +335,8 @@ function allowedPlanPath(path: string): boolean {
     "salesIntelligenceReceipts",
     "salesDemoInvitations", "salesDemoSessions",
     "adminAuditLogs", "adminActionExecutions"]);
-  return parts.length === 2 && direct.has(parts[0]) && Boolean(parts[1]) ||
+  return isLinkPath(path) ||
+    parts.length === 2 && direct.has(parts[0]) && Boolean(parts[1]) ||
     parts.length === 4 && Boolean(parts[1]) && Boolean(parts[3]) &&
       (parts[0] === "organizerSalesAccounts" && parts[2] === "customValues" ||
        parts[0] === "salesImportJobs" && parts[2] === "rows");

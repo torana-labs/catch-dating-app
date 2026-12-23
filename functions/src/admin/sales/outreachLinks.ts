@@ -1,4 +1,5 @@
 import {createHash} from "node:crypto";
+import {PRIVACY_RESTRICTIONS} from "../salesPrivacy/model";
 import {BRAND} from "../../shared/generated/brand";
 import {destinationPath, hostHomeDestination} from
   "../../platform/links/destinations";
@@ -113,15 +114,18 @@ export function draftTrackedLink(
 
 /**
  * What Sales knows about the message a link went out in. Opens are kept only
- * for an approved draft that still holds this link and whose account is not
- * suppressed; the send state is the queue's at that moment.
+ * for an approved draft that still holds this link and whose account is
+ * neither suppressed nor restricted for privacy; the send state is the
+ * queue's at that moment. A restriction comes before any privacy cleanup, so
+ * reading it here means no open can arrive while the history is deleted.
  */
 export const outreachLinkMessage: LinkMessageReaders["salesOutreach"] =
   async (tx, db, link) => {
-    const [draft, account, queued] = await Promise.all([
+    const [draft, account, queued, restriction] = await Promise.all([
       tx.get(db.collection("salesOutreachDrafts").doc(link.messageKey)),
       tx.get(db.collection("organizerSalesAccounts").doc(link.subject.id)),
       tx.get(db.collection("salesOutreachQueue").doc(link.messageKey)),
+      tx.get(db.collection(PRIVACY_RESTRICTIONS).doc(link.subject.id)),
     ]);
     const entry = queued.data();
     const sendState = entry?.state === "sent" ? "confirmed" as const :
@@ -130,7 +134,8 @@ export const outreachLinkMessage: LinkMessageReaders["salesOutreach"] =
     return {
       record: draft.data()?.status === "approved" &&
         draftTrackedLink(draft.data())?.linkId === link.linkId &&
-        account.exists && account.data()?.suppressionStatus !== "suppressed",
+        !restriction.exists && account.exists &&
+        account.data()?.suppressionStatus !== "suppressed",
       sendState,
       sentAt: sendState === "confirmed" && typeof entry?.sentAt === "string" ?
         entry.sentAt : null,

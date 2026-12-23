@@ -1,6 +1,8 @@
 /* eslint-disable max-len */
 import {strict as assert} from "node:assert";
 import {test} from "node:test";
+import {recordLinkOpen} from "../../platform/links/siteLinks";
+import {outreachLinkMessage} from "../sales/outreachLinks";
 import type {SalesPrincipal} from "../sales/types";
 import {inventorySalesOrganizer, type InventoryPort,
   type SalesPrivacyInventory} from "./inventory";
@@ -110,6 +112,10 @@ async function liveInventory(db: FakeDb, organizerId: string) {
     scanChild: async (parent, child) => [...db.docs]
       .filter(([path]) => path.startsWith(`${parent}/${child}/`) &&
         path.split("/").length === 4)
+      .map(([path, data]) => ({path, data: structuredClone(data)})),
+    scanSentLinks: async (id) => [...db.docs].filter(([path, data]) =>
+      path.startsWith("trackedLinks/") && path.split("/").length === 2 &&
+      (data.subject as {id?: string} | undefined)?.id === id)
       .map(([path, data]) => ({path, data: structuredClone(data)})),
   };
   return inventorySalesOrganizer(port, organizerId);
@@ -439,4 +445,45 @@ test("unrestricted case read rechecks current owner after reading policy", async
   };
   await assert.rejects(getSalesPrivacyCase(h.value, principal,
     {organizerId: "org-a"}), /owner role revoked/u);
+});
+
+test("a restricted host's link stops recording, so a cleanup leaves no history behind", async () => {
+  const h = deps();
+  const row = (path: string, data: Data) => h.db.docs.set(path,
+    {schemaVersion: 1, classification: "sales_private", organizerId: "org-a", ...data});
+  row("organizerSalesAccounts/org-a", {suppressionStatus: "clear"});
+  row("salesOutreachDrafts/draft-a", {status: "approved", trackedLink:
+    {linkId: "link-a", url: "https://example.test/go/x", expiresAt: null}});
+  row("salesOutreachQueue/draft-a", {state: "sent", sentAt: "2026-09-27T10:00:00.000Z"});
+  h.db.docs.set("trackedLinks/link-a", {schemaVersion: 1, audience: "personal",
+    linkId: "link-a", purpose: "salesOutreach", messageKey: "draft-a", channel: "message",
+    subject: {kind: "salesAccount", id: "org-a"}, recordedOpens: 0,
+    expiresAt: "2026-12-01T00:00:00.000Z"});
+  const open = () => recordLinkOpen(h.value.db, "link-a",
+    {method: "GET", purpose: null, userAgent: "Mozilla/5.0 (iPhone)"},
+    {salesOutreach: outreachLinkMessage}, new Date(at));
+  const traces = () => [...h.db.docs.keys()].filter((path) => path.startsWith("trackedLinks/"));
+  for (let index = 0; index < 25; index++) assert.equal(await open(), "recorded");
+  assert.equal(traces().length, 26);
+
+  h.value.inventory = (_port, id) => liveInventory(h.db, id);
+  await reviewSalesPrivacyPolicy(h.value, principal, {requestId: "link-policy-0001",
+    expectedRevision: 0, sourceReference: "Reviewed internal policy", sourceHash: "a".repeat(64),
+    financeReason: "Finance review open", auditReason: "Audit review open"});
+  await restrictSalesOrganizer(h.value, principal, {organizerId: "org-a",
+    requestId: "link-restrict-0001", reason: "Approved private processing hold"});
+  const preview = await previewSalesPrivacyPlan(h.value, principal, {organizerId: "org-a"});
+  assert.equal(await open(), "ignored");
+  const {plan} = await reviewSalesPrivacyPlan(h.value, principal, {organizerId: "org-a",
+    requestId: "link-plan-0001", restrictionRevision: preview.restrictionRevision,
+    expectedActivePlanId: preview.activePlanId, policyHash: preview.policyHash,
+    inventoryHash: preview.inventoryHash});
+  for (let cursor = 0, batch = 0; cursor < plan.itemCount; batch++) {
+    // Someone keeps opening the link between batches.
+    assert.equal(await open(), "ignored");
+    cursor = (await applySalesPrivacyBatch(h.value, principal, {organizerId: "org-a",
+      planId: plan.planId, requestId: `link-batch-000${batch}`, expectedCursor: cursor})).batch.nextCursor;
+  }
+  assert.equal(await open(), "ignored");
+  assert.deepEqual(traces(), []);
 });

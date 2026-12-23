@@ -52,6 +52,16 @@ export interface LinkSubject {
   id: string;
 }
 
+/**
+ * What deletes the links sent to each kind of recipient when that recipient's
+ * data is deleted: a file under functions/src that calls linksSentTo. It is a
+ * complete record, so a new kind doesn't compile until it has one, and
+ * siteLinks.test.ts checks the file.
+ */
+export const LINK_DELETION: Record<LinkSubject["kind"], string> = {
+  salesAccount: "admin/salesPrivacy/inventory.ts",
+};
+
 declare const issuedHere: unique symbol;
 
 /** A link this module issued; message code can't make one from a string. */
@@ -228,6 +238,18 @@ export async function issuedLink(db: FirebaseFirestore.Firestore,
     StoredLink | undefined;
   return link ? siteLink(linkId, link.token,
     link.audience === "personal" ? link.expiresAt : null) : null;
+}
+
+/**
+ * Every link sent to one recipient, for deleting them. Each link's opens are
+ * in its `trackedLinkEvents`; delete those first, because a deleted document
+ * leaves its subcollections behind. Anonymous links name no one, so none is
+ * ever found here.
+ */
+export function linksSentTo(db: FirebaseFirestore.Firestore,
+  recipient: LinkSubject): FirebaseFirestore.Query {
+  return db.collection(LINKS).where("subject.kind", "==", recipient.kind)
+    .where("subject.id", "==", recipient.id);
 }
 
 /** A link someone followed: where it goes, and what recording needs. */

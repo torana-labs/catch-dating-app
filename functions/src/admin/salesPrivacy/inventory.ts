@@ -1,5 +1,6 @@
 /* eslint-disable max-len */
 import {HttpsError} from "firebase-functions/v2/https";
+import {linksSentTo} from "../../platform/links/siteLinks";
 import {INVENTORY_PAGE_SIZE, MAX_COLLECTION_SCAN, MAX_INVENTORY_ITEMS, privacyHash,
   privacyId} from "./model";
 
@@ -8,6 +9,8 @@ export interface InventoryPort {
   get(path: string): Promise<InventoryRow | null>;
   scan(collection: string, organizerId?: string): Promise<InventoryRow[]>;
   scanChild(parentPath: string, child: string): Promise<InventoryRow[]>;
+  /** Links sent to this organizer; they name it as a recipient, not a scope. */
+  scanSentLinks(organizerId: string): Promise<InventoryRow[]>;
 }
 export interface InventoryItem {
   path: string;
@@ -42,6 +45,20 @@ export const DIRECT_SALES_COLLECTIONS = [
   "salesHostSettlementAttestations", "salesHostSettlementEvidenceUses",
   "salesHostSettlementIdentities",
 ] as const;
+/**
+ * Links in outreach messages, each with the subcollection its opens are in.
+ * The retired salesOutreachLinks goes with its contract.
+ */
+const LINK_OPENS: Record<string, string> = {
+  trackedLinks: "trackedLinkEvents", salesOutreachLinks: "outreachLinkOpens",
+};
+/** A link record, or one of its opens. */
+export function isLinkPath(path: string): boolean {
+  const [links, linkId, opens, openId, ...rest] = path.split("/");
+  return Object.hasOwn(LINK_OPENS, links) && Boolean(linkId) &&
+    rest.length === 0 && (opens === undefined ||
+      opens === LINK_OPENS[links] && Boolean(openId));
+}
 const FINANCE = new Set<string>([
   "salesHostSettlementAttestations", "salesHostSettlementEvidenceUses",
   "salesHostSettlementIdentities", "salesQuotes", "salesQuoteVersions",
@@ -91,6 +108,8 @@ export function firestoreInventoryPort(db: FirebaseFirestore.Firestore): Invento
       db.collection(collection).orderBy("__name__")),
     scanChild: (parentPath, child) => bounded(db.doc(parentPath).collection(child)
       .orderBy("__name__")),
+    scanSentLinks: (organizerId) => bounded(linksSentTo(db,
+      {kind: "salesAccount", id: organizerId}).orderBy("__name__")),
   };
 }
 
@@ -152,19 +171,9 @@ export async function inventorySalesOrganizer(port: InventoryPort,
     }
     blockers.push({code, fingerprint: fingerprint(path)});
   };
-  const scan = async (collection: string, org?: string) => {
+  const bounded = async (path: string, read: Promise<InventoryRow[]>) => {
     try {
-      return await port.scan(collection, org);
-    } catch (error) {
-      if (error instanceof HttpsError && error.code === "resource-exhausted") {
-        overflow = true; block("scan_overflow", collection); return [];
-      }
-      throw error;
-    }
-  };
-  const child = async (path: string, name: string) => {
-    try {
-      return await port.scanChild(path, name);
+      return await read;
     } catch (error) {
       if (error instanceof HttpsError && error.code === "resource-exhausted") {
         overflow = true; block("scan_overflow", path); return [];
@@ -172,18 +181,23 @@ export async function inventorySalesOrganizer(port: InventoryPort,
       throw error;
     }
   };
+  const scan = (collection: string, org?: string) =>
+    bounded(collection, port.scan(collection, org));
+  const child = (path: string, name: string) =>
+    bounded(path, port.scanChild(path, name));
   const add = (row: InventoryRow, disposition: InventoryItem["disposition"] =
   "delete") => {
     const parts = row.path.split("/");
-    if (!SAFE_COLLECTIONS.has(parts[0]) ||
+    const isLink = isLinkPath(row.path);
+    if (!isLink && (!SAFE_COLLECTIONS.has(parts[0]) ||
         !(parts.length === 2 || parts.length === 4 &&
         parts[0] === "organizerSalesAccounts" && parts[2] === "customValues" ||
         parts.length === 4 && parts[0] === "salesImportJobs" &&
-        parts[2] === "rows")) {
+        parts[2] === "rows"))) {
       block("unsafe_path", row.path); return;
     }
     if (row.data.classification !== "sales_private" &&
-        !["adminAuditLogs", "adminActionExecutions"].includes(parts[0])) {
+        !["trackedLinks", "adminAuditLogs", "adminActionExecutions"].includes(parts[0])) {
       block("unknown_record", row.path); return;
     }
     items.set(row.path, {path: row.path, contentHash: privacyHash(row.data),
@@ -316,6 +330,30 @@ export async function inventorySalesOrganizer(port: InventoryPort,
     }
   }
 
+  // A link can have a hundred opens, so what one plan can't hold waits for the
+  // next one instead of stopping every plan. The link stays until its opens
+  // are gone: it is all that says whose they are.
+  const sentHere = (row: InventoryRow) => {
+    const subject = row.data.subject as {kind?: unknown; id?: unknown} | undefined;
+    return collectionOf(row.path) === "trackedLinks" ?
+      subject?.kind === "salesAccount" && subject.id === organizerId :
+      row.data.organizerId === organizerId;
+  };
+  let opensRemain = false;
+  for (const row of [
+    ...await bounded("trackedLinks", port.scanSentLinks(organizerId)),
+    ...await scan("salesOutreachLinks", organizerId)]) {
+    if (!sentHere(row)) {
+      block("identity_mismatch", row.path); continue;
+    }
+    const opens = await child(row.path, LINK_OPENS[collectionOf(row.path)]);
+    const room = Math.max(0, MAX_INVENTORY_ITEMS - items.size);
+    for (const open of opens.slice(0, room)) add(open);
+    if (opens.length < room) add(row);
+    else opensRemain = true;
+  }
+  if (opensRemain) block("link_opens_remaining", accountPath);
+
   // These owners are outside the private Sales cleanup transaction boundary.
   for (const code of ["external_exports_unverified",
     "upstream_intake_unverified", "product_forms_untouched",
@@ -327,6 +365,9 @@ export async function inventorySalesOrganizer(port: InventoryPort,
   // Keep each attribution parent until all of its children have been drained.
   const deletionOrder = (item: InventoryItem): number => {
     const collection = collectionOf(item.path);
+    if (Object.hasOwn(LINK_OPENS, collection)) {
+      return item.path.split("/").length === 4 ? 1 : 2;
+    }
     if (collection === "salesDemoSessions") return 1;
     if (collection === "salesDemoInvitations") return 2;
     if (collection === "salesDemoBlueprints") return 3;

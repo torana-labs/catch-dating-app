@@ -59,12 +59,13 @@ test("an open before the send is confirmed is kept apart, never lost", async () 
   assert.deepEqual(copied.history(), [["unconfirmed", "person_likely"]]);
 });
 
-test("unapproved drafts, replaced links and suppressed or missing accounts record nothing", async () => {
+test("unapproved drafts, replaced links and suppressed, restricted or missing accounts record nothing", async () => {
   const changes: Array<(db: LinkTestDb) => void> = [
     (db) => db.docs.set("salesOutreachDrafts/draft-1", {...db.docs.get("salesOutreachDrafts/draft-1"), status: "pending_review"}),
     (db) => db.docs.set("salesOutreachDrafts/draft-1", {status: "approved", trackedLink: {linkId: "other", url: "x", expiresAt: "x"}}),
     (db) => db.docs.set("organizerSalesAccounts/org-1", {suppressionStatus: "suppressed"}),
     (db) => db.docs.delete("organizerSalesAccounts/org-1"),
+    (db) => db.docs.set("salesPrivacyRestrictions/org-1", {organizerId: "org-1", status: "restricted"}),
   ];
   for (const change of changes) {
     const {db, open, history} = await world();

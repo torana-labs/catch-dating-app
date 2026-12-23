@@ -1,6 +1,10 @@
 /** An in-memory Firestore with just what site links use. Tests only. */
 type Doc = Record<string, unknown>;
 
+/** A field by its path, such as "subject.id". */
+const fieldOf = (doc: Doc, path: string) => path.split(".").reduce<unknown>(
+  (value, key) => (value as Doc | undefined)?.[key], doc);
+
 class Ref {
   constructor(readonly db: LinkTestDb, readonly path: string) {}
   get id() {
@@ -33,7 +37,7 @@ class Collection {
     const docs = [...this.db.docs.entries()]
       .filter(([key, doc]) => key.startsWith(`${this.path}/`) &&
         !key.slice(this.path.length + 1).includes("/") &&
-        this.match.every(([field, value]) => doc[field] === value))
+        this.match.every(([field, value]) => fieldOf(doc, field) === value))
       .slice(0, this.cap)
       .map(([key, doc]) => ({id: key.split("/").at(-1)!, data: () => doc}));
     return {docs};

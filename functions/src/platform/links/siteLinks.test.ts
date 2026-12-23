@@ -1,11 +1,13 @@
 /* eslint-disable max-len */
 import {strict as assert} from "node:assert";
+import {readFileSync} from "node:fs";
+import {resolve} from "node:path";
 import {test} from "node:test";
 import {contractValidator} from "../../shared/contractTestValidators";
 import {classifyOpen} from "./classifyOpen";
 import {destinationPath, formDestination, hostHomeDestination, type LinkDestination} from "./destinations";
 import {LinkTestDb} from "./linkTestDb";
-import {LINK_URL_LENGTH, MAX_RECORDED_OPENS, findLink, issueLink, linkToken, newLinkToken,
+import {LINK_DELETION, LINK_URL_LENGTH, MAX_RECORDED_OPENS, findLink, issueLink, linkToken, linksSentTo, newLinkToken,
   readLinkOpens, recordLinkOpen, storedSiteLink, summarizeLinkOpens, type LinkMessage} from "./siteLinks";
 
 const token = "Ab3dEf6hIj9k";
@@ -199,4 +201,22 @@ test("the summary keeps unclear opens apart, leaves out messages not sent, and s
     {...row, kind: "automated", sendState: "not_sent"}, {...row, type: "other"}]),
   {person: 0, automatic: 0, unclear: 1, beforeSent: 0, lastPersonAt: null, capped: false});
   assert.equal(summarizeLinkOpens(Array.from({length: MAX_RECORDED_OPENS}, () => row)).capped, true);
+});
+
+test("one recipient's links can be found to delete them, and an anonymous link never is", async () => {
+  const {db, issue} = world();
+  const mine = [await issue(), await issue({messageKey: "draft-2"})];
+  await issue({messageKey: "draft-3", to: "org-2"});
+  await issue({messageKey: "draft-4", destination: anonymousForm()});
+  const found = await linksSentTo(db.firestore, {kind: "salesAccount", id: "org-1"}).get();
+  assert.deepEqual(found.docs.map((doc) => doc.id).sort(), mine.map((link) => link.linkId).sort());
+});
+
+test("every kind of recipient a link can name has code that deletes its links", () => {
+  const contract = JSON.parse(readFileSync(resolve(process.cwd(), "../contracts/firestore/tracked_links.schema.json"), "utf8"));
+  assert.deepEqual(Object.keys(LINK_DELETION).sort(), [...contract.properties.subject.properties.kind.enum].sort());
+  for (const [kind, file] of Object.entries(LINK_DELETION)) {
+    const source = readFileSync(resolve(process.cwd(), "src", file), "utf8");
+    assert.match(source, new RegExp(`linksSentTo\\([^)]*kind: "${kind}"`, "u"), `${file} must delete ${kind} links`);
+  }
 });
