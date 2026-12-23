@@ -16,6 +16,7 @@ import {seatIdentityAliasId, seatIdentityValueHash,
 import {publishedEventSetup, withStoredEventPolicy} from
   "../domain/events/testing/eventSetupFixture";
 import {withEventSeatLedgers} from "./seatAuthority/eventSeatLedgerTestSupport";
+import {preparePairPlan} from "../domain/connections/pairPlanBooking";
 
 type FakeData = Record<string, unknown>;
 
@@ -232,7 +233,7 @@ function readySeatDocs(sourceEvent: FakeData, uid: string,
 function signUp(...args: Parameters<typeof signUpUserForEvent>) {
   const [db, eventId, uid, paymentId, options] = args;
   return signUpUserForEvent(db, eventId, uid, paymentId,
-    {loadCurrentAuthPhone: async () => null, ...options});
+    {loadCurrentAuthPhone: async () => null, preparePairPlan, ...options});
 }
 
 function reservationPath(key: string): string {

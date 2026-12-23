@@ -20,7 +20,7 @@ import {normalizeEventIdPayload} from "./eventPayloadNormalization";
 import {incrementInviteLinkCounterBestEffort} from "./inviteLinks";
 import {
   assertEventCheckInWindow,
-  eventVenueSessionRedemptionDocument,
+  createVenueSessionRedemption,
   eventVenueSessionRedemptionId,
   rejectVenueSessionReplay,
   requireEventVenueSessionDocument,
@@ -129,13 +129,13 @@ export async function selfCheckInAttendanceHandler(
     if (participation.status === "attended") return;
     assertEventCheckInWindow(event, now.toMillis());
     requireEventVenueSessionDocument(sessionSnap, claims, now.toMillis());
-    tx.create(redemptionRef, eventVenueSessionRedemptionDocument({
+    createVenueSessionRedemption(db, tx, redemptionRef.id, {
       claims,
       uid: userId,
       purpose: "attendance",
       now,
       retentionBaseMillis: now.toMillis(),
-    }));
+    });
     attendance.apply({bookingSnap: participationSnap,
       organizerId: event.organizerId});
     signalOrganizerId = event.organizerId;

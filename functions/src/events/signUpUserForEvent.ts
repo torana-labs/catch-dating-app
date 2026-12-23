@@ -3,7 +3,7 @@ import {communityMembershipId, readCommunityMembership} from
   "../memberships/communityMembershipAuthority";
 import {prepareNativePaidBooking, NativePaidBooking} from
   "../payments/nativeBooking";
-import {preparePairSeatTransition} from "../crossPaths/pairSeatAuthority";
+import {preparePairSeatTransition} from "../domain/bookings/pairSeatTransition";
 import {heldSeatCount} from "../domain/events/eventSeatPolicy";
 import * as admin from "firebase-admin";
 import {HttpsError} from "firebase-functions/v2/https";
@@ -12,7 +12,7 @@ import type {
   EventDocument,
   UserProfileDocument,
 } from "../shared/generated/firestoreAdminTypes";
-import {crossPathsEventPlanId} from "../crossPaths/identifiers";
+import type {PairPlan, PreparePairPlan} from "../domain/bookings/pairPlan";
 import {assertNoBlockingRelationshipInTransaction} from "../safety/blocking";
 import {computeAge} from "../shared/dates";
 import {assertBookingReadyUserProfile} from "../shared/profileReadiness";
@@ -106,6 +106,8 @@ export async function signUpUserForEvent(
     hasHostApproval?: boolean;
     inviteAttribution?: InviteAttribution | null;
     crossPathsPairHoldId?: string | null;
+    /** Connections' step; required with crossPathsPairHoldId. */
+    preparePairPlan?: PreparePairPlan;
     /** Server-only test seam; production reads current Admin Auth identity. */
     loadCurrentAuthPhone?: (uid: string) => Promise<string | null>;
   } = {}
@@ -219,8 +221,7 @@ export async function signUpUserForEvent(
       );
     }
 
-    let pairConversationId: string | null = null;
-    let pairPlanRef: FirebaseFirestore.DocumentReference | null = null;
+    let pairPlan: PairPlan | null = null;
 
     if (pairHold) {
       if (
@@ -244,32 +245,11 @@ export async function signUpUserForEvent(
         throw new HttpsError("failed-precondition",
           "This Cross Paths hold is no longer available.");
       }
-      const invitationSnap = await tx.get(
-        db.collection("crossPathsInvitations").doc(pairHold.invitationId)
-      );
-      if (
-        !invitationSnap.exists ||
-        invitationSnap.data()?.status !== "accepted" ||
-        invitationSnap.data()?.pairHoldId !== pairHoldSnap?.id
-      ) {
-        throw new HttpsError(
-          "failed-precondition",
-          "This Cross Paths hold is no longer available."
-        );
+      if (!options.preparePairPlan || !options.crossPathsPairHoldId) {
+        throw new Error("A pair booking needs its Cross Paths plan step.");
       }
-      pairConversationId = crossPathsEventPlanId(
-        eventId,
-        pairHold.requesterUid,
-        pairHold.attendeeUid
-      );
-      pairPlanRef = db.collection("matches").doc(pairConversationId);
-      const pairPlanSnap = await tx.get(pairPlanRef);
-      if (pairPlanSnap.exists) {
-        throw new HttpsError(
-          "failed-precondition",
-          "This Cross Paths event plan already exists."
-        );
-      }
+      pairPlan = await options.preparePairPlan({db, tx, eventId,
+        holdId: options.crossPathsPairHoldId, hold: pairHold});
     }
 
     const activeParticipantIds = participantUids(activeParticipations);
@@ -523,64 +503,13 @@ export async function signUpUserForEvent(
       eventId,
       organizerId: event.organizerId,
     });
-    if (
-      pairHold &&
-      pairHoldRef &&
-      pairPlanRef &&
-      pairConversationId
-    ) {
-      const now = admin.firestore.Timestamp.now();
-      tx.create(pairPlanRef, {
-        user1Id: pairHold.requesterUid,
-        user2Id: pairHold.attendeeUid,
-        eventIds: [eventId],
-        createdAt: now,
-        lastMessageAt: null,
-        lastMessagePreview: null,
-        lastMessageSenderId: null,
-        unreadCounts: {
-          [pairHold.requesterUid]: 0,
-          [pairHold.attendeeUid]: 0,
-        },
-        status: "active",
-        blockedBy: null,
-        blockedAt: null,
-        participantIds: [pairHold.requesterUid, pairHold.attendeeUid],
-        conversationType: "crossPathsEventPlan",
-        crossPathsInvitationId: pairHold.invitationId,
-        eventPlanExpiresAt: admin.firestore.Timestamp.fromMillis(
-          configuredEvent.endTime.toMillis() + 24 * 60 * 60 * 1000
-        ),
-        closedAt: null,
-      });
-      tx.update(pairHoldRef, {
-        status: "confirmed",
-        requesterBookingStatus: "confirmed",
-        updatedAt: now,
-        confirmedAt: now,
-        paymentId: paymentId ?? null,
-        conversationId: pairConversationId,
-      });
-      tx.update(
-        db.collection("crossPathsInvitations").doc(pairHold.invitationId),
-        {updatedAt: now, conversationId: pairConversationId}
-      );
-      setActivityNotificationInTransaction(tx, db, {
-        id: activityNotificationId(
-          "crossPathsInvitationAccepted",
-          pairHold.invitationId
-        ),
-        uid: pairHold.attendeeUid,
-        type: "crossPathsInvitationAccepted",
-        title: "Your event plan is ready",
-        body: "Both spots are confirmed. Open your Cross Paths event plan.",
-        createdAt: now,
-        eventId,
-        matchId: pairConversationId,
-        invitationId: pairHold.invitationId,
-        actorUid: pairHold.requesterUid,
-      });
-    }
+    pairPlan?.confirm({
+      now: admin.firestore.Timestamp.now(),
+      paymentId: paymentId ?? null,
+      planExpiresAt: admin.firestore.Timestamp.fromMillis(
+        configuredEvent.endTime.toMillis() + 24 * 60 * 60 * 1000
+      ),
+    });
   });
 }
 

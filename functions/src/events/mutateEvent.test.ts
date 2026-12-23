@@ -10,6 +10,7 @@ import {
   deleteEventHandler,
   updateEventHandler,
 } from "./mutateEvent";
+import {eventMutationSteps} from "./wiring/mutateEvent";
 import {deriveEventSeatPolicy} from "../domain/events/eventSeatPolicy";
 import type {FcmParams} from "../shared/notifications";
 import {EVENT_PLAN_CHANGES, eventPlanChangeSourceId} from
@@ -241,6 +242,7 @@ function harness(initialDocs: Record<string, FakeData | undefined>) {
     notifications,
     deletedStoragePaths,
     deps: {
+      ...eventMutationSteps,
       firestore: () =>
         firestore as unknown as FirebaseFirestore.Firestore,
       timestampFromMillis: (millis: number) =>

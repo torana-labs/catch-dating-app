@@ -19,6 +19,7 @@ import {publishedEventSetup, withStoredEventPolicy} from
 import type {HostMembershipContext} from
   "../hostMemberships/entitlementReader";
 import type {PlanBenefit} from "../hostMemberships/entitlement";
+import {stripeCheckoutDeps} from "./wiring/stripeCheckoutSession";
 
 test("createStripeCheckoutSessionHandler creates trusted destination checkout",
   async () => {
@@ -40,6 +41,7 @@ test("createStripeCheckoutSessionHandler creates trusted destination checkout",
         auth: {uid: "runner-1"},
       }),
       {
+        ...stripeCheckoutDeps,
         firestore: () =>
           firestore as unknown as FirebaseFirestore.Firestore,
         stripe: () => stripeClient({
@@ -121,6 +123,7 @@ test("private or incomplete events never start Stripe checkout", async () => {
     await assert.rejects(createStripeCheckoutSessionHandler(
       buildRequest({data: {eventId: "event-1"}, auth: {uid: "runner-1"}}),
       {
+        ...stripeCheckoutDeps,
         firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
         stripe: () => stripeClient({
           createCheckoutSession: async () => {
@@ -159,6 +162,7 @@ test("createStripeCheckoutSessionHandler rejects hosts without Stripe payouts",
           auth: {uid: "runner-1"},
         }),
         {
+          ...stripeCheckoutDeps,
           firestore: () =>
             firestore as unknown as FirebaseFirestore.Firestore,
           stripe: () => stripeClient({
@@ -195,6 +199,7 @@ test("createStripeCheckoutSessionHandler routes INR back to Razorpay",
           auth: {uid: "runner-1"},
         }),
         {
+          ...stripeCheckoutDeps,
           firestore: () =>
             firestore as unknown as FirebaseFirestore.Firestore,
           stripe: () => stripeClient({}),
@@ -248,6 +253,7 @@ test("host-membership gates apply to Stripe checkout", async () => {
     const run = createStripeCheckoutSessionHandler(
       buildRequest({data: {eventId: "event-1"}, auth: {uid: "runner-1"}}),
       {
+        ...stripeCheckoutDeps,
         firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
         stripe: () => stripeClient({
           createCheckoutSession: async (input) => {

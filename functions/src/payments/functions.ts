@@ -24,7 +24,7 @@ export {reconcileOrganizerEventOfferPayments} from
 export {onCancelledEventOfferPayments} from
   "./offerPayments/offerPaymentCancellationTrigger";
 export {createStripeCheckoutSession} from
-  "./createStripeCheckoutSession";
+  "./wiring/stripeCheckoutSession";
 export {
   createStripeHostOnboardingLink,
   refreshStripeHostPaymentAccount,

@@ -1,5 +1,6 @@
 import {onRequest} from "firebase-functions/v2/https";
 import {releaseCrossPathsPairHold} from "../../crossPaths/pairHolds";
+import {preparePairPlan} from "../../domain/connections/pairPlanBooking";
 import {stripeSecretKey, stripeWebhookSecret} from "../stripe";
 import {handleStripeLedgerEvent} from "../stripe/stripeLedgerWebhook";
 import {
@@ -11,6 +12,7 @@ import {
 export const stripeWebhookDeps: StripeWebhookDeps = {
   ...stripeWebhookBookingDeps,
   ledgerEvent: handleStripeLedgerEvent,
+  preparePairPlan,
   releasePairHold: releaseCrossPathsPairHold,
 };
 

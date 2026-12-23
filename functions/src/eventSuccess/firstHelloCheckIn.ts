@@ -40,7 +40,8 @@ import {
 } from "./eventSuccessRoster";
 import {eventRuntimeParticipantId} from "./eventRuntime";
 import {
-  eventVenueSessionRedemptionDocument,
+  consumeVenueSessionRedemption,
+  createVenueSessionRedemption,
   eventVenueSessionRedemptionId,
   rejectVenueSessionReplay,
   requireEventVenueSessionDocument,
@@ -241,13 +242,13 @@ export async function startEventSuccessFirstHelloMissionHandler(
     }
     rejectVenueSessionReplay(redemptionSnap);
     requireEventVenueSessionDocument(sessionSnap, claims, nowMillis);
-    tx.create(redemptionRef, eventVenueSessionRedemptionDocument({
+    createVenueSessionRedemption(db, tx, redemptionRef.id, {
       claims,
       uid: observerUid,
       purpose: "firstHello",
       now,
       retentionBaseMillis: nowMillis,
-    }));
+    });
     tx.set(missionRef, mission);
   });
 
@@ -441,7 +442,8 @@ export async function completeEventSuccessFirstHelloMissionHandler(
       completedAt: now,
       updatedAt: now,
     });
-    tx.update(redemptionRef, {consumedAt: now});
+    consumeVenueSessionRedemption(db, tx, mission.venueSessionRedemptionId,
+      now);
     wasMarkedAttended = true;
   });
 

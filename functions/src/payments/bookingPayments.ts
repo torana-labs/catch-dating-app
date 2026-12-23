@@ -98,3 +98,14 @@ export async function readBookingPayment(
   const data = isBookingPaymentData(raw) ? raw : undefined;
   return {ref, id: paymentId, exists: data !== undefined, data: () => data};
 }
+
+/** Whether any booking payment names the event, read in the transaction. */
+export async function eventHasBookingPayments(
+  db: FirebaseFirestore.Firestore,
+  tx: Pick<FirebaseFirestore.Transaction, "get">,
+  eventId: string
+): Promise<boolean> {
+  const snap = await tx.get(bookingPayments(db)
+    .where("eventId", "==", eventId).limit(1));
+  return !snap.empty;
+}

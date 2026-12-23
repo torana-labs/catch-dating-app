@@ -294,6 +294,28 @@ export function eventVenueSessionRedemptionDocument(params: {
   };
 }
 
+/** Records one redemption in the caller's transaction. */
+export function createVenueSessionRedemption(
+  db: FirebaseFirestore.Firestore,
+  tx: FirebaseFirestore.Transaction,
+  redemptionId: string,
+  redemption: Parameters<typeof eventVenueSessionRedemptionDocument>[0]
+): void {
+  tx.create(db.collection("eventVenueSessionRedemptions").doc(redemptionId),
+    eventVenueSessionRedemptionDocument(redemption));
+}
+
+/** Marks a First Hello redemption used once its mission completes. */
+export function consumeVenueSessionRedemption(
+  db: FirebaseFirestore.Firestore,
+  tx: FirebaseFirestore.Transaction,
+  redemptionId: string,
+  now: FirebaseFirestore.Timestamp | FirebaseFirestore.FieldValue
+): void {
+  tx.update(db.collection("eventVenueSessionRedemptions").doc(redemptionId),
+    {consumedAt: now});
+}
+
 /** Rejects a second use by the same authenticated attendee. */
 export function rejectVenueSessionReplay(
   snapshot: FirebaseFirestore.DocumentSnapshot

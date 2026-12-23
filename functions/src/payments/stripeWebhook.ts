@@ -3,6 +3,7 @@ import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import type {Request} from "firebase-functions/v2/https";
 import type {Response} from "express";
+import type {PreparePairPlan} from "../domain/bookings/pairPlan";
 import {signUpUserForEvent} from "../events/signUpUserForEvent";
 import {eventParticipationId} from "../shared/relationshipDocuments";
 import {hasHostApprovedJoinRequest} from "../events/eventPolicy";
@@ -36,6 +37,8 @@ export interface StripeWebhookDeps {
     eventType: string;
     object: unknown;
   }) => Promise<boolean>;
+  /** Confirms the pair's plan with the booking it paid for. Connections. */
+  preparePairPlan: PreparePairPlan;
   /** Releases the pair hold a rejected booking paid for. Connections. */
   releasePairHold: (input: {
     db: FirebaseFirestore.Firestore;
@@ -46,7 +49,8 @@ export interface StripeWebhookDeps {
 
 /** Everything bookings and payments own. */
 export const stripeWebhookBookingDeps:
-Omit<StripeWebhookDeps, "ledgerEvent" | "releasePairHold"> = {
+Omit<StripeWebhookDeps,
+  "ledgerEvent" | "preparePairPlan" | "releasePairHold"> = {
   firestore: () => admin.firestore(),
   stripe: createStripeClient,
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
@@ -176,7 +180,8 @@ async function fulfillStripeCheckoutSession({
       hasValidInvite: metadata.inviteVerified === "true",
       ...(hasHostApproval ? {hasHostApproval} : {}),
       ...(inviteAttribution ? {inviteAttribution} : {}),
-      ...(crossPathsPairHoldId ? {crossPathsPairHoldId} : {}),
+      ...(crossPathsPairHoldId ? {crossPathsPairHoldId,
+        preparePairPlan: deps.preparePairPlan} : {}),
     });
   } catch (signUpError) {
     const outcome = await stageRejectedNativeBooking({db,

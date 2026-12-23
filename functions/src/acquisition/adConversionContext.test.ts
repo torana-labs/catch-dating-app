@@ -3,10 +3,10 @@ import test from "node:test";
 import type {CallableRequest} from "firebase-functions/v2/https";
 import {
   AD_CONVERSION_CONTEXT_TTL_MILLIS,
-  adClientIdentity,
   adConversionContextRecord,
   recordPublicCheckoutAdContext,
 } from "./adConversionContext";
+import {adClientIdentity} from "../platform/adClientIdentity";
 
 const headers = (values: Record<string, string>, ip?: string) => ({
   rawRequest: {

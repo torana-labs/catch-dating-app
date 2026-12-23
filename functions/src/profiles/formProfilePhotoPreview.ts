@@ -13,7 +13,7 @@ import type {OrganizerFormAssetDocument as Asset,
   "../shared/generated/firestoreAdminTypes";
 import {requireVerifiedParticipant} from "./claimFormProfile";
 import {readParticipantFormProfileProposal} from
-  "../organizers/organizerFormProfileProposals";
+  "../domain/profiles/formProfileProposals";
 import {assertClaimPhotoAsset, normalizeFormPhotoPreview,
   readFormPhotoBytes} from
   "./formProfilePhoto";

@@ -10,8 +10,7 @@ import {formMessagingOffer, formMessagingChoices,
   "./organizerFormMessagingConsent";
 import {createHash, randomBytes} from "crypto";
 import {organizerFormEmbedAssets} from "./organizerFormEmbed";
-import {prepareFormProfileProposal, readParticipantFormProfileProposal} from
-  "./organizerFormProfileProposals";
+import {prepareFormProfileProposal} from "./organizerFormProfileProposals";
 import {requireFreeFormSubmission} from "./organizerFormCapabilities";
 import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError, onCall} from
@@ -118,6 +117,8 @@ import {canonicalCityMarketId, publicFormCityOptions,
   organizerFormAnswerSuggestions} from
   "./organizerFormPublicFields";
 import {BRAND} from "../shared/generated/brand";
+import {readParticipantFormProfileProposal} from
+  "../domain/profiles/formProfileProposals";
 
 type FormDefinition = OrganizerFormVersionDocument["definition"];
 type PublicFormProjection = GetPublicOrganizerFormCallableResponse;

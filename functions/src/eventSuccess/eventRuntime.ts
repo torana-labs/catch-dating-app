@@ -85,7 +85,7 @@ import {requireRuntimeVenueEvent,
   type RuntimeVenueEventDocument} from "../events/configuredEvent";
 import {
   assertEventCheckInWindow,
-  eventVenueSessionRedemptionDocument,
+  createVenueSessionRedemption,
   eventVenueSessionRedemptionId,
   eventVenueSessionSigningKey,
   rejectVenueSessionReplay,
@@ -690,13 +690,13 @@ export async function checkInEventRuntimeHandler(
     }
     assertEventCheckInWindow(event, now.toMillis());
     requireEventVenueSessionDocument(sessionSnap, claims, now.toMillis());
-    tx.create(redemptionRef, eventVenueSessionRedemptionDocument({
+    createVenueSessionRedemption(db, tx, redemptionRef.id, {
       claims,
       uid,
       purpose: "attendance",
       now,
       retentionBaseMillis: now.toMillis(),
-    }));
+    });
     checkInRuntimeGuest({tx, eventRef, attendeeRef, attendee,
       checkedInBy: uid, now, touchEvent: true});
     return {status: "checkedIn", alreadyCheckedIn: false};
