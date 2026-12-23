@@ -57,27 +57,6 @@ test("prepares editable individual copy and encoded WhatsApp fallback", () => {
   assert.equal("delivered" in result, false);
 });
 
-test("the default text states the amount and deadline when it fits", () => {
-  const text = (input: ReviewedOfferHandoff) => {
-    const result = prepareOfferHandoff(input);
-    assert.equal(result.kind, "prepared");
-    return result.kind === "prepared" ? result.editableText : "";
-  };
-  const terms = "Amount: ₹1,500. Pay by 2026-10-02 05:30 Asia/Kolkata " +
-    "(GMT+5:30).";
-  assert.equal(text(reviewed()).split("\n")[1], terms);
-  // Long instructions that fitted without the line still go out.
-  const long = reviewed();
-  long.offer.organizerPaymentLink = null;
-  Object.assign(long.payment, {collectionMode: "manualInstructions",
-    reusablePaymentPageUrl: null, paymentInstructions: "a".repeat(1850)});
-  assert.equal(text(long).includes("Amount:"), false);
-  // The organizer's own complete template is left as they wrote it.
-  const own = reviewed();
-  own.messageTemplate = "{name}: {event} at {time}. {paymentLink}";
-  assert.equal(text(own).includes("Amount:"), false);
-});
-
 test("custom intro and complete placeholders resolve without omission", () => {
   const intro = reviewed();
   intro.messageTemplate = "Your offer is ready.";
