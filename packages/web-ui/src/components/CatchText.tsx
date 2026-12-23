@@ -1,6 +1,6 @@
 "use client";
 
-import type {CSSProperties, HTMLAttributes} from "react";
+import type {CSSProperties, HTMLAttributes, ReactNode} from "react";
 import {catchTextRoleFor, type CatchTextTone, type CatchTextVariant} from "./catchCoreVocabulary";
 import {useCatch} from "./catchRootContext";
 import styles from "./CatchText.module.css";
@@ -30,6 +30,12 @@ export interface CatchTextProps extends HTMLAttributes<HTMLElement> {
   maxLines?: number;
   /** Tabular figures, for scores, prices and times that change. */
   numeric?: boolean;
+  /**
+   * An icon that says something about the text, such as a verified seal. It
+   * stays on the line of the last word however the text wraps, so it needs
+   * plain text children.
+   */
+  trailing?: ReactNode;
   htmlFor?: string;
 }
 
@@ -52,6 +58,23 @@ function textStyle(style: CSSProperties | undefined, clamp: number | undefined, 
   };
 }
 
+/** The text with its last word and [trailing] on one line. */
+function withTrailing(children: ReactNode, trailing: ReactNode): ReactNode {
+  if (!trailing) return children;
+  const text = typeof children === "string" ? children.trim() : "";
+  const lastWordAt = text.lastIndexOf(" ") + 1;
+  return (
+    <>
+      {text.slice(0, lastWordAt)}
+      <span className={styles.lastWord}>
+        {text ? text.slice(lastWordAt) : children}
+        {"\u00a0"}
+        <span className={styles.trailing}>{trailing}</span>
+      </span>
+    </>
+  );
+}
+
 /**
  * catch.text: every piece of text, in a role. The role carries size, line
  * height, weight, tracking and family; the responsive roles resolve through
@@ -65,6 +88,7 @@ export function CatchText({
   align,
   maxLines,
   numeric,
+  trailing,
   className,
   style,
   children,
@@ -85,7 +109,7 @@ export function CatchText({
       data-variant={role}
       style={textStyle(style, clamp, role === "display-giant" && typeof children === "string" ? children.length : undefined)}
     >
-      {children}
+      {withTrailing(children, trailing)}
     </Element>
   );
 }

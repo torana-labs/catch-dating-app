@@ -7,6 +7,7 @@ import {
   type ListAgentConnectionsCallableResponse,
 } from "../../firebase";
 import {agentName, withoutAgent, type ConnectedAgent, type ConnectedOrganizer} from "./agentsModel";
+import {useAgentAccessController, type AgentAccessController} from "./useAgentAccessController";
 import {useAgentActivityController, type AgentActivityController} from "./useAgentActivityController";
 import {useAgentApprovalsController, type AgentApprovalsController} from "./useAgentApprovalsController";
 
@@ -15,6 +16,7 @@ export type ConnectedAgentsPhase = "loading" | "signedOut" | "noOrganizers" | "f
 export interface ConnectedAgentsController {
   approvals: AgentApprovalsController;
   activity: AgentActivityController;
+  access: AgentAccessController;
   phase: ConnectedAgentsPhase;
   organizers: readonly ConnectedOrganizer[];
   organizer: ConnectedOrganizer | null;
@@ -57,6 +59,7 @@ export function useConnectedAgentsController(): ConnectedAgentsController {
 
   const approvals = useAgentApprovalsController(uid);
   const activity = useAgentActivityController(uid, organizer?.organizerId ?? null);
+  const access = useAgentAccessController({all: list.data?.scopes ?? [], listKey: queryKey, organizer, uid});
 
   const ending = useMutation({retry: false, gcTime: 0,
     mutationFn: ({organizerId, agent}: {organizerId: string; agent: ConnectedAgent}) =>
@@ -84,7 +87,7 @@ export function useConnectedAgentsController(): ConnectedAgentsController {
         !list.data ? "failed" :
           organizer ? "ready" : "noOrganizers";
   return {
-    phase, organizers, organizer, confirming, result, copied, approvals, activity,
+    phase, organizers, organizer, confirming, result, copied, approvals, activity, access,
     selectOrganizer: (organizerId) => {
       setChosen(organizerId);
       setResult(null);

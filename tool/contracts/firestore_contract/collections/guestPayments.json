@@ -21,6 +21,8 @@
     "createStripeCheckoutSession",
     "manageOrganizerRefunds",
     "manageHostMembershipCheckout",
+    "recordEventDoorPayment",
+    "recordProgramDoorPayment",
     "reconcileHostMembershipPrepaidPayments",
     "onHostRosterInsightBookingPaymentChanged"
   ],

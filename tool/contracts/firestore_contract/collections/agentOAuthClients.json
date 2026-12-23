@@ -13,7 +13,10 @@
     "agentDoor",
     "getAgentConnection",
     "decideAgentConnection",
-    "listAgentConnections"
+    "listAgentConnections",
+    "adminListAgentApps",
+    "listAgentApprovals",
+    "decideAgentApproval"
   ],
   "newCollectionRationale": {
     "whyNotAnExistingCollection": "Agents register themselves (RFC 7591) before any team member approves them, and an unused registration expires. organizers and accessGrants hold authority over organizers; a registration holds none, so it must not live beside them.",
@@ -25,7 +28,11 @@
       "functions/src/commands/agentDoor/door.ts",
       "functions/src/commands/agentDoor/mcp.ts",
       "functions/src/platform/agentAccess/oauth.ts",
-      "functions/src/commands/agentDoor/connections.ts"
+      "functions/src/commands/agentDoor/connections.ts",
+      "adminListAgentApps",
+      "listAgentApprovals",
+      "decideAgentApproval",
+      "functions/src/commands/agentDoor/staffApps.ts"
     ]
   }
 }

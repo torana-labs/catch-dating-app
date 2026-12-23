@@ -355,11 +355,12 @@ void main() {
         PaymentNextAction.tryParse(value, hasCheckout: hasCheckout);
 
     test('Razorpay needs a checkout block; hosted pages need none', () {
+      final razorpay = {'type': 'sdkCheckout', 'provider': 'razorpay'};
       expect(
-        parse({'type': 'razorpayCheckout'}, hasCheckout: true),
-        isA<RazorpayCheckoutAction>(),
+        parse(razorpay, hasCheckout: true),
+        const SdkCheckoutAction(SdkCheckoutAction.razorpay),
       );
-      expect(parse({'type': 'razorpayCheckout'}), isNull);
+      expect(parse(razorpay), isNull);
       final khalti = {'type': 'redirect', 'url': _khaltiPage};
       expect(parse(khalti), isA<RedirectPaymentAction>());
       expect(parse(khalti, hasCheckout: true), isNull);

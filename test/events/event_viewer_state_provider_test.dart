@@ -85,7 +85,7 @@ void main() {
     );
     await tester.pump();
     expect(find.text('Retry booking availability'), findsOneWidget);
-    expect(find.text('Join event — 20 spots left'), findsNothing);
+    expect(find.text('Join event'), findsNothing);
   });
 
   testWidgets('an old profile cannot consume another account viewer state', (
@@ -111,7 +111,7 @@ void main() {
       ],
     );
     await tester.pump();
-    expect(find.text('Join event — 20 spots left'), findsNothing);
+    expect(find.text('Join event'), findsNothing);
     expect(
       tester.widget<CatchButton>(find.byType(CatchButton)).onPressed,
       isNull,

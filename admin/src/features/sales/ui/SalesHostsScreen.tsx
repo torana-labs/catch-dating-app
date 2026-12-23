@@ -229,7 +229,7 @@ function EditHostSheet({model, host, onClose}: {model: SalesHostsModel; host: Sa
   const [revision] = useState(account.revision);
   const [researchStatus, setResearchStatus] = useState(account.researchStatus);
   const [owner, setOwner] = useState(account.assignedOwnerUid ?? null);
-  const [summary, setSummary] = useState(account.summary ?? "");
+  const [summary, setSummary] = useState(account.summary || (host.imported?.summary ?? ""));
   const [nextAction, setNextAction] = useState(account.nextAction ?? "");
   const submit = async () => {
     if (await model.saveHost(revision, {researchStatus, assignedOwnerUid: owner, summary, nextAction})) onClose();
@@ -243,7 +243,8 @@ function EditHostSheet({model, host, onClose}: {model: SalesHostsModel; host: Sa
           onChanged={(value) => setResearchStatus((value ?? researchStatus) as SalesResearchStatus)} /> : null}
         {model.canEditResearch && model.uid && owner !== model.uid ?
           <CatchButton label="Assign to me" variant="secondary" size="sm" onPressed={() => setOwner(model.uid)} /> : null}
-        <CatchField recipe="input" title="Summary" maxLines={4} value={summary} onChanged={setSummary} />
+        <CatchField recipe="input" title="Summary" maxLines={4} value={summary} onChanged={setSummary}
+          helperText={!account.summary && host.imported?.summary ? "From the import. Save to keep it." : undefined} />
         <CatchField recipe="input" title="Next action" value={nextAction} onChanged={setNextAction} />
       </CatchGap>
     </CatchSheet>
@@ -584,7 +585,8 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
           {label: "City", value: host.organizerSummary.city ?? "Not set"},
           {label: `On ${brand.name}`, value: lifecycleText(host.organizerSummary.lifecycle, host.organizerSummary) +
             (host.organizerSummary.lifecycle?.since ? `, ${date(host.organizerSummary.lifecycle.since)}` : "")},
-          ...(host.account.summary ? [{label: "Summary", value: host.account.summary, wide: true}] : []),
+          ...(host.account.summary ? [{label: "Summary", value: host.account.summary, wide: true}] :
+            host.imported?.summary ? [{label: "Summary from the import", value: host.imported.summary, wide: true}] : []),
         ]} />
         <HostResearch model={model} />
         {model.canEditResearch ? <SalesHostDetailsWorkspace host={host} model={model} /> : null}

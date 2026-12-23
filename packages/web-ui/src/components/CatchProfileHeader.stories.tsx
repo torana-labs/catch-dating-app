@@ -49,6 +49,8 @@ const generated: CatchProfileHeaderProps = {
   tag: "Built from public pages · not claimed yet",
 };
 
+const heroStats = [{label: "from 120 reviews", value: "4.8"}, {label: "followers", value: "2,140"}, {label: "events hosted", value: "12"}];
+
 const inRail = (props: CatchProfileHeaderProps) => (
   <CatchSplit end={null} ratio="wideRail" start={<CatchProfileHeader {...props} />} />
 );
@@ -65,13 +67,21 @@ export const Generated: Story = {
   render: () => <StoryPage><CatchBand aria-label="Generated" pb="compact" pt="compact">{inRail(generated)}</CatchBand></StoryPage>,
 };
 
-/** The organiser page's hero: the cover across the content width, the copy on the left and the actions at its foot on the right. */
+/**
+ * The organizer page's hero: the cover across the content width, then what
+ * they are and where, the name with its seal, one line of numbers, and the
+ * actions across from it. Without a photo the heading sits in the color.
+ */
 export const Hero: Story = {
   parameters: {catchComponent: {id: "shared_profile_header", routeIds: storyRoutes, states: ["hero", "claimed", "cover-photo", "verified-seal", "actions"]}},
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Hero" pb="compact" pt="compact"><CatchProfileHeader {...claimed} layout="hero" /></CatchBand>
-      <CatchBand aria-label="Hero, generated" pb="compact" pt="compact"><CatchProfileHeader {...generated} layout="hero" nameElement="h2" /></CatchBand>
+      <CatchBand aria-label="Hero" pb="compact" pt="compact">
+        <CatchProfileHeader {...claimed} kicker="Run club · Bandra West, Mumbai" layout="hero" meta={undefined} stats={heroStats} verifiedLabel="Verified organizer" />
+      </CatchBand>
+      <CatchBand aria-label="Hero, no photo" pb="compact" pt="compact">
+        <CatchProfileHeader {...generated} kicker="Run club · Colaba, Mumbai" layout="hero" meta={undefined} nameElement="h2" stats={heroStats.slice(1, 2)} />
+      </CatchBand>
     </StoryPage>
   ),
 };

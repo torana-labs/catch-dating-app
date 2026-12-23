@@ -10,6 +10,7 @@ import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_scaled_preferred_size.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A segmented control's height: md 40, sm 32.
@@ -77,6 +78,7 @@ class CatchPageTabBar<T> extends StatelessWidget
        size = CatchPageTabBarSize.md,
        fill = true,
        label = null,
+       position = null,
        _segmentedPill = false;
 
   /// The system Segmented control.
@@ -88,7 +90,12 @@ class CatchPageTabBar<T> extends StatelessWidget
     this.size = CatchPageTabBarSize.md,
     this.fill = true,
     this.label,
+    this.position,
   }) : assert(options.length > 0),
+       assert(
+         position == null || fill,
+         'Only the sliding pill has a position.',
+       ),
        controller = null,
        groupKey = null,
        selectionPosition = null,
@@ -121,6 +128,7 @@ class CatchPageTabBar<T> extends StatelessWidget
        size = CatchPageTabBarSize.md,
        fill = true,
        label = null,
+       position = null,
        _segmentedPill = false;
 
   final T? _selected;
@@ -149,6 +157,12 @@ class CatchPageTabBar<T> extends StatelessWidget
 
   /// Segmented only: the group's screen-reader label, such as "Show guests".
   final String? label;
+
+  /// Segmented with [fill] only: where the pill is between the items, for a
+  /// body the finger moves. 0.5 is halfway from the first item to the second.
+  /// The pill follows it as it changes, and each label takes its ink from
+  /// the part of it the pill covers. [selected] stays the committed value.
+  final ValueListenable<double>? position;
   final bool _segmentedPill;
 
   @override
@@ -173,6 +187,7 @@ class CatchPageTabBar<T> extends StatelessWidget
         size: size,
         fill: fill,
         label: label,
+        position: position,
       );
     }
     final t = CatchTokens.of(context);
@@ -238,6 +253,7 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
     required this.size,
     required this.fill,
     required this.label,
+    required this.position,
   });
 
   final T selected;
@@ -246,9 +262,13 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
   final CatchPageTabBarSize size;
   final bool fill;
   final String? label;
+  final ValueListenable<double>? position;
 
   /// The track's inset around the pill.
   static const double _inset = CatchSpacing.micro3;
+
+  /// How near an item a followed position counts as resting on it.
+  static const double _settled = 0.001;
 
   @override
   Widget build(BuildContext context) {
@@ -257,15 +277,21 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
     final index = options
         .indexWhere((option) => option.value == selected)
         .clamp(0, options.length - 1);
-    final duration = MediaQuery.maybeOf(context)?.disableAnimations ?? false
+    final position = this.position;
+    // A pill that follows a position moves with it and adds nothing.
+    final duration =
+        position != null ||
+            (MediaQuery.maybeOf(context)?.disableAnimations ?? false)
         ? Duration.zero
         : GeneratedCatchDurationTokens.standard;
     final radius = BorderRadius.circular(CatchRadius.pill);
-    Widget item(int at, double? width, {bool fit = false}) {
+    // [inked] is the item the pill is on, which a drag moves before the
+    // selection.
+    Widget item(int at, double? width, {required int inked, bool fit = false}) {
       final option = options[at];
       final on = at == index;
       final count = option.count;
-      final color = on ? t.onPrimary : t.ink;
+      final color = at == inked ? t.onPrimary : t.ink;
       final body = Padding(
         padding: const EdgeInsets.symmetric(horizontal: CatchSpacing.s3),
         child: Row(
@@ -332,7 +358,10 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [for (var at = 0; at < options.length; at++) item(at, null)],
+        children: [
+          for (var at = 0; at < options.length; at++)
+            item(at, null, inked: index),
+        ],
       ),
     );
     final track = !fill
@@ -355,34 +384,82 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
                 for (final w in natural)
                   fit ? constraints.maxWidth / options.length : w + share,
               ];
-              final start = widths
-                  .take(index)
-                  .fold<double>(0, (sum, w) => sum + w);
-              return Stack(
-                children: [
-                  AnimatedPositioned(
-                    duration: duration,
-                    curve: GeneratedCatchEasingTokens.standard,
-                    left: start,
-                    top: 0,
-                    bottom: 0,
-                    width: widths[index],
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: t.primary,
-                        borderRadius: radius,
+              Widget pillAt(double at) {
+                final from = at.floor().clamp(0, options.length - 1);
+                final to = at.ceil().clamp(0, options.length - 1);
+                final between = at - from;
+                double startOf(int item) =>
+                    widths.take(item).fold<double>(0, (sum, w) => sum + w);
+                final pillStart =
+                    startOf(from) + (startOf(to) - startOf(from)) * between;
+                final pillWidth =
+                    widths[from] + (widths[to] - widths[from]) * between;
+                final labels = Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < options.length; i++)
+                      item(i, widths[i], inked: at.round(), fit: fit),
+                  ],
+                );
+                return Stack(
+                  children: [
+                    AnimatedPositionedDirectional(
+                      duration: duration,
+                      curve: GeneratedCatchEasingTokens.standard,
+                      start: pillStart,
+                      top: 0,
+                      bottom: 0,
+                      width: pillWidth,
+                      child: DecoratedBox(
+                        key: const ValueKey<String>('catch_segmented.pill'),
+                        decoration: BoxDecoration(
+                          color: t.primary,
+                          borderRadius: radius,
+                        ),
                       ),
                     ),
-                  ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var at = 0; at < options.length; at++)
-                        item(at, widths[at], fit: fit),
-                    ],
-                  ),
-                ],
-              );
+                    // Between two items each label takes its ink from the
+                    // part of it the pill covers, so neither is ever light
+                    // on the track or dark on the pill. At rest the labels
+                    // draw as they always have.
+                    if (between < _settled || between > 1 - _settled)
+                      labels
+                    else
+                      ShaderMask(
+                        blendMode: BlendMode.srcIn,
+                        shaderCallback: (bounds) {
+                          final leading = switch (Directionality.of(context)) {
+                            TextDirection.ltr => pillStart,
+                            TextDirection.rtl =>
+                              bounds.width - pillStart - pillWidth,
+                          };
+                          final from = (leading / bounds.width).clamp(0.0, 1.0);
+                          final to = ((leading + pillWidth) / bounds.width)
+                              .clamp(0.0, 1.0);
+                          return LinearGradient(
+                            colors: [
+                              t.ink,
+                              t.ink,
+                              t.onPrimary,
+                              t.onPrimary,
+                              t.ink,
+                              t.ink,
+                            ],
+                            stops: [0, from, from, to, to, 1],
+                          ).createShader(bounds);
+                        },
+                        child: labels,
+                      ),
+                  ],
+                );
+              }
+
+              return position == null
+                  ? pillAt(index.toDouble())
+                  : ValueListenableBuilder<double>(
+                      valueListenable: position,
+                      builder: (context, at, _) => pillAt(at),
+                    );
             },
           );
     return Semantics(

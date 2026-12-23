@@ -90,7 +90,7 @@ const upcoming: OrganizerPageEvent[] = [
 const past: OrganizerPageEvent[] = [
   catchEvent("lantern-night-oct", "Lantern Night", "2026-10-17T17:30:00", "Worli Sea Face", {checkedIn: 212, photo, past: true}),
   catchEvent("lantern-sun-oct-25", "Sunday Social Run", "2026-10-25T06:30:00", "Lantern Lane jetty", {checkedIn: 51, past: true}),
-  catchEvent("lantern-night-5k", "Night 5K", "2026-09-20T20:00:00", "Worli Sea Face", {checkedIn: 64, photo, past: true}),
+  catchEvent("lantern-night-5k", "Night 5K", "2026-09-20T20:00:00", "Worli Sea Face", {checkedIn: 64, photo: "/assets/marketing/home-dinner.jpg", past: true}),
   ...["2024-01-07", "2024-02-04", "2024-03-03", "2024-04-07", "2024-05-05", "2024-06-02", "2024-07-07", "2024-08-04", "2024-09-01"]
     .map((date, index) => catchEvent(`lantern-sun-${date}`, "Sunday Social Run", `${date}T06:30:00`, "Lantern Lane jetty",
       {checkedIn: 30 + index * 3, past: true})),
@@ -146,7 +146,7 @@ export const claimedOrganizerPage: OrganizerPageRecord = {
 
 const hostPhotos = [
   "/assets/marketing/home-dinner.jpg", "/assets/events/social-run-music-hero-960.jpg", "/assets/events/dinner-invitation-preview.png",
-  "/assets/marketing/catch-hero-event-1680.jpg", "/assets/marketing/home-dinner.jpg",
+  "/assets/marketing/catch-hero-event-1680.jpg",
 ];
 
 /** The claimed page once its host has uploaded a logo and photos. */
@@ -154,6 +154,15 @@ export const hostPhotosOrganizerPage: OrganizerPageRecord = {
   ...claimedOrganizerPage,
   identity: {...identity, logo: {...identity.logo, imageUrl: "/assets/icons/icon-512.png"},
     photos: hostPhotos.map((url) => ({url, thumbnailUrl: null}))},
+};
+
+/** A claimed page with no photo or logo of its own yet: the heading sits in the format's color. */
+export const plainOrganizerPage: OrganizerPageRecord = {
+  ...claimedOrganizerPage,
+  upcomingEvents: claimedOrganizerPage.upcomingEvents.map((item) => item.source === "catch" ?
+    {...item, event: {...item.event, photoUrl: undefined}} : item),
+  pastMoments: claimedOrganizerPage.pastMoments.map((item) => item.source === "catch" ?
+    {...item, event: {...item.event, photoUrl: undefined}} : item),
 };
 
 /** The page Catch built from public Luma and Instagram pages, before the club claims it. */

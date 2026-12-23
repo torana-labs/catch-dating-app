@@ -442,32 +442,6 @@
       "notes": "Event-scoped phone verification and registration form. It creates or links only an operational attendee row, privately seeds name and verified phone for optional later onboarding, never requires or synthesizes a Consumer profile, and collects independent unchecked organizer WhatsApp/SMS permissions without granting Catch advertising permission."
     },
     {
-      "id": "event_page_header",
-      "kind": "section",
-      "routeIds": [
-        "event_detail_canonical"
-      ],
-      "owner": "features/events/sections",
-      "source": "website/src/features/events/sections/EventPageSections.tsx",
-      "exportName": "EventPageHeader",
-      "css": [
-        "packages/web-ui/src/components/CatchStack.module.css",
-        "packages/web-ui/src/components/CatchText.module.css",
-        "packages/web-ui/src/components/CatchIcon.module.css",
-        "packages/web-ui/src/components/CatchButton.module.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/EventPage.stories.tsx",
-        "exportName": "AllFields",
-        "states": [
-          "organiser-link",
-          "share"
-        ]
-      },
-      "notes": "The organiser's monogram and name linking back to their page, and the share action. Library parts only."
-    },
-    {
       "id": "event_page_sections",
       "kind": "section",
       "routeIds": [
@@ -477,16 +451,17 @@
       "source": "website/src/features/events/sections/EventPageSections.tsx",
       "exportName": "EventPageMain",
       "css": [
-        "packages/web-ui/src/components/CatchMetricTile.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
         "packages/web-ui/src/components/CatchSurface.module.css",
         "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
         "packages/web-ui/src/components/CatchIndexRow.module.css",
-        "packages/web-ui/src/components/CatchEventCard.module.css",
-        "packages/web-ui/src/components/CatchRail.module.css",
-        "packages/web-ui/src/components/CatchOrganizerCard.module.css",
-        "packages/web-ui/src/components/CatchRating.module.css",
-        "packages/web-ui/src/components/CatchMarker.module.css",
+        "packages/web-ui/src/components/CatchAvatar.module.css",
+        "packages/web-ui/src/components/CatchBadge.module.css",
+        "packages/web-ui/src/components/CatchBanner.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
         "packages/web-ui/src/components/CatchHeroImage.module.css",
+        "packages/web-ui/src/components/CatchMarker.module.css",
         "packages/web-ui/src/components/MapPreview.module.css"
       ],
       "storybook": {
@@ -497,12 +472,12 @@
           "catch-native",
           "external-source",
           "optional-fields",
-          "photo-or-poster",
+          "photo-or-format-color",
           "event-reviews",
           "more-events"
         ]
       },
-      "notes": "Every event section from the eventPublicPage read model, each present only when the event has it; the story toggles all ten optional fields as the WebEventV2 board does. Hosted moments carry no dating wording, and reviews are labelled as the organiser's. Library parts only."
+      "notes": "The event page in the order contracts/catalogs/public_page_layout.json sets for the website and the app: each fact once, each section only when the event has it, and an event that is over or cancelled leading with what comes next. The story toggles all ten optional fields. Library parts only."
     },
     {
       "id": "event_booking",
@@ -600,11 +575,39 @@
         "exportName": "BookingCard",
         "states": [
           "catch-native",
-          "external-source",
-          "closed"
+          "external-source"
         ]
       },
-      "notes": "The price, the time and where to book: the booking steps for a Catch event, the source link and its note for an imported one, and a closed note after the event."
+      "notes": "The price, the places left and where to book: the booking steps for an event sold here, the source link and its note for an imported one. The page leaves it out once the event is over or cancelled."
+    },
+    {
+      "id": "public_page_review_row",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_detail_canonical",
+        "organizer_listing_canonical",
+        "organizer_listing_legacy"
+      ],
+      "owner": "features/reviews",
+      "source": "website/src/features/reviews/PublicPageReviewRow.tsx",
+      "exportName": "PublicPageReviewRow",
+      "css": [
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchBadge.module.css",
+        "packages/web-ui/src/components/CatchIcon.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/OrganizerPage.stories.tsx",
+        "exportName": "ReviewRow",
+        "states": [
+          "booked-here",
+          "unverified",
+          "organizer-reply"
+        ]
+      },
+      "notes": "One review on the organizer and event pages: who, whether they booked here, which event and when, the stars, what they said and the organizer's reply. A CatchIndexRow, the same row the app draws."
     },
     {
       "id": "listing_sections_assembly",
@@ -629,7 +632,7 @@
           "first-phone-screen"
         ]
       },
-      "notes": "Arranges the organiser page (CAT-251) in the owner-approved hero layout (17 Nov 2026): the hero across the content width (OrganizerIdentitySection), then the WebOrgV2 board's two columns. The 420px rail holds the follow and share panels when open, the next event, the links and the social profiles; the main column holds the claim card on a generated page, Coming up, What it's like, Reviews, About and the footer line with the owner's sign-in line. The owner view (#1109) adds its bar above the page on a claimed page. A phone stacks it all in that order. Composes library parts only (D18)."
+      "notes": "Arranges the organizer page in the order contracts/catalogs/public_page_layout.json sets for the website and the app: the identity across the content width, then the rail with the follow and share panels when open, the next event and the links, and beside it more dates, photos, reviews, about, the claim block and the credits. Each fact shows once and a section with nothing to show is left out. The owner view (#1109) adds its bar above a claimed page. A phone stacks it all in that order. Library parts only (D18)."
     },
     {
       "id": "organizer_identity_section",
@@ -654,11 +657,37 @@
         "exportName": "Identity",
         "states": [
           "claimed",
+          "no-photo",
           "generated",
           "share-open"
         ]
       },
-      "notes": "The page's hero: CatchProfileHeader's hero layout with the cover (the host's first photo, a past event's photo or the organiser's colour), the host's logo or a monogram over its foot, the name with its verified seal, the generated page's tag, the women-led label from the read model, the headline, the place and a stats line whose figures each have data behind them (followers, the verified-review rating with its count, nights hosted counting imported events too), with Follow and Share across from it and the follow-by-phone line under them."
+      "notes": "The page's hero: CatchProfileHeader's hero layout with the host's first photo, or the name in the organizer's color without one; the logo when they have one; what they are and where; the name with its verified seal; the unclaimed label with Claim and Report or remove; the women-led label; their own line; and one line of numbers whose figures each have data behind them, with Follow and Share across from it."
+    },
+    {
+      "id": "organizer_follow_actions",
+      "kind": "section",
+      "routeIds": [
+        "organizer_listing_canonical",
+        "organizer_listing_legacy"
+      ],
+      "owner": "features/organizers/sections",
+      "source": "website/src/features/organizers/sections/organizerPage/OrganizerIdentitySection.tsx",
+      "exportName": "OrganizerFollowActions",
+      "css": [
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/OrganizerPage.stories.tsx",
+        "exportName": "FollowActions",
+        "states": [
+          "follow-and-share"
+        ]
+      },
+      "notes": "Follow and Share, with what following does on the line under them. Sits across from the identity's copy, or under it on a phone."
     },
     {
       "id": "organizer_next_up_section",
@@ -674,7 +703,6 @@
         "packages/web-ui/src/components/CatchSurface.module.css",
         "packages/web-ui/src/components/CatchStack.module.css",
         "packages/web-ui/src/components/CatchText.module.css",
-        "packages/web-ui/src/components/CatchBadge.module.css",
         "packages/web-ui/src/components/CatchButton.module.css"
       ],
       "storybook": {
@@ -686,7 +714,7 @@
           "luma-event"
         ]
       },
-      "notes": "The next event wherever it is sold, as the board's ink spotlight at the top of the rail: the countdown in the coral kicker, where it is sold, the title and time, and the price beside the action. The whole spotlight opens the event."
+      "notes": "The next event wherever it is sold, as the page's one ink block: the countdown, the title, when and where, and the price beside the action, which moves under it where the two do not fit. The whole block opens the event; with nothing coming it says so."
     },
     {
       "id": "organizer_links_section",
@@ -699,8 +727,9 @@
       "source": "website/src/features/organizers/sections/organizerPage/OrganizerRailSections.tsx",
       "exportName": "OrganizerLinksSection",
       "css": [
-        "packages/web-ui/src/components/CatchLinkTile.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
         "packages/web-ui/src/components/CatchIcon.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
         "packages/web-ui/src/components/CatchStack.module.css"
       ],
       "storybook": {
@@ -712,31 +741,7 @@
           "source-links"
         ]
       },
-      "notes": "The organiser's own links (CAT-254) as CatchLinkTiles, pinned first on the organiser's colour and dropped after their show-until date, each with the icon of the role the owner gave it; links with the social role move to the social profiles. A page with no owner links shows the public pages its listing came from."
-    },
-    {
-      "id": "organizer_socials_section",
-      "kind": "section",
-      "routeIds": [
-        "organizer_listing_canonical",
-        "organizer_listing_legacy"
-      ],
-      "owner": "features/organizers/sections",
-      "source": "website/src/features/organizers/sections/organizerPage/OrganizerRailSections.tsx",
-      "exportName": "OrganizerSocialsSection",
-      "css": [
-        "packages/web-ui/src/components/CatchIconAction.module.css",
-        "packages/web-ui/src/components/CatchStack.module.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "website/src/stories/OrganizerPage.stories.tsx",
-        "exportName": "Socials",
-        "states": [
-          "owner-social-links"
-        ]
-      },
-      "notes": "The owner links given the social role (CAT-254), as the board's row of round outlined icons under the links, each named by its link's label and drawn with its platform's glyph where the address names one."
+      "notes": "Where else to find them, a row each: the links they chose (CAT-254), pinned first and dropped after their show-until date, with the icon of the role they gave it, then Instagram when no link has it. A page with no owner links shows the public pages its listing came from."
     },
     {
       "id": "organizer_follow_panels",
@@ -780,30 +785,27 @@
       "source": "website/src/features/organizers/sections/organizerPage/OrganizerEventsSections.tsx",
       "exportName": "OrganizerEventsSection",
       "css": [
-        "packages/web-ui/src/components/CatchBandHeader.module.css",
         "packages/web-ui/src/components/CatchSection.module.css",
-        "packages/web-ui/src/components/CatchIndexRow.module.css",
-        "packages/web-ui/src/components/CatchDateTile.module.css",
-        "packages/web-ui/src/components/CatchBadge.module.css",
-        "packages/web-ui/src/components/CatchButton.module.css",
-        "packages/web-ui/src/components/CatchEmptyState.module.css",
         "packages/web-ui/src/components/CatchStack.module.css",
-        "packages/web-ui/src/components/CatchText.module.css"
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchBadge.module.css",
+        "packages/web-ui/src/components/CatchIcon.module.css",
+        "packages/web-ui/src/components/CatchDateTile.module.css"
       ],
       "storybook": {
         "status": "ready",
         "story": "website/src/stories/OrganizerPage.stories.tsx",
-        "exportName": "ComingUp",
+        "exportName": "MoreDates",
         "states": [
           "catch-and-luma",
           "luma-only",
           "empty-calendar"
         ]
       },
-      "notes": "Coming up as the board's event rows: Catch and imported events in one list, soonest first, each with its date tile, time and place, where it is sold, the price, the places left on a Catch event, a women-led tag when the event carries the label and the organiser does not, and its action. Catch rows open the event page and imported rows open the page that sells them; an empty calendar says so."
+      "notes": "More dates: every date after the next one, soonest first, with its date tile, time, place, where else it is sold, and the price or that it is full. A women-led badge shows when the event carries the label and the organizer does not. Left out when there are none."
     },
     {
-      "id": "organizer_moments_section",
+      "id": "organizer_photos_section",
       "kind": "section",
       "routeIds": [
         "organizer_listing_canonical",
@@ -811,23 +813,22 @@
       ],
       "owner": "features/organizers/sections",
       "source": "website/src/features/organizers/sections/organizerPage/OrganizerEventsSections.tsx",
-      "exportName": "OrganizerMomentsSection",
+      "exportName": "OrganizerPhotosSection",
       "css": [
-        "packages/web-ui/src/components/CatchBandHeader.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
         "packages/web-ui/src/components/CatchGrid.module.css",
-        "packages/web-ui/src/components/CatchPhotoTile.module.css",
-        "packages/web-ui/src/components/CatchStack.module.css"
+        "packages/web-ui/src/components/CatchPhotoTile.module.css"
       ],
       "storybook": {
         "status": "ready",
         "story": "website/src/stories/OrganizerPage.stories.tsx",
-        "exportName": "Moments",
+        "exportName": "Photos",
         "states": [
-          "photos-and-figures",
-          "generated-figures"
+          "event-photos",
+          "uploaded-photos"
         ]
       },
-      "notes": "What it's like: CatchPhotoTiles four across (two on a phone), the host's own photos, or past events' photos without them, alternating with figures on a claimed page, or what a generated page found with a slot for photos. A figure shows only when the page has the data behind it."
+      "notes": "What it's like: CatchPhotoTiles four across, two on a phone. Their own photos after the cover, then past events' photos with the event's name. Left out without photos."
     },
     {
       "id": "organizer_reviews_section",
@@ -840,15 +841,14 @@
       "source": "website/src/features/organizers/sections/organizerPage/OrganizerReviewsSection.tsx",
       "exportName": "OrganizerReviewsSection",
       "css": [
-        "packages/web-ui/src/components/CatchBandHeader.module.css",
-        "packages/web-ui/src/components/CatchRatingSummary.module.css",
-        "packages/web-ui/src/components/CatchReviewItem.module.css",
-        "packages/web-ui/src/components/CatchAvatar.module.css",
-        "packages/web-ui/src/components/CatchBadge.module.css",
-        "packages/web-ui/src/components/CatchButton.module.css",
-        "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
         "packages/web-ui/src/components/CatchStack.module.css",
         "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchBadge.module.css",
+        "packages/web-ui/src/components/CatchIcon.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
         "packages/web-ui/src/components/CatchStarInput.module.css",
         "packages/web-ui/src/components/CatchField.module.css"
       ],
@@ -858,12 +858,12 @@
         "exportName": "Reviews",
         "states": [
           "verified-and-unverified",
-          "unclaimed-notes",
+          "unverified-only",
           "no-reviews",
           "review-form"
         ]
       },
-      "notes": "Reviews as the board lays them out: the rating (CatchRatingSummary) in a 240px column beside the latest CatchReviewItem rows. The rating averages verified reviews (Booked on Catch) only and states their count; until one exists the page says why there is no rating yet. Each review is marked Booked on Catch or Unverified, with the organiser's reply or why a generated page has none. The review form (CAT-169) is built and hidden behind OrganizerPageBackends.submitReview."
+      "notes": "What people say: the latest three as the review row the event page uses, each marked as booked here or Unverified, with the organizer's reply. The average is in the identity's line of numbers, so it is not said again. Left out without reviews. The review form (CAT-169) is built and hidden behind OrganizerPageBackends.submitReview."
     },
     {
       "id": "owner_view",
@@ -1087,14 +1087,11 @@
       "source": "website/src/features/organizers/sections/organizerPage/OrganizerAboutSections.tsx",
       "exportName": "OrganizerAboutSection",
       "css": [
-        "packages/web-ui/src/components/CatchBandHeader.module.css",
-        "packages/web-ui/src/components/CatchBadge.module.css",
-        "packages/web-ui/src/components/CatchGrid.module.css",
-        "packages/web-ui/src/components/CatchFactTile.module.css",
-        "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css",
         "packages/web-ui/src/components/CatchIndexRow.module.css",
-        "packages/web-ui/src/components/CatchAvatar.module.css",
-        "packages/web-ui/src/components/CatchStack.module.css"
+        "packages/web-ui/src/components/CatchAvatar.module.css"
       ],
       "storybook": {
         "status": "ready",
@@ -1105,7 +1102,7 @@
           "generated"
         ]
       },
-      "notes": "About: the organiser's description as the header's lead, the formats as tags, the public facts as paper CatchFactTiles and the host. Intake review notes never show."
+      "notes": "About: the organizer's own words, a row for each public fact, and who runs it. Nothing the identity already says. Intake review notes never show."
     },
     {
       "id": "organizer_claim_section",
@@ -1119,11 +1116,10 @@
       "exportName": "OrganizerClaimSection",
       "css": [
         "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
         "packages/web-ui/src/components/CatchBandHeader.module.css",
-        "packages/web-ui/src/components/CatchGrid.module.css",
         "packages/web-ui/src/components/CatchText.module.css",
-        "packages/web-ui/src/components/CatchButton.module.css",
-        "packages/web-ui/src/components/CatchStack.module.css"
+        "packages/web-ui/src/components/CatchButton.module.css"
       ],
       "storybook": {
         "status": "ready",
@@ -1134,10 +1130,10 @@
           "claim-pitch"
         ]
       },
-      "notes": "Generated pages only: the board's claim card on indigo at the top of the main column, with the people already following and reviewing, what claiming gives the organiser, and the way into /claim/ (CAT-256), or that a claim is being reviewed. The claim is free."
+      "notes": "Unclaimed pages only, after everything about the organizer: what claiming gives them and the way into /claim/ (CAT-256), or that a claim is being reviewed. The claim is free."
     },
     {
-      "id": "organizer_page_footer",
+      "id": "organizer_credits_section",
       "kind": "section",
       "routeIds": [
         "organizer_listing_canonical",
@@ -1145,7 +1141,7 @@
       ],
       "owner": "features/organizers/sections",
       "source": "website/src/features/organizers/sections/organizerPage/OrganizerAboutSections.tsx",
-      "exportName": "OrganizerPageFooter",
+      "exportName": "OrganizerCreditsSection",
       "css": [
         "packages/web-ui/src/components/CatchStack.module.css",
         "packages/web-ui/src/components/CatchText.module.css",
@@ -1154,13 +1150,13 @@
       "storybook": {
         "status": "ready",
         "story": "website/src/stories/OrganizerPage.stories.tsx",
-        "exportName": "Footer",
+        "exportName": "Credits",
         "states": [
           "claimed",
           "generated"
         ]
       },
-      "notes": "\"Made with Catch · Make a page like this\" at the end of the main column on a claimed page; where a generated page came from and how to report a mistake. A line, not a <footer>: the site footer is the page's one contentinfo landmark."
+      "notes": "The last line of the main column: \"Made with Catch\" and how to make a page like this on a claimed page, or where a generated page came from, with the report link. A line, not a <footer>: the site footer is the page's one contentinfo landmark."
     },
     {
       "id": "route_claim",
@@ -4584,7 +4580,7 @@
           "hero"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-251). The organiser page's identity: a cover photo or ground, an 88px monogram over its foot, the name with an optional verified seal, a tag, the headline, a meta line, a stats line and the caller's actions. The hero layout (organiser page, owner-approved 17 Nov 2026) runs the cover across the content width with a 144px logo (96px on phones) and sets the actions across from the copy (website.profile.* tokens)."
+      "notes": "Website T4 under D18 (CAT-251). The organizer page's identity: a cover photo or ground, a logo over its foot, the name with an optional verified seal that stays with its last word, a tag, the headline, a meta line, a stats line and the caller's actions. The hero layout runs the cover across the content width, puts a kicker over the name, sets the actions across from the copy, and sets the heading in the color when there is no photo (website.profile.* tokens)."
     },
     {
       "id": "shared_ground_card",
@@ -4756,7 +4752,7 @@
           "board-reference-cards"
         ]
       },
-      "notes": "Website T4 under D18 (CAT-249). One review as an article named by the reviewer: stars, a verification badge slot (Booked on Catch or Unverified), the text, the organiser's reply and a footer slot for Reply. The row recipe is the organiser page's hairline list; the card recipe is the event page's paper card."
+      "notes": "Website T4 under D18 (CAT-249). One review as an article named by the reviewer: stars, a verification badge slot (Booked on Catch or Unverified), the text, the organiser's reply and a footer slot for Reply. The home page's quote card; the organizer and event pages draw reviews as rows (PublicPageReviewRow)."
     },
     {
       "id": "shared_photo_tile",
@@ -5210,7 +5206,7 @@
           "phone-wrap"
         ]
       },
-      "notes": "Website T4 under D18. The playbook kit's breadcrumb row under the header, drawn by PublicSiteHeader's breadcrumbs prop. First consumers: the event page (What's on, the organiser's open city, the event; the same trail is BreadcrumbList structured data) and host billing (For hosts, Billing). The library's stories (packages/web-ui/src/components/CatchBreadcrumbRow.stories.tsx) do not declare catchComponent yet, so coverage stays planned; the website's PublicSiteChrome stories show it in the header at 1280 and 390."
+      "notes": "Website T4 under D18. The playbook kit's breadcrumb row under the header, drawn by PublicSiteHeader's breadcrumbs prop. Drawn by host billing (For hosts, Billing) and the playbook pages; the event page draws none, because it would repeat the event's name above the heading. The library's stories (packages/web-ui/src/components/CatchBreadcrumbRow.stories.tsx) do not declare catchComponent yet, so coverage stays planned; the website's PublicSiteChrome stories show it in the header at 1280 and 390."
     },
     {
       "id": "shared_nav_menu",
@@ -5571,6 +5567,27 @@
         ]
       },
       "notes": "/host/billing/: the organiser owner's billing on the web (trial, plan with prices, bills to pay, tools-only buy or cancel); private and noindex; signed out it offers the sign-in sheet. The native Host app shows status only (App Store 3.1.3(f))."
+    },
+    {
+      "id": "route_app_memberships",
+      "kind": "route",
+      "routeIds": [
+        "app_memberships"
+      ],
+      "owner": "features/appMemberships",
+      "source": "website/src/features/appMemberships/AppMembershipsPage.tsx",
+      "exportName": "AppMembershipsPage",
+      "css": [
+        "packages/web-ui/src/components/CatchCtaSection.module.css",
+        "packages/web-ui/src/components/CatchStoreButton.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "/app/memberships: a renewal reminder's link when the app does not open it; one CatchCtaSection saying to open the app on the phone, with the guest app's store badges (useAppDownloadCtas). Never reads ?m=; noindex, no analytics."
     },
     {
       "id": "route_host_agents",

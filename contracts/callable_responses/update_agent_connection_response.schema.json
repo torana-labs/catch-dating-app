@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/update_agent_connection_response.schema.json",
+  "title": "UpdateAgentConnectionCallableResponse",
+  "description": "What the agent may do now.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scopes"
+  ],
+  "definitions": {
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "description",
+        "sensitive",
+        "ownerOnly"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z.]*:(?:read|write)$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "sensitive": {
+          "type": "boolean",
+          "description": "Covers contact details or money. The consent screen leaves it unticked."
+        },
+        "ownerOnly": {
+          "type": "boolean",
+          "description": "Only the organizer's owner can use it, so only they may grant it."
+        }
+      }
+    }
+  },
+  "properties": {
+    "scopes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/definitions/scope"
+      }
+    }
+  }
+}

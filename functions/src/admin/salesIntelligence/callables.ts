@@ -18,7 +18,7 @@ import {buildOutreachInput, copyOutreachDraft, getIntelligenceCatalog,
 const limits = {concurrency: 10, maxInstances: 5,
   memory: "256MiB" as const, timeoutSeconds: 30};
 
-async function context(request: CallableRequest<unknown>, action: string,
+export async function intelligenceContext(request: CallableRequest<unknown>, action: string,
   mutation: boolean): Promise<{principal: SalesPrincipal; deps: IntelligenceDeps}> {
   const principal = await currentSalesEmployee(request);
   const db = admin.firestore();
@@ -40,14 +40,14 @@ async function context(request: CallableRequest<unknown>, action: string,
 function write(action: string, service: (deps: IntelligenceDeps,
   principal: SalesPrincipal, payload: unknown) => Promise<unknown>) {
   return onCall(appCheckCallableOptionsWithLimits(limits), async (request) => {
-    const {principal, deps} = await context(request, action, true);
+    const {principal, deps} = await intelligenceContext(request, action, true);
     return service(deps, principal, request.data);
   });
 }
 function read(action: string, service: (deps: IntelligenceDeps,
   principal: SalesPrincipal, payload: unknown) => Promise<unknown>) {
   return onCall(appCheckCallableOptionsWithLimits(limits), async (request) => {
-    const {principal, deps} = await context(request, action, false);
+    const {principal, deps} = await intelligenceContext(request, action, false);
     return service(deps, principal, request.data);
   });
 }

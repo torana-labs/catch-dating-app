@@ -15,6 +15,7 @@ import 'package:catch_pages/event/event_detail_screen.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
 import 'package:catch_payments/data/payment_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
+import 'package:catch_test_support/event_page_fixture.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -214,6 +215,7 @@ class _RouteFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final model = value.asData?.value;
     final uid = model?.isAuthenticated == true ? model?.userProfile?.uid : null;
+    final event = model?.event;
 
     return WidgetbookEventDeviceFrame(
       child: WidgetbookFixtureScope(
@@ -247,12 +249,12 @@ class _RouteFrame extends StatelessWidget {
               ),
             ),
           ),
-          if (uid != null && model != null && !model.isHost)
-            eventViewerStateProvider(model.event.id, uid).overrideWithValue(
+          if (uid != null && event != null && model?.isHost == false)
+            eventViewerStateProvider(event.id, uid).overrideWithValue(
               AsyncData(
                 widgetbookEventViewerSnapshot(
-                  model.event,
-                  admission: model.participation == null
+                  event,
+                  admission: model?.participation == null
                       ? EventViewerAdmission.none
                       : EventViewerAdmission.nativeParticipation,
                 ),
@@ -289,6 +291,11 @@ EventDetailViewModel _eventVm(
   EventParticipation? participation,
 }) {
   return EventDetailViewModel(
+    page: buildEventPage(
+      event,
+      organizer: widgetbookEventsOrganizer,
+      reviews: widgetbookEventsReviews,
+    ),
     event: event,
     userProfile:
         userProfile ?? (isAuthenticated ? widgetbookEventsViewer : null),

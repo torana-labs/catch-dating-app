@@ -28,9 +28,7 @@ export type SdkCheckoutProvider = Extract<PaymentNextAction,
   {type: "sdkCheckout"}>["provider"];
 
 /**
- * The step that opens a provider's own SDK checkout. It replaced the
- * razorpayCheckout spelling once the guest app's min-build floor passed the
- * builds that read only that (#3186).
+ * The step that opens a provider's own SDK checkout.
  * @param {SdkCheckoutProvider} provider The provider whose SDK opens.
  * @return {PaymentNextAction} The sdkCheckout next action.
  */

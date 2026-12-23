@@ -20,6 +20,8 @@ import {
  */
 export type AttestedPayment = AttestedGuestPaymentDocument;
 export type AttestedMethod = AttestedPayment["method"];
+/** What a payment is for: an offer generation, or one entry at a door. */
+export type AttestedSubject = AttestedPayment["for"];
 export type PaymentReference = AttestedPayment["reference"];
 export type AttestedDecision = Exclude<AttestedPayment["status"], "pending">;
 
@@ -46,8 +48,30 @@ export function attestedPaymentId(offerId: string, generation: number):
       generation < 1) {
     refuse("Invalid offer for a payment record.");
   }
-  return ATTESTED_GUEST_PAYMENT_ID_PREFIX + createHash("sha256")
-    .update(JSON.stringify([offerId, generation])).digest("hex").slice(0, 32);
+  return hashedId([offerId, generation]);
+}
+
+const hashedId = (parts: readonly (string | number)[]): string =>
+  ATTESTED_GUEST_PAYMENT_ID_PREFIX + createHash("sha256")
+    .update(JSON.stringify(parts)).digest("hex").slice(0, 32);
+
+/**
+ * The one record for what a payment is for. An offer keeps its own id; a
+ * door entry's id also covers its kind, the guest and the staff device's
+ * operation id, so an offline retry lands on the same document.
+ * @param {AttestedSubject} subject What the payment is for.
+ * @return {string} The guestPayments id.
+ */
+export function attestedSubjectPaymentId(subject: AttestedSubject): string {
+  switch (subject.kind) {
+  case "offer":
+    return attestedPaymentId(subject.offerId, subject.generation);
+  case "eventDoor":
+    return hashedId([subject.kind, subject.attendeeId, subject.operationId]);
+  case "programDoor":
+    return hashedId([subject.kind, subject.programId, subject.functionId,
+      subject.guestId, subject.operationId]);
+  }
 }
 
 /** A checked reference, and whether it fits its rail's pattern. */
@@ -177,6 +201,56 @@ export function pendingAttestedPayment(input: PendingAttestedPaymentInput,
   })};
 }
 
+export interface DoorPaymentInput {
+  subject: Exclude<AttestedSubject, {kind: "offer"}>;
+  organizerId: string;
+  /** The event, or null at a program function's door. */
+  eventId: string | null;
+  countryIsoCode: string | null;
+  method: Extract<AttestedMethod, "localTransfer" | "cash">;
+  /** The transfer rail; null for cash. */
+  rail: string | null;
+  /** The transfer's reference; null for cash, which quotes the record. */
+  reference: string | null;
+  amountMinor: number;
+  currency: string;
+  recordedByUid: string;
+  note: string | null;
+}
+
+/**
+ * Money staff took at a door, with its id. Staff had the cash in hand or saw
+ * the transfer, so it is received at once by the person who recorded it;
+ * nobody has checked it against a statement yet.
+ * @param {DoorPaymentInput} input What was taken, how and by whom.
+ * @param {Timestamp} now The write time.
+ * @return {object} The id, the record and whether its reference looks right.
+ */
+export function receivedDoorPayment(input: DoorPaymentInput, now: Timestamp):
+  {paymentId: string; payment: AttestedPayment; looksRight: boolean} {
+  const paymentId = attestedSubjectPaymentId(input.subject);
+  if (input.method === "cash" && input.reference !== null) {
+    refuse("Cash has no transfer reference.");
+  }
+  const {reference, looksRight} = validateReference(input.countryIsoCode,
+    input.method, input.rail, input.method === "cash" ?
+      {kind: "paymentRecord", value: paymentId} :
+      {kind: "transfer", value: input.reference ?? ""});
+  return {paymentId, looksRight, payment: checked({
+    purpose: ATTESTED_GUEST_PAYMENT_PURPOSE, for: input.subject,
+    organizerId: input.organizerId, eventId: input.eventId,
+    contactId: null, responseId: null,
+    method: input.method, confirmation: "hostAttested", rail: input.rail,
+    reference, amountMinor: input.amountMinor, currency: input.currency,
+    termsRevision: null, termsHash: null,
+    status: "received", recordedByUid: input.recordedByUid,
+    recordedAtMillis: now.toMillis(), attestedByUid: input.recordedByUid,
+    attestedAtMillis: now.toMillis(), statementChecked: false,
+    note: noteOf(input.note), refundedAmountMinor: 0, refunds: [],
+    createdAt: now, updatedAt: now,
+  })};
+}
+
 /**
  * A stored record when it is one, under its own id; null otherwise.
  * @param {unknown} raw The stored document.
@@ -187,8 +261,7 @@ export function parseAttestedPayment(raw: unknown, paymentId: string):
   AttestedPayment | null {
   if (!validateAttestedGuestPaymentDocument(raw)) return null;
   const payment = raw as unknown as AttestedPayment;
-  if (attestedPaymentId(payment.for.offerId, payment.for.generation) !==
-        paymentId ||
+  if (attestedSubjectPaymentId(payment.for) !== paymentId ||
       payment.refundedAmountMinor > payment.amountMinor) return null;
   return payment;
 }

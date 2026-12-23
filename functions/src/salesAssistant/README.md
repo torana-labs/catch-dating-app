@@ -84,6 +84,8 @@ unexpected failure is passed on beyond a generic code.
   lead with the reason; nothing is merged.
 - `leads.list` and `leads.complete` read and finish held leads the same way.
   Dismissing a lead, or picking between possible matches, stays with a person.
+- `hosts.get` also takes `organizerIds`, up to ten, and answers for each. Its
+  `imported` part is what the latest import said about the host.
 - `hosts.update` changes a host's summary and next action only.
   `contacts.list` and `contacts.upsert` read and add people by name and role;
   an assistant can neither read nor write their endpoints.
@@ -107,7 +109,8 @@ conversation.
 - A reply needs an earlier message to that host on record, from the queue or
   logged (`no_earlier_message`).
 - The same message logged twice returns the first record
-  (`alreadyRecorded: true`), under a new request ID too.
+  (`alreadyRecorded: true`), under a new request ID too. A message recorded
+  before logging moved deals gets its deal and follow-up that way, once.
 - While the assistant has a queue message to that host in hand, it reports it
   with `outreach.confirm` (`message_in_hand`).
 
@@ -146,6 +149,16 @@ client's own Firebase account through the Admin SDK and refuses an account
 that holds any role.
 
 ## Drafting
+
+`outreach.propose` prepares a host's first message in one call: its evidence,
+the person, the organizer's public handle, an opening line and the Owner's
+templates for the rest (`admin/salesIntelligence/outreachProposals.ts`). It
+answers `waiting`, or `not_ready` with every problem and its remedy, and then
+saves nothing. The Owner decides once, in Admin at Sales → Messages; approving
+runs every ordinary check in order and queues the message. An assistant can't
+approve, and one connected before this action existed waits for the Owner's
+approval of it, like any action added to a permission later. The calls below are
+for follow-ups.
 
 `drafting.catalog`, `drafting.saveClause`, `drafting.generate` and
 `drafting.job` (`drafting.ts`) let an agent prepare outreach for the

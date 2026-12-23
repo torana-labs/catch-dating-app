@@ -44,7 +44,7 @@ const PERMISSIONS: Record<AccessPermission,
     // The Owner's templates come with outreach.status.
     draft: {actions: ["outreach.status", "drafting.catalog",
       "drafting.saveClause", "drafting.generate", "drafting.job"],
-    since: ["drafting.drafts"]},
+    since: ["drafting.drafts", "outreach.propose"]},
     demo: {actions: ["demos.capability", "demos.blueprint",
       "demos.saveBlueprint"], since: []},
     records: {actions: ["hosts.search", "hosts.get", "tasks.list",

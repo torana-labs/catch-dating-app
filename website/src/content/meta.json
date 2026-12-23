@@ -154,6 +154,13 @@
       "twitterDescription": "Billing for organisers on Outmore.",
       "robots": "noindex, follow"
     },
+    "app_memberships": {
+      "title": "Renew your membership | Outmore",
+      "description": "Open the Outmore app on your phone to renew your membership.",
+      "canonicalPath": "/app/memberships/",
+      "twitterDescription": "Renew your membership in the Outmore app.",
+      "robots": "noindex, follow"
+    },
     "host_agents": {
       "title": "Connected agents | Outmore",
       "description": "The AI agents your team connected to your organizer on Outmore, and how to disconnect one.",

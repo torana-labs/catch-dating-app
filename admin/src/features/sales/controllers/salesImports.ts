@@ -94,7 +94,7 @@ export function salesImportRowProblem(reason: string): string {
   return skipReasons[reason] ?? reason.replaceAll("_", " ");
 }
 
-// Skipped rows the "Needs contact details" list keeps.
+// Skipped rows the "Leads to check" list keeps.
 const heldReasons = new Set(["new_organizer_needs_identity", "new_organizer_needs_city", "identity_unresolved", "identity_ambiguous"]);
 
 type ImportOutcome = Pick<SalesImportPreview["rows"][number], "sourceRowId" | "disposition" | "reason">;

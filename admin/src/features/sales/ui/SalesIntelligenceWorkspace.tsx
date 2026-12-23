@@ -8,6 +8,7 @@ import type {ApprovedClause, IntelligenceApi,
   EvidenceClaim} from "../api/salesIntelligenceTypes";
 import {useSalesIntelligenceController} from
   "../controllers/useSalesIntelligenceController";
+import {salesLinkOpensText, salesLinkText} from "./salesLinkText";
 import {salesOutreachCompositionReview} from
   "./SalesOutreachCompositionReview";
 
@@ -355,8 +356,11 @@ function DraftPanel({c, organizerId}: {c: Controller; organizerId: string}) {
   const eligible = account?.researchStatus === "qualified" &&
     account.suppressionStatus !== "held" &&
     account.suppressionStatus !== "suppressed" &&
-    c.catalog.data?.policy?.status === "active";
+    // A fit policy is optional; one that isn't active still stops drafting.
+    Boolean(c.catalog.data) && (!c.catalog.data?.policy || c.catalog.data.policy.status === "active");
   const selected = c.draft.data;
+  const sent = c.drafts.data?.rows.find((row) => row.draftId === selected?.draftId);
+  const link = sent?.linkOpens ? salesLinkOpensText(sent.linkOpens) : salesLinkText(sent?.link, sent?.linkNotice);
   useEffect(() => {
     setCopyStatus("");
   }, [selected?.draftId, selected?.draft.contentHash]);
@@ -399,6 +403,7 @@ function DraftPanel({c, organizerId}: {c: Controller; organizerId: string}) {
       {c.drafts.isError ? <QueryProblem message="Saved drafts could not load." retry={() => void c.drafts.refetch()} /> : null}
       {c.drafts.data?.rows.length ? c.drafts.data.rows.map((row) => <CatchIndexRow key={row.draftId} title={row.subject ?? "Message draft"} titleVariant="bodyM"
         subtitle={`${label(row.status)} · ${date(row.createdAt)}`}
+        meta={row.linkOpens ? `Tracked link: ${salesLinkOpensText(row.linkOpens)}` : row.link === null ? "No tracked link" : undefined}
         trailing={<CatchButton {...small} label="Open draft" onPressed={locked ? null : () => {
           c.setSelectedDraftId(row.draftId); setCopyStatus("");
         }} />} />) : <CatchEmptyState title="No drafts have been prepared for this host." />}
@@ -406,11 +411,12 @@ function DraftPanel({c, organizerId}: {c: Controller; organizerId: string}) {
       {selected ? <>
         <CatchLegacyText as="h3" variant="sectionTitle">Review exact draft</CatchLegacyText>
         {selected.draft.subject ? <CatchMetaRow entries={[{label: "Subject", value: selected.draft.subject}]} /> : null}
-        <CatchField recipe="input" title="Draft text" maxLines={8} value={selected.draft.text} onChanged={() => undefined} inputMode="readOnly" />
+        <CatchField recipe="input" title="Message as it goes out" maxLines={8} value={selected.sendText} onChanged={() => undefined} inputMode="readOnly" />
         <CatchMetaRow columns={2} entries={[
           {label: "Source", value: "Reviewed evidence and approved wording"},
           {label: "Model use", value: "None · deterministic wording"},
           {label: "Status", value: label(selected.status)},
+          ...(link ? [{label: "Tracked link", value: link, wide: true}] : []),
         ]} />
         {selected.status === "pending_review" ? <>
           <CatchLegacyText as="p" variant="supporting">Approve, edit or send it back in Messages, where you can see who gets it.</CatchLegacyText>

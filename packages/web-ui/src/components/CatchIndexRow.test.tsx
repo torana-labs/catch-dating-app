@@ -72,6 +72,12 @@ describe("CatchIndexRow as the system ListRow", () => {
     expect(screen.getByRole("link").querySelector("svg")).not.toBeNull();
   });
 
+  it("puts a badge after the title and reads it in the row's name", () => {
+    render(<CatchIndexRow badge={{label: "Women-led", tone: "brand"}} density="regular" href="/event/" title="Sunday Social Run" />);
+    const row = screen.getByRole("link", {name: /Sunday Social Run\s*Women-led/u});
+    expect(row.querySelector("[data-tone='brand']")?.textContent).toBe("Women-led");
+  });
+
   it("shows a date tile and an icon tinted by its tone", () => {
     render(<CatchSurface><CatchIndexRow date={{day: "Thu", date: 7, format: "games"}} density="regular" title="Quiz" /><CatchIndexRow density="regular" icon="people" iconTone="success" title="Hello" /></CatchSurface>);
     expect(screen.getByText("Thu").closest("[data-format]")?.getAttribute("data-format")).toBe("games");

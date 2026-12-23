@@ -65,7 +65,7 @@
         "symbol": "OrganizerEventsSection"
       },
       {
-        "file": "packages/catch_pages/lib/reviews/reviews_section.dart",
+        "file": "packages/catch_pages/lib/organizer/widgets/organizer_about_section.dart",
         "symbol": "OrganizerReviewsSection"
       }
     ],
@@ -589,18 +589,17 @@
       },
       {
         "id": "section.host.club_detail_overview",
-        "name": "Host club about, formats, photos and socials",
+        "name": "Host club about, photos and links",
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
           "OrganizerAboutSection",
-          "OrganizerTagList",
-          "OrganizerMomentsSection",
-          "OrganizerSocialsSection"
+          "OrganizerPhotosSection",
+          "OrganizerLinksSection"
         ],
         "flutter": {
           "file": "packages/catch_pages/lib/organizer/widgets/organizer_rail_section.dart",
-          "symbol": "OrganizerSocialsSection"
+          "symbol": "OrganizerLinksSection"
         },
         "currentOwner": "OrganizerDetailBody",
         "targetOwner": "provider-free club overview section group",
@@ -659,7 +658,7 @@
           "OrganizerReviewsSection"
         ],
         "flutter": {
-          "file": "packages/catch_pages/lib/reviews/reviews_section.dart",
+          "file": "packages/catch_pages/lib/organizer/widgets/organizer_about_section.dart",
           "symbol": "OrganizerReviewsSection"
         },
         "currentOwner": "OrganizerDetailBody",

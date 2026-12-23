@@ -4,7 +4,7 @@
   "title": "AttestedGuestPaymentDocument",
   "x-firestore-collection": "guestPayments",
   "x-firestore-path": "guestPayments/{paymentId}",
-  "description": "A payment the organizer collected themselves and confirms: a document in the single guest-payment ledger guestPayments/{paymentId} with purpose attested (every guest payment shares that ledger; purpose names the flow). The guest paid on the organizer's own payment link, over a local transfer rail from contracts/catalogs/payments.json, or in cash, so no provider confirms it: it opens pending when the payment is recorded and the organizer marks it received or rejected. The id is ap_ and a hash of the offer and its generation, so one offer generation has one record. It carries no provider ids, routing or capture time, and bills, sales, guest receipts and payment issues do not read it: Catch takes no commission on money it never handled. Server-only.",
+  "description": "A payment the organizer collected themselves and confirms: a document in the single guest-payment ledger guestPayments/{paymentId} with purpose attested (every guest payment shares that ledger; purpose names the flow). The guest paid on the organizer's own payment link, over a local transfer rail from contracts/catalogs/payments.json, or in cash, so no provider confirms it: it opens pending when the payment is recorded and the organizer marks it received or rejected. Staff can also record cash or a transfer taken at an event's or a program function's door. The id is ap_ and a hash of what the payment is for, so one offer generation, or one door entry, has one record. It carries no provider ids, routing or capture time, and bills, sales, guest receipts and payment issues do not read it: Catch takes no commission on money it never handled. Server-only.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -42,36 +42,107 @@
       "x-catch-ownership": "server-only"
     },
     "for": {
-      "description": "What the payment is for. offer: one generation of an event offer; a reissued offer is a new generation and a new record.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "kind",
-        "offerId",
-        "generation"
-      ],
-      "properties": {
-        "kind": {
-          "const": "offer"
+      "description": "What the payment is for: an event offer, or money staff took at a door.",
+      "oneOf": [
+        {
+          "description": "One generation of an event offer; a reissued offer is a new generation and a new record.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "offerId",
+            "generation"
+          ],
+          "properties": {
+            "kind": {
+              "const": "offer"
+            },
+            "offerId": {
+              "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+            },
+            "generation": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            }
+          }
         },
-        "offerId": {
-          "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+        {
+          "description": "Money taken at an event's door from one attendee. operationId is the staff device's id for the entry, so a retry lands on the same record.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "attendeeId",
+            "operationId"
+          ],
+          "properties": {
+            "kind": {
+              "const": "eventDoor"
+            },
+            "attendeeId": {
+              "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+            },
+            "operationId": {
+              "$ref": "../shared/program_common.schema.json#/definitions/clientOperationId"
+            }
+          }
         },
-        "generation": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
+        {
+          "description": "Money taken at a program function's door from one guest. operationId is the staff device's id for the entry, so a retry lands on the same record.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "programId",
+            "functionId",
+            "guestId",
+            "operationId"
+          ],
+          "properties": {
+            "kind": {
+              "const": "programDoor"
+            },
+            "programId": {
+              "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+            },
+            "functionId": {
+              "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+            },
+            "guestId": {
+              "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+            },
+            "operationId": {
+              "$ref": "../shared/program_common.schema.json#/definitions/clientOperationId"
+            }
+          }
         }
-      }
+      ]
     },
     "organizerId": {
       "$ref": "../shared/event_common.schema.json#/definitions/documentId"
     },
     "eventId": {
-      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+      "description": "The event, or null for a program function's door.",
+      "anyOf": [
+        {
+          "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "contactId": {
-      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+      "description": "The organizer's contact the offer went to; null at a door, where a walk-in may have none.",
+      "anyOf": [
+        {
+          "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "responseId": {
       "description": "The form response the offer answered, or null for an offer sent without one.",
@@ -117,14 +188,20 @@
       "$ref": "../shared/payment_routing.schema.json#/definitions/paymentCurrency"
     },
     "termsRevision": {
-      "description": "The revision of the event's payment terms the guest was offered.",
-      "type": "integer",
+      "description": "The revision of the event's payment terms the guest was offered; null at a door.",
+      "type": [
+        "integer",
+        "null"
+      ],
       "minimum": 1,
       "maximum": 1000000000
     },
     "termsHash": {
-      "description": "The SHA-256 hash of those payment terms, so a later change to them never rewrites what this guest agreed to.",
-      "type": "string",
+      "description": "The SHA-256 hash of those payment terms, so a later change to them never rewrites what this guest agreed to; null at a door.",
+      "type": [
+        "string",
+        "null"
+      ],
       "pattern": "^[a-f0-9]{64}$"
     },
     "status": {
@@ -269,6 +346,129 @@
           },
           "attestedAtMillis": {
             "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "for": {
+            "properties": {
+              "kind": {
+                "const": "offer"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        },
+        "required": [
+          "for"
+        ]
+      },
+      "then": {
+        "properties": {
+          "eventId": {
+            "type": "string"
+          },
+          "contactId": {
+            "type": "string"
+          },
+          "termsRevision": {
+            "type": "integer"
+          },
+          "termsHash": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "for": {
+            "properties": {
+              "kind": {
+                "const": "eventDoor"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        },
+        "required": [
+          "for"
+        ]
+      },
+      "then": {
+        "properties": {
+          "eventId": {
+            "type": "string"
+          },
+          "contactId": {
+            "type": "null"
+          },
+          "responseId": {
+            "type": "null"
+          },
+          "termsRevision": {
+            "type": "null"
+          },
+          "termsHash": {
+            "type": "null"
+          },
+          "method": {
+            "enum": [
+              "localTransfer",
+              "cash"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "for": {
+            "properties": {
+              "kind": {
+                "const": "programDoor"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        },
+        "required": [
+          "for"
+        ]
+      },
+      "then": {
+        "properties": {
+          "eventId": {
+            "type": "null"
+          },
+          "contactId": {
+            "type": "null"
+          },
+          "responseId": {
+            "type": "null"
+          },
+          "termsRevision": {
+            "type": "null"
+          },
+          "termsHash": {
+            "type": "null"
+          },
+          "method": {
+            "enum": [
+              "localTransfer",
+              "cash"
+            ]
           }
         }
       }

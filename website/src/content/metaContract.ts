@@ -23,6 +23,7 @@ export const staticMetaKeys = [
   "event_review",
   "agent_connect",
   "walkthrough_manage",
+  "app_memberships",
   "public_form",
   "organizers",
   "claim",

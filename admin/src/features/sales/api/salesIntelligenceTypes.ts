@@ -46,14 +46,34 @@ export interface ScoreSnapshot {
     value: number | null; evidenceIds: string[]; reason: string | null}>;
 }
 
+/** Why a message has no tracked link: its words already link to the site, or the link wouldn't fit. */
+export type SalesLinkNotice = "untracked_link_in_text" | "too_long";
+
+/** Recorded opens of the link we sent. None of them says who opened it. */
+export interface SalesLinkOpens {
+  /** After the confirmed send, and nothing marks them as automatic. */
+  person: number;
+  /** Previews, mail scanners and prefetches. */
+  automatic: number;
+  unclear: number;
+  beforeSent: number;
+  lastPersonAt: string | null;
+  /** The link reached its limit, so later opens weren't recorded. */
+  capped: boolean;
+}
+
 export interface DraftSummary {
   draftId: string; contactId: string; opportunityId: string;
   subject: string | null; status: "pending_review" | "approved" | "rejected";
   contentHash: string; createdAt: string; reviewedAt: string | null;
+  /** Absent from a server that doesn't report links yet. */
+  link?: string | null; linkNotice?: SalesLinkNotice | null; linkOpens?: SalesLinkOpens | null;
 }
 
 export interface DraftDetail {
   draftId: string; draft: DraftArtifact;
+  /** The whole message as it is sent, link included. */
+  sendText: string;
   status: DraftSummary["status"];
   reviewedAt: string | null; reviewedBy: string | null;
   /** Why a reviewer sent it back. */

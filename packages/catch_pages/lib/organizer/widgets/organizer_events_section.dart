@@ -8,24 +8,23 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Opens an event from the organiser page.
+/// Opens an event from the organizer page.
 typedef OrganizerEventSelectionHandler = void Function(PageEvent event);
 
-/// Coming up: the organiser's events, soonest first, as the board's event
-/// rows: the date tile in the format's tint, the time and place, the price
-/// with the places left, and Book. With nothing on the calendar it still
-/// shows, as the website's does, and says that following is how to hear of
-/// the next one.
+/// The dates after the next one, a row each: the date tile in the format's
+/// color, the day, time and place, and the price or that it is full.
 class OrganizerEventsSection extends StatelessWidget {
   const OrganizerEventsSection({
     super.key,
-    required this.organizerName,
     required this.events,
+    this.organizerWomenLed = false,
     this.onEventSelected,
   });
 
-  final String organizerName;
   final List<PageEvent> events;
+
+  /// The page already carries the label, so its rows leave it out.
+  final bool organizerWomenLed;
   final OrganizerEventSelectionHandler? onEventSelected;
 
   @override
@@ -33,25 +32,28 @@ class OrganizerEventsSection extends StatelessWidget {
     final l10n = context.l10n;
     final select = onEventSelected;
     return CatchSection(
-      title: l10n.organizerPageComingUp,
-      empty: l10n.organizerPageComingUpEmpty(name: organizerName),
+      title: l10n.organizerPageMoreDates,
       children: [
         for (final event in events)
           CatchIndexRow(
             key: ValueKey<String>('club-schedule-event-${event.eventId}'),
             title: event.title,
-            density: CatchIndexRowSize.roomy,
+            titleMaxLines: 2,
+            density: CatchIndexRowSize.regular,
             date: CatchIndexRowDate(
-              day: EventFormatters.shortWeekday(event.localStartTime),
+              day: EventFormatters.shortMonth(event.localStartTime),
               date: '${event.localStartTime.day}',
               format: catchFormatForActivity(event.activityKind),
             ),
-            subtitle: organizerPageEventDetail(event),
-            meta: organizerPageEventMeta(event, l10n),
-            action: CatchIndexRowAction(
-              label: organizerPageEventAction(event, l10n),
-              variant: CatchIndexRowActionVariant.primary,
-              onPressed: select == null ? null : () => select(event),
+            badge: event.womenLed && !organizerWomenLed
+                ? CatchIndexRowBadge(
+                    label: l10n.organizerPageWomenLed,
+                    tone: CatchBadgeTone.brand,
+                  )
+                : null,
+            subtitle: organizerPageEventDetail(event, l10n),
+            end: CatchRowEnd.value(
+              event.isFull ? l10n.organizerPageFull : event.priceLabel,
             ),
             onTap: select == null ? null : () => select(event),
           ),
@@ -60,20 +62,17 @@ class OrganizerEventsSection extends StatelessWidget {
   }
 }
 
-/// What it's like: the organiser's photos, two across on a phone and four
-/// on a wide page. Nothing when there are none.
-class OrganizerMomentsSection extends StatelessWidget {
-  const OrganizerMomentsSection({super.key, required this.page});
+/// What it's like: their photos after the cover and past events', two across
+/// on a phone and four on a wide page.
+class OrganizerPhotosSection extends StatelessWidget {
+  const OrganizerPhotosSection({super.key, required this.page});
 
   final OrganizerPage page;
-
-  /// The most photos the section shows.
-  static const int photoLimit = 8;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final photos = page.photos.take(photoLimit).toList();
+    final photos = page.moments;
     final perRow =
         CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact ? 2 : 4;
     return CatchSection(
@@ -92,14 +91,16 @@ class OrganizerMomentsSection extends StatelessWidget {
                   for (var index = start; index < start + perRow; index++)
                     index < photos.length
                         ? CatchNetworkImage(
-                            photos[index].thumbnailOrUrl,
+                            photos[index].url,
                             aspect: 1,
                             corner: CatchNetworkImageSize.lg,
                             placeholder: organizerPageCoverColor(page),
-                            semanticLabel: l10n.organizerPageMomentAlt(
-                              name: page.name,
-                              index: index + 1,
-                            ),
+                            semanticLabel:
+                                photos[index].eventTitle ??
+                                l10n.organizerPageMomentAlt(
+                                  name: page.name,
+                                  index: photos[index].index!,
+                                ),
                           )
                         : const SizedBox.shrink(),
                 ],

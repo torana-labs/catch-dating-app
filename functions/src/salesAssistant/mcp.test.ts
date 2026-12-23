@@ -418,7 +418,8 @@ test("new access for an existing account replaces what it had", async () => {
     .result.tools).map((tool) => tool.name),
   ["outreach_status", "drafting_catalog", "drafting_job",
     "drafting_drafts", "activities_log", "outreach_next",
-    "outreach_confirm", "drafting_saveClause", "drafting_generate"]);
+    "outreach_confirm", "outreach_propose", "drafting_saveClause",
+    "drafting_generate"]);
 });
 
 test("every permission is a set of actions a delegation may hold", () => {

@@ -144,7 +144,9 @@ export function projectLivePublicCatchEvent(
       ...(matchesJsonSchema(data.meetingLocation,
         displaySchemas.meetingLocation) ? {meetingLocation:
           data.meetingLocation as PublicCatchEvent["meetingLocation"]} : {}),
-      ...(matchesJsonSchema(data.itinerary, displaySchemas.itinerary) ?
+      // The host's "Guests see the plan" switch covers the running order too.
+      ...(data.planVisibleToGuests !== false &&
+        matchesJsonSchema(data.itinerary, displaySchemas.itinerary) ?
         {itinerary: data.itinerary as PublicCatchEvent["itinerary"]} : {}),
       ...publicGuestDetails(data, format, admission, constraints),
       ...publicGuestSettings(data, mode),

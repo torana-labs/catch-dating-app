@@ -238,7 +238,7 @@
       "id": "reviews_history_list",
       "kind": "populated",
       "status": "captured",
-      "source": "reviews_history_list renders own reviews with event-backed date/time context and ReviewCard content.",
+      "source": "reviews_history_list renders own reviews with event-backed date/time context in ReviewHistoryRow.",
       "captureIds": [
         "reviews_history_list"
       ],

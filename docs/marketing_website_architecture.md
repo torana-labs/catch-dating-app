@@ -171,10 +171,11 @@ action, the guest footer's Explore link, the city and event chrome) goes to
 An optional offer strip (`CatchBanner`, persistent, no dismiss) sits above the
 bar when a page passes `offer`; no page does yet, because the founding-host
 offer waits for its live counter. An optional breadcrumb row
-(`CatchBreadcrumbRow`) sits below the bar when a page passes `breadcrumbs`:
-the event page (What's on, the organiser's city when its page is open, the
-event; the Next render states the same trail as BreadcrumbList JSON-LD) and
-host billing (For hosts, Billing). A product page may still pass its own name,
+(`CatchBreadcrumbRow`) sits below the bar when a page passes `breadcrumbs`, as
+host billing does (For hosts, Billing). The event page draws none, because it
+would repeat the event's name above the heading; the Next render still states
+its trail (What's on, the organiser's city when its page is open, the event) as
+BreadcrumbList JSON-LD. A product page may still pass its own name,
 sections and action, as the host landing ("Catch for hosts", its sections and
 Start free trial) and weddings do.
 
@@ -654,7 +655,15 @@ The website is already split out of the old monolithic shell:
   organizer-owned search sections from
   `website/src/features/organizers/sections/OrganizerSearchSections.tsx`; the
   controller remains the URL/search-param state owner.
-- `website/src/features/organizers/HostListingPage.tsx` renders the organiser
+- `contracts/catalogs/public_page_layout.json` sets the sections of the
+  organizer and event pages, their order and their headings, for the website
+  and the app. `tool/contracts/generate_public_page_layout.mjs` writes
+  `website/src/shared/pages/generated/publicPageLayout.ts` and
+  `packages/catch_pages/lib/public_page_layout.dart` from it. To move, add or
+  rename a section, edit the catalog; both pages map every section to a node,
+  so a missing one fails to compile. Each fact has one place on a page, and
+  the tests of both surfaces fail when one shows twice.
+- `website/src/features/organizers/HostListingPage.tsx` renders the organizer
   page, a link-in-bio page rebuilt in CAT-251 from the `organizerPublicPage`
   read model. `organizerPage.ts` turns the read model (or, without one, the
   listing) into an `OrganizerPageRecord`, and `organizerPageView.ts` derives
@@ -663,21 +672,23 @@ The website is already split out of the old monolithic shell:
   the hidden follow-by-phone and review seams, and the organiser analytics for
   link, event and claim clicks.
   `sections/HostListingSections.tsx` arranges the sections in
-  `sections/organizerPage/` on a `CatchSplit`: the identity, next-up and links
-  rail, then the claim pitch, events, past moments, reviews, about and footer.
+  `sections/organizerPage/` in the shared order: the identity, then on a
+  `CatchSplit` the next event and links in the rail, and more dates, photos,
+  reviews, about, the claim block and credits beside it.
   Every visual part is a `@catch/web-ui` component (D18); the sections bind
   data and copy only.
 - An unclaimed listing (read-model claim state `unclaimed` or `claimPending`)
-  says so wherever it shows: the organiser page's hero tag with Claim and
-  Report or remove beside it, the footer link, the claim block, and the
-  short label and Report link on discovery organiser cards (listings plan B4,
+  says so wherever it shows: once at the top of the organizer page, with Claim
+  and Report or remove beside it, the claim block at its foot, and the
+  short label and Report link on discovery organizer cards (listings plan B4,
   issue 2162). Every report link is `listingRequestHref` in
   `website/src/content/listingRequest.ts`, so the form prefills the organiser.
   All of that wording is `unclaimedListingCopy` in
   `website/src/content/organizerPage.ts`, the one place counsel edits it.
   Claimed and verified organisers show none of it.
-- Organiser and event pages render reviews with `CatchReviewItem` from
-  `@catch/web-ui`, including the organiser's reply. The old listing review
+- Organizer and event pages render reviews with one row,
+  `website/src/features/reviews/PublicPageReviewRow.tsx`, including the
+  organizer's reply. `CatchReviewItem` is the home page's quote card. The old listing review
   shells (`ReviewSignalLane`, `ReviewSignalCard` and the `ListingReview*`
   wrappers) were retired with those pages (CAT-251, CAT-252).
 - The claim flow is drawn from `@catch/web-ui` on the RbWebClaim boards
@@ -1174,17 +1185,18 @@ website/src/
    `HostListingPage` stays a thin shell. `useOrganizerPageController` owns
    follow, share, the hidden backend seams and analytics, and
    `HostListingSections` only arranges the sections in
-   `sections/organizerPage/`:
+   `sections/organizerPage/`, in the order
+   `contracts/catalogs/public_page_layout.json` gives:
 
    - `OrganizerIdentitySection`
    - `OrganizerNextUpSection`
    - `OrganizerLinksSection`
-   - `OrganizerClaimSection`
    - `OrganizerEventsSection`
-   - `OrganizerMomentsSection`
+   - `OrganizerPhotosSection`
    - `OrganizerReviewsSection`
    - `OrganizerAboutSection`
-   - `OrganizerPageFooter`
+   - `OrganizerClaimSection`
+   - `OrganizerCreditsSection`
 
    Business logic stays in `organizerPageView.ts` and the controller, and each
    section keeps its component-registry and Storybook coverage.

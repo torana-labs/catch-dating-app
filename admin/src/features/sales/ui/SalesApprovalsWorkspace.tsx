@@ -6,6 +6,7 @@ import {useState} from "react";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
 import type {SalesApproval} from "../api/salesApprovalsRepository";
 import type {SalesApprovalsController} from "../controllers/useSalesApprovalsController";
+import {salesLinkText} from "./salesLinkText";
 import {salesMessageText, salesRecipientLabel, salesRecipientText} from "./salesMessageText";
 
 interface Row {
@@ -54,6 +55,7 @@ export function SalesApprovalWorkspace({card, controller, onClose, onSelect}: {
   const {isSaving, next, position, waiting} = controller;
   const sources = card.evidence.flatMap(({claim, sources: found}) => found.map((source) => ({claim, ...source})));
   const to = salesRecipientLabel(card.channel, card.recipient);
+  const link = salesLinkText(card.link, card.linkNotice);
   const changed = words !== null && words.text.trim() !== "" &&
     (words.text !== card.text || (card.channel === "email" && words.subject.trim() !== (card.subject ?? "")));
   const save = async () => {
@@ -72,6 +74,7 @@ export function SalesApprovalWorkspace({card, controller, onClose, onSelect}: {
         {label: "Kind", value: card.purpose === "follow_up" ? "Follow-up" : "First message"},
         {label: "Person", value: card.contactName ?? "Not named"},
         {label: "Host", value: `${card.organizerName} in Hosts`, href: `/sales/hosts/${encodeURIComponent(card.organizerId)}`, wide: true},
+        ...(link ? [{label: "Tracked link", value: link, wide: true}] : []),
         ...(card.edited ? [{label: "Words", value: "Edited since they were drafted", wide: true}] : []),
       ]} />
       {words ? (

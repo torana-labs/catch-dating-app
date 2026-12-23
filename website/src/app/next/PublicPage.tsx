@@ -35,6 +35,7 @@ const Claim = dynamic(() => import("../../features/claims/ClaimPage").then(m => 
 const ListingRequest = dynamic(() => import("../../features/listingRequests/ListingRequestPage").then(m => m.ListingRequestPage));
 const ListingPolicy = dynamic(() => import("../../features/listingRequests/ListingPolicyPage").then(m => m.ListingPolicyPage));
 const Legal = dynamic(() => import("../../features/legal/LegalPage").then(m => m.LegalPage));
+const AppMemberships = dynamic(() => import("../../features/appMemberships/AppMembershipsPage").then(m => m.AppMembershipsPage));
 const Missing = dynamic(() => import("../../features/notFound/NotFoundPage").then(m => m.NotFoundPage));
 
 /**
@@ -79,7 +80,7 @@ export function PublicPage({page, readAt, contact, home, discovery}: {
       location: {"@type": "Place", name: event.location},
       organizer: {"@type": "Organization", name: event.listing.name, url: `${brand.web.origin}${event.listing.path}`}};
     const shown = event && eventRoute?.page.eventId === event.eventId ? eventRoute.page : null;
-    // The breadcrumb the page draws, stated once more for search: What's on, the open city, the event.
+    // Where the event sits in the site, for search only: What's on, the open city, the event.
     if (structured !== null && shown) structured = [structured, eventBreadcrumbJsonLd(
       eventBreadcrumbs({city: shown.organizer.city, title: shown.item.event.title}), {origin: brand.web.origin, path: shown.path})];
     content = event && shown ?
@@ -90,6 +91,8 @@ export function PublicPage({page, readAt, contact, home, discovery}: {
     const path = location.pathname.replace(/\/$/, "");
     content = path === "/listings/policy" ? <ListingPolicy policy="listingPolicy" /> :
       path === "/listings/notice-and-takedown" ? <ListingPolicy policy="takedownPolicy" /> : <ListingRequest />;
+  } else if (page === "app_memberships") {
+    content = <AppMemberships />;
   } else if (isLegalPageKey(page)) {
     content = <Legal page={publishedLegalContent.pages[page]} effectiveDate={publishedLegalContent.effectiveDate} contact={contact} />;
   } else content = <Missing />;

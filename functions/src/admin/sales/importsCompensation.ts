@@ -37,6 +37,7 @@ export const COMPENSATION_DEPENDENCY_COLLECTIONS = [
   "salesHostSettlementEvidenceUses", "salesHostSettlementIdentities",
   "salesIntelligenceAssessments", "salesIntelligenceClauses",
   "salesIntelligenceScoreSnapshots", "salesOutreachDrafts",
+  "salesOutreachProposals",
   "salesDemoBlueprints",
   "salesImportHistoryRows", "salesImportHistoryRecords",
 ] as const;

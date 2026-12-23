@@ -36,8 +36,6 @@ class EventCapacityLabels {
     return '${event.activitySummaryLabel} · '
         '${goingAvailabilityLabel(availabilityLabel: availabilityLabel)}';
   }
-
-  String get joinCtaAvailabilityLabel => '$spotsRemaining spots left';
 }
 
 /// Capacity terms without live counts, for a guest event card: "40 spots".

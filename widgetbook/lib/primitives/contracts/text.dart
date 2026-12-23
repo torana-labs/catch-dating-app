@@ -13,7 +13,14 @@ Widget catchTextContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchText',
     contractId: 'catch.text',
-    states: const ['roles', 'recolored', 'aligned', 'clamped', 'numeric'],
+    states: const [
+      'roles',
+      'recolored',
+      'aligned',
+      'clamped',
+      'numeric',
+      'trailing-icon',
+    ],
     children: [
       WidgetbookContractStateCard(
         label: 'roles',
@@ -84,6 +91,21 @@ Widget catchTextContractStates(BuildContext context) {
                 numeric: true,
               ),
             ],
+          ),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'trailing-icon',
+        description: 'Stays with the last word however the text wraps.',
+        child: _Root(
+          child: CatchText(
+            'The Lantern Lane Supper and Board Games Society',
+            variant: CatchTextVariant.pageTitle,
+            trailing: CatchIcon(
+              CatchIcons.verified,
+              size: CatchIconSize.lg,
+              label: 'Verified',
+            ),
           ),
         ),
       ),

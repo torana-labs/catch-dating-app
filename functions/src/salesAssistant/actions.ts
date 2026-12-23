@@ -2,7 +2,7 @@
 const DRAFTING_READ_ACTIONS =
   ["drafting.catalog", "drafting.job", "drafting.drafts"] as const;
 const DRAFTING_WRITE_ACTIONS =
-  ["drafting.saveClause", "drafting.generate"] as const;
+  ["outreach.propose", "drafting.saveClause", "drafting.generate"] as const;
 export const DRAFTING_ACTIONS: readonly string[] =
   [...DRAFTING_READ_ACTIONS, ...DRAFTING_WRITE_ACTIONS];
 /** Sales demo blueprint actions, served by demos.ts from salesDemo. */

@@ -1,80 +1,33 @@
 import {
-  CatchAvatar,
-  CatchBadge,
-  CatchBandHeader,
   CatchButton,
   CatchField,
   CatchGroundCard,
-  CatchRatingSummary,
-  CatchReviewItem,
+  CatchSection,
   CatchStack,
   CatchStarInput,
   CatchText,
 } from "@catch/web-ui";
-import {useId} from "react";
 import {organizerPageCopy as copy} from "../../../../content/organizerPage";
+import {organizerPageHeadings as headings} from "../../../../shared/pages/generated/publicPageLayout";
+import {PublicPageReviewRow} from "../../../reviews/PublicPageReviewRow";
 import type {OrganizerPageController} from "../../useOrganizerPageController";
 import {SignInPrompt} from "../../../account/SignInSheet";
 
 /**
- * Reviews, as the board lays them out: the average of verified reviews in
- * display figures over a bar for each star and the line that explains the
- * labels, beside the latest reviews, each labelled Booked on Catch or
- * Unverified, with the organiser's reply or why a generated page has none.
- * Until there is a verified review the page says why there is no rating
- * instead of showing one.
+ * What people say: the latest reviews in the event page's rows, and what
+ * Unverified means when one is. The average is under the name, so it is not
+ * said again here.
  */
 export function OrganizerReviewsSection({controller}: {controller: OrganizerPageController}) {
-  const {review, view} = controller;
-  const {reviews} = view;
-  const titleId = `${useId()}-title`;
-  if (!reviews.readable) return null;
-  const summary = reviews.average ? (
-    <CatchRatingSummary average={reviews.average} countLabel={reviews.countLabel} distribution={reviews.distribution}
-      note={reviews.policy} />
-  ) : (
-    <CatchStack gap={8}>
-      {reviews.unrated ? <CatchText as="p" variant="title-row">{reviews.unrated}</CatchText> : null}
-      <CatchText as="p" tone="secondary" variant="body-small">{reviews.policy}</CatchText>
-    </CatchStack>
-  );
+  const {review, view: {reviews}} = controller;
   return (
-    <CatchStack aria-labelledby={titleId} as="section" gap={16} id="reviews">
-      <CatchStack align="end" direction="row" gap={12} justify="between" wrap>
-        <CatchBandHeader size="profile" title={copy.reviewsTitle} titleId={titleId} />
-        {review ? <CatchButton label={copy.writeReview} onPressed={review.toggle} size="md" variant="secondary" /> : null}
-      </CatchStack>
+    <CatchStack gap={12} id="reviews">
+      <CatchSection title={headings.reviews}>
+        {reviews.items.map((item) => <PublicPageReviewRow key={item.id} review={item} />)}
+      </CatchSection>
+      {reviews.note ? <CatchText as="p" tone="secondary" variant="body-small">{reviews.note}</CatchText> : null}
+      {review && !review.open ? <CatchStack align="start"><CatchButton label={copy.writeReview} onPressed={review.toggle} size="md" variant="secondary" /></CatchStack> : null}
       {review?.open ? <OrganizerReviewForm review={review} /> : null}
-      {reviews.items.length ? (
-        <CatchStack collapseBelow="expanded" direction="row" gap={32} railSide="start" railWidth="sidebar">
-          {summary}
-          <CatchStack gap={0}>
-            {reviews.items.map((item) => (
-              <CatchReviewItem
-                avatar={<CatchAvatar ground={item.ground} initials={item.initials} name={item.name} recipe="monogram" size={36} />}
-                badge={<CatchBadge label={item.verified ? copy.verifiedReview : copy.unverifiedReview} size="sm"
-                  tone={item.verified ? "success" : "neutral"} />}
-                body={item.body}
-                footer={item.note ? <CatchText as="p" tone="secondary" variant="body-meta">{item.note}</CatchText> : undefined}
-                key={item.key}
-                meta={item.meta}
-                name={item.name}
-                rating={item.rating}
-                ratingLabel={item.ratingLabel}
-                reply={item.reply}
-              />
-            ))}
-          </CatchStack>
-        </CatchStack>
-      ) : (
-        <CatchGroundCard>
-          <CatchStack gap={4}>
-            <CatchText as="p" variant="title-row">{copy.reviewsEmptyTitle}</CatchText>
-            <CatchText as="p" tone="secondary" variant="body-small">{copy.reviewsEmptyBody}</CatchText>
-            {reviews.unrated ? <CatchText as="p" tone="secondary" variant="body-small">{reviews.unrated}</CatchText> : null}
-          </CatchStack>
-        </CatchGroundCard>
-      )}
     </CatchStack>
   );
 }

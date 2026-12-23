@@ -13,6 +13,7 @@
     "importEventAttendees",
     "markEventAttendeeAttendance",
     "setEventAttendeeAttendance",
+    "recordEventDoorPayment",
     "setEventSuccessAccountabilityResolution",
     "registerPublicEvent",
     "onOrganizerContactEventEdgeInviteAttributed",

@@ -132,7 +132,7 @@ void main() {
         confirmed: true,
       );
       expect(state.primaryAction, EventDetailBookingDockAction.cancelBooking);
-      expect(state.leadingKind, EventDetailBookingDockLeadingKind.booked);
+      expect(state.leadingKind, EventDetailBookingDockLeadingKind.status);
     });
 
     test('current quote controls paid display', () {
@@ -178,7 +178,6 @@ void main() {
         EventDetailBookingDockAction.acceptWaitlistOffer,
       );
       expect(state.isPrimaryActionEnabled, isTrue);
-      expect(state.waitlistOfferExpiresAt, isNull);
     });
 
     test(
@@ -213,7 +212,7 @@ void main() {
         offered: true,
       );
       expect(state.primaryAction, EventDetailBookingDockAction.cancelBooking);
-      expect(state.leadingKind, EventDetailBookingDockLeadingKind.booked);
+      expect(state.leadingKind, EventDetailBookingDockLeadingKind.status);
       expect(state.secondaryAction, EventDetailBookingDockAction.none);
     });
 

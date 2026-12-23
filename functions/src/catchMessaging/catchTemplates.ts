@@ -10,7 +10,8 @@ import {BRAND} from "../shared/generated/brand";
 // parameters. The text is what the Support thread shows for the send;
 // WhatsApp itself renders the approved wording.
 
-export type CatchTemplateName = "guest_payment_receipt" |
+export type CatchTemplateName = "event_payment_request" |
+  "guest_payment_receipt" |
   "guest_refund_receipt" | "host_app_link" | "host_lead_follow_up" |
   "host_lead_welcome" | "host_membership_renewal_reminder" |
   "host_walkthrough_booked";
@@ -93,6 +94,23 @@ export const CATCH_TEMPLATES: Readonly<Record<CatchTemplateName,
         `${variables.organizer_name} (${variables.amount}). Renewal date: ` +
         `${variables.renewal_date}. ${BRAND.name} sends this reminder on ` +
         `their behalf. Renew here: ${variables.renew_link}`,
+    },
+    // How to pay an event offer on the organizer's own payment link, sent on
+    // their behalf by the messaging bridge (functions/src/messaging/
+    // paymentRequests). Off until Meta approves it and
+    // PAYMENT_REQUEST_WHATSAPP_ENABLED is on.
+    event_payment_request: {
+      name: "event_payment_request",
+      snapshot: snapshot("event_payment_request", "UTILITY",
+        ["first_name", "organizer_name", "event_name", "amount", "pay_by",
+          "pay_link"], [], []),
+      subject: "Payment request",
+      text: (variables) => `Hi ${variables.first_name}, ` +
+        `${variables.organizer_name} is holding a spot for you at ` +
+        `${variables.event_name}. To keep it, pay them ` +
+        `${variables.amount} by ${variables.pay_by}: ` +
+        `${variables.pay_link}. ${BRAND.name} sends this request on their ` +
+        "behalf.",
     },
     host_app_link: {
       name: "host_app_link",

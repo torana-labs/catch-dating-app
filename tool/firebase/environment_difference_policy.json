@@ -72,6 +72,8 @@
     "META_WHATSAPP_EMBEDDED_SIGNUP_CONFIG_ID": {"class": "identity"},
     "META_WHATSAPP_ENABLED": {"class": "feature-gate"},
     "META_WHATSAPP_GRAPH_VERSION": {"class": "feature-gate"},
+    "PAYMENT_REQUEST_EMAIL_ENABLED": {"class": "feature-gate"},
+    "PAYMENT_REQUEST_WHATSAPP_ENABLED": {"class": "feature-gate"},
     "PROGRAM_ASSISTANT_ENABLED": {"class": "feature-gate"},
     "PROGRAM_ASSISTANT_FEDERATION_RULE_ID": {"class": "identity"},
     "RAZORPAY_PLATFORM_PAYMENT_CONFIG_VERSION": {"class": "identity"},

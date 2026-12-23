@@ -91,6 +91,8 @@ export interface SalesOpportunity {
 
 export interface SalesAccountDetail {
   account: SalesAccount;
+  /** What the latest import said about the host. */
+  imported?: {summary: string | null; instagramHandle: string | null; website: string | null; importedAt: string} | null;
   organizerSummary: SalesOrganizerSummary;
   activities: SalesActivity[];
   opportunities: SalesOpportunity[];
@@ -279,7 +281,7 @@ export interface SalesImportBatch {
   counts: Record<string, number>;
   appliedAt: string;
   appliedBy: string;
-  /** One lead completed from the "Needs contact details" list, not a batch of the file. */
+  /** One lead completed from the "Leads to check" list, not a batch of the file. */
   fromHeldLead?: true;
 }
 

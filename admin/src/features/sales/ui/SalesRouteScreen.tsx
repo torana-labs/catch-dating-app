@@ -4,6 +4,7 @@ import {useSalesApprovals, useSalesApprovalsController} from "../controllers/use
 import {useSalesHostCommercialController} from "../controllers/useSalesHostCommercialController";
 import {useSalesHostsController} from "../controllers/useSalesHostsController";
 import {useSalesOutreachController, useSalesOutreachStatus} from "../controllers/useSalesOutreachController";
+import {useSalesProposals, useSalesProposalsController} from "../controllers/useSalesProposalsController";
 import {useSalesTodayController} from "../controllers/useSalesTodayController";
 import {useMyNominationsController} from "../controllers/useMyNominationsController";
 import {MyNominationsScreen} from "./MyNominationsScreen";
@@ -47,9 +48,16 @@ function Today({uid, ownWorkOnly, selectedId, onSelect, onOpenMessages, onError,
   const controller = useSalesTodayController({ownerUid: ownWorkOnly ? uid : null, onError, onNotice,
     selectedTaskId: selectedId, onSelect});
   const approvals = useSalesApprovals({enabled: !ownWorkOnly});
+  const proposals = useSalesProposals({enabled: !ownWorkOnly});
   const outreach = useSalesOutreachStatus({enabled: !ownWorkOnly});
-  const messages = ownWorkOnly ? null : {approvals: approvals.data ?? null, approvalsFailed: approvals.isError && !approvals.data,
-    retryApprovals: () => void approvals.refetch(), inHand: outreach.data?.inHand ?? [], onOpen: onOpenMessages};
+  // New hosts come first here, as they do in Messages.
+  const toApprove = approvals.data || proposals.data ? {
+    waiting: (approvals.data?.waiting ?? 0) + (proposals.data?.waiting ?? 0),
+    approvals: [...(proposals.data?.proposals ?? []).map(({proposalId, organizerName}) => ({draftId: proposalId, organizerName})),
+      ...(approvals.data?.approvals ?? [])]} : null;
+  const messages = ownWorkOnly ? null : {approvals: toApprove,
+    approvalsFailed: (approvals.isError && !approvals.data) || (proposals.isError && !proposals.data),
+    retryApprovals: () => { void approvals.refetch(); void proposals.refetch(); }, inHand: outreach.data?.inHand ?? [], onOpen: onOpenMessages};
   return <SalesTodayScreen model={{...controller, account: controller.account.data ?? null, names, messages}}
     onSelect={onSelect} selectedTaskId={selectedId} />;
 }
@@ -103,10 +111,11 @@ function Nominations({selectedId, onSelect, onAddHost}: Props) {
   return <MyNominationsScreen model={controller} onNominate={onAddHost} onSelect={onSelect} selectedItemId={selectedId} />;
 }
 
-function Messages({selectedId, messagesView, onSelect, onOpenMessages, onError, onNotice}: Props) {
+function Messages({selectedId, isAdminOwner, messagesView, onSelect, onOpenMessages, onError, onNotice}: Props) {
   const approvals = useSalesApprovalsController({selectedDraftId: selectedId, onSelect, onError, onNotice});
+  const proposals = useSalesProposalsController({canDecide: isAdminOwner, selectedId, onSelect, onError, onNotice});
   const outreach = useSalesOutreachController({onError, onNotice});
-  return <SalesMessagesScreen approvals={approvals} outreach={outreach} view={messagesView} onView={onOpenMessages}
+  return <SalesMessagesScreen approvals={approvals} proposals={proposals} outreach={outreach} view={messagesView} onView={onOpenMessages}
     selectedDraftId={selectedId} onSelect={onSelect} />;
 }
 
@@ -119,7 +128,7 @@ const areaTabs = [
 
 /** The owner's Sales tabs, with how many messages wait for approval. On a phone they take the bar's whole width. */
 function SalesTabs({area}: {area: SalesScreenArea}) {
-  const waiting = useSalesApprovals({enabled: true}).data?.waiting;
+  const waiting = (useSalesApprovals({enabled: true}).data?.waiting ?? 0) + (useSalesProposals({enabled: true}).data?.waiting ?? 0);
   const {sizeClass} = useCatchViewport();
   const tabs = <CatchPageTabBar label="Sales" selected={area} size="sm" fill={false}
     options={areaTabs.map((tab) => tab.value === "messages" && waiting ? {...tab, count: waiting} : tab)} />;

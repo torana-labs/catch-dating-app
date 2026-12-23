@@ -81,7 +81,7 @@ void main() {
       _viewer(_facts(member: _member, applied: true, savings: 50000), price: 0),
     );
     expect(state.primaryAction, EventDetailBookingDockAction.book);
-    expect(state.price, isNull);
+    expect(state.price, 'Free');
     expect(
       state.membershipNote,
       'Included with your Sunday Runners membership',

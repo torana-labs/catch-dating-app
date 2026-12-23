@@ -5,7 +5,7 @@ import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_state.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
-import 'package:catch_pages/reviews/reviews_section.dart';
+import 'package:catch_pages/reviews/review_response_sheet.dart';
 import 'package:catch_pages/reviews/write_review_sheet.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
@@ -279,93 +279,6 @@ Widget reviewHistoryItemStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Card states',
-  type: ReviewCard,
-  path: '[P3 utility surfaces]/Reviews history',
-)
-Widget reviewCardStates(BuildContext context) {
-  final responseReview = _reviewWithOwnerResponse();
-  return WidgetbookPageCatalogFrame(
-    title: 'ReviewCard',
-    contractId: 'component.reviews.card',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'attendee review',
-        child: ReviewCard(review: _reviews.first, isOwn: false),
-      ),
-      WidgetbookPageStateCard(
-        label: 'own editable review',
-        child: ReviewCard(
-          review: _reviews.first,
-          isOwn: true,
-          onEdit: widgetbookNoop,
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'host response',
-        child: ReviewCard(
-          review: responseReview,
-          isOwn: false,
-          onRespond: widgetbookNoop,
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Preview section states',
-  type: ReviewsPreviewSection,
-  path: '[P3 utility surfaces]/Reviews history',
-)
-Widget reviewsPreviewSectionStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'ReviewsPreviewSection',
-    contractId: 'component.reviews.preview_section',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'empty compact',
-        child: const ReviewsPreviewSection(
-          reviews: [],
-          currentUid: widgetbookUtilityViewerUid,
-          emptyPresentation: ReviewsEmptyPresentation.contained,
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'preview with aggregate',
-        child: ReviewsPreviewSection(
-          reviews: _reviews,
-          currentUid: widgetbookUtilityViewerUid,
-          showAllAction: true,
-          onEditReview: _noopReviewEdit,
-          onRespondToReview: _noopReviewEdit,
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Host response block',
-  type: ReviewOwnerResponseCard,
-  path: '[P3 utility surfaces]/Reviews history',
-)
-Widget reviewOwnerResponseBlockState(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'ReviewOwnerResponseCard',
-    contractId: 'component.reviews.host_response',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'host response',
-        child: ReviewOwnerResponseCard(
-          response: _reviewWithOwnerResponse().ownerResponse!,
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
   name: 'Response sheet states',
   type: ReviewResponseSheet,
   path: '[P3 utility surfaces]/Reviews history',
@@ -516,7 +429,5 @@ List<ReviewsHistoryRow> _reviewHistoryRows() {
     ),
   ];
 }
-
-void _noopReviewEdit(Review review) {}
 
 void _noopReviewHistoryEdit(ReviewsHistoryRow row) {}

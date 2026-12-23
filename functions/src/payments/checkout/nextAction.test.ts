@@ -19,11 +19,12 @@ const nextActionSchema = JSON.parse(readFileSync(path.resolve(__dirname,
   "../../../../contracts/shared/payment_next_action.schema.json"),
 "utf8")) as {definitions: {sdkCheckoutProvider: {enum: string[]}}};
 
-test("the contract accepts the legacy and provider-keyed SDK steps", () => {
+test("the contract accepts only the provider-keyed SDK step", () => {
   const validate = new Ajv({strict: false}).compile({
     ...nextActionSchema, $ref: "#/definitions/paymentNextAction"});
-  assert.equal(validate({type: "razorpayCheckout"}), true);
   assert.equal(validate(sdkCheckoutNextAction("razorpay")), true);
+  // The spelling it replaced is retired (#3186).
+  assert.equal(validate({type: "razorpayCheckout"}), false);
   assert.equal(validate({type: "sdkCheckout", provider: "khalti"}), false);
   assert.equal(validate({type: "sdkCheckout"}), false);
   assert.equal(validate({type: "sdkCheckout", provider: "razorpay",

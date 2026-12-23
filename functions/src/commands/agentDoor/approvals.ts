@@ -1,13 +1,14 @@
 import {createHash, randomBytes} from "node:crypto";
 import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
-import {OAuthError, type OAuthDeps} from "../../platform/agentAccess/oauth";
+import {clientBlocked, OAuthError, type OAuthDeps} from
+  "../../platform/agentAccess/oauth";
 import {AGENT_COMMAND_TOOLS} from "../../shared/generated/agentCommandTools";
 import type {CommandSummary} from "../envelope";
 import {requireLiveOrganizer, type AccountOf} from "./access";
 import {recordActivity} from "./activity";
 import {canonical} from "./canonical";
-import {AGENT_OAUTH_DOOR} from "./door";
+import {AGENT_OAUTH_DOOR, agentSubject} from "./door";
 import type {CommandHandler} from "./mcp";
 import {AgentDoorRefusal} from "./refusal";
 
@@ -141,26 +142,35 @@ export async function listAgentApprovals(deps: OAuthDeps, uid: string):
     .orderBy("approveBy").limit(50).get());
   const docs = (await Promise.all(open)).flatMap((page) => page.docs)
     .map((doc) => doc.data());
-  // A disconnected agent's requests can't be approved, so they aren't shown.
-  const live = new Map(await Promise.all([...new Set(docs.map((data) =>
+  // What an agent can't do any more can't be approved, so it isn't shown.
+  const held = new Map(await Promise.all([...new Set(docs.map((data) =>
     String(data.connectionId)))].map(async (id) =>
-    [id, await connected(deps, id)] as const)));
-  return {approvals: docs.filter((data) => live.get(String(data.connectionId)))
+    [id, await scopesHeld(deps, id)] as const)));
+  return {approvals: docs.filter((data) =>
+    held.get(String(data.connectionId))?.has(scopeOf(data)))
     .map((data) => viewOf(data, deps.now()))
     .sort((a, b) => b.requestedAt.localeCompare(a.requestedAt))};
 }
 
+/** The scope a request needs, by the command it asks for. */
+const scopeOf = (data: Data): string => AGENT_COMMAND_TOOLS.find((tool) =>
+  tool.commandId === data.commandId)?.scope ?? "";
+
 /**
- * Whether the agent that asked is still connected: it holds the one refresh
- * token that still works, as in connections.ts.
+ * What the agent that asked may still do: the scopes on the one refresh token
+ * that still works, as in connections.ts. None once it is disconnected or
+ * its app is blocked.
  */
-async function connected(deps: OAuthDeps, connectionId: string):
-  Promise<boolean> {
+async function scopesHeld(deps: OAuthDeps, connectionId: string):
+  Promise<ReadonlySet<string>> {
   const live = await deps.db.collection(AGENT_OAUTH_DOOR.collections.grants)
     .where("familyId", "==", connectionId).where("kind", "==", "refresh")
     .where("revoked", "==", false).where("used", "==", false).limit(10).get();
-  return live.docs.some((doc) =>
-    millis(doc.data().expiresAt) > deps.now().getTime());
+  const grant = live.docs.map((doc) => doc.data()).find((data) =>
+    millis(data.expiresAt) > deps.now().getTime());
+  if (!grant || await clientBlocked(deps, AGENT_OAUTH_DOOR,
+    grant.oauthClientId)) return new Set();
+  return new Set((agentSubject(grant)?.scope ?? "").split(" "));
 }
 
 export interface DecideDeps extends OAuthDeps {
@@ -207,8 +217,8 @@ export async function decideAgentApproval(deps: DecideDeps,
       .catch((error) => {
         throw error instanceof AgentDoorRefusal ? gone() : error;
       });
-    if (!await connected(deps, String(seen.connectionId)) ||
-        (await deps.accountOf(uid)).disabled) throw gone();
+    if (!(await scopesHeld(deps, String(seen.connectionId)))
+      .has(scopeOf(seen)) || (await deps.accountOf(uid)).disabled) throw gone();
   }
   const attemptId = randomBytes(12).toString("base64url");
   const claimed = await deps.db.runTransaction(async (tx) => {
@@ -309,9 +319,8 @@ export async function decideAgentApproval(deps: DecideDeps,
 
 async function record(deps: OAuthDeps, data: Data,
   outcome: "approved" | "declined"): Promise<void> {
-  const scope = AGENT_COMMAND_TOOLS.find((tool) =>
-    tool.commandId === data.commandId)?.scope ?? "";
   await recordActivity(deps, {connectionId: String(data.connectionId),
     organizerId: String(data.organizerId), memberUid: String(data.memberUid),
-    action: String(data.commandId), scope, outcome, people: 0, files: 0});
+    action: String(data.commandId), scope: scopeOf(data), outcome,
+    people: 0, files: 0});
 }

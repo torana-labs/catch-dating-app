@@ -44,6 +44,11 @@ jobs:
           node --test tool/contracts/generate_payments_catalog.test.mjs
           node tool/contracts/generate_payments_catalog.mjs --check
 
+      - name: Check the public page layout and its generated copies
+        run: |
+          node --test tool/contracts/generate_public_page_layout.test.mjs
+          node tool/contracts/generate_public_page_layout.mjs --check
+
       - name: Generated schema contract tests
         run: |
           node --test tool/contracts/generate_flutter_form_contract_inventory.test.mjs

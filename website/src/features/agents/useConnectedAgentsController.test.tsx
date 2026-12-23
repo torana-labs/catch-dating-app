@@ -12,7 +12,7 @@ import type {ConnectedAgent, ConnectedOrganizer} from "./agentsModel";
 import {useConnectedAgentsController} from "./useConnectedAgentsController";
 
 const agent = (connectionId: string, agentName: string): ConnectedAgent => ({connectionId, agentName, memberName: "Asha Rao",
-  mine: true, connectedAt: "2026-12-12T12:00:00Z", lastActiveAt: "2026-12-22T12:00:00Z", scopes: []});
+  mine: true, connectedAt: "2026-12-12T12:00:00Z", lastActiveAt: "2026-12-22T12:00:00Z", blocked: false, scopes: []});
 const first = agent("synthetic-connection-0001", "Example Agent");
 const second = agent("synthetic-connection-0002", "Sample Helper");
 const harbor: ConnectedOrganizer = {organizerId: "harbor", name: "Harbor Lane Runners", role: "owner", agents: [first]};
@@ -31,7 +31,7 @@ beforeEach(() => {
     signIn = listener;
     return () => undefined;
   });
-  api.list.mockResolvedValue({organizers: [harbor, lantern]});
+  api.list.mockResolvedValue({scopes: [], organizers: [harbor, lantern]});
   api.disconnect.mockResolvedValue({disconnected: true});
   api.approvals.mockResolvedValue({approvals: []});
 });

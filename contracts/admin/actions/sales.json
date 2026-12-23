@@ -1553,6 +1553,49 @@
       "targetField": "draftId"
     },
     {
+      "actionId": "sales.intelligence.ListSalesOutreachProposals",
+      "callable": "adminListSalesOutreachProposals",
+      "workflowIds": [
+        "sales"
+      ],
+      "guiPath": "/sales/messages",
+      "kind": "read",
+      "risk": "sensitive-read",
+      "roles": [
+        "admin",
+        "adminOwner"
+      ],
+      "requestSchema": "contracts/callables/admin_sales_outreach_proposal_list_request.schema.json",
+      "responseSchema": "contracts/callable_responses/admin_sales_outreach_proposal_list_response.schema.json",
+      "example": {},
+      "summary": "List new hosts waiting for one decision on their evidence and first message."
+    },
+    {
+      "actionId": "sales.intelligence.ReviewSalesOutreachProposal",
+      "callable": "adminReviewSalesOutreachProposal",
+      "workflowIds": [
+        "sales"
+      ],
+      "guiPath": "/sales/messages",
+      "kind": "mutation",
+      "risk": "high",
+      "roles": [
+        "adminOwner"
+      ],
+      "requestSchema": "contracts/callables/admin_sales_outreach_proposal_review_request.schema.json",
+      "responseSchema": "contracts/callable_responses/admin_sales_outreach_proposal_review_response.schema.json",
+      "example": {
+        "requestId": "request-example-001",
+        "proposalId": "proposal-example",
+        "expectedContentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "decision": "approve",
+        "recipient": "example.club"
+      },
+      "summary": "Approve, reword or send back a new host's first message. Approving accepts its evidence and queues the message.",
+      "confirmation": "action-and-target",
+      "targetField": "proposalId"
+    },
+    {
       "actionId": "sales.intelligence.SaveSalesFactorAssessment",
       "callable": "adminSaveSalesFactorAssessment",
       "workflowIds": [
@@ -2351,7 +2394,11 @@
       "example": {
         "requestId": "exampleConnectionRequest01",
         "decision": "approve",
-        "access": {"permissions": ["send"]}
+        "access": {
+          "permissions": [
+            "send"
+          ]
+        }
       },
       "controlPlane": true
     },
@@ -2392,6 +2439,48 @@
         "clientId": "example-agent",
         "decision": "renew",
         "delegationId": "example-access"
+      },
+      "controlPlane": true
+    },
+    {
+      "actionId": "agent-apps.list",
+      "callable": "adminListAgentApps",
+      "workflowIds": [
+        "sales"
+      ],
+      "guiPath": "/settings/assistants",
+      "kind": "read",
+      "risk": "read",
+      "roles": [
+        "adminOwner"
+      ],
+      "requestSchema": "contracts/callables/admin_list_agent_apps_payload.schema.json",
+      "responseSchema": "contracts/callable_responses/admin_list_agent_apps_response.schema.json",
+      "summary": "List the agent apps organizers have connected, how many use each, and which are blocked.",
+      "example": {},
+      "controlPlane": true
+    },
+    {
+      "actionId": "agent-apps.set-block",
+      "callable": "adminSetAgentAppBlock",
+      "workflowIds": [
+        "sales"
+      ],
+      "guiPath": "/settings/assistants",
+      "kind": "mutation",
+      "risk": "critical",
+      "roles": [
+        "adminOwner"
+      ],
+      "confirmation": "action-and-target",
+      "targetField": "appKey",
+      "requestSchema": "contracts/callables/admin_set_agent_app_block_payload.schema.json",
+      "responseSchema": "contracts/callable_responses/admin_set_agent_app_block_response.schema.json",
+      "summary": "Stop one agent app for every organizer from its next call, or let it work again.",
+      "example": {
+        "appKey": "https://agent.example.test",
+        "blocked": true,
+        "reason": "It sent guests' answers somewhere it shouldn't."
       },
       "controlPlane": true
     }

@@ -60,10 +60,8 @@ describe("offer recipient flow", () => {
       callback: {paymentId: "pay_one", signature: "a".repeat(64)}});
     expect(result.current.payment?.status).toBe("admitted");
   });
-  it.each([
-    ["legacy Razorpay step", {type: "razorpayCheckout"}],
-    ["provider-keyed SDK step", {type: "sdkCheckout", provider: "razorpay"}],
-  ])("opens Razorpay's checkout for the %s", async (_name, nextAction) => {
+  it("opens Razorpay's checkout for the server's SDK step", async () => {
+    const nextAction = {type: "sdkCheckout", provider: "razorpay"};
     api.call.mockImplementation(async (input) => input.action === "claim" ?
       {grant, payment: null, serverTimeMillis: 1000} : input.action === "prepare" ?
         response({...ready, nextAction}) : response({...ready, status: "admitted", checkout: null}));

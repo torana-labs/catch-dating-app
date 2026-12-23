@@ -2140,8 +2140,9 @@ live state is still rejected. Old documents stay.
 ### Organizer Agent Door Records
 
 The organizer agent door (`functions/src/commands/agentDoor/README.md`) keeps
-its records in six server-only collections. Rules deny every client
-read and write, and each collection's `expiresAt` has a Firestore TTL policy.
+its records in seven server-only collections. Rules deny every client
+read and write, and every collection but `agentAppBlocks` has a Firestore TTL
+policy on `expiresAt`.
 
 - `agentOAuthClients/{oauthClientId}`: an agent's dynamic registration. It
   holds no authority and expires when unused.
@@ -2155,7 +2156,8 @@ read and write, and each collection's `expiresAt` has a Firestore TTL policy.
   granted `scope`. `connectedAt` is when the member approved; the tokens that
   replace the first ones copy it. Connected agents lists live connections by
   `familyId`, and disconnecting one revokes every grant that shares it, so the
-  agent's next call is refused.
+  agent's next call is refused. `updateAgentConnection` changes `scope` on
+  every grant of the family that still works.
   Leaving the team, or the organizer being suspended or deleted, revokes them
   through the `organizers` dispatcher.
 - `agentDoorBudgets/{budgetId}`: counters for agent registrations and tool
@@ -2171,6 +2173,11 @@ read and write, and each collection's `expiresAt` has a Firestore TTL policy.
   an approved one; `attemptId` lets one answer run at a time. The record goes
   after 30 days.
   `decideAgentApproval` is the only way it runs.
+- `agentAppBlocks/{blockId}`: an agent app an Admin Owner stopped for every
+  organizer, keyed by the SHA-256 of `appKey` (the app's website host, its
+  address scheme, or for one on the person's computer its own name), with the
+  reason, who blocked it and when. It stays until someone unblocks the app,
+  which deletes it; the admin audit log keeps both.
 
 The Sales door's `assistantOAuth*` collections are separate and stay
 `sales_private`, so neither door ever reads the other's tokens.
@@ -5425,6 +5432,17 @@ also updates the `programFunctionGuests` row and recomputes
 operations report per-operation reasons (`alreadyCheckedIn`,
 `notCheckedIn`, `functionCheckInDisabled`, `duplicateJournalId`,
 `invalidTransition`) without blocking the batch's valid writes.
+
+Money taken at a door is a separate fact from attendance.
+`recordProgramDoorPayment` and `recordEventDoorPayment` write one
+`guestPayments/{paymentId}` with `purpose: attested` and a `for` of
+`programDoor` or `eventDoor`: cash, or a transfer with its reference. Whoever
+may check guests in at that door may record it. It is `received` at once with
+`statementChecked: false`. The id derives from the guest and the device's
+`clientOperationId`, so an outbox replay records it once, and the same id with
+different details is refused. At an event it also sets the attendee's
+`payment` pointer and `hostAttested` revenue, but only where the row has none.
+
 The door read models (`programDoorFunctions`, `programDoorRows`,
 `programDoorJournalViews`, below) are the scoped read side of the same lane:
 door-duty holders (`functionCheckIn`, `functionLead`) read the function
@@ -8305,6 +8323,22 @@ An outreach draft (`salesOutreachDrafts`) is `pending_review`, `approved` or
   wait, across hosts and oldest first, each with its exact text, recipient,
   channel and evidence, and why approving would be refused now.
 
+A first message can wait whole (`salesOutreachProposals/{proposalId}`): the
+host's public handle, the person, up to eight pieces of evidence and the exact
+words, prepared in one call (`outreach.propose`).
+- Nothing in it is accepted until the Admin Owner approves it, once, against its
+  `contentHash` and the recipient on screen. A proposal that would be refused is
+  never saved; the caller gets every reason at once.
+- Approving runs the ordinary steps in order: accept the evidence, save the
+  handle, add and review the person, qualify the host, approve the wording, open
+  the deal, draft, approve the draft. Each keeps its own checks. `approving`
+  marks one that stopped partway; repeating it finishes and doubles nothing.
+- A newer proposal for the host marks the waiting one `replaced`. An edit
+  changes the opening line only and never approves. `reviewReason` says why one
+  was sent back.
+- `adminListSalesOutreachProposals` returns the oldest 25, each with why
+  approving would be refused now; `adminReviewSalesOutreachProposal` decides.
+
 The outreach queue (`salesOutreachQueue/{draftId}`) holds one entry per
 employee-approved outreach draft; partner drafts keep their own copy flow.
 - Approval binds the exact words, the channel and, for a direct message, the
@@ -8358,7 +8392,8 @@ employee-approved outreach draft; partner drafts keep their own copy flow.
   `founding_places_gone` once the places run out. The send activity names its
   draft, and the draft's sentences name their clauses, so reports read copy
   features from there.
-- Delegated agents prepare drafts through `drafting.catalog`,
+- Delegated agents prepare a host's first message whole with
+  `outreach.propose`, and later drafts through `drafting.catalog`,
   `drafting.saveClause`, `drafting.generate` and `drafting.job`, for the
   hosts their delegation covers, and read what became of them with
   `drafting.drafts`. They run as the delegation's employee, an Owner reduced

@@ -109,9 +109,8 @@ void main() {
     );
 
     await tester.tap(view('Responses'));
-    await tester.pump();
+    await pumpUntilFound(tester, find.byType(HostResponsesBody));
     expect(sectionOf(router), 'responses');
-    expect(find.byType(HostResponsesBody), findsOneWidget);
     expect(identical(tester.element(screen), before), isTrue);
   });
 

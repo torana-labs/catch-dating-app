@@ -1,7 +1,9 @@
 import 'package:catch_l10n/generated/app_localizations_en.dart';
+import 'package:catch_organizers/domain/event_page.dart';
 import 'package:catch_pages/event/event_detail_body.dart';
 import 'package:catch_pages/event/event_page_state.dart';
 import 'package:catch_pages/event/widgets/event_page_section.dart';
+import 'package:catch_test_support/event_page_fixture.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,27 +14,42 @@ void main() {
   final now = DateTime(2026, 6, 1, 9);
   final start = DateTime(2026, 6, 6, 7);
 
-  EventPageState stateFor({bool full = true}) => eventPageStateFrom(
-    event: buildEvent(
+  EventPageState stateFor({
+    bool full = true,
+    EventPageStatus? status,
+    EventPageYourBooking yourBooking = const EventPageYourBooking(),
+  }) {
+    final event = buildEvent(
       startTime: start,
       endTime: start.add(const Duration(hours: 2)),
       bookedCount: full ? 3 : null,
-    ),
-    organizer: buildOrganizer(),
-    reviews: full ? [buildReview()] : const [],
-    moreEvents: full
-        ? [
-            buildEvent(
-              id: 'event-2',
-              startTime: now.add(const Duration(days: 9)),
-              endTime: now.add(const Duration(days: 9, hours: 2)),
-            ),
-          ]
-        : const [],
-    l10n: l10n,
-    now: now,
-    canWriteReview: full,
-  );
+      priceInPaise: 49900,
+      photoUrl: 'https://img.example.test/run.jpg',
+    );
+    return eventPageStateFrom(
+      page: buildEventPage(
+        event,
+        organizer: buildOrganizer(),
+        verified: true,
+        reviews: full ? [buildReview()] : const [],
+        welcome: full ? const [EventPageWelcome.introductions] : const [],
+        moreEvents: full
+            ? [
+                buildEvent(
+                  id: 'event-2',
+                  startTime: now.add(const Duration(days: 9)),
+                  endTime: now.add(const Duration(days: 9, hours: 2)),
+                ),
+              ]
+            : const [],
+      ),
+      event: event,
+      l10n: l10n,
+      now: now,
+      status: status,
+      yourBooking: yourBooking,
+    );
+  }
 
   Future<void> pump(
     WidgetTester tester,
@@ -40,6 +57,10 @@ void main() {
     VoidCallback? onOpenOrganizer,
     VoidCallback? onMessageHost,
     VoidCallback? onWriteReview,
+    VoidCallback? onOpenChat,
+    VoidCallback? onRetryChat,
+    VoidCallback? onManage,
+    bool showsPrice = true,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 5000);
@@ -52,11 +73,16 @@ void main() {
           body: EventDetailBody(
             state: state,
             enableMapNetworkTiles: false,
+            showsPrice: showsPrice,
             onOpenOrganizer: onOpenOrganizer ?? () {},
             onOpenMap: () {},
             onOpenEvent: (_) {},
             onOpenCompanion: () {},
             onInvite: (_) {},
+            onAddToCalendar: (_) {},
+            onOpenChat: onOpenChat,
+            onRetryChat: onRetryChat,
+            onManage: onManage,
             onWriteReview: onWriteReview,
             onMessageHost: onMessageHost,
           ),
@@ -66,70 +92,153 @@ void main() {
     await tester.pump();
   }
 
-  double top(WidgetTester tester, Type section) =>
-      tester.getTopLeft(find.byType(section)).dy;
-
-  testWidgets('draws the sections in the website order', (tester) async {
-    await pump(tester, stateFor());
-
-    final order = [
-      l10n.eventPageWhereTitle,
-      '3 going · 17 places left',
-      l10n.eventPageReviewsTitle,
-      'More from Stride Social',
-    ];
-    for (final text in order) {
-      expect(find.text(text), findsWidgets, reason: text);
-    }
-    final sections = [
-      EventIntroSection,
-      EventWhereSection,
-      EventGoingSection,
-      EventOrganizerCard,
-      EventPageReviewsSection,
-      EventMoreSection,
-    ];
+  void inOrder(WidgetTester tester, List<Type> sections) {
     for (var i = 1; i < sections.length; i += 1) {
       expect(
-        top(tester, sections[i - 1]),
-        lessThan(top(tester, sections[i])),
+        tester.getTopLeft(find.byType(sections[i - 1])).dy,
+        lessThan(tester.getTopLeft(find.byType(sections[i])).dy),
         reason: '${sections[i - 1]} above ${sections[i]}',
       );
     }
-    expect(find.text(l10n.eventPageGoingNote), findsOneWidget);
+  }
+
+  testWidgets('draws the sections in the shared order', (tester) async {
+    await pump(tester, stateFor());
+
+    inOrder(tester, [
+      EventPageHeader,
+      EventFactsSection,
+      EventWelcomeSection,
+      EventGettingThereSection,
+      EventGoingSection,
+      EventPageReviewsSection,
+      EventMoreSection,
+    ]);
+    expect(find.byType(EventStatusSection), findsNothing);
+    expect(find.byType(EventYourBookingSection), findsNothing);
+  });
+
+  testWidgets('says the name, the organizer and the price once', (
+    tester,
+  ) async {
+    final state = stateFor();
+    await pump(tester, state);
+
+    for (final text in [state.title, 'Stride Social', state.price.label]) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+    expect(find.text(l10n.eventPageVerified), findsOneWidget);
+    // The booking bar carries the price when there is one.
+    await pump(tester, state, showsPrice: false);
+    expect(find.text(state.price.label), findsNothing);
   });
 
   testWidgets('leaves out sections with nothing to show', (tester) async {
     await pump(tester, stateFor(full: false));
 
-    expect(find.text(l10n.eventPageWhereTitle), findsWidgets);
-    expect(find.text(l10n.eventPageReviewsTitle), findsNothing);
-    expect(find.textContaining('going ·'), findsNothing);
-    expect(find.text('More from Stride Social'), findsNothing);
-    expect(find.text(l10n.eventPageYourPlaceTitle), findsNothing);
+    expect(find.byType(EventGettingThereSection), findsOneWidget);
+    for (final section in [
+      EventWelcomeSection,
+      EventGoingSection,
+      EventPageReviewsSection,
+      EventMoreSection,
+    ]) {
+      expect(find.byType(section), findsNothing, reason: '$section');
+    }
   });
 
-  testWidgets('opens the organiser, messages the host and writes a review', (
-    tester,
-  ) async {
+  testWidgets('opens the organizer and messages the host', (tester) async {
     var opened = 0;
     var messaged = 0;
-    var wrote = 0;
     await pump(
       tester,
       stateFor(),
       onOpenOrganizer: () => opened += 1,
       onMessageHost: () => messaged += 1,
-      onWriteReview: () => wrote += 1,
     );
 
-    await tester.tap(find.bySemanticsLabel(RegExp('See their page')));
-    await tester.tap(find.text(l10n.eventsEventDetailBodyTooltipMessageHost));
-    await tester.tap(find.text(l10n.reviewsReviewsSectionLabelWriteAReview));
+    await tester.tap(find.text('Stride Social'));
+    await tester.tap(find.text(l10n.organizerPageMessageHost));
     await tester.pump();
 
     expect(opened, 1);
     expect(messaged, 1);
+  });
+
+  testWidgets('a booked guest manages the booking and opens the chat', (
+    tester,
+  ) async {
+    var managed = 0;
+    var chatted = 0;
+    var retried = 0;
+    final status = EventPageStatus(
+      kind: EventPageStatusKind.booked,
+      title: l10n.eventPageBookedTitle,
+    );
+    await pump(
+      tester,
+      stateFor(
+        status: status,
+        yourBooking: const EventPageYourBooking(
+          chat: EventPageChat.open,
+          canLeave: true,
+          preferences: true,
+        ),
+      ),
+      onManage: () => managed += 1,
+      onOpenChat: () => chatted += 1,
+    );
+
+    inOrder(tester, [
+      EventStatusSection,
+      EventFactsSection,
+      EventYourBookingSection,
+    ]);
+    await tester.tap(find.text(l10n.eventPageManageTitle));
+    await tester.tap(find.text(l10n.eventChatTitle));
+    expect((managed, chatted), (1, 1));
+
+    await pump(
+      tester,
+      stateFor(
+        status: status,
+        yourBooking: const EventPageYourBooking(chat: EventPageChat.failed),
+      ),
+      onRetryChat: () => retried += 1,
+    );
+    await tester.tap(find.text(l10n.eventPageChatRetry));
+    expect(retried, 1);
+  });
+
+  testWidgets('after the event, a review and what is next come first', (
+    tester,
+  ) async {
+    var wrote = 0;
+    await pump(
+      tester,
+      stateFor(
+        status: EventPageStatus(
+          kind: EventPageStatusKind.attended,
+          title: l10n.eventPageAttendedAsk,
+          reviewLabel: l10n.reviewsReviewsSectionLabelWriteAReview,
+        ),
+      ),
+      onWriteReview: () => wrote += 1,
+    );
+
+    inOrder(tester, [
+      EventStatusSection,
+      EventMoreSection,
+      EventPageReviewsSection,
+    ]);
+    for (final section in [
+      EventWelcomeSection,
+      EventGettingThereSection,
+      EventGoingSection,
+    ]) {
+      expect(find.byType(section), findsNothing, reason: '$section');
+    }
+    await tester.tap(find.text(l10n.reviewsReviewsSectionLabelWriteAReview));
     expect(wrote, 1);
   });
 }

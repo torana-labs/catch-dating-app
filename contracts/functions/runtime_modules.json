@@ -611,6 +611,7 @@
     "ReconcilePrivateEventSeatsCallablePayload",
     "ReconcileProgramVendorBillCallablePayload",
     "RecordEventAssistanceCheckpointCallablePayload",
+    "RecordEventDoorPaymentCallablePayload",
     "RecordEventInviteLinkOpenCallablePayload",
     "RecordEventNoShowCallablePayload",
     "RecordEventShareIntentCallablePayload",
@@ -618,6 +619,7 @@
     "RecordOrganizerAnalyticsEventCallablePayload",
     "RecordOrganizerContactOutreachCallablePayload",
     "RecordProgramDoorJournalCallablePayload",
+    "RecordProgramDoorPaymentCallablePayload",
     "RecordProgramFunctionRsvpCallablePayload",
     "RecordSalesPartnerManualSendCallablePayload",
     "RefreshRazorpayHostPaymentAccountCallablePayload",
@@ -811,7 +813,10 @@
     "ListAgentActivityCallablePayload",
     "ListAgentApprovalsCallablePayload",
     "DecideAgentApprovalCallablePayload",
-    "DisconnectAgentCallablePayload"
+    "DisconnectAgentCallablePayload",
+    "UpdateAgentConnectionCallablePayload",
+    "AdminListAgentAppsCallablePayload",
+    "AdminSetAgentAppBlockCallablePayload"
   ],
   "types": [
     "ActOnEventChatMessageCallableResponse",
@@ -990,6 +995,7 @@
     "PromoteFormCommunicationIntentCallableResponse",
     "PublishEventLivePositionCallableResponse",
     "PublishOrganizerFormCallableResponse",
+    "RecordDoorPaymentCallableResponse",
     "RecordEventSuccessUnitOutcomesCallableResponse",
     "RecordOrganizerAnalyticsEventCallableResponse",
     "RecordProgramDoorJournalCallableResponse",
@@ -1047,6 +1053,9 @@
     "ListAgentActivityCallableResponse",
     "ListAgentApprovalsCallableResponse",
     "DecideAgentApprovalCallableResponse",
-    "DisconnectAgentCallableResponse"
+    "DisconnectAgentCallableResponse",
+    "UpdateAgentConnectionCallableResponse",
+    "AdminListAgentAppsCallableResponse",
+    "AdminSetAgentAppBlockCallableResponse"
   ]
 }

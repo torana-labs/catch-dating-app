@@ -74,6 +74,9 @@ class MemoryRef {
   get id() {
     return this.path.split("/").at(-1)!;
   }
+  collection(name: string) {
+    return new MemoryQuery(this.db, `${this.path}/${name}`);
+  }
   async get() {
     return snap(this.id, this.db.docs.get(this.path));
   }
@@ -980,6 +983,42 @@ test("the approval queue shows the exact message, who gets it and what it rests 
   assert.equal(typeof (await f.queue()).approvals[0].problem, "string");
   await assert.rejects(f.approve("queue-held-01"), /blocks drafting|changed/u);
   assert.equal(f.entry(), undefined);
+});
+
+test("reviewers see whether a message has a tracked link, and its opens", async () => {
+  const listed = contractValidator("AdminListSalesOutreachDraftsResponse");
+  const check = (value: unknown) => assert.equal(listed(value), true, JSON.stringify(listed.errors));
+  type Linked = {link: string | null; linkNotice: string | null; linkOpens?: unknown};
+  const rows = async (f: ReturnType<typeof fixture>) => {
+    const list = await listOutreachDrafts(f.deps, actor, {organizerId: "org-one"});
+    check(list);
+    return list.rows as Linked[];
+  };
+  const waiting = async (f: ReturnType<typeof fixture>) => {
+    const list = await listOutreachDrafts(f.deps, actor, {});
+    check(list);
+    return (list.approvals as Linked[])[0];
+  };
+  const none = fixture();
+  await generateSalesOutreachDraft(none.deps, actor, sampleRequest);
+  assert.deepEqual([(await rows(none))[0].link, (await rows(none))[0].linkOpens, (await waiting(none)).link,
+    (await waiting(none)).linkNotice], [null, null, null, null]);
+
+  const f = fixture();
+  f.deps.trackedLinks = true;
+  await generateSalesOutreachDraft(f.deps, actor, sampleRequest);
+  const [key, stored] = [...f.db.docs.entries()].find(([path]) => path.startsWith("salesOutreachDrafts/"))!;
+  const {linkId, url} = stored.trackedLink as {linkId: string; url: string};
+  assert.equal((await waiting(f)).link, url);
+  f.db.docs.set(`salesOutreachLinks/${linkId}/outreachLinkOpens/open-1`, {classification: "sales_private",
+    kind: "person_likely", sendState: "confirmed", occurredAt: started});
+  f.db.docs.set(`salesOutreachLinks/${linkId}/outreachLinkOpens/open-2`, {classification: "sales_private",
+    kind: "automated", sendState: "unconfirmed", occurredAt: started});
+  assert.deepEqual((await rows(f))[0].linkOpens, {person: 1, automatic: 1, unclear: 0, beforeSent: 0,
+    lastPersonAt: started, capped: false});
+
+  f.db.docs.set(key, {...stored, trackedLink: undefined, linkNotice: "too_long"});
+  assert.deepEqual([(await rows(f))[0].linkNotice, (await waiting(f)).linkNotice], ["too_long", "too_long"]);
 });
 
 test("approval binds the text, the recipient and the channel that were read", async () => {

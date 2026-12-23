@@ -122,7 +122,7 @@
 
 .header[data-layout="hero"] .monogram {
   margin-top: calc(-1 * var(--catch-website-profile-monogram-overlap));
-  margin-inline-start: var(--catch-space-s12);
+  margin-inline-start: var(--catch-space-s5);
 }
 
 .heroRow {
@@ -137,11 +137,7 @@
   max-width: var(--catch-website-profile-copy-max);
 }
 
-.heroRow .nameRow > :first-child {
-  --catch-text-size: var(--catch-website-type-section-size);
-  --catch-text-line-height: var(--catch-typography-role-display-hero-line-height);
-  --catch-text-tracking: var(--catch-typography-role-display-hero-tracking);
-}
+.header[data-layout="hero"] .nameRow > :first-child { font-size: var(--catch-website-type-section-size); }
 
 /* The actions take the width their buttons need, up to the canvas's column, and leave the rest to the name. */
 .heroRow .actions {
@@ -164,8 +160,28 @@
     gap: var(--catch-space-micro14);
   }
 
-  .heroRow .nameRow > :first-child { --catch-text-size: var(--catch-website-type-section-compact-size); }
+  .header[data-layout="hero"] .nameRow > :first-child { font-size: var(--catch-website-type-section-compact-size); }
 
   .heroRow .actions { width: auto; }
 }
 
+
+/* The hero without a photo: the format's color holds the heading and is as tall as it needs. */
+.header[data-layout="hero"] .cover[data-heading] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--catch-space-s2);
+  height: auto;
+  padding: var(--catch-space-s8);
+}
+
+.header[data-layout="hero"]:not([data-logo]) { gap: var(--catch-space-s5); }
+.header[data-layout="hero"][data-logo] { gap: var(--catch-space-s3); }
+.header[data-layout="hero"] .copy { gap: var(--catch-space-s3); }
+.header[data-layout="hero"] .copy, .header[data-layout="hero"] .heroRow { padding-inline: 0; }
+
+.header[data-layout="hero"] .seal { fill: currentcolor; }
+
+@container catch-page (width < 840px) {
+  .header[data-layout="hero"] .cover[data-heading] { height: auto; padding: var(--catch-space-s5); }
+}

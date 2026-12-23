@@ -80,13 +80,14 @@ void main() {
     expect(find.byType(HostLiveBody), findsOneWidget);
 
     await tester.tap(find.text('Scores'));
+    await pumpUntilFound(tester, find.byType(HostLiveScoresBody));
+    // The body slides on a phone; let Now leave the screen.
     await pumpFeatureUiFor(tester, const Duration(milliseconds: 300));
 
     expect(
       app.router.routeInformationProvider.value.uri.queryParameters['liveView'],
       'scores',
     );
-    expect(find.byType(HostLiveScoresBody), findsOneWidget);
     expect(tester.element(screen), same(before));
 
     await tester.tap(find.text('Now'));

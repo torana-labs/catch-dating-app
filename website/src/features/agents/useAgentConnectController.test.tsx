@@ -16,8 +16,8 @@ const connection: AgentConnection = {requestId, clientName: "Example Agent", red
   expiresAt: "2026-12-22T10:10:00Z",
   organizers: [{organizerId: "harbor", name: "Harbor Lane Runners", role: "owner"}, {organizerId: "lantern", name: "Lantern Lane", role: "host"}],
   scopes: [
-    {id: "events:read", title: "See events", description: "Dates and places.", sensitive: false},
-    {id: "guests:read", title: "See guests", description: "Names and phone numbers.", sensitive: true},
+    {id: "events:read", title: "See events", description: "Dates and places.", sensitive: false, ownerOnly: false},
+    {id: "guests:read", title: "See guests", description: "Names and phone numbers.", sensitive: true, ownerOnly: false},
   ]};
 
 let signIn: (user: User | null) => void = () => undefined;

@@ -7,7 +7,7 @@ import type {PublicOrganizerFormPayment} from "../../firebase";
 const api = vi.hoisted(() => ({prepare: vi.fn(), get: vi.fn(), open: vi.fn(), find: vi.fn()}));
 vi.mock("../../firebase", () => ({prepareOrganizerFormPayment: api.prepare,
   getOrganizerFormPayment: api.get, findOrganizerFormPayment: api.find}));
-vi.mock("./razorpayFormCheckout", () => ({openFormCheckout: api.open}));
+vi.mock("../../shared/payments/razorpayCheckout", () => ({openRazorpayCheckout: api.open}));
 import {usePublicFormPayment} from "./usePublicFormPayment";
 
 function wrapper({children}: PropsWithChildren) {
@@ -182,6 +182,30 @@ describe("form payment recovery", () => {
     expect(onReceipt).not.toHaveBeenCalled();
     await act(async () => {await result.current.refresh();});
     expect(onReceipt).toHaveBeenCalledExactlyOnceWith(completed.receipt);
+  });
+
+  it("opens Razorpay's checkout for the server's SDK step", async () => {
+    const stepped: PublicOrganizerFormPayment = {...ready,
+      nextAction: {type: "sdkCheckout", provider: "razorpay"}};
+    api.prepare.mockResolvedValue(stepped);
+    api.get.mockResolvedValueOnce(stepped).mockResolvedValue(completed);
+    api.open.mockResolvedValue({paymentId: "pay_one", signature: "a".repeat(64)});
+    const {result} = renderHook(() => usePublicFormPayment("public", vi.fn(), vi.fn()), {wrapper});
+    await act(async () => {await result.current.prepare(request, "person");});
+    await act(async () => {await result.current.pay("RSVP");});
+    expect(api.open).toHaveBeenCalledExactlyOnceWith(ready.checkout, "RSVP", expect.any(AbortSignal));
+  });
+
+  it("never opens Razorpay for an SDK provider the site cannot open", async () => {
+    const unknown = {...ready, nextAction: {type: "sdkCheckout", provider: "futurepay"}} as
+      unknown as PublicOrganizerFormPayment;
+    api.prepare.mockResolvedValue(unknown);
+    api.get.mockResolvedValue(unknown);
+    const {result} = renderHook(() => usePublicFormPayment("public", vi.fn(), vi.fn()), {wrapper});
+    await act(async () => {await result.current.prepare(request, "person");});
+    await act(async () => {await result.current.pay("RSVP").catch(() => undefined);});
+    expect(api.open).not.toHaveBeenCalled();
+    expect(api.get).toHaveBeenCalledExactlyOnceWith({paymentId: ready.paymentId, callback: null});
   });
 
   it("does not open an already paid order and does not restart uncertain payments", async () => {

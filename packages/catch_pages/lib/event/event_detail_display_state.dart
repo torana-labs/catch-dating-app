@@ -28,6 +28,8 @@ class EventDetailCompanionState {
 
 enum EventDetailHostStatus { hidden, loading, content, error }
 
+/// Whom a guest can message about the event. What the page says about the
+/// organizer comes from its record.
 @immutable
 class EventDetailHostState {
   const EventDetailHostState._({
@@ -35,10 +37,6 @@ class EventDetailHostState {
     this.error,
     this.organizerId,
     this.hostUid,
-    this.hostName,
-    this.photoUrl,
-    this.meta,
-    this.verified = false,
     this.canMessage = false,
   });
 
@@ -53,20 +51,12 @@ class EventDetailHostState {
 
   const EventDetailHostState.content({
     required String organizerId,
-    required String hostName,
     String? hostUid,
-    String? photoUrl,
-    String? meta,
-    bool verified = false,
     bool canMessage = false,
   }) : this._(
          status: EventDetailHostStatus.content,
          organizerId: organizerId,
          hostUid: hostUid,
-         hostName: hostName,
-         photoUrl: photoUrl,
-         meta: meta,
-         verified: verified,
          canMessage: canMessage,
        );
 
@@ -74,10 +64,6 @@ class EventDetailHostState {
   final Object? error;
   final String? organizerId;
   final String? hostUid;
-  final String? hostName;
-  final String? photoUrl;
-  final String? meta;
-  final bool verified;
   final bool canMessage;
 }
 

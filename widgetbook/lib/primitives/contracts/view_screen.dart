@@ -27,7 +27,7 @@ class _Rows extends StatelessWidget {
 }
 
 /// The People tab as a view screen: People, Messages and Forms, each with
-/// its own header action, switching in place.
+/// its own header action, switching with a tap or a swipe.
 class _PeopleViews extends StatefulWidget {
   const _PeopleViews({this.initial = 'people', this.dock = false});
 

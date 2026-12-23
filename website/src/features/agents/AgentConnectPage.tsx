@@ -148,7 +148,7 @@ function CancelButton({cancel, deciding}: AgentConnectController) {
 
 /** The organizer when there is a choice, the scopes to tick, and the answer. */
 function RequestSections(props: AgentConnectController & {connection: AgentConnection}) {
-  const {connection, organizer, ticked, deciding} = props;
+  const {connection, organizer, scopes, deciding} = props;
   const {organizers} = connection;
   return (
     <>
@@ -165,13 +165,16 @@ function RequestSections(props: AgentConnectController & {connection: AgentConne
         </CatchStack>
       </CatchSection> : null}
       <CatchSection dividers="none" title={copy.scopes}>
-        <CatchGroundCard>
+        {scopes.length ? <CatchGroundCard>
           <CatchStack gap={16}>
-            {connection.scopes.map((scope) => <CatchCheckboxInput description={scope.description} key={scope.id}
+            {scopes.map((scope) => <CatchCheckboxInput description={scope.description} key={scope.id}
               label={scope.title} semanticLabel={scope.title} onChanged={deciding ? null : (value) => props.tick(scope.id, value)}
-              value={ticked.includes(scope.id)} />)}
+              value={props.ticked.includes(scope.id)} />)}
           </CatchStack>
-        </CatchGroundCard>
+        </CatchGroundCard> : null}
+        {scopes.length < connection.scopes.length ? <CatchText as="p" tone="secondary" variant="body-small">
+          {scopes.length ? copy.ownerOnly : `${copy.ownerOnly} ${copy.nothingToAllow}`}
+        </CatchText> : null}
       </CatchSection>
       <CatchStack gap={4}>
         <CatchText as="p" tone="secondary" variant="body-small">{copy.actsAsYou}</CatchText>
