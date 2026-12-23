@@ -1658,10 +1658,20 @@ test("next hands out the text to send, link included, and holds a changed link",
       assert.deepEqual([kept[0].text, kept[0].link], ["Hello, club 1.", null]);
     }
 
-    // Nothing but the call that hands the message out shows the link.
+    // Status shows the link only to whoever holds the message.
     const status = await executeSalesRead(employee, "outreach.status", {},
       deps);
-    assert.equal(JSON.stringify(status).includes("Ab3dEf6hIj9k"), false);
+    const other = await executeSalesRead({uid: "admin-2", roles: ["admin"]},
+      "outreach.status", {}, deps);
+    assert.equal(JSON.stringify(other).includes("Ab3dEf6hIj9k"), false);
+    // Its holder can pick the message up again, unless it may no longer send.
+    assert.equal((status.inHand as Doc[])[0].link, url);
+    const drafter = await executeSalesRead({...employee,
+      allowedActions: ["outreach.status"]}, "outreach.status", {}, deps);
+    assert.deepEqual((drafter.inHand as Doc[]).map((row) =>
+      [row.draftId, row.leaseExpired, row.text]),
+    [["draft-1", true, undefined], ["draft-3", true, undefined]]);
+    assert.equal(JSON.stringify(drafter).includes("Ab3dEf6hIj9k"), false);
     const confirmed = await executeSalesAction(employee, "outreach.confirm",
       {requestId: "req-confirm-1", organizerId: "org-1", draftId: "draft-1",
         outcome: "sent", occurredAt: "2026-12-21T04:59:00.000Z"}, deps);

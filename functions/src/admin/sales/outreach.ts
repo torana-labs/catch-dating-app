@@ -740,6 +740,9 @@ async function messagesInHand(db: FirebaseFirestore.Firestore,
   const own = handedOut.filter((entry) =>
     entry.lease?.holderUid === principal.uid &&
     (entry.lease.holderClientId ?? null) === (principal.clientId ?? null));
+  // Status also comes with the permission to draft. Whoever may no longer send
+  // gets no message to send, nor its link.
+  const maySend = principal.allowedActions?.includes("outreach.next") ?? true;
   const items = await Promise.all(own.map(async (entry) => {
     const [draft, organizer, relationship] = await Promise.all([
       db.collection("salesOutreachDrafts").doc(entry.draftId).get(),
@@ -754,7 +757,8 @@ async function messagesInHand(db: FirebaseFirestore.Firestore,
       organizerId: entry.organizerId, organizerName: name,
       channel: lease.channel, leasedAt: lease.leasedAt,
       leaseExpiresAt: lease.expiresAt};
-    if (!liveLease(entry, now) || !approvalHolds(entry, draft.data())) {
+    if (!maySend || !liveLease(entry, now) ||
+        !approvalHolds(entry, draft.data())) {
       return {...reportable, leaseExpired: true};
     }
     const recipient = lease.channel === "instagram_dm" ?
