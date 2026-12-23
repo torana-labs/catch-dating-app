@@ -438,7 +438,7 @@ class _CatchDockState extends State<CatchDock> {
       final primaryWidth = math.max(
         CatchDockTokens.primaryMinWidth,
         CatchButton.minimumLabelWidth(context, primary.label) +
-            (primary.icon == null ? 0 : CatchIconSize.md + CatchSpacing.micro6),
+            (primary.icon == null ? 0 : CatchDockTokens.primaryIconReserve),
       );
       final secondaryWidth =
           CatchButton.minimumLabelWidth(context, secondary.label) -

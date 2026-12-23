@@ -1,3 +1,4 @@
+import 'package:catch_tokens/src/primitives/catch_icon_size.dart';
 import 'package:catch_tokens/src/primitives/catch_spacing.dart';
 
 /// Exact component tokens for CatchDock's bar and the fade a screen draws
@@ -16,6 +17,10 @@ abstract final class CatchDockTokens {
   /// The primary's largest share of the row beside a secondary action. A
   /// label that needs more takes its own full-width line.
   static const double primaryMaxWidthRatio = 0.6;
+
+  /// What a primary's leading icon adds to its label's width.
+  static const double primaryIconReserve =
+      CatchIconSize.md + CatchSpacing.micro6;
 
   /// Between the secondary's label and the primary, at least.
   static const double actionGap = CatchSpacing.s4;

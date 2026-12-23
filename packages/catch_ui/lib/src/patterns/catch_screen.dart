@@ -309,7 +309,10 @@ class _CatchScreenState extends State<CatchScreen> {
                                 gradient: LinearGradient(
                                   begin: Alignment.topCenter,
                                   end: Alignment.bottomCenter,
-                                  colors: [ground.withValues(alpha: 0), ground],
+                                  colors: [
+                                    ground.withValues(alpha: CatchOpacity.none),
+                                    ground,
+                                  ],
                                   stops: const [
                                     0,
                                     CatchDockTokens.fadeExtent /
