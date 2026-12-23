@@ -66,6 +66,14 @@ CatalogPaymentProvider? splitProviderForCurrency(String currency) {
   return null;
 }
 
+/// The one catalog provider an organizer connects by signing in at the
+/// provider and granting access (OAuth). Copy about that connection takes its
+/// name from here. A second such provider fails this read, and its test, so
+/// that copy has to start asking which one it is about.
+final signInPaymentProvider = CatalogPaymentProvider.values.singleWhere(
+  (provider) => provider.abilities.accountConnection == 'oauth',
+);
+
 /// Catch's own Stripe account: the legacy Catch-collected checkout, which
 /// takes every currency that has no split provider of its own.
 const legacyCatchCollectedProvider = CatalogPaymentProvider.stripe;

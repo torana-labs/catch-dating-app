@@ -143,7 +143,12 @@ class HostMembershipSection extends StatelessWidget {
                 )
               : CatchNotice.inline(
                   title: l10n.membershipsDetailPastDueTitle,
-                  body: l10n.membershipsDetailPastDueBody,
+                  body: l10n.membershipsDetailPastDueBody(
+                    provider: hostSubscriptionProviderName(
+                      membership.provider,
+                      currency: currency,
+                    ),
+                  ),
                   tone: CatchNoticeTone.warning,
                   icon: CatchIcons.warning,
                 ),
