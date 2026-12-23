@@ -152,6 +152,7 @@ class _DoorPaymentSheetState extends State<DoorPaymentSheet> {
       _error = null;
     });
     try {
+      // provider-graph: ownership-widget-async-callback:_DoorPaymentSheetState._record:await:widget.onRecord watch CAT156 -- The caller's DoorPaymentController sends the payment and keeps the operation id, so sending again records it once. The sheet holds only the typed form, its busy flag and the last failure, all of which end when it closes.
       final receipt = await widget.onRecord(entry);
       if (!mounted) return;
       Navigator.of(context).pop((entry: entry, receipt: receipt));
@@ -217,6 +218,9 @@ class _DoorPaymentSheetState extends State<DoorPaymentSheet> {
               DoorPaymentMethod.localTransfer =>
                 rail?.label ?? l10n.doorPaymentTransfer,
             },
+            contract: CatchContractConstraints
+                .recordEventDoorPaymentCallablePayloadMethod,
+            contractValueBuilder: (method) => method.name,
             mode: CatchChipMode.single,
             selected: {_method},
             onChanged: _sending

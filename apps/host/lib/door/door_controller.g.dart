@@ -70,7 +70,7 @@ final class DoorSessionProvider
   }
 }
 
-String _$doorSessionHash() => r'5aca2f40f2a106bf8f836353bb6eaa368769a507';
+String _$doorSessionHash() => r'a23804219f1ba7c51991db0ee2ebfb50b3b49f20';
 
 /// The door's commands and local state. Check-in and undo go through the
 /// attendance outbox; let in and offer through the roster commands. After

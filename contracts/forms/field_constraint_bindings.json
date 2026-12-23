@@ -327,6 +327,7 @@
     ],
     "recordEventDoorPaymentCallablePayload": [
       "amountMinor",
+      "method",
       "note",
       "reference"
     ],

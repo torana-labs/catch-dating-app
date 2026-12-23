@@ -12,6 +12,7 @@ import 'package:catch_events/domain/event_runtime_claim_request.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_host_app/door/door_body.dart';
 import 'package:catch_host_app/door/door_controller.dart';
+import 'package:catch_host_app/door/door_payment_controller.dart';
 import 'package:catch_host_app/door/door_payment_sheet.dart';
 import 'package:catch_host_app/door/door_scan_screen.dart';
 import 'package:catch_host_app/door/door_state.dart';
@@ -296,7 +297,7 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
   }
 
   Future<void> _recordPayment(HostDoorGuest guest, Event event) async {
-    final session = _session;
+    final payments = ref.read(doorPaymentControllerProvider);
     final operationId = doorOperationId(guest.attendeeId);
     await showDoorPaymentSheet(
       context,
@@ -305,7 +306,8 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
       paidMinor: guest.paidMinor,
       paidCurrency: guest.paidCurrency,
       suggestedMinor: event.priceInPaise * guest.partySize,
-      onRecord: (entry) => session.recordPayment(
+      onRecord: (entry) => payments.recordForEvent(
+        eventId: widget.eventId,
         attendeeId: guest.attendeeId,
         entry: entry,
         clientOperationId: operationId,

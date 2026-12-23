@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:catch_host_app/door/door_controller.dart' show doorOperationId;
+import 'package:catch_host_app/door/door_payment_controller.dart';
 import 'package:catch_host_app/door/door_payment_sheet.dart';
 import 'package:catch_host_app/programs/staff/staff_door_body.dart';
-import 'package:catch_host_app/programs/staff/staff_door_payment_controller.dart';
 import 'package:catch_host_app/programs/staff/staff_door_state.dart';
 import 'package:catch_host_app/programs/staff/staff_operations.dart';
 import 'package:catch_host_app/programs/staff/widgets/staff_operations_notice_list.dart';
@@ -220,16 +220,16 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
   }
 
   Future<void> _recordPayment(ProgramDoorGuest guest, String currency) async {
-    final payments = ref.read(
-      staffDoorPaymentControllerProvider(widget.programId, widget.functionId),
-    );
+    final payments = ref.read(doorPaymentControllerProvider);
     final operationId = doorOperationId(guest.guestId);
     final recorded = await showDoorPaymentSheet(
       context,
       guestName: guest.displayName,
       currency: currency,
       paidMinor: _recordedMinor[guest.guestId],
-      onRecord: (entry) => payments.record(
+      onRecord: (entry) => payments.recordForProgram(
+        programId: widget.programId,
+        functionId: widget.functionId,
         guestId: guest.guestId,
         entry: entry,
         clientOperationId: operationId,
