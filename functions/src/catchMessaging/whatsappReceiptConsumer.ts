@@ -6,8 +6,10 @@ import {
 import type {RecordMessageResult} from "../supportInbox/conversations";
 import {getFirestore} from "firebase-admin/firestore";
 import {defineBoolean, defineString} from "firebase-functions/params";
-import {onDocumentCreated, onDocumentWritten} from
+import {onDocumentWritten} from "firebase-functions/v2/firestore";
+import type {FirestoreEvent, QueryDocumentSnapshot} from
   "firebase-functions/v2/firestore";
+import type {NominationSteps} from "../domain/messaging/nominations";
 import type {Firestore} from "firebase-admin/firestore";
 import {runAssistanceTransaction as transact} from
   "../platform/transactionCallback";
@@ -26,8 +28,6 @@ import {
 } from "./inboundRouterRuntime";
 import {acknowledgeSupportSender} from "./supportAcknowledgement";
 import {applySupportWhatsappStatus} from "../supportInbox/whatsappReplies";
-import {listingSuppressionHmacKey} from
-  "../listingSuppressions/registry";
 
 export interface CatchReceiptScope {wabaId: string; phoneNumberId: string}
 function inScope(scope: CatchReceiptScope,
@@ -255,20 +255,19 @@ export function supportInboundRoute(deps: {
   };
 }
 
-export const onCatchWhatsappWebhookEventCreated = onDocumentCreated({
-  document: CATCH_RECEIPTS + "/{eventId}",
-  maxInstances: 2, concurrency: 10, retry: true,
-  // Message nominations reach the do-not-list check in Supply Intake.
-  secrets: [listingSuppressionHmacKey],
-}, async (event) => {
+/** Handles one stored receipt; nominations are read only while switched on. */
+export async function consumeCatchWhatsappReceipt(
+  event: FirestoreEvent<QueryDocumentSnapshot | undefined, {eventId: string}>,
+  nominationSteps: (db: Firestore) => NominationSteps
+): Promise<void> {
   const scope = configuredConsumerScope();
   if (!scope || !event.data) return;
   const db = getFirestore();
   const nominations = messageNominationsEnabled.value();
   const routeInbound = supportInboundRoute({
     nominations,
-    route: (receipt) =>
-      routeCatchWhatsappInbound(inboundRouterDeps(db, scope), receipt),
+    route: (receipt) => routeCatchWhatsappInbound(
+      inboundRouterDeps(db, scope, nominationSteps(db)), receipt),
     record: (receipt) =>
       recordWhatsappSupportReceipt(defaultSupportInboxDeps, receipt),
     acknowledge: (receipt, recorded) => acknowledgeSupportSender({
@@ -279,7 +278,7 @@ export const onCatchWhatsappWebhookEventCreated = onDocumentCreated({
   });
   await processCatchWhatsappReceipt(db, event.params.eventId, scope,
     Date.now(), routeInbound);
-});
+}
 
 export const onCatchWhatsappReplyOperationWritten = onDocumentWritten({
   document: CATCH_REPLY_OPERATIONS + "/{operationId}",

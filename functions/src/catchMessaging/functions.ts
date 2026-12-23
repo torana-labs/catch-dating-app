@@ -4,8 +4,7 @@
 export {catchWhatsappWebhook} from "./whatsappWebhook";
 export {adminReviewCatchWhatsappInbound, adminSendCatchWhatsappReply} from
   "./whatsappReplyHandlers";
-export {onCatchWhatsappWebhookEventCreated,
-  onCatchWhatsappReplyOperationWritten} from
+export {onCatchWhatsappReplyOperationWritten} from
   "./whatsappReceiptConsumer";
-export {onMessageNominationListingReady} from
-  "./listingReadyReply";
+export {onCatchWhatsappWebhookEventCreated,
+  onMessageNominationListingReady} from "./wiring/nominations";

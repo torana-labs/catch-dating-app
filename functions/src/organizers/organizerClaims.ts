@@ -1,10 +1,6 @@
 import crypto from "node:crypto";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import {
-  appCheckCallableOptions,
-  appCheckCallableOptionsWithSecrets,
-} from "../shared/callableOptions";
 import {requireAuth} from "../shared/auth";
 import {requireAdminRole} from "../platform/adminAuth";
 import {setAdminAuditLogInTransaction} from "../platform/adminAudit";
@@ -34,29 +30,31 @@ import {
 } from "../shared/notifications";
 import {organizerSupplyCapabilitiesFor} from
   "../shared/organizerSupplyCapabilities";
-import {prepareClaimSalesTransition} from "./claimSalesActivity";
 import {
   assertCanBeClaimed,
   claimRequestOwnsPendingState,
   organizerClaimRequestId,
   prepareOrganizerClaimApproval,
+  type PrepareClaimStep,
 } from "./organizerClaimApproval";
 import {phoneMatchEvidence} from "./phoneLeads/find";
-import {listingSuppressionHmacKey} from "../listingSuppressions/registry";
 import {BRAND} from "../shared/generated/brand";
 
 // Ops recommend a claim (adminRecommendOrganizerClaim); only the owner
 // approves or rejects it.
 export const claimDecisionRoles = ["admin", "adminOwner"] as const;
 
-interface OrganizerClaimDeps {
+export interface OrganizerClaimDeps {
   firestore: () => FirebaseFirestore.Firestore;
   serverTimestamp: () => FirebaseFirestore.FieldValue;
   checkRateLimit?: typeof defaultCheckRateLimit;
   phoneMatch?: typeof phoneMatchEvidence;
+  /** Sales records the claim as activity on the account. */
+  prepareSalesStep: PrepareClaimStep;
 }
 
-const defaultDeps: OrganizerClaimDeps = {
+export const claimPlatformDeps:
+Omit<OrganizerClaimDeps, "prepareSalesStep"> = {
   firestore: () => admin.firestore(),
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
   checkRateLimit: defaultCheckRateLimit,
@@ -71,7 +69,7 @@ export interface AdminDecideOrganizerClaimResponse {
 
 export async function requestOrganizerClaimHandler(
   request: CallableRequest<unknown>,
-  deps: OrganizerClaimDeps = defaultDeps
+  deps: OrganizerClaimDeps
 ): Promise<RequestOrganizerClaimCallableResponse> {
   const requesterUid = requireAuth(request);
   const data = validateCallableWithAjv<RequestOrganizerClaimCallablePayload>(
@@ -149,7 +147,7 @@ export async function requestOrganizerClaimHandler(
     const phoneMatch = await (deps.phoneMatch ?? phoneMatchEvidence)(tx, db, {
       phone: request.auth?.token?.phone_number, organizerId: data.organizerId,
     });
-    const stageSalesTransition = await prepareClaimSalesTransition(tx, db, {
+    const stageSalesTransition = await deps.prepareSalesStep(tx, db, {
       organizerId: data.organizerId, claimRequestId: requestId,
       transitionId, status: "requested", actorUid: requesterUid, recordedAt,
     });
@@ -191,7 +189,7 @@ export async function requestOrganizerClaimHandler(
 
 export async function adminDecideOrganizerClaimHandler(
   request: CallableRequest<unknown>,
-  deps: OrganizerClaimDeps = defaultDeps
+  deps: OrganizerClaimDeps
 ): Promise<AdminDecideOrganizerClaimResponse> {
   const adminContext = requireAdminRole(request, claimDecisionRoles);
   const data = validateCallableWithAjv<
@@ -236,7 +234,7 @@ export async function adminDecideOrganizerClaimHandler(
       requireDoc<OrganizerDocument>(organizerSnap, "OrganizerDocument") : null;
 
     if (data.decision === "reject") {
-      const stageSalesTransition = await prepareClaimSalesTransition(tx, db, {
+      const stageSalesTransition = await deps.prepareSalesStep(tx, db, {
         organizerId: claimRequest.organizerId, claimRequestId: data.requestId,
         transitionId, status: "rejected", actorUid: adminContext.uid,
         recordedAt,
@@ -319,6 +317,7 @@ export async function adminDecideOrganizerClaimHandler(
       transitionId,
       recordedAt,
       serverTimestamp: deps.serverTimestamp,
+      prepareSalesStep: deps.prepareSalesStep,
     });
     stageApproval();
     setAdminAuditLogInTransaction(tx, db, adminContext, {
@@ -393,12 +392,3 @@ function uniqueStrings(values: unknown[]): string[] {
     typeof value === "string" && value.length > 0
   ))];
 }
-
-export const requestOrganizerClaim = onCall(
-  appCheckCallableOptionsWithSecrets([listingSuppressionHmacKey]),
-  (request) => requestOrganizerClaimHandler(request)
-);
-export const adminDecideOrganizerClaim = onCall(
-  appCheckCallableOptions,
-  (request) => adminDecideOrganizerClaimHandler(request)
-);

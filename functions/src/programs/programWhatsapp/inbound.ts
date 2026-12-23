@@ -6,7 +6,6 @@
 import type {
   OrganizerMessagingWebhookEventDocument,
   OrganizerProgramDocument,
-  ProgramHouseholdDocument,
   ProgramWhatsappEndpointIndexDocument,
 } from "../../shared/generated/firestoreAdminTypes";
 import {readEndpointIndex} from "./endpointIndex";
@@ -16,6 +15,7 @@ import {
 } from "./ids";
 import {persistProgramInboundMessage, type ProgramThreadTarget} from
   "./threads";
+import {recordHouseholdStop} from "../../domain/programmes/householdConsent";
 
 // Inbound routing (lane W1): the organiser webhook resolved the sender
 // connection from phone_number_id; this resolves the programme and the
@@ -116,7 +116,8 @@ export async function routeProgramWhatsappInbound(
   if (event.isStop) {
     const householdIds = [...new Set(matches.map((m) => m.index.householdId))];
     for (const householdId of householdIds) {
-      await revokeHouseholdConsent(db, householdId, now);
+      await recordHouseholdStop(db, householdId, now,
+        {keepExistingDecline: true});
     }
     return {kind: "stop", householdIds};
   }
@@ -151,21 +152,4 @@ export async function routeProgramWhatsappInbound(
   const messageId = await persistProgramInboundMessage({db, target, event,
     nowMillis: now.toMillis()});
   return {kind: "routed", target, messageId};
-}
-
-/** Same consent record the campaign-recipient STOP path writes. */
-async function revokeHouseholdConsent(db: FirebaseFirestore.Firestore,
-  householdId: string, now: FirebaseFirestore.Timestamp): Promise<void> {
-  const ref = db.collection("programHouseholds").doc(householdId);
-  await db.runTransaction(async (tx) => {
-    const household = (await tx.get(ref)).data() as
-      ProgramHouseholdDocument | undefined;
-    if (!household || household.messagingConsent?.granted === false) return;
-    tx.update(ref, {
-      messagingConsent: {granted: false, grantedAt: now,
-        source: "whatsappStop"},
-      updatedAt: now,
-      revision: (household.revision ?? 0) + 1,
-    });
-  });
 }

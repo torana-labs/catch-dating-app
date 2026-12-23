@@ -16,6 +16,8 @@ import {ProgramDeliveryWorker} from "./programDeliveryWorker";
 import {programActivityDescriptor} from "./programActivityChannel";
 import type {ProgramActivityOutcome, ProgramActivityRequest,
   ProgramFcmSender} from "../domain/messaging/programMomentSends";
+import {projectProgramActivityJournal} from
+  "../domain/messaging/programActivityJournal";
 
 export function programActivityIntent(params: ProgramActivityRequest):
   MessageIntent {
@@ -183,54 +185,24 @@ export async function recoverProgramActivityJournals(db: Firestore,
         const current = runFromDocument(runSnap.data()!);
         if (!intent.activity) return false;
         assertActivityRun(record, current, doc.id);
-        const recipientKey = `uid:${intent.recipient.recipientKey}`;
-        const ref = db.collection(MOMENT_SENDS_COLLECTION)
-          .doc(`${run.runId}_${recipientKey}`);
-        const prior = await tx.get(ref);
-        const journal = prior.data();
-        const same = journal?.deliveryMessageId === record.messageId &&
-          journal.momentId === current.momentId &&
-          journal.recipientKey === recipientKey;
-        const definitelyUnsent = record.attempts.length > 0 &&
-          record.attempts.every((attempt) =>
-            attempt.state.kind === "notDispatched");
-        if (definitelyUnsent && same && journal?.deliveryState === "unknown") {
-          // The outbox keeps complete attempt history. Correct only this
-          // provisional projection when stronger proof excludes every send.
-          tx.update(ref, {decision: "suppressed", reason: "hostReview",
-            deliveryState: "notDispatched"});
-          return true;
-        }
-        const outcome = committedOutcome(record);
-        if (!outcome || outcome.kind === "retry" ||
-            (outcome.kind === "suppressed" && !outcome.activityRecorded)) {
-          return false;
-        }
-        if (prior.exists) {
-          if (!same || !["unknown", "notDispatched"]
-            .includes(journal?.deliveryState)) return false;
-          const deliveryState = outcome.kind === "sent" ?
-            outcome.deliveryState : null;
-          if (journal?.deliveryState === deliveryState) return false;
-          tx.update(ref, {decision: outcome.kind === "sent" ?
-            "sent" : "suppressed", deliveryState,
-          reason: outcome.kind === "suppressed" ? outcome.reason : null});
-          return true;
-        }
-        tx.create(ref, {momentId: current.momentId, recipientKey,
-          dayKey: localDay, createdAtMillis: intent.createdAt,
-          decision: outcome.kind === "sent" ? "sent" : "suppressed",
-          ...(outcome.kind === "suppressed" ? {reason: outcome.reason} : {}),
+        return projectProgramActivityJournal(tx, db, {
+          runId: run.runId,
+          momentId: current.momentId,
+          recipientKey: `uid:${intent.recipient.recipientKey}`,
+          dayKey: localDay,
+          createdAtMillis: intent.createdAt,
           deliveryMessageId: record.messageId,
-          deliveryState: outcome.kind === "sent" ? outcome.deliveryState : null,
-          ...(intent.activity.actionKind === "staffAttention" ? {
-            runId: current.runId, actionKind: "staffAttention",
-            organizerId: intent.context.organizerId, scopeKind: "program",
-            scopeId: intent.programId, duty: intent.activity.actionDuty,
+          definitelyUnsent: record.attempts.length > 0 &&
+            record.attempts.every((attempt) =>
+              attempt.state.kind === "notDispatched"),
+          outcome: committedOutcome(record),
+          staffAttention: intent.activity.actionKind === "staffAttention" ? {
+            organizerId: intent.context.organizerId,
+            programId: intent.programId,
+            duty: intent.activity.actionDuty,
             severity: intent.activity.severity, title: intent.title,
-          } : {}),
+          } : null,
         });
-        return true;
       });
       if (created) repaired++;
     }

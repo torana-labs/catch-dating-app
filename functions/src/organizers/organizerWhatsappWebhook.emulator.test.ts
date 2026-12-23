@@ -19,6 +19,7 @@ import {validateOrganizerMessagingWebhookEventDocument} from
   "../shared/generated/validators/organizerMessagingWebhookEventDocument";
 import {WHATSAPP_ENDPOINT_STOPS, parseWhatsappStop} from
   "../shared/organizerWhatsappStops";
+import {programWhatsappSteps} from "../domain/programmes/whatsappSteps";
 
 test("webhook parsing stores status metadata without message content", () => {
   const events = parseMetaWhatsappWebhook(Buffer.from(JSON.stringify({
@@ -440,7 +441,7 @@ test("processing the same STOP after a fresh v2 grant preserves its decision", {
     eventRef = events.docs[0].ref;
     const event = events.docs[0].data() as
       OrganizerMessagingWebhookEventDocument;
-    await processOrganizerMessagingWebhookEvent({db, eventId: eventRef.id,
+    await processOrganizerMessagingWebhookEvent({programs: programWhatsappSteps, db, eventId: eventRef.id,
       event, now: firstAt});
     // The STOP withdrew every WhatsApp purpose with one receipt.
     const stopped = (await permissionRef.get()).data()!;
@@ -476,7 +477,7 @@ test("processing the same STOP after a fresh v2 grant preserves its decision", {
         termsVersion: "form-whatsapp-v2", source: "hostFormResponse",
         updatedAt: grantAt}}, updatedAt: grantAt};
     await permissionRef.set(fresh);
-    await processOrganizerMessagingWebhookEvent({db, eventId: eventRef.id,
+    await processOrganizerMessagingWebhookEvent({programs: programWhatsappSteps, db, eventId: eventRef.id,
       event, now: replayAt});
     assert.deepEqual((await permissionRef.get()).data(), fresh);
     assert.deepEqual((await stopReceiptRef.get()).data(), stopReceipt);
@@ -489,7 +490,7 @@ test("processing the same STOP after a fresh v2 grant preserves its decision", {
       .where("providerMessageId", "==", `wamid.${id}.next`).get();
     assert.equal(nextEvents.size, 1);
     nextEventRef = nextEvents.docs[0].ref;
-    await processOrganizerMessagingWebhookEvent({db,
+    await processOrganizerMessagingWebhookEvent({programs: programWhatsappSteps, db,
       eventId: nextEventRef.id,
       event: nextEvents.docs[0].data() as
         OrganizerMessagingWebhookEventDocument,

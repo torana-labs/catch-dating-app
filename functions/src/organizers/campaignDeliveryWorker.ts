@@ -48,7 +48,7 @@ import {classifyMetaError, organizerCampaignFrequencyCapMillis} from
 import {hashEndpoint} from "../platform/delivery/endpointHash";
 import {campaignVariables} from "./organizerCampaigns";
 import {followerRecipientSuppression} from "./organizerFollowerWhatsappLeg";
-import {organizerContactChannelStateId} from
+import {organizerContactChannelStateId, stageMarketingSendAccepted} from
   "../domain/audience/contactChannelState";
 import {hashCanonical} from "../platform/canonicalHash";
 import type {ReadProgramGuestPhone} from "../domain/messaging/programAudience";
@@ -771,22 +771,12 @@ async function markRecipientAccepted(
       updatedAt: now,
     });
     if (stateRef && recipient.contactId) {
-      tx.set(stateRef, {
+      stageMarketingSendAccepted(tx, db, existingState, {
         organizerId: recipient.organizerId,
         contactId: recipient.contactId,
-        channel: "whatsapp",
         endpointHash: recipient.endpointHash,
-        suppressionStatus: existingState?.suppressionStatus ?? "none",
-        suppressionSource: existingState?.suppressionSource ?? null,
-        adminSuppressed: existingState?.adminSuppressed ?? false,
-        campaignAcceptedCount:
-          (existingState?.campaignAcceptedCount ?? 0) + 1,
-        lastCampaignAcceptedAt: now,
-        lastInboundAt: existingState?.lastInboundAt ?? null,
-        lastReplyAt: existingState?.lastReplyAt ?? null,
-        createdAt: existingState?.createdAt ?? now,
-        updatedAt: now,
-      }, {merge: false});
+        now,
+      });
     }
     tx.update(campaignRef, {
       "deliveryCounts.pending": admin.firestore.FieldValue.increment(-1),

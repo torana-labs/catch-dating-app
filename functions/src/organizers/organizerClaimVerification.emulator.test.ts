@@ -17,6 +17,7 @@ import {
 } from "./organizerClaimVerification";
 import type {InstagramClaimMessageDeps} from "./organizerClaimVerification";
 import {BRAND} from "../shared/generated/brand";
+import {prepareClaimSalesTransition} from "../domain/sales/claimTransition";
 
 const emulator = process.env.FIRESTORE_EMULATOR_HOST;
 const webhook = {accountId: "17841400000000001", appSecret: "emulator-secret",
@@ -45,6 +46,7 @@ test("a signed Instagram message claims the listing end to end",
       [otherSender]: "someoneelse",
     });
     const deps: InstagramClaimMessageDeps = {
+    prepareSalesStep: prepareClaimSalesTransition,
       firestore: () => db,
       serverTimestamp: () => FieldValue.serverTimestamp(),
       now: () => Date.now(),
@@ -121,6 +123,7 @@ test("a code on the listing's Luma calendar claims it end to end",
     const db = getEmulatorFirestore(app);
     const lumaPages = new FakeLumaClaimPageReader();
     const deps: InstagramClaimMessageDeps = {
+    prepareSalesStep: prepareClaimSalesTransition,
       firestore: () => db,
       serverTimestamp: () => FieldValue.serverTimestamp(),
       now: () => Date.now(),

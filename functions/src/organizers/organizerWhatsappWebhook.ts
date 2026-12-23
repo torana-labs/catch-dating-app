@@ -2,7 +2,8 @@ import * as crypto from "node:crypto";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import {defineSecret} from "firebase-functions/params";
-import {onDocumentCreated} from "firebase-functions/v2/firestore";
+import type {FirestoreEvent, QueryDocumentSnapshot} from
+  "firebase-functions/v2/firestore";
 import {onRequest} from "firebase-functions/v2/https";
 import type {
   OrganizerCampaignRecipientDocument,
@@ -10,7 +11,6 @@ import type {
   OrganizerContactDocument,
   OrganizerMessagingWebhookEventDocument,
   OrganizerSenderConnectionDocument,
-  ProgramHouseholdDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import {
   inboundStopPermissionReceipt,
@@ -33,10 +33,10 @@ import {contactPermissionReceiptRef, organizerWhatsappKeys} from
 import {metaWhatsappAppSecret} from "./organizerMessagingSetup";
 import {persistInboundWhatsappMessage} from "./organizerWhatsappThreads";
 import {prepareWhatsappStop} from "../shared/organizerWhatsappStops";
-import {routeProgramWhatsappInbound} from
-  "../programs/programWhatsapp/inbound";
-import {organizerContactChannelStateId} from
+import {organizerContactChannelStateId, recordInboundChannelState} from
   "../domain/audience/contactChannelState";
+import type {ProgramWhatsappSteps} from
+  "../domain/messaging/programWhatsapp";
 
 export const metaWhatsappWebhookVerifyToken = defineSecret(
   "META_WHATSAPP_WEBHOOK_VERIFY_TOKEN"
@@ -282,6 +282,7 @@ export async function processOrganizerMessagingWebhookEvent(params: {
   now?: FirebaseFirestore.Timestamp;
   /** CloudEvent time; past the retry window a failure is not rethrown. */
   eventTime?: string;
+  programs: ProgramWhatsappSteps;
 }): Promise<void> {
   const now = params.now ?? admin.firestore.Timestamp.now();
   const eventRef = params.db.collection("organizerMessagingWebhookEvents")
@@ -300,7 +301,7 @@ export async function processOrganizerMessagingWebhookEvent(params: {
     if (params.event.eventKind === "status") {
       await processStatus(params.db, params.event, now);
     } else if (params.event.eventKind === "inbound") {
-      await processInbound(params.db, params.event, now);
+      await processInbound(params.db, params.event, now, params.programs);
     }
     await eventRef.update({
       processingStatus: "processed",
@@ -394,7 +395,8 @@ async function processStatus(
 async function processInbound(
   db: FirebaseFirestore.Firestore,
   event: OrganizerMessagingWebhookEventDocument,
-  now: FirebaseFirestore.Timestamp
+  now: FirebaseFirestore.Timestamp,
+  programs: ProgramWhatsappSteps
 ): Promise<void> {
   let recipientDoc: FirebaseFirestore.QueryDocumentSnapshot | null = null;
   if (event.contextProviderMessageId) {
@@ -418,28 +420,12 @@ async function processInbound(
     // sends suppress at claim time.
     const householdId = recipient.programRecipient?.householdId ?? null;
     if (event.isStop && householdId) {
-      const householdRef = db.collection("programHouseholds")
-        .doc(householdId);
-      await db.runTransaction(async (tx) => {
-        const snap = await tx.get(householdRef);
-        const household = snap.data() as ProgramHouseholdDocument |
-          undefined;
-        if (!household) return;
-        tx.update(householdRef, {
-          messagingConsent: {
-            granted: false,
-            grantedAt: now,
-            source: "whatsappStop",
-          },
-          updatedAt: now,
-          revision: (household.revision ?? 0) + 1,
-        });
-      });
+      await programs.recordHouseholdStop(db, householdId, now);
     }
   }
   // Wedding guests reach their programme's inbox before any CRM matching.
   // A STOP still falls through so organiser suppression stays unchanged.
-  const programRoute = await routeProgramWhatsappInbound(db, event, now);
+  const programRoute = await programs.routeInbound(db, event, now);
   if (programRoute.kind === "routed") return;
   const stateDocs = recipientDoc ? [] : event.endpointHash ?
     (await db.collection("organizerContactChannelStates")
@@ -466,25 +452,16 @@ async function processInbound(
       OrganizerContactChannelStateDocument | undefined;
     const contact = contactSnap.data() as OrganizerContactDocument | undefined;
     if (!contact || contact.organizerId !== event.organizerId) continue;
-    await stateRef.set({
-      organizerId: event.organizerId,
+    await recordInboundChannelState(db, state, {
+      organizerId: event.organizerId!,
       contactId,
-      channel: "whatsapp",
       endpointHash: event.endpointHash ?? state?.endpointHash ??
         hashEndpoint(contact.phoneE164 ?? contactId),
-      suppressionStatus: event.isStop ? "optedOut" :
-        state?.suppressionStatus ?? "none",
-      suppressionSource: event.isStop ? "inboundStop" :
-        state?.suppressionSource ?? null,
-      adminSuppressed: state?.adminSuppressed ?? false,
-      campaignAcceptedCount: state?.campaignAcceptedCount ?? 0,
-      lastCampaignAcceptedAt: state?.lastCampaignAcceptedAt ?? null,
-      lastInboundAt: event.providerOccurredAt ?? now,
-      lastReplyAt: event.hasReply ? event.providerOccurredAt ?? now :
-        state?.lastReplyAt ?? null,
-      createdAt: state?.createdAt ?? now,
-      updatedAt: now,
-    }, {merge: false});
+      isStop: event.isStop,
+      hasReply: event.hasReply,
+      occurredAt: event.providerOccurredAt ?? now,
+      now,
+    });
     if (event.isStop && contact.linkedUid) {
       await optOutPreference({
         db,
@@ -709,17 +686,18 @@ export const organizerWhatsappWebhook = onRequest(
 // Retries: a transient failure used to drop the reply, STOP or delivery
 // receipt for good. Re-applying is idempotent, and the retry window bounds a
 // poison event (shouldRetryOrganizerWebhookEvent).
-export const onOrganizerMessagingWebhookEventCreated = onDocumentCreated(
-  {document: "organizerMessagingWebhookEvents/{eventId}", retry: true},
-  async (event) => {
-    const document = event.data?.data() as
-      OrganizerMessagingWebhookEventDocument | undefined;
-    if (!document) return;
-    await processOrganizerMessagingWebhookEvent({
-      db: admin.firestore(),
-      eventId: event.params.eventId,
-      event: document,
-      eventTime: event.time,
-    });
-  }
-);
+export async function consumeOrganizerMessagingWebhookEvent(
+  event: FirestoreEvent<QueryDocumentSnapshot | undefined, {eventId: string}>,
+  programs: ProgramWhatsappSteps
+): Promise<void> {
+  const document = event.data?.data() as
+    OrganizerMessagingWebhookEventDocument | undefined;
+  if (!document) return;
+  await processOrganizerMessagingWebhookEvent({
+    db: admin.firestore(),
+    eventId: event.params.eventId,
+    event: document,
+    eventTime: event.time,
+    programs,
+  });
+}

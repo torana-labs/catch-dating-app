@@ -125,10 +125,9 @@ export {
   listOrganizerLumaEvents,
   syncOrganizerProviderEvent,
 } from "./organizerProviderSetup";
-export {
-  onOrganizerMessagingWebhookEventCreated,
-  organizerWhatsappWebhook,
-} from "./organizerWhatsappWebhook";
+export {organizerWhatsappWebhook} from "./organizerWhatsappWebhook";
+export {onOrganizerMessagingWebhookEventCreated} from
+  "./wiring/whatsappWebhook";
 export {onHostMembershipAudienceProjected} from
   "./organizerAudienceProjection";
 export {
@@ -138,15 +137,15 @@ export {
 export {
   adminDecideOrganizerClaim,
   requestOrganizerClaim,
-} from "./organizerClaims";
+} from "./wiring/claims";
 export {findClaimableOrganizers} from "./phoneLeads/find";
 export {onSalesRelationshipPhoneLeads} from "./phoneLeads/sync";
 export {
   confirmOrganizerClaimVerification,
   getOrganizerClaimVerificationOptions,
   startOrganizerClaimVerification,
-} from "./organizerClaimVerification";
-export {instagramClaimWebhook} from "./instagramClaimWebhook";
+} from "./wiring/claimVerification";
+export {instagramClaimWebhook} from "./wiring/instagramClaimWebhook";
 export {refreshInstagramAccessToken} from
   "./instagramAccessTokenRefresh";
 export {

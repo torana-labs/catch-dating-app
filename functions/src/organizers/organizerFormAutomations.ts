@@ -69,6 +69,7 @@ import {
   handoffAutomationMessage,
   syncAutomationCompanionMoments,
 } from "./organizerAutomationHandoff";
+import {withdrawApplication} from "../domain/forms/applicationWithdrawal";
 
 type RuleProjection = CreateOrganizerFormAutomationCallableResponse;
 type AutomationAction =
@@ -728,21 +729,8 @@ export async function projectApplicationPurposeResponse(
     return;
   }
   if (eventKind === "withdrawn") {
-    const applicationId = deterministicId("formapplication", responseId);
-    const ref = deps
-      .firestore()
-      .collection("organizerApplications")
-      .doc(applicationId);
-    await deps.firestore().runTransaction(async (tx) => {
-      const snapshot = await tx.get(ref);
-      if (!snapshot.exists) return;
-      const application = snapshot.data() as {reviewStatus?: string};
-      if (application.reviewStatus === "withdrawn") return;
-      tx.update(ref, {
-        reviewStatus: "withdrawn",
-        updatedAt: deps.timestamp(),
-      });
-    });
+    await withdrawApplication(deps.firestore(),
+      deterministicId("formapplication", responseId), deps.timestamp);
     return;
   }
   const request = {
