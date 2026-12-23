@@ -221,31 +221,31 @@ export const approvalNotificationCopy = {
  * Refund windows match functions/src/events/eventPolicy.ts.
  */
 export const eventPageCopy = {
-  back: (organizer: string) => `Back to ${organizer}`,
   /** Replaces the old default title of a mixer, as the read model does (CAT-247). */
   hostedEvent: "Hosted event",
   share: "Share",
   shareCopied: "Link copied",
   shareFailed: "Couldn’t copy the link. Copy it from the address bar.",
-  hostedBy: "Hosted by",
-  verified: "Verified organiser",
+  verified: "Verified",
   rating: (rating: string, count: number) => `${rating} from ${count} ${count === 1 ? "review" : "reviews"}`,
-  importedKind: (activity: string, source: string) => `${activity} · imported from ${source}`,
   photoAlt: (title: string) => `Photo for ${title}`,
-  facts: {when: "When", where: "Where", price: "Price"},
   timeRange: (start: string, end: string) => `${start} to ${end}`,
-  perPerson: "a place",
+  status: {
+    cancelled: {title: "This event is cancelled", body: "The organizer called it off."},
+    ended: "This event has ended",
+  },
+  perPlace: "a place",
+  placesLeft: (count: number) => `${count} ${count === 1 ? "place" : "places"} left`,
+  full: "Full",
   ticketsOn: (source: string) => `Tickets on ${source}`,
   /** The price while the host hides it until booking opens. */
   priceHidden: "Price when booking opens",
   /** Where the host of an event listed from elsewhere sells its tickets instead. */
   ticketPlatforms: {
-    generic: "the organiser’s site", luma: "Luma", eventbrite: "Eventbrite", partiful: "Partiful",
+    generic: "the organizer’s site", luma: "Luma", eventbrite: "Eventbrite", partiful: "Partiful",
     posh: "Posh", bookmyshow: "BookMyShow", district: "District", sortmyscene: "Sort My Scene", airbnb: "Airbnb",
   } as Record<string, string>,
-  moments: {
-    label: "Coming on your own?",
-    title: "You won’t be sitting alone.",
+  welcome: {
     introductions: {
       title: "A first hello",
       body: "Your host makes introductions at the start, so you have an easy reason to say hello.",
@@ -255,17 +255,16 @@ export const eventPageCopy = {
       body: "The activity gives every conversation a starting point, even if you arrive knowing nobody.",
     },
   },
-  plan: {morning: "The plan for the morning", afternoon: "The plan for the afternoon", evening: "The plan for the evening", day: "The plan"},
+  /** The plan's heading when the event has no usable time zone to name the part of the day. */
+  planUndated: "The plan",
   offset: (minutes: number) => minutes === 0 ? "Start" : `+${minutes} min`,
   distance: (kilometres: string) => `${kilometres} km`,
-  where: {
-    title: "Where",
+  gettingThere: {
     openMaps: "Open in Google Maps",
     mapAlt: (place: string) => `Map of ${place}`,
     externalNote: (source: string) => `The exact meeting point is on the ${source} page.`,
   },
   goodToKnow: {
-    title: "Good to know",
     included: "What’s included",
     bring: "What to bring",
     accessibility: "Accessibility",
@@ -273,49 +272,23 @@ export const eventPageCopy = {
     joining: "How to join",
   },
   joining: {
-    approval: "The organiser reviews requests before confirming places.",
+    approval: "The organizer reviews requests before confirming places.",
     invitation: "You need an invitation or access code.",
-    membership: "This event is for the organiser’s members.",
+    membership: "This event is for the organizer’s members.",
   },
   cancellation: {
     flexible: "Full refund if you cancel at least 6 hours before the start.",
     standard: "Full refund if you cancel at least 24 hours before the start.",
     strict: "Full refund if you cancel at least 72 hours before the start.",
   },
-  going: {
-    title: (going: number, left: number) => `${going} going · ${left} ${left === 1 ? "place" : "places"} left`,
-    full: (going: number) => `${going} going · full`,
-    privacy: "Names show in the app once you’ve booked.",
-    waitlist: "Names show in the app once you’ve booked. You can join the waitlist when you book.",
-  },
-  organizer: {
-    see: "See their page",
-    followers: (count: string) => `${count} followers`,
-    upcoming: (count: number) => `${count} upcoming ${count === 1 ? "event" : "events"}`,
-    summary: (category: string, city: string) => city ? `${category} in ${city}` : category,
-  },
-  reviews: {
-    title: "What people say",
-    note: (organizer: string) => `About ${organizer}, from their page`,
-    verified: `Booked on ${brand.name}`,
-    unverified: "Unverified",
-    stars: (rating: number) => `${rating} out of 5`,
-    replied: "replied:",
-  },
-  more: {
-    title: (organizer: string) => `More from ${organizer}`,
-    onCatch: `On ${brand.name}`,
-  },
+  goingNote: "After the event, stay in touch with anyone who went.",
   booking: {
     label: "Booking",
     close: "Close",
     book: "Book",
     getTickets: "Get tickets",
-    details: "Details",
     externalNote: (source: string) => `Tickets for this event are sold on ${source}. You’ll finish booking there.`,
     externalAction: (source: string) => `Get tickets on ${source}`,
-    closed: "Booking is closed for this event.",
-    cancelled: "This event was cancelled.",
     phoneNote: "Your pass and updates come by text. No account needed.",
     securePayment: "Secure payment by Razorpay.",
   },

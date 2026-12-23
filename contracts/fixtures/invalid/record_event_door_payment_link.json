@@ -1,0 +1,11 @@
+{
+  "eventId": "event-sunrise-5k",
+  "attendeeId": "attendee-asha",
+  "method": "paymentLink",
+  "rail": "upi",
+  "reference": "412345678901",
+  "amountMinor": 50000,
+  "currency": "INR",
+  "note": null,
+  "clientOperationId": "door-ipad-000000001"
+}

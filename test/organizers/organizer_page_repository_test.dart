@@ -47,13 +47,11 @@ Object? _untyped(Object? value) => switch (value) {
   _ => value,
 };
 
-Map<String, dynamic> _record() =>
-    jsonDecode(
-          File(
-            'contracts/fixtures/valid/organizer_public_page_doc.json',
-          ).readAsStringSync(),
-        )
+Map<String, dynamic> _fixture(String name) =>
+    jsonDecode(File('contracts/fixtures/valid/$name.json').readAsStringSync())
         as Map<String, dynamic>;
+
+Map<String, dynamic> _record() => _fixture('organizer_public_page_doc');
 
 void main() {
   test('watches the published record, and null while there is none', () async {
@@ -104,5 +102,40 @@ void main() {
       const AppClock(),
     ).previewPage('next-proof');
     expect(none, isNull);
+  });
+
+  test("reads an event's page the same two ways", () async {
+    final record = _fixture('event_public_page_doc');
+    final firestore = FakeFirebaseFirestore();
+    final functions = _FakeFunctions(
+      _untyped({
+        'preview': {'organizerPage': _record(), 'eventPage': record},
+      }),
+    );
+    final repository = OrganizerPageRepository(
+      firestore,
+      functions,
+      const AppClock(),
+    );
+    expect(await repository.watchEventPage('open-upcoming').first, isNull);
+    await firestore
+        .collection('eventPublicPage')
+        .doc('open-upcoming')
+        .set(record);
+    final published = await repository.watchEventPage('open-upcoming').first;
+    expect(published?.title, 'Sunrise Social 5K');
+
+    final preview = await repository.previewEventPage(
+      organizerId: 'next-proof',
+      eventId: 'open-upcoming',
+    );
+    expect(preview?.title, 'Sunrise Social 5K');
+    expect(preview?.plan, hasLength(2));
+    expect(functions.calls.single.$2, {
+      'organizerId': 'next-proof',
+      'eventId': 'open-upcoming',
+      'requestId': 'preview',
+      'action': 'preview',
+    });
   });
 }

@@ -122,7 +122,6 @@ class WidgetbookOrganizerOrganizerComposedPreview extends StatelessWidget {
               onUnfollow: widgetbookNoop,
               onSignIn: widgetbookNoop,
               onToggleNotifications: widgetbookNoop,
-              onShare: widgetbookNoop,
             ),
           ),
         ],

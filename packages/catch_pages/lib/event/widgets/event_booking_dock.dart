@@ -1,71 +1,108 @@
-import 'package:catch_events/domain/event_formatters.dart';
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_pages/event/event_detail_screen_state.dart';
+import 'package:catch_pages/event/event_page_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// What a booking dock shows: its action and the lines around it. A screen
-/// puts it in the [CatchDock] of its dock slot.
+/// What a booking dock shows: its actions and the lines around them. A
+/// screen puts it in the [CatchDock] of its dock slot.
 @immutable
 class EventDockContent {
   const EventDockContent({
     required this.primary,
+    this.action = EventDetailBookingDockAction.none,
+    this.secondary,
     this.summary,
     this.header,
     this.footer,
+    this.price,
+    this.approved = false,
+    this.failed = false,
   });
 
   final CatchDockAction primary;
+
+  /// What [primary] does.
+  final EventDetailBookingDockAction action;
+  final CatchDockAction? secondary;
   final Widget? summary;
   final Widget? header;
   final Widget? footer;
+
+  /// What this guest pays, where booking here gave them a price.
+  final EventPagePrice? price;
+
+  /// The host approved this guest's request.
+  final bool approved;
+
+  /// The guest's booking could not be read, and [primary] tries again.
+  final bool failed;
+
+  /// Whether [primary] gives a place or a request back.
+  bool get leaves =>
+      action == EventDetailBookingDockAction.cancelBooking ||
+      action == EventDetailBookingDockAction.leaveWaitlist;
 }
 
+/// The event page's booking bar: what a place costs and one action, or the
+/// answer to an offered place.
 class EventBookingDock extends StatelessWidget {
   const EventBookingDock({
     super.key,
     required this.label,
     required this.onPressed,
-    this.leadingContent,
+    this.action = EventDetailBookingDockAction.none,
+    this.secondary,
+    this.price,
     this.buttonKey,
     this.isLoading = false,
-    this.buttonAccentColor,
-    this.catchLine,
-    this.catchLineAccent,
+    this.note,
     this.footnote,
     this.errorMessage,
     this.upsell,
+    this.showsPrice = true,
+    this.approved = false,
+    this.failed = false,
   });
 
   final String label;
   final VoidCallback? onPressed;
-  final Widget? leadingContent;
+  final EventDetailBookingDockAction action;
+  final CatchDockAction? secondary;
+  final EventPagePrice? price;
   final Key? buttonKey;
   final bool isLoading;
-  final Color? buttonAccentColor;
-  final String? catchLine;
-  final Color? catchLineAccent;
+
+  /// Why the action is not there, over it.
+  final String? note;
   final String? footnote;
   final String? errorMessage;
 
   /// Paid membership offer shown above the dock when it would help.
   final Widget? upsell;
 
+  /// False beside a second action, which leaves no room for [price]: the page
+  /// says it instead.
+  final bool showsPrice;
+
+  /// See [EventDockContent.approved].
+  final bool approved;
+
+  /// See [EventDockContent.failed].
+  final bool failed;
+
   /// What this dock shows, for a screen's dock slot.
   EventDockContent get content {
     final error = errorMessage;
-    final catchLine = this.catchLine;
+    final note = this.note;
     final footnote = this.footnote;
     final header = [
       ?upsell,
       if (error != null) CatchBanner.error(message: error),
-      if (catchLine != null)
+      if (note != null)
         CatchText(
-          catchLine,
-          variant: CatchTextVariant.labelKicker,
+          note,
+          variant: CatchTextVariant.bodyMeta,
           tone: CatchTextTone.secondary,
-          align: TextAlign.center,
-          maxLines: 1,
         ),
     ];
     return EventDockContent(
@@ -74,9 +111,16 @@ class EventBookingDock extends StatelessWidget {
         label: label,
         onPressed: onPressed,
         loading: isLoading,
-        accentColor: buttonAccentColor,
       ),
-      summary: leadingContent,
+      action: action,
+      secondary: secondary,
+      summary: switch (price) {
+        final price? when showsPrice => EventPriceText(price: price),
+        _ => null,
+      },
+      price: price,
+      approved: approved,
+      failed: failed,
       header: header.isEmpty
           ? null
           : CatchStack(gap: CatchStackGap.g8, children: header),
@@ -86,7 +130,6 @@ class EventBookingDock extends StatelessWidget {
               footnote,
               variant: CatchTextVariant.bodyMeta,
               tone: CatchTextTone.tertiary,
-              align: TextAlign.center,
             ),
     );
   }
@@ -96,6 +139,7 @@ class EventBookingDock extends StatelessWidget {
     final content = this.content;
     return CatchDock(
       primary: content.primary,
+      secondary: content.secondary,
       summary: content.summary,
       header: content.header,
       footer: content.footer,
@@ -103,104 +147,33 @@ class EventBookingDock extends StatelessWidget {
   }
 }
 
+/// A place's price, over how many are left.
 class EventPriceText extends StatelessWidget {
-  const EventPriceText({
-    super.key,
-    required this.price,
-    this.note,
-    this.warn = false,
-  });
+  const EventPriceText({super.key, required this.price});
 
-  final String price;
-
-  /// The line under the price: "a place" by default, or a scarcity note in
-  /// the warning tone when [warn] is true.
-  final String? note;
-  final bool warn;
+  final EventPagePrice price;
 
   @override
   Widget build(BuildContext context) {
-    return CatchStack(
-      gap: CatchStackGap.g2,
-      children: [
-        CatchText(price, variant: CatchTextVariant.titleRow, numeric: true),
-        CatchText(
-          note ?? context.l10n.eventPagePerPlace,
-          variant: CatchTextVariant.bodyMeta,
-          tone: warn ? CatchTextTone.warning : CatchTextTone.secondary,
-          maxLines: 1,
-        ),
-      ],
-    );
-  }
-}
-
-class WaitlistOfferNotice extends StatelessWidget {
-  const WaitlistOfferNotice({
-    super.key,
-    required this.expiresAt,
-    required this.isDeclining,
-    required this.onDecline,
-  });
-
-  final DateTime? expiresAt;
-  final bool isDeclining;
-  final VoidCallback? onDecline;
-
-  @override
-  Widget build(BuildContext context) {
-    final expiresLabel = expiresAt == null
-        ? context.l10n.eventsEventDetailCtaVisiblecopyOfferActive
-        : context.l10n.eventsEventDetailCtaVisiblecopyUntilTime(
-            time: EventFormatters.time(expiresAt!),
-          );
+    final places = price.places;
+    final note = places ?? price.unit;
     return CatchStack(
       gap: CatchStackGap.g2,
       children: [
         CatchText(
-          expiresLabel,
-          variant: CatchTextVariant.bodyMeta,
-          tone: CatchTextTone.secondary,
-          maxLines: 1,
+          price.label,
+          variant: CatchTextVariant.titleRow,
+          numeric: true,
         ),
-        CatchButton.text(
-          label: isDeclining
-              ? context.l10n.eventsEventDetailCtaLabelDeclining
-              : context.l10n.eventsEventDetailCtaLabelDecline,
-          onPressed: onDecline,
-          tone: CatchButtonTone.neutral,
-          padding: EdgeInsets.zero,
-        ),
-      ],
-    );
-  }
-}
-
-class EventDockStatusText extends StatelessWidget {
-  const EventDockStatusText({
-    super.key,
-    required this.icon,
-    required this.label,
-  });
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return CatchStack(
-      direction: CatchStackDirection.row,
-      gap: CatchStackGap.g8,
-      align: CatchStackAlign.center,
-      children: [
-        CatchIcon(icon, size: CatchIconSize.md),
-        Flexible(
-          child: CatchText(
-            label,
-            variant: CatchTextVariant.titleRow,
-            maxLines: 2,
+        if (note != null)
+          CatchText(
+            note,
+            variant: CatchTextVariant.bodyMeta,
+            tone: places != null && price.scarce
+                ? CatchTextTone.warning
+                : CatchTextTone.secondary,
+            maxLines: 1,
           ),
-        ),
       ],
     );
   }

@@ -2,17 +2,16 @@
   "id": "catch.event_detail_sections.booking_dock",
   "symbol": "EventBookingDock",
   "file": "packages/catch_pages/lib/event/widgets/event_booking_dock.dart",
-  "summary": "Provider-free booking dock renderer for eligible, paid, booked, waitlist, waitlist-offer, attended, past, disabled, pending, and error states.",
+  "summary": "The booking bar: what a place costs and one action, or the answer to an offered place. It leaves once a guest has a place or the event is over.",
   "states": [
-    "eligible",
-    "paid",
-    "booked",
-    "waitlist",
-    "waitlist-offer",
-    "attended",
-    "past",
+    "guest",
+    "bookable",
+    "scarce",
     "pending",
-    "error"
+    "error",
+    "full",
+    "offer",
+    "not-sold-in-app"
   ],
   "governance": {
     "conceptRole": "screen",

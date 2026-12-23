@@ -1,3 +1,4 @@
+import 'package:catch_organizers/domain/event_page.dart';
 import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/cache/cache_policy.dart';
@@ -11,12 +12,14 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'organizer_page_repository.g.dart';
 
-/// Reads the page record the website draws from. The apps never write it:
-/// the server rebuilds it when the organizer, an event or a review changes.
+/// Reads the page records the website draws from: an organizer's page, and
+/// the page of each of their events. The apps never write them: the server
+/// rebuilds them together when the organizer, an event or a review changes.
 class OrganizerPageRepository {
   const OrganizerPageRepository(this._db, this._functions, this._clock);
 
   static const _collectionPath = 'organizerPublicPage';
+  static const _eventCollectionPath = 'eventPublicPage';
 
   final FirebaseFirestore _db;
   final FirebaseFunctions _functions;
@@ -26,50 +29,78 @@ class OrganizerPageRepository {
   /// device has never read reports that nothing is saved instead of reading as
   /// missing.
   Stream<OrganizerPage?> watchPage(String organizerId) =>
-      withBackendErrorStream(
-        () => _db
-            .collection(_collectionPath)
-            .doc(organizerId)
-            .snapshots()
-            .where((doc) => doc.exists || !doc.metadata.isFromCache)
-            .firstValueWithin(CachePolicies.listener.firstLoad, clock: _clock)
-            .map((doc) {
-              final data = doc.data();
-              return data == null ? null : OrganizerPage.fromPage(data);
-            }),
-        context: const BackendErrorContext(
-          service: BackendService.firestore,
-          action: 'watch organizer page',
-          resource: _collectionPath,
-        ),
-      );
+      _watch(_collectionPath, organizerId, OrganizerPage.fromPage);
+
+  /// One event's published page, on the same terms as [watchPage].
+  Stream<EventPage?> watchEventPage(String eventId) =>
+      _watch(_eventCollectionPath, eventId, EventPage.fromPage);
 
   /// The page as publishing now would build it, for the organizer's team;
   /// null while something a page cannot do without is missing.
-  Future<OrganizerPage?> previewPage(String organizerId) =>
-      withBackendErrorContext(
-        () async {
-          final result = await _functions
-              .httpsCallable('manageOrganizerOwnerPage')
-              .call<Object?>({
-                'organizerId': organizerId,
-                'requestId': 'preview',
-                'action': 'preview',
-              });
-          final page = switch (result.data) {
-            {'preview': {'organizerPage': final page}} => page,
-            _ => throw const FormatException('The preview has no page.'),
-          };
-          return page is Map
-              ? OrganizerPage.fromPage(Map<String, dynamic>.from(page))
-              : null;
-        },
-        context: const BackendErrorContext(
-          service: BackendService.functions,
-          action: 'preview organizer page',
-          resource: _collectionPath,
+  Future<OrganizerPage?> previewPage(String organizerId) => _preview(
+    {'organizerId': organizerId},
+    'organizerPage',
+    OrganizerPage.fromPage,
+  );
+
+  /// One of the organizer's events as publishing it now would show it.
+  Future<EventPage?> previewEventPage({
+    required String organizerId,
+    required String eventId,
+  }) => _preview(
+    {'organizerId': organizerId, 'eventId': eventId},
+    'eventPage',
+    EventPage.fromPage,
+  );
+
+  Stream<T?> _watch<T>(
+    String collection,
+    String id,
+    T Function(Map<String, dynamic>) read,
+  ) => withBackendErrorStream(
+    () => _db
+        .collection(collection)
+        .doc(id)
+        .snapshots()
+        .where((doc) => doc.exists || !doc.metadata.isFromCache)
+        .firstValueWithin(CachePolicies.listener.firstLoad, clock: _clock)
+        .map((doc) {
+          final data = doc.data();
+          return data == null ? null : read(data);
+        }),
+    context: BackendErrorContext(
+      service: BackendService.firestore,
+      action: 'watch public page',
+      resource: collection,
+    ),
+  );
+
+  Future<T?> _preview<T>(
+    Map<String, Object> of,
+    String page,
+    T Function(Map<String, dynamic>) read,
+  ) => withBackendErrorContext(
+    () async {
+      final result = await _functions
+          .httpsCallable('manageOrganizerOwnerPage')
+          .call<Object?>({...of, 'requestId': 'preview', 'action': 'preview'});
+      final preview = switch (result.data) {
+        {'preview': final Map<Object?, Object?> preview} => preview,
+        _ => throw const FormatException('The preview has no pages.'),
+      };
+      return switch (preview[page]) {
+        final Map<Object?, Object?> data => read(
+          Map<String, dynamic>.from(data),
         ),
-      );
+        _ => null,
+      };
+    },
+    context: const BackendErrorContext(
+      service: BackendService.functions,
+      action: 'preview public page',
+      resource: _collectionPath,
+    ),
+  );
 }
 
 // keepalive: account-free: one stateless client for public page records and
@@ -90,3 +121,17 @@ Stream<OrganizerPage?> watchOrganizerPage(Ref ref, String organizerId) =>
 @riverpod
 Future<OrganizerPage?> organizerPagePreview(Ref ref, String organizerId) =>
     ref.watch(organizerPageRepositoryProvider).previewPage(organizerId);
+
+@riverpod
+Stream<EventPage?> watchEventPage(Ref ref, String eventId) =>
+    ref.watch(organizerPageRepositoryProvider).watchEventPage(eventId);
+
+/// Read each time the preview opens, as [organizerPagePreview] is.
+@riverpod
+Future<EventPage?> eventPagePreview(
+  Ref ref, {
+  required String organizerId,
+  required String eventId,
+}) => ref
+    .watch(organizerPageRepositoryProvider)
+    .previewEventPage(organizerId: organizerId, eventId: eventId);

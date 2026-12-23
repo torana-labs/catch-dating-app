@@ -1,10 +1,10 @@
 import 'package:catch_bookings/domain/event_participation.dart';
+import 'package:catch_bookings/domain/event_viewer_state.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_kernel/organizer_supply_capabilities.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_organizers/domain/organizer.dart';
-import 'package:catch_organizers/domain/organizer_authority.dart';
 import 'package:catch_pages/event/event_detail_display_state.dart';
 import 'package:catch_pages/event/event_detail_screen_state.dart';
 import 'package:catch_pages/event/event_price_copy.dart';
@@ -12,6 +12,7 @@ import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_profiles/domain/profile_photo_policy.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
+import 'package:catch_test_support/event_viewer_state_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as events;
 import 'package:catch_test_support/organizers_test_helpers.dart' as organizers;
 import 'package:flutter_test/flutter_test.dart';
@@ -51,6 +52,27 @@ void main() {
         eventPriceLabel(_l10n, hidden, quotedPriceInPaise: 15000),
         isNot('Price when booking opens'),
       );
+    });
+
+    test('a price the host still hides never reads as free in the bar', () {
+      // What a guest's copy of such an event decodes to: no price, so zero.
+      final hidden = events.buildEvent().copyWith(
+        priceHiddenUntilBookingOpens: true,
+      );
+      EventDetailBookingDockState dock(EventViewerState? viewer) =>
+          eventDetailBookingDockStateFrom(
+            l10n: _l10n,
+            event: hidden,
+            userProfile: events.buildUser(),
+            participation: null,
+            currentViewer: viewer,
+            now: hidden.startTime.subtract(const Duration(days: 2)),
+            hasInviteCode: false,
+            supportsPaidBookings: true,
+          );
+
+      expect(dock(null).price, 'Price when booking opens');
+      expect(dock(viewerFixture(price: 49900)).price, contains('499'));
     });
 
     test('links out when tickets are sold elsewhere', () {
@@ -149,13 +171,7 @@ void main() {
       expect(state.buttonKey, EventDetailBookingDockButtonKey.book);
       expect(state.leadingKind, EventDetailBookingDockLeadingKind.price);
       expect(state.price, isNotEmpty);
-      expect(state.priceNote, '3 spots left');
-      expect(state.priceWarn, true);
-      expect(state.useAccent, true);
-      expect(
-        state.catchLine,
-        'After the event, stay in touch with anyone who went',
-      );
+      expect(state.note, isNull);
       expect(state.isPrimaryActionEnabled, true);
 
       final unsupported = eventDetailBookingDockStateFrom(
@@ -191,32 +207,43 @@ void main() {
         ),
       );
 
-      expect(state.label, 'Join event — 20 spots left');
+      expect(state.label, 'Join event');
       expect(state.primaryAction, EventDetailBookingDockAction.book);
       expect(state.isLoading, true);
       expect(state.isPrimaryActionEnabled, false);
       expect(state.error, isA<StateError>());
     });
 
-    test('cancelled events never fall through to the ended state', () {
-      final event = events.buildEvent().copyWith(
-        status: EventLifecycleStatus.cancelled,
-        cancellationReason: 'Unsafe weather',
-      );
+    test('has nothing to do once the event is cancelled, on or over', () {
+      final event = events.buildEvent();
+      EventDetailBookingDockState dockAt(Event event, DateTime now) =>
+          eventDetailBookingDockStateFrom(
+            l10n: _l10n,
+            event: event,
+            userProfile: _socialReadyUser(),
+            participation: null,
+            now: now,
+            hasInviteCode: false,
+            supportsPaidBookings: true,
+          );
 
-      final state = eventDetailBookingDockStateFrom(
-        l10n: _l10n,
-        event: event,
-        userProfile: _socialReadyUser(),
-        participation: null,
-        now: event.startTime.subtract(const Duration(hours: 1)),
-        hasInviteCode: false,
-        supportsPaidBookings: true,
+      final before = event.startTime.subtract(const Duration(hours: 1));
+      expect(dockAt(event, before).visible, isTrue);
+      expect(
+        dockAt(
+          event.copyWith(
+            status: EventLifecycleStatus.cancelled,
+            cancellationReason: 'Unsafe weather',
+          ),
+          before,
+        ).visible,
+        isFalse,
       );
-
-      expect(state.label, 'This event was cancelled');
-      expect(state.primaryAction, EventDetailBookingDockAction.none);
-      expect(state.isPrimaryActionEnabled, isFalse);
+      expect(dockAt(event, event.startTime).visible, isFalse);
+      expect(
+        dockAt(event, event.endTime.add(const Duration(hours: 1))).visible,
+        isFalse,
+      );
     });
 
     test('derives request-to-join and run preference gate actions', () {
@@ -240,7 +267,6 @@ void main() {
       expect(request.label, 'Request to join');
       expect(request.primaryAction, EventDetailBookingDockAction.joinWaitlist);
       expect(request.buttonKey, EventDetailBookingDockButtonKey.joinWaitlist);
-      expect(request.useAccent, true);
 
       final gated = eventDetailBookingDockStateFrom(
         l10n: _l10n,
@@ -284,21 +310,19 @@ void main() {
         ),
       );
 
-      expect(state.label, 'Accept spot');
+      expect(state.label, 'Accept your place');
       expect(
         state.primaryAction,
         EventDetailBookingDockAction.acceptWaitlistOffer,
       );
-      expect(
-        state.leadingKind,
-        EventDetailBookingDockLeadingKind.waitlistOffer,
-      );
-      expect(state.waitlistOfferExpiresAt, expiresAt);
+      expect(state.leadingKind, EventDetailBookingDockLeadingKind.status);
       expect(
         state.secondaryAction,
         EventDetailBookingDockAction.declineWaitlistOffer,
       );
       expect(state.isSecondaryActionEnabled, false);
+      // The page says the price: two actions leave the bar no room for it.
+      expect(state.price, eventPriceLabel(_l10n, event));
     });
 
     test('does not treat expired accepted waitlist offers as approved', () {
@@ -598,7 +622,6 @@ void main() {
     test('maps missing, loading, and error host branches', () {
       expect(
         eventDetailHostStateFrom(
-          l10n: _l10n,
           organizerState: const CatchAsyncState<Organizer?>.data(null),
           currentUid: 'runner-1',
           canMessageHost: true,
@@ -607,7 +630,6 @@ void main() {
       );
       expect(
         eventDetailHostStateFrom(
-          l10n: _l10n,
           organizerState: const CatchAsyncState<Organizer?>.loading(),
           currentUid: 'runner-1',
           canMessageHost: true,
@@ -617,7 +639,6 @@ void main() {
 
       final error = StateError('club failed');
       final errored = eventDetailHostStateFrom(
-        l10n: _l10n,
         organizerState: CatchAsyncState<Organizer?>.error(error),
         currentUid: 'runner-1',
         canMessageHost: true,
@@ -626,7 +647,7 @@ void main() {
       expect(errored.error, error);
     });
 
-    test('derives content display data and message availability', () {
+    test('says whom a guest can message', () {
       final organizer = organizers.buildOrganizer(
         id: 'host-club',
         name: 'Tempo House',
@@ -639,7 +660,6 @@ void main() {
       );
 
       final state = eventDetailHostStateFrom(
-        l10n: _l10n,
         organizerState: CatchAsyncState<Organizer?>.data(organizer),
         currentUid: 'runner-1',
         canMessageHost: true,
@@ -648,40 +668,14 @@ void main() {
       expect(state.status, EventDetailHostStatus.content);
       expect(state.organizerId, 'host-club');
       expect(state.hostUid, 'host-1');
-      expect(state.hostName, 'Mira');
-      expect(state.photoUrl, 'https://example.com/mira.jpg');
-      expect(state.meta, 'Claimed · BANDRA · 4.8 FROM 12 ORGANIZER REVIEWS');
-      expect(state.verified, false);
       expect(state.canMessage, true);
 
       final self = eventDetailHostStateFrom(
-        l10n: _l10n,
         organizerState: CatchAsyncState<Organizer?>.data(organizer),
         currentUid: 'host-1',
         canMessageHost: true,
       );
       expect(self.canMessage, false);
-    });
-
-    test('shows the verified seal only for owner-verified authority', () {
-      final organizer = organizers.buildOrganizer().copyWith(
-        claim: OrganizerClaim.fromJson({'state': 'verified'}),
-        provenance: OrganizerProvenance.fromJson({
-          'origin': 'scraper',
-          'sourceConfidence': 'ownerVerified',
-          'verificationStatus': 'ownerVerified',
-        }),
-      );
-
-      final state = eventDetailHostStateFrom(
-        l10n: _l10n,
-        organizerState: CatchAsyncState<Organizer?>.data(organizer),
-        currentUid: 'runner-1',
-        canMessageHost: true,
-      );
-
-      expect(state.verified, isTrue);
-      expect(state.meta, startsWith('Owner verified'));
     });
   });
 }

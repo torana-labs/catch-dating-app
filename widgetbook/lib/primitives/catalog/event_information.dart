@@ -1,7 +1,5 @@
 import 'package:catch_kernel/activity_taxonomy.dart';
-import 'package:catch_pages/event/widgets/event_booking_dock.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -87,62 +85,6 @@ Widget eventDetailHostCardCatalogStates(BuildContext context) {
                     ),
                   ],
                 ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
-  type: EventBookingDock,
-  path: '[Core catalog]/Event detail',
-)
-Widget eventDetailBookingDockCatalogStates(BuildContext context) {
-  final t = CatchTokens.of(context);
-  return WidgetbookCatalogFrame(
-    title: 'EventBookingDock states',
-    catalogId: 'events.widgets.event_detail_booking_dock',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'bookable / booked / waitlist / attended',
-        description:
-            'Production booking dock with fixed bookable, booked, waitlist and attended inputs.',
-        child: Column(
-          children: [
-            EventBookingDock(
-              label: 'Join event - 3 spots left',
-              onPressed: widgetbookNoop,
-              leadingContent: const EventPriceText(
-                price: 'Free',
-                note: '3 spots left',
-                warn: true,
-              ),
-              buttonAccentColor: t.primary,
-              catchLine: 'After the event, stay in touch with anyone who went',
-              catchLineAccent: t.primary,
-            ),
-            gapH12,
-            EventBookingDock(
-              label: 'Cancel booking',
-              onPressed: widgetbookNoop,
-              leadingContent: EventDockStatusText(
-                icon: CatchIcons.success,
-                label: "You're in!",
-              ),
-            ),
-            gapH12,
-            EventBookingDock(label: 'Join waitlist', onPressed: widgetbookNoop),
-            gapH12,
-            EventBookingDock(
-              label: 'You attended this event',
-              onPressed: null,
-              leadingContent: EventDockStatusText(
-                icon: CatchIcons.activity,
-                label: 'Completed',
               ),
             ),
           ],

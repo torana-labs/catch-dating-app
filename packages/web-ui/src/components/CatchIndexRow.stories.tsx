@@ -151,6 +151,7 @@ export const SystemRows: Story = {
             <CatchIndexRow body="Partner rotations run on a timer." density="regular" marker={{tone: "format", format: "games", live: true, size: 12}} time="8:16 PM" title="Round two" wrap />
           </CatchSection>
           <CatchSection title="system-trailing">
+            <CatchIndexRow badge={{label: "Booked here", tone: "success"}} density="regular" subtitle="Sunday Social Run · Oct 2026" title="Riya S." />
             <CatchIndexRow density="regular" status="8 left" statusTone="warning" subtitle="Sat 6:30 PM" title="Saturday Game Night" />
             <CatchIndexRow density="regular" progress={{value: 24, max: 40, label: "Booked"}} title="Salt Air Social Run" value="24" />
             <CatchIndexRow action={{label: "Remind"}} density="regular" subtitle="Hasn’t paid yet" title="Asha Rao" />

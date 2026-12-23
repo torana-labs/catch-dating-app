@@ -56,12 +56,7 @@ void main() {
         ],
       );
 
-      final button = tester.widget<CatchButton>(
-        find.widgetWithText(CatchButton, 'Join event — 18 spots left'),
-      );
-      expect(button.accentColor, isNotNull);
-
-      await tester.tap(find.text('Join event — 18 spots left'));
+      await tester.tap(find.text('Join event'));
       await confirmBookSheet(tester);
       await tester.pump();
 
@@ -97,7 +92,7 @@ void main() {
 
       // The dock keeps its booking label; the Book sheet asks the run's
       // questions before the place, so nothing books from the tap alone.
-      await tester.tap(find.text('Join event — 18 spots left'));
+      await tester.tap(find.text('Join event'));
       await pumpFeatureUi(tester);
 
       expect(find.text('Two quick questions'), findsOneWidget);
@@ -139,7 +134,7 @@ void main() {
         ],
       );
 
-      await tester.tap(find.text('Join event — 18 spots left'));
+      await tester.tap(find.text('Join event'));
       await confirmBookSheet(tester);
       await tester.pump();
 
@@ -212,7 +207,7 @@ void main() {
 
       await runZonedGuarded(
         () async {
-          await tester.tap(find.text('Join event — 20 spots left'));
+          await tester.tap(find.text('Join event'));
           await confirmBookSheet(tester);
           await tester.pump();
         },
@@ -319,7 +314,7 @@ void main() {
       );
 
       expect(find.text('Cancel booking'), findsNothing);
-      expect(find.text('Join event — 19 spots left'), findsOneWidget);
+      expect(find.text('Join event'), findsOneWidget);
     });
 
     testWidgets(
@@ -487,16 +482,15 @@ void main() {
       }
 
       await pumpOfferCta();
-      expect(find.text('Accept spot'), findsOneWidget);
+      expect(find.text('Accept your place'), findsOneWidget);
       expect(find.text('Decline'), findsOneWidget);
-      expect(find.text('Until 1:00 PM'), findsOneWidget);
 
       await tester.tap(find.text('Decline'));
       await tester.pump();
       expect(fakeEventRepository.declinedWaitlistOfferEventId, 'event-1');
 
       await pumpOfferCta();
-      await tester.tap(find.text('Accept spot'));
+      await tester.tap(find.text('Accept your place'));
       await tester.pump();
       expect(fakeEventRepository.acceptedWaitlistOfferEventId, 'event-1');
     });
@@ -602,7 +596,7 @@ void main() {
       expect(fakePaymentRepository.bookedFreeEventId, 'event-1');
     });
 
-    testWidgets('renders attended and past states', (tester) async {
+    testWidgets('has nothing to show once the event is over', (tester) async {
       final pastStart = DateTime.now().subtract(const Duration(hours: 2));
 
       await pumpEventsTestApp(
@@ -655,13 +649,10 @@ void main() {
         ],
       );
 
-      expect(find.text('You attended this event'), findsOneWidget);
-      expect(find.text('This event has ended'), findsOneWidget);
+      expect(find.byType(CatchDock), findsNothing);
     });
 
-    testWidgets('does not show attended state before the event starts', (
-      tester,
-    ) async {
+    testWidgets('a guest checked in early can still cancel', (tester) async {
       final now = DateTime(2026, 5, 13, 19);
       final futureStart = DateTime(2026, 5, 14, 3, 10);
 
@@ -697,8 +688,6 @@ void main() {
         ],
       );
 
-      expect(find.text('You attended this event'), findsNothing);
-      expect(find.text('Completed'), findsNothing);
       expect(find.text('Cancel booking'), findsOneWidget);
     });
 

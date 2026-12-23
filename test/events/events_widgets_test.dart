@@ -6,6 +6,7 @@ import 'package:catch_pages/event_map/event_location_map_screen.dart';
 import 'package:catch_pages/event_map/event_location_map_state.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_test_support/event_page_fixture.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -189,6 +190,7 @@ void main() {
           eventDetailViewModelProvider(event.id).overrideWithValue(
             AsyncData<EventDetailViewModel?>(
               EventDetailViewModel(
+                page: buildEventPage(event),
                 event: event,
                 userProfile: null,
                 reviews: const [],
@@ -240,6 +242,7 @@ void main() {
           eventDetailViewModelProvider(event.id).overrideWithValue(
             AsyncData<EventDetailViewModel?>(
               EventDetailViewModel(
+                page: buildEventPage(event),
                 event: event,
                 userProfile: null,
                 reviews: const [],
@@ -287,6 +290,7 @@ void main() {
             eventDetailViewModelProvider(event.id).overrideWithValue(
               AsyncData<EventDetailViewModel?>(
                 EventDetailViewModel(
+                  page: buildEventPage(event),
                   event: event,
                   userProfile: null,
                   reviews: const [],
@@ -347,6 +351,7 @@ void main() {
           eventDetailViewModelProvider(event.id).overrideWithValue(
             AsyncData<EventDetailViewModel?>(
               EventDetailViewModel(
+                page: buildEventPage(event),
                 event: event,
                 userProfile: null,
                 reviews: const [],

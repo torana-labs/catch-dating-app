@@ -4,6 +4,8 @@
   "priority": "P1",
   "captureIds": [
     "event_detail_member",
+    "event_detail_photo",
+    "event_detail_check_in",
     "event_detail_member_ticket",
     "event_detail_member_spotlight",
     "event_detail_loading",
@@ -28,5 +30,5 @@
     "event_detail_booking_cancelled",
     "guest_book_sheet"
   ],
-  "reason": "Canonical event detail captured across standard, ticket, spotlight, loading, missing, error, guest, offline, accessibility, settled booking-state variants, and booking/cancel mutation pending, success snackbar, and failure feedback; reused by calendar, saved, and dashboard aliases."
+  "reason": "Canonical event detail captured across standard, photo, check-in, ticket, spotlight, loading, missing, error, guest, offline, accessibility, settled booking-state variants, and booking/cancel mutation pending, success snackbar, and failure feedback; reused by calendar, saved, and dashboard aliases."
 }

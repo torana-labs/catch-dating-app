@@ -43,7 +43,7 @@ export function HostListingPage({backends = organizerPageBackends, listing, owne
       <WebsitePageMain id="profile">
         <HostListingSections
           controller={controller}
-          owner={owner.hidden || !owner.data ? undefined : <OwnerView controller={owner} displayUrl={controller.share.displayUrl} events={controller.view.events.rows}
+          owner={owner.hidden || !owner.data ? undefined : <OwnerView controller={owner} displayUrl={controller.share.displayUrl} events={controller.view.upcoming}
             name={controller.view.name} readAt={at} />}
           ownerFooter={owner.signedOut ? <OwnerSignInPrompt controller={owner} /> : undefined}
         />

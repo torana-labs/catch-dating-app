@@ -13,8 +13,8 @@ export function eventInviteSessionId(): string | null {
   try {
     const stored = window.sessionStorage.getItem(inviteSessionKey);
     if (stored) return stored;
-    const created = typeof crypto.randomUUID === "function" ?
-      crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
+    // getRandomValues works where randomUUID is missing: older browsers and pages without HTTPS.
+    const created = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
     window.sessionStorage.setItem(inviteSessionKey, created);
     return created;
   } catch {

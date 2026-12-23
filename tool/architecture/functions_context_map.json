@@ -333,6 +333,7 @@
     {"path": "functions/src/events/hostRosterIntakeSessionStore.ts", "context": "bookings"},
     {"path": "functions/src/events/joinEventWaitlist.ts", "context": "bookings"},
     {"path": "functions/src/events/markEventAttendance.ts", "context": "bookings"},
+    {"path": "functions/src/events/recordEventDoorPayment.ts", "context": "bookings"},
     {"path": "functions/src/events/rosterAdapters.ts", "context": "bookings"},
     {"path": "functions/src/events/seatIdentityAuthority.ts", "context": "bookings"},
     {"path": "functions/src/events/selfCheckInAttendance.ts", "context": "bookings"},

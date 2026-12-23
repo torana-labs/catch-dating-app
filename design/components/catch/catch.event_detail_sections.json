@@ -17,7 +17,7 @@
     "EventDetailContent",
     "EventDetailsBody"
   ],
-  "summary": "Event Detail screen contract: the shared event page model (EventPageState) drawn in the website's section order (hero, intro with facts, your place, plan, where, good to know, who's going, organiser, reviews, more from them); empty sections disappear and the platform changes only the frame. The consent-safe Cross Paths control sits with your place. The booking dock fills the screen's dock slot.",
+  "summary": "Event Detail screen contract: the shared event page model (EventPageState) drawn in the order contracts/catalogs/public_page_layout.json sets for the website and the app. Each fact has one home, empty sections disappear, and an event that is over leads with what comes next. The booking bar fills the screen's dock slot until a guest has a place; one manage booking sheet then holds messages, the consent-safe Cross Paths control and cancelling.",
   "dart": {
     "symbol": "EventDetailBody",
     "file": "packages/catch_pages/lib/event/event_detail_body.dart",
@@ -48,7 +48,7 @@
         "type": "object",
         "required": true,
         "dartType": "EventPageState",
-        "notes": "Provider-free page model built by eventPageStateFrom; null sections are not drawn."
+        "notes": "Provider-free page model built by eventPageStateFrom; it says which sections have something to show."
       },
       {
         "name": "heroTag",
@@ -64,17 +64,10 @@
         "dartType": "bool"
       },
       {
-        "name": "messages",
-        "type": "widget",
-        "required": false,
-        "dartType": "Widget?",
-        "notes": "Event chat, the consent-safe Cross Paths control and message choices under your place, for signed-in guests."
-      },
-      {
         "name": "callbacks",
         "type": "object",
         "required": true,
-        "notes": "Route-owned organiser/map/event/companion/invite/review/respond/message callbacks."
+        "notes": "Route-owned organizer/map/event/companion/chat/invite/review/respond/message/calendar/manage callbacks."
       }
     ],
     "states": [
@@ -82,16 +75,20 @@
       "empty-sections",
       "loading",
       "guest",
-      "booked",
       "host-app",
       "no-photo",
-      "reviews",
-      "more-from-organiser",
-      "cross-paths-hidden",
-      "cross-paths-loading",
-      "cross-paths-off",
-      "cross-paths-on",
-      "cross-paths-unavailable"
+      "booked",
+      "check-in",
+      "offer",
+      "approved",
+      "waitlisted",
+      "requested",
+      "started",
+      "attended",
+      "ended",
+      "cancelled",
+      "chat-open",
+      "chat-failed"
     ],
     "slots": [
       {
@@ -99,7 +96,7 @@
         "kind": "event-detail-section",
         "allowedComponents": [
           "catch.detail_media",
-          "catch.event_card"
+          "catch.surface"
         ]
       },
       {
@@ -108,15 +105,15 @@
         "allowedComponents": [
           "catch.section",
           "catch.surface",
-          "catch.field",
           "catch.button",
-          "catch.person_avatar",
-          "catch.event_card"
+          "catch.badge",
+          "catch.banner",
+          "catch.index_row"
         ]
       },
       {
-        "name": "crossPathsConsent",
-        "kind": "event-detail-consent-section",
+        "name": "manageBooking",
+        "kind": "event-detail-manage-sheet",
         "allowedComponents": [
           "catch.field",
           "catch.section"
@@ -148,10 +145,11 @@
     ],
     "dartRoles": [
       "EventPageState",
-      "EventPageFact",
-      "EventPageYourPlace",
+      "EventPageStatus",
+      "EventPagePrice",
+      "EventPageYourBooking",
+      "EventPageLayout",
       "EventDockContent",
-      "EventDetailPresentationMode",
       "CrossPathsEventConsentSectionState"
     ],
     "goldens": [],

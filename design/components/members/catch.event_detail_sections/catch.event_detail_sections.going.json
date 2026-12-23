@@ -2,10 +2,9 @@
   "id": "catch.event_detail_sections.going",
   "symbol": "EventGoingSection",
   "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
-  "summary": "Going and places-left counts; only people you know are named, and only in the app.",
+  "summary": "How many are going, without naming anyone.",
   "states": [
-    "open",
-    "full"
+    "open"
   ],
   "governance": {
     "conceptRole": "screen",

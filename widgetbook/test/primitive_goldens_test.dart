@@ -9,8 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_golden_test_core/widgetbook_golden_test_core.dart';
+import 'package:widgetbook_workspace/events/catalog/booking.dart';
 import 'package:widgetbook_workspace/main.directories.g.dart';
-import 'package:widgetbook_workspace/primitives/catalog/event_information.dart';
 import 'package:widgetbook_workspace/primitives/notice_provider_use_cases.dart';
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
@@ -237,25 +237,28 @@ void main() {
       MaterialApp(
         theme: AppTheme.light,
         home: const Scaffold(
-          body: WidgetbookCaseScope(
-            builder: eventDetailBookingDockCatalogStates,
-          ),
+          body: WidgetbookCaseScope(builder: eventDetailBookingDockStates),
         ),
       ),
     );
     final docks = tester.widgetList<EventBookingDock>(
       find.byType(EventBookingDock),
     );
-    expect(docks, hasLength(4));
     expect(docks.map((dock) => dock.label), [
-      'Join event - 3 spots left',
-      'Cancel booking',
+      'Sign in to book',
+      'Book event',
+      'Join event',
+      'Join event',
       'Join waitlist',
-      'You attended this event',
+      'Accept your place',
+      'Paid booking unavailable',
     ]);
     expect(
-      docks.where((dock) => dock.onPressed == null).single.label,
-      'You attended this event',
+      docks
+          .where((dock) => dock.onPressed == null && !dock.isLoading)
+          .single
+          .label,
+      'Paid booking unavailable',
     );
   });
 

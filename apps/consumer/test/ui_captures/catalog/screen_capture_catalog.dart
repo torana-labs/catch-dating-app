@@ -69,7 +69,9 @@ import 'package:catch_events/data/event_host_photos_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_host_photos.dart';
+import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
+import 'package:catch_events/domain/page_event.dart';
 import 'package:catch_formats/domain/event_success_playbooks/modules.dart';
 import 'package:catch_insights/data/user_analytics_repository.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
@@ -91,9 +93,12 @@ import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_organizers/data/organizer_follow_repository.dart';
 import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_organizers/domain/event_page.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_follow.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
+import 'package:catch_organizers/domain/organizer_page.dart';
+import 'package:catch_organizers/domain/page_review.dart';
 import 'package:catch_pages/account/auth_session_controller.dart';
 import 'package:catch_pages/account/settings_controller.dart';
 import 'package:catch_pages/celebration/celebration_effects_controller.dart';
@@ -154,6 +159,7 @@ import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart
 import 'package:catch_test_support/design_fixtures/matches_chat_surface_fixtures.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
 import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';
+import 'package:catch_test_support/event_page_fixture.dart';
 import 'package:catch_test_support/event_viewer_state_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/organizer_page_fixture.dart';
@@ -305,6 +311,49 @@ final _eventDetailEvent = buildEvent(
       'A conversational coastal loop with regroup points, coffee after, and a host who keeps the pace social.',
 );
 
+final _eventDetailPhotoEvent = buildEvent(
+  id: 'event-detail-photo',
+  name: 'Thursday Evening Run',
+  organizerId: _eventDetailOrganizer.id,
+  startTime: DateTime(2030, 6, 13, 19, 30),
+  endTime: DateTime(2030, 6, 13, 21, 30),
+  meetingPoint: 'Carter Road Amphitheatre',
+  startingPointLat: 19.0706,
+  startingPointLng: 72.8223,
+  locationDetails: 'Meet by the sea-facing steps',
+  distanceKm: 6,
+  priceInPaise: 49900,
+  bookedCount: 13,
+  checkedInCount: 0,
+  capacityLimit: 24,
+  photoUrl: 'assets/fixtures/event_social_run.jpg',
+  description:
+      'A conversational coastal loop with regroup points, coffee after, and a host who keeps the pace social.',
+  itinerary: const [
+    EventItineraryItem(
+      id: 'a',
+      kind: EventItineraryKind.gather,
+      offsetMinutes: 0,
+      title: 'Meet and warm up',
+      description: 'Bags go in the van. Say hello.',
+    ),
+    EventItineraryItem(
+      id: 'b',
+      kind: EventItineraryKind.activity,
+      offsetMinutes: 20,
+      title: 'The loop',
+      description: 'Two regroup stops, so nobody runs alone.',
+      routeDistanceMeters: 6000,
+    ),
+    EventItineraryItem(
+      id: 'c',
+      kind: EventItineraryKind.activity,
+      offsetMinutes: 80,
+      title: 'Coffee by the sea',
+    ),
+  ],
+).copyWith(publicRegistrationMode: EventPublicRegistrationMode.paid);
+
 final _eventDetailNoCoordinateEvent = _eventDetailEvent.copyWith(
   id: 'event-detail-no-coordinate',
   meetingLocation: null,
@@ -357,7 +406,8 @@ final _eventDetailCancelledEvent = _eventDetailEvent.copyWith(
   id: 'event-detail-cancelled',
   status: EventLifecycleStatus.cancelled,
   cancelledAt: DateTime(2030, 6, 1, 10),
-  cancellationReason: 'Host cancelled this event.',
+  cancellationReason:
+      'Heavy rain is forecast along the route. We’ll run it again next week.',
 );
 
 List<EventParticipation> _eventDetailParticipationsFor(
@@ -410,22 +460,47 @@ EventDetailViewModel _eventDetailCaptureViewModel({
   bool isSaved = true,
   EventParticipation? participation,
   List<Review>? reviews,
+  List<Event>? moreEvents,
 }) {
   final resolvedEvent = event ?? _eventDetailEvent;
+  final shownReviews =
+      reviews ??
+      [
+        buildReview(
+          eventId: resolvedEvent.id,
+          reviewerUserId: 'runner-2',
+          reviewerName: 'Neha',
+          comment: 'Warm hosting, clear route, and easy conversation.',
+          createdAt: DateTime(2026, 5, 20),
+        ),
+      ];
   return EventDetailViewModel(
+    page: buildEventPage(
+      resolvedEvent,
+      organizer: _eventDetailOrganizer,
+      reviews: shownReviews,
+      included: 'Coffee and a banana at the finish.',
+      requirements: 'Ages 21 and over. Bring water and running shoes.',
+      welcome: EventPageWelcome.values,
+      accessibility: 'Flat, paved route.',
+      moreEvents:
+          moreEvents ??
+          [
+            // A state's own copy of the sample event is the same event.
+            if (resolvedEvent.startTime != _eventDetailEvent.startTime)
+              _eventDetailEvent,
+            _eventDetailPhotoEvent,
+            _eventDetailEvent.copyWith(
+              id: 'event-detail-next',
+              startTime: DateTime(2030, 6, 19, 7),
+              endTime: DateTime(2030, 6, 19, 8, 15),
+            ),
+          ],
+      verified: true,
+    ),
     event: resolvedEvent,
     userProfile: userProfile ?? (isAuthenticated ? _eventDetailUser : null),
-    reviews:
-        reviews ??
-        [
-          buildReview(
-            eventId: resolvedEvent.id,
-            reviewerUserId: 'runner-2',
-            reviewerName: 'Neha',
-            comment: 'Warm hosting, clear route, and easy conversation.',
-            createdAt: DateTime(2026, 5, 20),
-          ),
-        ],
+    reviews: shownReviews,
     isAuthenticated: isAuthenticated,
     isHost: isHost,
     isSaved: isSaved,
@@ -494,6 +569,11 @@ Iterable _eventDetailCaptureProviderOverrides({
   return [
     eventDetailViewModelProvider(
       resolvedEvent.id,
+    ).overrideWith((ref) => resolvedViewModel),
+    // The Host app also names the organizer, so it can open a draft.
+    eventDetailViewModelProvider(
+      resolvedEvent.id,
+      draftOf: resolvedEvent.organizerId,
     ).overrideWith((ref) => resolvedViewModel),
     // The dock reads the signed-in guest and the server's booking state for
     // them; without both it shows its retry state instead of the booking.
@@ -2035,6 +2115,238 @@ final _organizerDetailReviews = [
   ),
 ];
 
+const _organizerPagePhotoImages = [
+  AssetImage('assets/fixtures/event_social_run.jpg'),
+  AssetImage('assets/fixtures/event_rooftop_social.jpg'),
+  AssetImage('assets/fixtures/event_dinner_table.jpg'),
+];
+
+/// The organizer page in the states the page is designed for: with photos,
+/// without any, between plans, just joined, and not claimed yet.
+OrganizerPage _organizerPageSample({
+  bool photos = true,
+  bool events = true,
+  bool reviews = true,
+  bool claimed = true,
+}) {
+  PageEvent event(
+    String id,
+    String title,
+    DateTime start,
+    String place, {
+    String price = 'Free',
+    int? spotsLeft,
+    int? cameCount,
+    ActivityKind kind = ActivityKind.socialRun,
+  }) => PageEvent(
+    eventId: id,
+    path: '/events/$id/',
+    title: title,
+    activityKind: kind,
+    startTime: start,
+    endTime: start.add(const Duration(hours: 2)),
+    timezone: 'Asia/Kolkata',
+    place: place,
+    priceLabel: price,
+    spotsLeft: spotsLeft,
+    cameCount: cameCount,
+  );
+  PageReview review(
+    String id,
+    String name,
+    int rating,
+    String comment,
+    DateTime at, {
+    bool verified = true,
+    PageReviewReply? reply,
+  }) => PageReview(
+    id: id,
+    reviewerName: name,
+    rating: rating,
+    comment: comment,
+    createdAt: at,
+    verified: verified,
+    reply: reply,
+  );
+  return OrganizerPage(
+    organizerId: _organizerDetailOrganizer.id,
+    path: '/organizers/${_organizerDetailOrganizer.id}/',
+    name: 'Sea Face Social',
+    description:
+        'A member-led running club for low-pressure miles, good coffee, and people who remember your name. We regroup at every turn, so nobody runs alone.',
+    city: 'Mumbai',
+    area: 'Bandra West',
+    instagramHandle: 'seafacesocial.example',
+    mainActivity: ActivityKind.socialRun,
+    verified: claimed,
+    claim: claimed ? OrganizerPageClaim.verified : OrganizerPageClaim.unclaimed,
+    claimable: !claimed,
+    category: 'Run club',
+    headline: claimed
+        ? 'Low-pressure miles along the sea face, Tuesdays and Sundays. Coffee after, always.'
+        : 'Weekly social runs and a monthly walk along the sea face.',
+    facts: [
+      const OrganizerPageFact(
+        label: 'Where we meet',
+        value: 'Bandstand promenade, Bandra West',
+      ),
+      if (claimed)
+        const OrganizerPageFact(
+          label: 'Who it suits',
+          value: 'First-timers to regulars. Come on your own, most people do.',
+        ),
+    ],
+    links: [
+      if (claimed) ...[
+        OrganizerPageLink(
+          id: 'community',
+          label: 'Join the WhatsApp community',
+          url: Uri.parse('https://chat.whatsapp.com/example'),
+          role: OrganizerPageLinkRole.community,
+          pinned: true,
+        ),
+        OrganizerPageLink(
+          id: 'strava',
+          label: 'Strava club',
+          subtitle: 'Every run, logged',
+          url: Uri.parse('https://www.strava.com/clubs/example'),
+          role: OrganizerPageLinkRole.route,
+        ),
+      ],
+    ],
+    pastEvents: [
+      if (claimed && (events || reviews))
+        for (var week = 1; week <= OrganizerPage.pastEventLimit; week++)
+          event(
+            'org-past-$week',
+            'Sunday Run',
+            DateTime.utc(2026, 5, 31, 1).subtract(Duration(days: 7 * week)),
+            'Bandstand promenade',
+            cameCount: 24,
+          ),
+    ],
+    photos: [
+      if (photos)
+        for (final image in _organizerPagePhotoImages)
+          OrganizerPagePhoto(url: image.assetName),
+    ],
+    formats: const ['Social runs', 'Coffee after', 'Beginners welcome'],
+    upcomingEvents: [
+      if (events) ...[
+        event(
+          'org-1',
+          'Tuesday Sunrise Run',
+          DateTime.utc(2026, 6, 2, 1, 15),
+          'Bandstand promenade',
+          spotsLeft: 6,
+        ),
+        event(
+          'org-2',
+          'Sunday Walk and Coffee',
+          DateTime.utc(2026, 6, 7, 2, 30),
+          'Bandra Fort gate',
+          spotsLeft: 9,
+          kind: ActivityKind.walking,
+        ),
+        event(
+          'org-3',
+          'Run Club Supper',
+          DateTime.utc(2026, 6, 13, 14),
+          'Pali Village',
+          price: '₹899',
+          spotsLeft: 0,
+          kind: ActivityKind.dinner,
+        ),
+      ],
+    ],
+    reviewSummary: reviews
+        ? const OrganizerPageReviewSummary(
+            rating: 4.9,
+            verifiedCount: 58,
+            count: 61,
+          )
+        : const OrganizerPageReviewSummary(),
+    latestReviews: [
+      if (reviews) ...[
+        review(
+          'org-r1',
+          'Neha',
+          5,
+          'Friendly hosts, clear routes, and zero awkward hovering.',
+          DateTime(2026, 5, 24),
+          reply: PageReviewReply(
+            hostName: 'Mira',
+            message: 'See you Sunday, Neha.',
+            updatedAt: DateTime(2026, 5, 25),
+          ),
+        ),
+        review(
+          'org-r2',
+          'Arjun',
+          5,
+          'Came alone, left with a pace group and a coffee plan.',
+          DateTime(2026, 5, 10),
+        ),
+        review(
+          'org-r3',
+          'Tara',
+          4,
+          'Lovely crowd. The first mile is quicker than you expect.',
+          DateTime(2026, 4, 26),
+          verified: false,
+        ),
+      ],
+    ],
+    followerCount: claimed ? 214 : 3,
+  );
+}
+
+ScreenCaptureEntry _organizerPageCapture({
+  required String id,
+  bool photos = true,
+  bool events = true,
+  bool reviews = true,
+  bool claimed = true,
+  bool follows = false,
+  double? textScale,
+  CaptureDevice device = CaptureDevice.reviewTall,
+}) {
+  final page = _organizerPageSample(
+    photos: photos,
+    events: events,
+    reviews: reviews,
+    claimed: claimed,
+  );
+  return ScreenCaptureEntry(
+    id: id,
+    routeIds: const <String>['organizerDetailScreen'],
+    device: device,
+    textScale: textScale ?? 1,
+    precache: _organizerPagePhotoImages,
+    providerOverrides: _organizerDetailProviderOverrides(
+      membership: follows
+          ? _captureMembership(
+              organizerId: _organizerDetailOrganizer.id,
+              uid: captureViewerUid,
+            )
+          : null,
+      viewModel: AsyncData(
+        OrganizerDetailViewModel(
+          page: page,
+          organizer: claimed ? _organizerDetailOrganizer : null,
+          isHost: false,
+          isMember: follows,
+          upcomingEvents: page.upcomingEvents,
+          userProfile: captureViewer,
+          uid: captureViewerUid,
+          isAuthenticated: true,
+        ),
+      ),
+    ),
+    builder: (context) => _organizerDetailScreenCapture(),
+  );
+}
+
 OrganizerDetailViewModel _organizerDetailViewModel({
   Organizer? organizer,
   String? uid = captureViewerUid,
@@ -2140,7 +2452,6 @@ Widget _organizerDetailMutationCapture({
                 onUnfollow: isMutating ? null : () {},
                 onSignIn: () {},
                 onToggleNotifications: () {},
-                onShare: () {},
               ),
               onEventSelected: (_) {},
             ),
@@ -5424,6 +5735,47 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
+    id: 'event_detail_photo',
+    routeIds: const <String>['eventDetailScreen'],
+    device: CaptureDevice.reviewTall,
+    precache: const <ImageProvider<Object>>[
+      AssetImage('assets/fixtures/event_social_run.jpg'),
+    ],
+    providerOverrides: _eventDetailCaptureProviderOverrides(
+      event: _eventDetailPhotoEvent,
+      viewModel: AsyncData(
+        _eventDetailCaptureViewModel(
+          event: _eventDetailPhotoEvent,
+          isSaved: false,
+        ),
+      ),
+    ),
+    builder: (context) => EventDetailScreen(
+      enableMapNetworkTiles: false,
+      organizerId: _eventDetailPhotoEvent.organizerId,
+      eventId: _eventDetailPhotoEvent.id,
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'event_detail_check_in',
+    routeIds: const <String>['eventDetailScreen'],
+    device: CaptureDevice.reviewTall,
+    providerOverrides: [
+      ..._eventDetailCaptureProviderOverrides(
+        viewerParticipation: _eventDetailSignedUpParticipation,
+        includeCompanionPlan: true,
+      ),
+      appClockProvider.overrideWithValue(
+        AppClock.custom(() => DateTime(2030, 6, 12, 6, 55)),
+      ),
+    ],
+    builder: (context) => EventDetailScreen(
+      enableMapNetworkTiles: false,
+      organizerId: _eventDetailEvent.organizerId,
+      eventId: _eventDetailEvent.id,
+    ),
+  ),
+  ScreenCaptureEntry(
     id: 'event_detail_member_ticket',
     routeIds: const <String>['eventDetailScreen'],
     device: CaptureDevice.reviewTall,
@@ -5694,6 +6046,13 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _eventDetailCaptureProviderOverrides(
       event: _eventDetailAttendedEvent,
       viewerParticipation: _eventDetailAttendedParticipation,
+      viewModel: AsyncData(
+        _eventDetailCaptureViewModel(
+          event: _eventDetailAttendedEvent,
+          participation: _eventDetailAttendedParticipation,
+          userProfile: buildSocialReadyUser(uid: _eventDetailUser.uid),
+        ),
+      ),
     ),
     builder: (context) => EventDetailScreen(
       enableMapNetworkTiles: false,
@@ -5913,6 +6272,28 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       role: AppRole.host,
       child: _organizerDetailScreenCapture(),
     ),
+  ),
+  _organizerPageCapture(id: 'organizer_page_photo'),
+  _organizerPageCapture(id: 'organizer_page_following', follows: true),
+  _organizerPageCapture(id: 'organizer_page_no_photo', photos: false),
+  _organizerPageCapture(id: 'organizer_page_quiet', events: false),
+  _organizerPageCapture(
+    id: 'organizer_page_new',
+    photos: false,
+    events: false,
+    reviews: false,
+  ),
+  _organizerPageCapture(
+    id: 'organizer_page_unclaimed',
+    photos: false,
+    reviews: false,
+    claimed: false,
+  ),
+  _organizerPageCapture(id: 'organizer_page_large_text', textScale: 1.3),
+  _organizerPageCapture(
+    id: 'organizer_page_small',
+    textScale: 1.3,
+    device: const CaptureDevice(id: 'review-small', size: Size(320, 2000)),
   ),
   ScreenCaptureEntry(
     id: 'club_detail_member',

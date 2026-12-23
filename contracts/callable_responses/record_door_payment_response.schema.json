@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/record_door_payment_response.schema.json",
+  "title": "RecordDoorPaymentCallableResponse",
+  "description": "The payment record a door entry landed on.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-callable-aliases": [
+    "recordEventDoorPayment",
+    "recordProgramDoorPayment"
+  ],
+  "required": [
+    "paymentId",
+    "alreadyRecorded",
+    "referenceLooksRight"
+  ],
+  "properties": {
+    "paymentId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    },
+    "alreadyRecorded": {
+      "type": "boolean",
+      "description": "True when an earlier send of the same entry already recorded it."
+    },
+    "referenceLooksRight": {
+      "type": "boolean",
+      "description": "False when a transfer reference does not fit its transfer method's usual pattern, so the screen can ask staff to check it. The payment is recorded either way."
+    }
+  }
+}

@@ -42,9 +42,11 @@ describe("CatchProfileHeader", () => {
       <CatchProfileHeader
         actions={<button type="button">Follow</button>}
         badges={<span>Women-led</span>}
+        kicker="Run club · Bandra West, Mumbai"
         layout="hero"
+        logoUrl="/logo.jpg"
         name="Lantern Lane Runners"
-        stats={[{label: "followers", value: "2,140"}]}
+        stats={[{label: "from 120 reviews", value: "4.8"}, {label: "followers", value: "2,140"}]}
       />,
     );
     expect(container.firstElementChild?.getAttribute("data-layout")).toBe("hero");
@@ -53,8 +55,23 @@ describe("CatchProfileHeader", () => {
     const follow = screen.getByRole("button", {name: "Follow"});
     expect(name.compareDocumentPosition(badge) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(badge.compareDocumentPosition(follow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const kicker = screen.getByText("Run club · Bandra West, Mumbai");
+    expect(kicker.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The numbers are one line that breaks only between them.
+    expect(screen.getByText("4.8 from 120 reviews · 2,140 followers")).toBeTruthy();
     // Outside a root the page is compact, so the hero's logo takes its 96px phone step.
     expect(container.querySelector("[style*='--catch-avatar-size: 96px']")).toBeTruthy();
+  });
+
+  it("puts the hero's heading in the color without a photo, and no initials without a logo", () => {
+    const {container, rerender} = render(<CatchProfileHeader coverGround="mint" layout="hero" name="Harbour Line Run Club" verifiedLabel="Verified" />);
+    const heading = screen.getByRole("heading", {level: 1});
+    expect(heading.closest("[data-ground='mint']")).toBeTruthy();
+    expect(container.querySelector("[data-initials]")).toBeNull();
+    // The seal is in the heading, on the line of its last word.
+    expect(heading.contains(screen.getByRole("img", {name: "Verified"}))).toBe(true);
+    rerender(<CatchProfileHeader coverUrl="/cover.jpg" layout="hero" name="Harbour Line Run Club" />);
+    expect(screen.getByRole("heading", {level: 1}).closest("[data-ground]")).toBeNull();
   });
 
   it("shows the logo picture in place of the monogram, and the initials if it fails to load", () => {

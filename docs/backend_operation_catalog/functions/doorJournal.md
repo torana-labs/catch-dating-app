@@ -1,0 +1,3 @@
+| Function | Type | Initiator | Writes | Notes |
+|---|---|---|---|---|
+| `recordProgramDoorPayment` | Callable | No client yet (Host door screens, #2986 step 6) | `guestPayments/{paymentId}` (`purpose: attested`) | App-Check-protected and rate-limited. The program door's `recordEventDoorPayment`: function check-in or function lead duty covering the function (or the program owner), for a guest already on that function's list, so a walk-in is checked in first. Its id derives from the program, function, guest and operation id. A cancelled function still takes a payment already handed over; a program that is no longer mutable refuses it. The amount must be in the organizer's country's currency. |

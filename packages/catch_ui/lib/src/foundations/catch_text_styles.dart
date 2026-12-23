@@ -76,6 +76,17 @@ abstract final class CatchTextStyles {
         color: color ?? CatchTokens.of(context).ink,
       ).copyWith(fontWeight: FontWeight.w500);
 
+  /// An icon set as a character of a line of text, so the line cannot break
+  /// before it. The ink comes from the text around it.
+  static TextStyle iconGlyph(IconData icon, {double? size}) => TextStyle(
+    fontFamily: icon.fontFamily,
+    package: icon.fontPackage,
+    fontSize: size,
+    fontWeight: FontWeight.normal,
+    fontVariations: const [],
+    letterSpacing: 0,
+  );
+
   /// Prominent measured quantity, aligned with tabular figures.
   static TextStyle metric(BuildContext context, {Color? color}) => _tabular(
     _functionProfile(

@@ -50,7 +50,10 @@
   gap: var(--catch-space-s3);
 }
 
+/* The summary gives way, never the action's label. */
 .summary { min-width: 0; }
+
+.bar > :last-child { flex: none; }
 
 .probe {
   display: block;

@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {CatchBand, CatchRoot, CatchStack} from "@catch/web-ui";
+import {CatchBand, CatchRoot, CatchSection, CatchStack} from "@catch/web-ui";
 import type {ReactNode} from "react";
 import {MemoryRouter} from "react-router";
 import {expect, userEvent, within} from "storybook/test";
@@ -7,13 +7,12 @@ import {accountCopy} from "../content/account";
 import type {WebsiteAccountController} from "../features/account/useWebsiteAccountController";
 import {HostListingPage} from "../features/organizers/HostListingPage";
 import type {OrganizerPageRecord} from "../features/organizers/organizerPage";
-import {OrganizerAboutSection, OrganizerClaimSection, OrganizerPageFooter} from "../features/organizers/sections/organizerPage/OrganizerAboutSections";
-import {OrganizerEventsSection, OrganizerMomentsSection} from "../features/organizers/sections/organizerPage/OrganizerEventsSections";
-import {OrganizerFollowPanels, OrganizerIdentitySection} from "../features/organizers/sections/organizerPage/OrganizerIdentitySection";
+import {OrganizerAboutSection, OrganizerClaimSection, OrganizerCreditsSection} from "../features/organizers/sections/organizerPage/OrganizerAboutSections";
+import {OrganizerEventsSection, OrganizerPhotosSection} from "../features/organizers/sections/organizerPage/OrganizerEventsSections";
+import {OrganizerFollowActions, OrganizerFollowPanels, OrganizerIdentitySection} from "../features/organizers/sections/organizerPage/OrganizerIdentitySection";
 import {
   OrganizerLinksSection,
   OrganizerNextUpSection,
-  OrganizerSocialsSection,
 } from "../features/organizers/sections/organizerPage/OrganizerRailSections";
 import {OrganizerReviewsSection} from "../features/organizers/sections/organizerPage/OrganizerReviewsSection";
 import {
@@ -22,6 +21,7 @@ import {
   type OrganizerPageBackends,
   type OrganizerPageController,
 } from "../features/organizers/useOrganizerPageController";
+import {PublicPageReviewRow} from "../features/reviews/PublicPageReviewRow";
 import {WebsiteQueryProvider} from "../shared/query/queryClient";
 import {
   claimedOrganizerPage,
@@ -29,6 +29,7 @@ import {
   generatedOrganizerPage,
   hostPhotosOrganizerPage,
   noReviewsOrganizerPage,
+  plainOrganizerPage,
   organizerPageReadAt,
   organizerStoryListing,
 } from "./fixtures/organizerPages";
@@ -76,7 +77,7 @@ function PageStory({backends = organizerPageBackends, page}: {
 function IdentityWithPanels({controller}: {controller: OrganizerPageController}) {
   return (
     <CatchStack gap={24}>
-      <OrganizerIdentitySection controller={controller} />
+      <OrganizerIdentitySection actions={<OrganizerFollowActions controller={controller} />} controller={controller} />
       <OrganizerFollowPanels controller={controller} />
     </CatchStack>
   );
@@ -125,7 +126,7 @@ function SectionStory({backends = organizerPageBackends, column, pages = [claime
   );
 }
 
-/** The claimed page as a visitor from the organiser's Instagram bio sees it. */
+/** The claimed page as a visitor from the organizer's Instagram bio sees it. */
 export const Guest: Story = {
   parameters: {catchComponent: {id: "listing_sections_assembly", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["guest-page", "first-phone-screen"]}},
   render: () => <PageStory page={claimedOrganizerPage} />,
@@ -137,7 +138,13 @@ export const HostPhotos: Story = {
   render: () => <PageStory page={hostPhotosOrganizerPage} />,
 };
 
-/** Built from public Luma and Instagram pages before the club claims it, with the claim pitch. */
+/** A claimed page with no photo or logo yet: the heading sits in the format's color. */
+export const NoPhoto: Story = {
+  parameters: {catchComponent: {id: "organizer_identity_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["no-photo"]}},
+  render: () => <PageStory page={plainOrganizerPage} />,
+};
+
+/** Built from public Luma and Instagram pages before the club claims it, with the claim at its foot. */
 export const Generated: Story = {
   parameters: {catchComponent: {id: "organizer_claim_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["generated-page", "claim-pitch"]}},
   render: () => <PageStory page={generatedOrganizerPage} />,
@@ -166,12 +173,18 @@ export const Identity: Story = {
   },
 };
 
+/** Follow and Share, with what following does under them. */
+export const FollowActions: Story = {
+  parameters: {catchComponent: {id: "organizer_follow_actions", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["follow-and-share"]}},
+  render: () => <SectionStory column="rail" pages={[claimedOrganizerPage]} render={(controller) => <OrganizerFollowActions controller={controller} />} />,
+};
+
 /** The women-led label under the name, from the read model's `womenLed`. */
 export const IdentityWomenLed: Story = {
   parameters: {catchComponent: {id: "organizer_identity_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["claimed"]}},
   render: () => (
     <SectionStory column="hero" pages={[{...claimedOrganizerPage, womenLed: true}]}
-      render={(controller) => <OrganizerIdentitySection controller={controller} />} />
+      render={(controller) => <OrganizerIdentitySection actions={<OrganizerFollowActions controller={controller} />} controller={controller} />} />
   ),
   play: async ({canvasElement}) => {
     await expect(within(canvasElement).getByText("Women-led")).toBeInTheDocument();
@@ -231,16 +244,10 @@ export const NextUp: Story = {
 // The sections below each name their landmark, so one story draws one page;
 // two pages on one canvas would repeat those landmarks.
 
-/** Owner links with one pinned. */
+/** The links they chose, the pinned one first. */
 export const Links: Story = {
   parameters: {catchComponent: {id: "organizer_links_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["owner-links"]}},
   render: () => <SectionStory column="rail" pages={[claimedOrganizerPage]} render={(controller) => <OrganizerLinksSection controller={controller} />} />,
-};
-
-/** The social profiles an owner linked, as round icons under the links. */
-export const Socials: Story = {
-  parameters: {catchComponent: {id: "organizer_socials_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["owner-social-links"]}},
-  render: () => <SectionStory column="rail" pages={[claimedOrganizerPage]} render={(controller) => <OrganizerSocialsSection controller={controller} />} />,
 };
 
 /** The public pages a generated listing came from. */
@@ -249,39 +256,48 @@ export const LinksGenerated: Story = {
   render: () => <SectionStory column="rail" pages={[generatedOrganizerPage]} render={(controller) => <OrganizerLinksSection controller={controller} />} />,
 };
 
-/** Catch and Luma events in one list, each with where it is sold. */
-export const ComingUp: Story = {
+/** The dates after the next one, with the site that sells an imported event. */
+export const MoreDates: Story = {
   parameters: {catchComponent: {id: "organizer_events_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["catch-and-luma"]}},
   render: () => <SectionStory column="main" pages={[claimedOrganizerPage]} render={(controller) => <OrganizerEventsSection controller={controller} />} />,
 };
 
-/** A generated page's events, all sold on Luma. */
-export const ComingUpGenerated: Story = {
+/** A generated page's dates, all sold on Luma. */
+export const MoreDatesGenerated: Story = {
   parameters: {catchComponent: {id: "organizer_events_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["luma-only"]}},
   render: () => <SectionStory column="main" pages={[generatedOrganizerPage]} render={(controller) => <OrganizerEventsSection controller={controller} />} />,
 };
 
-/** Past photos and figures. */
-export const Moments: Story = {
-  parameters: {catchComponent: {id: "organizer_moments_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["photos-and-figures"]}},
-  render: () => <SectionStory column="main" pages={[claimedOrganizerPage]} render={(controller) => <OrganizerMomentsSection controller={controller} />} />,
+/** What it's like: past events' photos. */
+export const Photos: Story = {
+  parameters: {catchComponent: {id: "organizer_photos_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["event-photos"]}},
+  render: () => <SectionStory column="main" pages={[claimedOrganizerPage]} render={({view}) => <OrganizerPhotosSection photos={view.photos} />} />,
 };
 
-/** What a generated page found. */
-export const MomentsGenerated: Story = {
-  parameters: {catchComponent: {id: "organizer_moments_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["generated-figures"]}},
-  render: () => <SectionStory column="main" pages={[generatedOrganizerPage]} render={(controller) => <OrganizerMomentsSection controller={controller} />} />,
+/** The photos the organizer uploaded, after the one on the cover. */
+export const PhotosUploaded: Story = {
+  parameters: {catchComponent: {id: "organizer_photos_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["uploaded-photos"]}},
+  render: () => <SectionStory column="main" pages={[hostPhotosOrganizerPage]} render={({view}) => <OrganizerPhotosSection photos={view.photos} />} />,
 };
 
-/** Verified and unverified reviews with replies, the labels explained, and the rating of verified reviews only. */
+/** Reviews booked here and not, with the replies and what Unverified means. */
 export const Reviews: Story = {
   parameters: {catchComponent: {id: "organizer_reviews_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["verified-and-unverified"]}},
   render: () => <SectionStory column="main" pages={[claimedOrganizerPage]} render={(controller) => <OrganizerReviewsSection controller={controller} />} />,
 };
 
+/** The review row the event page shares: booked here, not, and with the organizer's reply. */
+export const ReviewRow: Story = {
+  parameters: {catchComponent: {id: "public_page_review_row", routeIds: ["event_detail_canonical", "organizer_listing_canonical", "organizer_listing_legacy"], states: ["booked-here", "unverified", "organizer-reply"]}},
+  render: () => (
+    <SectionStory column="main" pages={[claimedOrganizerPage]}
+      render={({view}) => <CatchSection>{view.reviews.items.map((review) => <PublicPageReviewRow key={review.id} review={review} />)}</CatchSection>} />
+  ),
+};
+
 /** A generated page's reviews, which it cannot reply to yet. */
 export const ReviewsGenerated: Story = {
-  parameters: {catchComponent: {id: "organizer_reviews_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["unclaimed-notes"]}},
+  parameters: {catchComponent: {id: "organizer_reviews_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["unverified-only"]}},
   render: () => <SectionStory column="main" pages={[generatedOrganizerPage]} render={(controller) => <OrganizerReviewsSection controller={controller} />} />,
 };
 
@@ -300,29 +316,29 @@ export const ReviewForm: Story = {
   },
 };
 
-/** The organiser's own words, formats, facts and host. */
+/** Their own words, a row for each fact, and who runs it. */
 export const About: Story = {
   parameters: {catchComponent: {id: "organizer_about_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["claimed"]}},
-  render: () => <SectionStory column="main" pages={[claimedOrganizerPage]} render={(controller) => <OrganizerAboutSection controller={controller} />} />,
+  render: () => <SectionStory column="main" pages={[claimedOrganizerPage]} render={(controller) => <OrganizerAboutSection about={controller.view.about} />} />,
 };
 
 /** What a generated page summarised from public sources. */
 export const AboutGenerated: Story = {
   parameters: {catchComponent: {id: "organizer_about_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["generated"]}},
-  render: () => <SectionStory column="main" pages={[generatedOrganizerPage]} render={(controller) => <OrganizerAboutSection controller={controller} />} />,
+  render: () => <SectionStory column="main" pages={[generatedOrganizerPage]} render={(controller) => <OrganizerAboutSection about={controller.view.about} />} />,
 };
 
 /** "Made with Catch", or where a generated page came from. */
-export const Footer: Story = {
-  parameters: {catchComponent: {id: "organizer_page_footer", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["claimed", "generated"]}},
-  render: () => <SectionStory column="main" render={(controller) => <OrganizerPageFooter controller={controller} />} />,
+export const Credits: Story = {
+  parameters: {catchComponent: {id: "organizer_credits_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["claimed", "generated"]}},
+  render: () => <SectionStory column="main" render={(controller) => <OrganizerCreditsSection credits={controller.view.credits} />} />,
 };
 
-/** The claim pitch alone, the card that opens a generated page's main column. */
+/** The claim alone, the card at the foot of a generated page. */
 export const ClaimPitch: Story = {
   parameters: {catchComponent: {id: "organizer_claim_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["claim-pitch"]}},
   render: () => (
     <SectionStory column="main" pages={[generatedOrganizerPage]}
-      render={(controller) => <OrganizerClaimSection controller={controller} />} />
+      render={({openClaim, view: {claim}}) => claim ? <OrganizerClaimSection claim={claim} onClaim={openClaim} /> : null} />
   ),
 };

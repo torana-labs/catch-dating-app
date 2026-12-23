@@ -1,3 +1,4 @@
+import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/widgets/organizer_identity_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_rail_section.dart';
@@ -14,7 +15,6 @@ const _handlers = OrganizerFollowHandlers(
   onUnfollow: widgetbookNoop,
   onSignIn: widgetbookNoop,
   onToggleNotifications: widgetbookNoop,
-  onShare: widgetbookNoop,
 );
 
 OrganizerDetailFollowState _followState({
@@ -50,10 +50,70 @@ Widget organizerPageCoverStates(BuildContext context) {
         ),
       ),
       WidgetbookPageStateCard(
-        label: 'format colour, no photo',
+        label: 'format color, no photo',
         child: OrganizerPageCover.of(
           buildOrganizerPage(widgetbookOrganizerMinimalOrganizer),
           bleed: false,
+        ),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Hero states',
+  type: OrganizerHeroImage,
+  path: '[Club Detail]/Sections',
+)
+Widget organizerPageHeroStates(BuildContext context) {
+  return WidgetbookScrollCatalogFrame(
+    title: 'OrganizerHeroImage',
+    catalogId: 'section.club.hero',
+    children: [
+      WidgetbookPageStateCard(
+        label: 'photo',
+        child: OrganizerHeroImage(
+          page: buildOrganizerPage(widgetbookOrganizerOrganizer),
+          bleed: false,
+        ),
+      ),
+      WidgetbookPageStateCard(
+        label: 'no photo, the heading in the format color',
+        child: OrganizerHeroImage(
+          page: buildOrganizerPage(widgetbookOrganizerMinimalOrganizer),
+          bleed: false,
+        ),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Heading states',
+  type: OrganizerPageHeader,
+  path: '[Club Detail]/Sections',
+)
+Widget organizerHeadingStates(BuildContext context) {
+  return WidgetbookScrollCatalogFrame(
+    title: 'OrganizerPageHeader',
+    catalogId: 'section.club.heading',
+    children: [
+      WidgetbookPageStateCard(
+        label: 'verified, a long name',
+        child: OrganizerPageHeader(
+          page: buildOrganizerPage(
+            widgetbookOrganizerOrganizer.copyWith(
+              name: 'The Lantern Lane Supper and Board Games Society',
+            ),
+            verified: true,
+            category: 'Supper club',
+          ),
+        ),
+      ),
+      WidgetbookPageStateCard(
+        label: 'not verified',
+        child: OrganizerPageHeader(
+          page: buildOrganizerPage(widgetbookOrganizerMinimalOrganizer),
         ),
       ),
     ],
@@ -80,9 +140,30 @@ Widget organizerIdentitySectionStates(BuildContext context) {
         ),
       ),
       WidgetbookPageStateCard(
+        label: 'women-led',
+        child: OrganizerIdentitySection(
+          page: buildOrganizerPage(
+            widgetbookOrganizerOrganizer,
+            womenLed: true,
+          ),
+        ),
+      ),
+      WidgetbookPageStateCard(
         label: 'new listing, no stats',
         child: OrganizerIdentitySection(
           page: buildOrganizerPage(widgetbookOrganizerMinimalOrganizer),
+        ),
+      ),
+      WidgetbookPageStateCard(
+        label: 'unclaimed, with both ways out',
+        child: OrganizerIdentitySection(
+          page: buildOrganizerPage(
+            widgetbookOrganizerOrganizer,
+            claim: OrganizerPageClaim.unclaimed,
+            headline: 'Weekly suppers and a monthly games night.',
+          ),
+          onClaim: widgetbookNoop,
+          onReport: widgetbookNoop,
         ),
       ),
     ],
@@ -180,31 +261,74 @@ Widget organizerNextUpSectionStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Socials states',
-  type: OrganizerSocialsSection,
+  name: 'Nothing on the calendar',
+  type: OrganizerQuietSection,
   path: '[Club Detail]/Sections',
 )
-Widget organizerSocialsSectionStates(BuildContext context) {
+Widget organizerQuietSectionStates(BuildContext context) {
+  return const WidgetbookScrollCatalogFrame(
+    title: 'OrganizerQuietSection',
+    catalogId: 'section.club.next_up.none',
+    children: [
+      WidgetbookPageStateCard(
+        label: 'visitor',
+        child: OrganizerQuietSection(follows: false),
+      ),
+      WidgetbookPageStateCard(
+        label: 'follower',
+        child: OrganizerQuietSection(follows: true),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Links states',
+  type: OrganizerLinksSection,
+  path: '[Club Detail]/Sections',
+)
+Widget organizerLinksSectionStates(BuildContext context) {
   final state = OrganizerDetailBodyState.fromPage(
-    page: buildOrganizerPage(widgetbookOrganizerOrganizer),
+    page: buildOrganizerPage(
+      widgetbookOrganizerOrganizer,
+      links: [
+        OrganizerPageLink(
+          id: 'community',
+          label: 'Join the WhatsApp community',
+          url: Uri.parse('https://chat.whatsapp.com/example'),
+          role: OrganizerPageLinkRole.community,
+          pinned: true,
+        ),
+        OrganizerPageLink(
+          id: 'shop',
+          label: 'Tote bags and mugs',
+          subtitle: 'Collect at any supper',
+          url: Uri.parse('https://shop.example/lantern-lane'),
+          role: OrganizerPageLinkRole.shop,
+        ),
+      ],
+    ),
     organizer: widgetbookOrganizerOrganizer,
   );
   return WidgetbookScrollCatalogFrame(
-    title: 'OrganizerSocialsSection',
-    catalogId: 'section.club.socials',
+    title: 'OrganizerLinksSection',
+    catalogId: 'section.club.links',
     children: [
       WidgetbookPageStateCard(
-        label: 'every channel',
-        child: OrganizerSocialsSection(
+        label: 'their links, then every channel',
+        child: OrganizerLinksSection(
+          links: state.links,
           actions: state.contactActions,
-          onSelected: (_) async {},
+          onLinkSelected: (_) {},
+          onActionSelected: (_) async {},
         ),
       ),
       WidgetbookPageStateCard(
         label: 'one channel',
-        child: OrganizerSocialsSection(
+        child: OrganizerLinksSection(
+          links: const [],
           actions: state.contactActions.take(1).toList(),
-          onSelected: (_) async {},
+          onActionSelected: (_) async {},
         ),
       ),
     ],
