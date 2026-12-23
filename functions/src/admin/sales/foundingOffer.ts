@@ -2,6 +2,7 @@ import {
   foundingHostOffersCollection,
   foundingOfferStatus,
   organizerMarketValue,
+  placesLeft,
 } from "../../foundingHosts/foundingHostOffer";
 import {marketForIdOrAlias} from "../../locations/marketConfig";
 import {validateFoundingHostOfferDocument} from
@@ -32,4 +33,26 @@ export async function foundingPlacesOpen(tx: FirebaseFirestore.Transaction,
     return false;
   }
   return foundingOfferStatus(offer, Date.parse(now)) === "open";
+}
+
+export interface FoundingPlaces {
+  marketId: string;
+  city: string;
+  status: "open" | "soldOut" | "closed";
+  placesLeft: number;
+}
+
+/** Where the founding offer runs and what is left. A city not here has none. */
+export async function foundingPlacesByCity(db: FirebaseFirestore.Firestore,
+  now: string): Promise<FoundingPlaces[]> {
+  const found = await db.collection(foundingHostOffersCollection)
+    .limit(200).get();
+  return found.docs.flatMap((doc) => {
+    const offer = doc.data();
+    const market = marketForIdOrAlias(doc.id);
+    if (!market || !validateFoundingHostOfferDocument(offer)) return [];
+    const status = foundingOfferStatus(offer, Date.parse(now));
+    return [{marketId: market.marketId, city: market.cityLabel, status,
+      placesLeft: status === "open" ? placesLeft(offer) : 0}];
+  }).sort((a, b) => a.city.localeCompare(b.city));
 }

@@ -90,3 +90,20 @@ export function endpointKinds(endpoints: unknown): EndpointKind[] {
     .map((endpoint: {kind?: unknown}) => endpoint?.kind);
   return ENDPOINT_KINDS.filter((kind) => kinds.includes(kind));
 }
+
+/**
+ * What identifies a person wherever they appear: their shared record and the
+ * addresses that are theirs. A website is a business's, not a person's.
+ * Kept only on a relationship where they said no (doNotContactKeys).
+ */
+export function personKeys(contactId: string | null, endpoints: unknown,
+  handle: string | null = null): string[] {
+  const own = (Array.isArray(endpoints) ? endpoints : []) as
+    Array<{kind?: unknown; value?: unknown}>;
+  return [...new Set([...(contactId ? [`contact:${contactId}`] : []),
+    ...own.flatMap(({kind, value}) => ["email", "phone", "instagram"]
+      .includes(String(kind)) && typeof value === "string" ?
+      [`${String(kind)}:${value.toLowerCase()}`] : []),
+    ...(handle ? [`instagram:${handle.replace(/^@/u, "").toLowerCase()}`] :
+      [])])].slice(0, 30);
+}

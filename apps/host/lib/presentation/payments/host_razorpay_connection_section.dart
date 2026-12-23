@@ -1,6 +1,7 @@
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_host_app/forms/host_form_payment_controller.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
@@ -8,6 +9,10 @@ import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// Where an organizer without an account opens one.
+// copy:allow-inline(The provider's own web address)
+const _providerWebsite = 'razorpay.com';
 
 /// Organizer payout setup: the organizer connects their own Razorpay account,
 /// so guest payments for events, forms and memberships settle there, never
@@ -86,30 +91,40 @@ class HostRazorpayConnectionSection extends StatelessWidget {
         label: ready
             ? l10n.hostsHostPaymentAccountCardVisiblecopyReady
             : needsReconnect
-            ? l10n.hostPayoutsRazorpayNeedsReconnect
+            ? l10n.hostPayoutsProviderNeedsReconnect
             : l10n.hostsHostPaymentAccountCardVisiblecopyNotSetUp,
         tone: ready ? CatchBadgeTone.success : CatchBadgeTone.warning,
       ),
       children: [
         CatchField.content(
           copy: catchFieldCopy(l10n),
-          title: l10n.hostPayoutsRazorpayIntroTitle,
-          body: l10n.hostPayoutsRazorpayIntroBody,
+          title: l10n.hostPayoutsProviderIntroTitle,
+          body: l10n.hostPayoutsProviderIntroBody(
+            providerLabel: signInPaymentProvider.label,
+          ),
           bodyMaxLines: 12,
           icon: CatchIcons.payment,
         ),
         if (!setup.available)
           CatchField.content(
             copy: catchFieldCopy(l10n),
-            title: l10n.hostFormPaymentConnect,
-            body: l10n.hostPayoutsRazorpayUnavailable,
+            title: l10n.hostFormPaymentConnect(
+              providerLabel: signInPaymentProvider.label,
+            ),
+            body: l10n.hostPayoutsProviderUnavailable(
+              providerLabel: signInPaymentProvider.label,
+            ),
             bodyMaxLines: 12,
           )
         else ...[
           for (final connection in connections) ...[
             CatchField.read(
               copy: catchFieldCopy(l10n),
-              title: connection.accountId ?? l10n.hostFormPaymentConnect,
+              title:
+                  connection.accountId ??
+                  l10n.hostFormPaymentConnect(
+                    providerLabel: signInPaymentProvider.label,
+                  ),
               body:
                   '${hostRazorpayConnectionStatusLabel(l10n, connection)} · '
                   '${connection.mode == HostFormPaymentMode.test ? l10n.hostFormPaymentTest : l10n.hostFormPaymentLive}',
@@ -128,10 +143,16 @@ class HostRazorpayConnectionSection extends StatelessWidget {
           if (connections.isNotEmpty && !ready)
             CatchField.action(
               copy: catchFieldCopy(l10n),
-              title: l10n.hostPayoutsRazorpayReconnectTitle,
+              title: l10n.hostPayoutsProviderReconnectTitle(
+                providerLabel: signInPaymentProvider.label,
+              ),
               body: needsReconnect
-                  ? l10n.hostPayoutsRazorpayReconnectBody
-                  : l10n.hostPayoutsRazorpayConnectingBody,
+                  ? l10n.hostPayoutsProviderReconnectBody(
+                      providerLabel: signInPaymentProvider.label,
+                    )
+                  : l10n.hostPayoutsProviderConnectingBody(
+                      providerLabel: signInPaymentProvider.label,
+                    ),
               bodyMaxLines: 12,
               icon: CatchIcons.openExternal,
               status: state.pending
@@ -144,19 +165,28 @@ class HostRazorpayConnectionSection extends StatelessWidget {
           if (connections.isEmpty) ...[
             CatchField.content(
               copy: catchFieldCopy(l10n),
-              title: l10n.hostPayoutsRazorpayNoAccountTitle,
-              body: l10n.hostPayoutsRazorpayNoAccountBody,
+              title: l10n.hostPayoutsProviderNoAccountTitle(
+                providerLabel: signInPaymentProvider.label,
+              ),
+              body: l10n.hostPayoutsProviderNoAccountBody(
+                providerLabel: signInPaymentProvider.label,
+                providerWebsite: _providerWebsite,
+              ),
               bodyMaxLines: 12,
             ),
             CatchField.content(
               copy: catchFieldCopy(l10n),
-              title: l10n.hostPayoutsRazorpayPermissionsTitle,
-              body: l10n.hostPayoutsRazorpayConnectHelp,
+              title: l10n.hostPayoutsProviderPermissionsTitle,
+              body: l10n.hostPayoutsProviderConnectHelp(
+                providerLabel: signInPaymentProvider.label,
+              ),
               bodyMaxLines: 20,
             ),
             CatchField.action(
               copy: catchFieldCopy(l10n),
-              title: l10n.hostFormPaymentConnect,
+              title: l10n.hostFormPaymentConnect(
+                providerLabel: signInPaymentProvider.label,
+              ),
               icon: CatchIcons.openExternal,
               status: state.pending
                   ? CatchFieldStatus.saving
@@ -199,7 +229,7 @@ class HostRazorpayConnectionSection extends StatelessWidget {
             onPressed: () => Navigator.of(dialogContext).pop(true),
           ),
         ],
-        child: CatchText(context.l10n.hostPayoutsRazorpayDisconnectHelp),
+        child: CatchText(context.l10n.hostPayoutsProviderDisconnectHelp),
       ),
     );
     if (confirmed == true) onDisconnect(id);
@@ -215,9 +245,11 @@ String hostRazorpayConnectionStatusLabel(
   HostFormPaymentConnectionStatus.ready =>
     connection.ready
         ? l10n.hostFormPaymentReady
-        : l10n.hostFormPaymentAttention,
+        : l10n.hostFormPaymentAttention(
+            providerLabel: signInPaymentProvider.label,
+          ),
   HostFormPaymentConnectionStatus.needsAttention =>
-    l10n.hostFormPaymentAttention,
+    l10n.hostFormPaymentAttention(providerLabel: signInPaymentProvider.label),
   HostFormPaymentConnectionStatus.disconnected =>
     l10n.hostFormPaymentDisconnected,
 };

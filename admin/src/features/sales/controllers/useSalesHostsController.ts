@@ -13,6 +13,7 @@ import {
   reviewSalesEvidenceProposal,
   setSalesAccountSuppression,
   setSalesContactability,
+  settleSalesDuplicate,
   updateSalesAccount,
   upsertSalesContact,
   upsertSalesOpportunity,
@@ -23,6 +24,7 @@ import {
 import type {
   SalesContact,
   SalesContactInput,
+  SalesDuplicateDecision,
   SalesEvidenceInput,
   SalesEvidenceProposal,
   SalesHoldStatus,
@@ -123,6 +125,7 @@ export function useSalesHostsController({ownerUid, selectedOrganizerId, uid, onE
   const addingEvidence = useMutation({mutationFn: addSalesEvidence});
   const reviewing = useMutation({mutationFn: reviewSalesEvidenceProposal});
   const holding = useMutation({mutationFn: setSalesAccountSuppression});
+  const settling = useMutation({mutationFn: settleSalesDuplicate});
   const reviewingContact = useMutation({mutationFn: setSalesContactability});
   const savingValue = useMutation({mutationFn: setSalesCustomFieldValue});
 
@@ -226,6 +229,9 @@ export function useSalesHostsController({ownerUid, selectedOrganizerId, uid, onE
       ...(signalId === undefined ? {} : {signalId}), requestId: crypto.randomUUID()}), decision === "accept" ? "Suggestion accepted." : "Suggestion rejected."),
     setHold: (expectedRevision: number, status: SalesHoldStatus, reason: string) => run(() => holding.mutateAsync({organizerId,
       expectedRevision, status, reason, requestId: crypto.randomUUID()}), "Account hold saved."),
+    settleDuplicate: (expectedRevision: number, otherOrganizerId: string, decision: SalesDuplicateDecision, reason: string) =>
+      run(() => settling.mutateAsync({organizerId, otherOrganizerId, expectedRevision, decision, reason, requestId: crypto.randomUUID()}),
+        decision === "merge" ? "Merged." : decision === "undo" ? "Merge undone. Both hosts are separate again." : "Kept as separate hosts."),
     privateFields: privateFields.data?.rows ?? [],
     privateFieldsLoading: privateFields.isPending,
     privateFieldsFailed: privateFields.isError,
@@ -235,7 +241,7 @@ export function useSalesHostsController({ownerUid, selectedOrganizerId, uid, onE
       organizerId, fieldId, expectedRevision, value, requestId: crypto.randomUUID()}), "Saved."),
     canEditResearch: ownerUid === null,
     isSaving: logging.isPending || savingTask.isPending || savingDeal.isPending || savingHost.isPending || savingPerson.isPending ||
-      addingEvidence.isPending || reviewing.isPending || holding.isPending || reviewingContact.isPending || savingValue.isPending,
+      addingEvidence.isPending || reviewing.isPending || holding.isPending || settling.isPending || reviewingContact.isPending || savingValue.isPending,
   };
 }
 

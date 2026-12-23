@@ -81,15 +81,20 @@ class MemoryRef {
     return snap(this.id, this.db.docs.get(this.path));
   }
 }
+function matches(actual: unknown, op: string, expected: unknown): boolean {
+  return op === "array-contains-any" ? Array.isArray(actual) &&
+    actual.some((item) => (expected as unknown[]).includes(item)) :
+    actual === expected;
+}
 class MemoryQuery {
-  private filters: Array<[string, unknown]> = [];
+  private filters: Array<[string, string, unknown]> = [];
   private cap = 100;
   constructor(private db: MemoryDb, private base: string) {}
   doc(name: string) {
     return new MemoryRef(this.db, `${this.base}/${name}`);
   }
-  where(key: string, _op: string, value: unknown) {
-    this.filters.push([key, value]); return this;
+  where(key: string, op: string, value: unknown) {
+    this.filters.push([key, op, value]); return this;
   }
   limit(value: number) {
     this.cap = value; return this;
@@ -98,7 +103,7 @@ class MemoryQuery {
     const docs = [...this.db.docs.entries()].filter(([key, value]) =>
       key.startsWith(`${this.base}/`) &&
       key.slice(this.base.length + 1).indexOf("/") === -1 &&
-      this.filters.every(([field, expected]) => value[field] === expected))
+      this.filters.every(([field, op, expected]) => matches(value[field], op, expected)))
       .slice(0, this.cap).map(([key, value]) =>
         snap(key.split("/").at(-1)!, value));
     return {docs, size: docs.length};

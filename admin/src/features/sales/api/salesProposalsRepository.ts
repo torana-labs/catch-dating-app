@@ -22,6 +22,8 @@ export interface SalesProposal {
   recipient: string | null;
   /** The handle is new, and approving saves it on the host. */
   addsHandle: boolean;
+  /** The saved handle that approving replaces with the recipient; absent until the backend that sends it deploys. */
+  replacesHandle?: string | null;
   person: {name: string; role: string; isNew: boolean};
   /** The opening line, the part a reviewer can change. */
   observation: string;
@@ -55,6 +57,7 @@ let sampleProposals: SalesProposal[] = ([
   ["proposal-sample-2", "Harbor Sketch Club", "harbor.sketch", null, "You meet to draw by the water on the first Saturday of each month."],
 ] as const).map(([proposalId, organizerName, recipient, person, observation], index): SalesProposal => ({
   proposalId, organizerId: `sample-host-${index + 4}`, organizerName, city: "Mumbai", recipient, addsHandle: index === 0,
+  replacesHandle: index === 1 ? "harbor.old" : null,
   person: {name: person ?? `${organizerName} team`, role: person ? "Founder" : "Team account", isNew: true}, observation,
   text: `${observation}\n\nOur page takes bookings and keeps the waitlist for you.\n\nWould it help with the next one?`,
   contentHash: String(index + 7).repeat(64), problems: [], started: false, createdAt: "2026-12-21T09:00:00.000Z",

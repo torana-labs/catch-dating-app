@@ -246,7 +246,7 @@ class HostMembershipPlanTerms {
       billing: prepaid
           ? HostMembershipBilling.prepaid
           : HostMembershipBilling.subscription,
-      provider: prepaid && providers.length == 1 ? providers.single : null,
+      provider: providers.length == 1 ? providers.single : null,
     );
   }
 

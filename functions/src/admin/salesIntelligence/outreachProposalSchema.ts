@@ -12,7 +12,8 @@ const strict = (required: string[], properties: Record<string, unknown>) =>
 const evidence = strict(["claimKey", "sourceType", "sourceRef", "observedAt",
   "confidence"], {
   claimKey: {enum: ["identity", "recurrence", "operation", "stack", "other"]},
-  signalId: id,
+  signalId: {...id, description: "What the evidence shows. " +
+    "evidenceRules in outreach.status lists the ones that count."},
   sourceType: {enum: ["first_party", "public_web"]},
   sourceRef: {...words(320), description: "The public page you saw it on."},
   observedAt: {...dateTime, description: "When you saw it, in UTC."},
@@ -29,7 +30,10 @@ export const OUTREACH_PROPOSAL_SCHEMA: Record<string, unknown> = strict(
     requestId: {type: "string", minLength: 8, maxLength: 96,
       pattern: "^[A-Za-z0-9][A-Za-z0-9._:-]*$"},
     instagram: {...words(200), description: "The organizer's own public " +
-      "handle, when the host has none on record."},
+      "handle, when the host has none on record or the wrong one."},
+    correctsInstagram: {...words(200), description: "Only when the handle " +
+      "on record is wrong: the wrong one, exactly as hosts.get shows it. " +
+      "The Owner approves the change with the message."},
     person: {...strict([], {
       contactId: id,
       name: words(160),

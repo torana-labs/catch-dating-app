@@ -248,3 +248,11 @@ test("only an ambiguous verdict is eligible, and a proposal never changes the ve
   assert.equal(results[1].proposalRejected, "candidate_not_in_scorecard");
   assert.equal(ambiguous.verdict, "ambiguous");
 });
+
+test("a mail site or a listing platform never makes two organizers one", () => {
+  const inventory = [{organizerId: "org-lantern-walks", name: "Lantern Walks", markets: ["mumbai"],
+    links: ["https://gmail.com/", "https://mytribe.in/lantern-walks"]}];
+  const result = match({name: "Harbor Readers",
+    links: ["https://gmail.com", "https://mytribe.in/harbor-readers"]}, inventory);
+  assert.notEqual(result.verdict, "match");
+});

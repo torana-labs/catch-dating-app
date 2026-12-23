@@ -15,6 +15,7 @@ import {createAdminAuditLogInTransaction} from "../../platform/adminAudit";
 import {validateSalesAction, validateSalesRead} from "./schemas";
 import {newSalesAccount} from "./account";
 import {salesLifecycle} from "./lifecycle";
+import {settleDuplicate, type DuplicateInput} from "./duplicates";
 import {salesError} from "./errors";
 import {hostChannels, hostHolds, searchHosts} from "./hostDirectory";
 import {importedFacts} from "./importedFacts";
@@ -306,6 +307,7 @@ export async function executeSalesAction(
       const account = await tx.get(db.collection(accountCollection)
         .doc(organizerId));
       if (account.data()?.researchStatus === "archived" &&
+          (action !== "hosts.settleDuplicate" || principal.clientId) &&
           (action !== "hosts.update" || principal.clientId ||
             (input as UpdateHostPayload).patch?.researchStatus === undefined ||
             (input as UpdateHostPayload).patch?.researchStatus ===
@@ -464,6 +466,10 @@ export async function executeSalesAction(
           input as AccountSuppressionInput,
           timestamp,
       );
+      break;
+    case "hosts.settleDuplicate":
+      result = await settleDuplicate(tx, db, principal,
+        input as DuplicateInput, timestamp);
       break;
     case "contacts.setContactability":
       result = await setContactability(
@@ -783,6 +789,11 @@ async function updateHost(
   const snap = await tx.get(ref);
   const current = requiredAccount(snap);
   expectRevision(current.revision, input.expectedRevision);
+  if (current.mergedIntoOrganizerId) {
+    throw salesError("failed-precondition", "host_merged",
+      "This host was merged into another one.",
+      "Undo the merge to work on it again.");
+  }
   const qualificationPolicy =
     input.patch.researchStatus === "qualified" ?
       await assertQualifiedByRuntimePolicy(tx, db, input.organizerId, now) :
@@ -1277,6 +1288,31 @@ async function listHosts(
     encodeCursor(lastId, principal, "hosts.search", input) : null};
 }
 
+/** The hosts this one may repeat, was merged into, or absorbed, by name. */
+async function duplicateLinks(db: FirebaseFirestore.Firestore,
+  principal: SalesPrincipal, account: SalesAccount):
+  Promise<Record<string, unknown> | null> {
+  const {possibleDuplicateOf, mergedIntoOrganizerId, mergedOrganizerIds} =
+    account;
+  if (!possibleDuplicateOf && !mergedIntoOrganizerId &&
+      !mergedOrganizerIds?.length) return null;
+  const shown = async (id: string | null | undefined) => {
+    if (!id || ((principal.clientId || isAssignedSalesStaff(principal)) &&
+        principal.allHosts !== true &&
+        !principal.organizerIds?.includes(id))) return null;
+    const other = (await db.collection(accountCollection).doc(id).get())
+      .data() as SalesAccount | undefined;
+    const [visible] = await filterSalesPrivacyRows(db,
+      other ? [other] : []);
+    return visible ? {organizerId: id, name: visible.name,
+      revision: visible.revision} : null;
+  };
+  const [mayRepeat, mergedInto, ...merged] = await Promise.all(
+    [possibleDuplicateOf, mergedIntoOrganizerId,
+      ...(mergedOrganizerIds ?? [])].map(shown));
+  return {mayRepeat, mergedInto, merged: merged.filter((row) => row)};
+}
+
 async function getHost(
   db: FirebaseFirestore.Firestore,
   principal: SalesPrincipal,
@@ -1335,6 +1371,7 @@ async function getHost(
     importedFacts(db, organizerId)]);
   return {
     account: publicAccountShape(account),
+    duplicate: await duplicateLinks(db, principal, account),
     imported,
     channels,
     holds: hostHolds(account, channels),

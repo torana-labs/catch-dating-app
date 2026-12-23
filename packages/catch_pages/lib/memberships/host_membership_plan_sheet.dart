@@ -129,6 +129,10 @@ class _HostMembershipJoinSheetState
     final terms = widget.terms;
     final prepaid = terms.isPrepaid;
     final providerName = hostMembershipProviderName(l10n, terms.provider);
+    final subscriptionProviderName = hostSubscriptionProviderName(
+      terms.provider,
+      currency: terms.currency,
+    );
     String intervalPrice(int paise, HostMembershipInterval interval) =>
         hostMembershipIntervalPrice(
           l10n,
@@ -197,18 +201,24 @@ class _HostMembershipJoinSheetState
               icon: CatchIcons.openExternal,
               title: prepaid
                   ? l10n.membershipsRenewPendingTitle(provider: providerName)
-                  : l10n.membershipsJoinPendingTitle,
+                  : l10n.membershipsJoinPendingTitle(
+                      provider: subscriptionProviderName,
+                    ),
               message: prepaid
                   ? l10n.membershipsJoinPendingBodyProvider(
                       provider: providerName,
                     )
-                  : l10n.membershipsJoinPendingBody,
+                  : l10n.membershipsJoinPendingBody(
+                      provider: subscriptionProviderName,
+                    ),
               actions: [
                 if (checkout!.authorizationUrl case final url?)
                   CatchButton(
                     label: prepaid
                         ? l10n.membershipsRenewReopen(provider: providerName)
-                        : l10n.membershipsJoinReopen,
+                        : l10n.membershipsJoinReopen(
+                            provider: subscriptionProviderName,
+                          ),
                     size: CatchButtonSize.md,
                     variant: CatchButtonVariant.secondary,
                     onPressed: () => ref
@@ -283,7 +293,9 @@ class _HostMembershipJoinSheetState
           CatchText(
             prepaid
                 ? l10n.membershipsJoinPrepaidNote
-                : l10n.membershipsJoinMandateNote,
+                : l10n.membershipsJoinMandateNote(
+                    provider: subscriptionProviderName,
+                  ),
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           ),

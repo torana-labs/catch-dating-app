@@ -35,16 +35,14 @@ class HostSetupPaymentsBody extends StatelessWidget {
     required this.status,
     required this.pending,
     required this.onConnect,
-    this.providerLabel,
+    required this.providerLabel,
     this.error,
   });
 
   final HostSetupPayoutStatus status;
 
-  /// The market's provider, as the payments catalog names it; read for
-  /// [HostSetupPayoutStatus.connectLater] and
-  /// [HostSetupPayoutStatus.notInApp].
-  final String? providerLabel;
+  /// The market's provider, as the payments catalog names it.
+  final String providerLabel;
 
   /// A connect request is in flight.
   final bool pending;
@@ -57,18 +55,17 @@ class HostSetupPaymentsBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final connectLabel = status == HostSetupPayoutStatus.needsReconnect
-        ? l10n.hostOnboardingPaymentsReconnect
-        : l10n.hostOnboardingPaymentsConnect;
+        ? l10n.hostOnboardingPaymentsReconnect(providerLabel: providerLabel)
+        : l10n.hostOnboardingPaymentsConnect(providerLabel: providerLabel);
     final canConnect =
         !pending &&
         (status == HostSetupPayoutStatus.notConnected ||
             status == HostSetupPayoutStatus.needsReconnect);
-    final label = providerLabel ?? '';
     final elsewhere = switch (status) {
       HostSetupPayoutStatus.connectLater =>
-        l10n.hostPaymentConnectionSetupLater(providerLabel: label),
+        l10n.hostPaymentConnectionSetupLater(providerLabel: providerLabel),
       HostSetupPayoutStatus.notInApp => l10n.hostPaymentConnectionNotInApp(
-        providerLabel: label,
+        providerLabel: providerLabel,
       ),
       _ => null,
     };
@@ -83,13 +80,20 @@ class HostSetupPaymentsBody extends StatelessWidget {
             children: [
               CatchText(
                 elsewhere == null
-                    ? l10n.hostOnboardingPaymentsConnectTitle
+                    ? l10n.hostOnboardingPaymentsConnectTitle(
+                        providerLabel: providerLabel,
+                      )
                     : l10n.hostPaymentConnectionSetupTitle(
-                        providerLabel: label,
+                        providerLabel: providerLabel,
                       ),
                 variant: CatchTextVariant.displaySm,
               ),
-              CatchText(elsewhere ?? l10n.hostOnboardingPaymentsConnectBody),
+              CatchText(
+                elsewhere ??
+                    l10n.hostOnboardingPaymentsConnectBody(
+                      providerLabel: providerLabel,
+                    ),
+              ),
               if (elsewhere == null)
                 switch (status) {
                   HostSetupPayoutStatus.connected => CatchBadge(
@@ -98,11 +102,15 @@ class HostSetupPaymentsBody extends StatelessWidget {
                     icon: CatchIcons.success,
                   ),
                   HostSetupPayoutStatus.connecting => CatchText(
-                    l10n.hostOnboardingPaymentsConnecting,
+                    l10n.hostOnboardingPaymentsConnecting(
+                      providerLabel: providerLabel,
+                    ),
                     variant: CatchTextVariant.bodySmall,
                   ),
                   HostSetupPayoutStatus.unavailable => CatchText(
-                    l10n.hostOnboardingPaymentsUnavailable,
+                    l10n.hostOnboardingPaymentsUnavailable(
+                      providerLabel: providerLabel,
+                    ),
                     variant: CatchTextVariant.bodySmall,
                   ),
                   _ => CatchButton(

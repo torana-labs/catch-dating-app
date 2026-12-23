@@ -5,7 +5,7 @@ import {useSalesHostsController} from "./useSalesHostsController";
 
 const repository = vi.hoisted(() => ({
   listSalesCustomFields: vi.fn(), setSalesCustomFieldValue: vi.fn(), addSalesEvidence: vi.fn(), listSalesEvidence: vi.fn(), listSalesEvidenceProposals: vi.fn(),
-  reviewSalesEvidenceProposal: vi.fn(), setSalesAccountSuppression: vi.fn(), setSalesContactability: vi.fn(), listSalesAccounts: vi.fn(), getSalesAccount: vi.fn(), listSalesContacts: vi.fn(),
+  reviewSalesEvidenceProposal: vi.fn(), setSalesAccountSuppression: vi.fn(), setSalesContactability: vi.fn(), settleSalesDuplicate: vi.fn(), listSalesAccounts: vi.fn(), getSalesAccount: vi.fn(), listSalesContacts: vi.fn(),
   recordSalesActivity: vi.fn(), upsertSalesTask: vi.fn(), upsertSalesOpportunity: vi.fn(), updateSalesAccount: vi.fn(), upsertSalesContact: vi.fn()}));
 vi.mock("../api/salesRepository", () => repository);
 
@@ -206,6 +206,17 @@ describe("useSalesHostsController", () => {
     renderHook(() => useSalesHostsController({ownerUid: "riya", selectedOrganizerId: "harbor", uid: "riya", onError: vi.fn(), onNotice: vi.fn()}), {wrapper: associate.wrapper});
     await waitFor(() => expect(repository.getSalesAccount).toHaveBeenCalled());
     expect(repository.listSalesCustomFields).not.toHaveBeenCalled();
+  });
+
+  it("settles a duplicate against the version the person read", async () => {
+    repository.settleSalesDuplicate.mockResolvedValue({});
+    const onNotice = vi.fn();
+    const {wrapper} = createQueryHarness();
+    const {result} = renderHook(() => useSalesHostsController({ownerUid: null, selectedOrganizerId: "harbor", uid: "riya", onError: vi.fn(), onNotice}), {wrapper});
+    await act(async () => { await result.current.settleDuplicate(5, "harbor-2", "merge", "Same founder"); });
+    expect(repository.settleSalesDuplicate.mock.calls[0]?.[0]).toMatchObject({organizerId: "harbor", otherOrganizerId: "harbor-2",
+      expectedRevision: 5, decision: "merge", reason: "Same founder"});
+    expect(onNotice).toHaveBeenCalledWith("Merged.");
   });
 
   it("logs an activity at the time given, or now", async () => {

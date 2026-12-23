@@ -3,6 +3,7 @@ import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_host_app/forms/form_settings_payment_section.dart';
 import 'package:catch_host_app/forms/host_form_payment_controller.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -125,7 +126,14 @@ void main() {
     );
     expect(find.text(l10n.hostFormPaymentNotReadyTitle), findsOne);
     expect(find.text(l10n.hostFormPaymentCollectionUnavailable), findsOne);
-    expect(find.text(l10n.hostFormPaymentConnect), findsNothing);
+    expect(
+      find.text(
+        l10n.hostFormPaymentConnect(
+          providerLabel: CatalogPaymentProvider.razorpay.label,
+        ),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('the fee sheet prices the fee in the route currency and names '

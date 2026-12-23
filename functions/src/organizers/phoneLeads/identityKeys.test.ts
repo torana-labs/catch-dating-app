@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import {
+  MAIL_PROVIDERS,
   NATIONAL_NUMBER_DIGITS,
   identityKeyKind,
   identityKeys,
@@ -120,4 +121,11 @@ test("a phone key's lead id is the existing phone lead id; other kinds hash apar
   assert.equal(email?.includes("host"), false, "the id never holds the address");
   assert.equal(await identityLeadId("email:host@example.com", "short"), null, "no usable key, no id");
   assert.equal(await identityLeadId("no-namespace", SECRET), null);
+});
+
+test("a mail provider's site is nobody's identity, on either side of the match", async () => {
+  const intake = fs.readFileSync(path.resolve(__dirname, "../../../../operations/src/workflows/supply-intake/organizer-matching/normalize.mjs"), "utf8");
+  const listed = /MAIL_HOSTS = new Set\(\[([^\]]+)\]/u.exec(intake)?.[1].match(/"[^"]+"/gu)?.map((host) => host.slice(1, -1));
+  assert.deepEqual(listed?.sort(), [...MAIL_PROVIDERS].sort(), "both lists name the same providers");
+  assert.deepEqual(await identityKeys({instagramHandles: ["gmail.com"], links: ["https://gmail.com/"]}), []);
 });
