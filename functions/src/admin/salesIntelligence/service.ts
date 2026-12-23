@@ -3,7 +3,7 @@ import {OUTREACH_QUEUE, OUTREACH_TEMPLATES, queueEntryForApprovedDraft,
   readTemplates} from "../sales/outreach";
 import {foundingPlacesOpen} from "../sales/foundingOffer";
 import {TRACKED_LINKS_ENABLED, draftTrackedLink, linkMatches, mintOutreachLink,
-  outreachLinkNotice, trackedOutreachMessage} from "../sales/outreachLinks";
+  outreachLinkNotice, readOutreachLinkOpens, trackedOutreachMessage} from "../sales/outreachLinks";
 import {salesError} from "../sales/errors";
 import {outreachWording, outreachWordingHash, sameHandle} from
   "../sales/outreachApprovals";
@@ -406,15 +406,21 @@ export async function listOutreachDrafts(deps: IntelligenceDeps,
       typeof row.createdAt !== "string")) {
     return fail("failed-precondition", "Private draft list contains invalid records.");
   }
+  const links = await Promise.all(rows.map(async (row) => {
+    const link = draftTrackedLink(row);
+    return {link: link?.url ?? null, linkNotice: row.linkNotice ?? null,
+      linkOpens: link ? await readOutreachLinkOpens(deps.db, link.linkId) : null};
+  }));
   await deps.authorize(principal, false);
   await assertSalesStaffAccount(deps.db, principal, organizerId);
-  return {rows: rows.map((row) => {
+  return {rows: rows.map((row, index) => {
     const wording = row.edit ?? row.draft;
     return {draftId: row.draftId,
       contactId: row.contactId, opportunityId: row.opportunityId,
       subject: wording.subject ?? null, status: row.status,
       contentHash: wording.contentHash, createdAt: row.createdAt,
-      reviewedAt: row.reviewedAt, reviewReason: row.reviewReason ?? null};
+      reviewedAt: row.reviewedAt, reviewReason: row.reviewReason ?? null,
+      ...links[index]};
   }).sort((a, b) =>
     b.createdAt.localeCompare(a.createdAt) || a.draftId.localeCompare(b.draftId))};
 }
@@ -476,6 +482,7 @@ async function approvalCard(deps: IntelligenceDeps, principal: SalesPrincipal,
       excerpt: (source.excerpt ?? null) as string | null}] : [])};
   }));
   const wording = outreachWording(stored);
+  const link = draftTrackedLink(stored);
   const byEmail = stored.draft.channel === "email";
   const endpoints = (relationship.data()?.endpoints ?? []) as Array<{kind: string; value: string}>;
   const address = byEmail ? endpoints.find((endpoint) => endpoint.kind === "email")?.value :
@@ -486,7 +493,8 @@ async function approvalCard(deps: IntelligenceDeps, principal: SalesPrincipal,
     channel: byEmail ? "email" : "instagram_dm",
     recipient: (address || null) as string | null,
     subject: wording?.subject ?? null, text: wording?.text ?? "",
-    sendText: trackedOutreachMessage(wording?.text ?? "", draftTrackedLink(stored)),
+    sendText: trackedOutreachMessage(wording?.text ?? "", link),
+    link: link?.url ?? null, linkNotice: stored.linkNotice ?? null,
     contentHash: wording?.contentHash ?? stored.draft.contentHash,
     edited: !!stored.edit, purpose: stored.sourceRequest.purpose,
     evidence, problem, createdAt: stored.createdAt};

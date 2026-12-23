@@ -8,8 +8,8 @@ const domain = BRAND.web.domain;
 import {
   MAX_RECORDED_OPENS, OUTREACH_LINK_DESTINATION, TRACKED_LINKS_ENABLED,
   classifyOpen, mintOutreachLink, newOutreachLinkToken, outreachLinkId,
-  outreachLinkNotice, outreachLinkToken, recordOutreachLinkOpen,
-  trackedOutreachMessage,
+  outreachLinkNotice, outreachLinkToken, readOutreachLinkOpens,
+  recordOutreachLinkOpen, summarizeOutreachLinkOpens, trackedOutreachMessage,
 } from "./outreachLinks";
 
 type Doc = Record<string, unknown>;
@@ -24,9 +24,20 @@ class Ref {
   }
 }
 class Collection {
+  private cap = Infinity;
   constructor(readonly db: MemoryDb, readonly path: string) {}
   doc(id: string) {
     return new Ref(this.db, `${this.path}/${id}`);
+  }
+  limit(value: number) {
+    this.cap = value;
+    return this;
+  }
+  async get() {
+    const docs = [...this.db.docs.entries()].filter(([key]) =>
+      key.startsWith(`${this.path}/`) && !key.slice(this.path.length + 1).includes("/"))
+      .slice(0, this.cap).map(([, value]) => ({data: () => value}));
+    return {docs, size: docs.length};
   }
 }
 class Tx {
@@ -205,6 +216,33 @@ test("an open before the send is confirmed is kept apart, never lost", async () 
   await copied.open();
   assert.deepEqual([copied.openDocs()[0].sendState, copied.openDocs()[0].kind],
     ["unconfirmed", "person_likely"]);
+});
+
+test("the summary counts a person only after the send, and never an automatic check", async () => {
+  const {db, link, open} = world();
+  const read = () => readOutreachLinkOpens(db as unknown as FirebaseFirestore.Firestore, link.linkId);
+  const none = {person: 0, automatic: 0, unclear: 0, beforeSent: 0, lastPersonAt: null, capped: false};
+  assert.deepEqual(await read(), none);
+  const preview = {...browser, userAgent: "facebookexternalhit/1.1"};
+  // The app builds its preview before anyone marks the message sent.
+  db.docs.set("salesOutreachQueue/draft-1", {state: "leased", sentAt: null, lease: null});
+  await open(preview);
+  await open();
+  assert.deepEqual(await read(), {...none, automatic: 1, beforeSent: 1});
+  db.docs.set("salesOutreachQueue/draft-1", {state: "sent", sentAt: "2026-12-22T11:00:00.000Z", lease: null});
+  await open(instagram, "2026-12-22T15:00:00.000Z");
+  await open(browser, "2026-12-22T14:00:00.000Z");
+  await open(preview, "2026-12-22T16:00:00.000Z");
+  assert.deepEqual(await read(), {...none, automatic: 2, beforeSent: 1, person: 2,
+    lastPersonAt: "2026-12-22T15:00:00.000Z"});
+});
+
+test("the summary keeps unclear opens apart, leaves out messages not sent, and says when it is full", () => {
+  const row = {classification: "sales_private", kind: "person_likely", sendState: "confirmed", occurredAt: minted};
+  const summary = summarizeOutreachLinkOpens([{...row, kind: "unknown"}, {...row, sendState: "not_sent"},
+    {...row, kind: "automated", sendState: "not_sent"}, {...row, classification: "public"}]);
+  assert.deepEqual(summary, {person: 0, automatic: 0, unclear: 1, beforeSent: 0, lastPersonAt: null, capped: false});
+  assert.equal(summarizeOutreachLinkOpens(Array.from({length: MAX_RECORDED_OPENS}, () => row)).capped, true);
 });
 
 test("wording that already links to the site, or is too long, gets no link", () => {

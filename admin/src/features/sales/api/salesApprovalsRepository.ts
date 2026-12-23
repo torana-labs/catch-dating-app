@@ -2,6 +2,7 @@ import {httpsCallable} from "firebase/functions";
 import {loadAdminCallableValidators} from "../../../generated/validators/adminCallableValidators";
 import {dataMode} from "../../../shared/api/dataMode";
 import {functions} from "../../../shared/api/firebaseFunctions";
+import type {SalesLinkNotice} from "./salesIntelligenceTypes";
 
 async function call<Request, Response>(name: string, payload: Request): Promise<Response> {
   const {validateAdminCallableRequest, validateAdminCallableResponse} = await loadAdminCallableValidators(name);
@@ -25,6 +26,9 @@ export interface SalesApproval {
   text: string;
   /** The whole message as it will be sent, link included. */
   sendText: string;
+  /** The tracked link in it, or null. Absent from a server that doesn't report links yet. */
+  link?: string | null;
+  linkNotice?: SalesLinkNotice | null;
   contentHash: string;
   edited: boolean;
   purpose: "first_message" | "follow_up";
@@ -56,7 +60,7 @@ let sampleApprovals: SalesApproval[] = ([
 ] as const).map(([draftId, organizerName, recipient, contactName, claim, question], index): SalesApproval => {
   const text = `${claim}\n\n${question}`;
   return {draftId, organizerId: `sample-host-${index + 1}`, organizerName, contactName, channel: "instagram_dm", recipient,
-    subject: null, text, sendText: text, contentHash: String(index + 1).repeat(64), edited: false, purpose: "first_message",
+    subject: null, text, sendText: text, link: null, linkNotice: null, contentHash: String(index + 1).repeat(64), edited: false, purpose: "first_message",
     evidence: [{claim, sources: [{sourceRef: `https://example.com/${draftId}`, observedAt: "2026-12-18T09:00:00.000Z", excerpt: claim}]}],
     problem: index === 2 ? "The evidence for this message is out of date. Draft it again." : null, createdAt: "2026-12-20T09:00:00.000Z"};
 });

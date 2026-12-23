@@ -1,7 +1,10 @@
 import {brand} from "@catch/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
+import {CatchPaneLayout} from "@catch/web-ui";
+import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {sampleNominations} from "../features/sales/api/myNominationsRepository";
 import type {SalesApproval} from "../features/sales/api/salesApprovalsRepository";
+import type {DraftSummary, IntelligenceApi} from "../features/sales/api/salesIntelligenceTypes";
 import type {SalesInHandOutreach} from "../features/sales/api/salesRepository";
 import type {SalesAccountDetail, SalesEvidence, SalesOpportunity, SalesTask} from "../features/sales/api/salesTypes";
 import {dealColumn, dealColumns} from "../features/sales/controllers/salesLabels";
@@ -11,6 +14,7 @@ import {MyNominationsScreen} from "../features/sales/ui/MyNominationsScreen";
 import {SalesDealsScreen} from "../features/sales/ui/SalesDealsScreen";
 import {SalesHostCommercialWorkspace, type SalesHostCommercialModel} from "../features/sales/ui/SalesHostCommercialWorkspace";
 import {SalesHostsScreen} from "../features/sales/ui/SalesHostsScreen";
+import {SalesIntelligenceWorkspace} from "../features/sales/ui/SalesIntelligenceWorkspace";
 import {SalesMessagesScreen} from "../features/sales/ui/SalesMessagesScreen";
 import {SalesTodayScreen} from "../features/sales/ui/SalesTodayScreen";
 
@@ -54,13 +58,14 @@ const harbor: SalesAccountDetail = {
   tasks: [tasks[0]!],
 };
 
+const trackedLink = "https://example.com/go/Ab3dEf6hIj9k";
 const approvals: SalesApproval[] = [["harbor", "quaysidesupper", "You host a quiz night twice a month in Bandra."],
   ["seaside", "seaside.sessions", "Your last beach concert had a waitlist."], ["northside", "northside.walks", "You run guided walks most Sundays."]]
   .map(([organizerId, recipient, claim], index) => {
     const text = `${claim}\n\nWould a page that takes bookings and keeps a waitlist help with the next one?`;
     return {draftId: `draft-${index}`, organizerId: organizerId!, organizerName: names.get(organizerId!)!, contactName: index ? null : "Kavya Rao",
-      channel: "instagram_dm", recipient: recipient!, subject: null, text, sendText: `${text}\n\nhttps://example.com/hosts/${organizerId}`,
-      contentHash: String(index).repeat(64), edited: index === 1, purpose: "first_message", createdAt: iso(-2 + index),
+      channel: "instagram_dm", recipient: recipient!, subject: null, text, sendText: index ? text : `${text}\n\n${trackedLink}`,
+      link: index ? null : trackedLink, linkNotice: index === 1 ? "too_long" : null, contentHash: String(index).repeat(64), edited: index === 1, purpose: "first_message", createdAt: iso(-2 + index),
       evidence: [{claim: claim!, sources: [{sourceRef: `https://example.com/${organizerId}/events`, observedAt: iso(-3), excerpt: claim!}]}],
       problem: index === 2 ? "The evidence for this message is out of date. Draft it again." : null};
   });
@@ -86,12 +91,53 @@ export const SalesMessagesStory: Story = {
     selectedDraftId="draft-0" onSelect={noop} />,
 };
 
+export const SalesMessagesNoLinkStory: Story = {
+  name: "Messages · no tracked link",
+  beforeEach: pinClock,
+  render: () => <SalesMessagesScreen approvals={{...approvalsController, selected: {...approvals[1]!, linkNotice: null}, next: approvals[2]!,
+    position: {index: 2, of: 3, previous: "draft-0", next: "draft-2"}}} outreach={outreachController} view="approve" onView={noop}
+    selectedDraftId="draft-1" onSelect={noop} />,
+};
+
 export const SalesMessagesSendStory: Story = {
   name: "Messages · to send",
   beforeEach: pinClock,
   parameters: {catchComponent: {id: "workspace_sales_outreach", states: ["in-hand", "unconfirmed", "held"]}},
   render: () => <SalesMessagesScreen approvals={approvalsController} outreach={outreachController} view="send" onView={noop}
     selectedDraftId={null} onSelect={noop} />,
+};
+
+const drafts: DraftSummary[] = [
+  {draftId: "sent-2", contactId: "c1", opportunityId: "o1", subject: null, status: "pending_review", contentHash: "a".repeat(64), createdAt: iso(-1),
+    reviewedAt: null, link: null, linkNotice: null, linkOpens: null},
+  {draftId: "sent-1", contactId: "c1", opportunityId: "o1", subject: null, status: "approved", contentHash: "b".repeat(64), createdAt: iso(-9),
+    reviewedAt: iso(-8), link: trackedLink, linkNotice: null,
+    linkOpens: {person: 2, automatic: 3, unclear: 0, beforeSent: 1, lastPersonAt: iso(-3), capped: false}},
+  {draftId: "sent-0", contactId: "c1", opportunityId: "o1", subject: null, status: "approved", contentHash: "c".repeat(64), createdAt: iso(-30),
+    reviewedAt: iso(-29), link: trackedLink, linkNotice: null,
+    linkOpens: {person: 0, automatic: 2, unclear: 0, beforeSent: 0, lastPersonAt: null, capped: false}},
+];
+const draftText = "Your last quiz night had a waitlist.\n\nWould a page that keeps one help with the next one?";
+const intelligence = {
+  catalog: async () => ({policy: null, assessments: [], clauses: [], evaluatedAt: iso(0)}),
+  score: async () => ({snapshot: {status: "needs_research", score: null, priority: "unranked", policyVersion: "v1", evaluatedAt: iso(0), factors: []}}),
+  account: async () => harbor, contacts: async () => ({rows: [], nextCursor: null}), evidence: async () => ({rows: [], nextCursor: null}),
+  drafts: async () => ({rows: drafts}),
+  draft: async (draftId: string) => ({draftId, status: "approved", reviewedAt: iso(-8), reviewedBy: "riya", reviewReason: null, sendAuthority: false,
+    sendText: `${draftText}\n\n${trackedLink}`, draft: {draftId, contentHash: "b".repeat(64), subject: null, text: draftText, sentences: []}}),
+} as unknown as IntelligenceApi;
+
+export const SalesFitAndOutreachStory: Story = {
+  name: "Fit and outreach · link opens",
+  beforeEach: pinClock,
+  render: () => <CatchPaneLayout pattern="reading" main={<QueryClientProvider client={new QueryClient({defaultOptions: {queries: {retry: false}}})}>
+    <SalesIntelligenceWorkspace organizerId="harbor" organizerName="Quayside Supper Club" currentUserUid="riya" isAdminOwner={false} api={intelligence} />
+  </QueryClientProvider>} />,
+  play: async ({canvas, userEvent}) => {
+    const [, sent] = await canvas.findAllByRole("button", {name: "Open draft"});
+    await userEvent.click(sent!);
+    await canvas.findByRole("button", {name: "Copy approved text"});
+  },
 };
 
 export const SalesTodayStory: Story = {
