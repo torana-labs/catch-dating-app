@@ -39,7 +39,8 @@ const renewalEmail = defineBoolean(
   "HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED", {default: false});
 const renewalWhatsapp = defineBoolean(
   "HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED", {default: false});
-// How to pay an event offer off-checkout. Nothing enqueues it yet.
+// How to pay an event offer off-checkout, when the host asks for it to be
+// sent (paymentRequests/sendPaymentRequest.ts).
 const paymentRequestEmail = defineBoolean("PAYMENT_REQUEST_EMAIL_ENABLED",
   {default: false});
 const paymentRequestWhatsapp = defineBoolean(
