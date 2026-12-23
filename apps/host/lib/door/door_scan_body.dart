@@ -98,7 +98,7 @@ class DoorScanResultSheet extends StatelessWidget {
         equal: true,
         children: [
           CatchMetricTile.stat(
-            label: l10n.doorScanPaidOnCatch,
+            label: l10n.doorScanPaid,
             value: paid == null || paid <= 0
                 ? l10n.doorScanNothingPaid
                 : formatMinorCurrency(

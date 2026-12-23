@@ -94,6 +94,7 @@ class HostDoorGuestRow extends StatelessWidget {
     super.key,
     required this.guest,
     required this.onAction,
+    this.onTap,
     this.format,
   });
 
@@ -102,6 +103,9 @@ class HostDoorGuestRow extends StatelessWidget {
   /// The status action; null draws the row without one, for staff who may
   /// not take it.
   final VoidCallback? onAction;
+
+  /// Opens the guest to record a payment; null leaves the row still.
+  final VoidCallback? onTap;
 
   /// The event's format, for the "New" badge.
   final CatchFormat? format;
@@ -114,7 +118,7 @@ class HostDoorGuestRow extends StatelessWidget {
     return CatchIndexRow(
       title: guest.name,
       subtitle: meta.isEmpty ? null : meta,
-      onTap: null,
+      onTap: onTap,
       density: CatchIndexRowSize.compact,
       leading: CatchAvatar(
         size: GeneratedCatchSizeTokens.avatarLg,

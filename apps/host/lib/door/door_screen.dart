@@ -4,6 +4,7 @@ import 'package:catch_audience/parts/host_door_guest_row.dart';
 import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/data/event_staff_presence_repository.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
+import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/data/event_runtime_claim_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
@@ -11,11 +12,13 @@ import 'package:catch_events/domain/event_runtime_claim_request.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_host_app/door/door_body.dart';
 import 'package:catch_host_app/door/door_controller.dart';
+import 'package:catch_host_app/door/door_payment_sheet.dart';
 import 'package:catch_host_app/door/door_scan_screen.dart';
 import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_section.dart'
     show HostManualAttendeeSheet, HostRuntimeClaimList;
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -216,6 +219,9 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
             onSearch: _session.setQuery,
             onGuestAction: (guest) => unawaited(_act(guest)),
             onScan: _openScanner,
+            onGuestPayment: access.checkIn && event != null
+                ? (guest) => unawaited(_recordPayment(guest, event))
+                : null,
             onRetrySync: () => unawaited(_guard(_session.flushOutbox)),
             onDiscardRefused: () => unawaited(_guard(_session.discardRefused)),
             claims: claims,
@@ -290,6 +296,42 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     );
   }
 
+  /// Records what staff took from [guest], then says so, or asks them to
+  /// check a reference that does not look like the method's own.
+  Future<void> _recordPayment(HostDoorGuest guest, Event event) async {
+    final session = _session;
+    final operationId = doorOperationId(guest.attendeeId);
+    final recorded = await showCatchBottomSheet<RecordedDoorPayment>(
+      context: context,
+      builder: (context) => DoorPaymentSheet(
+        guest: guest,
+        currency: event.currency,
+        suggestedMinor: event.priceInPaise * guest.partySize,
+        onRecord: (entry) => session.recordPayment(
+          attendeeId: guest.attendeeId,
+          entry: entry,
+          clientOperationId: operationId,
+        ),
+      ),
+    );
+    if (recorded == null || !mounted) return;
+    final (:entry, :receipt) = recorded;
+    final amount = formatMinorCurrency(
+      entry.amountMinor,
+      currencyCode: entry.currency,
+    );
+    final l10n = context.l10n;
+    showCatchNotice(
+      context,
+      receipt.referenceLooksRight
+          ? l10n.doorPaymentRecorded(amount: amount, name: guest.name)
+          : l10n.doorPaymentCheckReference(amount: amount, name: guest.name),
+      tone: receipt.referenceLooksRight
+          ? CatchNoticeTone.success
+          : CatchNoticeTone.warning,
+    );
+  }
+
   Future<void> _addWalkIn() async {
     final row = await showCatchBottomSheet<EventAttendeeImportRow>(
       context: context,
@@ -299,16 +341,49 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     await _guard(() async {
       final result = await _session.addWalkIn(row);
       if (!mounted) return;
+      final event =
+          ref.read(watchEventProvider(widget.eventId)).value ??
+          widget.initialEvent;
+      final mayPay =
+          result.errors.isEmpty &&
+          widget.access.checkIn &&
+          event != null &&
+          !event.isFree;
       showCatchNotice(
         context,
         result.errors.isEmpty
             ? context.l10n.doorWalkInAdded(name: row.displayName)
             : context.l10n.doorWalkInFailed(name: row.displayName),
+        actionLabel: mayPay ? context.l10n.doorPaymentSave : null,
+        onAction: mayPay ? () => _payWalkIn(row.displayName, event) : null,
         tone: result.errors.isEmpty
             ? CatchNoticeTone.success
             : CatchNoticeTone.warning,
       );
     });
+  }
+
+  /// Records a payment from the walk-in just added. When the name alone does
+  /// not say which guest that is, it searches for the name instead.
+  void _payWalkIn(String name, Event event) {
+    if (!mounted) return;
+    final unpaid = ref
+        .read(
+          doorControllerProvider(widget.eventId, manage: widget.access.manage),
+        )
+        .guests
+        .where(
+          (guest) =>
+              guest.name == name &&
+              (guest.paidMinor ?? 0) == 0 &&
+              guest.status == HostDoorGuestStatus.arriving,
+        )
+        .toList();
+    if (unpaid.length == 1) {
+      unawaited(_recordPayment(unpaid.single, event));
+    } else {
+      _session.setQuery(name);
+    }
   }
 
   /// Runs a door command and shows its failure as a notice.

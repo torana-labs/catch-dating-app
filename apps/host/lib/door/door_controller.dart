@@ -15,6 +15,8 @@ import 'package:catch_host_app/door/door_scan_state.dart';
 import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_controller.dart';
+import 'package:catch_payments/data/door_payment_repository.dart';
+import 'package:catch_payments/domain/door_payment.dart';
 import 'package:catch_platform/errors/app_error_context.dart' as app_ops;
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/errors/error_logger.dart';
@@ -270,6 +272,21 @@ class DoorSession extends _$DoorSession {
         .read(hostEventBookingControllerProvider.notifier)
         .createWaitlistOffer(eventId: eventId, userId: userId),
   );
+
+  /// Records cash or a transfer staff took from a guest. Sending the same
+  /// [clientOperationId] again records it once.
+  Future<DoorPaymentReceipt> recordPayment({
+    required String attendeeId,
+    required DoorPaymentEntry entry,
+    required String clientOperationId,
+  }) => ref
+      .read(doorPaymentRepositoryProvider)
+      .recordForEvent(
+        eventId: eventId,
+        attendeeId: attendeeId,
+        entry: entry,
+        clientOperationId: clientOperationId,
+      );
 
   /// Adds a walk-in to tonight's guest list.
   Future<EventAttendeeImportResult> addWalkIn(EventAttendeeImportRow row) => ref

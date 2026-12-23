@@ -1,4 +1,5 @@
 import 'package:catch_audience/parts/host_door_guest_row.dart';
+import 'package:catch_events/domain/event_extensions.dart';
 import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -26,6 +27,7 @@ class DoorBody extends StatelessWidget {
     required this.onScan,
     required this.onRetrySync,
     required this.onDiscardRefused,
+    this.onGuestPayment,
     this.claims,
     this.format,
     this.access = const DoorAccess(),
@@ -36,6 +38,10 @@ class DoorBody extends StatelessWidget {
   final ValueChanged<String> onSearch;
   final ValueChanged<HostDoorGuest> onGuestAction;
   final VoidCallback onScan;
+
+  /// Opens recording a payment from a guest who is coming or in; null when
+  /// this phone may not record one.
+  final ValueChanged<HostDoorGuest>? onGuestPayment;
 
   /// Sends the attendance changes this phone holds again.
   final VoidCallback onRetrySync;
@@ -52,6 +58,12 @@ class DoorBody extends StatelessWidget {
 
   /// What this phone may do at the door.
   final DoorAccess access;
+
+  /// Whether tapping [guest] records a payment: they have a place tonight.
+  bool _mayPay(HostDoorGuest guest) =>
+      onGuestPayment != null &&
+      (guest.status == HostDoorGuestStatus.arriving ||
+          guest.status == HostDoorGuestStatus.checkedIn);
 
   /// Whether this phone may take [guest]'s one action.
   bool _mayAct(HostDoorGuest guest) => switch (guest.status) {
@@ -178,6 +190,16 @@ class DoorBody extends StatelessWidget {
               ),
             ],
           );
+    // Said once, and only where guests pay: the row does not show that it
+    // opens anything.
+    final paymentHint = event == null || event.isFree || onGuestPayment == null
+        ? null
+        : CatchText(
+            l10n.doorPaymentHint,
+            key: const ValueKey<String>('door-payment-hint'),
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          );
     final guests = CatchSection(
       empty: l10n.doorEmpty,
       children: [
@@ -187,6 +209,7 @@ class DoorBody extends StatelessWidget {
             guest: guest,
             format: format,
             onAction: _mayAct(guest) ? () => onGuestAction(guest) : null,
+            onTap: _mayPay(guest) ? () => onGuestPayment!(guest) : null,
           ),
       ],
     );
@@ -221,6 +244,7 @@ class DoorBody extends StatelessWidget {
             ?refused,
             ?claims,
             filters,
+            ?paymentHint,
             guests,
           ],
         ),
@@ -253,6 +277,7 @@ class DoorBody extends StatelessWidget {
                   ?refused,
                   ?claims,
                   filters,
+                  ?paymentHint,
                   guests,
                 ],
               ),

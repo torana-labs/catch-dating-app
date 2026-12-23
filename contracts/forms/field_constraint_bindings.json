@@ -325,6 +325,11 @@
     "recordEventAssistanceCheckpointCallablePayload": [
       "command.payload.correctionReason"
     ],
+    "recordEventDoorPaymentCallablePayload": [
+      "amountMinor",
+      "note",
+      "reference"
+    ],
     "requestOrganizerClaimCallablePayload": [
       "requesterName"
     ],
