@@ -19,6 +19,7 @@ EventPage buildEventPage(
   String? included,
   String? requirements,
   String? accessibility,
+  List<EventPageWelcome> welcome = const [],
 }) {
   final listed = pageEventOf(event);
   final admission = event.effectiveEventPolicy.admissionPolicy;
@@ -55,6 +56,7 @@ EventPage buildEventPage(
         ),
     ],
     included: included,
+    welcome: welcome,
     requirements: requirements,
     accessibility: accessibility,
     cancellationPolicy: event.isFree

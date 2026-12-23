@@ -68,6 +68,7 @@ import 'package:catch_discovery/domain/saved_event.dart';
 import 'package:catch_events/data/event_host_photos_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/event_host_photos.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_formats/domain/event_success_playbooks/modules.dart';
@@ -91,7 +92,9 @@ import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_organizers/data/organizer_follow_repository.dart';
 import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_organizers/domain/event_page.dart';
 import 'package:catch_organizers/domain/organizer_page.dart';
+import 'package:catch_organizers/domain/page_review.dart';
 import 'package:catch_events/domain/page_event.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_follow.dart';
@@ -309,6 +312,49 @@ final _eventDetailEvent = buildEvent(
       'A conversational coastal loop with regroup points, coffee after, and a host who keeps the pace social.',
 );
 
+final _eventDetailPhotoEvent = buildEvent(
+  id: 'event-detail-photo',
+  name: 'Thursday Evening Run',
+  organizerId: _eventDetailOrganizer.id,
+  startTime: DateTime(2030, 6, 13, 19, 30),
+  endTime: DateTime(2030, 6, 13, 21, 30),
+  meetingPoint: 'Carter Road Amphitheatre',
+  startingPointLat: 19.0706,
+  startingPointLng: 72.8223,
+  locationDetails: 'Meet by the sea-facing steps',
+  distanceKm: 6,
+  priceInPaise: 49900,
+  bookedCount: 13,
+  checkedInCount: 0,
+  capacityLimit: 24,
+  photoUrl: 'assets/fixtures/event_social_run.jpg',
+  description:
+      'A conversational coastal loop with regroup points, coffee after, and a host who keeps the pace social.',
+  itinerary: const [
+    EventItineraryItem(
+      id: 'a',
+      kind: EventItineraryKind.gather,
+      offsetMinutes: 0,
+      title: 'Meet and warm up',
+      description: 'Bags go in the van. Say hello.',
+    ),
+    EventItineraryItem(
+      id: 'b',
+      kind: EventItineraryKind.activity,
+      offsetMinutes: 20,
+      title: 'The loop',
+      description: 'Two regroup stops, so nobody runs alone.',
+      routeDistanceMeters: 6000,
+    ),
+    EventItineraryItem(
+      id: 'c',
+      kind: EventItineraryKind.activity,
+      offsetMinutes: 80,
+      title: 'Coffee by the sea',
+    ),
+  ],
+).copyWith(publicRegistrationMode: EventPublicRegistrationMode.paid);
+
 final _eventDetailNoCoordinateEvent = _eventDetailEvent.copyWith(
   id: 'event-detail-no-coordinate',
   meetingLocation: null,
@@ -361,7 +407,8 @@ final _eventDetailCancelledEvent = _eventDetailEvent.copyWith(
   id: 'event-detail-cancelled',
   status: EventLifecycleStatus.cancelled,
   cancelledAt: DateTime(2030, 6, 1, 10),
-  cancellationReason: 'Host cancelled this event.',
+  cancellationReason:
+      'Heavy rain is forecast along the route. We’ll run it again next week.',
 );
 
 List<EventParticipation> _eventDetailParticipationsFor(
@@ -414,6 +461,7 @@ EventDetailViewModel _eventDetailCaptureViewModel({
   bool isSaved = true,
   EventParticipation? participation,
   List<Review>? reviews,
+  List<Event>? moreEvents,
 }) {
   final resolvedEvent = event ?? _eventDetailEvent;
   final shownReviews =
@@ -434,7 +482,20 @@ EventDetailViewModel _eventDetailCaptureViewModel({
       reviews: shownReviews,
       included: 'Coffee and a banana at the finish.',
       requirements: 'Ages 21 and over. Bring water and running shoes.',
+      welcome: EventPageWelcome.values,
       accessibility: 'Flat, paved route.',
+      moreEvents:
+          moreEvents ??
+          [
+            _eventDetailEvent,
+            _eventDetailPhotoEvent,
+            _eventDetailEvent.copyWith(
+              id: 'event-detail-next',
+              startTime: DateTime(2030, 6, 19, 7),
+              endTime: DateTime(2030, 6, 19, 8, 15),
+            ),
+          ],
+      verified: true,
     ),
     event: resolvedEvent,
     userProfile: userProfile ?? (isAuthenticated ? _eventDetailUser : null),
@@ -2087,14 +2148,14 @@ OrganizerPage _organizerPageSample({
     priceLabel: price,
     spotsLeft: spotsLeft,
   );
-  OrganizerPageReview review(
+  PageReview review(
     String id,
     String name,
     int rating,
     String comment,
     DateTime at, {
-    OrganizerPageReviewReply? reply,
-  }) => OrganizerPageReview(
+    PageReviewReply? reply,
+  }) => PageReview(
     id: id,
     reviewerName: name,
     rating: rating,
@@ -2164,7 +2225,7 @@ OrganizerPage _organizerPageSample({
           5,
           'Friendly hosts, clear routes, and zero awkward hovering.',
           DateTime(2026, 5, 24),
-          reply: OrganizerPageReviewReply(
+          reply: PageReviewReply(
             hostName: 'Mira',
             message: 'See you Sunday, Neha.',
             updatedAt: DateTime(2026, 5, 25),
@@ -5655,6 +5716,47 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
   ),
   ScreenCaptureEntry(
+    id: 'event_detail_photo',
+    routeIds: const <String>['eventDetailScreen'],
+    device: CaptureDevice.reviewTall,
+    precache: const <ImageProvider<Object>>[
+      AssetImage('assets/fixtures/event_social_run.jpg'),
+    ],
+    providerOverrides: _eventDetailCaptureProviderOverrides(
+      event: _eventDetailPhotoEvent,
+      viewModel: AsyncData(
+        _eventDetailCaptureViewModel(
+          event: _eventDetailPhotoEvent,
+          isSaved: false,
+        ),
+      ),
+    ),
+    builder: (context) => EventDetailScreen(
+      enableMapNetworkTiles: false,
+      organizerId: _eventDetailPhotoEvent.organizerId,
+      eventId: _eventDetailPhotoEvent.id,
+    ),
+  ),
+  ScreenCaptureEntry(
+    id: 'event_detail_check_in',
+    routeIds: const <String>['eventDetailScreen'],
+    device: CaptureDevice.reviewTall,
+    providerOverrides: [
+      ..._eventDetailCaptureProviderOverrides(
+        viewerParticipation: _eventDetailSignedUpParticipation,
+        includeCompanionPlan: true,
+      ),
+      appClockProvider.overrideWithValue(
+        AppClock.custom(() => DateTime(2030, 6, 12, 6, 55)),
+      ),
+    ],
+    builder: (context) => EventDetailScreen(
+      enableMapNetworkTiles: false,
+      organizerId: _eventDetailEvent.organizerId,
+      eventId: _eventDetailEvent.id,
+    ),
+  ),
+  ScreenCaptureEntry(
     id: 'event_detail_member_ticket',
     routeIds: const <String>['eventDetailScreen'],
     device: CaptureDevice.reviewTall,
@@ -5925,6 +6027,13 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     providerOverrides: _eventDetailCaptureProviderOverrides(
       event: _eventDetailAttendedEvent,
       viewerParticipation: _eventDetailAttendedParticipation,
+      viewModel: AsyncData(
+        _eventDetailCaptureViewModel(
+          event: _eventDetailAttendedEvent,
+          participation: _eventDetailAttendedParticipation,
+          userProfile: buildSocialReadyUser(uid: _eventDetailUser.uid),
+        ),
+      ),
     ),
     builder: (context) => EventDetailScreen(
       enableMapNetworkTiles: false,

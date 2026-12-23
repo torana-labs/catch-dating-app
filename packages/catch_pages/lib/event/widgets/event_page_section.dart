@@ -1,5 +1,7 @@
+import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/page_event.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/domain/event_page.dart';
 import 'package:catch_pages/event/event_page_state.dart';
 import 'package:catch_pages/reviews/review_keys.dart';
 import 'package:catch_platform/maps/map_preview.dart';
@@ -11,38 +13,71 @@ import 'package:flutter/widgets.dart';
 // The event page's sections, in the page model's order. Each draws one part
 // of [EventPageState] from catch_ui components and owns no reads.
 
-/// The photo, or the format poster when the event has none.
+/// The kind of event and its name: the page's one heading.
+class EventHeading extends StatelessWidget {
+  const EventHeading({super.key, required this.kicker, required this.title});
+
+  final String? kicker;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => CatchStack(
+    gap: CatchStackGap.g8,
+    children: [
+      if (kicker case final kicker?)
+        CatchText(kicker, variant: CatchTextVariant.labelKicker),
+      CatchText(title, variant: CatchTextVariant.pageTitle),
+    ],
+  );
+}
+
+/// The top of the page. With a photo, the photo, and the heading follows it.
+/// Without one, the format's colour, and the heading sits in it.
 class EventHeroImage extends StatelessWidget {
   const EventHeroImage({
     super.key,
     required this.title,
+    required this.kicker,
     required this.format,
     required this.photoUrl,
-    required this.when,
-    required this.place,
     required this.framed,
   });
 
   final String title;
+  final String? kicker;
   final CatchFormat format;
   final String? photoUrl;
-  final String? when;
-  final String place;
   final bool framed;
 
   @override
   Widget build(BuildContext context) {
     final photo = photoUrl;
     if (!CatchHeroImage.hasImage(photo)) {
-      final poster = CatchEventCard(
-        title: title,
-        format: format,
-        // The intro under the hero carries the kicker; a poster cannot
-        // shrink a long one.
-        when: when,
-        place: place,
+      final color = CatchSurfaceColor.values.firstWhere(
+        (color) => color.format == format,
       );
-      return framed ? poster : CatchPageBody(child: poster);
+      final heading = EventHeading(kicker: kicker, title: title);
+      if (framed) {
+        return CatchSurface(
+          block: CatchSurfaceBlock.spotlight,
+          color: color,
+          child: heading,
+        );
+      }
+      return CatchSurface(
+        block: CatchSurfaceBlock.band,
+        color: color,
+        padding: CatchSurfacePadding.lg,
+        child: Padding(
+          padding: EdgeInsets.only(
+            top:
+                MediaQuery.paddingOf(context).top +
+                CatchTopBarTokens.compactRowMinHeight +
+                CatchSpacing.s4,
+          ),
+          child: heading,
+        ),
+      );
     }
     final image = CatchHeroImage(
       imageUrl: photo,
@@ -58,146 +93,333 @@ class EventHeroImage extends StatelessWidget {
   }
 }
 
-class EventIntroSection extends StatelessWidget {
-  const EventIntroSection({
+/// How the event stands for this guest, said once and before anything else.
+class EventStatusSection extends StatelessWidget {
+  const EventStatusSection({
     super.key,
-    required this.state,
-    required this.onOpenOrganizer,
+    required this.status,
+    this.onAddToCalendar,
+    this.onInvite,
+    this.onCheckIn,
+    this.onManage,
+    this.onWriteReview,
+    this.writeReviewLabel,
   });
 
-  final EventPageState state;
-  final VoidCallback onOpenOrganizer;
+  final EventPageStatus status;
+  final ValueChanged<BuildContext>? onAddToCalendar;
+  final ValueChanged<BuildContext>? onInvite;
+  final VoidCallback? onCheckIn;
+  final VoidCallback? onManage;
+  final VoidCallback? onWriteReview;
+  final String? writeReviewLabel;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final host = state.host;
-    final description = state.description;
-    return CatchStack(
-      gap: CatchStackGap.g24,
-      children: [
-        CatchStack(
-          gap: CatchStackGap.g8,
-          children: [
-            CatchText(
-              state.kicker,
-              variant: CatchTextVariant.labelKicker,
-              tone: CatchTextTone.secondary,
-            ),
-            CatchText(state.title, variant: CatchTextVariant.pageTitle),
-            CatchStack(
-              direction: CatchStackDirection.row,
-              gap: CatchStackGap.g4,
-              align: CatchStackAlign.center,
-              wrap: true,
-              children: [
-                CatchText(
-                  l10n.eventPageHostedBy,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
-                CatchButton(
-                  label: host.name,
-                  variant: CatchButtonVariant.quiet,
-                  size: CatchButtonSize.sm,
-                  onPressed: onOpenOrganizer,
-                ),
-                if (host.verified)
-                  CatchIcon(
-                    CatchIcons.protected,
-                    size: CatchIconSize.xs,
-                    label: l10n.eventPageVerifiedOrganizer,
-                  ),
-                if (host.rating case final rating?)
+    final body = status.body;
+    switch (status.kind) {
+      case EventPageStatusKind.cancelled:
+        return CatchBanner(
+          tone: CatchBannerTone.danger,
+          title: status.title,
+          message: body ?? '',
+        );
+      case EventPageStatusKind.booked:
+      case EventPageStatusKind.offer:
+        final calendar = onAddToCalendar;
+        final invite = onInvite;
+        return CatchSurface(
+          block: CatchSurfaceBlock.spotlight,
+          color: CatchSurfaceColor.ink,
+          child: CatchStack(
+            gap: CatchStackGap.g16,
+            children: [
+              CatchStack(
+                gap: CatchStackGap.g4,
+                children: [
                   CatchText(
-                    '· $rating',
-                    variant: CatchTextVariant.bodySmall,
-                    tone: CatchTextTone.secondary,
+                    status.title,
+                    variant: CatchTextVariant.displaySection,
                   ),
-              ],
-            ),
-          ],
-        ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g8,
-          equal: true,
-          collapseBelow: CatchWindowSize.medium,
-          children: [
-            // The website's fact tile: a small tile with words for a value.
-            for (final fact in [state.when, state.where, state.price])
-              CatchSurface(
-                padding: CatchSurfacePadding.sm,
-                child: CatchStack(
-                  gap: CatchStackGap.g2,
+                  if (body != null)
+                    CatchText(body, variant: CatchTextVariant.body),
+                ],
+              ),
+              if (onCheckIn case final checkIn?)
+                CatchButton(
+                  label: 'Check in',
+                  variant: CatchButtonVariant.light,
+                  fullWidth: true,
+                  onPressed: checkIn,
+                )
+              else if (calendar != null || invite != null)
+                CatchStack(
+                  direction: CatchStackDirection.row,
+                  gap: CatchStackGap.g8,
+                  equal: true,
                   children: [
-                    CatchText(
-                      fact.label,
-                      variant: CatchTextVariant.labelKicker,
-                      tone: CatchTextTone.secondary,
-                    ),
-                    CatchText(fact.value, variant: CatchTextVariant.titleRow),
-                    if (fact.note case final note?)
-                      CatchText(
-                        note,
-                        variant: CatchTextVariant.bodyMeta,
-                        tone: CatchTextTone.secondary,
+                    if (invite != null)
+                      Builder(
+                        builder: (anchor) => CatchButton(
+                          label: 'Invite a friend',
+                          variant: CatchButtonVariant.light,
+                          fullWidth: true,
+                          onPressed: () => invite(anchor),
+                        ),
+                      ),
+                    if (calendar != null)
+                      Builder(
+                        builder: (anchor) => CatchButton(
+                          label: 'Add to calendar',
+                          variant: CatchButtonVariant.secondary,
+                          fullWidth: true,
+                          onPressed: () => calendar(anchor),
+                        ),
                       ),
                   ],
                 ),
+            ],
+          ),
+        );
+      case EventPageStatusKind.waitlisted:
+      case EventPageStatusKind.requested:
+      case EventPageStatusKind.attended:
+      case EventPageStatusKind.live:
+      case EventPageStatusKind.ended:
+        return CatchSurface(
+          child: CatchStack(
+            gap: CatchStackGap.g12,
+            children: [
+              CatchStack(
+                gap: CatchStackGap.g2,
+                children: [
+                  CatchText(status.title, variant: CatchTextVariant.titleRow),
+                  if (body != null)
+                    CatchText(
+                      body,
+                      variant: CatchTextVariant.bodySmall,
+                      tone: CatchTextTone.secondary,
+                    ),
+                ],
               ),
-          ],
+              if (onManage case final manage?)
+                CatchButton(
+                  label: 'Manage',
+                  variant: CatchButtonVariant.secondary,
+                  fullWidth: true,
+                  onPressed: manage,
+                ),
+              if (onWriteReview case final write?)
+                CatchButton(
+                  label: writeReviewLabel ?? 'Write a review',
+                  fullWidth: true,
+                  onPressed: write,
+                ),
+            ],
+          ),
+        );
+    }
+  }
+}
+
+/// Who hosts it, when and where: one row each, once on the page. The price
+/// joins them only when no booking bar carries it.
+class EventFactsSection extends StatelessWidget {
+  const EventFactsSection({
+    super.key,
+    required this.state,
+    required this.showsPrice,
+    required this.onOpenOrganizer,
+    required this.onOpenMap,
+    required this.onMessage,
+  });
+
+  final EventPageState state;
+  final bool showsPrice;
+  final VoidCallback onOpenOrganizer;
+  final VoidCallback? onOpenMap;
+  final VoidCallback? onMessage;
+
+  @override
+  Widget build(BuildContext context) {
+    final host = state.host;
+    final message = onMessage;
+    return CatchSection(
+      children: [
+        CatchIndexRow(
+          leading: CatchAvatar(
+            size: CatchAvatarSize.md.extent,
+            name: host.name,
+            imageUrl: state.organizer.logoUrl,
+            variant: CatchAvatarVariant.square,
+          ),
+          title: host.name,
+          titleMaxLines: 2,
+          badge: host.verified
+              ? const CatchIndexRowBadge(
+                  label: 'Verified',
+                  tone: CatchBadgeTone.success,
+                )
+              : null,
+          subtitle: host.rating ?? state.organizer.meta,
+          density: CatchIndexRowSize.regular,
+          trailing: message == null
+              ? null
+              : CatchButton(
+                  label: 'Message',
+                  variant: CatchButtonVariant.secondary,
+                  size: CatchButtonSize.sm,
+                  onPressed: message,
+                ),
+          chevron: message == null,
+          onTap: onOpenOrganizer,
         ),
-        if (description != null)
-          CatchText(description, variant: CatchTextVariant.bodyLead),
+        CatchIndexRow(
+          icon: CatchIcons.eventOutlined,
+          title: state.when.value,
+          subtitle: state.when.note,
+          density: CatchIndexRowSize.regular,
+          onTap: null,
+        ),
+        CatchIndexRow(
+          icon: CatchIcons.locationOnOutlined,
+          title: state.where.value,
+          titleMaxLines: 3,
+          subtitle: state.where.note,
+          density: CatchIndexRowSize.regular,
+          chevron: onOpenMap != null,
+          onTap: onOpenMap,
+        ),
+        if (showsPrice)
+          CatchIndexRow(
+            icon: CatchIcons.ticket,
+            title: state.price.value,
+            subtitle: state.price.note,
+            density: CatchIndexRowSize.regular,
+            onTap: null,
+          ),
       ],
     );
   }
 }
 
-/// The booked guest's own rows, then the event chat and message choices.
+/// What a guest with a booking or a request can open or change.
 class EventYourPlaceSection extends StatelessWidget {
   const EventYourPlaceSection({
     super.key,
     required this.state,
+    required this.over,
+    required this.checkInOpen,
     required this.onOpenCompanion,
-    required this.onInvite,
-    required this.messages,
+    required this.onManage,
   });
 
   final EventPageYourPlace state;
+  final bool over;
+  final bool checkInOpen;
   final VoidCallback onOpenCompanion;
-  final ValueChanged<BuildContext> onInvite;
-  final Widget? messages;
+  final VoidCallback? onManage;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final messages = this.messages;
     return CatchSection(
-      title: l10n.eventPageYourPlaceTitle,
+      title: over ? 'Keep in touch' : 'Your booking',
       children: [
-        if (state.companion)
+        if (state.companion && !checkInOpen)
           CatchIndexRow(
             icon: CatchIcons.magic,
             title: l10n.eventsEventDetailBodyTitleEventCompanion,
-            subtitle: l10n.eventsEventDetailBodyBodyCheckInSeeYour,
+            subtitle: over
+                ? 'See who you met and follow up.'
+                : 'Check in when you arrive.',
+            density: CatchIndexRowSize.regular,
             chevron: true,
             onTap: onOpenCompanion,
           ),
-        if (state.invite)
-          Builder(
-            builder: (rowContext) => CatchIndexRow(
-              icon: CatchIcons.send,
-              title: l10n.eventsEventDetailBodyTitleBringSomeoneIntoThe,
-              subtitle: l10n.eventsEventDetailBodyBodyYourSpotIsBooked,
-              chevron: true,
-              onTap: () => onInvite(rowContext),
-            ),
+        if (state.chat)
+          CatchIndexRow(
+            icon: CatchIcons.chat,
+            title: l10n.eventChatTitle,
+            subtitle: over
+                ? 'Talk to everyone who went.'
+                : l10n.eventChatEntryBody,
+            density: CatchIndexRowSize.regular,
+            chevron: true,
+            onTap: () {},
           ),
-        ?messages,
+        if (state.manage)
+          CatchIndexRow(
+            icon: CatchIcons.settingsOutlined,
+            title: 'Manage booking',
+            subtitle: 'Messages, how your answers are used, or cancel.',
+            density: CatchIndexRowSize.regular,
+            chevron: true,
+            onTap: onManage,
+          ),
       ],
     );
+  }
+}
+
+/// Coming on your own: what the host does so nobody stands alone. It is the
+/// page's one black block until the guest has a place; after that their own
+/// status is, and this turns quiet.
+class EventWelcomeSection extends StatelessWidget {
+  const EventWelcomeSection({
+    super.key,
+    required this.welcome,
+    this.quiet = false,
+  });
+
+  final List<EventPageWelcome> welcome;
+  final bool quiet;
+
+  @override
+  Widget build(BuildContext context) {
+    final content = CatchStack(
+      gap: CatchStackGap.g8,
+      children: [
+        const CatchText(
+          'Coming on your own?',
+          variant: CatchTextVariant.labelKicker,
+          tone: CatchTextTone.info,
+        ),
+        const CatchText(
+          'You won’t be sitting alone.',
+          variant: CatchTextVariant.sectionTitle,
+        ),
+        CatchSection(
+          children: [
+            for (final item in welcome)
+              CatchIndexRow(
+                title: switch (item) {
+                  EventPageWelcome.introductions => 'A first hello',
+                  EventPageWelcome.sharedActivities =>
+                    'Something to do together',
+                },
+                body: switch (item) {
+                  EventPageWelcome.introductions =>
+                    'Your host makes introductions at the start, so you have '
+                        'an easy reason to say hello.',
+                  EventPageWelcome.sharedActivities =>
+                    'The activity gives every conversation a starting point, '
+                        'even if you arrive knowing nobody.',
+                },
+                density: CatchIndexRowSize.regular,
+                onTap: null,
+              ),
+          ],
+        ),
+      ],
+    );
+    return quiet
+        ? CatchSurface(child: content)
+        : CatchSurface(
+            block: CatchSurfaceBlock.spotlight,
+            color: CatchSurfaceColor.ink,
+            child: content,
+          );
   }
 }
 
@@ -232,6 +454,7 @@ class EventPlanSection extends StatelessWidget {
   }
 }
 
+/// The map and what to do on arrival. The venue's name is in the facts.
 class EventWhereSection extends StatelessWidget {
   const EventWhereSection({
     super.key,
@@ -244,38 +467,36 @@ class EventWhereSection extends StatelessWidget {
   final VoidCallback? onOpenMap;
   final bool enableNetworkTiles;
 
+  static bool hasContent(EventPagePlace place) =>
+      place.coordinate != null ||
+      place.note != null ||
+      place.routeDistance != null;
+
   @override
   Widget build(BuildContext context) {
     final coordinate = place.coordinate;
+    final note = [?place.note, ?place.routeDistance].join(' · ');
     return CatchSection(
-      title: context.l10n.eventPageWhereTitle,
+      title: 'Getting there',
       dividers: CatchSectionPlacement.none,
       children: [
-        if (coordinate != null)
-          AspectRatio(
-            aspectRatio: CatchAspectRatio.wide16x9,
-            child: CatchPosterImage(
-              media: MapPreview(
-                coordinate: coordinate,
-                path: place.routePath,
-                fallbackLabel: place.mapLabel,
-                enableNetworkTiles: enableNetworkTiles,
+        CatchStack(
+          gap: CatchStackGap.g12,
+          children: [
+            if (coordinate != null)
+              AspectRatio(
+                aspectRatio: CatchAspectRatio.wide16x9,
+                child: CatchPosterImage(
+                  media: MapPreview(
+                    coordinate: coordinate,
+                    path: place.routePath,
+                    fallbackLabel: 'Map',
+                    enableNetworkTiles: enableNetworkTiles,
+                  ),
+                ),
               ),
-            ),
-          ),
-        CatchIndexRow(
-          title: place.name,
-          subtitle: switch ((place.note, place.routeDistance)) {
-            (final note?, final route?) => '$note · $route',
-            (final note, final route) => note ?? route,
-          },
-          titleMaxLines: 3,
-          density: CatchIndexRowSize.compact,
-          chevron: onOpenMap != null,
-          semanticLabel: onOpenMap == null
-              ? null
-              : '${place.name}. ${context.l10n.eventPageOpenMap}',
-          onTap: onOpenMap,
+            if (note.isNotEmpty) CatchText(note),
+          ],
         ),
       ],
     );
@@ -291,34 +512,14 @@ class EventGoodToKnowSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return CatchSection(
       title: context.l10n.eventsEventDetailOverviewSectionTitleGoodToKnow,
-      dividers: CatchSectionPlacement.none,
       children: [
-        CatchStack(
-          gap: CatchStackGap.g8,
-          children: [
-            for (final note in notes)
-              CatchSurface(
-                padding: CatchSurfacePadding.sm,
-                child: CatchStack(
-                  gap: CatchStackGap.g4,
-                  children: [
-                    CatchText(
-                      note.label,
-                      variant: CatchTextVariant.labelKicker,
-                      tone: switch (note.tone) {
-                        EventPageNoteTone.info => CatchTextTone.info,
-                        EventPageNoteTone.danger => CatchTextTone.danger,
-                        EventPageNoteTone.success => CatchTextTone.success,
-                        EventPageNoteTone.warning => CatchTextTone.warning,
-                        EventPageNoteTone.secondary => CatchTextTone.secondary,
-                      },
-                    ),
-                    CatchText(note.body, variant: CatchTextVariant.bodySmall),
-                  ],
-                ),
-              ),
-          ],
-        ),
+        for (final note in notes)
+          CatchIndexRow(
+            title: note.label,
+            body: note.body,
+            density: CatchIndexRowSize.regular,
+            onTap: null,
+          ),
       ],
     );
   }
@@ -331,72 +532,11 @@ class EventGoingSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchSurface(
-      child: CatchStack(
-        gap: CatchStackGap.g2,
-        children: [
-          CatchText(going.title, variant: CatchTextVariant.titleRow),
-          CatchText(
-            going.note,
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.secondary,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class EventOrganizerCard extends StatelessWidget {
-  const EventOrganizerCard({
-    super.key,
-    required this.organizer,
-    required this.onOpen,
-    required this.onMessage,
-  });
-
-  final EventPageOrganizer organizer;
-  final VoidCallback onOpen;
-  final VoidCallback? onMessage;
-
-  @override
-  Widget build(BuildContext context) {
-    final message = onMessage;
-    final card = CatchSurface(
-      padding: CatchSurfacePadding.none,
-      onPress: onOpen,
-      semanticLabel:
-          '${organizer.name}. ${context.l10n.eventPageOrganizerOpen}',
-      // The row pads its top and bottom; the card owes it the sides.
-      child: Padding(
-        padding: CatchInsets.contentHorizontal,
-        child: CatchIndexRow(
-          leading: CatchAvatar(
-            size: CatchAvatarSize.md.extent,
-            name: organizer.name,
-            imageUrl: organizer.logoUrl,
-            variant: CatchAvatarVariant.square,
-          ),
-          title: organizer.name,
-          subtitle: organizer.meta,
-          density: CatchIndexRowSize.regular,
-          chevron: true,
-          onTap: null,
-        ),
-      ),
-    );
-    if (message == null) return card;
     return CatchStack(
-      gap: CatchStackGap.g8,
+      gap: CatchStackGap.g4,
       children: [
-        card,
-        CatchButton(
-          label: context.l10n.eventsEventDetailBodyTooltipMessageHost,
-          variant: CatchButtonVariant.secondary,
-          leading: CatchIcon(CatchIcons.chat),
-          fullWidth: true,
-          onPressed: message,
-        ),
+        CatchText(going.title, variant: CatchTextVariant.sectionTitle),
+        CatchText(going.note, tone: CatchTextTone.secondary),
       ],
     );
   }
@@ -408,10 +548,12 @@ class EventPageReviewsSection extends StatelessWidget {
     required this.reviews,
     required this.onWrite,
     required this.onRespond,
+    this.showsWrite = true,
   });
 
   final EventPageReviews reviews;
   final VoidCallback? onWrite;
+  final bool showsWrite;
   final ValueChanged<Review>? onRespond;
 
   @override
@@ -422,7 +564,6 @@ class EventPageReviewsSection extends StatelessWidget {
       children: [
         CatchSection(
           title: context.l10n.eventPageReviewsTitle,
-          note: reviews.note,
           children: [
             for (final review in reviews.items)
               CatchIndexRow(
@@ -435,7 +576,18 @@ class EventPageReviewsSection extends StatelessWidget {
                 ),
                 body: review.body,
                 meta: review.meta,
-                value: review.rating,
+                trailing: CatchStack(
+                  direction: CatchStackDirection.row,
+                  gap: CatchStackGap.g4,
+                  align: CatchStackAlign.center,
+                  children: [
+                    CatchIcon(CatchIcons.rating, size: CatchIconSize.xs),
+                    CatchText(
+                      review.rating.replaceAll('★ ', ''),
+                      numeric: true,
+                    ),
+                  ],
+                ),
                 density: CatchIndexRowSize.roomy,
                 onTap: switch (review.review) {
                   final own? when respond != null => () => respond(own),
@@ -444,7 +596,7 @@ class EventPageReviewsSection extends StatelessWidget {
               ),
           ],
         ),
-        if (writeLabel != null)
+        if (writeLabel != null && showsWrite)
           CatchButton(
             key: ReviewKeys.writeReviewButton,
             label: writeLabel,
@@ -469,29 +621,28 @@ class EventMoreSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CatchSection.horizontal(
+    return CatchSection(
       title: more.title,
-      itemCount: more.events.length,
-      height: null,
-      itemWidth: const CatchRailItemWidth.fractional(
-        fraction: CatchLayout.recommendationRailItemWidthFraction,
-        min: CatchLayout.recommendationRailItemMinWidth,
-        max: CatchLayout.recommendationRailItemMaxWidth,
-      ),
-      itemBuilder: (context, index) {
-        final event = more.events[index];
-        return CatchEventCard(
-          variant: CatchEventCardVariant.compact,
-          title: event.title,
-          format: event.format,
-          formatLabel: event.formatLabel,
-          when: event.when,
-          price: event.price,
-          imageUrl: event.photoUrl,
-          onTap: () => onOpenEvent(event.event),
-          semanticLabel: '${event.title}, ${event.when}',
-        );
-      },
+      children: [
+        for (final item in more.events.take(3))
+          CatchIndexRow(
+            date: CatchIndexRowDate(
+              day: EventFormatters.shortMonth(item.event.localStartTime),
+              date: '${item.event.localStartTime.day}',
+              format: item.format,
+            ),
+            title: item.title,
+            titleMaxLines: 2,
+            subtitle:
+                '${EventFormatters.shortWeekday(item.event.localStartTime)}, '
+                '${EventFormatters.time(item.event.localStartTime)} · '
+                '${item.event.place}',
+            value: item.price,
+            density: CatchIndexRowSize.regular,
+            chevron: true,
+            onTap: () => onOpenEvent(item.event),
+          ),
+      ],
     );
   }
 }

@@ -7,6 +7,9 @@ import 'package:meta/meta.dart';
 /// How a guest gets a place, when booking alone is not enough.
 enum EventPageJoining { approval, invitation, membership }
 
+/// What the host does so nobody stands alone, as they switched it on.
+enum EventPageWelcome { introductions, sharedActivities }
+
 /// One event's public page, as the server builds it for the website and the
 /// apps alike (`eventPublicPage/{eventId}`,
 /// `contracts/firestore/event_public_pages.schema.json`). A draft's page
@@ -36,6 +39,7 @@ class EventPage {
     this.accessibility,
     this.cancellationPolicy = EventCancellationPolicyId.notApplicable,
     this.joining = const [],
+    this.welcome = const [],
     this.bookedCount = 0,
     this.spotsLeft,
     this.showsWhoIsGoing = true,
@@ -89,6 +93,10 @@ class EventPage {
           for (final label in labels)
             ?EventPageJoining.values.asNameMap()[label],
       ],
+      welcome: [
+        if (event['catchExperienceActivities'] case final List<Object?> items)
+          for (final item in items) ?EventPageWelcome.values.asNameMap()[item],
+      ],
       bookedCount: capacity['bookedCount'] as int? ?? 0,
       spotsLeft: capacity['spotsLeft'] as int?,
       showsWhoIsGoing: event['showGuestList'] != false,
@@ -128,6 +136,9 @@ class EventPage {
   /// The running order, in time order; empty when the host wrote none.
   final List<EventPageStep> plan;
   final String? included;
+
+  /// Empty when the host offers neither, and the page then says nothing.
+  final List<EventPageWelcome> welcome;
 
   /// The host's own words, after any age limit.
   final String? requirements;

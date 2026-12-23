@@ -1,5 +1,4 @@
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/domain/page_event.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -29,7 +28,10 @@ class EventDetailBody extends StatelessWidget {
     this.onWriteReview,
     this.onRespondToReview,
     this.onMessageHost,
-    this.messages,
+    this.showsPrice = true,
+    this.onAddToCalendar,
+    this.onManage,
+    this.checkInOpen = false,
     this.heroTag,
     this.enableMapNetworkTiles = true,
   });
@@ -52,8 +54,11 @@ class EventDetailBody extends StatelessWidget {
   /// Null unless the guest can write to the organiser's host.
   final VoidCallback? onMessageHost;
 
-  /// The event chat and message preferences, which own their reads.
-  final Widget? messages;
+  /// False when the booking bar carries the price.
+  final bool showsPrice;
+  final ValueChanged<BuildContext>? onAddToCalendar;
+  final VoidCallback? onManage;
+  final bool checkInOpen;
 
   /// Carries the card the guest opened into the page's photo.
   final Object? heroTag;
@@ -67,45 +72,79 @@ class EventDetailBody extends StatelessWidget {
       title: state.title,
       format: state.format,
       photoUrl: state.photoUrl,
-      when: state.when.note,
-      place: state.where.value,
+      kicker: state.kicker,
       framed: !compact,
     );
     final tag = heroTag;
     final hero = tag == null
         ? photo
         : CatchHeroViewport(tag: tag, child: photo);
+    final hasPhoto = CatchHeroImage.hasImage(state.photoUrl);
+    final status = state.status;
+    final booked = status?.kind == EventPageStatusKind.booked;
+    final over = status?.kind.isOver ?? false;
+    final description = state.description;
+    final more = state.more == null
+        ? null
+        : EventMoreSection(more: state.more!, onOpenEvent: onOpenEvent);
     final sections = <Widget>[
-      EventIntroSection(state: state, onOpenOrganizer: onOpenOrganizer),
-      if (!state.yourPlace.isEmpty || messages != null)
+      CatchStack(
+        gap: CatchStackGap.g20,
+        children: [
+          if (hasPhoto) EventHeading(kicker: state.kicker, title: state.title),
+          if (status != null)
+            EventStatusSection(
+              status: status,
+              onAddToCalendar: booked ? onAddToCalendar : null,
+              onInvite: booked && state.yourPlace.invite ? onInvite : null,
+              onCheckIn: checkInOpen ? onOpenCompanion : null,
+              onManage: status.kind == EventPageStatusKind.waitlisted
+                  ? onManage
+                  : null,
+              onWriteReview: status.kind == EventPageStatusKind.attended
+                  ? onWriteReview
+                  : null,
+              writeReviewLabel: state.reviews?.writeLabel,
+            ),
+          EventFactsSection(
+            state: state,
+            showsPrice: showsPrice,
+            onOpenOrganizer: onOpenOrganizer,
+            onOpenMap: onOpenMap,
+            onMessage: onMessageHost,
+          ),
+        ],
+      ),
+      if (!state.yourPlace.isEmpty)
         EventYourPlaceSection(
           state: state.yourPlace,
+          over: over,
+          checkInOpen: checkInOpen,
           onOpenCompanion: onOpenCompanion,
-          onInvite: onInvite,
-          messages: messages,
+          onManage: onManage,
         ),
-      if (state.plan case final plan?) EventPlanSection(plan: plan),
-      EventWhereSection(
-        place: state.place,
-        onOpenMap: onOpenMap,
-        enableNetworkTiles: enableMapNetworkTiles,
-      ),
-      if (state.goodToKnow.isNotEmpty)
+      if (over) ?more,
+      if (description != null) CatchText(description),
+      if (!over && state.welcome.isNotEmpty)
+        EventWelcomeSection(welcome: state.welcome, quiet: status != null),
+      if (state.plan case final plan? when !over) EventPlanSection(plan: plan),
+      if (!over && EventWhereSection.hasContent(state.place))
+        EventWhereSection(
+          place: state.place,
+          onOpenMap: onOpenMap,
+          enableNetworkTiles: enableMapNetworkTiles,
+        ),
+      if (!over && state.goodToKnow.isNotEmpty)
         EventGoodToKnowSection(notes: state.goodToKnow),
       if (state.going case final going?) EventGoingSection(going: going),
-      EventOrganizerCard(
-        organizer: state.organizer,
-        onOpen: onOpenOrganizer,
-        onMessage: onMessageHost,
-      ),
       if (state.reviews case final reviews?)
         EventPageReviewsSection(
           reviews: reviews,
-          onWrite: onWriteReview,
+          onWrite: over ? null : onWriteReview,
+          showsWrite: status?.kind != EventPageStatusKind.attended,
           onRespond: onRespondToReview,
         ),
-      if (state.more case final more?)
-        EventMoreSection(more: more, onOpenEvent: onOpenEvent),
+      if (!over) ?more,
     ];
     return _EventPageLane(hero: hero, compact: compact, children: sections);
   }
@@ -156,8 +195,7 @@ class EventDetailLoadingBody extends StatelessWidget {
       title: opening.title,
       format: catchFormatForActivity(opening.activityKind),
       photoUrl: opening.photoUrl,
-      when: EventFormatters.time(opening.localStartTime),
-      place: opening.locationName,
+      kicker: opening.activityKind.label,
       framed: !compact,
     );
     final tag = heroTag;
@@ -168,7 +206,8 @@ class EventDetailLoadingBody extends StatelessWidget {
       hero: hero,
       compact: compact,
       children: [
-        CatchText(opening.title, variant: CatchTextVariant.pageTitle),
+        if (CatchHeroImage.hasImage(opening.photoUrl))
+          CatchText(opening.title, variant: CatchTextVariant.pageTitle),
         sections,
       ],
     );

@@ -39,6 +39,7 @@ class EventPageState {
     required this.price,
     required this.description,
     required this.plan,
+    this.welcome = const [],
     required this.place,
     required this.goodToKnow,
     required this.going,
@@ -46,8 +47,11 @@ class EventPageState {
     required this.reviews,
     required this.more,
     this.yourPlace = const EventPageYourPlace(),
+    this.status,
   });
 
+  /// How the event stands for this guest; null when the page can just sell.
+  final EventPageStatus? status;
   final String eventId;
   final String title;
 
@@ -61,6 +65,9 @@ class EventPageState {
   final EventPageFact price;
   final String? description;
   final EventPagePlan? plan;
+
+  /// What the host does so nobody stands alone.
+  final List<EventPageWelcome> welcome;
   final EventPagePlace place;
   final List<EventPageNote> goodToKnow;
   final EventPageGoing? going;
@@ -68,6 +75,30 @@ class EventPageState {
   final EventPageReviews? reviews;
   final EventPageMore? more;
   final EventPageYourPlace yourPlace;
+}
+
+enum EventPageStatusKind {
+  booked,
+  offer,
+  waitlisted,
+  requested,
+  attended,
+  live,
+  ended,
+  cancelled;
+
+  /// Over, one way or the other: nothing left to get to or bring.
+  bool get isOver => this == attended || this == ended || this == cancelled;
+}
+
+/// The one line that says how the event stands for this guest.
+@immutable
+class EventPageStatus {
+  const EventPageStatus({required this.kind, required this.title, this.body});
+
+  final EventPageStatusKind kind;
+  final String title;
+  final String? body;
 }
 
 /// Who hosts it, under the title.
@@ -137,7 +168,8 @@ class EventPagePlace {
     this.routeDistance,
   });
 
-  final String name;
+  /// The street address, when the venue's name does not say it.
+  final String? name;
   final String? note;
   final LocationCoordinate? coordinate;
   final String mapLabel;
@@ -267,12 +299,21 @@ class EventPageMoreEvent {
 /// off unless the guest has it.
 @immutable
 class EventPageYourPlace {
-  const EventPageYourPlace({this.companion = false, this.invite = false});
+  const EventPageYourPlace({
+    this.companion = false,
+    this.invite = false,
+    this.chat = false,
+    this.manage = false,
+  });
 
   final bool companion;
   final bool invite;
+  final bool chat;
 
-  bool get isEmpty => !companion && !invite;
+  /// Messages, how answers are used, and cancelling, in one sheet.
+  final bool manage;
+
+  bool get isEmpty => !companion && !chat && !manage;
 }
 
 /// The page for one event, from its page record.
@@ -289,7 +330,9 @@ EventPageState eventPageStateFrom({
   String? currentUid,
   bool canWriteReview = false,
   EventPageYourPlace yourPlace = const EventPageYourPlace(),
+  EventPageStatus? status,
 }) {
+  final ended = !(page.localEndTime ?? page.localStartTime).isAfter(now);
   final start = page.localStartTime;
   final day = _day(start);
   final venue = page.place;
@@ -301,7 +344,14 @@ EventPageState eventPageStateFrom({
   return EventPageState(
     eventId: page.eventId,
     title: page.title,
-    kicker: l10n.eventPageKicker(activity: page.activityKind.label, day: day),
+    status: status,
+    kicker: [
+      page.activityKind.label,
+      if (event != null && event.eventFormat.isDistanceBased) ...[
+        '${EventFormatters.distanceKm(event.distanceKm, includeUnit: false)} km',
+        '${event.pace.label.toLowerCase()} pace',
+      ],
+    ].join(' · '),
     format: catchFormatForActivity(page.activityKind),
     photoUrl: page.photoUrl,
     host: EventPageHost(
@@ -334,8 +384,9 @@ EventPageState eventPageStateFrom({
     ),
     description: page.summary.isEmpty ? null : page.summary,
     plan: _planFor(page, l10n),
+    welcome: page.welcome,
     place: EventPagePlace(
-      name: hasAddress ? '${venue.name}, $address' : venue.name,
+      name: hasAddress ? address : null,
       note: venue.notes,
       coordinate: venue.coordinate,
       mapLabel: l10n.eventPageMapLabel(place: venue.name),
@@ -346,8 +397,13 @@ EventPageState eventPageStateFrom({
               distance: routeDistanceKmLabel(routePlan!.pathDistanceMeters),
             ),
     ),
-    goodToKnow: _goodToKnowFor(page, event, l10n),
-    going: _goingFor(page, l10n),
+    goodToKnow: _goodToKnowFor(
+      page,
+      ended ? null : event,
+      l10n,
+      booking: status != null,
+    ),
+    going: _goingFor(page, l10n, ended: ended),
     organizer: EventPageOrganizer(
       id: organizer.organizerId,
       name: organizer.name,
@@ -430,12 +486,14 @@ String _clock(DateTime time) {
 List<EventPageNote> _goodToKnowFor(
   EventPage page,
   Event? event,
-  AppLocalizations l10n,
-) {
+  AppLocalizations l10n, {
+  required bool booking,
+}) {
   final cancelled = page.cancelled || event?.isCancelled == true;
   final cancellation = page.cancellationPolicy;
   return [
-    if (cancelled)
+    if (false)
+      // ignore: dead_code
       EventPageNote(
         label: l10n.eventsEventDetailScreenStateLabelEventCancelled,
         body: switch (event?.cancellationReason?.trim()) {
@@ -484,33 +542,53 @@ List<EventPageNote> _goodToKnowFor(
         tone: EventPageNoteTone.secondary,
       ),
     if (event != null && !cancelled)
-      for (final row in eventDetailInformationRowsFrom(
-        event: event,
-        l10n: l10n,
-      ))
+      for (final row
+          in eventDetailInformationRowsFrom(event: event, l10n: l10n).where(
+            (row) => !_filler(row.title, page, event, l10n, booking: booking),
+          ))
         EventPageNote(
-          label: row.title,
+          label: row.title.startsWith('If it fills')
+              ? 'How the waitlist works'
+              : row.title,
           body: row.body,
           tone: EventPageNoteTone.secondary,
         ),
   ];
 }
 
-EventPageGoing? _goingFor(EventPage page, AppLocalizations l10n) {
+bool _filler(
+  String title,
+  EventPage page,
+  Event event,
+  AppLocalizations l10n, {
+  required bool booking,
+}) =>
+    title.contains(' km ') ||
+    ((booking || !page.isFull) &&
+        (title == l10n.eventsEventDetailDesignPrimitivesTitleIfItFillsA ||
+            title ==
+                l10n.eventsEventDetailInformationStateTitleIfItFillsSpotsReopen ||
+            title ==
+                l10n.eventsEventDetailInformationStateTitleHostManagedWaitlist));
+
+EventPageGoing? _goingFor(
+  EventPage page,
+  AppLocalizations l10n, {
+  required bool ended,
+}) {
   final left = page.spotsLeft;
   // The host can hide who else is going, and nobody booked is nothing to
   // show: the dock still counts the places.
-  if (!page.showsWhoIsGoing ||
+  if (ended ||
+      !page.showsWhoIsGoing ||
       page.cancelled ||
       page.bookedCount <= 0 ||
       left == null) {
     return null;
   }
   return EventPageGoing(
-    title: page.isFull
-        ? l10n.eventPageGoingFull(going: page.bookedCount)
-        : l10n.eventPageGoingTitle(going: page.bookedCount, left: left),
-    note: l10n.eventPageGoingNote,
+    title: '${page.bookedCount} going',
+    note: 'After the event, stay in touch with anyone who went.',
   );
 }
 
@@ -619,7 +697,7 @@ EventPageMore? _moreFor(EventPage page, AppLocalizations l10n, DateTime now) {
   final coming = page.moreEvents.where((event) => event.isComingUpAt(now));
   if (coming.isEmpty) return null;
   return EventPageMore(
-    title: l10n.eventPageMoreTitle(organizer: page.organizer.name),
+    title: 'More from this organizer',
     events: [
       for (final event in coming)
         EventPageMoreEvent(
