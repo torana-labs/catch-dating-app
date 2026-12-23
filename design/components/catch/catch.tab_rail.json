@@ -130,6 +130,14 @@
         "dartType": "String?",
         "tsType": "string",
         "notes": "CatchPageTabBar.segmented only: the group label."
+      },
+      {
+        "name": "position",
+        "type": "object",
+        "required": false,
+        "dartType": "ValueListenable<double>?",
+        "tsType": null,
+        "notes": "CatchPageTabBar.segmented with fill only: where the pill is between the items, for a body the finger moves. CatchViewScreen passes it on compact windows; selected stays the committed value."
       }
     ],
     "states": [

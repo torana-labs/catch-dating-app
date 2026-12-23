@@ -2,7 +2,7 @@
   "id": "catch.screen.views",
   "symbol": "CatchViewScreen",
   "file": "packages/catch_ui/lib/src/patterns/catch_view_screen.dart",
-  "summary": "A root screen with two to five switched views (People with Messages and Forms, an event's tabs): one CatchScreen, one header whose actions follow the view, a pinned segmented switcher and every view's body kept alive with its own scroll position. A switch changes the view, never the page.",
+  "summary": "A root screen with two to five switched views (People with Messages and Forms, an event's tabs): one CatchScreen, one header whose actions follow the view, a pinned segmented switcher and every view's body kept alive with its own scroll position. On a compact window a sideways drag moves between neighboring views and the switcher's pill follows it; wider windows switch at once. A switch changes the view, never the page.",
   "states": [
     "first-view",
     "other-view",
