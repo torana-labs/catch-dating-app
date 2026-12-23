@@ -73,11 +73,11 @@ test("a transfer names a rail of the organizer's country and is checked " +
   assert.throws(() => validateReference("IN", "localTransfer", "upi",
     {kind: "paymentRecord", value: "412345678901"}),
   refusal("invalid-argument"));
-  for (const value of ["   ", "", "4".repeat(181)]) {
+  for (const value of ["   ", "", "4".repeat(241)]) {
     assert.throws(() => check("IN", "upi", value),
       refusal("invalid-argument"));
   }
-  assert.equal(check("IN", "upi", "4".repeat(180)).looksRight, false);
+  assert.equal(check("IN", "upi", "4".repeat(240)).looksRight, false);
 });
 
 test("a transfer in a country without catalog rails names none", () => {

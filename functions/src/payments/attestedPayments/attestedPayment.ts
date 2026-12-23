@@ -24,7 +24,8 @@ export type PaymentReference = AttestedPayment["reference"];
 export type AttestedDecision = Exclude<AttestedPayment["status"], "pending">;
 
 const noteMaxLength = 500;
-const referenceMaxLength = 180;
+/** The offer's own evidence limit, so any reference an offer keeps saves. */
+const referenceMaxLength = 240;
 
 function refuse(message: string): never {
   throw new HttpsError("invalid-argument", message);

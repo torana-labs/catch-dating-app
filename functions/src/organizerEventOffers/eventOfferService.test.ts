@@ -1101,16 +1101,18 @@ test("a transfer for an organizer with no known country names no rail",
     assert.equal(payment.rail, null);
   });
 
-test("a transfer the record refuses fails the whole action", async () => {
+test("any reference the offer keeps saves on the record in full", async () => {
   const {store, offer} = await offeredOn(transferTerms);
-  const audits = store.state.audit.length;
-  // An India organizer's reference longer than the record keeps.
-  await assert.rejects(recordEvidence(store, offer, "4".repeat(181)),
-    (error) => (error as {code?: string}).code === "invalid-argument");
-  assert.equal(store.state.offers.get(offer.offerId)!.manualPayment.status,
-    "none");
-  assert.equal(store.state.attested.size, 0);
-  assert.equal(store.state.audit.length, audits);
+  // Free text past the old 180-character limit, up to the offer's 240.
+  const reference = ("Paid cash to the door volunteer and will send a " +
+    "screenshot of the transfer later. ").repeat(3).slice(0, 239) + ".";
+  assert.equal(reference.length, 240);
+  await recordEvidence(store, offer, reference);
+  assert.equal(store.state.offers.get(offer.offerId)!.manualPayment
+    .evidenceReference, reference);
+  const payment = store.state.attested.get(
+    attestedPaymentId(offer.offerId, offer.generation))!;
+  assert.equal(payment.reference.value, reference);
 });
 
 test("the host's review marks the record received or rejected",
