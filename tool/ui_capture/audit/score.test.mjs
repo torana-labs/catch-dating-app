@@ -227,7 +227,8 @@ test("each repeated fact is one problem on its screen", () => {
   for (const [t, y] of [["Sunday Walk", 130], ["Sunday Walk", 160], ["Sun 7 Jun", 190], ["7 June", 220]]) {
     m.texts.push({o: 1, r: [20, y, 300, 20], s: 15, w: 400, f: "", c: "", t});
   }
-  const {findings} = scoreMeasurement(m, rules);
+  assert.equal(scoreMeasurement(m, rules).findings.repeat.length, 0, "Host tables and boards repeat values on purpose");
+  const {findings} = scoreMeasurement(m, rules, {app: "consumer"});
   assert.deepEqual(screenIssues(findings, 390, rules).map(i => [i.check, i.points, i.text, i.rects.length]), [
     ["repeat", 3, "“Sunday Walk” is shown 2 times; a name or place is shown once.", 2],
     ["repeat", 3, "“7 Jun” is shown 2 times; a date is shown once.", 2],

@@ -47,6 +47,10 @@ test("a bar title that is not painted yet does not count", () => {
   assert.deepEqual(repeats(["CatchTopBar", {hid: "Thursday Evening Run"}], heading("Thursday Evening Run"), facts), []);
 });
 
+test("a time with its zone is not a name", () => {
+  assert.deepEqual(repeats(["CatchText", "6:30 AM IST"], ["CatchText", "6:30 AM IST"]), []);
+});
+
 test("one date in two formats, and a place beside its own row, are repeats", () => {
   assert.deepEqual(
     repeats(["CatchText", "Thursday, June 13"], ["CatchText", "Social run · Carter Road Amphitheatre"], heading("Thursday Evening Run"), facts),

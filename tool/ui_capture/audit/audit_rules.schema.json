@@ -158,9 +158,10 @@
     "repeat": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["copyFiles", "records", "lists", "layers", "skipPieces", "minLetters", "maxWords"],
+      "required": ["apps", "copyFiles", "records", "lists", "layers", "skipPieces", "minLetters", "maxWords"],
       "properties": {
         "comment": {"type": "string"},
+        "apps": {"$ref": "#/$defs/names"},
         "copyFiles": {"$ref": "#/$defs/names"},
         "records": {"$ref": "#/$defs/names"},
         "lists": {"$ref": "#/$defs/names"},

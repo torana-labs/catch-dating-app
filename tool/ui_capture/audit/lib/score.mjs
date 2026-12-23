@@ -332,8 +332,8 @@ export function scoreMeasurement(measurement, rules, {app = "host", copy = new S
   }
   stats.metricTiles = d.pieces.filter(p => p.n === rules.textMix.metricTile && p.r && p.r[3] > 0).length;
 
-  // Rule 2: a name, date or place once.
-  out.repeat.push(...repeatedFacts(d, rules, copy).map(x => f("repeat", x)));
+  // Rule 2: a name, date or place once, in the apps the rule names.
+  if (rules.repeat.apps.includes(app)) out.repeat.push(...repeatedFacts(d, rules, copy).map(x => f("repeat", x)));
 
   // Text mix on the first screen.
   const tm = rules.textMix;

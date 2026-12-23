@@ -22,7 +22,7 @@ const DAY_ONLY = /^\d{1,2}$/u;
 const WEEKDAY = "(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*";
 const TIME = "\\d{1,2}(?:[:.]\\d{2})?\\s*(?:am|pm)|\\d{1,2}:\\d{2}";
 // What is left of a run once dates, times and their joining words are gone.
-const WHEN = new RegExp(`\\b${DAY}\\s+${MONTH}\\b|\\b${MONTH}\\s+${DAY}\\b|\\b${WEEKDAY}\\b|${TIME}|\\b${MONTH}\\b|\\b(?:to|at|from|until|today|tomorrow|tonight)\\b|\\b20\\d{2}\\b`, "giu");
+const WHEN = new RegExp(`\\b${DAY}\\s+${MONTH}\\b|\\b${MONTH}\\s+${DAY}\\b|\\b${WEEKDAY}\\b|${TIME}|\\b${MONTH}\\b|\\b(?:to|at|from|until|today|tomorrow|tonight|ist)\\b|\\b20\\d{2}\\b`, "giu");
 // Dates, times and numbers: the parts of the app's own wording that vary.
 const VALUE = new RegExp(`\\b${DAY}\\s+${MONTH}\\b|\\b${MONTH}\\s+${DAY}\\b|\\b${WEEKDAY}\\b|${TIME}|\\b${MONTH}\\b|[₹$€£]?\\d[\\d.,:]*`, "giu");
 

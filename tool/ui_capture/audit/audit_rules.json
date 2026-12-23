@@ -55,7 +55,8 @@
   "badgeSentence": {"piece": "CatchBadge", "minWords": 4},
   "listInTile": {"row": "CatchIndexRow", "tile": "CatchSurface", "stopAt": ["CatchSheet", "CatchMenu"], "exemptWith": ["CatchToggleInput"], "minRows": 2},
   "repeat": {
-    "comment": "A name, date or place is shown once per screen (docs/ui_rules.md R2). Text found in copyFiles is the app's own wording, not a fact. A record is a row or card that may hold another event, with its own name and date; the rows of one list count once; a layer covers the page and is read on its own.",
+    "comment": "On a guest app screen a name, date or place is shown once (docs/ui_rules.md R2). Host is a tool: its tables and boards repeat values on purpose. Text found in copyFiles is the app's own wording, not a fact. A record is a row or card that may hold another event, with its own name and date; the rows of one list count once; a layer covers the page and is read on its own.",
+    "apps": ["consumer"],
     "copyFiles": ["packages/l10n/lib/app_en.arb"],
     "records": ["CatchIndexRow", "CatchEventCard", "CatchSurface"],
     "lists": ["CatchListSection", "CatchSectionBody"],
