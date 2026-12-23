@@ -189,6 +189,9 @@ findings on row second lines; the row kinds by eye.
   and fades into its own ground above the buttons. One action is full width.
   With two, the secondary is text on the page's start edge and the primary
   sits at the end edge at its label's width.
+- **One bar at the bottom.** On a phone, a Host page with back or close and its
+  own dock hides the tab bar until you leave it. A tab's first screen keeps the
+  tab bar, and the rail and sidebar never hide.
 - One primary button per block, and none in a row.
 - **Chips.** 38 tall pill, `label-action`, no shadow. Chips filter or pick
   several.
