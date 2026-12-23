@@ -210,11 +210,16 @@ findings on row second lines; the row kinds by eye.
 - **One job, one control.** A segmented control switches between views of one
   list. Chips filter or multi-pick. Choice cards pick one option that needs a
   sentence of explanation. A switch turns one thing on.
+- **Peer views.** On a phone, a screen's peer views swipe sideways as well as
+  switch by tap. Wide windows switch at once with no swipe. A drag from the
+  leading edge of a pushed page always goes back.
 - Painted size and tap area are different things: a 36 chip still has a 44
   tap area.
 
 Check: audit `btnH`, `chipH`, `corner`, `primary2`, `primaryScreen`; the
-hand-built control lints; where search and Filter go, by eye.
+hand-built control lints; peer views by
+`packages/catch_ui/test/catch_view_screen_test.dart`; where search and Filter
+go, by eye.
 
 ## R8. Badges
 
