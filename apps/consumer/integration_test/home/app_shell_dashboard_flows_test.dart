@@ -46,6 +46,8 @@ void main() {
     await pumpAppShellFrames(tester);
 
     expect(find.text('Carter Road Amphitheatre'), findsWidgets);
+    expect(find.text('You’re in.'), findsOneWidget);
+    await openManageBooking(tester);
     expect(find.text('Cancel booking'), findsOneWidget);
   });
 

@@ -193,8 +193,9 @@ Future<void> tapOrganizerCard(WidgetTester tester, Organizer organizer) async {
   throw TestFailure('No visible card, row or directory entry opens the club.');
 }
 
-/// Opens an event the way a person does: taps its card in the open club's
-/// schedule. Fails when the card is missing or does not navigate.
+/// Opens an event the way a person does: taps it on the open club's page,
+/// where the next one is the spotlight and later ones are rows. Fails when it
+/// is missing or does not navigate.
 Future<void> tapScheduleEvent(WidgetTester tester, Event event) async {
   final card = find.byKey(ValueKey<String>('club-schedule-event-${event.id}'));
   // The schedule is a lazy list below the club summary, so scroll to it.
@@ -217,6 +218,16 @@ Future<void> tapScheduleEvent(WidgetTester tester, Event event) async {
     findsNothing,
     reason: 'Tapping the schedule card must open the event.',
   );
+}
+
+/// Opens the sheet that holds a guest's own booking: cancelling, leaving the
+/// waitlist, messages and privacy.
+Future<void> openManageBooking(WidgetTester tester) async {
+  await pumpUntilFound(tester, find.text('Manage booking'));
+  await tester.ensureVisible(find.text('Manage booking'));
+  await pumpAppShellFrames(tester);
+  await tester.tap(find.text('Manage booking'));
+  await pumpRoute(tester);
 }
 
 /// Setup only: pushes the club route without the screen that links to it.

@@ -164,6 +164,7 @@ class OrganizerDetailSection extends StatelessWidget {
           follows: state.followState?.isMember ?? false,
         ),
         final next => OrganizerNextUpSection(
+          key: ValueKey<String>('club-schedule-event-${next.eventId}'),
           event: next,
           now: body.now ?? DateTime.now(),
           onOpen: selectEvent == null ? null : () => selectEvent(next),
