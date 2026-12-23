@@ -9,6 +9,7 @@ import {
   type TransactionalEmail,
 } from "../email/emailProvider";
 import {ResendEmailProvider} from "../email/resendEmailProvider";
+import {formatMinorAmount, HOME_CURRENCY} from "../locations/marketConfig";
 import {BRAND, brandWebUrl} from "../shared/generated/brand";
 import {resolveConversationPushTokens} from
   "../shared/conversationPushTargets";
@@ -161,11 +162,9 @@ export function billPeriodText(bill: Bill): string {
     timeZone: "UTC"}).format(Date.UTC(year, month - 1, 15));
 }
 
-function rupees(minor: number): string {
-  const whole = minor % 100 === 0;
-  return `₹${(minor / 100).toLocaleString("en-IN", {
-    minimumFractionDigits: whole ? 0 : 2,
-    maximumFractionDigits: whole ? 0 : 2})}`;
+/** A bill amount. Bills are in the home currency and carry none. */
+function money(minor: number): string {
+  return formatMinorAmount(minor, HOME_CURRENCY);
 }
 
 /**
@@ -190,10 +189,10 @@ export function refundCreditLines(bill: Bill): string[] {
   if (!credit) return [];
   return [
     ...(credit.appliedMinor > 0 ? ["Less a refund credit of " +
-      `${rupees(credit.appliedMinor)} for refunds made after earlier bills ` +
+      `${money(credit.appliedMinor)} for refunds made after earlier bills ` +
       "were sent"] : []),
     ...(credit.carriedForwardMinor > 0 ? ["A further refund credit of " +
-      `${rupees(credit.carriedForwardMinor)} goes to your next bill`] : []),
+      `${money(credit.carriedForwardMinor)} goes to your next bill`] : []),
   ];
 }
 
@@ -212,10 +211,11 @@ export function billNoticeEmail(input: {bill: Bill; notice: Notice;
   const subject = notice.kind === "issued" ?
     `Your ${BRAND.name} bill ${number} for ${period}` :
     `Reminder: ${BRAND.name} bill ${number}${due ? ` is due ${due}` : ""}`;
-  const netSales = bill.sales.grossMinor - bill.sales.refundedMinor;
+  const netSales = Math.max(0,
+    bill.sales.grossMinor - bill.sales.refundedMinor);
   const plan = bill.plan?.kind === "toolsOnly" ?
     "Tools-only plan for this billing cycle" :
-    `Commission on ${rupees(netSales)} of ticket sales after refunds` +
+    `Commission on ${money(netSales)} of ticket sales after refunds` +
       (bill.commission.capped ? ", capped" : "");
   const lines = [
     `Hello ${bill.organizerName || "there"},`,
@@ -225,10 +225,10 @@ export function billNoticeEmail(input: {bill: Bill; notice: Notice;
       `This is a reminder that your ${BRAND.name} bill ${number} for ` +
         `${period} is still open.`,
     "",
-    `Amount: ${rupees(bill.totalMinor)}`,
+    `Amount: ${money(bill.totalMinor)}`,
     plan,
     ...refundCreditLines(bill),
-    bill.gst.registered ? `Includes GST of ${rupees(bill.gst.amountMinor)}` :
+    bill.gst.registered ? `Includes GST of ${money(bill.gst.amountMinor)}` :
       `No GST is charged: ${BRAND.name} is not GST registered.`,
     ...(due ? [`Due: ${due}`] : []),
     "",

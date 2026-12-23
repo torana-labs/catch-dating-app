@@ -1,4 +1,5 @@
 import {brand} from "@catch/brand";
+import {currencyExponent, currencySymbol, formatCompactHomeAmount, formatHomeAmount, homeCurrency} from "../../../shared/config/money";
 import type {Growth, NominatorRow} from "../api/growthRepository";
 
 export type GrowthChannel = Growth["channels"][number]["channel"];
@@ -47,17 +48,17 @@ const india = "Asia/Kolkata";
 const monthLong = new Intl.DateTimeFormat("en-IN", {month: "long", timeZone: india});
 const monthShort = new Intl.DateTimeFormat("en-IN", {month: "short", timeZone: india});
 
-/** Paise as whole rupees, Indian grouping: ₹19,500. */
-export function rupees(minor: number): string {
-  return `₹${Math.round(minor / 100).toLocaleString("en-IN")}`;
+/** The platform's own money, whole, in the home currency: ₹19,500. */
+export function homeAmount(minor: number): string {
+  return formatHomeAmount(minor, {whole: true});
 }
 
-/** Large sums in lakh or thousand: ₹3.9L, ₹38k, ₹900. */
-export function compactRupees(minor: number): string {
-  const value = minor / 100;
-  if (value >= 100_000) return `₹${(value / 100_000).toLocaleString("en-IN", {maximumFractionDigits: 1})}L`;
-  if (value >= 1_000) return `₹${Math.round(value / 1_000).toLocaleString("en-IN")}k`;
-  return `₹${Math.round(value).toLocaleString("en-IN")}`;
+/** Large sums in the home market's short words, or in thousands: ₹3.9L, ₹38k, ₹900. */
+export function compactHomeAmount(minor: number): string {
+  const value = minor / 10 ** currencyExponent(homeCurrency);
+  if (value >= 100_000) return formatCompactHomeAmount(minor);
+  if (value >= 1_000) return `${currencySymbol(homeCurrency)}${Math.round(value / 1_000)}k`;
+  return homeAmount(minor);
 }
 
 function monthDate(month: string): number {

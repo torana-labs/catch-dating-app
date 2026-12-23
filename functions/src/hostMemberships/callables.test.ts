@@ -365,6 +365,12 @@ test("event rules validate plans and anchor early access", async () => {
   await assert.rejects(save({expectedRevision: null, memberPriceOverrides:
     [{planId: "hmp_ZZZZZZZZZZZZZZZZZZZZ", priceInPaise: 0}]}),
   /this organizer's plans/);
+  const tooSmall = {expectedRevision: null,
+    memberPriceOverrides: [{planId, priceInPaise: 50}]};
+  await assert.rejects(save(tooSmall), /free or at least ₹1\./u);
+  // The smallest price reads in the event's own currency.
+  db.updateDoc("events/event-1", {currency: "NPR"});
+  await assert.rejects(save(tooSmall), /free or at least Rs 1\./u);
   db.updateDoc(`hostMembershipPlans/${planId}`, {benefits: [
     {type: "eventDiscount", percentOff: 100}, {type: "earlyAccess"}]});
   const first = await save({expectedRevision: null, earlyAccessHours: 48,

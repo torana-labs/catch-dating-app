@@ -1,5 +1,6 @@
 import {canonicalMarketRecords, marketCatalogCurrencies,
-  marketCatalogDefaultCurrencyCode} from "../shared/generated/marketCatalog";
+  marketCatalogCurrencyLocales, marketCatalogDefaultCurrencyCode} from
+  "../shared/generated/marketCatalog";
 
 export type LaunchMarketStatus = "launched" | "planned" | "paused" |
   "retired";
@@ -132,9 +133,10 @@ function slugifyLocationKey(value: string): string {
 /**
  * An amount in a currency's minor units as a guest reads it: the market
  * catalog's symbol and decimal places, with no decimals for a whole amount
- * ("₹1,500", "$12.50", "¥900"). A currency the catalog does not list (no
- * payment may use one) shows its code after the amount, as if it had two
- * decimal places.
+ * ("₹1,500", "$12.50", "¥900"). Digits group the way the currency's own
+ * country writes them ("₹1,50,000"), as in the apps and on the website. A
+ * currency the catalog does not list (no payment may use one) shows its code
+ * after the amount, as if it had two decimal places.
  * @param {number} minor Amount in minor units.
  * @param {string} currency ISO 4217 code.
  * @return {string} The amount.
@@ -148,7 +150,8 @@ export function formatMinorAmount(minor: number, currency: string): string {
   const scale = 10 ** exponent;
   const whole = minor % scale === 0;
   const digits = whole ? 0 : exponent;
-  const number = (minor / scale).toLocaleString("en-US", {
+  const locale = marketCatalogCurrencyLocales[currency] ?? "en-US";
+  const number = (minor / scale).toLocaleString(locale, {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   });

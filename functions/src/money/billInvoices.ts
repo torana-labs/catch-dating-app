@@ -1,4 +1,4 @@
-import {HOME_CURRENCY} from "../locations/marketConfig";
+import {formatMinorAmount, HOME_CURRENCY} from "../locations/marketConfig";
 import type Razorpay from "razorpay";
 import type {OrganizerBillDocument} from
   "../shared/generated/firestoreAdminTypes";
@@ -51,7 +51,8 @@ export function razorpayBillInvoices(razorpay: Razorpay, projectId: string):
   return {
     async create(bill) {
       if (!bill.invoiceNumber || bill.totalMinor < 100) {
-        throw new Error("Only a sent bill of at least ₹1 gets an invoice.");
+        throw new Error("Only a sent bill of at least " +
+          `${formatMinorAmount(100, HOME_CURRENCY)} gets an invoice.`);
       }
       const invoice = await razorpay.invoices.create({
         type: "invoice",

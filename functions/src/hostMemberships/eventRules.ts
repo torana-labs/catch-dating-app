@@ -16,6 +16,7 @@ import {validateManageEventMembershipRulesCallablePayload} from
   "../shared/generated/validators/manageEventMembershipRulesInput";
 import {validateManageEventMembershipRulesCallableResponse} from
   "../shared/generated/validators/manageEventMembershipRulesOutput";
+import {currencyFor, formatMinorAmount} from "../locations/marketConfig";
 import {requireAuth} from "../shared/auth";
 import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
@@ -55,8 +56,8 @@ export function earlyAccessWindow(params: {
 
 export function validateRulesAgainstPlans(save: Pick<Save,
   "memberPriceOverrides" | "membersOnly" | "earlyAccessHours">,
-plans: Array<{planId: string; status: string; benefits: PlanBenefit[]}>):
-  void {
+plans: Array<{planId: string; status: string; benefits: PlanBenefit[]}>,
+currency: string): void {
   const usable = plans.filter((plan) => plan.status !== "archived");
   const ids = save.memberPriceOverrides.map((entry) => entry.planId);
   if (new Set(ids).size !== ids.length) {
@@ -68,7 +69,8 @@ plans: Array<{planId: string; status: string; benefits: PlanBenefit[]}>):
   for (const entry of save.memberPriceOverrides) {
     if ("priceInPaise" in entry && entry.priceInPaise > 0 &&
         entry.priceInPaise < 100) {
-      invalid("A member price must be free or at least ₹1.");
+      invalid("A member price must be free or at least " +
+        `${formatMinorAmount(100, currency)}.`);
     }
   }
   if (save.membersOnly &&
@@ -123,7 +125,9 @@ export async function manageEventMembershipRulesHandler(
         throw new HttpsError("aborted",
           "These rules changed. Reload them before saving.");
       }
-      validateRulesAgainstPlans(data, plans);
+      validateRulesAgainstPlans(data, plans, currencyFor({
+        currency: event.currency,
+        marketId: event.eventMarketId ?? event.discoveryMarketId}));
       rules = {schemaVersion: 1, organizerId, eventId: data.eventId,
         memberPriceOverrides: data.memberPriceOverrides,
         earlyAccess: earlyAccessWindow({hours: data.earlyAccessHours,
