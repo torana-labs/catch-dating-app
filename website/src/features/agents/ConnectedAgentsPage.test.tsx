@@ -173,6 +173,7 @@ it("offers no owner-only access to a member who isn't the owner, and can't save 
 it("says when staff blocked an agent's app", async () => {
   await openSignedIn([{...harbor, agents: [agent("synthetic-connection-0001", "Example Agent", {blocked: true})]}]);
   expect(screen.getByText(copy.blocked)).toBeTruthy();
+  expect(screen.queryByRole("button", {name: "Change what Example Agent can do"})).toBeNull();
   expect(screen.queryByText(/See events/u)).toBeNull();
 });
 

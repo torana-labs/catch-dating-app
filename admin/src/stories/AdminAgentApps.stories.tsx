@@ -28,6 +28,7 @@ const controller = (query: object) => ({
 
 export const AgentAppsStory: Story = {
   name: "Organizers' agents",
+  parameters: {catchComponent: {id: "workspace_agent_apps", states: ["used-and-blocked", "empty", "load-error"]}},
   render: () => <AgentAppsWorkspace controller={controller({data: {apps, truncated: false}})} />,
 };
 export const AgentAppsEmptyStory: Story = {

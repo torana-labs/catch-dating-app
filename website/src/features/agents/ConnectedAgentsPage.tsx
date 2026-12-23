@@ -1,5 +1,6 @@
 import {
   CatchButton,
+  CatchCheckboxInput,
   CatchDialog,
   CatchEmptyState,
   CatchFlowLayout,
@@ -18,7 +19,6 @@ import {publicSiteCopy} from "../../content/site";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../shared/site";
 import {SignInButton} from "../account/SignInSheet";
 import {activityLabel, agentName, connectedByLabel, dayLabel, momentLabel, organizerName, usedTodayLabel, type ConnectedOrganizer} from "./agentsModel";
-import {ScopeChoices} from "./ScopeChoices";
 import type {AgentAccessController} from "./useAgentAccessController";
 import type {AgentActivityController} from "./useAgentActivityController";
 import type {AgentApprovalsController} from "./useAgentApprovalsController";
@@ -107,7 +107,8 @@ function ChangeAccess({agent, scopes, ticked, tick, save, saving, failed, close}
       title={fill(words.title, {agent: agentName(agent?.agentName ?? "")})}
     >
       <CatchStack gap={16}>
-        {agent ? <ScopeChoices disabled={saving} scopes={scopes} tick={tick} ticked={ticked} /> : null}
+        {agent ? scopes.map((scope) => <CatchCheckboxInput description={scope.description} key={scope.id} label={scope.title}
+          semanticLabel={scope.title} onChanged={saving ? null : (value) => tick(scope.id, value)} value={ticked.includes(scope.id)} />) : null}
         {failed ? <CatchText as="p" role="alert" tone="danger" variant="body-small">{words.failed}</CatchText> : null}
       </CatchStack>
     </CatchDialog>
@@ -130,7 +131,7 @@ function AgentList({organizer, access, askDisconnect, activity}: ConnectedAgents
             <CatchButton label={open ? copy.activity.hide : copy.activity.show} onPressed={() => activity.toggle(agent.connectionId)}
               semanticsLabel={fill(open ? copy.activity.hideFor : copy.activity.showFor, {agent: name})} size="sm" variant="secondary" />
             {/* It acts as whoever connected it, so only they may change it. */}
-            {agent.mine && access.scopes.length ? <CatchButton label={copy.change.action} onPressed={() => access.open(agent)}
+            {agent.mine && !agent.blocked && access.scopes.length ? <CatchButton label={copy.change.action} onPressed={() => access.open(agent)}
               semanticsLabel={fill(copy.change.actionFor, {agent: name})} size="sm" variant="secondary" /> : null}
             <CatchButton label={copy.disconnect} onPressed={() => askDisconnect(agent)}
               semanticsLabel={fill(copy.disconnectAgent, {agent: name})} size="sm" variant="secondary" />

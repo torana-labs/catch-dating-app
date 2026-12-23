@@ -74,10 +74,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const connectStates = ["signed-out", "phone-needed", "loading", "one-organizer", "several-organizers", "not-the-owner", "no-organizers", "expired",
+const connectStates = ["signed-out", "phone-needed", "loading", "one-organizer", "several-organizers", "no-organizers", "expired",
   "failed", "answered", "unsafe"];
 const agentsStates = ["signed-out", "loading", "agents", "several-organizers", "approval", "approval-changed", "approval-sent",
-  "activity", "change-access", "blocked", "confirm", "disconnected", "empty", "no-organizers", "failed"];
+  "activity", "confirm", "disconnected", "empty", "no-organizers", "failed"];
 
 /** One organizer: chosen silently. The scope with phone numbers starts unticked. */
 export const Connect: Story = {

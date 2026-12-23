@@ -1,5 +1,6 @@
 import {
   CatchButton,
+  CatchCheckboxInput,
   CatchChoiceInput,
   CatchField,
   CatchFlowLayout,
@@ -17,7 +18,6 @@ import {agentConnectCopy as copy} from "../../content/agents";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../shared/site";
 import {SignInButton} from "../account/SignInSheet";
 import {agentName, organizerName, requestLead, requestTitle, type AgentConnection} from "./agentsModel";
-import {ScopeChoices} from "./ScopeChoices";
 import {useAgentConnectController, type AgentConnectController} from "./useAgentConnectController";
 import {newOrganizerCities} from "./useNewOrganizerController";
 
@@ -166,7 +166,11 @@ function RequestSections(props: AgentConnectController & {connection: AgentConne
       </CatchSection> : null}
       <CatchSection dividers="none" title={copy.scopes}>
         {scopes.length ? <CatchGroundCard>
-          <ScopeChoices disabled={deciding !== null} scopes={scopes} tick={props.tick} ticked={props.ticked} />
+          <CatchStack gap={16}>
+            {scopes.map((scope) => <CatchCheckboxInput description={scope.description} key={scope.id}
+              label={scope.title} semanticLabel={scope.title} onChanged={deciding ? null : (value) => props.tick(scope.id, value)}
+              value={props.ticked.includes(scope.id)} />)}
+          </CatchStack>
         </CatchGroundCard> : null}
         {scopes.length < connection.scopes.length ? <CatchText as="p" tone="secondary" variant="body-small">
           {scopes.length ? copy.ownerOnly : `${copy.ownerOnly} ${copy.nothingToAllow}`}

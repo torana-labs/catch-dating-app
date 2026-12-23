@@ -1,5 +1,5 @@
 import {
-  CatchButton, CatchDialog, CatchEmptyState, CatchField, CatchIndexRow, CatchSection, CatchText,
+  CatchButton, CatchDialog, CatchEmptyState, CatchField, CatchIndexRow, CatchSection, CatchStack, CatchText,
 } from "@catch/web-ui";
 import {useState} from "react";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
@@ -42,26 +42,30 @@ export function AgentAppsWorkspace({controller}: {controller: AgentAppsControlle
   };
   return (
     <>
-      <CatchSection title="Organizers' agents"
-        note="Apps that organizers connected to their own accounts. Blocking one stops it for every organizer. You can't see what an agent did here.">
-        {apps.isPending ? <CatchText as="p" variant="body-small" tone="secondary">Loading apps…</CatchText> : null}
-        {apps.isError ? (
-          <CatchEmptyState title="Apps couldn't be loaded" message="Check your connection and try again."
-            actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void apps.refetch()} />} />
-        ) : null}
-        {apps.data?.apps.length === 0 ? (
-          <CatchText as="p" variant="body-small" tone="secondary">No organizer has connected an agent.</CatchText>
-        ) : null}
-        {apps.data?.apps.map((app) => (
-          <CatchIndexRow key={app.appKey} density="regular" title={nameOf(app)} subtitle={addressOf(app)} wrap
-            status={app.block ? `Blocked ${shortDateLabel(app.block.blockedAt)}` : undefined} statusTone={app.block ? "danger" : undefined}
-            body={app.block?.reason} meta={usageOf(app)}
-            footer={<CatchButton label={app.block ? "Unblock" : "Block"} semanticsLabel={`${app.block ? "Unblock" : "Block"} ${nameOf(app)}`}
-              size="sm" variant="secondary" onPressed={isSaving ? null : () => ask(app)} />} />
-        ))}
-        {apps.data?.truncated ? <CatchText as="p" variant="body-small" tone="secondary">
-          More agents are connected than this list counts, so the numbers are too low.
-        </CatchText> : null}
+      <CatchSection title="Organizers' agents">
+        <CatchStack gap={12}>
+          <CatchText as="p" variant="body-small" tone="secondary">
+            Apps organizers connected to their own accounts. Blocking one stops it for every organizer. This list shows counts, not what an agent did.
+          </CatchText>
+          {apps.isPending ? <CatchText as="p" variant="body-small" tone="secondary">Loading apps…</CatchText> : null}
+          {apps.isError ? (
+            <CatchEmptyState title="Apps couldn't be loaded" message="Check your connection and try again."
+              actions={<CatchButton label="Try again" variant="secondary" onPressed={() => void apps.refetch()} />} />
+          ) : null}
+          {apps.data?.apps.length === 0 ? (
+            <CatchText as="p" variant="body-small" tone="secondary">No organizer has connected an agent.</CatchText>
+          ) : null}
+          {apps.data?.apps.length ? <CatchStack gap={0}>{apps.data.apps.map((app) => (
+            <CatchIndexRow key={app.appKey} density="regular" title={nameOf(app)} subtitle={addressOf(app)} wrap
+              status={app.block ? `Blocked ${shortDateLabel(app.block.blockedAt)}` : undefined} statusTone={app.block ? "danger" : undefined}
+              body={app.block?.reason} meta={usageOf(app)}
+              footer={<CatchButton label={app.block ? "Unblock" : "Block"} semanticsLabel={`${app.block ? "Unblock" : "Block"} ${nameOf(app)}`}
+                size="sm" variant="secondary" onPressed={isSaving ? null : () => ask(app)} />} />
+          ))}</CatchStack> : null}
+          {apps.data?.truncated ? <CatchText as="p" variant="body-small" tone="secondary">
+            More agents are connected than this list counts, so the numbers are too low.
+          </CatchText> : null}
+        </CatchStack>
       </CatchSection>
       <CatchDialog open={asking?.open ?? false} onClose={close}
         title={`${blocking ? "Block" : "Unblock"} ${asking ? nameOf(asking.app) : "this app"}?`}

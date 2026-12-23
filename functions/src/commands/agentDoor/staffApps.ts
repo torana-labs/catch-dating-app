@@ -1,6 +1,10 @@
 import {Timestamp} from "firebase-admin/firestore";
 import {createAdminAuditLogInTransaction} from "../../platform/adminAudit";
 import {OAuthError, type OAuthDeps} from "../../platform/agentAccess/oauth";
+import type {AdminListAgentAppsCallableResponse} from
+  "../../shared/generated/adminListAgentAppsCallableResponse";
+import type {AdminSetAgentAppBlockCallableResponse} from
+  "../../shared/generated/adminSetAgentAppBlockCallableResponse";
 import {AGENT_APP_BLOCKS, agentAppKeys, appName, blockRef} from "./appBlocks";
 import {AGENT_OAUTH_DOOR} from "./door";
 
@@ -11,19 +15,9 @@ import {AGENT_OAUTH_DOOR} from "./door";
 const CONNECTION_LIMIT = 2000;
 const NAMES_SHOWN = 3;
 
-export interface AgentAppBlock {
-  reason: string;
-  blockedAt: string;
-}
-
-export interface AgentAppRow {
-  appKey: string;
-  names: string[];
-  connections: number;
-  organizers: number;
-  lastActiveAt: string | null;
-  block: AgentAppBlock | null;
-}
+type AgentAppList = AdminListAgentAppsCallableResponse;
+type AgentAppRow = AgentAppList["apps"][number];
+type AgentAppBlock = NonNullable<AgentAppRow["block"]>;
 
 const isoAt = (value: unknown) => (value as Timestamp).toDate().toISOString();
 const blockOf = (data: FirebaseFirestore.DocumentData | undefined):
@@ -32,7 +26,7 @@ const blockOf = (data: FirebaseFirestore.DocumentData | undefined):
 
 /** Every connected app, blocked ones first, then the most used. */
 export async function listAgentApps(deps: OAuthDeps):
-  Promise<{apps: AgentAppRow[]; truncated: boolean}> {
+  Promise<AgentAppList> {
   const {db} = deps;
   const {collections} = AGENT_OAUTH_DOOR;
   // One refresh token that still works is one connection (connections.ts).
@@ -90,7 +84,7 @@ export async function listAgentApps(deps: OAuthDeps):
  */
 export async function setAgentAppBlock(deps: OAuthDeps, ownerUid: string,
   input: {appKey: string; blocked: boolean; reason?: string}):
-  Promise<{block: AgentAppBlock | null}> {
+  Promise<AdminSetAgentAppBlockCallableResponse> {
   const reason = input.reason?.trim() ?? "";
   if (input.blocked && !reason) {
     throw new OAuthError(400, "invalid_request", "Say why you're blocking it.");
