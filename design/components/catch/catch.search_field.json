@@ -40,7 +40,7 @@
         "large-text"
       ]
     },
-    "notes": "Flutter's three constructors map to recipe=\"field\" | \"expanded\" | \"expanding\". copy carries the localized search label, clear tooltip and close label that Flutter reads from its localizations. Explore, the claim page and the city picker use the field recipe."
+    "notes": "Flutter's two constructors map to recipe=\"field\" | \"expanding\", in the same field corner. copy carries the localized search label, clear tooltip and close label that Flutter reads from its localizations. Explore, the claim page and the city picker use the field recipe."
   },
   "design": {
     "figma": {
