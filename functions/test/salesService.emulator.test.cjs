@@ -76,6 +76,45 @@ test("import reconciles every row and retries without a second import", async ()
     mappingVersion: "changed-material"}, deps), {code: "already-exists"});
 });
 
+test("a held import row is listed, completed once and matched by a later file's email", async () => {
+  const row = (sourceRowId, name, identity) => ({sourceRowId, organizerId: null, name,
+    researchStatus: "new", identity, originalCells: [{column: "name", value: name}]});
+  const importFile = async (packet, requestId) => {
+    const preview = await read(actor, "imports.preview", packet, deps);
+    return write(actor, "imports.apply", {...packet, requestId, previewHash: preview.previewHash}, deps);
+  };
+  const file = {sourceId: "synthetic-held", contentHash: "c".repeat(64), mappingVersion: "csv-v2",
+    createMissing: true, rows: [row("row-2", "Quillfeather Readers", {city: "Mumbai"}),
+      row("row-3", "Tessellate Potters", {city: "Mumbai"})]};
+  const first = await importFile(file, "service-held-0001");
+  assert.equal(first.counts.unresolved, 2);
+  const heldRows = async () => (await read(actor, "imports.list", {view: "held"}, deps)).rows
+    .filter((lead) => lead.sourceId === "synthetic-held");
+  const [lead, other] = await heldRows();
+  assert.deepEqual([lead.name, lead.city, other.name], ["Quillfeather Readers", "Mumbai", "Tessellate Potters"]);
+
+  const held = {importId: lead.importId, rowId: lead.rowId, name: lead.name,
+    identity: {email: "Quill@example.com", city: "Mumbai"}};
+  const {previewHash} = await read(actor, "imports.preview", {held}, deps);
+  const request = {requestId: "service-held-0002", sourceId: lead.sourceId, held, previewHash};
+  const added = await write(actor, "imports.apply", request, deps);
+  assert.deepEqual(added.counts, {created: 1, matched: 0, duplicate: 0, unresolved: 0, rejected: 0});
+  assert.deepEqual(await write(actor, "imports.apply", request, deps), added);
+  await write(actor, "imports.apply", {requestId: "service-held-0003", sourceId: other.sourceId,
+    dismiss: {importId: other.importId, rowId: other.rowId, reason: "Synthetic duplicate"}}, deps);
+  assert.deepEqual(await heldRows(), []);
+
+  // The host has no public email: a later file finds it by the import's own record.
+  const later = {...file, contentHash: "d".repeat(64), sourceId: "synthetic-held-later",
+    rows: [row("row-2", "Quill Readers", {email: "quill@example.com", city: "Mumbai"})]};
+  const forecast = await read(actor, "imports.preview", {scope: "file", sourceId: later.sourceId,
+    contentHash: later.contentHash, createMissing: true,
+    rows: later.rows.map(({sourceRowId, organizerId, name, identity}) => ({sourceRowId, organizerId, name, identity}))}, deps);
+  assert.equal(forecast.counts.matched, 1);
+  const matched = await importFile(later, "service-held-0004");
+  assert.equal(matched.rows[0].organizerId, added.rows[0].organizerId);
+});
+
 test("shared contacts retain endpoints but scoped reads reveal one relationship", async () => {
   for (const organizerId of ["service-contact-one", "service-contact-two"]) {
     await db.doc(`organizers/${organizerId}`).set({name: "Synthetic Host"});

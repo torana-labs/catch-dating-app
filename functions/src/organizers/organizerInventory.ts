@@ -45,11 +45,17 @@ export async function readOrganizerInventory(db: Firestore,
   const snapshot = await db.collection("organizers").select(...ORGANIZER_INVENTORY_FIELDS).limit(limit + 1).get();
   const docs = snapshot.docs.slice(0, limit).filter((doc) => !retired(doc.data()));
   return {
-    organizers: docs.map((doc) => withCanonicalMarket(toReference(doc.id, doc.data()), doc.data())),
+    organizers: docs.map((doc) => organizerReference(doc.id, doc.data(), toReference)),
     citySlug: null,
     limit,
     truncated: snapshot.docs.length > limit,
   };
+}
+
+/** One organizer document as the matcher compares it. */
+export function organizerReference(organizerId: string, document: Record<string, unknown>,
+  toReference: (organizerId: string, document: unknown) => OrganizerReference): OrganizerReference {
+  return withCanonicalMarket(toReference(organizerId, document), document);
 }
 
 function retired(data: Record<string, unknown>): boolean {

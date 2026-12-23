@@ -212,6 +212,58 @@ export interface SalesImportPreview {
   effectsApplied: false;
 }
 
+/** What each row of a whole file would do, batches applied in order. It can't be applied. */
+export interface SalesImportForecast {
+  scope: "whole_file";
+  packetRowCount: number;
+  counts: Record<string, number>;
+  rows: Array<Pick<SalesImportPreview["rows"][number], "sourceRowId" | "disposition" | "reason">>;
+  effectsApplied: false;
+}
+
+/** The rows of a whole file a forecast reads. */
+export type SalesImportForecastInput = Pick<SalesImportPacket, "sourceId" | "contentHash" | "createMissing"> & {
+  rows: Array<Pick<SalesImportPacket["rows"][number], "sourceRowId" | "organizerId" | "name" | "identity">>;
+};
+
+/** What an applied batch did. */
+export interface SalesImportResult {
+  importId: string;
+  rows: SalesImportPreview["rows"];
+  counts: Record<string, number>;
+  effectsApplied: true;
+}
+
+/** An imported row with no host yet: a person adds contact details or dismisses it. */
+export interface SalesHeldLead {
+  importId: string;
+  rowId: string;
+  sourceId: string;
+  sourceRowId: string;
+  reason: string;
+  /** Null for rows imported before the name was kept beside the file's cells. */
+  name: string | null;
+  city: string | null;
+  summary: string | null;
+  /** The file's own columns for this row, blanks left out. */
+  cells: Array<{column: string; value: string}>;
+  importedAt: string;
+}
+
+export interface SalesHeldLeadInput {
+  importId: string;
+  rowId: string;
+  name: string;
+  /** One of the preview's candidates, when a person picks it. */
+  organizerId?: string;
+  identity?: SalesImportIdentity;
+}
+
+export interface SalesHeldLeadPreview extends SalesImportPreview {
+  /** Hosts this lead could be. A name alone never picks one. */
+  candidates: Array<{organizerId: string; name: string; city: string | null}>;
+}
+
 /** One applied batch of a reviewed import. Batches of a file share a sourceId. */
 export interface SalesImportBatch {
   importId: string;
@@ -220,6 +272,8 @@ export interface SalesImportBatch {
   counts: Record<string, number>;
   appliedAt: string;
   appliedBy: string;
+  /** One lead completed from the "Needs contact details" list, not a batch of the file. */
+  fromHeldLead?: true;
 }
 
 export interface SalesImportHost {

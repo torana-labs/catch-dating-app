@@ -71,7 +71,8 @@ const field = {
 };
 const lineage = {
   ...base, importId: "import-1", sourceId: "sample-source",
-  sourceRowId: "row-1", sourceContentHash: hash,
+  sourceRowId: "row-1", name: "Sample Host", city: null,
+  sourceContentHash: hash,
   mappingVersion: "mapping-1", organizerId: "org-1",
   disposition: "created", reason: "new_private_account",
   originalScore: {"Legacy fit": 4},
@@ -109,10 +110,14 @@ const fixtures = {
     contentHash: hash, mappingVersion: "mapping-1", previewHash: hash,
     rowCount: 1, counts: {created: 1, matched: 0, duplicate: 0,
       unresolved: 0, rejected: 0}, status: "applied",
+    settledHeldRows: [{importId: "import-0", rowId: "000"}],
     createdAt: at, createdBy: "employee-1",
   },
   sales_import_rows: lineage,
-  sales_import_job_rows: lineage,
+  sales_import_job_rows: {...lineage, organizerId: null,
+    disposition: "unresolved", reason: "new_organizer_needs_identity",
+    heldResolution: {status: "resolved", importId: "import-2",
+      organizerId: "org-1", reason: null, at, by: "employee-1"}},
   sales_settings: {
     ...base, normalizedLabels: ["sample field"], updatedAt: at,
   },

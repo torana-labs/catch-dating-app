@@ -72,6 +72,7 @@ function identityCells(cells: string[], mapping: SalesCsvMapping): SalesImportId
   return Object.keys(identity).length ? identity : null;
 }
 
+/** One batch of 25 rows, as the server previews and applies it. */
 export function salesImportPacket(rows: string[][], mapping: SalesCsvMapping,
   sourceId: string, contentHash: string, batch: number,
   {createMissing = false}: {createMissing?: boolean} = {}): SalesImportPacket {

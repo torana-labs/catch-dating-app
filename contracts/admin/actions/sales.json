@@ -980,7 +980,7 @@
       "confirmation": "action-and-target",
       "targetField": "sourceId",
       "requestSchema": "contracts/callables/admin_sales_imports_apply_payload.schema.json",
-      "summary": "Review and execute the bounded private Sales imports.apply operation.",
+      "summary": "Apply one previewed import batch, add a lead held for contact details, or dismiss one with a reason.",
       "example": {
         "requestId": "example-request-001",
         "previewHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
@@ -1188,7 +1188,7 @@
         "adminOwner"
       ],
       "requestSchema": "contracts/callables/admin_sales_imports_list_payload.schema.json",
-      "summary": "List applied import batches, newest first, without their hosts.",
+      "summary": "List applied import batches, newest first, without their hosts; view \"held\" lists their rows that need contact details.",
       "example": {}
     },
     {
@@ -1205,7 +1205,7 @@
         "adminOwner"
       ],
       "requestSchema": "contracts/callables/admin_sales_imports_preview_payload.schema.json",
-      "summary": "Review and execute the bounded private Sales imports.preview operation.",
+      "summary": "Preview one import batch, forecast a whole file, or preview a held lead with contact details added. Changes nothing.",
       "example": {
         "sourceId": "synthetic-export",
         "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",

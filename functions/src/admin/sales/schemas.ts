@@ -111,6 +111,83 @@ const historyPacket = {
 const historyList = strict(["organizerId"], {organizerId: id,
   limit: {type: "integer", minimum: 1, maximum: 25}, cursor: id});
 
+const contentHash: Schema = {type: "string", pattern: "^[a-f0-9]{64}$"};
+const anyOf = (...options: Schema[]): Schema => ({anyOf: options});
+/** Identity cells of an import row; each may hold several values. */
+const importIdentity: Schema = {anyOf: [{type: "null"}, {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    instagram: nullableText(500),
+    website: nullableText(500),
+    email: nullableText(500),
+    phone: nullableText(200),
+    city: nullableText(160),
+    contact: nullableText(2000),
+  },
+}]};
+/** One reviewed batch of an import. */
+const importBatch = {
+  sourceId: id,
+  contentHash,
+  mappingVersion: id,
+  createMissing: {type: "boolean"},
+  rows: {
+    type: "array",
+    minItems: 1,
+    maxItems: 25,
+    items: strict(
+      ["sourceRowId", "organizerId", "name", "researchStatus"],
+      {
+        sourceRowId: id,
+        organizerId: nullableId,
+        cohortIds: {type: "array", maxItems: 30,
+          uniqueItems: true, items: id},
+        name: shortText,
+        researchStatus,
+        summary: nullableText(1200),
+        identity: importIdentity,
+        originalCells: {type: "array", maxItems: 60,
+          items: strict(["column", "value"], {
+            column: {type: "string", maxLength: 160},
+            value: {type: "string", maxLength: 2000},
+          })},
+        originalScore: {
+          anyOf: [
+            {
+              type: "object",
+              maxProperties: 12,
+              propertyNames: {
+                type: "string",
+                maxLength: 64,
+                pattern: "^[A-Za-z][A-Za-z0-9 _.-]*$",
+              },
+              additionalProperties: {
+                anyOf: [
+                  {type: "string", maxLength: 500},
+                  {type: "number"},
+                  {type: "boolean"},
+                  {type: "null"},
+                ],
+              },
+            },
+            {type: "null"},
+          ],
+        },
+      },
+    ),
+  },
+};
+/** A stored import row's index, and the details a person adds to it. */
+const heldRowId: Schema = {type: "string", pattern: "^[0-9]{3}$"};
+const heldLead = strict(["importId", "rowId", "name"], {
+  importId: id,
+  rowId: heldRowId,
+  name: shortText,
+  organizerId: nullableId,
+  identity: importIdentity,
+});
+
 export const SALES_READ_SCHEMAS: Record<SalesReadAction, Schema> = {
   ...COMMERCIAL_READ_SCHEMAS,
   "imports.history.preview": strict(
@@ -150,73 +227,31 @@ export const SALES_READ_SCHEMAS: Record<SalesReadAction, Schema> = {
   "evidenceProposals.list": strict(["organizerId"], {
     organizerId: id, limit: listLimit, cursor,
   }),
+  // "held" lists the rows of applied imports that need contact details.
   "imports.list": strict([], {limit: {type: "integer", minimum: 1, maximum: 25},
-    cursor: id}),
+    cursor: id, view: {enum: ["batches", "held"]}}),
   "imports.hosts": strict(["importId"], {importId: id}),
-  "imports.preview": strict(
-    ["sourceId", "contentHash", "mappingVersion", "rows"],
-    {
+  "imports.preview": anyOf(
+    strict(["sourceId", "contentHash", "mappingVersion", "rows"], importBatch),
+    // The whole file, for a forecast that can't be applied.
+    strict(["scope", "sourceId", "contentHash", "rows"], {
+      scope: {const: "file"},
       sourceId: id,
-      contentHash: {type: "string", pattern: "^[a-f0-9]{64}$"},
-      mappingVersion: id,
+      contentHash,
       createMissing: {type: "boolean"},
       rows: {
         type: "array",
         minItems: 1,
-        maxItems: 25,
-        items: strict(
-          ["sourceRowId", "organizerId", "name", "researchStatus"],
-          {
-            sourceRowId: id,
-            organizerId: nullableId,
-            cohortIds: {type: "array", maxItems: 30,
-              uniqueItems: true, items: id},
-            name: shortText,
-            researchStatus,
-            summary: nullableText(1200),
-            identity: {anyOf: [{type: "null"}, {
-              type: "object",
-              additionalProperties: false,
-              properties: {
-                instagram: nullableText(500),
-                website: nullableText(500),
-                email: nullableText(500),
-                phone: nullableText(200),
-                city: nullableText(160),
-                contact: nullableText(2000),
-              },
-            }]},
-            originalCells: {type: "array", maxItems: 60,
-              items: strict(["column", "value"], {
-                column: {type: "string", maxLength: 160},
-                value: {type: "string", maxLength: 2000},
-              })},
-            originalScore: {
-              anyOf: [
-                {
-                  type: "object",
-                  maxProperties: 12,
-                  propertyNames: {
-                    type: "string",
-                    maxLength: 64,
-                    pattern: "^[A-Za-z][A-Za-z0-9 _.-]*$",
-                  },
-                  additionalProperties: {
-                    anyOf: [
-                      {type: "string", maxLength: 500},
-                      {type: "number"},
-                      {type: "boolean"},
-                      {type: "null"},
-                    ],
-                  },
-                },
-                {type: "null"},
-              ],
-            },
-          },
-        ),
+        maxItems: 500,
+        items: strict(["sourceRowId", "organizerId", "name"], {
+          sourceRowId: id,
+          organizerId: nullableId,
+          name: shortText,
+          identity: importIdentity,
+        }),
       },
-    },
+    }),
+    strict(["held"], {held: heldLead}),
   ),
   "imports.compensation.preview": strict(
     ["importId", "organizerId"], {importId: id, organizerId: id}),
@@ -344,24 +379,17 @@ const baseActionSchemas = {
     ["intentId", "organizerId", "requestId", "expectedRevision"],
     {intentId: id, organizerId: id, requestId, expectedRevision: revision},
   ),
-  "imports.apply": strict(
-    [
-      "requestId",
-      "previewHash",
-      "sourceId",
-      "contentHash",
-      "mappingVersion",
-      "rows",
-    ],
-    {
-      requestId,
-      previewHash: {type: "string", pattern: "^[a-f0-9]{64}$"},
-      ...(
-        SALES_READ_SCHEMAS["imports.preview"] as {
-          properties: Record<string, unknown>;
-        }
-      ).properties,
-    },
+  "imports.apply": anyOf(
+    strict(["requestId", "previewHash", "sourceId", "contentHash",
+      "mappingVersion", "rows"],
+    {requestId, previewHash: contentHash, ...importBatch}),
+    strict(["requestId", "previewHash", "sourceId", "held"],
+      {requestId, previewHash: contentHash, sourceId: id, held: heldLead}),
+    strict(["requestId", "sourceId", "dismiss"], {
+      requestId, sourceId: id,
+      dismiss: strict(["importId", "rowId", "reason"],
+        {importId: id, rowId: heldRowId, reason: note}),
+    }),
   ),
   "imports.compensation.apply": strict(
     ["importId", "organizerId", "requestId", "previewHash", "reason"],
@@ -543,7 +571,10 @@ export function validateSalesRead(
   action: SalesReadAction,
   payload: unknown,
 ): void {
-  assertValid(readValidators[action], payload);
+  // A forecast sends every row of a file; previewSalesImport bounds a batch.
+  const wholeFile = action === "imports.preview" &&
+    (payload as {scope?: unknown} | null)?.scope === "file";
+  assertValid(readValidators[action], payload, wholeFile ? 512 : 128);
 }
 
 /** The compiled payload validators, for callable() specs. */
@@ -563,7 +594,8 @@ export function validateSalesAction(
   assertValid(actionValidators[action], payload);
 }
 
-function assertValid(validator: ValidateFunction, payload: unknown): void {
+function assertValid(validator: ValidateFunction, payload: unknown,
+  maxKib = 128): void {
   if (!validator) {
     throw new HttpsError("invalid-argument", "Unknown Sales action.");
   }
@@ -573,10 +605,10 @@ function assertValid(validator: ValidateFunction, payload: unknown): void {
   } catch {
     throw new HttpsError("invalid-argument", "Sales payload is not JSON.");
   }
-  if (bytes > 128 * 1024) {
+  if (bytes > maxKib * 1024) {
     throw new HttpsError(
       "invalid-argument",
-      "Sales payload exceeds the 128 KiB limit.",
+      `Sales payload exceeds the ${maxKib} KiB limit.`,
     );
   }
   if (validator(payload)) return;

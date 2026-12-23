@@ -29,6 +29,10 @@ import {
   type ImportApply,
   type ImportPacket,
 } from "./imports";
+import {forecastSalesImport, type ForecastInput} from "./importForecast";
+import {applyHeldLead, dismissHeldLead, listHeldLeads, previewHeldLead,
+  type HeldLeadApply, type HeldLeadDismiss, type HeldLeadInput} from
+  "./importHeldLeads";
 import {applySalesImportHistory, previewSalesImportHistory,
   listSalesImportHistory, listSalesImportHistoryRows,
   type HistoryApply, type HistoryPacket} from "./importsHistory";
@@ -188,6 +192,8 @@ type MutationPayload =
   | CreateFieldPayload
   | SetFieldValuePayload
   | ImportApply
+  | HeldLeadApply
+  | HeldLeadDismiss
   | ImportCompensationApply
   | HistoryApply
   | LinkInput
@@ -393,13 +399,12 @@ export async function executeSalesAction(
       );
       break;
     case "imports.apply":
-      result = await applySalesImport(
-        tx,
-        db,
-        principal,
-          input as ImportApply,
-          timestamp,
-      );
+      result = "held" in input ?
+        await applyHeldLead(tx, db, principal, input, timestamp) :
+        "dismiss" in input ?
+          await dismissHeldLead(tx, db, principal, input, timestamp) :
+          await applySalesImport(tx, db, principal, input as ImportApply,
+            timestamp);
       break;
     case "imports.history.apply":
       result = await applySalesImportHistory(tx, db, principal,
@@ -581,7 +586,8 @@ export async function executeSalesRead(
     response = await listSalesInboundIntents(db, principal, input);
     break;
   case "imports.list":
-    response = await listSalesImports(db, principal,
+    response = await (input.view === "held" ?
+      listHeldLeads : listSalesImports)(db, principal,
       input as {limit?: number; cursor?: string});
     break;
   case "imports.hosts":
@@ -589,11 +595,13 @@ export async function executeSalesRead(
       input as {importId: string});
     break;
   case "imports.preview":
-    response = await previewSalesImport(
-      db,
-      principal,
-        input as unknown as ImportPacket,
-    );
+    response = input.scope === "file" ?
+      await forecastSalesImport(db, principal,
+        input as unknown as ForecastInput) :
+      input.held ?
+        await previewHeldLead(db, principal, input.held as HeldLeadInput) :
+        await previewSalesImport(db, principal,
+          input as unknown as ImportPacket);
     break;
   case "imports.history.preview":
     response = await previewSalesImportHistory(db, principal,

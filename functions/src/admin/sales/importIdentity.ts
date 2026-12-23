@@ -4,12 +4,13 @@ import {pathToFileURL} from "node:url";
 import {marketForIdOrAlias} from "../../locations/marketConfig";
 import {identityKeyKind, identityKeys, normalizeEmail, normalizePhone} from "../../organizers/phoneLeads/identityKeys";
 import {identityLeadId} from "../../organizers/phoneLeads/store";
-import {readOrganizerInventory, type OrganizerReference} from "../../organizers/organizerInventory";
+import {organizerReference, readOrganizerInventory, type OrganizerReference} from "../../organizers/organizerInventory";
 
 // Resolves an import row that names no organizer id to the organizer it
 // describes. Two sources answer, and they must agree:
-//   1. The identity-lead index: a phone or email Sales already holds for an
-//      organizer (keyed hashes only; see docs/shadow_profiles.md).
+//   1. A phone or email Sales already holds for an organizer: in the
+//      identity-lead index (keyed hashes only; see docs/shadow_profiles.md),
+//      or in the lineage of a row an earlier import added or matched.
 //   2. Supply Intake's organizer matcher over the organizer inventory, for
 //      Instagram handles, sites and names. The matcher is advisory; a row is
 //      resolved by it only when its single strong candidate shares an
@@ -139,6 +140,17 @@ export function needsIdentityLookup(row: {organizerId: string | null; identity?:
     typeof value === "string" && value.trim().length > 0);
 }
 
+/** What earlier batches of a file would add, for a forecast. Nothing is written. */
+export interface PlannedImport {
+  organizers: Array<{organizerId: string; document: Record<string, unknown>}>;
+  contacts: Array<{organizerId: string; routes: ImportContactRoute[]}>;
+}
+
+export interface ForecastIdentityLookup extends IdentityLookup {
+  /** Later lookups also see these, as they would once the batch is applied. */
+  addPlanned(planned: PlannedImport): void;
+}
+
 interface MatcherModule {
   createOrganizerMatcher(input: {organizers: OrganizerReference[]}): {
     matchCandidate(candidate: {name: string; identityKeys: string[]; markets: string[]}): {
@@ -159,42 +171,75 @@ function loadMatcherModule(): Promise<MatcherModule> {
   return matcherModule;
 }
 
+const CONTACT_ROW_LIMIT = 20;
+
+/** Organizers whose imported rows named this phone or email. */
+async function importedOrganizers(db: FirebaseFirestore.Firestore, key: string): Promise<string[]> {
+  const split = key.indexOf(":");
+  const rows = await db.collection("salesImportRows").where("contactRoutes", "array-contains",
+    {kind: key.slice(0, split), value: key.slice(split + 1)}).limit(CONTACT_ROW_LIMIT).get();
+  return rows.docs.map((row) => row.data().organizerId).filter((id): id is string => typeof id === "string");
+}
+
 /**
  * The Firestore-backed lookup. The organizer inventory is read once, and only
  * when the first row needs it, so a batch that names every organizer id reads
  * nothing extra.
  */
 export function firestoreIdentityLookup(db: FirebaseFirestore.Firestore,
-  options: {secret?: string} = {}): IdentityLookup {
-  let matcher: Promise<ReturnType<MatcherModule["createOrganizerMatcher"]>> | null = null;
+  options: {secret?: string} = {}): ForecastIdentityLookup {
+  let inventory: Promise<{module: MatcherModule; organizers: OrganizerReference[]}> | null = null;
+  let matcher: ReturnType<MatcherModule["createOrganizerMatcher"]> | null = null;
+  const plannedOrganizers = new Map<string, Record<string, unknown>>();
+  const plannedContacts = new Map<string, Set<string>>();
   return {
+    addPlanned({organizers, contacts}) {
+      for (const {organizerId, document} of organizers) plannedOrganizers.set(organizerId, document);
+      if (organizers.length) matcher = null;
+      for (const {organizerId, routes} of contacts) {
+        for (const {kind, value} of routes) {
+          const key = `${kind}:${value}`;
+          plannedContacts.set(key, (plannedContacts.get(key) ?? new Set()).add(organizerId));
+        }
+      }
+    },
     async leadOrganizers(keys) {
-      const ids = await Promise.all(keys.map((key) => options.secret === undefined ?
-        identityLeadId(key) : identityLeadId(key, options.secret)));
+      const [ids, imported] = await Promise.all([
+        Promise.all(keys.map((key) => options.secret === undefined ?
+          identityLeadId(key) : identityLeadId(key, options.secret))),
+        Promise.all(keys.map((key) => importedOrganizers(db, key))),
+      ]);
       const pairs = keys.map((key, index) => [key, ids[index]] as const)
         .filter((pair): pair is readonly [string, string] => typeof pair[1] === "string");
-      const result = new Map<string, string[]>();
-      if (!pairs.length) return result;
-      const snaps = await db.getAll(...pairs.map(([, id]) => db.collection("organizerPhoneLeads").doc(id)));
-      snaps.forEach((snap, index) => {
+      const snaps = pairs.length ?
+        await db.getAll(...pairs.map(([, id]) => db.collection("organizerPhoneLeads").doc(id))) : [];
+      const indexed = new Map(snaps.map((snap, index) => {
         const entries = snap.exists && snap.data()?.entries && typeof snap.data()?.entries === "object" ?
           Object.values(snap.data()?.entries as Record<string, {organizerId?: unknown}>) : [];
-        const organizerIds = [...new Set(entries.map((entry) => entry?.organizerId)
-          .filter((id): id is string => typeof id === "string"))];
-        if (organizerIds.length) result.set(pairs[index][0], organizerIds);
+        return [pairs[index][0], entries.map((entry) => entry?.organizerId)
+          .filter((id): id is string => typeof id === "string")] as const;
+      }));
+      const result = new Map<string, string[]>();
+      keys.forEach((key, index) => {
+        const organizerIds = [...new Set([...indexed.get(key) ?? [], ...imported[index],
+          ...plannedContacts.get(key) ?? []])];
+        if (organizerIds.length) result.set(key, organizerIds);
       });
       return result;
     },
     async match(subject) {
-      matcher ??= (async () => {
+      inventory ??= (async () => {
         const module = await loadMatcherModule();
-        const inventory = await readOrganizerInventory(db, module.organizerReferenceFromDocument);
-        return module.createOrganizerMatcher({organizers: inventory.organizers});
+        return {module, organizers: (await readOrganizerInventory(db, module.organizerReferenceFromDocument)).organizers};
       })().catch((error: unknown) => {
-        matcher = null;
+        inventory = null;
         throw error;
       });
-      const result = (await matcher).matchCandidate(subject);
+      const {module, organizers} = await inventory;
+      matcher ??= module.createOrganizerMatcher({organizers: [...organizers,
+        ...[...plannedOrganizers].map(([organizerId, document]) => organizerReference(organizerId, document,
+          module.organizerReferenceFromDocument))]});
+      const result = matcher.matchCandidate(subject);
       return {verdict: result.verdict, candidates: result.candidates.map((candidate) => ({
         organizerId: candidate.organizerId, band: candidate.band,
         sharedIdentityKeys: candidate.sharedIdentityKeys ?? []}))};
