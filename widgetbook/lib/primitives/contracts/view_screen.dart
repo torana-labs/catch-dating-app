@@ -96,8 +96,7 @@ Widget catchViewScreenContractStates(BuildContext context) {
   final states = <(String, String, Widget)>[
     (
       'first-view',
-      'One header and a pinned switcher over the first view; swipe the body '
-          'to move to the next.',
+      'One header and a pinned switcher over the first view.',
       const _PeopleViews(),
     ),
     (
