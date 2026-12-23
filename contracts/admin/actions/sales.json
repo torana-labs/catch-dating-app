@@ -26,6 +26,11 @@
         "filter": "all",
         "limit": 25,
         "cursor": null
+      },
+      "context": "sales",
+      "agent": {
+        "permission": "sales.nominate",
+        "rule": "look"
       }
     },
     {
@@ -51,6 +56,13 @@
         "expectedRevision": 1,
         "status": "held",
         "reason": "Synthetic hold"
+      },
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "ask",
+        "summary": "Prepare a change to one host's do-not-contact status.",
+        "before": "revision"
       }
     },
     {
@@ -64,7 +76,8 @@
       "risk": "high",
       "roles": [
         "admin",
-        "adminOwner"
+        "adminOwner",
+        "salesStaff"
       ],
       "confirmation": "action-and-target",
       "targetField": "organizerId",
@@ -76,6 +89,10 @@
         "type": "note",
         "occurredAt": "2026-09-28T00:00:00Z",
         "note": "Synthetic review note"
+      },
+      "context": "sales",
+      "agent": {
+        "salesTool": "activities.log"
       }
     },
     {
@@ -96,6 +113,12 @@
       "example": {
         "organizerId": "example-org",
         "opportunityId": "example-opportunity"
+      },
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "look",
+        "summary": "Read one deal's pilot plan and quotes."
       }
     },
     {
@@ -132,7 +155,12 @@
         "recipientAccountScope": "synthetic-account"
       },
       "confirmation": "action-and-target",
-      "targetField": "organizerId"
+      "targetField": "organizerId",
+      "context": "sales",
+      "agent": {
+        "rule": "people",
+        "why": "A person states that money was received."
+      }
     },
     {
       "actionId": "sales.commercial.pilots.upsert",
@@ -168,7 +196,13 @@
         }
       },
       "confirmation": "action-and-target",
-      "targetField": "opportunityId"
+      "targetField": "opportunityId",
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "do",
+        "summary": "Save a private pilot plan for one deal."
+      }
     },
     {
       "actionId": "sales.commercial.quotes.accept",
@@ -196,7 +230,23 @@
         }
       },
       "confirmation": "action-and-target",
-      "targetField": "opportunityId"
+      "targetField": "opportunityId",
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "ask",
+        "summary": "Prepare recording that a host accepted a quote.",
+        "before": {
+          "action": "sales.commercial.detail",
+          "input": {
+            "organizerId": "$organizerId",
+            "opportunityId": "$opportunityId"
+          },
+          "show": [
+            "terms"
+          ]
+        }
+      }
     },
     {
       "actionId": "sales.commercial.quotes.approve",
@@ -224,7 +274,12 @@
         }
       },
       "confirmation": "action-and-target",
-      "targetField": "opportunityId"
+      "targetField": "opportunityId",
+      "context": "sales",
+      "agent": {
+        "rule": "people",
+        "why": "It approves or limits an agent's own kind of work, so a person decides."
+      }
     },
     {
       "actionId": "sales.commercial.quotes.revise",
@@ -258,7 +313,13 @@
         }
       },
       "confirmation": "action-and-target",
-      "targetField": "opportunityId"
+      "targetField": "opportunityId",
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "do",
+        "summary": "Save a private draft quote for one deal."
+      }
     },
     {
       "actionId": "sales.commercial.report",
@@ -277,6 +338,12 @@
       "summary": "Review private host pilot or quote records with current evidence.",
       "example": {
         "organizerId": "example-org"
+      },
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "look",
+        "summary": "List one host's quotes and pilots."
       }
     },
     {
@@ -290,12 +357,17 @@
       "risk": "sensitive-read",
       "roles": [
         "admin",
-        "adminOwner"
+        "adminOwner",
+        "salesStaff"
       ],
       "requestSchema": "contracts/callables/admin_sales_contacts_list_payload.schema.json",
       "summary": "Review and execute the bounded private Sales contacts.list operation.",
       "example": {
         "organizerId": "example-org"
+      },
+      "context": "sales",
+      "agent": {
+        "salesTool": "contacts.list"
       }
     },
     {
@@ -322,6 +394,19 @@
         "expectedRevision": 1,
         "status": "held",
         "reason": "Synthetic hold"
+      },
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "ask",
+        "summary": "Prepare a change to whether one person may be contacted.",
+        "before": {
+          "record": "salesContacts",
+          "id": "$contactId",
+          "show": [
+            "displayName"
+          ]
+        }
       }
     },
     {
@@ -335,7 +420,8 @@
       "risk": "high",
       "roles": [
         "admin",
-        "adminOwner"
+        "adminOwner",
+        "salesStaff"
       ],
       "confirmation": "action-and-target",
       "targetField": "contactId",
@@ -353,6 +439,10 @@
           "decisionInfluence": "operator",
           "primary": true
         }
+      },
+      "context": "sales",
+      "agent": {
+        "salesTool": "contacts.upsert"
       }
     },
     {
@@ -371,6 +461,10 @@
       "summary": "Manage a private synthetic workflow invitation through owner-only Sales operations.",
       "example": {
         "blueprintId": "example-blueprint"
+      },
+      "context": "sales",
+      "agent": {
+        "salesTool": "demos.blueprint"
       }
     },
     {
@@ -387,7 +481,11 @@
       ],
       "requestSchema": "contracts/callables/sales_demo_management.schema.json",
       "summary": "Manage a private synthetic workflow invitation through owner-only Sales operations.",
-      "example": {}
+      "example": {},
+      "context": "sales",
+      "agent": {
+        "salesTool": "demos.capability"
+      }
     },
     {
       "actionId": "sales.demo.GetSalesDemoInvitation",
@@ -405,6 +503,13 @@
       "summary": "Manage a private synthetic workflow invitation through owner-only Sales operations.",
       "example": {
         "invitationId": "example-invitation"
+      },
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "look",
+        "summary": "Read one demo invitation.",
+        "input": "#/definitions/invitationRead"
       }
     },
     {
@@ -423,6 +528,13 @@
       "summary": "Review an exact current partner recipient and separately share or withdraw a synthetic composition preview.",
       "example": {
         "blueprintId": "example-blueprint"
+      },
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "look",
+        "summary": "Read who a demo was shared with for review.",
+        "title": "See who a demo was shared with"
       }
     },
     {
@@ -447,7 +559,22 @@
         "sessionCap": 1
       },
       "confirmation": "action-and-target",
-      "targetField": "blueprintId"
+      "targetField": "blueprintId",
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "ask",
+        "summary": "Prepare a demo invitation from a reviewed blueprint.",
+        "before": {
+          "record": "salesDemoBlueprints",
+          "id": "$blueprintId",
+          "show": [
+            "organizerId",
+            "state"
+          ]
+        },
+        "input": "#/definitions/issue"
+      }
     },
     {
       "actionId": "sales.demo.ListSalesDemoBlueprints",
@@ -465,6 +592,13 @@
       "summary": "Manage a private synthetic workflow invitation through owner-only Sales operations.",
       "example": {
         "organizerId": "example-organizer"
+      },
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "look",
+        "summary": "List demo blueprints.",
+        "input": "#/definitions/blueprintList"
       }
     },
     {
@@ -483,6 +617,13 @@
       "summary": "Manage a private synthetic workflow invitation through owner-only Sales operations.",
       "example": {
         "blueprintId": "example-blueprint"
+      },
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "look",
+        "summary": "List demo invitations.",
+        "input": "#/definitions/invitationList"
       }
     },
     {
@@ -505,7 +646,12 @@
         "expectedRevision": 1
       },
       "confirmation": "action-and-target",
-      "targetField": "blueprintId"
+      "targetField": "blueprintId",
+      "context": "sales",
+      "agent": {
+        "rule": "people",
+        "why": "It approves or limits an agent's own kind of work, so a person decides."
+      }
     },
     {
       "actionId": "sales.demo.RevokeSalesDemoInvitation",
@@ -527,7 +673,23 @@
         "expectedRevision": 1
       },
       "confirmation": "action-and-target",
-      "targetField": "invitationId"
+      "targetField": "invitationId",
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "ask",
+        "summary": "Prepare ending a demo invitation.",
+        "before": {
+          "record": "salesDemoInvitations",
+          "id": "$invitationId",
+          "show": [
+            "expiresAt",
+            "sessionCount",
+            "revoked"
+          ]
+        },
+        "input": "#/definitions/revoke"
+      }
     },
     {
       "actionId": "sales.demo.SaveSalesDemoBlueprint",
@@ -573,7 +735,11 @@
         "fieldMappings": []
       },
       "confirmation": "action-and-target",
-      "targetField": "blueprintId"
+      "targetField": "blueprintId",
+      "context": "sales",
+      "agent": {
+        "salesTool": "demos.saveBlueprint"
+      }
     },
     {
       "actionId": "sales.demo.ShareSalesDemoPartnerReview",
@@ -601,7 +767,64 @@
         "expiresAt": "2026-10-05T12:00:00.000Z"
       },
       "confirmation": "action-and-target",
-      "targetField": "blueprintId"
+      "targetField": "blueprintId",
+      "context": "sales",
+      "agent": {
+        "by": "decision",
+        "operations": {
+          "share": {
+            "permission": "sales.pipeline",
+            "rule": "ask",
+            "tool": "demo_share_with_partner",
+            "title": "Prepare sharing a demo with a partner",
+            "summary": "Prepare sharing a demo with a partner for review, until a date you give.",
+            "before": {
+              "record": "salesDemoBlueprints",
+              "id": "$blueprintId",
+              "show": [
+                "organizerId",
+                "state"
+              ]
+            },
+            "needs": [
+              "requestId",
+              "blueprintId",
+              "expectedBlueprintRevision",
+              "expectedSharingRevision",
+              "partnerUid",
+              "expectedAssignmentRevision",
+              "expectedPreviewHash",
+              "expiresAt"
+            ],
+            "may": []
+          },
+          "withdraw": {
+            "permission": "sales.pipeline",
+            "rule": "ask",
+            "tool": "demo_stop_sharing_with_partner",
+            "title": "Prepare taking a demo back from a partner",
+            "summary": "Prepare taking back a demo that was shared with a partner.",
+            "before": {
+              "record": "salesDemoBlueprints",
+              "id": "$blueprintId",
+              "show": [
+                "organizerId",
+                "state"
+              ]
+            },
+            "needs": [
+              "requestId",
+              "blueprintId",
+              "expectedBlueprintRevision",
+              "expectedSharingRevision",
+              "partnerUid",
+              "expectedAssignmentRevision",
+              "expectedPreviewHash"
+            ],
+            "may": []
+          }
+        }
+      }
     },
     {
       "actionId": "sales.demo.WithdrawSalesDemoBlueprint",
@@ -623,7 +846,14 @@
         "expectedRevision": 1
       },
       "confirmation": "action-and-target",
-      "targetField": "blueprintId"
+      "targetField": "blueprintId",
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "do",
+        "summary": "Withdraw a demo blueprint.",
+        "input": "#/definitions/blueprintDecision"
+      }
     },
     {
       "actionId": "sales.evidence.add",
@@ -636,7 +866,8 @@
       "risk": "high",
       "roles": [
         "admin",
-        "adminOwner"
+        "adminOwner",
+        "salesStaff"
       ],
       "confirmation": "action-and-target",
       "targetField": "organizerId",
@@ -650,6 +881,10 @@
         "sourceRef": "synthetic:review",
         "observedAt": "2026-09-28T00:00:00Z",
         "confidence": "medium"
+      },
+      "context": "sales",
+      "agent": {
+        "salesTool": "evidence.propose"
       }
     },
     {
@@ -663,12 +898,17 @@
       "risk": "sensitive-read",
       "roles": [
         "admin",
-        "adminOwner"
+        "adminOwner",
+        "salesStaff"
       ],
       "requestSchema": "contracts/callables/admin_sales_evidence_list_payload.schema.json",
       "summary": "Review and execute the bounded private Sales evidence.list operation.",
       "example": {
         "organizerId": "example-org"
+      },
+      "context": "sales",
+      "agent": {
+        "salesTool": "drafting.catalog"
       }
     },
     {
@@ -682,7 +922,8 @@
       "risk": "high",
       "roles": [
         "admin",
-        "adminOwner"
+        "adminOwner",
+        "salesStaff"
       ],
       "confirmation": "action-and-target",
       "targetField": "organizerId",
@@ -697,7 +938,11 @@
         "observedAt": "2026-09-28T00:00:00Z",
         "confidence": "medium"
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "sales",
+      "agent": {
+        "salesTool": "evidence.propose"
+      }
     },
     {
       "actionId": "sales.evidence.reviewProposal",
@@ -723,6 +968,11 @@
         "expectedRevision": 1,
         "decision": "reject",
         "reason": "Source does not support this observation."
+      },
+      "context": "sales",
+      "agent": {
+        "rule": "people",
+        "why": "It approves or limits an agent's own kind of work, so a person decides."
       }
     },
     {
@@ -736,12 +986,17 @@
       "risk": "sensitive-read",
       "roles": [
         "admin",
-        "adminOwner"
+        "adminOwner",
+        "salesStaff"
       ],
       "requestSchema": "contracts/callables/admin_sales_evidence_proposals_list_payload.schema.json",
       "summary": "Read private evidence suggestions awaiting employee review.",
       "example": {
         "organizerId": "example-org"
+      },
+      "context": "sales",
+      "agent": {
+        "salesTool": "drafting.catalog"
       }
     },
     {
@@ -769,6 +1024,10 @@
           "type": "string",
           "recordType": "account"
         }
+      },
+      "context": "sales",
+      "agent": {
+        "salesTool": "fields.create"
       }
     },
     {
@@ -782,11 +1041,16 @@
       "risk": "sensitive-read",
       "roles": [
         "admin",
-        "adminOwner"
+        "adminOwner",
+        "salesStaff"
       ],
       "requestSchema": "contracts/callables/admin_sales_fields_list_payload.schema.json",
       "summary": "Review and execute the bounded private Sales fields.list operation.",
-      "example": {}
+      "example": {},
+      "context": "sales",
+      "agent": {
+        "salesTool": "fields.list"
+      }
     },
     {
       "actionId": "sales.fields.setValue",
@@ -811,6 +1075,10 @@
         "expectedRevision": 0,
         "fieldId": "sales.example",
         "value": "Example"
+      },
+      "context": "sales",
+      "agent": {
+        "salesTool": "fields.setValue"
       }
     },
     {
@@ -831,6 +1099,13 @@
       "summary": "Review or refresh current private fit ranking without outreach authority.",
       "example": {
         "view": "ranked"
+      },
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "look",
+        "summary": "List hosts by how well they fit.",
+        "title": "List hosts by fit"
       }
     },
     {
@@ -855,7 +1130,13 @@
       },
       "confirmation": "action-and-target",
       "controlPlane": true,
-      "targetField": "organizerId"
+      "targetField": "organizerId",
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "do",
+        "summary": "Work out one host's fit again."
+      }
     },
     {
       "actionId": "sales.fitQueue.refresh_batch",
@@ -878,7 +1159,13 @@
         "limit": 10
       },
       "confirmation": "action",
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "do",
+        "summary": "Work out the fit of a batch of hosts again."
+      }
     },
     {
       "actionId": "sales.hosts.create",
@@ -900,6 +1187,10 @@
       "example": {
         "organizerId": "example-org",
         "requestId": "example-request-001"
+      },
+      "context": "sales",
+      "agent": {
+        "salesTool": "hosts.add"
       }
     },
     {
@@ -913,12 +1204,17 @@
       "risk": "sensitive-read",
       "roles": [
         "admin",
-        "adminOwner"
+        "adminOwner",
+        "salesStaff"
       ],
       "requestSchema": "contracts/callables/admin_sales_hosts_get_payload.schema.json",
       "summary": "Review and execute the bounded private Sales hosts.get operation.",
       "example": {
         "organizerId": "example-org"
+      },
+      "context": "sales",
+      "agent": {
+        "salesTool": "hosts.get"
       }
     },
     {
@@ -932,11 +1228,16 @@
       "risk": "sensitive-read",
       "roles": [
         "admin",
-        "adminOwner"
+        "adminOwner",
+        "salesStaff"
       ],
       "requestSchema": "contracts/callables/admin_sales_hosts_search_payload.schema.json",
       "summary": "Review and execute the bounded private Sales hosts.search operation.",
-      "example": {}
+      "example": {},
+      "context": "sales",
+      "agent": {
+        "salesTool": "hosts.search"
+      }
     },
     {
       "actionId": "sales.hosts.update",
@@ -949,7 +1250,8 @@
       "risk": "high",
       "roles": [
         "admin",
-        "adminOwner"
+        "adminOwner",
+        "salesStaff"
       ],
       "confirmation": "action-and-target",
       "targetField": "organizerId",
@@ -962,6 +1264,10 @@
         "patch": {
           "summary": "Synthetic review"
         }
+      },
+      "context": "sales",
+      "agent": {
+        "salesTool": "hosts.update"
       }
     },
     {
@@ -988,6 +1294,10 @@
         "otherOrganizerId": "example-org-2",
         "decision": "merge",
         "reason": "Synthetic duplicate"
+      },
+      "context": "sales",
+      "agent": {
+        "salesTool": "hosts.settleDuplicate"
       }
     },
     {
@@ -1021,6 +1331,13 @@
             "researchStatus": "needs_research"
           }
         ]
+      },
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "ask",
+        "summary": "Prepare applying one previewed import batch.",
+        "before": "revision"
       }
     },
     {
@@ -1047,7 +1364,14 @@
       },
       "controlPlane": true,
       "confirmation": "action-and-target",
-      "targetField": "organizerId"
+      "targetField": "organizerId",
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "ask",
+        "summary": "Prepare undoing one host's import. Preview it first and send its hash.",
+        "before": "revision"
+      }
     },
     {
       "actionId": "sales.imports.compensation.preview",
@@ -1068,7 +1392,13 @@
         "importId": "import-example",
         "organizerId": "org-example"
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "look",
+        "summary": "Preview undoing one host's import."
+      }
     },
     {
       "actionId": "sales.imports.hosts",
@@ -1086,6 +1416,12 @@
       "summary": "List the hosts one applied import batch touched, so a correction picks a host.",
       "example": {
         "importId": "import-example"
+      },
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "look",
+        "summary": "List the hosts one import touched."
       }
     },
     {
@@ -1123,7 +1459,14 @@
       },
       "controlPlane": true,
       "confirmation": "action-and-target",
-      "targetField": "sourceId"
+      "targetField": "sourceId",
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "ask",
+        "summary": "Prepare adding old records to hosts' histories. Preview them first and send the hash.",
+        "before": "revision"
+      }
     },
     {
       "actionId": "sales.imports.history.list",
@@ -1144,7 +1487,13 @@
       "example": {
         "organizerId": "org-example"
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "look",
+        "summary": "List one host's imported history."
+      }
     },
     {
       "actionId": "sales.imports.history.preview",
@@ -1177,7 +1526,13 @@
           }
         ]
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "look",
+        "summary": "Preview adding old records to hosts' histories."
+      }
     },
     {
       "actionId": "sales.imports.history.rows.list",
@@ -1198,7 +1553,13 @@
       "example": {
         "organizerId": "org-example"
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "look",
+        "summary": "List the rows behind one host's imported history."
+      }
     },
     {
       "actionId": "sales.imports.list",
@@ -1215,7 +1576,13 @@
       ],
       "requestSchema": "contracts/callables/admin_sales_imports_list_payload.schema.json",
       "summary": "List applied import batches, newest first, without their hosts; view \"held\" lists their rows that need contact details.",
-      "example": {}
+      "example": {},
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "look",
+        "summary": "List imports, newest first."
+      }
     },
     {
       "actionId": "sales.imports.preview",
@@ -1244,6 +1611,12 @@
             "researchStatus": "needs_research"
           }
         ]
+      },
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "look",
+        "summary": "Preview an import without saving it."
       }
     },
     {
@@ -1264,7 +1637,12 @@
       "responseSchema": "contracts/callable_responses/admin_list_supply_nominators_response.schema.json",
       "summary": "List who may nominate organizers by messaging Catch, with numbers shown only as their last four digits.",
       "example": {},
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "sales",
+      "agent": {
+        "rule": "people",
+        "why": "It lists people by phone number, which agents never handle."
+      }
     },
     {
       "actionId": "sales.intake.nominate-organizer",
@@ -1299,6 +1677,11 @@
         "formats": [
           "runClubs"
         ]
+      },
+      "context": "sales",
+      "agent": {
+        "permission": "sales.nominate",
+        "rule": "do"
       }
     },
     {
@@ -1327,7 +1710,12 @@
         "defaultMarket": "mumbai",
         "active": true
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "sales",
+      "agent": {
+        "rule": "people",
+        "why": "It decides who has access, which no agent may do."
+      }
     },
     {
       "actionId": "sales.intelligence.BuildSalesOutreachInput",
@@ -1362,7 +1750,11 @@
         "purpose": "first_message"
       },
       "summary": "Review private fit evidence and prepare an approved manual outreach draft.",
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "sales",
+      "agent": {
+        "salesTool": "outreach.propose"
+      }
     },
     {
       "actionId": "sales.intelligence.CopySalesOutreachDraft",
@@ -1386,7 +1778,11 @@
       },
       "summary": "Review private fit evidence and prepare an approved manual outreach draft.",
       "confirmation": "action-and-target",
-      "targetField": "draftId"
+      "targetField": "draftId",
+      "context": "sales",
+      "agent": {
+        "salesTool": "outreach.next"
+      }
     },
     {
       "actionId": "sales.intelligence.GenerateSalesOutreachDraft",
@@ -1425,7 +1821,11 @@
       },
       "summary": "Review private fit evidence and prepare an approved manual outreach draft.",
       "confirmation": "action-and-target",
-      "targetField": "requestId"
+      "targetField": "requestId",
+      "context": "sales",
+      "agent": {
+        "salesTool": "drafting.generate"
+      }
     },
     {
       "actionId": "sales.intelligence.GetSalesIntelligenceCatalog",
@@ -1445,7 +1845,11 @@
       "example": {
         "organizerId": "org-example"
       },
-      "summary": "Review private fit evidence and prepare an approved manual outreach draft."
+      "summary": "Review private fit evidence and prepare an approved manual outreach draft.",
+      "context": "sales",
+      "agent": {
+        "salesTool": "drafting.catalog"
+      }
     },
     {
       "actionId": "sales.intelligence.GetSalesIntelligenceScore",
@@ -1465,7 +1869,13 @@
       "example": {
         "organizerId": "org-example"
       },
-      "summary": "Review private fit evidence and prepare an approved manual outreach draft."
+      "summary": "Review private fit evidence and prepare an approved manual outreach draft.",
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "look",
+        "summary": "Read one host's fit score and what it rests on."
+      }
     },
     {
       "actionId": "sales.intelligence.GetSalesOutreachDraft",
@@ -1485,7 +1895,11 @@
       "example": {
         "draftId": "draft-example"
       },
-      "summary": "Review private fit evidence and prepare an approved manual outreach draft."
+      "summary": "Review private fit evidence and prepare an approved manual outreach draft.",
+      "context": "sales",
+      "agent": {
+        "salesTool": "drafting.drafts"
+      }
     },
     {
       "actionId": "sales.intelligence.GetSalesOutreachDraftJob",
@@ -1505,7 +1919,11 @@
       "example": {
         "requestId": "request-example-001"
       },
-      "summary": "Review private fit evidence and prepare an approved manual outreach draft."
+      "summary": "Review private fit evidence and prepare an approved manual outreach draft.",
+      "context": "sales",
+      "agent": {
+        "salesTool": "drafting.job"
+      }
     },
     {
       "actionId": "sales.intelligence.ListSalesOutreachDrafts",
@@ -1525,7 +1943,11 @@
       "example": {
         "organizerId": "org-example"
       },
-      "summary": "Review private fit evidence and prepare an approved manual outreach draft."
+      "summary": "Review private fit evidence and prepare an approved manual outreach draft.",
+      "context": "sales",
+      "agent": {
+        "salesTool": "drafting.drafts"
+      }
     },
     {
       "actionId": "sales.intelligence.ReviewSalesIntelligenceClause",
@@ -1549,7 +1971,12 @@
       },
       "summary": "Review private fit evidence and prepare an approved manual outreach draft.",
       "confirmation": "action-and-target",
-      "targetField": "clauseId"
+      "targetField": "clauseId",
+      "context": "sales",
+      "agent": {
+        "rule": "people",
+        "why": "It approves or limits an agent's own kind of work, so a person decides."
+      }
     },
     {
       "actionId": "sales.intelligence.ReviewSalesOutreachDraft",
@@ -1576,7 +2003,12 @@
       },
       "summary": "Review private fit evidence and prepare an approved manual outreach draft.",
       "confirmation": "action-and-target",
-      "targetField": "draftId"
+      "targetField": "draftId",
+      "context": "sales",
+      "agent": {
+        "rule": "people",
+        "why": "It approves or limits an agent's own kind of work, so a person decides."
+      }
     },
     {
       "actionId": "sales.intelligence.ListSalesOutreachProposals",
@@ -1594,7 +2026,11 @@
       "requestSchema": "contracts/callables/admin_sales_outreach_proposal_list_request.schema.json",
       "responseSchema": "contracts/callable_responses/admin_sales_outreach_proposal_list_response.schema.json",
       "example": {},
-      "summary": "List new hosts waiting for one decision on their evidence and first message."
+      "summary": "List new hosts waiting for one decision on their evidence and first message.",
+      "context": "sales",
+      "agent": {
+        "salesTool": "drafting.drafts"
+      }
     },
     {
       "actionId": "sales.intelligence.ReviewSalesOutreachProposal",
@@ -1619,7 +2055,12 @@
       },
       "summary": "Approve, reword or send back a new host's first message. Approving accepts its evidence and queues the message.",
       "confirmation": "action-and-target",
-      "targetField": "proposalId"
+      "targetField": "proposalId",
+      "context": "sales",
+      "agent": {
+        "rule": "people",
+        "why": "It approves or limits an agent's own kind of work, so a person decides."
+      }
     },
     {
       "actionId": "sales.intelligence.SaveSalesFactorAssessment",
@@ -1650,7 +2091,13 @@
       },
       "summary": "Review private fit evidence and prepare an approved manual outreach draft.",
       "confirmation": "action-and-target",
-      "targetField": "organizerId"
+      "targetField": "organizerId",
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "do",
+        "summary": "Save one factor of a host's fit score, with its evidence."
+      }
     },
     {
       "actionId": "sales.intelligence.SaveSalesIntelligenceClause",
@@ -1682,7 +2129,11 @@
       },
       "summary": "Review private fit evidence and prepare an approved manual outreach draft.",
       "confirmation": "action-and-target",
-      "targetField": "organizerId"
+      "targetField": "organizerId",
+      "context": "sales",
+      "agent": {
+        "salesTool": "drafting.saveClause"
+      }
     },
     {
       "actionId": "sales.intelligence.SaveSalesIntelligencePolicy",
@@ -1773,7 +2224,12 @@
       },
       "summary": "Review private fit evidence and prepare an approved manual outreach draft.",
       "confirmation": "action-and-target",
-      "targetField": "requestId"
+      "targetField": "requestId",
+      "context": "sales",
+      "agent": {
+        "rule": "people",
+        "why": "It approves or limits an agent's own kind of work, so a person decides."
+      }
     },
     {
       "actionId": "sales.intelligence.SaveSalesScoreSnapshot",
@@ -1799,7 +2255,13 @@
       "summary": "Review private fit evidence and prepare an approved manual outreach draft.",
       "controlPlane": true,
       "confirmation": "action-and-target",
-      "targetField": "organizerId"
+      "targetField": "organizerId",
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "do",
+        "summary": "Save a host's fit score as it stands."
+      }
     },
     {
       "actionId": "sales.intents.link",
@@ -1823,6 +2285,12 @@
         "organizerId": "example-org",
         "requestId": "example-request-001",
         "expectedRevision": 1
+      },
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "do",
+        "summary": "Link somebody who contacted us to a host."
       }
     },
     {
@@ -1843,6 +2311,12 @@
       "summary": "Review and execute the bounded private Sales intents.list operation.",
       "example": {
         "limit": 25
+      },
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "look",
+        "summary": "List organizers who contacted us, by status."
       }
     },
     {
@@ -1856,12 +2330,17 @@
       "risk": "sensitive-read",
       "roles": [
         "admin",
-        "adminOwner"
+        "adminOwner",
+        "salesStaff"
       ],
       "requestSchema": "contracts/callables/admin_sales_opportunities_list_payload.schema.json",
       "summary": "Review and execute the bounded private Sales opportunities.list operation.",
       "example": {
         "limit": 25
+      },
+      "context": "sales",
+      "agent": {
+        "salesTool": "opportunities.list"
       }
     },
     {
@@ -1875,7 +2354,8 @@
       "risk": "high",
       "roles": [
         "admin",
-        "adminOwner"
+        "adminOwner",
+        "salesStaff"
       ],
       "confirmation": "action-and-target",
       "targetField": "organizerId",
@@ -1892,6 +2372,10 @@
           "nextStep": null,
           "nextStepAt": null
         }
+      },
+      "context": "sales",
+      "agent": {
+        "salesTool": "opportunities.upsert"
       }
     },
     {
@@ -1922,6 +2406,13 @@
         "expiresAt": "2026-10-30T12:30:00.000Z",
         "reason": "Reviewed public organizer identity; contact research pending.",
         "originatorUid": null
+      },
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "ask",
+        "summary": "Prepare offering a host to a partner.",
+        "before": "revision"
       }
     },
     {
@@ -1942,6 +2433,12 @@
       "summary": "Read one organizer's referral partner reservation and that partner's membership, with the revisions a revoke or a new offer must name.",
       "example": {
         "organizerId": "example-org"
+      },
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "look",
+        "summary": "Read which partner has a host."
       }
     },
     {
@@ -1969,6 +2466,13 @@
         "partnerUid": "example-partner",
         "expectedRevision": 2,
         "reason": "The host asked to work with Catch directly."
+      },
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "ask",
+        "summary": "Prepare ending a partner's hold on a host.",
+        "before": "revision"
       }
     },
     {
@@ -1994,7 +2498,12 @@
       },
       "controlPlane": true,
       "confirmation": "action-and-target",
-      "targetField": "organizerId"
+      "targetField": "organizerId",
+      "context": "sales",
+      "agent": {
+        "rule": "people",
+        "why": "It deletes records for good."
+      }
     },
     {
       "actionId": "sales.privacy.case.get",
@@ -2014,7 +2523,13 @@
       "example": {
         "organizerId": "org-example"
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "look",
+        "summary": "Read one host's privacy case."
+      }
     },
     {
       "actionId": "sales.privacy.organizer.restrict",
@@ -2038,7 +2553,12 @@
       },
       "controlPlane": true,
       "confirmation": "action-and-target",
-      "targetField": "organizerId"
+      "targetField": "organizerId",
+      "context": "sales",
+      "agent": {
+        "rule": "people",
+        "why": "A person decides what happens to somebody's account or report."
+      }
     },
     {
       "actionId": "sales.privacy.plan.preview",
@@ -2058,7 +2578,13 @@
       "example": {
         "organizerId": "org-example"
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "look",
+        "summary": "Preview what a privacy cleanup would remove."
+      }
     },
     {
       "actionId": "sales.privacy.plan.review",
@@ -2085,7 +2611,12 @@
       },
       "controlPlane": true,
       "confirmation": "action-and-target",
-      "targetField": "organizerId"
+      "targetField": "organizerId",
+      "context": "sales",
+      "agent": {
+        "rule": "people",
+        "why": "It approves deleting records for good."
+      }
     },
     {
       "actionId": "sales.privacy.policy.review",
@@ -2112,7 +2643,12 @@
       },
       "controlPlane": true,
       "confirmation": "action-and-target",
-      "targetField": "sourceReference"
+      "targetField": "sourceReference",
+      "context": "sales",
+      "agent": {
+        "rule": "people",
+        "why": "It approves or limits an agent's own kind of work, so a person decides."
+      }
     },
     {
       "actionId": "sales.receipts.get",
@@ -2125,14 +2661,19 @@
       "risk": "sensitive-read",
       "roles": [
         "admin",
-        "adminOwner"
+        "adminOwner",
+        "salesStaff"
       ],
       "requestSchema": "contracts/callables/admin_sales_receipts_get_payload.schema.json",
       "summary": "Review and execute the bounded private Sales receipts.get operation.",
       "example": {
         "requestId": "example-request-001"
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "sales",
+      "agent": {
+        "salesTool": "receipts.get"
+      }
     },
     {
       "actionId": "sales.reporting.funnel",
@@ -2153,7 +2694,13 @@
       "example": {
         "since": "2026-09-01T00:00:00.000Z"
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "sales",
+      "agent": {
+        "permission": "sales.pipeline",
+        "rule": "look",
+        "summary": "Read the Sales funnel and what is overdue."
+      }
     },
     {
       "actionId": "sales.tasks.list",
@@ -2166,12 +2713,17 @@
       "risk": "sensitive-read",
       "roles": [
         "admin",
-        "adminOwner"
+        "adminOwner",
+        "salesStaff"
       ],
       "requestSchema": "contracts/callables/admin_sales_tasks_list_payload.schema.json",
       "summary": "Review and execute the bounded private Sales tasks.list operation.",
       "example": {
         "limit": 25
+      },
+      "context": "sales",
+      "agent": {
+        "salesTool": "tasks.list"
       }
     },
     {
@@ -2185,7 +2737,8 @@
       "risk": "high",
       "roles": [
         "admin",
-        "adminOwner"
+        "adminOwner",
+        "salesStaff"
       ],
       "confirmation": "action-and-target",
       "targetField": "organizerId",
@@ -2202,6 +2755,10 @@
           "ownerUid": "example-admin",
           "status": "open"
         }
+      },
+      "context": "sales",
+      "agent": {
+        "salesTool": "tasks.upsert"
       }
     },
     {
@@ -2227,6 +2784,10 @@
         "draftId": "example-draft",
         "outcome": "sent",
         "occurredAt": "2026-12-20T10:00:00.000Z"
+      },
+      "context": "sales",
+      "agent": {
+        "salesTool": "outreach.confirm"
       }
     },
     {
@@ -2249,6 +2810,10 @@
         "requestId": "example-request-001",
         "limit": 5,
         "channel": "message"
+      },
+      "context": "sales",
+      "agent": {
+        "salesTool": "outreach.next"
       }
     },
     {
@@ -2277,6 +2842,11 @@
           "maximumDailyCap": 2,
           "followUpDays": 3
         }
+      },
+      "context": "sales",
+      "agent": {
+        "rule": "people",
+        "why": "It approves or limits an agent's own kind of work, so a person decides."
       }
     },
     {
@@ -2305,6 +2875,11 @@
             "offer": null
           }
         ]
+      },
+      "context": "sales",
+      "agent": {
+        "rule": "people",
+        "why": "It approves or limits an agent's own kind of work, so a person decides."
       }
     },
     {
@@ -2322,7 +2897,11 @@
       ],
       "requestSchema": "contracts/callables/admin_sales_outreach_status_payload.schema.json",
       "summary": "Read today's outreach cap and usage, and how many approved messages wait.",
-      "example": {}
+      "example": {},
+      "context": "sales",
+      "agent": {
+        "salesTool": "outreach.status"
+      }
     },
     {
       "actionId": "sales.qualification.policy.save",
@@ -2380,6 +2959,11 @@
             }
           ]
         }
+      },
+      "context": "sales",
+      "agent": {
+        "rule": "people",
+        "why": "It approves or limits an agent's own kind of work, so a person decides."
       }
     },
     {
@@ -2392,14 +2976,23 @@
       "kind": "read",
       "risk": "read",
       "roles": [
-        "adminOwner"
+        "admin",
+        "adminOwner",
+        "safetyReviewer",
+        "salesStaff",
+        "support"
       ],
       "requestSchema": "contracts/callables/admin_get_assistant_connection_payload.schema.json",
       "summary": "Read a pending assistant connection request and the assistant accounts it could act as.",
       "example": {
         "requestId": "exampleConnectionRequest01"
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "sales",
+      "agent": {
+        "rule": "people",
+        "why": "It decides who has access, which no agent may do."
+      }
     },
     {
       "actionId": "sales.assistants.connection.decide",
@@ -2411,7 +3004,11 @@
       "kind": "mutation",
       "risk": "high",
       "roles": [
-        "adminOwner"
+        "admin",
+        "adminOwner",
+        "safetyReviewer",
+        "salesStaff",
+        "support"
       ],
       "confirmation": "action-and-target",
       "targetField": "requestId",
@@ -2426,7 +3023,12 @@
           ]
         }
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "sales",
+      "agent": {
+        "rule": "people",
+        "why": "It decides who has access, which no agent may do."
+      }
     },
     {
       "actionId": "sales.assistants.connections.list",
@@ -2438,12 +3040,22 @@
       "kind": "read",
       "risk": "read",
       "roles": [
-        "adminOwner"
+        "admin",
+        "adminOwner",
+        "safetyReviewer",
+        "salesStaff",
+        "support"
       ],
       "requestSchema": "contracts/callables/admin_list_assistant_connections_payload.schema.json",
       "summary": "List the assistants with access to Sales: what each may do, on which organizers, until when, and whether an app is signed in.",
       "example": {},
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "sales",
+      "agent": {
+        "permission": "settings.read",
+        "rule": "look",
+        "summary": "List connected agents and what each may do."
+      }
     },
     {
       "actionId": "sales.assistants.connections.update",
@@ -2455,7 +3067,11 @@
       "kind": "mutation",
       "risk": "high",
       "roles": [
-        "adminOwner"
+        "admin",
+        "adminOwner",
+        "safetyReviewer",
+        "salesStaff",
+        "support"
       ],
       "confirmation": "action-and-target",
       "targetField": "clientId",
@@ -2466,7 +3082,12 @@
         "decision": "renew",
         "delegationId": "example-access"
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "sales",
+      "agent": {
+        "rule": "people",
+        "why": "It decides who has access, which no agent may do."
+      }
     },
     {
       "actionId": "agent-apps.list",
@@ -2484,7 +3105,12 @@
       "responseSchema": "contracts/callable_responses/admin_list_agent_apps_response.schema.json",
       "summary": "List the agent apps organizers have connected, how many use each, and which are blocked.",
       "example": {},
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "organizers",
+      "agent": {
+        "permission": "settings.read",
+        "rule": "look"
+      }
     },
     {
       "actionId": "agent-apps.set-block",
@@ -2508,7 +3134,12 @@
         "blocked": true,
         "reason": "It sent guests' answers somewhere it shouldn't."
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "organizers",
+      "agent": {
+        "rule": "people",
+        "why": "It decides who has access, which no agent may do."
+      }
     }
   ]
 }

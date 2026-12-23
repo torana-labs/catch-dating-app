@@ -21,6 +21,13 @@
       "summary": "Load the Catch admin roles assigned to one exact Firebase uid.",
       "example": {
         "targetUid": "example-admin"
+      },
+      "context": "access",
+      "agent": {
+        "permission": "settings.read",
+        "rule": "look",
+        "title": "See one person's Admin roles",
+        "summary": "Load the Admin roles assigned to one exact Firebase uid."
       }
     },
     {
@@ -40,6 +47,12 @@
       "example": {
         "status": "all",
         "limit": 25
+      },
+      "context": "access",
+      "agent": {
+        "permission": "settings.read",
+        "rule": "look",
+        "title": "List who has Admin roles"
       }
     },
     {
@@ -64,6 +77,11 @@
           "support"
         ],
         "note": "Fixture role update; do not apply."
+      },
+      "context": "access",
+      "agent": {
+        "rule": "people",
+        "why": "It decides who has access, which no agent may do."
       }
     }
   ]

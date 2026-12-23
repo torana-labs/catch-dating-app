@@ -1,4 +1,4 @@
-import {sha256} from "../../platform/agentAccess/oauth";
+import {sha256} from "./oauth";
 
 // Which app an agent is, and whether staff stopped it for every organizer.
 // Agents register themselves anew for each connection, so a registration
@@ -8,6 +8,11 @@ import {sha256} from "../../platform/agentAccess/oauth";
 // itself, which it could change; blocking one is a speed bump.
 
 export const AGENT_APP_BLOCKS = "agentAppBlocks";
+
+/** Where the organizer door keeps its sign-ins (commands/agentDoor). */
+export const AGENT_DOOR_COLLECTIONS = {clients: "agentOAuthClients",
+  requests: "agentOAuthRequests", grants: "agentOAuthGrants",
+  budgets: "agentDoorBudgets"} as const;
 
 const LOOPBACK = ["localhost", "127.0.0.1", "[::1]"];
 

@@ -5,20 +5,22 @@
   "typescriptInterface": "AgentDoorActivityDocument",
   "dartModel": null,
   "rulesTestFile": "functions/test/agentDoor.rules.test.cjs",
-  "owner": "functions/src/commands/agentDoor/activity.ts",
-  "writerContext": "website",
+  "owner": "functions/src/platform/agentAccess/activity.ts",
+  "writerContext": "platform",
   "read": "server only; no client reads it",
   "write": "server only",
   "exportedFunctions": [
     "agentDoor",
     "listAgentActivity",
-    "decideAgentApproval"
+    "decideAgentApproval",
+    "salesAssistant",
+    "adminDecideAssistantRequest"
   ],
   "newCollectionRationale": {
     "whyNotAnExistingCollection": "A year of one-line entries per agent call, listed by connection. Grants hold secrets' hashes and expire in 30 days, and commandReceipts hold one applied command each for 30 days; neither records reads or refusals.",
     "readers": [
       "listAgentActivity",
-      "functions/src/commands/agentDoor/activity.ts"
+      "functions/src/platform/agentAccess/activity.ts"
     ]
   }
 }

@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/admin_decide_assistant_request_response.schema.json",
+  "title": "AdminDecideAssistantRequestCallableResponse",
+  "description": "approved: the action ran, and approval.summary says what happened. declined: it never will. changed: the record changed since the assistant asked, nothing ran, and approval holds the new preview to review.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "approval"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "approved",
+        "declined",
+        "changed"
+      ]
+    },
+    "approval": {
+      "$ref": "../shared/admin_assistant_request.schema.json#/definitions/request"
+    }
+  }
+}

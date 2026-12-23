@@ -24,6 +24,12 @@
       "example": {
         "timeWindow": "upcoming",
         "limit": 25
+      },
+      "context": "supply",
+      "agent": {
+        "permission": "listings.review",
+        "rule": "look",
+        "title": "List outside events"
       }
     },
     {
@@ -53,6 +59,18 @@
           "sourceStatusReviewed": true,
           "takedownAuthorityReviewed": true,
           "downstreamVisibilityReviewed": true
+        }
+      },
+      "context": "supply",
+      "agent": {
+        "permission": "listings.decide",
+        "rule": "ask",
+        "summary": "Prepare removing one published outside event.",
+        "before": {
+          "action": "external-events.list",
+          "input": {
+            "eventId": "$eventId"
+          }
         }
       }
     }

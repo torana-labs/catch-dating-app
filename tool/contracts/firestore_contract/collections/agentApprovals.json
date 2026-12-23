@@ -5,14 +5,20 @@
   "typescriptInterface": "AgentApprovalDocument",
   "dartModel": null,
   "rulesTestFile": "functions/test/agentDoor.rules.test.cjs",
-  "owner": "functions/src/commands/agentDoor/approvals.ts",
-  "writerContext": "website",
+  "owner": "functions/src/platform/agentAccess/approvals.ts",
+  "writerContext": "platform",
   "read": "server only; no client reads it",
   "write": "server only",
   "exportedFunctions": [
     "agentDoor",
     "listAgentApprovals",
-    "decideAgentApproval"
+    "decideAgentApproval",
+    "salesAssistant",
+    "adminListAssistantRequests",
+    "adminDecideAssistantRequest",
+    "adminDecideAssistantConnection",
+    "adminListAssistantConnections",
+    "adminUpdateAssistantConnection"
   ],
   "newCollectionRationale": {
     "whyNotAnExistingCollection": "A preview waiting for a person, with its input and hash, for up to 24 hours. commandReceipts record commands that already ran and organizerApplications are guests' requests to attend; neither can hold an unapproved command.",
@@ -20,7 +26,14 @@
       "agentDoor",
       "listAgentApprovals",
       "decideAgentApproval",
-      "functions/src/commands/agentDoor/approvals.ts"
+      "salesAssistant",
+      "adminListAssistantRequests",
+      "adminDecideAssistantRequest",
+      "adminDecideAssistantConnection",
+      "adminListAssistantConnections",
+      "adminUpdateAssistantConnection",
+      "functions/src/platform/agentAccess/approvals.ts",
+      "functions/src/admin/agentDoor/connect.ts"
     ]
   }
 }

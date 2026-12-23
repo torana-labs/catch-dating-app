@@ -45,6 +45,8 @@ export interface SalesPrincipal {
   queueWide?: boolean;
   /** A delegated client the Owner gave every Sales host. */
   allHosts?: boolean;
+  /** organizerIds are the hosts assigned to this person right now. */
+  assignedHosts?: boolean;
 }
 
 export interface SalesAccount {

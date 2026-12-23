@@ -817,7 +817,10 @@
     "DisconnectAgentCallablePayload",
     "UpdateAgentConnectionCallablePayload",
     "AdminListAgentAppsCallablePayload",
-    "AdminSetAgentAppBlockCallablePayload"
+    "AdminSetAgentAppBlockCallablePayload",
+    "AdminListAssistantRequestsCallablePayload",
+    "AdminListAssistantActivityCallablePayload",
+    "AdminDecideAssistantRequestCallablePayload"
   ],
   "types": [
     "ActOnEventChatMessageCallableResponse",

@@ -59,6 +59,7 @@
   "reads": [
     {
       "readId": "events.list",
+      "agentTitle": "List events",
       "scope": "events:read",
       "caller": "organizer_manager",
       "surfaces": ["agent"],
@@ -68,6 +69,7 @@
     },
     {
       "readId": "events.get",
+      "agentTitle": "Open one event",
       "scope": "events:read",
       "caller": "organizer_manager",
       "surfaces": ["agent"],
@@ -77,6 +79,7 @@
     },
     {
       "readId": "attendance.get",
+      "agentTitle": "See who came",
       "scope": "attendance:read",
       "caller": "organizer_manager",
       "surfaces": ["agent"],
@@ -86,6 +89,7 @@
     },
     {
       "readId": "people.search",
+      "agentTitle": "Search people",
       "scope": "people:read",
       "caller": "organizer_manager",
       "surfaces": ["agent"],
@@ -95,6 +99,7 @@
     },
     {
       "readId": "people.get",
+      "agentTitle": "Open one person",
       "scope": "people:read",
       "caller": "organizer_manager",
       "surfaces": ["agent"],
@@ -104,6 +109,7 @@
     },
     {
       "readId": "people.export",
+      "agentTitle": "Download a list of people",
       "scope": "people.contacts:read",
       "alsoNeeds": ["people:read"],
       "caller": "organizer_manager",
@@ -114,6 +120,7 @@
     },
     {
       "readId": "forms.list",
+      "agentTitle": "List forms",
       "scope": "forms:read",
       "caller": "organizer_manager",
       "surfaces": ["agent"],
@@ -123,6 +130,7 @@
     },
     {
       "readId": "forms.responses",
+      "agentTitle": "Read form answers",
       "scope": "forms:read",
       "caller": "organizer_manager",
       "surfaces": ["agent"],
@@ -132,6 +140,7 @@
     },
     {
       "readId": "forms.export",
+      "agentTitle": "Download form answers",
       "scope": "forms:read",
       "alsoNeeds": ["people.contacts:read"],
       "caller": "organizer_manager",
@@ -142,6 +151,7 @@
     },
     {
       "readId": "money.summary",
+      "agentTitle": "See sales, refunds and fees",
       "scope": "money:read",
       "caller": "organizer_manager",
       "surfaces": ["agent"],
@@ -151,6 +161,7 @@
     },
     {
       "readId": "billing.get",
+      "agentTitle": "See your plan and bills",
       "scope": "billing:read",
       "caller": "organizer_manager",
       "surfaces": ["agent"],
@@ -188,6 +199,7 @@
     },
     {
       "commandId": "guests.import-list",
+      "agentTitle": "Preview adding a guest list",
       "version": 1,
       "callable": "importGuestList",
       "payloadSchema": "contracts/callables/import_guest_list_payload.schema.json",
@@ -214,6 +226,7 @@
     },
     {
       "commandId": "event.draft",
+      "agentTitle": "Preview a draft event",
       "version": 1,
       "callable": "draftEvent",
       "payloadSchema": "contracts/callables/draft_event_payload.schema.json",
@@ -227,6 +240,7 @@
     },
     {
       "commandId": "message.event-update",
+      "agentTitle": "Preview an update to guests",
       "version": 1,
       "callable": "prepareEventUpdate",
       "payloadSchema": "contracts/callables/prepare_event_update_payload.schema.json",
@@ -240,6 +254,7 @@
     },
     {
       "commandId": "promotion.create-kit",
+      "agentTitle": "Preview tracked links",
       "version": 1,
       "callable": "createPromotionKit",
       "payloadSchema": "contracts/callables/create_promotion_kit_payload.schema.json",

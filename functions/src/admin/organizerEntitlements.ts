@@ -166,7 +166,8 @@ async function adminGrantOrganizerEntitlementWork(
         );
       }
     }
-    const timestamp = deps.serverTimestamp();
+    // The record is validated before it is written, so it needs a real time.
+    const timestamp = deps.timestampFromMillis(now);
     const grant: EntitlementGrant = {
       grantId,
       operationContentHash: contentHash,
@@ -227,7 +228,7 @@ async function adminGrantOrganizerEntitlementWork(
         },
       },
       note: data.note,
-      serverTimestamp: () => timestamp,
+      serverTimestamp: deps.serverTimestamp,
     });
     return mutationResponse(data.organizerId, next.revision, grantId, false);
   });
@@ -312,7 +313,8 @@ async function adminRevokeOrganizerEntitlementGrantWork(
     }
     const now = deps.now();
     assertClock(now);
-    const timestamp = deps.serverTimestamp();
+    // The record is validated before it is written, so it needs a real time.
+    const timestamp = deps.timestampFromMillis(now);
     const grants = before.grants.slice();
     grants[grantIndex] = {
       ...existing,
@@ -345,7 +347,7 @@ async function adminRevokeOrganizerEntitlementGrantWork(
       after: {grantId: data.grantId, revision: next.revision,
         revoked: true},
       note: data.reason,
-      serverTimestamp: () => timestamp,
+      serverTimestamp: deps.serverTimestamp,
     });
     return mutationResponse(
       data.organizerId, next.revision, data.grantId, false);

@@ -25,6 +25,11 @@
       "summary": "Open one listing request from its takedown Inbox item: the requester, the type's verification fields, the declarations, the deadlines, the history, the outcomes its type allows and what the caller may do.",
       "example": {
         "requestId": "lr-0123456789abcdef0123456789abcdef01234567"
+      },
+      "context": "supply",
+      "agent": {
+        "permission": "listings.review",
+        "rule": "look"
       }
     },
     {
@@ -51,6 +56,125 @@
         "requestId": "lr-0123456789abcdef0123456789abcdef01234567",
         "action": "acknowledge",
         "note": "Fixture step; do not apply to production."
+      },
+      "context": "supply",
+      "agent": {
+        "operations": {
+          "acknowledge": {
+            "permission": "listings.decide",
+            "rule": "ask",
+            "summary": "Prepare acknowledging a takedown request.",
+            "before": {
+              "action": "takedowns.get-request",
+              "input": {
+                "requestId": "$requestId"
+              }
+            },
+            "needs": [
+              "requestId"
+            ],
+            "may": [
+              "note"
+            ]
+          },
+          "requestInfo": {
+            "permission": "listings.decide",
+            "rule": "ask",
+            "summary": "Prepare asking a requester for more, with a fixed template.",
+            "before": {
+              "action": "takedowns.get-request",
+              "input": {
+                "requestId": "$requestId"
+              }
+            },
+            "needs": [
+              "requestId",
+              "infoTemplate"
+            ],
+            "may": [
+              "note"
+            ]
+          },
+          "action": {
+            "permission": "listings.decide",
+            "rule": "ask",
+            "summary": "Prepare acting on a takedown request.",
+            "before": {
+              "action": "takedowns.get-request",
+              "input": {
+                "requestId": "$requestId"
+              }
+            },
+            "needs": [
+              "requestId",
+              "outcome"
+            ],
+            "may": [
+              "caseId",
+              "note"
+            ]
+          },
+          "decline": {
+            "permission": "listings.decide",
+            "rule": "ask",
+            "summary": "Prepare declining a takedown request.",
+            "before": {
+              "action": "takedowns.get-request",
+              "input": {
+                "requestId": "$requestId"
+              }
+            },
+            "needs": [
+              "requestId",
+              "declineReason"
+            ],
+            "may": [
+              "note"
+            ]
+          },
+          "recordAppeal": {
+            "permission": "listings.decide",
+            "rule": "ask",
+            "summary": "Prepare recording an appeal on a takedown request.",
+            "before": {
+              "action": "takedowns.get-request",
+              "input": {
+                "requestId": "$requestId"
+              }
+            },
+            "needs": [
+              "requestId"
+            ],
+            "may": [
+              "note"
+            ]
+          },
+          "close": {
+            "permission": "listings.decide",
+            "rule": "ask",
+            "summary": "Prepare closing a takedown request.",
+            "before": {
+              "action": "takedowns.get-request",
+              "input": {
+                "requestId": "$requestId"
+              }
+            },
+            "needs": [
+              "requestId"
+            ],
+            "may": [
+              "note"
+            ]
+          },
+          "decideAppeal": {
+            "rule": "people",
+            "why": "A person decides what happens to somebody's account or report."
+          },
+          "suspendOrganizer": {
+            "rule": "people",
+            "why": "A person decides what happens to somebody's account or report."
+          }
+        }
       }
     }
   ]

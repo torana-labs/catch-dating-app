@@ -53,16 +53,18 @@ const render: AdminAreaRender = ({adminRoles: claims, canOpen, mode, navigate, r
           />
         ),
       }] : []),
-      ...(adminRoles.includes("adminOwner") ? [{
-        id: "assistants", title: "Assistants", subtitle: "Access to Sales, organizers' agents",
-        render: () => <AssistantConnectionRouteScreen onError={setError} />,
-      }] : []),
+      // Any staff member connects an assistant that acts for them.
+      {
+        id: "assistants", title: "Assistants", subtitle: "Connect an assistant, and see what each may do",
+        render: () => <AssistantConnectionRouteScreen adminRoles={adminRoles} onError={setError} onNotice={setNotice}
+          currentUserUid={userUid ?? (mode === "sample" ? "sample-owner" : null)} />,
+      },
       ...(canOpen("safety") ? [{
         id: "safety", title: "Safety", subtitle: "Account actions, deadlines, grievance contact",
         render: () => <SafetySettingsRouteScreen adminRoles={adminRoles} onError={setError} onNotice={setNotice} />,
       }] : []),
-      // Every Settings role reads Discovery; only the owner changes it.
-      {
+      // Every role but Sales staff reads Discovery; only the owner changes it.
+      ...(adminRoles.some((role) => role !== "salesStaff") ? [{
         id: "discovery", title: "Discovery", subtitle: "Where organizers appear",
         render: () => (
           <DiscoverySettingsRouteScreen
@@ -72,7 +74,7 @@ const render: AdminAreaRender = ({adminRoles: claims, canOpen, mode, navigate, r
             onNotice={setNotice}
           />
         ),
-      },
+      }] : []),
     ]}
     selectedPage={route.params.teamMemberUid ? "team" : route.settingsPage ?? route.params.settingsPage ?? null}
     teamMemberUid={route.params.teamMemberUid ?? null}

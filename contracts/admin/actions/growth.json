@@ -24,7 +24,13 @@
       "example": {
         "range": "12m"
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "payments",
+      "agent": {
+        "permission": "growth.reports",
+        "rule": "look",
+        "title": "See growth for a range"
+      }
     },
     {
       "actionId": "marketplace.get",
@@ -46,7 +52,12 @@
         "rangeDays": 30,
         "marketId": null
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "insights",
+      "agent": {
+        "permission": "growth.reports",
+        "rule": "look"
+      }
     }
   ]
 }

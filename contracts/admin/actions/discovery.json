@@ -23,7 +23,14 @@
       "requestSchema": "contracts/callables/admin_get_discovery_settings_payload.schema.json",
       "responseSchema": "contracts/callable_responses/admin_get_discovery_settings_response.schema.json",
       "summary": "Read where organisers on Catch and not on Catch yet appear to guests, with the defaults.",
-      "example": {}
+      "example": {},
+      "context": "discovery",
+      "agent": {
+        "permission": "settings.read",
+        "rule": "look",
+        "title": "See the discovery rules",
+        "summary": "Read where organizers with an account, and organizers without one yet, appear to guests, with the defaults."
+      }
     },
     {
       "actionId": "discovery.settings.update",
@@ -63,6 +70,16 @@
         },
         "homeOrganizersMinimum": 1,
         "homeClaimAction": false
+      },
+      "context": "discovery",
+      "agent": {
+        "permission": "settings.discovery",
+        "rule": "ask",
+        "summary": "Prepare replacing the discovery rules. Read them first and send every field.",
+        "before": {
+          "action": "discovery.settings.get",
+          "input": {}
+        }
       }
     }
   ]

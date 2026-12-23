@@ -25,7 +25,11 @@
       "const": 1
     },
     "classification": {
-      "const": "organizer_private"
+      "enum": [
+        "organizer_private",
+        "sales_private"
+      ],
+      "description": "organizer_private for an organizer's agent, sales_private for a staff member's."
     },
     "activityId": {
       "type": "string",
@@ -34,12 +38,16 @@
     },
     "connectionId": {
       "type": "string",
-      "pattern": "^[A-Za-z0-9_-]{22,64}$"
+      "pattern": "^[A-Za-z0-9_-]{3,128}$"
     },
     "organizerId": {
-      "type": "string",
+      "type": [
+        "string",
+        "null"
+      ],
       "minLength": 1,
-      "maxLength": 180
+      "maxLength": 180,
+      "description": "Null for a staff member's agent, which acts in Admin and not for one organizer."
     },
     "memberUid": {
       "type": "string",
@@ -48,7 +56,7 @@
     },
     "action": {
       "type": "string",
-      "pattern": "^[a-z][a-z0-9.-]{0,79}$"
+      "pattern": "^[a-z][A-Za-z0-9._:-]{0,119}$"
     },
     "scope": {
       "type": "string",

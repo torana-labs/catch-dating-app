@@ -7,8 +7,10 @@ import type {DoorRequest, DoorResponse} from "../platform/agentAccess/oauth";
 import {BRAND} from "../shared/generated/brand";
 import {accessScope} from "./access";
 import {ASSISTANT_ACTIONS} from "./actions";
+import {owner} from "./assistantDoorTestSupport";
 import type {AssistantGatewayDeps} from "./gateway";
-import {handleMcp, toolName, toolsFor} from "./mcp";
+import {handleMcp, inToolNames, toolName, toolsFor} from "./mcp";
+import {salesAnswer} from "./redact";
 import {readFileSync} from "node:fs";
 import {dirname, resolve} from "node:path";
 import {DEMO_MAPPINGS_SCHEMA, DEMO_PREVIEW_SCHEMA, DEMO_READ_FORM_SCHEMA,
@@ -214,7 +216,7 @@ async function exchange(f: ReturnType<typeof fixture>, body: Data) {
 async function approvedTokens(f: ReturnType<typeof fixture>) {
   const {clientId, requestId} = await connect(f);
   const {redirectUrl} = await decideConnectionRequest(f.oauthDeps,
-    "owner-uid", {requestId, decision: "approve", clientId: "agent-one"});
+    owner(), {requestId, decision: "approve", clientId: "agent-one"});
   const code = new URL(redirectUrl).searchParams.get("code") as string;
   const reply = await exchange(f, {grant_type: "authorization_code", code,
     code_verifier: VERIFIER, redirect_uri: REDIRECT, client_id: clientId});
@@ -261,19 +263,20 @@ test("only https, loopback and app redirect URIs register", () => {
 test("the Owner approves a connection and the client works the queue over MCP", async () => {
   const f = fixture();
   const {requestId} = await connect(f);
-  const view = await readConnectionRequest(f.oauthDeps, requestId);
+  const view = await readConnectionRequest(f.oauthDeps, owner(),
+    requestId);
   assert.equal(view.clientName, "Example Assistant");
   assert.equal(view.redirectHost, "client.example.test");
   assert.deepEqual(view.assistants.map((entry) => [entry.clientId,
     entry.delegation?.organizers, entry.delegation?.expiresAt]),
   [["agent-one", "queue", "2026-12-27T10:00:00.000Z"]]);
   const {redirectUrl} = await decideConnectionRequest(f.oauthDeps,
-    "owner-uid", {requestId, decision: "approve", clientId: "agent-one"});
+    owner(), {requestId, decision: "approve", clientId: "agent-one"});
   const back = new URL(redirectUrl);
   assert.equal(back.searchParams.get("state"), "state-1");
   assert.equal(back.searchParams.get("iss"), ISSUER);
   // The request is answered once.
-  await assert.rejects(decideConnectionRequest(f.oauthDeps, "owner-uid",
+  await assert.rejects(decideConnectionRequest(f.oauthDeps, owner(),
     {requestId, decision: "deny"}), /already answered/u);
 
   const tokens = await (async () => {
@@ -333,10 +336,11 @@ test("with no assistant account, one approval creates it with 90 days of access"
   const f = fixture();
   for (const path of [...f.db.docs.keys()]) f.db.docs.delete(path);
   const {clientId, requestId} = await connect(f);
-  assert.deepEqual((await readConnectionRequest(f.oauthDeps, requestId))
+  assert.deepEqual((await readConnectionRequest(f.oauthDeps, owner(),
+    requestId))
     .assistants, []);
   const {redirectUrl} = await decideConnectionRequest(f.oauthDeps,
-    "owner-uid", {requestId, decision: "approve",
+    owner(), {requestId, decision: "approve",
       access: {permissions: ["send"]}});
   const [account] = f.accounts;
   assert.equal(account.displayName, "Example Assistant");
@@ -373,7 +377,7 @@ test("an approval that can't be granted creates nothing", async () => {
   const {requestId} = await connect(f);
   const before = f.db.docs.size;
   const approve = (rest: Partial<ConnectionDecision>, ownerUid = "owner-uid") =>
-    decideConnectionRequest(f.oauthDeps, ownerUid,
+    decideConnectionRequest(f.oauthDeps, owner(ownerUid),
       {requestId, decision: "approve", ...rest});
   await assert.rejects(approve({}), /Choose what this assistant may do/u);
   await assert.rejects(approve({access: {permissions: []}}),
@@ -392,7 +396,7 @@ test("an approval that can't be granted creates nothing", async () => {
   assert.equal(f.db.docs.size, before);
   // The retries asked for one and the same account.
   assert.equal(f.accounts.length, 1);
-  await assert.rejects(decideConnectionRequest(f.oauthDeps, "owner-uid",
+  await assert.rejects(decideConnectionRequest(f.oauthDeps, owner(),
     {requestId: "expired-request-0000000001", decision: "approve",
       access: {permissions: ["send"]}}), /expired or was already answered/u);
   assert.equal(f.accounts.length, 1);
@@ -402,7 +406,7 @@ test("new access for an existing account replaces what it had", async () => {
   const f = fixture();
   const {clientId, requestId} = await connect(f);
   const {redirectUrl} = await decideConnectionRequest(f.oauthDeps,
-    "owner-uid", {requestId, decision: "approve", clientId: "agent-one",
+    owner(), {requestId, decision: "approve", clientId: "agent-one",
       access: {permissions: ["send", "draft"], organizerIds: ["host-one"]}});
   assert.equal(f.accounts.length, 0);
   const live = [...f.db.docs.entries()].filter(([path, doc]) =>
@@ -425,7 +429,8 @@ test("new access for an existing account replaces what it had", async () => {
 test("every permission is a set of actions a delegation may hold", () => {
   const permissions = ["send", "draft", "demo", "records"] as const;
   for (const organizerIds of [undefined, ["host-one"]]) {
-    const scope = accessScope({permissions: [...permissions], organizerIds});
+    const scope = accessScope({permissions: [...permissions], organizerIds},
+      ["adminOwner"]);
     assert.ok("allowedActions" in scope);
     assert.ok(scope.allowedActions.length <= 40);
     assert.deepEqual(scope.allowedActions.filter((action) =>
@@ -459,7 +464,7 @@ test("a wrong PKCE verifier fails and a replayed code revokes the connection", a
   const f = fixture();
   const {clientId, requestId} = await connect(f);
   const {redirectUrl} = await decideConnectionRequest(f.oauthDeps,
-    "owner-uid", {requestId, decision: "approve", clientId: "agent-one"});
+    owner(), {requestId, decision: "approve", clientId: "agent-one"});
   const code = new URL(redirectUrl).searchParams.get("code") as string;
   const wrong = await exchange(f, {grant_type: "authorization_code", code,
     code_verifier: "w".repeat(48), redirect_uri: REDIRECT,
@@ -499,7 +504,7 @@ test("a denied request returns access_denied, and a deactivated client stops wor
   const f = fixture();
   const {requestId} = await connect(f);
   const {redirectUrl} = await decideConnectionRequest(f.oauthDeps,
-    "owner-uid", {requestId, decision: "deny"});
+    owner(), {requestId, decision: "deny"});
   assert.equal(new URL(redirectUrl).searchParams.get("error"),
     "access_denied");
   const tokens = await approvedTokens(f);
@@ -563,6 +568,28 @@ test("demo tools' input schemas repeat the blueprint contracts", () => {
   assert.deepEqual(tools.map((tool) => [tool.name, tool.annotations.readOnlyHint]),
     [["demos_capability", true], ["demos_blueprint", true], ["demos_saveBlueprint", false]]);
   const save = tools.find((tool) => tool.name === "demos_saveBlueprint");
-  assert.equal(save?.inputSchema, DEMO_SCHEMAS["demos.saveBlueprint"]);
+  assert.deepEqual(save?.inputSchema, DEMO_SCHEMAS["demos.saveBlueprint"]);
   assert.match(save?.description ?? "", /Admin Owner reviews every draft/u);
+});
+
+test("every Sales tool has a name a person can read", () => {
+  const titles = toolsFor(ASSISTANT_ACTIONS).map((tool) => tool.title);
+  assert.equal(new Set(titles).size, ASSISTANT_ACTIONS.length);
+  assert.deepEqual(titles.filter((title) => !/^[A-Z][^.]{3,59}$/u.test(title)), []);
+});
+
+test("advice names the tools an MCP client has, and leaves stored words alone", () => {
+  assert.deepEqual(inToolNames({next: "Call hosts.get. Then outreach.confirm.",
+    holds: [{remedy: "Send it in outreach.propose."}], note: "They run hosts.get"}),
+  {next: "Call hosts_get. Then outreach_confirm.",
+    holds: [{remedy: "Send it in outreach_propose."}], note: "They run hosts.get"});
+  const [propose] = toolsFor(["outreach.propose"]);
+  assert.doesNotMatch(JSON.stringify(propose.inputSchema), /hosts\.get|outreach\.status/u);
+});
+
+test("a contact written into a Sales note stays with staff, and approved words stay exact", () => {
+  const text = "Reach me on +91 98000 00021 or asha@guests.example";
+  assert.deepEqual(salesAnswer("tasks.list", {rows: [{title: text, instagramHandle: "asha.walks"}]}),
+    {rows: [{title: "Reach me on [hidden] or [hidden]", instagramHandle: "asha.walks"}]});
+  assert.deepEqual(salesAnswer("outreach.next", {items: [{text}]}), {items: [{text}]});
 });

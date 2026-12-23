@@ -1,8 +1,7 @@
-import * as admin from "firebase-admin";
-import {HttpsError} from "firebase-functions/v2/https";
 import {callable} from "../platform/callables/callable";
 import {adminRoles} from "../platform/callables/policies";
-import type {AdminContext} from "../platform/adminAuth";
+import {ADMIN_ROLE_CLAIMS, type AdminContext} from "../platform/adminAuth";
+import {rethrow} from "../platform/agentAccess/callableErrors";
 import type {AdminDecideAssistantConnectionCallablePayload} from
   "../shared/generated/adminDecideAssistantConnectionCallablePayload";
 import type {AdminGetAssistantConnectionCallablePayload} from
@@ -24,105 +23,70 @@ import {
   validateAdminUpdateAssistantConnectionCallablePayload,
 } from "../shared/generated/validators/adminUpdateAssistantConnectionInput";
 import {
-  changeAssistantAccess, listAssistantConnections, renewAssistantConnection,
-  revokeAssistantConnection, type AssistantConnectionRow,
+  listAssistantConnections, type AssistantConnectionRow,
 } from "./connections";
 import {
-  decideConnectionRequest, OAuthError, readConnectionRequest,
-  type ConnectionRequestView,
+  readConnectionRequest, type ConnectionRequestView,
 } from "./oauth";
+import {
+  answerConnection, updateAssistant, waitingConnections,
+} from "../admin/agentDoor/connect";
+import {staffDoorDeps} from "../admin/agentDoor/deps";
 
-// The Admin Owner's side of connecting an MCP client (oauth.ts): read the
-// pending request, then approve it for an assistant account, new or existing,
-// with the access they tick, or deny it. Then list the assistants that have
-// access, and renew, change or revoke it (connections.ts).
+// A staff member's side of connecting an MCP client (oauth.ts): read the
+// pending request, then answer it for an assistant that acts for them, new
+// or existing, with the access they tick. Then see what their assistants may
+// do, and end it. The Owner's word gives access; everyone else's asks the
+// Owner (admin/agentDoor/connect.ts).
 
-function rethrow(error: unknown): never {
-  if (error instanceof OAuthError) {
-    throw new HttpsError(error.status === 404 ? "not-found" :
-      error.status === 400 ? "invalid-argument" :
-        error.status === 403 ? "permission-denied" :
-          "failed-precondition", error.message);
-  }
-  throw error;
-}
-
-const deps = () => ({db: admin.firestore(), now: () => new Date()});
-
-/** The assistant's Firebase account: nobody can sign in to it. */
-async function ensureAccount(uid: string, displayName: string):
-  Promise<void> {
-  try {
-    await admin.auth().createUser({uid, displayName});
-  } catch (error) {
-    if ((error as {code?: string}).code !== "auth/uid-already-exists") {
-      throw error;
-    }
-  }
-}
-
-const accountDeps = () => ({...deps(), ensureAccount,
-  getUser: (uid: string) => admin.auth().getUser(uid)});
+const staff = adminRoles(ADMIN_ROLE_CLAIMS);
 
 /** A pending MCP connection request and the assistants it could act as. */
 export const adminGetAssistantConnection = callable<
   AdminGetAssistantConnectionCallablePayload, AdminContext,
   ConnectionRequestView>({
     name: "adminGetAssistantConnection",
-    policy: adminRoles(["adminOwner"]),
+    policy: staff,
     input: validateAdminGetAssistantConnectionCallablePayload,
-    handle: ({data}) => readConnectionRequest(deps(), data.requestId)
+    handle: ({data, actor}) => readConnectionRequest(staffDoorDeps(), actor,
+      data.requestId).catch(rethrow),
+  });
+
+/** Approves a pending MCP connection, asks the Owner first, or denies it. */
+export const adminDecideAssistantConnection = callable<
+  AdminDecideAssistantConnectionCallablePayload, AdminContext,
+  {redirectUrl: string | null; askedOwner: boolean}>({
+    name: "adminDecideAssistantConnection",
+    policy: staff,
+    input: validateAdminDecideAssistantConnectionCallablePayload,
+    handle: ({data, actor}) => answerConnection(staffDoorDeps(), actor, data)
       .catch(rethrow),
   });
 
-/** Approves a pending MCP connection, creating its account, or denies it. */
-export const adminDecideAssistantConnection = callable<
-  AdminDecideAssistantConnectionCallablePayload, AdminContext,
-  {redirectUrl: string}>({
-    name: "adminDecideAssistantConnection",
-    policy: adminRoles(["adminOwner"]),
-    input: validateAdminDecideAssistantConnectionCallablePayload,
-    handle: ({data, actor}) => decideConnectionRequest(accountDeps(),
-      actor.uid, data).catch(rethrow),
-  });
-
-/** The assistants with access to Sales, and what each may do. */
+/** The assistants with access to Admin, and what each may do. */
 export const adminListAssistantConnections = callable<
   AdminListAssistantConnectionsCallablePayload, AdminContext,
-  {assistants: AssistantConnectionRow[]}>({
-    name: "adminListAssistantConnections",
-    policy: adminRoles(["adminOwner"]),
-    input: validateAdminListAssistantConnectionsCallablePayload,
-    handle: () => listAssistantConnections(deps()).catch(rethrow),
-  });
+  {assistants: AssistantConnectionRow[];
+    waiting: Awaited<ReturnType<typeof waitingConnections>>}>({
+      name: "adminListAssistantConnections",
+      policy: staff,
+      input: validateAdminListAssistantConnectionsCallablePayload,
+      handle: async ({actor}) => {
+        const deps = staffDoorDeps();
+        const [{assistants}, waiting] = await Promise.all([
+          listAssistantConnections(deps, actor),
+          waitingConnections(deps, actor.uid)]);
+        return {assistants, waiting};
+      },
+    });
 
 /** Renews an assistant's access, changes what it may do, or ends it. */
 export const adminUpdateAssistantConnection = callable<
   AdminUpdateAssistantConnectionCallablePayload, AdminContext,
-  {expiresAt: string | null}>({
+  {expiresAt: string | null; askedOwner: boolean}>({
     name: "adminUpdateAssistantConnection",
-    policy: adminRoles(["adminOwner"]),
+    policy: staff,
     input: validateAdminUpdateAssistantConnectionCallablePayload,
-    handle: ({data, actor}) => {
-      const {clientId, decision, delegationId, access} = data;
-      if (decision === "revoke") {
-        return revokeAssistantConnection(accountDeps(), actor.uid, {clientId})
-          .catch(rethrow);
-      }
-      if (decision === "change") {
-        if (!access) {
-          throw new HttpsError("invalid-argument",
-            "Choose what this assistant may do.");
-        }
-        return changeAssistantAccess(accountDeps(), actor.uid,
-          {clientId, delegationId: delegationId ?? null, access})
-          .catch(rethrow);
-      }
-      if (!delegationId) {
-        throw new HttpsError("invalid-argument",
-          "Name the access to renew.");
-      }
-      return renewAssistantConnection(accountDeps(), actor.uid,
-        {clientId, delegationId}).catch(rethrow);
-    },
+    handle: ({data, actor}) => updateAssistant(staffDoorDeps(), actor, data)
+      .catch(rethrow),
   });
