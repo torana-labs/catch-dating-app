@@ -728,7 +728,7 @@ function normalizeSavedAudiencePayload(data: unknown): unknown {
   return normalized;
 }
 
-export const savedAudienceCallableLimits = {
+const savedAudienceCallableLimits = {
   timeoutSeconds: 60,
   maxInstances: 30,
   concurrency: 40,

@@ -474,7 +474,7 @@ function scopeFromWire(
   return {kind: "program", programId: scope.programId};
 }
 
-export const momentCallableLimits = {timeoutSeconds: 60, maxInstances: 20};
+const momentCallableLimits = {timeoutSeconds: 60, maxInstances: 20};
 
 function fullDeps(): MomentCallablesDeps {
   return {

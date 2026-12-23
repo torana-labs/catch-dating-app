@@ -1456,7 +1456,7 @@ function deletedTrait(
   };
 }
 
-export const campaignCallableLimits = {
+const campaignCallableLimits = {
   timeoutSeconds: 60,
   maxInstances: 30,
   concurrency: 40,

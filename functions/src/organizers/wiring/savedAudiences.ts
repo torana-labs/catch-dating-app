@@ -4,10 +4,15 @@ import {appCheckCallableOptionsWithLimits} from
 import {organizerApplicationAccess} from "../organizerApplicationAccess";
 import {
   previewOrganizerSavedAudienceHandler,
-  savedAudienceCallableLimits,
   savedAudienceDefaultDeps,
   type SavedAudiencePreviewDeps,
 } from "../organizerSavedAudiences";
+
+const savedAudienceCallableLimits = {
+  timeoutSeconds: 60,
+  maxInstances: 30,
+  concurrency: 40,
+};
 
 export const savedAudiencePreviewDeps: SavedAudiencePreviewDeps = {
   ...savedAudienceDefaultDeps,

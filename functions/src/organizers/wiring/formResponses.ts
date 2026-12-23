@@ -5,12 +5,13 @@ import {appCheckCallableOptionsWithLimits} from
   "../../shared/callableOptions";
 import {
   formResponsePlatformDeps,
-  publicCallableLimits,
   withdrawOrganizerFormResponseHandler,
 } from "../organizerFormResponses";
 
+const withdrawalCallableLimits = {timeoutSeconds: 60, maxInstances: 40};
+
 export const withdrawOrganizerFormResponse = onCall(
-  appCheckCallableOptionsWithLimits(publicCallableLimits),
+  appCheckCallableOptionsWithLimits(withdrawalCallableLimits),
   (request) => withdrawOrganizerFormResponseHandler(request, {
     ...formResponsePlatformDeps,
     prepareSummaryRedaction: prepareResponseSummaryRedaction,

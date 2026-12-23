@@ -4,12 +4,17 @@ import {appCheckCallableOptionsWithLimits} from
   "../../shared/callableOptions";
 import {
   approveOrganizerCampaignHandler,
-  campaignCallableLimits,
   type CampaignDeps,
   campaignPlatformDeps,
   previewOrganizerCampaignHandler,
   upsertOrganizerCampaignHandler,
 } from "../organizerCampaigns";
+
+const campaignCallableLimits = {
+  timeoutSeconds: 60,
+  maxInstances: 30,
+  concurrency: 40,
+};
 
 export const campaignDeps: CampaignDeps = {
   ...campaignPlatformDeps,

@@ -1751,7 +1751,7 @@ function timestampToWire(
   } : null;
 }
 
-export const publicCallableLimits = {
+const publicCallableLimits = {
   timeoutSeconds: 60,
   maxInstances: 40,
 };
