@@ -258,8 +258,8 @@ export const EMPTY_REMEDIES = {
   awaiting_approval: "Drafts are waiting for approval in Admin, at Sales → " +
     "Messages.",
   drafts_rejected: "Read why with drafting.drafts, then draft again.",
-  nothing_drafted: "Find a host with hosts.search, add what is missing, " +
-    "and draft a message with drafting.generate.",
+  nothing_drafted: "Find a host with hosts.search and prepare its first " +
+    "message with outreach.propose. It says what is missing.",
 } as const;
 
 const liveLease = (entry: OutreachQueueEntry, now: string) =>

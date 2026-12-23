@@ -8470,28 +8470,57 @@ activity.
   queue's with `sales.outreach.confirm`.
 - All of these fields are optional, and activities written before them have none.
 
-Tracked outreach links (`salesOutreachLinks/{linkId}`,
-`functions/src/admin/sales/outreachLinks.ts`) are off until
-`TRACKED_LINKS_ENABLED` is switched on.
-- When on, a recorded employee draft gets one link, `<site>/go/<token>`, stored
-  beside its text as `trackedLink`; the text itself stays the approved clauses.
-  Wording that already links to the site, or that the link would take past
-  2,500 characters, gets `linkNotice` instead.
+Outreach messages can carry a [site link](#site-links). They are off until
+`TRACKED_LINKS_ENABLED` (`functions/src/admin/sales/outreachLinks.ts`) is
+switched on.
+- When on, a recorded employee draft gets one link, stored beside its text as
+  `trackedLink`; the text itself stays the approved clauses. Wording that
+  already links to the site, or that the link would take past 2,500
+  characters, gets `linkNotice` instead.
 - Approval pins the link on the queue entry. `sales.outreach.next` and the copy
   action return `text` (to send, link included), `approvedText` (what
   `contentHash` covers) and `link`, and refuse a draft whose link changed.
-- `linkId` hashes the token, so the collection holds no working link. The
-  public `openOutreachLink` Function redirects every request to `/host/`,
-  uncached and noindex. It records an open in
-  `salesOutreachLinks/{linkId}/outreachLinkOpens/{openId}` only for a live link
-  of an approved draft whose account is not suppressed, at most 100 per link,
-  with the queue's send state at that moment. An open is someone opening the
-  link, never proof the organizer did, and writes nothing else.
-- The Hosting rewrite for `/go/**` ships after the Function is live, because
-  the website and Functions deploy separately.
-- Open records hold no IP address, user agent string or cookie and are deleted
-  by TTL 180 days after the open; the link record goes by TTL on `deleteAt`.
-  The platform's own request log for the Function still records each request.
+- Only whoever may send gets the link: from `sales.outreach.next`, from its
+  receipt, and from `sales.outreach.status` for a message they still hold.
+  Receipts are kept for good, so they store the link's id and look the address
+  up; once the link's record is deleted, they say so and give no text to send.
+- An open is a hint for a person to follow up. It moves no deal, sends no
+  message and isn't part of what an assistant reads about its drafts.
+- An open is kept only for an approved draft that still holds the link and
+  whose account is not suppressed, with the queue's send state at that moment.
+- `salesOutreachLinks` and its `outreachLinkOpens` are retired. Nothing writes
+  them; an address they hold still leads to `/host/`.
+
+### Site links
+
+A link to our site that goes out in a message is `<site>/go/<token>`: twelve
+random characters, with no name, id or date. Only
+`functions/src/platform/links/siteLinks.ts` makes one. The public `openLink`
+Function follows it, uncached and noindex. Until the Hosting rewrite for
+`/go/**` names `openLink`, `openOutreachLink` answers there and sends every
+request to `/host/`.
+- The destination is one of our own pages, stored as a kind and an id, never
+  an address. Its own record decides whether the link is personal or
+  anonymous; the sender can't choose. A form with no known identity policy
+  counts as anonymous.
+- A personal link (`trackedLinks/{linkId}`) belongs to one message to one
+  recipient, and a retry gets the same link. Its opens go in
+  `trackedLinks/{linkId}/trackedLinkEvents/{eventId}` for 120 days, at most 100
+  per link. Previews, scanners and prefetches are marked as automatic.
+- An anonymous destination has one standing link that everyone shares. It
+  keeps two totals and never a recipient, sender, message or time of use.
+- An open is someone opening the link, never proof of who. A link signs no one
+  in and doesn't say whose it is.
+- The page is found first and the open recorded second, each with a time
+  limit, so a failed recording never stops the person. Each open that wasn't
+  kept logs `site_link_record_failed` (an error, which raises the Functions
+  errors alert) or `site_link_record_skipped` (the rate limit). A link that
+  can't be found leads to `/link-unavailable/`.
+- Both collections are closed to every client. They hold no IP address, user
+  agent string or cookie; the platform's own request log still records each
+  request. TTL deletes an open 180 days after it happened, a personal link 180
+  days after it stops recording, and an anonymous link in the month at least
+  400 days after its last use.
 
 ### Reviewed demo setup
 

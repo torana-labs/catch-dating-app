@@ -873,7 +873,8 @@ async function upsertTask(
     if (!contactId) {
       throw new HttpsError(
         "failed-precondition",
-        "Outbound task needs a reviewed contact relationship.",
+        "This task needs the person to contact: send the contactId of a " +
+          "reviewed contact on this host.",
       );
     }
     if (!await hasCurrentDraftContact(db, input.organizerId,
