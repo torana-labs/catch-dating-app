@@ -87,7 +87,7 @@ export interface OrganizerPageView {
      */
     tagActions?: {
       claim: {label: string; href: string} | null;
-      report: {label: string; semanticsLabel: string; href: string};
+      report: {label: string; href: string};
     };
     /** Labels under the name, such as women-led. */
     labels: string[];
@@ -122,6 +122,7 @@ export interface OrganizerPageView {
     facts: OrganizerFactView[];
     host: {name: string; role: string; initials: string} | null;
   };
+  /** The way to claim an unclaimed page, or that a claim is being reviewed; nothing when neither is so. */
   claim: null | {href: string | null; pending: boolean};
   /** Who made the page. A claimed one also links to making your own; an unclaimed one offers the report at its top. */
   credits: {line: string; actions: {label: string; href: string; tone: "accent" | "neutral"}[]};
@@ -163,6 +164,7 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
   const reviews = readable ? record.latestReviews.slice(0, reviewLimit).map((review, index) =>
     publicPageReview(review, index, review.eventId ? titles.get(review.eventId) : undefined)) : [];
   const reportHref = listingRequestHref({kind: "organizer", id: record.organizerId});
+  const claimPending = record.claim.state === "claimPending";
   const claimHref = record.claim.claimable && record.claim.state === "unclaimed" ? claimHrefOf(record) : null;
 
   return {
@@ -181,7 +183,7 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
         tag: unclaimed.tag,
         tagActions: {
           claim: claimHref ? {label: unclaimed.claimAction, href: claimHref} : null,
-          report: {label: unclaimed.reportAction, semanticsLabel: unclaimed.reportActionLabel, href: reportHref},
+          report: {label: unclaimed.reportActionLabel, href: reportHref},
         },
       } : {}),
       labels: record.womenLed ? [copy.labels.womenLed] : [],
@@ -209,7 +211,7 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
         initials: catchAvatarInitialsOf(record.profile.host.name),
       } : null,
     },
-    claim: generated ? {href: claimHref, pending: record.claim.state === "claimPending"} : null,
+    claim: generated && (claimHref || claimPending) ? {href: claimHref, pending: claimPending} : null,
     credits: generated ? {line: copy.credits.generated(publicSourceNames(record)), actions: []} : {
       line: copy.credits.claimed,
       actions: [

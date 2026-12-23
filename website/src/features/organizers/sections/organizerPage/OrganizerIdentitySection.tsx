@@ -28,13 +28,12 @@ export function OrganizerIdentitySection({actions, controller}: {actions: ReactN
   const {view} = controller;
   const {header} = view;
   const tagActions = header.tagActions ? (
-    <CatchStack direction="row" gap={8} wrap>
+    <CatchStack align="center" direction="row" gap={16} wrap>
       {header.tagActions.claim ? (
         <CatchButton href={header.tagActions.claim.href} label={header.tagActions.claim.label} onPressed={controller.openClaim}
           size="sm" variant="secondary" />
       ) : null}
-      <CatchButton href={header.tagActions.report.href} label={header.tagActions.report.label}
-        semanticsLabel={header.tagActions.report.semanticsLabel} size="sm" variant="quiet" />
+      <CatchButton href={header.tagActions.report.href} label={header.tagActions.report.label} recipe="text" tone="neutral" />
     </CatchStack>
   ) : null;
   const labels = header.labels.length ? (

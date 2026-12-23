@@ -15,8 +15,7 @@ export const unclaimedListingCopy = {
   /** The same label, short enough for an organizer card. */
   cardLabel: "Unclaimed · Not affiliated",
   claimAction: "Claim this page",
-  /** The hero's report action, and its accessible name. */
-  reportAction: "Report or remove",
+  /** The page's own report link, in the same words on every page. */
   reportActionLabel: "Report or remove this listing",
   /** A card's report link, and its accessible name, which says whose listing. */
   cardReport: "Report",

@@ -5206,7 +5206,7 @@
           "phone-wrap"
         ]
       },
-      "notes": "Website T4 under D18. The playbook kit's breadcrumb row under the header, drawn by PublicSiteHeader's breadcrumbs prop. First consumers: the event page (What's on, the organiser's open city, the event; the same trail is BreadcrumbList structured data) and host billing (For hosts, Billing). The library's stories (packages/web-ui/src/components/CatchBreadcrumbRow.stories.tsx) do not declare catchComponent yet, so coverage stays planned; the website's PublicSiteChrome stories show it in the header at 1280 and 390."
+      "notes": "Website T4 under D18. The playbook kit's breadcrumb row under the header, drawn by PublicSiteHeader's breadcrumbs prop. Drawn by host billing (For hosts, Billing) and the playbook pages; the event page draws none, because it would repeat the event's name above the heading. The library's stories (packages/web-ui/src/components/CatchBreadcrumbRow.stories.tsx) do not declare catchComponent yet, so coverage stays planned; the website's PublicSiteChrome stories show it in the header at 1280 and 390."
     },
     {
       "id": "shared_nav_menu",

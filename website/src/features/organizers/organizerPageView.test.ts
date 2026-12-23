@@ -56,7 +56,7 @@ describe("organizerPageView", () => {
     const actions = view(generatedOrganizerPage).header.tagActions;
     expect(actions?.claim?.label).toBe("Claim this page");
     expect(actions?.claim?.href).toBe("/claim/harbour-line-run-club/");
-    expect([actions?.report.label, actions?.report.semanticsLabel]).toEqual(["Report or remove", "Report or remove this listing"]);
+    expect(actions?.report.label).toBe("Report or remove this listing");
     expect(actions?.report.href).toBe("/listings/request/?organizer=harbour-line-run-club");
     // While a claim is reviewed there is nothing to claim, but the listing can still be reported.
     const pending = view({...generatedOrganizerPage, claim: {...generatedOrganizerPage.claim, state: "claimPending"}}).header;
@@ -277,6 +277,8 @@ describe("organizerPageView", () => {
     expect(anchored.claim?.href).toBe("/claim/?listing=harbour-line-run-club");
     const pending = view({...generatedOrganizerPage, claim: {...generatedOrganizerPage.claim, state: "claimPending"}}).claim;
     expect(pending).toEqual({href: null, pending: true});
+    // With no way to claim it, the page does not invite one.
+    expect(view({...generatedOrganizerPage, claim: {...generatedOrganizerPage.claim, claimable: false}}).claim).toBeNull();
   });
 
   it("signs a claimed page off as made with Catch, with its report, and a generated one with where it came from", () => {

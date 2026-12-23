@@ -118,7 +118,6 @@ describe("HostListingSections", () => {
     const tag = screen.getByText(`Unclaimed · Not affiliated with ${brand.name}. Built from public pages.`);
     const claim = screen.getAllByRole("link", {name: "Claim this page"})[0];
     const report = screen.getByRole("link", {name: "Report or remove this listing"});
-    expect(report.textContent).toBe("Report or remove");
     for (const [first, second] of [[name, tag], [tag, claim], [claim, report], [report, screen.getByRole("button", {name: "Follow"})]]) {
       expect(follows(first, second)).toBe(true);
     }

@@ -171,10 +171,11 @@ action, the guest footer's Explore link, the city and event chrome) goes to
 An optional offer strip (`CatchBanner`, persistent, no dismiss) sits above the
 bar when a page passes `offer`; no page does yet, because the founding-host
 offer waits for its live counter. An optional breadcrumb row
-(`CatchBreadcrumbRow`) sits below the bar when a page passes `breadcrumbs`:
-the event page (What's on, the organiser's city when its page is open, the
-event; the Next render states the same trail as BreadcrumbList JSON-LD) and
-host billing (For hosts, Billing). A product page may still pass its own name,
+(`CatchBreadcrumbRow`) sits below the bar when a page passes `breadcrumbs`, as
+host billing does (For hosts, Billing). The event page draws none, because it
+would repeat the event's name above the heading; the Next render still states
+its trail (What's on, the organiser's city when its page is open, the event) as
+BreadcrumbList JSON-LD. A product page may still pass its own name,
 sections and action, as the host landing ("Catch for hosts", its sections and
 Start free trial) and weddings do.
 

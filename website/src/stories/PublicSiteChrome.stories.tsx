@@ -62,7 +62,7 @@ export const GuestHeaderCity390: Story = {
   render: () => <HeaderPage newToCity={{href: "/new-to-mumbai/", label: "New to Mumbai"}} variant="guest" whatsOnHref="/mumbai/">Mumbai</HeaderPage>,
 };
 
-/** The guest header with the event page's breadcrumb: What's on, the city, the event. */
+/** The guest header with a breadcrumb row: the pages above, then this one. */
 export const GuestHeaderBreadcrumbs1280: Story = {
   ...at1280,
   name: "Guest header with breadcrumbs · 1280",
