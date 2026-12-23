@@ -4,13 +4,17 @@ import {handleOAuth} from "../../platform/agentAccess/oauth";
 import {AGENT_OAUTH_DOOR} from "./door";
 import {AGENT_COMMAND_HANDLERS} from "./handlers";
 import {handleMcp, type AgentDoorDeps} from "./mcp";
+import {agentNotices} from "./notices";
 
 function deps(): AgentDoorDeps {
   return {
     db: admin.firestore(),
     now: () => new Date(),
-    phoneOf: async (uid) => (await admin.auth().getUser(uid)).phoneNumber ??
-      null,
+    accountOf: async (uid) => {
+      const user = await admin.auth().getUser(uid);
+      return {phone: user.phoneNumber ?? null, disabled: user.disabled};
+    },
+    notices: agentNotices,
     handlers: AGENT_COMMAND_HANDLERS,
   };
 }

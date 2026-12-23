@@ -2122,7 +2122,7 @@ live state is still rejected. Old documents stay.
 ### Organizer Agent Door Records
 
 The organizer agent door (`functions/src/commands/agentDoor/README.md`) keeps
-its OAuth records in four server-only collections. Rules deny every client
+its records in six server-only collections. Rules deny every client
 read and write, and each collection's `expiresAt` has a Firestore TTL policy.
 
 - `agentOAuthClients/{oauthClientId}`: an agent's dynamic registration. It
@@ -2138,8 +2138,19 @@ read and write, and each collection's `expiresAt` has a Firestore TTL policy.
   replace the first ones copy it. Connected agents lists live connections by
   `familyId`, and disconnecting one revokes every grant that shares it, so the
   agent's next call is refused.
-- `agentDoorBudgets/{budgetId}`: per-minute counters for agent registrations
-  and for tool calls per connection.
+  Leaving the team, or the organizer being suspended or deleted, revokes them
+  through the `organizers` dispatcher.
+- `agentDoorBudgets/{budgetId}`: counters for agent registrations and tool
+  calls per minute, and for people read and export files per connection per
+  UTC day.
+- `agentDoorActivity/{activityId}`: one entry per agent call or approval
+  answer: connection, member, organizer, tool, scope, outcome, and counts of
+  people and files. It never holds the input or the answer. Kept for a year;
+  `listAgentActivity` returns the last 30 days.
+- `agentApprovals/{approvalId}`: a previewed command waiting for the member
+  who connected the agent, with its exact input, summary and preview hash.
+  `approveBy` is 24 hours after it was asked; the record goes after 30 days.
+  `decideAgentApproval` is the only way it runs.
 
 The Sales door's `assistantOAuth*` collections are separate and stay
 `sales_private`, so neither door ever reads the other's tokens.
@@ -6326,7 +6337,8 @@ delivery operation's counts, without the message body.
 
 Host event broadcasts use the operational receipt
 `eventBroadcasts/{broadcastId}`. Only `sendEventBroadcast` creates or advances
-the receipt; account-deletion cleanup may delete a host-authored receipt or
+the receipt, also when `prepareEventUpdate` applies an approved update through
+it; account-deletion cleanup may delete a host-authored receipt or
 remove one recipient's identifiers and delivery evidence. Direct client reads
 and writes are denied. The Host client receives only the sanitized callable
 response counts.

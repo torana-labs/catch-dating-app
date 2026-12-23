@@ -6,6 +6,7 @@ export {importOrganizerFromLink} from "./importOrganizerFromLink";
 export {importEventFromLink} from "./importEventFromLink";
 export {draftEvent} from "./draftEvent";
 export {createPromotionKit} from "./createPromotionKit";
+export {prepareEventUpdate} from "./prepareEventUpdate";
 export {importFormFromLink} from "./importFormFromLink";
 export {planNight} from "./planNight";
 export {expireTryItWorkspaces} from "./workspaceExpiry";
@@ -13,6 +14,7 @@ export {importGuestList} from "./importGuestList";
 export {importPastSales} from "./importPastSales";
 export {agentDoor} from "./agentDoor/http";
 export {
-  decideAgentConnection, disconnectAgent, getAgentConnection,
+  decideAgentApproval, decideAgentConnection, disconnectAgent,
+  getAgentConnection, listAgentActivity, listAgentApprovals,
   listAgentConnections,
 } from "./agentDoor/callables";

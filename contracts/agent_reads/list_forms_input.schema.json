@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/agent_reads/list_forms_input.schema.json",
+  "title": "ListFormsAgentInput",
+  "description": "Which page of forms.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [],
+  "properties": {
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50,
+      "description": "How many to return. Default 25."
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "nextCursor from the previous page, with the same other inputs."
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/agent_reads/export_people_input.schema.json",
+  "title": "ExportPeopleAgentInput",
+  "description": "Which people the file holds.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [],
+  "properties": {
+    "query": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "Only people whose name starts with this."
+    },
+    "tagId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180,
+      "description": "Only people with this tag."
+    }
+  }
+}

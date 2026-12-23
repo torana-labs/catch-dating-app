@@ -110,7 +110,8 @@ Functions exports in step. The commands so far are `workspace.ensure`
 (`ensureTryItWorkspace`), `organizer.import-from-link`
 (`importOrganizerFromLink`), `guests.import-list` (`importGuestList`),
 `event.import-from-link` (`importEventFromLink`), `event.draft`
-(`draftEvent`), `promotion.create-kit`
+(`draftEvent`), `message.event-update` (`prepareEventUpdate`),
+`promotion.create-kit`
 (`createPromotionKit`), `form.import-from-link` (`importFormFromLink`),
 `night.plan` (`planNight`) and `sales.import-past` (`importPastSales`), all below. The try-it link commands that read organizer and event pages share one
 reader, `functions/src/commands/linkRead.ts`, which reads through a Supply

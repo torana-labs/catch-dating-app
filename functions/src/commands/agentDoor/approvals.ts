@@ -1,0 +1,285 @@
+import {createHash, randomBytes} from "node:crypto";
+import {Timestamp} from "firebase-admin/firestore";
+import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
+import {OAuthError, type OAuthDeps} from "../../platform/agentAccess/oauth";
+import {AGENT_COMMAND_TOOLS} from "../../shared/generated/agentCommandTools";
+import type {CommandSummary} from "../envelope";
+import {requireLiveOrganizer} from "./access";
+import {recordActivity} from "./activity";
+import {canonical} from "./canonical";
+import {AGENT_OAUTH_DOOR} from "./door";
+import type {CommandHandler} from "./mcp";
+import {AgentDoorRefusal} from "./refusal";
+
+// Pending approvals (README.md, What a person does). An agent may preview a
+// command that reaches guests, and ask for it, but only the team member who
+// connected the agent can carry it out: on our own screens, signed in,
+// against the exact preview they were shown. What runs is the command's own
+// handler with that preview's hash, so a guest list or an event that changed
+// since stops it, and the person reviews the new preview.
+
+export const AGENT_APPROVALS = "agentApprovals";
+export const APPROVAL_HOURS = 24;
+const PENDING_LIMIT = 20;
+const KEEP_MS = 30 * 24 * 60 * 60 * 1000;
+
+type Data = Record<string, unknown>;
+
+/**
+ * pending: waiting for the person. approving: they approved and the command
+ * is running, or stopped partway and may be tried again. expired is worked
+ * out from approveBy, never stored.
+ */
+export type ApprovalStatus = "pending" | "approving" | "approved" |
+  "declined" | "expired";
+
+export interface ApprovalView {
+  approvalId: string;
+  organizerId: string;
+  agentName: string;
+  commandId: string;
+  status: ApprovalStatus;
+  previewHash: string;
+  summary: CommandSummary;
+  requestedAt: string;
+  approveBy: string;
+}
+
+const millis = (value: unknown): number =>
+  value instanceof Timestamp ? value.toMillis() : 0;
+
+function statusOf(data: Data, now: Date): ApprovalStatus {
+  const stored = data.status as ApprovalStatus;
+  return stored === "pending" && millis(data.approveBy) <= now.getTime() ?
+    "expired" : stored;
+}
+
+function viewOf(data: Data, now: Date): ApprovalView {
+  return {approvalId: String(data.approvalId),
+    organizerId: String(data.organizerId), agentName: String(data.agentName),
+    commandId: String(data.commandId), status: statusOf(data, now),
+    previewHash: String(data.previewHash),
+    summary: data.summary as CommandSummary,
+    requestedAt: new Date(millis(data.createdAt)).toISOString(),
+    approveBy: new Date(millis(data.approveBy)).toISOString()};
+}
+
+const collection = (deps: OAuthDeps) => deps.db.collection(AGENT_APPROVALS);
+
+/**
+ * Stores what the agent asked for. Asking again for the same thing while it
+ * still waits refreshes that request, so it never waits twice.
+ */
+export async function askForApproval(deps: OAuthDeps, params: {
+  connectionId: string; oauthClientId: string; organizerId: string;
+  memberUid: string; commandId: string; input: Data; previewHash: string;
+  summary: CommandSummary}): Promise<{view: ApprovalView; isNew: boolean}> {
+  const now = deps.now();
+  const inputHash = createHash("sha256").update(params.commandId)
+    .update("\u0000").update(canonical(params.input)).digest("hex");
+  const client = (await deps.db.collection(AGENT_OAUTH_DOOR.collections.clients)
+    .doc(params.oauthClientId).get()).data();
+  const approvalId = `ap_${randomBytes(18).toString("base64url")}`;
+  /* firestore-index: agentApprovals (
+    connectionId:ASCENDING, status:ASCENDING, approveBy:ASCENDING) */
+  const waiting = collection(deps)
+    .where("connectionId", "==", params.connectionId)
+    .where("status", "==", "pending")
+    .where("approveBy", ">", Timestamp.fromDate(now))
+    .orderBy("approveBy").limit(PENDING_LIMIT);
+  return deps.db.runTransaction(async (tx) => {
+    const open = (await tx.get(waiting)).docs;
+    const same = open.find((doc) => doc.data().inputHash === inputHash);
+    if (!same && open.length >= PENDING_LIMIT) {
+      throw new AgentDoorRefusal(`${PENDING_LIMIT} requests already wait for ` +
+        "approval. Ask the person to answer some first.");
+    }
+    const ref = same?.ref ?? collection(deps).doc(approvalId);
+    const doc = {schemaVersion: 1,
+      classification: AGENT_OAUTH_DOOR.classification, approvalId: ref.id,
+      connectionId: params.connectionId, organizerId: params.organizerId,
+      memberUid: params.memberUid,
+      agentName: String(client?.clientName ?? "") || "Unnamed agent",
+      commandId: params.commandId, input: params.input, inputHash,
+      previewHash: params.previewHash, summary: params.summary,
+      status: "pending", createdAt: Timestamp.fromDate(now),
+      approveBy: Timestamp.fromMillis(now.getTime() +
+        APPROVAL_HOURS * 60 * 60 * 1000),
+      decidedAt: null,
+      expiresAt: Timestamp.fromMillis(now.getTime() + KEEP_MS)};
+    tx.set(ref, doc);
+    return {view: viewOf(doc, now), isNew: !same};
+  });
+}
+
+/** What became of the agent's own requests, newest first. */
+export async function approvalsOf(deps: OAuthDeps, connectionId: string):
+  Promise<ApprovalView[]> {
+  /* firestore-index: agentApprovals (
+    connectionId:ASCENDING, createdAt:DESCENDING) */
+  const found = await collection(deps)
+    .where("connectionId", "==", connectionId)
+    .orderBy("createdAt", "desc").limit(PENDING_LIMIT).get();
+  return found.docs.map((doc) => viewOf(doc.data(), deps.now()));
+}
+
+/** Requests waiting for this person, across the organizers they manage. */
+export async function listAgentApprovals(deps: OAuthDeps, uid: string):
+  Promise<{approvals: ApprovalView[]}> {
+  /* firestore-index: agentApprovals (
+    memberUid:ASCENDING, status:ASCENDING, approveBy:ASCENDING) */
+  const open = ["pending", "approving"].map((status) => collection(deps)
+    .where("memberUid", "==", uid).where("status", "==", status)
+    .where("approveBy", ">", Timestamp.fromDate(deps.now()))
+    .orderBy("approveBy").limit(50).get());
+  const docs = (await Promise.all(open)).flatMap((page) => page.docs)
+    .map((doc) => doc.data());
+  // A disconnected agent's requests can't be approved, so they aren't shown.
+  const live = new Map(await Promise.all([...new Set(docs.map((data) =>
+    String(data.connectionId)))].map(async (id) =>
+    [id, await connected(deps, id)] as const)));
+  return {approvals: docs.filter((data) => live.get(String(data.connectionId)))
+    .map((data) => viewOf(data, deps.now()))
+    .sort((a, b) => b.requestedAt.localeCompare(a.requestedAt))};
+}
+
+/** Whether the agent that asked is still connected. */
+async function connected(deps: OAuthDeps, connectionId: string):
+  Promise<boolean> {
+  const live = await deps.db.collection(AGENT_OAUTH_DOOR.collections.grants)
+    .where("familyId", "==", connectionId).where("revoked", "==", false)
+    .where("used", "==", false).limit(10).get();
+  return live.docs.some((doc) =>
+    millis(doc.data().expiresAt) > deps.now().getTime());
+}
+
+export interface DecideDeps extends OAuthDeps {
+  handlers: Readonly<Record<string, CommandHandler>>;
+}
+
+export type DecisionResult =
+  {status: "approved" | "declined"; approval: ApprovalView} |
+  /** Something changed since the preview: here is the new one to review. */
+  {status: "changed"; approval: ApprovalView};
+
+/** Codes a command refuses with before it has sent anything. */
+const REFUSED = ["failed-precondition", "invalid-argument", "not-found",
+  "permission-denied", "resource-exhausted", "already-exists"];
+/** Refusals of a send that already started, so it can't wait again. */
+const STARTED = ["send_unfinished", "send_in_progress"];
+
+/** The command's own reasons, for the person who approved it. */
+const refused = ({headline, lines}: CommandSummary) => new HttpsError(
+  "failed-precondition", [headline, ...lines].join(" "),
+  {reason: "command_refused"});
+
+const gone = () => new OAuthError(404, "not_found",
+  "This request isn't waiting for your approval any more.");
+
+/**
+ * The person's answer. `request` is their own signed-in call: the command
+ * runs as them, and `previewHash` names the preview they were looking at.
+ */
+export async function decideAgentApproval(deps: DecideDeps,
+  request: CallableRequest<unknown>, uid: string, input: {approvalId: string;
+    decision: "approve" | "decline"; previewHash: string;
+    surface: "website" | "catch_host"}): Promise<DecisionResult> {
+  const ref = collection(deps).doc(input.approvalId);
+  const now = deps.now();
+  const seen = (await ref.get()).data();
+  // One answer for a request that never was, is someone else's or is over.
+  if (!seen || seen.memberUid !== uid ||
+      !["pending", "approving"].includes(statusOf(seen, now)) ||
+      millis(seen.approveBy) <= now.getTime()) throw gone();
+  if (input.decision === "approve") {
+    await requireLiveOrganizer(deps.db, String(seen.organizerId), uid)
+      .catch((error) => {
+        throw error instanceof AgentDoorRefusal ? gone() : error;
+      });
+    if (!await connected(deps, String(seen.connectionId))) throw gone();
+  }
+  const claimed = await deps.db.runTransaction(async (tx) => {
+    const data = (await tx.get(ref)).data();
+    if (!data) throw gone();
+    const status = statusOf(data, now);
+    if (input.decision === "decline") {
+      if (status === "approving") {
+        throw new OAuthError(409, "invalid_request",
+          "You approved this already. Try approving again to finish it.");
+      }
+      if (status !== "pending") throw gone();
+      tx.update(ref, {status: "declined",
+        decidedAt: Timestamp.fromDate(now)});
+      return {...data, status: "declined"} as Data;
+    }
+    if (status !== "pending" && status !== "approving") throw gone();
+    if (data.previewHash !== input.previewHash) return data;
+    tx.update(ref, {status: "approving"});
+    return {...data, status: "approving"} as Data;
+  });
+  if (claimed.status === "declined") {
+    await record(deps, claimed, "declined");
+    return {status: "declined", approval: viewOf(claimed, now)};
+  }
+  // The agent refreshed the request after this person opened it.
+  if (claimed.previewHash !== input.previewHash) {
+    return {status: "changed", approval: viewOf(claimed, now)};
+  }
+  const tool = AGENT_COMMAND_TOOLS.find((candidate) =>
+    candidate.commandId === claimed.commandId);
+  const handler = tool && deps.handlers[tool.callable];
+  if (!handler) throw new Error(`No handler for ${claimed.commandId}.`);
+  const call = (payload: Data) => handler({...request, data: {
+    idempotencyKey: claimed.approvalId, surface: input.surface,
+    input: claimed.input, ...payload}} as CallableRequest<unknown>) as
+    Promise<Data>;
+  // Back to waiting, unless another answer finished it in the meantime.
+  const reopen = (patch: Data = {}) => deps.db.runTransaction(async (tx) => {
+    if ((await tx.get(ref)).data()?.status === "approving") {
+      tx.update(ref, {status: "pending", ...patch});
+    }
+  });
+  let outcome: CommandSummary;
+  try {
+    const response = await call({mode: "apply", confirm: {
+      commandId: claimed.commandId, previewHash: claimed.previewHash}});
+    if (response.status !== "applied" && response.status !== "replayed") {
+      await reopen();
+      throw refused(response.summary as CommandSummary);
+    }
+    outcome = response.summary as CommandSummary;
+  } catch (error) {
+    if (!(error instanceof HttpsError)) throw error;
+    const reason = (error.details as {reason?: string} | undefined)?.reason;
+    if (reason === "changed_since_preview") {
+      const fresh = await call({mode: "preview"});
+      if (fresh.status !== "previewed") {
+        await reopen();
+        throw refused(fresh.summary as CommandSummary);
+      }
+      const patch = {previewHash: fresh.previewHash, summary: fresh.summary};
+      await reopen(patch);
+      return {status: "changed", approval: viewOf({...claimed, ...patch,
+        status: "pending"}, now)};
+    }
+    if (REFUSED.includes(error.code) && !STARTED.includes(reason ?? "")) {
+      await reopen();
+    }
+    throw error;
+  }
+  const done = {status: "approved", decidedAt: Timestamp.fromDate(now)};
+  await ref.update(done);
+  await record(deps, claimed, "approved");
+  // What happened, in the command's words, in place of what would happen.
+  return {status: "approved",
+    approval: viewOf({...claimed, ...done, summary: outcome}, now)};
+}
+
+async function record(deps: OAuthDeps, data: Data,
+  outcome: "approved" | "declined"): Promise<void> {
+  const scope = AGENT_COMMAND_TOOLS.find((tool) =>
+    tool.commandId === data.commandId)?.scope ?? "";
+  await recordActivity(deps, {connectionId: String(data.connectionId),
+    organizerId: String(data.organizerId), memberUid: String(data.memberUid),
+    action: String(data.commandId), scope, outcome, people: 0, files: 0});
+}

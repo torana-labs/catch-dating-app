@@ -223,11 +223,17 @@ export {
   decideAgentConnection,
   listAgentConnections,
   disconnectAgent,
+  listAgentActivity,
+  listAgentApprovals,
+  decideAgentApproval,
 } from "./services/firebase/agents";
 export type {
   DecideAgentConnectionCallablePayload,
   GetAgentConnectionCallableResponse,
   ListAgentConnectionsCallableResponse,
+  ListAgentActivityCallableResponse,
+  ListAgentApprovalsCallableResponse,
+  DecideAgentApprovalCallableResponse,
 } from "./services/firebase/agents";
 export {
   openEventBooking,

@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/decide_agent_approval_response.schema.json",
+  "title": "DecideAgentApprovalCallableResponse",
+  "description": "approved: the command ran, and approval.summary says what happened. declined: it never will. changed: something changed since the preview, nothing ran, and approval holds the new preview to review.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "approval"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "approved",
+        "declined",
+        "changed"
+      ]
+    },
+    "approval": {
+      "$ref": "../shared/agent_approval.schema.json#/definitions/approval"
+    }
+  }
+}

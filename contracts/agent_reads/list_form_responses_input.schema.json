@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/agent_reads/list_form_responses_input.schema.json",
+  "title": "ListFormResponsesAgentInput",
+  "description": "Which form's answers.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formId"
+  ],
+  "properties": {
+    "formId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180,
+      "description": "The form, from forms_list."
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50,
+      "description": "How many to return. Default 25."
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "nextCursor from the previous page, with the same other inputs."
+    }
+  }
+}

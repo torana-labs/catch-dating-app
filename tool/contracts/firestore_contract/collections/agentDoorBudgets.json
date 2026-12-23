@@ -17,7 +17,9 @@
     "readers": [
       "agentDoor",
       "functions/src/commands/agentDoor/mcp.ts",
-      "functions/src/platform/agentAccess/oauth.ts"
+      "functions/src/platform/agentAccess/oauth.ts",
+      "listAgentActivity",
+      "functions/src/commands/agentDoor/limits.ts"
     ]
   }
 }

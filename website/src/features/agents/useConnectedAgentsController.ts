@@ -7,10 +7,14 @@ import {
   type ListAgentConnectionsCallableResponse,
 } from "../../firebase";
 import {agentName, withoutAgent, type ConnectedAgent, type ConnectedOrganizer} from "./agentsModel";
+import {useAgentActivityController, type AgentActivityController} from "./useAgentActivityController";
+import {useAgentApprovalsController, type AgentApprovalsController} from "./useAgentApprovalsController";
 
 export type ConnectedAgentsPhase = "loading" | "signedOut" | "noOrganizers" | "failed" | "ready";
 
 export interface ConnectedAgentsController {
+  approvals: AgentApprovalsController;
+  activity: AgentActivityController;
   phase: ConnectedAgentsPhase;
   organizers: readonly ConnectedOrganizer[];
   organizer: ConnectedOrganizer | null;
@@ -51,6 +55,9 @@ export function useConnectedAgentsController(): ConnectedAgentsController {
   const organizers = list.data?.organizers ?? [];
   const organizer = organizers.find((item) => item.organizerId === chosen) ?? organizers[0] ?? null;
 
+  const approvals = useAgentApprovalsController(uid);
+  const activity = useAgentActivityController(uid, organizer?.organizerId ?? null);
+
   const ending = useMutation({retry: false, gcTime: 0,
     mutationFn: ({organizerId, agent}: {organizerId: string; agent: ConnectedAgent}) =>
       disconnectAgent({organizerId, connectionId: agent.connectionId}),
@@ -59,6 +66,8 @@ export function useConnectedAgentsController(): ConnectedAgentsController {
       await queryClient.cancelQueries({queryKey});
       queryClient.setQueryData<ListAgentConnectionsCallableResponse>(queryKey, (current) =>
         current && withoutAgent(current, organizerId, agent.connectionId));
+      // What it asked for can't be approved any more.
+      void queryClient.invalidateQueries({queryKey: ["host-agent-approvals", uid]});
       setResult({agent: agentName(agent.agentName), ok: true});
     },
     onError: (_error, {agent}) => setResult({agent: agentName(agent.agentName), ok: false}),
@@ -75,7 +84,7 @@ export function useConnectedAgentsController(): ConnectedAgentsController {
         !list.data ? "failed" :
           organizer ? "ready" : "noOrganizers";
   return {
-    phase, organizers, organizer, confirming, result, copied,
+    phase, organizers, organizer, confirming, result, copied, approvals, activity,
     selectOrganizer: (organizerId) => {
       setChosen(organizerId);
       setResult(null);

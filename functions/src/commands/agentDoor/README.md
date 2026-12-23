@@ -39,9 +39,32 @@ and at `/host/agents/` on the website.
   owner. The agent's next call gets a 401. It revokes in one transaction, so
   an agent that refreshes at the same moment can't keep the new pair.
 
-A member who leaves the team needs no disconnect: every call checks they
-still manage the organizer. Their agents stay on the owner's list until the
-owner disconnects them or the refresh token runs out after 30 unused days.
+A member who leaves the team needs no disconnect. Every call checks they
+still manage the organizer (`access.ts`), and a projection on `organizers`
+then revokes their agents' tokens (`revocation.ts`), so rejoining never
+revives an old agent. A suspended or deleted organizer ends every agent it
+has the same way. A suspended account stops its agents while it lasts.
+
+## Activity
+
+`activity.ts` keeps one entry per call in `agentDoorActivity`: the tool, how
+the call ended, and how many people and files it covered. The input and the
+answer are never stored. Entries are kept for a year. `listAgentActivity`
+shows a connection's last 30 days to the member who connected it and to the
+owner. A read whose entry can't be saved isn't answered. Calls over the
+minute limit aren't logged, so a loop can't flood the log.
+
+## Limits
+
+`limits.ts` counts these per connection, in `agentDoorBudgets`:
+
+- 60 calls a minute.
+- 5,000 people read a day.
+- 10 export files a day.
+
+A day is a UTC day. When a connection reads more people in a day than the
+organizer has contacts (and more than 200), the owner's Host app gets a push,
+once that day.
 
 ## Tools
 
@@ -73,19 +96,36 @@ effect class, and `reads.ts` answers them at once. They follow two rules:
   its output. A new field on an event reaches no agent until someone adds it
   here. Counts by gender, pair or cohort stay out (#2493).
 
+The rest follow from these rules:
+
+- Phone numbers and emails need `people.contacts:read`. Without it they are
+  null, and they are also removed from the names, notes and answers people
+  typed them into. An export file always holds them, so exports need it too
+  (`alsoNeeds` in the catalog).
+- `attendance.get` and `money.summary` answer from
+  `domain/live/eventGuestReport.ts` and `money/organizerSalesReport.ts`. A
+  no-show counts only once a host recorded it, a sale counts what was paid,
+  and currencies are never added together.
+- `money.summary` and `billing.get` are the owner's alone, as in the app.
+- Withdrawn form answers never leave.
+- Export files go to `agent-exports/` in storage, behind a link that ends in
+  ten minutes. The daily commands sweep deletes files a day old
+  (`exportFileSweep.ts`).
+
 `events.get` also says what a private draft still needs before it can be
-published (`missingToPublish`) and links to its review page. `billing.get` is
-the Owner's alone, as in the app: it shows the plan and the last 12 bills and
+published (`missingToPublish`) and links to its review page. `billing.get`
+shows the plan and the last 12 bills and
 links to `/host/billing/`, where the Owner pays. It never returns a payment
 link.
 
 ### Commands
 
-Before every command, the door checks four things (a read skips the last):
+Before every command, the door checks these things (a read skips the last):
 
 - The connection is still live.
 - The member still manages the organizer.
-- The member's account still has a verified phone.
+- The organizer isn't suspended.
+- The member's account isn't disabled and still has a verified phone.
 - The event belongs to the connected organizer.
 
 The door then runs the command's own callable handler (`handlers.ts`). The
@@ -104,8 +144,23 @@ an earlier value again is a new change and not a replay.
 
 ### What a person does
 
-No command that publishes, messages guests or moves money lists the agent
-surface. `event.draft` ends with a link to `/host/events/review/`, where a
+No command that publishes or moves money lists the agent surface. One that
+messages guests may, but the agent can only preview it and ask. The door
+refuses to apply it, and so does the command (`approval_required`):
+
+1. The agent calls `ask_for_approval` with the preview's `previewHash`. The
+   request waits in `agentApprovals` for 24 hours, at most 20 for one agent.
+   The member who connected the agent gets a push. The agent gets a link to
+   `/host/agents/?approval=<id>` and can follow up with `approvals_status`.
+2. Only that member sees the request and may answer it, signed in with their
+   phone. They see the command's own summary, with the exact text and count.
+3. `decideAgentApproval` runs the command as that member with the hash of the
+   preview they saw. If anything changed since, nothing runs, and they get
+   the new preview to review.
+4. The approval's id is the idempotency key, so trying again never sends
+   twice. A request ends when its agent is disconnected.
+
+`event.draft` ends with a link to `/host/events/review/`, where a
 person who manages the organizer:
 
 - picks the exact place. The agent only names the venue: Google's place
@@ -117,11 +172,9 @@ person who manages the organizer:
 The page calls the Host app's own callables as the signed-in member. Nothing
 an agent sends can start any of these steps.
 
-Each connection may make 60 tool calls a minute (`agentDoorBudgets`).
-
 ## Records
 
-The door keeps its records in four server-only collections:
-`agentOAuthClients`, `agentOAuthRequests`, `agentOAuthGrants` and
-`agentDoorBudgets`. Each has a contract in `contracts/firestore/`, and
+The door keeps its records in six server-only collections:
+`agentOAuthClients`, `agentOAuthRequests`, `agentOAuthGrants`,
+`agentDoorBudgets`, `agentDoorActivity` and `agentApprovals`. Each has a contract in `contracts/firestore/`, and
 `door.test.ts` checks every document the door writes against it.

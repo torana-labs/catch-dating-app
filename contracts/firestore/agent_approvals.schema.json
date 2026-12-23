@@ -1,0 +1,109 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/agent_approvals.schema.json",
+  "title": "AgentApprovalDocument",
+  "description": "Something a connected agent asked its team member to approve: the command, its exact input, and the preview the member is shown. approveBy is 24 hours after it was asked; the record is deleted by Firestore TTL after 30 days.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "classification",
+    "approvalId",
+    "connectionId",
+    "organizerId",
+    "memberUid",
+    "agentName",
+    "commandId",
+    "input",
+    "inputHash",
+    "previewHash",
+    "summary",
+    "status",
+    "createdAt",
+    "approveBy",
+    "decidedAt",
+    "expiresAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "classification": {
+      "const": "organizer_private"
+    },
+    "approvalId": {
+      "type": "string",
+      "pattern": "^ap_[A-Za-z0-9_-]{24}$"
+    },
+    "connectionId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{22,64}$"
+    },
+    "organizerId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "memberUid": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "agentName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "commandId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9.-]{0,79}$"
+    },
+    "input": {
+      "type": "object",
+      "description": "The command's own input, which its callable validates again when the member approves."
+    },
+    "inputHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "previewHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "summary": {
+      "$ref": "../shared/command_envelope.schema.json#/definitions/summary"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "approving",
+        "approved",
+        "declined"
+      ],
+      "description": "approving: the member approved and the command is running, or stopped partway and may be tried again."
+    },
+    "createdAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    },
+    "approveBy": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    },
+    "decidedAt": {
+      "anyOf": [
+        {
+          "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "expiresAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    }
+  },
+  "x-firestore-collection": "agentApprovals",
+  "x-firestore-path": "agentApprovals/{approvalId}",
+  "x-document-id-field": "approvalId",
+  "x-owner": "organizer agent door approvals"
+}

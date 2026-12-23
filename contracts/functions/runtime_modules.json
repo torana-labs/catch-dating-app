@@ -789,6 +789,7 @@
     "ImportGuestListCallablePayload",
     "ImportEventFromLinkCallablePayload",
     "CreatePromotionKitCallablePayload",
+    "PrepareEventUpdateCallablePayload",
     "DraftEventCallablePayload",
     "GetAgentConnectionCallablePayload",
     "DecideAgentConnectionCallablePayload",
@@ -806,6 +807,9 @@
     "AdminListAssistantConnectionsCallablePayload",
     "AdminUpdateAssistantConnectionCallablePayload",
     "ListAgentConnectionsCallablePayload",
+    "ListAgentActivityCallablePayload",
+    "ListAgentApprovalsCallablePayload",
+    "DecideAgentApprovalCallablePayload",
     "DisconnectAgentCallablePayload"
   ],
   "types": [
@@ -1029,6 +1033,7 @@
     "ImportGuestListCallableResponse",
     "ImportEventFromLinkCallableResponse",
     "CreatePromotionKitCallableResponse",
+    "PrepareEventUpdateCallableResponse",
     "DraftEventCallableResponse",
     "ImportFormFromLinkCallableResponse",
     "PlanNightCallableResponse",
@@ -1037,6 +1042,9 @@
     "GetAgentConnectionCallableResponse",
     "DecideAgentConnectionCallableResponse",
     "ListAgentConnectionsCallableResponse",
+    "ListAgentActivityCallableResponse",
+    "ListAgentApprovalsCallableResponse",
+    "DecideAgentApprovalCallableResponse",
     "DisconnectAgentCallableResponse"
   ]
 }

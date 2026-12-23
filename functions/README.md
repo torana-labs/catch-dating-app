@@ -402,6 +402,8 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `adminListOrganizerDetails` / `adminGetOrganizerDetails` / `adminUpdateOrganizerDetails` | `src/admin/organizerDetails.ts` | Admin canonical organizer directory, detail, and audited safe patch surface |
 | `getAgentConnection` / `decideAgentConnection` | `src/commands/agentDoor/callables.ts` | A phone-verified team member reads an agent's pending connection request on the website's consent screen, then approves it for one organizer they manage with the scopes they tick, or denies it; returns the agent's redirect. |
 | `listAgentConnections` / `disconnectAgent` | `src/commands/agentDoor/callables.ts` | The agents connected to the organizers a member manages (the owner sees the whole team's, others their own), and ending one: its next call is refused. |
+| `listAgentActivity` | `src/commands/agentDoor/callables.ts` | What one connected agent did in the last 30 days, without contents, for the member who connected it or the owner. |
+| `listAgentApprovals` / `decideAgentApproval` | `src/commands/agentDoor/callables.ts` | What a member's own agents ask them to approve, and their answer. Approving runs the command as them, only for the preview they saw. |
 
 Event chat notification candidates are checked after a new message commits, but
 dispatch is disabled by default. The seam uses current admission, membership,
@@ -547,6 +549,7 @@ enter previews.
 | `adminManageFoundingHostOffers` | `src/foundingHosts/adminManageFoundingHostOffers.ts` | Admin Owner reads every city's founding-host offer, or opens one city and sets its cap (50 decided) and optional deadline; rewrites the public counter. |
 | `cleanUpStagedHostPhotosDaily` | `src/events/eventHostPhotoStagingCleanup.ts` | Daily: deletes staged host photo originals (still carrying EXIF) older than 24 hours. |
 | `createProgramAssetUpload` | `src/programs/programAssets.ts` | Signs one private programme file upload (guest ID, hamper photo, function photo, cover). |
+| `prepareEventUpdate` | `src/commands/prepareEventUpdate.ts` | Command `message.event-update`: previews one update to an event's guests; apply needs a person's approval and sends through `sendEventBroadcast`. |
 | `createPromotionKit` | `src/commands/createPromotionKit.ts` | Command `promotion.create-kit`: one tracked invite link per channel or promoter for an event the caller manages. |
 | `decideProgramGuestId` | `src/programs/guestIds.ts` | Guest relations accept a guest's ID or ask again. |
 | `deleteEventHostPhoto` | `src/events/eventHostPhotos.ts` | Removes a shared host photo and its files. |
@@ -568,7 +571,7 @@ enter previews.
 | `dispatchEvents` | `src/events/dispatch/events.generated.ts` | The one dispatcher trigger for `events/{eventId}` (#2451): runs the 18 convergent event projections registered with `defineProjections` (Host views, chat directory, guest entries and public copy, organizer next event and summary, public pages), retried as one event, with a dead letter per projection past one hour. It replaced 18 per-projection triggers (#2451 steps 3a and 3b), among them `syncOrganizerNextEvent`, which recomputed the organizer's next-event projection and wrote the event's `organizerSummary` on create, an organizer change or a missing summary. |
 | `dispatchOrganizers` | `src/organizers/dispatch/organizers.generated.ts` | The one dispatcher trigger for `organizers/{organizerId}` (#2451): runs the 16 convergent organizer projections registered with `defineProjections` (Host views, directory activation, guest entries, public organizer, public pages, and the programme access views' organizer manager flag, which replaced `onProgramAccessViewOrganizerChanged` in #2474 step 3), retried as one event, with a dead letter per projection past one hour. It replaced the 15 per-projection triggers (#2451 steps 2a and 2b), among them `syncPublicOrganizer`, which mirrored the public allowlist into `publicOrganizers/{organizerId}` and rewrote the organizer summary on its events that have not ended. |
 | `ensureTryItWorkspace` | `src/commands/ensureTryItWorkspace.ts` | Command `workspace.ensure`: gives a phone-verified caller their one private try-it organizer workspace. |
-| `expireTryItWorkspaces` | `src/commands/workspaceExpiry.ts` | Daily: removes try-it workspaces unused for 30 days, unless kept. |
+| `expireTryItWorkspaces` | `src/commands/workspaceExpiry.ts` | Daily: removes try-it workspaces unused for 30 days, unless kept, and export files a day old. |
 | `findClaimableOrganizers` | `src/organizers/phoneLeads/find.ts` | Shadow profiles (off): the "Is this you?" read for Catch Host setup; unclaimed organizers matched to the caller's verified phone, with prefill and missing fields. |
 | `followOrganizerByPhone` | `src/organizers/followOrganizerByPhone.ts` | Not yet described. |
 | `getProgramDriverTrip` | `src/programs/programWebLinks.ts` | Not yet described. |

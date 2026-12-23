@@ -1,5 +1,4 @@
 import {FieldPath, Timestamp} from "firebase-admin/firestore";
-import type {CallableRequest} from "firebase-functions/v2/https";
 import {eventPublicationReadiness} from
   "../../events/progressiveSetup/publicationReadiness";
 import {getOrganizerBillingStatusHandler} from
@@ -10,6 +9,13 @@ import type {EventDocument, OrganizerDocument} from
   "../../shared/generated/firestoreAdminTypes";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {eventReviewUrl} from "../eventReviewLink";
+import {getAttendance} from "./readAttendance";
+import {exportFormResponses, listFormResponses, listForms} from
+  "./readForms";
+import {agentEvent, count, iso, memberRequest, only, pageLimit, text,
+  type AgentReadContext, type AgentReadHandler, type Data} from "./readKit";
+import {getMoneySummary} from "./readMoney";
+import {exportPeople, getPerson, searchPeople} from "./readPeople";
 import {AgentDoorRefusal} from "./refusal";
 
 // What a connected agent may look up (contracts/commands/catalog.json
@@ -19,20 +25,6 @@ import {AgentDoorRefusal} from "./refusal";
 // and the fields are named one by one, so a new field on an event reaches no
 // agent until someone adds it here. Counts by gender, pair or cohort never
 // appear (#2493).
-
-type Data = Record<string, unknown>;
-
-export interface AgentReadContext {
-  db: FirebaseFirestore.Firestore;
-  now: Date;
-  /** The organizer the agent is connected to; never from the agent. */
-  organizerId: string;
-  /** The team member who connected the agent, as checked for this call. */
-  memberUid: string;
-}
-
-export type AgentReadHandler = (context: AgentReadContext, input: Data) =>
-  Promise<Data>;
 
 const WHEN = ["upcoming", "past", "cancelled", "drafts"] as const;
 type When = typeof WHEN[number];
@@ -47,18 +39,6 @@ interface Cursor {
   seconds: number;
   nanoseconds: number;
   id: string;
-}
-
-const text = (value: unknown): string | null =>
-  typeof value === "string" && value.trim() !== "" ? value : null;
-const count = (value: unknown): number =>
-  Number.isInteger(value) && (value as number) > 0 ? value as number : 0;
-const iso = (value: unknown): string | null =>
-  value instanceof Timestamp ? value.toDate().toISOString() : null;
-
-function only(input: Data, allowed: string[]): void {
-  const extra = Object.keys(input).find((key) => !allowed.includes(key));
-  if (extra) throw new AgentDoorRefusal(`Unknown input: ${extra}.`);
 }
 
 function encodeCursor(cursor: Cursor): string {
@@ -158,18 +138,14 @@ async function listEvents(context: AgentReadContext, input: Data):
   if (!WHEN.includes(when)) {
     throw new AgentDoorRefusal(`when is one of: ${WHEN.join(", ")}.`);
   }
-  const limit = input.limit ?? DEFAULT_LIMIT;
-  if (!Number.isInteger(limit) || (limit as number) < 1 ||
-      (limit as number) > MAX_LIMIT) {
-    throw new AgentDoorRefusal(`limit is 1 to ${MAX_LIMIT}.`);
-  }
+  const limit = pageLimit(input, DEFAULT_LIMIT, MAX_LIMIT);
   const cursor = decodeCursor(input.cursor, when);
   const {query, orderedBy} = listQuery(context, when);
   const from = cursor ? query.startAfter(
     new Timestamp(cursor.seconds, cursor.nanoseconds), cursor.id) : query;
   // One more than asked for says whether another page follows.
-  const docs = (await from.limit((limit as number) + 1).get()).docs;
-  const page = docs.slice(0, limit as number);
+  const docs = (await from.limit(limit + 1).get()).docs;
+  const page = docs.slice(0, limit);
   const last = page.at(-1);
   const at = last?.data()[orderedBy] as Timestamp | undefined;
   return {
@@ -184,16 +160,7 @@ async function listEvents(context: AgentReadContext, input: Data):
 async function getEvent(context: AgentReadContext, input: Data):
   Promise<Data> {
   only(input, ["eventId"]);
-  const eventId = input.eventId;
-  if (typeof eventId !== "string" || !/^[^/]{1,180}$/u.test(eventId)) {
-    throw new AgentDoorRefusal("Name the event.");
-  }
-  const data = (await context.db.collection("events").doc(eventId).get())
-    .data();
-  if (!data || data.organizerId !== context.organizerId) {
-    throw new AgentDoorRefusal(
-      "That event isn't one of this organizer's events.");
-  }
+  const {eventId, event: data} = await agentEvent(context, input);
   const place = data.meetingLocation as Data | undefined;
   const currency = text(data.currency);
   const draft = data.publicationState === "private" &&
@@ -231,10 +198,8 @@ async function draftNeeds(context: AgentReadContext, event: Data):
 async function getBilling(context: AgentReadContext, input: Data):
   Promise<Data> {
   only(input, []);
-  const {db, organizerId, memberUid} = context;
-  const request = {auth: {uid: memberUid, token: {uid: memberUid}},
-    data: {organizerId}, rawRequest: {headers: {}}, acceptsStreaming: false,
-  } as unknown as CallableRequest<unknown>;
+  const {db, organizerId} = context;
+  const request = memberRequest(context, {organizerId});
   const deps = {db: () => db, now: () => context.now.getTime(),
     checkRateLimit};
   const {trial, plan} = await getOrganizerBillingStatusHandler(request, deps);
@@ -262,4 +227,8 @@ async function getBilling(context: AgentReadContext, input: Data):
 /** The handler behind each catalog read, by readId. */
 export const AGENT_READ_HANDLERS: Readonly<Record<string, AgentReadHandler>> =
   {"events.list": listEvents, "events.get": getEvent,
-    "billing.get": getBilling};
+    "billing.get": getBilling, "attendance.get": getAttendance,
+    "people.search": searchPeople, "people.get": getPerson,
+    "people.export": exportPeople, "forms.list": listForms,
+    "forms.responses": listFormResponses, "forms.export": exportFormResponses,
+    "money.summary": getMoneySummary};

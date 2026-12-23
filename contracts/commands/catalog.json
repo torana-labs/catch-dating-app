@@ -18,6 +18,36 @@
       "description": "See your upcoming, past, canceled and draft events, with their details and how many people booked, joined the waitlist and checked in.",
       "sensitive": false
     },
+    "attendance:read": {
+      "title": "See who came",
+      "description": "See each event's guest list by name, with who booked, checked in, didn't come or is on the waitlist. It leaves out phone numbers and emails.",
+      "sensitive": false
+    },
+    "people:read": {
+      "title": "See your people",
+      "description": "See the people in your contacts: their names, tags, notes, the events they came to and the channels they can be reached on. It leaves out phone numbers and emails.",
+      "sensitive": false
+    },
+    "people.contacts:read": {
+      "title": "See phone numbers and emails",
+      "description": "Also see and export your people's phone numbers and emails. This agent will receive them and can keep them.",
+      "sensitive": true
+    },
+    "forms:read": {
+      "title": "See form answers",
+      "description": "See your forms and what people answered, including any personal or sensitive answers you asked for. This agent will receive them and can keep them.",
+      "sensitive": true
+    },
+    "money:read": {
+      "title": "See your sales",
+      "description": "See ticket sales, refunds, fees and what is left, by event and by month. It can't move money. Only the organizer's owner can use this.",
+      "sensitive": true
+    },
+    "messages:write": {
+      "title": "Prepare messages to guests",
+      "description": "Write a message to an event's guests for you to approve. Nothing is sent until you read it and approve it yourself.",
+      "sensitive": true
+    },
     "billing:read": {
       "title": "See your plan and bills",
       "description": "See your plan, free trial and bills, with a link to the page where you pay them. It can't pay for you. Only the organizer's owner can use this.",
@@ -42,6 +72,80 @@
       "inputSchema": "contracts/agent_reads/get_event_input.schema.json",
       "outputSchema": "contracts/agent_reads/get_event_output.schema.json",
       "summary": "Read one of the organizer's events: its time, place, description, price, capacity and guest counts. A draft also says what publishing still needs and links to the page where a person reviews and publishes it."
+    },
+    {
+      "readId": "attendance.get",
+      "scope": "attendance:read",
+      "caller": "organizer_manager",
+      "surfaces": ["agent"],
+      "inputSchema": "contracts/agent_reads/get_attendance_input.schema.json",
+      "outputSchema": "contracts/agent_reads/get_attendance_output.schema.json",
+      "summary": "Read who booked, checked in, didn't come or is waitlisted for one event: the totals and a page of guests by name. A no-show is counted only once a host recorded it; guests nobody has marked are listed as unresolved."
+    },
+    {
+      "readId": "people.search",
+      "scope": "people:read",
+      "caller": "organizer_manager",
+      "surfaces": ["agent"],
+      "inputSchema": "contracts/agent_reads/search_people_input.schema.json",
+      "outputSchema": "contracts/agent_reads/search_people_output.schema.json",
+      "summary": "Find people in the organizer's contacts by the start of their name or a tag, a page at a time. Phone numbers and emails are null unless the organizer also granted them."
+    },
+    {
+      "readId": "people.get",
+      "scope": "people:read",
+      "caller": "organizer_manager",
+      "surfaces": ["agent"],
+      "inputSchema": "contracts/agent_reads/get_person_input.schema.json",
+      "outputSchema": "contracts/agent_reads/get_person_output.schema.json",
+      "summary": "Read one person from the organizer's contacts: tags, notes and the events they booked and came to. Phone number and email are null unless the organizer also granted them."
+    },
+    {
+      "readId": "people.export",
+      "scope": "people.contacts:read",
+      "alsoNeeds": ["people:read"],
+      "caller": "organizer_manager",
+      "surfaces": ["agent"],
+      "inputSchema": "contracts/agent_reads/export_people_input.schema.json",
+      "outputSchema": "contracts/agent_reads/export_people_output.schema.json",
+      "summary": "Make a CSV file of the organizer's contacts, with phone numbers and emails, and return a link that works for 10 minutes. Use it instead of paging through everyone."
+    },
+    {
+      "readId": "forms.list",
+      "scope": "forms:read",
+      "caller": "organizer_manager",
+      "surfaces": ["agent"],
+      "inputSchema": "contracts/agent_reads/list_forms_input.schema.json",
+      "outputSchema": "contracts/agent_reads/list_forms_output.schema.json",
+      "summary": "List the organizer's forms, newest change first, with how many people answered. Use it to find the formId other tools need."
+    },
+    {
+      "readId": "forms.responses",
+      "scope": "forms:read",
+      "caller": "organizer_manager",
+      "surfaces": ["agent"],
+      "inputSchema": "contracts/agent_reads/list_form_responses_input.schema.json",
+      "outputSchema": "contracts/agent_reads/list_form_responses_output.schema.json",
+      "summary": "Read what people answered on one form, newest first, a page at a time. Withdrawn answers are left out. Phone numbers and emails are null unless the organizer also granted them."
+    },
+    {
+      "readId": "forms.export",
+      "scope": "forms:read",
+      "alsoNeeds": ["people.contacts:read"],
+      "caller": "organizer_manager",
+      "surfaces": ["agent"],
+      "inputSchema": "contracts/agent_reads/export_form_responses_input.schema.json",
+      "outputSchema": "contracts/agent_reads/export_form_responses_output.schema.json",
+      "summary": "Make a CSV or Excel file of one form's answers, with names, phone numbers and emails. The file takes a moment: call again with the same input until it returns a download link."
+    },
+    {
+      "readId": "money.summary",
+      "scope": "money:read",
+      "caller": "organizer_manager",
+      "surfaces": ["agent"],
+      "inputSchema": "contracts/agent_reads/get_money_summary_input.schema.json",
+      "outputSchema": "contracts/agent_reads/get_money_summary_output.schema.json",
+      "summary": "Read ticket sales, refunds, fees and what is left, for one event or for a range of months, one total per currency. It is not a record of bank payouts. It works only for the organizer's owner."
     },
     {
       "readId": "billing.get",
@@ -118,6 +222,19 @@
       "surfaces": ["agent"],
       "linkAllowance": null,
       "summary": "Create a private draft event for the organizer, or change a draft by naming its eventId and only the fields that change. Name the venue; a person picks its exact place and publishes the event on the review page this returns."
+    },
+    {
+      "commandId": "message.event-update",
+      "version": 1,
+      "callable": "prepareEventUpdate",
+      "payloadSchema": "contracts/callables/prepare_event_update_payload.schema.json",
+      "responseSchema": "contracts/callable_responses/prepare_event_update_response.schema.json",
+      "effect": "messages-guests",
+      "scope": "messages:write",
+      "caller": "organizer_manager",
+      "surfaces": ["agent"],
+      "linkAllowance": null,
+      "summary": "Write one update to an event's booked guests, its waitlist or both, sent as an in-app notice with a push where the guest allows it. The preview shows the exact text and how many people get it. A team member approves it before anything is sent."
     },
     {
       "commandId": "promotion.create-kit",

@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/agent_reads/export_form_responses_input.schema.json",
+  "title": "ExportFormResponsesAgentInput",
+  "description": "Which form's answers the file holds.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formId"
+  ],
+  "properties": {
+    "formId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180,
+      "description": "The form, from forms_list."
+    },
+    "format": {
+      "enum": [
+        "csv",
+        "xlsx"
+      ],
+      "description": "Default csv."
+    }
+  }
+}
