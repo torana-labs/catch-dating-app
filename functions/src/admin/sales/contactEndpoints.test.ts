@@ -10,8 +10,8 @@ const endpoint = (kind: EndpointKind, value: string): ContactEndpoint =>
   ({kind, value, verificationStatus: "unverified"});
 
 test("one Instagram handle, however it was written", () => {
-  for (const value of ["Example.Lantern", "@example.lantern", "example.lantern ",
-    "https://www.instagram.com/Example.Lantern/?hl=en",
+  for (const value of ["Example.Lantern", "@example.lantern",
+    "example.lantern ", "https://www.instagram.com/Example.Lantern/?hl=en",
     "instagram.com/example.lantern"]) {
     assert.equal(normalizeInstagram(value), "example.lantern", value);
   }
