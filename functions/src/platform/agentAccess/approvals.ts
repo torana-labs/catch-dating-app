@@ -17,7 +17,7 @@ export const PENDING_LIMIT = 20;
 const KEEP_MS = 30 * 24 * 60 * 60 * 1000;
 const APPROVE_MS = APPROVAL_HOURS * 60 * 60 * 1000;
 /** Longer than an approving Function may run, so a dead attempt frees itself. */
-const ATTEMPT_MS = 150 * 1000;
+const ATTEMPT_MS = 330 * 1000;
 
 type Data = Record<string, unknown>;
 

@@ -29,6 +29,64 @@
         "permission": "settings.read",
         "rule": "look"
       }
+    },
+    {
+      "actionId": "assistant-requests.list",
+      "callable": "adminListAssistantRequests",
+      "workflowIds": [
+        "agent-activity"
+      ],
+      "guiPath": "/requests",
+      "roles": [
+        "admin",
+        "adminOwner",
+        "safetyReviewer",
+        "salesStaff",
+        "support"
+      ],
+      "kind": "read",
+      "risk": "sensitive-read",
+      "requestSchema": "contracts/callables/admin_list_assistant_requests_payload.schema.json",
+      "responseSchema": "contracts/callable_responses/admin_list_assistant_requests_response.schema.json",
+      "summary": "List what the caller's own assistants asked them to approve.",
+      "example": {},
+      "context": "access",
+      "agent": {
+        "rule": "people",
+        "why": "A person reads and answers what an assistant asks for."
+      }
+    },
+    {
+      "actionId": "assistant-requests.decide",
+      "callable": "adminDecideAssistantRequest",
+      "workflowIds": [
+        "agent-activity"
+      ],
+      "guiPath": "/requests",
+      "roles": [
+        "admin",
+        "adminOwner",
+        "safetyReviewer",
+        "salesStaff",
+        "support"
+      ],
+      "kind": "mutation",
+      "risk": "high",
+      "confirmation": "action-and-target",
+      "targetField": "approvalId",
+      "requestSchema": "contracts/callables/admin_decide_assistant_request_payload.schema.json",
+      "responseSchema": "contracts/callable_responses/admin_decide_assistant_request_response.schema.json",
+      "summary": "Approve or decline one assistant request, for the exact preview shown.",
+      "example": {
+        "approvalId": "ap_aaaaaaaaaaaaaaaaaaaaaaaa",
+        "decision": "decline",
+        "previewHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "context": "access",
+      "agent": {
+        "rule": "people",
+        "why": "A person reads and answers what an assistant asks for."
+      }
     }
   ]
 }

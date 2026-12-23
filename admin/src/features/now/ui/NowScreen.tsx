@@ -10,6 +10,7 @@ import type {
   NowDestination,
   NowItem,
   NowModel,
+  NowRequest,
   NowTone,
 } from "../controllers/useNowController";
 
@@ -49,7 +50,9 @@ export function NowScreen({
   model,
   onOpenItem,
   onOpenKind,
+  onOpenRequest,
   onRefresh,
+  requests = [],
 }: {
   canOpen: (destination: NowDestination) => boolean;
   dateLabel: string;
@@ -58,22 +61,39 @@ export function NowScreen({
   model: NowModel | null;
   onOpenItem: (item: NowItem) => void;
   onOpenKind: (destination: NowDestination) => void;
+  onOpenRequest?: (approvalId: string) => void;
   onRefresh: () => void;
+  /** What the person's own assistants ask them to approve. */
+  requests?: readonly NowRequest[];
 }) {
   const header = (
     <CatchWorkspaceHeader
       actions={<CatchButton label={isLoading ? "Refreshing" : "Refresh"} onPressed={isLoading ? null : onRefresh} size="sm" variant="secondary" />}
-      count={model?.waiting}
+      count={model ? model.waiting + requests.length : undefined}
       note={dateLabel}
       title="Needs you"
     />
   );
+  const asked = requests.length > 0 ? (
+    <CatchGap size="related">
+      <CatchLegacyText as="h2" variant="sectionTitle">From your assistants</CatchLegacyText>
+      {requests.map((request) => (
+        <CatchIndexRow
+          key={request.id}
+          onTap={onOpenRequest ? () => onOpenRequest(request.id) : null}
+          subtitle={request.subtitle}
+          title={request.title}
+          trailing={request.waiting ? <CatchLegacyText as="span" color="ink2" variant="supportingStrong">{request.waiting}</CatchLegacyText> : null}
+        />
+      ))}
+    </CatchGap>
+  ) : null;
   if (!model) {
     return (
       <>
         {header}
         <CatchPaneLayout
-          main={<CatchLegacyText as="p" color={error ? "danger" : "ink2"} variant="bodyM">{error ?? "Loading what needs you"}</CatchLegacyText>}
+          main={asked && !error ? asked : <CatchLegacyText as="p" color={error ? "danger" : "ink2"} variant="bodyM">{error ?? "Loading what needs you"}</CatchLegacyText>}
           pattern="feed"
         />
       </>
@@ -90,6 +110,7 @@ export function NowScreen({
         {model.signupsThisWeek !== null ? <Stat label="Signups this week" value={model.signupsThisWeek} /> : null}
         {model.completedProfiles !== null ? <Stat label="Completed profiles" value={model.completedProfiles} /> : null}
       </CatchGap>
+      {asked}
       <CatchGap size="related">
         <CatchLegacyText as="h2" variant="sectionTitle">Oldest first</CatchLegacyText>
         {model.items.length === 0 ? (

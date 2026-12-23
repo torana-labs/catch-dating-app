@@ -22,7 +22,7 @@ export const NowRouteStory: Story = {
   parameters: {
     catchComponent: {
       id: "route_now",
-      states: ["oldest-first", "by-kind", "data-sources", "stats"],
+      states: ["oldest-first", "by-kind", "data-sources", "stats", "assistant-requests"],
     },
   },
   render: () => (
@@ -34,7 +34,10 @@ export const NowRouteStory: Story = {
       model={buildNowModel(overview, Date.parse("2026-07-03T09:30:00.000Z"))}
       onOpenItem={noop}
       onOpenKind={noop}
+      onOpenRequest={noop}
       onRefresh={noop}
+      requests={[{id: "sample-request", title: "Correction to one organizer: Quayside Supper Club",
+        subtitle: "Example Assistant · Correct records", waiting: "2 hours"}]}
     />
   ),
 };

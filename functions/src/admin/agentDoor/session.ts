@@ -32,7 +32,7 @@ export interface AdminSessionDeps extends AdminApprovalDeps {
 
 /** Where the person answers what an agent asked for. */
 export const approveUrl = (approvalId: string): string =>
-  `${BRAND.web.adminOrigin}/?approval=${encodeURIComponent(approvalId)}`;
+  `${BRAND.web.adminOrigin}/requests/${encodeURIComponent(approvalId)}`;
 
 const NOTE: Record<AdminAgentTool["rule"], string> = {
   look: "",

@@ -11,6 +11,7 @@ import {
 } from "./approvals";
 import {ADMIN_AGENT_CALLABLES, type AdminCallable} from "./callables";
 import {redactContacts} from "./redact";
+import {adminDecideAssistantRequest} from "./requestCallables";
 import {adminSession} from "./session";
 import {permissionsFor} from "./staff";
 
@@ -129,6 +130,14 @@ const tool = (id: string): AdminAgentTool => {
   assert.ok(found, id);
   return found;
 };
+/** What a deployed callable is given. */
+function endpoint(callable: unknown) {
+  const {secretEnvironmentVariables = [], timeoutSeconds} =
+    (callable as {__endpoint: {secretEnvironmentVariables?: Array<{key: string}>;
+      timeoutSeconds?: unknown}}).__endpoint;
+  return {secrets: secretEnvironmentVariables.map(({key}) => key),
+    seconds: typeof timeoutSeconds === "number" ? timeoutSeconds : 60};
+}
 const refusal = (code: string) => (error: unknown) =>
   (error as {code?: string}).code === code;
 
@@ -139,6 +148,15 @@ test("every tool has a callable behind it, and no callable is spare", async () =
   for (const name of used) {
     const callable = await ADMIN_AGENT_CALLABLES[name]();
     assert.equal(typeof callable?.run, "function", name);
+  }
+});
+
+test("approving has every secret and all the time an action may need", async () => {
+  const {secrets, seconds} = endpoint(adminDecideAssistantRequest);
+  for (const ask of ADMIN_AGENT_TOOLS.filter(({rule}) => rule === "ask")) {
+    const needs = endpoint(await ADMIN_AGENT_CALLABLES[ask.callable]());
+    assert.deepEqual(needs.secrets.filter((key) => !secrets.includes(key)), [], ask.id);
+    assert.ok(needs.seconds <= seconds, ask.id);
   }
 });
 
@@ -240,7 +258,7 @@ test("an ask waits for the person, then runs as them, once", async () => {
   d.answers.adminGetOrganizerDetails = () => ({organizer: {name: "Example Run Club"}});
   const {ask, asked} = await askToIndex(d);
   assert.equal(asked.status, "pending");
-  assert.match(String(asked.approveUrl), /\?approval=ap_/u);
+  assert.match(String(asked.approveUrl), /\/requests\/ap_/u);
   assert.equal(d.calls.filter(({callable}) => callable === ask.callable).length, 0);
   assert.deepEqual(await d.waiting("someone-else"), []);
   const [view] = await d.waiting();

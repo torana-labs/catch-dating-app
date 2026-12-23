@@ -14,6 +14,9 @@ export const adminQueryKeys = {
     detail: (applicationUid: string) =>
       [...adminQueryKeys.all, "access", "detail", applicationUid] as const,
   },
+  assistantRequests: {
+    waiting: () => [...adminQueryKeys.all, "assistant-requests", "waiting"] as const,
+  },
   dataQuality: {
     source: (sourceId: string) =>
       [...adminQueryKeys.all, "data-quality", "source", sourceId] as const,

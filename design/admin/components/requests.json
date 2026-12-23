@@ -1,0 +1,40 @@
+{
+  "components": [
+    {
+      "id": "route_requests",
+      "kind": "route",
+      "owner": "features/requests",
+      "source": "admin/src/features/requests/ui/RequestsScreen.tsx",
+      "exportName": "RequestsScreen",
+      "css": [],
+      "preview": {
+        "status": "ready",
+        "story": "admin/src/stories/AdminAssistantRequests.stories.tsx",
+        "exportName": "AssistantRequestStory",
+        "states": [
+          "request-open",
+          "list-only",
+          "nothing-waiting",
+          "load-error"
+        ]
+      },
+      "notes": "What a person's own assistants ask them to approve, on CatchPaneLayout queue: the list, then one request with who asked, what the record says now and every field that would be sent. Approve and Decline sit in the pane dock. A record that changed shows its new state and runs nothing."
+    },
+    {
+      "id": "route_requests_live_controller",
+      "kind": "route",
+      "owner": "features/requests",
+      "source": "admin/src/features/requests/ui/RequestsRouteScreen.tsx",
+      "exportName": "RequestsRouteScreen",
+      "css": [],
+      "preview": {
+        "status": "not-required",
+        "states": [
+          "live-query-wrapper",
+          "route-lazy-boundary"
+        ]
+      },
+      "notes": "Lazy live route wrapper owns the Requests controller/query seam; deterministic prop-driven visual coverage remains on route_requests."
+    }
+  ]
+}

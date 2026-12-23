@@ -7,7 +7,7 @@ import type {
   DataMode,
 } from "../../../shared/types/adminTypes";
 import {displayAdminQueueTitle} from "../../../shared/ui/adminPresentation";
-import {loadNowSnapshot} from "../api/nowRepository";
+import {loadNowRequests, loadNowSnapshot} from "../api/nowRepository";
 
 /** The area an item opens in. The shell maps it to a route the person may open. */
 export type NowDestination = "safety" | "organizers" | "money";
@@ -45,6 +45,14 @@ export interface NowItem {
   destination: NowDestination;
   targetPath: string;
   createdAt: string | null;
+}
+
+/** Something one of the person's assistants asks them to approve. */
+export interface NowRequest {
+  id: string;
+  title: string;
+  subtitle: string;
+  waiting: string | null;
 }
 
 export interface NowKind {
@@ -165,11 +173,24 @@ export function useNowController({
     () => (query.data ? buildNowModel(query.data, Date.now()) : null),
     [query.data]
   );
+  // A failed load only leaves the section out: Requests says what went wrong.
+  const asked = useQuery({
+    enabled: isSessionReady,
+    queryKey: adminQueryKeys.assistantRequests.waiting(),
+    queryFn: loadNowRequests,
+  });
+  const requests = useMemo(() => (asked.data ?? []).map((request): NowRequest => ({
+    id: request.approvalId,
+    title: request.summary.headline,
+    subtitle: `${request.agentName} · ${request.permission}`,
+    waiting: waitingLabel(request.requestedAt, Date.now()),
+  })), [asked.data]);
   return {
     model,
+    requests,
     error: query.error ? messageFromError(query.error) : null,
     isLoading: query.isFetching,
-    refresh: () => query.refetch(),
+    refresh: () => Promise.all([query.refetch(), asked.refetch()]),
   };
 }
 
