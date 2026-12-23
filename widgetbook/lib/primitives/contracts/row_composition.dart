@@ -7,11 +7,13 @@ import 'package:catch_ui/catch_ui.dart';
 // Section and Field APIs construct every specimen below.
 import 'package:catch_ui/src/components/catch_content_section.dart';
 import 'package:catch_ui/src/components/catch_field_activity_notification.dart';
+import 'package:catch_ui/src/components/catch_row_end_layout.dart';
 import 'package:catch_ui/src/components/catch_row_section.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:widgetbook_workspace/preview_layout_contracts.dart';
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 Widget _fieldGroup(BuildContext context) => WidgetbookContractFrame(
@@ -105,5 +107,48 @@ Widget catchContentSectionContract(BuildContext context) =>
           title: 'Media',
           child: const Text('Photos and supporting content'),
         ),
+      ],
+    );
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchRowEndLayout,
+  path: '[Core primitives]/Rows',
+)
+Widget catchRowEndLayoutContractStates(BuildContext context) =>
+    WidgetbookContractFrame(
+      title: 'CatchRowEndLayout',
+      contractId: 'catch.index_row.end_layout',
+      states: const ['beside', 'below'],
+      children: [
+        for (final (state, description, scale) in const [
+          ('beside', 'The ending fits beside the text.', 1.0),
+          (
+            'below',
+            'At large text the ending would squeeze the text, so it drops '
+                'under it.',
+            2.0,
+          ),
+        ])
+          WidgetbookContractStateCard(
+            label: state,
+            description: description,
+            child: SizedBox(
+              width: WidgetbookPreviewLayout.standardContractWidth,
+              child: MediaQuery.withClampedTextScaling(
+                minScaleFactor: scale,
+                maxScaleFactor: scale,
+                child: const CatchIndexRow(
+                  title: 'Practice the live screens',
+                  subtitle: 'With pretend guests and your real plan',
+                  onTap: null,
+                  end: CatchRowEnd.action(
+                    label: 'Practice now',
+                    onPressed: widgetbookNoop,
+                  ),
+                ),
+              ),
+            ),
+          ),
       ],
     );

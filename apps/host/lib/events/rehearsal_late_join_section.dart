@@ -60,6 +60,7 @@ class HostRehearsalLateJoinSection extends StatelessWidget {
                   name: actor.displayName,
                 ),
                 onTap: () => onOpen(actor.actorId),
+                end: const CatchRowEnd.opens(),
               ),
           ],
         ),

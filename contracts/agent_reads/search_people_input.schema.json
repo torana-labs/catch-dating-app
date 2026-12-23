@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/agent_reads/search_people_input.schema.json",
+  "title": "SearchPeopleAgentInput",
+  "description": "Who to look for.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [],
+  "properties": {
+    "query": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "The start of a name. It does not match phone numbers or emails."
+    },
+    "tagId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180,
+      "description": "Only people with this tag, from an earlier answer's tags."
+    },
+    "sort": {
+      "enum": [
+        "last_seen",
+        "most_attended",
+        "name"
+      ],
+      "description": "Default last_seen."
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "description": "How many to return. Default 25."
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "nextCursor from the previous page, with the same other inputs."
+    }
+  }
+}

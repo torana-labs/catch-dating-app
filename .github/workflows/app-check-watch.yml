@@ -14,10 +14,27 @@ name: App Check watch
 # tool/ci/app_check_watch.mjs. Operator guide: docs/release_operations.md,
 # "iOS App Check provider check".
 
+# GitHub starts this repository's scheduled runs hours late, so the on-time
+# dispatcher (infra/cron-dispatcher, #2651) dispatches this at its cron time
+# with `scheduled: true`, and the schedule stays as the fallback. The gate job
+# (tool/ci/daily_once_gate.mjs) lets that dispatch and the schedule work only
+# while today's app-check-watch-day-<date> marker does not exist; the marker is
+# uploaded only after the check itself succeeds, so a failed or missing
+# on-time run leaves the late fallback to run in full. If the gate cannot
+# read the artifacts, the check runs anyway. A dispatch by hand always runs
+# and uploads no marker.
 on:
   schedule:
     - cron: "23 4 * * *" # 09:53 IST
   workflow_dispatch:
+    inputs:
+      scheduled:
+        description: >-
+          The on-time dispatcher's wake (infra/cron-dispatcher, #2651): gated
+          like the schedule, so it works only if today's App Check watch has not
+          completed yet. Off, a dispatch always runs.
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -26,9 +43,48 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gate:
+    name: Once a day
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      # Read the checkout and list artifacts.
+      actions: read
+      contents: read
+    outputs:
+      run: ${{ steps.gate.outputs.run }}
+      day: ${{ steps.day.outputs.day }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            tool/ci/daily_once_gate.mjs
+            .github/actions/load-toolchain
+            tool/ci/toolchain.env
+          sparse-checkout-cone-mode: false
+      - id: toolchain
+        uses: ./.github/actions/load-toolchain
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: ${{ steps.toolchain.outputs.node-version }}
+      - id: day
+        run: echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+      - id: gate
+        name: Run only if today's check has not completed yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAY: ${{ steps.day.outputs.day }}
+          SCHEDULED_DISPATCH: ${{ inputs.scheduled == true }}
+        run: node tool/ci/daily_once_gate.mjs --artifact "app-check-watch-day-$DAY"
+
   watch:
     name: Check prod iOS App Check
-    if: ${{ github.ref == 'refs/heads/main' }}
+    needs: gate
+    # Fails open: only the gate's own "false" skips the check. A gate that
+    # could not decide (its job failed) leaves run empty, and the check runs.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.gate.outputs.run != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # prod's existing workload identity; no deployment record is created.
@@ -66,3 +122,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node tool/ci/app_check_watch.mjs
+      # Today's marker, only once the check above succeeded and only on the
+      # gated wakes, so the late fallback skips a day that was done and runs
+      # one that failed or never started. It holds the date and nothing else.
+      - name: Mark today's check as done
+        if: ${{ github.event_name == 'schedule' || inputs.scheduled == true }}
+        env:
+          DAY: ${{ needs.gate.outputs.day }}
+        run: |
+          day="${DAY:-$(date -u +%F)}"
+          printf '%s\n' "$day" > "$RUNNER_TEMP/app-check-watch-marker.txt"
+          echo "MARKER=$day" >> "$GITHUB_ENV"
+      - if: ${{ github.event_name == 'schedule' || inputs.scheduled == true }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-check-watch-day-${{ env.MARKER }}
+          path: ${{ runner.temp }}/app-check-watch-marker.txt
+          retention-days: 3
+          if-no-files-found: error

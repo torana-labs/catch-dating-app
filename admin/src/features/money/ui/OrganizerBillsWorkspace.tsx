@@ -134,7 +134,7 @@ export function OrganizerBillsWorkspace({
         <CatchSection title={`${monthLabel(latest.month)}, for them`}>
           {amountRow("Ticket sales", billAmount(latest.salesMinor),
             latest.refundedMinor > 0 ? `After ${billAmount(latest.refundedMinor)} refunded` : undefined)}
-          {amountRow("Razorpay fees", billAmount(-latest.providerFeeMinor), "Taken by Razorpay")}
+          {amountRow("Payment fees", billAmount(-latest.providerFeeMinor), "Taken by their payment provider")}
           {amountRow(`${brand.name} bill`, billAmount(-latest.billMinor), latest.writtenOff ? "Written off" : undefined)}
           {amountRow("They kept", billAmount(latest.keptMinor))}
         </CatchSection>

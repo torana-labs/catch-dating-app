@@ -255,6 +255,7 @@ class _HostShellScreenState extends ConsumerState<HostShellScreen> {
     return CatchWorkspaceHeaderLayout(
       child: CatchAppShell(
         navigation: navigation,
+        navigationYieldsToDock: true,
         child: CatchWorkspacePaneScope(
           isSinglePane: true,
           child: widget.navigationShell,

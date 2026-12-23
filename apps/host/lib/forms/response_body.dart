@@ -117,9 +117,9 @@ class HostResponseBody extends StatelessWidget {
                 body: answer.answer ?? l10n.hostFormsResponseBlank,
                 onTap: null,
                 density: CatchIndexRowSize.compact,
-                action: answer.files.isEmpty
-                    ? null
-                    : CatchIndexRowAction(
+                end: answer.files.isEmpty
+                    ? const CatchRowEnd.none()
+                    : CatchRowEnd.action(
                         label: l10n.hostFormsResponseOpenFile,
                         onPressed: () => onOpenFile(answer.files.first),
                       ),
@@ -135,7 +135,9 @@ class HostResponseBody extends StatelessWidget {
                 title: payment,
                 onTap: onOpenPayment,
                 density: CatchIndexRowSize.compact,
-                chevron: onOpenPayment != null,
+                end: onOpenPayment != null
+                    ? const CatchRowEnd.opens()
+                    : const CatchRowEnd.none(),
               ),
             ],
           ),
@@ -162,12 +164,18 @@ class HostResponseBody extends StatelessWidget {
                 },
                 onTap: null,
                 density: CatchIndexRowSize.compact,
-                action: switch (membership.action) {
-                  null => null,
-                  final action => CatchIndexRowAction(
-                    label: action == HostCommunityMembershipAction.grant
-                        ? l10n.hostFormsMembershipGrant
-                        : l10n.hostFormsMembershipRevoke,
+                end: switch (membership.action) {
+                  null => const CatchRowEnd.none(),
+                  HostCommunityMembershipAction.grant && final action =>
+                    CatchRowEnd.action(
+                      label: l10n.hostPeopleAdd,
+                      semanticLabel: l10n.hostFormsMembershipGrant,
+                      onPressed: state.busy || onMembership == null
+                          ? null
+                          : () => onMembership!(action),
+                    ),
+                  final action => CatchRowEnd.action(
+                    label: l10n.hostFormsMembershipRevoke,
                     onPressed: state.busy || onMembership == null
                         ? null
                         : () => onMembership!(action),

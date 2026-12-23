@@ -163,13 +163,15 @@ class HostFormatsCrawlBody extends StatelessWidget {
                   icon: CatchIcons.people,
                   onTap: null,
                   density: CatchIndexRowSize.compact,
-                  status: l10n.hostFormatsCrawlGroupHere(
-                    here: group.here,
-                    total: group.total,
+                  end: CatchRowEnd.value(
+                    l10n.hostFormatsCrawlGroupHere(
+                      here: group.here,
+                      total: group.total,
+                    ),
+                    tone: group.here >= group.total
+                        ? CatchIndexRowTone.success
+                        : CatchIndexRowTone.warning,
                   ),
-                  statusTone: group.here >= group.total
-                      ? CatchIndexRowTone.success
-                      : CatchIndexRowTone.warning,
                 ),
             ],
           ),
@@ -189,7 +191,6 @@ class HostFormatsCrawlBody extends StatelessWidget {
                 subtitle: person.group,
                 action: CatchIndexRowAction(
                   label: l10n.hostFormatsMessage,
-                  variant: CatchIndexRowActionVariant.primary,
                   onPressed: onMessage,
                 ),
               ),

@@ -461,6 +461,24 @@ Current managers get it by id; a view not written yet reads as missing. Didn't
 come for a booked guest nobody checked in records a no-show through
 `getEventAttendanceDisposition` then `recordEventNoShow`.
 
+`exportEventReport` makes the Host app's two event CSVs from the reports that
+connected agents read. The app shares the file and works out nothing itself.
+- `report: "guests"` needs an organizer manager and lists every
+  `eventAttendees` row with its status. A no-show is only a recorded one, so a
+  guest nobody marked says "Not checked in", before and after the end. Join
+  requests, waitlist offers and invite sources come from `eventBookings`.
+- `report: "sales"` is the owner's alone, as `hostSaleViews` is in
+  `firestore.rules`. It lists each captured payment, then a total for each
+  currency. In-app bookings (`guestPayments`, purpose `booking`) are listed and
+  totaled apart, without fees, which are not recorded. A refund of unknown size
+  is listed and left out of the totals.
+- Times are on the event's own clock (`eventTimezone`, or UTC) and amounts use
+  the currency's own decimal places. Text that a spreadsheet would run as a
+  formula is defused. No user id, contact id, phone field or email field is in
+  a file.
+- An event with too many rows for one file is refused with the detail
+  `reason: "event-report-too-large"`. Rows are never left out silently.
+
 ### Event Assistance Transaction Boundary
 
 The exhaustive workflow catalog and the separate
@@ -2122,7 +2140,7 @@ live state is still rejected. Old documents stay.
 ### Organizer Agent Door Records
 
 The organizer agent door (`functions/src/commands/agentDoor/README.md`) keeps
-its OAuth records in four server-only collections. Rules deny every client
+its records in six server-only collections. Rules deny every client
 read and write, and each collection's `expiresAt` has a Firestore TTL policy.
 
 - `agentOAuthClients/{oauthClientId}`: an agent's dynamic registration. It
@@ -2138,8 +2156,21 @@ read and write, and each collection's `expiresAt` has a Firestore TTL policy.
   replace the first ones copy it. Connected agents lists live connections by
   `familyId`, and disconnecting one revokes every grant that shares it, so the
   agent's next call is refused.
-- `agentDoorBudgets/{budgetId}`: per-minute counters for agent registrations
-  and for tool calls per connection.
+  Leaving the team, or the organizer being suspended or deleted, revokes them
+  through the `organizers` dispatcher.
+- `agentDoorBudgets/{budgetId}`: counters for agent registrations and tool
+  calls per minute, and for people read and export files per connection per
+  UTC day.
+- `agentDoorActivity/{activityId}`: one entry per agent call or approval
+  answer: connection, member, organizer, tool, scope, outcome, and counts of
+  people and files. It never holds the input or the answer. Kept for a year;
+  `listAgentActivity` returns the last 30 days.
+- `agentApprovals/{approvalId}`: a previewed command waiting for the member
+  who connected the agent, with its exact input, summary and preview hash.
+  `approveBy` is 24 hours after it was asked, or after the last try to finish
+  an approved one; `attemptId` lets one answer run at a time. The record goes
+  after 30 days.
+  `decideAgentApproval` is the only way it runs.
 
 The Sales door's `assistantOAuth*` collections are separate and stay
 `sales_private`, so neither door ever reads the other's tokens.
@@ -6326,7 +6357,8 @@ delivery operation's counts, without the message body.
 
 Host event broadcasts use the operational receipt
 `eventBroadcasts/{broadcastId}`. Only `sendEventBroadcast` creates or advances
-the receipt; account-deletion cleanup may delete a host-authored receipt or
+the receipt, also when `prepareEventUpdate` applies an approved update through
+it; account-deletion cleanup may delete a host-authored receipt or
 remove one recipient's identifiers and delivery evidence. Direct client reads
 and writes are denied. The Host client receives only the sanitized callable
 response counts.
@@ -8226,6 +8258,12 @@ Rows in one batch that share a key become one organizer. The do-not-list is read
 first; a match or an unavailable check rejects the rows. The job's account effect
 records `organizerCreated`, and growth facts start as `imported`. Neither import
 nor an assistant invents canonical IDs for existing organizers.
+
+Phone and email also resolve through `contactRoutes` on rows an earlier import added or matched, so a later batch finds a host an earlier one created.
+
+`adminPreviewSalesImport` with `scope: "file"` forecasts a whole file. It evaluates the rows in batches of 25 with the batch evaluation, and each batch sees what the ones before it would write. It writes nothing, returns no organizer IDs and no `previewHash`, and cannot be applied.
+
+A row left `unresolved` because it names no host Sales can identify (`new_organizer_needs_identity`, `new_organizer_needs_city`, `identity_unresolved`, `identity_ambiguous`) is a held lead. Its lineage row at `salesImportJobs/{importId}/rows/{rowId}` is the only record. It is open until `heldResolution` is set: `resolved`, `superseded` by a later import that held it again, or `dismissed` with a reason. `adminListSalesImports` with `view: "held"` lists open ones. Completing one is a one-row import with mapping version `held-v1`. A job lists the held rows it settled in `settledHeldRows`. Rows keep `name` and `city`; older rows have only `originalCells`.
 
 Sales evidence (`salesEvidence`) may carry `basis`: `observed`, or `inferred`
 for a worked-out value such as an estimate. Absent means observed.

@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/agent_reads/get_person_input.schema.json",
+  "title": "GetPersonAgentInput",
+  "description": "Which person.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "personId"
+  ],
+  "properties": {
+    "personId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180,
+      "description": "The person, from people_search."
+    }
+  }
+}

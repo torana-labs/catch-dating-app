@@ -19,10 +19,7 @@ export type PaymentNextAction =
  */
 export function checkoutNextAction(checkout: unknown,
   hosted: PaymentNextAction | null = null): {nextAction?: PaymentNextAction} {
-  // Still the legacy spelling: installed apps and cached website bundles
-  // older than the sdkCheckout reader parse only this. Switching to
-  // sdkCheckoutNextAction waits for the min-build floor (#3186, step 2).
-  if (checkout) return {nextAction: {type: "razorpayCheckout"}};
+  if (checkout) return {nextAction: sdkCheckoutNextAction("razorpay")};
   return hosted ? {nextAction: hosted} : {};
 }
 
@@ -31,10 +28,9 @@ export type SdkCheckoutProvider = Extract<PaymentNextAction,
   {type: "sdkCheckout"}>["provider"];
 
 /**
- * The provider-keyed SDK checkout step that replaces razorpayCheckout. Not
- * emitted yet: every reader accepts it, but older installed apps do not, so
- * the server keeps checkoutNextAction's legacy spelling until the floor
- * rises (#3186, step 2).
+ * The step that opens a provider's own SDK checkout. It replaced the
+ * razorpayCheckout spelling once the guest app's min-build floor passed the
+ * builds that read only that (#3186).
  * @param {SdkCheckoutProvider} provider The provider whose SDK opens.
  * @return {PaymentNextAction} The sdkCheckout next action.
  */

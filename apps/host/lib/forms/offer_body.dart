@@ -176,8 +176,9 @@ class HostOfferBody extends StatelessWidget {
                   title: person.name ?? l10n.hostFormsAnonymous,
                   onTap: null,
                   density: CatchIndexRowSize.compact,
-                  action: CatchIndexRowAction(
-                    label: l10n.hostFormsResponseAddToPeople,
+                  end: CatchRowEnd.action(
+                    label: l10n.hostPeopleAdd,
+                    semanticLabel: l10n.hostFormsResponseAddToPeople,
                     onPressed: state.busy
                         ? null
                         : () => onAddToPeople(person.id),
@@ -240,10 +241,11 @@ class HostOfferBody extends StatelessWidget {
                     'host-offer-existing-${offer.item['offerId']}',
                   ),
                   title: offer.name ?? l10n.hostFormsAnonymous,
-                  status: hostOfferStatusText(l10n, offer.status),
+                  end: CatchRowEnd.value(
+                    hostOfferStatusText(l10n, offer.status),
+                  ),
                   onTap: state.busy ? null : () => onOpenExisting(offer.item),
                   density: CatchIndexRowSize.compact,
-                  chevron: true,
                 ),
             ],
           ),
@@ -330,6 +332,7 @@ class _HostOfferReview extends StatelessWidget {
               CatchIndexRow(
                 title: name,
                 onTap: null,
+                end: const CatchRowEnd.none(),
                 density: CatchIndexRowSize.compact,
                 leading: CatchAvatar.system(
                   size: CatchAvatarSize.sm,

@@ -79,44 +79,53 @@ class HostSavedGroupBody extends StatelessWidget {
           if (state.handPicked)
             CatchIndexRow(
               title: l10n.hostPeopleGroupHandPicked,
-              value: state.definition == null
-                  ? null
-                  : numbers.format(state.definition!.selectedContactIds.length),
+              end: CatchRowEnd.value(
+                state.definition == null
+                    ? null
+                    : numbers.format(
+                        state.definition!.selectedContactIds.length,
+                      ),
+              ),
               onTap: null,
             )
           else ...[
             if (state.attendedEventId != null)
               CatchIndexRow(
                 title: l10n.hostPeopleGroupWentTo,
-                value: eventTitle ?? l10n.hostPeopleGroupAnEvent,
+                end: CatchRowEnd.value(
+                  eventTitle ?? l10n.hostPeopleGroupAnEvent,
+                ),
                 onTap: null,
               ),
             CatchIndexRow(
               key: const ValueKey<String>('host-group-at-least'),
               title: l10n.hostPeopleGroupAtLeast,
-              trailing: CatchStepper(
-                value: atLeast,
-                min: fewest,
-                max: most,
-                enabled: !busy,
-                decreaseSemanticLabel: l10n.hostPeopleGroupFewer,
-                increaseSemanticLabel: l10n.hostPeopleGroupMore,
-                valueLabelBuilder: (value) =>
-                    l10n.hostPeopleGroupTimes(count: value.toInt()),
-                onChanged: (value) => onAtLeast(value.toInt()),
+              end: CatchRowEnd.control(
+                CatchStepper(
+                  value: atLeast,
+                  min: fewest,
+                  max: most,
+                  enabled: !busy,
+                  decreaseSemanticLabel: l10n.hostPeopleGroupFewer,
+                  increaseSemanticLabel: l10n.hostPeopleGroupMore,
+                  valueLabelBuilder: (value) =>
+                      l10n.hostPeopleGroupTimes(count: value.toInt()),
+                  onChanged: (value) => onAtLeast(value.toInt()),
+                ),
               ),
               onTap: null,
             ),
             if (within != null)
               CatchIndexRow(
                 title: l10n.hostPeopleGroupInTheLast,
-                value: l10n.hostPeopleGroupDays(count: within),
+                end: CatchRowEnd.value(l10n.hostPeopleGroupDays(count: within)),
                 onTap: null,
               ),
             if (state.otherRules > 0)
               CatchIndexRow(
                 title: l10n.hostPeopleGroupOtherRules(count: state.otherRules),
                 onTap: null,
+                end: const CatchRowEnd.none(),
               ),
           ],
         ],
@@ -166,6 +175,7 @@ class HostSavedGroupBody extends StatelessWidget {
                         displayName: displayName,
                       ),
                     ),
+                    end: const CatchRowEnd.opens(),
                   )
                 else
                   CatchIndexRow(
@@ -176,6 +186,7 @@ class HostSavedGroupBody extends StatelessWidget {
                     subtitle: l10n.hostPeopleGroupMemberGoneBody,
                     density: CatchIndexRowSize.compact,
                     onTap: null,
+                    end: const CatchRowEnd.none(),
                   ),
             ],
           ),
@@ -233,6 +244,7 @@ class HostSavedGroupBody extends StatelessWidget {
                   ),
                   density: CatchIndexRowSize.compact,
                   onTap: () => onOpenPerson(person),
+                  end: const CatchRowEnd.opens(),
                 ),
             ],
           );

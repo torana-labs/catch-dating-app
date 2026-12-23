@@ -658,7 +658,7 @@
           "id": "messages_inbox_body",
           "file": "apps/host/lib/people/messages_screen.dart",
           "symbol": "HostMessagesInboxBody",
-          "role": "The People screen's Messages view. Actions: retry_inbox, select_scope, select_audience_segment, search_inquiries, open_conversation, open_sends."
+          "role": "The People screen's Messages view. Actions: retry_inbox, select_scope, select_audience_segment, search_inquiries, open_conversation, open_group_thread."
         },
         {
           "id": "broadcast_composer",
@@ -815,7 +815,13 @@
           "id": "agents_screen",
           "file": "apps/host/lib/organizer/agents_screen.dart",
           "symbol": "OrganizerAgentsScreen",
-          "role": "Actions: disconnect_agent, copy_agent_address."
+          "role": "Actions: approve_agent_request, decline_agent_request, open_agent_activity, disconnect_agent, copy_agent_address."
+        },
+        {
+          "id": "agent_activity",
+          "file": "apps/host/lib/organizer/agent_activity_screen.dart",
+          "symbol": "OrganizerAgentActivityScreen",
+          "role": "Actions: load_more_agent_activity."
         },
         {
           "id": "edit_controller",
@@ -931,7 +937,13 @@
         "contracts/firestore/organizer_team_memberships.schema.json",
         "contracts/firestore/contact_permissions.schema.json",
         "contracts/storage/organizer_logo_images.schema.json",
-        "contracts/storage/organizer_photos.schema.json"
+        "contracts/storage/organizer_photos.schema.json",
+        "contracts/callable_responses/decide_agent_approval_response.schema.json",
+        "contracts/callable_responses/list_agent_activity_response.schema.json",
+        "contracts/callable_responses/list_agent_approvals_response.schema.json",
+        "contracts/callables/decide_agent_approval_payload.schema.json",
+        "contracts/callables/list_agent_activity_payload.schema.json",
+        "contracts/callables/list_agent_approvals_payload.schema.json"
       ],
       "sharedDependencies": [
         {

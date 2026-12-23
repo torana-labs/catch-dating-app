@@ -1,7 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_account/data/force_update_provider.dart';
+import 'package:catch_host_app/organizer/agent_activity_body.dart';
+import 'package:catch_host_app/organizer/agent_activity_screen.dart';
 import 'package:catch_host_app/organizer/agents_screen.dart';
 import 'package:catch_host_app/organizer/settings_screen.dart';
 import 'package:catch_host_app/routing/host_router.dart';
@@ -10,9 +15,12 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/agent_connections_repository.dart';
 import 'package:catch_organizers/data/host_profile_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_organizers/domain/agent_activity.dart';
+import 'package:catch_organizers/domain/agent_approval.dart';
 import 'package:catch_organizers/domain/agent_connection.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/clipboard.dart';
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
@@ -65,6 +73,42 @@ class _Agents extends Fake implements AgentConnectionsRepository {
   Object? listError;
   Completer<void> answer = Completer<void>();
 
+  final waiting = <AgentApproval>[];
+  int approvalReads = 0;
+  Object? approvalsError;
+  final decisions = <(String, AgentApprovalDecision, String)>[];
+  Completer<({AgentApprovalResult result, AgentApproval approval})> decided =
+      Completer();
+
+  final pages = <String?, AgentActivityLog>{};
+  final activityReads = <(String, String, String?)>[];
+
+  @override
+  Future<List<AgentApproval>> approvals() async {
+    approvalReads++;
+    if (approvalsError case final error?) throw error;
+    return [...waiting];
+  }
+
+  @override
+  Future<({AgentApprovalResult result, AgentApproval approval})> decide(
+    AgentApproval approval,
+    AgentApprovalDecision decision,
+  ) {
+    decisions.add((approval.id, decision, approval.previewHash));
+    return decided.future;
+  }
+
+  @override
+  Future<AgentActivityLog> activity({
+    required String organizerId,
+    required String connectionId,
+    String? cursor,
+  }) async {
+    activityReads.add((organizerId, connectionId, cursor));
+    return pages[cursor] ?? (throw StateError('offline'));
+  }
+
   @override
   Future<List<AgentConnection>> list(String organizerId) async {
     reads.add(organizerId);
@@ -82,10 +126,39 @@ class _Agents extends Fake implements AgentConnectionsRepository {
   }
 }
 
-Finder _disconnectOf(AgentConnection agent) => find.descendant(
-  of: find.byKey(ValueKey('organizer-agent-${agent.id}')),
-  matching: find.byType(CatchButton),
+Finder _disconnectOf(AgentConnection agent) =>
+    find.byKey(ValueKey('organizer-agent-disconnect-${agent.id}'));
+
+const _answering = BackendErrorContext(
+  service: BackendService.functions,
+  action: 'answer an agent request',
 );
+
+AgentApproval _request({
+  String id = 'ap_1',
+  String headline = 'Update to 38 guests of Harbor Night Run',
+  List<String> lines = const ['Doors open at 7 now.', 'See you there!'],
+  String hash = 'hash-1',
+  bool started = false,
+}) => AgentApproval(
+  id: id,
+  organizerId: 'lantern-lane',
+  agentName: 'Example Agent',
+  headline: headline,
+  lines: lines,
+  previewHash: hash,
+  askedAt: DateTime(2026, 12, 22, 14),
+  approveBy: DateTime(2026, 12, 23, 14),
+  started: started,
+);
+
+Finder _approve([String id = 'ap_1']) =>
+    find.byKey(ValueKey('organizer-approval-approve-$id'));
+Finder _decline([String id = 'ap_1']) =>
+    find.byKey(ValueKey('organizer-approval-decline-$id'));
+final _notice = find.byKey(const ValueKey('organizer-agent-answer'));
+Finder _inNotice(String text) =>
+    find.descendant(of: _notice, matching: find.textContaining(text));
 
 Finder _inDialog(String label) => find.descendant(
   of: find.byWidgetPredicate((widget) => widget is CatchDialog),
@@ -99,6 +172,7 @@ Future<ProviderContainer> _pump(
   List<String?>? copied,
   Size size = const Size(390, 1600),
   double textScale = 1,
+  Object? sessionError,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -133,6 +207,10 @@ Future<ProviderContainer> _pump(
           (ref) => Future.error(StateError('no package info in tests')),
         ),
         agentConnectionsRepositoryProvider.overrideWithValue(agents),
+        if (sessionError != null)
+          authenticatedSessionProvider.overrideWithValue(
+            AsyncError(sessionError, StackTrace.empty),
+          ),
         appClockProvider.overrideWithValue(AppClock.custom(() => _now)),
         clipboardSetterProvider.overrideWithValue(
           (data) async => copied?.add(data.text),
@@ -320,8 +398,325 @@ void main() {
     expect(find.byType(OrganizerAgentsScreen), findsOneWidget);
     expect(agents.reads, ['lantern-lane']);
 
-    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.tap(find.byIcon(CatchIcons.back));
     await pumpFeatureUi(tester);
     expect(find.byType(OrganizerSettingsScreen), findsOneWidget);
+  });
+
+  group('requests from the member\'s agents', () {
+    testWidgets('come first, with the whole text and when they run out', (
+      tester,
+    ) async {
+      final agents = _Agents([_mine])..waiting.add(_request());
+      await _pump(tester, agents);
+
+      expect(find.text('Waiting for your approval'), findsOneWidget);
+      expect(
+        find.text('Update to 38 guests of Harbor Night Run'),
+        findsOneWidget,
+      );
+      expect(find.text('Doors open at 7 now.'), findsOneWidget);
+      expect(find.text('See you there!'), findsOneWidget);
+      expect(
+        find.textContaining('Example Agent asked on Dec 22. Approve by Dec 23'),
+        findsOneWidget,
+      );
+      expect(
+        tester.getTopLeft(find.text('Waiting for your approval')).dy,
+        lessThan(
+          tester.getTopLeft(find.text('Connected by you on Dec 12, 2026')).dy,
+        ),
+      );
+      expect(agents.decisions, isEmpty);
+    });
+
+    testWidgets('fit a narrow phone with large text', (tester) async {
+      await _pump(
+        tester,
+        _Agents([_mine])..waiting.add(_request()),
+        size: const Size(320, 2400),
+        textScale: 1.3,
+      );
+      expect(tester.takeException(), isNull);
+      expect(_approve(), findsOneWidget);
+    });
+
+    testWidgets('approving sends the version shown, once, and says what '
+        'happened', (tester) async {
+      final agents = _Agents([_mine])
+        ..waiting.addAll([_request(), _request(id: 'ap_2')]);
+      await _pump(tester, agents);
+
+      await tester.tap(_approve());
+      await tester.pump();
+      // While it runs, no request takes an answer.
+      for (final button in [_approve(), _decline(), _approve('ap_2')]) {
+        expect(tester.widget<CatchButton>(button).onPressed, isNull);
+      }
+      expect(agents.decisions, [
+        ('ap_1', AgentApprovalDecision.approve, 'hash-1'),
+      ]);
+
+      agents.waiting.removeAt(0);
+      agents.decided.complete((
+        result: AgentApprovalResult.approved,
+        approval: _request(
+          headline: 'Sent to 38 guests',
+          lines: const ['38 got the notice in the app.'],
+        ),
+      ));
+      await pumpFeatureUi(tester);
+      expect(_inNotice('Sent to 38 guests'), findsOneWidget);
+      expect(_inNotice('38 got the notice in the app.'), findsOneWidget);
+      expect(_approve(), findsNothing);
+      expect(_approve('ap_2'), findsOneWidget);
+      expect(agents.approvalReads, 2);
+    });
+
+    testWidgets('an answered request stays gone when the refresh fails', (
+      tester,
+    ) async {
+      final agents = _Agents([_mine])..waiting.add(_request());
+      await _pump(tester, agents);
+      agents
+        ..approvalsError = StateError('offline')
+        ..decided.complete((
+          result: AgentApprovalResult.declined,
+          approval: _request(),
+        ));
+      await tester.tap(_decline());
+      await pumpFeatureUi(tester);
+
+      expect(agents.decisions.single.$2, AgentApprovalDecision.decline);
+      expect(_inNotice('Declined. Nothing was sent.'), findsOneWidget);
+      expect(_decline(), findsNothing);
+    });
+
+    testWidgets('a session that cannot be read leaves the agents and says the '
+        'requests could not be loaded', (tester) async {
+      await _pump(
+        tester,
+        _Agents([_mine])..waiting.add(_request()),
+        sessionError: StateError('offline'),
+      );
+
+      expect(find.text('Connected by you on Dec 12, 2026'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('organizer-agent-approvals-failed')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a changed request shows its new version to review, and '
+        'approving it sends that one', (tester) async {
+      final agents = _Agents([_mine])..waiting.add(_request());
+      await _pump(tester, agents);
+      final newer = _request(
+        headline: 'Update to 41 guests of Harbor Night Run',
+        hash: 'hash-2',
+      );
+      agents
+        ..approvalsError = StateError('offline')
+        ..decided.complete((
+          result: AgentApprovalResult.changed,
+          approval: newer,
+        ));
+      await tester.tap(_approve());
+      await pumpFeatureUi(tester);
+
+      expect(
+        _inNotice('Something changed since your agent asked.'),
+        findsOneWidget,
+      );
+      expect(find.text(newer.headline), findsOneWidget);
+      expect(find.text(_request().headline), findsNothing);
+
+      agents.decided = Completer();
+      await tester.tap(_approve());
+      await tester.pump();
+      expect(agents.decisions.last.$3, 'hash-2');
+    });
+
+    testWidgets('a request that is over goes, and a refusal keeps it with '
+        'the reason', (tester) async {
+      final agents = _Agents([_mine])
+        ..waiting.addAll([_request(), _request(id: 'ap_2')]);
+      await _pump(tester, agents);
+      agents.decided.future.ignore();
+      agents.decided.completeError(
+        const BackendOperationException(
+          code: AgentApprovalErrorCodes.gone,
+          message: 'Not waiting any more.',
+          context: _answering,
+        ),
+      );
+      await tester.tap(_approve());
+      await pumpFeatureUi(tester);
+      expect(_inNotice('This request isn’t waiting any more.'), findsOneWidget);
+      expect(_approve(), findsNothing);
+
+      agents.decided = Completer()
+        ..future.ignore()
+        ..completeError(
+          const BackendOperationException(
+            code: AgentApprovalErrorCodes.refused,
+            message: 'The event was cancelled. Nothing was sent.',
+            context: _answering,
+          ),
+        );
+      await tester.tap(_approve('ap_2'));
+      await pumpFeatureUi(tester);
+      expect(
+        _inNotice('The event was cancelled. Nothing was sent.'),
+        findsOneWidget,
+      );
+      expect(_approve('ap_2'), findsOneWidget);
+    });
+
+    testWidgets('no answer keeps the request to try again, and one that '
+        'started can only be finished', (tester) async {
+      final agents = _Agents([_mine])..waiting.add(_request());
+      await _pump(tester, agents);
+      await tester.tap(_approve());
+      await tester.pump();
+      agents.waiting[0] = _request(started: true);
+      agents.decided.completeError(TimeoutException('no answer'));
+      await pumpFeatureUi(tester);
+
+      expect(_inNotice('Your guests won’t get it twice.'), findsOneWidget);
+      expect(tester.widget<CatchButton>(_approve()).onPressed, isNotNull);
+      expect(_decline(), findsNothing);
+    });
+
+    testWidgets('that cannot be read say so beside the agents', (tester) async {
+      final agents = _Agents([_mine])
+        ..waiting.add(_request())
+        ..approvalsError = StateError('offline');
+      await _pump(tester, agents);
+      expect(
+        find.text('Requests from your agents could not load.'),
+        findsOneWidget,
+      );
+      expect(find.text('Example Agent'), findsOneWidget);
+
+      agents.approvalsError = null;
+      await tester.tap(find.text('Try again'));
+      await pumpFeatureUi(tester);
+      expect(_approve(), findsOneWidget);
+    });
+  });
+
+  group('activity', () {
+    AgentActivityEntry entry(
+      String id,
+      String action,
+      AgentActivityOutcome? outcome, {
+      int people = 0,
+    }) => AgentActivityEntry(
+      id: id,
+      action: action,
+      outcome: outcome,
+      people: people,
+      at: DateTime(2026, 12, 22, 14, 5),
+    );
+
+    testWidgets('opens from the agent, loads more and goes back', (
+      tester,
+    ) async {
+      final agents = _Agents([_mine])
+        ..pages[null] = AgentActivityLog(
+          entries: [
+            entry('a', 'people.search', AgentActivityOutcome.done, people: 48),
+            entry('b', 'message.event-update', AgentActivityOutcome.asked),
+          ],
+          peopleToday: 48,
+          filesToday: 1,
+          nextCursor: 'next',
+        );
+      final container = await _pump(tester, agents);
+      await tester.tap(
+        find.byKey(const ValueKey('organizer-agent-activity-mine')),
+      );
+      await pumpFeatureUi(tester);
+
+      expect(find.byType(OrganizerAgentActivityScreen), findsOneWidget);
+      expect(agents.activityReads, [('lantern-lane', 'mine', null)]);
+      expect(find.text('Example Agent'), findsOneWidget);
+      expect(find.text('Today: 48 people · 1 file'), findsOneWidget);
+      expect(find.text('Searched your people'), findsOneWidget);
+      expect(find.textContaining('48 people'), findsNWidgets(2));
+      expect(find.text('Asked you'), findsOneWidget);
+
+      // A page that fails keeps what is shown and can be asked for again.
+      final more = find.byKey(const ValueKey('organizer-agent-activity-more'));
+      await tester.tap(more);
+      await pumpFeatureUi(tester);
+      expect(
+        container.read(catchNoticeControllerProvider).current?.tone,
+        CatchNoticeTone.danger,
+      );
+      expect(find.text('Searched your people'), findsOneWidget);
+      container.read(catchNoticeControllerProvider.notifier).clear();
+      await pumpFeatureUi(tester);
+
+      agents.pages['next'] = AgentActivityLog(
+        entries: [
+          entry('b', 'message.event-update', AgentActivityOutcome.asked),
+          entry('c', 'moonbeams.send', null),
+        ],
+        peopleToday: 48,
+        filesToday: 1,
+        nextCursor: null,
+      );
+      await tester.tap(more);
+      await pumpFeatureUi(tester);
+      expect(find.text('Wrote a message to guests'), findsOneWidget);
+      expect(find.text('Used a tool'), findsOneWidget);
+      expect(more, findsNothing);
+
+      await tester.tap(find.byIcon(CatchIcons.back));
+      await pumpFeatureUi(tester);
+      expect(find.byType(OrganizerAgentsScreen), findsOneWidget);
+    });
+
+    testWidgets('with nothing done says so', (tester) async {
+      final agents = _Agents([_mine])
+        ..pages[null] = const AgentActivityLog(
+          entries: [],
+          peopleToday: 0,
+          filesToday: 0,
+          nextCursor: null,
+        );
+      await _pump(tester, agents, tab: 'agents&agentId=mine');
+      expect(find.text('Nothing yet.'), findsOneWidget);
+      expect(find.text('Today: 0 people'), findsOneWidget);
+    });
+
+    testWidgets('names everything an agent can do', (tester) async {
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      final catalog =
+          jsonDecode(
+                File(
+                  '../../contracts/commands/catalog.json',
+                ).readAsStringSync(),
+              )
+              as Map<String, Object?>;
+      final ids = [
+        for (final command in catalog['commands']! as List)
+          if (((command as Map)['surfaces'] as List).contains('agent'))
+            command['commandId'] as String,
+        for (final read in catalog['reads']! as List)
+          (read as Map)['readId'] as String,
+        'approvals.status',
+      ];
+      expect(ids, hasLength(greaterThan(10)));
+      for (final id in ids) {
+        expect(
+          organizerAgentActionLabel(l10n, id),
+          isNot('Used a tool'),
+          reason: id,
+        );
+      }
+    });
   });
 }

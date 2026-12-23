@@ -109,10 +109,17 @@ void main() {
         findsOneWidget,
       );
       // A row with answers waiting trades its chevron for the badge.
-      final rows = tester
-          .widgetList<CatchIndexRow>(find.byType(CatchIndexRow))
-          .toList();
-      expect(rows.map((row) => row.chevron), [false, false, false, true]);
+      final opens = [
+        for (final row in find.byType(CatchIndexRow).evaluate())
+          find
+              .descendant(
+                of: find.byWidget(row.widget),
+                matching: find.byIcon(CatchIcons.disclosure),
+              )
+              .evaluate()
+              .length,
+      ];
+      expect(opens, [0, 0, 0, 1]);
     });
 
     testWidgets('the new total waits until every form is counted', (

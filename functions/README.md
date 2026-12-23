@@ -188,6 +188,7 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `getEventAssistanceParticipantContext` | `src/eventSuccess/operations/participantContext.ts` | Resolve one authenticated guest's canonical attendee identity without inferring it from a booking or exposing candidate records |
 | `repairEventAssistanceDelivery` | `src/eventSuccess/operations/hostDeliveriesHandlers.ts` | Apply typed, revision-fenced repair commands without treating uncertain outcomes as non-delivery |
 | `onHostMovementViewPlanChanged` / `onHostMovementViewProgressChanged` / `onHostMovementViewRosterChanged` / `onHostMovementViewCheckpointChanged` / `onHostMovementViewGuestChanged` / `onHostMovementViewMembershipChanged` / `onHostMovementViewStaffGrantChanged` | `src/hostReadModels/movementViewTriggers.ts` | Write the live console's group progress, departure and checkpoint views ahead of time; managers listen to them under rules |
+| `exportEventReport` | `src/hostReadModels/exportEventReport.ts` | Make one event's guest list (any organizer manager) or payments (the owner alone) as the CSV the Host app shares, from the same reports connected agents read |
 | `getEventAttendanceDisposition` / `recordEventNoShow` | `src/events/attendanceDispositionHandlers.ts` | Review one guest's attendance closeout and explicitly record a source-fenced no-show with an immutable receipt |
 | `getEventRehearsalMovement` | `src/eventRehearsal/handlers.ts` | Read rehearsal-owned departure, route-decision and checkpoint progress for the shared Event Success runtime |
 | `managePaymentRoutingPolicy` | `src/payments/managePaymentRoutingPolicy.ts` | Finance/Admin Owner reads or revision-fenced replacement of app defaults and organizer overrides, separately for form fees, event admission and host memberships (the money flow). Audited configuration only; adapter readiness and frozen payment bindings remain checkout requirements. |
@@ -402,6 +403,8 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `adminListOrganizerDetails` / `adminGetOrganizerDetails` / `adminUpdateOrganizerDetails` | `src/admin/organizerDetails.ts` | Admin canonical organizer directory, detail, and audited safe patch surface |
 | `getAgentConnection` / `decideAgentConnection` | `src/commands/agentDoor/callables.ts` | A phone-verified team member reads an agent's pending connection request on the website's consent screen, then approves it for one organizer they manage with the scopes they tick, or denies it; returns the agent's redirect. |
 | `listAgentConnections` / `disconnectAgent` | `src/commands/agentDoor/callables.ts` | The agents connected to the organizers a member manages (the owner sees the whole team's, others their own), and ending one: its next call is refused. |
+| `listAgentActivity` | `src/commands/agentDoor/callables.ts` | What one connected agent did in the last 30 days, without contents, for the member who connected it or the owner. |
+| `listAgentApprovals` / `decideAgentApproval` | `src/commands/agentDoor/callables.ts` | What a member's own agents ask them to approve, and their answer. Approving runs the command as them, only for the preview they saw. |
 
 Event chat notification candidates are checked after a new message commits, but
 dispatch is disabled by default. The seam uses current admission, membership,
@@ -547,6 +550,7 @@ enter previews.
 | `adminManageFoundingHostOffers` | `src/foundingHosts/adminManageFoundingHostOffers.ts` | Admin Owner reads every city's founding-host offer, or opens one city and sets its cap (50 decided) and optional deadline; rewrites the public counter. |
 | `cleanUpStagedHostPhotosDaily` | `src/events/eventHostPhotoStagingCleanup.ts` | Daily: deletes staged host photo originals (still carrying EXIF) older than 24 hours. |
 | `createProgramAssetUpload` | `src/programs/programAssets.ts` | Signs one private programme file upload (guest ID, hamper photo, function photo, cover). |
+| `prepareEventUpdate` | `src/commands/prepareEventUpdate.ts` | Command `message.event-update`: previews one update to an event's guests; apply needs a person's approval and sends through `sendEventBroadcast`. |
 | `createPromotionKit` | `src/commands/createPromotionKit.ts` | Command `promotion.create-kit`: one tracked invite link per channel or promoter for an event the caller manages. |
 | `decideProgramGuestId` | `src/programs/guestIds.ts` | Guest relations accept a guest's ID or ask again. |
 | `deleteEventHostPhoto` | `src/events/eventHostPhotos.ts` | Removes a shared host photo and its files. |
@@ -568,7 +572,7 @@ enter previews.
 | `dispatchEvents` | `src/events/dispatch/events.generated.ts` | The one dispatcher trigger for `events/{eventId}` (#2451): runs the 18 convergent event projections registered with `defineProjections` (Host views, chat directory, guest entries and public copy, organizer next event and summary, public pages), retried as one event, with a dead letter per projection past one hour. It replaced 18 per-projection triggers (#2451 steps 3a and 3b), among them `syncOrganizerNextEvent`, which recomputed the organizer's next-event projection and wrote the event's `organizerSummary` on create, an organizer change or a missing summary. |
 | `dispatchOrganizers` | `src/organizers/dispatch/organizers.generated.ts` | The one dispatcher trigger for `organizers/{organizerId}` (#2451): runs the 16 convergent organizer projections registered with `defineProjections` (Host views, directory activation, guest entries, public organizer, public pages, and the programme access views' organizer manager flag, which replaced `onProgramAccessViewOrganizerChanged` in #2474 step 3), retried as one event, with a dead letter per projection past one hour. It replaced the 15 per-projection triggers (#2451 steps 2a and 2b), among them `syncPublicOrganizer`, which mirrored the public allowlist into `publicOrganizers/{organizerId}` and rewrote the organizer summary on its events that have not ended. |
 | `ensureTryItWorkspace` | `src/commands/ensureTryItWorkspace.ts` | Command `workspace.ensure`: gives a phone-verified caller their one private try-it organizer workspace. |
-| `expireTryItWorkspaces` | `src/commands/workspaceExpiry.ts` | Daily: removes try-it workspaces unused for 30 days, unless kept. |
+| `expireTryItWorkspaces` | `src/commands/workspaceExpiry.ts` | Daily: removes try-it workspaces unused for 30 days, unless kept, and export files a day old. |
 | `findClaimableOrganizers` | `src/organizers/phoneLeads/find.ts` | Shadow profiles (off): the "Is this you?" read for Catch Host setup; unclaimed organizers matched to the caller's verified phone, with prefill and missing fields. |
 | `followOrganizerByPhone` | `src/organizers/followOrganizerByPhone.ts` | Not yet described. |
 | `getProgramDriverTrip` | `src/programs/programWebLinks.ts` | Not yet described. |
@@ -577,6 +581,7 @@ enter previews.
 | `getProgramHamperWebView` | `src/programs/hampers.ts` | Porters' hamper list for one hotel by hamperPorter link. |
 | `getProgramHotelHandover` | `src/programs/guestIds.ts` | Hotel front desk rooming list with accepted IDs by hotelHandover link. |
 | `getProgramVendorRunSheet` | `src/programs/programWebLinks.ts` | Not yet described. |
+| `draftEvent` | `src/commands/draftEvent.ts` | Command `event.draft`: a manager's connected agent creates or edits a private event draft from plain fields; a person picks its place and publishes it on `/host/events/review/`. |
 | `importEventFromLink` | `src/commands/importEventFromLink.ts` | Command `event.import-from-link`: creates a private draft event in a try-it workspace from one public event page. |
 | `importFormFromLink` | `src/commands/importFormFromLink.ts` | Command `form.import-from-link`: creates a private draft form in a try-it workspace from one public Google Form. |
 | `importGuestList` | `src/commands/importGuestList.ts` | Command `guests.import-list`: reads one guest-list file (CSV, XLSX or vCard) on the server with the converter for its format, reviews it through the host roster intake session and saves exactly the reviewed preview. |

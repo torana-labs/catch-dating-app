@@ -16,7 +16,7 @@ import {
   AdminSignInScreen,
   StatusBanner,
 } from "../shared/ui/AdminPrimitives";
-import {AdminFeatureLoadingState} from "./AdminLoadingState";
+import {AdminPageLoadingState} from "./AdminLoadingState";
 import {catchPhoneE164} from "@catch/web-ui/phone";
 import {adminPhoneFieldCopy} from "../shared/ui/phoneFieldCopy";
 const PartnerWorkspaceScreen = lazy(() => import("../features/partners/ui/PartnerWorkspaceScreen")
@@ -24,10 +24,11 @@ const PartnerWorkspaceScreen = lazy(() => import("../features/partners/ui/Partne
 
 export function PartnerRouteApp() {
   const session = useAdminSession("live");
+  // No user yet is not the same as signed out: sign-in waits for Firebase's answer.
+  if (!session.resolved) return <AdminPageLoadingState label="Loading partner workspace" />;
   if (!session.user) return <PartnerSignIn error={session.error} />;
-  if (!session.resolved) return <AdminFeatureLoadingState label="Checking partner sign-in" />;
   return <AdminQueryProvider sessionKey={`partner:${session.user.uid}:${session.epoch}`} isCurrentSession={session.isCurrent}>
-    <AdminPendingOperationProvider><Suspense fallback={<AdminFeatureLoadingState label="Loading partner workspace" />}>
+    <AdminPendingOperationProvider><Suspense fallback={<AdminPageLoadingState label="Loading partner workspace" />}>
       <PartnerWorkspaceScreen actorUid={session.user.uid} isCurrentSession={session.isCurrent} onSignOut={() => {void signOutAdmin();}} />
     </Suspense></AdminPendingOperationProvider>
   </AdminQueryProvider>;

@@ -1,0 +1,30 @@
+{
+  "id": "catch.number_stepper.field",
+  "symbol": "CatchStepperField",
+  "summary": "A bounded whole number in a text field's box: the same height, outline and corner as a text input, a grey minus chip at the leading end and a grey plus chip at the trailing end, and a centered number that opens the number keyboard. Holding a chip repeats on the stepper's cadence. A typed number past a limit returns to the limit on blur; an empty field returns to the last number. The box keeps the width its chips and longest number need at the reader's text size.",
+  "states": [
+    "enabled",
+    "disabled",
+    "focused",
+    "min-bound",
+    "max-bound"
+  ],
+  "file": "packages/catch_ui/lib/src/components/catch_stepper_field.dart",
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.number_stepper",
+    "parentConceptId": "catch.number_stepper",
+    "qualifier": "variant",
+    "decisionRef": "pattern-family:number-stepper"
+  },
+  "level": "L3",
+  "roleNoun": "Field",
+  "naming": {
+    "useCase": "Stepper",
+    "comparedWith": [
+      "catch.number_stepper",
+      "catch.field"
+    ],
+    "reason": "Stepper owns numeric adjustment, bounds and the repeat cadence. This member is that adjustment drawn inside a text field's box, for a number that sits in a row of text fields and is often large enough to type. A plain Stepper cannot be typed into and stands shorter than the fields beside it; a plain text Field has no step controls or bounds."
+  }
+}

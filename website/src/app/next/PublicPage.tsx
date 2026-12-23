@@ -18,7 +18,7 @@ import {publishedLegalContent} from "../../content/legal";
 import type {PublicContact} from "../../content/publicContact";
 import {MarketingConsentBanner} from "../../features/marketing/MarketingConsentBanner";
 import {marketingCaptures} from "../marketingCaptures";
-import {claimRouteStateForLocation, claimUrlStateForListing} from "../../features/claims/claimRouting";
+import {claimRouteStateForLocation} from "../../features/claims/claimRouting";
 import {brand} from "@catch/brand";
 
 const Home = dynamic(() => import("../../features/home/HomePage").then(m => m.HomePage));
@@ -46,7 +46,7 @@ export function PublicPage({page, readAt, contact, home, discovery}: {
   page: PageKey; readAt: number; contact?: PublicContact; home?: HomeCatalog; discovery?: DiscoveryRoute;
 }) {
   const location = useLocation();
-  const {listings, readAt: currentReadAt, organizerPage} = usePublicHostListings();
+  const {listings, readAt: currentReadAt, organizerPage, directory = []} = usePublicHostListings();
   const eventRoute = useEventPage();
   const navigate = useNavigate();
   useEffect(() => {
@@ -85,10 +85,7 @@ export function PublicPage({page, readAt, contact, home, discovery}: {
     content = event && shown ?
       <Event listing={event.listing} mapImageUrl={eventRoute!.mapImageUrl} page={shown} /> : <Missing />;
   } else if (page === "claim") {
-    const state = claimRouteStateForLocation(location);
-    state.listing = listings.find(item => item.id === state.lookup || item.slug === state.lookup || item.path === state.lookup || item.legacyPaths?.includes(state.lookup ?? "")) ?? null;
-    state.urlState = claimUrlStateForListing(state.listing, state.lookup);
-    content = <Claim key={location.pathname + location.search} routeState={state} />;
+    content = <Claim key={location.pathname + location.search} routeState={claimRouteStateForLocation(location, directory)} />;
   } else if (page === "listing_requests") {
     const path = location.pathname.replace(/\/$/, "");
     content = path === "/listings/policy" ? <ListingPolicy policy="listingPolicy" /> :

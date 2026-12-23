@@ -124,6 +124,7 @@ class HostProgramFunctionBody extends StatelessWidget {
                 title: dressCode,
                 icon: CatchIcons.person,
                 onTap: null,
+                end: const CatchRowEnd.none(),
               ),
             ],
           ),
@@ -139,9 +140,11 @@ class HostProgramFunctionBody extends StatelessWidget {
             CatchIndexRow(
               title: l10n.hostProgramFunctionCheckIn,
               icon: CatchIcons.checkIn,
-              value: function.checkInEnabled
-                  ? l10n.hostProgramOn
-                  : l10n.hostProgramOff,
+              end: CatchRowEnd.value(
+                function.checkInEnabled
+                    ? l10n.hostProgramOn
+                    : l10n.hostProgramOff,
+              ),
               subtitle: function.checkedInCount == null
                   ? null
                   : l10n.hostProgramFunctionCheckedIn(
@@ -161,6 +164,7 @@ class HostProgramFunctionBody extends StatelessWidget {
                   : instructions,
               icon: CatchIcons.location,
               onTap: null,
+              end: const CatchRowEnd.none(),
             ),
           ],
         ),

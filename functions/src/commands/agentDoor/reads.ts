@@ -1,4 +1,21 @@
 import {FieldPath, Timestamp} from "firebase-admin/firestore";
+import {eventPublicationReadiness} from
+  "../../events/progressiveSetup/publicationReadiness";
+import {getOrganizerBillingStatusHandler} from
+  "../../money/organizerBillingStatus";
+import {listOrganizerBillsHandler} from "../../money/organizerOwnBills";
+import {BRAND} from "../../shared/generated/brand";
+import type {EventDocument, OrganizerDocument} from
+  "../../shared/generated/firestoreAdminTypes";
+import {checkRateLimit} from "../../shared/rateLimit";
+import {eventReviewUrl} from "../eventReviewLink";
+import {getAttendance} from "./readAttendance";
+import {exportFormResponses, listFormResponses, listForms} from
+  "./readForms";
+import {agentEvent, count, iso, memberRequest, only, pageLimit, text,
+  type AgentReadContext, type AgentReadHandler, type Data} from "./readKit";
+import {getMoneySummary} from "./readMoney";
+import {exportPeople, getPerson, searchPeople} from "./readPeople";
 import {AgentDoorRefusal} from "./refusal";
 
 // What a connected agent may look up (contracts/commands/catalog.json
@@ -9,40 +26,19 @@ import {AgentDoorRefusal} from "./refusal";
 // agent until someone adds it here. Counts by gender, pair or cohort never
 // appear (#2493).
 
-type Data = Record<string, unknown>;
-
-export interface AgentReadContext {
-  db: FirebaseFirestore.Firestore;
-  now: Date;
-  /** The organizer the agent is connected to; never from the agent. */
-  organizerId: string;
-}
-
-export type AgentReadHandler = (context: AgentReadContext, input: Data) =>
-  Promise<Data>;
-
 const WHEN = ["upcoming", "past", "cancelled", "drafts"] as const;
 type When = typeof WHEN[number];
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 50;
+const MAX_BILLS = 12;
+/** Bills are in rupees everywhere (money/organizerBills.ts). */
+const BILL_CURRENCY = "INR";
 
 interface Cursor {
   when: When;
   seconds: number;
   nanoseconds: number;
   id: string;
-}
-
-const text = (value: unknown): string | null =>
-  typeof value === "string" && value.trim() !== "" ? value : null;
-const count = (value: unknown): number =>
-  Number.isInteger(value) && (value as number) > 0 ? value as number : 0;
-const iso = (value: unknown): string | null =>
-  value instanceof Timestamp ? value.toDate().toISOString() : null;
-
-function only(input: Data, allowed: string[]): void {
-  const extra = Object.keys(input).find((key) => !allowed.includes(key));
-  if (extra) throw new AgentDoorRefusal(`Unknown input: ${extra}.`);
 }
 
 function encodeCursor(cursor: Cursor): string {
@@ -142,18 +138,14 @@ async function listEvents(context: AgentReadContext, input: Data):
   if (!WHEN.includes(when)) {
     throw new AgentDoorRefusal(`when is one of: ${WHEN.join(", ")}.`);
   }
-  const limit = input.limit ?? DEFAULT_LIMIT;
-  if (!Number.isInteger(limit) || (limit as number) < 1 ||
-      (limit as number) > MAX_LIMIT) {
-    throw new AgentDoorRefusal(`limit is 1 to ${MAX_LIMIT}.`);
-  }
+  const limit = pageLimit(input, DEFAULT_LIMIT, MAX_LIMIT);
   const cursor = decodeCursor(input.cursor, when);
   const {query, orderedBy} = listQuery(context, when);
   const from = cursor ? query.startAfter(
     new Timestamp(cursor.seconds, cursor.nanoseconds), cursor.id) : query;
   // One more than asked for says whether another page follows.
-  const docs = (await from.limit((limit as number) + 1).get()).docs;
-  const page = docs.slice(0, limit as number);
+  const docs = (await from.limit(limit + 1).get()).docs;
+  const page = docs.slice(0, limit);
   const last = page.at(-1);
   const at = last?.data()[orderedBy] as Timestamp | undefined;
   return {
@@ -168,18 +160,11 @@ async function listEvents(context: AgentReadContext, input: Data):
 async function getEvent(context: AgentReadContext, input: Data):
   Promise<Data> {
   only(input, ["eventId"]);
-  const eventId = input.eventId;
-  if (typeof eventId !== "string" || !/^[^/]{1,180}$/u.test(eventId)) {
-    throw new AgentDoorRefusal("Name the event.");
-  }
-  const data = (await context.db.collection("events").doc(eventId).get())
-    .data();
-  if (!data || data.organizerId !== context.organizerId) {
-    throw new AgentDoorRefusal(
-      "That event isn't one of this organizer's events.");
-  }
+  const {eventId, event: data} = await agentEvent(context, input);
   const place = data.meetingLocation as Data | undefined;
   const currency = text(data.currency);
+  const draft = data.publicationState === "private" &&
+    data.status === "active" ? await draftNeeds(context, data) : null;
   return {event: {
     ...summary(eventId, data, context.now),
     description: text(data.description),
@@ -190,9 +175,60 @@ async function getEvent(context: AgentReadContext, input: Data):
     listing: data.listing === "listed" || data.listing === "link" ?
       data.listing : null,
     cancellationReason: text(data.cancellationReason),
+    missingToPublish: draft,
+    reviewUrl: draft ? eventReviewUrl(eventId) : null,
   }};
+}
+
+/** What publishing a draft still needs, by the check publishing makes. */
+async function draftNeeds(context: AgentReadContext, event: Data):
+  Promise<string[]> {
+  const organizer = (await context.db.collection("organizers")
+    .doc(context.organizerId).get()).data();
+  return eventPublicationReadiness({event: event as unknown as EventDocument,
+    organizer: organizer as OrganizerDocument,
+    nowMillis: context.now.getTime(),
+    timestampFromMillis: (millis) => Timestamp.fromMillis(millis)}).missing;
+}
+
+/**
+ * The billing page's own two reads, called as the member: both refuse anyone
+ * but the organizer's owner. A bill's payment link stays on that page.
+ */
+async function getBilling(context: AgentReadContext, input: Data):
+  Promise<Data> {
+  only(input, []);
+  const {db, organizerId} = context;
+  const request = memberRequest(context, {organizerId});
+  const deps = {db: () => db, now: () => context.now.getTime(),
+    checkRateLimit};
+  const {trial, plan} = await getOrganizerBillingStatusHandler(request, deps);
+  const {bills} = await listOrganizerBillsHandler(request, deps);
+  const at = (millis: number | null) =>
+    millis === null ? null : new Date(millis).toISOString();
+  const money = (amountMinor: number) =>
+    ({amountMinor, currency: BILL_CURRENCY});
+  return {
+    plan: {kind: plan.plan, status: plan.status,
+      startsAt: at(plan.startsAtMillis), endsAt: at(plan.endsAtMillis)},
+    trial: {state: trial.state, startsAt: at(trial.startsAtMillis),
+      endsAt: at(trial.endsAtMillis), daysLeft: trial.daysLeft},
+    bills: bills.slice(0, MAX_BILLS).map((bill) => ({
+      periodStart: at(bill.periodStartMillis),
+      periodEnd: at(bill.periodEndMillis), status: bill.status,
+      total: money(bill.totalMinor), ticketSales: money(bill.sales.grossMinor),
+      invoiceNumber: bill.invoiceNumber, dueAt: at(bill.dueAtMillis),
+      paidAt: at(bill.paidAtMillis)})),
+    billingUrl: `${BRAND.web.origin}/host/billing/?organizerId=${
+      encodeURIComponent(organizerId)}`,
+  };
 }
 
 /** The handler behind each catalog read, by readId. */
 export const AGENT_READ_HANDLERS: Readonly<Record<string, AgentReadHandler>> =
-  {"events.list": listEvents, "events.get": getEvent};
+  {"events.list": listEvents, "events.get": getEvent,
+    "billing.get": getBilling, "attendance.get": getAttendance,
+    "people.search": searchPeople, "people.get": getPerson,
+    "people.export": exportPeople, "forms.list": listForms,
+    "forms.responses": listFormResponses, "forms.export": exportFormResponses,
+    "money.summary": getMoneySummary};

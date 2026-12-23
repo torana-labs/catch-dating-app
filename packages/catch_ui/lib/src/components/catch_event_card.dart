@@ -1,6 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_avatar_row.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
+import 'package:catch_ui/src/components/catch_metric_tile.dart';
 import 'package:catch_ui/src/components/catch_metric_value.dart';
 import 'package:catch_ui/src/components/catch_person_avatar_item.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
@@ -27,8 +28,9 @@ enum CatchEventCardStatus { onSale, soldOut, cancelled, live, past }
 ///
 /// The poster is a spotlight in the [format] colour with the [when] badge and
 /// the [formatLabel] kicker on top, the title and the [place], then the
-/// [counts] (two or three values with their labels) and the [people] who are
-/// coming, with a "+N" for the rest of [peopleTotal]. The spotlight sets the
+/// [counts] (one to three values in equal boxes across the card) and, on a
+/// line of their own, the [people] who are coming, with a "+N" for the rest of
+/// [peopleTotal]. The spotlight sets the
 /// format for everything inside it, so the text takes the format ink.
 ///
 /// Cover and compact lead with the [imageUrl] photo, with the [when] and
@@ -81,7 +83,7 @@ class CatchEventCard extends StatelessWidget {
   /// Cover and compact: the solid badge at the top right, "Sold out".
   final String? flag;
 
-  /// Poster: two or three values with their labels, 26 Booked, 4 Waitlist.
+  /// Poster: one to three values with their labels, 26 Booked, 4 Waitlist.
   final List<CatchMetricValue> counts;
 
   /// The first faces of who is coming: up to four on the poster, three on
@@ -126,6 +128,7 @@ class CatchEventCard extends StatelessWidget {
         final place = this.place;
         final counts = this.counts;
         final people = this.people;
+        final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.4;
         return CatchSurface(
           block: CatchSurfaceBlock.spotlight,
           color: _surfaceColor(format),
@@ -169,52 +172,40 @@ class CatchEventCard extends StatelessWidget {
                     CatchText(place, variant: CatchTextVariant.body),
                 ],
               ),
-              if (counts.isNotEmpty || people.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(top: CatchSpacing.s1),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    spacing: CatchSpacing.s3,
+              // Numbers sit beside numbers: equal columns across the card, or
+              // one under the other at large text. Faces get their own line.
+              if (counts.isNotEmpty)
+                IntrinsicHeight(
+                  child: Flex(
+                    direction: largeText ? Axis.vertical : Axis.horizontal,
+                    spacing: CatchSpacing.s2,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (counts.isNotEmpty)
+                      for (final count in counts)
                         Flexible(
-                          child: Wrap(
-                            spacing: CatchSpacing.micro18,
-                            runSpacing: CatchSpacing.s2,
-                            children: [
-                              for (final count in counts)
-                                Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  spacing: CatchSpacing.micro2,
-                                  children: [
-                                    CatchText(
-                                      count.unit.isEmpty
-                                          ? count.value
-                                          : '${count.value} ${count.unit}',
-                                      variant: CatchTextVariant.displaySection,
-                                      numeric: true,
-                                    ),
-                                    CatchText(
-                                      count.label,
-                                      variant: CatchTextVariant.labelKicker,
-                                    ),
-                                  ],
-                                ),
-                            ],
+                          flex: largeText ? 0 : 1,
+                          fit: largeText ? FlexFit.loose : FlexFit.tight,
+                          child: CatchMetricTile.stat(
+                            label: count.label,
+                            value: count.unit.isEmpty
+                                ? count.value
+                                : '${count.value} ${count.unit}',
+                            mode: CatchMetricTileMode.tinted,
                           ),
                         ),
-                      if (people.isNotEmpty)
-                        CatchAvatarRow(
-                          items: people,
-                          totalCount: peopleTotal,
-                          size: GeneratedCatchSizeTokens.avatarSm,
-                          limit: CatchEventCard.peopleLimit,
-                          borderColor: format.accent,
-                          countLabelBuilder: _plus,
-                        ),
                     ],
+                  ),
+                ),
+              if (people.isNotEmpty)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: CatchAvatarRow(
+                    items: people,
+                    totalCount: peopleTotal,
+                    size: GeneratedCatchSizeTokens.avatarSm,
+                    limit: CatchEventCard.peopleLimit,
+                    borderColor: format.accent,
+                    countLabelBuilder: _plus,
                   ),
                 ),
             ],

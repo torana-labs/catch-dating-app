@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/agent_reads/export_people_output.schema.json",
+  "title": "ExportPeopleAgentOutput",
+  "description": "A link to a CSV file of the connected organizer's contacts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "downloadUrl",
+    "expiresAt",
+    "rowCount",
+    "truncated"
+  ],
+  "properties": {
+    "downloadUrl": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 4000
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the link stops working."
+    },
+    "rowCount": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "truncated": {
+      "type": "boolean",
+      "description": "Whether more people match than one file holds (2,500)."
+    }
+  }
+}

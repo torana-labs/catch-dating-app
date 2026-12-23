@@ -1,63 +1,57 @@
-import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
+import 'package:catch_events/domain/page_event.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
-import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_authority.dart';
-import 'package:catch_pages/event/event_price_copy.dart';
+import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 
-// The words and facts the organiser page shows, worked out once from the
-// organiser and its events, so every section says them the way the
-// website's page model does (website/src/features/organizers).
+// How the organiser page words and colours the page record, as the website's
+// page view does (website/src/features/organizers/organizerPageView.ts). The
+// facts themselves come from the record.
 
-/// Whether the organiser carries the verified seal beside its name.
-bool organizerPageVerified(Organizer organizer) =>
-    switch (organizer.organizerAuthority.trustState) {
-      OrganizerTrustState.ownerVerified ||
-      OrganizerTrustState.firstParty => true,
-      _ => false,
+/// The colour the page takes from what the organiser mostly runs, on the
+/// cover while it loads or when there is no photo yet.
+CatchNetworkImageColor organizerPageCoverColor(OrganizerPage page) =>
+    switch (page.mainActivity) {
+      final activity? => switch (catchFormatForActivity(activity)) {
+        CatchFormat.run => CatchNetworkImageColor.run,
+        CatchFormat.dinner => CatchNetworkImageColor.dinner,
+        CatchFormat.games => CatchNetworkImageColor.games,
+        CatchFormat.courts => CatchNetworkImageColor.courts,
+        CatchFormat.nightsOut => CatchNetworkImageColor.nightsOut,
+      },
+      null => CatchNetworkImageColor.games,
     };
 
-/// The format the organiser mostly runs: it tints the cover and the dates.
-CatchFormat organizerPageFormat(Organizer organizer) =>
-    catchFormatForActivity(organizer.hostDefaults.primaryActivityKind);
-
-/// The cover's colour while it loads or when there is no photo yet.
-CatchNetworkImageColor organizerPageCoverColor(Organizer organizer) =>
-    switch (organizerPageFormat(organizer)) {
-      CatchFormat.run => CatchNetworkImageColor.run,
-      CatchFormat.dinner => CatchNetworkImageColor.dinner,
-      CatchFormat.games => CatchNetworkImageColor.games,
-      CatchFormat.courts => CatchNetworkImageColor.courts,
-      CatchFormat.nightsOut => CatchNetworkImageColor.nightsOut,
+/// How far a page without the verified seal has got, as its badge says it.
+OrganizerTrustState organizerPageTrust(OrganizerPageClaim claim) =>
+    switch (claim) {
+      OrganizerPageClaim.unclaimed => OrganizerTrustState.crawledUnclaimed,
+      OrganizerPageClaim.claimPending => OrganizerTrustState.claimPending,
+      OrganizerPageClaim.claimed => OrganizerTrustState.claimedUnverified,
+      OrganizerPageClaim.verified => OrganizerTrustState.ownerVerified,
     };
+
+/// "Bandra West, Mumbai", or the city alone.
+String organizerPageCityLine(OrganizerPage page) =>
+    [?page.area, if (page.city != page.area) page.city].join(', ');
 
 /// Where they are and their handle: "Bandra West, Mumbai · @lanternlane".
-String organizerPagePlaceLine(Organizer organizer) {
-  final area = organizer.area.trim();
-  final city = cityLabel(organizer.location).trim();
-  final handle = organizer.instagramHandle?.trim();
-  return [
-    [
-      if (area.isNotEmpty) area,
-      if (city.isNotEmpty && city != area) city,
-    ].join(', '),
-    if (handle != null && handle.isNotEmpty)
-      handle.startsWith('@') ? handle : '@$handle',
-  ].where((part) => part.isNotEmpty).join(' · ');
-}
+String organizerPagePlaceLine(OrganizerPage page) => [
+  organizerPageCityLine(page),
+  if (page.instagramHandle case final handle?) '@$handle',
+].join(' · ');
 
 /// One line of numbers, each shown only when there is data behind it.
-String organizerPageStatsLine(Organizer organizer, AppLocalizations l10n) => [
-  if (organizer.memberCount > 0)
-    l10n.organizerPageFollowers(count: organizer.memberCount),
-  if (organizer.verifiedRating case final rated?)
+String organizerPageStatsLine(OrganizerPage page, AppLocalizations l10n) => [
+  if (page.followerCount > 0)
+    l10n.organizerPageFollowers(count: page.followerCount),
+  if (page.reviewSummary.rating case final rating?)
     l10n.organizerPageRating(
-      rating: rated.average.toStringAsFixed(1),
-      count: rated.count,
+      rating: rating.toStringAsFixed(1),
+      count: page.reviewSummary.verifiedCount,
     ),
 ].join(' · ');
 
@@ -78,36 +72,35 @@ String organizerPageCountdown(
   return l10n.organizerPageCountdownWeeks(count: (days / 7).round());
 }
 
-String? _placeOf(Event event) {
-  final place = event.effectiveMeetingLocation?.name.trim();
-  return place == null || place.isEmpty ? null : place;
-}
-
 /// "Tue 3 Nov, 7:30 PM · Harbour Room": the next event's when and where.
-String organizerPageEventWhen(Event event) {
-  final start = event.startTime;
+String organizerPageEventWhen(PageEvent event) {
+  final start = event.localStartTime;
   final when =
       '${EventFormatters.shortWeekday(start)} ${start.day} '
       '${EventFormatters.shortMonth(start)}, ${EventFormatters.time(start)}';
-  return [when, ?_placeOf(event)].join(' · ');
+  return [when, if (event.place.isNotEmpty) event.place].join(' · ');
 }
 
 /// "7:30 PM · Harbour Room": a Coming up row's line beside its date tile.
-String organizerPageEventDetail(Event event) =>
-    [EventFormatters.time(event.startTime), ?_placeOf(event)].join(' · ');
+String organizerPageEventDetail(PageEvent event) => [
+  EventFormatters.time(event.localStartTime),
+  if (event.place.isNotEmpty) event.place,
+].join(' · ');
 
-/// "₹499 · 11 places left", or "₹499 · Full".
-String organizerPageEventMeta(Event event, AppLocalizations l10n) {
-  final places = event.capacityLimit <= 0
-      ? null
-      : event.isFull
-      ? l10n.organizerPageFull
-      : l10n.organizerPagePlacesLeft(count: event.spotsRemaining);
-  return [eventPriceLabel(l10n, event), ?places].join(' · ');
-}
+/// "₹499 · 11 places left", "₹499 · Full", or "₹499 · Luma" for an event
+/// sold elsewhere.
+String organizerPageEventMeta(PageEvent event, AppLocalizations l10n) => [
+  event.priceLabel,
+  if (event.soldBy case final seller?)
+    seller.label
+  else if (event.isFull)
+    l10n.organizerPageFull
+  else if (event.spotsLeft case final spots?)
+    l10n.organizerPagePlacesLeft(count: spots),
+].join(' · ');
 
-/// The event's button: Book while there is room, otherwise Details.
-String organizerPageEventAction(Event event, AppLocalizations l10n) =>
-    event.capacityLimit > 0 && event.isFull
+/// The event's button: Book while there is room here, otherwise Details.
+String organizerPageEventAction(PageEvent event, AppLocalizations l10n) =>
+    event.soldBy != null || event.isFull
     ? l10n.organizerPageDetails
     : l10n.organizerPageBook;

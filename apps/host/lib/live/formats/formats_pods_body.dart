@@ -155,7 +155,6 @@ class HostFormatsPodsBody extends StatelessWidget {
                     ? null
                     : CatchIndexRowAction(
                         label: target.label,
-                        variant: CatchIndexRowActionVariant.primary,
                         onPressed: placing.contains(runner.attendeeId)
                             ? null
                             : () => onPlace(runner, target),
@@ -176,7 +175,7 @@ class HostFormatsPodsBody extends StatelessWidget {
               icon: CatchIcons.forms,
               onTap: onRules,
               density: CatchIndexRowSize.roomy,
-              chevron: true,
+              end: const CatchRowEnd.opens(),
             ),
           ],
         ),

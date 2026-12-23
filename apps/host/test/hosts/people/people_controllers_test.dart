@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_audience/data/crm/host_campaign_repository.dart';
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/data/crm/host_saved_audience_repository.dart';
 import 'package:catch_audience/data/crm/host_whatsapp_repository.dart';
@@ -31,6 +32,7 @@ import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_host_app/people/saved_group_controller.dart';
 import 'package:catch_host_app/people/saved_group_state.dart';
 import 'package:catch_kernel/country_markets.dart';
+import 'package:catch_organizers/data/organizer_posts_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/inbox/chats_list_view_model.dart';
@@ -554,6 +556,13 @@ void main() {
         organizerProgramListProvider(
           _org,
         ).overrideWithValue(const AsyncData([])),
+        hostSendPagesProvider(_org).overrideWithBuild(
+          (ref, notifier) =>
+              Stream.value(const LivePages(items: [], hasMore: false)),
+        ),
+        watchOrganizerPostTextsProvider(
+          _org,
+        ).overrideWith((ref) => Stream.value(const {})),
         hostWhatsappThreadPagesProvider(_org).overrideWithBuild(
           (ref, notifier) => Stream.value(
             LivePages(
@@ -595,7 +604,6 @@ void main() {
     expect(state.threads.first.tonight, isTrue);
     expect(state.threads.first.unread, isFalse);
     expect(state.unreadCount, 1);
-    expect(state.automationsOn, 0);
 
     final unread = HostMessagesRequest(
       organizerId: _org,

@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/list_agent_activity_payload.schema.json",
+  "title": "ListAgentActivityCallablePayload",
+  "description": "Callable payload accepted by listAgentActivity: one connected agent's last 30 days. The member who connected it or the organizer's owner may.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "organizerId",
+    "connectionId"
+  ],
+  "properties": {
+    "organizerId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "connectionId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{22,64}$"
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160
+    }
+  }
+}

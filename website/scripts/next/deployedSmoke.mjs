@@ -81,11 +81,15 @@ export async function verifyDeployedWebsite(base, sourceSha, {fetchImpl = fetch}
   assert.equal(new URL(application.response.headers.get("location") ?? "", base).href, `${base}/host/#start`, "/host/apply/ redirect");
   const catalog = await get("/api/public-catalog");
   assert.match(catalog.response.headers.get("cache-control"), /no-store/u);
-  const data = JSON.parse(catalog.text); assert.ok(Array.isArray(data.listings));
-  for (const listing of data.listings.slice(0, 2)) {
-    assert.match(listing.path, /^\/organizers\/(?:[a-z0-9-]+\/)?[a-z0-9-]+\/$/u);
-    assert.ok((await get(listing.path)).text.includes("<h1"));
-    const event = listing.catchEvents?.[0];
+  const data = JSON.parse(catalog.text); 
+  // A release from before the organizer directory lists whole pages here instead.
+  const organizers = data.directory ?? data.listings; assert.ok(Array.isArray(organizers));
+  for (const organizer of organizers.slice(0, 2)) {
+    assert.match(organizer.path, /^\/organizers\/(?:[a-z0-9-]+\/)?[a-z0-9-]+\/$/u);
+    assert.ok((await get(organizer.path)).text.includes("<h1"));
+    // The directory leaves events out; the organizer's own page data has them.
+    const detail = JSON.parse((await get(`/api/public-catalog?path=${encodeURIComponent(organizer.path)}`)).text);
+    const event = detail.listings[0]?.catchEvents?.[0];
     if (event) {
       assert.match(event.id, /^[^/?#]+$/u);
       assert.ok((await get(`/events/${encodeURIComponent(event.id)}/`)).text.includes("<h1"));

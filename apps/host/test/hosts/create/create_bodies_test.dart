@@ -16,6 +16,7 @@ import 'package:catch_host_app/create/widgets/edit_event_policy_section.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -198,7 +199,7 @@ void main() {
       final calls = <Object>[];
       await _pump(tester, body(_state(), calls: calls));
       expect(find.text(l10n.hostCreateAddPhotoLater), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('create-add-photo-0')));
+      await tester.tap(find.byKey(const ValueKey('create-add-photo')));
       expect(calls, isEmpty);
 
       await _pump(
@@ -206,7 +207,7 @@ void main() {
         body(_state(eventId: 'event-1', canAddPhotos: true), calls: calls),
       );
       expect(find.text(l10n.hostCreateAddPhotoLater), findsNothing);
-      await tester.tap(find.byKey(const ValueKey('create-add-photo-0')));
+      await tester.tap(find.byKey(const ValueKey('create-add-photo')));
       expect(calls, ['photo']);
     });
   });
@@ -234,7 +235,6 @@ void main() {
       expect(find.textContaining('7:30'), findsOneWidget);
       expect(find.textContaining('10:00'), findsOneWidget);
       expect(find.text('Harbour Room'), findsOneWidget);
-      expect(find.text(l10n.hostCreateChange), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('create-pick-date')));
       await tester.tap(find.byKey(const ValueKey('create-day-28')));
       expect(calls, ['calendar', DateTime(2026, 10, 28)]);
@@ -283,8 +283,8 @@ void main() {
         );
         expect(tester.takeException(), isNull);
         final price = tester.getRect(find.text(l10n.hostCreatePricePerPlace));
-        final stepper = tester.getRect(find.byType(CatchStepper));
-        // Both stay on the screen, the stepper whole.
+        final stepper = tester.getRect(find.byType(CatchStepperField));
+        // Both stay on the screen, the places box whole.
         expect(price.left, greaterThanOrEqualTo(0));
         expect(stepper.right, lessThanOrEqualTo(375));
       }
@@ -317,6 +317,64 @@ void main() {
         find.text(EventAdmissionPreset.balancedSingles.title(l10n)),
       );
       expect(calls, [EventAdmissionPreset.balancedSingles]);
+    });
+
+    testWidgets('the fee note names the organizer\'s own free days', (
+      tester,
+    ) async {
+      HostTrialStatus trial(
+        HostTrialState state, {
+        int? days,
+        int? daysLeft,
+        DateTime? startsAt,
+      }) => HostTrialStatus(
+        state: state,
+        startsAt: startsAt,
+        endsAt: null,
+        daysLeft: daysLeft,
+        days: days,
+      );
+      final starts = DateTime(2026, 11, 3);
+      final cases = <HostTrialStatus?, String>{
+        // A founding host's 90 days, before the first event.
+        trial(HostTrialState.notStarted, days: 90): l10n
+            .hostCreatePayoutNoticeNotStarted(days: 90),
+        trial(HostTrialState.active, days: 30, daysLeft: 12): l10n
+            .hostCreatePayoutNoticeActive(days: 12),
+        trial(HostTrialState.active, days: 30, daysLeft: 1): l10n
+            .hostCreatePayoutNoticeActive(days: 1),
+        trial(
+          HostTrialState.scheduled,
+          days: 30,
+          daysLeft: 30,
+          startsAt: starts,
+        ): l10n.hostCreatePayoutNoticeScheduled(
+          days: 30,
+          date: 'Nov 3, 2026',
+        ),
+        // Nothing about free days once it has ended, with no trial, with
+        // terms that are not set, or when the trial is not known.
+        trial(HostTrialState.ended, days: 30): l10n.hostCreatePayoutNotice,
+        trial(HostTrialState.none, days: 0): l10n.hostCreatePayoutNotice,
+        trial(HostTrialState.unconfigured): l10n.hostCreatePayoutNotice,
+        null: l10n.hostCreatePayoutNotice,
+      };
+      for (final MapEntry(key: status, value: text) in cases.entries) {
+        await _pump(
+          tester,
+          body(_state(draft: _trivia).copyWith(trial: status)),
+        );
+        expect(find.text(text), findsOneWidget, reason: '${status?.state}');
+      }
+      expect(
+        l10n.hostCreatePayoutNoticeNotStarted(days: 90),
+        contains('Your first 90 days are free'),
+      );
+      expect(
+        l10n.hostCreatePayoutNoticeActive(days: 12),
+        contains('You have 12 days left free'),
+      );
+      expect(l10n.hostCreatePayoutNotice, isNot(contains('free')));
     });
 
     testWidgets('a free event has no cancellation policy to choose', (

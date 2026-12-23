@@ -2,12 +2,14 @@ import 'package:catch_host_app/create/create_event_form_keys.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/media/ordered_photo_grid.dart';
+import 'package:catch_platform/media/ordered_photo_picker.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// Step one in board order: the photo with two add cards, the name, the
+/// Step one in board order: the photos and one add card, the name, the
 /// format chips with the chosen format's note, and what it is like. A
 /// social run adds distance and pace, as its note says. With [onIncluded]
 /// and [onAccessibility] it adds the guest details shown on the event: what
@@ -28,6 +30,7 @@ class CreateBasicsBody extends StatelessWidget {
     required this.onAddPhoto,
     this.onIncluded,
     this.onAccessibility,
+    this.maxPhotos,
     this.showTitle = false,
     this.trailing = const <Widget>[],
   });
@@ -42,11 +45,18 @@ class CreateBasicsBody extends StatelessWidget {
   final ValueChanged<String>? onIncluded;
   final ValueChanged<String>? onAccessibility;
 
+  /// The most photos an event takes, after which the add card goes. Null
+  /// reads the event contract, which sets no limit today.
+  final int? maxPhotos;
+
   /// The desktop editor names the step above the form.
   final bool showTitle;
 
   /// Fields an edit adds under the description.
   final List<Widget> trailing;
+
+  static const _photoContract = CatchContractConstraints
+      .updatePrivateEventDetailsCallablePayloadDetailsEventPhotos;
 
   static const _paces = ['easy', 'moderate', 'fast', 'competitive'];
 
@@ -55,7 +65,6 @@ class CreateBasicsBody extends StatelessWidget {
     final copy = catchFieldCopy(context.l10n);
     final draft = state.draft;
     final format = state.format;
-    final photos = state.photoUrls;
     final edit = state.edit;
     final states = <WidgetState>{
       if (edit != null && !state.canChange) WidgetState.disabled,
@@ -66,17 +75,6 @@ class CreateBasicsBody extends StatelessWidget {
     final addPhoto = state.canAddPhotos && !state.uploadingPhotos
         ? onAddPhoto
         : null;
-    final addCards = [
-      for (var i = photos.length; i < 2 + photos.length && i < 3; i++)
-        CatchChoiceTile(
-          key: ValueKey<String>('create-add-photo-$i'),
-          variant: CatchChoiceTileVariant.add,
-          title: context.l10n.hostCreateAddPhoto,
-          contract: CatchContractConstraints
-              .updatePrivateEventDetailsCallablePayloadDetailsEventPhotos,
-          onTap: addPhoto,
-        ),
-    ];
     return CatchStack(
       gap: CatchStackGap.g24,
       children: [
@@ -88,22 +86,19 @@ class CreateBasicsBody extends StatelessWidget {
         CatchStack(
           gap: CatchStackGap.g8,
           children: [
-            if (photos.isNotEmpty)
-              AspectRatio(
-                aspectRatio: 16 / 9,
-                child: CatchHeroImage(
-                  imageUrl: photos.first,
-                  showScrim: false,
-                  semanticLabel: context.l10n.hostCreatePhotos,
-                ),
-              ),
-            if (edit == null)
-              CatchStack(
-                direction: CatchStackDirection.row,
-                gap: CatchStackGap.g8,
-                equal: true,
-                children: addCards.take(2).toList(),
-              ),
+            OrderedPhotoGrid(
+              photos: [
+                for (final url in state.photoUrls)
+                  OrderedPhotoPreview(id: url, imageUrl: url),
+              ],
+              maxPhotos: maxPhotos ?? _photoContract.maxItems,
+              addLabel: context.l10n.hostCreateAddPhoto,
+              addKey: const ValueKey<String>('create-add-photo'),
+              contract: _photoContract,
+              // Editing keeps the photos as they are.
+              showAdd: edit == null,
+              onAdd: addPhoto,
+            ),
             if (state.eventId == null)
               CatchText(
                 context.l10n.hostCreateAddPhotoLater,

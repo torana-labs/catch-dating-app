@@ -9,7 +9,7 @@ Use **filter** chips to narrow a list, **choice** chips for one pick from a few,
 `label`, `kind`, `selected`, `size` (md 38, sm 32), `dot` (a format), `colourWhenSelected`, `leadingIcon`, `leading`, `count`, `onPressed`, `onRemove`, `href`.
 
 ## How it adapts
-White with no outline on a tile; translucent white on a coloured spotlight; night look on dark. A format chip can fill with its event colour when selected.
+White with no outline on a tile; translucent white on a coloured spotlight; night look on dark. A format chip can fill with its event colour when selected; a check then takes the dot's place, at the same width.
 
 ## States and motion
 Rest, hover, pressed (scale 0.97), focus, selected (fill eases 160 ms), disabled.

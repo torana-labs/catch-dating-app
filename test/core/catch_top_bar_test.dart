@@ -69,11 +69,8 @@ void main() {
     expect(find.bySemanticsLabel('Settings'), findsOneWidget);
   });
 
-  for (final (width, size) in [
-    (390.0, CatchButtonSize.md),
-    (800.0, CatchButtonSize.sm),
-  ]) {
-    testWidgets('The top bar sizes its button $size at ${width.toInt()} px', (
+  for (final width in const [390.0, 800.0]) {
+    testWidgets('The top bar ends in its text action at ${width.toInt()} px', (
       tester,
     ) async {
       tester.view.devicePixelRatio = 1;
@@ -92,7 +89,6 @@ void main() {
                 title: 'Events',
                 button: CatchTopBarButton(
                   label: 'Create event',
-                  icon: CatchIcons.add,
                   onPressed: () => taps += 1,
                 ),
                 actions: [
@@ -109,10 +105,12 @@ void main() {
       );
 
       final button = find.widgetWithText(CatchButton, 'Create event');
-      expect(tester.widget<CatchButton>(button).size, size);
+      expect(tester.widget<CatchButton>(button).isTextAction, isTrue);
       expect(
-        tester.getRect(button).right,
-        lessThan(tester.getRect(find.byType(CatchIconAction)).left),
+        tester.getRect(button).left,
+        greaterThanOrEqualTo(
+          tester.getRect(find.byType(CatchIconAction)).right,
+        ),
       );
       await tester.tap(button);
       expect(taps, 1);
@@ -173,7 +171,7 @@ void main() {
 
     await pump(800);
     expect(tester.widget(key), isA<CatchButton>());
-    expect(tester.widget<CatchButton>(key).size, CatchButtonSize.sm);
+    expect(tester.widget<CatchButton>(key).isTextAction, isTrue);
     expect(find.text('Departures'), findsOneWidget);
     semantics.dispose();
   });

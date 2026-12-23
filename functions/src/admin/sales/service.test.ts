@@ -49,6 +49,9 @@ class FakeCollection {
   limit(value: number) {
     return new FakeQuery(this.db, this.path, []).limit(value);
   }
+  orderBy() {
+    return new FakeQuery(this.db, this.path, []);
+  }
 }
 class FakeQuery {
   private max = 1000;

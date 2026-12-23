@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/prepare_event_update_response.schema.json",
+  "title": "PrepareEventUpdateCallableResponse",
+  "description": "Response of message.event-update. previewed: result shows the exact title and text and how many guests get it; nothing is sent. refused: it can't be sent as it stands (result.reasons); nothing is sent. applied or replayed: the update was sent once, and result.delivery says how it went, partial failures included.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["commandId", "status", "previewHash", "summary", "effects", "result", "next", "receiptId"],
+  "properties": {
+    "commandId": {"const": "message.event-update"},
+    "status": {"type": "string", "enum": ["previewed", "applied", "replayed", "refused"]},
+    "previewHash": {"$ref": "../shared/command_envelope.schema.json#/definitions/previewHash"},
+    "summary": {"$ref": "../shared/command_envelope.schema.json#/definitions/summary"},
+    "effects": {"type": "array", "maxItems": 12, "items": {"$ref": "../shared/command_envelope.schema.json#/definitions/effect"}},
+    "next": {"type": "array", "maxItems": 8, "items": {"$ref": "../shared/command_envelope.schema.json#/definitions/next"}},
+    "receiptId": {"type": ["string", "null"], "pattern": "^[a-z][A-Za-z0-9]{0,63}_[a-f0-9]{64}$"},
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["eventId", "eventName", "organizerId", "audience", "title", "body", "recipientCount", "pushCount", "unreachableCount", "delivery", "reasons"],
+      "properties": {
+        "eventId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+        "eventName": {"type": "string", "minLength": 1, "maxLength": 160},
+        "organizerId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+        "audience": {"type": "string", "enum": ["booked", "prospective", "everyone"]},
+        "title": {"type": "string", "minLength": 1, "maxLength": 160, "description": "The exact title guests see."},
+        "body": {"type": "string", "minLength": 1, "maxLength": 500, "description": "The exact text guests see."},
+        "recipientCount": {"type": ["integer", "null"], "minimum": 0, "maximum": 500, "description": "Guests the update goes to. Null when it was refused before they were counted."},
+        "pushCount": {"type": ["integer", "null"], "minimum": 0, "maximum": 500, "description": "Preview: an estimate of the guests who allow this push and have a device. Sent: pushes the push service accepted. Null when not counted."},
+        "unreachableCount": {"type": ["integer", "null"], "minimum": 0, "maximum": 1000, "description": "Guest-list entries in this audience that the update can't reach, for any reason. The reasons aren't told apart: one of them is a block. One entry can hold a party. Null when not counted, including when the guest list is too long to count here."},
+        "delivery": {
+          "description": "How the send went. Null until it is sent.",
+          "anyOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["broadcastId", "status", "deliveredCount", "failedCount", "pushUnconfirmedCount"],
+              "properties": {
+                "broadcastId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
+                "status": {"type": "string", "enum": ["completed", "partial"]},
+                "deliveredCount": {"type": "integer", "minimum": 0, "maximum": 500, "description": "Guests who have the notice in the app."},
+                "failedCount": {"type": "integer", "minimum": 0, "maximum": 500, "description": "Guests the notice could not be written for."},
+                "pushUnconfirmedCount": {"type": "integer", "minimum": 0, "maximum": 500, "description": "Pushes that failed or whose outcome is unknown."}
+              }
+            }
+          ]
+        },
+        "reasons": {"type": "array", "maxItems": 20, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,79}$"}, "description": "Why it is refused: text_not_allowed, organizer_name_not_allowed, event_needs_end_time, event_cancelled, event_ended, too_many_recipients or no_recipients."}
+      }
+    }
+  }
+}

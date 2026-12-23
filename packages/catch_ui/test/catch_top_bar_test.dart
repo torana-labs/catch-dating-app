@@ -298,9 +298,104 @@ void main() {
     expect(kicker.right, lessThan(title.left));
     expect(find.text('/'), findsOneWidget);
     expect(
-      tester.widget<CatchButton>(find.byType(CatchButton)).size,
-      CatchButtonSize.sm,
+      tester.widget<CatchButton>(find.byType(CatchButton)).isTextAction,
+      isTrue,
     );
+  });
+
+  for (final (width, scale) in const [
+    (390.0, 1.0),
+    (320.0, 1.0),
+    (390.0, 2.0),
+    (900.0, 1.0),
+  ]) {
+    testWidgets('text actions are bare labels that end on the content edge at '
+        '$width px and ${scale}x', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      var saves = 0;
+      await _pumpScreen(
+        tester,
+        CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          title: 'Plan',
+          action: const CatchTopBarAction(label: 'Test'),
+          button: CatchTopBarButton(label: 'Go', onPressed: () => saves++),
+          actions: [
+            CatchIconAction.toolbar(
+              icon: CatchIcons.share,
+              tooltip: 'Share',
+              onPressed: () {},
+            ),
+          ],
+        ),
+        width: width,
+      );
+      final gutter = width < 600
+          ? GeneratedCatchLayoutTokens.gutterCompact
+          : width < 840
+          ? GeneratedCatchLayoutTokens.gutterMedium
+          : GeneratedCatchLayoutTokens.gutterExpanded;
+      final label = tester.getRect(find.text('Go'));
+      expect(label.right, moreOrLessEquals(width - gutter, epsilon: 0.5));
+      final target = tester.getRect(find.widgetWithText(CatchButton, 'Go'));
+      expect(target.width, greaterThanOrEqualTo(44));
+      expect(target.height, greaterThanOrEqualTo(44));
+      // Glyphs first, then the text action, then the main action.
+      final glyph = tester.getRect(find.byType(CatchIconAction));
+      final quiet = tester.getRect(find.text('Test'));
+      expect(glyph.right, lessThanOrEqualTo(quiet.left));
+      expect(quiet.right, lessThan(label.left));
+
+      final context = tester.element(find.text('Go'));
+      final tokens = CatchTokens.of(context);
+      final style = tester.widget<Text>(find.text('Go')).style!;
+      final role = CatchTextVariant.labelAction.style(CatchWindowSize.compact);
+      expect(style.color, tokens.ink);
+      expect(style.fontSize, role.fontSize);
+      expect(style.fontWeight, role.fontWeight);
+      // A null callback mutes the label.
+      expect(tester.widget<Text>(find.text('Test')).style!.color, tokens.ink3);
+      // Nothing fills or outlines it.
+      expect(
+        find.descendant(
+          of: find.widgetWithText(CatchButton, 'Go'),
+          matching: find.byKey(const ValueKey('catch_button.face')),
+        ),
+        findsNothing,
+      );
+      await tester.tap(find.text('Go'));
+      expect(saves, 1);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('a working main action swaps its label for dots in place', (
+    tester,
+  ) async {
+    var saves = 0;
+    CatchTopBar bar(CatchButtonStatus status) => CatchTopBar(
+      variant: CatchTopBarVariant.tool,
+      title: 'Plan',
+      button: CatchTopBarButton(
+        label: 'Save changes',
+        status: status,
+        onPressed: () => saves++,
+      ),
+    );
+    await _pumpScreen(tester, bar(CatchButtonStatus.idle));
+    final idle = tester.getSize(find.byType(CatchButton));
+
+    await _pumpScreen(tester, bar(CatchButtonStatus.loading));
+    expect(find.text('Save changes').hitTestable(), findsNothing);
+    expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+    expect(find.bySemanticsLabel('Save changes'), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(CatchButton)).width,
+      moreOrLessEquals(idle.width, epsilon: 1),
+    );
+    await tester.tapAt(tester.getCenter(find.byType(CatchButton)));
+    expect(saves, 0);
   });
 
   testWidgets('a step bar shows its position and one segment per step', (

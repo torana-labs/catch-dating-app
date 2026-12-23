@@ -29,7 +29,8 @@ For isolated runtime acceptance, start the Firestore emulator on loopback port
 `FIRESTORE_EMULATOR_HOST=127.0.0.1:8765` and
 `CATCH_PUBLIC_FIRESTORE_PROJECT=demo-catch-nextjs`. The website reads only the
 public page read models, so after seeding an organizer the runs rebuild its
-pages with the Functions rebuild (`scripts/next/publicPagesEmulator.mjs`):
+pages, and the city documents that list them, with the Functions rebuild
+(`scripts/next/publicPagesEmulator.mjs`):
 build Functions first with `npm --prefix functions run build`. Then run:
 
 ```sh
@@ -39,9 +40,8 @@ FIRESTORE_EMULATOR_HOST=127.0.0.1:8765 npm run test:next-runtime --workspace cat
 For two independent standalone instances copied outside the checkout, run
 `test:next-lifecycle` with the same emulator variable. Build this fixture candidate without production browser inputs; ports 3118–3121 must be
 free. It checks HTML/RSC/data/sitemap publication changes, private-field exclusion,
-malformed/synthetic records, 401-row refusal, unavailable readers, private assets
-browser expiry/focus recovery and refusal to promote an unconfigured build. It restores the organizer fixture and removes its own bound
-fixtures on completion. Do not run emulator-mutating acceptance suites concurrently.
+malformed/synthetic records, refusal of a missing organizer directory, unavailable readers, private assets,
+browser expiry/focus recovery and refusal to promote an unconfigured build. It restores the organizer fixture on completion. Do not run emulator-mutating acceptance suites concurrently.
 `test:next-failure` uses port 3122 and a read-only loopback gRPC proxy to permit
 the preflight reads, then fail subsequent reads. It verifies the documented
 uncached 500 response contains no stale organizer content. Run it with the same

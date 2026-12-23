@@ -6,6 +6,7 @@ import 'package:catch_host_app/create/create_policy_values.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
 import 'package:catch_host_app/create/widgets/edit_event_policy_section.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_payments/domain/host_organizer_billing_status.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -96,7 +97,7 @@ class CreateTicketsBody extends StatelessWidget {
             CatchStack(
               direction: CatchStackDirection.row,
               gap: CatchStackGap.g16,
-              // As when creating: the stepper keeps its own width.
+              // As when creating: the places box keeps its own width.
               align: CatchStackAlign.baseline,
               children: [
                 Expanded(
@@ -131,29 +132,25 @@ class CreateTicketsBody extends StatelessWidget {
                     ),
                   ),
                 ),
-                CatchStack(
-                  gap: CatchStackGap.g8,
-                  children: [
-                    CatchText(
-                      context.l10n.hostCreatePlaces,
-                      variant: CatchTextVariant.labelAction,
-                    ),
-                    CatchStepper(
-                      key: CreateEventFormKeys.capacity,
-                      value: places,
-                      min: 1,
-                      max:
-                          CatchContractConstraints
-                              .updateEventCallablePayloadFieldsCapacityLimit
-                              .maximum ??
-                          1000,
-                      decreaseSemanticLabel: context.l10n.hostCreateFewerPlaces,
-                      increaseSemanticLabel: context.l10n.hostCreateMorePlaces,
-                      onChanged: frozen
-                          ? null
-                          : (value) => onPlaces(value.toInt()),
-                    ),
-                  ],
+                CatchFieldLanes.single(
+                  child: CatchStepperField(
+                    inputKey: CreateEventFormKeys.capacity,
+                    copy: copy,
+                    title: context.l10n.hostCreatePlaces,
+                    contract: CatchContractConstraints
+                        .updateEventCallablePayloadFieldsCapacityLimit,
+                    value: places,
+                    min: 1,
+                    max:
+                        (CatchContractConstraints
+                                    .updateEventCallablePayloadFieldsCapacityLimit
+                                    .maximum ??
+                                1000)
+                            .toInt(),
+                    decreaseSemanticLabel: context.l10n.hostCreateFewerPlaces,
+                    increaseSemanticLabel: context.l10n.hostCreateMorePlaces,
+                    onChanged: frozen ? null : onPlaces,
+                  ),
                 ),
               ],
             ),
@@ -210,9 +207,10 @@ class CreateTicketsBody extends StatelessWidget {
           CatchStack(
             direction: CatchStackDirection.row,
             gap: CatchStackGap.g16,
-            // The two labels share a line, whatever sits under them. The
-            // stepper keeps the width its buttons and number need, at any
-            // text size; the price takes the rest.
+            // The two labels share a line and the two boxes under them
+            // stand the same height. The places box keeps the width its
+            // chips and number need, at any text size; the price takes the
+            // rest.
             align: CatchStackAlign.baseline,
             children: [
               Expanded(
@@ -236,23 +234,20 @@ class CreateTicketsBody extends StatelessWidget {
                   ),
                 ),
               ),
-              CatchStack(
-                gap: CatchStackGap.g8,
-                children: [
-                  CatchText(
-                    context.l10n.hostCreatePlaces,
-                    variant: CatchTextVariant.labelAction,
-                  ),
-                  CatchStepper(
-                    key: const ValueKey<String>('create-places'),
-                    value: places,
-                    min: 1,
-                    max: 500,
-                    decreaseSemanticLabel: context.l10n.hostCreateFewerPlaces,
-                    increaseSemanticLabel: context.l10n.hostCreateMorePlaces,
-                    onChanged: (value) => onPlaces(value.toInt()),
-                  ),
-                ],
+              CatchFieldLanes.single(
+                child: CatchStepperField(
+                  inputKey: const ValueKey<String>('create-places'),
+                  copy: copy,
+                  title: context.l10n.hostCreatePlaces,
+                  contractExemption:
+                      'Places is a bounded whole number, not saved text.',
+                  value: places,
+                  min: 1,
+                  max: 500,
+                  decreaseSemanticLabel: context.l10n.hostCreateFewerPlaces,
+                  increaseSemanticLabel: context.l10n.hostCreateMorePlaces,
+                  onChanged: onPlaces,
+                ),
               ),
             ],
           ),
@@ -295,13 +290,15 @@ class CreateTicketsBody extends StatelessWidget {
                 title: context.l10n.hostCreateWaitlist,
                 subtitle: context.l10n.hostCreateWaitlistBody,
                 onTap: null,
-                trailing: CatchToggleInput(
-                  key: const ValueKey<String>('create-waitlist'),
-                  value: state.waitlist,
-                  semanticLabel: context.l10n.hostCreateWaitlist,
-                  contractExemption:
-                      'An event preference saved with the tickets step.',
-                  onChanged: onWaitlist,
+                end: CatchRowEnd.control(
+                  CatchToggleInput(
+                    key: const ValueKey<String>('create-waitlist'),
+                    value: state.waitlist,
+                    semanticLabel: context.l10n.hostCreateWaitlist,
+                    contractExemption:
+                        'An event preference saved with the tickets step.',
+                    onChanged: onWaitlist,
+                  ),
                 ),
               ),
               if (!reviewed)
@@ -309,20 +306,47 @@ class CreateTicketsBody extends StatelessWidget {
                   title: context.l10n.hostCreateApproveEach,
                   subtitle: context.l10n.hostCreateApproveEachBody,
                   onTap: null,
-                  trailing: CatchToggleInput(
-                    key: const ValueKey<String>('create-approve-each'),
-                    value: state.approveEach,
-                    semanticLabel: context.l10n.hostCreateApproveEach,
-                    contractExemption:
-                        'An event preference saved with the tickets step.',
-                    onChanged: onApproveEach,
+                  end: CatchRowEnd.control(
+                    CatchToggleInput(
+                      key: const ValueKey<String>('create-approve-each'),
+                      value: state.approveEach,
+                      semanticLabel: context.l10n.hostCreateApproveEach,
+                      contractExemption:
+                          'An event preference saved with the tickets step.',
+                      onChanged: onApproveEach,
+                    ),
                   ),
                 ),
             ],
           ),
         if (!elsewhere)
-          CatchNotice.inline(body: context.l10n.hostCreatePayoutNotice),
+          CatchNotice.inline(body: _payoutNotice(context, state.trial)),
       ],
     );
   }
+}
+
+/// The fee note, with this organizer's own free days: the whole trial before
+/// it starts, the days left while it runs, and nothing about free days once
+/// it has ended or when the trial is not known.
+String _payoutNotice(BuildContext context, HostTrialStatus? trial) {
+  final l10n = context.l10n;
+  final days = trial?.days;
+  final daysLeft = trial?.daysLeft;
+  final startsAt = trial?.startsAt;
+  return switch (trial?.state) {
+    HostTrialState.notStarted when days != null && days > 0 =>
+      l10n.hostCreatePayoutNoticeNotStarted(days: days),
+    HostTrialState.scheduled
+        when daysLeft != null && daysLeft > 0 && startsAt != null =>
+      l10n.hostCreatePayoutNoticeScheduled(
+        days: daysLeft,
+        date: DateFormat.yMMMd(
+          Localizations.localeOf(context).toLanguageTag(),
+        ).format(startsAt),
+      ),
+    HostTrialState.active when daysLeft != null && daysLeft > 0 =>
+      l10n.hostCreatePayoutNoticeActive(days: daysLeft),
+    _ => l10n.hostCreatePayoutNotice,
+  };
 }

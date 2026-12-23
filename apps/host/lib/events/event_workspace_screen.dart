@@ -126,7 +126,6 @@ class HostEventWorkspaceScreen extends ConsumerWidget {
                   label: over
                       ? l10n.hostEventsViewReport
                       : l10n.hostEventsViewLive,
-                  icon: over ? CatchIcons.insights : CatchIcons.live,
                   onPressed: () => actions.act(
                     over
                         ? HostEventWorkspaceAction.report

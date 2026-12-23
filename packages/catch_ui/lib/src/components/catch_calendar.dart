@@ -165,7 +165,7 @@ class _CatchCalendarState extends State<CatchCalendar> {
                 borderRadius: BorderRadius.circular(CatchRadius.sm),
                 child: CatchRowPressSurface(
                   onTap: tap,
-                  semanticButton: false,
+                  semantics: CatchRowPressSurfaceMode.focus,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: picked ? t.primary : null,

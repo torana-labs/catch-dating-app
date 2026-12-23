@@ -77,6 +77,18 @@ abstract final class CatchFieldTokens {
   static const double stepperGap = CatchSpacing.s4;
   static const double stepperLayoutGap = stepperGap - stepperVisualEdgeInset;
   static const double stepperValueMinWidth = 30;
+
+  /// The grey step chip inside a field's box, the height of the dial-code
+  /// chip in a phone field.
+  static const double stepperChipExtent = CatchSpacing.s9;
+
+  /// How far a step chip sits from the box's edge: the same gap as above and
+  /// below it.
+  static const double stepperChipEdgeInset =
+      (boxMinHeight - stepperChipExtent) / 2;
+
+  /// Room beside the longest number in a stepper field, for the cursor.
+  static const double stepperValueSlack = CatchSpacing.s1;
   static const double stepperValueFontSize = 15;
   static const double stepperGlyphExtent = 15;
 

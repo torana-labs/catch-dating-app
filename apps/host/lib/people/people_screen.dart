@@ -7,6 +7,7 @@ import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_screen.dart';
 import 'package:catch_host_app/people/host_audience_view.dart';
 import 'package:catch_host_app/people/host_customers_controller.dart';
+import 'package:catch_host_app/people/messages_menu.dart';
 import 'package:catch_host_app/people/messages_screen.dart';
 import 'package:catch_host_app/people/people_body.dart';
 import 'package:catch_host_app/people/people_controller.dart';
@@ -122,7 +123,6 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
               : CatchTopBarButton(
                   key: const ValueKey<String>('host-people-add'),
                   label: l10n.hostPeopleAdd,
-                  icon: CatchIcons.add,
                   onPressed: () => unawaited(_add(organizerId)),
                 );
           final peopleActions = [
@@ -159,10 +159,14 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
               ? null
               : CatchTopBarButton(
                   key: const ValueKey<String>('host-messages-compose'),
-                  label: l10n.hostPeopleMessage,
+                  label: l10n.hostInboxNewMessage,
                   icon: CatchIcons.add,
-                  onPressed: () => openHostCompose(context, organizerId),
+                  onPressed: () => openHostSendChooser(context, organizerId),
                 );
+          final messagesActions = [
+            if (organizerId != null)
+              HostMessagesMenu(organizerId: organizerId, now: widget.now),
+          ];
           final messagesBody =
               pending ??
               HostMessagesInboxBody(
@@ -209,6 +213,7 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                   value: HostAudienceView.messages,
                   label: l10n.hostPeopleViewMessages,
                   button: messagesButton,
+                  actions: messagesActions,
                   body: messagesBody,
                 )
               else
@@ -216,6 +221,7 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                   value: HostAudienceView.messages,
                   label: l10n.hostPeopleViewMessages,
                   button: messagesButton,
+                  actions: messagesActions,
                   body: messagesBody,
                 ),
               CatchScreenView(
@@ -226,7 +232,6 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                     : CatchTopBarButton(
                         key: const ValueKey<String>('host-forms-create'),
                         label: l10n.hostFormsNewFormShort,
-                        icon: CatchIcons.add,
                         onPressed: () => openHostNewForm(context, organizerId),
                       ),
                 body:
@@ -432,9 +437,14 @@ const hostPeopleRouteView = RouteView<HostAudienceView>(
   keeps: {'organizerId'},
 );
 
-/// Writes a new message to people the organizer picks.
-void openHostCompose(BuildContext context, String organizerId) =>
+/// Asks what to send: a reply, an event announcement, a message to a saved
+/// audience or a follower update.
+void openHostSendChooser(BuildContext context, String organizerId) =>
     context.pushNamed(
-      Routes.hostNewMessageScreen.name,
-      queryParameters: {'organizerId': organizerId},
+      Routes.hostInboxScreen.name,
+      queryParameters: {
+        'organizerId': organizerId,
+        'workspace': 'campaigns',
+        'compose': 'choose',
+      },
     );

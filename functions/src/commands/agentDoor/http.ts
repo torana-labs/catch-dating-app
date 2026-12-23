@@ -1,16 +1,21 @@
 import * as admin from "firebase-admin";
 import {onRequest} from "firebase-functions/v2/https";
+import {organizerContactIdentityKey} from
+  "../../organizers/organizerAudienceSecrets";
 import {handleOAuth} from "../../platform/agentAccess/oauth";
+import {accountOf} from "./access";
 import {AGENT_OAUTH_DOOR} from "./door";
 import {AGENT_COMMAND_HANDLERS} from "./handlers";
 import {handleMcp, type AgentDoorDeps} from "./mcp";
+import {agentNotices} from "./notices";
 
 function deps(): AgentDoorDeps {
   return {
     db: admin.firestore(),
     now: () => new Date(),
-    phoneOf: async (uid) => (await admin.auth().getUser(uid)).phoneNumber ??
-      null,
+    accountOf,
+    notices: agentNotices,
+    personIdSecret: () => organizerContactIdentityKey.value(),
     handlers: AGENT_COMMAND_HANDLERS,
   };
 }
@@ -24,6 +29,7 @@ function deps(): AgentDoorDeps {
 export const agentDoor = onRequest({
   region: "asia-south1", invoker: "public", cors: false,
   maxInstances: 10, timeoutSeconds: 60, memory: "512MiB",
+  secrets: [organizerContactIdentityKey],
 }, async (req, res) => {
   const doorDeps = deps();
   if (await handleOAuth(req, res, doorDeps, AGENT_OAUTH_DOOR)) return;

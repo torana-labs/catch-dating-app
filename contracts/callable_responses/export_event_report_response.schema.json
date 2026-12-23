@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/export_event_report_response.schema.json",
+  "title": "ExportEventReportCallableResponse",
+  "description": "One event report as a CSV file. rowCount is the guests or payments listed, without the header and the totals. The file holds no user ids, phone numbers or emails.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["fileName", "csv", "rowCount"],
+  "properties": {
+    "fileName": {"type": "string", "minLength": 1, "maxLength": 180},
+    "csv": {"type": "string", "minLength": 1, "maxLength": 8000000},
+    "rowCount": {"type": "integer", "minimum": 0, "maximum": 10000}
+  }
+}

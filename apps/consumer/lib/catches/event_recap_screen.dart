@@ -432,9 +432,6 @@ class EventRecapReadyBody extends StatelessWidget {
                       label: row.picked
                           ? l10n.afterEventPicked
                           : l10n.afterEventPick,
-                      variant: row.picked
-                          ? CatchIndexRowActionVariant.primary
-                          : CatchIndexRowActionVariant.secondary,
                       onPressed:
                           row.picked ||
                               !people.canPick ||

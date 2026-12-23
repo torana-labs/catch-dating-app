@@ -250,10 +250,69 @@ void main() {
         find.byKey(const ValueKey<String>('host-event-invite-copy-climb')),
         findsNothing,
       );
+      expect(
+        find.byKey(const ValueKey<String>('host-event-invite-off-climb')),
+        findsNothing,
+      );
       await tester.tap(find.text('Make and copy the link'));
       expect(copied, ['office']);
       expect(off, ['office']);
       expect(created, 1);
+    });
+
+    testWidgets('a working link ends in Copy, with Turn off under its counts', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        HostEventInviteLinkRow(
+          invite: _invite('office', 'Office group'),
+          pending: false,
+          onCopy: (_) {},
+          onTurnOff: (_) {},
+        ),
+      );
+
+      final off = find.byKey(
+        const ValueKey<String>('host-event-invite-off-office'),
+      );
+      final counts = tester.getRect(find.text('14 opened · 5 booked'));
+      expect(tester.getRect(off).top, greaterThanOrEqualTo(counts.bottom));
+      expect(tester.getRect(find.text('Turn off')).left, counts.left);
+      expect(tester.getSize(off).height, greaterThanOrEqualTo(44));
+      expect(
+        tester
+            .getRect(
+              find.byKey(
+                const ValueKey<String>('host-event-invite-copy-office'),
+              ),
+            )
+            .center
+            .dy,
+        lessThan(tester.getRect(off).top),
+      );
+    });
+
+    testWidgets('both actions wait while a command is on its way', (
+      tester,
+    ) async {
+      final calls = <String>[];
+      await _pump(
+        tester,
+        HostEventInviteLinkRow(
+          invite: _invite('office', 'Office group'),
+          pending: true,
+          onCopy: (_) => calls.add('copy'),
+          onTurnOff: (_) => calls.add('off'),
+        ),
+      );
+      await tester.tap(
+        find.byKey(const ValueKey<String>('host-event-invite-copy-office')),
+      );
+      await tester.tap(
+        find.byKey(const ValueKey<String>('host-event-invite-off-office')),
+      );
+      expect(calls, isEmpty);
     });
 
     testWidgets('a public night shows only its link', (tester) async {

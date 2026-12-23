@@ -119,10 +119,7 @@ void main() {
       );
       await mount(tester, repository);
       expect(find.byType(EventAssistanceSweepSection), findsOneWidget);
-      final review = find.descendant(
-        of: find.byKey(const ValueKey('sweep.guest.actor-01')),
-        matching: find.text('Review visit'),
-      );
+      final review = find.byKey(const ValueKey('sweep.guest.actor-01'));
       await tester.ensureVisible(review);
       await tester.tap(review);
       await pumpFeatureUi(tester);
@@ -244,10 +241,7 @@ void main() {
       ),
       'practice-staff:sweep',
     );
-    final review = find.descendant(
-      of: find.byKey(const ValueKey('sweep.guest.actor-01')),
-      matching: find.text('Review visit'),
-    );
+    final review = find.byKey(const ValueKey('sweep.guest.actor-01'));
     await tester.ensureVisible(review);
     await tester.tap(review);
     await pumpFeatureUi(tester);

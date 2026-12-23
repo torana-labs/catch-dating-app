@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/storage/agent_exports.schema.json",
+  "title": "AgentExportsStoragePath",
+  "description": "A connected agent's contact exports stored at agent-exports/{organizerId}/{fileName} and surfaced only through a signed URL that ends in ten minutes; the daily sweep deletes files a day old.",
+  "type": "object",
+  "x-storage-rules-match": "match /agent-exports/{organizerId}/{fileName}",
+  "x-storage-read": "server-signed access only; direct client reads denied",
+  "x-storage-write": "server only; direct client writes denied",
+  "x-storage-rules-test-file": "functions/test/storage.rules.test.cjs",
+  "x-storage-related-collection": "organizers",
+  "x-storage-known-consumers": ["functions/src/commands/agentDoor/readPeople.ts", "functions/src/commands/exportFileSweep.ts"],
+  "properties": {
+    "organizerId": {"type": "string"},
+    "fileName": {"type": "string"}
+  }
+}

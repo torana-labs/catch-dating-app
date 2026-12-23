@@ -124,6 +124,22 @@ test("inventory includes nested import originals but quarantines mixed jobs and 
     "receipt-mixed")), false);
 });
 
+test("inventory follows an import to the held row its host completed", async () => {
+  const held = (rowId: string, organizerId: string) =>
+    privateRow(`salesImportJobs/first/rows/${rowId}`, {organizerId: null,
+      heldResolution: {status: "resolved", importId: "second", organizerId}});
+  const result = await inventorySalesOrganizer(memory([
+    privateRow("salesImportJobs/first", {accountEffects: [
+      {organizerId: "org-b"}, {organizerId: "org-c"}]}),
+    held("001", "org-a"), held("002", "org-b"),
+    privateRow("salesImportJobs/second", {accountEffects: [{organizerId: "org-a"}],
+      settledHeldRows: [{importId: "first", rowId: "001"}, {importId: "first", rowId: "002"}]}),
+    privateRow("salesImportJobs/second/rows/000", {organizerId: "org-a"}),
+  ]), "org-a");
+  assert.deepEqual(result.items.map((item) => item.path).sort(), [
+    "salesImportJobs/first/rows/001", "salesImportJobs/second", "salesImportJobs/second/rows/000"]);
+});
+
 test("overflow is explicit and never misreported as complete", async () => {
   const port = memory([]);
   const original = port.scan;

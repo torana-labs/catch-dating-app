@@ -276,7 +276,7 @@ void main() {
   });
 
   group('hostEventWorkspaceController', () {
-    test('composes new faces, people, the plan, the door and no sales '
+    test('composes new faces, the plan, the door and no sales '
         'without a session', () async {
       final container = _container([
         watchEventProvider(
@@ -285,9 +285,6 @@ void main() {
         hostEventRosterInsightsProvider(
           tonightEvent.id,
         ).overrideWith((ref) => Stream.value(_insights)),
-        watchEventAttendeesProvider(
-          tonightEvent.id,
-        ).overrideWith((ref) => Stream.value(_attendees)),
         watchEventSuccessPlanProvider(
           tonightEvent.id,
         ).overrideWith((ref) => Stream.value(eventsPlan())),
@@ -326,7 +323,6 @@ void main() {
       );
       expect(state.status, HostEventWorkspaceStatus.ready);
       expect(state.newFaces, 1);
-      expect(state.people, hasLength(3));
       expect(state.planSet, isTrue);
       expect(state.door.value, ['Kabir Rao']);
       expect(state.door.hasData, isTrue);
@@ -342,9 +338,6 @@ void main() {
           tonightEvent.id,
         ).overrideWith((ref) => Stream.value(tonightEvent)),
         hostEventRosterInsightsProvider(
-          tonightEvent.id,
-        ).overrideWith((ref) => const Stream.empty()),
-        watchEventAttendeesProvider(
           tonightEvent.id,
         ).overrideWith((ref) => const Stream.empty()),
         watchEventSuccessPlanProvider(tonightEvent.id).overrideWith((ref) {

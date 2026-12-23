@@ -166,7 +166,6 @@ class HostFormDetailBody extends StatelessWidget {
                 onTap: () => onOpenResponse(entry),
                 action: CatchIndexRowAction(
                   label: l10n.hostFormsLetIn,
-                  variant: CatchIndexRowActionVariant.primary,
                   onPressed:
                       state.lettingIn.contains(entry.application?.applicationId)
                       ? null
@@ -181,7 +180,7 @@ class HostFormDetailBody extends StatelessWidget {
                 ),
                 onTap: onSeeAll,
                 density: CatchIndexRowSize.compact,
-                chevron: true,
+                end: const CatchRowEnd.opens(),
               ),
           ],
         ),
@@ -207,7 +206,7 @@ class HostFormDetailBody extends StatelessWidget {
                   icon: CatchIcons.insights,
                   onTap: onResults,
                   density: CatchIndexRowSize.compact,
-                  chevron: true,
+                  end: const CatchRowEnd.opens(),
                 ),
               if (onPayments != null)
                 CatchIndexRow(
@@ -216,7 +215,7 @@ class HostFormDetailBody extends StatelessWidget {
                   icon: CatchIcons.receipt,
                   onTap: onPayments,
                   density: CatchIndexRowSize.compact,
-                  chevron: true,
+                  end: const CatchRowEnd.opens(),
                 ),
             ],
           ),
@@ -232,6 +231,7 @@ class HostFormDetailBody extends StatelessWidget {
               CatchIndexRow(
                 title: hostFormConsequenceText(l10n, kind),
                 onTap: null,
+                end: const CatchRowEnd.none(),
                 density: CatchIndexRowSize.compact,
                 leading: CatchMarker.number(index + 1),
               ),

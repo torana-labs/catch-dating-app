@@ -3,10 +3,8 @@ import 'dart:async';
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
-import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/data/host_attendance_outbox.dart';
 import 'package:catch_bookings/data/host_requests_repository.dart';
-import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_bookings/domain/host_request.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
@@ -41,18 +39,6 @@ HostAttentionProjection _projection(
   coverage: hostAttentionCatalogCoverage,
   evaluatedAt: todayNow,
   sourceCoverage: coverage,
-);
-
-EventAttendee _attendee(String name) => EventAttendee(
-  id: 'a-$name',
-  eventId: 'tonight',
-  organizerId: 'org-1',
-  displayName: name,
-  searchName: name.toLowerCase(),
-  source: EventAttendeeSource.catchBooking,
-  status: EventAttendeeStatus.registered,
-  createdAt: todayNow,
-  updatedAt: todayNow,
 );
 
 HostEventRosterInsight _rosterRow(String id, HostRosterInsightSignal signal) =>
@@ -97,14 +83,6 @@ ProviderContainer _container({
       ),
       hostAnalyticsDeviceTimezoneProvider.overrideWith(
         (ref) async => 'Asia/Kolkata',
-      ),
-      watchEventAttendeesProvider('tonight').overrideWith(
-        (ref) => Stream.value([
-          _attendee('Aanya Mehta'),
-          _attendee('Ishaan Sen'),
-          _attendee('Kabir Rao'),
-          _attendee('Zoya Merchant'),
-        ]),
       ),
       hostEventRosterInsightsProvider('tonight').overrideWith(
         (ref) => Stream.value(
@@ -176,7 +154,6 @@ void main() {
       expect(state.tonight!.event.id, 'tonight');
       expect(state.tonight!.isLive, isFalse);
       expect(state.tonight!.newFaces, 2);
-      expect(state.tonight!.people, ['Aanya Mehta', 'Ishaan Sen', 'Kabir Rao']);
       expect(state.thisWeek.map((event) => event.id), ['later']);
       expect(state.actions, [
         HostTodayAction.openDoor,

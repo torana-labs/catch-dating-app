@@ -15,8 +15,7 @@ import 'package:intl/intl.dart';
 const createDayRailLength = 21;
 
 /// Step two in board order: the date head and three weeks of days, Starts
-/// and Ends side by side, the place on a map with Change, and how to find
-/// the host.
+/// and Ends side by side, the place on a map, and how to find the host.
 ///
 /// Editing a saved event names the place as guests see it, shows the date
 /// and times read-only once bookings lock them, and checks that a new start
@@ -104,6 +103,7 @@ class CreateWhenBody extends StatelessWidget {
                 title: edit!.event.shortDateLabel,
                 subtitle: edit.event.timeRangeLabel,
                 onTap: null,
+                end: const CatchRowEnd.none(),
               ),
               CatchNotice.inline(
                 icon: CatchIcons.locked,
@@ -178,38 +178,52 @@ class CreateWhenBody extends StatelessWidget {
               ),
               subtitle: context.l10n.hostCreateRepeatBody,
               onTap: null,
-              trailing: CatchToggleInput(
-                key: const ValueKey<String>('create-repeat-weekly'),
-                value: state.repeatWeekly,
-                semanticLabel: context.l10n.hostCreateRepeat,
-                contractExemption:
-                    'Sets up the weekly series when the event publishes.',
-                onChanged: onRepeat,
+              end: CatchRowEnd.control(
+                CatchToggleInput(
+                  key: const ValueKey<String>('create-repeat-weekly'),
+                  value: state.repeatWeekly,
+                  semanticLabel: context.l10n.hostCreateRepeat,
+                  contractExemption:
+                      'Sets up the weekly series when the event publishes.',
+                  onChanged: onRepeat,
+                ),
               ),
             ),
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
+          // Merged, so a screen reader hears each time and opens its picker
+          // from the one control.
+          CatchFieldLanes.paired(
+            values: [
+              start ?? copy.emptyValueText(context.l10n.hostCreateStarts),
+              end ?? copy.emptyValueText(context.l10n.hostCreateEnds),
+            ],
             children: [
-              CatchFieldLanes.single(
-                child: CatchField.action(
+              MergeSemantics(
+                child: CatchField.input(
                   key: const ValueKey<String>('create-starts'),
                   copy: copy,
                   title: context.l10n.hostCreateStarts,
-                  valueText: start,
+                  inputHint: copy.emptyValueText(context.l10n.hostCreateStarts),
+                  contractExemption: _timeExemption,
+                  initialValue: start ?? '',
+                  inputMode: CatchTextInputMode.readOnlyWithoutSelection,
                   onTap: onStart,
                   errorText: state.problems.contains(CreateProblem.start)
                       ? context.l10n.hostCreateStartNeeded
                       : null,
                 ),
               ),
-              CatchFieldLanes.single(
-                child: CatchField.action(
+              MergeSemantics(
+                child: CatchField.input(
                   key: const ValueKey<String>('create-ends'),
                   copy: copy,
                   title: context.l10n.hostCreateEnds,
-                  valueText: end,
-                  onTap: start == null ? null : onEnd,
+                  inputHint: copy.emptyValueText(context.l10n.hostCreateEnds),
+                  contractExemption: _timeExemption,
+                  initialValue: end ?? '',
+                  inputMode: CatchTextInputMode.readOnlyWithoutSelection,
+                  onTap: onEnd,
+                  // The end is measured from the start.
+                  states: {if (start == null) WidgetState.disabled},
                 ),
               ),
             ],
@@ -247,10 +261,9 @@ class CreateWhenBody extends StatelessWidget {
                     : null,
                 density: CatchIndexRowSize.compact,
                 onTap: onPlace,
-                action: CatchIndexRowAction(
-                  label: context.l10n.hostCreateChange,
-                  onPressed: onPlace,
-                ),
+                end: onPlace == null
+                    ? const CatchRowEnd.none()
+                    : const CatchRowEnd.opens(),
               ),
             ] else
               CatchFieldLanes.single(
@@ -309,6 +322,10 @@ class CreateWhenBody extends StatelessWidget {
     );
   }
 }
+
+/// Why the two time boxes carry no field contract.
+const _timeExemption =
+    'Shows the picked time; the time picker sets it, not typing.';
 
 bool _sameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;

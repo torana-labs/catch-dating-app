@@ -119,18 +119,20 @@ class HostLiveScoresBody extends StatelessWidget {
                   ),
                   onTap: null,
                   density: CatchIndexRowSize.compact,
-                  trailing: CatchStepper(
-                    value: points[unit.id] ?? 0,
-                    min: 0,
-                    max: maxPoints,
-                    enabled: !busy,
-                    decreaseSemanticLabel: l10n.hostLiveScoresFewer(
-                      team: unit.label,
+                  end: CatchRowEnd.control(
+                    CatchStepper(
+                      value: points[unit.id] ?? 0,
+                      min: 0,
+                      max: maxPoints,
+                      enabled: !busy,
+                      decreaseSemanticLabel: l10n.hostLiveScoresFewer(
+                        team: unit.label,
+                      ),
+                      increaseSemanticLabel: l10n.hostLiveScoresMore(
+                        team: unit.label,
+                      ),
+                      onChanged: (value) => onPoints(unit.id, value.toInt()),
                     ),
-                    increaseSemanticLabel: l10n.hostLiveScoresMore(
-                      team: unit.label,
-                    ),
-                    onChanged: (value) => onPoints(unit.id, value.toInt()),
                   ),
                 ),
             ],

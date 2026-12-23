@@ -451,15 +451,33 @@ void main() {
 
       final open = tester.widget<CatchIndexRow>(openRow);
       expect(open.title, 'Rooftop sketch walk');
-      expect(open.status, '8 left');
-      expect(open.statusTone, CatchIndexRowTone.neutral);
+      expect(
+        tester
+            .widget<CatchText>(
+              find.descendant(
+                of: openRow,
+                matching: find.widgetWithText(CatchText, '8 left'),
+              ),
+            )
+            .tone,
+        CatchIndexRowTone.neutral.textTone,
+      );
       expect(open.meta, contains('Free'));
       expect(open.progress?.value, 4);
       expect(open.progress?.max, 12);
 
       final full = tester.widget<CatchIndexRow>(fullRow);
-      expect(full.status, 'Full');
-      expect(full.statusTone, CatchIndexRowTone.danger);
+      expect(
+        tester
+            .widget<CatchText>(
+              find.descendant(
+                of: fullRow,
+                matching: find.widgetWithText(CatchText, 'Full'),
+              ),
+            )
+            .tone,
+        CatchIndexRowTone.danger.textTone,
+      );
       expect(full.meta, isNot(contains('Free')));
 
       await tester.tap(fullRow);

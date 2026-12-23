@@ -119,6 +119,13 @@
       "type": ["string", "null"],
       "enum": ["hostImport", "hostEstimate", "providerOrder", "hostAttested", null]
     },
+    "payment": {
+      "description": "Where this attendee's payment is recorded: a pointer to its guestPayments document. Null for free admissions and for payments recorded before the payment record existed; absent on older rows.",
+      "anyOf": [
+        {"$ref": "../shared/collection_methods.schema.json#/definitions/paymentPointer"},
+        {"type": "null"}
+      ]
+    },
     "revenueAllocation": {
       "type": ["string", "null"],
       "enum": ["perAttendee", "sharedOrder", null]

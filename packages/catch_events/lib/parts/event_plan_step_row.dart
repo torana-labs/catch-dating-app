@@ -11,7 +11,6 @@ class EventPlanStepRow extends StatelessWidget {
     required this.step,
     required this.eventStartMinutes,
     required this.subtitle,
-    required this.editLabel,
     required this.onEdit,
   });
 
@@ -20,7 +19,6 @@ class EventPlanStepRow extends StatelessWidget {
   /// The event's start as minutes after midnight; null leaves the time out.
   final int? eventStartMinutes;
   final String subtitle;
-  final String editLabel;
   final VoidCallback? onEdit;
 
   @override
@@ -38,13 +36,11 @@ class EventPlanStepRow extends StatelessWidget {
       subtitle: subtitle,
       time: time,
       density: CatchIndexRowSize.compact,
+      // The row itself opens the step; its pencil only repeated that tap.
       onTap: onEdit,
-      trailing: CatchIconAction.icon(
-        icon: CatchIcons.edit,
-        tooltip: editLabel,
-        variant: CatchIconActionVariant.plain,
-        onPressed: onEdit,
-      ),
+      end: onEdit == null
+          ? const CatchRowEnd.none()
+          : const CatchRowEnd.opens(),
     );
   }
 }

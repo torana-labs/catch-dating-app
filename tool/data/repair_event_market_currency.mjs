@@ -78,8 +78,9 @@ export async function main(argv = process.argv.slice(2)) {
     printSummary(plan.summary, {summaryOnly: args.summaryOnly});
   }
 
+  const status = statusLog(args);
   if (!args.apply) {
-    console.log("\nDry run only. Re-run with --apply to write repairs.");
+    status("\nDry run only. Re-run with --apply to write repairs.");
     return;
   }
 
@@ -87,9 +88,17 @@ export async function main(argv = process.argv.slice(2)) {
     projectId,
     serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
   });
-  console.log(`\nApplied event currency repairs (run ${runId}): ` +
+  status(`\nApplied event currency repairs (run ${runId}): ` +
     `switched ${counts.switched}, skipped as changed ${counts.skippedChanged}, ` +
     `skipped for money records ${counts.skippedMoneyRecords}.`);
+}
+
+/**
+ * Where the run's status lines go: stderr with --json, so stdout is the plan
+ * alone and parses as JSON; stdout otherwise.
+ */
+export function statusLog(args, {out = console.log, err = console.error} = {}) {
+  return args.json ? err : out;
 }
 
 /** Catalog minor-unit exponents, by currency code; null when unlisted. */

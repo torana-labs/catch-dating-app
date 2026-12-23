@@ -204,6 +204,7 @@ class _HostEventsLoading extends StatelessWidget {
       title: l10n.hostEventsThisWeekTitle,
       meta: l10n.hostEventsStillLoading,
       onTap: null,
+      end: const CatchRowEnd.none(),
     );
     return CatchSkeleton.content(
       child: CatchStack(

@@ -1,7 +1,6 @@
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
 import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
-import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/data/host_attendance_outbox.dart';
 import 'package:catch_bookings/data/host_requests_repository.dart';
 import 'package:catch_bookings/domain/host_request.dart';
@@ -13,7 +12,9 @@ import 'package:catch_insights/data/host_attention_repository.dart';
 import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_insights/parts/host_analytics_metric_tile.dart';
 import 'package:catch_kernel/city_catalog.dart';
+import 'package:catch_organizers/domain/agent_approval.dart';
 import 'package:catch_platform/cache/app_clock.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/schema_contracts/generated/host_attention_policies.g.dart';
 import 'package:flutter/foundation.dart';
@@ -69,10 +70,10 @@ Future<HostAttendanceOutboxSummary> hostTodayAttendanceOutbox(
 /// Today, composed from its read owners: the organizer's events, the
 /// attention queue, everyone waiting across the coming events
 /// (`hostEventRequestViews`) and the roster of the featured event are
-/// listeners, the
-/// thirty-day report is the cached host-reports read, and the local
-/// attendance outbox joins the attention queue. Nothing here invalidates a
-/// read after a write.
+/// listeners, the thirty-day report is the cached host-reports read, and the
+/// local attendance outbox joins the attention queue. The screen adds what
+/// the host's agents ask for ([hostTodayWithAgentApprovals]). Nothing here
+/// invalidates a read after a write.
 @riverpod
 HostTodayState hostTodayController(Ref ref, HostTodayRequest request) {
   final now = request.now;
@@ -121,6 +122,32 @@ HostTodayState hostTodayController(Ref ref, HostTodayRequest request) {
   );
 }
 
+/// Adds what the host's own agents ask them to approve to Needs you; null
+/// [approvals] is a host with no session yet.
+///
+/// The screen watches that read, never this file's provider: it refetches on
+/// every return, and a provider that rebuilds on its answer returns to it at
+/// once, which would ask the server again without end.
+HostTodayState hostTodayWithAgentApprovals(
+  HostTodayState state,
+  CatchAsyncState<List<AgentApproval>>? approvals,
+) {
+  if (approvals == null) return state;
+  final asked = approvals.value ?? const <AgentApproval>[];
+  return state.withAgentApprovals(
+    asked.isEmpty
+        ? null
+        : HostTodayAgentApprovals(
+            headline: asked.first.headline,
+            count: asked.length,
+          ),
+    // A failed read is left to the push and Connected agents: it is a
+    // function call, so offline at the door it would always fail, while
+    // Today's listeners still answer.
+    checking: approvals.value == null && !approvals.hasError,
+  );
+}
+
 /// The command that starts Today's reads again.
 @riverpod
 HostTodayReadActions hostTodayReadActions(Ref ref) => HostTodayReadActions(ref);
@@ -155,7 +182,6 @@ bool _isLive(Event event, DateTime now) =>
 
 HostTodayTonight _tonight(Ref ref, Event event, DateTime now) {
   final roster = ref.watch(hostEventRosterInsightsProvider(event.id)).value;
-  final attendees = ref.watch(watchEventAttendeesProvider(event.id)).value;
   return HostTodayTonight(
     event: event,
     isLive: _isLive(event, now),
@@ -169,10 +195,6 @@ HostTodayTonight _tonight(Ref ref, Event event, DateTime now) {
                     row.signals.contains(HostRosterInsightSignal.firstTime),
               )
               .length,
-    people: [
-      for (final attendee in (attendees ?? const []).take(3))
-        attendee.displayName,
-    ],
   );
 }
 

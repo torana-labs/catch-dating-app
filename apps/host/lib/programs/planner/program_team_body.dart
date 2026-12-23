@@ -151,11 +151,11 @@ class HostProgramTeamBody extends StatelessWidget {
                         label: l10n.hostProgramTeamRemovedBadge,
                       ),
                     },
-                    action:
+                    end:
                         onRemove == null ||
                             member.status == ProgramStaffStatus.revoked
-                        ? null
-                        : CatchIndexRowAction(
+                        ? const CatchRowEnd.none()
+                        : CatchRowEnd.action(
                             label: l10n.hostProgramTeamRemove,
                             onPressed: () => onRemove!(member),
                           ),

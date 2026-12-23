@@ -34,7 +34,7 @@ class HostEventReviewRow extends StatelessWidget {
     return CatchIndexRow(
       title: title,
       onTap: onTap,
-      status: '${'★' * stars}${'☆' * (5 - stars)}',
+      end: CatchRowEnd.value('${'★' * stars}${'☆' * (5 - stars)}'),
       semanticLabel: l10n.hostEventReportReviewSemantics(
         name: title,
         rating: stars,

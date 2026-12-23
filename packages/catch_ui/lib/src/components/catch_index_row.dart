@@ -3,6 +3,9 @@ import 'package:catch_ui/src/components/catch_avatar.dart';
 import 'package:catch_ui/src/components/catch_badge.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_index_row_band.dart';
+import 'package:catch_ui/src/components/catch_index_row_parts.dart';
+import 'package:catch_ui/src/components/catch_row_end.dart';
+import 'package:catch_ui/src/components/catch_row_end_layout.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
@@ -12,96 +15,6 @@ import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The system list row's vertical padding: 10, 12 or 14.
-enum CatchIndexRowSize { compact, regular, roomy }
-
-/// The colour of a row's marker dot, status, meta or leading icon tile.
-enum CatchIndexRowTone { neutral, success, warning, danger, info }
-
-/// How a system row's title reads: [unread] in bold, with a coral dot at
-/// the end; [done] (a step already run) in the secondary ink at regular
-/// weight.
-enum CatchIndexRowEmphasis { regular, unread, done }
-
-/// A small badge right after a row's title: "New", "Regular".
-@immutable
-class CatchIndexRowBadge {
-  const CatchIndexRowBadge({
-    required this.label,
-    this.tone = CatchBadgeTone.neutral,
-    this.format,
-    this.icon,
-    this.emphasis = CatchBadgeEmphasis.soft,
-    this.dot = false,
-  });
-
-  final String label;
-  final CatchBadgeTone tone;
-
-  /// Fills the badge with the format colour; wins over [tone].
-  final CatchFormat? format;
-  final IconData? icon;
-
-  /// Solid draws the tone at full strength, as [CatchBadge.emphasis] does.
-  final CatchBadgeEmphasis emphasis;
-
-  /// A leading dot in the label colour.
-  final bool dot;
-}
-
-/// The day-and-date tile that leads an event row, tinted by its format.
-@immutable
-class CatchIndexRowDate {
-  const CatchIndexRowDate({required this.day, required this.date, this.format});
-
-  /// The caller's short weekday, such as "Sun".
-  final String day;
-
-  /// The day of the month, such as "1".
-  final String date;
-
-  /// Tints the tile with the format colour; null draws a neutral tile.
-  final CatchFormat? format;
-}
-
-/// The thin meter under a row's text: how full an event is.
-@immutable
-class CatchIndexRowProgress {
-  const CatchIndexRowProgress({
-    required this.value,
-    required this.label,
-    this.max = 100,
-  }) : assert(max > 0);
-
-  final num value;
-  final num max;
-
-  /// The meter's screen-reader label, such as "Booked".
-  final String label;
-}
-
-/// The one small button at the end of a row: "Review", "Check in".
-@immutable
-class CatchIndexRowAction {
-  const CatchIndexRowAction({
-    required this.label,
-    this.onPressed,
-    this.variant = CatchIndexRowActionVariant.secondary,
-  });
-
-  final String label;
-
-  /// Null disables the button.
-  final VoidCallback? onPressed;
-
-  /// secondary by default; primary for the one move a row asks for, such as
-  /// checking a guest in.
-  final CatchIndexRowActionVariant variant;
-}
-
-/// A row action's button style.
-enum CatchIndexRowActionVariant { secondary, primary }
-
 /// Canonical hairline index row for compact directories and browse lists.
 ///
 /// A [subtitle] and a [footer] stack under the title for browse rows that
@@ -109,9 +22,8 @@ enum CatchIndexRowActionVariant { secondary, primary }
 ///
 /// The system list row adds a [marker] dot, a [date] tile, a leading [icon]
 /// or a [rank] before the text, with a [time] ahead of any of them; a
-/// [badge] and a [status] on the title line; [body] copy, a [meta] line and a
-/// [progress] meter under it; and a [value], the [trailing] control, an
-/// [action] button and a [chevron] at the end. [leading] (an avatar, a
+/// [badge] on the title line; [body] copy, a [meta] line and a
+/// [progress] meter under it; and exactly one [end]. [leading] (an avatar, a
 /// CatchMarker for a ring, a number or a live step) wins over [date], then
 /// [icon], [marker] and [rank].
 ///
@@ -125,12 +37,18 @@ enum CatchIndexRowActionVariant { secondary, primary }
 /// system row: 10, 12 or 14 above and below, no minimum and no line of its
 /// own, because the enclosing [CatchSection] owns the lines between rows.
 ///
+/// The [end] never squeezes the text: it drops under it when it would take
+/// more than half the width, and a row with an end gives its title a second
+/// line. Pressing the row paints the band under the end too; pressing an
+/// action or a control leaves the row alone.
+///
 /// [CatchSection]: CatchSection
 class CatchIndexRow extends StatelessWidget {
   const CatchIndexRow({
     super.key,
     required this.title,
     required this.onTap,
+    this.end,
     this.subtitle,
     this.footer,
     this.leading,
@@ -161,9 +79,15 @@ class CatchIndexRow extends StatelessWidget {
 
   final String title;
   final VoidCallback? onTap;
+
+  /// What the row ends in. Null keeps the retiring settings ([trailing],
+  /// [status], [action], [value], [chevron]) for callers yet to move; the
+  /// `catch_index_row_uses_end` lint keeps moved code from going back.
+  final CatchRowEnd? end;
   final String? subtitle;
   final Widget? footer;
   final Widget? leading;
+  @Deprecated('Pass `end:` with a CatchRowEnd.')
   final Widget? trailing;
   final bool selected;
   final String? semanticLabel;
@@ -178,9 +102,12 @@ class CatchIndexRow extends StatelessWidget {
   final String? meta;
 
   /// Short text at the end of the title line: "8 left", "Full".
+  @Deprecated('Pass `end:` with a CatchRowEnd.')
   final String? status;
+  @Deprecated('Pass `end:` with a CatchRowEnd.')
   final CatchIndexRowTone statusTone;
   final CatchIndexRowProgress? progress;
+  @Deprecated('Pass `end:` with a CatchRowEnd.')
   final CatchIndexRowAction? action;
 
   /// Null keeps the hairline index row; a size selects the system row.
@@ -204,10 +131,12 @@ class CatchIndexRow extends StatelessWidget {
   final CatchIndexRowTone metaTone;
 
   /// A value at the end: "CSV", "41", "₹7,400".
+  @Deprecated('Pass `end:` with a CatchRowEnd.')
   final String? value;
   final CatchIndexRowEmphasis emphasis;
 
   /// A disclosure chevron at the end, for a row that opens something.
+  @Deprecated('Pass `end:` with a CatchRowEnd.')
   final bool chevron;
 
   /// The width a [time] takes before the leading part.
@@ -265,48 +194,66 @@ class CatchIndexRow extends StatelessWidget {
     final bodyText = body?.trim();
     final hasBody = bodyText != null && bodyText.isNotEmpty;
     final progress = this.progress;
+    final end = this.end;
+    assert(
+      end is! CatchRowEndNone || onTap == null,
+      'A row that opens something ends in CatchRowEnd.opens().',
+    );
+    assert(
+      end == null ||
+          (trailing == null &&
+              this.status == null &&
+              this.action == null &&
+              this.value == null &&
+              !chevron),
+      'end replaces trailing, status, action, value and chevron.',
+    );
+    final chip = switch (end) {
+      final CatchRowEndAction action => action,
+      _ => null,
+    };
     final action = this.action;
+    final hasChip = chip != null || action != null;
     final badge = this.badge;
     // At large text the title and a system subtitle may take a second line
     // and a status moves under the title, rather than squeezing it to an
     // ellipsis.
     final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
-    final titleLines = largeText && titleMaxLines < 2 ? 2 : titleMaxLines;
-    final Widget titleText;
+    // A row with an end wraps its title before cutting it, and at large text
+    // never cuts it: an ellipsis with no line limit would cut line one.
+    final titleLines = end != null && largeText
+        ? null
+        : (end != null || largeText) && titleMaxLines < 2
+        ? 2
+        : titleMaxLines;
+    final titleOverflow = titleLines == null ? null : TextOverflow.ellipsis;
     // Every row title reads at the system row size, 16 px semibold, as the
     // system ListRow draws it; a caller's titleStyle still wins.
-    if (titleStyle == null) {
-      final base = CatchTextVariant.titleRow.style(sizeClass);
-      titleText = Text(
-        title,
-        maxLines: titleLines,
-        overflow: TextOverflow.ellipsis,
-        style: switch (emphasis) {
-          CatchIndexRowEmphasis.regular => base,
-          CatchIndexRowEmphasis.unread => base.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-          CatchIndexRowEmphasis.done => base.copyWith(
-            color: t.ink2,
-            fontWeight: FontWeight.w400,
-          ),
-        },
-      );
-    } else {
-      titleText = Text(
-        title,
-        maxLines: titleLines,
-        overflow: TextOverflow.ellipsis,
-        style: titleStyle,
-      );
-    }
+    final base = CatchTextVariant.titleRow.style(sizeClass);
+    final titleText = Text(
+      title,
+      maxLines: titleLines,
+      overflow: titleOverflow,
+      style:
+          titleStyle ??
+          switch (emphasis) {
+            CatchIndexRowEmphasis.regular => base,
+            CatchIndexRowEmphasis.unread => base.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+            CatchIndexRowEmphasis.done => base.copyWith(
+              color: t.ink2,
+              fontWeight: FontWeight.w400,
+            ),
+          },
+    );
     final status = this.status;
     final statusText = status == null
         ? null
         : CatchText(
             status,
             variant: CatchTextVariant.labelKicker,
-            tone: _textTone(statusTone),
+            tone: statusTone.textTone,
             maxLines: 1,
           );
     final Widget titleLine;
@@ -319,8 +266,8 @@ class CatchIndexRow extends StatelessWidget {
         emphasis: badge.emphasis,
         dot: badge.dot,
       );
-      // At large text the badge moves under the title, as a status does,
-      // rather than pushing past the row's end.
+      // The badge moves under the title before it cuts it, and always at large
+      // text. A row with a status keeps all three on the line.
       titleLine = largeText
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -328,12 +275,20 @@ class CatchIndexRow extends StatelessWidget {
               spacing: CatchSpacing.s1,
               children: [titleText, badgeChip],
             )
+          : statusText == null
+          ? Wrap(
+              spacing: CatchSpacing.s2,
+              runSpacing: CatchSpacing.s1,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [titleText, badgeChip],
+            )
           : Row(
               spacing: CatchSpacing.s2,
               children: [
                 Flexible(child: titleText),
                 badgeChip,
-                if (statusText != null) ...[const Spacer(), statusText],
+                const Spacer(),
+                statusText,
               ],
             );
     } else if (statusText != null && !largeText) {
@@ -344,8 +299,6 @@ class CatchIndexRow extends StatelessWidget {
           statusText,
         ],
       );
-    } else if (statusText != null) {
-      titleLine = titleText;
     } else {
       titleLine = titleText;
     }
@@ -374,8 +327,9 @@ class CatchIndexRow extends StatelessWidget {
                     subtitleText,
                     variant: CatchTextVariant.bodyMeta,
                     tone: CatchTextTone.secondary,
-                    // Two lines, then an ellipsis.
-                    maxLines: 2,
+                    // Two lines, then an ellipsis; at large text a row with
+                    // an end keeps every word.
+                    maxLines: end != null && largeText ? null : 2,
                   )
                 else
                   Text(
@@ -393,7 +347,7 @@ class CatchIndexRow extends StatelessWidget {
                   variant: CatchTextVariant.bodyMeta,
                   tone: metaTone == CatchIndexRowTone.neutral
                       ? CatchTextTone.secondary
-                      : _textTone(metaTone),
+                      : metaTone.textTone,
                 ),
               ],
               if (progress != null) ...[
@@ -423,7 +377,7 @@ class CatchIndexRow extends StatelessWidget {
                   ),
                 ),
               ],
-              if (footer != null) ...[gapH6, footer!],
+              if (footer != null && end == null) ...[gapH6, footer!],
             ],
           );
     final main = leading ?? _leadPart(context, t);
@@ -490,13 +444,23 @@ class CatchIndexRow extends StatelessWidget {
             ),
           );
     final value = this.value;
-    final valueText = value == null
-        ? null
-        : CatchText(
+    final endValue = end is CatchRowEndValue ? end : null;
+    final endText = endValue?.text?.trim() ?? '';
+    final endDetail = endValue?.detail?.trim() ?? '';
+    final valueText = value != null
+        ? CatchText(
             value,
             tone: CatchTextTone.secondary,
             numeric: true,
             maxLines: 1,
+          )
+        : endText.isEmpty
+        ? null
+        : CatchText(
+            endText,
+            tone: endValue!.tone.textTone,
+            numeric: true,
+            maxLines: 2,
           );
     // An unread row carries the drawings' coral dot under its value.
     final unreadDot = emphasis == CatchIndexRowEmphasis.unread
@@ -511,71 +475,81 @@ class CatchIndexRow extends StatelessWidget {
             ),
           )
         : null;
-    final ends = <Widget>[
-      if (valueText != null && unreadDot != null)
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          spacing: CatchSpacing.micro6,
-          children: [valueText, unreadDot],
-        )
-      else
-        ?(valueText ?? unreadDot),
+    final valueParts = <Widget>[
+      ?valueText,
+      if (endValue?.badge case final badge?)
+        CatchBadge(
+          label: badge.label,
+          tone: badge.tone,
+          icon: badge.icon,
+          format: badge.format,
+          emphasis: badge.emphasis,
+          dot: badge.dot,
+        ),
+      if (endDetail.isNotEmpty)
+        CatchText(
+          endDetail,
+          variant: CatchTextVariant.bodyMeta,
+          tone: endValue!.detailTone.textTone,
+        ),
+      ?unreadDot,
+    ];
+    final valueStack = valueParts.isEmpty
+        ? null
+        : valueParts.length == 1
+        ? valueParts.single
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            spacing: unreadDot == null
+                ? CatchSpacing.micro2
+                : CatchSpacing.micro6,
+            children: valueParts,
+          );
+    // What sits beside the text, or under it where it would squeeze it.
+    final Widget? side;
+    if (hasChip) {
+      side = Listener(
+        onPointerDown: CatchRowPressSurface.shieldPress,
+        child: CatchButton.row(
+          key: chip?.key,
+          label: chip?.label ?? action!.label,
+          semanticsLabel: chip?.semanticLabel,
+          onPressed: chip == null ? action!.onPressed : chip.onPressed,
+        ),
+      );
+    } else if (end is CatchRowEndControl) {
+      side = Listener(
+        onPointerDown: CatchRowPressSurface.shieldPress,
+        child: end.control,
+      );
+    } else {
+      side = end == null ? null : valueStack;
+    }
+    // What keeps the row's far edge whatever happens to the text.
+    final edge = <Widget>[
+      if (side != valueStack) ?valueStack,
       ?trailing,
-      if (chevron && action == null)
+      if (!hasChip &&
+          (end == null
+              ? chevron
+              : end is CatchRowEndOpens || endValue != null && onTap != null))
         Icon(CatchIcons.disclosure, size: CatchIconSize.xs, color: t.ink2),
     ];
-    final row = Row(
-      crossAxisAlignment: hasBody || (onTimeline && lead != null)
-          ? CrossAxisAlignment.start
-          : CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: lead == null
-              ? copy
-              : Row(
-                  crossAxisAlignment: rankLead
-                      ? CrossAxisAlignment.center
-                      : CrossAxisAlignment.start,
-                  children: [
-                    lead,
-                    if (system) gapW12 else gapW16,
-                    Expanded(child: leadCopy),
-                  ],
-                ),
-        ),
-        if (ends.isNotEmpty) ...[
-          gapW12,
-          if (ends.length == 1)
-            ends.single
-          else
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: CatchSpacing.s2,
-              children: ends,
-            ),
-        ],
-      ],
-    );
-    final padding = system
-        ? EdgeInsets.symmetric(
-            vertical: switch (density) {
-              CatchIndexRowSize.compact => CatchSpacing.micro10,
-              CatchIndexRowSize.regular => CatchSpacing.s3,
-              CatchIndexRowSize.roomy => CatchSpacing.micro14,
-            },
-          )
+    // A footer keeps the full width: the whole end sits above it.
+    final wideFooter = end == null ? null : footer;
+    final onTitle = wideFooter != null && edge.isNotEmpty;
+    final pad = system
+        ? switch (density) {
+            CatchIndexRowSize.compact => CatchSpacing.micro10,
+            CatchIndexRowSize.regular => CatchSpacing.s3,
+            CatchIndexRowSize.roomy => CatchSpacing.micro14,
+          }
         // A stacked row keeps a band above and below its copy; a
         // single-line row centres in the minimum height as before.
         : stacked
-        ? const EdgeInsets.symmetric(vertical: CatchSpacing.s3)
-        : EdgeInsets.zero;
-    final minimum = BoxConstraints(
-      minHeight: system ? 0 : CatchLayout.eventTypeIndexRowHeight,
-    );
-    final line = BoxDecoration(
-      border: Border(bottom: BorderSide(color: t.line)),
-    );
+        ? CatchSpacing.s3
+        : 0.0;
     final label =
         semanticLabel ??
         [
@@ -586,62 +560,105 @@ class CatchIndexRow extends StatelessWidget {
           if (hasBody) bodyText,
           if (hasMeta) metaText,
           ?value,
+          if (endText.isNotEmpty) endText,
+          ?endValue?.badge?.label,
+          if (endDetail.isNotEmpty) endDetail,
         ].join(', ');
-    final Widget padded = ConstrainedBox(
-      constraints: minimum,
-      child: Padding(padding: padding, child: row),
+    final separateEnd = side != null && side != valueStack;
+    // The row reads as one node; a chip or a control keeps its own beside it.
+    final row = Row(
+      crossAxisAlignment: hasBody || (onTimeline && lead != null)
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: CatchRowEndLayout(
+            padding: pad,
+            leadGap: system ? CatchSpacing.s3 : CatchSpacing.s4,
+            endGap: CatchSpacing.s3,
+            stackGap: CatchSpacing.s1,
+            footerGap: CatchSpacing.micro6,
+            centerLead: rankLead,
+            alignEndToTop: hasBody && !hasChip,
+            singleLineWidth: side == null || stacked || badge != null
+                ? null
+                : catchIndexRowTitleWidth(context, title, titleStyle),
+            endSlack: hasChip ? CatchButtonTokens.rowTargetSlack : 0,
+            leading: lead == null || !separateEnd
+                ? lead
+                : ExcludeSemantics(child: lead),
+            body: separateEnd
+                ? Semantics(
+                    button: onTap != null,
+                    enabled: onTap != null,
+                    selected: selected,
+                    label: label,
+                    onTap: onTap,
+                    child: ExcludeSemantics(child: leadCopy),
+                  )
+                : leadCopy,
+            trailing: onTitle
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: CatchSpacing.s2,
+                    children: [
+                      if (side != null) Flexible(child: side),
+                      ...edge,
+                    ],
+                  )
+                : side,
+            footer: wideFooter,
+          ),
+        ),
+        if (edge.isNotEmpty && !onTitle) ...[
+          if (side == null) gapW12 else gapW8,
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: pad),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: CatchSpacing.s2,
+              children: edge,
+            ),
+          ),
+        ],
+      ],
     );
-    final rowSemantics = Semantics(
-      button: onTap != null,
-      enabled: onTap != null,
-      selected: selected,
-      label: label,
+    final surface = CatchRowPressSurface(
       onTap: onTap,
-      child: ExcludeSemantics(
-        child: CatchRowPressSurface(
-          onTap: onTap,
-          semanticButton: false,
-          // A system row's band follows its geometry; the legacy row keeps
-          // its own rectangle above its own hairline.
-          bandBuilder: system ? bandFor : null,
-          selectedColor: system && selected ? t.tile : null,
-          child: action == null && !system
-              ? DecoratedBox(decoration: line, child: padded)
-              : padded,
+      semantics: separateEnd
+          ? CatchRowPressSurfaceMode.none
+          : CatchRowPressSurfaceMode.focus,
+      // A system row's band follows its geometry; the legacy row keeps
+      // its own rectangle above its own hairline.
+      bandBuilder: system ? bandFor : null,
+      selectedColor: system && selected ? t.tile : null,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: system ? null : Border(bottom: BorderSide(color: t.line)),
+        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: system ? 0 : CatchLayout.eventTypeIndexRowHeight,
+          ),
+          child: row,
         ),
       ),
     );
-    // The action keeps its own button beside the row's one tap target.
-    final withAction = action == null
-        ? null
-        : Row(
-            children: [
-              Expanded(child: rowSemantics),
-              gapW12,
-              CatchButton(
-                label: action.label,
-                onPressed: action.onPressed,
-                variant: switch (action.variant) {
-                  CatchIndexRowActionVariant.secondary =>
-                    CatchButtonVariant.secondary,
-                  CatchIndexRowActionVariant.primary =>
-                    CatchButtonVariant.primary,
-                },
-                size: CatchButtonSize.sm,
-              ),
-            ],
+    final result = separateEnd
+        ? surface
+        : Semantics(
+            button: onTap != null,
+            enabled: onTap != null,
+            selected: selected,
+            label: label,
+            onTap: onTap,
+            child: ExcludeSemantics(child: surface),
           );
-    final Widget result = withAction == null
-        ? rowSemantics
-        : system
-        ? withAction
-        : DecoratedBox(decoration: line, child: withAction);
     if (joinsNext != true) return result;
     // The marker's top within the row's padding, centred on the title line;
     // the next row, a step of the same kind, puts its marker at the same
     // height, so the line runs 3 px clear of both.
     final markerTop = (_titleLineHeight(context) - CatchSpacing.micro10) / 2;
-    final pad = padding.top;
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -753,14 +770,6 @@ class CatchIndexRow extends StatelessWidget {
     }
     return null;
   }
-
-  static CatchTextTone _textTone(CatchIndexRowTone tone) => switch (tone) {
-    CatchIndexRowTone.neutral => CatchTextTone.secondary,
-    CatchIndexRowTone.success => CatchTextTone.success,
-    CatchIndexRowTone.warning => CatchTextTone.warning,
-    CatchIndexRowTone.danger => CatchTextTone.danger,
-    CatchIndexRowTone.info => CatchTextTone.info,
-  };
 }
 
 /// Marks its child as one step of a timeline, so the [CatchIndexRow] inside

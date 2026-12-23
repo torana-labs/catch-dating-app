@@ -99,7 +99,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byKey(const ValueKey('query-response-response-0')),
-          matching: find.text('Select response'),
+          matching: find.widgetWithText(CatchButton, 'Select'),
         ),
       );
       await pumpFeatureUi(tester);

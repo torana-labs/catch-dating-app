@@ -20,10 +20,12 @@ import {isMainModule} from "../../packages/command-client/src/argv.mjs";
 //   node operations/scripts/generate-agent-tools.mjs          write the copy
 //   node operations/scripts/generate-agent-tools.mjs --check  fail on drift
 //
-// An agent acts on one organizer, so every agent tool names an event of that
-// organizer: the input's eventId is required here, even where the command
-// lets other surfaces leave it out, and the door checks the event belongs to
-// the connected organizer before it calls the command.
+// An agent acts on one organizer. A command about an event ("event" target)
+// must name it: the input's eventId is required here, even where the command
+// lets other surfaces leave it out. A command whose input names the organizer
+// ("organizer" target) hides that field, because the door fills it in from the
+// connection. Either way the door checks that a named event belongs to the
+// connected organizer before it calls the command.
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const defaultRepoRoot = path.resolve(scriptDirectory, "..", "..");
@@ -54,6 +56,7 @@ export async function agentToolsSource({repoRoot = defaultRepoRoot} = {}) {
       callable: command.callable,
       effect: command.effect,
       scope: command.scope,
+      target: agentTarget(catalog, command),
       summary: command.summary,
       inputSchema: agentInputSchema(catalog, command),
     }));
@@ -63,6 +66,7 @@ export async function agentToolsSource({repoRoot = defaultRepoRoot} = {}) {
       name: toolNameFor(read.readId),
       readId: read.readId,
       scope: read.scope,
+      alsoNeeds: read.alsoNeeds ?? [],
       summary: read.summary,
       inputSchema: await readInputSchema(repoRoot, read),
     })));
@@ -87,6 +91,8 @@ export async function agentToolsSource({repoRoot = defaultRepoRoot} = {}) {
     "  callable: string;",
     "  effect: string;",
     "  scope: string;",
+    "  /** event: the input names one. organizer: the door fills it in. */",
+    "  target: \"event\" | \"organizer\";",
     "  summary: string;",
     "  inputSchema: Record<string, unknown>;",
     "}",
@@ -96,6 +102,8 @@ export async function agentToolsSource({repoRoot = defaultRepoRoot} = {}) {
     "  name: string;",
     "  readId: string;",
     "  scope: string;",
+    "  /** Other scopes the grant must hold too. */",
+    "  alsoNeeds: string[];",
     "  summary: string;",
     "  inputSchema: Record<string, unknown>;",
     "}",
@@ -119,10 +127,19 @@ async function readInputSchema(repoRoot, read) {
   return schema;
 }
 
+function agentTarget(catalog, command) {
+  const {properties = {}} = inputJsonSchema(catalog, command);
+  if (properties.organizerId) return "organizer";
+  if (properties.eventId) return "event";
+  throw new Error(`${command.commandId} lists the agent surface but its input names no event or organizer.`);
+}
+
 function agentInputSchema(catalog, command) {
   const input = inputJsonSchema(catalog, command);
-  if (!input.properties?.eventId) {
-    throw new Error(`${command.commandId} lists the agent surface but its input has no eventId.`);
+  if (agentTarget(catalog, command) === "organizer") {
+    const {organizerId: _filledByTheDoor, ...properties} = input.properties;
+    return {...input, properties,
+      required: (input.required ?? []).filter((field) => field !== "organizerId")};
   }
   return {
     ...input,

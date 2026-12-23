@@ -1,6 +1,11 @@
 import 'package:catch_platform/app_config.dart';
 
-enum ForegroundNotificationKind { match, message, eventChatMessage }
+enum ForegroundNotificationKind {
+  match,
+  message,
+  eventChatMessage,
+  agentNotice,
+}
 
 /// A validated arrival event, not a durable Activity row or a navigation URL
 /// supplied by the network. Its destination is derived locally from the role.
@@ -12,6 +17,7 @@ class ForegroundNotification {
     required this.eventId,
     required this.kind,
     required this.role,
+    this.organizerId,
     this.title,
     this.body,
     this.actorName,
@@ -23,16 +29,25 @@ class ForegroundNotification {
   final String? matchId, eventId;
   final ForegroundNotificationKind kind;
   final AppRole role;
+
+  /// Set for an [ForegroundNotificationKind.agentNotice]: the organizer the
+  /// agent works for.
+  final String? organizerId;
   final String? title;
   final String? body;
   final String? actorName;
   final String? actorAvatarUrl;
 
-  String get route => kind == ForegroundNotificationKind.eventChatMessage
-      ? '/events/${Uri.encodeComponent(eventId!)}/chat'
-      : role.isHost
-      ? '/host/inbox/${Uri.encodeComponent(matchId!)}'
-      : '/chats/${Uri.encodeComponent(matchId!)}';
+  String get route => switch (kind) {
+    ForegroundNotificationKind.eventChatMessage =>
+      '/events/${Uri.encodeComponent(eventId!)}/chat',
+    ForegroundNotificationKind.agentNotice => Uri(
+      path: '/host/organizer',
+      queryParameters: {'organizerId': organizerId!, 'tab': 'agents'},
+    ).toString(),
+    _ when role.isHost => '/host/inbox/${Uri.encodeComponent(matchId!)}',
+    _ => '/chats/${Uri.encodeComponent(matchId!)}',
+  };
   String get dedupeKey => 'arrival.$route';
 
   static ForegroundNotification? parse({
@@ -47,17 +62,23 @@ class ForegroundNotification {
       'match' => ForegroundNotificationKind.match,
       'message' => ForegroundNotificationKind.message,
       'eventChatMessage' => ForegroundNotificationKind.eventChatMessage,
+      'agentApprovalAsked' ||
+      'agentUnusualReading' => ForegroundNotificationKind.agentNotice,
       _ => null,
     };
     final matchId = _safeDocumentId(data['matchId']);
     final roomEventId = _safeDocumentId(data['eventId']);
+    final organizerId = _safeDocumentId(data['organizerId']);
     final recipient = data['recipientUid'];
     final targetRole = data['appRole'];
     if (uid.isEmpty ||
         kind == null ||
-        (kind == ForegroundNotificationKind.eventChatMessage
-            ? roomEventId == null
-            : matchId == null) ||
+        switch (kind) {
+          ForegroundNotificationKind.eventChatMessage => roomEventId == null,
+          ForegroundNotificationKind.agentNotice =>
+            organizerId == null || !role.isHost,
+          _ => matchId == null,
+        } ||
         (recipient != null && recipient != uid) ||
         (targetRole != null && targetRole != role.value) ||
         (role.isHost && kind == ForegroundNotificationKind.match)) {
@@ -81,6 +102,7 @@ class ForegroundNotification {
       eventId: roomEventId,
       kind: kind,
       role: role,
+      organizerId: organizerId,
       title: _text(title),
       body: _text(body),
       actorName: _text(data['actorName']),

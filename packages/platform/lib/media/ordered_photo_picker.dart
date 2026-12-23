@@ -465,6 +465,8 @@ class _OrderedPhotoManagerScreenState extends State<OrderedPhotoManagerScreen> {
                         ),
                       ),
               ),
+              // The gallery scrolls itself, above a dock over the screen's end.
+              if (widget.footer != null) const CatchScrollTerminalGap(extra: 0),
             ],
           ),
         ),

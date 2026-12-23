@@ -115,7 +115,7 @@ class CatchSurface extends StatelessWidget {
           borderRadius: look.radius,
           child: CatchRowPressSurface(
             onTap: press,
-            semanticButton: false,
+            semantics: CatchRowPressSurfaceMode.focus,
             expandToMaxWidth: false,
             child: content,
           ),

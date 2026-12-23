@@ -141,7 +141,6 @@ HostEventWorkspaceState workspaceReady({bool door = true}) =>
       status: HostEventWorkspaceStatus.ready,
       event: tonightEvent,
       newFaces: 9,
-      people: const ['Aanya Mehta', 'Kabir Rao'],
       plan: const CatchAsyncState.data(5),
       door: CatchAsyncState.data(door ? const ['Kabir Rao'] : const []),
       ticketSalesMinor: 1297400,

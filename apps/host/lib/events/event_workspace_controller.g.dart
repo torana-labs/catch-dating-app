@@ -105,8 +105,8 @@ final class HostEventWorkspaceStaffFamily extends $Family
   String toString() => r'hostEventWorkspaceStaffProvider';
 }
 
-/// The event workspace: the event, its roster insight view and attendees,
-/// tonight's plan through their listeners; the door team from the staff
+/// The event workspace: the event, its roster insight view and tonight's
+/// plan through their listeners; the door team from the staff
 /// read; ticket sales and the arrival message from the setup view's facts,
 /// with the cached host report standing in for sales before they exist.
 
@@ -114,8 +114,8 @@ final class HostEventWorkspaceStaffFamily extends $Family
 final hostEventWorkspaceControllerProvider =
     HostEventWorkspaceControllerFamily._();
 
-/// The event workspace: the event, its roster insight view and attendees,
-/// tonight's plan through their listeners; the door team from the staff
+/// The event workspace: the event, its roster insight view and tonight's
+/// plan through their listeners; the door team from the staff
 /// read; ticket sales and the arrival message from the setup view's facts,
 /// with the cached host report standing in for sales before they exist.
 
@@ -127,8 +127,8 @@ final class HostEventWorkspaceControllerProvider
           HostEventWorkspaceState
         >
     with $Provider<HostEventWorkspaceState> {
-  /// The event workspace: the event, its roster insight view and attendees,
-  /// tonight's plan through their listeners; the door team from the staff
+  /// The event workspace: the event, its roster insight view and tonight's
+  /// plan through their listeners; the door team from the staff
   /// read; ticket sales and the arrival message from the setup view's facts,
   /// with the cached host report standing in for sales before they exist.
   HostEventWorkspaceControllerProvider._({
@@ -185,10 +185,10 @@ final class HostEventWorkspaceControllerProvider
 }
 
 String _$hostEventWorkspaceControllerHash() =>
-    r'c7ce87ff5a297500f396ec95cd399bcd9532e46a';
+    r'0443219f7ae5c78ccdb748f238ab500c6b105b98';
 
-/// The event workspace: the event, its roster insight view and attendees,
-/// tonight's plan through their listeners; the door team from the staff
+/// The event workspace: the event, its roster insight view and tonight's
+/// plan through their listeners; the door team from the staff
 /// read; ticket sales and the arrival message from the setup view's facts,
 /// with the cached host report standing in for sales before they exist.
 
@@ -203,8 +203,8 @@ final class HostEventWorkspaceControllerFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The event workspace: the event, its roster insight view and attendees,
-  /// tonight's plan through their listeners; the door team from the staff
+  /// The event workspace: the event, its roster insight view and tonight's
+  /// plan through their listeners; the door team from the staff
   /// read; ticket sales and the arrival message from the setup view's facts,
   /// with the cached host report standing in for sales before they exist.
 

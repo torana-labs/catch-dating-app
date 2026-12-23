@@ -2,6 +2,7 @@ import 'package:catch_organizers/domain/organizer_follow.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
+import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -197,12 +198,17 @@ OrganizerDetailViewModel _viewModel({
   required bool isMember,
   bool isAuthenticated = true,
 }) {
+  final page = buildOrganizerPage(
+    widgetbookOrganizerOrganizer,
+    events: widgetbookOrganizerEvents,
+    reviews: widgetbookOrganizerReviews,
+  );
   return OrganizerDetailViewModel(
+    page: page,
     organizer: widgetbookOrganizerOrganizer,
     isHost: false,
     isMember: isMember,
-    upcomingEvents: widgetbookOrganizerEvents,
-    reviews: widgetbookOrganizerReviews,
+    upcomingEvents: page.upcomingEvents,
     userProfile: includeUserProfile
         ? userProfile ?? widgetbookOrganizerViewer
         : null,

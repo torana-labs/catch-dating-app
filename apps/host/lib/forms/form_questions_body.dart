@@ -80,6 +80,7 @@ class HostFormQuestionsBody extends StatelessWidget {
                 title: l10n.hostFormsQuestionUntitled,
                 subtitle: l10n.hostFormsQuestionShortAnswer,
                 onTap: null,
+                end: const CatchRowEnd.none(),
                 density: CatchIndexRowSize.compact,
               ),
             ),

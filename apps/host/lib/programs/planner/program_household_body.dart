@@ -97,7 +97,7 @@ class HostProgramHouseholdBody extends StatelessWidget {
               size: CatchAvatarSize.md,
               name: contact.displayName,
             ),
-            action: CatchIndexRowAction(
+            end: CatchRowEnd.action(
               label: l10n.hostProgramCall,
               onPressed: () => onCall(contact.phoneE164!),
             ),
@@ -126,6 +126,9 @@ class HostProgramHouseholdBody extends StatelessWidget {
                   final edit? => () => edit(member),
                   null => null,
                 },
+                end: onEditMember != null
+                    ? const CatchRowEnd.opens()
+                    : const CatchRowEnd.none(),
               ),
           ],
         ),

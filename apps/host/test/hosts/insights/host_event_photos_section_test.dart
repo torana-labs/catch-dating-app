@@ -152,9 +152,7 @@ void main() {
     expect(find.text('Didn’t upload'), findsOneWidget);
     await tester.tap(find.text('Try again'));
     expect(calls.retried, ['up-3']);
-    await tester.tap(
-      find.byKey(const ValueKey('host-event-photo-upload-up-3')),
-    );
+    await tester.tap(find.text('Didn’t upload'));
     expect(calls.dismissed, ['up-3']);
   });
 

@@ -7,6 +7,8 @@ import {describe, expect, it} from "vitest";
 // its sources so the web row keeps its height, lanes, copy and feedback.
 const read = (relative: string) => fs.readFileSync(fileURLToPath(new URL(relative, import.meta.url)), "utf8");
 const row = read("../../../catch_ui/lib/src/components/catch_index_row.dart");
+// The row hands its padding and lanes to this layout, which places the parts.
+const rowLayout = read("../../../catch_ui/lib/src/components/catch_row_end_layout.dart");
 const layout = read("../../../catch_tokens/lib/src/semantic/catch_layout.dart");
 const opacity = read("../../../catch_tokens/lib/src/semantic/catch_opacity.dart");
 const css = read("./CatchIndexRow.module.css");
@@ -16,19 +18,25 @@ describe("CatchIndexRow parity", () => {
   it("keeps Flutter's minimum height, hairline and lanes", () => {
     const height = layout.match(/eventTypeIndexRowHeight = ([\d.]+);/)?.[1];
     expect(css).toContain(`min-height: ${Number(height)}px;`);
-    expect(row).toContain("border: Border(bottom: BorderSide(color: t.line))");
+    expect(row).toContain("minHeight: system ? 0 : CatchLayout.eventTypeIndexRowHeight,");
+    expect(row).toContain("border: system ? null : Border(bottom: BorderSide(color: t.line)),");
     expect(css).toContain("border-bottom: var(--catch-stroke-hairline) solid var(--catch-theme-line);");
     // The lead keeps its 12px (system) or 16px lane before the copy.
-    expect(row).toMatch(/\[\s*lead,\s*if \(system\) gapW12 else gapW16,\s*Expanded\(child: leadCopy\),/u);
+    expect(row).toContain("leadGap: system ? CatchSpacing.s3 : CatchSpacing.s4,");
+    expect(rowLayout).toContain("lead.size.width + _spec.leadGap");
     expect(css).toContain("margin-inline-end: var(--catch-space-s4);");
     // The value, trailing control and chevron share one end lane 12px after the copy.
-    expect(row).toMatch(/if \(ends\.isNotEmpty\) \.\.\.\[\s*gapW12,/u);
-    expect(row).toMatch(/final ends = <Widget>\[[\s\S]*?\?trailing,/u);
+    // Flutter's 8px step is only for an edge after a side part, already 12px from the copy.
+    expect(row).toMatch(/if \(edge\.isNotEmpty && !onTitle\) \.\.\.\[\s*if \(side == null\) gapW12 else gapW8,/u);
+    expect(row).toContain("endGap: CatchSpacing.s3,");
+    expect(row).toMatch(/final edge = <Widget>\[[\s\S]*?\?trailing,/u);
     expect(css).toContain("margin-inline-start: var(--catch-space-s3);");
   });
 
   it("stacks the subtitle and footer as Flutter does", () => {
-    expect(row).toContain("EdgeInsets.symmetric(vertical: CatchSpacing.s3)");
+    expect(row).toMatch(/: stacked\s*\? CatchSpacing\.s3\s*: 0\.0;/u);
+    expect(row).toContain("padding: pad,");
+    expect(rowLayout).toContain("contentHeight + pad * 2");
     expect(css).toContain(".row[data-stacked] { padding-block: var(--catch-space-s3); }");
     expect(row).toContain("final lineGap = system ? gapH3 : gapH2;");
     expect(row).toMatch(/else\s*Text\(\s*subtitleText,\s*maxLines: 2,/);
@@ -36,9 +44,10 @@ describe("CatchIndexRow parity", () => {
     expect(ts).toContain('color="ink2" maxLines={2} variant="supporting"');
     expect(css).toContain("gap: var(--catch-space-micro2);");
     expect(row).toContain("...[gapH6, footer!]");
+    expect(row).toContain("footerGap: CatchSpacing.micro6,");
     expect(css).toContain("margin-top: calc(var(--catch-space-micro6) - var(--catch-space-micro2));");
-    expect(row).toContain("if (titleStyle == null) {");
-    expect(row).toContain("CatchTextVariant.titleRow.style(sizeClass)");
+    expect(row).toContain("final base = CatchTextVariant.titleRow.style(sizeClass);");
+    expect(row).toMatch(/titleStyle \?\?\s*switch \(emphasis\) \{\s*CatchIndexRowEmphasis\.regular => base,/u);
     expect(ts).toContain("system || titleVariant === undefined");
     expect(row).toContain("this.titleMaxLines = 1,");
     expect(ts).toContain("titleMaxLines = 1,");

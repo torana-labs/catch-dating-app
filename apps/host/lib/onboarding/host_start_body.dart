@@ -43,7 +43,7 @@ class HostStartBody extends StatelessWidget {
               title: l10n.hostStartOwnTitle,
               subtitle: l10n.hostStartOwnNote,
               density: CatchIndexRowSize.regular,
-              chevron: true,
+              end: const CatchRowEnd.opens(),
               onTap: onStartOwn,
             ),
             CatchIndexRow(
@@ -53,7 +53,9 @@ class HostStartBody extends StatelessWidget {
               subtitle: l10n.hostStartJoinNote,
               density: CatchIndexRowSize.regular,
               selected: joinOpen,
-              chevron: !joinOpen,
+              end: !joinOpen
+                  ? const CatchRowEnd.opens()
+                  : const CatchRowEnd.none(),
               onTap: joinOpen ? null : onJoin,
             ),
           ],

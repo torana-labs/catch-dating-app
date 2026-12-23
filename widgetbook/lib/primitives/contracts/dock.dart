@@ -169,30 +169,23 @@ Widget catchSystemDockContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'content-below',
         description:
-            'One surface with the page; the hairline shows only while the '
-            'body runs on under the dock.',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: CatchSpacing.s3,
-          children: [
-            for (final contentBelow in const [false, true])
-              CatchScreenScope(
-                data: CatchScreenScopeData(
-                  scrolled: contentBelow,
-                  contentBelow: contentBelow,
-                ),
-                child: _DockWindow(
-                  width: WidgetbookShellLayout.phone,
-                  sizeClass: CatchWindowSize.compact,
-                  dock: CatchDock(
-                    primary: CatchDockAction(
-                      label: 'Continue with phone',
-                      onPressed: () {},
-                    ),
-                  ),
-                ),
-              ),
-          ],
+            'In a screen the page runs under the bar and fades out above it.',
+        child: WidgetbookShellWindow(
+          width: WidgetbookShellLayout.phone,
+          height: WidgetbookShellLayout.screenHeight,
+          sizeClass: CatchWindowSize.compact,
+          child: CatchScreen(
+            body: CatchPageBody.screen(
+              children: [
+                for (var guest = 1; guest <= 20; guest++)
+                  CatchText('Guest $guest', variant: CatchTextVariant.titleRow),
+              ],
+            ),
+            dock: CatchDock(
+              primary: CatchDockAction(label: 'Publish', onPressed: () {}),
+              secondary: CatchDockAction(label: 'Save draft', onPressed: () {}),
+            ),
+          ),
         ),
       ),
       WidgetbookContractStateCard(

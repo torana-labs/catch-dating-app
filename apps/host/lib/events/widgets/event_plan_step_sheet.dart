@@ -103,16 +103,18 @@ class _HostEventPlanStepSheetState extends State<HostEventPlanStepSheet> {
           CatchIndexRow(
             title: l10n.hostEventsPlanStepMinutes,
             onTap: null,
-            trailing: CatchStepper(
-              key: const ValueKey<String>('host-event-plan-step-minutes'),
-              value: _minutes,
-              min: 1,
-              max: 240,
-              step: 5,
-              decreaseSemanticLabel: l10n.hostEventsPlanStepFewerMinutes,
-              increaseSemanticLabel: l10n.hostEventsPlanStepMoreMinutes,
-              onChanged: (value) =>
-                  setState(() => _minutes = value.round().clamp(1, 240)),
+            end: CatchRowEnd.control(
+              CatchStepper(
+                key: const ValueKey<String>('host-event-plan-step-minutes'),
+                value: _minutes,
+                min: 1,
+                max: 240,
+                step: 5,
+                decreaseSemanticLabel: l10n.hostEventsPlanStepFewerMinutes,
+                increaseSemanticLabel: l10n.hostEventsPlanStepMoreMinutes,
+                onChanged: (value) =>
+                    setState(() => _minutes = value.round().clamp(1, 240)),
+              ),
             ),
           ),
         ],

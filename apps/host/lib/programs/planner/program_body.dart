@@ -58,7 +58,7 @@ class HostProgramBody extends StatelessWidget {
                 marker: CatchIndexRowTone.warning,
                 title: l10n.hostProgramWaitingTitle(count: waiting),
                 subtitle: l10n.hostProgramWaitingBody,
-                chevron: true,
+                end: const CatchRowEnd.opens(),
                 onTap: onWaiting,
               ),
             ],
@@ -156,6 +156,9 @@ class HostProgramMessagesTile extends StatelessWidget {
             ),
             meta: l10n.hostProgramMessagesMove,
             onTap: onSeeAll,
+            end: onSeeAll != null
+                ? const CatchRowEnd.opens()
+                : const CatchRowEnd.none(),
           ),
         ],
       ),

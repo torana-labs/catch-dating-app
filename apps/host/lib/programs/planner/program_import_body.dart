@@ -111,7 +111,7 @@ class HostProgramImportBody extends StatelessWidget {
               subtitle: table == null
                   ? l10n.hostProgramImportFileHelp
                   : l10n.hostProgramImportRows(count: table.rows.length),
-              action: CatchIndexRowAction(
+              end: CatchRowEnd.action(
                 label: table == null
                     ? l10n.hostProgramImportPick
                     : l10n.hostProgramImportChange,
@@ -174,6 +174,7 @@ class HostProgramImportBody extends StatelessWidget {
                     title: l10n.hostProgramImportRow(row: issue.index + 1),
                     subtitle: issue.reason,
                     onTap: null,
+                    end: const CatchRowEnd.none(),
                   ),
                 // A row its journey's travel party blocks offers Detach
                 // from party under its reason, confirmed in place.
@@ -203,6 +204,7 @@ class HostProgramImportBody extends StatelessWidget {
                                 : () => detach.onAsk(partyJourney),
                           ),
                     onTap: null,
+                    end: const CatchRowEnd.none(),
                   ),
                   if (detach != null &&
                       partyJourney != null &&

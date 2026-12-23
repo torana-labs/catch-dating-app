@@ -119,11 +119,12 @@ class OrganizerMembershipsBody extends StatelessWidget {
               title: program.collectsOnOwnAccount
                   ? l10n.hostMembershipsRazorpayTitle
                   : l10n.hostMembershipsPayoutTitle,
-              value: program.routeAccountReady
-                  ? l10n.hostMembershipsPayoutReady
-                  : l10n.hostMembershipsPayoutNotReady,
+              end: CatchRowEnd.value(
+                program.routeAccountReady
+                    ? l10n.hostMembershipsPayoutReady
+                    : l10n.hostMembershipsPayoutNotReady,
+              ),
               density: CatchIndexRowSize.regular,
-              chevron: !program.routeAccountReady && state.isOwner,
               onTap: !program.routeAccountReady && state.isOwner
                   ? () => onAction(OrganizerMembershipsAction.setUpPayouts)
                   : null,
@@ -131,7 +132,7 @@ class OrganizerMembershipsBody extends StatelessWidget {
             if (program.enabled)
               CatchIndexRow(
                 title: l10n.hostMembershipsMemberCount,
-                value: '${program.memberCount}',
+                end: CatchRowEnd.value('${program.memberCount}'),
                 density: CatchIndexRowSize.regular,
                 onTap: null,
               ),
@@ -153,7 +154,7 @@ class OrganizerMembershipsBody extends StatelessWidget {
                 },
                 icon: paused ? CatchIcons.play : CatchIcons.pause,
                 density: CatchIndexRowSize.regular,
-                chevron: true,
+                end: const CatchRowEnd.opens(),
                 onTap: pending
                     ? null
                     : () => onAction(

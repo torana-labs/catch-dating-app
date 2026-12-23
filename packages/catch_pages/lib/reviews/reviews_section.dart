@@ -178,9 +178,8 @@ class ReviewsPreviewSection extends StatelessWidget {
             for (final review in reviews)
               ReviewCard(
                 review: review,
-                isOwn: review.reviewerUserId == currentUid,
-                onEdit:
-                    review.reviewerUserId == currentUid && onEditReview != null
+                isOwn: _isOwn(review),
+                onEdit: _isOwn(review) && onEditReview != null
                     ? () => onEditReview!(review)
                     : null,
                 onRespond: onRespondToReview == null
@@ -192,6 +191,11 @@ class ReviewsPreviewSection extends StatelessWidget {
       ),
     );
   }
+
+  /// A review left on the website, or read from a public page record, names no
+  /// account, and a signed-out reader has none: neither makes it theirs.
+  bool _isOwn(Review review) =>
+      currentUid != null && review.reviewerUserId == currentUid;
 
   @override
   Widget build(BuildContext context) {
@@ -278,10 +282,8 @@ class ReviewsPreviewSection extends StatelessWidget {
           for (var i = 0; i < previewReviews.length; i++) ...[
             ReviewCard(
               review: previewReviews[i],
-              isOwn: previewReviews[i].reviewerUserId == currentUid,
-              onEdit:
-                  onEditReview != null &&
-                      previewReviews[i].reviewerUserId == currentUid
+              isOwn: _isOwn(previewReviews[i]),
+              onEdit: _isOwn(previewReviews[i]) && onEditReview != null
                   ? () => onEditReview!(previewReviews[i])
                   : null,
               onRespond: onRespondToReview == null

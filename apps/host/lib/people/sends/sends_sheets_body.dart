@@ -79,7 +79,7 @@ class _HostManualSendSheetState extends State<HostManualSendSheet> {
                 title: l10n.hostManualSendTaskOpenWhatsapp,
                 subtitle: _task.phoneE164,
                 icon: CatchIcons.chat,
-                chevron: true,
+                end: const CatchRowEnd.opens(),
                 onTap: _busy ? null : () => unawaited(_openWhatsapp()),
               ),
               CatchIndexRow(
@@ -91,6 +91,7 @@ class _HostManualSendSheetState extends State<HostManualSendSheet> {
                 onTap: _busy
                     ? null
                     : () => unawaited(_mark(HostManualSendTaskAction.skipped)),
+                end: const CatchRowEnd.opens(),
               ),
             ],
           ),
@@ -170,6 +171,7 @@ class HostManualSendReplanSheet extends StatelessWidget {
               title: task.displayName,
               subtitle: hostManualReplanBody(l10n, results[task.taskId]),
               onTap: null,
+              end: const CatchRowEnd.none(),
             ),
         ],
       ),
@@ -308,18 +310,20 @@ class _HostFollowerUpdateSheetState extends State<HostFollowerUpdateSheet> {
                 ? l10n.hostFollowerUpdateWhatsappToggleBody
                 : l10n.hostFollowerUpdateWhatsappUnavailable,
             onTap: null,
-            trailing: CatchToggleInput(
-              key: const ValueKey<String>('host-follower-update-whatsapp'),
-              value: widget.whatsappAvailable && _whatsapp,
-              semanticLabel: l10n.hostFollowerUpdateWhatsappToggle,
-              contractExemption:
-                  'Adds whatsapp to the channels array sent with the post.',
-              onChanged: widget.whatsappAvailable && !_pending
-                  ? (value) => setState(() {
-                      _whatsapp = value;
-                      _requestId = widget.requestIdFactory();
-                    })
-                  : null,
+            end: CatchRowEnd.control(
+              CatchToggleInput(
+                key: const ValueKey<String>('host-follower-update-whatsapp'),
+                value: widget.whatsappAvailable && _whatsapp,
+                semanticLabel: l10n.hostFollowerUpdateWhatsappToggle,
+                contractExemption:
+                    'Adds whatsapp to the channels array sent with the post.',
+                onChanged: widget.whatsappAvailable && !_pending
+                    ? (value) => setState(() {
+                        _whatsapp = value;
+                        _requestId = widget.requestIdFactory();
+                      })
+                    : null,
+              ),
             ),
           ),
           if (_error != null)

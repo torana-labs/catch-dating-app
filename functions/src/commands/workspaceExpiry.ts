@@ -7,6 +7,7 @@ import {organizerRouteReservationId} from
 import {growthFactsCollection} from "../growth/organizerGrowthFacts";
 import {organizerRelationshipId} from "../shared/relationshipDocuments";
 import {pushInstallationsQuery} from "../shared/consumerPushToken";
+import {deleteOldExportFiles} from "./exportFileSweep";
 import {
   TRY_IT_WORKSPACES,
   type StoredTryItWorkspace,
@@ -261,6 +262,16 @@ export const expireTryItWorkspaces = onSchedule({
   schedule: "41 4 * * *", timeZone: "Asia/Kolkata", timeoutSeconds: 300,
   maxInstances: 1,
 }, async () => {
-  const counts = await expireDueTryItWorkspaces();
-  logger.info("Untouched try-it workspaces checked.", counts);
+  // Neither job waits on the other's failure.
+  const [workspaces, files] = await Promise.allSettled(
+    [expireDueTryItWorkspaces(), deleteOldExportFiles()]);
+  if (workspaces.status === "fulfilled") {
+    logger.info("Untouched try-it workspaces checked.", workspaces.value);
+  }
+  if (files.status === "fulfilled") {
+    logger.info("Old export files deleted.", {count: files.value});
+  }
+  for (const job of [workspaces, files]) {
+    if (job.status === "rejected") throw job.reason;
+  }
 });

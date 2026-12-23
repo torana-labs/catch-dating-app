@@ -11,7 +11,9 @@ import 'package:material_ui/material_ui.dart';
 
 enum CatchMetricTileVariant { display, mono }
 
-enum CatchMetricTileMode { plain, surface }
+/// plain: no box. surface: the grey tile. tinted: a faint ink shade, for a
+/// stat that sits on a format colour.
+enum CatchMetricTileMode { plain, surface, tinted }
 
 /// The colour of a [CatchMetricTile.stat] note.
 enum CatchMetricTileTone { secondary, success, warning, danger }
@@ -50,6 +52,8 @@ class CatchMetricTile extends StatelessWidget {
   /// The system Stat: a tile ([CatchMetricTileMode.surface], the default),
   /// or the system's inline layout ([CatchMetricTileMode.plain]): no box and
   /// a section-size value, for strips inside spotlights and sheets.
+  /// [CatchMetricTileMode.tinted] is the tile in the ink of the colour it
+  /// sits on, no taller than its text.
   const CatchMetricTile.stat({
     super.key,
     required String this._label,
@@ -121,7 +125,12 @@ class CatchMetricTile extends StatelessWidget {
     if (_stat) {
       final note = this.note;
       final inline = mode == CatchMetricTileMode.plain;
+      final tinted = mode == CatchMetricTileMode.tinted;
       final stat = Column(
+        // Beside a stat whose label takes two lines, the values still line up.
+        mainAxisAlignment: tinted
+            ? MainAxisAlignment.spaceBetween
+            : MainAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: CatchSpacing.micro6,
@@ -133,15 +142,21 @@ class CatchMetricTile extends StatelessWidget {
             CatchText(
               label,
               variant: CatchTextVariant.labelKicker,
-              tone: CatchTextTone.secondary,
+              tone: tinted ? CatchTextTone.inherit : CatchTextTone.secondary,
             ),
-          CatchText(
-            value!,
-            variant: inline
-                ? CatchTextVariant.displaySection
-                : CatchTextVariant.displayTitle,
-            numeric: true,
-            maxLines: 1,
+          // A tinted stat is often a third of a card: a long number shrinks
+          // to its box instead of losing digits.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: CatchText(
+              value!,
+              variant: inline
+                  ? CatchTextVariant.displaySection
+                  : CatchTextVariant.displayTitle,
+              numeric: true,
+              maxLines: 1,
+            ),
           ),
           if (inline) CatchText(label, variant: CatchTextVariant.labelKicker),
           if (note != null)
@@ -158,6 +173,16 @@ class CatchMetricTile extends StatelessWidget {
         ],
       );
       if (inline) return stat;
+      if (tinted) {
+        return CatchPaintSurface(
+          backgroundColor: CatchTokens.of(
+            context,
+          ).ink.withValues(alpha: CatchOpacity.statOnColourFill),
+          radius: CatchRadius.md,
+          padding: const EdgeInsets.all(CatchSpacing.micro10),
+          child: stat,
+        );
+      }
       return ConstrainedBox(
         constraints: const BoxConstraints(minHeight: statMinHeight),
         child: CatchSurface(child: stat),

@@ -64,6 +64,9 @@ abstract final class CatchOpacity {
   /// pills).
   static const double subtleFill = 0.12;
 
+  /// The ink shade behind a stat that sits on a format colour.
+  static const double statOnColourFill = 0.08;
+
   /// Tone wash behind a tinted Callout (design-system color-mix 7%).
   static const double calloutFill = 0.07;
 

@@ -18,6 +18,8 @@ export interface AgentCommandTool {
   callable: string;
   effect: string;
   scope: string;
+  /** event: the input names one. organizer: the door fills it in. */
+  target: "event" | "organizer";
   summary: string;
   inputSchema: Record<string, unknown>;
 }
@@ -27,6 +29,8 @@ export interface AgentReadTool {
   name: string;
   readId: string;
   scope: string;
+  /** Other scopes the grant must hold too. */
+  alsoNeeds: string[];
   summary: string;
   inputSchema: Record<string, unknown>;
 }
@@ -43,6 +47,48 @@ export const AGENT_SCOPES: readonly AgentScope[] = [
     "title": "See your events",
     "description": "See your upcoming, past, canceled and draft events, with their details and how many people booked, joined the waitlist and checked in.",
     "sensitive": false
+  },
+  {
+    "id": "attendance:read",
+    "title": "See who came",
+    "description": "See each event's guest list by name, with who booked, checked in, didn't come or is on the waitlist. It leaves out phone numbers and emails.",
+    "sensitive": false
+  },
+  {
+    "id": "people:read",
+    "title": "See your people",
+    "description": "See the people in your contacts: their names, tags, notes, the events they came to and the channels they can be reached on. It leaves out phone numbers and emails.",
+    "sensitive": false
+  },
+  {
+    "id": "people.contacts:read",
+    "title": "See phone numbers and emails",
+    "description": "Also see and export your people's phone numbers and emails. This agent will receive them and can keep them.",
+    "sensitive": true
+  },
+  {
+    "id": "forms:read",
+    "title": "See form answers",
+    "description": "See your forms and what people answered, including any personal or sensitive answers you asked for. This agent will receive them and can keep them.",
+    "sensitive": true
+  },
+  {
+    "id": "money:read",
+    "title": "See your sales",
+    "description": "See ticket sales, refunds, fees and what is left, by event and by month. It can't move money. Only the organizer's owner can use this.",
+    "sensitive": true
+  },
+  {
+    "id": "messages:write",
+    "title": "Prepare messages to guests",
+    "description": "Write a message to an event's guests for you to approve. Nothing is sent until you read it and approve it yourself.",
+    "sensitive": true
+  },
+  {
+    "id": "billing:read",
+    "title": "See your plan and bills",
+    "description": "See your plan, free trial and bills, with a link to the page where you pay them. It can't pay for you. Only the organizer's owner can use this.",
+    "sensitive": true
   }
 ];
 
@@ -53,6 +99,7 @@ export const AGENT_COMMAND_TOOLS: readonly AgentCommandTool[] = [
     "callable": "importGuestList",
     "effect": "draft",
     "scope": "drafts:write",
+    "target": "event",
     "summary": "Read one guest-list file (CSV, XLSX or vCard) for an event with the converter for its format, show what would be added or updated, and save exactly the reviewed preview to the event's private guest list. The caller manages the event's organizer and has a phone verified by code. With no event named, the guests go on the caller's try-it workspace's private draft event, made if needed.",
     "inputSchema": {
       "type": "object",
@@ -223,11 +270,171 @@ export const AGENT_COMMAND_TOOLS: readonly AgentCommandTool[] = [
     }
   },
   {
+    "name": "event_draft",
+    "commandId": "event.draft",
+    "callable": "draftEvent",
+    "effect": "draft",
+    "scope": "drafts:write",
+    "target": "organizer",
+    "summary": "Create a private draft event for the organizer, or change a draft by naming its eventId and only the fields that change. Name the venue; a person picks its exact place and publishes the event on the review page this returns.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "The draft to change. Leave it out to create one; a new draft needs name, localDate and localStartTime."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "What guests see as the event's name."
+        },
+        "localDate": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "The day it starts, as YYYY-MM-DD, where the event is."
+        },
+        "localStartTime": {
+          "type": "string",
+          "pattern": "^[0-9]{2}:[0-9]{2}$",
+          "description": "When it starts, as HH:MM on a 24-hour clock, where the event is."
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "An IANA timezone such as Asia/Kolkata. Leave it out to use the organizer's."
+        },
+        "durationMinutes": {
+          "type": "integer",
+          "minimum": 15,
+          "maximum": 240
+        },
+        "activity": {
+          "type": "string",
+          "enum": [
+            "socialRun",
+            "running",
+            "walking",
+            "pickleball",
+            "padel",
+            "tennis",
+            "badminton",
+            "cycling",
+            "spinClass",
+            "yoga",
+            "strengthTraining",
+            "pubQuiz",
+            "barCrawl",
+            "dinner",
+            "singlesMixer",
+            "openActivity"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "What guests read about the event."
+        },
+        "venueName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "The place's name as the organizer says it. A person picks its exact address on the review page."
+        },
+        "capacity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000,
+          "description": "How many guests can come. Send it with priceMinor the first time."
+        },
+        "priceMinor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000,
+          "description": "The price of one place in the smallest unit of the city's currency, such as paise or cents. 0 is free."
+        },
+        "cancellationPolicy": {
+          "type": "string",
+          "enum": [
+            "flexible",
+            "standard",
+            "strict"
+          ],
+          "description": "Refund rules for a paid event. Leave it out for a free one."
+        },
+        "distanceKm": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "For runs, walks and rides."
+        },
+        "pace": {
+          "type": "string",
+          "enum": [
+            "easy",
+            "moderate",
+            "fast",
+            "competitive"
+          ],
+          "description": "For runs, walks and rides."
+        }
+      }
+    }
+  },
+  {
+    "name": "message_event_update",
+    "commandId": "message.event-update",
+    "callable": "prepareEventUpdate",
+    "effect": "messages-guests",
+    "scope": "messages:write",
+    "target": "event",
+    "summary": "Write one update to an event's booked guests, its waitlist or both, sent as an in-app notice with a push where the guest allows it. The preview shows the exact text and how many people get it. A team member approves it before anything is sent.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "audience",
+        "body"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "The event, which must belong to the organizer this agent is connected to."
+        },
+        "audience": {
+          "type": "string",
+          "enum": [
+            "booked",
+            "prospective",
+            "everyone"
+          ],
+          "description": "booked: guests with a place. prospective: the waitlist. everyone: both."
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "The exact text guests will read."
+        }
+      }
+    }
+  },
+  {
     "name": "promotion_create_kit",
     "commandId": "promotion.create-kit",
     "callable": "createPromotionKit",
     "effect": "draft",
     "scope": "drafts:write",
+    "target": "event",
     "summary": "Create one tracked link per channel or promoter for an event the caller manages, to share or print as a QR code. Nothing is sent to anyone.",
     "inputSchema": {
       "type": "object",
@@ -294,6 +501,7 @@ export const AGENT_READ_TOOLS: readonly AgentReadTool[] = [
     "name": "events_list",
     "readId": "events.list",
     "scope": "events:read",
+    "alsoNeeds": [],
     "summary": "List the organizer's events a page at a time: upcoming (soonest first), past or canceled (newest first), or private drafts. Use it to find the eventId other tools need.",
     "inputSchema": {
       "type": "object",
@@ -328,7 +536,8 @@ export const AGENT_READ_TOOLS: readonly AgentReadTool[] = [
     "name": "events_get",
     "readId": "events.get",
     "scope": "events:read",
-    "summary": "Read one of the organizer's events: its time, place, description, price, capacity and guest counts.",
+    "alsoNeeds": [],
+    "summary": "Read one of the organizer's events: its time, place, description, price, capacity and guest counts. A draft also says what publishing still needs and links to the page where a person reviews and publishes it.",
     "inputSchema": {
       "type": "object",
       "additionalProperties": false,
@@ -342,6 +551,279 @@ export const AGENT_READ_TOOLS: readonly AgentReadTool[] = [
           "maxLength": 180
         }
       }
+    }
+  },
+  {
+    "name": "attendance_get",
+    "readId": "attendance.get",
+    "scope": "attendance:read",
+    "alsoNeeds": [],
+    "summary": "Read who booked, checked in, didn't come or is waitlisted for one event: the totals and a page of guests by name. A no-show is counted only once a host recorded it; guests nobody has marked are listed as unresolved.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "The event, from events_list."
+        },
+        "status": {
+          "enum": [
+            "all",
+            "checked_in",
+            "no_show",
+            "unresolved",
+            "waitlisted"
+          ],
+          "description": "Which guests to list. Default all. The totals always cover everyone."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "How many to return. Default 50."
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "nextCursor from the previous page, with the same other inputs."
+        }
+      }
+    }
+  },
+  {
+    "name": "people_search",
+    "readId": "people.search",
+    "scope": "people:read",
+    "alsoNeeds": [],
+    "summary": "Find people in the organizer's contacts by the start of their name or a tag, a page at a time. Phone numbers and emails are null unless the organizer also granted them.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "The start of a name. It does not match phone numbers or emails."
+        },
+        "tagId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "Only people with this tag, from an earlier answer's tags."
+        },
+        "sort": {
+          "enum": [
+            "last_seen",
+            "most_attended",
+            "name"
+          ],
+          "description": "Default last_seen."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "How many to return. Default 25."
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "nextCursor from the previous page, with the same other inputs."
+        }
+      }
+    }
+  },
+  {
+    "name": "people_get",
+    "readId": "people.get",
+    "scope": "people:read",
+    "alsoNeeds": [],
+    "summary": "Read one person from the organizer's contacts: tags, notes and the events they booked and came to. Phone number and email are null unless the organizer also granted them.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "personId"
+      ],
+      "properties": {
+        "personId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "The person, from people_search."
+        }
+      }
+    }
+  },
+  {
+    "name": "people_export",
+    "readId": "people.export",
+    "scope": "people.contacts:read",
+    "alsoNeeds": [
+      "people:read"
+    ],
+    "summary": "Make a CSV file of the organizer's contacts, with phone numbers and emails, and return a link that works for 10 minutes. Use it instead of paging through everyone.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Only people whose name starts with this."
+        },
+        "tagId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "Only people with this tag."
+        }
+      }
+    }
+  },
+  {
+    "name": "forms_list",
+    "readId": "forms.list",
+    "scope": "forms:read",
+    "alsoNeeds": [],
+    "summary": "List the organizer's forms, newest change first, with how many people answered. Use it to find the formId other tools need.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "description": "How many to return. Default 25."
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "nextCursor from the previous page, with the same other inputs."
+        }
+      }
+    }
+  },
+  {
+    "name": "forms_responses",
+    "readId": "forms.responses",
+    "scope": "forms:read",
+    "alsoNeeds": [],
+    "summary": "Read what people answered on one form, newest first, a page at a time. Withdrawn answers are left out. Phone numbers and emails are null unless the organizer also granted them.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formId"
+      ],
+      "properties": {
+        "formId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "The form, from forms_list."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "description": "How many to return. Default 25."
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "nextCursor from the previous page, with the same other inputs."
+        }
+      }
+    }
+  },
+  {
+    "name": "forms_export",
+    "readId": "forms.export",
+    "scope": "forms:read",
+    "alsoNeeds": [
+      "people.contacts:read"
+    ],
+    "summary": "Make a CSV or Excel file of one form's answers, with names, phone numbers and emails. The file takes a moment: call again with the same input until it returns a download link.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formId"
+      ],
+      "properties": {
+        "formId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "The form, from forms_list."
+        },
+        "format": {
+          "enum": [
+            "csv",
+            "xlsx"
+          ],
+          "description": "Default csv."
+        }
+      }
+    }
+  },
+  {
+    "name": "money_summary",
+    "readId": "money.summary",
+    "scope": "money:read",
+    "alsoNeeds": [],
+    "summary": "Read ticket sales, refunds, fees and what is left, for one event or for a range of months, one total per currency. It is not a record of bank payouts. It works only for the organizer's owner.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "Only this event's sales."
+        },
+        "fromMonth": {
+          "type": "string",
+          "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+          "description": "First month, such as 2026-01, in India time."
+        },
+        "toMonth": {
+          "type": "string",
+          "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$",
+          "description": "Last month. The range holds at most 12 months."
+        }
+      }
+    }
+  },
+  {
+    "name": "billing_get",
+    "readId": "billing.get",
+    "scope": "billing:read",
+    "alsoNeeds": [],
+    "summary": "Read the organizer's plan, free trial and newest bills, with a link to the page where its owner pays them or changes the plan. It works only for the organizer's owner.",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {}
     }
   }
 ];

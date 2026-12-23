@@ -136,6 +136,41 @@
         "dartType": "double",
         "tsType": "number",
         "notes": "Expanding-mode visual request. Collapsed allocation is clamped to the platform target; heightFor(context) also accounts for the scaled text line box."
+      },
+      {
+        "name": "onFilter",
+        "type": "callback",
+        "required": false,
+        "dartType": "VoidCallback?",
+        "tsType": "() => void",
+        "notes": "Field mode only. Draws the grey filter button at the end of the field and opens the caller's choices; null draws none. No web surface uses it yet."
+      },
+      {
+        "name": "filterLabel",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "The filter button's caller-localized word; required with onFilter."
+      },
+      {
+        "name": "filterCount",
+        "type": "number",
+        "required": false,
+        "default": 0,
+        "dartType": "int",
+        "tsType": "number",
+        "notes": "How many filters are on; zero draws no count."
+      },
+      {
+        "name": "filterSemanticLabel",
+        "type": "string",
+        "required": false,
+        "default": null,
+        "dartType": "String?",
+        "tsType": "string",
+        "notes": "What a screen reader says for the filter button, count included."
       }
     ],
     "states": [
@@ -145,7 +180,9 @@
       "disabled",
       "clearable",
       "expanding-collapsed",
-      "expanding-expanded"
+      "expanding-expanded",
+      "filter",
+      "filter-applied"
     ],
     "slots": [],
     "tokens": [
@@ -157,7 +194,9 @@
       "theme.light.color.primary",
       "theme.light.color.primaryInk",
       "theme.light.color.line2",
-      "theme.light.color.surface"
+      "theme.light.color.surface",
+      "radius.xs",
+      "theme.light.color.tile"
     ],
     "dartRoles": [
       "CatchControlSurface",
@@ -168,7 +207,9 @@
       "CatchLayout.searchFieldClearSize",
       "CatchSearchField.heightFor",
       "CatchIconAction.targetExtentFor",
-      "CatchPlatformTokens.minimumInteractiveExtent"
+      "CatchPlatformTokens.minimumInteractiveExtent",
+      "CatchCountBadge",
+      "CatchStartupTokens.authCountryCodeChipHeight"
     ],
     "goldens": [],
     "accessibility": {
@@ -183,14 +224,16 @@
         "light",
         "dark"
       ]
-    }
+    },
+    "members": []
   },
   "handoff": {
     "allowedChildren": [],
     "notes": [
       "Do not register a separate ExpandingSearch contract; expanding and expanded modes live here.",
       "Flutter callers supply CatchSearchFieldCopy; clear tooltips use the resolved placeholder and close labels belong only to transient search actions.",
-      "Named constructors determine mode. Fixed browse fields clear only non-empty input; .expanding owns opening and empty-query closing. Clear/close targets use CatchIconAction, header height shares the scaled line box, and reduced motion skips the morph animation."
+      "Named constructors determine mode. Fixed browse fields clear only non-empty input; .expanding owns opening and empty-query closing. Clear/close targets use CatchIconAction, header height shares the scaled line box, and reduced motion skips the morph animation.",
+      "A list's filters open from the button inside its search field, not from a row of chips under it. The button matches the dial code in a phone field."
     ]
   },
   "governance": {

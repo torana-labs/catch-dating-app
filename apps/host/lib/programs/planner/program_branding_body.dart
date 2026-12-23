@@ -171,13 +171,15 @@ class HostProgramBrandingBody extends StatelessWidget {
               title: l10n.hostProgramBrandingShowCredit,
               onTap: null,
               density: CatchIndexRowSize.roomy,
-              trailing: CatchToggleInput(
-                key: const ValueKey<String>('host-programme-branding-show'),
-                value: showCredit,
-                semanticLabel: l10n.hostProgramBrandingShowCredit,
-                contractExemption:
-                    'Controls presence of the optional branding.creditLine string; it is not a persisted boolean.',
-                onChanged: onShowCredit,
+              end: CatchRowEnd.control(
+                CatchToggleInput(
+                  key: const ValueKey<String>('host-programme-branding-show'),
+                  value: showCredit,
+                  semanticLabel: l10n.hostProgramBrandingShowCredit,
+                  contractExemption:
+                      'Controls presence of the optional branding.creditLine string; it is not a persisted boolean.',
+                  onChanged: onShowCredit,
+                ),
               ),
             ),
           ],

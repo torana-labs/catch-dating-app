@@ -1,19 +1,16 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_bookings/data/event_participation_repository.dart';
-import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_events/data/event_callable_responses.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_host_app/events/attendance_sheet_view_model.dart';
 import 'package:catch_host_app/events/host_event_manage_controller.dart';
+import 'package:catch_insights/data/event_report_repository.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_share.dart';
-import 'package:catch_profiles/data/public_profile_repository.dart';
-import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:flutter/services.dart';
@@ -23,28 +20,21 @@ import 'package:share_plus/share_plus.dart';
 
 void main() {
   late FakeEventRepository eventRepository;
-  late FakeEventParticipationRepository participationRepository;
-  late FakePublicProfileRepository publicProfileRepository;
+  late _FakeEventReports reports;
   late List<String> copiedText;
   late ShareParams? sharedParams;
   late ProviderContainer container;
 
   setUp(() {
     eventRepository = FakeEventRepository();
-    participationRepository = FakeEventParticipationRepository();
-    publicProfileRepository = FakePublicProfileRepository();
+    reports = _FakeEventReports();
     copiedText = <String>[];
     sharedParams = null;
     container = ProviderContainer(
       overrides: [
         uidProvider.overrideWithValue(const AsyncData<String?>('host-1')),
         eventRepositoryProvider.overrideWith((ref) => eventRepository),
-        eventParticipationRepositoryProvider.overrideWithValue(
-          participationRepository,
-        ),
-        publicProfileRepositoryProvider.overrideWithValue(
-          publicProfileRepository,
-        ),
+        eventReportRepositoryProvider.overrideWithValue(reports),
         clipboardSetterProvider.overrideWithValue((ClipboardData data) async {
           copiedText.add(data.text ?? '');
         }),
@@ -186,67 +176,65 @@ void main() {
     );
   });
 
-  test('shareRevenueReport builds and shares a revenue CSV', () async {
-    final event = HostOperationsFixtures.fullEvent;
-    final participation = HostOperationsFixtures.participation(
-      uid: 'runner-1',
-      event: event,
-      status: EventParticipationStatus.attended,
-      gender: Gender.woman,
-      createdOffset: const Duration(days: 2),
-    );
-    participationRepository.eventParticipations[event.id] = [participation];
-    final controller = container.read(hostEventManageActionsProvider);
+  for (final (report, prefix) in [
+    (EventReport.guests, 'Ops report: '),
+    (EventReport.sales, 'Revenue report: '),
+  ]) {
+    test('the ${report.name} download shares the server file as it is, also '
+        'after its provider is gone', () async {
+      final event = HostOperationsFixtures.fullEvent;
+      final actions = container.read(hostEventManageActionsProvider);
 
-    await controller.shareRevenueReport(
-      viewModel: AttendanceSheetViewModel(
-        event: event,
-        attendeeIds: const ['runner-1'],
-        attendedIds: const {'runner-1'},
-        waitlistedIds: const [],
-        profileIds: const ['runner-1'],
-        participationsByUid: {'runner-1': participation},
-      ),
-      profiles: const {'runner-1': ('Asha', null)},
-    );
+      final pending = switch (report) {
+        EventReport.guests => actions.shareOpsReport(event: event),
+        EventReport.sales => actions.shareRevenueReport(event: event),
+      };
+      // The unlistened provider is disposed while the request waits.
+      await container.pump();
+      expect(sharedParams, isNull);
+      reports.answer.complete((
+        fileName: 'harbor-lane-run-2026-12-20-${report.name}.csv',
+        csv: 'Guest\r\nAsha Example\r\n',
+      ));
+      await pending;
 
-    expect(participationRepository.lastFetchedEventId, event.id);
-    expect(publicProfileRepository.lastRequestedUids, ['runner-1']);
-    expect(sharedParams?.subject, 'Revenue report: ${event.title}');
-    expect(sharedParams?.title, contains('-revenue.csv'));
-    expect(sharedParams?.fileNameOverrides?.single, contains('-revenue.csv'));
+      expect(reports.asked, [(event.organizerId, event.id, report)]);
+      expect(sharedParams?.subject, '$prefix${event.title}');
+      expect(
+        sharedParams?.fileNameOverrides?.single,
+        'harbor-lane-run-2026-12-20-${report.name}.csv',
+      );
+      expect(
+        utf8.decode(await sharedParams!.files!.single.readAsBytes()),
+        'Guest\r\nAsha Example\r\n',
+      );
+    });
+  }
+
+  test('a report the server refuses is not shared', () async {
+    final pending = container
+        .read(hostEventManageActionsProvider)
+        .shareRevenueReport(event: HostOperationsFixtures.fullEvent);
+    reports.answer.completeError(StateError('refused'));
+
+    await expectLater(pending, throwsStateError);
+    expect(sharedParams, isNull);
   });
+}
 
-  test('shareOpsReport builds and shares an ops CSV', () async {
-    final event = HostOperationsFixtures.fullEvent;
-    final participation = HostOperationsFixtures.participation(
-      uid: 'runner-2',
-      event: event,
-      status: EventParticipationStatus.signedUp,
-      gender: Gender.man,
-      createdOffset: const Duration(days: 1),
-    );
-    participationRepository.eventParticipations[event.id] = [participation];
-    final controller = container.read(hostEventManageActionsProvider);
+final class _FakeEventReports extends Fake implements EventReportRepository {
+  final answer = Completer<EventReportFile>();
+  final asked = <(String, String, EventReport)>[];
 
-    await controller.shareOpsReport(
-      viewModel: AttendanceSheetViewModel(
-        event: event,
-        attendeeIds: const ['runner-2'],
-        attendedIds: const <String>{},
-        waitlistedIds: const [],
-        profileIds: const ['runner-2'],
-        participationsByUid: {'runner-2': participation},
-      ),
-      profiles: const {'runner-2': ('Kabir', null)},
-    );
-
-    expect(participationRepository.lastFetchedEventId, event.id);
-    expect(publicProfileRepository.lastRequestedUids, ['runner-2']);
-    expect(sharedParams?.subject, 'Ops report: ${event.title}');
-    expect(sharedParams?.title, contains('-ops.csv'));
-    expect(sharedParams?.fileNameOverrides?.single, contains('-ops.csv'));
-  });
+  @override
+  Future<EventReportFile> export({
+    required String organizerId,
+    required String eventId,
+    required EventReport report,
+  }) {
+    asked.add((organizerId, eventId, report));
+    return answer.future;
+  }
 }
 
 final class _SlowInviteLinkRepository extends FakeEventRepository {

@@ -1321,6 +1321,10 @@
           "loading",
           "agents",
           "several-organizers",
+          "approval",
+          "approval-changed",
+          "approval-sent",
+          "activity",
           "confirm",
           "disconnected",
           "empty",
@@ -1333,10 +1337,67 @@
             "loading",
             "agents",
             "several-organizers",
+            "approval",
+            "approval-changed",
+            "approval-sent",
+            "activity",
             "confirm",
             "disconnected",
             "empty",
             "no-organizers",
+            "failed"
+          ],
+          "manual": []
+        }
+      }
+    },
+    {
+      "id": "event_review",
+      "kind": "static",
+      "path": "/host/events/review/",
+      "pageKey": "event_review",
+      "source": "website/src/features/eventReview/EventReviewPage.tsx",
+      "metaKey": "event_review",
+      "staticOutput": "postbuild",
+      "indexing": "noindex-follow",
+      "sitemap": "excluded",
+      "notes": "The page an AI agent links to with ?eventId=<draft> (no board; drawn from the system): a person on the team checks the private draft, picks its exact place (Google Places, with its attribution), makes the organizer's page public if it isn't, publishes, and can open website booking. Reads hostEventSetupViews live; saves through updatePrivateEventDetails, updateOrganizer, setEventPublication and configureEventRegistration. Signed out it offers the phone-code sign-in sheet. Private: noindex, out of the sitemap, no analytics.",
+      "review": {
+        "priority": "p1",
+        "status": "ready",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "signed-out",
+          "loading",
+          "needs-place",
+          "place-results",
+          "private-organizer",
+          "still-needed",
+          "ready",
+          "past",
+          "published",
+          "booking-open",
+          "canceled",
+          "not-found",
+          "failed"
+        ],
+        "stateCoverage": {
+          "storybook": [
+            "signed-out",
+            "loading",
+            "needs-place",
+            "place-results",
+            "private-organizer",
+            "still-needed",
+            "ready",
+            "past",
+            "published",
+            "booking-open",
+            "canceled",
+            "not-found",
             "failed"
           ],
           "manual": []

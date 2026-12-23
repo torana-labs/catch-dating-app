@@ -1,44 +1,78 @@
-import 'package:catch_events/domain/event.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
+import 'package:catch_platform/app_config.dart';
+import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final _start = DateTime(2026, 5, 9, 19);
 final _end = DateTime(2026, 5, 9, 22);
+final _organizer = buildOrganizer();
+final _page = buildOrganizerPage(
+  _organizer,
+  events: [buildEvent(startTime: _start, endTime: _end)],
+);
 
-List<String> _comingUpAt(DateTime now, {EventLifecycleStatus? status}) {
-  final event = buildEvent(startTime: _start, endTime: _end);
-  return buildOrganizerDetailViewModel(
-    organizerAsync: AsyncData(buildOrganizer()),
-    eventsAsync: AsyncData([
-      status == null ? event : event.copyWith(status: status),
-    ]),
-    reviewsAsync: const AsyncData([]),
-    userProfileAsync: const AsyncData(null),
-    uidAsync: const AsyncData(null),
-    membershipAsync: const AsyncData(null),
-    now: now,
-  ).value!.upcomingEvents.map((event) => event.id).toList();
-}
+AsyncValue<OrganizerDetailViewModel?> _build({
+  AsyncValue<OrganizerPage?>? page,
+  AsyncValue<Organizer?>? organizer,
+  String? uid,
+  AppRole appRole = AppRole.consumer,
+  DateTime? now,
+}) => buildOrganizerDetailViewModel(
+  pageAsync: page ?? AsyncData(_page),
+  organizerAsync: organizer ?? AsyncData(_organizer),
+  userProfileAsync: const AsyncData(null),
+  uidAsync: AsyncData(uid),
+  membershipAsync: const AsyncData(null),
+  appRole: appRole,
+  now: now ?? _start,
+);
 
 void main() {
   test('an event stays under Coming up until it ends, as on the website', () {
-    expect(_comingUpAt(DateTime(2026, 5, 9, 18)), ['event-1']);
-    expect(_comingUpAt(_start), ['event-1']);
-    expect(_comingUpAt(DateTime(2026, 5, 9, 21, 59)), ['event-1']);
-    expect(_comingUpAt(_end), ['event-1']);
-    expect(_comingUpAt(DateTime(2026, 5, 9, 22, 1)), isEmpty);
+    List<String> at(DateTime now) => [
+      for (final event in _build(now: now).value!.upcomingEvents) event.eventId,
+    ];
+    expect(at(DateTime(2026, 5, 9, 18)), ['event-1']);
+    expect(at(_start), ['event-1']);
+    expect(at(_end), ['event-1']);
+    expect(at(DateTime(2026, 5, 9, 22, 1)), isEmpty);
   });
 
-  test('a cancelled event is never coming up', () {
+  test('a guest without a page record finds no page', () {
     expect(
-      _comingUpAt(
-        DateTime(2026, 5, 9, 18),
-        status: EventLifecycleStatus.cancelled,
+      _build(page: const AsyncData(null)),
+      isA<AsyncData<OrganizerDetailViewModel?>>().having(
+        (state) => state.value,
+        'value',
+        isNull,
       ),
-      isEmpty,
+    );
+  });
+
+  test('the page still opens when who runs it cannot be read', () {
+    final model = _build(
+      organizer: AsyncError(StateError('denied'), StackTrace.empty),
+    ).value!;
+    expect(model.page, _page);
+    expect(model.organizer, isNull);
+    expect(model.isHost, isFalse);
+  });
+
+  test('the Host app previews only a page its reader runs', () {
+    expect(_build(appRole: AppRole.host, uid: 'host-1').value?.isHost, isTrue);
+    final stranger = _build(appRole: AppRole.host, uid: 'someone');
+    expect(stranger.hasValue && stranger.value == null, isTrue);
+    expect(
+      _build(
+        appRole: AppRole.host,
+        uid: 'host-1',
+        organizer: AsyncError(StateError('offline'), StackTrace.empty),
+      ).hasError,
+      isTrue,
     );
   });
 

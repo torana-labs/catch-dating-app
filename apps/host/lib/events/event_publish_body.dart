@@ -166,25 +166,33 @@ class HostEventPublishBody extends StatelessWidget {
                 title: context.l10n.hostEventSettingsShowGuestList,
                 subtitle: context.l10n.hostEventSettingsShowGuestListBody,
                 onTap: null,
-                trailing: CatchToggleInput(
-                  key: const ValueKey<String>('host-event-publish-guest-list'),
-                  value: state.showGuestList,
-                  semanticLabel: context.l10n.hostEventSettingsShowGuestList,
-                  contractExemption:
-                      'An event setting committed by the publication command.',
-                  onChanged: canChoose ? onShowGuestList : null,
+                end: CatchRowEnd.control(
+                  CatchToggleInput(
+                    key: const ValueKey<String>(
+                      'host-event-publish-guest-list',
+                    ),
+                    value: state.showGuestList,
+                    semanticLabel: context.l10n.hostEventSettingsShowGuestList,
+                    contractExemption:
+                        'An event setting committed by the publication command.',
+                    onChanged: canChoose ? onShowGuestList : null,
+                  ),
                 ),
               ),
               CatchIndexRow(
                 title: context.l10n.hostEventSettingsHidePrice,
                 onTap: null,
-                trailing: CatchToggleInput(
-                  key: const ValueKey<String>('host-event-publish-hide-price'),
-                  value: state.priceHiddenUntilBookingOpens,
-                  semanticLabel: context.l10n.hostEventSettingsHidePrice,
-                  contractExemption:
-                      'An event setting committed by the publication command.',
-                  onChanged: canChoose ? onHidePrice : null,
+                end: CatchRowEnd.control(
+                  CatchToggleInput(
+                    key: const ValueKey<String>(
+                      'host-event-publish-hide-price',
+                    ),
+                    value: state.priceHiddenUntilBookingOpens,
+                    semanticLabel: context.l10n.hostEventSettingsHidePrice,
+                    contractExemption:
+                        'An event setting committed by the publication command.',
+                    onChanged: canChoose ? onHidePrice : null,
+                  ),
                 ),
               ),
             ],

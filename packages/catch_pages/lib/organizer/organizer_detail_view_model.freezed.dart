@@ -15,7 +15,10 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$OrganizerDetailViewModel {
 
- Organizer get organizer; bool get isHost; bool get isMember; List<Event> get upcomingEvents; List<Review> get reviews; UserProfile? get userProfile; String? get uid; bool get isAuthenticated;
+/// What every reader sees: the record the website draws from.
+ OrganizerPage get page;/// Who runs it and how to reach them, which the record leaves out; null
+/// when it could not be read.
+ Organizer? get organizer; bool get isHost; bool get isMember; List<PageEvent> get upcomingEvents; UserProfile? get userProfile; String? get uid; bool get isAuthenticated;
 /// Create a copy of OrganizerDetailViewModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +30,20 @@ $OrganizerDetailViewModelCopyWith<OrganizerDetailViewModel> get copyWith => _$Or
 @override
 bool operator ==(Object other) {
   final _this = this as OrganizerDetailViewModel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrganizerDetailViewModel&&(identical(other.organizer, _this.organizer) || other.organizer == _this.organizer)&&(identical(other.isHost, _this.isHost) || other.isHost == _this.isHost)&&(identical(other.isMember, _this.isMember) || other.isMember == _this.isMember)&&const DeepCollectionEquality().equals(other.upcomingEvents, _this.upcomingEvents)&&const DeepCollectionEquality().equals(other.reviews, _this.reviews)&&(identical(other.userProfile, _this.userProfile) || other.userProfile == _this.userProfile)&&(identical(other.uid, _this.uid) || other.uid == _this.uid)&&(identical(other.isAuthenticated, _this.isAuthenticated) || other.isAuthenticated == _this.isAuthenticated));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrganizerDetailViewModel&&(identical(other.page, _this.page) || other.page == _this.page)&&(identical(other.organizer, _this.organizer) || other.organizer == _this.organizer)&&(identical(other.isHost, _this.isHost) || other.isHost == _this.isHost)&&(identical(other.isMember, _this.isMember) || other.isMember == _this.isMember)&&const DeepCollectionEquality().equals(other.upcomingEvents, _this.upcomingEvents)&&(identical(other.userProfile, _this.userProfile) || other.userProfile == _this.userProfile)&&(identical(other.uid, _this.uid) || other.uid == _this.uid)&&(identical(other.isAuthenticated, _this.isAuthenticated) || other.isAuthenticated == _this.isAuthenticated));
 }
 
 
 @override
 int get hashCode {
   final _this = this as OrganizerDetailViewModel;
-  return Object.hash(runtimeType,_this.organizer,_this.isHost,_this.isMember,const DeepCollectionEquality().hash(_this.upcomingEvents),const DeepCollectionEquality().hash(_this.reviews),_this.userProfile,_this.uid,_this.isAuthenticated);
+  return Object.hash(runtimeType,_this.page,_this.organizer,_this.isHost,_this.isMember,const DeepCollectionEquality().hash(_this.upcomingEvents),_this.userProfile,_this.uid,_this.isAuthenticated);
 }
 
 @override
 String toString() {
   final _this = this as OrganizerDetailViewModel;
-  return 'OrganizerDetailViewModel(organizer: ${_this.organizer}, isHost: ${_this.isHost}, isMember: ${_this.isMember}, upcomingEvents: ${_this.upcomingEvents}, reviews: ${_this.reviews}, userProfile: ${_this.userProfile}, uid: ${_this.uid}, isAuthenticated: ${_this.isAuthenticated})';
+  return 'OrganizerDetailViewModel(page: ${_this.page}, organizer: ${_this.organizer}, isHost: ${_this.isHost}, isMember: ${_this.isMember}, upcomingEvents: ${_this.upcomingEvents}, userProfile: ${_this.userProfile}, uid: ${_this.uid}, isAuthenticated: ${_this.isAuthenticated})';
 }
 
 
@@ -51,11 +54,11 @@ abstract mixin class $OrganizerDetailViewModelCopyWith<$Res>  {
   factory $OrganizerDetailViewModelCopyWith(OrganizerDetailViewModel value, $Res Function(OrganizerDetailViewModel) _then) = _$OrganizerDetailViewModelCopyWithImpl;
 @useResult
 $Res call({
- Organizer organizer, bool isHost, bool isMember, List<Event> upcomingEvents, List<Review> reviews, UserProfile? userProfile, String? uid, bool isAuthenticated
+ OrganizerPage page, Organizer? organizer, bool isHost, bool isMember, List<PageEvent> upcomingEvents, UserProfile? userProfile, String? uid, bool isAuthenticated
 });
 
 
-$OrganizerCopyWith<$Res> get organizer;$UserProfileCopyWith<$Res>? get userProfile;
+$OrganizerCopyWith<$Res>? get organizer;$UserProfileCopyWith<$Res>? get userProfile;
 
 }
 /// @nodoc
@@ -68,14 +71,14 @@ class _$OrganizerDetailViewModelCopyWithImpl<$Res>
 
 /// Create a copy of OrganizerDetailViewModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? organizer = null,Object? isHost = null,Object? isMember = null,Object? upcomingEvents = null,Object? reviews = null,Object? userProfile = freezed,Object? uid = freezed,Object? isAuthenticated = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? page = null,Object? organizer = freezed,Object? isHost = null,Object? isMember = null,Object? upcomingEvents = null,Object? userProfile = freezed,Object? uid = freezed,Object? isAuthenticated = null,}) {
   return _then(OrganizerDetailViewModel(
-organizer: null == organizer ? _self.organizer : organizer // ignore: cast_nullable_to_non_nullable
-as Organizer,isHost: null == isHost ? _self.isHost : isHost // ignore: cast_nullable_to_non_nullable
+page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as OrganizerPage,organizer: freezed == organizer ? _self.organizer : organizer // ignore: cast_nullable_to_non_nullable
+as Organizer?,isHost: null == isHost ? _self.isHost : isHost // ignore: cast_nullable_to_non_nullable
 as bool,isMember: null == isMember ? _self.isMember : isMember // ignore: cast_nullable_to_non_nullable
 as bool,upcomingEvents: null == upcomingEvents ? _self.upcomingEvents : upcomingEvents // ignore: cast_nullable_to_non_nullable
-as List<Event>,reviews: null == reviews ? _self.reviews : reviews // ignore: cast_nullable_to_non_nullable
-as List<Review>,userProfile: freezed == userProfile ? _self.userProfile : userProfile // ignore: cast_nullable_to_non_nullable
+as List<PageEvent>,userProfile: freezed == userProfile ? _self.userProfile : userProfile // ignore: cast_nullable_to_non_nullable
 as UserProfile?,uid: freezed == uid ? _self.uid : uid // ignore: cast_nullable_to_non_nullable
 as String?,isAuthenticated: null == isAuthenticated ? _self.isAuthenticated : isAuthenticated // ignore: cast_nullable_to_non_nullable
 as bool,
@@ -85,9 +88,12 @@ as bool,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$OrganizerCopyWith<$Res> get organizer {
-  
-  return $OrganizerCopyWith<$Res>(_self.organizer, (value) {
+$OrganizerCopyWith<$Res>? get organizer {
+    if (_self.organizer == null) {
+    return null;
+  }
+
+  return $OrganizerCopyWith<$Res>(_self.organizer!, (value) {
     return _then(_self.copyWith(organizer: value));
   });
 }/// Create a copy of OrganizerDetailViewModel
@@ -184,10 +190,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Organizer organizer,  bool isHost,  bool isMember,  List<Event> upcomingEvents,  List<Review> reviews,  UserProfile? userProfile,  String? uid,  bool isAuthenticated)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( OrganizerPage page,  Organizer? organizer,  bool isHost,  bool isMember,  List<PageEvent> upcomingEvents,  UserProfile? userProfile,  String? uid,  bool isAuthenticated)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OrganizerDetailViewModel() when $default != null:
-return $default(_that.organizer,_that.isHost,_that.isMember,_that.upcomingEvents,_that.reviews,_that.userProfile,_that.uid,_that.isAuthenticated);case _:
+return $default(_that.page,_that.organizer,_that.isHost,_that.isMember,_that.upcomingEvents,_that.userProfile,_that.uid,_that.isAuthenticated);case _:
   return orElse();
 
 }
@@ -205,10 +211,10 @@ return $default(_that.organizer,_that.isHost,_that.isMember,_that.upcomingEvents
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Organizer organizer,  bool isHost,  bool isMember,  List<Event> upcomingEvents,  List<Review> reviews,  UserProfile? userProfile,  String? uid,  bool isAuthenticated)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( OrganizerPage page,  Organizer? organizer,  bool isHost,  bool isMember,  List<PageEvent> upcomingEvents,  UserProfile? userProfile,  String? uid,  bool isAuthenticated)  $default,) {final _that = this;
 switch (_that) {
 case _OrganizerDetailViewModel():
-return $default(_that.organizer,_that.isHost,_that.isMember,_that.upcomingEvents,_that.reviews,_that.userProfile,_that.uid,_that.isAuthenticated);case _:
+return $default(_that.page,_that.organizer,_that.isHost,_that.isMember,_that.upcomingEvents,_that.userProfile,_that.uid,_that.isAuthenticated);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -225,10 +231,10 @@ return $default(_that.organizer,_that.isHost,_that.isMember,_that.upcomingEvents
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Organizer organizer,  bool isHost,  bool isMember,  List<Event> upcomingEvents,  List<Review> reviews,  UserProfile? userProfile,  String? uid,  bool isAuthenticated)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( OrganizerPage page,  Organizer? organizer,  bool isHost,  bool isMember,  List<PageEvent> upcomingEvents,  UserProfile? userProfile,  String? uid,  bool isAuthenticated)?  $default,) {final _that = this;
 switch (_that) {
 case _OrganizerDetailViewModel() when $default != null:
-return $default(_that.organizer,_that.isHost,_that.isMember,_that.upcomingEvents,_that.reviews,_that.userProfile,_that.uid,_that.isAuthenticated);case _:
+return $default(_that.page,_that.organizer,_that.isHost,_that.isMember,_that.upcomingEvents,_that.userProfile,_that.uid,_that.isAuthenticated);case _:
   return null;
 
 }
@@ -240,24 +246,21 @@ return $default(_that.organizer,_that.isHost,_that.isMember,_that.upcomingEvents
 
 
 class _OrganizerDetailViewModel implements OrganizerDetailViewModel {
-  const _OrganizerDetailViewModel({required this.organizer, required this.isHost, required this.isMember, required  List<Event> upcomingEvents, required  List<Review> reviews, required this.userProfile, required this.uid, required this.isAuthenticated}): _upcomingEvents = upcomingEvents,_reviews = reviews;
+  const _OrganizerDetailViewModel({required this.page, required this.organizer, required this.isHost, required this.isMember, required  List<PageEvent> upcomingEvents, required this.userProfile, required this.uid, required this.isAuthenticated}): _upcomingEvents = upcomingEvents;
   
 
-@override final  Organizer organizer;
+/// What every reader sees: the record the website draws from.
+@override final  OrganizerPage page;
+/// Who runs it and how to reach them, which the record leaves out; null
+/// when it could not be read.
+@override final  Organizer? organizer;
 @override final  bool isHost;
 @override final  bool isMember;
- final  List<Event> _upcomingEvents;
-@override List<Event> get upcomingEvents {
+ final  List<PageEvent> _upcomingEvents;
+@override List<PageEvent> get upcomingEvents {
   if (_upcomingEvents is EqualUnmodifiableListView) return _upcomingEvents;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_upcomingEvents);
-}
-
- final  List<Review> _reviews;
-@override List<Review> get reviews {
-  if (_reviews is EqualUnmodifiableListView) return _reviews;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_reviews);
 }
 
 @override final  UserProfile? userProfile;
@@ -274,18 +277,18 @@ _$OrganizerDetailViewModelCopyWith<_OrganizerDetailViewModel> get copyWith => __
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrganizerDetailViewModel&&(identical(other.organizer, organizer) || other.organizer == organizer)&&(identical(other.isHost, isHost) || other.isHost == isHost)&&(identical(other.isMember, isMember) || other.isMember == isMember)&&const DeepCollectionEquality().equals(other.upcomingEvents, _upcomingEvents)&&const DeepCollectionEquality().equals(other.reviews, _reviews)&&(identical(other.userProfile, userProfile) || other.userProfile == userProfile)&&(identical(other.uid, uid) || other.uid == uid)&&(identical(other.isAuthenticated, isAuthenticated) || other.isAuthenticated == isAuthenticated));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrganizerDetailViewModel&&(identical(other.page, page) || other.page == page)&&(identical(other.organizer, organizer) || other.organizer == organizer)&&(identical(other.isHost, isHost) || other.isHost == isHost)&&(identical(other.isMember, isMember) || other.isMember == isMember)&&const DeepCollectionEquality().equals(other.upcomingEvents, _upcomingEvents)&&(identical(other.userProfile, userProfile) || other.userProfile == userProfile)&&(identical(other.uid, uid) || other.uid == uid)&&(identical(other.isAuthenticated, isAuthenticated) || other.isAuthenticated == isAuthenticated));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,organizer,isHost,isMember,const DeepCollectionEquality().hash(_upcomingEvents),const DeepCollectionEquality().hash(_reviews),userProfile,uid,isAuthenticated);
+    return Object.hash(runtimeType,page,organizer,isHost,isMember,const DeepCollectionEquality().hash(_upcomingEvents),userProfile,uid,isAuthenticated);
 }
 
 @override
 String toString() {
-    return 'OrganizerDetailViewModel(organizer: $organizer, isHost: $isHost, isMember: $isMember, upcomingEvents: $upcomingEvents, reviews: $reviews, userProfile: $userProfile, uid: $uid, isAuthenticated: $isAuthenticated)';
+    return 'OrganizerDetailViewModel(page: $page, organizer: $organizer, isHost: $isHost, isMember: $isMember, upcomingEvents: $upcomingEvents, userProfile: $userProfile, uid: $uid, isAuthenticated: $isAuthenticated)';
 }
 
 
@@ -296,11 +299,11 @@ abstract mixin class _$OrganizerDetailViewModelCopyWith<$Res> implements $Organi
   factory _$OrganizerDetailViewModelCopyWith(_OrganizerDetailViewModel value, $Res Function(_OrganizerDetailViewModel) _then) = __$OrganizerDetailViewModelCopyWithImpl;
 @override @useResult
 $Res call({
- Organizer organizer, bool isHost, bool isMember, List<Event> upcomingEvents, List<Review> reviews, UserProfile? userProfile, String? uid, bool isAuthenticated
+ OrganizerPage page, Organizer? organizer, bool isHost, bool isMember, List<PageEvent> upcomingEvents, UserProfile? userProfile, String? uid, bool isAuthenticated
 });
 
 
-@override $OrganizerCopyWith<$Res> get organizer;@override $UserProfileCopyWith<$Res>? get userProfile;
+@override $OrganizerCopyWith<$Res>? get organizer;@override $UserProfileCopyWith<$Res>? get userProfile;
 
 }
 /// @nodoc
@@ -313,14 +316,14 @@ class __$OrganizerDetailViewModelCopyWithImpl<$Res>
 
 /// Create a copy of OrganizerDetailViewModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? organizer = null,Object? isHost = null,Object? isMember = null,Object? upcomingEvents = null,Object? reviews = null,Object? userProfile = freezed,Object? uid = freezed,Object? isAuthenticated = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? page = null,Object? organizer = freezed,Object? isHost = null,Object? isMember = null,Object? upcomingEvents = null,Object? userProfile = freezed,Object? uid = freezed,Object? isAuthenticated = null,}) {
   return _then(_OrganizerDetailViewModel(
-organizer: null == organizer ? _self.organizer : organizer // ignore: cast_nullable_to_non_nullable
-as Organizer,isHost: null == isHost ? _self.isHost : isHost // ignore: cast_nullable_to_non_nullable
+page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as OrganizerPage,organizer: freezed == organizer ? _self.organizer : organizer // ignore: cast_nullable_to_non_nullable
+as Organizer?,isHost: null == isHost ? _self.isHost : isHost // ignore: cast_nullable_to_non_nullable
 as bool,isMember: null == isMember ? _self.isMember : isMember // ignore: cast_nullable_to_non_nullable
 as bool,upcomingEvents: null == upcomingEvents ? _self._upcomingEvents : upcomingEvents // ignore: cast_nullable_to_non_nullable
-as List<Event>,reviews: null == reviews ? _self._reviews : reviews // ignore: cast_nullable_to_non_nullable
-as List<Review>,userProfile: freezed == userProfile ? _self.userProfile : userProfile // ignore: cast_nullable_to_non_nullable
+as List<PageEvent>,userProfile: freezed == userProfile ? _self.userProfile : userProfile // ignore: cast_nullable_to_non_nullable
 as UserProfile?,uid: freezed == uid ? _self.uid : uid // ignore: cast_nullable_to_non_nullable
 as String?,isAuthenticated: null == isAuthenticated ? _self.isAuthenticated : isAuthenticated // ignore: cast_nullable_to_non_nullable
 as bool,
@@ -331,9 +334,12 @@ as bool,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$OrganizerCopyWith<$Res> get organizer {
-  
-  return $OrganizerCopyWith<$Res>(_self.organizer, (value) {
+$OrganizerCopyWith<$Res>? get organizer {
+    if (_self.organizer == null) {
+    return null;
+  }
+
+  return $OrganizerCopyWith<$Res>(_self.organizer!, (value) {
     return _then(_self.copyWith(organizer: value));
   });
 }/// Create a copy of OrganizerDetailViewModel

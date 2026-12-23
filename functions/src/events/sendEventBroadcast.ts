@@ -132,17 +132,42 @@ interface Recipient {
   user: UserProfileDocument;
 }
 
+/** Why an event can't take a broadcast now, and the send's own error. */
+interface BroadcastRefusal {
+  reason: "event_needs_end_time" | "event_cancelled" | "event_ended" |
+    "organizer_name_not_allowed";
+  message: string;
+}
+
+/** The event a broadcast goes to, as its sender may see it. */
+export interface BroadcastTarget {
+  event: EventDocument;
+  organizer: EventOrganizerDocument;
+  title: string;
+  refusal: BroadcastRefusal | null;
+}
+
+/** What a new broadcast is about to freeze, inside its claim transaction. */
+export interface BroadcastClaimReview {
+  title: string;
+  event: EventDocument;
+  targetUids: string[];
+}
+
 /**
  * Sends one non-replyable event announcement to a server-resolved audience.
  * Activity is the durable channel; FCM is preference-gated and at-most-once.
  *
  * @param {CallableRequest<unknown>} request Callable request.
  * @param {SendEventBroadcastDeps} deps Injectable dependencies for tests.
+ * @param {Function=} reviewClaim Runs before a new broadcast is claimed; a
+ *     throw stops it with nothing written or sent.
  * @return {Promise<SendEventBroadcastCallableResponse>} Delivery summary.
  */
 export async function sendEventBroadcastHandler(
   request: CallableRequest<unknown>,
-  deps: SendEventBroadcastDeps = defaultDeps
+  deps: SendEventBroadcastDeps = defaultDeps,
+  reviewClaim?: (claim: BroadcastClaimReview) => void
 ): Promise<SendEventBroadcastCallableResponse> {
   const actorUid = requireAuth(request);
   const data = validateCallableWithAjv<SendEventBroadcastCallablePayload>(
@@ -161,7 +186,8 @@ export async function sendEventBroadcastHandler(
   }
 
   const db = deps.firestore();
-  const claim = await claimBroadcast({db, deps, data, actorUid});
+  const claim = await claimBroadcast({db, deps, data, actorUid,
+    reviewClaim});
   if (claim.replay) {
     const contactIdsByUid = await resolveBroadcastContactIds({
       db,
@@ -229,7 +255,7 @@ export async function sendEventBroadcastHandler(
 }
 
 /** Normalizes string fields before generated-schema validation. */
-function normalizeSendEventBroadcastPayload(raw: unknown): unknown {
+export function normalizeSendEventBroadcastPayload(raw: unknown): unknown {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return raw;
   const input = raw as Record<string, unknown>;
   const normalized: Record<string, unknown> = {...input};
@@ -248,6 +274,7 @@ async function claimBroadcast(params: {
   deps: SendEventBroadcastDeps;
   data: SendEventBroadcastCallablePayload;
   actorUid: string;
+  reviewClaim?: (claim: BroadcastClaimReview) => void;
 }): Promise<BroadcastClaim> {
   const broadcastId = eventBroadcastId({
     actorUid: params.actorUid,
@@ -265,57 +292,18 @@ async function claimBroadcast(params: {
   );
 
   return params.db.runTransaction(async (tx) => {
-    const eventRef = params.db.collection("events").doc(params.data.eventId);
-    const deletedActorRef = params.db
-      .collection("deletedUsers")
-      .doc(params.actorUid);
-    const actorRef = params.db.collection("users").doc(params.actorUid);
-    const [receiptSnap, eventSnap, deletedActorSnap, actorSnap] =
-      await Promise.all([
-        tx.get(broadcastRef),
-        tx.get(eventRef),
-        tx.get(deletedActorRef),
-        tx.get(actorRef),
-      ]);
-    if (deletedActorSnap.exists || actorSnap.data()?.deleted === true) {
-      throw new HttpsError(
-        "failed-precondition",
-        "This account cannot send event broadcasts."
-      );
-    }
-    if (!eventSnap.exists) {
-      throw new HttpsError("not-found", "Event not found.");
-    }
-    const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
-    const organizerSnap = await tx.get(eventOrganizerRef(params.db, event));
-    const organizer = requireEventOrganizer(organizerSnap, event);
-    if (!isEventOrganizerManager(organizer, event, params.actorUid)) {
-      throw new HttpsError(
-        "permission-denied",
-        "Only an organizer manager can send a broadcast."
-      );
-    }
-    const endAtMillis = event.endTime?.toMillis();
-    if (typeof endAtMillis !== "number" ||
-        !Number.isFinite(endAtMillis)) {
-      throw new HttpsError(
-        "failed-precondition",
-        "This event needs an end time before broadcasts can be sent."
-      );
-    }
-    if (event.status === "cancelled" ||
-        endAtMillis <= now.getTime()) {
-      throw new HttpsError(
-        "failed-precondition",
-        "Broadcasts are available only before an active event ends."
-      );
-    }
-    const title = `Update from ${organizer.name}`.slice(0, 160);
-    if (moderateText(title).action !== "allow") {
-      throw new HttpsError(
-        "failed-precondition",
-        "This organizer name cannot be used in a broadcast."
-      );
+    const [receiptSnap, target] = await Promise.all([
+      tx.get(broadcastRef),
+      readBroadcastTarget(tx, {
+        db: params.db,
+        eventId: params.data.eventId,
+        actorUid: params.actorUid,
+        now,
+      }),
+    ]);
+    const {event, organizer, title, refusal} = target;
+    if (refusal) {
+      throw new HttpsError("failed-precondition", refusal.message);
     }
 
     const existing = receiptSnap.exists ?
@@ -352,26 +340,21 @@ async function claimBroadcast(params: {
 
     let targetUids = existing ? parseTargetUids(existing.targetUids) : [];
     if (!existing || !Array.isArray(existing.targetUids)) {
-      const participationQuery = params.db
-        .collection("eventBookings")
-        .where("eventId", "==", params.data.eventId)
-        .where("status", "in", statusesForAudience(params.data.audience))
-        .limit(maxRecipients + 1);
-      const participationSnap = await tx.get(participationQuery);
-      if (participationSnap.size > maxRecipients) {
+      const resolved = await readBroadcastTargetUids(tx, {
+        db: params.db,
+        eventId: params.data.eventId,
+        audience: params.data.audience,
+        actorUid: params.actorUid,
+      });
+      if (resolved === null) {
         throw new HttpsError(
           "resource-exhausted",
           `Broadcast audiences are limited to ${maxRecipients} recipients.`
         );
       }
-      targetUids = [...new Set(participationSnap.docs
-        .map((doc) => (doc.data() as EventBookingDocument).uid)
-        .filter((uid): uid is string =>
-          typeof uid === "string" &&
-          uid.length > 0 &&
-          uid !== params.actorUid
-        ))];
+      targetUids = resolved;
     }
+    if (!existing) params.reviewClaim?.({title, event, targetUids});
 
     const leasePatch = {
       eventId: params.data.eventId,
@@ -417,6 +400,117 @@ async function claimBroadcast(params: {
       priorDeliveries: existing?.deliveries ?? {},
     };
   });
+}
+
+/**
+ * Reads the event a broadcast goes to and makes every check the send makes
+ * on it. A sender who may not send at all is an error; a state the
+ * organizer can see or fix is returned as the refusal.
+ */
+export async function readBroadcastTarget(
+  tx: FirebaseFirestore.Transaction,
+  params: {
+    db: FirebaseFirestore.Firestore;
+    eventId: string;
+    actorUid: string;
+    now: Date;
+  }
+): Promise<BroadcastTarget> {
+  const {db, actorUid} = params;
+  const [eventSnap, deletedActorSnap, actorSnap] = await Promise.all([
+    tx.get(db.collection("events").doc(params.eventId)),
+    tx.get(db.collection("deletedUsers").doc(actorUid)),
+    tx.get(db.collection("users").doc(actorUid)),
+  ]);
+  if (deletedActorSnap.exists || actorSnap.data()?.deleted === true) {
+    throw new HttpsError(
+      "failed-precondition",
+      "This account cannot send event broadcasts."
+    );
+  }
+  if (!eventSnap.exists) {
+    throw new HttpsError("not-found", "Event not found.");
+  }
+  const event = requireDoc<EventDocument>(eventSnap, "EventDocument");
+  const organizerSnap = await tx.get(eventOrganizerRef(db, event));
+  const organizer = requireEventOrganizer(organizerSnap, event);
+  if (!isEventOrganizerManager(organizer, event, actorUid)) {
+    throw new HttpsError(
+      "permission-denied",
+      "Only an organizer manager can send a broadcast."
+    );
+  }
+  const title = `Update from ${organizer.name}`.slice(0, 160);
+  return {event, organizer, title,
+    refusal: broadcastRefusal(event, title, params.now)};
+}
+
+function broadcastRefusal(
+  event: EventDocument,
+  title: string,
+  now: Date
+): BroadcastRefusal | null {
+  const endAtMillis = event.endTime?.toMillis();
+  if (typeof endAtMillis !== "number" || !Number.isFinite(endAtMillis)) {
+    return {
+      reason: "event_needs_end_time",
+      message: "This event needs an end time before broadcasts can be sent.",
+    };
+  }
+  if (event.status === "cancelled" || endAtMillis <= now.getTime()) {
+    return {
+      reason: event.status === "cancelled" ? "event_cancelled" : "event_ended",
+      message: "Broadcasts are available only before an active event ends.",
+    };
+  }
+  if (moderateText(title).action !== "allow") {
+    return {
+      reason: "organizer_name_not_allowed",
+      message: "This organizer name cannot be used in a broadcast.",
+    };
+  }
+  return null;
+}
+
+/** The accounts an audience names, or null when it is over the limit. */
+export async function readBroadcastTargetUids(
+  tx: FirebaseFirestore.Transaction,
+  params: {
+    db: FirebaseFirestore.Firestore;
+    eventId: string;
+    audience: BroadcastAudience;
+    actorUid: string;
+  }
+): Promise<string[] | null> {
+  const participationQuery = params.db
+    .collection("eventBookings")
+    .where("eventId", "==", params.eventId)
+    .where("status", "in", statusesForAudience(params.audience))
+    .limit(maxRecipients + 1);
+  const participationSnap = await tx.get(participationQuery);
+  if (participationSnap.size > maxRecipients) return null;
+  return [...new Set(participationSnap.docs
+    .map((doc) => (doc.data() as EventBookingDocument).uid)
+    .filter((uid): uid is string =>
+      typeof uid === "string" &&
+      uid.length > 0 &&
+      uid !== params.actorUid
+    ))];
+}
+
+/**
+ * A broadcast that finished, as its replay answers, or null while it still
+ * has guests to reach. Another message under the same id is refused.
+ */
+export function finishedBroadcast(
+  snap: FirebaseFirestore.DocumentSnapshot,
+  data: SendEventBroadcastCallablePayload,
+  actorUid: string
+): SendEventBroadcastCallableResponse | null {
+  const receipt = snap.data() as BroadcastReceiptData;
+  assertMatchingReceipt(receipt, data, actorUid);
+  return isReplayableReceipt(receipt) ?
+    responseFromReceipt(snap.id, receipt) : null;
 }
 
 function statusesForAudience(audience: BroadcastAudience): string[] {
@@ -735,11 +829,11 @@ async function deleteNewRateLimitedClaim(params: {
 }
 
 /** Excludes deleted/missing users and either direction of a safety block. */
-async function resolveRecipients(params: {
+export async function resolveRecipients(params: {
   db: FirebaseFirestore.Firestore;
   actorUid: string;
   targetUids: string[];
-}): Promise<{recipients: Recipient[]}> {
+}): Promise<{recipients: Recipient[]; blockedCount: number}> {
   const blockRefs = blockDocIdsForPairs(params.actorUid, params.targetUids)
     .map((id) => params.db.collection("blocks").doc(id));
   const blockSnaps = await mapWithConcurrency(
@@ -781,7 +875,17 @@ async function resolveRecipients(params: {
     recipients: resolved.filter(
       (recipient): recipient is Recipient => recipient !== null
     ),
+    blockedCount: blocked.size,
   };
+}
+
+/** The guest's newest Guest-app device, when they allow this push. */
+export async function broadcastPushToken(
+  db: FirebaseFirestore.Firestore,
+  recipient: Recipient
+): Promise<string | null> {
+  return allowsPushPreference(recipient.user, "eventStatusUpdates") ?
+    readConsumerPushToken(db, recipient.uid) : null;
 }
 
 /**
@@ -843,10 +947,7 @@ async function deliverToRecipient(params: {
         },
       };
     }
-    // Host broadcasts target the attendee's newest Guest-app device.
-    const token = allowsPushPreference(params.recipient.user,
-      "eventStatusUpdates") ?
-      await readConsumerPushToken(params.db, params.recipient.uid) : null;
+    const token = await broadcastPushToken(params.db, params.recipient);
     if (!token) {
       return {
         key,
@@ -904,7 +1005,7 @@ async function deliverToRecipient(params: {
 }
 
 /** Runs async work with a deterministic local concurrency ceiling. */
-async function mapWithConcurrency<T, R>(
+export async function mapWithConcurrency<T, R>(
   values: T[],
   concurrency: number,
   operation: (value: T) => Promise<R>

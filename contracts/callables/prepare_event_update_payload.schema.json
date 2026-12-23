@@ -1,0 +1,57 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/prepare_event_update_payload.schema.json",
+  "title": "PrepareEventUpdateCallablePayload",
+  "description": "Command message.event-update (contracts/commands/catalog.json). A manager of an event's organizer writes one update to the event's guests. Preview shows the exact title and text and how many people get it; apply sends it through sendEventBroadcast's own path. Apply always needs confirm with the reviewed preview's hash.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "mode",
+    "idempotencyKey",
+    "surface",
+    "input"
+  ],
+  "properties": {
+    "mode": {
+      "$ref": "../shared/command_envelope.schema.json#/definitions/mode"
+    },
+    "idempotencyKey": {
+      "$ref": "../shared/command_envelope.schema.json#/definitions/idempotencyKey"
+    },
+    "surface": {
+      "$ref": "../shared/command_envelope.schema.json#/definitions/surface"
+    },
+    "confirm": {
+      "$ref": "../shared/command_envelope.schema.json#/definitions/confirm"
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "audience",
+        "body"
+      ],
+      "properties": {
+        "eventId": {
+          "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+        },
+        "audience": {
+          "type": "string",
+          "enum": [
+            "booked",
+            "prospective",
+            "everyone"
+          ],
+          "description": "booked: guests with a place. prospective: the waitlist. everyone: both."
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "The exact text guests will read."
+        }
+      }
+    }
+  }
+}

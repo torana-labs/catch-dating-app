@@ -48,6 +48,21 @@ void main() {
     );
   });
 
+  test('agent notices open Connected agents, in the Host app only', () {
+    for (final type in ['agentApprovalAsked', 'agentUnusualReading']) {
+      final data = {'type': type, 'organizerId': 'club-1'};
+      expect(
+        parse(data, role: AppRole.host)!.route,
+        '/host/organizer?organizerId=club-1&tab=agents',
+      );
+      expect(parse(data), isNull);
+      expect(
+        parse({'type': type, 'organizerId': '../x'}, role: AppRole.host),
+        isNull,
+      );
+    }
+  });
+
   test('event room arrivals derive a safe route without a match id', () {
     final room = parse({
       'type': 'eventChatMessage',

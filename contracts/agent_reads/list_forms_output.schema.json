@@ -1,0 +1,85 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/agent_reads/list_forms_output.schema.json",
+  "title": "ListFormsAgentOutput",
+  "description": "One page of the connected organizer's forms, newest change first.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "forms",
+    "nextCursor"
+  ],
+  "definitions": {
+    "form": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formId",
+        "title",
+        "status",
+        "purpose",
+        "responseCount",
+        "updatedAt"
+      ],
+      "properties": {
+        "formId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 160
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "published",
+            "paused"
+          ]
+        },
+        "purpose": {
+          "enum": [
+            "application",
+            "registration",
+            "intake",
+            "waiver",
+            "feedback",
+            "survey"
+          ]
+        },
+        "responseCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "updatedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      }
+    }
+  },
+  "properties": {
+    "forms": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "$ref": "#/definitions/form"
+      }
+    },
+    "nextCursor": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2000,
+      "description": "Send as cursor for the next page. Null on the last page."
+    }
+  }
+}

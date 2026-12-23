@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/create/create_route_screen.dart';
 import 'package:catch_host_app/onboarding/host_landing.dart';
@@ -14,6 +15,7 @@ import 'package:catch_host_app/today/host_today_requests_sheet.dart';
 import 'package:catch_host_app/today/host_today_state.dart';
 import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/data/agent_connections_repository.dart';
 import 'package:catch_organizers/data/host_profile_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
@@ -38,7 +40,8 @@ import 'package:material_ui/material_ui.dart';
 /// It resolves who is signed in and which organizer is selected, keeps a
 /// minute clock, watches [hostTodayControllerProvider] and turns the body's
 /// callbacks into navigation. Every read behind it is a listener or a cached
-/// read, so nothing here refreshes on return or resume.
+/// read that follows its own policy, so nothing here refreshes on return or
+/// resume.
 class HostTodayScreen extends ConsumerStatefulWidget {
   const HostTodayScreen({
     super.key,
@@ -171,6 +174,7 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
         onOpenEvent: (_) {},
         onOpenAttention: (_) {},
         onOpenRequests: (_) {},
+        onOpenAgentApprovals: () {},
         onAction: (_) {},
         onViewEvents: () {},
         onOpenInsights: () {},
@@ -205,7 +209,18 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
         now: now,
         cityName: organizer.location,
       );
-      final state = ref.watch(hostTodayControllerProvider(request));
+      // Agents' requests join Needs you once the session is known.
+      final session = catchAsyncStateFromAsyncValue(
+        ref.watch(authenticatedSessionProvider),
+      ).value;
+      final state = hostTodayWithAgentApprovals(
+        ref.watch(hostTodayControllerProvider(request)),
+        session == null
+            ? null
+            : catchAsyncStateFromAsyncValue(
+                ref.watch(agentApprovalsProvider(session)),
+              ),
+      );
       // A team member added without a host profile is asked for the name the
       // team sees; it is never taken from their guest profile.
       final hostProfile = catchAsyncStateFromAsyncValue(
@@ -240,6 +255,10 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
                   organizerId: organizer.id,
                   focus: focus,
                 ),
+              ),
+              onOpenAgentApprovals: () => context.goNamed(
+                Routes.hostOrganizerScreen.name,
+                queryParameters: {'organizerId': organizer.id, 'tab': 'agents'},
               ),
               onAction: (action) => _act(organizer, state, action),
               onViewEvents: () => context.goNamed(Routes.hostEventsScreen.name),

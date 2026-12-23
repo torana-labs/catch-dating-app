@@ -108,7 +108,6 @@ class HostProgramGuestsViewBody extends StatelessWidget {
   }) => CatchTopBarButton(
     key: const ValueKey<String>('host-programme-guests-import'),
     label: context.l10n.hostProgramAddGuests,
-    icon: CatchIcons.add,
     onPressed: actions.onImport,
   );
 

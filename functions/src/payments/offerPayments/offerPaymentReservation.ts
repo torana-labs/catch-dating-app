@@ -4,6 +4,8 @@ import {offerCancellationPolicy, assertReviewedCancellationPolicy,
 import {assertUnpartitionedAdmission} from
   "../../domain/events/admissionEligibility";
 import {createHash} from "node:crypto";
+import {offerCollectionMethod} from
+  "../../domain/formats/eventSetupPreferences/offerCollectionMethod";
 import {assertAccountMayBook} from "../../safety/accountStanding";
 import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
@@ -54,7 +56,8 @@ export function parseOfferPayment(raw: unknown, paymentId: string): Payment {
       payment.refundedAmountPaise > payment.amountPaise ||
       payment.checkoutExpiresAt.toMillis() - payment.createdAt.toMillis() !==
         checkoutHoldMillisForRouting(payment.routing) ||
-      payment.paymentSnapshot.collectionMode !== "catchCheckout" ||
+      offerCollectionMethod(payment.paymentSnapshot) !==
+        "providerCheckout" ||
       payment.paymentSnapshot.expectedAmountMinor !== payment.amountPaise ||
       payment.paymentSnapshot.currency !== payment.currency ||
       payment.paymentSnapshot.expiresAtMillis <
@@ -114,7 +117,7 @@ export async function reserveOfferPayment(params: {
     const paymentTerms = source.offer.paymentSnapshot;
     // The seat is held as long as the provider's checkout page lasts.
     const holdMillis = checkoutHoldMillisForRouting(routing);
-    if (paymentTerms.collectionMode !== "catchCheckout" ||
+    if (offerCollectionMethod(paymentTerms) !== "providerCheckout" ||
         // The offer charges in the currency its saved route's market serves.
         paymentTerms.currency !== routing.selection.currency ||
         source.offer.manualPayment.status !== "none" ||

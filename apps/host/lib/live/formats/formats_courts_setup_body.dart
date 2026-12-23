@@ -71,17 +71,19 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
                 subtitle: l10n.hostFormatsCourtsCourtsNote,
                 onTap: null,
                 density: CatchIndexRowSize.roomy,
-                trailing: CatchStepper(
-                  key: const ValueKey<String>('formats-setup-courts'),
-                  value: draft.courts,
-                  min: 1,
-                  max: 12,
-                  decreaseSemanticLabel: l10n.hostFormatsFewerCourts,
-                  increaseSemanticLabel: l10n.hostFormatsMoreCourts,
-                  onChanged: editable
-                      ? (value) =>
-                            onDraft(draft.copyWith(courts: value.toInt()))
-                      : null,
+                end: CatchRowEnd.control(
+                  CatchStepper(
+                    key: const ValueKey<String>('formats-setup-courts'),
+                    value: draft.courts,
+                    min: 1,
+                    max: 12,
+                    decreaseSemanticLabel: l10n.hostFormatsFewerCourts,
+                    increaseSemanticLabel: l10n.hostFormatsMoreCourts,
+                    onChanged: editable
+                        ? (value) =>
+                              onDraft(draft.copyWith(courts: value.toInt()))
+                        : null,
+                  ),
                 ),
               ),
               CatchIndexRow(
@@ -89,17 +91,19 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
                 subtitle: l10n.hostFormatsCourtsMinutesNote,
                 onTap: null,
                 density: CatchIndexRowSize.roomy,
-                trailing: CatchStepper(
-                  key: const ValueKey<String>('formats-setup-minutes'),
-                  value: draft.minutes,
-                  min: 5,
-                  max: 30,
-                  decreaseSemanticLabel: l10n.hostFormatsShorterGames,
-                  increaseSemanticLabel: l10n.hostFormatsLongerGames,
-                  onChanged: editable
-                      ? (value) =>
-                            onDraft(draft.copyWith(minutes: value.toInt()))
-                      : null,
+                end: CatchRowEnd.control(
+                  CatchStepper(
+                    key: const ValueKey<String>('formats-setup-minutes'),
+                    value: draft.minutes,
+                    min: 5,
+                    max: 30,
+                    decreaseSemanticLabel: l10n.hostFormatsShorterGames,
+                    increaseSemanticLabel: l10n.hostFormatsLongerGames,
+                    onChanged: editable
+                        ? (value) =>
+                              onDraft(draft.copyWith(minutes: value.toInt()))
+                        : null,
+                  ),
                 ),
               ),
               CatchIndexRow(
@@ -107,7 +111,7 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
                 subtitle: l10n.hostFormatsCourtsRoundsNote,
                 onTap: null,
                 density: CatchIndexRowSize.roomy,
-                value: '$rounds',
+                end: CatchRowEnd.value('$rounds'),
               ),
             ],
           ),
@@ -183,7 +187,7 @@ class HostFormatsCourtsSetupBody extends StatelessWidget {
               icon: CatchIcons.forms,
               onTap: onRules,
               density: CatchIndexRowSize.roomy,
-              chevron: true,
+              end: const CatchRowEnd.opens(),
             ),
           ],
         ),

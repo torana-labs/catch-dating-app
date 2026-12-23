@@ -296,7 +296,6 @@ Widget hostEventGuestRowUseCase(BuildContext context) => CatchStack(
       note: 'asked to join',
       action: const CatchIndexRowAction(
         label: 'Let in',
-        variant: CatchIndexRowActionVariant.primary,
         onPressed: widgetbookNoop,
       ),
       onTap: widgetbookNoop,

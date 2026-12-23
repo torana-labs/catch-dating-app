@@ -1,3 +1,5 @@
+import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/components/catch_field_visibility_scope.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -128,6 +130,13 @@ class CatchTextInput extends StatelessWidget {
       decoration: decoration,
       style: style,
       cursorColor: cursorColor,
+      // The field scrolls into view clear of a dock over the page's end, not
+      // just inside the viewport under it.
+      scrollPadding:
+          const EdgeInsets.all(CatchSpacing.s5) +
+          EdgeInsets.only(
+            bottom: CatchFieldVisibilityScope.bottomObstructionOf(context),
+          ),
       enableInteractiveSelection: mode.allowsSelection,
       showCursor: showCursor,
       onSubmitted: onSubmitted,

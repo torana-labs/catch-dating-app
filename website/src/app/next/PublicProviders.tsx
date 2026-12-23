@@ -80,7 +80,7 @@ export function PublicProviders({children, catalog, pathname, initialSearch = ""
   return <Router location={location} navigator={navigator}>
     <WebsiteQueryProvider><PendingRequestProvider>
       <publicEventListingsContext.Provider value={{listings: current?.listings ?? [], phase: current ? "ready" : "unavailable", readAt: current?.readAt,
-        organizerPage: current?.organizerPage ?? null}}>
+        organizerPage: current?.organizerPage ?? null, directory: current?.directory ?? []}}>
         <eventPageContext.Provider value={current?.eventPage ? {page: current.eventPage, mapImageUrl: current.eventMap} : null}>
           <SiteAccountProvider>{children}</SiteAccountProvider>
         </eventPageContext.Provider>

@@ -327,6 +327,7 @@
     "EventWhatsappWithdrawalCallableResponse",
     "EventWhatsappWithdrawalGrantDocument",
     "ExploreSearchCallablePayload",
+    "ExportEventReportCallablePayload",
     "ExportOrganizerContactsCallablePayload",
     "ExternalEventDocument",
     "FetchSwipeCandidatesCallableResponse",
@@ -789,6 +790,8 @@
     "ImportGuestListCallablePayload",
     "ImportEventFromLinkCallablePayload",
     "CreatePromotionKitCallablePayload",
+    "PrepareEventUpdateCallablePayload",
+    "DraftEventCallablePayload",
     "GetAgentConnectionCallablePayload",
     "DecideAgentConnectionCallablePayload",
     "ImportFormFromLinkCallablePayload",
@@ -805,6 +808,9 @@
     "AdminListAssistantConnectionsCallablePayload",
     "AdminUpdateAssistantConnectionCallablePayload",
     "ListAgentConnectionsCallablePayload",
+    "ListAgentActivityCallablePayload",
+    "ListAgentApprovalsCallablePayload",
+    "DecideAgentApprovalCallablePayload",
     "DisconnectAgentCallablePayload"
   ],
   "types": [
@@ -886,6 +892,7 @@
     "EventSuccessSpatialActionCallableResponse",
     "EventSuccessStandingsDocument",
     "ExploreSearchCallableResponse",
+    "ExportEventReportCallableResponse",
     "ExportOrganizerContactsCallableResponse",
     "ExternalEventPublicationReceiptDocument",
     "FetchEventSuccessWingmanCandidatesCallableResponse",
@@ -1028,6 +1035,8 @@
     "ImportGuestListCallableResponse",
     "ImportEventFromLinkCallableResponse",
     "CreatePromotionKitCallableResponse",
+    "PrepareEventUpdateCallableResponse",
+    "DraftEventCallableResponse",
     "ImportFormFromLinkCallableResponse",
     "PlanNightCallableResponse",
     "ImportPastSalesCallableResponse",
@@ -1035,6 +1044,9 @@
     "GetAgentConnectionCallableResponse",
     "DecideAgentConnectionCallableResponse",
     "ListAgentConnectionsCallableResponse",
+    "ListAgentActivityCallableResponse",
+    "ListAgentApprovalsCallableResponse",
+    "DecideAgentApprovalCallableResponse",
     "DisconnectAgentCallableResponse"
   ]
 }

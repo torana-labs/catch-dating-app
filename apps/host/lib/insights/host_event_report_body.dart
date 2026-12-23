@@ -23,6 +23,7 @@ class HostEventReportBody extends StatelessWidget {
     this.onReview,
     required this.onInviteAll,
     required this.onChoose,
+    this.downloads = HostEventReportDownload.values,
     required this.onDownload,
     this.photos,
   });
@@ -34,6 +35,9 @@ class HostEventReportBody extends StatelessWidget {
   final ValueChanged<Review>? onReview;
   final VoidCallback onInviteAll;
   final VoidCallback onChoose;
+
+  /// The exports this viewer may have, in the order shown.
+  final List<HostEventReportDownload> downloads;
   final ValueChanged<HostEventReportDownload> onDownload;
 
   /// The photos the host team shares with checked-in guests, after what
@@ -202,7 +206,7 @@ class HostEventReportBody extends StatelessWidget {
           CatchSection(
             title: l10n.hostEventReportDownloadsTitle,
             children: [
-              for (final download in HostEventReportDownload.values)
+              for (final download in downloads)
                 CatchIndexRow(
                   key: ValueKey<String>(
                     'host-event-report-download-${download.name}',
@@ -214,7 +218,7 @@ class HostEventReportBody extends StatelessWidget {
                     HostEventReportDownload.payments =>
                       l10n.hostEventReportDownloadPayments,
                   },
-                  value: l10n.hostEventReportDownloadCsv,
+                  end: CatchRowEnd.value(l10n.hostEventReportDownloadCsv),
                   onTap: () => onDownload(download),
                 ),
             ],

@@ -3,8 +3,9 @@ import {act, cleanup, fireEvent, render, screen, waitFor, within} from "@testing
 import {afterEach, beforeEach, expect, it, vi} from "vitest";
 import type {User} from "../../firebase";
 
-const api = vi.hoisted(() => ({list: vi.fn(), disconnect: vi.fn(), watch: vi.fn()}));
+const api = vi.hoisted(() => ({list: vi.fn(), disconnect: vi.fn(), watch: vi.fn(), approvals: vi.fn(), decide: vi.fn(), activity: vi.fn()}));
 vi.mock("../../firebase", () => ({listAgentConnections: api.list, disconnectAgent: api.disconnect,
+  listAgentApprovals: api.approvals, decideAgentApproval: api.decide, listAgentActivity: api.activity,
   watchWebsiteAccountAuthState: api.watch}));
 vi.mock("../account/SignInSheet", async () => {
   const {CatchButton} = await import("@catch/web-ui");
@@ -13,7 +14,7 @@ vi.mock("../account/SignInSheet", async () => {
 import {brand} from "../../content/brand";
 import {connectedAgentsCopy as copy} from "../../content/agents";
 import {ConnectedAgentsPage} from "./ConnectedAgentsPage";
-import type {ConnectedAgent, ConnectedOrganizer} from "./agentsModel";
+import type {AgentApproval, ConnectedAgent, ConnectedOrganizer} from "./agentsModel";
 
 const agent = (connectionId: string, agentName: string, extra: Partial<ConnectedAgent> = {}): ConnectedAgent => ({
   connectionId, agentName, memberName: "Asha Rao", mine: false, connectedAt: "2026-12-12T12:00:00Z",
@@ -45,6 +46,7 @@ beforeEach(() => {
     return () => undefined;
   });
   api.disconnect.mockResolvedValue({disconnected: true});
+  api.approvals.mockResolvedValue({approvals: []});
 });
 afterEach(() => {
   cleanup();
@@ -152,4 +154,55 @@ it("says when the member manages no organizer, and offers a retry when the list 
   act(() => signIn({uid: "member"} as User));
   fireEvent.click(await screen.findByRole("button", {name: copy.retry}));
   expect(await screen.findByText("Example Agent")).toBeTruthy();
+});
+
+const approval: AgentApproval = {approvalId: "ap_synthetic000000000000001", organizerId: "harbor", agentName: "Example Agent",
+  commandId: "message.event-update", status: "pending", previewHash: "0".repeat(64), requestedAt: "2026-12-22T12:00:00Z",
+  approveBy: "2026-12-23T12:00:00Z", summary: {headline: "Update to 24 guests", lines: ["Text: Doors open at 7.\nBring water."]}};
+const approve = () => fireEvent.click(screen.getByRole("button", {name: copy.approvals.approve}));
+
+it("shows the exact message first, and sends only what was shown, once", async () => {
+  api.approvals.mockResolvedValue({approvals: [approval]});
+  await openSignedIn([harbor]);
+  expect(await screen.findByRole("heading", {level: 3, name: "Update to 24 guests"})).toBeTruthy();
+  // Its line break is kept, so nothing about the text is hidden.
+  expect(screen.getByText("Text: Doors open at 7.")).toBeTruthy();
+  expect(screen.getByText("Bring water.")).toBeTruthy();
+  expect(api.decide).not.toHaveBeenCalled();
+  api.decide.mockResolvedValue({status: "approved", approval: {...approval, status: "approved",
+    summary: {headline: "Update sent to 24 guests", lines: []}}});
+  approve();
+  approve();
+  expect(await screen.findByText("Update sent to 24 guests")).toBeTruthy();
+  expect(api.decide).toHaveBeenCalledExactlyOnceWith({approvalId: approval.approvalId, decision: "approve",
+    previewHash: approval.previewHash});
+  expect(screen.queryByRole("heading", {level: 3})).toBeNull();
+});
+
+it("a changed message is shown again before it can be sent", async () => {
+  api.approvals.mockResolvedValue({approvals: [approval]});
+  await openSignedIn([harbor]);
+  await screen.findByRole("heading", {level: 3});
+  const changed = {...approval, previewHash: "1".repeat(64), summary: {headline: "Update to 25 guests", lines: []}};
+  api.decide.mockResolvedValue({status: "changed", approval: changed});
+  approve();
+  expect(await screen.findByText(copy.approvals.changed)).toBeTruthy();
+  expect(screen.getByRole("heading", {level: 3, name: "Update to 25 guests"})).toBeTruthy();
+  approve();
+  await waitFor(() => expect(api.decide).toHaveBeenLastCalledWith({approvalId: approval.approvalId, decision: "approve",
+    previewHash: changed.previewHash}));
+});
+
+it("opens one agent's activity at a time, in plain words", async () => {
+  await openSignedIn([harbor]);
+  api.activity.mockResolvedValue({today: {people: 12, exports: 0}, nextCursor: null, entries: [
+    {activityId: "one", action: "attendance.get", outcome: "done", people: 12, files: 0, at: "2026-12-22T12:00:00Z"},
+    {activityId: "two", action: "money.summary", outcome: "refused", people: 0, files: 0, at: "2026-12-21T12:00:00Z"}]});
+  expect(api.activity).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", {name: "See activity of Example Agent"}));
+  expect(await screen.findByText("Read who came to an event")).toBeTruthy();
+  expect(screen.getByText(/· 12 people$/u)).toBeTruthy();
+  expect(screen.getByText("Refused")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", {name: "Hide activity of Example Agent"}));
+  expect(screen.queryByText("Read who came to an event")).toBeNull();
 });

@@ -22,6 +22,15 @@ beforeEach(() => {
   mocks.google.mockResolvedValue(undefined);
 });
 describe("Partner phone sign-in", () => {
+  it("shows loading, not sign-in, until the session is known", () => {
+    mocks.session.resolved = false;
+    const view = render(<PartnerRouteApp />);
+    expect(screen.getByRole("progressbar", {name: "Loading partner workspace"})).toBeTruthy();
+    expect(screen.queryByRole("button", {name: "Sign in with Google"})).toBeNull();
+    mocks.session.resolved = true; view.rerender(<PartnerRouteApp />);
+    expect(screen.getByRole("button", {name: "Sign in with Google"})).toBeTruthy();
+    expect(screen.queryByRole("progressbar")).toBeNull();
+  });
   it("normalizes the phone, verifies OTP and waits for Firebase identity before showing private data", async () => {
     const user = userEvent.setup(); const view = render(<PartnerRouteApp />);
     await user.type(screen.getByRole("textbox", {name: "Phone number"}), "+91 90000 00000");

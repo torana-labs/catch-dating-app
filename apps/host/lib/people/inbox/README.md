@@ -46,7 +46,7 @@ Typed handoffs:
 | Owner | Source | Responsibility |
 |---|---|---|
 | `HostMessagesScreen` | `apps/host/lib/people/messages_screen.dart` | The inbox route: a conversation full screen on a phone, otherwise the People screen on Messages. |
-| `HostMessagesInboxBody` | `apps/host/lib/people/messages_screen.dart` | The People screen's Messages view. Actions: retry_inbox, select_scope, select_audience_segment, search_inquiries, open_conversation, open_sends. |
+| `HostMessagesInboxBody` | `apps/host/lib/people/messages_screen.dart` | The People screen's Messages view. Actions: retry_inbox, select_scope, select_audience_segment, search_inquiries, open_conversation, open_group_thread. |
 | `HostComposeScreen` | `apps/host/lib/people/compose_screen.dart` | Actions: select_broadcast_audience, select_broadcast_template. |
 | `HostComposeCommands` | `apps/host/lib/people/compose_controller.dart` | Actions: send_broadcast. |
 | `_HostSendsScreenState` | `apps/host/lib/people/sends/sends_screen.dart` | Actions: open_event_announcement_composer. |

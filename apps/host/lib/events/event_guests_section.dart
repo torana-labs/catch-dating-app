@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:catch_host_app/events/attendance_sheet_view_model.dart';
 import 'package:catch_host_app/events/event_guests_body.dart';
 import 'package:catch_host_app/events/event_guests_controller.dart';
 import 'package:catch_host_app/events/event_guests_state.dart';
@@ -11,7 +10,6 @@ import 'package:catch_host_app/events/host_event_manage_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -397,8 +395,9 @@ class _HostEventGuestsSectionState
                         null => null,
                       },
                       onTap: null,
-                      action: CatchIndexRowAction(
-                        label: l10n.hostEventsGuestsLetBack,
+                      end: CatchRowEnd.action(
+                        label: l10n.safetySettingsScreenLabelUnblock,
+                        semanticLabel: l10n.hostEventsGuestsLetBack,
                         onPressed: lettingBack
                             ? null
                             : () => unawaited(_letBack(organizerId, block)),
@@ -437,43 +436,23 @@ class _HostEventGuestsSectionState
     if (mounted) showCatchNotice(context, l10n.hostEventsGuestsLetBackDone);
   }
 
-  /// Shares the guest list through the existing list export.
+  /// Shares the guest list as the server's CSV file.
   Future<void> _download() async {
     final l10n = context.l10n;
     final box = context.findRenderObject() as RenderBox?;
     final origin = box == null
         ? null
         : box.localToGlobal(Offset.zero) & box.size;
-    final viewModel = ref
-        .read(attendanceSheetViewModelProvider(widget.request.eventId))
-        .value;
-    if (viewModel == null) return;
-    final ids = [...viewModel.profileIds]..sort();
-    // Read before the await: a failure that lands after the screen closed is
-    // still logged.
-    final logger = ref.read(errorLoggerProvider);
-    final Map<String, (String, String?)> profiles;
-    try {
-      profiles = await ref.read(
-        hostEventGuestNamesProvider(ids.join(',')).future,
-      );
-    } on Object catch (error, stackTrace) {
-      logger.logError(error, stackTrace, reason: 'share the guest list');
-      if (mounted) {
-        showCatchNotice(context, l10n.hostEventsGuestsDownloadFailed);
-      }
-      return;
-    }
+    final event = ref
+        .read(hostEventWorkspaceControllerProvider(widget.request))
+        .event;
+    if (event == null) return;
     try {
       await HostEventManageController.shareOpsReportMutation.run(
         ref,
         (tx) => tx
             .get(hostEventManageActionsProvider)
-            .shareOpsReport(
-              viewModel: viewModel,
-              profiles: profiles,
-              origin: origin,
-            ),
+            .shareOpsReport(event: event, origin: origin),
       );
     } on Object {
       // The share mutation's error notice, set up in build, says why.

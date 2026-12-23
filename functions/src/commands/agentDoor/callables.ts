@@ -1,25 +1,45 @@
 import * as admin from "firebase-admin";
 import {HttpsError} from "firebase-functions/v2/https";
 import {OAuthError} from "../../platform/agentAccess/oauth";
-import {callable} from "../../platform/callables/callable";
+import {callable, callableWithLimits} from "../../platform/callables/callable";
 import {signedIn, type SignedInActor} from "../../platform/callables/policies";
+import type {DecideAgentApprovalCallablePayload} from
+  "../../shared/generated/decideAgentApprovalCallablePayload";
 import type {DecideAgentConnectionCallablePayload} from
   "../../shared/generated/decideAgentConnectionCallablePayload";
 import type {DisconnectAgentCallablePayload} from
   "../../shared/generated/disconnectAgentCallablePayload";
 import type {GetAgentConnectionCallablePayload} from
   "../../shared/generated/getAgentConnectionCallablePayload";
+import type {ListAgentActivityCallablePayload} from
+  "../../shared/generated/listAgentActivityCallablePayload";
+import type {ListAgentApprovalsCallablePayload} from
+  "../../shared/generated/listAgentApprovalsCallablePayload";
 import type {ListAgentConnectionsCallablePayload} from
   "../../shared/generated/listAgentConnectionsCallablePayload";
+import {validateDecideAgentApprovalCallablePayload} from
+  "../../shared/generated/validators/decideAgentApprovalInput";
 import {validateDecideAgentConnectionCallablePayload} from
   "../../shared/generated/validators/decideAgentConnectionInput";
 import {validateDisconnectAgentCallablePayload} from
   "../../shared/generated/validators/disconnectAgentInput";
 import {validateGetAgentConnectionCallablePayload} from
   "../../shared/generated/validators/getAgentConnectionInput";
+import {validateListAgentActivityCallablePayload} from
+  "../../shared/generated/validators/listAgentActivityInput";
+import {validateListAgentApprovalsCallablePayload} from
+  "../../shared/generated/validators/listAgentApprovalsInput";
 import {validateListAgentConnectionsCallablePayload} from
   "../../shared/generated/validators/listAgentConnectionsInput";
 import {requirePhoneVerifiedCaller} from "../envelope";
+import {accountOf} from "./access";
+import {
+  listAgentActivity as activity, type AgentActivityPage,
+} from "./activity";
+import {
+  decideAgentApproval as answer, listAgentApprovals as waiting,
+  type ApprovalView, type DecisionResult,
+} from "./approvals";
 import {
   disconnectAgent as disconnect, listAgentConnections as list,
   managedOrganizers, type ManagedOrganizer,
@@ -28,13 +48,14 @@ import {
   decideAgentConnection as decide, readAgentConnection,
   type AgentConnectionView,
 } from "./door";
+import {AGENT_COMMAND_HANDLERS} from "./handlers";
 
 // A team member's side of connecting an agent (door.ts), on the website's
 // consent screen: read the pending request, then approve it for one
 // organizer they manage with the scopes they tick, or deny it. The member
 // signs in with a phone code, as in Catch Host, because the agent's commands
-// run as them. Later they see and disconnect their agents (connections.ts)
-// on the website or in Catch Host.
+// run as them. Later they see what their agents did (activity.ts), answer
+// what they ask for (approvals.ts) and disconnect them (connections.ts).
 
 function rethrow(error: unknown): never {
   if (error instanceof OAuthError) {
@@ -107,3 +128,39 @@ export const disconnectAgent = callable<DisconnectAgentCallablePayload,
     handle: ({data, actor}) =>
       disconnect(deps(), actor.uid, data).catch(rethrow),
   });
+
+/** What one agent did in the last 30 days, for its member or the owner. */
+export const listAgentActivity = callable<ListAgentActivityCallablePayload,
+  SignedInActor, AgentActivityPage>({
+    name: "listAgentActivity",
+    policy: signedIn,
+    input: validateListAgentActivityCallablePayload,
+    handle: ({data, actor}) =>
+      activity(deps(), actor.uid, data).catch(rethrow),
+  });
+
+/** What the caller's own agents asked them to approve. */
+export const listAgentApprovals = callable<ListAgentApprovalsCallablePayload,
+  SignedInActor, {approvals: ApprovalView[]}>({
+    name: "listAgentApprovals",
+    policy: signedIn,
+    input: validateListAgentApprovalsCallablePayload,
+    handle: ({actor}) => waiting(deps(), actor.uid).catch(rethrow),
+  });
+
+/**
+ * The caller's answer to one request. Approving runs the command in this
+ * Function, so it has the limits of the longest one, prepareEventUpdate.
+ */
+export const decideAgentApproval = callableWithLimits<
+  DecideAgentApprovalCallablePayload, SignedInActor, DecisionResult>(
+    {concurrency: 2, maxInstances: 5, timeoutSeconds: 120}, {
+      name: "decideAgentApproval",
+      policy: signedIn,
+      input: validateDecideAgentApprovalCallablePayload,
+      handle: ({request, data, actor}) => {
+        requirePhoneVerifiedCaller(request);
+        return answer({...deps(), accountOf, handlers: AGENT_COMMAND_HANDLERS},
+          request, actor.uid, data).catch(rethrow);
+      },
+    });

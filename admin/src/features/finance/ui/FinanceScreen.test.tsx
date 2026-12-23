@@ -21,6 +21,14 @@ describe("Finance", () => {
     expect(screen.getByText("Not registered yet, so bills carry none. Settings → Payments")).toBeTruthy();
   });
 
+  it("reads the books in the home currency, short for large sums, and names no provider", () => {
+    render(<FinanceScreen controller={controller()} latestMonth="2026-10" onExport={vi.fn()} onOpenBills={vi.fn()} />);
+    expect(screen.getByText("₹18L")).toBeTruthy();
+    expect(screen.getByText("−₹38,500")).toBeTruthy();
+    expect(screen.getByText("What organizers kept before payment fees")).toBeTruthy();
+    expect(screen.queryByText(/Razorpay/u)).toBeNull();
+  });
+
   it("shows imported Meta and Google spend side by side, not editable", () => {
     render(<FinanceScreen controller={controller()} latestMonth="2026-10" onExport={vi.fn()} onOpenBills={vi.fn()} />);
     expect(screen.getByText("Ads · Meta")).toBeTruthy();

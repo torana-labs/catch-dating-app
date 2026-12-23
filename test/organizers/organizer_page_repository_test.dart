@@ -1,0 +1,108 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:catch_organizers/data/organizer_page_repository.dart';
+import 'package:catch_platform/cache/app_clock.dart';
+import 'package:cloud_functions/cloud_functions.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class _FakeFunctions extends Fake implements FirebaseFunctions {
+  _FakeFunctions(this.reply);
+
+  final Object? reply;
+  final calls = <(String, Object?)>[];
+
+  @override
+  HttpsCallable httpsCallable(String name, {HttpsCallableOptions? options}) =>
+      _FakeCallable(this, name);
+}
+
+class _FakeCallable extends Fake implements HttpsCallable {
+  _FakeCallable(this.functions, this.name);
+
+  final _FakeFunctions functions;
+  final String name;
+
+  @override
+  Future<HttpsCallableResult<T>> call<T>([dynamic parameters]) async {
+    functions.calls.add((name, parameters));
+    return _FakeResult<T>(functions.reply as T);
+  }
+}
+
+class _FakeResult<T> extends Fake implements HttpsCallableResult<T> {
+  _FakeResult(this.data);
+
+  @override
+  final T data;
+}
+
+/// The nested maps a platform channel hands back, without their key types.
+Object? _untyped(Object? value) => switch (value) {
+  Map() => <Object?, Object?>{
+    for (final entry in value.entries) entry.key: _untyped(entry.value),
+  },
+  List() => <Object?>[for (final item in value) _untyped(item)],
+  _ => value,
+};
+
+Map<String, dynamic> _record() =>
+    jsonDecode(
+          File(
+            'contracts/fixtures/valid/organizer_public_page_doc.json',
+          ).readAsStringSync(),
+        )
+        as Map<String, dynamic>;
+
+void main() {
+  test('watches the published record, and null while there is none', () async {
+    final firestore = FakeFirebaseFirestore();
+    final repository = OrganizerPageRepository(
+      firestore,
+      _FakeFunctions(null),
+      const AppClock(),
+    );
+    expect(await repository.watchPage('next-proof').first, isNull);
+
+    await firestore
+        .collection('organizerPublicPage')
+        .doc('next-proof')
+        .set(_record());
+    final page = await repository.watchPage('next-proof').first;
+    expect(page?.name, 'Next proof organizer');
+  });
+
+  test("a preview reads the server's own page, or null", () async {
+    final functions = _FakeFunctions(
+      _untyped({
+        'preview': {'organizerPage': _record(), 'eventPage': null},
+      }),
+    );
+    final page = await OrganizerPageRepository(
+      FakeFirebaseFirestore(),
+      functions,
+      const AppClock(),
+    ).previewPage('next-proof');
+
+    expect(page?.name, 'Next proof organizer');
+    expect(page?.upcomingEvents, isNotEmpty);
+    expect(functions.calls.single.$1, 'manageOrganizerOwnerPage');
+    expect(functions.calls.single.$2, {
+      'organizerId': 'next-proof',
+      'requestId': 'preview',
+      'action': 'preview',
+    });
+
+    final none = await OrganizerPageRepository(
+      FakeFirebaseFirestore(),
+      _FakeFunctions(
+        _untyped({
+          'preview': {'organizerPage': null, 'eventPage': null},
+        }),
+      ),
+      const AppClock(),
+    ).previewPage('next-proof');
+    expect(none, isNull);
+  });
+}

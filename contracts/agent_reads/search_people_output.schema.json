@@ -1,0 +1,160 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/agent_reads/search_people_output.schema.json",
+  "title": "SearchPeopleAgentOutput",
+  "description": "One page of people from the connected organizer's contacts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "people",
+    "nextCursor",
+    "matchCount",
+    "tags",
+    "contactDetails"
+  ],
+  "definitions": {
+    "tag": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tagId",
+        "label"
+      ],
+      "properties": {
+        "tagId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 120
+        }
+      }
+    },
+    "person": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "personId",
+        "name",
+        "phone",
+        "email",
+        "eventsAttended",
+        "eventsBooked",
+        "lastAttendedAt",
+        "tags",
+        "groups",
+        "reachableOn"
+      ],
+      "properties": {
+        "personId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 160,
+          "description": "Null when the person gave no name, or when it is a phone number or email this agent wasn't given."
+        },
+        "phone": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 20
+        },
+        "email": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 320
+        },
+        "eventsAttended": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "eventsBooked": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lastAttendedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "tags": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/definitions/tag"
+          }
+        },
+        "groups": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "description": "Groups worked out from attendance, such as regular or past_attendee."
+        },
+        "reachableOn": {
+          "type": "array",
+          "maxItems": 2,
+          "items": {
+            "enum": [
+              "whatsapp",
+              "sms"
+            ]
+          },
+          "description": "Channels the person said yes to and has a number for."
+        }
+      }
+    }
+  },
+  "properties": {
+    "people": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "$ref": "#/definitions/person"
+      }
+    },
+    "nextCursor": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2000,
+      "description": "Send as cursor for the next page. Null on the last page."
+    },
+    "matchCount": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "How many people match in all, or null when that isn't known exactly."
+    },
+    "tags": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/definitions/tag"
+      },
+      "description": "Every tag the organizer uses, to filter by tagId."
+    },
+    "contactDetails": {
+      "type": "boolean",
+      "description": "Whether this agent was given phone numbers and emails. When false they are null or taken out."
+    }
+  }
+}

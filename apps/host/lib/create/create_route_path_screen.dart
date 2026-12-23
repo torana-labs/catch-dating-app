@@ -60,34 +60,40 @@ class _CreateRoutePathScreenState extends State<CreateRoutePathScreen> {
           title: l10n.hostsRoutePathBuilderTitle,
           back: CatchTopBarBack(label: l10n.hostCreateClose, close: true),
         ),
-        body: LocationMap(
-          initialCenter: empty ? widget.initialCenter : coordinates.first,
-          initialZoom: empty ? 14 : 15,
-          mapType: widget.enableNetworkTiles
-              ? LocationMapType.normal
-              : LocationMapType.none,
-          markers: {
-            for (var index = 0; index < coordinates.length; index++)
-              MapMarker(
-                id: 'route-point-$index',
-                position: coordinates[index],
-                hue: index == 0
-                    ? MapMarkerHue.green
-                    : index == coordinates.length - 1
-                    ? MapMarkerHue.orange
-                    : MapMarkerHue.azure,
-                infoTitle: l10n.hostsRoutePathBuilderPoint(index: index + 1),
-              ),
-          },
-          polylines: {
-            if (coordinates.length >= 2)
-              MapPolyline(
-                id: 'route-builder-path',
-                points: coordinates,
-                color: tokens.ink,
-              ),
-          },
-          onTap: _add,
+        body: Builder(
+          builder: (context) => LocationMap(
+            initialCenter: empty ? widget.initialCenter : coordinates.first,
+            initialZoom: empty ? 14 : 15,
+            mapType: widget.enableNetworkTiles
+                ? LocationMapType.normal
+                : LocationMapType.none,
+            markers: {
+              for (var index = 0; index < coordinates.length; index++)
+                MapMarker(
+                  id: 'route-point-$index',
+                  position: coordinates[index],
+                  hue: index == 0
+                      ? MapMarkerHue.green
+                      : index == coordinates.length - 1
+                      ? MapMarkerHue.orange
+                      : MapMarkerHue.azure,
+                  infoTitle: l10n.hostsRoutePathBuilderPoint(index: index + 1),
+                ),
+            },
+            polylines: {
+              if (coordinates.length >= 2)
+                MapPolyline(
+                  id: 'route-builder-path',
+                  points: coordinates,
+                  color: tokens.ink,
+                ),
+            },
+            onTap: _add,
+            // The map runs under the dock; its marks and camera keep clear.
+            padding: EdgeInsets.only(
+              bottom: CatchTabViewportScope.scrollTerminalClearanceOf(context),
+            ),
+          ),
         ),
         dock: CatchDock(
           placement: CatchDockPlacement.bar,

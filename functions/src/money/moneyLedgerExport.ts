@@ -1,6 +1,7 @@
 import * as admin from "firebase-admin";
 import {HttpsError, type CallableRequest} from
   "firebase-functions/v2/https";
+import {csvField} from "../shared/csv";
 import {checkRateLimit} from "../shared/rateLimit";
 import type {
   NominatorCreditDocument,
@@ -65,18 +66,6 @@ export function istDate(millis: number): string {
 const homeExponent = currencyMinorUnitExponent(HOME_CURRENCY) ?? 2;
 const homeAmount = (minor: number) =>
   (minor / 10 ** homeExponent).toFixed(homeExponent);
-
-/**
- * One CSV field, quoted when it holds a separator, quote or newline, and
- * defused when a spreadsheet would read it as a formula.
- * @param {string} value Field text.
- * @return {string} CSV field.
- */
-export function csvField(value: string): string {
-  const safe = /^[=+\-@\t\r]/u.test(value) && !/^-?[0-9.]+$/u.test(value) ?
-    `'${value}` : value;
-  return /[",\n\r]/u.test(safe) ? `"${safe.replace(/"/gu, "\"\"")}"` : safe;
-}
 
 /**
  * Renders ledger rows as CSV, oldest first.

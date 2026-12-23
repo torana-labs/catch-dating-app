@@ -6,7 +6,6 @@ import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_invite_link.dart';
 import 'package:catch_events/domain/event_private_access.dart';
-import 'package:catch_host_app/events/attendance_sheet_view_model.dart';
 import 'package:catch_host_app/events/event_route_screen.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_success_assignment.dart';
@@ -58,7 +57,6 @@ class WidgetbookHostManageRouteScope extends StatelessWidget {
     this.event,
     this.organizerValue,
     this.eventValue,
-    this.attendanceValue,
     this.privateAccessValue,
     this.inviteLinksValue,
     this.planValue,
@@ -79,7 +77,6 @@ class WidgetbookHostManageRouteScope extends StatelessWidget {
   final Event? event;
   final AsyncValue<Organizer?>? organizerValue;
   final AsyncValue<Event?>? eventValue;
-  final AsyncValue<AttendanceSheetViewModel?>? attendanceValue;
   final AsyncValue<EventPrivateAccess?>? privateAccessValue;
   final AsyncValue<List<EventInviteLink>>? inviteLinksValue;
   final AsyncValue<EventSuccessPlan?>? planValue;
@@ -110,14 +107,6 @@ class WidgetbookHostManageRouteScope extends StatelessWidget {
     final roster = EventParticipationRoster.fromParticipations(
       effectiveParticipations,
     );
-    final effectiveAttendanceValue =
-        attendanceValue ??
-        buildAttendanceSheetViewModel(
-          eventAsync: AsyncData<Event?>(effectiveEvent),
-          participationsAsync: AsyncData<List<EventParticipation>>(
-            effectiveParticipations,
-          ),
-        );
     return WidgetbookAppRoleBoundary(
       role: AppRole.host,
       child: WidgetbookFixtureScope(
@@ -139,9 +128,6 @@ class WidgetbookHostManageRouteScope extends StatelessWidget {
             (ref) =>
                 Stream<List<EventParticipation>>.value(effectiveParticipations),
           ),
-          attendanceSheetViewModelProvider(
-            effectiveEvent.id,
-          ).overrideWith((ref) => effectiveAttendanceValue),
           watchEventPrivateAccessProvider(effectiveEvent.id).overrideWith(
             (ref) => _streamValue(
               privateAccessValue,

@@ -16,7 +16,8 @@ import 'package:flutter/widgets.dart';
 /// poster, actions and week on the left and Needs you and the stats on the
 /// right.
 ///
-/// Needs you is one list: the attention items, then the coming events
+/// Needs you is one list: what the host's own agents ask them to approve, the
+/// attention items, then the coming events
 /// whose join requests or waitlist no item covers yet. A join request or
 /// waitlist row with someone waiting opens the requests queue there.
 class HostTodayBody extends StatelessWidget {
@@ -27,6 +28,7 @@ class HostTodayBody extends StatelessWidget {
     required this.onOpenEvent,
     required this.onOpenAttention,
     required this.onOpenRequests,
+    required this.onOpenAgentApprovals,
     required this.onAction,
     required this.onViewEvents,
     required this.onOpenInsights,
@@ -43,6 +45,9 @@ class HostTodayBody extends StatelessWidget {
 
   /// Opens the requests queue on the first person waiting there.
   final ValueChanged<HostTodayRequestFocus> onOpenRequests;
+
+  /// Opens Connected agents, where the requests are read and answered.
+  final VoidCallback onOpenAgentApprovals;
   final ValueChanged<HostTodayAction> onAction;
   final VoidCallback onViewEvents;
   final VoidCallback onOpenInsights;
@@ -67,7 +72,6 @@ class HostTodayBody extends StatelessWidget {
             event: tonight.event,
             now: now,
             newFaces: tonight.newFaces,
-            people: tonight.people,
             onTap: () => onOpenEvent(tonight.event),
           );
     final actions = CatchStack(
@@ -122,10 +126,22 @@ class HostTodayBody extends StatelessWidget {
             subtitle: l10n.hostTodayAddNameBody,
             onTap: addName,
             marker: CatchIndexRowTone.info,
-            action: CatchIndexRowAction(
-              label: l10n.hostTodayAddNameAction,
-              onPressed: addName,
-            ),
+            end: const CatchRowEnd.opens(),
+            density: CatchIndexRowSize.roomy,
+          ),
+        if (needsYou.agentApprovals case final approvals?)
+          CatchIndexRow(
+            key: const ValueKey<String>('host-today-agent-approvals'),
+            title: l10n.hostTodayAgentApprovalsTitle,
+            subtitle: approvals.count == 1
+                ? approvals.headline
+                : l10n.hostTodayAgentApprovalsMore(
+                    headline: approvals.headline,
+                    count: approvals.count - 1,
+                  ),
+            onTap: onOpenAgentApprovals,
+            marker: CatchIndexRowTone.info,
+            end: const CatchRowEnd.opens(),
             density: CatchIndexRowSize.roomy,
           ),
         for (final item in needsYou.items)
@@ -159,12 +175,7 @@ class HostTodayBody extends StatelessWidget {
                   ),
             onTap: () => onOpenRequests(group.focus),
             marker: CatchIndexRowTone.info,
-            action: CatchIndexRowAction(
-              label: group.focus.kind == HostRequestKind.request
-                  ? l10n.hostTodayAttentionReview
-                  : l10n.hostsHostHomeScreenStateVisiblecopyReview,
-              onPressed: () => onOpenRequests(group.focus),
-            ),
+            end: const CatchRowEnd.opens(),
             density: CatchIndexRowSize.roomy,
           ),
         if (!needsYou.requestsComplete)
@@ -324,6 +335,7 @@ class _HostTodayLoading extends StatelessWidget {
       title: l10n.hostTodayNeedsYouTitle,
       subtitle: l10n.hostTodayNeedsYouEmpty,
       onTap: null,
+      end: const CatchRowEnd.none(),
       density: CatchIndexRowSize.roomy,
     );
     return CatchSkeleton.content(

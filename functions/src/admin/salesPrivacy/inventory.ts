@@ -126,6 +126,18 @@ function collectionOf(path: string): string {
   return path.split("/")[0] ?? "";
 }
 
+/** Rows other imports held for contact details, that this import's hosts completed. */
+async function settledRowsFor(port: InventoryPort, job: Record<string, unknown>,
+  organizerId: string): Promise<InventoryRow[]> {
+  const settled = Array.isArray(job.settledHeldRows) ? job.settledHeldRows as Array<{
+    importId?: unknown; rowId?: unknown}> : [];
+  const rows = await Promise.all(settled.map(({importId, rowId}) =>
+    port.get(`salesImportJobs/${privacyId(String(importId), "import ID")}/rows/${
+      privacyId(String(rowId), "import row ID")}`)));
+  return rows.filter((row): row is InventoryRow =>
+    (row?.data.heldResolution as {organizerId?: unknown} | undefined)?.organizerId === organizerId);
+}
+
 /** Complete only within explicit bounds. Ambiguous records stay untouched. */
 export async function inventorySalesOrganizer(port: InventoryPort,
   organizerIdInput: string): Promise<SalesPrivacyInventory> {
@@ -285,6 +297,9 @@ export async function inventorySalesOrganizer(port: InventoryPort,
       if (!ids.has(organizerId)) {
         if (ids.size === 0) block("unattributed_record", row.path);
         continue;
+      }
+      if (collection === "salesImportJobs") {
+        for (const held of await settledRowsFor(port, data, organizerId)) add(held);
       }
       if (ids.size > 1) {
         block("mixed_organizers", row.path); continue;

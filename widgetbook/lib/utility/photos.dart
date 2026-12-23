@@ -2,6 +2,7 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/profile/shared/photo_grid.dart';
 import 'package:catch_consumer_app/profile/shared/photo_slot_tile.dart';
 import 'package:catch_consumer_app/profile/shared/profile_photo_editor_screen.dart';
+import 'package:catch_platform/media/ordered_photo_grid.dart';
 import 'package:catch_platform/media/ordered_photo_picker.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -116,6 +117,35 @@ Widget orderedPhotoPickerStates(BuildContext context) {
           addActionLabel: 'Add more',
         ),
       ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Square grid states',
+  type: OrderedPhotoGrid,
+  path: '[P3 utility surfaces]/Image uploads',
+)
+Widget orderedPhotoGridStates(BuildContext context) {
+  return WidgetbookPageCatalogFrame(
+    title: 'OrderedPhotoGrid',
+    contractId: 'component.image_uploads.ordered_photo_grid',
+    children: [
+      for (final (label, count, enabled, max) in const [
+        ('no photos, cannot add yet', 0, false, null),
+        ('one photo', 1, true, null),
+        ('three photos', 3, true, null),
+        ('at the limit', 3, true, 3),
+      ])
+        WidgetbookPageStateCard(
+          label: label,
+          child: OrderedPhotoGrid(
+            photos: _orderedPhotoPreviews.take(count).toList(growable: false),
+            addLabel: 'Add a photo',
+            maxPhotos: max,
+            onAdd: enabled ? widgetbookNoop : null,
+          ),
+        ),
     ],
   );
 }

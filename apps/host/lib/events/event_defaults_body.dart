@@ -122,21 +122,23 @@ class HostEventDefaultsBody extends StatelessWidget {
               CatchIndexRow(
                 title: context.l10n.hostEventSettingsStartingPrice,
                 onTap: null,
-                trailing: CatchStepper(
-                  key: const ValueKey<String>('host-event-defaults-price'),
-                  value: priceWhole,
-                  min: 0,
-                  max: 1000000,
-                  step: 50,
-                  valueLabelBuilder: (value) => '$symbol${value.toInt()}',
-                  decreaseSemanticLabel:
-                      context.l10n.hostEventSettingsLowerPrice,
-                  increaseSemanticLabel:
-                      context.l10n.hostEventSettingsRaisePrice,
-                  enabled: change != null,
-                  onChanged: (value) => change?.call(
-                    preferences.copyWith(
-                      startingPriceMinor: value.toInt() * factor,
+                end: CatchRowEnd.control(
+                  CatchStepper(
+                    key: const ValueKey<String>('host-event-defaults-price'),
+                    value: priceWhole,
+                    min: 0,
+                    max: 1000000,
+                    step: 50,
+                    valueLabelBuilder: (value) => '$symbol${value.toInt()}',
+                    decreaseSemanticLabel:
+                        context.l10n.hostEventSettingsLowerPrice,
+                    increaseSemanticLabel:
+                        context.l10n.hostEventSettingsRaisePrice,
+                    enabled: change != null,
+                    onChanged: (value) => change?.call(
+                      preferences.copyWith(
+                        startingPriceMinor: value.toInt() * factor,
+                      ),
                     ),
                   ),
                 ),
@@ -144,53 +146,61 @@ class HostEventDefaultsBody extends StatelessWidget {
               CatchIndexRow(
                 title: context.l10n.hostEventSettingsPlaces,
                 onTap: null,
-                trailing: CatchStepper(
-                  key: const ValueKey<String>('host-event-defaults-places'),
-                  value: preferences.places ?? 30,
-                  min: 1,
-                  max: 1000,
-                  decreaseSemanticLabel:
-                      context.l10n.hostEventSettingsFewerPlaces,
-                  increaseSemanticLabel:
-                      context.l10n.hostEventSettingsMorePlaces,
-                  enabled: change != null,
-                  onChanged: (value) =>
-                      change?.call(preferences.copyWith(places: value.toInt())),
+                end: CatchRowEnd.control(
+                  CatchStepper(
+                    key: const ValueKey<String>('host-event-defaults-places'),
+                    value: preferences.places ?? 30,
+                    min: 1,
+                    max: 1000,
+                    decreaseSemanticLabel:
+                        context.l10n.hostEventSettingsFewerPlaces,
+                    increaseSemanticLabel:
+                        context.l10n.hostEventSettingsMorePlaces,
+                    enabled: change != null,
+                    onChanged: (value) => change?.call(
+                      preferences.copyWith(places: value.toInt()),
+                    ),
+                  ),
                 ),
               ),
               CatchIndexRow(
                 title: context.l10n.hostEventSettingsWaitlistWhenFull,
                 subtitle: context.l10n.hostEventSettingsWaitlistWhenFullBody,
                 onTap: null,
-                trailing: CatchToggleInput(
-                  key: const ValueKey<String>('host-event-defaults-waitlist'),
-                  value: preferences.waitlistEnabled ?? true,
-                  semanticLabel: context.l10n.hostEventSettingsWaitlistWhenFull,
-                  contractExemption:
-                      'An organizer default committed by its own command.',
-                  onChanged: change == null
-                      ? null
-                      : (on) =>
-                            change(preferences.copyWith(waitlistEnabled: on)),
+                end: CatchRowEnd.control(
+                  CatchToggleInput(
+                    key: const ValueKey<String>('host-event-defaults-waitlist'),
+                    value: preferences.waitlistEnabled ?? true,
+                    semanticLabel:
+                        context.l10n.hostEventSettingsWaitlistWhenFull,
+                    contractExemption:
+                        'An organizer default committed by its own command.',
+                    onChanged: change == null
+                        ? null
+                        : (on) =>
+                              change(preferences.copyWith(waitlistEnabled: on)),
+                  ),
                 ),
               ),
               CatchIndexRow(
                 title: context.l10n.hostEventSettingsAskToJoin,
                 subtitle: context.l10n.hostEventSettingsAskToJoinBody,
                 onTap: null,
-                trailing: CatchToggleInput(
-                  key: const ValueKey<String>('host-event-defaults-ask'),
-                  value: preferences.bookingMode == 'askFirst',
-                  semanticLabel: context.l10n.hostEventSettingsAskToJoin,
-                  contractExemption:
-                      'An organizer default committed by its own command.',
-                  onChanged: change == null
-                      ? null
-                      : (on) => change(
-                          preferences.copyWith(
-                            bookingMode: on ? 'askFirst' : 'anyone',
+                end: CatchRowEnd.control(
+                  CatchToggleInput(
+                    key: const ValueKey<String>('host-event-defaults-ask'),
+                    value: preferences.bookingMode == 'askFirst',
+                    semanticLabel: context.l10n.hostEventSettingsAskToJoin,
+                    contractExemption:
+                        'An organizer default committed by its own command.',
+                    onChanged: change == null
+                        ? null
+                        : (on) => change(
+                            preferences.copyWith(
+                              bookingMode: on ? 'askFirst' : 'anyone',
+                            ),
                           ),
-                        ),
+                  ),
                 ),
               ),
             ],
@@ -244,11 +254,13 @@ class HostEventDefaultsBody extends StatelessWidget {
             children: [
               CatchIndexRow(
                 title: context.l10n.hostEventSettingsAskedAtBooking,
-                value: questions.isEmpty
-                    ? notSet
-                    : context.l10n.hostEventSettingsAskedAtBookingCount(
-                        count: questions.length,
-                      ),
+                end: CatchRowEnd.value(
+                  questions.isEmpty
+                      ? notSet
+                      : context.l10n.hostEventSettingsAskedAtBookingCount(
+                          count: questions.length,
+                        ),
+                ),
                 onTap: null,
               ),
             ],
@@ -260,44 +272,48 @@ class HostEventDefaultsBody extends StatelessWidget {
                 title: context.l10n.hostEventSettingsThankYou,
                 subtitle: context.l10n.hostEventSettingsThankYouBody,
                 onTap: null,
-                trailing: CatchToggleInput(
-                  key: const ValueKey<String>('host-event-defaults-thanks'),
-                  value: messages.thankYou,
-                  semanticLabel: context.l10n.hostEventSettingsThankYou,
-                  contractExemption:
-                      'An organizer default committed by its own command.',
-                  onChanged: change == null
-                      ? null
-                      : (on) => change(
-                          preferences.copyWith(
-                            autoMessages: EventAutoMessages(
-                              thankYou: on,
-                              arrival: messages.arrival,
+                end: CatchRowEnd.control(
+                  CatchToggleInput(
+                    key: const ValueKey<String>('host-event-defaults-thanks'),
+                    value: messages.thankYou,
+                    semanticLabel: context.l10n.hostEventSettingsThankYou,
+                    contractExemption:
+                        'An organizer default committed by its own command.',
+                    onChanged: change == null
+                        ? null
+                        : (on) => change(
+                            preferences.copyWith(
+                              autoMessages: EventAutoMessages(
+                                thankYou: on,
+                                arrival: messages.arrival,
+                              ),
                             ),
                           ),
-                        ),
+                  ),
                 ),
               ),
               CatchIndexRow(
                 title: context.l10n.hostEventSettingsArrival,
                 subtitle: context.l10n.hostEventSettingsArrivalBody,
                 onTap: null,
-                trailing: CatchToggleInput(
-                  key: const ValueKey<String>('host-event-defaults-arrival'),
-                  value: messages.arrival,
-                  semanticLabel: context.l10n.hostEventSettingsArrival,
-                  contractExemption:
-                      'An organizer default committed by its own command.',
-                  onChanged: change == null
-                      ? null
-                      : (on) => change(
-                          preferences.copyWith(
-                            autoMessages: EventAutoMessages(
-                              thankYou: messages.thankYou,
-                              arrival: on,
+                end: CatchRowEnd.control(
+                  CatchToggleInput(
+                    key: const ValueKey<String>('host-event-defaults-arrival'),
+                    value: messages.arrival,
+                    semanticLabel: context.l10n.hostEventSettingsArrival,
+                    contractExemption:
+                        'An organizer default committed by its own command.',
+                    onChanged: change == null
+                        ? null
+                        : (on) => change(
+                            preferences.copyWith(
+                              autoMessages: EventAutoMessages(
+                                thankYou: messages.thankYou,
+                                arrival: on,
+                              ),
                             ),
                           ),
-                        ),
+                  ),
                 ),
               ),
             ],
@@ -309,21 +325,25 @@ class HostEventDefaultsBody extends StatelessWidget {
               CatchIndexRow(
                 title: l10n.hostEventsDefaultsLength,
                 subtitle: l10n.hostEventsDefaultsLengthBody,
-                value: duration == null
-                    ? notSet
-                    : EventFormatters.durationMinutes(duration),
+                end: CatchRowEnd.value(
+                  duration == null
+                      ? notSet
+                      : EventFormatters.durationMinutes(duration),
+                ),
                 onTap: onEdit,
               ),
               CatchIndexRow(
                 title: l10n.hostEventsDefaultsTimezone,
-                value: preferences.timezone ?? notSet,
+                end: CatchRowEnd.value(preferences.timezone ?? notSet),
                 onTap: onEdit,
               ),
               CatchIndexRow(
                 title: l10n.hostEventsDefaultsVenue,
-                value: preferences.preferredVenueId == null
-                    ? notSet
-                    : l10n.hostEventsDefaultsVenueSet,
+                end: CatchRowEnd.value(
+                  preferences.preferredVenueId == null
+                      ? notSet
+                      : l10n.hostEventsDefaultsVenueSet,
+                ),
                 onTap: onEdit,
               ),
             ],
@@ -335,15 +355,18 @@ class HostEventDefaultsBody extends StatelessWidget {
               CatchIndexRow(
                 title: l10n.hostEventsDefaultsOfferHolds,
                 subtitle: l10n.hostEventsDefaultsOfferHoldsBody,
-                value: validity == null
-                    ? notSet
-                    : EventFormatters.durationMinutes(validity),
+                end: CatchRowEnd.value(
+                  validity == null
+                      ? notSet
+                      : EventFormatters.durationMinutes(validity),
+                ),
                 onTap: onEdit,
               ),
               CatchIndexRow(
                 title: l10n.hostEventsDefaultsOfferMessage,
                 subtitle: preferences.offerMessageTemplate ?? notSet,
                 onTap: onEdit,
+                end: const CatchRowEnd.opens(),
               ),
             ],
           ),
@@ -383,18 +406,20 @@ class HostEventDefaultsBody extends StatelessWidget {
             children: [
               CatchIndexRow(
                 title: l10n.hostEventsDefaultsCurrency,
-                value: preferences.currency ?? notSet,
+                end: CatchRowEnd.value(preferences.currency ?? notSet),
                 onTap: onEdit,
               ),
               CatchIndexRow(
                 title: l10n.hostEventsDefaultsInstructions,
                 subtitle: preferences.paymentInstructions ?? notSet,
                 onTap: onEdit,
+                end: const CatchRowEnd.opens(),
               ),
               CatchIndexRow(
                 title: l10n.hostEventsDefaultsPaymentLink,
                 subtitle: (link.enabled ? link.url : null) ?? notSet,
                 onTap: onEdit,
+                end: const CatchRowEnd.opens(),
               ),
             ],
           ),
@@ -405,18 +430,22 @@ class HostEventDefaultsBody extends StatelessWidget {
               CatchIndexRow(
                 title: l10n.hostsHostOrganizerProfileTitleDefaultActivity,
                 onTap: onEditPolicy,
+                end: const CatchRowEnd.opens(),
               ),
               CatchIndexRow(
                 title: l10n.hostsHostOrganizerProfileTitleAdmission,
                 onTap: onEditPolicy,
+                end: const CatchRowEnd.opens(),
               ),
               CatchIndexRow(
                 title: l10n.hostsHostOrganizerProfileTitleAgeRange,
                 onTap: onEditPolicy,
+                end: const CatchRowEnd.opens(),
               ),
               CatchIndexRow(
                 title: l10n.hostsHostOrganizerProfileTitleCancellationPolicy,
                 onTap: onEditPolicy,
+                end: const CatchRowEnd.opens(),
               ),
             ],
           ),

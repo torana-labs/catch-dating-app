@@ -16,8 +16,10 @@ import {
   type AttestedPayment, pendingAttestedPayment,
 } from "./attestedPayment";
 import {
-  createAttestedPaymentIfAbsent, decideStoredAttestedPayment,
-  readAttestedPayment,
+  createAttestedPaymentIfAbsent, createAttestedPaymentIfAbsentIn,
+  decideStoredAttestedPayment, decideStoredAttestedPaymentIn,
+  readAttestedPayment, readAttestedPaymentIn, resolveAttestedPaymentCreate,
+  resolveAttestedPaymentDecision, writeAttestedPaymentIn,
 } from "./attestedPaymentStore";
 
 const nowMillis = Date.UTC(2026, 11, 20, 9, 0);
@@ -102,6 +104,83 @@ test("the organizer marks a stored record received once", async () => {
   assert.equal((await readAttestedPayment(asDb(db), paymentId))?.status,
     "received");
 });
+
+/**
+ * Runs a callback in one fake transaction, typed as Firestore's.
+ * @param {FakeFirestore} db The fake.
+ * @param {Function} callback The transaction body.
+ * @return {Promise} The callback's result.
+ */
+function inTx<T>(db: FakeFirestore,
+  callback: (tx: FirebaseFirestore.Transaction) => Promise<T>): Promise<T> {
+  return db.runTransaction((tx) =>
+    callback(tx as unknown as FirebaseFirestore.Transaction));
+}
+
+test("a shared transaction creates and decides a record, reading first",
+  async () => {
+    const db = new FakeFirestore({});
+    const {paymentId, payment} = pending();
+    const decision = {status: "received" as const, byUid: "host-meera",
+      statementChecked: true, note: "Statement checked"};
+    // Created and decided in one transaction: one read, then one write.
+    const decided = await inTx(db, async (tx) => {
+      const stored = await readAttestedPaymentIn(asDb(db), tx, paymentId);
+      assert.equal(stored, null);
+      const created = resolveAttestedPaymentCreate(stored, paymentId,
+        payment);
+      assert.equal(created.created, true);
+      const result = resolveAttestedPaymentDecision(created.payment,
+        "org-riverside", decision, later);
+      writeAttestedPaymentIn(asDb(db), tx, paymentId, result, false);
+      return result;
+    });
+    assert.equal(decided.status, "received");
+    assert.equal(db.getDoc(`${GUEST_PAYMENTS}/${paymentId}`)?.status,
+      "received");
+    assert.equal(db.getDoc(`${GUEST_PAYMENTS}/${paymentId}`)?.note,
+      "Statement checked");
+    // A record of another organizer reads as missing; none at all too.
+    assert.throws(() => resolveAttestedPaymentDecision(payment,
+      "org-hillside", decision, later), refusal("not-found"));
+    assert.throws(() => resolveAttestedPaymentDecision(null,
+      "org-riverside", decision, later), refusal("not-found"));
+    // A write that is not an attested record under its id is refused.
+    await assert.rejects(inTx(db, async (tx) => writeAttestedPaymentIn(
+      asDb(db), tx, "ap_missing", payment, false)),
+    refusal("failed-precondition"));
+  });
+
+test("transaction variants read before they write and keep the rules",
+  async () => {
+    const db = new FakeFirestore({});
+    const {paymentId, payment} = pending();
+    const first = await inTx(db, (tx) => createAttestedPaymentIfAbsentIn(
+      asDb(db), tx, paymentId, payment));
+    assert.equal(first.created, true);
+    const again = await inTx(db, (tx) => createAttestedPaymentIfAbsentIn(
+      asDb(db), tx, paymentId, {...payment, amountMinor: 60_000}));
+    assert.equal(again.created, false);
+    assert.equal(again.payment.amountMinor, 50_000);
+    await assert.rejects(inTx(db, (tx) => createAttestedPaymentIfAbsentIn(
+      asDb(db), tx, paymentId,
+      pending({organizerId: "org-hillside"}).payment)),
+    refusal("failed-precondition"));
+    const decision = {status: "rejected" as const, byUid: "host-meera",
+      statementChecked: false};
+    await assert.rejects(inTx(db, (tx) => decideStoredAttestedPaymentIn(
+      asDb(db), tx, "org-hillside", paymentId, decision, later)),
+    refusal("not-found"));
+    const rejected = await inTx(db, (tx) => decideStoredAttestedPaymentIn(
+      asDb(db), tx, "org-riverside", paymentId, decision, later));
+    assert.equal(rejected.status, "rejected");
+    await assert.rejects(inTx(db, (tx) => decideStoredAttestedPaymentIn(
+      asDb(db), tx, "org-riverside", paymentId,
+      {...decision, status: "received"}, later)),
+    refusal("failed-precondition"));
+    assert.equal((await readAttestedPayment(asDb(db), paymentId))?.status,
+      "rejected");
+  });
 
 /**
  * An attested record, and the same record carrying every field a provider

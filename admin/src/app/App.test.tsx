@@ -73,6 +73,12 @@ vi.mock("../features/sales/ui/SalesRouteScreen", () => ({
   }) => <p>Sales fixture: {uid} · {ownWorkOnly ? "assigned" : "admin"}</p>,
 }));
 
+// Firebase's first answer when nobody is signed in on this browser.
+function reportSignedOut(_auth: unknown, callback: (user: null) => void) {
+  callback(null);
+  return () => undefined;
+}
+
 describe("App live deep-link ownership", () => {
   afterEach(cleanup);
 
@@ -89,7 +95,7 @@ describe("App live deep-link ownership", () => {
 
   it("preserves phone OTP beside the existing Google account sign-in", async () => {
     const user = userEvent.setup();
-    mocks.onIdTokenChanged.mockImplementation(() => () => undefined);
+    mocks.onIdTokenChanged.mockImplementation(reportSignedOut);
     mocks.requestPhoneSignInCode.mockResolvedValue(undefined);
     mocks.confirmPhoneSignInCode.mockResolvedValue(undefined);
 
@@ -117,11 +123,22 @@ describe("App live deep-link ownership", () => {
       .not.toBeNull();
   });
 
-  it("preserves a requested route while Firebase authentication resolves", async () => {
-    mocks.onIdTokenChanged.mockImplementation(() => () => undefined);
+  it("shows loading, not sign-in, until Firebase reports, and keeps the requested route", async () => {
+    let authChanged: ((user: null) => void) | undefined;
+    mocks.onIdTokenChanged.mockImplementation((_auth: unknown, callback: typeof authChanged) => {
+      authChanged = callback;
+      return () => undefined;
+    });
     window.history.replaceState({}, "", "/safety/reports%2Freport-1");
 
     render(<App />);
+
+    expect(screen.getByRole("progressbar", {name: /^Loading /u})).toBeTruthy();
+    expect(screen.queryByRole("button", {name: "Sign in with Google"})).toBeNull();
+    expect(screen.queryByRole("textbox", {name: "Phone number"})).toBeNull();
+    expect(window.location.pathname).toBe("/safety/reports%2Freport-1");
+
+    act(() => authChanged?.(null));
 
     expect(await screen.findByRole("button", {name: "Send verification code"}))
       .not.toBeNull();
@@ -130,7 +147,7 @@ describe("App live deep-link ownership", () => {
   });
 
   it("offers Google sign-in through the existing guarded Admin shell", async () => {
-    mocks.onIdTokenChanged.mockImplementation(() => () => undefined);
+    mocks.onIdTokenChanged.mockImplementation(reportSignedOut);
     mocks.signInWithGoogleAdmin.mockResolvedValue(undefined);
     render(<App />);
     await userEvent.setup().click(screen.getByRole("button", {name: "Sign in with Google"}));
@@ -156,8 +173,8 @@ describe("App live deep-link ownership", () => {
 
     render(<App />);
 
-    expect(await screen.findByRole("heading", {name: "Checking admin access"}))
-      .not.toBeNull();
+    expect(screen.getByRole("progressbar", {name: /^Loading /u})).toBeTruthy();
+    expect(screen.queryByRole("button")).toBeNull();
     expect(window.location.pathname).toBe("/organizers/moonmoth");
 
     await act(async () => {

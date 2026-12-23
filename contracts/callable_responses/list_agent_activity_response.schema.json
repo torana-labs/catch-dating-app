@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/list_agent_activity_response.schema.json",
+  "title": "ListAgentActivityCallableResponse",
+  "description": "One page of what a connected agent did, newest first, and what it has used today.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "today",
+    "entries",
+    "nextCursor"
+  ],
+  "properties": {
+    "today": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "people",
+        "exports"
+      ],
+      "properties": {
+        "people": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "exports": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "maxItems": 25,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "activityId",
+          "action",
+          "outcome",
+          "people",
+          "files",
+          "at"
+        ],
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "action": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9.-]{0,79}$"
+          },
+          "outcome": {
+            "enum": [
+              "done",
+              "previewed",
+              "saved",
+              "refused",
+              "failed",
+              "asked",
+              "approved",
+              "declined"
+            ]
+          },
+          "people": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "files": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "maxLength": 40
+          }
+        }
+      }
+    },
+    "nextCursor": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 160
+    }
+  }
+}

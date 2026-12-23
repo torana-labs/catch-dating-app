@@ -21,6 +21,10 @@ import {
   buildImportedOrganizer, checkPlanSuppression, planNewOrganizers,
   type NewOrganizerPlan, type SuppressionChecker,
 } from "./importOrganizers";
+import {
+  describesHeldLead, HELD_MAPPING_VERSION, HELD_REASONS, heldRowRef,
+  isOpenHeldRow, recentOpenHeldRows, type HeldResolution,
+} from "./importHeldRows";
 import type {SalesPrincipal} from "./types";
 
 export interface ImportRow {
@@ -55,7 +59,7 @@ export interface ImportApply extends ImportPacket {
   requestId: string;
   previewHash: string;
 }
-interface RowDecision {
+export interface RowDecision {
   sourceRowId: string;
   organizerId: string | null;
   disposition: "created" | "matched" | "duplicate" | "unresolved" | "rejected";
@@ -103,7 +107,12 @@ export function importAccountHash(value: unknown): string {
   return sha(canonical(value));
 }
 
-function assertEmployee(principal: SalesPrincipal): void {
+/** The one record a source row can have in salesImportRows. */
+export function importRowKey(sourceId: string, sourceRowId: string): string {
+  return sha(`${sourceId}\u0000${sourceRowId}`);
+}
+
+export function assertEmployee(principal: SalesPrincipal): void {
   if (principal.clientId) {
     throw new HttpsError(
       "permission-denied",
@@ -119,14 +128,34 @@ function assertPacketSize(packet: ImportPacket): void {
   }
 }
 
+type ReadDocument = (
+  ref: FirebaseFirestore.DocumentReference,
+) => Promise<FirebaseFirestore.DocumentSnapshot>;
+
+/** Reads each document once, so rows can be read together, then decided. */
+function readOnce(read: ReadDocument): ReadDocument {
+  const snapshots = new Map<string,
+    Promise<FirebaseFirestore.DocumentSnapshot>>();
+  return (ref) => {
+    let snapshot = snapshots.get(ref.path);
+    if (!snapshot) snapshots.set(ref.path, snapshot = read(ref));
+    return snapshot;
+  };
+}
+
 async function evaluateRows(
   db: FirebaseFirestore.Firestore,
   packet: ImportPacket,
-  get: (
-    ref: FirebaseFirestore.DocumentReference,
-  ) => Promise<FirebaseFirestore.DocumentSnapshot>,
+  read: ReadDocument,
   planned: ReadonlySet<string> = new Set(),
 ): Promise<RowDecision[]> {
+  const get = readOnce(read);
+  await Promise.all(packet.rows.flatMap((row) => row.organizerId ? [
+    get(db.collection("salesImportRows")
+      .doc(importRowKey(packet.sourceId, row.sourceRowId))),
+    get(db.collection("organizers").doc(row.organizerId)),
+    get(db.collection("organizerSalesAccounts").doc(row.organizerId)),
+  ] : []));
   const seenRows = new Set<string>();
   const organizerDecisions = new Map<string, RowDecision>();
   const decisions: RowDecision[] = [];
@@ -152,7 +181,8 @@ async function evaluateRows(
       });
       continue;
     }
-    const sourceRef = db.collection("salesImportRows").doc(sha(sourceKey));
+    const sourceRef = db.collection("salesImportRows")
+      .doc(importRowKey(packet.sourceId, row.sourceRowId));
     const sourceSnap = await get(sourceRef);
     if (sourceSnap.exists) {
       const changed =
@@ -250,13 +280,15 @@ async function resolveRows(rows: ImportRow[], lookup: IdentityLookup):
   Promise<{rows: ImportRow[]; notes: Array<IdentityNote | null>}> {
   const resolved: ImportRow[] = [];
   const notes: Array<IdentityNote | null> = [];
-  for (const row of rows) {
-    if (!needsIdentityLookup(row)) {
+  const resolutions = await Promise.all(rows.map((row) =>
+    needsIdentityLookup(row) ? resolveImportIdentity(row, lookup) : null));
+  for (const [index, row] of rows.entries()) {
+    const resolution = resolutions[index];
+    if (!resolution) {
       resolved.push(row);
       notes.push(null);
       continue;
     }
-    const resolution = await resolveImportIdentity(row, lookup);
     if (resolution.verdict === "matched" && resolution.organizerId &&
       resolution.method && resolution.method !== "row") {
       resolved.push({...row, organizerId: resolution.organizerId});
@@ -277,12 +309,10 @@ interface EvaluatedPacket {
   newOrganizers: Map<string, NewOrganizerPlan>;
 }
 
-async function evaluatePacket(
+export async function evaluatePacket(
   db: FirebaseFirestore.Firestore,
   packet: ImportPacket,
-  get: (
-    ref: FirebaseFirestore.DocumentReference,
-  ) => Promise<FirebaseFirestore.DocumentSnapshot>,
+  get: ReadDocument,
   deps: ImportDeps,
   reader: SuppressionReader,
 ): Promise<EvaluatedPacket> {
@@ -306,15 +336,16 @@ async function evaluatePacket(
     new Set(plans.keys()));
   // The do-not-list is read for each organizer the batch would create.
   const blocked = new Map<string, string>();
-  for (const [organizerId, plan] of plans) {
-    if (!evaluated.some((decision) => decision.organizerId === organizerId &&
-      decision.reason === "new_organizer")) continue;
+  const creating = [...plans].filter(([organizerId]) =>
+    evaluated.some((decision) => decision.organizerId === organizerId &&
+      decision.reason === "new_organizer"));
+  await Promise.all(creating.map(async ([organizerId, plan]) => {
     const check = await deps.suppression(reader, db, plan);
     if (check.state !== "clear") {
       blocked.set(organizerId, check.state === "suppressed" ?
         "listing_suppressed" : "suppression_check_unavailable");
     }
-  }
+  }));
   const decisions = evaluated.map((decision, index): RowDecision => {
     const note = notes[index];
     const plannedId = plans.has(rows[index].organizerId ?? "") ?
@@ -379,6 +410,52 @@ export async function previewSalesImport(
   };
 }
 
+/** Open held leads this import's rows settle, read before any write. */
+async function settledHeldRows(
+  tx: FirebaseFirestore.Transaction,
+  db: FirebaseFirestore.Firestore,
+  input: ImportApply,
+  settle: {importId: string; now: string; uid: string},
+  evaluated: EvaluatedPacket,
+  completes: HeldLeadRef | null,
+): Promise<Array<{ref: FirebaseFirestore.DocumentReference;
+  importId: string; rowId: string; resolution: HeldResolution}>> {
+  const settling = evaluated.rows.flatMap((row, index) => {
+    const {disposition, reason, organizerId} = evaluated.decisions[index];
+    const added = disposition === "created" || disposition === "matched";
+    if (!added && !(disposition === "unresolved" && HELD_REASONS.has(reason))) {
+      return [];
+    }
+    return [{lead: {sourceId: input.sourceId, contentHash: input.contentHash,
+      sourceRowId: row.sourceRowId, name: row.name,
+      city: row.identity?.city ?? null}, resolution: {
+      status: added ? "resolved" as const : "superseded" as const,
+      importId: settle.importId, organizerId: added ? organizerId : null,
+      reason: null, at: settle.now, by: settle.uid}}];
+  });
+  if (!settling.length) return [];
+  const found = (await recentOpenHeldRows(db)).flatMap((held) => {
+    const match = completes?.importId === held.importId &&
+      completes.rowId === held.rowId ? settling[0] :
+      settling.find(({lead}) => describesHeldLead(held.data, lead));
+    return match ? [{ref: held.ref, importId: held.importId,
+      rowId: held.rowId, resolution: match.resolution}] : [];
+  });
+  if (completes && !found.some((held) => held.importId ===
+    completes.importId && held.rowId === completes.rowId)) {
+    found.push({ref: heldRowRef(db, completes.importId, completes.rowId),
+      ...completes, resolution: settling[0].resolution});
+  }
+  const current = await Promise.all(found.map((held) => tx.get(held.ref)));
+  return found.filter((_, index) => isOpenHeldRow(current[index].data()));
+}
+
+/** The held row a one-row import completes. */
+export interface HeldLeadRef {
+  importId: string;
+  rowId: string;
+}
+
 export async function applySalesImport(
   tx: FirebaseFirestore.Transaction,
   db: FirebaseFirestore.Firestore,
@@ -386,6 +463,7 @@ export async function applySalesImport(
   input: ImportApply,
   now: string,
   deps: Partial<ImportDeps> = {},
+  completes: HeldLeadRef | null = null,
 ): Promise<Record<string, unknown>> {
   assertEmployee(principal);
   const packet: ImportPacket = {
@@ -417,6 +495,11 @@ export async function applySalesImport(
       "aborted",
       "Import changed since the reviewed preview.",
     );
+  }
+  if (completes && !["created", "matched"].includes(
+    decisions[0].disposition)) {
+    throw new HttpsError("failed-precondition",
+      "This lead can't be added with these details, so it stays on the list.");
   }
   const importKey = `${principal.uid}\u0000${input.requestId}`;
   const importId = `import-${sha(importKey).slice(0, 24)}`;
@@ -539,6 +622,11 @@ export async function applySalesImport(
         revision: account.revision + 1, cohortMutationId: nextToken});
     }
   }
+  const settled = await settledHeldRows(tx, db, input,
+    {importId, now, uid: principal.uid}, evaluated, completes);
+  for (const held of settled) {
+    tx.update(held.ref, {heldResolution: held.resolution});
+  }
   for (const update of accountUpdates) {
     tx.update(update.ref, {cohortIds: update.cohortIds,
       cohortMutationId: update.cohortMutationId,
@@ -554,6 +642,8 @@ export async function applySalesImport(
       importId,
       sourceId: input.sourceId,
       sourceRowId: row.sourceRowId,
+      name: row.name,
+      city: row.identity?.city?.trim() || null,
       sourceContentHash: input.contentHash,
       mappingVersion: input.mappingVersion,
       organizerId: row.organizerId,
@@ -584,8 +674,8 @@ export async function applySalesImport(
     ) {
       continue;
     }
-    const sourceKey = `${input.sourceId}\u0000${row.sourceRowId}`;
-    tx.create(db.collection("salesImportRows").doc(sha(sourceKey)), lineage);
+    tx.create(db.collection("salesImportRows")
+      .doc(importRowKey(input.sourceId, row.sourceRowId)), lineage);
     if (decision.disposition === "created" && row.organizerId) {
       const organizer = canonicalData(row.organizerId);
       if (!organizer) {
@@ -631,6 +721,8 @@ export async function applySalesImport(
     rowCount: input.rows.length,
     counts,
     accountEffects,
+    ...(settled.length ? {settledHeldRows: settled.map((held) =>
+      ({importId: held.importId, rowId: held.rowId}))} : {}),
     status: "applied",
     createdAt: now,
     createdBy: principal.uid,
@@ -643,6 +735,18 @@ export async function applySalesImport(
     scope: "reviewed_batch",
     effectsApplied: true,
   };
+}
+
+/**
+ * True for a batch that finished: a job is written once, complete, in the
+ * transaction that applies it. Anything else is not an import to list.
+ */
+function isAppliedJob(
+  job: FirebaseFirestore.DocumentData | undefined): boolean {
+  return job?.status === "applied" && Number(job.rowCount) > 0 &&
+    !!job.counts && ["created", "matched", "duplicate", "unresolved",
+    "rejected"].every((key) => Number.isInteger(job.counts[key])) &&
+    Number.isFinite(Date.parse(String(job.createdAt)));
 }
 
 /** Applied batches, newest first. Hosts stay out: they are read per batch. */
@@ -665,7 +769,7 @@ export async function listSalesImports(
   const page = await query.limit(limit + 1).get();
   const docs = page.docs.slice(0, limit);
   return {
-    rows: docs.map((doc) => {
+    rows: docs.filter((doc) => isAppliedJob(doc.data())).map((doc) => {
       const job = doc.data();
       return {
         importId: doc.id,
@@ -674,6 +778,9 @@ export async function listSalesImports(
         counts: job.counts,
         appliedAt: job.createdAt,
         appliedBy: job.createdBy,
+        // One lead completed from the "Needs contact details" list.
+        ...(job.mappingVersion === HELD_MAPPING_VERSION ?
+          {fromHeldLead: true} : {}),
       };
     }),
     nextCursor: page.docs.length > docs.length ?
@@ -705,7 +812,7 @@ export async function listSalesImportHosts(
   };
 }
 
-function countDecisions(
+export function countDecisions(
   decisions: RowDecision[],
 ): Record<RowDecision["disposition"], number> {
   const counts = {

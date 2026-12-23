@@ -31,6 +31,21 @@ void main() {
     },
   );
 
+  test('New York events are priced in dollars, never the rupee default', () {
+    expect(world.currency, 'USD');
+    for (final event in scenario.eventsByRole.values) {
+      expect(event.currency, 'USD', reason: event.role);
+      expect(event.priceInPaise, 1400, reason: event.role);
+    }
+    final organizer = salesDemoSyntheticFixtures.hostDemoOrganizer();
+    final built = salesDemoSyntheticFixtures.hostDemoEvent(
+      role: 'hostLiveConsole',
+      organizer: organizer,
+    );
+    expect(built.currency, 'USD');
+    expect(built.priceInPaise, 1400);
+  });
+
   test('New York civil times become the UTC instants the captures use', () {
     expect(scenario.referenceNow, DateTime.utc(2026, 5, 31, 9));
     final live = scenario.eventByRole('hostLiveConsole');

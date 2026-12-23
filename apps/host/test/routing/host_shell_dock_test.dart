@@ -1,0 +1,172 @@
+import 'dart:async';
+
+import 'package:catch_host_app/create/create_route_screen.dart';
+import 'package:catch_host_app/people/people_screen.dart';
+import 'package:catch_host_app/people/saved_group_screen.dart';
+import 'package:catch_host_app/routing/host_router.dart';
+import 'package:catch_pages/frame/routing/router_frame.dart';
+import 'package:catch_pages/frame/routing/shell/app_shell_keys.dart';
+import 'package:catch_platform/app_config.dart';
+import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/tooltip_finder.dart';
+import 'package:catch_test_support/ui_captures/shared/host_shell_capture_overrides.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:riverpod/misc.dart' show Override;
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../support/hosts/people/people_captures.dart';
+import '../ui_captures/shared/host_routed_shell_capture.dart';
+
+/// The Host app's own router and shell: a page with a dock takes the place of
+/// the tab bar on a phone, and leaving it brings the tabs back.
+
+const _phone = Size(390, 844);
+const _homeIndicator = 34.0;
+
+final _organizer = HostOperationsFixtures.primaryOrganizer;
+final _savedGroup =
+    '${Routes.hostSavedAudienceDetailScreen.path.replaceFirst(':audienceId', 'trivia')}'
+    '?organizerId=${_organizer.id}';
+final _tabBar = find.byKey(AppShellKeys.navigationBar);
+final _dockSlot = find.byKey(const ValueKey<String>('catch_screen.dock'));
+
+const _platforms = TargetPlatformVariant({
+  TargetPlatform.iOS,
+  TargetPlatform.android,
+});
+
+Future<GoRouter> _pumpHost(
+  WidgetTester tester, {
+  required String location,
+  Size size = _phone,
+}) async {
+  SharedPreferences.setMockInitialValues({});
+  AppConfig.configureEntrypointRole(AppRole.host);
+  addTearDown(AppConfig.resetEntrypointRoleOverrideForTesting);
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = size;
+  tester.view.padding = const FakeViewPadding(bottom: _homeIndicator);
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        ...hostShellCaptureOverrides(HostOperationsFixtures.hostUid),
+        ...hostOperationsProviderOverrides(),
+        ...hostPeopleCaptureOverrides(),
+        initialAppLocationProvider.overrideWith((ref) => location),
+      ].cast<Override>(),
+      child: Consumer(
+        builder: (context, ref, _) => MaterialApp.router(
+          theme: AppTheme.light.copyWith(platform: defaultTargetPlatform),
+          routerConfig: ref.watch(hostGoRouterProvider),
+          builder: catchNoticeOverlayBuilder,
+        ),
+      ),
+    ),
+  );
+  await pumpFeatureUi(tester);
+  return GoRouter.of(tester.element(find.byType(CatchAppShell)));
+}
+
+bool _dockShown(WidgetTester tester) => tester
+    .widgetList<Visibility>(
+      find.ancestor(of: _dockSlot, matching: find.byType(Visibility)),
+    )
+    .any((slot) => slot.visible);
+
+/// Pumps one frame at a time until nothing moves: no frame shows both bars,
+/// and the dock never changes place.
+Future<void> _settleFrameByFrame(WidgetTester tester) async {
+  final bottoms = <double>{};
+  await tester.pump();
+  for (var frame = 0; frame < 120; frame += 1) {
+    final dock = _dockShown(tester);
+    expect(
+      dock && _tabBar.evaluate().isNotEmpty,
+      isFalse,
+      reason: 'frame $frame shows the dock and the tab bar',
+    );
+    if (dock) bottoms.add(tester.getRect(find.byType(CatchDock)).bottom);
+    if (!tester.binding.hasScheduledFrame) break;
+    await pumpFeatureUiFor(tester, const Duration(milliseconds: 16));
+  }
+  expect(bottoms.length, lessThanOrEqualTo(1), reason: '$bottoms');
+}
+
+void _expectDockInPlaceOfTabs(WidgetTester tester) {
+  expect(_tabBar, findsNothing);
+  expect(_dockShown(tester), isTrue);
+  expect(tester.getRect(find.byType(CatchDock)).bottom, _phone.height);
+}
+
+void main() {
+  testWidgets('the create flow has its dock and no tab bar', (tester) async {
+    final router = await _pumpHost(
+      tester,
+      location: Routes.hostEventsScreen.path,
+    );
+    expect(_tabBar, findsOneWidget);
+
+    unawaited(
+      router.pushNamed(
+        Routes.hostCreateEventScreen.name,
+        pathParameters: {'organizerId': _organizer.id},
+        extra: HostCreateEventRouteArguments(initialOrganizer: _organizer),
+      ),
+    );
+    await _settleFrameByFrame(tester);
+    expect(find.byKey(const ValueKey('create-step-basics')), findsOneWidget);
+    _expectDockInPlaceOfTabs(tester);
+
+    await tester.tap(findByTooltip('Close'));
+    await _settleFrameByFrame(tester);
+    expect(find.byType(CreateRouteScreen), findsNothing);
+    expect(_tabBar, findsOneWidget);
+  }, variant: _platforms);
+
+  testWidgets('a saved group has its dock and no tab bar', (tester) async {
+    final router = await _pumpHost(
+      tester,
+      location: Routes.hostAudienceScreen.path,
+    );
+    expect(find.byType(HostPeopleScreen), findsOneWidget);
+    expect(_tabBar, findsOneWidget);
+
+    unawaited(
+      router.pushNamed(
+        Routes.hostSavedAudienceDetailScreen.name,
+        pathParameters: {'audienceId': 'trivia'},
+        queryParameters: {'organizerId': _organizer.id},
+      ),
+    );
+    await _settleFrameByFrame(tester);
+    expect(find.byType(HostSavedGroupScreen), findsOneWidget);
+    _expectDockInPlaceOfTabs(tester);
+
+    router.pop();
+    await _settleFrameByFrame(tester);
+    expect(find.byType(HostSavedGroupScreen), findsNothing);
+    expect(_tabBar, findsOneWidget);
+  }, variant: _platforms);
+
+  testWidgets('a link straight to a saved group has no tab bar either', (
+    tester,
+  ) async {
+    await _pumpHost(tester, location: _savedGroup);
+    _expectDockInPlaceOfTabs(tester);
+  });
+
+  testWidgets('the rail stays beside a saved group', (tester) async {
+    await _pumpHost(tester, location: _savedGroup, size: const Size(700, 900));
+    expect(find.byKey(const ValueKey('catch_tab_bar.rail')), findsOneWidget);
+    expect(_dockShown(tester), isTrue);
+  });
+}

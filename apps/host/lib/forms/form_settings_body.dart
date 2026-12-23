@@ -647,12 +647,10 @@ class HostFormLogicSection extends StatelessWidget {
             title: hostFormLogicRuleSummary(context, definition, rule),
             titleMaxLines: 3,
             onTap: null,
-            trailing: CatchIconAction(
+            end: CatchRowEnd.action(
               key: ValueKey<String>('host-form-logic-remove-${rule.ruleId}'),
-              tooltip: l10n.hostFormRemoveRule,
-              variant: CatchIconActionVariant.plain,
+              label: l10n.hostFormRemoveRule,
               onPressed: () => editor.removeLogicRule(index),
-              child: CatchIcon(CatchIcons.delete),
             ),
           ),
       ],

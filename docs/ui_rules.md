@@ -63,7 +63,12 @@ Check: audit `edge` and `gap`; the scroll-owner lint.
 - The small context line above the title names the parent record, or the step
   ("Step 2 of 3") with the progress line under the bar. No context line on a
   tab root or a moment.
-- At most one filled action in the bar. Other bar actions are bare glyphs.
+- No filled or outlined button in the bar: the title is the heaviest thing in
+  it. A labeled action is ink text in `label-action`, last in the bar, ending
+  on the page's edge. Other bar actions are bare glyphs, before it.
+- The title gives way last. When it and the labels do not both fit on a phone,
+  a labeled action with a glyph shows the glyph, then a label takes a second
+  line, and only then is the title shortened.
 - `design/components/guidelines/catch.top_bar.md` describes each kind.
 
 Check: audit `header` and `bar20`; the top bar contract check.
@@ -123,7 +128,7 @@ Check: audit `size`, `weight`, `bar20`; the raw text style lints.
 | Tile | Grey fill, 20 corners, no outline, no shadow | A group of related facts or one task |
 | Nested | A tile inside a tile: 16 corners | One level only |
 | Spotlight | A format color or ink, 24 corners | The one thing that matters most; one per screen |
-| Floating | White with a shadow, 24 corners | Dock, sheet, tab bar, menu |
+| Floating | White with a shadow, 24 corners | Sheet, tab bar, menu, the dock's card on a wide window |
 
 - A tile does not hold a list of two or more rows of people or events. Lists
   sit on the page.
@@ -136,15 +141,32 @@ tile by eye.
 
 ## R6. Rows
 
-Six kinds. A row that fits none of them is a design question, not a new mix.
+Things set side by side as equals must be the same kind; anything that isn't
+one of the row's defined parts gets its own line. A row's parts are an optional
+start, its text, and exactly one end:
+
+- **Nothing**: the row is not tappable.
+- **Opens**: a chevron, always. No button repeats what the tap does.
+- **Value**: a count, an amount, a time or a status; then a chevron if the row
+  also opens.
+- **Action**: one quiet chip for something other than opening the row (check
+  in, let in, collect). At most 12 characters, and no chevron.
+- **Control**: a switch, checkbox or stepper.
+
+In Flutter the end is `CatchIndexRow.end`. Text never loses room to the end: a
+title wraps to a second line before it is cut, and an end that would take more
+than half the width drops under the text.
+
+Six kinds of row use those parts. A row that fits none of them is a design
+question, not a new mix.
 
 | Row | Start | Text | End |
 |---|---|---|---|
 | Link | Optional icon | Title, support | Optional value, chevron |
-| Person | Avatar | Name and one badge, support | Chevron or one small button |
+| Person | Avatar | Name and one badge, support | Chevron or one action |
 | Event | Date tile | Title, support | Status word |
 | Setting | None | Title, support | Switch or stepper |
-| Task | Status dot | Title, support | One small button |
+| Task | Status dot | Title, support | Chevron or one action |
 | Fact | None | Label | Value; no tap |
 
 - The title is `title-row`. The support line is `body-meta`, wraps to two
@@ -153,16 +175,24 @@ Six kinds. A row that fits none of them is a design question, not a new mix.
 - One list, one row kind and one density. A list does not mix a tall,
   featured form of a row with a compact one.
 
-Check: audit fit findings on row second lines; the row kinds by eye.
+Check: the `catch_index_row_uses_end` lint for Host and insights; audit fit
+findings on row second lines; the row kinds by eye.
 
 ## R7. Controls
 
 - **Buttons.** Height follows the place: 48 on the page, in a block and in the
-  dock; 40 in the top bar (the bar sets it); 32 in a row. Corners 10. Kinds:
-  primary (filled), secondary, quiet (text), danger, and light for use on
-  color.
-- One primary button per block. A list whose whole job is one action (check
-  in, let in) may have one per row.
+  dock; 36 in a row, where it is the row's action chip: tile fill, no outline,
+  never primary. A top bar has text actions, not buttons (R3). Corners 10.
+  Kinds: primary (filled), secondary, quiet (text), danger, and light for use
+  on color.
+- **The dock** has no surface and no line on a phone. The page scrolls under it
+  and fades into its own ground above the buttons. One action is full width.
+  With two, the secondary is text on the page's start edge and the primary
+  sits at the end edge at its label's width.
+- **One bar at the bottom.** On a phone, a Host page with back or close and its
+  own dock hides the tab bar until you leave it. A tab's first screen keeps the
+  tab bar, and the rail and sidebar never hide.
+- One primary button per block, and none in a row.
 - **Chips.** 38 tall pill, `label-action`, no shadow. Chips filter or pick
   several.
 - **Fields.** An outlined box with 10 corners. The label sits above in
@@ -174,7 +204,7 @@ Check: audit fit findings on row second lines; the row kinds by eye.
 - **One job, one control.** A segmented control switches between views of one
   list. Chips filter or multi-pick. Choice cards pick one option that needs a
   sentence of explanation. A switch turns one thing on.
-- Painted size and tap area are different things: a 32 button still has a 44
+- Painted size and tap area are different things: a 36 chip still has a 44
   tap area.
 
 Check: audit `btnH`, `chipH`, `corner`, `primary2`, `primaryScreen`; the

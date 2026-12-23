@@ -1,0 +1,276 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/agent_reads/get_money_summary_output.schema.json",
+  "title": "GetMoneySummaryAgentOutput",
+  "description": "The organizer's sales for one event or a range of months, one total per currency.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "period",
+    "event",
+    "totals",
+    "inAppBookings",
+    "byEvent",
+    "note"
+  ],
+  "definitions": {
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "amountMinor",
+        "currency"
+      ],
+      "properties": {
+        "amountMinor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    },
+    "signedMoney": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "amountMinor",
+        "currency"
+      ],
+      "properties": {
+        "amountMinor": {
+          "type": "integer"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    },
+    "total": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "currency",
+        "salesCount",
+        "gross",
+        "refunded",
+        "fees",
+        "net"
+      ],
+      "properties": {
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "salesCount": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Payments, refunded ones included."
+        },
+        "gross": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/money"
+            }
+          ],
+          "description": "What guests paid."
+        },
+        "refunded": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/money"
+            }
+          ],
+          "description": "What was refunded to them."
+        },
+        "fees": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/money"
+            }
+          ],
+          "description": "The payment provider's fees with their tax, as reported so far."
+        },
+        "net": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/signedMoney"
+            }
+          ],
+          "description": "gross less refunded and fees. Below zero when a full refund kept its fee."
+        }
+      }
+    },
+    "inAppTotal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "currency",
+        "salesCount",
+        "gross",
+        "refunded"
+      ],
+      "properties": {
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "salesCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "gross": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/money"
+            }
+          ],
+          "description": "What guests paid."
+        },
+        "refunded": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/money"
+            }
+          ],
+          "description": "What was refunded to them."
+        }
+      }
+    }
+  },
+  "properties": {
+    "period": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "fromMonth",
+        "toMonth"
+      ],
+      "properties": {
+        "fromMonth": {
+          "type": "string",
+          "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+        },
+        "toMonth": {
+          "type": "string",
+          "pattern": "^20[0-9]{2}-(0[1-9]|1[0-2])$"
+        }
+      },
+      "description": "The India-time months. Null for one event."
+    },
+    "event": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "name"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 300
+        }
+      },
+      "description": "Null for a range of months."
+    },
+    "totals": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "$ref": "#/definitions/total"
+      },
+      "description": "Website tickets, offers and form fees, one row per currency."
+    },
+    "inAppBookings": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "totals",
+        "unclearCount"
+      ],
+      "properties": {
+        "totals": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "#/definitions/inAppTotal"
+          }
+        },
+        "unclearCount": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Payments left out because the refunded amount isn't known."
+        }
+      },
+      "description": "Bookings paid in the app, not part of totals. Null for a range of months."
+    },
+    "byEvent": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "maxItems": 50,
+      "description": "The same totals by event, most sales first. Null for one event.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "eventId",
+          "name",
+          "totals"
+        ],
+        "properties": {
+          "eventId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 180,
+            "description": "Null for the form fees."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300
+          },
+          "totals": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/definitions/total"
+            }
+          }
+        }
+      }
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "description": "What the figures mean. Tell the reader."
+    }
+  }
+}

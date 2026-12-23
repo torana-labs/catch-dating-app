@@ -101,6 +101,22 @@
         }
       ]
     },
+    "collectionMethod": {
+      "description": "The collection method the offer uses. Absent on offers stored before it; collectionMode stays for published Host apps.",
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "providerCheckout",
+            "paymentLink",
+            "localTransfer"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "personalPaymentLink": {
       "anyOf": [
         {

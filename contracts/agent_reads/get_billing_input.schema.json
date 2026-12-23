@@ -1,0 +1,9 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/agent_reads/get_billing_input.schema.json",
+  "title": "GetBillingAgentInput",
+  "description": "Input of the billing.get agent read.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {}
+}

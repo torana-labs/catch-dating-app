@@ -83,7 +83,7 @@ class HostSetupDoneBody extends StatelessWidget {
                   HostSetupNextStep.rehearse =>
                     l10n.hostOnboardingDoneNextRehearseNote,
                 },
-                chevron: true,
+                end: const CatchRowEnd.opens(),
                 onTap: () => onNextStep(step),
               ),
           ],

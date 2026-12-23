@@ -17,6 +17,8 @@ OAuth `/.well-known/` documents to the `agentDoor` Function.
 3. The member signs in with a phone code, as in Catch Host.
    `getAgentConnection` shows them the agent's name, the scopes it asked for
    and the organizers they manage. Scopes marked `sensitive` start unticked.
+   A member who manages none sets one up there, through the
+   `workspace.ensure` command, and carries on with the same request.
 4. `decideAgentConnection` approves or denies the request. An approval names
    one organizer the member manages, which is checked in the decision's
    transaction. It also names the scopes the member ticked, which must be
@@ -37,9 +39,37 @@ and at `/host/agents/` on the website.
   owner. The agent's next call gets a 401. It revokes in one transaction, so
   an agent that refreshes at the same moment can't keep the new pair.
 
-A member who leaves the team needs no disconnect: every call checks they
-still manage the organizer. Their agents stay on the owner's list until the
-owner disconnects them or the refresh token runs out after 30 unused days.
+A member who leaves the team needs no disconnect. Every call checks they
+still manage the organizer (`access.ts`), and a projection on `organizers`
+then revokes the tokens of the agents they had connected by then
+(`revocation.ts`). It goes by the change, not by the team as it is when it
+runs, so rejoining never revives an old agent. A suspended or deleted organizer ends every agent it
+has the same way. A suspended account stops its agents while it lasts.
+
+## Activity
+
+`activity.ts` keeps one entry per call in `agentDoorActivity`: the tool, how
+the call ended, and how many people and files it covered. The input and the
+answer are never stored. Entries are kept for a year. `listAgentActivity`
+shows a connection's last 30 days to the member who connected it and to the
+owner. A read whose entry can't be saved isn't answered. Calls over the
+minute limit aren't logged, so a loop can't flood the log. The limit counts
+refused calls too.
+
+## Limits
+
+`limits.ts` counts these per connection, in `agentDoorBudgets`:
+
+- 60 calls a minute.
+- 5,000 people read a day.
+- 10 export files a day.
+
+The app's own limits on lists and exports are counted apart for agents
+(`agentRateLimit`), so a busy agent never locks its member out of the app.
+
+A day is a UTC day. When a connection reads more people in a day than the
+organizer has contacts (and more than 200), the owner's Host app gets a push,
+once that day.
 
 ## Tools
 
@@ -51,8 +81,11 @@ read that lists the `agent` surface, with its scope and input schema.
 
 - Only `organizer_manager` commands may list the agent surface. The catalog
   check enforces this.
-- Every agent command needs the input's `eventId`, even where other surfaces
+- Most agent commands need the input's `eventId`, even where other surfaces
   may leave it out. `events_list` is how an agent finds one.
+- A command whose input requires `organizerId` works on the organizer
+  instead. Its tool hides `organizerId`: the door fills it in from the
+  connection and refuses a call that sends one.
 - `tools/list` shows the reads and commands whose scope the grant holds. If
   any command makes drafts, it also shows `apply_draft`.
 
@@ -68,13 +101,39 @@ effect class, and `reads.ts` answers them at once. They follow two rules:
   its output. A new field on an event reaches no agent until someone adds it
   here. Counts by gender, pair or cohort stay out (#2493).
 
+The rest follow from these rules:
+
+- Phone numbers and emails need `people.contacts:read`. Without it they are
+  null, and they are also removed from the names, notes and answers people
+  typed them into. An export file always holds them, so exports need it too
+  (`alsoNeeds` in the catalog). A tag whose label holds one is left out.
+- `personId` is encrypted (`personIds.ts`). A contact's own id is a hash that
+  can be made from a phone number, so it never leaves.
+- `attendance.get` and `money.summary` answer from
+  `domain/live/eventGuestReport.ts` and `money/organizerSalesReport.ts`. A
+  no-show counts only once a host recorded it, a sale counts what was paid,
+  and currencies are never added together.
+- `money.summary` and `billing.get` are the owner's alone, as in the app.
+- Withdrawn form answers never leave.
+- People exports go to `agent-exports/` in storage, behind a link that ends
+  in ten minutes. Form exports are the app's own, with its 15-minute link; a
+  withdrawal makes a new file, so a link never leads to withdrawn answers. The daily commands sweep deletes files a day old
+  (`exportFileSweep.ts`).
+
+`events.get` also says what a private draft still needs before it can be
+published (`missingToPublish`) and links to its review page. `billing.get`
+shows the plan and the last 12 bills and
+links to `/host/billing/`, where the Owner pays. It never returns a payment
+link.
+
 ### Commands
 
-Before every command, the door checks four things (a read skips the last):
+Before every command, the door checks these things (a read skips the last):
 
 - The connection is still live.
 - The member still manages the organizer.
-- The member's account still has a verified phone.
+- The organizer isn't suspended.
+- The member's account isn't disabled and still has a verified phone.
 - The event belongs to the connected organizer.
 
 The door then runs the command's own callable handler (`handlers.ts`). The
@@ -88,16 +147,47 @@ and the preview's `previewHash`. The command refuses an apply whose preview
 has changed since. The idempotency key is derived from the connection, the
 command and the input, so an apply reuses its preview's key. Calling apply
 again with the same input replays the receipt instead of saving twice.
+A command on the organizer adds the preview hash to its apply key, so setting
+an earlier value again is a new change and not a replay.
 
-Commands that publish, message guests or move money list no agent surface
-yet. When they do, a person approves them in Outmore, not in the agent's
-chat.
+### What a person does
 
-Each connection may make 60 tool calls a minute (`agentDoorBudgets`).
+No command that publishes or moves money lists the agent surface. One that
+messages guests may, but the agent can only preview it and ask. The door
+refuses to apply it, and so does the command (`approval_required`):
+
+1. The agent calls `ask_for_approval` with the preview's `previewHash`. The
+   request waits in `agentApprovals` for 24 hours, at most 20 for one agent.
+   The member who connected the agent gets a push. The agent gets a link to
+   `/host/agents/?approval=<id>` and can follow up with `approvals_status`.
+2. Only that member sees the request and may answer it, signed in with their
+   phone. They see the command's own summary, with the exact text and count.
+3. Asking again while a request waits, or while an approved one hasn't
+   finished, gives the same request back.
+4. `decideAgentApproval` runs the command as that member with the hash of the
+   preview they saw. If anything changed since, nothing runs, and they get
+   the new preview to review.
+5. The approval's id is the idempotency key, so trying again never sends
+   twice. One answer runs at a time (`attemptId`). A request goes back to
+   waiting only when the command says nothing was sent; otherwise it stays
+   approved, to be finished within 24 hours of the last try. A request ends
+   when its agent is disconnected.
+
+`event.draft` ends with a link to `/host/events/review/`, where a
+person who manages the organizer:
+
+- picks the exact place. The agent only names the venue: Google's place
+  results are shown to people, with Google's attribution, and never go to an
+  agent.
+- makes the organizer's page public, if they own it and it isn't.
+- publishes, then opens website booking.
+
+The page calls the Host app's own callables as the signed-in member. Nothing
+an agent sends can start any of these steps.
 
 ## Records
 
-The door keeps its records in four server-only collections:
-`agentOAuthClients`, `agentOAuthRequests`, `agentOAuthGrants` and
-`agentDoorBudgets`. Each has a contract in `contracts/firestore/`, and
+The door keeps its records in six server-only collections:
+`agentOAuthClients`, `agentOAuthRequests`, `agentOAuthGrants`,
+`agentDoorBudgets`, `agentDoorActivity` and `agentApprovals`. Each has a contract in `contracts/firestore/`, and
 `door.test.ts` checks every document the door writes against it.

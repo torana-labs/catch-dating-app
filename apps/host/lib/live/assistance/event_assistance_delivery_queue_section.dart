@@ -42,12 +42,11 @@ class EventAssistanceDeliveryQueueSection extends StatelessWidget {
                 icon: CatchIcons.chatCircle,
                 title:
                     row.displayName ?? l10n.eventAssistanceDeliveryUnknownGuest,
-                status: deliveryStatusLabel(l10n, row.status),
+                end: CatchRowEnd.value(deliveryStatusLabel(l10n, row.status)),
                 subtitle: deliveryPurposeLabel(l10n, row.purpose),
                 body: deliveryHandlingLabel(l10n, row.handling, actorUid),
                 meta: deliveryTimeLabel(context, row.createdAt),
                 density: CatchIndexRowSize.regular,
-                chevron: true,
                 onTap: () => onReview(row.messageId),
               ),
           ],

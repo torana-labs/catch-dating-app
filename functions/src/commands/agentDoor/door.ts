@@ -3,6 +3,7 @@ import {
   decideConnection, OAuthError, readPendingConnection, type OAuthDeps,
   type OAuthDoor,
 } from "../../platform/agentAccess/oauth";
+import {organizerPageOff} from "../../organizers/pageStatus";
 import {AGENT_SCOPES} from "../../shared/generated/agentCommandTools";
 import {BRAND} from "../../shared/generated/brand";
 import {requireOrganizerManager} from "../../shared/organizerManagerAuthority";
@@ -107,6 +108,12 @@ export async function decideAgentConnection(deps: OAuthDeps,
       }
       await requireOrganizerManager({db: deps.db, organizerId,
         actorUid: memberUid, transaction: tx});
+      const organizer = await tx.get(
+        deps.db.collection("organizers").doc(organizerId));
+      if (organizerPageOff(organizer.data())) {
+        throw new OAuthError(403, "access_denied",
+          "This organizer is suspended, so agents can't use it.");
+      }
       const subject: AgentSubject = {memberUid, organizerId,
         scope: AGENT_OAUTH_DOOR.scopes.filter((scope) => ticked.has(scope))
           .join(" ")};

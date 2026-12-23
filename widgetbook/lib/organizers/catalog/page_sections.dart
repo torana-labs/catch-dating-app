@@ -1,6 +1,7 @@
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/widgets/organizer_about_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_events_section.dart';
+import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -21,7 +22,9 @@ Widget organizerEventsSectionStates(BuildContext context) {
         label: 'upcoming dates',
         child: OrganizerEventsSection(
           organizerName: widgetbookOrganizerOrganizer.name,
-          events: widgetbookOrganizerEvents,
+          events: [
+            for (final event in widgetbookOrganizerEvents) pageEventOf(event),
+          ],
           onEventSelected: (_) {},
         ),
       ),
@@ -48,15 +51,19 @@ Widget organizerMomentsSectionStates(BuildContext context) {
     children: [
       WidgetbookPageStateCard(
         label: 'several photos',
-        child: OrganizerMomentsSection(organizer: widgetbookOrganizerOrganizer),
+        child: OrganizerMomentsSection(
+          page: buildOrganizerPage(widgetbookOrganizerOrganizer),
+        ),
       ),
       WidgetbookPageStateCard(
         label: 'one photo',
         child: OrganizerMomentsSection(
-          organizer: widgetbookOrganizerOrganizer.copyWith(
-            organizerPhotos: [
-              widgetbookOrganizerOrganizer.organizerPhotos.first,
-            ],
+          page: buildOrganizerPage(
+            widgetbookOrganizerOrganizer.copyWith(
+              organizerPhotos: [
+                widgetbookOrganizerOrganizer.organizerPhotos.first,
+              ],
+            ),
           ),
         ),
       ),
@@ -77,9 +84,10 @@ Widget organizerRatingSectionStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'rated with reviews',
         child: OrganizerRatingSection(
-          organizer: widgetbookOrganizerOrganizer,
-          reviews: widgetbookOrganizerReviews,
-          currentUid: widgetbookOrganizerViewerUid,
+          page: buildOrganizerPage(
+            widgetbookOrganizerOrganizer,
+            reviews: widgetbookOrganizerReviews,
+          ),
         ),
       ),
     ],
@@ -114,7 +122,8 @@ Widget organizerStarsRowStates(BuildContext context) {
   path: '[Club Detail]/Sections',
 )
 Widget organizerAboutSectionStates(BuildContext context) {
-  final state = OrganizerDetailBodyState.fromDomain(
+  final state = OrganizerDetailBodyState.fromPage(
+    page: buildOrganizerPage(widgetbookOrganizerOrganizer),
     organizer: widgetbookOrganizerOrganizer,
     uid: widgetbookOrganizerViewerUid,
     isAuthenticated: true,
@@ -126,7 +135,8 @@ Widget organizerAboutSectionStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'messageable hosts',
         child: OrganizerAboutSection(
-          organizer: widgetbookOrganizerOrganizer,
+          page: state.page,
+          hosts: state.hosts,
           messageableHostUids: state.messageableHostUids,
           isMessageHostPending: false,
           onViewHostProfile: (_) {},
@@ -136,7 +146,8 @@ Widget organizerAboutSectionStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'public preview',
         child: OrganizerAboutSection(
-          organizer: widgetbookOrganizerOrganizer,
+          page: state.page,
+          hosts: state.hosts,
           messageableHostUids: const {},
           isMessageHostPending: false,
         ),
@@ -144,7 +155,8 @@ Widget organizerAboutSectionStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'message pending',
         child: OrganizerAboutSection(
-          organizer: widgetbookOrganizerOrganizer,
+          page: state.page,
+          hosts: state.hosts,
           messageableHostUids: state.messageableHostUids,
           isMessageHostPending: true,
           onViewHostProfile: (_) {},

@@ -1,12 +1,11 @@
-import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/page_event.dart';
 import 'package:catch_organizers/domain/organizer.dart';
-import 'package:catch_organizers/domain/organizer_follow.dart';
+import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_profiles/domain/profile_readiness.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
-import 'package:catch_reviews/domain/review.dart';
 
 enum HostOrganizerDetailRetryIntent { reloadDetail }
 
@@ -28,11 +27,10 @@ class OrganizerContactAction {
   });
 
   factory OrganizerContactAction.instagram(String handle) {
-    final normalized = handle.replaceFirst('@', '');
     return OrganizerContactAction._(
       kind: OrganizerContactActionKind.instagram,
-      label: handle,
-      uri: Uri.parse('https://instagram.com/$normalized'),
+      label: '@$handle',
+      uri: Uri.parse('https://instagram.com/$handle'),
       openExternally: true,
     );
   }
@@ -63,7 +61,6 @@ class OrganizerContactAction {
 
 class OrganizerDetailFollowState {
   const OrganizerDetailFollowState({
-    required this.organizer,
     required this.isMember,
     required this.isAuthenticated,
     required this.isMutating,
@@ -71,7 +68,6 @@ class OrganizerDetailFollowState {
     required this.isPushMutating,
   });
 
-  final Organizer organizer;
   final bool isMember;
   final bool isAuthenticated;
   final bool isMutating;
@@ -81,22 +77,13 @@ class OrganizerDetailFollowState {
 
 class OrganizerDetailBodyState {
   const OrganizerDetailBodyState({
-    required this.organizer,
+    required this.page,
+    required this.hosts,
     required this.upcomingEvents,
-    required this.reviews,
-    required this.userProfile,
-    required this.uid,
     required this.isHost,
-    required this.isMember,
-    required this.isMutating,
-    required this.organizerPushNotificationsEnabled,
-    required this.isOrganizerPushMutating,
     required this.isAuthenticated,
-    required this.canMessageHosts,
     required this.isMessageHostPending,
-    required this.nextEvent,
     required this.contactActions,
-    required this.showReviews,
     required this.messageableHostUids,
     required this.eventRouteTarget,
     required this.followState,
@@ -109,63 +96,28 @@ class OrganizerDetailBodyState {
     bool organizerPushNotificationsEnabled = false,
     bool isOrganizerPushMutating = false,
     bool isMessageHostPending = false,
-  }) {
-    if (content.publicPreviewMode) {
-      return OrganizerDetailBodyState.publicPreview(
-        organizer: content.organizer,
-        upcomingEvents: content.upcomingEvents,
-        reviews: content.reviews,
-        userProfile: content.userProfile,
-        uid: content.uid,
-        isAuthenticated: content.isAuthenticated,
-        appRole: appRole,
-      );
-    }
-    return OrganizerDetailBodyState.fromDomain(
-      organizer: content.organizer,
-      upcomingEvents: content.upcomingEvents,
-      reviews: content.reviews,
-      userProfile: content.userProfile,
-      uid: content.uid,
-      isHost: content.isHost,
-      isMember: content.isMember,
-      isAuthenticated: content.isAuthenticated,
-      appRole: appRole,
-      isMutating: isMutating,
-      organizerPushNotificationsEnabled: organizerPushNotificationsEnabled,
-      isOrganizerPushMutating: isOrganizerPushMutating,
-      isMessageHostPending: isMessageHostPending,
-      showFollowActions: content.showFollowActions,
-    );
-  }
+  }) => OrganizerDetailBodyState.fromPage(
+    page: content.page,
+    organizer: content.organizer,
+    upcomingEvents: content.upcomingEvents,
+    userProfile: content.userProfile,
+    uid: content.uid,
+    isHost: content.isHost,
+    isMember: content.isMember,
+    isAuthenticated: content.isAuthenticated,
+    appRole: appRole,
+    isMutating: isMutating,
+    organizerPushNotificationsEnabled: organizerPushNotificationsEnabled,
+    isOrganizerPushMutating: isOrganizerPushMutating,
+    isMessageHostPending: isMessageHostPending,
+  );
 
-  /// Consumer-facing club presentation with every mutation and membership
-  /// affordance disabled for an owner preview.
-  factory OrganizerDetailBodyState.publicPreview({
-    required Organizer organizer,
-    List<Event> upcomingEvents = const [],
-    List<Review> reviews = const [],
-    UserProfile? userProfile,
-    String? uid,
-    bool isAuthenticated = true,
-    AppRole appRole = AppRole.consumer,
-  }) {
-    return OrganizerDetailBodyState.fromDomain(
-      organizer: organizer,
-      upcomingEvents: upcomingEvents,
-      reviews: reviews,
-      userProfile: userProfile,
-      uid: uid,
-      isAuthenticated: isAuthenticated,
-      appRole: appRole,
-      showFollowActions: false,
-    );
-  }
-
-  factory OrganizerDetailBodyState.fromDomain({
-    required Organizer organizer,
-    List<Event> upcomingEvents = const [],
-    List<Review> reviews = const [],
+  /// The page record with what this reader may do on it. The Host app opens
+  /// it as a preview, with nothing to follow and nobody to message.
+  factory OrganizerDetailBodyState.fromPage({
+    required OrganizerPage page,
+    Organizer? organizer,
+    List<PageEvent>? upcomingEvents,
     UserProfile? userProfile,
     String? uid,
     bool isHost = false,
@@ -176,47 +128,44 @@ class OrganizerDetailBodyState {
     bool isAuthenticated = false,
     bool isMessageHostPending = false,
     AppRole appRole = AppRole.consumer,
-    bool? showFollowActions,
     DateTime? now,
   }) {
-    final shouldShowFollow = showFollowActions ?? (!appRole.isHost && !isHost);
+    final isGuest = !appRole.isHost && !isHost;
+    final canReachHosts =
+        organizer?.supplyCapabilities.hostContactEnabled ?? false;
+    final hosts = organizer?.displayHostProfiles ?? const [];
     final canMessageHosts =
+        isGuest &&
         isAuthenticated &&
-        userProfile?.hasSocialReadyProfileOn(now ?? DateTime.now()) == true &&
-        organizer.supplyCapabilities.hostContactEnabled &&
-        !appRole.isHost &&
-        !isHost;
-    final messageableHostUids = {
-      if (canMessageHosts && uid != null)
-        for (final host in organizer.displayHostProfiles)
-          if (host.uid != uid) host.uid,
-    };
+        canReachHosts &&
+        userProfile?.hasSocialReadyProfileOn(now ?? DateTime.now()) == true;
     return OrganizerDetailBodyState(
-      organizer: organizer,
-      upcomingEvents: upcomingEvents,
-      reviews: reviews,
-      userProfile: userProfile,
-      uid: uid,
+      page: page,
+      hosts: hosts,
+      upcomingEvents: upcomingEvents ?? page.upcomingEvents,
       isHost: isHost,
-      isMember: isMember,
-      isMutating: isMutating,
-      organizerPushNotificationsEnabled: organizerPushNotificationsEnabled,
-      isOrganizerPushMutating: isOrganizerPushMutating,
       isAuthenticated: isAuthenticated,
-      canMessageHosts: canMessageHosts,
       isMessageHostPending: isMessageHostPending,
-      nextEvent: _nextPublishedEvent(upcomingEvents),
-      contactActions: organizer.supplyCapabilities.hostContactEnabled
-          ? _organizerContactActions(organizer)
-          : const [],
-      showReviews: isAuthenticated,
-      messageableHostUids: messageableHostUids,
+      contactActions: [
+        if (page.instagramHandle case final handle?)
+          OrganizerContactAction.instagram(handle),
+        if (canReachHosts) ...[
+          if (organizer?.phoneNumber case final phone?)
+            OrganizerContactAction.phone(phone),
+          if (organizer?.email case final email?)
+            OrganizerContactAction.email(email),
+        ],
+      ],
+      messageableHostUids: {
+        if (canMessageHosts && uid != null)
+          for (final host in hosts)
+            if (host.uid != uid) host.uid,
+      },
       eventRouteTarget: appRole.isHost
           ? OrganizerDetailEventRouteTarget.hostEventDetail
           : OrganizerDetailEventRouteTarget.consumerEventDetail,
-      followState: shouldShowFollow
+      followState: isGuest
           ? OrganizerDetailFollowState(
-              organizer: organizer,
               isMember: isMember,
               isAuthenticated: isAuthenticated,
               isMutating: isMutating,
@@ -227,25 +176,22 @@ class OrganizerDetailBodyState {
     );
   }
 
-  final Organizer organizer;
-  final List<Event> upcomingEvents;
-  final List<Review> reviews;
-  final UserProfile? userProfile;
-  final String? uid;
+  final OrganizerPage page;
+
+  /// Who runs it, which only the apps show.
+  final List<OrganizerHostProfile> hosts;
+
+  /// Soonest first; the first is the page's next event.
+  final List<PageEvent> upcomingEvents;
   final bool isHost;
-  final bool isMember;
-  final bool isMutating;
-  final bool organizerPushNotificationsEnabled;
-  final bool isOrganizerPushMutating;
   final bool isAuthenticated;
-  final bool canMessageHosts;
   final bool isMessageHostPending;
-  final Event? nextEvent;
   final List<OrganizerContactAction> contactActions;
-  final bool showReviews;
   final Set<String> messageableHostUids;
   final OrganizerDetailEventRouteTarget eventRouteTarget;
   final OrganizerDetailFollowState? followState;
+
+  PageEvent? get nextEvent => upcomingEvents.firstOrNull;
 
   bool canMessageHost(String hostUid) {
     return messageableHostUids.contains(hostUid) && !isMessageHostPending;
@@ -259,61 +205,23 @@ sealed class HostOrganizerDetailScreenState {
     required CatchAsyncState<OrganizerDetailViewModel?> viewModel,
     required Organizer? initialOrganizer,
     required String? currentUid,
-    required UserProfile? currentUserProfile,
-    required OrganizerFollow? currentMembership,
     required AppRole appRole,
     bool authResolved = true,
   }) {
-    final liveViewModel = viewModel.value;
-    if (viewModel.status == CatchAsyncStatus.data && liveViewModel != null) {
-      return HostOrganizerDetailContent.fromViewModel(
-        liveViewModel,
-        appRole: appRole,
-      );
+    final content = viewModel.value;
+    if (viewModel.status == CatchAsyncStatus.data && content != null) {
+      return HostOrganizerDetailContent.fromViewModel(content);
     }
-
-    if (viewModel.status == CatchAsyncStatus.loading &&
-        initialOrganizer != null &&
-        !appRole.isHost &&
-        !initialOrganizer.isPubliclyBrowseable) {
-      return const HostOrganizerDetailNotFound();
-    }
-
-    // Route extras are only an optimistic data cache. Until auth resolves they
-    // must not choose guest actions for a viewer who may already be signed in.
-    if (viewModel.status == CatchAsyncStatus.loading && !authResolved) {
-      return const HostOrganizerDetailLoading();
-    }
-
-    if (viewModel.status == CatchAsyncStatus.loading &&
-        initialOrganizer != null &&
-        appRole.isHost &&
-        (currentUid == null || !initialOrganizer.isHostedBy(currentUid))) {
-      return const HostOrganizerDetailNotFound();
-    }
-
     if (viewModel.status == CatchAsyncStatus.loading &&
         initialOrganizer != null) {
-      final isAuthenticated = currentUid != null;
-      return HostOrganizerDetailContent(
-        organizer: initialOrganizer,
-        upcomingEvents: const [],
-        reviews: const [],
-        userProfile: currentUserProfile,
-        uid: currentUid,
-        isHost: isAuthenticated && initialOrganizer.isHostedBy(currentUid),
-        isMember:
-            isAuthenticated &&
-            currentMembership?.status == OrganizerFollowStatus.active,
-        isAuthenticated: isAuthenticated,
-        isInitialFallback: true,
-        publicPreviewMode: appRole.isHost,
-        showFollowActions:
-            !appRole.isHost &&
-            !(isAuthenticated && initialOrganizer.isHostedBy(currentUid)),
-      );
+      final shown = appRole.isHost
+          ? !authResolved ||
+                (currentUid != null && initialOrganizer.isHostedBy(currentUid))
+          : initialOrganizer.isPubliclyBrowseable;
+      return shown
+          ? HostOrganizerDetailLoading(opening: initialOrganizer)
+          : const HostOrganizerDetailNotFound();
     }
-
     return switch (viewModel.status) {
       CatchAsyncStatus.error => HostOrganizerDetailError(
         error: viewModel.error!,
@@ -325,7 +233,11 @@ sealed class HostOrganizerDetailScreenState {
 }
 
 final class HostOrganizerDetailLoading extends HostOrganizerDetailScreenState {
-  const HostOrganizerDetailLoading();
+  const HostOrganizerDetailLoading({this.opening});
+
+  /// The organizer whose card was tapped, so its name and picture stay on
+  /// screen while the page loads.
+  final Organizer? opening;
 }
 
 final class HostOrganizerDetailError extends HostOrganizerDetailScreenState {
@@ -344,65 +256,35 @@ final class HostOrganizerDetailNotFound extends HostOrganizerDetailScreenState {
 
 final class HostOrganizerDetailContent extends HostOrganizerDetailScreenState {
   const HostOrganizerDetailContent({
+    required this.page,
     required this.organizer,
     required this.upcomingEvents,
-    required this.reviews,
     required this.userProfile,
     required this.uid,
     required this.isHost,
     required this.isMember,
     required this.isAuthenticated,
-    required this.isInitialFallback,
-    required this.publicPreviewMode,
-    required this.showFollowActions,
   });
 
   factory HostOrganizerDetailContent.fromViewModel(
-    OrganizerDetailViewModel viewModel, {
-    required AppRole appRole,
-  }) {
-    return HostOrganizerDetailContent(
-      organizer: viewModel.organizer,
-      upcomingEvents: viewModel.upcomingEvents,
-      reviews: viewModel.reviews,
-      userProfile: viewModel.userProfile,
-      uid: viewModel.uid,
-      isHost: viewModel.isHost,
-      isMember: viewModel.isMember,
-      isAuthenticated: viewModel.isAuthenticated,
-      isInitialFallback: false,
-      publicPreviewMode: appRole.isHost,
-      showFollowActions: !appRole.isHost && !viewModel.isHost,
-    );
-  }
+    OrganizerDetailViewModel viewModel,
+  ) => HostOrganizerDetailContent(
+    page: viewModel.page,
+    organizer: viewModel.organizer,
+    upcomingEvents: viewModel.upcomingEvents,
+    userProfile: viewModel.userProfile,
+    uid: viewModel.uid,
+    isHost: viewModel.isHost,
+    isMember: viewModel.isMember,
+    isAuthenticated: viewModel.isAuthenticated,
+  );
 
-  final Organizer organizer;
-  final List<Event> upcomingEvents;
-  final List<Review> reviews;
+  final OrganizerPage page;
+  final Organizer? organizer;
+  final List<PageEvent> upcomingEvents;
   final UserProfile? userProfile;
   final String? uid;
   final bool isHost;
   final bool isMember;
   final bool isAuthenticated;
-  final bool isInitialFallback;
-  final bool publicPreviewMode;
-  final bool showFollowActions;
-}
-
-Event? _nextPublishedEvent(List<Event> events) {
-  final upcoming = [
-    for (final event in events)
-      if (!event.isCancelled) event,
-  ]..sort((a, b) => a.startTime.compareTo(b.startTime));
-  return upcoming.isEmpty ? null : upcoming.first;
-}
-
-List<OrganizerContactAction> _organizerContactActions(Organizer organizer) {
-  return [
-    if (organizer.instagramHandle != null)
-      OrganizerContactAction.instagram(organizer.instagramHandle!),
-    if (organizer.phoneNumber != null)
-      OrganizerContactAction.phone(organizer.phoneNumber!),
-    if (organizer.email != null) OrganizerContactAction.email(organizer.email!),
-  ];
 }

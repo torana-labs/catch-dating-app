@@ -57,13 +57,22 @@ test("parity fails for a missing or undescribed scope", async () => {
   const catalogPath = await variant((catalog) => {
     catalog.commands[0].scope = "guests:delete";
     catalog.scopes["people:read"] = {title: "", description: "Read people.", sensitive: "no"};
+    catalog.scopes["guests:unused"] = {title: "Unused", description: "Nothing needs this.", sensitive: false};
   });
   const result = await checkCommandCatalog({repoRoot, catalogPath});
   const ids = result.findings.map((finding) => finding.id);
   assert.ok(ids.includes("unknown-scope"));
   assert.ok(ids.includes("scope-title"));
   assert.ok(ids.includes("scope-sensitive"));
-  assert.ok(ids.includes("scope-unused"));
+  assert.deepEqual(result.findings.filter((finding) => finding.id === "scope-unused").map((finding) => finding.scope),
+    ["guests:unused"]);
+});
+
+test("parity fails for an extra scope the catalog doesn't define", async () => {
+  const catalogPath = await variant((catalog) => {
+    catalog.reads.find((read) => read.alsoNeeds).alsoNeeds = ["people:missing"];
+  });
+  assert.equal((await checkCommandCatalog({repoRoot, catalogPath})).ok, false);
 });
 
 test("parity keeps try-it commands off the agent surface", async () => {

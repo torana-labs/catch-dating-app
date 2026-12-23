@@ -242,6 +242,59 @@ Widget catchNumberStepperContractStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Contract states',
+  type: CatchStepperField,
+  path: '[Core primitives]/Inputs',
+)
+Widget catchStepperFieldContractStates(BuildContext context) {
+  final copy = catchFieldCopy(context.l10n);
+  CatchStepperField field(int value, {bool enabled = true}) =>
+      CatchStepperField(
+        copy: copy,
+        title: 'Places',
+        contractExemption: 'A Widgetbook preview, not saved text.',
+        value: value,
+        min: 1,
+        max: 500,
+        decreaseSemanticLabel: 'Fewer places',
+        increaseSemanticLabel: 'More places',
+        onChanged: enabled ? (_) {} : null,
+      );
+
+  return WidgetbookContractFrame(
+    title: 'CatchStepperField',
+    contractId: 'catch.number_stepper.field',
+    states: const ['enabled', 'disabled', 'focused', 'min-bound', 'max-bound'],
+    children: [
+      WidgetbookContractStateCard(
+        label: 'enabled, beside a text field · tap the number to type',
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: CatchField.input(
+                copy: copy,
+                title: 'Price per place',
+                contractExemption: 'A Widgetbook preview, not saved text.',
+                initialValue: '499',
+              ),
+            ),
+            const SizedBox(width: CatchSpacing.s4),
+            field(30),
+          ],
+        ),
+      ),
+      WidgetbookContractStateCard(label: 'min-bound', child: field(1)),
+      WidgetbookContractStateCard(label: 'max-bound', child: field(500)),
+      WidgetbookContractStateCard(
+        label: 'disabled',
+        child: field(30, enabled: false),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Contract states',
   type: CatchSearchField,
   path: '[Core primitives]/Inputs',
 )
@@ -257,8 +310,22 @@ Widget catchSearchFieldContractStates(BuildContext context) {
       'clearable',
       'expanding-collapsed',
       'expanding-expanded',
+      'filter',
+      'filter-applied',
     ],
     children: [
+      for (final (label, count) in const [('filter', 0), ('filter-applied', 2)])
+        WidgetbookContractStateCard(
+          label: label,
+          child: WidgetbookContractFieldWidth(
+            child: CatchSearchField(
+              copy: catchSearchFieldCopy(context.l10n),
+              filterLabel: 'Filter',
+              filterCount: count,
+              onFilter: widgetbookNoop,
+            ),
+          ),
+        ),
       WidgetbookContractStateCard(
         label: 'field-empty',
         child: WidgetbookContractFieldWidth(
@@ -322,6 +389,37 @@ Widget catchSearchFieldContractStates(BuildContext context) {
           ),
         ),
       ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Contract states',
+  type: CatchSearchFilterButton,
+  path: '[Core primitives]/Inputs',
+)
+Widget catchSearchFilterButtonContractStates(BuildContext context) {
+  return WidgetbookContractFrame(
+    title: 'CatchSearchFilterButton',
+    contractId: 'catch.search_field.filter_button',
+    states: const ['rest', 'counted', 'glyph-only', 'disabled'],
+    children: [
+      for (final (state, count, glyphOnly, onPressed) in const [
+        ('rest', 0, false, widgetbookNoop),
+        ('counted', 2, false, widgetbookNoop),
+        ('glyph-only', 2, true, widgetbookNoop),
+        ('disabled', 0, false, null),
+      ])
+        WidgetbookContractStateCard(
+          label: state,
+          child: CatchSearchFilterButton(
+            label: 'Filter',
+            semanticLabel: null,
+            count: count,
+            glyphOnly: glyphOnly,
+            onPressed: onPressed,
+          ),
+        ),
     ],
   );
 }

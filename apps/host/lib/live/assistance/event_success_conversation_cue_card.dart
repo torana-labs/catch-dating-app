@@ -82,6 +82,7 @@ class ConversationCueRow extends StatelessWidget {
       badge: CatchIndexRowBadge(label: cue.contextLabel),
       density: CatchIndexRowSize.regular,
       onTap: null,
+      end: const CatchRowEnd.none(),
     );
   }
 }

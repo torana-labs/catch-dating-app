@@ -397,7 +397,6 @@ Future<void> _pumpWorkspace(
                         title: 'Events',
                         button: CatchTopBarButton(
                           label: 'Create event',
-                          icon: CatchIcons.add,
                           onPressed: () {},
                         ),
                       ),

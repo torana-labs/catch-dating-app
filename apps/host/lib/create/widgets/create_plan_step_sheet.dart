@@ -190,12 +190,7 @@ class _CreatePlanStepSheetState extends State<CreatePlanStepSheet> {
               subtitle:
                   place?.name ?? context.l10n.hostsEventItineraryLocationEmpty,
               onTap: _pickPlace,
-              action: CatchIndexRowAction(
-                label: place == null
-                    ? context.l10n.hostsEventItineraryLocationChoose
-                    : context.l10n.hostsEventItineraryLocationChange,
-                onPressed: _pickPlace,
-              ),
+              end: const CatchRowEnd.opens(),
             ),
             if (place != null)
               CatchButton(

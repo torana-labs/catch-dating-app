@@ -50,6 +50,25 @@
       "maxLength": 180,
       "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
     },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "The host name the row gave. Absent on rows imported before it was kept beside the original cells."
+    },
+    "city": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The city the row gave, as written; null when it gave none."
+    },
     "sourceContentHash": {
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"

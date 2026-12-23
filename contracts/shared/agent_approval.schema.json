@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/shared/agent_approval.schema.json",
+  "title": "AgentApprovalShared",
+  "description": "What a team member sees of something their connected agent asked them to approve.",
+  "definitions": {
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approvalId",
+        "organizerId",
+        "agentName",
+        "commandId",
+        "status",
+        "previewHash",
+        "summary",
+        "requestedAt",
+        "approveBy"
+      ],
+      "properties": {
+        "approvalId": {
+          "type": "string",
+          "pattern": "^ap_[A-Za-z0-9_-]{24}$"
+        },
+        "organizerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "agentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "commandId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9.-]{0,79}$"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "approving",
+            "approved",
+            "declined",
+            "expired"
+          ]
+        },
+        "previewHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "Names the preview shown. Send it back with the answer."
+        },
+        "summary": {
+          "$ref": "../shared/command_envelope.schema.json#/definitions/summary"
+        },
+        "requestedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 40
+        },
+        "approveBy": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 40
+        }
+      }
+    }
+  }
+}

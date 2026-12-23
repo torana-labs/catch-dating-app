@@ -17,6 +17,9 @@ import {
 } from "./eventOfferService";
 import {parseStoredEventOffer} from "./eventOfferFirestoreRepository";
 import {BRAND} from "../shared/generated/brand";
+import {
+  type AttestedPayment, attestedPaymentId,
+} from "../payments/attestedPayments/attestedPayment";
 
 const now = 1_800_000_000_000;
 const actor = {uid: "manager-one"};
@@ -38,6 +41,9 @@ type State = {
   receipts: Map<string, OfferActionReceipt>;
   batches: Map<string, OfferBatchReceiptRecord>;
   audit: OfferAuditEntry[];
+  organizerSetups: Map<string, {countryIsoCode: string | null;
+    defaultTransferRail: string | null}>;
+  attested: Map<string, AttestedPayment>;
 };
 
 function copy(state: State): State {
@@ -47,7 +53,9 @@ function copy(state: State): State {
     origins: new Map(state.origins), events: new Map(state.events),
     paymentTerms: new Map(state.paymentTerms),
     offers: new Map(state.offers), receipts: new Map(state.receipts),
-    batches: new Map(state.batches), audit: [...state.audit]};
+    batches: new Map(state.batches), audit: [...state.audit],
+    organizerSetups: new Map(state.organizerSetups),
+    attested: new Map(state.attested)};
 }
 
 class AtomicStore implements OfferRepository {
@@ -85,7 +93,10 @@ class AtomicStore implements OfferRepository {
         sourceDefaultsHash: "a".repeat(64), fieldSources: {}}]]),
       offers: new Map(),
       receipts: new Map(),
-      batches: new Map(), audit: []};
+      batches: new Map(), audit: [],
+      organizerSetups: new Map([[row.organizerId,
+        {countryIsoCode: "IN", defaultTransferRail: null}]]),
+      attested: new Map()};
   }
 
   async transaction<T>(callback: (tx: OfferTransaction) => Promise<T>):
@@ -98,6 +109,9 @@ class AtomicStore implements OfferRepository {
     await previous;
     const next = copy(this.state);
     let applicationWasRead = false;
+    // Like Firestore, every read comes before the first write.
+    let wrote = false;
+    const attestedRead = new Set<string>();
     const tx: OfferTransaction = {
       nowMillis: () => this.clockMillis,
       managerAuthorized: async (organizerId, uid) =>
@@ -154,8 +168,25 @@ class AtomicStore implements OfferRepository {
           origin.originContactId !== canonicalContactId &&
           next.offers.has(eventOfferId({organizerId, eventId,
             contactId: origin.originContactId}))),
+      organizerPaymentSetup: async (organizerId) => {
+        assert.equal(wrote, false, "reads come before writes");
+        return next.organizerSetups.get(organizerId) ??
+          {countryIsoCode: null, defaultTransferRail: null};
+      },
+      attestedPayment: async (paymentId) => {
+        assert.equal(wrote, false, "reads come before writes");
+        attestedRead.add(paymentId);
+        return next.attested.get(paymentId) ?? null;
+      },
       putOffer: (offer) => {
+        wrote = true;
         next.offers.set(offer.offerId, offer);
+      },
+      putAttestedPayment: (paymentId, payment) => {
+        assert.equal(attestedRead.has(paymentId), true,
+          "an attested record is read before it is written");
+        wrote = true;
+        next.attested.set(paymentId, payment);
       },
       createActionReceipt: (receipt) => {
         const key = `${receipt.offerId}|${receipt.requestId}`;
@@ -216,6 +247,8 @@ test("an event's payment link reaches the offer snapshot", async () => {
         organizerPaymentLink: null}}});
   assert.equal(draft.offer.paymentSnapshot.reusablePaymentPageUrl, url);
   assert.equal("paymentLinkUrl" in draft.offer.paymentSnapshot, false);
+  assert.equal(draft.offer.paymentSnapshot.collectionMode, "reusablePage");
+  assert.equal(draft.offer.paymentSnapshot.collectionMethod, "paymentLink");
   const off = new AtomicStore();
   off.state.paymentTerms.set(row.eventId, {...terms,
     preferredCollection: "reusablePage", expectedAmountMinor: 1500});
@@ -246,6 +279,8 @@ test("review digest and draft issuance fence changed event payment terms",
         expectedRevision: 0, terms: {expiresAtMillis: row.expiresAtMillis,
           organizerPaymentLink: null}}});
     assert.equal(draft.offer.paymentSnapshot.expectedAmountMinor, 1500);
+    assert.equal(draft.offer.paymentSnapshot.collectionMethod,
+      "localTransfer");
     store.state.paymentTerms.set(row.eventId, {...oldTerms, revision: 3,
       preferredCollection: "manualInstructions",
       paymentInstructions: "Pay by bank transfer", expectedAmountMinor: 2000});
@@ -278,6 +313,10 @@ test("handoff uses issued snapshot after terms change without writing",
         requestId: "personal-draft", expectedRevision: 0,
         terms: {expiresAtMillis: row.expiresAtMillis,
           organizerPaymentLink: personalRow.organizerPaymentLink}}});
+    assert.equal(issued.offer.paymentSnapshot.collectionMode,
+      "personalRequest");
+    assert.equal(issued.offer.paymentSnapshot.collectionMethod,
+      "paymentLink");
     const offered = await mutateEventOffer({repository: store, actor,
       row: personalRow, action: {kind: "offer",
         requestId: "personal-issued",
@@ -796,6 +835,11 @@ for (const free of [false, true]) {
         input: {...input, requestId: "automatic-handoff-offer",
           planDigest: preview.planDigest}});
       const offer = [...store.state.offers.values()][0];
+      assert.equal(offer.paymentSnapshot.collectionMethod,
+        free ? null : "providerCheckout");
+      // An offer stored before collectionMethod still takes the recipient
+      // checkout flow from its collectionMode.
+      delete offer.paymentSnapshot.collectionMethod;
       const calls: unknown[] = [];
       const prepare = () => prepareEventOfferHandoff({repository: store, actor,
         organizerId: row.organizerId, eventId: row.eventId,
@@ -947,3 +991,177 @@ test("an existing offer keeps the currency it was drafted in",
       "INR");
     assert.deepEqual(seen, []);
   });
+
+/**
+ * A store with one offered offer on the given payment terms.
+ * @param {Partial<EventPaymentTerms>} terms Terms over the free default.
+ * @return {Promise<object>} The store and the offered offer.
+ */
+async function offeredOn(terms: Partial<EventPaymentTerms>):
+  Promise<{store: AtomicStore; offer: EventOffer}> {
+  const store = new AtomicStore();
+  store.state.paymentTerms.set(row.eventId,
+    {...store.state.paymentTerms.get(row.eventId)!, ...terms});
+  const preview = await previewEventOffers({repository: store, actor, input});
+  await commitEventOffers({repository: store, actor, input: {...input,
+    requestId: "attested-offer-batch", planDigest: preview.planDigest}});
+  return {store, offer: [...store.state.offers.values()][0]};
+}
+
+const paymentLinkTerms: Partial<EventPaymentTerms> = {
+  preferredCollection: "reusablePage", expectedAmountMinor: 1500,
+  paymentLink: {enabled: true,
+    url: "https://payments.example.com/riverside-social"}};
+const transferTerms: Partial<EventPaymentTerms> = {
+  preferredCollection: "manualInstructions",
+  paymentInstructions: "Pay the club by UPI", expectedAmountMinor: 1200};
+
+const recordEvidence = (store: AtomicStore, offer: EventOffer,
+  evidenceReference: string) => mutateEventOffer({repository: store, actor,
+  row, action: {kind: "recordEvidence", requestId: "attested-evidence",
+    expectedRevision: offer.revision, expectedGeneration: offer.generation,
+    evidenceReference}});
+
+const reconcile = (store: AtomicStore, offer: EventOffer,
+  decision: "hostAttestedReceived" | "rejected") => mutateEventOffer({
+  repository: store, actor, row, action: {kind: "reconcileEvidence",
+    requestId: "attested-review", expectedRevision: offer.revision,
+    expectedGeneration: offer.generation, decision,
+    reviewNote: "  Statement checked  ",
+    bankReceiptChecked: decision === "hostAttestedReceived"}});
+
+test("recording evidence on a payment-link offer writes a pending record",
+  async () => {
+    const {store, offer} = await offeredOn(paymentLinkTerms);
+    const evidence = await recordEvidence(store, offer, " PL-2231 ");
+    const paymentId = attestedPaymentId(offer.offerId, offer.generation);
+    assert.deepEqual([...store.state.attested.keys()], [paymentId]);
+    const payment = store.state.attested.get(paymentId)!;
+    assert.equal(payment.purpose, "attested");
+    assert.equal(payment.status, "pending");
+    assert.equal(payment.method, "paymentLink");
+    assert.equal(payment.rail, null);
+    assert.deepEqual(payment.reference,
+      {kind: "paymentLink", value: "PL-2231"});
+    assert.equal(payment.amountMinor, 1500);
+    assert.equal(payment.currency, "INR");
+    assert.deepEqual(payment.for,
+      {kind: "offer", offerId: offer.offerId, generation: offer.generation});
+    assert.equal(payment.termsRevision,
+      offer.paymentSnapshot.eventPaymentRevision);
+    assert.equal(payment.termsHash, offer.paymentSnapshot.eventPaymentHash);
+    assert.equal(payment.contactId, row.contactId);
+    assert.equal(payment.responseId, null);
+    assert.equal(payment.recordedByUid, actor.uid);
+    assert.equal(payment.recordedAtMillis, now);
+    // The offer's own review is written exactly as before.
+    assert.equal(evidence.offer.manualPayment.status, "evidenceSubmitted");
+    assert.equal(evidence.offer.manualPayment.evidenceReference, "PL-2231");
+    // An exact retry replays without a second write.
+    await recordEvidence(store, offer, " PL-2231 ");
+    assert.equal(store.state.attested.size, 1);
+  });
+
+test("recording evidence on a transfer offer in India names UPI",
+  async () => {
+    const {store, offer} = await offeredOn(transferTerms);
+    await recordEvidence(store, offer, "412345678901");
+    const payment = store.state.attested.get(
+      attestedPaymentId(offer.offerId, offer.generation))!;
+    assert.equal(payment.method, "localTransfer");
+    assert.equal(payment.rail, "upi");
+    assert.deepEqual(payment.reference,
+      {kind: "transfer", value: "412345678901"});
+    assert.equal(payment.amountMinor, 1200);
+  });
+
+test("a transfer offer in a country without rails names none",
+  async () => {
+    const {store, offer} = await offeredOn(transferTerms);
+    store.state.organizerSetups.set(row.organizerId,
+      {countryIsoCode: "US", defaultTransferRail: null});
+    await recordEvidence(store, offer, "Bank transfer 4417");
+    const payment = store.state.attested.get(
+      attestedPaymentId(offer.offerId, offer.generation))!;
+    assert.equal(payment.rail, null);
+    assert.deepEqual(payment.reference,
+      {kind: "transfer", value: "Bank transfer 4417"});
+  });
+
+test("a transfer for an organizer with no known country names no rail",
+  async () => {
+    const {store, offer} = await offeredOn(transferTerms);
+    store.state.organizerSetups.set(row.organizerId,
+      {countryIsoCode: null, defaultTransferRail: null});
+    await recordEvidence(store, offer, "412345678901");
+    assert.equal(store.state.offers.get(offer.offerId)!.manualPayment.status,
+      "evidenceSubmitted");
+    const payment = store.state.attested.get(
+      attestedPaymentId(offer.offerId, offer.generation))!;
+    assert.equal(payment.rail, null);
+  });
+
+test("any reference the offer keeps saves on the record in full", async () => {
+  const {store, offer} = await offeredOn(transferTerms);
+  // Free text past the old 180-character limit, up to the offer's 240.
+  const reference = ("Paid cash to the door volunteer and will send a " +
+    "screenshot of the transfer later. ").repeat(3).slice(0, 239) + ".";
+  assert.equal(reference.length, 240);
+  await recordEvidence(store, offer, reference);
+  assert.equal(store.state.offers.get(offer.offerId)!.manualPayment
+    .evidenceReference, reference);
+  const payment = store.state.attested.get(
+    attestedPaymentId(offer.offerId, offer.generation))!;
+  assert.equal(payment.reference.value, reference);
+});
+
+test("the host's review marks the record received or rejected",
+  async () => {
+    for (const decision of ["hostAttestedReceived", "rejected"] as const) {
+      const {store, offer} = await offeredOn(transferTerms);
+      const evidence = await recordEvidence(store, offer, "412345678901");
+      store.clockMillis = now + 60_000;
+      const reviewed = await reconcile(store, evidence.offer, decision);
+      const payment = store.state.attested.get(
+        attestedPaymentId(offer.offerId, offer.generation))!;
+      assert.equal(payment.status,
+        decision === "rejected" ? "rejected" : "received");
+      assert.equal(payment.statementChecked,
+        decision === "hostAttestedReceived");
+      assert.equal(payment.attestedByUid, actor.uid);
+      assert.equal(payment.attestedAtMillis, now + 60_000);
+      assert.equal(payment.note, "Statement checked");
+      assert.equal(payment.recordedAtMillis, now);
+      assert.equal(reviewed.offer.manualPayment.status, decision);
+    }
+  });
+
+test("reviewing evidence recorded before the record existed creates it",
+  async () => {
+    const {store, offer} = await offeredOn(paymentLinkTerms);
+    const evidence = await recordEvidence(store, offer, "PL-2231");
+    store.state.attested.clear();
+    store.clockMillis = now + 60_000;
+    await reconcile(store, evidence.offer, "hostAttestedReceived");
+    const payment = store.state.attested.get(
+      attestedPaymentId(offer.offerId, offer.generation))!;
+    assert.equal(payment.status, "received");
+    assert.equal(payment.statementChecked, true);
+    assert.deepEqual(payment.reference,
+      {kind: "paymentLink", value: "PL-2231"});
+    // Recorded when the offer's evidence was, decided now.
+    assert.equal(payment.recordedAtMillis, now);
+    assert.equal(payment.attestedAtMillis, now + 60_000);
+  });
+
+test("a checkout or free offer writes no attested record", async () => {
+  for (const terms of [{preferredCollection: "catchCheckout" as const,
+    expectedAmountMinor: 1800}, {}]) {
+    const {store, offer} = await offeredOn(terms);
+    const evidence = await recordEvidence(store, offer, "pay-reference-1");
+    await reconcile(store, evidence.offer, "rejected");
+    assert.equal(store.state.attested.size, 0);
+    assert.equal(store.state.offers.get(offer.offerId)!.manualPayment.status,
+      "rejected");
+  }
+});

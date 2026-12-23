@@ -675,7 +675,8 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   sizes; callers do not compose parallel header rows. A quiet text action
   goes in `action`, the one labelled button in `button` (`CatchTopBarButton`,
   sized by the bar for the window, or drawn as a labelled icon on a compact
-  row when it asks for `CatchTopBarButtonMode.icon`), and icon actions and
+  row when its label does not fit beside the title, or whenever it asks for
+  `CatchTopBarButtonMode.icon`), and icon actions and
   menus in `actions`,
   with overflow last. A `CatchViewScreen` view puts its button in
   `CatchScreenView.button`. A `CatchButton` inside either `actions` fails the

@@ -42,11 +42,12 @@ final _event = HostOperationsFixtures.privateEvent.copyWith(
   organizerId: 'sea-face-social',
 );
 
-/// A link for each place the host shared the run, all still open.
+/// A link for each place the host shared the run, all still open. WhatsApp is
+/// first: the website cuts its row out over the phone, above the band's crop.
 final _links = [
   for (final (label, source, opened, booked) in const [
-    ('Instagram bio', 'instagram', 142, 11),
     ('Alumni WhatsApp', 'whatsapp', 64, 7),
+    ('Instagram bio', 'instagram', 142, 11),
     ('Cafe counter QR', 'qr', 38, 4),
   ])
     HostOperationsFixtures.inviteLinks.first.copyWith(

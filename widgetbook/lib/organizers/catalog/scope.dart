@@ -12,6 +12,7 @@ import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/domain/review.dart';
+import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -101,10 +102,13 @@ class WidgetbookOrganizerOrganizerComposedPreview extends StatelessWidget {
               onRetry: widgetbookNoop,
             ),
           OrganizerDetailBody(
-            state: OrganizerDetailBodyState.fromDomain(
+            state: OrganizerDetailBodyState.fromPage(
+              page: buildOrganizerPage(
+                previewOrganizer,
+                events: previewEvents,
+                reviews: previewReviews,
+              ),
               organizer: previewOrganizer,
-              upcomingEvents: previewEvents,
-              reviews: previewReviews,
               userProfile: isAuthenticated ? widgetbookOrganizerViewer : null,
               uid: isAuthenticated ? widgetbookOrganizerViewerUid : null,
               isMember: isMember,

@@ -8,7 +8,7 @@ import {
   ClaimUrlStateSection,
 } from "./sections/ClaimPageSections";
 import {InstantClaimPanel} from "./sections/InstantClaimSection";
-import type {HostListing} from "../organizers/types";
+import type {DirectoryOrganizer} from "../organizers/types";
 import {useInstantClaimController} from "./useInstantClaimController";
 import type {ClaimRouteState} from "./claimRouting";
 import {useClaimFlowController} from "./useClaimFlowController";
@@ -36,7 +36,7 @@ function PublicClaimPage({routeState}: {routeState: ClaimRouteState}) {
       <WebsitePageMain id="claim">
         <CatchPageBody gutter={false} pb="s8" pt="s4">
           {claimable && listing ? (
-            <InstantClaim key={listing.id} listing={listing} onChangeListing={controller.listingFromLink ? undefined : controller.clearListing}
+            <InstantClaim key={listing.organizerId} listing={listing} onChangeListing={controller.listingFromLink ? undefined : controller.clearListing}
               onStart={controller.markClaimStarted} pendingReview={pendingReview} />
           ) : (
             <CatchPaneLayout
@@ -62,8 +62,8 @@ function PublicClaimPage({routeState}: {routeState: ClaimRouteState}) {
 }
 
 function InstantClaim({listing, pendingReview, onStart, onChangeListing}: {
-  listing: HostListing; pendingReview: boolean; onStart: () => void; onChangeListing?: () => void;
+  listing: DirectoryOrganizer; pendingReview: boolean; onStart: () => void; onChangeListing?: () => void;
 }) {
-  return <InstantClaimPanel controller={useInstantClaimController(listing.id, onStart)} listing={listing}
+  return <InstantClaimPanel controller={useInstantClaimController(listing.organizerId, onStart)} listing={listing}
     onChangeListing={onChangeListing} pendingReview={pendingReview} />;
 }

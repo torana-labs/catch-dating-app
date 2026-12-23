@@ -95,7 +95,7 @@ class HostComposeBody extends StatelessWidget {
                 count: state.recipients(audience),
               ),
               icon: CatchIcons.people,
-              action: CatchIndexRowAction(
+              end: CatchRowEnd.action(
                 label: l10n.hostPeopleChange,
                 onPressed: sending ? null : controller.open,
               ),
@@ -126,6 +126,7 @@ class HostComposeBody extends StatelessWidget {
                     title: hostComposeTemplateLabel(l10n, template),
                     subtitle: hostComposeTemplateDescription(l10n, template),
                     onTap: sending ? null : () => pick(template),
+                    end: const CatchRowEnd.opens(),
                   ),
               ],
             ),
@@ -175,12 +176,12 @@ class HostComposeBody extends StatelessWidget {
                       date: '${event.startTime.day}',
                       format: catchFormatForActivity(event.activityKind),
                     ),
-                    action: state.events.length > 1
-                        ? CatchIndexRowAction(
+                    end: state.events.length > 1
+                        ? CatchRowEnd.action(
                             label: l10n.hostPeopleChange,
                             onPressed: sending ? null : controller.open,
                           )
-                        : null,
+                        : const CatchRowEnd.none(),
                     onTap: null,
                   ),
                 ),

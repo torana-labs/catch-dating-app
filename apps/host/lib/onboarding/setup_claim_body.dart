@@ -51,10 +51,7 @@ class HostSetupFoundBody extends StatelessWidget {
                   for (final source in candidate.sources)
                     hostSetupClaimSourceLabel(l10n, source),
                 ].join(' · '),
-                action: CatchIndexRowAction(
-                  label: l10n.hostOnboardingFoundClaim,
-                  onPressed: () => onClaim(candidate),
-                ),
+                end: const CatchRowEnd.opens(),
                 onTap: () => onClaim(candidate),
               ),
           ],

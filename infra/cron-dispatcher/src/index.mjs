@@ -36,6 +36,10 @@ export const DISPATCHES = Object.freeze([
   // Report-only, once per UTC day through their own gates.
   {workflow: "test-read-map.yml", cron: "41 3 * * *", inputs: {scheduled: "true"}},
   {workflow: "proof-reuse-daily.yml", cron: "17 5 * * *", inputs: {scheduled: "true"}},
+  // Report-only prod watches, once per UTC day through their own gates: a late
+  // fallback schedule skips only after today's check completed.
+  {workflow: "app-check-watch.yml", cron: "23 4 * * *", inputs: {scheduled: "true"}},
+  {workflow: "booking-check.yml", cron: "41 4 * * *", inputs: {scheduled: "true"}},
   // Hourly: the watchdog that reports a run that never started.
   {workflow: "cron-watchdog.yml", cron: "47 * * * *", inputs: {dry_run: "false"}},
 ]);

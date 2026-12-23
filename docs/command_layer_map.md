@@ -38,6 +38,7 @@ flowchart LR
     WE[workspace.ensure]
     OI[organizer.import-from-link]
     EI[event.import-from-link]
+    ED[event.draft]
     FI[form.import-from-link]
     GI[guests.import-list]
     SI[sales.import-past]
@@ -64,6 +65,7 @@ flowchart LR
   H --> GI
   H -.-> WE & OI & EI & FI & SI & PK & NP
   C --> WE & OI & EI & FI & GI & SI & PK & NP
+  T --> ED
   T -.-> Commands
   Commands --> ENV
   WE --> WS
@@ -73,7 +75,7 @@ flowchart LR
   FI --> PR
   PR --> SUP
   FI --> FRM
-  EI --> EVT
+  EI & ED --> EVT
   GI --> GIC & EVT
   SI --> GIC & SR & EVT
   PK --> INV
@@ -84,14 +86,17 @@ flowchart LR
 
 ## Live callers by command
 
-The catalog lists `website`, `catch_host` and `cli` for every command; the
-table records who calls each one on main.
+The catalog lists `website`, `catch_host` and `cli` for every command except
+`event.draft` and `message.event-update`, which only connected agents call; the table records who calls
+each one on main.
 
 | Command | Callable | Website try-it | Catch Host | `catch` CLI |
 |---|---|---|---|---|
 | `workspace.ensure` | `ensureTryItWorkspace` | yes | no (calls `createOrganizer`, which shares `stageOwnedOrganizerCreate`) | yes |
 | `organizer.import-from-link` | `importOrganizerFromLink` | yes | no | yes |
 | `event.import-from-link` | `importEventFromLink` | yes | no | yes |
+| `event.draft` | `draftEvent` | no; agents only, and a person finishes on `/host/events/review/` | no (calls `createPrivateEventSetup`, which shares `progressiveSetup`) | no |
+| `message.event-update` | `prepareEventUpdate` | no; agents only preview it, and a person approves it on `/host/agents/` | no (sends through `sendEventBroadcast`, which Catch Host calls) | no |
 | `form.import-from-link` | `importFormFromLink` | owner preview only, until the staging check passes | no | yes |
 | `guests.import-list` | `importGuestList` | yes | preview only; revise and apply still go through `manageHostRosterIntake` | yes |
 | `sales.import-past` | `importPastSales` | yes | no | yes |

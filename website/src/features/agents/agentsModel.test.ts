@@ -1,15 +1,20 @@
+import catalog from "../../../../contracts/commands/catalog.json";
+import {agentActionLabels} from "../../content/agents";
 import {brand} from "../../content/brand";
 import {expect, it} from "vitest";
 import {
   agentRefusal,
   connectedByLabel,
   dayLabel,
+  linkedApprovalId,
+  momentLabel,
   connectionRequestId,
   requestLead,
   requestTitle,
   safeRedirect,
   shownName,
   tickedScopes,
+  usedTodayLabel,
   type AgentConnection,
   type ConnectedAgent,
 } from "./agentsModel";
@@ -70,4 +75,26 @@ it("says who connected an agent and when it was last active", () => {
   expect(connectedByLabel({...agent, mine: true}, "UTC")).toBe("Connected by you on Dec 12, 2026");
   expect(connectedByLabel({...agent, memberName: null}, "UTC")).toBe("Connected by a former team member on Dec 12, 2026");
   expect(dayLabel(agent.lastActiveAt, "UTC")).toBe("Dec 22, 2026");
+});
+
+it("every tool an agent may use has a plain name in its activity", () => {
+  const ids = [...catalog.commands.filter((command) => command.surfaces.includes("agent")).map((command) => command.commandId),
+    ...catalog.reads.map((read) => read.readId), "approvals.status"];
+  expect(Object.keys(agentActionLabels).sort()).toEqual(ids.sort());
+});
+
+it("only a well-formed approval link names a request", () => {
+  expect(linkedApprovalId("?approval=ap_synthetic000000000000001")).toBe("ap_synthetic000000000000001");
+  for (const search of ["", "?approval=", "?approval=ap_short", "?approval=ap_synthetic00000000000/001"]) {
+    expect(linkedApprovalId(search)).toBeNull();
+  }
+});
+
+it("counts what an agent used today in words", () => {
+  expect(usedTodayLabel({people: 1, exports: 0})).toBe("Today: 1 person");
+  expect(usedTodayLabel({people: 1200, exports: 1})).toBe("Today: 1,200 people · 1 file");
+});
+
+it("a deadline shows its time in the reader's time zone", () => {
+  expect(momentLabel("2026-12-23T10:05:00Z", "Asia/Kolkata")).toBe("Dec 23, 2026, 3:35 PM");
 });

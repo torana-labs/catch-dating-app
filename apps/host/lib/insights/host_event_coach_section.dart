@@ -97,7 +97,12 @@ class HostEventCoachSection extends StatelessWidget {
             title: l10n.eventSuccessEventSuccessFeatureBlocksTextWorkingWell,
             children: [
               for (final strength in brief.strengths.take(4))
-                CatchIndexRow(title: strength, titleMaxLines: 3, onTap: null),
+                CatchIndexRow(
+                  title: strength,
+                  titleMaxLines: 3,
+                  onTap: null,
+                  end: const CatchRowEnd.none(),
+                ),
             ],
           ),
         if (brief.recommendations.isNotEmpty)
@@ -114,6 +119,7 @@ class HostEventCoachSection extends StatelessWidget {
                   titleMaxLines: 3,
                   body: recommendation.rationale,
                   onTap: null,
+                  end: const CatchRowEnd.none(),
                 ),
             ],
           ),

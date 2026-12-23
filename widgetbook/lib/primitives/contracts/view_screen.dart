@@ -54,11 +54,7 @@ class _PeopleViewsState extends State<_PeopleViews> {
       CatchScreenView(
         value: 'people',
         label: 'People',
-        button: CatchTopBarButton(
-          label: 'Add',
-          icon: CatchIcons.add,
-          onPressed: () {},
-        ),
+        button: CatchTopBarButton(label: 'Add', onPressed: () {}),
         body: const _Rows([
           'Aarav Mehta',
           'Diya Kapoor',
@@ -71,11 +67,7 @@ class _PeopleViewsState extends State<_PeopleViews> {
       CatchScreenView(
         value: 'messages',
         label: 'Messages',
-        button: CatchTopBarButton(
-          label: 'Message',
-          icon: CatchIcons.add,
-          onPressed: () {},
-        ),
+        button: CatchTopBarButton(label: 'Message', onPressed: () {}),
         dock: widget.dock
             ? CatchDock(
                 primary: CatchDockAction(

@@ -28,9 +28,23 @@ export const agentConnectCopy = {
   cancel: "Cancel",
   decideFailed: "Your answer didn't go through. Try again.",
   noOrganizers: {
-    title: "You don't manage an organizer yet",
-    message: "An agent works for an organizer you manage. Set one up first, then connect again from your agent.",
-    action: `See ${brand.name} for hosts`,
+    title: "Set up your organizer",
+    lead: "An agent works for an organizer you manage, and you don't have one yet. Set it up here, then choose what the agent can do.",
+    name: "Organizer name",
+    nameHint: "Harbor Lane Runners",
+    nameRequired: "Enter your organizer's name.",
+    city: "City",
+    cityHint: "Choose a city",
+    cityRequired: "Choose your city.",
+    continue: "Continue",
+    create: "Set up organizer",
+    back: "Back",
+  },
+  newOrganizerProblems: {
+    rateLimited: "That's a lot of tries in a short time. Wait a few minutes, then try again.",
+    city: `${brand.name} isn't open for organizers in that city yet. Choose another city.`,
+    severalOrganizers: `You already run more than one organizer. Choose one in the ${brand.stores.hostAppName} app, then connect again.`,
+    failed: "Your organizer wasn't set up. Try again.",
   },
   expired: {
     title: "This request has expired",
@@ -53,6 +67,35 @@ export const agentConnectCopy = {
 export const connectedAgentsCopy = {
   title: "Connected agents",
   lead: "AI agents your team connected. Each acts as the person who connected it.",
+  approvals: {
+    title: "Waiting for your approval",
+    askedBy: "{agent} asked on {date}. Approve by {deadline}.",
+    approve: "Approve and send",
+    decline: "Decline",
+    changed: "Something changed since your agent asked. Nothing was sent. Check the new version below.",
+    declined: "Declined. Nothing was sent.",
+    gone: "This request isn't waiting any more. It was answered, it expired or its agent was disconnected.",
+    phoneNeeded: "Sign in with your phone number to approve this.",
+    failed: "We couldn't confirm that. Try again. Your guests won't get it twice.",
+    listFailed: "Requests from your agents could not load.",
+  },
+  activity: {
+    show: "See activity",
+    hide: "Hide activity",
+    showFor: "See activity of {agent}",
+    hideFor: "Hide activity of {agent}",
+    title: "Last 30 days",
+    today: "Today: {used}",
+    loading: "Loading activity…",
+    failed: "Activity could not load. Try again.",
+    empty: "Nothing yet.",
+    more: "Show more",
+    people: "{count} people",
+    onePerson: "1 person",
+    files: "{count} files",
+    oneFile: "1 file",
+    other: "Used a tool",
+  },
   organizer: "Organizer",
   loading: "Loading your agents…",
   signedOut: {
@@ -95,4 +138,35 @@ export const connectedAgentsCopy = {
 export const agentNameFallbacks = {
   agent: "Unnamed agent",
   organizer: "Unnamed organizer",
+} as const;
+
+/** What an agent did, by the command catalog's id (contracts/commands/catalog.json). */
+export const agentActionLabels: Readonly<Record<string, string>> = {
+  "event.draft": "Drafted an event",
+  "promotion.create-kit": "Made tracked links",
+  "guests.import-list": "Added a guest list",
+  "message.event-update": "Wrote a message to guests",
+  "approvals.status": "Checked its requests",
+  "events.list": "Listed your events",
+  "events.get": "Read an event",
+  "attendance.get": "Read who came to an event",
+  "people.search": "Searched your people",
+  "people.get": "Read a person",
+  "people.export": "Exported your people to a file",
+  "forms.list": "Listed your forms",
+  "forms.responses": "Read form answers",
+  "forms.export": "Exported form answers to a file",
+  "money.summary": "Read your sales",
+  "billing.get": "Read your plan and bills",
+};
+
+export const agentOutcomeLabels = {
+  done: "Done",
+  previewed: "Previewed",
+  saved: "Saved",
+  refused: "Refused",
+  failed: "Didn't work",
+  asked: "Asked you",
+  approved: "Approved",
+  declined: "Declined",
 } as const;

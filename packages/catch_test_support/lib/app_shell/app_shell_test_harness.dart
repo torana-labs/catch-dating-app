@@ -32,6 +32,7 @@ import 'package:catch_messaging/data/event_chat_repository.dart';
 import 'package:catch_messaging/domain/chat_message.dart';
 import 'package:catch_organizers/data/organizer_draft_repository.dart';
 import 'package:catch_organizers/data/organizer_follow_repository.dart';
+import 'package:catch_organizers/data/organizer_page_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_follow.dart';
@@ -64,6 +65,7 @@ import 'package:catch_test_support/event_organizer_summary_fixture.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as event_helpers;
 import 'package:catch_test_support/onboarding_test_helpers.dart'
     as onboarding_helpers;
+import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_helpers;
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -493,6 +495,15 @@ AppShellTestOverrides appShellTestOverrides({
         ).overrideWith((ref) => Stream.value(organizer)),
         watchEventsForOrganizerProvider(organizer.id).overrideWithValue(
           AsyncData<List<Event>>(organizerEvents[organizer.id] ?? const []),
+        ),
+        watchOrganizerPageProvider(organizer.id).overrideWith(
+          (ref) => Stream.value(
+            buildOrganizerPage(
+              organizer,
+              events: organizerEvents[organizer.id] ?? const [],
+              reviews: organizerReviews[organizer.id] ?? const [],
+            ),
+          ),
         ),
         watchReviewsForOrganizerProvider(organizer.id).overrideWithValue(
           AsyncData<List<Review>>(organizerReviews[organizer.id] ?? const []),

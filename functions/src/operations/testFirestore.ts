@@ -86,7 +86,10 @@ class FakeQuery {
       this.projection);
   }
 
-  startAfter(...cursor: unknown[]): FakeQuery {
+  startAfter(...values: unknown[]): FakeQuery {
+    const [first] = values;
+    const cursor = first instanceof FakeSnapshot ?
+      this.orders.map(([field]) => fieldOf(first, field)) : values;
     return new FakeQuery(
       this.firestore,
       this.collectionPath,
@@ -127,11 +130,7 @@ class FakeQuery {
     const prefix = `${this.collectionPath}/`;
     const orders = this.orders.length ? this.orders :
       [["__name__", "asc"] as const];
-    const read = (snapshot: FakeSnapshot, field: string) =>
-      field === "__name__" ? snapshot.id :
-        field.split(".").reduce<unknown>((value, part) =>
-          value && typeof value === "object" ?
-            (value as FakeData)[part] : undefined, snapshot.data());
+    const read = fieldOf;
     const compareTo = (snapshot: FakeSnapshot, values: unknown[]) => {
       for (let i = 0; i < values.length; i++) {
         const [field, direction] = orders[i];
@@ -191,6 +190,13 @@ class FakeQuery {
       return {data: () => ({count: size})};
     }};
   }
+}
+
+function fieldOf(snapshot: FakeSnapshot, field: string): unknown {
+  return field === "__name__" ? snapshot.id :
+    field.split(".").reduce<unknown>((value, part) =>
+      value && typeof value === "object" ?
+        (value as FakeData)[part] : undefined, snapshot.data());
 }
 
 function project(value: FakeData, fields: string[]): FakeData {

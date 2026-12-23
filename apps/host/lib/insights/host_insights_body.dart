@@ -110,6 +110,7 @@ class HostInsightsBody extends StatelessWidget {
                     count: state.linkClicks,
                   ),
                   onTap: null,
+                  end: const CatchRowEnd.none(),
                 ),
             ],
           );
@@ -203,6 +204,7 @@ class _HostInsightsLoading extends StatelessWidget {
       title: l10n.hostInsightsFullestNightsTitle,
       subtitle: l10n.hostInsightsFullestNightsEmpty,
       onTap: null,
+      end: const CatchRowEnd.none(),
       density: CatchIndexRowSize.regular,
     );
     return CatchSkeleton.content(

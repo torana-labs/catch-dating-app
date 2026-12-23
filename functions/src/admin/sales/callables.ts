@@ -178,8 +178,9 @@ export const adminListSalesInboundIntents = read("intents.list");
 export const adminListSalesImports = read("imports.list");
 export const adminListSalesImportHosts = read("imports.hosts");
 export const adminPreviewSalesImport = onCall(
+  // A forecast evaluates up to 20 batches in one read.
   appCheckCallableOptionsWithSecrets([listingSuppressionHmacKey],
-    {concurrency: 20, maxInstances: 10, timeoutSeconds: 30}),
+    {concurrency: 20, maxInstances: 10, timeoutSeconds: 120}),
   (request) => handleRead("imports.preview", request));
 export const adminPreviewSalesImportCompensation =
   read("imports.compensation.preview");
