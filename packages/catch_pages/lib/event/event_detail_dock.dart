@@ -23,6 +23,7 @@ import 'package:catch_pages/event/widgets/organizer_payment_method_sheet.dart';
 import 'package:catch_pages/memberships/host_membership_plan_sheet.dart';
 import 'package:catch_pages/memberships/host_membership_upsell_banner.dart';
 import 'package:catch_payments/data/organizer_event_checkout.dart';
+import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/device/external_links.dart';
@@ -287,17 +288,18 @@ mixin EventBookingDockResolver<W extends ConsumerStatefulWidget>
         return;
       }
       if (!navigator.mounted) return;
-      // Razorpay opens on the method picked on Catch's payment page, which
-      // shows the server quote, not a local price. A provider's hosted page
-      // offers its own methods, so it opens directly.
+      // A provider's checkout SDK opens on the method picked on Catch's
+      // payment page, which shows the server quote, not a local price. A
+      // provider's hosted page offers its own methods, so it opens directly.
       OrganizerPaymentMethod? method;
-      if (session.payment.nextAction is RazorpayCheckoutAction) {
+      if (session.payment.nextAction case SdkCheckoutAction(:final provider)) {
         final deadlineMillis = session.payment.refundDeadlineMillis;
         method = await showCatchBottomSheet<OrganizerPaymentMethod>(
           context: navigator.context,
           builder: (_) => OrganizerPaymentMethodSheet(
             amountPaise: session.payment.amountPaise,
             currency: session.payment.currency,
+            providerLabel: CatalogPaymentProvider.values.byName(provider).label,
             refundDeadline: deadlineMillis == null
                 ? null
                 : DateTime.fromMillisecondsSinceEpoch(deadlineMillis),

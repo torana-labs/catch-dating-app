@@ -8,17 +8,21 @@ import 'package:material_ui/material_ui.dart';
 
 /// Catch's own payment page for an organizer-routed booking. It shows the
 /// server-quoted amount and refund deadline, then returns the method the guest
-/// picks; Razorpay's secure checkout opens on that method alone.
+/// picks; the provider's secure checkout opens on that method alone.
 class OrganizerPaymentMethodSheet extends StatelessWidget {
   const OrganizerPaymentMethodSheet({
     super.key,
     required this.amountPaise,
     required this.currency,
+    required this.providerLabel,
     this.refundDeadline,
   });
 
   final int amountPaise;
   final String currency;
+
+  /// The brand name of the provider whose checkout takes the payment.
+  final String providerLabel;
   final DateTime? refundDeadline;
 
   @override
@@ -35,7 +39,7 @@ class OrganizerPaymentMethodSheet extends StatelessWidget {
           : '${l10n.paymentMethodSheetSeller} '
                 '${l10n.paymentMethodSheetRefundBy(deadline: AppTimeFormatters.dateTime(deadline))}',
       footer: CatchText(
-        l10n.paymentMethodSheetSecureNote,
+        l10n.paymentMethodSheetSecureNote(provider: providerLabel),
         variant: CatchTextVariant.bodyMeta,
         tone: CatchTextTone.secondary,
       ),

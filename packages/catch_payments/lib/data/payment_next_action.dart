@@ -111,13 +111,6 @@ final class SdkCheckoutAction extends PaymentNextAction {
   int get hashCode => Object.hash(SdkCheckoutAction, provider);
 }
 
-/// [SdkCheckoutAction] by its pre-#3186 name, kept for callers that still
-/// test for it. Only Razorpay parses to an SDK checkout today, so the two are
-/// the same; retire this alias, and have callers check
-/// [SdkCheckoutAction.provider], before a second provider joins
-/// [SdkCheckoutAction.providers].
-typedef RazorpayCheckoutAction = SdkCheckoutAction;
-
 /// A provider's hosted payment page (Khalti, eSewa, Stripe Checkout). The
 /// guest pays there; coming back to the app is never evidence of payment, so
 /// the app then asks the server for the payment's status.

@@ -230,7 +230,7 @@ void main() {
             : findsNothing,
       );
     }
-    expect(find.text(_l10n.hostOrganizerRazorpayTitle), findsOneWidget);
+    expect(find.text(_l10n.hostOrganizerPaymentAccountTitle), findsOneWidget);
     expect(
       find.text(
         _l10n.hostPaymentConnectionAccountTitle(
@@ -353,7 +353,7 @@ void main() {
       expect(
         find.descendant(
           of: _card(stripe),
-          matching: find.text(_l10n.hostOrganizerRazorpayConnecting),
+          matching: find.text(_l10n.hostOrganizerPaymentAccountConnecting),
         ),
         findsOneWidget,
       );
@@ -370,7 +370,7 @@ void main() {
       expect(
         find.descendant(
           of: _card(stripe),
-          matching: find.text(_l10n.hostOrganizerRazorpayNeedsReconnect),
+          matching: find.text(_l10n.hostOrganizerPaymentAccountNeedsReconnect),
         ),
         findsOneWidget,
       );
@@ -383,7 +383,7 @@ void main() {
       expect(
         find.descendant(
           of: _card(stripe),
-          matching: find.text(_l10n.hostOrganizerRazorpayConnected),
+          matching: find.text(_l10n.hostOrganizerPaymentAccountConnected),
         ),
         findsOneWidget,
       );

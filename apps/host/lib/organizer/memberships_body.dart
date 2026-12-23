@@ -3,6 +3,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/memberships/host_membership_copy.dart';
 import 'package:catch_payments/domain/host_membership_admin.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
+import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_payments/parts/host_membership_plan_row.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -80,7 +81,9 @@ class OrganizerMembershipsBody extends StatelessWidget {
                 ],
               ),
               CatchText(
-                l10n.hostMembershipsIntroBody,
+                l10n.hostMembershipsIntroBody(
+                  providerLabel: signInPaymentProvider.label,
+                ),
                 variant: CatchTextVariant.bodySmall,
                 tone: CatchTextTone.secondary,
               ),
@@ -117,7 +120,9 @@ class OrganizerMembershipsBody extends StatelessWidget {
             CatchIndexRow(
               key: const ValueKey<String>('host-memberships-payout-readiness'),
               title: program.collectsOnOwnAccount
-                  ? l10n.hostMembershipsRazorpayTitle
+                  ? l10n.hostMembershipsPaymentAccountTitle(
+                      providerLabel: signInPaymentProvider.label,
+                    )
                   : l10n.hostMembershipsPayoutTitle,
               end: CatchRowEnd.value(
                 program.routeAccountReady
@@ -201,15 +206,23 @@ String _unavailableBody(
   HostMembershipUnavailableReason.notOffered =>
     l10n.hostMembershipsUnavailableNotOffered,
   HostMembershipUnavailableReason.razorpayNotConnected =>
-    l10n.hostMembershipsUnavailableConnectRazorpay,
+    l10n.hostMembershipsUnavailableConnectAccount(
+      providerLabel: signInPaymentProvider.label,
+    ),
   HostMembershipUnavailableReason.razorpayNeedsAttention =>
-    l10n.hostMembershipsUnavailableReconnectRazorpay,
+    l10n.hostMembershipsUnavailableReconnectAccount(
+      providerLabel: signInPaymentProvider.label,
+    ),
   HostMembershipUnavailableReason.subscriptionsNotEnabled =>
-    l10n.hostMembershipsUnavailableSubscriptions,
+    l10n.hostMembershipsUnavailableSubscriptions(
+      providerLabel: signInPaymentProvider.label,
+    ),
   HostMembershipUnavailableReason.payoutAccountNotReady =>
     l10n.hostMembershipsUnavailablePayout,
   HostMembershipUnavailableReason.providerUnavailable =>
-    l10n.hostMembershipsUnavailableProvider,
+    l10n.hostMembershipsUnavailableProvider(
+      providerLabel: signInPaymentProvider.label,
+    ),
   HostMembershipUnavailableReason.termsNotConfigured ||
   HostMembershipUnavailableReason.other ||
   null => l10n.hostMembershipsUnavailableBody,

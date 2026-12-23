@@ -2,6 +2,7 @@ import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_payments/domain/host_membership_plan.dart';
+import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_ui/catch_ui.dart';
 
@@ -31,6 +32,19 @@ String hostMembershipProviderName(
   AppLocalizations l10n,
   CatalogPaymentProvider? provider,
 ) => provider?.label ?? l10n.membershipsPaymentPageFallback;
+
+/// The brand name of the provider that renews a subscription: the one the
+/// membership or plan records, else the only provider of its currency's
+/// market. A record that settles neither predates every other provider, so it
+/// is the sign-in provider's.
+String hostSubscriptionProviderName(
+  CatalogPaymentProvider? provider, {
+  required String currency,
+}) =>
+    (provider ??
+            HostMembershipPlanTerms.forCurrency(currency).provider ??
+            signInPaymentProvider)
+        .label;
 
 String hostMembershipStatusLabel(
   AppLocalizations l10n,

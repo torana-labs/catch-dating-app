@@ -38,6 +38,10 @@ void main() {
     }
   });
 
+  test('one provider connects by sign-in', () {
+    expect(signInPaymentProvider, razorpay);
+  });
+
   test("each market's providers come from the payments catalog", () {
     Map<String, Object?> byCountry(String country) {
       final currency = currencyForCountry(country) ?? 'GBP';
