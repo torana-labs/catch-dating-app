@@ -447,36 +447,32 @@ void _providerCheckoutTests() {
       ).payment;
 
   group('provider-keyed SDK checkout', () {
-    test(
-      'both spellings of the SDK step read as one provider-keyed action',
-      () {
-        const razorpay = SdkCheckoutAction(SdkCheckoutAction.razorpay);
-        final legacy = parse({'type': 'razorpayCheckout'});
-        final keyed = parse({'type': 'sdkCheckout', 'provider': 'razorpay'});
-        expect(legacy, razorpay);
-        expect(keyed, razorpay);
-        expect(PaymentNextAction.legacy(hasCheckout: true), razorpay);
-        expect(keyed!.provider, 'razorpay');
-        expect(read({'type': 'razorpayCheckout'})!.nextAction, razorpay);
-        expect(
-          read({'type': 'sdkCheckout', 'provider': 'razorpay'})!.nextAction,
-          razorpay,
-        );
-        // Like the legacy spelling, an SDK step needs the checkout block.
-        expect(
-          parse({
-            'type': 'sdkCheckout',
-            'provider': 'razorpay',
-          }, hasCheckout: false),
-          isNull,
-        );
-        expect(
-          parse({'type': 'sdkCheckout', 'provider': 'razorpay', 'extra': 1}),
-          isNull,
-        );
-        expect(parse({'type': 'sdkCheckout'}), isNull);
-      },
-    );
+    test('the SDK step reads as a provider-keyed action', () {
+      const razorpay = SdkCheckoutAction(SdkCheckoutAction.razorpay);
+      final keyed = parse({'type': 'sdkCheckout', 'provider': 'razorpay'});
+      expect(keyed, razorpay);
+      expect(PaymentNextAction.legacy(hasCheckout: true), razorpay);
+      expect(keyed!.provider, 'razorpay');
+      expect(
+        read({'type': 'sdkCheckout', 'provider': 'razorpay'})!.nextAction,
+        razorpay,
+      );
+      // An SDK step needs the checkout block.
+      expect(
+        parse({
+          'type': 'sdkCheckout',
+          'provider': 'razorpay',
+        }, hasCheckout: false),
+        isNull,
+      );
+      expect(
+        parse({'type': 'sdkCheckout', 'provider': 'razorpay', 'extra': 1}),
+        isNull,
+      );
+      expect(parse({'type': 'sdkCheckout'}), isNull);
+      // The spelling sdkCheckout replaced (#3186) is no step at all now.
+      expect(parse({'type': 'razorpayCheckout'}), isNull);
+    });
 
     test('an SDK provider this app cannot open takes the unsupported path', () {
       for (final provider in ['khalti', 'futurepay', 7, null]) {

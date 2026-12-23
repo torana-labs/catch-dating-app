@@ -1,10 +1,9 @@
 import {afterEach, describe, expect, it, vi} from "vitest";
-import {openFormCheckout} from "./razorpayFormCheckout";
-import {publicFormsCopy} from "../../content/forms";
+import {openRazorpayCheckout} from "./razorpayCheckout";
 
 const checkout = {publicToken: "rzp_test_oauth_public", orderId: "order_one",
   amountPaise: 20000, currency: "INR" as const,
-  description: publicFormsCopy.paymentKicker,
+  description: "",
   expiresAtMillis: 9e12};
 afterEach(() => {delete window.Razorpay; vi.restoreAllMocks();});
 
@@ -16,7 +15,7 @@ describe("Razorpay checkout adapter", () => {
       open() {}
       close() {}
     };
-    const promise = openFormCheckout(checkout, "RSVP", new AbortController().signal);
+    const promise = openRazorpayCheckout(checkout, "RSVP", new AbortController().signal);
     await Promise.resolve();
     expect(options).toMatchObject({key: checkout.publicToken, order_id: "order_one",
       amount: 20000, currency: "INR"});
@@ -34,16 +33,16 @@ describe("Razorpay checkout adapter", () => {
       close() {options.modal.ondismiss();}
     };
     const abort = new AbortController();
-    const dismissed = openFormCheckout(checkout, "RSVP", abort.signal);
+    const dismissed = openRazorpayCheckout(checkout, "RSVP", abort.signal);
     await Promise.resolve();
     abort.abort();
     await expect(dismissed).resolves.toBeNull();
-    const mismatch = openFormCheckout(checkout, "RSVP", new AbortController().signal);
+    const mismatch = openRazorpayCheckout(checkout, "RSVP", new AbortController().signal);
     await Promise.resolve();
     options.handler({razorpay_order_id: "order_other", razorpay_payment_id: "pay_one",
       razorpay_signature: "a".repeat(64)});
     await expect(mismatch).rejects.toThrow("being checked");
-    await expect(openFormCheckout({...checkout, expiresAtMillis: 1}, "RSVP",
+    await expect(openRazorpayCheckout({...checkout, expiresAtMillis: 1}, "RSVP",
       new AbortController().signal)).rejects.toThrow("expired");
   });
   it("does not open a checkout whose hold expires while loading the provider", async () => {
@@ -51,7 +50,7 @@ describe("Razorpay checkout adapter", () => {
     window.Razorpay = class {open = open; close() {}};
     vi.spyOn(Date, "now").mockReturnValueOnce(checkout.expiresAtMillis - 1)
       .mockReturnValue(checkout.expiresAtMillis);
-    await expect(openFormCheckout(checkout, "RSVP", new AbortController().signal))
+    await expect(openRazorpayCheckout(checkout, "RSVP", new AbortController().signal))
       .rejects.toThrow("expired");
     expect(open).not.toHaveBeenCalled();
   });

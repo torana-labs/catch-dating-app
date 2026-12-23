@@ -7,17 +7,13 @@ export type PaymentNextAction =
 
 /**
  * A provider's own checkout SDK, opened over the page with the payment's
- * checkout block. The provider is a catalog provider id; the legacy
- * `razorpayCheckout` reads as this with provider razorpay.
+ * checkout block. The provider is a catalog provider id.
  */
 export interface SdkCheckoutAction {type: "sdkCheckout"; provider: string}
 
 /** A provider's own page the guest leaves for (Khalti, eSewa, Stripe Checkout). */
 export type HostedPaymentPageAction =
-  Exclude<PaymentNextAction, {type: "razorpayCheckout" | "sdkCheckout"}>;
-
-/** The payment's next step, with both SDK spellings read as one provider-keyed action. */
-export type PaymentNextStep = SdkCheckoutAction | HostedPaymentPageAction;
+  Exclude<PaymentNextAction, {type: "sdkCheckout"}>;
 
 type SdkCheckoutOpener = (checkout: Checkout, organizerName: string,
   signal: AbortSignal) => Promise<CheckoutCallback | null>;
@@ -48,11 +44,6 @@ export function openSdkCheckout(action: SdkCheckoutAction, checkout: Checkout,
   return sdkCheckouts[action.provider](checkout, organizerName, signal);
 }
 
-/** The wire step as the website reads it: `razorpayCheckout` is Razorpay's sdkCheckout. */
-export function readNextAction(action: PaymentNextAction): PaymentNextStep {
-  return action.type === "razorpayCheckout" ? {type: "sdkCheckout", provider: "razorpay"} : action;
-}
-
 // Mirrors payment_next_action.schema.json: only provider hosts, so a
 // response can never send a guest anywhere else.
 export const providerPage =
@@ -74,10 +65,6 @@ const pageUrl = (value: unknown): value is string =>
 export function validNextAction(value: unknown, hasCheckout: boolean): boolean {
   if (!record(value)) return false;
   switch (value.type) {
-    // The legacy spelling of sdkCheckout for Razorpay, which servers emit
-    // until every installed app reads sdkCheckout.
-    case "razorpayCheckout":
-      return exactly(value, ["type"]) && hasCheckout;
     case "sdkCheckout":
       return exactly(value, ["type", "provider"]) && opensSdkCheckout(value.provider) &&
         hasCheckout;
@@ -99,7 +86,7 @@ export function validNextAction(value: unknown, hasCheckout: boolean): boolean {
 export function hostedPaymentPage(
   payment: {nextAction?: PaymentNextAction | null},
 ): HostedPaymentPageAction | null {
-  const action = payment.nextAction ? readNextAction(payment.nextAction) : null;
+  const action = payment.nextAction;
   return action && action.type !== "sdkCheckout" ? action : null;
 }
 
@@ -112,7 +99,7 @@ export function sdkCheckoutAction(
   payment: {checkout: unknown; nextAction?: PaymentNextAction | null},
 ): SdkCheckoutAction | null {
   if (payment.checkout === null || payment.checkout === undefined) return null;
-  const action = payment.nextAction ? readNextAction(payment.nextAction) :
+  const action = payment.nextAction ??
     {type: "sdkCheckout" as const, provider: "razorpay"};
   return action.type === "sdkCheckout" ? action : null;
 }
