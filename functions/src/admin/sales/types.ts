@@ -61,6 +61,12 @@ export interface SalesAccount {
   suppressionAt?: string | null;
   suppressionBy?: string | null;
   duplicateReviewRequired: boolean;
+  /** The host someone thinks this one repeats, until an employee decides. */
+  possibleDuplicateOf?: string | null;
+  /** Set on a host merged away: the one that was kept. */
+  mergedIntoOrganizerId?: string | null;
+  /** Set on a kept host: every host merged into it. */
+  mergedOrganizerIds?: string[];
   qualificationPolicy: {
     policyId: string;
     version: string;
@@ -226,6 +232,7 @@ export type SalesMutationAction =
   | "evidence.propose"
   | "evidence.reviewProposal"
   | "accounts.setSuppression"
+  | "hosts.settleDuplicate"
   | "contacts.setContactability"
   | "outreach.next"
   | "outreach.confirm"

@@ -214,8 +214,13 @@ export function hostHolds(account: SalesAccount, channels: HostChannels):
   const add = (code: string, reason: string, remedy: string) =>
     holds.push({code, reason, remedy});
   if (account.researchStatus === "archived") {
-    add("archived", "This host is archived.",
-      "An employee can reopen it in Sales.");
+    if (account.mergedIntoOrganizerId) {
+      add("archived", "This host was merged into " +
+        `${account.mergedIntoOrganizerId}.`, "Work on that one instead.");
+    } else {
+      add("archived", "This host is archived.",
+        "An employee can reopen it in Sales.");
+    }
   }
   if (account.suppressionStatus === "suppressed") {
     add("do_not_contact", account.suppressionReason ??
@@ -226,8 +231,10 @@ export function hostHolds(account: SalesAccount, channels: HostChannels):
       "Only an employee can lift the hold, in Sales.");
   }
   if (account.duplicateReviewRequired) {
-    add("identity_review", "This may be the same host as another one.",
-      "An employee settles which host it is.");
+    add("identity_review", account.possibleDuplicateOf ?
+      `This may be the same host as ${account.possibleDuplicateOf}.` :
+      "This may be the same host as another one.",
+    "An employee settles which host it is.");
   }
   if (account.researchStatus !== "qualified" &&
       account.researchStatus !== "archived") {

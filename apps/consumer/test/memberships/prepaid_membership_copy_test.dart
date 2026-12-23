@@ -190,6 +190,24 @@ void main() {
       expect(terms.currency, 'INR');
     });
 
+    test('a subscription names the one provider its market has', () {
+      expect(
+        HostMembershipPlanTerms.forCurrency('INR').provider,
+        CatalogPaymentProvider.razorpay,
+      );
+      expect(hostSubscriptionProviderName(null, currency: 'USD'), 'Stripe');
+      expect(hostSubscriptionProviderName(null, currency: 'INR'), 'Razorpay');
+      expect(
+        hostSubscriptionProviderName(
+          CatalogPaymentProvider.razorpay,
+          currency: 'USD',
+        ),
+        'Razorpay',
+      );
+      // No market settles it: the record predates every other provider.
+      expect(hostSubscriptionProviderName(null, currency: 'EUR'), 'Razorpay');
+    });
+
     test('NPR plans are prepaid, and a market of several wallets names '
         'none', () {
       final terms = HostMembershipPlanTerms.forCurrency('NPR');
@@ -380,13 +398,27 @@ void main() {
         start: false,
       );
       expect(find.text('Join for ₹499/mo'), findsOneWidget);
-      expect(find.text(_l10n.membershipsJoinMandateNote), findsOneWidget);
+      expect(
+        find.text(
+          _l10n.membershipsJoinMandateNote(
+            provider: CatalogPaymentProvider.razorpay.label,
+          ),
+        ),
+        findsOneWidget,
+      );
       expect(find.text(_l10n.membershipsJoinPrepaidNote), findsNothing);
 
       await tester.tap(find.textContaining('Join for'));
       await pumpFeatureUi(tester);
       expect(find.text('Finish on Razorpay'), findsOneWidget);
-      expect(find.text(_l10n.membershipsJoinPendingBody), findsOneWidget);
+      expect(
+        find.text(
+          _l10n.membershipsJoinPendingBody(
+            provider: CatalogPaymentProvider.razorpay.label,
+          ),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Open Razorpay again'), findsOneWidget);
       expect(find.text('I’ve approved it · check status'), findsOneWidget);
       expect(find.textContaining('Khalti'), findsNothing);

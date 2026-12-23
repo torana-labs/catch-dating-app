@@ -19,6 +19,7 @@ Widget organizerPaymentMethodSheetPreview(BuildContext context) =>
             child: OrganizerPaymentMethodSheet(
               amountPaise: 50000,
               currency: 'INR',
+              providerLabel: 'Razorpay',
               refundDeadline: DateTime(2026, 11, 1, 19),
             ),
           ),
@@ -29,6 +30,7 @@ Widget organizerPaymentMethodSheetPreview(BuildContext context) =>
             child: OrganizerPaymentMethodSheet(
               amountPaise: 12550,
               currency: 'INR',
+              providerLabel: 'Razorpay',
             ),
           ),
         ),

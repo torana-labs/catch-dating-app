@@ -115,6 +115,12 @@ it("says what stops an approval, and leaves the decision to the owner", async ()
   expect(screen.queryByRole("button", {name: "Approve"})).toBeNull();
 });
 
+it("shows the saved handle that approving corrects", async () => {
+  waiting = [card("a", "Lantern Club", {addsHandle: false, replacesHandle: "old.example"})];
+  draw();
+  expect(await screen.findByText(/@old\.example, the handle saved now/u)).toBeTruthy();
+});
+
 it("a list that fails to load says so and offers another try", async () => {
   repository.listSalesProposals.mockRejectedValue(new Error("offline"));
   draw();

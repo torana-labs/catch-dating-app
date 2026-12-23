@@ -67,8 +67,10 @@ before(async () => {
     {templateId: "example-cta", kind: "cta", text: "Example question?", offer: null}]});
   bot = assistant(door, await connect(door, {permissions: ["send", "draft", "records"]}));
 });
+// Each test starts in its own minute, as the assistant's calls are counted.
+let testsStarted = 0;
 beforeEach(() => {
-  clock = new Date("2026-12-21T05:00:00.000Z");
+  clock = new Date(Date.parse("2026-12-21T05:00:00.000Z") + testsStarted++ * 120_000);
   breaks = null;
 });
 after(async () => {
@@ -256,4 +258,144 @@ test("a fit policy that was saved but isn't active stops a message before anythi
   } finally {
     await policy.delete();
   }
+});
+
+test("the status says what evidence must show, and a refusal names the part that is missing", {skip: !enabled}, async () => {
+  const status = await bot.tool("outreach_status");
+  const [need] = (status.evidenceRules as {needs: Data[]}).needs;
+  assert.deepEqual([need.claimKey, need.maxAgeDays, need.sourceTypes], ["recurrence", 30, ["public_web"]]);
+  assert.match(String(need.inWords), /^1 recurrence item, sourceType public_web, confidence high, observedAt in the last 30 days/u);
+  assert.equal((status.server as Data).version, "local");
+  assert.ok(((status.connection as Data).actions as string[]).includes("outreach.propose"));
+  assert.deepEqual(status.foundingPlaces, []);
+
+  await host("rules-one");
+  const why = async (requestId: string, change: Data) => {
+    const sent = proposal("rules-one", requestId);
+    const answer = await bot.tool("outreach_propose", {...sent, evidence: [{...sent.evidence[0], ...change}]});
+    assert.deepEqual(codes(answer), ["not_enough_evidence"], requestId);
+    return String((answer.problems as Data[])[0].message);
+  };
+  assert.match(await why("rules-kind-01", {claimKey: "operation", signalId: "example-signal"}), /there is no current recurrence evidence/u);
+  assert.match(await why("rules-sure-01", {confidence: "low"}), /isn't confident enough/u);
+  assert.match(await why("rules-old-001", {observedAt: "2026-11-01T10:00:00.000Z"}), /too old/u);
+});
+
+test("a wrong saved handle is replaced only when it is named, and only by the Owner's approval", {skip: !enabled}, async () => {
+  await host("fix-one", {instagramHandle: "gmail.com"});
+  const plain = await bot.tool("outreach_propose", proposal("fix-one", "fix-propose-1"));
+  assert.deepEqual(codes(plain), ["handle_differs"]);
+  assert.match(String((plain.problems as Data[])[0].message), /on record is gmail\.com, not fix\.one/u);
+  assert.deepEqual(codes(await bot.tool("outreach_propose",
+    proposal("fix-one", "fix-propose-2", {correctsInstagram: "another.example"}))), ["handle_differs"]);
+  assert.equal(await bot.refused("outreach_propose", proposal("fix-one", "fix-propose-3",
+    {instagram: undefined, correctsInstagram: "gmail.com"})), "correction_needs_handle");
+
+  await bot.tool("outreach_propose", proposal("fix-one", "fix-propose-4", {correctsInstagram: "gmail.com"}));
+  const saved = async () => (await db.doc("organizers/fix-one").get()).data()?.instagramHandle;
+  assert.equal(await saved(), "gmail.com", "nothing changes before the Owner decides");
+  const list = await listOutreachProposals(review(), owner, {});
+  fitsContract("callable_responses/admin_sales_outreach_proposal_list_response", list);
+  fitsContract("firestore/sales_outreach_proposals", (await rows("salesOutreachProposals", "fix-one"))[0]);
+  const card = await waitingFor("fix-one") as Data;
+  assert.deepEqual([card.recipient, card.replacesHandle, card.addsHandle], ["fix.one", "gmail.com", false]);
+  // The handle is saved before a later step fails; repeating still finishes.
+  breaks = "contacts.setContactability";
+  await assert.rejects(approve(card), /Synthetic outage/u);
+  assert.equal(await saved(), "fix.one");
+  assert.equal((await approve(await waitingFor("fix-one") as Data)).status, "approved");
+
+  await host("fix-claimed", {instagramHandle: "wrong.example", claim: {state: "claimed"}});
+  assert.ok(codes(await bot.tool("outreach_propose", proposal("fix-claimed", "fix-propose-5",
+    {correctsInstagram: "wrong.example"}))).includes("host_is_claimed"));
+});
+
+test("a correction is checked against the do-not-contact list under both handles", {skip: !enabled}, async () => {
+  await host("both-one", {instagramHandle: "refused.example"});
+  await bot.tool("outreach_propose", proposal("both-one", "both-propose1", {correctsInstagram: "refused.example"}));
+  const asked: unknown[] = [];
+  const list = await listOutreachProposals({...review(), suppression: async (_reader, _db, {instagramHandle}) => {
+    asked.push(instagramHandle);
+    return {state: instagramHandle === "refused.example" ? "suppressed" : "clear"} as Awaited<ReturnType<typeof clear>>;
+  }}, owner, {});
+  assert.ok(asked.includes("refused.example") && asked.includes("both.one"));
+  const card = (list.proposals as Data[]).find((row) => row.organizerId === "both-one") as Data;
+  assert.equal((card.problems as unknown[]).length, 1);
+});
+
+test("a template fills in the host's city, and an opening line that repeats it is pointed out", {skip: !enabled}, async () => {
+  const save = (expectedRevision: number, requestId: string, capability: string) =>
+    person("outreach.templates.save", {requestId, expectedRevision, templates: [
+      {templateId: "example-capability", kind: "capability", text: capability, offer: null},
+      {templateId: "example-cta", kind: "cta", text: "Example question?", offer: null}]});
+  await assert.rejects(save(1, "city-templates0", "Hello {name}."), /can only fill in \{city\}/u);
+  await save(1, "city-templates1", "We help people who run regular night walks in {city}.");
+  try {
+    await host("city-one");
+    await host("city-none", {cityName: null});
+    assert.deepEqual(codes(await bot.tool("outreach_propose", proposal("city-none", "city-propose1"))), ["template_needs_city"]);
+    const sent = proposal("city-one", "city-propose2");
+    const answer = await bot.tool("outreach_propose", {...sent, message: {...sent.message,
+      observation: "You are people who run regular night walks."}});
+    assert.equal(answer.status, "waiting");
+    assert.deepEqual((answer.warnings as Data[]).map((row) => row.code), ["repeats_template"]);
+    const words = "You are people who run regular night walks.\n\nWe help people who run regular night walks in Mumbai.\n\nExample question?";
+    assert.equal(answer.text, words);
+    await approve(await waitingFor("city-one") as Data);
+    const {items} = await bot.tool("outreach_next", {requestId: "city-next-001", limit: 9}) as {items: Data[]};
+    assert.equal(items.find((item) => item.organizerId === "city-one")?.text, words);
+  } finally {
+    await save(2, "city-templates2", "Example capability line.");
+  }
+});
+
+test("a person's no at one host stops messages to them at every host", {skip: !enabled}, async () => {
+  await host("no-first");
+  await host("no-second");
+  const added = await person("contacts.upsert", {organizerId: "no-first", requestId: "no-person-001", expectedRevision: 0,
+    contact: {displayName: "Example Person"}, relationship: {role: "Founder", decisionInfluence: "unknown", primary: true,
+      endpoints: [{kind: "instagram", value: "no.second", verificationStatus: "unverified"}]}});
+  const {contactId, revision} = added.relationship as {contactId: string; revision: number};
+  await person("contacts.setContactability", {organizerId: "no-first", contactId, requestId: "no-suppress-1",
+    expectedRevision: revision, status: "suppressed", reason: "They asked."});
+  const [stored] = await rows("salesContactRelationships", "no-first");
+  assert.deepEqual(stored.doNotContactKeys, [`contact:${contactId}`, "instagram:no.second"]);
+  fitsContract("firestore/sales_contact_relationships", stored);
+  assert.equal(JSON.stringify(await bot.tool("contacts_list", {organizerId: "no-first"})).includes("no.second"), false);
+  assert.deepEqual(codes(await bot.tool("outreach_propose", proposal("no-second", "no-propose-01"))), ["person_do_not_contact"]);
+  await person("contacts.setContactability", {organizerId: "no-first", contactId, requestId: "no-release-01",
+    expectedRevision: revision + 1, status: "unknown", reason: "Recorded by mistake."});
+  assert.equal((await bot.tool("outreach_propose", proposal("no-second", "no-propose-02"))).status, "waiting");
+});
+
+test("two records of one organizer: an assistant flags, an employee merges, and nobody is written to twice", {skip: !enabled}, async () => {
+  await host("dup-old");
+  await host("dup-new");
+  const account = async (organizerId: string) => (await db.doc(`organizerSalesAccounts/${organizerId}`).get()).data() as Data;
+  const settle = async (organizerId: string, otherOrganizerId: string, decision: string, requestId: string) => ({organizerId,
+    otherOrganizerId, decision, requestId, expectedRevision: (await account(organizerId)).revision, reason: "Same walks, same founder."});
+  assert.equal(await bot.refused("hosts_settleDuplicate", await settle("dup-old", "dup-new", "merge", "dup-agent-001")), "employee_decides");
+  await bot.tool("hosts_settleDuplicate", await settle("dup-old", "dup-new", "flag", "dup-agent-002"));
+  assert.equal(((await bot.tool("hosts_get", {organizerId: "dup-old"})).duplicate as {mayRepeat: Data}).mayRepeat.organizerId, "dup-new");
+  await person("hosts.settleDuplicate", await settle("dup-old", "dup-new", "different", "dup-differs-1"));
+  assert.equal((await account("dup-old")).duplicateReviewRequired, false);
+
+  await bot.tool("activities_log", {organizerId: "dup-old", requestId: "dup-sent-0001", type: "outreach_sent_manual",
+    channel: "instagram_dm", attestation: "sent_elsewhere_by_actor", occurredAt: "2026-12-18T05:00:00.000Z", note: "Hello."});
+  await assert.rejects(person("hosts.settleDuplicate", await settle("dup-old", "dup-new", "merge", "dup-merge-001")),
+    refusal("duplicate_has_open_work"));
+  await db.recursiveDelete(db.collection("salesTasks"));
+  await db.recursiveDelete(db.collection("salesOpportunities"));
+  await db.doc("organizerSalesAccounts/dup-old").update({suppressionStatus: "held"});
+  await person("hosts.settleDuplicate", await settle("dup-old", "dup-new", "merge", "dup-merge-002"));
+  const [old, kept] = [await account("dup-old"), await account("dup-new")];
+  fitsContract("firestore/organizer_sales_accounts", old);
+  fitsContract("firestore/organizer_sales_accounts", kept);
+  assert.deepEqual([old.researchStatus, old.mergedIntoOrganizerId, kept.mergedOrganizerIds, kept.suppressionStatus],
+    ["archived", "dup-new", ["dup-old"], "held"], "the stricter contact status is kept");
+  assert.ok(codes(await bot.tool("outreach_propose", proposal("dup-new", "dup-propose-1"))).includes("already_contacted"));
+
+  await person("hosts.settleDuplicate", await settle("dup-old", "dup-new", "undo", "dup-undo-0001"));
+  assert.deepEqual([(await account("dup-old")).mergedIntoOrganizerId, (await account("dup-new")).mergedOrganizerIds], [null, []]);
+  assert.equal(codes(await bot.tool("outreach_propose", proposal("dup-new", "dup-propose-2"))).includes("already_contacted"), false);
 });

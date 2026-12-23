@@ -24,6 +24,7 @@
           "city",
           "recipient",
           "addsHandle",
+          "replacesHandle",
           "person",
           "observation",
           "text",
@@ -67,6 +68,14 @@
           "addsHandle": {
             "type": "boolean",
             "description": "Approving saves this handle on the host."
+          },
+          "replacesHandle": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200,
+            "description": "The saved handle that approving replaces with the recipient."
           },
           "person": {
             "type": "object",

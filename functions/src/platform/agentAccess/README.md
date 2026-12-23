@@ -16,7 +16,10 @@ supplies its own settings and decides what an approval means.
 - `mcp.ts` is the MCP endpoint, `POST /mcp`. It uses Streamable HTTP with JSON
   responses and opens no server stream. It refuses browser origins other
   than the issuer, checks the access token on every request, and answers
-  `initialize`, `ping`, `tools/list` and `tools/call`.
+  `initialize`, `ping`, `tools/list` and `tools/call`. The version it
+  reports is the running deploy. It logs each refused call as the door, the
+  tool and the code, and each fault of ours as an error. It never logs what
+  was sent.
 
 A door is an `OAuthDoor`, used by `mcp.ts` as part of an `McpDoor`. The
 `OAuthDoor` names the door's collections, scopes, hosts, consent page and

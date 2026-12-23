@@ -86,6 +86,11 @@ unexpected failure is passed on beyond a generic code.
   Dismissing a lead, or picking between possible matches, stays with a person.
 - `hosts.get` also takes `organizerIds`, up to ten, and answers for each. Its
   `imported` part is what the latest import said about the host.
+- `hosts.settleDuplicate` with `decision: "flag"` says two hosts look like one
+  organizer. An employee then merges them, undoes a merge or records that they
+  differ, on the host's page in Admin (`admin/sales/duplicates.ts`). A merged
+  host is archived and points at the kept one: nothing moves, and the kept
+  host's message history covers both.
 - `hosts.update` changes a host's summary and next action only.
   `contacts.list` and `contacts.upsert` read and add people by name and role;
   an assistant can neither read nor write their endpoints.
@@ -127,7 +132,13 @@ sent a message to before it.
 `outreach.status` says how many messages can go out now (`sendable`), why the
 rest can't (`blockers`: reason, count and remedy), how many drafts wait or came
 back, what this client has in hand, with the words while it may still send
-them, and the one thing to do next (`next`).
+them, and the one thing to do next (`next`). It also gives the evidence each
+host needs, with the exact labels (`evidenceRules`), the founding places left in
+each open city, and the running version.
+
+Someone marked do not contact stays that way on every host that lists the same
+address, checked again when a message is handed out. An assistant learns only
+that the person can't be written to.
 
 An approval binds the exact text, the channel and the recipient. When any of
 them changes before the message is handed out, the queue holds it and it needs
@@ -154,7 +165,11 @@ that holds any role.
 the person, the organizer's public handle, an opening line and the Owner's
 templates for the rest (`admin/salesIntelligence/outreachProposals.ts`). It
 answers `waiting`, or `not_ready` with every problem and its remedy, and then
-saves nothing. The Owner decides once, in Admin at Sales → Messages; approving
+saves nothing. A refusal over evidence names the rule that wasn't met. When the
+saved Instagram handle is wrong, `instagram` gives the right one and
+`correctsInstagram` names the wrong one; approving the message saves it. An opening line that repeats a template
+comes back as a warning. A template may hold `{city}`, filled in with the host's
+own city. The Owner decides once, in Admin at Sales → Messages; approving
 runs every ordinary check in order and queues the message. An assistant can't
 approve, and one connected before this action existed waits for the Owner's
 approval of it, like any action added to a permission later. The calls below are

@@ -69,6 +69,7 @@ export function SalesProposalWorkspace({card, controller, onClose, onSelect}: {
       {card.started ? <CatchText as="p" variant="body">An approval stopped partway. Approving again picks up where it left off.</CatchText> : null}
       <CatchMetaRow columns={2} entries={[
         {label: "To", value: `${salesRecipientLabel("instagram_dm", card.recipient)}${card.addsHandle ? ", saved on the host when you approve" : ""}`, wide: true},
+        ...(card.replacesHandle ? [{label: "Replaces", value: `@${card.replacesHandle}, the handle saved now. Approving corrects it.`, wide: true}] : []),
         {label: "Person", value: `${card.person.name}, ${card.person.role}`},
         {label: "City", value: card.city ?? "Not set"},
         {label: "Host", value: `${card.organizerName} in Hosts`, href: `/sales/hosts/${encodeURIComponent(card.organizerId)}`, wide: true},

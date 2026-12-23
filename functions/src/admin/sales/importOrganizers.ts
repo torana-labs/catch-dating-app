@@ -4,8 +4,9 @@ import {Timestamp} from "firebase-admin/firestore";
 import {organizerSupplyCapabilitiesFor} from "../../shared/organizerSupplyCapabilities";
 import {marketForIdOrAlias, type CanonicalMarket} from "../../locations/marketConfig";
 import {checkListingSuppression, suppressionModule, type SuppressionCheck, type SuppressionReader} from "../../listingSuppressions/registry";
-import {identityKeys} from "../../organizers/phoneLeads/identityKeys";
+import {identityKeys, MAIL_PROVIDERS} from "../../organizers/phoneLeads/identityKeys";
 import type {OrganizerDocument} from "../../shared/generated/firestoreAdminTypes";
+import {normalizeInstagram} from "./contactEndpoints";
 import {identityValues, type ImportIdentityHints} from "./importIdentity";
 
 // An import row that matches no organizer can create one, when the batch asks
@@ -89,9 +90,12 @@ export async function planNewOrganizers(sourceId: string, rows: Array<{sourceRow
       plans.set(row.sourceRowId, existing);
       continue;
     }
-    const handle = handles[0]?.slice("instagram:".length) ?? null;
+    // The row's own first handle: keys are sorted, so their order says nothing.
+    const handle = values.instagramHandles.map((value) => normalizeInstagram(value))
+      .find((value) => value !== null && handles.includes(`instagram:${value}`)) ?? null;
     const links = [...new Set(values.links.map(webLink).filter((link): link is string => link !== null &&
-      !/(^|\.)instagram\.com$/iu.test(new URL(link).hostname)))].slice(0, MAX_LINKS);
+      !/(^|\.)instagram\.com$/iu.test(new URL(link).hostname) &&
+      !MAIL_PROVIDERS.has(new URL(link).hostname)))].slice(0, MAX_LINKS);
     const plan: NewOrganizerPlan = {organizerId: importedOrganizerId(sourceId, row.sourceRowId),
       name: row.name.trim().slice(0, 160), market, instagramHandle: handle, links, identityKeys: keys,
       sourceRowIds: [row.sourceRowId]};

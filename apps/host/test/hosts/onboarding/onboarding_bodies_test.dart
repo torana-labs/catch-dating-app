@@ -6,6 +6,7 @@ import 'package:catch_host_app/onboarding/setup_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_organizers/domain/organizer_signup_source.dart';
+import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -149,6 +150,7 @@ void main() {
         tester,
         HostSetupPaymentsBody(
           status: status,
+          providerLabel: CatalogPaymentProvider.razorpay.label,
           pending: pending,
           onConnect: () => connects++,
         ),

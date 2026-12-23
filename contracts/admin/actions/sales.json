@@ -965,6 +965,32 @@
       }
     },
     {
+      "actionId": "sales.hosts.settleDuplicate",
+      "callable": "adminSettleSalesDuplicate",
+      "workflowIds": [
+        "sales"
+      ],
+      "guiPath": "/sales/hosts",
+      "kind": "mutation",
+      "risk": "high",
+      "roles": [
+        "admin",
+        "adminOwner"
+      ],
+      "confirmation": "action-and-target",
+      "targetField": "organizerId",
+      "requestSchema": "contracts/callables/admin_sales_hosts_settle_duplicate_payload.schema.json",
+      "summary": "Flag, clear, merge or separate two Sales hosts that may be one organizer. A merge moves nothing and can be undone.",
+      "example": {
+        "organizerId": "example-org",
+        "requestId": "example-request-001",
+        "expectedRevision": 1,
+        "otherOrganizerId": "example-org-2",
+        "decision": "merge",
+        "reason": "Synthetic duplicate"
+      }
+    },
+    {
       "actionId": "sales.imports.apply",
       "callable": "adminApplySalesImport",
       "workflowIds": [
