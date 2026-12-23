@@ -159,7 +159,7 @@ Widget catchIndexRowBoardStates(BuildContext context) {
         context,
         label: 'ends',
         description: 'The closed list a row ends in, one of each.',
-        child: CatchSection(
+        child: CatchSection.plain(
           children: [
             const CatchIndexRow(
               title: 'Nothing to open',
