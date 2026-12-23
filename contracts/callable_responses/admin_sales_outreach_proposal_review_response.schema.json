@@ -36,5 +36,8 @@
       ],
       "maxLength": 160
     }
-  }
+  },
+  "x-callable-aliases": [
+    "adminReviewSalesOutreachProposal"
+  ]
 }

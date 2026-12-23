@@ -77,7 +77,8 @@
           "contacts.upsert",
           "leads.list",
           "leads.complete",
-          "drafting.drafts"
+          "drafting.drafts",
+          "outreach.propose"
         ]
       }
     },

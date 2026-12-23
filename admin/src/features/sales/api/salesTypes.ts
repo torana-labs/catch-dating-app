@@ -91,6 +91,8 @@ export interface SalesOpportunity {
 
 export interface SalesAccountDetail {
   account: SalesAccount;
+  /** What the latest import said about the host. */
+  imported?: {summary: string | null; instagramHandle: string | null; website: string | null; importedAt: string} | null;
   organizerSummary: SalesOrganizerSummary;
   activities: SalesActivity[];
   opportunities: SalesOpportunity[];

@@ -356,7 +356,8 @@ function DraftPanel({c, organizerId}: {c: Controller; organizerId: string}) {
   const eligible = account?.researchStatus === "qualified" &&
     account.suppressionStatus !== "held" &&
     account.suppressionStatus !== "suppressed" &&
-    c.catalog.data?.policy?.status === "active";
+    // A fit policy is optional; one that isn't active still stops drafting.
+    Boolean(c.catalog.data) && (!c.catalog.data?.policy || c.catalog.data.policy.status === "active");
   const selected = c.draft.data;
   const sent = c.drafts.data?.rows.find((row) => row.draftId === selected?.draftId);
   const link = sent?.linkOpens ? salesLinkOpensText(sent.linkOpens) : salesLinkText(sent?.link, sent?.linkNotice);

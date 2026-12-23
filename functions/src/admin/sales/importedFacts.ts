@@ -70,19 +70,19 @@ export function publicFactsFromCells(cells: readonly Cell[] | null |
 }
 
 /**
- * What the latest import said about a host, or null if none did. An assistant
- * never gets a summary that holds an address.
+ * What the latest import said about a host, or null if none did. A summary that
+ * holds an address is left out: Admin offers this text as the host's own
+ * summary, which assistants read.
  */
 export async function importedFacts(db: FirebaseFirestore.Firestore,
-  organizerId: string, delegated: boolean): Promise<ImportedFacts | null> {
+  organizerId: string): Promise<ImportedFacts | null> {
   const found = await db.collection("salesImportRows")
     .where("organizerId", "==", organizerId).limit(ROWS_READ).get();
   const rows = found.docs.map((doc) => doc.data()).sort((left, right) =>
     String(right.importedAt).localeCompare(String(left.importedAt)));
   if (!rows.length) return null;
   const facts = rows.map((row) => publicFactsFromCells(row.originalCells));
-  const summaries = rows.map((row) => delegated ?
-    publicText(row.originalSummary) : (row.originalSummary ?? null));
+  const summaries = rows.map((row) => publicText(row.originalSummary));
   return {
     summary: summaries.find((summary) => summary) ?? null,
     score: rows.find((row) => row.originalScore)?.originalScore ?? null,

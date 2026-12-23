@@ -13,8 +13,6 @@ import {executeSalesAction, type SalesServiceDeps} from "../admin/sales/service"
 import type {SalesMutationAction, SalesPrincipal} from "../admin/sales/types";
 import {listOutreachProposals, reviewOutreachProposal, type ProposalReviewDeps} from
   "../admin/salesIntelligence/outreachProposals";
-import {parsePolicy} from "../admin/salesIntelligence/model";
-import {saveIntelligencePolicy} from "../admin/salesIntelligence/service";
 import {getEmulatorFirestore} from "../shared/testing/emulatorFirestore";
 import {assistant, connect, type TestDoor} from "./assistantDoorTestSupport";
 
@@ -68,15 +66,6 @@ before(async () => {
     {templateId: "example-capability", kind: "capability", text: "Example capability line.", offer: null},
     {templateId: "example-cta", kind: "cta", text: "Example question?", offer: null}]});
   bot = assistant(door, await connect(door, {permissions: ["send", "draft", "records"]}));
-  // TEMP-ACCESS until access.ts lists outreach.propose
-  for (const doc of (await db.collection("assistantDelegations").get()).docs) {
-    await doc.ref.update({allowedActions: [...doc.data().allowedActions, "outreach.propose"]});
-  }
-  // TEMP-POLICY until drafting runs without a fit policy
-  await saveIntelligencePolicy({db, now: () => clock, authorize: async () => undefined}, owner, {requestId: "one-temp-0001", expectedRevision: 0,
-    policy: parsePolicy({policyId: "temp", version: "v1", status: "active", promptVersion: "p1", playbookVersion: "b1",
-      priorityBands: {high: 80, medium: 50}, factors: ["a", "b", "c", "d", "e", "f", "g"].map((id, index) => ({id,
-        weight: index === 6 ? 16 : 14, claimKeys: ["recurrence"], maxAgeDays: 30}))})});
 });
 beforeEach(() => {
   clock = new Date("2026-12-21T05:00:00.000Z");
@@ -256,4 +245,15 @@ test("several hosts are read at once, each with what its import said", {skip: !e
     importedAt: "2026-12-20T00:00:00.000Z"});
   assert.equal(JSON.stringify(hosts).includes("9876543210"), false);
   assert.ok(hosts[1].error);
+});
+
+test("a fit policy that was saved but isn't active stops a message before anything is accepted", {skip: !enabled}, async () => {
+  await host("paused-one");
+  const policy = db.doc("salesIntelligencePolicies/current");
+  await policy.set({classification: "sales_private", status: "draft"});
+  try {
+    assert.deepEqual(codes(await bot.tool("outreach_propose", proposal("paused-one", "paused-propose1"))), ["fit_policy_not_active"]);
+  } finally {
+    await policy.delete();
+  }
 });

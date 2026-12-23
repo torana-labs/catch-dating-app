@@ -6,5 +6,12 @@
   "owner": "private Sales outreach proposal service",
   "writerContext": "sales",
   "read": "server only",
-  "write": "server only"
+  "write": "server only",
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "A proposal holds one host's evidence, person, handle and wording before any of it is accepted, so one decision can cover them all. salesEvidenceProposals holds single evidence rows, and salesOutreachDrafts holds an integrity-checked draft built only from evidence, wording and a contact that are already approved; storing unapproved material there would break that rule.",
+    "readers": [
+      "functions/src/admin/salesIntelligence/outreachProposals.ts",
+      "functions/src/admin/sales/outreach.ts"
+    ]
+  }
 }

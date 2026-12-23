@@ -8312,6 +8312,22 @@ An outreach draft (`salesOutreachDrafts`) is `pending_review`, `approved` or
   wait, across hosts and oldest first, each with its exact text, recipient,
   channel and evidence, and why approving would be refused now.
 
+A first message can wait whole (`salesOutreachProposals/{proposalId}`): the
+host's public handle, the person, up to eight pieces of evidence and the exact
+words, prepared in one call (`outreach.propose`).
+- Nothing in it is accepted until the Admin Owner approves it, once, against its
+  `contentHash` and the recipient on screen. A proposal that would be refused is
+  never saved; the caller gets every reason at once.
+- Approving runs the ordinary steps in order: accept the evidence, save the
+  handle, add and review the person, qualify the host, approve the wording, open
+  the deal, draft, approve the draft. Each keeps its own checks. `approving`
+  marks one that stopped partway; repeating it finishes and doubles nothing.
+- A newer proposal for the host marks the waiting one `replaced`. An edit
+  changes the opening line only and never approves. `reviewReason` says why one
+  was sent back.
+- `adminListSalesOutreachProposals` returns the oldest 25, each with why
+  approving would be refused now; `adminReviewSalesOutreachProposal` decides.
+
 The outreach queue (`salesOutreachQueue/{draftId}`) holds one entry per
 employee-approved outreach draft; partner drafts keep their own copy flow.
 - Approval binds the exact words, the channel and, for a direct message, the
@@ -8365,7 +8381,8 @@ employee-approved outreach draft; partner drafts keep their own copy flow.
   `founding_places_gone` once the places run out. The send activity names its
   draft, and the draft's sentences name their clauses, so reports read copy
   features from there.
-- Delegated agents prepare drafts through `drafting.catalog`,
+- Delegated agents prepare a host's first message whole with
+  `outreach.propose`, and later drafts through `drafting.catalog`,
   `drafting.saveClause`, `drafting.generate` and `drafting.job`, for the
   hosts their delegation covers, and read what became of them with
   `drafting.drafts`. They run as the delegation's employee, an Owner reduced

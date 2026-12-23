@@ -19,7 +19,7 @@ import type {SalesAccount, SalesMutationAction, SalesOpportunity, SalesPrincipal
 import {currentClauseEvidence, fail, hash, id, object, requestId, text} from "./model";
 import {OUTREACH_PROPOSAL_SCHEMA} from "./outreachProposalSchema";
 import {generateSalesOutreachDraft} from "./runtime";
-import {reviewIntelligenceClause, reviewOutreachDraft, saveIntelligenceClause,
+import {POLICY_REF, reviewIntelligenceClause, reviewOutreachDraft, saveIntelligenceClause,
   type IntelligenceDeps} from "./service";
 
 /*
@@ -159,7 +159,7 @@ async function assess(tx: FirebaseFirestore.Transaction, deps: Pick<ProposalDeps
   const add = (...parts: Parameters<typeof problem>) => {
     problems.push(problem(...parts));
   };
-  const [accountSnap, organizerSnap, evidenceSnap, policySnap, templatesSnap, peopleSnap, draftsSnap, history] =
+  const [accountSnap, organizerSnap, evidenceSnap, policySnap, templatesSnap, peopleSnap, draftsSnap, fitPolicySnap, history] =
     await Promise.all([
       tx.get(db.collection("organizerSalesAccounts").doc(organizerId)),
       tx.get(db.collection("organizers").doc(organizerId)),
@@ -168,6 +168,7 @@ async function assess(tx: FirebaseFirestore.Transaction, deps: Pick<ProposalDeps
       tx.get(db.collection(OUTREACH_TEMPLATES.collection).doc(OUTREACH_TEMPLATES.id)),
       tx.get(db.collection("salesContactRelationships").where("organizerId", "==", organizerId).limit(26)),
       tx.get(db.collection("salesOutreachDrafts").where("organizerId", "==", organizerId).limit(51)),
+      tx.get(db.doc(POLICY_REF)),
       readMessageHistory(tx, db, organizerId),
     ]);
   const account = accountSnap.data() as SalesAccount | undefined;
@@ -309,6 +310,11 @@ async function assess(tx: FirebaseFirestore.Transaction, deps: Pick<ProposalDeps
       add("not_enough_evidence", `The evidence doesn't qualify this host yet: it needs more, or stronger, ${kind} evidence.`,
         `Add current ${kind} evidence from another public source.`);
     }
+  }
+
+  if (fitPolicySnap.exists && fitPolicySnap.data()?.status !== "active") {
+    add("fit_policy_not_active", "The saved fit policy isn't active, which stops drafting.",
+      "The Owner makes it active in Admin, on a host's Fit and outreach page.");
   }
 
   // The words.

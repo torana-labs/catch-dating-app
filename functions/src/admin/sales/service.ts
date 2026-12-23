@@ -1332,7 +1332,7 @@ async function getHost(
   );
   const [channels, imported] = await Promise.all([
     hostChannels(db, organizerId, organizer, now),
-    importedFacts(db, organizerId, !!principal.clientId)]);
+    importedFacts(db, organizerId)]);
   return {
     account: publicAccountShape(account),
     imported,
