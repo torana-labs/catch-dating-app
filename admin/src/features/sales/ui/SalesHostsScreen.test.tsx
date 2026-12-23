@@ -350,13 +350,13 @@ it("adds a person with an Instagram handle and a website", async () => {
   fireEvent.click(within(people).getByRole("button", {name: "Add"}));
   fireEvent.change(screen.getByLabelText(/^Name/u), {target: {value: "Kavya Rao"}});
   fireEvent.change(screen.getByLabelText(/^Role with the host/u), {target: {value: "Founder"}});
-  fireEvent.change(screen.getByLabelText(/^Instagram handle/u), {target: {value: " @kavya.hosts "}});
+  fireEvent.change(screen.getByLabelText(/^Instagram handle/u), {target: {value: " @kavya.example "}});
   fireEvent.change(screen.getByLabelText(/^Website/u), {target: {value: "example.com"}});
   const sheet = screen.getByText("Add a person").closest("dialog") as HTMLElement;
   fireEvent.click(within(sheet).getByRole("button", {name: "Add"}));
   await waitFor(() => expect(current.addPerson).toHaveBeenCalledWith({contact: {displayName: "Kavya Rao"},
     relationship: {role: "Founder", decisionInfluence: "unknown", primary: false, endpoints: [
-      {kind: "instagram", value: "@kavya.hosts", verificationStatus: "unverified"},
+      {kind: "instagram", value: "@kavya.example", verificationStatus: "unverified"},
       {kind: "website", value: "example.com", verificationStatus: "unverified"}]}}));
 });
 
@@ -379,8 +379,8 @@ it("editing a person keeps every other way to reach them, and leaves them alone 
   expect(saved[0]![1].relationship).toEqual({role: "Owner", decisionInfluence: "unknown", primary: true});
   await waitFor(() => expect(screen.queryByRole("button", {name: "Save"})).toBeNull());
   open();
-  fireEvent.change(screen.getByLabelText(/^Instagram handle/u), {target: {value: "kavya.hosts"}});
+  fireEvent.change(screen.getByLabelText(/^Instagram handle/u), {target: {value: "kavya.example"}});
   fireEvent.click(screen.getByRole("button", {name: "Save"}));
   await waitFor(() => expect(saved).toHaveLength(2));
-  expect(saved[1]![1].relationship.endpoints).toEqual([verified, second, {kind: "instagram", value: "kavya.hosts", verificationStatus: "unverified"}]);
+  expect(saved[1]![1].relationship.endpoints).toEqual([verified, second, {kind: "instagram", value: "kavya.example", verificationStatus: "unverified"}]);
 });

@@ -114,9 +114,9 @@ test("an assistant with no named organizer goes from finding a host to its reply
 
     // Find: Sales doesn't know this organizer yet, so add it.
     assert.deepEqual((await bot.tool("hosts_search",
-      {query: "@quiet.lantern"})).rows, []);
+      {query: "@example.lantern"})).rows, []);
     const add = {requestId: "run-add-0001", name: "Quiet Lantern Walks",
-      city: "Mumbai", instagram: "https://instagram.com/Quiet.Lantern/",
+      city: "Mumbai", instagram: "https://instagram.com/Example.Lantern/",
       sourceUrl: "https://example.com/quiet-lantern",
       summary: "Runs night walks."};
     const added = await bot.tool("hosts_add", add);
@@ -128,7 +128,7 @@ test("an assistant with no named organizer goes from finding a host to its reply
     const publicHost = (await db.doc(`organizers/${organizerId}`).get()).data();
     assert.notEqual(publicHost?.appVisibility, "discoverable", "no public page");
     assert.deepEqual(((await bot.tool("hosts_search",
-      {query: "@quiet.lantern"})).rows as Data[])
+      {query: "@example.lantern"})).rows as Data[])
       .map((row) => row.organizerId), [organizerId]);
     assert.deepEqual(((await bot.tool("hosts_search",
       {city: "Mumbai", limit: 5})).rows as Data[])
@@ -208,7 +208,7 @@ test("an assistant with no named organizer goes from finding a host to its reply
             verificationStatus: "unverified"},
           {kind: "phone", value: "+919876543210",
             verificationStatus: "unverified"},
-          {kind: "instagram", value: "@Private.Person",
+          {kind: "instagram", value: "@Private.Sample",
             verificationStatus: "unverified"},
           {kind: "website", value: "https://private-person.example.test",
             verificationStatus: "unverified"}]}});
@@ -284,14 +284,14 @@ test("an assistant with no named organizer goes from finding a host to its reply
       Data;
     fitsContract("admin_sales_outreach_review", edited);
     await assert.rejects(approve(String(again.draftId),
-      String(again.contentHash), "quiet.lantern", "run-approve-00"),
+      String(again.contentHash), "example.lantern", "run-approve-00"),
     /changed since review/u, "approval binds the text that was read");
     await assert.rejects(approve(String(again.draftId),
       String(edited.exactContentHash), "someone.else", "run-approve-01"),
     /recipient changed/iu, "and the recipient");
     fitsContract("admin_sales_outreach_review", await approve(
       String(again.draftId), String(edited.exactContentHash),
-      "quiet.lantern", "run-approve-02"));
+      "example.lantern", "run-approve-02"));
     const approvedRow = ((await bot.tool("drafting_drafts",
       {status: "approved"})).rows as Data[])[0];
     assert.equal(approvedRow.text, undefined,
@@ -302,7 +302,7 @@ test("an assistant with no named organizer goes from finding a host to its reply
     const handed = await bot.tool("outreach_next", next);
     const [item] = handed.items as Data[];
     assert.deepEqual([item.text, item.instagramHandle, item.recipientType],
-      [words, "quiet.lantern", "organizer_account"]);
+      [words, "example.lantern", "organizer_account"]);
     status = await bot.tool("outreach_status");
     assert.deepEqual((status.inHand as Data[]).map((row) =>
       [row.draftId, row.text, row.leaseExpired]),
@@ -338,7 +338,7 @@ test("an assistant with no named organizer goes from finding a host to its reply
 
     // Nothing it was ever told holds a person's address.
     const heard = bot.answers.join("\n");
-    for (const secret of ["private.person", "9876543210", "Private.Person",
+    for (const secret of ["private.person", "9876543210", "Private.Sample",
       "private-person"]) {
       assert.equal(heard.includes(secret), false, secret);
     }
@@ -354,5 +354,5 @@ test("an assistant with no named organizer goes from finding a host to its reply
     await bot.refused("hosts_get", {organizerId});
     await bot.refused("drafting_catalog", {organizerId});
     assert.deepEqual((await bot.tool("hosts_search",
-      {query: "@quiet.lantern"})).rows, []);
+      {query: "@example.lantern"})).rows, []);
   });

@@ -99,14 +99,14 @@ it("a message that can't be approved says why and offers only to edit or send it
 
 it("a refused approval keeps the message open, says why and shows what is there now", async () => {
   repository.reviewSalesApproval.mockImplementation(async () => {
-    waiting = [message("a", "Lantern Club", {recipient: "new.handle"}), waiting[1]!];
+    waiting = [message("a", "Lantern Club", {recipient: "new.example"}), waiting[1]!];
     throw new Error("The recipient changed since you opened this message.");
   });
   const onError = draw();
   await screen.findByText("https://example.com/a");
   fireEvent.click(button("Approve"));
   await waitFor(() => expect(onError).toHaveBeenLastCalledWith("The recipient changed since you opened this message."));
-  expect((await screen.findAllByText("@new.handle on Instagram")).length).toBeGreaterThan(0);
+  expect((await screen.findAllByText("@new.example on Instagram")).length).toBeGreaterThan(0);
 });
 
 it("tells a failed read from an empty queue", async () => {

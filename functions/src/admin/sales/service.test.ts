@@ -1563,11 +1563,11 @@ test("a new address needs another review, but never lifts a do-not-contact",
     Object.assign(db.docs.get(path)!, {revision: 1, role: "Founder"});
     db.docs.set("salesContacts/contact-1", {classification: "sales_private",
       contactId: "contact-1", displayName: "Person", revision: 1});
-    await edit("req-address-1", "https://instagram.com/New.Person/");
+    await edit("req-address-1", "https://instagram.com/New.Sample/");
     const changed = db.docs.get(path)!;
     assert.deepEqual([changed.contactabilityStatus,
       changed.draftReviewEvidenceId], ["unknown", null]);
-    assert.equal((changed.endpoints as Doc[])[0].value, "new.person");
+    assert.equal((changed.endpoints as Doc[])[0].value, "new.sample");
     for (const status of ["held", "suppressed"]) {
       Object.assign(db.docs.get(path)!, {contactabilityStatus: status,
         contactabilityReason: "Asked us to stop."});

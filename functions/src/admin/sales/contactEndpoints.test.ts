@@ -10,12 +10,12 @@ const endpoint = (kind: EndpointKind, value: string): ContactEndpoint =>
   ({kind, value, verificationStatus: "unverified"});
 
 test("one Instagram handle, however it was written", () => {
-  for (const value of ["Quiet.Lantern", "@quiet.lantern", "quiet.lantern ",
-    "https://www.instagram.com/Quiet.Lantern/?hl=en",
-    "instagram.com/quiet.lantern"]) {
-    assert.equal(normalizeInstagram(value), "quiet.lantern", value);
+  for (const value of ["Example.Lantern", "@example.lantern", "example.lantern ",
+    "https://www.instagram.com/Example.Lantern/?hl=en",
+    "instagram.com/example.lantern"]) {
+    assert.equal(normalizeInstagram(value), "example.lantern", value);
   }
-  for (const value of ["", "two words", "https://example.com/quiet.lantern",
+  for (const value of ["", "two words", "https://example.com/example.lantern",
     "https://instagram.com/"]) {
     assert.equal(normalizeInstagram(value), null, value);
   }
@@ -29,7 +29,7 @@ test("one website, however it was written", () => {
   assert.equal(normalizeWebsite("example.com/walks/"),
     "https://example.com/walks");
   for (const value of ["not a site", "javascript:alert(1)", "localhost",
-    "https://user:pass@example.com", "https://instagram.com/quiet.lantern"]) {
+    "https://user:pass@example.com", "https://instagram.com/example.lantern"]) {
     assert.equal(normalizeWebsite(value), null, value);
   }
 });
@@ -37,10 +37,10 @@ test("one website, however it was written", () => {
 test("a person's addresses are stored once, and each kind is checked", () => {
   assert.deepEqual(normalizeEndpoints([
     endpoint("email", " Person@Example.test "),
-    endpoint("instagram", "@Quiet.Lantern"),
-    endpoint("instagram", "https://instagram.com/quiet.lantern"),
+    endpoint("instagram", "@Example.Lantern"),
+    endpoint("instagram", "https://instagram.com/example.lantern"),
     endpoint("website", "example.com/")]).map((row) => [row.kind, row.value]),
-  [["email", "person@example.test"], ["instagram", "quiet.lantern"],
+  [["email", "person@example.test"], ["instagram", "example.lantern"],
     ["website", "https://example.com"]]);
   for (const bad of [endpoint("instagram", "https://example.com/me"),
     endpoint("website", "https://instagram.com/me"),

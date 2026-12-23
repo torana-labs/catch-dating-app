@@ -13,6 +13,8 @@ const ACCOUNTS = "organizerSalesAccounts";
 const SCAN_PAGE = 100;
 const SCAN_LIMIT = 1000;
 const IN_LIMIT = 30;
+/** Deals read per group of hosts; a host rarely has more than a few. */
+const DEALS_LIMIT = 1500;
 
 const plain = (value: string) => value.normalize("NFKD").toLowerCase()
   .replace(/[^a-z0-9]+/gu, " ").trim();
@@ -66,7 +68,7 @@ async function latestDeals(db: FirebaseFirestore.Firestore, ids: string[]):
   Promise<Map<string, SalesOpportunity>> {
   const found = await Promise.all(chunks(ids).map((part) =>
     db.collection("salesOpportunities").where("organizerId", "in", part)
-      .get()));
+      .limit(DEALS_LIMIT).get()));
   const latest = new Map<string, SalesOpportunity>();
   for (const deal of found.flatMap((snap) =>
     snap.docs.map((doc) => doc.data() as SalesOpportunity))) {
