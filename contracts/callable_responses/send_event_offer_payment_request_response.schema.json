@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callable_responses/send_event_offer_payment_request_response.schema.json",
+  "title": "SendEventOfferPaymentRequestCallableResponse",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "offerId",
+    "lanes"
+  ],
+  "properties": {
+    "offerId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    },
+    "lanes": {
+      "description": "What happened in each lane. queued: the request is on its way. alreadyRequested: this offer was already requested there, and nothing more is sent. unreachable: no address, or the guest opted out. notSupported: this way of paying cannot be sent there. off: the lane is not switched on.",
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lane",
+          "status"
+        ],
+        "properties": {
+          "lane": {
+            "type": "string",
+            "enum": [
+              "email",
+              "whatsapp"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "alreadyRequested",
+              "unreachable",
+              "notSupported",
+              "off"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -7061,6 +7061,20 @@ needs `CATCH_WHATSAPP_REPLIES_ENABLED`, the number's ids and Meta's approval
 of the `guest_payment_receipt` and `guest_refund_receipt` templates
 (`functions/src/catchMessaging/catchTemplates.ts`).
 
+## Payment Requests
+
+`sendEventOfferPaymentRequest` asks a guest to pay for an open event offer on
+the organizer's behalf, through the same bridge (`paymentRequest`, subject
+`<offerId>:<generation>`). It stores nothing of its own: the lane rows are the
+record that a request was made, and an existing row means that lane is never
+asked again for that offer generation. The message is rendered from the offer
+when it is sent, so a withdrawn, expired, reissued or paid offer sends nothing.
+WhatsApp honors the guest's `whatsapp:eventOperations` choice for that
+organizer, the contact's own opt-out and suppression, and the organizer's STOP
+list. Both lanes are off until `PAYMENT_REQUEST_EMAIL_ENABLED` or
+`PAYMENT_REQUEST_WHATSAPP_ENABLED` is on; WhatsApp also needs Meta's approval
+of the `event_payment_request` template.
+
 ## Event Policy Applicability
 
 `contracts/shared/event_common.schema.json` owns the versioned event-policy
