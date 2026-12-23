@@ -146,7 +146,7 @@ export const claimedOrganizerPage: OrganizerPageRecord = {
 
 const hostPhotos = [
   "/assets/marketing/home-dinner.jpg", "/assets/events/social-run-music-hero-960.jpg", "/assets/events/dinner-invitation-preview.png",
-  "/assets/marketing/catch-hero-event-1680.jpg", "/assets/marketing/home-dinner.jpg",
+  "/assets/marketing/catch-hero-event-1680.jpg",
 ];
 
 /** The claimed page once its host has uploaded a logo and photos. */
@@ -154,6 +154,15 @@ export const hostPhotosOrganizerPage: OrganizerPageRecord = {
   ...claimedOrganizerPage,
   identity: {...identity, logo: {...identity.logo, imageUrl: "/assets/icons/icon-512.png"},
     photos: hostPhotos.map((url) => ({url, thumbnailUrl: null}))},
+};
+
+/** A claimed page with no photo or logo of its own yet: the heading sits in the format's color. */
+export const plainOrganizerPage: OrganizerPageRecord = {
+  ...claimedOrganizerPage,
+  upcomingEvents: claimedOrganizerPage.upcomingEvents.map((item) => item.source === "catch" ?
+    {...item, event: {...item.event, photoUrl: undefined}} : item),
+  pastMoments: claimedOrganizerPage.pastMoments.map((item) => item.source === "catch" ?
+    {...item, event: {...item.event, photoUrl: undefined}} : item),
 };
 
 /** The page Catch built from public Luma and Instagram pages, before the club claims it. */

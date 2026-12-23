@@ -217,7 +217,7 @@ class OrganizerIdentitySection extends StatelessWidget {
       if (page.followerCount > 0 && !claimed)
         '${page.followerCount} waiting for the next event',
       if (nights > 0 && claimed) '$nights events hosted',
-    ].join(' · ');
+    ].map((stat) => stat.replaceAll(' ', '\u00A0')).join(' · ');
     return CatchStack(
       gap: CatchStackGap.g12,
       children: [

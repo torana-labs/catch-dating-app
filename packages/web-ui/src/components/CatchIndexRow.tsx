@@ -2,6 +2,7 @@
 
 import type {ReactNode} from "react";
 import type {CatchIconName} from "../icons/catchIconRoles";
+import {CatchBadge, type CatchBadgeTone} from "./CatchBadge";
 import {CatchButton} from "./CatchButton";
 import type {CatchFormat} from "./catchCoreVocabulary";
 import {useCatch} from "./catchRootContext";
@@ -56,6 +57,8 @@ export interface CatchIndexRowProps {
   trailing?: ReactNode;
   /** A value on the right ("Meher", "₹7,400", "42"). */
   value?: ReactNode;
+  /** A short fixed state after the title ("Booked on Outmore"), as Flutter's badge. */
+  badge?: {label: string; tone?: CatchBadgeTone};
   /** Status text at the end of the title line ("Tonight", "Full"). */
   status?: ReactNode;
   statusTone?: CatchIndexRowStatusTone;
@@ -107,6 +110,7 @@ export function CatchIndexRow({
   time,
   trailing,
   value,
+  badge,
   status,
   statusTone = "secondary",
   progress,
@@ -146,7 +150,13 @@ export function CatchIndexRow({
         <span className={styles.leading}>{timeText}{main}</span>
       ) : null}
       <span className={styles.copy}>
-        {status != null ? <span className={styles.line}>{titleNode}<span className={styles.status} data-tone={statusTone}>{status}</span></span> : titleNode}
+        {status != null || badge ? (
+          <span className={styles.line}>
+            {titleNode}
+            {badge ? <CatchBadge label={badge.label} size="sm" tone={badge.tone ?? "neutral"} /> : null}
+            {status != null ? <span className={styles.status} data-tone={statusTone}>{status}</span> : null}
+          </span>
+        ) : titleNode}
         {subtitleText ? (system
           ? <span className={styles.subtitle}>{subtitleText}</span>
           : <CatchLegacyText as="span" color="ink2" maxLines={2} variant="supporting">{subtitleText}</CatchLegacyText>) : null}

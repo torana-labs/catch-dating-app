@@ -17,10 +17,12 @@
 .title {
   margin: 0;
   color: var(--catch-theme-ink);
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font-family: var(--catch-typography-role-display-sm-family), var(--catch-font-stack-display);
+  font-size: var(--catch-typography-role-display-sm-size);
+  font-stretch: 78%;
+  font-weight: var(--catch-typography-role-display-sm-weight);
+  line-height: var(--catch-typography-role-display-sm-line-height);
+  letter-spacing: var(--catch-typography-role-display-sm-tracking);
 }
 
 .count { color: var(--catch-theme-ink2); font-weight: 500; }
@@ -139,7 +141,7 @@
 }
 
 /* ---------- the quiet register (Admin) ---------- */
-:global([data-register="quiet"]) .title { font-size: 17px; font-weight: 600; line-height: 1.3; letter-spacing: 0; }
+:global([data-register="quiet"]) .title { font-family: inherit; font-stretch: normal; font-size: 17px; font-weight: 600; line-height: 1.3; letter-spacing: 0; }
 
 /*
  * timeline with CatchIndexRow children (the system's .c-list[data-timeline]):

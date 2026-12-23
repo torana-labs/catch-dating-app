@@ -13,7 +13,6 @@ import {OrganizerFollowPanels, OrganizerIdentitySection} from "../features/organ
 import {
   OrganizerLinksSection,
   OrganizerNextUpSection,
-  OrganizerSocialsSection,
 } from "../features/organizers/sections/organizerPage/OrganizerRailSections";
 import {OrganizerReviewsSection} from "../features/organizers/sections/organizerPage/OrganizerReviewsSection";
 import {
@@ -29,6 +28,7 @@ import {
   generatedOrganizerPage,
   hostPhotosOrganizerPage,
   noReviewsOrganizerPage,
+  plainOrganizerPage,
   organizerPageReadAt,
   organizerStoryListing,
 } from "./fixtures/organizerPages";
@@ -137,6 +137,12 @@ export const HostPhotos: Story = {
   render: () => <PageStory page={hostPhotosOrganizerPage} />,
 };
 
+/** A claimed page with no photo or logo yet: the heading sits in the format's color. */
+export const NoPhoto: Story = {
+  parameters: {catchComponent: {id: "organizer_identity_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["no-photo"]}},
+  render: () => <PageStory page={plainOrganizerPage} />,
+};
+
 /** Built from public Luma and Instagram pages before the club claims it, with the claim pitch. */
 export const Generated: Story = {
   parameters: {catchComponent: {id: "organizer_claim_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["generated-page", "claim-pitch"]}},
@@ -235,12 +241,6 @@ export const NextUp: Story = {
 export const Links: Story = {
   parameters: {catchComponent: {id: "organizer_links_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["owner-links"]}},
   render: () => <SectionStory column="rail" pages={[claimedOrganizerPage]} render={(controller) => <OrganizerLinksSection controller={controller} />} />,
-};
-
-/** The social profiles an owner linked, as round icons under the links. */
-export const Socials: Story = {
-  parameters: {catchComponent: {id: "organizer_socials_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["owner-social-links"]}},
-  render: () => <SectionStory column="rail" pages={[claimedOrganizerPage]} render={(controller) => <OrganizerSocialsSection controller={controller} />} />,
 };
 
 /** The public pages a generated listing came from. */

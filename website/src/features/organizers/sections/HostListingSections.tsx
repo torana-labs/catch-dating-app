@@ -4,7 +4,7 @@ import type {OrganizerPageController} from "../useOrganizerPageController";
 import {OrganizerAboutSection, OrganizerClaimSection, OrganizerPageFooter} from "./organizerPage/OrganizerAboutSections";
 import {OrganizerEventsSection, OrganizerMomentsSection} from "./organizerPage/OrganizerEventsSections";
 import {OrganizerFollowPanels, OrganizerIdentitySection} from "./organizerPage/OrganizerIdentitySection";
-import {OrganizerLinksSection, OrganizerNextUpSection, OrganizerSocialsSection} from "./organizerPage/OrganizerRailSections";
+import {OrganizerLinksSection, OrganizerNextUpSection} from "./organizerPage/OrganizerRailSections";
 import {OrganizerReviewsSection} from "./organizerPage/OrganizerReviewsSection";
 
 /**
@@ -30,23 +30,19 @@ export function HostListingSections({controller, owner, ownerFooter}: {
         <OrganizerIdentitySection controller={controller} />
       </CatchBand>
       <CatchBand as="div" pb="regular" pt="compact" width="profile">
-        <CatchStack collapseBelow="expanded" direction="row" gap={48} railSide="start" railWidth="wide">
+        <CatchStack collapseBelow="expanded" direction="row" gap={48} railSide="start" railWidth="wide" stickyRail>
           <CatchStack aria-label={controller.view.name} as="aside" gap={14}>
             <OrganizerFollowPanels controller={controller} />
             <OrganizerNextUpSection controller={controller} />
             <OrganizerLinksSection controller={controller} />
-            <OrganizerSocialsSection controller={controller} />
           </CatchStack>
           <CatchStack gap="profile">
-            <OrganizerClaimSection controller={controller} />
             <OrganizerEventsSection controller={controller} />
             <OrganizerMomentsSection controller={controller} />
             <OrganizerReviewsSection controller={controller} />
             <OrganizerAboutSection controller={controller} />
-            <CatchStack gap={24}>
-              <OrganizerPageFooter controller={controller} />
-              {ownerFooter}
-            </CatchStack>
+            <OrganizerClaimSection controller={controller} />
+            <OrganizerPageFooter controller={controller} owner={ownerFooter} />
           </CatchStack>
         </CatchStack>
       </CatchBand>

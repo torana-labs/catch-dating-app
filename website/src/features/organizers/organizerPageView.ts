@@ -117,6 +117,8 @@ export interface OrganizerPageView {
     /** Labels under the name, such as women-led. */
     labels: string[];
     headline: string;
+    /** What they are and where: "Run club · Bandra West, Mumbai". */
+    kicker: string;
     meta: string;
     stats: {label: string; value: string}[];
   };
@@ -209,15 +211,15 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
   const claimHref = record.claim.claimable && record.claim.state === "unclaimed" ? claimHrefOf(record) : null;
 
   const stats = [
+    // The rating averages verified reviews only, so it is paired with their count.
+    ...(record.reviewSummary.readState === "enabled" && verifiedCount > 0 && average ?
+      [{value: average, label: `from ${verifiedCount} reviews`}] : []),
     ...(record.followerCount > 0 ? [{
       value: record.followerCount.toLocaleString("en-IN"),
       label: generated ? copy.stats.waiting : copy.stats.followers(record.followerCount),
     }] : []),
-    // The rating averages verified reviews only, so it is paired with their count.
-    ...(record.reviewSummary.readState === "enabled" && verifiedCount > 0 && average ?
-      [{value: average, label: copy.stats.reviews(verifiedCount)}] : []),
     // Every past event counts as a night hosted, imported ones as well as Catch ones; the read model keeps the latest 24.
-    ...(!generated && pastCount > 0 ? [{value: pastCount >= 24 ? "24+" : String(pastCount), label: copy.stats.hosted(pastCount)}] : []),
+    ...(!generated && pastCount > 0 ? [{value: pastCount >= 24 ? "24+" : String(pastCount), label: pastCount === 1 ? "event hosted" : "events hosted"}] : []),
   ];
 
   return {
@@ -244,6 +246,7 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
       } : {}),
       labels: record.womenLed ? [copy.labels.womenLed] : [],
       headline: record.identity.headline,
+      kicker: [record.identity.category, placeOf(record)].filter(Boolean).join(" · "),
       meta: [placeOf(record), generated ? copy.summarisedFrom(sourceNames) : null].filter(Boolean).join(" · "),
       stats,
     },
@@ -274,8 +277,10 @@ export function organizerPageView(record: OrganizerPageRecord, readAt: number): 
     about: {
       text: record.identity.description,
       formats: record.identity.formats.filter((format) => format.trim()),
-      facts: record.profile.facts
+      facts: [...record.profile.facts, ...usualFacts(record)]
         .filter((fact) => !internalFactLabels.has(fact.label.trim().toLowerCase()))
+        // The place is over the name and Instagram is among the links.
+        .filter((fact) => !["location", "instagram"].includes(fact.label.trim().toLowerCase()))
         .filter((fact) => record.reviewSummary.readState === "enabled" || !/(?:rating|review)/iu.test(`${fact.label} ${fact.value}`))
         .slice(0, factLimit),
       host: record.profile.host ? {
@@ -364,8 +369,7 @@ function linksOf(record: OrganizerPageRecord, readAt: number): OrganizerLinkView
       key: link.id,
       href: link.url,
       title: link.label,
-      subtitle: link.subtitle ?? (link.pinned && link.showUntil ?
-        copy.pinnedUntil(format(new Date(link.showUntil), defaultZone, {day: "numeric", month: "short"})) : hostOf(link.url)),
+      subtitle: link.subtitle ?? hostOf(link.url),
       pinned: link.pinned,
       social: link.icon === "social" && !link.pinned,
       icon: link.icon ? ownerLinkIconFor(link.icon, link.url) : iconFor(link.url),
@@ -391,7 +395,7 @@ function linksOf(record: OrganizerPageRecord, readAt: number): OrganizerLinkView
   });
 }
 
-function momentsOf(record: OrganizerPageRecord, kind: OrganizerPageKind): OrganizerMomentView[] {
+function figuresOf(record: OrganizerPageRecord, kind: OrganizerPageKind = organizerPageKind(record)): OrganizerMomentView[] {
   const all = [...record.upcomingEvents, ...record.pastMoments];
   const stats: OrganizerMomentView[] = [];
   const zoneOf = (item: OrganizerPageEvent) => item.event.timezone ?? defaultZone;
@@ -425,9 +429,12 @@ function momentsOf(record: OrganizerPageRecord, kind: OrganizerPageKind): Organi
     stats.push({key: "price", figure: low === high ? priceLabel(low) : `₹${low}–${high.toLocaleString("en-IN")}`,
       title: copy.moments.usualPrice, caption: free ? copy.moments.mostlyFree : undefined, ground: "paper"});
   }
-  if (kind === "generated") {
-    return [...stats.slice(0, 3), {key: "photos", title: copy.moments.photosTitle, caption: copy.moments.photosCaption, ground: "white", placeholder: true}];
-  }
+  return stats;
+}
+
+function momentsOf(record: OrganizerPageRecord, kind: OrganizerPageKind): OrganizerMomentView[] {
+  if (kind === "generated") return [];
+  const zoneOf = (item: OrganizerPageEvent) => item.event.timezone ?? defaultZone;
   // The first photo is already the page's cover, so the section shows the rest.
   const hostPhotos = (record.identity.photos ?? []).slice(1).map((photo, index): OrganizerMomentView => ({
     key: `host-photo-${index}`, imageUrl: photo.thumbnailUrl ?? photo.url,
@@ -439,14 +446,24 @@ function momentsOf(record: OrganizerPageRecord, kind: OrganizerPageKind): Organi
       caption: item.event.checkedInCount > 0 ? copy.moments.went(item.event.checkedInCount) : item.event.location,
       imageUrl: item.event.photoUrl, imageAlt: item.event.title, ground: "ink"}];
   });
-  const photos = [...hostPhotos, ...eventPhotos.slice(0, Math.max(0, 2 - hostPhotos.length))];
-  // One row of four, or two when there is enough to fill them. Every photo the
-  // host uploaded shows, and figures take the places left.
-  const places = photos.length > 4 || photos.length + stats.length >= 8 ? 8 : 4;
-  const figures = stats.slice(0, places - photos.length);
-  // Photos and figures alternate, as the board lays them out.
-  return Array.from({length: Math.max(photos.length, figures.length)}, (_, index) => [photos[index], figures[index]])
-    .flat().filter((tile): tile is OrganizerMomentView => Boolean(tile));
+  // Every photo the organizer uploaded shows; past events' photos only complete a row.
+  const all = [...hostPhotos, ...eventPhotos].slice(0, Math.max(8, hostPhotos.length));
+  return eventPhotos.length && all.length > 2 && all.length % 2 ? all.slice(0, -1) : all;
+}
+
+/** What their events are usually like, for whatever the page's own facts leave out. */
+function usualFacts(record: OrganizerPageRecord): {label: string; value: string}[] {
+  const said = record.profile.facts.some((fact) => fact.label.trim().toLowerCase() === "when");
+  const figures = new Map(figuresOf(record).map((figure) => [figure.key, figure]));
+  const day = figures.get("day");
+  const turnout = figures.get("turnout");
+  const price = figures.get("price");
+  const days: Record<string, string> = {Mon: "Mondays", Tue: "Tuesdays", Wed: "Wednesdays", Thu: "Thursdays", Fri: "Fridays", Sat: "Saturdays", Sun: "Sundays"};
+  return [
+    ...(day?.figure && !said ? [{label: "When", value: `Mostly ${days[day.figure] ?? day.figure}, ${day.caption?.replace(" starts", "") ?? ""}`.replace(/, $/u, "")}] : []),
+    ...(turnout?.figure ? [{label: "How many come", value: `About ${turnout.figure}`}] : []),
+    ...(price?.figure ? [{label: "Usual price", value: price.caption && !/^free$/iu.test(price.figure) ? `${price.figure.replace("₹0–", "Free to ₹")}, ${price.caption}` : price.figure}] : []),
+  ];
 }
 
 function reviewView(review: OrganizerPageReview, index: number, titles: ReadonlyMap<string, string>,

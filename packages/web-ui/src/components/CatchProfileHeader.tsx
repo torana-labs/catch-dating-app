@@ -4,6 +4,7 @@ import type {ReactNode} from "react";
 import {CatchAvatar} from "./CatchAvatar";
 import {CatchHeroImage} from "./CatchHeroImage";
 import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchText} from "./CatchText";
 import {useCatch} from "./catchRootContext";
 import type {Ground, SharedGround} from "./palette";
 import styles from "./CatchProfileHeader.module.css";
@@ -40,6 +41,8 @@ export interface CatchProfileHeaderProps {
    * a circle cuts the corners off a logo. Initials stand in if it fails to load.
    */
   logoUrl?: string | null;
+  /** What they are and where, over the name: "Run club · Bandra West, Mumbai". */
+  kicker?: string;
   /** A line under the headline, such as the area and handle. */
   meta?: string;
   /** Defaults to the first letters of the name. */
@@ -77,6 +80,7 @@ export function CatchProfileHeader({
   coverUrl,
   layout = "rail",
   logoUrl,
+  kicker,
   meta,
   monogram,
   monogramGround = "white",
@@ -91,8 +95,12 @@ export function CatchProfileHeader({
   const photo = Boolean(coverUrl?.trim());
   const hero = layout === "hero";
   const size = hero ? (sizeClass === "expanded" ? monogramSize.hero : monogramSize.heroCompact) : monogramSize.rail;
-  const copy = (
-    <div className={styles.copy}>
+  // Without a photo the hero's heading sits in the color; without a logo no initials stand in for one.
+  const headingInCover = hero && !photo;
+  const showsLogo = !hero || Boolean(logoUrl?.trim());
+  const heading = (
+    <>
+      {kicker ? <CatchText as="p" variant="label-kicker">{kicker}</CatchText> : null}
       <span className={styles.nameRow}>
         <CatchLegacyText as={nameElement} variant="displayM">{name}</CatchLegacyText>
         {verifiedLabel ? (
@@ -103,11 +111,18 @@ export function CatchProfileHeader({
           </svg>
         ) : null}
       </span>
-      {tag ? <span className={styles.tag}><CatchLegacyText as="span" color="inherit" variant="statusLabel">{tag}</CatchLegacyText></span> : null}
+    </>
+  );
+  const copy = (
+    <div className={styles.copy}>
+      {headingInCover ? null : heading}
+      {tag ? hero ? <CatchText as="p" tone="secondary" variant="body-small">{tag}</CatchText> : <span className={styles.tag}><CatchLegacyText as="span" color="inherit" variant="statusLabel">{tag}</CatchLegacyText></span> : null}
       {badges ? <div className={styles.badges}>{badges}</div> : null}
       {headline ? <CatchLegacyText variant="bodyL">{headline}</CatchLegacyText> : null}
       {meta ? <CatchLegacyText color="ink2" variant="bodyM">{meta}</CatchLegacyText> : null}
-      {stats.length ? (
+      {hero && stats.length ? (
+        <CatchText as="p" variant="label-action">{stats.map((stat) => `${stat.value} ${stat.label}`.replaceAll(" ", "\u00a0")).join(" · ")}</CatchText>
+      ) : stats.length ? (
         <p className={styles.stats}>
           {stats.map((stat) => (
             <CatchLegacyText as="span" key={`${stat.value} ${stat.label}`} variant="bodyM">
@@ -119,12 +134,13 @@ export function CatchProfileHeader({
     </div>
   );
   return (
-    <div className={styles.header} data-layout={layout}>
+    <div className={styles.header} data-layout={layout} data-logo={showsLogo ? "" : undefined}>
       <div className={styles.identity}>
-        <span className={styles.cover} data-ground={photo ? undefined : coverGround}>
+        <span className={styles.cover} data-ground={photo ? undefined : coverGround} data-heading={headingInCover ? "" : undefined}>
           {photo ? <CatchHeroImage imageUrl={coverUrl} semanticLabel={coverAlt} showScrim={false} /> : null}
+          {headingInCover ? heading : null}
         </span>
-        <span aria-hidden="true" className={styles.monogram}>
+        {showsLogo ? <span aria-hidden="true" className={styles.monogram}>
           {logoUrl?.trim() ? (
             <CatchAvatar
               borderColor="var(--catch-palette-white)"
@@ -146,7 +162,7 @@ export function CatchProfileHeader({
               size={size}
             />
           )}
-        </span>
+        </span> : null}
       </div>
       {hero ? (
         <div className={styles.heroRow}>

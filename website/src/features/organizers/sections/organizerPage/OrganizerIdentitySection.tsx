@@ -66,9 +66,9 @@ export function OrganizerIdentitySection({controller}: {controller: OrganizerPag
       coverGround={header.accent}
       coverUrl={header.coverUrl}
       headline={header.headline || undefined}
+      kicker={header.kicker}
       layout="hero"
       logoUrl={header.logoUrl}
-      meta={header.meta || undefined}
       monogram={header.monogram}
       monogramGround={header.monogramGround}
       name={view.name}

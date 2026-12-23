@@ -2183,6 +2183,7 @@ ScreenCaptureEntry _organizerPageCapture({
   bool claimed = true,
   bool follows = false,
   double? textScale,
+  CaptureDevice device = CaptureDevice.reviewTall,
 }) {
   final page = _organizerPageSample(
     photos: photos,
@@ -2193,7 +2194,7 @@ ScreenCaptureEntry _organizerPageCapture({
   return ScreenCaptureEntry(
     id: id,
     routeIds: const <String>['organizerDetailScreen'],
-    device: CaptureDevice.reviewTall,
+    device: device,
     textScale: textScale ?? 1,
     precache: _organizerPagePhotoImages,
     providerOverrides: _organizerDetailProviderOverrides(
@@ -6146,6 +6147,11 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     claimed: false,
   ),
   _organizerPageCapture(id: 'organizer_page_large_text', textScale: 1.3),
+  _organizerPageCapture(
+    id: 'organizer_page_small',
+    textScale: 1.3,
+    device: const CaptureDevice(id: 'review-small', size: Size(320, 2000)),
+  ),
   ScreenCaptureEntry(
     id: 'club_detail_member',
     routeIds: const <String>['organizerDetailScreen'],
