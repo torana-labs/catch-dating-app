@@ -88,5 +88,5 @@ test("a shared mail or listing site never joins two hosts, and the row's first h
   ]);
   assert.notEqual(plans.get("row-2"), plans.get("row-3"));
   assert.equal(plans.get("row-2")?.instagramHandle, "lantern.walks");
-  assert.equal(plans.get("row-3")?.links.some((link) => link.includes("gmail.com")), false);
+  assert.deepEqual(plans.get("row-3")?.links.filter((link) => new URL(link).hostname === "gmail.com"), []);
 });
