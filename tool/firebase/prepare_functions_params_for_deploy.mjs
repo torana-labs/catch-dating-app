@@ -70,6 +70,8 @@ export const materializedNonSecretParams = [
   "HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED",
   "HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED",
   "HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED",
+  "PAYMENT_REQUEST_EMAIL_ENABLED",
+  "PAYMENT_REQUEST_WHATSAPP_ENABLED",
 ];
 
 function option(name) {
@@ -351,6 +353,15 @@ function normalizedProviderParams(environment = process.env, projectId) {
     "CATCH_WHATSAPP_REPLIES_ENABLED");
   const prepaidExpiryEnabled = normalizedBooleanParam(
     environment, "HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED");
+  // Requests to pay an event offer off-checkout, through the same bridge.
+  const paymentRequestEmailEnabled = normalizedBooleanParam(
+    environment, "PAYMENT_REQUEST_EMAIL_ENABLED");
+  const paymentRequestWhatsappEnabled = normalizedBooleanParam(
+    environment, "PAYMENT_REQUEST_WHATSAPP_ENABLED");
+  assert(paymentRequestWhatsappEnabled === "false" ||
+    catchRepliesEnabled === "true",
+  "PAYMENT_REQUEST_WHATSAPP_ENABLED requires " +
+    "CATCH_WHATSAPP_REPLIES_ENABLED");
   // Ad conversions stay off unless an environment names a mode and both
   // credentials (docs/ads_conversion_spec.md, Server delivery).
   const adMode = environment.AD_CONVERSIONS_MODE?.trim() || "off";
@@ -471,6 +482,8 @@ function normalizedProviderParams(environment = process.env, projectId) {
     HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED:
       renewalReminderWhatsappEnabled,
     HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED: prepaidExpiryEnabled,
+    PAYMENT_REQUEST_EMAIL_ENABLED: paymentRequestEmailEnabled,
+    PAYMENT_REQUEST_WHATSAPP_ENABLED: paymentRequestWhatsappEnabled,
   };
   assert(
     Object.keys(params).join(",") === materializedNonSecretParams.join(","),

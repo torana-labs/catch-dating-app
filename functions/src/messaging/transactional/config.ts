@@ -39,6 +39,11 @@ const renewalEmail = defineBoolean(
   "HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED", {default: false});
 const renewalWhatsapp = defineBoolean(
   "HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED", {default: false});
+// How to pay an event offer off-checkout. Nothing enqueues it yet.
+const paymentRequestEmail = defineBoolean("PAYMENT_REQUEST_EMAIL_ENABLED",
+  {default: false});
+const paymentRequestWhatsapp = defineBoolean(
+  "PAYMENT_REQUEST_WHATSAPP_ENABLED", {default: false});
 const repliesEnabled = defineBoolean("CATCH_WHATSAPP_REPLIES_ENABLED",
   {default: false});
 const wabaId = defineString("CATCH_WHATSAPP_WABA_ID", {default: ""});
@@ -59,6 +64,10 @@ export function bridgeConfig(): BridgeConfig {
       hostMembershipRenewalReminder: {
         email: renewalEmail.value(),
         whatsapp: renewalWhatsapp.value(),
+      },
+      paymentRequest: {
+        email: paymentRequestEmail.value(),
+        whatsapp: paymentRequestWhatsapp.value(),
       },
     },
     catchWhatsapp: whatsappReady ?

@@ -87,6 +87,8 @@ test("disabled legacy Meta params remain visibly unconfigured", () => {
     'HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED="false"',
     'HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED="false"',
     'HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED="false"',
+    'PAYMENT_REQUEST_EMAIL_ENABLED="false"',
+    'PAYMENT_REQUEST_WHATSAPP_ENABLED="false"',
     "",
   ].join("\n"));
   assert.equal(fs.statSync(result.outputPath).mode & 0o777, 0o600);
@@ -163,6 +165,8 @@ test("empty GitHub repository variables default Meta to disabled", () => {
     'HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED="false"',
     'HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED="false"',
     'HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED="false"',
+    'PAYMENT_REQUEST_EMAIL_ENABLED="false"',
+    'PAYMENT_REQUEST_WHATSAPP_ENABLED="false"',
     "",
   ].join("\n"));
 });
@@ -985,7 +989,7 @@ test("the lead-form credential pins this project; pages are numeric", () => {
     /comma-separated Facebook page IDs/);
 });
 
-test("guest receipt lanes are switches; WhatsApp needs the platform replies", () => {
+test("bridge message lanes are switches; WhatsApp needs the platform replies", () => {
   const materialize = (config) => {
     const functionsDir = fixture();
     prepareFunctionsParamsForDeploy({functionsDir, projectId: "catchdates-dev",
@@ -1006,4 +1010,8 @@ test("guest receipt lanes are switches; WhatsApp needs the platform replies", ()
   assert.throws(() => materialize({
     HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED: "true"}),
   /HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED requires CATCH_WHATSAPP_REPLIES_ENABLED/);
+  assert.match(materialize({PAYMENT_REQUEST_EMAIL_ENABLED: "true"}),
+    /^PAYMENT_REQUEST_EMAIL_ENABLED="true"$/m);
+  assert.throws(() => materialize({PAYMENT_REQUEST_WHATSAPP_ENABLED: "true"}),
+    /PAYMENT_REQUEST_WHATSAPP_ENABLED requires CATCH_WHATSAPP_REPLIES_ENABLED/);
 });
