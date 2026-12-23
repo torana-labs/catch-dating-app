@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/agent_reads/get_attendance_input.schema.json",
+  "title": "GetAttendanceAgentInput",
+  "description": "Which event, and which guests of it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180,
+      "description": "The event, from events_list."
+    },
+    "status": {
+      "enum": [
+        "all",
+        "checked_in",
+        "no_show",
+        "unresolved",
+        "waitlisted"
+      ],
+      "description": "Which guests to list. Default all. The totals always cover everyone."
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "description": "How many to return. Default 50."
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "nextCursor from the previous page, with the same other inputs."
+    }
+  }
+}

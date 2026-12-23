@@ -66,6 +66,7 @@ export async function agentToolsSource({repoRoot = defaultRepoRoot} = {}) {
       name: toolNameFor(read.readId),
       readId: read.readId,
       scope: read.scope,
+      alsoNeeds: read.alsoNeeds ?? [],
       summary: read.summary,
       inputSchema: await readInputSchema(repoRoot, read),
     })));
@@ -101,6 +102,8 @@ export async function agentToolsSource({repoRoot = defaultRepoRoot} = {}) {
     "  name: string;",
     "  readId: string;",
     "  scope: string;",
+    "  /** Other scopes the grant must hold too. */",
+    "  alsoNeeds: string[];",
     "  summary: string;",
     "  inputSchema: Record<string, unknown>;",
     "}",

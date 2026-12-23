@@ -13,11 +13,13 @@ import {
   CatchText,
 } from "@catch/web-ui";
 import {interpolateContent as fill} from "@content/interpolate";
-import {connectedAgentsCopy as copy} from "../../content/agents";
+import {agentOutcomeLabels, connectedAgentsCopy as copy} from "../../content/agents";
 import {publicSiteCopy} from "../../content/site";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../shared/site";
 import {SignInButton} from "../account/SignInSheet";
-import {agentName, connectedByLabel, dayLabel, organizerName, type ConnectedOrganizer} from "./agentsModel";
+import {activityLabel, agentName, connectedByLabel, dayLabel, momentLabel, organizerName, usedTodayLabel, type ConnectedOrganizer} from "./agentsModel";
+import type {AgentActivityController} from "./useAgentActivityController";
+import type {AgentApprovalsController} from "./useAgentApprovalsController";
 import {useConnectedAgentsController, type ConnectedAgentsController} from "./useConnectedAgentsController";
 
 export function ConnectedAgentsPage() {
@@ -26,7 +28,8 @@ export function ConnectedAgentsPage() {
 
 /**
  * /host/agents/: the outside AI agents a team connected to each organizer the
- * member manages, and disconnecting one. An owner sees the whole team's, any
+ * member manages, what each did, and disconnecting one. What the member's own
+ * agents ask them to approve comes first, whichever organizer it is for. An owner sees the whole team's, any
  * other member their own. The page is private and out of search.
  */
 export function ConnectedAgentsView(props: ConnectedAgentsController) {
@@ -58,6 +61,7 @@ export function ConnectedAgentsView(props: ConnectedAgentsController) {
             actions={<CatchButton label={copy.retry} onPressed={props.refresh} size="md" variant="secondary" />}
             message={copy.failed} /> : null}
           {phase === "ready" && organizer ? <>
+            <Approvals {...props.approvals} />
             {/* Always here while the list is, so a screen reader hears what is put into it. */}
             <CatchStack role="status">
               {result ? <CatchText as="p" tone={result.ok ? "secondary" : "danger"} variant="body-small">
@@ -81,22 +85,87 @@ export function ConnectedAgentsView(props: ConnectedAgentsController) {
   );
 }
 
-function AgentList({organizer, askDisconnect}: ConnectedAgentsController & {organizer: ConnectedOrganizer}) {
+function AgentList({organizer, askDisconnect, activity}: ConnectedAgentsController & {organizer: ConnectedOrganizer}) {
   return (
     <CatchSection dividers="between">
       {organizer.agents.map((agent) => {
         const name = agentName(agent.agentName);
-        return <CatchIndexRow
+        const open = activity.openId === agent.connectionId;
+        return <CatchStack gap={8} key={agent.connectionId}><CatchIndexRow
           body={agent.scopes.map((scope) => scope.title).join(", ")}
           density="roomy"
-          key={agent.connectionId}
           meta={fill(copy.lastActive, {time: dayLabel(agent.lastActiveAt)})}
           subtitle={connectedByLabel(agent)}
           title={name}
-          footer={<CatchButton label={copy.disconnect} onPressed={() => askDisconnect(agent)}
-            semanticsLabel={fill(copy.disconnectAgent, {agent: name})} size="sm" variant="secondary" />}
+          footer={<>
+            <CatchButton label={open ? copy.activity.hide : copy.activity.show} onPressed={() => activity.toggle(agent.connectionId)}
+              semanticsLabel={fill(open ? copy.activity.hideFor : copy.activity.showFor, {agent: name})} size="sm" variant="secondary" />
+            <CatchButton label={copy.disconnect} onPressed={() => askDisconnect(agent)}
+              semanticsLabel={fill(copy.disconnectAgent, {agent: name})} size="sm" variant="secondary" />
+          </>}
           wrap
-        />;
+        />{open ? <Activity {...activity} /> : null}</CatchStack>;
+      })}
+    </CatchSection>
+  );
+}
+
+/** Text exactly as it will be sent, its own line breaks included. */
+const paragraphs = (lines: readonly string[]) => lines.flatMap((line) => line.split("\n")).filter((line) => line.trim());
+
+function Approvals({approvals, listFailed, decide, deciding, outcome}: AgentApprovalsController) {
+  const words = copy.approvals;
+  return <>
+    <CatchStack gap={4} role="status">
+      {(outcome ?? (listFailed ? {ok: false, lines: [words.listFailed]} : null))?.lines.map((line, index) =>
+        <CatchText as="p" key={index} tone={outcome?.ok ? "secondary" : "danger"} variant="body-small">{line}</CatchText>)}
+    </CatchStack>
+    {approvals.length ? <CatchSection count={approvals.length} dividers="none" title={words.title}>
+      {approvals.map((approval) => {
+        const now = deciding?.approvalId === approval.approvalId ? deciding.decision : null;
+        return <CatchGroundCard ground="white" key={approval.approvalId} outlined>
+          <CatchStack gap={12}>
+            <CatchStack gap={4}>
+              <CatchText as="h3" variant="title-row">{approval.summary.headline}</CatchText>
+              {paragraphs(approval.summary.lines).map((line, index) => <CatchText as="p" key={index} variant="body-small">{line}</CatchText>)}
+            </CatchStack>
+            <CatchText as="p" tone="secondary" variant="body-small">{fill(words.askedBy, {agent: agentName(approval.agentName),
+              date: dayLabel(approval.requestedAt), deadline: momentLabel(approval.approveBy)})}</CatchText>
+            <CatchStack direction="row" gap={8} wrap>
+              <CatchButton label={words.approve} onPressed={deciding ? null : () => decide(approval, "approve")} size="md"
+                status={now === "approve" ? "loading" : "idle"} variant="primary" />
+              {/* An answer already given can only be finished. */}
+              {approval.status === "approving" ? null : <CatchButton label={words.decline}
+                onPressed={deciding ? null : () => decide(approval, "decline")} size="md"
+                status={now === "decline" ? "loading" : "idle"} variant="secondary" />}
+            </CatchStack>
+          </CatchStack>
+        </CatchGroundCard>;
+      })}
+    </CatchSection> : null}
+  </>;
+}
+
+function Activity({phase, entries, today, showMore, loadingMore, retry}: AgentActivityController) {
+  const words = copy.activity;
+  if (phase === "loading") return <CatchText as="p" role="status" tone="secondary" variant="body-small">{words.loading}</CatchText>;
+  if (phase === "failed") return <CatchStack align="start" gap={8}>
+    <CatchText as="p" role="alert" tone="danger" variant="body-small">{words.failed}</CatchText>
+    <CatchButton label={copy.retry} onPressed={retry} size="sm" variant="secondary" />
+  </CatchStack>;
+  return (
+    <CatchSection
+      container="tile"
+      empty={<CatchText as="p" tone="secondary" variant="body-small">{words.empty}</CatchText>}
+      footer={showMore ? <CatchStack align="start"><CatchButton label={words.more} onPressed={loadingMore ? null : showMore} size="sm"
+        status={loadingMore ? "loading" : "idle"} variant="secondary" /></CatchStack> : undefined}
+      note={usedTodayLabel(today)}
+      title={words.title}
+    >
+      {entries.map((entry) => {
+        const {title, people} = activityLabel(entry);
+        return <CatchIndexRow density="compact" key={entry.activityId} status={agentOutcomeLabels[entry.outcome]}
+          subtitle={[momentLabel(entry.at), people].filter(Boolean).join(" · ")} title={title} wrap />;
       })}
     </CatchSection>
   );

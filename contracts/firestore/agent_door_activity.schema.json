@@ -1,0 +1,88 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/agent_door_activity.schema.json",
+  "title": "AgentDoorActivityDocument",
+  "description": "One call a connected agent made, or one answer a person gave to its request: which tool, how it ended and how many people it covered. Never the input or the answer. Kept for a year by Firestore TTL.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "classification",
+    "activityId",
+    "connectionId",
+    "organizerId",
+    "memberUid",
+    "action",
+    "scope",
+    "outcome",
+    "people",
+    "files",
+    "at",
+    "expiresAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "classification": {
+      "const": "organizer_private"
+    },
+    "activityId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "connectionId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{22,64}$"
+    },
+    "organizerId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "memberUid": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "action": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9.-]{0,79}$"
+    },
+    "scope": {
+      "type": "string",
+      "maxLength": 60
+    },
+    "outcome": {
+      "enum": [
+        "done",
+        "previewed",
+        "saved",
+        "refused",
+        "failed",
+        "asked",
+        "approved",
+        "declined"
+      ]
+    },
+    "people": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "files": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "at": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    },
+    "expiresAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    }
+  },
+  "x-firestore-collection": "agentDoorActivity",
+  "x-firestore-path": "agentDoorActivity/{activityId}",
+  "x-document-id-field": "activityId",
+  "x-owner": "organizer agent door activity log"
+}

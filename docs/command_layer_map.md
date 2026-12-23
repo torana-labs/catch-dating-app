@@ -87,7 +87,7 @@ flowchart LR
 ## Live callers by command
 
 The catalog lists `website`, `catch_host` and `cli` for every command except
-`event.draft`, which only connected agents call; the table records who calls
+`event.draft` and `message.event-update`, which only connected agents call; the table records who calls
 each one on main.
 
 | Command | Callable | Website try-it | Catch Host | `catch` CLI |
@@ -96,6 +96,7 @@ each one on main.
 | `organizer.import-from-link` | `importOrganizerFromLink` | yes | no | yes |
 | `event.import-from-link` | `importEventFromLink` | yes | no | yes |
 | `event.draft` | `draftEvent` | no; agents only, and a person finishes on `/host/events/review/` | no (calls `createPrivateEventSetup`, which shares `progressiveSetup`) | no |
+| `message.event-update` | `prepareEventUpdate` | no; agents only preview it, and a person approves it on `/host/agents/` | no (sends through `sendEventBroadcast`, which Catch Host calls) | no |
 | `form.import-from-link` | `importFormFromLink` | owner preview only, until the staging check passes | no | yes |
 | `guests.import-list` | `importGuestList` | yes | preview only; revise and apply still go through `manageHostRosterIntake` | yes |
 | `sales.import-past` | `importPastSales` | yes | no | yes |

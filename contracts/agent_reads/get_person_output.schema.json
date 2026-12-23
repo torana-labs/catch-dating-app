@@ -1,0 +1,203 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/agent_reads/get_person_output.schema.json",
+  "title": "GetPersonAgentOutput",
+  "description": "One person from the connected organizer's contacts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "person",
+    "contactDetails"
+  ],
+  "definitions": {
+    "tag": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tagId",
+        "label"
+      ],
+      "properties": {
+        "tagId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 120
+        }
+      }
+    },
+    "note": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "writtenAt"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "writtenAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "startsAt",
+        "state"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "startsAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "state": {
+          "enum": [
+            "invited",
+            "booked",
+            "waitlisted",
+            "attended",
+            "cancelled"
+          ],
+          "description": "booked: no check-in is recorded. It doesn't say the person stayed away."
+        }
+      }
+    },
+    "person": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "personId",
+        "name",
+        "phone",
+        "email",
+        "tags",
+        "notes",
+        "moreNotes",
+        "events",
+        "moreEvents",
+        "attendance"
+      ],
+      "properties": {
+        "personId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 160,
+          "description": "Null when the person gave no name, or when it is a phone number or email this agent wasn't given."
+        },
+        "phone": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 20
+        },
+        "email": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 320
+        },
+        "tags": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/definitions/tag"
+          }
+        },
+        "notes": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/definitions/note"
+          },
+          "description": "The team's notes, newest first. Null when they couldn't be read."
+        },
+        "moreNotes": {
+          "type": "boolean",
+          "description": "Whether older notes were left out."
+        },
+        "events": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/definitions/event"
+          },
+          "description": "Newest first."
+        },
+        "moreEvents": {
+          "type": "boolean",
+          "description": "Whether older events were left out."
+        },
+        "attendance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "booked",
+            "attended",
+            "cancelled",
+            "notCheckedIn"
+          ],
+          "properties": {
+            "booked": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "attended": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cancelled": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "notCheckedIn": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Booked events that ended with no check-in recorded. It doesn't prove the person stayed away."
+            }
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "person": {
+      "$ref": "#/definitions/person"
+    },
+    "contactDetails": {
+      "type": "boolean",
+      "description": "Whether this agent was given phone numbers and emails. When false they are null or taken out."
+    }
+  }
+}

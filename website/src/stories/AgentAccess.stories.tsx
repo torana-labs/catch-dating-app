@@ -1,9 +1,12 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {expect, within} from "storybook/test";
+import catalog from "../../../contracts/commands/catalog.json";
 import {agentConnectCopy, connectedAgentsCopy} from "../content/agents";
 import {AgentConnectView} from "../features/agents/AgentConnectPage";
-import type {AgentConnection, AgentScope, ConnectedOrganizer} from "../features/agents/agentsModel";
+import type {AgentApproval, AgentConnection, AgentScope, ConnectedOrganizer} from "../features/agents/agentsModel";
 import {ConnectedAgentsView} from "../features/agents/ConnectedAgentsPage";
+import type {AgentActivityController} from "../features/agents/useAgentActivityController";
+import type {AgentApprovalsController} from "../features/agents/useAgentApprovalsController";
 import type {AgentConnectController} from "../features/agents/useAgentConnectController";
 import type {NewOrganizerController} from "../features/agents/useNewOrganizerController";
 import type {ConnectedAgentsController} from "../features/agents/useConnectedAgentsController";
@@ -14,11 +17,8 @@ import type {ConnectedAgentsController} from "../features/agents/useConnectedAge
 const noop = () => undefined;
 const harbor = {organizerId: "harbor", name: "Harbor Lane Runners", role: "owner"} as const;
 const lantern = {organizerId: "lantern", name: "Lantern Lane", role: "host"} as const;
-const scopes: AgentScope[] = [
-  {id: "events:read", title: "See your events", description: "Dates, places, descriptions and how full each one is.", sensitive: false},
-  {id: "guests:read", title: "See your guests", description: "Names, phone numbers and answers of people who booked.", sensitive: true},
-  {id: "events:write", title: "Draft event changes", description: "Private drafts that you review and publish yourself.", sensitive: false},
-];
+/** Every scope there is, in the catalog's order: the longest list a member can be asked. */
+const scopes: AgentScope[] = Object.entries(catalog.scopes).map(([id, scope]) => ({id, ...scope}));
 const connection: AgentConnection = {requestId: "synthetic-request-000001", clientName: "Example Agent",
   redirectHost: "agent.example", expiresAt: "2026-12-22T10:10:00Z", scopes, organizers: [harbor]};
 
@@ -26,18 +26,30 @@ const newOrganizer: NewOrganizerController = {name: "", setName: noop, cityId: n
   summary: null, busy: false, problem: null, review: noop, back: noop, create: noop};
 const connect: AgentConnectController = {
   newOrganizer,
-  phase: "ready", connection, organizer: harbor, chooseOrganizer: noop, ticked: ["events:read", "events:write"], tick: noop,
+  phase: "ready", connection, organizer: harbor, chooseOrganizer: noop, ticked: scopes.filter((scope) => !scope.sensitive).map((scope) => scope.id), tick: noop,
   canAllow: true, deciding: null, decideFailed: false, allow: noop, cancel: noop, returnToAgent: noop, refresh: noop,
 };
 const team: ConnectedOrganizer = {...harbor, agents: [
   {connectionId: "synthetic-connection-0001", agentName: "Example Agent", memberName: "Asha Rao", mine: true, scopes,
     connectedAt: "2026-12-12T09:00:00Z", lastActiveAt: "2026-12-22T10:10:00Z"},
   {connectionId: "synthetic-connection-0002", agentName: "Sample Helper for Weekend Schedules", memberName: "Kabir Sen", mine: false,
-    scopes: scopes.slice(0, 1), connectedAt: "2026-11-30T09:00:00Z", lastActiveAt: "2026-12-19T06:25:00Z"},
+    scopes: scopes.slice(1, 3), connectedAt: "2026-11-30T09:00:00Z", lastActiveAt: "2026-12-19T06:25:00Z"},
   {connectionId: "synthetic-connection-0003", agentName: "Sample Notes", memberName: null, mine: false,
-    scopes: scopes.slice(0, 1), connectedAt: "2026-11-02T09:00:00Z", lastActiveAt: "2026-11-20T06:25:00Z"},
+    scopes: scopes.slice(1, 3), connectedAt: "2026-11-02T09:00:00Z", lastActiveAt: "2026-11-20T06:25:00Z"},
 ]};
+const approval: AgentApproval = {approvalId: "ap_synthetic000000000000001", organizerId: harbor.organizerId, agentName: "Example Agent",
+  commandId: "message.event-update", status: "pending", previewHash: "0".repeat(64), requestedAt: "2026-12-22T10:05:00Z",
+  approveBy: "2026-12-23T10:05:00Z", summary: {headline: "Update to 24 booked guests for Sunday Harbor Run", lines: [
+    "Title: Update from Harbor Lane Runners",
+    "Text: We start at 7:00 AM tomorrow, 30 minutes earlier.\nMeet at the north gate and bring water.",
+    "Each guest gets a notice in the app. About 18 also get a push.",
+    "2 entries on your guest list can't get it in the app.",
+    "Nothing is sent until someone on the team approves it."]}};
+const approvals: AgentApprovalsController = {approvals: [], listFailed: false, decide: noop, deciding: null, outcome: null};
+const activity: AgentActivityController = {openId: null, toggle: noop, phase: "ready", today: {people: 0, exports: 0}, entries: [],
+  showMore: null, loadingMore: false, retry: noop};
 const agents: ConnectedAgentsController = {
+  approvals, activity,
   phase: "ready", organizers: [team], organizer: team, selectOrganizer: noop, confirming: null, askDisconnect: noop, keep: noop,
   disconnect: noop, disconnecting: false, result: null, copied: null, copyAddress: noop, refresh: noop,
 };
@@ -60,8 +72,8 @@ type Story = StoryObj<typeof meta>;
 
 const connectStates = ["signed-out", "phone-needed", "loading", "one-organizer", "several-organizers", "no-organizers", "expired",
   "failed", "answered", "unsafe"];
-const agentsStates = ["signed-out", "loading", "agents", "several-organizers", "confirm", "disconnected", "empty", "no-organizers",
-  "failed"];
+const agentsStates = ["signed-out", "loading", "agents", "several-organizers", "approval", "approval-changed", "approval-sent",
+  "activity", "confirm", "disconnected", "empty", "no-organizers", "failed"];
 
 /** One organizer: chosen silently. The scope with phone numbers starts unticked. */
 export const Connect: Story = {
@@ -70,7 +82,7 @@ export const Connect: Story = {
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", {level: 1, name: "Example Agent wants to connect to Harbor Lane Runners"})).toBeVisible();
-    await expect(canvas.getByRole("checkbox", {name: "See your guests"})).not.toBeChecked();
+    await expect(canvas.getByRole("checkbox", {name: "See phone numbers and emails"})).not.toBeChecked();
     await expect(canvas.getByRole("button", {name: agentConnectCopy.allow})).toBeEnabled();
   },
 };
@@ -110,6 +122,28 @@ export const Agents: Story = {
 export const AgentsDesktop: Story = {...desktop, render: Agents.render};
 export const AgentsSeveralOrganizers: Story = {render: () => <ConnectedAgentsView {...agents}
   organizers={[team, {...lantern, agents: []}]} />};
+/** An agent asks to message guests: the exact text and count, before anything is sent. */
+export const AgentsApproval: Story = {
+  render: () => <ConnectedAgentsView {...agents} approvals={{...approvals, approvals: [approval]}} />,
+  play: async ({canvasElement}) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", {level: 3, name: approval.summary.headline})).toBeVisible();
+    await expect(canvas.getByRole("button", {name: connectedAgentsCopy.approvals.approve})).toBeEnabled();
+  },
+};
+export const AgentsApprovalDesktop: Story = {...desktop, render: AgentsApproval.render};
+export const AgentsApprovalChanged: Story = {render: () => <ConnectedAgentsView {...agents} approvals={{...approvals,
+  approvals: [{...approval, summary: {...approval.summary, headline: "Update to 25 booked guests for Sunday Harbor Run"}}],
+  outcome: {ok: false, lines: [connectedAgentsCopy.approvals.changed]}}} />};
+export const AgentsApprovalSent: Story = {render: () => <ConnectedAgentsView {...agents} approvals={{...approvals, outcome: {ok: true,
+  lines: ["Update sent to 24 booked guests for Sunday Harbor Run", "24 got the notice in the app. 18 also got a push."]}}} />};
+export const AgentsActivity: Story = {render: () => <ConnectedAgentsView {...agents} activity={{...activity,
+  openId: team.agents[0].connectionId, today: {people: 48, exports: 1}, showMore: noop, entries: [
+    {activityId: "one", action: "message.event-update", outcome: "asked", people: 0, files: 0, at: "2026-12-22T10:05:00Z"},
+    {activityId: "two", action: "people.export", outcome: "done", people: 0, files: 1, at: "2026-12-22T09:50:00Z"},
+    {activityId: "three", action: "attendance.get", outcome: "done", people: 48, files: 0, at: "2026-12-22T09:48:00Z"},
+    {activityId: "four", action: "money.summary", outcome: "refused", people: 0, files: 0, at: "2026-12-21T18:02:00Z"}]}} />};
+export const AgentsActivityDesktop: Story = {...desktop, render: AgentsActivity.render};
 export const AgentsConfirm: Story = {render: () => <ConnectedAgentsView {...agents} confirming={team.agents[0]} />};
 export const AgentsDisconnected: Story = {render: () => <ConnectedAgentsView {...agents}
   organizer={{...team, agents: team.agents.slice(1)}} result={{agent: "Example Agent", ok: true}} />};

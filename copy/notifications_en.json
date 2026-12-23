@@ -85,6 +85,18 @@
       "body": "{organizerName} can't take payments until you reconnect Razorpay in Outmore.",
       "audience": "host",
       "owner": "product"
+    },
+    "agentApprovalAsked": {
+      "title": "Your approval is needed",
+      "body": "{agentName} wants to send a message to your guests. Review it first.",
+      "audience": "host",
+      "owner": "product"
+    },
+    "agentUnusualReading": {
+      "title": "An agent is reading a lot",
+      "body": "{agentName} has read {people} people's details today. Check it under Connected agents.",
+      "audience": "host",
+      "owner": "product"
     }
   }
 }

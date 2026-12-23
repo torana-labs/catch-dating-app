@@ -4,8 +4,9 @@ import type {ReactNode} from "react";
 import {afterEach, beforeEach, expect, it, vi} from "vitest";
 import type {User} from "../../firebase";
 
-const api = vi.hoisted(() => ({list: vi.fn(), disconnect: vi.fn(), watch: vi.fn()}));
+const api = vi.hoisted(() => ({list: vi.fn(), disconnect: vi.fn(), watch: vi.fn(), approvals: vi.fn(), decide: vi.fn(), activity: vi.fn()}));
 vi.mock("../../firebase", () => ({listAgentConnections: api.list, disconnectAgent: api.disconnect,
+  listAgentApprovals: api.approvals, decideAgentApproval: api.decide, listAgentActivity: api.activity,
   watchWebsiteAccountAuthState: api.watch}));
 import type {ConnectedAgent, ConnectedOrganizer} from "./agentsModel";
 import {useConnectedAgentsController} from "./useConnectedAgentsController";
@@ -32,6 +33,7 @@ beforeEach(() => {
   });
   api.list.mockResolvedValue({organizers: [harbor, lantern]});
   api.disconnect.mockResolvedValue({disconnected: true});
+  api.approvals.mockResolvedValue({approvals: []});
 });
 afterEach(cleanup);
 

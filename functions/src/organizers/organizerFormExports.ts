@@ -45,7 +45,7 @@ const defaultDeps: FormExportDeps = {
 };
 
 const exportLifetimeMs = 24 * 60 * 60 * 1000;
-const downloadLifetimeMs = 15 * 60 * 1000;
+export const FORM_EXPORT_LINK_MS = 15 * 60 * 1000;
 // Longer than the 540-second worker limit; polling never extends this lease.
 const exportWorkerDeadlineMs = 10 * 60 * 1000;
 const exportPageSize = 250;
@@ -176,6 +176,28 @@ export async function requestOrganizerFormExportHandler(
     return created;
   });
   return exportProjection(exportId, document, deps);
+}
+
+/**
+ * One member's existing export, or null. It starts nothing and spends no
+ * request budget; the caller has already checked the member's authority.
+ */
+export async function readOrganizerFormExport(
+  request: {organizerId: string; formId: string; requestId: string;
+    actorUid: string; createdSinceMillis: number},
+  deps: FormExportDeps = defaultDeps
+): Promise<RequestOrganizerFormExportCallableResponse | null> {
+  const exportId = deterministicExportId(request.organizerId, request.formId,
+    request.requestId);
+  const snapshot = await deps.firestore().collection("organizerFormExports")
+    .doc(exportId).get();
+  if (!snapshot.exists) return null;
+  const document = requireDoc<OrganizerFormExportDocument>(snapshot,
+    "OrganizerFormExportDocument");
+  if (document.requestedByUid !== request.actorUid ||
+      document.createdAt.toMillis() < request.createdSinceMillis) return null;
+  return exportProjection(exportId, {...document,
+    ...interruptedExport(document, deps.timestamp())}, deps);
 }
 
 /** Builds one bounded, private CSV/XLSX object from an export receipt. */
@@ -488,7 +510,7 @@ async function exportProjection(
     [downloadUrl] = await deps.storageBucket().file(document.storagePath)
       .getSignedUrl({
         action: "read",
-        expires: deps.timestamp().toMillis() + downloadLifetimeMs,
+        expires: deps.timestamp().toMillis() + FORM_EXPORT_LINK_MS,
       });
   }
   return {

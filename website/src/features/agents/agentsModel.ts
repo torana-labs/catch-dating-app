@@ -1,7 +1,12 @@
 import {interpolateContent as fill} from "@content/interpolate";
 import {brand} from "@content/brand";
-import {agentConnectCopy, agentNameFallbacks, connectedAgentsCopy} from "../../content/agents";
-import type {GetAgentConnectionCallableResponse, ListAgentConnectionsCallableResponse} from "../../firebase";
+import {agentActionLabels, agentConnectCopy, agentNameFallbacks, connectedAgentsCopy} from "../../content/agents";
+import type {
+  GetAgentConnectionCallableResponse,
+  ListAgentActivityCallableResponse,
+  ListAgentApprovalsCallableResponse,
+  ListAgentConnectionsCallableResponse,
+} from "../../firebase";
 
 /** The shapes come from the generated callable contracts, so a contract change fails the website typecheck. */
 export type AgentConnection = GetAgentConnectionCallableResponse;
@@ -9,6 +14,9 @@ export type AgentScope = AgentConnection["scopes"][number];
 export type AgentOrganizer = AgentConnection["organizers"][number];
 export type ConnectedOrganizer = ListAgentConnectionsCallableResponse["organizers"][number];
 export type ConnectedAgent = ConnectedOrganizer["agents"][number];
+
+export type AgentApproval = ListAgentApprovalsCallableResponse["approvals"][number];
+export type AgentActivityEntry = ListAgentActivityCallableResponse["entries"][number];
 
 const requestIdPattern = /^[A-Za-z0-9_-]{22,64}$/u;
 
@@ -92,4 +100,47 @@ export function withoutAgent(list: ListAgentConnectionsCallableResponse, organiz
   ListAgentConnectionsCallableResponse {
   return {organizers: list.organizers.map((organizer) => organizer.organizerId !== organizerId ? organizer :
     {...organizer, agents: organizer.agents.filter((agent) => agent.connectionId !== connectionId)})};
+}
+
+/** In the reader's own time zone, as Dec 12, 2026, 3:04 PM. */
+export function momentLabel(iso: string, timeZone?: string): string {
+  return new Intl.DateTimeFormat("en-US", {dateStyle: "medium", timeStyle: "short", timeZone}).format(new Date(iso))
+    .replace(/\u202f/gu, " ");
+}
+
+/** The approval a link names (?approval=), or null when it holds none. */
+export function linkedApprovalId(search: string): string | null {
+  const id = new URLSearchParams(search).get("approval");
+  return id && /^ap_[A-Za-z0-9_-]{24}$/u.test(id) ? id : null;
+}
+
+/** One entry as a row: what the agent did, and how many people that covered. */
+export function activityLabel(entry: AgentActivityEntry): {title: string; people: string | null} {
+  const words = connectedAgentsCopy.activity;
+  return {title: agentActionLabels[entry.action] ?? words.other,
+    people: entry.people === 0 ? null : counted(entry.people, words.onePerson, words.people)};
+}
+
+const counted = (count: number, one: string, many: string) =>
+  count === 1 ? one : fill(many, {count: count.toLocaleString("en-US")});
+
+/** What an agent has used today, as "Today: 48 people · 1 file". */
+export function usedTodayLabel({people, exports}: {people: number; exports: number}): string {
+  const words = connectedAgentsCopy.activity;
+  return fill(words.today, {used: [counted(people, words.onePerson, words.people),
+    ...(exports ? [counted(exports, words.oneFile, words.files)] : [])].join(" · ")});
+}
+
+/**
+ * What to tell a person whose answer was refused. The command words its own
+ * refusals; anything else may have been cut off, and trying again is safe.
+ */
+export function approvalProblem(error: unknown): {gone: boolean; message: string} {
+  const words = connectedAgentsCopy.approvals;
+  const {code, details, message} = (error ?? {}) as {code?: unknown; details?: {reason?: unknown} | null; message?: unknown};
+  const name = typeof code === "string" ? code.replace(/^functions\//u, "") : "";
+  if (name === "not-found") return {gone: true, message: words.gone};
+  if (name === "unauthenticated" || details?.reason === "phone_not_verified") return {gone: false, message: words.phoneNeeded};
+  const worded = typeof details?.reason === "string" && typeof message === "string" && message !== "";
+  return {gone: false, message: worded ? message : words.failed};
 }

@@ -12,6 +12,7 @@ const {doc, collection, getDoc, getDocs, setDoc} = require("firebase/firestore")
 const privatePaths = [
   "agentOAuthClients/client-one", "agentOAuthRequests/request-one",
   "agentOAuthGrants/grant-one", "agentDoorBudgets/budget-one",
+  "agentDoorActivity/entry-one", "agentApprovals/approval-one",
 ];
 let env;
 

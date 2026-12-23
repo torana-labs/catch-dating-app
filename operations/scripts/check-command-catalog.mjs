@@ -98,6 +98,12 @@ export async function checkCommandCatalog({repoRoot = defaultRepoRoot, catalogPa
       findings.push({id: "read-scope", commandId: at, scope: read.scope ?? null,
         message: "A read needs a declared scope that ends in :read."});
     }
+    for (const scope of read.alsoNeeds ?? []) {
+      if (!Object.hasOwn(scopes, scope) || scope === read.scope) {
+        findings.push({id: "read-also-needs", commandId: at, scope,
+          message: "alsoNeeds names other declared scopes."});
+      }
+    }
     for (const surface of read.surfaces ?? []) {
       if (!surfaces.has(surface)) findings.push({id: "unknown-surface", commandId: at, surface});
     }

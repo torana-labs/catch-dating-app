@@ -4234,6 +4234,12 @@ service cloud.firestore {
     match /agentDoorBudgets/{privateDocument=**} {
       allow read, write: if false;
     }
+    match /agentDoorActivity/{privateDocument=**} {
+      allow read, write: if false;
+    }
+    match /agentApprovals/{privateDocument=**} {
+      allow read, write: if false;
+    }
     match /salesDemoBlueprints/{privateDocument=**} {
       allow read, write: if false;
     }

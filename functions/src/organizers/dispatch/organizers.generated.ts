@@ -5,6 +5,8 @@ import {dispatchTrigger} from
   "../../platform/dispatch/runtime";
 import {salesOrganizerProjections} from
   "../../admin/sales/organizerSync";
+import {agentConnectionOrganizerProjections} from
+  "../../commands/agentDoor/revocation";
 import {eventGuestEntryProjections} from
   "../../guestEvents/triggers";
 import {organizerAttentionProjections} from
@@ -43,6 +45,7 @@ export const dispatchOrganizers = dispatchTrigger(
   "organizers/{organizerId}",
   [
     salesOrganizerProjections,
+    agentConnectionOrganizerProjections,
     eventGuestEntryProjections,
     organizerAttentionProjections,
     hostDirectoryActivationProjections,

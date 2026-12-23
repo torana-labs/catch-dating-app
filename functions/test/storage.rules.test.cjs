@@ -116,6 +116,15 @@ describe("storage.rules", () => {
   });
 
   describe("organizer form private objects", () => {
+    it("denies direct reads and writes for an agent's contact exports", async () => {
+      const exportPath = "agent-exports/organizer-1/export-1.csv";
+      await seedStorageFile(exportPath);
+      for (const storage of [authedStorage("host-1"), unauthenticatedStorage()]) {
+        await assertFails(uploadImage(storage, exportPath));
+        await assertFails(storage.ref(exportPath).getMetadata());
+      }
+    });
+
     it("denies direct reads and writes for respondent assets and exports", async () => {
       const assetPath = "organizerForms/form-1/draft-1/asset-1";
       const exportPath = "organizer-form-exports/organizer-1/export-1.csv";

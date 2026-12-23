@@ -129,13 +129,12 @@ export async function listAgentConnections(deps: OAuthDeps, uid: string,
 }
 
 /**
- * Ends one connection: its tokens stop working on the agent's next call. The
- * member who connected it or the organizer's owner may, and repeating it is
- * harmless.
+ * A connection this person may look into or end: the member who connected it
+ * or the organizer's owner may. Anyone else gets the same answer as for one
+ * that doesn't exist, so nobody can probe for them.
  */
-export async function disconnectAgent(deps: OAuthDeps, uid: string,
-  input: {organizerId: string; connectionId: string}):
-  Promise<{disconnected: true}> {
+export async function reachableConnection(deps: OAuthDeps, uid: string,
+  input: {organizerId: string; connectionId: string}): Promise<void> {
   const [organizerDoc, tokens] = await Promise.all([
     deps.db.collection("organizers").doc(input.organizerId).get(),
     deps.db.collection(AGENT_OAUTH_DOOR.collections.grants)
@@ -143,14 +142,22 @@ export async function disconnectAgent(deps: OAuthDeps, uid: string,
   ]);
   const organizer = organizerDoc.data() as OrganizerDocument | undefined;
   const grant = tokens.docs[0]?.data();
-  // The same answer for a connection of another organizer, of another
-  // member, and for none at all, so nobody can probe for them.
   if (!organizer || !isOrganizerManager(organizer, uid) || !grant ||
       grant.organizerId !== input.organizerId ||
       (grant.memberUid !== uid && !isOrganizerOwner(organizer, uid))) {
     throw new OAuthError(404, "not_found",
-      "This agent isn't connected, or you can't disconnect it.");
+      "This agent isn't connected, or you can't manage it.");
   }
+}
+
+/**
+ * Ends one connection: its tokens stop working on the agent's next call, and
+ * nothing it asked for can be approved any more. Repeating it is harmless.
+ */
+export async function disconnectAgent(deps: OAuthDeps, uid: string,
+  input: {organizerId: string; connectionId: string}):
+  Promise<{disconnected: true}> {
+  await reachableConnection(deps, uid, input);
   await revokeFamily(deps, AGENT_OAUTH_DOOR, input.connectionId);
   return {disconnected: true};
 }
