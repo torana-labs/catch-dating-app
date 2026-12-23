@@ -554,7 +554,7 @@
         "claudeComponents": [],
         "flutter": {
           "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
-          "symbol": "EventHeading"
+          "symbol": "EventPageHeader"
         },
         "currentOwner": "EventDetailBody",
         "targetOwner": "screen-local section of the event page, in the order contracts/catalogs/public_page_layout.json shares with the website",

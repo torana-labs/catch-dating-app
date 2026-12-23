@@ -378,7 +378,7 @@
         ],
         "flutter": {
           "file": "packages/catch_pages/lib/organizer/widgets/organizer_identity_section.dart",
-          "symbol": "OrganizerPageHero"
+          "symbol": "OrganizerHeroImage"
         },
         "currentOwner": "OrganizerDetailBody",
         "targetOwner": "screen-local section of the organizer page, in the order contracts/catalogs/public_page_layout.json shares with the website",
@@ -391,9 +391,9 @@
           "format_color"
         ],
         "previewIds": [
-          "OrganizerPageHero/Hero states",
+          "OrganizerHeroImage/Hero states",
           "OrganizerPageCover/Cover states",
-          "OrganizerHeading/Heading states"
+          "OrganizerPageHeader/Heading states"
         ],
         "migration": "The first photo, or the format's color with the heading in it. Runs to the edges on a phone; in the lane on wider windows."
       },

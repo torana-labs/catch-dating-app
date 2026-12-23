@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_icon.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:flutter/widgets.dart';
@@ -70,14 +71,7 @@ class CatchText extends StatelessWidget {
             TextSpan(
               text: String.fromCharCode(icon.icon.codePoint),
               semanticsLabel: icon.label ?? '',
-              style: TextStyle(
-                fontFamily: icon.icon.fontFamily,
-                package: icon.icon.fontPackage,
-                fontSize: icon.size,
-                fontWeight: FontWeight.normal,
-                fontVariations: const [],
-                letterSpacing: 0,
-              ),
+              style: CatchTextStyles.iconGlyph(icon.icon, size: icon.size),
             ),
           ],
         ),

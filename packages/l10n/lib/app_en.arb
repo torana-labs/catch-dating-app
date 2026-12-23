@@ -4197,16 +4197,6 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
-  "eventPageMapLabel": "Map of {place}",
-  "@eventPageMapLabel": {
-    "description": "Event page: screen-reader label of the map preview.",
-    "placeholders": {
-      "place": {}
-    },
-    "x-audience": "shared",
-    "x-owner": "product",
-    "x-surface": "pages.event"
-  },
   "eventPageRouteDistance": "About {distance} km route",
   "@eventPageRouteDistance": {
     "description": "Event page: the length of the host's drawn route in kilometres, one decimal, under the meeting point.",
@@ -4331,20 +4321,6 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
-  "eventsEventDetailBodyTitleBringSomeoneIntoThe": "Bring someone into the room",
-  "@eventsEventDetailBodyTitleBringSomeoneIntoThe": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/event_detail_body.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_body"
-  },
-  "eventsEventDetailBodyBodyYourSpotIsBooked": "Your spot is booked. Invite a friend who would make this event better.",
-  "@eventsEventDetailBodyBodyYourSpotIsBooked": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/event_detail_body.dart (body).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_body"
-  },
   "eventsEventDetailBodyTitleEventCompanion": "Event companion",
   "@eventsEventDetailBodyTitleEventCompanion": {
     "description": "Product copy used by packages/catch_pages/lib/event/widgets/event_detail_body.dart (title).",
@@ -4352,23 +4328,9 @@
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_body"
   },
-  "eventsEventDetailBodyBodyCheckInSeeYour": "Check in, see your social prompt, and handle private follow-up after the event.",
-  "@eventsEventDetailBodyBodyCheckInSeeYour": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/event_detail_body.dart (body).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_body"
-  },
   "eventsEventDetailBodyLabelSignInToBook": "Sign in to book",
   "@eventsEventDetailBodyLabelSignInToBook": {
     "description": "Event page button for a guest who is signed out.",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "events.presentation.widgets.event_detail_body"
-  },
-  "eventsEventDetailBodyTooltipMessageHost": "Message host",
-  "@eventsEventDetailBodyTooltipMessageHost": {
-    "description": "Product copy used by packages/catch_pages/lib/event/widgets/event_detail_body.dart (tooltip).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "events.presentation.widgets.event_detail_body"

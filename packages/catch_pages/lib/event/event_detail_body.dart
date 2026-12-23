@@ -85,7 +85,7 @@ class EventDetailBody extends StatelessWidget {
     );
     final tag = heroTag;
     final layout = state.isOver ? EventPageLayout.over : EventPageLayout.open;
-    return _EventPageLane(
+    return EventDetailLayout(
       hero: tag == null ? photo : CatchHeroViewport(tag: tag, child: photo),
       compact: compact,
       children: [
@@ -93,19 +93,19 @@ class EventDetailBody extends StatelessWidget {
           gap: CatchStackGap.g20,
           children: [
             for (final section in layout.intro)
-              if (state.shows(section)) _EventPageSection(section, this),
+              if (state.shows(section)) EventDetailSection(section, this),
           ],
         ),
         for (final section in layout.body)
-          if (state.shows(section)) _EventPageSection(section, this),
+          if (state.shows(section)) EventDetailSection(section, this),
       ],
     );
   }
 }
 
 /// One section of [page], which the model has something for.
-class _EventPageSection extends StatelessWidget {
-  const _EventPageSection(this.section, this.page);
+class EventDetailSection extends StatelessWidget {
+  const EventDetailSection(this.section, this.page, {super.key});
 
   final EventPageSection section;
   final EventDetailBody page;
@@ -119,7 +119,7 @@ class _EventPageSection extends StatelessWidget {
         kind == EventPageStatusKind.waitlisted ||
         kind == EventPageStatusKind.requested;
     return switch (section) {
-      EventPageSection.heading => EventHeading(
+      EventPageSection.heading => EventPageHeader(
         kicker: state.kicker,
         title: state.title,
       ),
@@ -226,12 +226,12 @@ class EventDetailLoadingBody extends StatelessWidget {
     final hero = tag == null
         ? photo
         : CatchHeroViewport(tag: tag, child: photo);
-    return _EventPageLane(
+    return EventDetailLayout(
       hero: hero,
       compact: compact,
       children: [
         if (CatchHeroImage.hasImage(opening.photoUrl))
-          EventHeading(
+          EventPageHeader(
             kicker: opening.activityKind.label,
             title: opening.title,
           ),
@@ -243,8 +243,9 @@ class EventDetailLoadingBody extends StatelessWidget {
 
 /// The page's lane: the photo runs edge to edge over the sections on phones,
 /// and heads them inside the 600 px reading lane from medium.
-class _EventPageLane extends StatelessWidget {
-  const _EventPageLane({
+class EventDetailLayout extends StatelessWidget {
+  const EventDetailLayout({
+    super.key,
     required this.hero,
     required this.compact,
     required this.children,

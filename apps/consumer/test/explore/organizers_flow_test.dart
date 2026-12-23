@@ -165,7 +165,7 @@ void main() {
 
         expect(
           find.descendant(
-            of: find.byType(OrganizerHeading),
+            of: find.byType(OrganizerPageHeader),
             matching: find.text(organizer.name),
           ),
           findsOneWidget,

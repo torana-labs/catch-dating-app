@@ -106,7 +106,7 @@ void main() {
     await pump(tester, stateFor());
 
     inOrder(tester, [
-      EventHeading,
+      EventPageHeader,
       EventFactsSection,
       EventWelcomeSection,
       EventGettingThereSection,

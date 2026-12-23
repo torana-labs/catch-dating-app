@@ -95,7 +95,7 @@ void main() {
     await _pump(tester, _state());
 
     final order = [
-      OrganizerPageHero,
+      OrganizerHeroImage,
       OrganizerIdentitySection,
       OrganizerFollowSection,
       OrganizerNextUpSection,

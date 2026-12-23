@@ -332,7 +332,7 @@ void main() {
         ),
       );
 
-      expect(find.byType(OrganizerPageHero), findsOneWidget);
+      expect(find.byType(OrganizerHeroImage), findsOneWidget);
       expect(find.byType(OrganizerPageCover), findsNothing);
       expect(find.text('MM'), findsNothing);
       expect(find.text('Morning Miles'), findsWidgets);

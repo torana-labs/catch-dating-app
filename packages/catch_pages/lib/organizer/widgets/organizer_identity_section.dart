@@ -98,8 +98,8 @@ class OrganizerPageCover extends StatelessWidget {
 
 /// Their logo, what they are and where, then their name with its verified
 /// seal: the page's one heading.
-class OrganizerHeading extends StatelessWidget {
-  const OrganizerHeading({super.key, required this.page});
+class OrganizerPageHeader extends StatelessWidget {
+  const OrganizerPageHeader({super.key, required this.page});
 
   final OrganizerPage page;
 
@@ -143,8 +143,12 @@ class OrganizerHeading extends StatelessWidget {
 
 /// The top of the page. With a photo, the photo, and the heading follows it.
 /// Without one, their format's color, and the heading sits in it.
-class OrganizerPageHero extends StatelessWidget {
-  const OrganizerPageHero({super.key, required this.page, required this.bleed});
+class OrganizerHeroImage extends StatelessWidget {
+  const OrganizerHeroImage({
+    super.key,
+    required this.page,
+    required this.bleed,
+  });
 
   final OrganizerPage page;
 
@@ -158,7 +162,7 @@ class OrganizerPageHero extends StatelessWidget {
     final color = CatchSurfaceColor.values.firstWhere(
       (color) => color.format == format,
     );
-    final heading = OrganizerHeading(page: page);
+    final heading = OrganizerPageHeader(page: page);
     if (!bleed) {
       return CatchSurface(
         block: CatchSurfaceBlock.spotlight,
@@ -211,7 +215,7 @@ class OrganizerIdentitySection extends StatelessWidget {
     final stats = organizerPageStatsLine(page, l10n);
     return CatchStack(
       children: [
-        if (page.coverUrl != null) OrganizerHeading(page: page),
+        if (page.coverUrl != null) OrganizerPageHeader(page: page),
         if (!page.isClaimed) ...[
           CatchText(
             l10n.organizerPageUnclaimed(brand: Brand.name),

@@ -62,7 +62,7 @@ class OrganizerDetailBody extends StatelessWidget {
     List<Widget> draw(List<OrganizerPageSection> sections) => [
       for (final section in sections)
         if (state.shows(section))
-          _OrganizerPageSection(section: section, body: this),
+          OrganizerDetailSection(section: section, body: this),
     ];
     const layout = OrganizerPageLayout.page;
     final hero = draw(layout.hero);
@@ -73,7 +73,7 @@ class OrganizerDetailBody extends StatelessWidget {
       return CatchStack(
         gap: CatchStackGap.none,
         children: [
-          OrganizerPageHero(page: page, bleed: true),
+          OrganizerHeroImage(page: page, bleed: true),
           CatchPageBody(
             child: CatchStack(
               gap: CatchStackGap.section,
@@ -98,7 +98,7 @@ class OrganizerDetailBody extends StatelessWidget {
           child: CatchStack(
             gap: CatchStackGap.section,
             children: [
-              OrganizerPageHero(page: page, bleed: false),
+              OrganizerHeroImage(page: page, bleed: false),
               // Follow sits beside who they are, at the rail's width; below
               // expanded it stacks under it.
               if (hero case [final only])
@@ -133,8 +133,12 @@ class OrganizerDetailBody extends StatelessWidget {
 
 /// One section of [body]'s page. The switch names them all, so a section
 /// added to the shared layout has to be drawn here too.
-class _OrganizerPageSection extends StatelessWidget {
-  const _OrganizerPageSection({required this.section, required this.body});
+class OrganizerDetailSection extends StatelessWidget {
+  const OrganizerDetailSection({
+    super.key,
+    required this.section,
+    required this.body,
+  });
 
   final OrganizerPageSection section;
   final OrganizerDetailBody body;

@@ -1,6 +1,6 @@
 {
   "id": "catch.event_detail_sections.heading",
-  "symbol": "EventHeading",
+  "symbol": "EventPageHeader",
   "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
   "summary": "The kicker and the event's name, the one place the page says it.",
   "states": [

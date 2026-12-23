@@ -62,24 +62,24 @@ Widget organizerPageCoverStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Hero states',
-  type: OrganizerPageHero,
+  type: OrganizerHeroImage,
   path: '[Club Detail]/Sections',
 )
 Widget organizerPageHeroStates(BuildContext context) {
   return WidgetbookScrollCatalogFrame(
-    title: 'OrganizerPageHero',
+    title: 'OrganizerHeroImage',
     catalogId: 'section.club.hero',
     children: [
       WidgetbookPageStateCard(
         label: 'photo',
-        child: OrganizerPageHero(
+        child: OrganizerHeroImage(
           page: buildOrganizerPage(widgetbookOrganizerOrganizer),
           bleed: false,
         ),
       ),
       WidgetbookPageStateCard(
         label: 'no photo, the heading in the format color',
-        child: OrganizerPageHero(
+        child: OrganizerHeroImage(
           page: buildOrganizerPage(widgetbookOrganizerMinimalOrganizer),
           bleed: false,
         ),
@@ -90,17 +90,17 @@ Widget organizerPageHeroStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Heading states',
-  type: OrganizerHeading,
+  type: OrganizerPageHeader,
   path: '[Club Detail]/Sections',
 )
 Widget organizerHeadingStates(BuildContext context) {
   return WidgetbookScrollCatalogFrame(
-    title: 'OrganizerHeading',
+    title: 'OrganizerPageHeader',
     catalogId: 'section.club.heading',
     children: [
       WidgetbookPageStateCard(
         label: 'verified, a long name',
-        child: OrganizerHeading(
+        child: OrganizerPageHeader(
           page: buildOrganizerPage(
             widgetbookOrganizerOrganizer.copyWith(
               name: 'The Lantern Lane Supper and Board Games Society',
@@ -112,7 +112,7 @@ Widget organizerHeadingStates(BuildContext context) {
       ),
       WidgetbookPageStateCard(
         label: 'not verified',
-        child: OrganizerHeading(
+        child: OrganizerPageHeader(
           page: buildOrganizerPage(widgetbookOrganizerMinimalOrganizer),
         ),
       ),

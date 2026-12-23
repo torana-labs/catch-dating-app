@@ -14,8 +14,8 @@ import 'package:flutter/widgets.dart';
 // catch_ui components and owns no reads; the shared page layout orders them.
 
 /// The kind of event and its name: the page's one heading.
-class EventHeading extends StatelessWidget {
-  const EventHeading({super.key, required this.kicker, required this.title});
+class EventPageHeader extends StatelessWidget {
+  const EventPageHeader({super.key, required this.kicker, required this.title});
 
   final String? kicker;
   final String title;
@@ -56,7 +56,7 @@ class EventHeroImage extends StatelessWidget {
       final color = CatchSurfaceColor.values.firstWhere(
         (color) => color.format == format,
       );
-      final heading = EventHeading(kicker: kicker, title: title);
+      final heading = EventPageHeader(kicker: kicker, title: title);
       if (framed) {
         return CatchSurface(
           block: CatchSurfaceBlock.spotlight,
