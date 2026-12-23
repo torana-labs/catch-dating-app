@@ -102,6 +102,7 @@ void main() {
     tester,
   ) async {
     final calls = _Calls();
+    var filters = 0;
     await pumpPeopleBody(
       tester,
       HostPeopleDesktopBody(
@@ -109,6 +110,7 @@ void main() {
         person: personState(),
         selectedContactId: 'rk',
         onSearch: calls.searches.add,
+        onFilters: () => filters++,
         onSelectPerson: calls.people.add,
         onMessagePerson: () => calls.message++,
         onAddTag: () => calls.tag++,
@@ -131,6 +133,8 @@ void main() {
     expect(find.text('Trivia regular'), findsOneWidget);
     expect(find.text('Add a tag'), findsOneWidget);
 
+    await tester.tap(find.text('Filter'));
+    expect(filters, 1);
     await tester.tap(find.text('Aanya Sharma'));
     await tester.tap(find.text('Add a tag'));
     await tester.enterText(find.byType(EditableText), 'Kabir');

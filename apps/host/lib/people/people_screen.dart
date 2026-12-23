@@ -356,7 +356,7 @@ class HostPeopleListBody extends ConsumerWidget {
   final String search;
   final String? selectedContactId;
 
-  /// Opens the filter sheet, from the phone's search field.
+  /// Opens the filter sheet, from the search field.
   final VoidCallback onFilters;
   final ValueChanged<String> onSearch;
   final ValueChanged<HostAudienceContact> onSelectPerson;
@@ -422,6 +422,7 @@ class HostPeopleListBody extends ConsumerWidget {
       duplicates: duplicates,
       onOpenDuplicates: openDuplicates,
       onSearch: onSearch,
+      onFilters: onFilters,
       onSelectPerson: onSelectPerson,
       onMessagePerson: () {
         if (selectedId == null) return;

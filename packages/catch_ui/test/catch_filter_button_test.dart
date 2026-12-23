@@ -108,7 +108,7 @@ void main() {
     await tester.enterText(find.byType(EditableText), 'Zoya');
     await tester.pump();
     expect(find.text('Filter'), findsOneWidget);
-    await tester.tap(find.byTooltip('Clear Search'));
+    await tester.tap(find.byIcon(CatchIcons.clear));
     await tester.pump();
     expect(find.text('Zoya'), findsNothing);
     expect(find.byType(CatchIconAction), findsNothing);

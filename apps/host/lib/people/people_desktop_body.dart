@@ -13,8 +13,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-/// The People view on an expanded window: the list pane (search, the
-/// kicker and selectable rows) beside the person it selects. The People
+/// The People view on an expanded window: the list pane (search with
+/// its Filter button, the kicker and selectable rows) beside the person it selects. The People
 /// screen's header carries the title, Export and Add.
 class HostPeopleDesktopBody extends StatelessWidget {
   const HostPeopleDesktopBody({
@@ -23,6 +23,7 @@ class HostPeopleDesktopBody extends StatelessWidget {
     required this.person,
     required this.selectedContactId,
     required this.onSearch,
+    required this.onFilters,
     required this.onSelectPerson,
     required this.onMessagePerson,
     required this.onAddTag,
@@ -42,6 +43,9 @@ class HostPeopleDesktopBody extends StatelessWidget {
   final HostPersonState? person;
   final String? selectedContactId;
   final ValueChanged<String> onSearch;
+
+  /// Opens the filter sheet.
+  final VoidCallback onFilters;
   final ValueChanged<HostAudienceContact> onSelectPerson;
   final VoidCallback onMessagePerson;
   final VoidCallback onAddTag;
@@ -81,6 +85,8 @@ class HostPeopleDesktopBody extends StatelessWidget {
                   : l10n.hostPeopleSearch(count: numbers.format(total)),
               semanticLabel: l10n.hostPeopleSearchLabel,
               onChanged: onSearch,
+              filterCount: state.filter == HostPeopleFilter.everyone ? 0 : 1,
+              onFilter: onFilters,
             ),
             if ((duplicates, onOpenDuplicates) case (
               final summary?,

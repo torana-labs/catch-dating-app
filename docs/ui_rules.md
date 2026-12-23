@@ -198,6 +198,12 @@ findings on row second lines; the row kinds by eye.
 - **Fields.** An outlined box with 10 corners. The label sits above in
   `label-action`; the value is `body-input`; hints, errors and counters are
   `body-meta`.
+- **Search.** A search field is a rounded box like every field. A list that can
+  be filtered opens its filters from the grey Filter button inside its search
+  field: no separate filter icon, no filter row. A wide window that puts the
+  search in the top bar keeps the filter icon beside it.
+- A list gets a search field when it can outgrow two screens. The field is the
+  list's first row.
 - A choice that reveals more fields has a short label naming the decision,
   and says what it does in its support text. A validation error opens
   whatever hides the field it belongs to: a collapsed group or another step.
@@ -208,7 +214,7 @@ findings on row second lines; the row kinds by eye.
   tap area.
 
 Check: audit `btnH`, `chipH`, `corner`, `primary2`, `primaryScreen`; the
-hand-built control lints.
+hand-built control lints; where search and Filter go, by eye.
 
 ## R8. Badges
 
