@@ -53,7 +53,8 @@ test("deps resolve local time and quiet hours from the scope doc",
         messagingDailyCap: 2,
       },
     });
-    const deps = buildMomentRunnerDeps(programMomentSends, {firestore: () => db as never});
+    const deps = buildMomentRunnerDeps(programMomentSends,
+      {firestore: () => db as never});
     const scope = {kind: "program" as const, programId: "prog"};
     const inside = Date.parse("2026-09-24T22:30:00+05:30");
     assert.equal(await deps.localMinuteOfDay(scope, inside), 22 * 60 + 30);
@@ -69,7 +70,8 @@ test("loadConsentFacts maps household consent only", async () => {
     "programHouseholds/hh2": {messagingConsent: {granted: true}},
     "users/u-no": {prefsEventReminders: false},
   });
-  const deps = buildMomentRunnerDeps(programMomentSends, {firestore: () => db as never});
+  const deps = buildMomentRunnerDeps(programMomentSends,
+    {firestore: () => db as never});
   const pushMoment = {
     action: {kind: "push", notificationType: "eventReminder",
       preferenceKey: "eventReminders"},
@@ -106,7 +108,8 @@ test("pushCopyFor derives event reminder copy from the event doc", async () => {
       meetingLocation: {name: "Cubbon Park"},
     },
   });
-  const deps = buildMomentRunnerDeps(programMomentSends, {firestore: () => db as never});
+  const deps = buildMomentRunnerDeps(programMomentSends,
+    {firestore: () => db as never});
   const moment = {
     name: "Reminder",
     scope: {kind: "event", eventId: "evt"},

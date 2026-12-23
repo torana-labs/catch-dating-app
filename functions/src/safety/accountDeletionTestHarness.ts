@@ -272,7 +272,8 @@ function fieldAt(data: FakeDocumentData | undefined, field: string): unknown {
  * @param {AccountDeletionContextSteps} contextSteps Later contexts' steps.
  * @return {Promise<ReturnType<typeof createAccountDeletionHarness>>} Harness.
  */
-export async function deleteRunnerOneWith(seed: Record<string, FakeDocumentData>,
+export async function deleteRunnerOneWith(
+  seed: Record<string, FakeDocumentData>,
   contextSteps: AccountDeletionContextSteps) {
   const harness = createAccountDeletionHarness({
     seed: {"users/runner-1": {name: "Asha"}, ...seed},

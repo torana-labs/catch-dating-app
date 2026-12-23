@@ -191,10 +191,11 @@ test("late Stripe failure preserves paid and refund records", async () => {
       });
       const payload = checkoutEventPayload(type);
       await stripeWebhookHandler(payload, stripeSignature(payload),
-        "whsec_test", {...stripeWebhookDeps, firestore: () => firestore as unknown as
+        "whsec_test", {...stripeWebhookDeps,
+          firestore: () => firestore as unknown as
           FirebaseFirestore.Firestore, stripe: () => stripeClient({}),
-        serverTimestamp: () => "server-now",
-        signUpForEvent: async () => undefined});
+          serverTimestamp: () => "server-now",
+          signUpForEvent: async () => undefined});
       assert.deepEqual(firestore.data["guestPayments/payment_1"], before);
     }
   }
@@ -214,10 +215,11 @@ test("Stripe failure rechecks current payment authority",
       };
       const payload = checkoutEventPayload("checkout.session.expired");
       await stripeWebhookHandler(payload, stripeSignature(payload),
-        "whsec_test", {...stripeWebhookDeps, firestore: () => firestore as unknown as
+        "whsec_test", {...stripeWebhookDeps,
+          firestore: () => firestore as unknown as
           FirebaseFirestore.Firestore, stripe: () => stripeClient({}),
-        serverTimestamp: () => "server-now",
-        signUpForEvent: async () => undefined});
+          serverTimestamp: () => "server-now",
+          signUpForEvent: async () => undefined});
       assert.deepEqual(firestore.data["guestPayments/payment_1"],
         {...before, ...change});
     }

@@ -73,12 +73,12 @@ export interface SignUpForFreeEventDeps {
 
 export const freeSignUpBookingDeps: Omit<SignUpForFreeEventDeps,
   "requirePairHold" | "preparePairPlan"> = {
-  firestore: () => admin.firestore(),
-  checkRateLimit,
-  signUpForEvent: signUpUserForEvent,
-  readMembershipContext: readHostMembershipContext,
-  nowMillis: Date.now,
-};
+    firestore: () => admin.firestore(),
+    checkRateLimit,
+    signUpForEvent: signUpUserForEvent,
+    readMembershipContext: readHostMembershipContext,
+    nowMillis: Date.now,
+  };
 
 /**
  * Callable implementation for signing the caller up for a free event.

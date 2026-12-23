@@ -4,12 +4,12 @@ import {Timestamp} from "firebase-admin/firestore";
 import type {OrganizerSavedAudienceDocument} from
   "../shared/generated/firestoreAdminTypes";
 import {AudienceTestStore} from "./organizerAudienceTestStore";
-import {genericFormApplicationId} from "./organizerApplicationAccess";
+import {genericFormApplicationId, organizerApplicationAccess} from
+  "./organizerApplicationAccess";
 import {assertSavedAudienceSources, savedAudienceFilterOptions,
   savedAudienceSourceMatches} from "./organizerSavedAudienceSources";
 import {savedAudienceDefinitionMatches, SavedAudienceEvaluationRow} from
   "./organizerSavedAudiences";
-import {organizerApplicationAccess} from "./organizerApplicationAccess";
 
 type Definition = OrganizerSavedAudienceDocument["definition"];
 type Predicate = Definition["predicates"][number];
@@ -278,7 +278,8 @@ test("source reuse keeps forms separate and revalidates each question",
     [1, 0]);
     reads.length = 0;
     await assert.rejects(savedAudienceSourceMatches(countSourceReads(db, reads),
-      "org-1", definition(answer, {...answer, questionId: "private"}), organizerApplicationAccess),
+      "org-1", definition(answer, {...answer, questionId: "private"}),
+      organizerApplicationAccess),
     {code: "failed-precondition"});
     assert.equal(reads.length, 0);
   });

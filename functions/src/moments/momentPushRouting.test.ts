@@ -47,13 +47,14 @@ function setup(event: Record<string, unknown> = {
       {token: "token-one", appRole: "consumer"},
   });
   const messages: Message[] = [];
-  const deps = buildMomentRunnerDeps(programMomentSends, {firestore: () => db as never,
-    nowMillis: () => NOW, quietEndMillis: () => null,
-    quietHoursFor: () => null, dailyCapFor: () => 0,
-    localDayKey: () => "day", localMinuteOfDay: () => 720,
-    sendNotification: async (params) => {
-      messages.push(buildFcmMessage(params));
-    }});
+  const deps = buildMomentRunnerDeps(programMomentSends,
+    {firestore: () => db as never,
+      nowMillis: () => NOW, quietEndMillis: () => null,
+      quietHoursFor: () => null, dailyCapFor: () => 0,
+      localDayKey: () => "day", localMinuteOfDay: () => 720,
+      sendNotification: async (params) => {
+        messages.push(buildFcmMessage(params));
+      }});
   const provisionAndSweep = async () => {
     const provision = await ensureEventDefaultMoments({
       firestore: () => db as never, nowMillis: () => NOW,

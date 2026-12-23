@@ -51,11 +51,11 @@ export interface StripeWebhookDeps {
 export const stripeWebhookBookingDeps:
 Omit<StripeWebhookDeps,
   "ledgerEvent" | "preparePairPlan" | "releasePairHold"> = {
-  firestore: () => admin.firestore(),
-  stripe: createStripeClient,
-  serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
-  signUpForEvent: signUpUserForEvent,
-};
+    firestore: () => admin.firestore(),
+    stripe: createStripeClient,
+    serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
+    signUpForEvent: signUpUserForEvent,
+  };
 
 export async function stripeWebhookHandler(
   payload: Buffer,

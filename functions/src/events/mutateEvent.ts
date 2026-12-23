@@ -240,16 +240,16 @@ type OrganizerFollowNotificationDocument = {
 export const eventMutationPlatformDeps: Required<Omit<EventMutationDeps,
   keyof EventMutationSteps | "refreshOrganizerNextEvent" |
   "prepareCancellationRefunds">> = {
-  firestore: () => admin.firestore(),
-  timestampFromMillis: (millis) =>
-    admin.firestore.Timestamp.fromMillis(millis),
-  nowTimestamp: () => admin.firestore.Timestamp.now(),
-  serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
-  sendNotification: sendFcmNotification,
-  checkRateLimit: defaultCheckRateLimit,
-  runtimePublicId: () => randomBytes(24).toString("base64url"),
-  deleteStoragePaths: deleteMediaStoragePaths,
-};
+    firestore: () => admin.firestore(),
+    timestampFromMillis: (millis) =>
+      admin.firestore.Timestamp.fromMillis(millis),
+    nowTimestamp: () => admin.firestore.Timestamp.now(),
+    serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
+    sendNotification: sendFcmNotification,
+    checkRateLimit: defaultCheckRateLimit,
+    runtimePublicId: () => randomBytes(24).toString("base64url"),
+    deleteStoragePaths: deleteMediaStoragePaths,
+  };
 
 /**
  * Creates an event for a club hosted by the signed-in user.

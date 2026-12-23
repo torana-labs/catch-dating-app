@@ -46,7 +46,7 @@ test("a signed Instagram message claims the listing end to end",
       [otherSender]: "someoneelse",
     });
     const deps: InstagramClaimMessageDeps = {
-    prepareSalesStep: prepareClaimSalesTransition,
+      prepareSalesStep: prepareClaimSalesTransition,
       firestore: () => db,
       serverTimestamp: () => FieldValue.serverTimestamp(),
       now: () => Date.now(),
@@ -123,7 +123,7 @@ test("a code on the listing's Luma calendar claims it end to end",
     const db = getEmulatorFirestore(app);
     const lumaPages = new FakeLumaClaimPageReader();
     const deps: InstagramClaimMessageDeps = {
-    prepareSalesStep: prepareClaimSalesTransition,
+      prepareSalesStep: prepareClaimSalesTransition,
       firestore: () => db,
       serverTimestamp: () => FieldValue.serverTimestamp(),
       now: () => Date.now(),

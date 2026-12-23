@@ -21,7 +21,8 @@ import {
   type ContactPermissionReceipt,
   type ContactSender,
 } from "../shared/contactPermissions";
-import {guestPermissionSummary} from "../domain/profiles/guestMessagingPermissionStore";
+import {guestPermissionSummary} from
+  "../domain/profiles/guestMessagingPermissionStore";
 import {grantFromReceipt, nextContactPermission,
   readContactPermissionState, writeContactPermissionState} from
   "../domain/profiles/contactPermissions";

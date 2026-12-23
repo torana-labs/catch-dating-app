@@ -19,7 +19,8 @@ export interface SafetyBookingDeps {
  * @param {string} eventId Event.
  * @return {CallableRequest<unknown>} Request.
  */
-export function guestRequest(uid: string, eventId: string): CallableRequest<unknown> {
+export function guestRequest(uid: string, eventId: string):
+CallableRequest<unknown> {
   return {
     auth: {uid, token: {} as never, rawToken: ""},
     data: {eventId},

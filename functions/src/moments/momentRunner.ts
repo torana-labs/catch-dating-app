@@ -715,7 +715,8 @@ async function dispatchRun(
     const prior = await sendRef.get();
     const retryUnsent = prior.data()?.deliveryState === "notDispatched" &&
       isTravelOccurrence(run.runId) && moment.scope.kind === "program" &&
-      await deps.programActivityJournals.canRetry(db, run, recipient.recipientKey,
+      await deps.programActivityJournals.canRetry(db, run,
+        recipient.recipientKey,
         prior.data()?.deliveryMessageId, moment.scope.programId,
         facts.scope.organizerId ?? null, now);
     if (prior.exists && !retryUnsent) {

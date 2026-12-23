@@ -86,12 +86,13 @@ for (const change of ["copyAndCap", "expired", "deletedMoment", "deletedScope",
 test("unknown outcome plus journal failure is repaired by the existing sweep",
   async () => {
     const h = runnerHarness();
-    const deps = buildMomentRunnerDeps(programMomentSends, {firestore: h.deps.firestore,
-      nowMillis: h.deps.nowMillis, pushCopyFor: h.deps.pushCopyFor,
-      sendProgramFcm: async (message) => {
-        h.messages.push(message);
-        throw new Error("SDK outcome unknown");
-      }});
+    const deps = buildMomentRunnerDeps(programMomentSends,
+      {firestore: h.deps.firestore,
+        nowMillis: h.deps.nowMillis, pushCopyFor: h.deps.pushCopyFor,
+        sendProgramFcm: async (message) => {
+          h.messages.push(message);
+          throw new Error("SDK outcome unknown");
+        }});
     const create = h.db.createDoc.bind(h.db);
     let fail = true;
     h.db.createDoc = (path, data) => {
@@ -213,14 +214,15 @@ test("competing terminalization cannot strand an in-flight receipt journal",
       await terminalBarrier;
       return ACTIVITY_NOW + ACTIVITY_WINDOW + 1;
     }};
-    const sender = buildMomentRunnerDeps(programMomentSends, {firestore: h.deps.firestore,
-      nowMillis: h.deps.nowMillis, pushCopyFor: h.deps.pushCopyFor,
-      sendProgramFcm: async (message) => {
-        h.messages.push(message);
-        signalProvider();
-        await providerBarrier;
-        return "projects/test/messages/accepted";
-      }});
+    const sender = buildMomentRunnerDeps(programMomentSends,
+      {firestore: h.deps.firestore,
+        nowMillis: h.deps.nowMillis, pushCopyFor: h.deps.pushCopyFor,
+        sendProgramFcm: async (message) => {
+          h.messages.push(message);
+          signalProvider();
+          await providerBarrier;
+          return "projects/test/messages/accepted";
+        }});
     const create = h.db.createDoc.bind(h.db);
     let failJournal = true;
     h.db.createDoc = (path, data) => {
@@ -313,12 +315,13 @@ test("in-flight unknown journal cannot close before late SDK acceptance",
     const barrier = new Promise<void>((resolve) => {
       resume = resolve;
     });
-    const sender = buildMomentRunnerDeps(programMomentSends, {firestore: h.deps.firestore,
-      nowMillis: h.deps.nowMillis, pushCopyFor: h.deps.pushCopyFor,
-      sendProgramFcm: async (message) => {
-        h.messages.push(message); enter(); await barrier;
-        return "projects/test/messages/late-accepted";
-      }});
+    const sender = buildMomentRunnerDeps(programMomentSends,
+      {firestore: h.deps.firestore,
+        nowMillis: h.deps.nowMillis, pushCopyFor: h.deps.pushCopyFor,
+        sendProgramFcm: async (message) => {
+          h.messages.push(message); enter(); await barrier;
+          return "projects/test/messages/late-accepted";
+        }});
     const a = dispatchMomentRun(sender, activityRequest.run.runId)
       .then(() => null, (error: Error) => error);
     await entered;

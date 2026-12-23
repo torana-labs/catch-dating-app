@@ -541,7 +541,8 @@ export async function applyOrganizerCommunicationStatuses(params: {
   organizerId: string;
   uid: string;
   eventVersion?: SourceVersion;
-}, deps: AudienceProjectionDeps = audienceProjectionDefaultDeps): Promise<string[]> {
+}, deps: AudienceProjectionDeps = audienceProjectionDefaultDeps):
+Promise<string[]> {
   const {organizerId, uid, eventVersion} = params;
   const db = deps.firestore();
   const sender = {kind: "organizer" as const, organizerId};
@@ -658,7 +659,8 @@ export async function applyOrganizerAudienceSummaryDelta(
 export async function rebuildOrganizerAudienceSummary(
   organizerId: string,
   sourceCoverage: OrganizerAudienceSummaryDocument["sourceCoverage"],
-  deps: Pick<AudienceProjectionDeps, "firestore" | "timestamp"> = audienceProjectionDefaultDeps
+  deps: Pick<AudienceProjectionDeps, "firestore" | "timestamp"> =
+  audienceProjectionDefaultDeps
 ): Promise<OrganizerAudienceSummaryDocument> {
   const db = deps.firestore();
   const traits = db.collection("organizerContactTraits")
@@ -850,7 +852,8 @@ export function contactMembershipProjection(raw: unknown, organizerId: string,
 /** Rebuilds every contact linked to a member after their membership moves. */
 export async function projectHostMembershipToContacts(params: {
   organizerId: string; uid: string; projectionEventId: string;
-}, deps: AudienceProjectionDeps = audienceProjectionDefaultDeps): Promise<number> {
+}, deps: AudienceProjectionDeps = audienceProjectionDefaultDeps):
+Promise<number> {
   const db = deps.firestore();
   const contacts = await db.collection("organizerContacts")
     .where("organizerId", "==", params.organizerId)

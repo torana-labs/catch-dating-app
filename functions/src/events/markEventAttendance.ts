@@ -73,12 +73,12 @@ const DECOMPOSED_FEEDBACK_MODULE_ID = "decomposed_feedback";
 
 export const markEventAttendancePlatformDeps: Omit<MarkEventAttendanceDeps,
   "recordAttendanceSignal" | "deferCompanionReadyCue"> = {
-  firestore: () => admin.firestore(),
-  now: () => new Date(),
-  increment: (value) => admin.firestore.FieldValue.increment(value),
-  checkRateLimit,
-  sendNotification: sendFcmNotification,
-};
+    firestore: () => admin.firestore(),
+    now: () => new Date(),
+    increment: (value) => admin.firestore.FieldValue.increment(value),
+    checkRateLimit,
+    sendNotification: sendFcmNotification,
+  };
 
 /**
  * Callable function that toggles a single user's attendance for an event.
