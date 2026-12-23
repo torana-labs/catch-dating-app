@@ -14,7 +14,7 @@ vi.mock("../api/salesApprovalsRepository", () => ({
   listSalesApprovals: async () => ({approvals: [], waiting: 0, moreWaiting: false}), reviewSalesApproval: vi.fn()}));
 
 const card = (id: string, name: string, overrides: Partial<SalesProposal> = {}): SalesProposal => ({proposalId: `proposal-${id}`,
-  organizerId: `org-${id}`, organizerName: name, city: "Mumbai", recipient: `${id}.club`, addsHandle: true,
+  organizerId: `org-${id}`, organizerName: name, city: "Mumbai", recipient: `${id}.example`, addsHandle: true,
   person: {name: "Asha Menon", role: "Founder", isNew: true}, observation: `${name} meets weekly.`,
   text: `${name} meets weekly.\n\nOur page takes bookings.`, contentHash: id.repeat(64), problems: [], started: false,
   evidence: [{claimKey: "recurrence", signalId: null, sourceRef: `https://example.com/${id}`, observedAt: "2026-12-18T09:00:00.000Z",
@@ -51,15 +51,15 @@ const button = (name: string) => screen.getByRole<HTMLButtonElement>("button", {
 it("approves the host, its evidence and its exact words in one decision, then opens the next host", async () => {
   draw();
   expect(await screen.findByText("Our page takes bookings.")).toBeTruthy();
-  expect(screen.getByText("@a.club on Instagram, saved on the host when you approve")).toBeTruthy();
+  expect(screen.getByText("@a.example on Instagram, saved on the host when you approve")).toBeTruthy();
   expect(screen.getByText("Asha Menon, Founder")).toBeTruthy();
   expect(screen.getByText("Every Tuesday")).toBeTruthy();
   expect(screen.getByText("Then Harbor Walks · 1 left")).toBeTruthy();
   fireEvent.click(button("Approve"));
-  await screen.findByText("@b.club on Instagram, saved on the host when you approve");
+  await screen.findByText("@b.example on Instagram, saved on the host when you approve");
   expect(repository.reviewSalesProposal).toHaveBeenCalledTimes(1);
   expect(repository.reviewSalesProposal.mock.calls[0]?.[0]).toMatchObject({proposalId: "proposal-a", decision: "approve",
-    recipient: "a.club", expectedContentHash: "a".repeat(64)});
+    recipient: "a.example", expectedContentHash: "a".repeat(64)});
   await waitFor(() => expect(button("Approve").disabled).toBe(false));
   fireEvent.click(button("Approve"));
   expect(await screen.findByText("Nothing to approve")).toBeTruthy();

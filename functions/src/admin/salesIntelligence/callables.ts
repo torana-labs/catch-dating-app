@@ -1,17 +1,12 @@
 /* eslint-disable max-len */
 import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
-import {appCheckCallableOptionsWithLimits, appCheckCallableOptionsWithSecrets} from "../../shared/callableOptions";
-import {listingSuppressionHmacKey} from "../../listingSuppressions/registry";
+import {appCheckCallableOptionsWithLimits} from "../../shared/callableOptions";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {currentSalesEmployee} from "../sales/callables";
-import {adminUpdateOrganizerDetailsHandler} from "../organizerDetails";
-import {checkOrganizerSuppression} from "../sales/outreach";
-import {executeSalesAction} from "../sales/service";
 import type {SalesPrincipal} from "../sales/types";
 import {assertSalesStaffScope, isAssignedSalesStaff} from "../sales/staffAccess";
 import {getDraftJob} from "./job";
-import {listOutreachProposals, reviewOutreachProposal, type ProposalReviewDeps} from "./outreachProposals";
 import {generateSalesOutreachDraft} from "./runtime";
 import {buildOutreachInput, copyOutreachDraft, getIntelligenceCatalog,
   getIntelligenceScore, getOutreachDraft, listOutreachDrafts,
@@ -23,7 +18,7 @@ import {buildOutreachInput, copyOutreachDraft, getIntelligenceCatalog,
 const limits = {concurrency: 10, maxInstances: 5,
   memory: "256MiB" as const, timeoutSeconds: 30};
 
-async function context(request: CallableRequest<unknown>, action: string,
+export async function intelligenceContext(request: CallableRequest<unknown>, action: string,
   mutation: boolean): Promise<{principal: SalesPrincipal; deps: IntelligenceDeps}> {
   const principal = await currentSalesEmployee(request);
   const db = admin.firestore();
@@ -45,14 +40,14 @@ async function context(request: CallableRequest<unknown>, action: string,
 function write(action: string, service: (deps: IntelligenceDeps,
   principal: SalesPrincipal, payload: unknown) => Promise<unknown>) {
   return onCall(appCheckCallableOptionsWithLimits(limits), async (request) => {
-    const {principal, deps} = await context(request, action, true);
+    const {principal, deps} = await intelligenceContext(request, action, true);
     return service(deps, principal, request.data);
   });
 }
 function read(action: string, service: (deps: IntelligenceDeps,
   principal: SalesPrincipal, payload: unknown) => Promise<unknown>) {
   return onCall(appCheckCallableOptionsWithLimits(limits), async (request) => {
-    const {principal, deps} = await context(request, action, false);
+    const {principal, deps} = await intelligenceContext(request, action, false);
     return service(deps, principal, request.data);
   });
 }
@@ -73,26 +68,3 @@ export const adminBuildSalesOutreachInput = read("draft.input", buildOutreachInp
 export const adminGetSalesOutreachDraftJob = read("draft.job", getDraftJob);
 export const adminGetSalesOutreachDraft = read("draft.get", getOutreachDraft);
 export const adminListSalesOutreachDrafts = read("draft.list", listOutreachDrafts);
-
-// Both check the do-not-contact list, so they alone here bind its key.
-const proposalOptions = appCheckCallableOptionsWithSecrets([listingSuppressionHmacKey],
-  {concurrency: 10, maxInstances: 5, timeoutSeconds: 60});
-async function proposalContext(request: CallableRequest<unknown>, action: string, mutation: boolean):
-  Promise<{principal: SalesPrincipal; deps: ProposalReviewDeps}> {
-  const {principal, deps} = await context(request, action, mutation);
-  return {principal, deps: {...deps, suppression: checkOrganizerSuppression,
-    act: (salesAction, payload) => executeSalesAction(principal, salesAction, payload, {
-      firestore: () => deps.db, now: deps.now,
-      authorizeInTransaction: () => deps.authorize(principal, true)}),
-    saveHandle: async (organizerId, instagramHandle, reviewNote) => {
-      await adminUpdateOrganizerDetailsHandler({...request, data: {organizerId, fields: {instagramHandle}, reviewNote}});
-    }}};
-}
-export const adminListSalesOutreachProposals = onCall(proposalOptions, async (request) => {
-  const {principal, deps} = await proposalContext(request, "proposal.list", false);
-  return listOutreachProposals(deps, principal, request.data);
-});
-export const adminReviewSalesOutreachProposal = onCall(proposalOptions, async (request) => {
-  const {principal, deps} = await proposalContext(request, "proposal.review", true);
-  return reviewOutreachProposal(deps, principal, request.data);
-});

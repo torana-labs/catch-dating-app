@@ -170,13 +170,15 @@ export {
   adminGetSalesIntelligenceScore,
   adminGetSalesIntelligenceCatalog,
   adminListSalesOutreachDrafts,
-  adminListSalesOutreachProposals,
-  adminReviewSalesOutreachProposal,
   adminBuildSalesOutreachInput,
   adminGenerateSalesOutreachDraft,
   adminGetSalesOutreachDraftJob,
   adminGetSalesOutreachDraft,
 } from "./salesIntelligence/callables";
+export {
+  adminListSalesOutreachProposals,
+  adminReviewSalesOutreachProposal,
+} from "./salesOutreachProposals";
 export {adminListSalesFitQueue, adminRefreshSalesFitQueue,
   adminRefreshSalesFitQueueBatch} from "./salesFitQueue/callables";
 export {adminPreviewSalesImportHistory, adminApplySalesImportHistory,

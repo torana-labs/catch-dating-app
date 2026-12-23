@@ -205,8 +205,8 @@ test("the Owner can reword the opening line or send it back, and a new call repl
 
 test("a message that can't go out yet says everything it needs and saves nothing", {skip: !enabled}, async () => {
   await host("needs-one");
-  await host("needs-taken", {instagramHandle: "taken.handle"});
-  const weak = proposal("needs-one", "needs-propose1", {instagram: "@taken.handle"});
+  await host("needs-taken", {instagramHandle: "taken.example"});
+  const weak = proposal("needs-one", "needs-propose1", {instagram: "@taken.example"});
   weak.evidence[0].confidence = "medium";
   const answer = await bot.tool("outreach_propose", weak);
   assert.equal(answer.status, "not_ready");
@@ -239,9 +239,9 @@ test("several hosts are read at once, each with what its import said", {skip: !e
   await host("batch-one");
   await db.doc("salesImportRows/batch-row").set({classification: "sales_private", organizerId: "batch-one",
     importedAt: "2026-12-20T00:00:00.000Z", originalSummary: "Runs quiz nights.", originalScore: {fit: 8},
-    originalCells: [{column: "Instagram", value: "@batch.one"}, {column: "Phone", value: "+919876543210"}]});
+    originalCells: [{column: "Instagram", value: "@batch.example"}, {column: "Phone", value: "+919876543210"}]});
   const {hosts} = await bot.tool("hosts_get", {organizerIds: ["batch-one", "no-such-host"]}) as {hosts: Data[]};
-  assert.deepEqual(hosts[0].imported, {summary: "Runs quiz nights.", score: {fit: 8}, instagramHandle: "batch.one", website: null,
+  assert.deepEqual(hosts[0].imported, {summary: "Runs quiz nights.", score: {fit: 8}, instagramHandle: "batch.example", website: null,
     importedAt: "2026-12-20T00:00:00.000Z"});
   assert.equal(JSON.stringify(hosts).includes("9876543210"), false);
   assert.ok(hosts[1].error);
