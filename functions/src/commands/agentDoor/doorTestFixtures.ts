@@ -118,12 +118,13 @@ export async function mcp(f: ReturnType<typeof fixture>, token: string,
   return request.reply.body as {result?: Data; error?: {code: number}};
 }
 
-export async function pending(f: ReturnType<typeof fixture>) {
+export async function pending(f: ReturnType<typeof fixture>,
+  redirectUri = REDIRECT, name = "Example Agent") {
   const registered = await authServer(f, "POST", "/oauth/register", {body: {
-    client_name: "Example Agent", redirect_uris: [REDIRECT]}});
+    client_name: name, redirect_uris: [redirectUri]}});
   const clientId = (registered.body as {client_id: string}).client_id;
   const authorized = await authServer(f, "GET", "/oauth/authorize", {query: {
-    response_type: "code", client_id: clientId, redirect_uri: REDIRECT,
+    response_type: "code", client_id: clientId, redirect_uri: redirectUri,
     code_challenge: CHALLENGE, code_challenge_method: "S256", state: "s"}});
   const location = new URL(authorized.location as string);
   assert.equal(location.origin + location.pathname, `${ISSUER}/agents/connect`);
@@ -131,14 +132,15 @@ export async function pending(f: ReturnType<typeof fixture>) {
 }
 
 export async function connect(f: ReturnType<typeof fixture>,
-  scopes = ["drafts:write"], member = "member-uid", organizerId = "org-one") {
-  const {clientId, requestId} = await pending(f);
+  scopes = ["drafts:write"], member = "member-uid", organizerId = "org-one",
+  redirectUri = REDIRECT, name?: string) {
+  const {clientId, requestId} = await pending(f, redirectUri, name);
   const {redirectUrl} = await decideAgentConnection(f.deps, member,
     {requestId, decision: "approve", organizerId, scopes});
   const code = new URL(redirectUrl).searchParams.get("code") as string;
   const token = await authServer(f, "POST", "/oauth/token", {body: {
     grant_type: "authorization_code", code, code_verifier: VERIFIER,
-    redirect_uri: REDIRECT, client_id: clientId}});
+    redirect_uri: redirectUri, client_id: clientId}});
   return {clientId, ...token.body as {access_token: string;
     refresh_token: string; scope: string}};
 }

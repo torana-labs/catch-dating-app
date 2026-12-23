@@ -21,7 +21,8 @@
         "id",
         "title",
         "description",
-        "sensitive"
+        "sensitive",
+        "ownerOnly"
       ],
       "properties": {
         "id": {
@@ -41,6 +42,10 @@
         "sensitive": {
           "type": "boolean",
           "description": "Covers contact details or money. The consent screen leaves it unticked."
+        },
+        "ownerOnly": {
+          "type": "boolean",
+          "description": "Only the organizer's owner can use it, so only they may grant it."
         }
       }
     }

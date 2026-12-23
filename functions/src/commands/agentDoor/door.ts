@@ -4,9 +4,14 @@ import {
   type OAuthDoor,
 } from "../../platform/agentAccess/oauth";
 import {organizerPageOff} from "../../organizers/pageStatus";
-import {AGENT_SCOPES} from "../../shared/generated/agentCommandTools";
+import {AGENT_SCOPES, type AgentScope} from
+  "../../shared/generated/agentCommandTools";
 import {BRAND} from "../../shared/generated/brand";
+import type {OrganizerDocument} from
+  "../../shared/generated/firestoreAdminTypes";
+import {isOrganizerOwner} from "../../shared/organizerHosts";
 import {requireOrganizerManager} from "../../shared/organizerManagerAuthority";
+import {agentAppBlocked} from "./appBlocks";
 
 // The organizer agent door's OAuth settings and consent (README.md). The
 // OAuth 2.1 server is shared with every agent door (platform/agentAccess).
@@ -24,6 +29,7 @@ export const AGENT_OAUTH_DOOR: OAuthDoor = {
   consentPath: "/agents/connect",
   tokenPrefix: "oa",
   requestFields: {memberUid: null, organizerId: null, connectedAt: null},
+  blocked: agentAppBlocked,
 };
 
 /** The hosts an issuer may be named for: the website's origins. */
@@ -61,8 +67,7 @@ export interface AgentConnectionView {
   redirectHost: string;
   expiresAt: string;
   /** Every scope the agent asked for, as the consent screen shows it. */
-  scopes: Array<{id: string; title: string; description: string;
-    sensitive: boolean}>;
+  scopes: AgentScope[];
 }
 
 /** What a team member sees before approving: the agent and its scopes. */
@@ -74,6 +79,21 @@ export async function readAgentConnection(deps: OAuthDeps,
     redirectHost: pending.redirectHost, expiresAt: pending.expiresAt,
     scopes: AGENT_SCOPES.filter((scope) => pending.scopes.includes(scope.id))
       .map((scope) => ({...scope}))};
+}
+
+/**
+ * The ticked scopes as a grant stores them. An owner-only one is refused for
+ * anybody else: its reads would refuse them on every call.
+ */
+export function grantableScope(ticked: ReadonlySet<string>,
+  organizer: OrganizerDocument, memberUid: string): string {
+  if (!isOrganizerOwner(organizer, memberUid) && AGENT_SCOPES.some((scope) =>
+    scope.ownerOnly && ticked.has(scope.id))) {
+    throw new OAuthError(400, "invalid_scope",
+      "Only the organizer's owner can let an agent see sales or bills.");
+  }
+  return AGENT_OAUTH_DOOR.scopes.filter((scope) => ticked.has(scope))
+    .join(" ");
 }
 
 /**
@@ -115,8 +135,8 @@ export async function decideAgentConnection(deps: OAuthDeps,
           "This organizer is suspended, so agents can't use it.");
       }
       const subject: AgentSubject = {memberUid, organizerId,
-        scope: AGENT_OAUTH_DOOR.scopes.filter((scope) => ticked.has(scope))
-          .join(" ")};
+        scope: grantableScope(ticked, organizer.data() as OrganizerDocument,
+          memberUid)};
       return {...subject, connectedAt: Timestamp.fromDate(deps.now())};
     },
   });
