@@ -1,9 +1,17 @@
 import {CallableRequest, onCall} from "firebase-functions/v2/https";
+import {queueAccessApplicationErasure} from
+  "../../admin/accessApplicationErasure";
+import {queueTryItWorkspaceErasure} from
+  "../../commands/tryItWorkspaceErasure";
 import {releaseCrossPathsPairHold} from "../../crossPaths/pairHolds";
 import {endAccountHostMemberships} from
   "../../hostMemberships/accountDeletion";
 import {queueDeletedAccountBookingPayments} from
   "../../payments/bookingPayments";
+import {
+  queueHostProfileErasure,
+  removeOrganizerHostIdentity,
+} from "../../domain/organizers/hostIdentityErasure";
 import {appCheckCallableOptions} from "../../shared/callableOptions";
 import {
   accountDeletionPlatformDeps,
@@ -17,6 +25,10 @@ export const accountDeletionContextSteps: AccountDeletionContextSteps = {
   releasePairHold: releaseCrossPathsPairHold,
   endHostMemberships: (uid) => endAccountHostMemberships(uid),
   queueBookingPayments: queueDeletedAccountBookingPayments,
+  queueHostProfileErasure,
+  removeOrganizerHostIdentity,
+  queueAccessApplicationErasure,
+  queueTryItWorkspaceErasure,
 };
 
 export const requestAccountDeletion = onCall(appCheckCallableOptions,

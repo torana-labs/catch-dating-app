@@ -1,5 +1,5 @@
 import * as admin from "firebase-admin";
-import type {DeletionWriter} from "./accountDeletion";
+import type {DeletionWriter} from "../platform/deletionWriter";
 
 type Db = FirebaseFirestore.Firestore;
 type StorageBucket = ReturnType<ReturnType<typeof admin.storage>["bucket"]>;
