@@ -12,8 +12,7 @@ import {listOutreachProposals, reviewOutreachProposal,
 // The two Admin calls for new hosts' first messages. They live here, not with
 // the Sales calls, because approving also saves the handle through Admin's
 // organizer editor. Both check the do-not-contact list, so both bind its key.
-const options = appCheckCallableOptionsWithSecrets([listingSuppressionHmacKey],
-  {concurrency: 10, maxInstances: 5, timeoutSeconds: 60});
+const limits = {concurrency: 10, maxInstances: 5, timeoutSeconds: 60};
 
 async function proposalContext(request: CallableRequest<unknown>,
   action: string, mutation: boolean):
@@ -31,15 +30,17 @@ async function proposalContext(request: CallableRequest<unknown>,
     }}};
 }
 
-export const adminListSalesOutreachProposals =
-  onCall(options, async (request) => {
+export const adminListSalesOutreachProposals = onCall(
+  appCheckCallableOptionsWithSecrets([listingSuppressionHmacKey], limits),
+  async (request) => {
     const {principal, deps} =
       await proposalContext(request, "proposal.list", false);
     return listOutreachProposals(deps, principal, request.data);
   });
 
-export const adminReviewSalesOutreachProposal =
-  onCall(options, async (request) => {
+export const adminReviewSalesOutreachProposal = onCall(
+  appCheckCallableOptionsWithSecrets([listingSuppressionHmacKey], limits),
+  async (request) => {
     const {principal, deps} =
       await proposalContext(request, "proposal.review", true);
     return reviewOutreachProposal(deps, principal, request.data);
