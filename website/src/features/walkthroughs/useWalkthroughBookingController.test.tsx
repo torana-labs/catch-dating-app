@@ -236,3 +236,88 @@ describe("a booked walkthrough is a host lead", () => {
     expect(googleEvents("generate_lead")).toHaveLength(1);
   });
 });
+
+describe("the booking's steps are lead form events, under the analytics choice only", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    delete tagGlobals().catchTagLayer;
+    delete tagGlobals().fbq;
+    delete tagGlobals()._fbq;
+    delete (window as unknown as {dataLayer?: unknown}).dataLayer;
+    document.querySelectorAll("script").forEach((script) => script.remove());
+    window.history.replaceState(null, "", "/host/walkthrough/");
+    tags.current = tags.make();
+  });
+
+  // Exactly what Google Analytics gets: the kind, the booking's own form id and the GA destination, nothing else.
+  const stepParameters = {lead_kind: "walkthrough", form_id: "walkthrough_booking", send_to: expect.stringMatching(/^G-/u)};
+  const steps = () => google().filter(([command, event]) => command === "event" && String(event).startsWith("lead_form_"))
+    .map(([, event, parameters]) => [event, parameters]);
+  const localSteps = () => ((window as unknown as {dataLayer?: {event?: unknown}[]}).dataLayer ?? [])
+    .filter((entry) => String(entry.event).startsWith("lead_form_"));
+
+  it("records the press that opens the sign-in sheet once, and the accepted booking, with nothing the visitor typed", async () => {
+    setMarketingConsent("analytics");
+    const scripted = scriptedWalkthroughClient({caller: null});
+    const {result} = renderController({client: scripted.client, timeZone: null});
+    await readyToBook(result);
+    await act(() => result.current.submitDetails());
+    expect(result.current.signIn).toBe(true);
+    act(() => result.current.closeSignIn());
+    await act(() => result.current.submitDetails());
+    expect(steps()).toEqual([["lead_form_submitted", stepParameters]]);
+    scripted.signIn();
+    await act(() => result.current.signedIn());
+    expect(result.current.stage.name).toBe("done");
+    expect(steps().map(([event]) => event)).toEqual(["lead_form_submitted", "lead_form_succeeded"]);
+    expect(steps()[1][1]).toEqual(stepParameters);
+    const sent = JSON.stringify([google(), localSteps()]);
+    for (const typed of ["Asha", "Rivera", "Harbour Lane", "Pottery", "2026-11-23T05:00", walkthroughFixturePhone.slice(3)]) {
+      expect(sent).not.toContain(typed);
+    }
+  });
+
+  it("is never an Ads or Meta conversion: under marketing the booking stays one Lead and one Ads conversion", async () => {
+    setMarketingConsent("accepted");
+    const rendered = renderController({client: scriptedWalkthroughClient().client, timeZone: null});
+    await readyToBook(rendered.result);
+    await act(() => rendered.result.current.submitDetails());
+    expect(steps().map(([event]) => event)).toEqual(["lead_form_submitted", "lead_form_succeeded"]);
+    expect(googleEvents("conversion")).toHaveLength(1);
+    expect(googleEvents("conversion")[0][2]).toMatchObject({transaction_id: walkthroughFixtureBookingId});
+    expect(metaLeads()).toHaveLength(1);
+    expect(JSON.stringify(meta())).not.toContain("lead_form");
+    // Both steps go to Google Analytics only, never to an Ads destination.
+    for (const [, parameters] of steps()) expect(parameters).toEqual(stepParameters);
+  });
+
+  it.each([["no choice", null], ["essential only", "essential"]] as const)("with %s: no step is recorded anywhere", async (_, choice) => {
+    if (choice) setMarketingConsent(choice);
+    const rendered = renderController({client: scriptedWalkthroughClient().client, timeZone: null});
+    await readyToBook(rendered.result);
+    await act(() => rendered.result.current.submitDetails());
+    expect(rendered.result.current.stage.name).toBe("done");
+    expect(steps()).toEqual([]);
+    expect(localSteps()).toEqual([]);
+  });
+
+  it("records nothing for details that don't pass, and no success for a booking that was refused", async () => {
+    setMarketingConsent("analytics");
+    const scripted = scriptedWalkthroughClient({book: [walkthroughRefusal("failed-precondition", "booking_closed")]});
+    const {result} = renderController({client: scripted.client, timeZone: null});
+    await waitFor(() => expect(result.current.stage.name).toBe("pick"));
+    act(() => result.current.pickSlot("2026-11-23T05:00:00.000Z"));
+    act(() => result.current.continueToDetails());
+    await act(() => result.current.submitDetails());
+    expect(steps()).toEqual([]);
+    act(() => {
+      result.current.setAnswer("name")("Asha Rivera");
+      result.current.setAnswer("orgName")("Harbour Lane Studio");
+      result.current.setAnswer("whatYouHost")("Pottery evenings");
+    });
+    await act(() => result.current.submitDetails());
+    expect(result.current.stage).toEqual({name: "unavailable", reason: "bookingClosed"});
+    expect(steps().map(([event]) => event)).toEqual(["lead_form_submitted"]);
+  });
+});

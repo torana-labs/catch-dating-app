@@ -359,7 +359,9 @@ export function trackAcceptedMarketingLead(eventId: string | undefined,
  * The website lead forms' event names, one per step of a form's life: shown,
  * first answered, sent, accepted, refused. The forms are the short WhatsApp lead forms that
  * post a typed lead to /api/join-waitlist (city alerts, "Know a host"
- * referrals and the playbook pages' forms). See "Primary web events" in
+ * referrals and the playbook pages' forms); the walkthrough booking also
+ * records its sent and accepted steps under the form id
+ * `walkthrough_booking`. See "Primary web events" in
  * website/README.md; `npm run check:analytics-contract` pins the payloads.
  */
 const websiteLeadFormEvents = {

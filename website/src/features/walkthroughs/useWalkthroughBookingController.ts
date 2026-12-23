@@ -3,7 +3,7 @@ import {playbookCopy} from "@content/playbook/playbookCopy";
 import {interpolateContent as fill} from "@content/interpolate";
 import {walkthroughBookingCopy as copy} from "@content/walkthroughBooking";
 import type {PlaybookLeadForm} from "../../content/playbook/playbookContract";
-import {getMarketingConsent, trackHostLeadAccepted} from "../../analytics";
+import {getMarketingConsent, trackHostLeadAccepted, trackWebsiteLeadFormEvent, type WebsiteLeadFormIdentity} from "../../analytics";
 import {useWalkthroughDeps} from "./walkthroughClientContext";
 import {reportWalkthroughBookingFailure} from "./walkthroughBookingFailure";
 import {
@@ -50,6 +50,22 @@ export type WalkthroughStage =
 const typed = (value: string | undefined) => (value ?? "").trim().replace(/\s+/gu, " ");
 const sourcePagePattern = /^\/[^\s?#]*$/u;
 
+/**
+ * The booking's two steps in the site's lead form events, under the
+ * analytics choice only (`trackWebsiteLeadFormEvent`): its own form id, so
+ * the booking's steps never count as the request form's.
+ */
+export const walkthroughBookingForm: WebsiteLeadFormIdentity = Object.freeze({kind: "walkthrough", formId: "walkthrough_booking"});
+
+/** One booking step, recorded under the analytics choice; a tag failure never reaches the booking. */
+function recordBookingStep(stage: "submitted" | "succeeded") {
+  try {
+    trackWebsiteLeadFormEvent(stage, walkthroughBookingForm);
+  } catch {
+    // The booking goes on whatever the tags do.
+  }
+}
+
 /** The booking's host lead (see the controller); a tag failure never reaches the booking. */
 function reportBookingLead(bookingId: string, phone: string | null, submissionConsent: ReturnType<typeof getMarketingConsent>) {
   try {
@@ -81,6 +97,13 @@ function sourcePage(): string {
  * organisation, answers or time. Moving or cancelling (the manage page) is
  * not a lead.
  *
+ * Under the analytics choice only, the booking also records two steps as
+ * lead form events with the form id `walkthrough_booking`: `submitted` the
+ * first time the visitor sends valid details (the press that opens the
+ * sign-in sheet, or books straight away when the number is already
+ * verified), and `succeeded` when the booking is accepted. Neither is an Ads
+ * or Meta conversion, and neither carries anything the visitor typed.
+ *
  * A failed call that is ours to fix (the slots can't be read, or a booking
  * is refused for App Check, a rate limit, the network or anything
  * unexpected) reaches the error reporter by a fixed name
@@ -101,6 +124,7 @@ export function useWalkthroughBookingController(form: PlaybookLeadForm) {
   const [phone, setPhone] = useState<string | null>(null);
   const [signIn, setSignIn] = useState(false);
   const request = useRef<{slotStartAt: string; requestId: string; manageToken: string} | null>(null);
+  const detailsSent = useRef(false);
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -197,6 +221,7 @@ export function useWalkthroughBookingController(form: PlaybookLeadForm) {
         entry: form.id,
       });
       reportBookingLead(booking.bookingId, number, submissionConsent);
+      recordBookingStep("succeeded");
       if (!mounted.current) return;
       request.current = null;
       setStage({name: "done", booking, manageToken: attempt.manageToken, phone: number});
@@ -234,6 +259,10 @@ export function useWalkthroughBookingController(form: PlaybookLeadForm) {
     const found = problemsOf();
     setFieldErrors(found);
     if (Object.keys(found).length) return;
+    if (!detailsSent.current) {
+      detailsSent.current = true;
+      recordBookingStep("submitted");
+    }
     const number = await readPhone();
     if (!number) {setSignIn(true); return;}
     await book(number);
