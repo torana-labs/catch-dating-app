@@ -7,5 +7,5 @@ import {brand} from "./brand.ts";
 export const appMembershipsCopy = {
   kicker: "Membership renewal",
   title: "Open the app on your phone to renew your membership.",
-  lead: `Your memberships are in the ${brand.name} app. Don’t have it on your phone yet? Get it here.`,
+  lead: `Your memberships are in the ${brand.name} app.`,
 } as const;
