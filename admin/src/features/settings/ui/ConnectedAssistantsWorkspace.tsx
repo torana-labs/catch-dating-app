@@ -70,7 +70,7 @@ export function ConnectedAssistantsWorkspace({controller}: {controller: Connecte
         {delegationId ? <CatchButton label="Renew for 90 days" semanticsLabel={`Renew ${nameOf(assistant)} for 90 days`}
           size="sm" variant="secondary"
           onPressed={isSaving ? null : () => void update({clientId, decision: "renew", delegationId})} /> : null}
-        <CatchButton label="Change access" semanticsLabel={`Change what ${nameOf(assistant)} may do`} size="sm" variant="secondary"
+        <CatchButton label="Change access" semanticsLabel={`Change access for ${nameOf(assistant)}`} size="sm" variant="secondary"
           onPressed={isSaving ? null : () => setChanging(assistant)} />
         <CatchButton label="Revoke" semanticsLabel={`Revoke ${nameOf(assistant)}`} size="sm" variant="secondary"
           onPressed={isSaving ? null : () => setRevoking(assistant)} />

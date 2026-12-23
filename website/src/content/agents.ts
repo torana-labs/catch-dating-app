@@ -119,7 +119,7 @@ export const connectedAgentsCopy = {
   blocked: `${brand.name} blocked this agent's app, so it can't do anything now.`,
   change: {
     action: "Change access",
-    actionFor: "Change what {agent} can do",
+    actionFor: "Change access for {agent}",
     title: "What {agent} can do",
     lead: "Changes apply right away, without connecting it again. If the agent can't use something you add, restart it.",
     save: "Save",

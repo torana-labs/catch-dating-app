@@ -135,7 +135,7 @@ it("a reload that fails keeps the list, and one under way can't bring a disconne
 });
 
 const changeAccess = (name: string) => {
-  fireEvent.click(screen.getByRole("button", {name: `Change what ${name} can do`}));
+  fireEvent.click(screen.getByRole("button", {name: `Change access for ${name}`}));
   return within(screen.getByRole("dialog", {name: `What ${name} can do`}));
 };
 
@@ -143,7 +143,7 @@ it("changes what the member's own agent can do, starting from what it can do now
   api.update.mockRejectedValueOnce(new Error("offline")).mockResolvedValue({scopes: [grantable[0], grantable[2]]});
   await openSignedIn([harbor]);
   // Only the person an agent acts as may change it, the owner included.
-  expect(screen.queryByRole("button", {name: "Change what Sample Helper can do"})).toBeNull();
+  expect(screen.queryByRole("button", {name: "Change access for Sample Helper"})).toBeNull();
   const dialog = changeAccess("Example Agent");
   expect(dialog.getAllByRole("checkbox")).toHaveLength(3);
   fireEvent.click(dialog.getByRole("checkbox", {name: "Draft events"}));
@@ -173,7 +173,7 @@ it("offers no owner-only access to a member who isn't the owner, and can't save 
 it("says when staff blocked an agent's app", async () => {
   await openSignedIn([{...harbor, agents: [agent("synthetic-connection-0001", "Example Agent", {blocked: true})]}]);
   expect(screen.getByText(copy.blocked)).toBeTruthy();
-  expect(screen.queryByRole("button", {name: "Change what Example Agent can do"})).toBeNull();
+  expect(screen.queryByRole("button", {name: "Change access for Example Agent"})).toBeNull();
   expect(screen.queryByText(/See events/u)).toBeNull();
 });
 

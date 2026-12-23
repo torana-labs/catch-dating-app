@@ -63,7 +63,7 @@ const save = () => screen.getByRole<HTMLButtonElement>("button", {name: "Give th
 
 it("widens an assistant to every host without revoking it", async () => {
   draw();
-  fireEvent.click(await screen.findByRole("button", {name: "Change what Example Assistant may do"}));
+  fireEvent.click(await screen.findByRole("button", {name: "Change access for Example Assistant"}));
   expect((screen.getByRole("checkbox", {name: /Send approved messages/u}) as HTMLInputElement).checked).toBe(true);
   expect(screen.getByText("Works on every host in Sales")).toBeTruthy();
   for (const name of [/Draft messages/u, /Prepare demos/u, /Sales records/u]) fireEvent.click(screen.getByRole("checkbox", {name}));
@@ -75,7 +75,7 @@ it("widens an assistant to every host without revoking it", async () => {
 
 it("an assistant limited to named hosts keeps that limit until the Owner lifts it", async () => {
   draw();
-  fireEvent.click(await screen.findByRole("button", {name: "Change what drafter may do"}));
+  fireEvent.click(await screen.findByRole("button", {name: "Change access for drafter"}));
   fireEvent.click(screen.getByRole("checkbox", {name: /Prepare demos/u}));
   fireEvent.click(save());
   await waitFor(() => expect(repository.updateConnectedAssistant.mock.calls[0]?.[0]).toMatchObject({
