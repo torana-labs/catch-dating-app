@@ -7,3 +7,5 @@ export {retryTransactionalMessages} from "./transactional/triggers";
 export {deliverGuestReceipt} from "./guestReceipts/triggers";
 export {processHostMembershipRenewals} from
   "./hostMembershipRenewals/triggers";
+export {sendEventOfferPaymentRequest} from
+  "./paymentRequests/sendPaymentRequest";
