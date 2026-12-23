@@ -27,6 +27,8 @@ started, so nothing runs twice.
 | CI nightly trigger (`ci-nightly.yml`) | `23 2 * * *` | 07:53 | none | Its gate (`tool/ci/ci_nightly.mjs`) treats the dispatch as it treats the cron: it dispatches `ci.yml` with `nightly: true` (titled "CI nightly") once per UTC day, from 02:00. |
 | Test read map (`test-read-map.yml`) | `41 3 * * *` | 09:11 | `scheduled` | `scheduled` puts the dispatch through the once-a-day gate (`tool/ci/daily_once_gate.mjs`) like the cron. |
 | Proof reuse daily (`proof-reuse-daily.yml`) | `17 5 * * *` | 10:47 | `scheduled` | The same once-a-day gate, from 02:00. |
+| App Check watch (`app-check-watch.yml`) | `23 4 * * *` | 09:53 | `scheduled` | The same once-a-day gate. The day's marker (`app-check-watch-day-<date>`) is uploaded only after the check succeeds, so the late fallback still runs if the on-time run failed or never started. |
+| Walkthrough booking check (`booking-check.yml`) | `41 4 * * *` | 10:11 | `scheduled` | The same gate and marker (`booking-check-day-<date>`). |
 | Scheduled run watchdog (`cron-watchdog.yml`) | `47 * * * *` | hourly | `dry_run=false` | The scheduled watchdog is never a dry run; its other inputs keep their defaults. |
 
 `src/index.mjs` holds this list (`DISPATCHES`). `dispatcher.test.mjs` checks
