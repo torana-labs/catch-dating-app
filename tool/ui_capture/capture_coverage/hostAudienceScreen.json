@@ -5,6 +5,7 @@
   "captureIds": [
     "host_people_desktop",
     "host_people_phone",
+    "host_people_filter_sheet",
     "host_people_regular_fragment",
     "host_people_drifting_fragment",
     "host_forms_phone",

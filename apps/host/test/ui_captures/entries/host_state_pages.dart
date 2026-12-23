@@ -1,6 +1,7 @@
 // The loading, error and empty states of Host screens whose full-data
 // captures live elsewhere in this catalog. Each entry draws the route's own
-// screen with one read still waiting, refused, or answered with nothing.
+// screen with one read still waiting, refused, or answered with nothing. The
+// People filter sheet is here too, beside People's other states.
 
 import 'dart:async';
 
@@ -82,6 +83,7 @@ import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../hosts/organizer/organizer_captures.dart';
+import '../../support/hosts/people/people_captures.dart';
 import '../../support/hosts/people/people_fixtures.dart';
 import '../../support/hosts/programs/planner_fixtures.dart';
 import '../../support/hosts/programs/staff_captures.dart';
@@ -625,6 +627,13 @@ final hostStatePageCaptures = <ScreenCaptureEntry>[
       const HostEventsState(status: HostEventsStatus.ready),
     ),
     builder: (context) => _eventsScreen(),
+  ),
+  ScreenCaptureEntry(
+    id: 'host_people_filter_sheet',
+    routeIds: const <String>['hostAudienceScreen'],
+    device: CaptureDevice.claudePhone390,
+    providerOverrides: _peopleScope(),
+    builder: (context) => hostPeopleFilterCapture(),
   ),
   ScreenCaptureEntry(
     id: 'host_people_loading',

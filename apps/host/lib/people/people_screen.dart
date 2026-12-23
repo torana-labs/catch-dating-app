@@ -12,6 +12,7 @@ import 'package:catch_host_app/people/messages_screen.dart';
 import 'package:catch_host_app/people/people_body.dart';
 import 'package:catch_host_app/people/people_controller.dart';
 import 'package:catch_host_app/people/people_desktop_body.dart';
+import 'package:catch_host_app/people/people_filter_sheet.dart';
 import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_host_app/people/person_controller.dart';
 import 'package:catch_host_app/people/person_screen.dart';
@@ -133,9 +134,7 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                 tooltip: l10n.hostsHostAudienceExport,
                 onPressed: _exporting
                     ? null
-                    : () => unawaited(
-                        _export(organizerId, search: expanded ? _search : ''),
-                      ),
+                    : () => unawaited(_export(organizerId)),
               ),
             ],
           ];
@@ -147,7 +146,7 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                 filter: _filter,
                 search: _search,
                 selectedContactId: _selectedContactId,
-                onFilter: (filter) => setState(() => _filter = filter),
+                onFilters: () => unawaited(_openFilters(organizerId)),
                 onSearch: (value) => setState(() {
                   _search = value;
                   _selectedContactId = null;
@@ -245,19 +244,54 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
     );
   }
 
-  /// Exports the people this list shows (the chosen filter and, on wide
-  /// windows, the search) as a CSV through the existing contact export, and
-  /// shares the file. The commands are read before anything is awaited.
-  Future<void> _export(String organizerId, {String search = ''}) async {
+  /// What the list asks for: the chosen filter and the search.
+  HostPeopleRequest _request(String organizerId) => HostPeopleRequest(
+    organizerId: organizerId,
+    filter: _filter,
+    search: _search,
+  );
+
+  /// The sheet reads the same list, so a tapped choice shows at once in it
+  /// and behind it. A saved group closes the sheet and opens its page.
+  Future<void> _openFilters(String organizerId) => showCatchBottomSheet<void>(
+    context: context,
+    builder: (_) => StatefulBuilder(
+      builder: (sheetContext, setSheetState) => Consumer(
+        builder: (_, sheetRef, _) => HostPeopleFilterSheet(
+          state: sheetRef.watch(
+            hostPeopleControllerProvider(_request(organizerId)),
+          ),
+          onFilter: (filter) {
+            if (!mounted) return;
+            setState(() => _filter = filter);
+            setSheetState(() {});
+          },
+          onOpenGroup: (group) {
+            Navigator.of(sheetContext).pop();
+            if (!mounted) return;
+            unawaited(
+              context.pushNamed(
+                Routes.hostSavedAudienceDetailScreen.name,
+                pathParameters: {'audienceId': group.audienceId},
+                queryParameters: {'organizerId': organizerId},
+              ),
+            );
+          },
+          onDone: () => Navigator.of(sheetContext).pop(),
+        ),
+      ),
+    ),
+  );
+
+  /// Exports the people this list shows (the chosen filter and the search)
+  /// as a CSV through the existing contact export, and shares the file. The
+  /// commands are read before anything is awaited.
+  Future<void> _export(String organizerId) async {
     if (_exporting) return;
     final l10n = context.l10n;
     final customers = ref.read(hostCustomersControllerProvider);
     final share = ref.read(externalShareControllerProvider);
-    final query = HostPeopleRequest(
-      organizerId: organizerId,
-      filter: _filter,
-      search: search,
-    ).query;
+    final query = _request(organizerId).query;
     setState(() => _exporting = true);
     try {
       // provider-graph: ownership-widget-async:_HostPeopleScreenState._export:await:hostCustomersControllerProvider.exportCustomers watch CAT156 -- Export runs the existing contact export and shares the file; the screen holds only its local exporting flag. Move the flag into a mutation in the CAT156 migration.
@@ -295,13 +329,11 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
     if (!mounted || created == null) return;
     ref
         .read(hostPeopleReadActionsProvider)
-        .retryHostPeopleReads(
-          HostPeopleRequest(organizerId: organizerId, filter: _filter),
-        );
+        .retryHostPeopleReads(_request(organizerId));
   }
 }
 
-/// The People view's list: on a phone the filters and the people, each
+/// The People view's list: on a phone the search and the people, each
 /// opening on their own page; on an expanded window the list beside the
 /// person it selects. It watches only People's reads, so they start when
 /// the view is first shown.
@@ -313,7 +345,7 @@ class HostPeopleListBody extends ConsumerWidget {
     required this.filter,
     required this.search,
     required this.selectedContactId,
-    required this.onFilter,
+    required this.onFilters,
     required this.onSearch,
     required this.onSelectPerson,
   });
@@ -323,7 +355,9 @@ class HostPeopleListBody extends ConsumerWidget {
   final HostPeopleFilter filter;
   final String search;
   final String? selectedContactId;
-  final ValueChanged<HostPeopleFilter> onFilter;
+
+  /// Opens the filter sheet, from the phone's search field.
+  final VoidCallback onFilters;
   final ValueChanged<String> onSearch;
   final ValueChanged<HostAudienceContact> onSelectPerson;
 
@@ -344,7 +378,7 @@ class HostPeopleListBody extends ConsumerWidget {
     final request = HostPeopleRequest(
       organizerId: organizerId,
       filter: filter,
-      search: expanded ? search : '',
+      search: search,
     );
     final state = ref.watch(hostPeopleControllerProvider(request));
     void loadMore() => unawaited(
@@ -362,12 +396,8 @@ class HostPeopleListBody extends ConsumerWidget {
         state: state,
         duplicates: duplicates,
         onOpenDuplicates: openDuplicates,
-        onFilter: onFilter,
-        onOpenGroup: (group) => context.pushNamed(
-          Routes.hostSavedAudienceDetailScreen.name,
-          pathParameters: {'audienceId': group.audienceId},
-          queryParameters: {'organizerId': organizerId},
-        ),
+        onSearch: onSearch,
+        onFilters: onFilters,
         onOpenPerson: (contact) => context.pushNamed(
           Routes.hostCustomerDetailScreen.name,
           pathParameters: {'contactId': contact.contactId},

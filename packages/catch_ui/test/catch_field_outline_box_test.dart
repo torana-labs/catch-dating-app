@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -62,7 +63,7 @@ void main() {
           child: Align(
             alignment: AlignmentDirectional.topStart,
             child: SizedBox(
-              width: 143,
+              width: 280,
               child: CatchField.input(
                 copy: _copy,
                 title: 'Price per place',
@@ -75,9 +76,20 @@ void main() {
       ),
     );
 
-    // The name keeps its room; the qualifier shortens instead of overflowing.
+    // The qualifier drops under the name instead of cutting either.
     expect(tester.takeException(), isNull);
-    expect(find.text('Price per place'), findsOneWidget);
+    final name = find.text('Price per place');
+    final qualifier = find.text(' Optional');
+    for (final text in [name, qualifier]) {
+      expect(
+        tester.renderObject<RenderParagraph>(text).didExceedMaxLines,
+        isFalse,
+      );
+    }
+    expect(
+      tester.getRect(qualifier).top,
+      greaterThanOrEqualTo(tester.getRect(name).bottom),
+    );
   });
 
   testWidgets('focus draws the border in ink and an error in danger', (
