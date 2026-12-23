@@ -20,8 +20,9 @@ permission that covers it and what an agent may do with it.
 
 `tool/admin/generate_admin_action_catalog.mjs` turns the catalog into tools,
 and `check-admin-action-catalog.mjs` fails when an action has no rule. A new
-Admin action therefore can't be added without deciding this. `callables.ts`
-maps each tool to its callable; `door.test.ts` fails when one is missing.
+Admin action therefore can't be added without deciding this.
+`admin/wiring/agentCallables.ts` maps each tool to its callable;
+`door.test.ts` fails when one is missing.
 
 ## Who an agent acts as
 
@@ -64,8 +65,9 @@ the hosts assigned to them at the time of each call. In a delegation,
 
 `salesAssistant/mcp.ts` serves the Sales tools and joins the ones from here
 (`session.ts`) under one address, one token and one request budget. Sales
-doesn't import the console: `salesAssistant/http.ts` passes these tools in, and
-the boundary map counts that file and `connectionCallables.ts` as Admin's.
+doesn't import the console: `salesAssistant/wiring/http.ts` deploys the door
+and passes these tools in, and the boundary map counts
+`connectionCallables.ts` as Admin's.
 
 Every call within the budget is logged with who, which action and how it ended,
 never what was sent, whether it came over MCP or plain HTTP. A call over the

@@ -1,7 +1,7 @@
 # Sales assistant HTTPS boundary
 
-`http.ts` exports the versioned HTTP adapter wired directly to
-`functions/src/admin/sales/service.ts` and registered in the Functions index.
+`http.ts` answers the versioned HTTP adapter and the MCP endpoint, on
+`functions/src/admin/sales/service.ts`; `wiring/http.ts` deploys it.
 Private collection rules and schema ownership are integrated in source.
 Deployment and a real vendor connection require separate runtime acceptance.
 

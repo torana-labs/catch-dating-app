@@ -7,7 +7,7 @@ import {
 import type {AccessRequest} from "../../salesAssistant/access";
 import {listAssistantConnections} from "../../salesAssistant/connections";
 import type {AssistantGatewayDeps} from "../../salesAssistant/gateway";
-import {salesAssistant} from "../../salesAssistant/http";
+import {salesAssistant} from "../../salesAssistant/wiring/http";
 import {handleMcp, type McpDeps} from "../../salesAssistant/mcp";
 import {
   readConnectionRequest, type StaffCaller,
@@ -21,7 +21,8 @@ import {assistantActivity} from "./activity";
 import {
   decideAdminApproval, listAdminApprovals, type AdminApprovalView,
 } from "./approvals";
-import {ADMIN_AGENT_CALLABLES, type AdminCallable} from "./callables";
+import {ADMIN_AGENT_CALLABLES} from "../wiring/agentCallables";
+import type {AdminCallable} from "./callables";
 import {
   answerConnection, decideConnectRequest, listConnectRequests,
   updateAssistant, waitingConnections,
