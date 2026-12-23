@@ -236,7 +236,16 @@
         "permission": "sales.pipeline",
         "rule": "ask",
         "summary": "Prepare recording that a host accepted a quote.",
-        "before": "revision"
+        "before": {
+          "action": "sales.commercial.detail",
+          "input": {
+            "organizerId": "$organizerId",
+            "opportunityId": "$opportunityId"
+          },
+          "show": [
+            "terms"
+          ]
+        }
       }
     },
     {
@@ -391,7 +400,13 @@
         "permission": "sales.pipeline",
         "rule": "ask",
         "summary": "Prepare a change to whether one person may be contacted.",
-        "before": "revision"
+        "before": {
+          "record": "salesContacts",
+          "id": "$contactId",
+          "show": [
+            "displayName"
+          ]
+        }
       }
     },
     {
@@ -549,7 +564,14 @@
         "permission": "sales.pipeline",
         "rule": "ask",
         "summary": "Prepare a demo invitation from a reviewed blueprint.",
-        "before": "revision",
+        "before": {
+          "record": "salesDemoBlueprints",
+          "id": "$blueprintId",
+          "show": [
+            "organizerId",
+            "state"
+          ]
+        },
         "input": "#/definitions/issue"
       }
     },
@@ -656,7 +678,15 @@
         "permission": "sales.pipeline",
         "rule": "ask",
         "summary": "Prepare ending a demo invitation.",
-        "before": "revision",
+        "before": {
+          "record": "salesDemoInvitations",
+          "id": "$invitationId",
+          "show": [
+            "expiresAt",
+            "sessionCount",
+            "revoked"
+          ]
+        },
         "input": "#/definitions/revoke"
       }
     },
@@ -742,7 +772,14 @@
         "permission": "sales.pipeline",
         "rule": "ask",
         "summary": "Prepare sharing a demo with a partner for review.",
-        "before": "revision"
+        "before": {
+          "record": "salesDemoBlueprints",
+          "id": "$blueprintId",
+          "show": [
+            "organizerId",
+            "state"
+          ]
+        }
       }
     },
     {

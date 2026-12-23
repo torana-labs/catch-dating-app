@@ -238,6 +238,27 @@ test("the Owner approves what they saw, not what was asked later",
     await assert.rejects(change(["support.inbox"]), CHANGED);
   });
 
+test("renewing never widens what an older delegation allows", async () => {
+  const t = team();
+  t.roles.operator = ["admin"];
+  await connected(t, "operator", {permissions: ["send"]});
+  const [{id, data}] = live(t);
+  const renew = () => updateAssistant(t.deps, t.as("operator"), {
+    clientId: String(data.clientId), delegationId: id.split("/")[1],
+    decision: "renew"});
+  // The Owner reads which hosts it covers, every host included.
+  await renew();
+  const [view] = await listConnectRequests(t.deps);
+  assert.deepEqual(view.rows.find(({label}) => label === "Sales hosts"),
+    {label: "Sales hosts", value: "Every host in Sales"});
+  // One from before every-host access: only the outreach queue, no scope.
+  await t.db.doc(id).set({...data, hostScope: "named", organizerIds: [],
+    allowedActions: (data.allowedActions as string[])
+      .filter((action) => action.startsWith("outreach."))});
+  await assert.rejects(renew(), /Choose Change access instead/u);
+  assert.equal(live(t).length, 1);
+});
+
 test("an assistant belongs to the person it acts for", async () => {
   const t = team();
   await connected(t, "helper",

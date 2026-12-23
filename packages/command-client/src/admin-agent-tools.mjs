@@ -9,6 +9,8 @@ import path from "node:path";
 // the catalog checker all read the list this builds.
 
 export const AGENT_RULES = ["look", "do", "ask", "people"];
+/** Safety's own settings: numbers and switches, nothing about a person. */
+const SAFETY_FREE = ["safety.settings.get"];
 
 /** Every operation of the catalog, one entry each. */
 export function adminAgentOperations(catalog) {
@@ -180,6 +182,11 @@ export function adminAgentFindings({catalog, permissions, repoRoot, contexts}) {
     if (agent.rule !== "look" && action.kind === "read") {
       find("agent-read-rule", entry, "A read is a look action.");
     }
+    // A screen that shows safety work belongs to the safety permission.
+    if (agent.rule === "look" && action.workflowIds.includes("safety") &&
+        !byId.get(agent.permission)?.sensitive && !SAFETY_FREE.includes(action.actionId)) {
+      find("agent-safety-leak", entry, "This reads safety work. Give it a sensitive permission or leave it to people.");
+    }
     if (agent.rule === "ask") findBefore(entry);
   }
   for (const id of byId.keys()) {
@@ -196,6 +203,11 @@ export function adminAgentFindings({catalog, permissions, repoRoot, contexts}) {
       const fields = JSON.stringify(operationSchema(repoRoot, entry).properties);
       if (!/"(?:expected[A-Z]\w*|\w*[rR]evision|\w*Hash)":/u.test(fields)) {
         find("agent-before-revision-missing", entry, "The input carries no expected revision or hash.");
+      }
+    } else if (before?.record) {
+      const {properties} = operationSchema(repoRoot, entry);
+      if (!before.show?.length || (before.id.startsWith("$") && !properties[before.id.slice(1)])) {
+        find("agent-before-record", entry, "Name an input field that holds the record's id, and the facts to show.");
       }
     } else if (before?.action) {
       const lookup = lookups.get(before.action);

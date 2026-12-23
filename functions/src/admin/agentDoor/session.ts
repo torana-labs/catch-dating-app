@@ -9,10 +9,10 @@ import {SALES_OAUTH_DOOR} from "../../salesAssistant/oauth";
 import {BRAND} from "../../shared/generated/brand";
 import type {AdminAgentTool} from "../../shared/generated/adminActionCatalog";
 import {
-  askForApproval, organizerNameIn, type AdminApprovalDeps,
+  askForApproval, nameIn, type AdminApprovalDeps,
 } from "./approvals";
 import {previewTool} from "./preview";
-import {redactContacts} from "./redact";
+import {assertNoNumberSearch, redactContacts} from "./redact";
 import {agentError, agentRequest, payloadFor, runTool, type Data} from "./run";
 import {staffAgent, toolsOf, type StaffAgent} from "./staff";
 
@@ -76,12 +76,12 @@ export function adminSession(deps: AdminSessionDeps, clientId: string):
 
   const ask = async (tool: AdminAgentTool, input: Data, payload: Data,
     caller: StaffAgent): Promise<Data> => {
-    const preview = await previewTool(deps.callables, tool,
-      agentRequest(caller.person, clientId), payload,
-      organizerNameIn(deps.db));
+    const preview = await previewTool(deps, tool,
+      agentRequest(caller.person, clientId), payload, nameIn(deps));
     const {view} = await askForApproval(deps, {connectionId: clientId,
       oauthClientId: deps.oauthClientId, organizerId: null,
-      memberUid: caller.person.uid, commandId: tool.id, input, ...preview});
+      memberUid: caller.person.uid, commandId: tool.id, input, ...preview},
+    tool, payload);
     return {approvalId: view.approvalId, status: view.status,
       summary: redactContacts(view.summary), approveBy: view.approveBy,
       approveUrl: approveUrl(view.approvalId),
@@ -91,6 +91,7 @@ export function adminSession(deps: AdminSessionDeps, clientId: string):
 
   const run = async (tool: AdminAgentTool, input: Data, caller: StaffAgent):
     Promise<{result: Data; outcome: ActivityOutcome}> => {
+    if (tool.permission === "people.search") assertNoNumberSearch(input);
     const payload = payloadFor(tool, input);
     if (tool.rule === "ask") {
       return {result: await ask(tool, input, payload, caller),

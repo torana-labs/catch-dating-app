@@ -4,7 +4,7 @@ import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {GatewayError} from "../../salesAssistant/failures";
 import type {AdminAgentTool} from "../../shared/generated/adminActionCatalog";
 import type {AdminCallable} from "./callables";
-import {assertNoPlaceholder} from "./redact";
+import {assertNoPlaceholder, redactContacts} from "./redact";
 import type {StaffPerson} from "./staff";
 
 // Runs one Admin action for an agent, or for the person who approved it,
@@ -82,6 +82,6 @@ export async function runTool(callables: Callables, tool: AdminAgentTool,
 export function agentError(error: unknown): unknown {
   if (!(error instanceof HttpsError)) return error;
   const known = REMEDY[error.code];
-  return known ? new GatewayError(known[0], error.message, undefined,
-    known[1]) : error;
+  return known ? new GatewayError(known[0],
+    String(redactContacts(error.message)), undefined, known[1]) : error;
 }

@@ -43,9 +43,14 @@ export interface AdminAgentTool {
   /** Fields the door sets, and the ones it sends as null when left out. */
   fill: Readonly<Record<string, unknown>>;
   nulls: readonly string[];
-  /** What shows the record changed since the agent asked; null unless ask. */
+  /**
+   * What shows the record changed since the agent asked; null unless ask.
+   * show names the facts a person needs to see before they approve.
+   */
   before: "revision" | {none: string} |
-    {action: string; input: Readonly<Record<string, unknown>>; find?: string} | null;
+    {action: string; input: Readonly<Record<string, unknown>>; find?: string;
+      show?: readonly string[]} |
+    {record: string; id: string; show: readonly string[]} | null;
   inputSchema: Record<string, unknown>;
 }
 

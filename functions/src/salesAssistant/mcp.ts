@@ -1,13 +1,11 @@
 import * as logger from "firebase-functions/logger";
 import {HttpsError} from "firebase-functions/v2/https";
-import {recordDoorActivity, type ActivityOutcome} from
-  "../platform/agentAccess/activity";
-import {liveDelegation, permissionOf} from "./access";
+import {liveDelegation} from "./access";
 import {ASSISTANT_ACTIONS, READ_ACTIONS} from "./actions";
 import {actionSchema} from "./actionSchemas";
 import {assistantFailure} from "./failures";
 import {
-  assertPayload, chargeBudget, createSalesAssistantAuthorization,
+  assertPayload, chargeBudget, createSalesAssistantAuthorization, runLogged,
   delegatedPrincipal, GatewayError, type AssistantGatewayDeps,
   type DelegatedScope,
 } from "./gateway";
@@ -281,27 +279,15 @@ function salesSession(deps: McpDeps, grant: AccessGrant,
       if (!action) return null;
       const delegated = await scope(action);
       if (!delegated) return null;
-      assertPayload(action, payload, delegated.principal);
       await chargeBudget(deps.db, delegated.principal, delegated, deps.now());
-      let outcome: ActivityOutcome = "failed";
-      try {
-        const result = await run(action, payload, delegated);
-        outcome = isRead(action) ? "done" : "saved";
-        logNotReady(action, result);
-        return result && typeof result === "object" &&
-          !Array.isArray(result) ? result as Record<string, unknown> :
-          {result};
-      } catch (error) {
-        if (error instanceof GatewayError || (error instanceof HttpsError &&
-            error.code !== "internal")) outcome = "refused";
-        throw error;
-      } finally {
-        // Before the answer leaves, like every other call (activity.ts).
-        await recordDoorActivity(deps, SALES_OAUTH_DOOR, {
-          connectionId: clientId, organizerId: null,
-          memberUid: delegated.principal.uid, action,
-          scope: permissionOf(action), outcome, people: 0, files: 0});
-      }
+      const result = await runLogged(deps, delegated.principal, action,
+        async () => {
+          assertPayload(action, payload, delegated.principal);
+          return run(action, payload, delegated);
+        });
+      logNotReady(action, result);
+      return result && typeof result === "object" && !Array.isArray(result) ?
+        result as Record<string, unknown> : {result};
     },
   };
 }

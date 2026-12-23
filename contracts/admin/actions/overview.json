@@ -139,8 +139,8 @@
       "example": {},
       "context": "insights",
       "agent": {
-        "permission": "growth.reports",
-        "rule": "look"
+        "rule": "people",
+        "why": "Its queues hold safety reports beside everything else. Agents read each area with that area's own tool."
       }
     }
   ]

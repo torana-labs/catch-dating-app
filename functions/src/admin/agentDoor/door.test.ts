@@ -12,6 +12,7 @@ import {
 import {ADMIN_AGENT_CALLABLES, type AdminCallable} from "./callables";
 import {redactContacts} from "./redact";
 import {adminDecideAssistantRequest} from "./requestCallables";
+import {payloadFor} from "./run";
 import {adminSession} from "./session";
 import {permissionsFor} from "../../salesAssistant/adminPermissions";
 
@@ -38,6 +39,7 @@ interface Schema {
   minLength?: number;
   minimum?: number;
   minItems?: number;
+  maxItems?: number;
   minProperties?: number;
   required?: string[];
   properties?: Record<string, Schema>;
@@ -50,7 +52,7 @@ interface Schema {
 const TEXTS = ["Checked by staff.", "2026-12", "2026-12-23T10:00:00.000Z", "2026-12-23",
   "INR", "in-mumbai", "a".repeat(64), "a".repeat(40), `lr-${"a".repeat(40)}`,
   `swi_${"a".repeat(64)}`,
-  `whatsapp-${"a".repeat(64)}`, `wt-${"a".repeat(40)}`, "https://example.test/page", "example_one", "example-one", "example"];
+  `whatsapp-${"a".repeat(64)}`, `wt-${"a".repeat(40)}`, "https://example.test/page", "example_one", "example-one", "example", "123"];
 
 /** The smallest input a schema allows, with its first optional field if it needs one. */
 function fits(schema: Schema): unknown {
@@ -77,6 +79,18 @@ function fits(schema: Schema): unknown {
     (schema.format !== "uri" || value.startsWith("https:")));
   assert.ok(text, `no sample for ${JSON.stringify(schema)}`);
   return text;
+}
+
+/** The same schema, asking for every field and every list at its longest. */
+function fullest(schema: Schema): Schema {
+  const {properties, items, oneOf, anyOf} = schema;
+  return {...schema,
+    ...(properties ? {required: Object.keys(properties), properties: Object.fromEntries(
+      Object.entries(properties).map(([key, value]) => [key, fullest(value)]))} : {}),
+    // Lists of plain values read as one line, however long they are.
+    ...(items?.properties ? {items: fullest(items), minItems: schema.maxItems ?? 1} : {}),
+    ...(oneOf ? {oneOf: oneOf.map(fullest)} : {}),
+    ...(anyOf ? {anyOf: anyOf.map(fullest)} : {})};
 }
 
 const exampleInput = (ask: AdminAgentTool): Data => fits(ask.inputSchema as Schema) as Data;
@@ -181,6 +195,33 @@ test("safety reports reach only the Owner and the safety reviewer", () => {
   }
   assert.ok(ADMIN_AGENT_TOOLS.filter(({permission}) => permission === "safety.cases")
     .every(({rule}) => rule === "look"));
+  // The overview lists open reports beside signups, under no safety permission.
+  assert.ok(!ADMIN_AGENT_TOOLS.some(({callable}) => callable === "adminGetOverview"));
+});
+
+test("in support, only a note or an assignment saves without a person", () => {
+  const rules = Object.fromEntries(ADMIN_AGENT_TOOLS
+    .filter(({id, rule}) => id.startsWith("support.") && rule !== "look")
+    .map(({id, rule}) => [id, rule]));
+  assert.deepEqual(rules, {
+    "support.conversations.update:open": "do",
+    "support.conversations.update:waitingOnThem": "ask",
+    "support.conversations.update:closed": "ask",
+    "support.messages.record:note": "do",
+    "support.replies.upsert": "ask"});
+});
+
+test("nobody can be looked up by phone number", async () => {
+  const d = door();
+  const {name} = tool("people.search");
+  for (const query of ["98765", "98765 43210", "+91 98765", "9-8-7-6-5", "98765 a",
+    "a 98765", "９８７６５", "9876543210abc"]) {
+    await assert.rejects(d.session.callTool(name, {query, limit: 5}),
+      refusal("contact_hidden"), query);
+  }
+  assert.equal(d.calls.length, 0);
+  await d.session.callTool(name, {query: "Priya", limit: 5});
+  assert.equal(d.calls.length, 1);
 });
 
 test("each permission gives only its own tools", async () => {
@@ -243,6 +284,20 @@ test("no answer holds a phone number or an email", async () => {
   assert.equal(redactContacts("Ends 2026-12-23T10:00:00.000Z"), "Ends 2026-12-23T10:00:00.000Z");
   assert.deepEqual(redactContacts({createdAtMillis: 1798044341000, orderId: "order_9876543210ab"}),
     {createdAtMillis: 1798044341000, orderId: "order_9876543210ab"});
+  for (const number of ["987 654 3210", "9876 543 210", "9779812345678", "977-9812345678",
+    "(202) 555-0123", "09876543210", "+44 20 7946 0958", "98765-43210"]) {
+    assert.equal(redactContacts(`Call ${number}.`), "Call [hidden].", number);
+  }
+  assert.deepEqual(redactContacts({phone: 9876543210, whatsappCount: 12345678901, amountMinor: 9876543210}),
+    {phone: "[hidden]", whatsappCount: 12345678901, amountMinor: 9876543210});
+  for (const kept of ["2026-12-23 2026-12-24", "INR 1234567890", "2026-27/001"]) {
+    assert.equal(redactContacts(kept), kept);
+  }
+  d.answers.adminGetOrganizerDetails = () => {
+    throw new HttpsError("not-found", "Nobody has host@example.test.");
+  };
+  await assert.rejects(d.session.callTool(tool("organizers.get").name, {organizerId: "org-one"}),
+    (error: Error) => !error.message.includes("host@example"));
 });
 
 /** Asks to stop or let search engines list one organizer. */
@@ -305,7 +360,65 @@ test("losing the permission takes its waiting requests with it", async () => {
   await assert.rejects(d.decide(view), /isn't waiting/u);
 });
 
-// Every ask that isn't checked by its own revision reads the record first.
+test("a person sees whose bill it is, how much, and everything that is sent", async () => {
+  const d = door();
+  const ask = tool("finance.manage-organizer-bills:writeOff");
+  await d.db.doc("organizerBills/bill-one").set({billId: "bill-one", organizerId: "org-one",
+    organizerName: "Example Run Club", month: "2026-11", status: "sent", totalMinor: 118000, revision: 3});
+  await d.session.callTool(ask.name, {billId: "bill-one", expectedRevision: 3});
+  const [view] = await d.waiting();
+  assert.match(view.summary.headline, /Example Run Club$/u);
+  assert.ok(view.summary.lines.includes("Total: 1180.00"), view.summary.lines.join("; "));
+  assert.ok(view.summary.lines.includes("Status: sent"));
+  assert.deepEqual(view.rows.map(({label}) => label), ["Bill", "Expected revision", "Note"]);
+});
+
+test("a change that names no organizer says it reaches all of them", async () => {
+  const d = door();
+  const ask = tool("finance.manage-commercial-terms:replace");
+  await d.session.callTool(ask.name, exampleInput(ask));
+  const [view] = await d.waiting();
+  assert.ok(view.rows.some(({label, value}) =>
+    label === "Organizer" && value === "All organizers"), JSON.stringify(view.rows));
+  const routing = tool("finance.manage-payment-routing:replace");
+  await d.session.callTool(routing.name, {expectedRevision: 1});
+  const routed = (await d.waiting()).find(({commandId}) => commandId === routing.id);
+  assert.deepEqual(routed?.rows.filter(({value}) => value !== "1"), [
+    {label: "Organizer", value: "All organizers"},
+    {label: "Country iso code", value: "Not given"},
+    {label: "Form fee", value: "None"}, {label: "Event admission", value: "None"},
+    {label: "Host membership", value: "Not given"}]);
+});
+
+test("a request too long to check is refused, never cut short", async () => {
+  const d = door();
+  const long = tool("sales.imports.apply");
+  const input = fits(fullest(long.inputSchema as Schema)) as Data;
+  await assert.rejects(d.session.callTool(long.name, input), refusal("too_long"));
+  assert.deepEqual(await d.waiting(), []);
+});
+
+test("a request whose record is gone, or changed in that moment, can still be declined", async () => {
+  for (const code of ["gone", "aborted"] as const) {
+    const d = door();
+    const ask = tool("finance.manage-organizer-bills:send");
+    const bill = d.db.doc("organizerBills/bill-one");
+    await bill.set({organizerId: "org-one", status: "draft", totalMinor: 100, revision: 1});
+    await d.session.callTool(ask.name, {billId: "bill-one", expectedRevision: 1});
+    const [view] = await d.waiting();
+    if (code === "gone") await bill.delete();
+    else {
+      d.answers[ask.callable] = () => {
+        throw new HttpsError("aborted", "This bill changed. Review it again.");
+      };
+    }
+    await assert.rejects(d.decide(view), code === "gone" ? /isn't there/u : /bill changed/u);
+    assert.equal((await d.waiting())[0].status, "pending", code);
+    assert.equal((await d.decide(view, "decline")).status, "declined", code);
+  }
+});
+
+// Every ask that isn't checked by its own revision alone reads the record first.
 const checked = ADMIN_AGENT_TOOLS.filter(({rule, before}) => rule === "ask" &&
   before && before !== "revision" && !("none" in before));
 
@@ -313,18 +426,37 @@ for (const permission of new Set(checked.map((ask) => ask.permission))) {
   test(`${permission}: a record that changed since the ask is refused`, async () => {
     for (const ask of checked.filter((entry) => entry.permission === permission)) {
       const {before} = ask;
-      assert.ok(before && before !== "revision" && "action" in before);
-      const input = exampleInput(ask);
+      assert.ok(before && before !== "revision" && !("none" in before));
+      const lookup = "action" in before ? before : null;
+      const find = lookup?.find?.slice(1);
+      const input: Data = {...exampleInput(ask), ...(find === "replyId" ? {replyId: "reply-one"} : {})};
       const d = door();
       let state = "first";
-      const found = before.find ? {id: input[before.find.slice(1)]} : {};
-      d.answers[tool(before.action).callable] = () =>
-        ({items: [{...found, state}], generatedAt: Math.random()});
+      const store = async () => {
+        if (!("record" in before)) return;
+        const id = before.id.startsWith("$") ? String(input[before.id.slice(1)]) : before.id;
+        await d.db.doc(`${before.record}/${id}`).set({revision: state === "first" ? 1 : 2});
+      };
+      if (lookup) {
+        d.answers[tool(lookup.action).callable] = () =>
+          ({items: [{...(find ? {id: input[find]} : {}), state}], generatedAt: Math.random()});
+      }
+      await store();
       await d.session.callTool(ask.name, input);
+      if (lookup) {
+        // What the lookup is sent is something its own callable accepts.
+        const looked = tool(lookup.action);
+        const sent = d.calls.find(({callable, data}) => callable === looked.callable &&
+          isLookup(lookup.action, callable, data));
+        const shown = Object.keys((looked.inputSchema as Schema).properties ?? {});
+        assert.doesNotThrow(() => payloadFor(looked, Object.fromEntries(Object.entries(sent?.data ?? {})
+          .filter(([key, value]) => shown.includes(key) && value !== null))), ask.id);
+      }
       const [view] = await d.waiting();
-      const applied = () => d.calls.filter(({callable, data}) =>
-        callable === ask.callable && !isLookup(before.action, callable, data)).length;
+      const applied = () => d.calls.filter(({callable, data}) => callable === ask.callable &&
+        !(lookup && isLookup(lookup.action, callable, data))).length;
       state = "second";
+      await store();
       const changed = await d.decide(view);
       assert.equal(changed.status, "changed", ask.id);
       assert.equal(applied(), 0, ask.id);

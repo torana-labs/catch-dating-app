@@ -49,7 +49,9 @@ Any staff member can connect an assistant, and it acts for them alone
 3. After an approval the person starts the connection again from the app and
    chooses that assistant.
 
-Renewing and changing access work the same way. The person and the Owner can
+Renewing and changing access work the same way. A renewal that today's choices
+can't express exactly, such as an older queue-only access, is refused rather
+than widened: the person chooses **Change access**. The person and the Owner can
 each end it at once. The roles are read again when access is given and on
 every call, so a role that ended takes its tools with it.
 
@@ -65,8 +67,9 @@ the hosts assigned to them at the time of each call. In a delegation,
 doesn't import the console: `salesAssistant/http.ts` passes these tools in, and
 the boundary map counts that file and `connectionCallables.ts` as Admin's.
 
-Every call is logged with who, which action and how it ended, never what was
-sent. Settings → Assistants → **What it did** shows the last 30 days to the
+Every call within the budget is logged with who, which action and how it ended,
+never what was sent, whether it came over MCP or plain HTTP. A call over the
+budget is refused without an entry, so it can't flood the log. Settings → Assistants → **What it did** shows the last 30 days to the
 person and the Owner (`activity.ts`).
 
 The function holds the do-not-list key and no payment key. Actions that need
@@ -76,15 +79,37 @@ function lacks.
 
 ## Asking
 
-An ask stores the action, its input and a hash of the record as the action's
-own lookup shows it (`preview.ts`). The person answers at Admin → Requests.
+An ask stores the action, its input and a hash of the record as it stood
+(`preview.ts`). Its `before` in the catalog says where that record is:
+
+| `before` | The record comes from |
+|---|---|
+| `{action, input}` | One of the console's own reads |
+| `{record, id, show}` | The stored document, by its id |
+| `"revision"` | Nowhere: the input's revision or hash is enough, and names the record |
+| `{none}` | Nowhere, for the reason given |
+
+The person answers at Admin → Requests. They see every field that would be
+sent, the ones left out too, with names beside ids and "All organizers" where a
+change names none. `show` puts the facts an id hides first, such as whose bill
+it is and how much. A request with more than 200 values is refused, never cut
+short.
+
 Approving reads the record again. If it changed, nothing runs and the person
-sees the new state. Otherwise the callable runs with that person's own
-sign-in. An action whose input carries a revision or a hash is checked by its
-callable instead.
+sees the new state. Otherwise the callable runs with that person's own sign-in
+and checks any revision itself. When the record is gone, or changes in that
+same moment, the request waits again and can be declined.
 
 ## Contact details
 
 `redact.ts` takes phone numbers and emails out of every answer, whatever field
 they are in. Public social handles stay. An agent can't send the placeholder
-back as a value.
+back as a value. Nor can it look people up by phone number, because who matches
+a few digits gives the number away.
+
+## Safety work
+
+Reports reach only the Owner and the safety reviewer, under a permission that
+starts unticked. The overview isn't a tool, because its queues list reports
+beside everything else. The catalog check refuses a read of safety work under
+any permission that isn't marked sensitive.

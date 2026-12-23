@@ -19,7 +19,7 @@
     ]},
     {"id": "support", "title": "Inbox and support", "permissions": [
       {"id": "support.inbox", "title": "Admin inbox", "description": "See the Admin inbox, assign and snooze items, and prepare closing them for you to approve.", "sensitive": false},
-      {"id": "support.conversations", "title": "Support conversations", "description": "Read support conversations, add notes and saved replies, and prepare replies for you to approve. This agent will receive what people wrote.", "sensitive": true}
+      {"id": "support.conversations", "title": "Support conversations", "description": "Read support conversations, assign them and add internal notes. Prepare replies, saved replies and closing a conversation for you to approve. This agent will receive what people wrote.", "sensitive": true}
     ]},
     {"id": "records", "title": "Organizers and events", "permissions": [
       {"id": "records.read", "title": "See organizers and events", "description": "Search and open organizer and event records.", "sensitive": false},

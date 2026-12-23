@@ -104,7 +104,10 @@
             "permission": "listings.decide",
             "rule": "ask",
             "summary": "Prepare pausing or resuming new listings.",
-            "before": "revision",
+            "before": {
+              "action": "organizer-intake.manage-listing-program:read",
+              "input": {}
+            },
             "needs": [
               "paused",
               "reason",

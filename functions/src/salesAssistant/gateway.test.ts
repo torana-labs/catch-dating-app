@@ -21,7 +21,7 @@ class MemoryDb {
           filters.every(([field, value]) => doc[field] === value))
         .map(([path, doc]) => ({ref: {path}, data: () => doc}))}),
     });
-    return {...query([]), doc: (id: string) => {
+    return {...query([]), doc: (id = `auto-${this.docs.size}`) => {
       const path = `${name}/${id}`;
       return {
         path, id,
@@ -178,6 +178,21 @@ test("cross-host, undelegated action and field write are denied", async () => {
     assert.equal((await call(deps, attempt)).status, 403);
   }
   assert.equal(dispatched.length, 0);
+});
+
+test("plain HTTP calls are logged too, refused ones included", async () => {
+  const {db, deps} = fixture();
+  await call(deps, request("/v1/actions/hosts.get",
+    {organizerId: "host-one"}));
+  await call(deps, request("/v1/actions/hosts.get",
+    {organizerId: "host-two"}));
+  const logged = [...db.docs].filter(([path]) =>
+    path.startsWith("agentDoorActivity/")).map(([, entry]) => entry);
+  assert.deepEqual(logged.map(({action, outcome, connectionId}) =>
+    ({action, outcome, connectionId})), [
+    {action: "hosts.get", outcome: "done", connectionId: "client-1"},
+    {action: "hosts.get", outcome: "refused", connectionId: "client-1"}]);
+  assert.doesNotMatch(JSON.stringify(logged), /host-(?:one|two)/u);
 });
 
 test("namespaced private field write reaches the shared service", async () => {

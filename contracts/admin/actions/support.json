@@ -121,8 +121,57 @@
       },
       "context": "messaging",
       "agent": {
-        "permission": "support.conversations",
-        "rule": "do"
+        "by": "status",
+        "operations": {
+          "open": {
+            "permission": "support.conversations",
+            "rule": "do",
+            "summary": "Assign an open conversation and set its links. A closed one opens again.",
+            "needs": [
+              "conversationId",
+              "links"
+            ],
+            "may": [
+              "ownerUid"
+            ]
+          },
+          "waitingOnThem": {
+            "permission": "support.conversations",
+            "rule": "ask",
+            "summary": "Prepare marking a conversation as waiting on the person.",
+            "before": {
+              "action": "support.conversations.get",
+              "input": {
+                "conversationId": "$conversationId"
+              }
+            },
+            "needs": [
+              "conversationId",
+              "links"
+            ],
+            "may": [
+              "ownerUid"
+            ]
+          },
+          "closed": {
+            "permission": "support.conversations",
+            "rule": "ask",
+            "summary": "Prepare closing a conversation. Closed conversations are deleted after 180 days.",
+            "before": {
+              "action": "support.conversations.get",
+              "input": {
+                "conversationId": "$conversationId"
+              }
+            },
+            "needs": [
+              "conversationId",
+              "links"
+            ],
+            "may": [
+              "ownerUid"
+            ]
+          }
+        }
       }
     },
     {
@@ -156,8 +205,28 @@
       },
       "context": "messaging",
       "agent": {
-        "permission": "support.conversations",
-        "rule": "do"
+        "by": "direction",
+        "operations": {
+          "note": {
+            "permission": "support.conversations",
+            "rule": "do",
+            "summary": "Add an internal note to a conversation. Nobody outside staff sees it.",
+            "needs": [
+              "conversationId",
+              "channel",
+              "text"
+            ],
+            "may": []
+          },
+          "inbound": {
+            "rule": "people",
+            "why": "It counts as something a person wrote, so staff record it themselves."
+          },
+          "outbound": {
+            "rule": "people",
+            "why": "It counts as something a person wrote, so staff record it themselves."
+          }
+        }
       }
     },
     {
@@ -214,7 +283,13 @@
       "context": "messaging",
       "agent": {
         "permission": "support.conversations",
-        "rule": "do"
+        "rule": "ask",
+        "summary": "Prepare adding or changing a saved reply. Staff send these to people.",
+        "before": {
+          "action": "support.replies.list",
+          "input": {},
+          "find": "$replyId"
+        }
       }
     }
   ]

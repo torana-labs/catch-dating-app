@@ -10,7 +10,7 @@ import {createAdminAuditLogInTransaction} from "../../platform/adminAudit";
 import {readPendingConnection} from "../../platform/agentAccess/oauth";
 import {
   accessPermissions, accessScope, adminPermissionsOf, assistantAuthUid,
-  assistantClientId, latestDelegation, type AccessRequest,
+  assistantClientId, latestDelegation, namedOrganizers, type AccessRequest,
 } from "../../salesAssistant/access";
 import {
   changeAssistantAccess, connectedApp, renewAssistantConnection,
@@ -117,8 +117,8 @@ export async function waitingConnections(
 }
 
 /** What the Owner would allow, one row per area. */
-function rowsFor(input: ConnectInput, roles: readonly string[]):
-  RequestRow[] {
+async function rowsFor(db: FirebaseFirestore.Firestore, input: ConnectInput,
+  roles: readonly string[]): Promise<RequestRow[]> {
   const areas = new Map<string, string[]>();
   const add = (area: string, title: string) =>
     areas.set(area, [...areas.get(area) ?? [], title]);
@@ -130,11 +130,17 @@ function rowsFor(input: ConnectInput, roles: readonly string[]):
       add(permission.area, permission.title);
     }
   }
-  const hosts = input.access.organizerIds.length;
+  const scope = accessScope(input.access, roles);
+  const hostScope = "problem" in scope ? null : scope.hostScope;
+  const named = await namedOrganizers(db, {...input.access});
+  const hosts = hostScope === "all" ? "Every host in Sales" :
+    hostScope === "assigned" ? "Only the ones assigned to them" :
+      named.map(({name, organizerId}) => name ?? organizerId).join(", ");
   return [{label: "Their roles", value: roles.join(", ") || "None"},
     ...[...areas].map(([label, titles]) =>
       ({label, value: titles.join("; ")})),
-    ...(hosts ? [{label: "Sales hosts", value: `${hosts} named`}] : []),
+    ...(input.access.permissions.length ?
+      [{label: "Sales hosts", value: hosts || "None"}] : []),
     {label: "Lasts", value: "90 days"},
     {label: "Account", value: input.isNew ? "A new assistant" :
       input.clientId}];
@@ -149,7 +155,7 @@ async function ownerView(deps: ConnectionDecisionDeps, data: Data):
     guiPath: "/settings/assistants",
     summary: {headline: `Let ${view.agentName} act for ${name}`.slice(0, 200),
       lines: ["It could do only what is listed here, within their roles."]},
-    rows: rowsFor(data.input as ConnectInput,
+    rows: await rowsFor(deps.db, data.input as ConnectInput,
       adminRolesFromToken(person.customClaims))};
 }
 
@@ -233,6 +239,29 @@ function accessOf(delegation: Data): AccessRequest {
     organizerIds: delegation.organizerIds as string[]};
 }
 
+const sameItems = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((item) => b.includes(item));
+
+/**
+ * The access to ask for when a staff member renews. An older delegation may
+ * hold something today's choices can't say, such as only the outreach queue.
+ * Asking for the nearest choice would widen it, so the person picks instead.
+ */
+function renewedAccess(delegation: Data, roles: readonly string[]):
+  AccessRequest {
+  const access = accessOf(delegation);
+  const scope = accessScope(access, roles);
+  if ("problem" in scope ||
+      scope.hostScope !== (delegation.hostScope ?? "named") ||
+      !sameItems(scope.organizerIds, delegation.organizerIds as string[]) ||
+      !sameItems(scope.allowedActions,
+        delegation.allowedActions as string[])) {
+    throw new OAuthError(409, "invalid_request", "This assistant's access " +
+      "can't be renewed as it is. Choose Change access instead.");
+  }
+  return access;
+}
+
 /** An assistant that acts for this person, with its last access. */
 async function ownDelegation(deps: ConnectionDecisionDeps, uid: string,
   clientId: string) {
@@ -296,6 +325,7 @@ export async function updateAssistant(deps: ConnectionDecisionDeps,
   const app = await connectedApp(deps.db, clientId, deps.now());
   await askOwner(deps, caller.uid, {clientId, isNew: false,
     clientName: app?.name ?? clientId, delegationId: seen.id,
-    access: decision === "change" && access ? access : accessOf(seen.data)});
+    access: decision === "change" && access ? access :
+      renewedAccess(seen.data, caller.roles)});
   return {expiresAt: null, askedOwner: true};
 }

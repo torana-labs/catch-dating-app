@@ -74,7 +74,13 @@
         "permission": "sales.walkthroughs",
         "rule": "ask",
         "summary": "Prepare a new walkthrough calendar. Read it first and send the revision you read.",
-        "before": "revision"
+        "before": {
+          "record": "walkthroughAvailability",
+          "id": "default",
+          "show": [
+            "timeZone"
+          ]
+        }
       }
     },
     {

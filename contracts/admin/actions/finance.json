@@ -234,7 +234,12 @@
             "permission": "money.settings",
             "rule": "ask",
             "summary": "Prepare new commercial terms. Read them first and send the revision you read.",
-            "before": "revision",
+            "before": {
+              "action": "finance.manage-commercial-terms:read",
+              "input": {
+                "organizerId": "$organizerId"
+              }
+            },
             "needs": [
               "expectedRevision",
               "terms",
@@ -289,7 +294,13 @@
             "permission": "money.settings",
             "rule": "ask",
             "summary": "Prepare a city's founding places. Read them first and send the revision you read.",
-            "before": "revision",
+            "before": {
+              "record": "foundingHostOffers",
+              "id": "$marketId",
+              "show": [
+                "takenCount"
+              ]
+            },
             "needs": [
               "marketId",
               "expectedRevision",
@@ -340,7 +351,10 @@
             "permission": "money.settings",
             "rule": "ask",
             "summary": "Prepare new money settings. Read them first and send the revision you read.",
-            "before": "revision",
+            "before": {
+              "action": "finance.manage-money-settings:read",
+              "input": {}
+            },
             "needs": [
               "expectedRevision",
               "settings"
@@ -488,7 +502,19 @@
             "permission": "money.bills",
             "rule": "ask",
             "summary": "Prepare sending one bill to its organizer.",
-            "before": "revision",
+            "before": {
+              "record": "organizerBills",
+              "id": "$billId",
+              "show": [
+                "organizerName",
+                "month",
+                "status",
+                "totalMinor",
+                "paidMinor",
+                "invoiceNumber",
+                "dueAtMillis"
+              ]
+            },
             "needs": [
               "billId",
               "expectedRevision"
@@ -501,7 +527,19 @@
             "permission": "money.bills",
             "rule": "ask",
             "summary": "Prepare a reminder about one bill.",
-            "before": "revision",
+            "before": {
+              "record": "organizerBills",
+              "id": "$billId",
+              "show": [
+                "organizerName",
+                "month",
+                "status",
+                "totalMinor",
+                "paidMinor",
+                "invoiceNumber",
+                "dueAtMillis"
+              ]
+            },
             "needs": [
               "billId",
               "expectedRevision"
@@ -514,7 +552,19 @@
             "permission": "money.bills",
             "rule": "ask",
             "summary": "Prepare recording one bill as paid.",
-            "before": "revision",
+            "before": {
+              "record": "organizerBills",
+              "id": "$billId",
+              "show": [
+                "organizerName",
+                "month",
+                "status",
+                "totalMinor",
+                "paidMinor",
+                "invoiceNumber",
+                "dueAtMillis"
+              ]
+            },
             "needs": [
               "billId",
               "expectedRevision"
@@ -527,7 +577,19 @@
             "permission": "money.bills",
             "rule": "ask",
             "summary": "Prepare writing off one bill.",
-            "before": "revision",
+            "before": {
+              "record": "organizerBills",
+              "id": "$billId",
+              "show": [
+                "organizerName",
+                "month",
+                "status",
+                "totalMinor",
+                "paidMinor",
+                "invoiceNumber",
+                "dueAtMillis"
+              ]
+            },
             "needs": [
               "billId",
               "expectedRevision"
@@ -540,7 +602,19 @@
             "permission": "money.bills",
             "rule": "ask",
             "summary": "Prepare holding one bill.",
-            "before": "revision",
+            "before": {
+              "record": "organizerBills",
+              "id": "$billId",
+              "show": [
+                "organizerName",
+                "month",
+                "status",
+                "totalMinor",
+                "paidMinor",
+                "invoiceNumber",
+                "dueAtMillis"
+              ]
+            },
             "needs": [
               "billId",
               "expectedRevision"
@@ -553,7 +627,19 @@
             "permission": "money.bills",
             "rule": "ask",
             "summary": "Prepare releasing one held bill.",
-            "before": "revision",
+            "before": {
+              "record": "organizerBills",
+              "id": "$billId",
+              "show": [
+                "organizerName",
+                "month",
+                "status",
+                "totalMinor",
+                "paidMinor",
+                "invoiceNumber",
+                "dueAtMillis"
+              ]
+            },
             "needs": [
               "billId",
               "expectedRevision"
@@ -778,7 +864,13 @@
             "permission": "money.settings",
             "rule": "ask",
             "summary": "Prepare a payment routing change. Read it first and send the revision you read.",
-            "before": "revision",
+            "before": {
+              "action": "finance.manage-payment-routing:read",
+              "input": {
+                "organizerId": "$organizerId",
+                "countryIsoCode": "$countryIsoCode"
+              }
+            },
             "needs": [
               "expectedRevision"
             ],

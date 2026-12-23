@@ -1,7 +1,10 @@
 import * as admin from "firebase-admin";
 import {createHash} from "node:crypto";
 import type {Request, Response} from "express";
+import {HttpsError} from "firebase-functions/v2/https";
 import {adminRolesFromToken} from "../platform/adminAuth";
+import {recordDoorActivity, type ActivityOutcome} from
+  "../platform/agentAccess/activity";
 import {createAdminAuditLogInTransaction} from "../platform/adminAudit";
 import {
   assignedSalesAccountIds, SALES_STAFF_ACTIONS,
@@ -9,8 +12,11 @@ import {
 import type {SalesPrincipal} from "../admin/sales/types";
 import {ALL_HOSTS_ACTIONS, ASSISTANT_ACTIONS, QUEUE_ACTIONS, READ_ACTIONS,
   WRITE_ACTIONS} from "./actions";
-import {ACCESS_DAYS, ACCESS_MS, prepareDelegation} from "./access";
+import {
+  ACCESS_DAYS, ACCESS_MS, permissionOf, prepareDelegation,
+} from "./access";
 import {assistantFailure, GatewayError} from "./failures";
+import {SALES_OAUTH_DOOR} from "./oauth";
 import {SALES_ASSISTANT_OPENAPI} from "./openapi";
 
 export {GatewayError} from "./failures";
@@ -715,6 +721,32 @@ export async function chargeBudget(db: FirebaseFirestore.Firestore,
   });
 }
 
+/**
+ * Runs one Sales action and logs it before the answer leaves, whichever way
+ * the assistant called it. Callers charge the budget first, so a refused
+ * assistant that keeps calling can't fill the log.
+ */
+export async function runLogged<T>(deps: Pick<AssistantGatewayDeps,
+  "db" | "now">, principal: AssistantPrincipal, action: string,
+run: () => Promise<T>): Promise<T> {
+  let outcome: ActivityOutcome = "failed";
+  try {
+    const result = await run();
+    outcome = (READ_ACTIONS as readonly string[]).includes(action) ?
+      "done" : "saved";
+    return result;
+  } catch (error) {
+    if (error instanceof GatewayError || (error instanceof HttpsError &&
+        error.code !== "internal")) outcome = "refused";
+    throw error;
+  } finally {
+    await recordDoorActivity(deps, SALES_OAUTH_DOOR, {
+      connectionId: principal.clientId, organizerId: null,
+      memberUid: principal.uid, action, scope: permissionOf(action),
+      outcome, people: 0, files: 0});
+  }
+}
+
 /** Versioned HTTP adapter sharing the Admin sales services. */
 export function createSalesAssistantGateway(deps: AssistantGatewayDeps) {
   return async (req: Request, res: Response): Promise<void> => {
@@ -750,19 +782,23 @@ export function createSalesAssistantGateway(deps: AssistantGatewayDeps) {
       const scope = await principalFor(req, deps, action);
       const authorization = createSalesAssistantAuthorization(
         deps, token(req.headers.authorization, "Bearer "));
-      assertPayload(action, payload, scope.principal);
       await chargeBudget(deps.db, scope.principal, scope, deps.now());
       const isRead = READ_ACTIONS.includes(
         action as typeof READ_ACTIONS[number]);
-      const result = isRead ?
-        await deps.executeRead(deps.db, scope.principal, action, payload,
-          authorization) :
-        await deps.executeAction(
-          deps.db, scope.principal, action, payload, deps.now(), authorization);
-      if (isRead) {
-        await authorization.authorizeRead(deps.db, scope.principal, action,
-          typeof payload.organizerId === "string" ? payload.organizerId : null);
-      }
+      const result = await runLogged(deps, scope.principal, action,
+        async () => {
+          assertPayload(action, payload, scope.principal);
+          if (!isRead) {
+            return deps.executeAction(deps.db, scope.principal, action,
+              payload, deps.now(), authorization);
+          }
+          const answer = await deps.executeRead(deps.db, scope.principal,
+            action, payload, authorization);
+          await authorization.authorizeRead(deps.db, scope.principal, action,
+            typeof payload.organizerId === "string" ?
+              payload.organizerId : null);
+          return answer;
+        });
       res.status(200).json({schemaVersion: 1, asOf: deps.now().toISOString(),
         result});
     } catch (error) {

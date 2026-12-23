@@ -11,6 +11,7 @@ import {ADMIN_AGENT_TOOLS, type AdminAgentTool} from
 
 export interface StaffAccount {
   disabled: boolean;
+  displayName?: string;
   customClaims?: Record<string, unknown>;
   tokensValidAfterTime?: string;
 }
