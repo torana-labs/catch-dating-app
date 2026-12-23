@@ -65,15 +65,20 @@ export function messageForReceipt<T extends HandedMessage>(message: T): T {
     message;
 }
 
-/** Puts a receipt's link back, for as long as the link itself is kept. */
+/**
+ * Puts a receipt's link back, for as long as the link itself is kept. After
+ * that the receipt says so and holds nothing to send: the approved words
+ * alone aren't the message that was approved.
+ */
 export async function messageFromReceipt<T extends HandedMessage>(
   db: FirebaseFirestore.Firestore, kept: T): Promise<T> {
   const {linkId, ...message} = kept as T & {linkId?: unknown};
   if (typeof linkId !== "string") return kept;
   const link = await issuedLink(db, linkId);
-  return {...message, text: trackedOutreachMessage(
-    String(message.approvedText), link), link: link?.url ?? null} as
-    unknown as T;
+  return {...message, ...(link ?
+    {text: trackedOutreachMessage(String(message.approvedText), link),
+      link: link.url} :
+    {text: null, link: null, linkDeleted: true})} as unknown as T;
 }
 
 /** Why a new draft gets no tracked link, or null when it gets one. */

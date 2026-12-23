@@ -1358,7 +1358,7 @@ export async function copyOutreachDraft(deps: IntelligenceDeps,
   const request = requestId(input.requestId);
   const draftId = id(input.draftId);
   const expectedContentHash = text(input.expectedContentHash, 64);
-  return messageFromReceipt(deps.db, await mutate(deps, principal, "draft.copy", request,
+  const copied = await messageFromReceipt(deps.db, await mutate(deps, principal, "draft.copy", request,
     {draftId, expectedContentHash}, false, async (tx, now) => {
       const {stored, wording} = await requireCurrentDraft(deps, principal, tx, draftId);
       const queued = (await tx.get(deps.db.collection(OUTREACH_QUEUE).doc(draftId))).data();
@@ -1382,6 +1382,9 @@ export async function copyOutreachDraft(deps: IntelligenceDeps,
     }, async (tx) => {
       await requireCurrentDraft(deps, principal, tx, draftId);
     }));
+  // Only a copy repeated long after the first can find its link deleted.
+  return copied.text === null ? fail("failed-precondition",
+    "This message's link has expired. Prepare a new draft.") : copied;
 }
 
 export async function getOutreachDraft(deps: IntelligenceDeps,

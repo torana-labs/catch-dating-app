@@ -852,6 +852,11 @@ test("a recorded draft carries one tracked link, and copying gives the message w
   assert.equal(receipts.includes(tracked.url.slice(-12)), false, "a receipt keeps the link's id, never its address");
   assert.deepEqual(await copyOutreachDraft(f.deps, actor, {requestId: "copy-link", draftId,
     expectedContentHash: contentHash}), copied);
+  const linkDoc = f.db.docs.get(`trackedLinks/${tracked.linkId}`)!;
+  f.db.docs.delete(`trackedLinks/${tracked.linkId}`);
+  await assert.rejects(copyOutreachDraft(f.deps, actor, {requestId: "copy-link", draftId,
+    expectedContentHash: contentHash}), /link has expired/u);
+  f.db.docs.set(`trackedLinks/${tracked.linkId}`, linkDoc);
   // What an assistant reads about its drafts never holds the link.
   const outcomes = await listDraftOutcomes(f.deps, () => true, {limit: 5});
   assert.equal((outcomes.rows as unknown[]).length, 1);

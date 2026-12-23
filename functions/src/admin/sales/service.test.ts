@@ -1655,7 +1655,9 @@ test("next hands out the text to send, link included, and holds a changed link",
     }
     db.docs.delete(`trackedLinks/${linkId}`);
     for (const kept of await again()) {
-      assert.deepEqual([kept[0].text, kept[0].link], ["Hello, club 1.", null]);
+      assert.deepEqual([kept[0].text, kept[0].link, kept[0].linkDeleted],
+        [null, null, true], "nothing to send without its link");
+      assert.deepEqual(kept[1], items[1]);
     }
 
     // Status shows the link only to whoever holds the message.
@@ -1681,6 +1683,41 @@ test("next hands out the text to send, link included, and holds a changed link",
     assert.deepEqual([...db.docs.entries()].filter(([, doc]) =>
       JSON.stringify(doc).includes("Ab3dEf6hIj9k")).map(([key]) => key).sort(),
     ["salesOutreachDrafts/draft-1", "salesOutreachQueue/draft-1"]);
+  });
+
+test("a held message shows only to its holder, while the lease lasts",
+  async () => {
+    const {db, deps} = outreachFixture(1);
+    const url = "https://example.test/go/Ab3dEf6hIj9k";
+    const trackedLink = {linkId: personalLinkId("salesOutreach", "draft-1"),
+      url};
+    for (const path of ["salesOutreachDrafts/draft-1",
+      "salesOutreachQueue/draft-1"]) {
+      db.docs.set(path, {...db.docs.get(path), trackedLink: {...trackedLink,
+        expiresAt: "2027-04-19T00:00:00.000Z"}});
+    }
+    await executeSalesAction(owner, "outreach.policy.save",
+      {requestId: "req-policy-01", expectedRevision: 0, policy}, deps);
+    const {items} = await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0001", limit: 1}, deps);
+    const until = Date.parse(String((items as Doc[])[0].leaseExpiresAt));
+    const inHand = async (principal: SalesPrincipal, at: number) =>
+      (await executeSalesRead(principal, "outreach.status", {},
+        {...deps, now: () => new Date(at)})).inHand as Doc[];
+    const shown = (rows: Doc[]) => rows.map((row) =>
+      [row.draftId, row.text, row.link, row.leaseExpired]);
+
+    assert.deepEqual(shown(await inHand(employee, until - 1000)),
+      [["draft-1", `Hello, club 1.\n\n${url}`, url, false]]);
+    // Access removed mid-lease, then the lease ended: still to be reported,
+    // with nothing left to send.
+    const report = [["draft-1", undefined, undefined, true]];
+    assert.deepEqual(shown(await inHand({...employee,
+      allowedActions: ["outreach.status"]}, until - 1000)), report);
+    assert.deepEqual(shown(await inHand(employee, until + 1000)), report);
+    // Held by someone else.
+    assert.deepEqual(await inHand({uid: "admin-2", roles: ["admin"]},
+      until - 1000), []);
   });
 
 test("a receipt with a link needs the permission to send", async () => {
