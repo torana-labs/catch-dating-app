@@ -148,4 +148,6 @@ CatchSearchFieldCopy catchSearchFieldCopy(AppLocalizations l10n) =>
             placeholder: placeholder,
           ),
       closeSearchLabel: l10n.coreCatchSearchFieldVisiblecopyCloseSearch,
+      filterLabel: l10n.hostMessagesFilter,
+      filterCountLabel: (count) => l10n.hostMessagesFilterOn(count: count),
     );

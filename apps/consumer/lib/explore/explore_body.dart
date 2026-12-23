@@ -33,6 +33,8 @@ class ExploreBody extends StatefulWidget {
     required this.state,
     required this.now,
     required this.onQueryChanged,
+    required this.filterCount,
+    required this.onFilter,
     required this.onFormatSelected,
     required this.onTimeSelected,
     required this.onOpenEntry,
@@ -52,6 +54,12 @@ class ExploreBody extends StatefulWidget {
   /// The clock "Tonight" and day names read from.
   final DateTime now;
   final ValueChanged<String> onQueryChanged;
+
+  /// How many filters are on, for the Filter button in the search field.
+  final int filterCount;
+
+  /// Opens the filter sheet, from the search field.
+  final VoidCallback onFilter;
   final ValueChanged<CatchFormat?> onFormatSelected;
   final ValueChanged<ExploreTimeFilter> onTimeSelected;
   final ValueChanged<ExploreEntry> onOpenEntry;
@@ -192,7 +200,7 @@ class _ExploreBodyState extends State<ExploreBody> {
     return CatchPageBody.screen(
       children: [
         if (!expanded)
-          CatchSearchField.expanded(
+          CatchSearchField(
             key: const ValueKey<String>('explore-search'),
             copy: catchSearchFieldCopy(l10n),
             contract:
@@ -201,6 +209,11 @@ class _ExploreBodyState extends State<ExploreBody> {
             placeholder: l10n.exploreSearchPlaceholder,
             semanticLabel: l10n.exploreSearchPlaceholder,
             onChanged: body.onQueryChanged,
+            filterCount: body.filterCount,
+            // A city that has not launched has nothing to filter.
+            onFilter: state.status == ExploreStatus.launching
+                ? null
+                : body.onFilter,
           ),
         if (state.status != ExploreStatus.launching)
           expanded

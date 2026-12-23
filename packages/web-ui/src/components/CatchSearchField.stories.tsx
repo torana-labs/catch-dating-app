@@ -29,7 +29,7 @@ function States() {
   return <CatchGap size="formField">
     <CatchSearchField copy={copy} />
     <CatchSearchField copy={copy} value="Fort Greene Run Club" />
-    <CatchSearchField recipe="expanded" copy={copy} placeholder="Search paid-event organizers" />
+    <CatchSearchField copy={copy} placeholder="Search paid-event organizers" />
     <CatchSearchField copy={copy} value="Disabled search" enabled={false} />
     <CatchSearchField recipe="expanding" copy={copy} status="collapsed" />
     <CatchSearchField recipe="expanding" copy={copy} status="expanded" onCloseSearch={() => {}} />

@@ -46,7 +46,7 @@ class _EventAssistanceCheckpointRosterSectionState
     return CatchStack(
       gap: CatchStackGap.g8,
       children: [
-        CatchSearchField.expanded(
+        CatchSearchField(
           copy: catchSearchFieldCopy(l10n),
           value: _search,
           placeholder: l10n.eventAssistanceDepartureSearch,

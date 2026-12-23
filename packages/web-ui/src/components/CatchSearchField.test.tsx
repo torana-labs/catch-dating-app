@@ -21,7 +21,7 @@ describe("CatchSearchField query ownership", () => {
   });
   it("clears using the resolved override, retains focus, and never closes fixed fields", () => {
     const changed = vi.fn();
-    render(<CatchSearchField recipe="expanded" copy={copy} value="Delhi" placeholder="Hosts" onChanged={changed} />);
+    render(<CatchSearchField copy={copy} value="Delhi" placeholder="Hosts" onChanged={changed} />);
     fireEvent.click(screen.getByRole("button", {name: "Clear Hosts"}));
     const input = screen.getByRole("searchbox") as HTMLInputElement;
     expect(input.value).toBe("");
