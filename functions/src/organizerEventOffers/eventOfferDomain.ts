@@ -2,6 +2,8 @@ import {isOrganizerPaymentLink} from "../platform/paymentLink";
 import {createHash} from "node:crypto";
 import type {CollectionPreference, OfferPaymentSnapshot} from
   "../domain/formats/eventSetupPreferences/types";
+import type {OfferCollectionMethod} from
+  "../domain/formats/eventSetupPreferences/offerCollectionMethod";
 
 /**
  * Pure offer rules. The server-only storage adapter and service are not
@@ -37,7 +39,10 @@ export interface CurrentOfferContext {
 }
 
 export interface EventOfferPaymentSnapshot extends OfferPaymentSnapshot {
+  /** Still written and read for published Host apps. */
   collectionMode: CollectionPreference | null;
+  /** Absent on offers stored before it; read via offerCollectionMethod. */
+  collectionMethod?: OfferCollectionMethod | null;
   personalPaymentLink: string | null;
 }
 

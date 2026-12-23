@@ -216,6 +216,8 @@ test("an event's payment link reaches the offer snapshot", async () => {
         organizerPaymentLink: null}}});
   assert.equal(draft.offer.paymentSnapshot.reusablePaymentPageUrl, url);
   assert.equal("paymentLinkUrl" in draft.offer.paymentSnapshot, false);
+  assert.equal(draft.offer.paymentSnapshot.collectionMode, "reusablePage");
+  assert.equal(draft.offer.paymentSnapshot.collectionMethod, "paymentLink");
   const off = new AtomicStore();
   off.state.paymentTerms.set(row.eventId, {...terms,
     preferredCollection: "reusablePage", expectedAmountMinor: 1500});
@@ -246,6 +248,8 @@ test("review digest and draft issuance fence changed event payment terms",
         expectedRevision: 0, terms: {expiresAtMillis: row.expiresAtMillis,
           organizerPaymentLink: null}}});
     assert.equal(draft.offer.paymentSnapshot.expectedAmountMinor, 1500);
+    assert.equal(draft.offer.paymentSnapshot.collectionMethod,
+      "localTransfer");
     store.state.paymentTerms.set(row.eventId, {...oldTerms, revision: 3,
       preferredCollection: "manualInstructions",
       paymentInstructions: "Pay by bank transfer", expectedAmountMinor: 2000});
@@ -278,6 +282,10 @@ test("handoff uses issued snapshot after terms change without writing",
         requestId: "personal-draft", expectedRevision: 0,
         terms: {expiresAtMillis: row.expiresAtMillis,
           organizerPaymentLink: personalRow.organizerPaymentLink}}});
+    assert.equal(issued.offer.paymentSnapshot.collectionMode,
+      "personalRequest");
+    assert.equal(issued.offer.paymentSnapshot.collectionMethod,
+      "paymentLink");
     const offered = await mutateEventOffer({repository: store, actor,
       row: personalRow, action: {kind: "offer",
         requestId: "personal-issued",
@@ -796,6 +804,11 @@ for (const free of [false, true]) {
         input: {...input, requestId: "automatic-handoff-offer",
           planDigest: preview.planDigest}});
       const offer = [...store.state.offers.values()][0];
+      assert.equal(offer.paymentSnapshot.collectionMethod,
+        free ? null : "providerCheckout");
+      // An offer stored before collectionMethod still takes the recipient
+      // checkout flow from its collectionMode.
+      delete offer.paymentSnapshot.collectionMethod;
       const calls: unknown[] = [];
       const prepare = () => prepareEventOfferHandoff({repository: store, actor,
         organizerId: row.organizerId, eventId: row.eventId,
