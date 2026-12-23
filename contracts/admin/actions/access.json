@@ -27,6 +27,18 @@
         "applicationUid": "example-applicant",
         "decision": "deny",
         "note": "Fixture decision; do not apply to production."
+      },
+      "context": "account",
+      "agent": {
+        "permission": "people.decide",
+        "rule": "ask",
+        "summary": "Prepare approving or denying one launch-access application.",
+        "before": {
+          "action": "access.get",
+          "input": {
+            "applicationUid": "$applicationUid"
+          }
+        }
       }
     },
     {
@@ -47,6 +59,11 @@
       "summary": "Load one launch-access application and duplicate signals.",
       "example": {
         "applicationUid": "example-applicant"
+      },
+      "context": "account",
+      "agent": {
+        "permission": "people.search",
+        "rule": "look"
       }
     }
   ]

@@ -41,6 +41,24 @@
       "queryScope": "COLLECTION",
       "fields": [
         {
+          "fieldPath": "commandId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "status",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "approveBy",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "agentApprovals",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
           "fieldPath": "connectionId",
           "order": "ASCENDING"
         },

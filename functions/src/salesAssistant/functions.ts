@@ -3,7 +3,7 @@
 
 export {
   salesAssistant,
-} from "./http";
+} from "./wiring/http";
 export {
   adminDecideAssistantConnection, adminGetAssistantConnection,
   adminListAssistantConnections, adminUpdateAssistantConnection,

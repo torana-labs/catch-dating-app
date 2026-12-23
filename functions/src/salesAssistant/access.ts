@@ -1,10 +1,12 @@
 import {createHash} from "node:crypto";
 import {OUTREACH_QUEUE_ACTIONS, QUEUE_WIDE_ACTIONS} from
   "../admin/sales/outreach";
+import {SALES_STAFF_ACTIONS} from "../admin/sales/staffAccess";
 import {ALL_HOSTS_ACTIONS} from "./actions";
+import {permissionsFor} from "./adminPermissions";
 
-// What an assistant account may do, and for how long. One account has one
-// live delegation: issuing another revokes the ones before it.
+// What an assistant account may do, for whom, and for how long. One account has
+// one live delegation: issuing another revokes the ones before it.
 
 const DAY_MS = 86_400_000;
 /** How long an assistant keeps its access before the Owner renews it. */
@@ -16,17 +18,24 @@ const LIVE_SCAN_LIMIT = 20;
 
 export type AccessPermission = "send" | "draft" | "demo" | "records";
 
-/** Every Sales host, or only the ones the Owner named. */
-export type HostScope = "all" | "named";
+/**
+ * Every Sales host, only the ones that were named, or the ones assigned to
+ * the Sales staff member it acts for, whichever those are at each call.
+ */
+export type HostScope = "all" | "named" | "assigned";
 
 export interface AccessRequest {
+  /** What it may do in Sales. */
   permissions: AccessPermission[];
+  /** What it may do in the rest of Admin (contracts/admin). */
+  adminPermissions?: string[];
   /** Names the only hosts it may work on; without any, every Sales host. */
   organizerIds?: string[];
 }
 
 export interface AccessScope {
   allowedActions: string[];
+  adminPermissions: string[];
   organizerIds: string[];
   hostScope: HostScope;
 }
@@ -57,24 +66,52 @@ const PERMISSIONS: Record<AccessPermission,
 function permissionActions(permission: AccessPermission,
   hostScope: HostScope): string[] {
   const {actions, since} = PERMISSIONS[permission];
-  return [...actions, ...since].filter((action) =>
+  return [...actions, ...since].filter((action) => hostScope === "assigned" ?
+    (SALES_STAFF_ACTIONS as readonly string[]).includes(action) :
     hostScope === "all" || !ALL_HOSTS_ACTIONS.includes(action));
 }
 
+/** The permission an action belongs to, for the activity log. */
+export function permissionOf(action: string): string {
+  const held = (Object.keys(PERMISSIONS) as AccessPermission[])
+    .find((permission) => permissionActions(permission, "all")
+      .includes(action));
+  return `sales.${held ?? "other"}`;
+}
+
 /**
- * The delegation scope for the Owner's ticks, or what is wrong with them.
- * It covers every Sales host unless the Owner names some.
+ * The delegation scope for what someone with these roles ticked, or what is
+ * wrong with it. The Owner and operations staff work on every Sales host
+ * unless they name some; Sales staff only on the ones assigned to them.
  */
-export function accessScope(access: AccessRequest):
+export function accessScope(access: AccessRequest, roles: readonly string[]):
   AccessScope | {problem: string} {
-  const organizerIds = [...new Set(access.organizerIds ?? [])];
-  if (!access.permissions.length) {
+  const adminPermissions = [...new Set(access.adminPermissions ?? [])];
+  if (!access.permissions.length && !adminPermissions.length) {
     return {problem: "Tick at least one thing this assistant may do."};
   }
-  const hostScope = organizerIds.length ? "named" : "all";
-  return {hostScope, organizerIds, allowedActions: [...new Set(
-    access.permissions.flatMap((permission) =>
-      permissionActions(permission, hostScope)))]};
+  const offered = permissionsFor(roles);
+  const everyHost = roles.some((role) =>
+    role === "admin" || role === "adminOwner");
+  const inSales = access.permissions.every((permission) => everyHost ||
+    (permission === "records" && roles.includes("salesStaff")));
+  if (!inSales || !adminPermissions.every((id) => offered.has(id))) {
+    return {problem: "An assistant can't do more than the person it acts " +
+      "for. Tick only what their role allows."};
+  }
+  // Without Sales permissions, which hosts it covers means nothing.
+  if (!access.permissions.length) {
+    return {hostScope: "named", organizerIds: [], allowedActions: [],
+      adminPermissions};
+  }
+  const organizerIds = everyHost ?
+    [...new Set(access.organizerIds ?? [])] : [];
+  const hostScope = !everyHost ? "assigned" :
+    organizerIds.length ? "named" : "all";
+  return {hostScope, organizerIds, adminPermissions,
+    allowedActions: [...new Set(
+      access.permissions.flatMap((permission) =>
+        permissionActions(permission, hostScope)))]};
 }
 
 /**
@@ -132,16 +169,41 @@ export function unrevokedDelegations(db: FirebaseFirestore.Firestore,
     .limit(LIVE_SCAN_LIMIT);
 }
 
+export type Delegation = {id: string; data: FirebaseFirestore.DocumentData};
+
+const expiryOf = ({data}: Delegation) => Date.parse(String(data.expiresAt));
+
+/** The account's last delegation nobody revoked, even once it expired. */
+export async function latestDelegation(db: FirebaseFirestore.Firestore,
+  clientId: string): Promise<Delegation | null> {
+  return (await unrevokedDelegations(db, clientId).get()).docs
+    .map((doc) => ({id: doc.id, data: doc.data()}))
+    .sort((a, b) => expiryOf(b) - expiryOf(a))[0] ?? null;
+}
+
 /** The account's live delegation: not revoked, not expired, latest expiry. */
 export async function liveDelegation(db: FirebaseFirestore.Firestore,
-  clientId: string, now: Date):
-  Promise<{id: string; data: FirebaseFirestore.DocumentData} | null> {
-  const live = (await unrevokedDelegations(db, clientId).get()).docs
-    .map((doc) => ({id: doc.id, data: doc.data()}))
-    .filter(({data}) => Date.parse(String(data.expiresAt)) > now.getTime())
-    .sort((a, b) => Date.parse(String(b.data.expiresAt)) -
-      Date.parse(String(a.data.expiresAt)));
-  return live[0] ?? null;
+  clientId: string, now: Date): Promise<Delegation | null> {
+  const last = await latestDelegation(db, clientId);
+  return last && expiryOf(last) > now.getTime() ? last : null;
+}
+
+/** What a stored delegation says it may do outside Sales. */
+export const adminPermissionsOf = (
+  delegation: Record<string, unknown> | undefined): string[] =>
+  Array.isArray(delegation?.adminPermissions) ?
+    delegation.adminPermissions as string[] : [];
+
+/** Which hosts a stored delegation covers. */
+export function hostsOf(delegation: Record<string, unknown> | undefined):
+  HostScope | "queue" {
+  if (!(delegation?.allowedActions as string[] | undefined)?.length) {
+    return "named";
+  }
+  if (delegation?.hostScope === "all" ||
+      delegation?.hostScope === "assigned") return delegation.hostScope;
+  return (delegation?.organizerIds as string[] | undefined)?.length ?
+    "named" : "queue";
 }
 
 export interface NewDelegation {
@@ -149,9 +211,11 @@ export interface NewDelegation {
   actorUid: string;
   clientId: string;
   allowedActions: string[];
+  /** Set only when it may do something outside Sales. */
+  adminPermissions?: string[];
   organizerIds: string[];
-  /** Set only when the Owner approved every Sales host. */
-  hostScope?: "all";
+  /** Set when it covers every Sales host, or the actor's assigned ones. */
+  hostScope?: "all" | "assigned";
   fieldIds: string[];
   expiresAt: string;
   maxRequestsPerMinute: number;
@@ -190,16 +254,24 @@ export const renewalDelegationId = (delegationId: string) =>
 export const changedDelegationId = (delegationId: string,
   scope: AccessScope) => `access-${sha(`change:${delegationId}:${
   JSON.stringify([[...scope.allowedActions].sort(),
-    [...scope.organizerIds].sort(), scope.hostScope])}`).slice(0, 24)}`;
+    [...scope.organizerIds].sort(), scope.hostScope,
+    ...(scope.adminPermissions.length ?
+      [[...scope.adminPermissions].sort()] : [])])}`).slice(0, 24)}`;
+
+/** One delegation per answered connection request. */
+export const requestDelegationId = (requestId: string) =>
+  `access-${sha(requestId).slice(0, 24)}`;
 
 /** The delegation an approval issues: the ticked scope for ACCESS_DAYS. */
-export function approvalDelegation(input: {requestId: string;
-  ownerUid: string; clientId: string; allowedActions: string[];
-  organizerIds: string[]; hostScope: HostScope; now: Date}): NewDelegation {
-  return {delegationId: `access-${sha(input.requestId).slice(0, 24)}`,
-    actorUid: input.ownerUid, clientId: input.clientId,
+export function approvalDelegation(input: AccessScope & {
+  delegationId: string; actorUid: string; clientId: string; now: Date}):
+  NewDelegation {
+  const {hostScope, adminPermissions} = input;
+  return {delegationId: input.delegationId,
+    actorUid: input.actorUid, clientId: input.clientId,
     allowedActions: input.allowedActions, organizerIds: input.organizerIds,
-    ...(input.hostScope === "all" ? {hostScope: "all" as const} : {}),
+    ...(adminPermissions.length ? {adminPermissions} : {}),
+    ...(hostScope === "named" ? {} : {hostScope}),
     fieldIds: [],
     expiresAt: new Date(input.now.getTime() + ACCESS_MS).toISOString(),
     ...APPROVAL_BUDGET};

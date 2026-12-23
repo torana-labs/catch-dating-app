@@ -1,14 +1,16 @@
 import {CatchCheckboxInput, CatchField, CatchIndexRow, CatchStack, CatchText} from "@catch/web-ui";
+import {adminAgentAreas} from "../../../generated/adminActionCatalog";
 import type {AssistantAccess, AssistantOrganizer, AssistantPermission} from "../api/assistantConnectionRepository";
 import {useAssistantOrganizerSearch} from "../controllers/useAssistantOrganizerSearch";
 
 /** The access being chosen. `organizers` is null while it covers every host. */
 export interface AssistantAccessChoice {
   permissions: AssistantPermission[];
+  adminPermissions: string[];
   organizers: AssistantOrganizer[] | null;
 }
 
-const permissions: Array<{id: AssistantPermission; label: string; description: string}> = [
+const salesPermissions: Array<{id: AssistantPermission; label: string; description: string}> = [
   {id: "send", label: "Send approved messages",
     description: "Takes messages someone has approved, within the daily limit, and reports each one. It also logs what it sent elsewhere and the replies."},
   {id: "draft", label: "Draft messages",
@@ -18,15 +20,29 @@ const permissions: Array<{id: AssistantPermission; label: string; description: s
   {id: "records", label: "Read and update Sales records",
     description: "Finds and adds hosts and people, and updates deals, tasks and activity. It never sees emails, phone numbers or people's own handles."},
 ];
+/** Sales staff work only on the hosts assigned to them. */
+const assignedRecords = {id: "records" as const, label: "Read and update Sales records",
+  description: "Updates deals, tasks, people and activity for the hosts assigned to you. It never sees emails, phone numbers or people's own handles."};
 
-export const emptyAccessChoice: AssistantAccessChoice = {permissions: [], organizers: null};
+export const emptyAccessChoice: AssistantAccessChoice = {permissions: [], adminPermissions: [], organizers: null};
+
+const isOwnerOrAdmin = (roles: readonly string[]) => roles.some((role) => role === "admin" || role === "adminOwner");
+
+/** The areas someone with these roles could open to an assistant. */
+export function assistantAreasFor(roles: readonly string[]) {
+  const sales = isOwnerOrAdmin(roles) ? salesPermissions : roles.includes("salesStaff") ? [assignedRecords] : [];
+  return adminAgentAreas.map((area) => ({id: area.id, title: area.title, sales: area.id === "sales" ? sales : [],
+    permissions: area.permissions.filter((permission) => permission.roles.some((role) => roles.includes(role)))}))
+    .filter((area) => area.sales.length || area.permissions.length);
+}
 
 /** Something is ticked, and a limit to certain hosts names at least one. */
-export const accessChoiceReady = ({permissions: ticked, organizers}: AssistantAccessChoice) =>
-  ticked.length > 0 && organizers?.length !== 0;
+export const accessChoiceReady = ({permissions, adminPermissions, organizers}: AssistantAccessChoice) =>
+  permissions.length + adminPermissions.length > 0 && (permissions.length === 0 || organizers?.length !== 0);
 
-export const accessFrom = ({permissions: ticked, organizers}: AssistantAccessChoice): AssistantAccess => ({
-  permissions: ticked, ...(organizers ? {organizerIds: organizers.map((organizer) => organizer.organizerId)} : {}),
+export const accessFrom = ({permissions, adminPermissions, organizers}: AssistantAccessChoice): AssistantAccess => ({
+  permissions, ...(adminPermissions.length ? {adminPermissions} : {}),
+  ...(organizers && permissions.length ? {organizerIds: organizers.map((organizer) => organizer.organizerId)} : {}),
 });
 
 /** The only hosts an assistant may work on: the chosen ones, and a search to add more. */
@@ -54,29 +70,46 @@ function OrganizerPicker({chosen, onChanged}: {chosen: AssistantOrganizer[]; onC
   );
 }
 
-/** What an assistant may do, on every Sales host unless the Owner limits it to some. */
-export function AssistantAccessWorkspace({value, onChanged}: {
-  value: AssistantAccessChoice; onChanged: (next: AssistantAccessChoice) => void;
+/** Which hosts the Sales permissions reach. Only someone who works on every host can narrow it. */
+function HostsScope({value, onChanged}: {value: AssistantAccessChoice; onChanged: (next: AssistantAccessChoice) => void}) {
+  const {organizers} = value;
+  return organizers === null ? (
+    <CatchIndexRow title="Works on every host in Sales" titleVariant="bodyM" subtitle="Including the ones it adds"
+      action={{label: "Limit to some", onPressed: () => onChanged({...value, organizers: []})}} />
+  ) : <>
+    <CatchIndexRow title="Works only on the hosts below" titleVariant="bodyM" subtitle="It can't find or add any others"
+      action={{label: "Cover every host", onPressed: () => onChanged({...value, organizers: null})}} />
+    <OrganizerPicker chosen={organizers} onChanged={(next) => onChanged({...value, organizers: next})} />
+  </>;
+}
+
+const toggled = <T extends string>(ticked: readonly T[], id: T, on: boolean): T[] =>
+  on ? [...ticked, id] : ticked.filter((entry) => entry !== id);
+
+/** What an assistant may do, area by area. It lists only what a person with these roles can do themselves. */
+export function AssistantAccessWorkspace({roles, value, onChanged}: {
+  roles: readonly string[]; value: AssistantAccessChoice; onChanged: (next: AssistantAccessChoice) => void;
 }) {
-  const {permissions: ticked, organizers} = value;
   return (
-    <CatchStack gap={12}>
-      <CatchText as="h3" variant="body-small">What may it do?</CatchText>
-      {permissions.map(({id, label, description}) => (
-        <CatchCheckboxInput key={id} label={label} description={description} value={ticked.includes(id)}
-          onChanged={(on) => onChanged({...value, permissions: on ? [...ticked, id] : ticked.filter((entry) => entry !== id)})} />
-      ))}
-      {organizers === null ? (
-        <CatchIndexRow title="Works on every host in Sales" titleVariant="bodyM" subtitle="Including the ones it adds"
-          action={{label: "Limit to some", onPressed: () => onChanged({...value, organizers: []})}} />
-      ) : <>
-        <CatchIndexRow title="Works only on the hosts below" titleVariant="bodyM" subtitle="It can't find or add any others"
-          action={{label: "Cover every host", onPressed: () => onChanged({...value, organizers: null})}} />
-        <OrganizerPicker chosen={organizers} onChanged={(next) => onChanged({...value, organizers: next})} />
-      </>}
+    <CatchStack gap={24}>
       <CatchText as="p" variant="body-small" tone="secondary">
-        Its access lasts 90 days. After that it stops working until you give it access again.
+        Tick only what this assistant's job needs, and connect another one for a different job. Its access lasts 90 days.
+        After that it stops working until it gets access again.
       </CatchText>
+      {assistantAreasFor(roles).map((area) => (
+        <CatchStack key={area.id} gap={12}>
+          <CatchText as="h3" variant="body-small">{area.title}</CatchText>
+          {area.sales.map(({id, label, description}) => (
+            <CatchCheckboxInput key={id} label={label} description={description} value={value.permissions.includes(id)}
+              onChanged={(on) => onChanged({...value, permissions: toggled(value.permissions, id, on)})} />
+          ))}
+          {area.sales.length && value.permissions.length && isOwnerOrAdmin(roles) ? <HostsScope value={value} onChanged={onChanged} /> : null}
+          {area.permissions.map(({id, title, description}) => (
+            <CatchCheckboxInput key={id} label={title} description={description} value={value.adminPermissions.includes(id)}
+              onChanged={(on) => onChanged({...value, adminPermissions: toggled(value.adminPermissions, id, on)})} />
+          ))}
+        </CatchStack>
+      ))}
     </CatchStack>
   );
 }

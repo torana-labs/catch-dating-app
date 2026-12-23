@@ -1,4 +1,4 @@
-import {defineArea, route} from "../adminAreaKit";
+import {adminRoleClaimKeys, defineArea, route} from "../adminAreaKit";
 
 export type PaymentsEdit = "terms" | "organizer-terms" | "collection" | "credit" | "plans" | "messaging";
 
@@ -24,7 +24,7 @@ export default defineArea({
   title: "Settings",
   icon: "settings",
   frame: "redrawn",
-  roles: ["admin", "adminOwner", "safetyReviewer", "support"],
+  roles: adminRoleClaimKeys,
   navigation: {
     owner: {order: 120, section: "Setup"},
     ops: {order: 80, section: "Setup"},

@@ -15,20 +15,20 @@ beforeEach(() => {
   repository.getAssistantConnection.mockResolvedValue({requestId: "request-0000000000000001",
     clientName: "Example Assistant", redirectHost: "client.example.test", expiresAt: "2026-12-21T10:10:00.000Z",
     assistants: [{clientId: "agent-one", displayName: "agent-one", delegation: {
-      allowedActions: ["outreach.status", "outreach.next", "outreach.confirm"], permissions: ["send"],
+      allowedActions: ["outreach.status", "outreach.next", "outreach.confirm"], permissions: ["send"], adminPermissions: [],
       organizers: "queue", namedOrganizers: [],
       expiresAt: "2026-12-27T10:00:00.000Z"}}]});
-  repository.decideAssistantConnection.mockResolvedValue({redirectUrl: "https://client.example.test/callback?code=x"});
+  repository.decideAssistantConnection.mockResolvedValue({redirectUrl: "https://client.example.test/callback?code=x", askedOwner: false});
 });
 
-function Harness({requestId, redirect}: {requestId: string | null; redirect: (url: string) => void}) {
+function Harness({requestId, redirect, roles}: {requestId: string | null; redirect: (url: string) => void; roles: string[]}) {
   const controller = useAssistantConnectionController({requestId, onError: vi.fn(), redirect});
-  return <AssistantConnectionWorkspace controller={controller} mcpUrl="https://admin.example.test/mcp" requestId={requestId} />;
+  return <AssistantConnectionWorkspace controller={controller} mcpUrl="https://admin.example.test/mcp" requestId={requestId} roles={roles} />;
 }
 
-const draw = (requestId: string | null, redirect = vi.fn()) => render(
+const draw = (requestId: string | null, redirect = vi.fn(), roles = ["adminOwner"]) => render(
   <QueryClientProvider client={new QueryClient({defaultOptions: {queries: {retry: false}}})}>
-    <AdminPendingOperationProvider><Harness requestId={requestId} redirect={redirect} /></AdminPendingOperationProvider>
+    <AdminPendingOperationProvider><Harness requestId={requestId} redirect={redirect} roles={roles} /></AdminPendingOperationProvider>
   </QueryClientProvider>,
 );
 
@@ -50,7 +50,7 @@ it("with no assistant accounts, ticking a permission and approving is enough", a
   expect(screen.getByText(/your answer goes to client\.example\.test/u)).toBeTruthy();
   expect(approveButton().disabled).toBe(true);
   fireEvent.click(screen.getByRole("checkbox", {name: /Send approved messages/u}));
-  expect(screen.getByText(/access lasts 90 days/u)).toBeTruthy();
+  expect(screen.getByText(/access lasts 90\s+days/u)).toBeTruthy();
   fireEvent.click(approveButton());
   await waitFor(() => expect(redirect).toHaveBeenCalledWith("https://client.example.test/callback?code=x"));
   expect(sent()).toEqual({requestId: "request-0000000000000001", decision: "approve", access: {permissions: ["send"]}});
@@ -88,7 +88,7 @@ it("the Owner can still limit it to certain hosts, and take that back", async ()
 
 it("an existing assistant keeps the access it has", async () => {
   draw("request-0000000000000001");
-  expect(await screen.findByText(/Keeps its access: 3 actions on the whole outreach queue, until/u)).toBeTruthy();
+  expect(await screen.findByText(/Keeps its access: 3 Sales actions on the whole outreach queue, until/u)).toBeTruthy();
   fireEvent.click(screen.getByText("agent-one"));
   expect(screen.queryByRole("checkbox")).toBeNull();
   fireEvent.click(approveButton());
@@ -117,4 +117,38 @@ it("an expired request says so", async () => {
   repository.getAssistantConnection.mockRejectedValue(new Error("expired"));
   draw("request-0000000000000002");
   expect(await screen.findByText("This connection request can't be answered")).toBeTruthy();
+});
+
+it("gives Admin permissions by area, with nothing ticked at first", async () => {
+  draw("request-0000000000000001");
+  expect(await screen.findByRole("heading", {name: "Money"})).toBeTruthy();
+  expect(screen.getAllByRole<HTMLInputElement>("checkbox").some((box) => box.checked)).toBe(false);
+  fireEvent.click(screen.getByRole("checkbox", {name: /Review listings/u}));
+  // The hosts it works on only matter to Sales.
+  expect(screen.queryByText("Works on every host in Sales")).toBeNull();
+  fireEvent.click(approveButton());
+  await waitFor(() => expect(sent()).toEqual({requestId: "request-0000000000000001", decision: "approve",
+    access: {permissions: [], adminPermissions: ["listings.review"]}}));
+});
+
+it("Sales staff choose from their own work and ask the Owner", async () => {
+  const redirect = vi.fn();
+  repository.decideAssistantConnection.mockResolvedValue({redirectUrl: null, askedOwner: true});
+  draw("request-0000000000000001", redirect, ["salesStaff"]);
+  fireEvent.click(await screen.findByRole("checkbox", {name: /hosts assigned to you/u}));
+  expect(screen.queryByRole("checkbox", {name: /Draft messages/u})).toBeNull();
+  expect(screen.queryByRole("heading", {name: "Money"})).toBeNull();
+  expect(screen.queryByText("Works on every host in Sales")).toBeNull();
+  fireEvent.click(screen.getByRole("button", {name: "Ask the Owner"}));
+  expect(await screen.findByText("Sent to the Owner")).toBeTruthy();
+  expect(redirect).not.toHaveBeenCalled();
+});
+
+it("only the Owner and the safety reviewer can let an assistant read safety reports", async () => {
+  for (const [role, offered] of [["admin", false], ["support", false], ["safetyReviewer", true], ["adminOwner", true]] as const) {
+    draw("request-0000000000000001", vi.fn(), [role]);
+    await screen.findByText("Connect Example Assistant");
+    expect(screen.queryByRole("checkbox", {name: /Read safety reports/u}) !== null).toBe(offered);
+    cleanup();
+  }
 });

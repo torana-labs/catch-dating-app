@@ -14,7 +14,7 @@ import {validateAdminListAgentAppsCallablePayload} from
   "../../shared/generated/validators/adminListAgentAppsInput";
 import {validateAdminSetAgentAppBlockCallablePayload} from
   "../../shared/generated/validators/adminSetAgentAppBlockInput";
-import {rethrow} from "./callables";
+import {rethrow} from "../../platform/agentAccess/callableErrors";
 import {listAgentApps, setAgentAppBlock} from "./staffApps";
 
 // The Admin Owner's side of organizers' agents (staffApps.ts).

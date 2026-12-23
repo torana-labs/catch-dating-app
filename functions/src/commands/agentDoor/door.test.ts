@@ -174,6 +174,20 @@ test("an organizer's command gets the connected organizer from the door, never f
   assert.notEqual(await apply("b".repeat(64)), first);
 });
 
+test("every tool has what a connector directory asks for", async () => {
+  const f = fixture();
+  const token = (await connect(f, SCOPES, "owner-uid")).access_token;
+  const {tools} = (await mcp(f, token, "tools/list")).result as {tools: Array<{
+    name: string; title: string; description: string; annotations: Data}>};
+  for (const {name, title, description, annotations} of tools) {
+    assert.ok(name.length <= 64, name);
+    assert.match(title, /^[A-Z][^._]{3,59}$/u, name);
+    assert.ok(description.length > 20, name);
+    assert.equal(typeof annotations.readOnlyHint, "boolean", name);
+    assert.equal(annotations.destructiveHint, name === "apply_draft", name);
+  }
+});
+
 test("one key per connection, command and input", () => {
   const key = agentIdempotencyKey("family-one", "guests.import-list",
     {eventId: "e", excludedRowIds: ["b", "a"]});

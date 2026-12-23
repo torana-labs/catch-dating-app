@@ -2,6 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
+import {adminAgentTools} from "../../packages/command-client/src/admin-agent-tools.mjs";
 import {readAdminActionCatalog} from "../lib/admin_registries.mjs";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -13,8 +14,51 @@ export const functionsCatalogModule =
 export const catalogSource = "contracts/admin/admin_action_catalog.json";
 /** The folder of per-workflow files that catalog adds up, relative to the repository root. */
 export const catalogFragments = "contracts/admin/actions";
+/** What each staff permission lets an agent do, relative to the repository root. */
+export const agentPermissionsSource = "contracts/admin/agent_permissions.json";
 /** This renderer, relative to the repository root. */
 export const catalogGenerator = "tool/admin/generate_admin_action_catalog.mjs";
+
+const AGENT_TYPES = `/** A permission a staff member can give their agent. */
+export interface AdminAgentPermission {
+  id: string;
+  /** The area's title, as the consent screen groups them. */
+  area: string;
+  title: string;
+  sensitive: boolean;
+}
+
+/** One Admin operation an agent may call (packages/command-client/src/admin-agent-tools.mjs). */
+export interface AdminAgentTool {
+  name: string;
+  /** The catalog's action, with its operation: finance.manage-organizer-bills:send. */
+  id: string;
+  callable: string;
+  /** look answers, do saves a private staff record, ask waits for a person. */
+  rule: "look" | "do" | "ask";
+  permission: string;
+  roles: readonly string[];
+  /** What a person reads, such as in their AI app's list of tools. */
+  title: string;
+  summary: string;
+  guiPath: string;
+  /** Fields the door sets, and the ones it sends as null when left out. */
+  fill: Readonly<Record<string, unknown>>;
+  nulls: readonly string[];
+  /**
+   * What shows the record changed since the agent asked; null unless ask.
+   * show names the facts a person needs to see before they approve.
+   */
+  before: "revision" | {none: string} |
+    {action: string; input: Readonly<Record<string, unknown>>; find?: string;
+      show?: readonly string[]} |
+    {record: string; id: string; show: readonly string[]} | null;
+  inputSchema: Record<string, unknown>;
+  /** Sets of fields, one of which is needed. */
+  oneOf?: readonly (readonly string[])[];
+}
+
+`;
 
 const outputs = new Map([
   [
@@ -92,7 +136,18 @@ function renderAdmin(value) {
     })),
     workflows: value.workflows,
   };
+  const {tools, permissions} = agentView(value);
+  // The consent screen's list: a permission reaches the roles whose actions
+  // it covers, and says how many of them wait for a person.
+  const agentAreas = permissions.areas.map((area) => ({...area,
+    permissions: area.permissions.map(({roles: _roles, ...permission}) => {
+      const covered = tools.filter((tool) => tool.permission === permission.id);
+      return {...permission,
+        roles: [...new Set(covered.flatMap((tool) => tool.roles))].sort(),
+        asks: covered.some((tool) => tool.rule === "ask")};
+    })}));
   return header() +
+    `export const adminAgentAreas = ${JSON.stringify(agentAreas, null, 2)} as const;\n\n` +
     `export const adminActionCatalog = ${JSON.stringify(publicCatalog, null, 2)} as const;\n\n` +
     "export type AdminActionId = typeof adminActionCatalog.actions[number][\"actionId\"];\n";
 }
@@ -109,11 +164,22 @@ export function renderFunctions(value) {
       roles: action.roles,
     },
   ]));
+  const {tools, permissions} = agentView(value);
   return header() +
     `export const ADMIN_ACTION_CATALOG = ${JSON.stringify(actions, null, 2)} as const;\n\n` +
-    "export type AdminActionId = keyof typeof ADMIN_ACTION_CATALOG;\n";
+    "export type AdminActionId = keyof typeof ADMIN_ACTION_CATALOG;\n\n" +
+    AGENT_TYPES +
+    `export const ADMIN_AGENT_PERMISSIONS: readonly AdminAgentPermission[] = ${
+      JSON.stringify(permissions.areas.flatMap((area) => area.permissions.map(
+        ({id, title, sensitive}) => ({id, area: area.title, title, sensitive}))), null, 2)};\n\n` +
+    `export const ADMIN_AGENT_TOOLS: readonly AdminAgentTool[] = ${JSON.stringify(tools, null, 2)};\n`;
 }
 
+function agentView(catalog) {
+  const permissions = JSON.parse(fs.readFileSync(path.join(repoRoot, agentPermissionsSource), "utf8"));
+  return {permissions, tools: adminAgentTools({catalog, permissions, repoRoot})
+    .sort((a, b) => (a.id < b.id ? -1 : 1))};
+}
 function header() {
   return "// GENERATED FILE. Run: node tool/admin/generate_admin_action_catalog.mjs\n";
 }

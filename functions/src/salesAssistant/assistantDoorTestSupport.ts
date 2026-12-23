@@ -7,8 +7,9 @@ import type {DoorRequest, DoorResponse} from "../platform/agentAccess/oauth";
 import {assistantDeps} from "./dispatch";
 import type {AssistantGatewayDeps} from "./gateway";
 import {handleMcp} from "./mcp";
-import {decideConnectionRequest, handleOAuth, readConnectionRequest} from
-  "./oauth";
+import {
+  decideConnectionRequest, handleOAuth, readConnectionRequest, type StaffCaller,
+} from "./oauth";
 
 // The MCP door as an outside app meets it, for emulator tests: register,
 // get the Owner's approval, then list and call tools.
@@ -67,10 +68,15 @@ export const oauthDeps = (door: TestDoor) => ({db: door.db, now: door.now,
   allowedHosts: [HOST], getUser: doorDeps(door).getUser,
   ensureAccount: async () => undefined});
 
-/** Connects an app the way a real one does, with the Owner's approval. */
-export async function connect(door: TestDoor,
-  access: Parameters<typeof decideConnectionRequest>[2]["access"]) {
-  const deps = oauthDeps(door);
+/** An Owner answering in Admin. */
+export const owner = (uid = "owner-uid"): StaffCaller =>
+  ({uid, roles: ["adminOwner"]});
+
+export type StartedConnection = Awaited<ReturnType<typeof startConnection>>;
+
+/** An app asks to connect, the way a real one does. */
+export async function startConnection(
+  deps: Parameters<typeof handleOAuth>[2]) {
   const verifier = "v".repeat(48);
   const redirect = "https://client.example.test/callback";
   const registered = call("POST", "/oauth/register", {body: {
@@ -86,15 +92,27 @@ export async function connect(door: TestDoor,
   await handleOAuth(authorized.req, authorized.res, deps);
   const requestId = new URL(authorized.reply.location).searchParams
     .get("connect") as string;
-  await readConnectionRequest(deps, requestId);
-  const {redirectUrl} = await decideConnectionRequest(deps, door.ownerUid,
-    {requestId, decision: "approve", access});
-  const token = call("POST", "/oauth/token", {body: {
-    grant_type: "authorization_code", code_verifier: verifier,
-    code: new URL(redirectUrl).searchParams.get("code"),
-    redirect_uri: redirect, client_id: clientId}});
-  await handleOAuth(token.req, token.res, deps);
-  return (token.reply.body as {access_token: string}).access_token;
+  /** Trades the approved redirect for an access token. */
+  const redeem = async (redirectUrl: string): Promise<string> => {
+    const token = call("POST", "/oauth/token", {body: {
+      grant_type: "authorization_code", code_verifier: verifier,
+      code: new URL(redirectUrl).searchParams.get("code"),
+      redirect_uri: redirect, client_id: clientId}});
+    await handleOAuth(token.req, token.res, deps);
+    return (token.reply.body as {access_token: string}).access_token;
+  };
+  return {requestId, redeem, call};
+}
+
+/** Connects an app with the Owner's approval. */
+export async function connect(door: TestDoor,
+  access: Parameters<typeof decideConnectionRequest>[2]["access"]) {
+  const deps = oauthDeps(door);
+  const {requestId, redeem} = await startConnection(deps);
+  await readConnectionRequest(deps, owner(door.ownerUid), requestId);
+  const {redirectUrl} = await decideConnectionRequest(deps,
+    owner(door.ownerUid), {requestId, decision: "approve", access});
+  return redeem(redirectUrl);
 }
 
 /** A connected assistant: calls tools and keeps every answer it was given. */

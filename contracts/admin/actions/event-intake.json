@@ -22,7 +22,12 @@
       ],
       "requestSchema": "contracts/callables/admin_get_event_intake_dashboard_payload.schema.json",
       "summary": "Load the current Supply Intake event review queue.",
-      "example": {}
+      "example": {},
+      "context": "supply",
+      "agent": {
+        "permission": "listings.review",
+        "rule": "look"
+      }
     }
   ]
 }

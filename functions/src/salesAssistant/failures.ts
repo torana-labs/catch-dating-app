@@ -51,7 +51,8 @@ const BY_HTTPS_CODE: Record<string,
         "only to repeat the same request."},
     "aborted": {status: 409, code: "record_changed"},
     "failed-precondition": {status: 409, code: "not_ready",
-      remedy: "Read the host with hosts.get. Its holds say what is missing."},
+      remedy: "Read the host with hosts.get and its people with " +
+        "contacts.list. The holds say what is missing, if anything is."},
     "resource-exhausted": {status: 429},
   };
 

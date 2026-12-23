@@ -17,6 +17,8 @@ export interface AgentScope {
 export interface AgentCommandTool {
   name: string;
   commandId: string;
+  /** What a person reads in their AI app's list of tools. */
+  title: string;
   callable: string;
   effect: string;
   scope: string;
@@ -30,6 +32,8 @@ export interface AgentCommandTool {
 export interface AgentReadTool {
   name: string;
   readId: string;
+  /** What a person reads in their AI app's list of tools. */
+  title: string;
   scope: string;
   /** Other scopes the grant must hold too. */
   alsoNeeds: string[];
@@ -107,6 +111,7 @@ export const AGENT_COMMAND_TOOLS: readonly AgentCommandTool[] = [
   {
     "name": "guests_import_list",
     "commandId": "guests.import-list",
+    "title": "Preview adding a guest list",
     "callable": "importGuestList",
     "effect": "draft",
     "scope": "drafts:write",
@@ -283,6 +288,7 @@ export const AGENT_COMMAND_TOOLS: readonly AgentCommandTool[] = [
   {
     "name": "event_draft",
     "commandId": "event.draft",
+    "title": "Preview a draft event",
     "callable": "draftEvent",
     "effect": "draft",
     "scope": "drafts:write",
@@ -401,6 +407,7 @@ export const AGENT_COMMAND_TOOLS: readonly AgentCommandTool[] = [
   {
     "name": "message_event_update",
     "commandId": "message.event-update",
+    "title": "Preview an update to guests",
     "callable": "prepareEventUpdate",
     "effect": "messages-guests",
     "scope": "messages:write",
@@ -442,6 +449,7 @@ export const AGENT_COMMAND_TOOLS: readonly AgentCommandTool[] = [
   {
     "name": "promotion_create_kit",
     "commandId": "promotion.create-kit",
+    "title": "Preview tracked links",
     "callable": "createPromotionKit",
     "effect": "draft",
     "scope": "drafts:write",
@@ -511,6 +519,7 @@ export const AGENT_READ_TOOLS: readonly AgentReadTool[] = [
   {
     "name": "events_list",
     "readId": "events.list",
+    "title": "List events",
     "scope": "events:read",
     "alsoNeeds": [],
     "summary": "List the organizer's events a page at a time: upcoming (soonest first), past or canceled (newest first), or private drafts. Use it to find the eventId other tools need.",
@@ -546,6 +555,7 @@ export const AGENT_READ_TOOLS: readonly AgentReadTool[] = [
   {
     "name": "events_get",
     "readId": "events.get",
+    "title": "Open one event",
     "scope": "events:read",
     "alsoNeeds": [],
     "summary": "Read one of the organizer's events: its time, place, description, price, capacity and guest counts. A draft also says what publishing still needs and links to the page where a person reviews and publishes it.",
@@ -567,6 +577,7 @@ export const AGENT_READ_TOOLS: readonly AgentReadTool[] = [
   {
     "name": "attendance_get",
     "readId": "attendance.get",
+    "title": "See who came",
     "scope": "attendance:read",
     "alsoNeeds": [],
     "summary": "Read who booked, checked in, didn't come or is waitlisted for one event: the totals and a page of guests by name. A no-show is counted only once a host recorded it; guests nobody has marked are listed as unresolved.",
@@ -611,6 +622,7 @@ export const AGENT_READ_TOOLS: readonly AgentReadTool[] = [
   {
     "name": "people_search",
     "readId": "people.search",
+    "title": "Search people",
     "scope": "people:read",
     "alsoNeeds": [],
     "summary": "Find people in the organizer's contacts by the start of their name or a tag, a page at a time. Phone numbers and emails are null unless the organizer also granted them.",
@@ -657,6 +669,7 @@ export const AGENT_READ_TOOLS: readonly AgentReadTool[] = [
   {
     "name": "people_get",
     "readId": "people.get",
+    "title": "Open one person",
     "scope": "people:read",
     "alsoNeeds": [],
     "summary": "Read one person from the organizer's contacts: tags, notes and the events they booked and came to. Phone number and email are null unless the organizer also granted them.",
@@ -679,6 +692,7 @@ export const AGENT_READ_TOOLS: readonly AgentReadTool[] = [
   {
     "name": "people_export",
     "readId": "people.export",
+    "title": "Download a list of people",
     "scope": "people.contacts:read",
     "alsoNeeds": [
       "people:read"
@@ -707,6 +721,7 @@ export const AGENT_READ_TOOLS: readonly AgentReadTool[] = [
   {
     "name": "forms_list",
     "readId": "forms.list",
+    "title": "List forms",
     "scope": "forms:read",
     "alsoNeeds": [],
     "summary": "List the organizer's forms, newest change first, with how many people answered. Use it to find the formId other tools need.",
@@ -733,6 +748,7 @@ export const AGENT_READ_TOOLS: readonly AgentReadTool[] = [
   {
     "name": "forms_responses",
     "readId": "forms.responses",
+    "title": "Read form answers",
     "scope": "forms:read",
     "alsoNeeds": [],
     "summary": "Read what people answered on one form, newest first, a page at a time. Withdrawn answers are left out. Phone numbers and emails are null unless the organizer also granted them.",
@@ -767,6 +783,7 @@ export const AGENT_READ_TOOLS: readonly AgentReadTool[] = [
   {
     "name": "forms_export",
     "readId": "forms.export",
+    "title": "Download form answers",
     "scope": "forms:read",
     "alsoNeeds": [
       "people.contacts:read"
@@ -798,6 +815,7 @@ export const AGENT_READ_TOOLS: readonly AgentReadTool[] = [
   {
     "name": "money_summary",
     "readId": "money.summary",
+    "title": "See sales, refunds and fees",
     "scope": "money:read",
     "alsoNeeds": [],
     "summary": "Read ticket sales, refunds, fees and what is left, for one event or for a range of months, one total per currency. It is not a record of bank payouts. It works only for the organizer's owner.",
@@ -828,6 +846,7 @@ export const AGENT_READ_TOOLS: readonly AgentReadTool[] = [
   {
     "name": "billing_get",
     "readId": "billing.get",
+    "title": "See your plan and bills",
     "scope": "billing:read",
     "alsoNeeds": [],
     "summary": "Read the organizer's plan, free trial and newest bills, with a link to the page where its owner pays them or changes the plan. It works only for the organizer's owner.",

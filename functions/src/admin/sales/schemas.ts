@@ -1,3 +1,4 @@
+import {inputProblems} from "../../shared/inputProblems";
 import {qualificationPolicyInputSchema} from "./qualificationPolicy";
 import {COMMERCIAL_ACTION_SCHEMAS, COMMERCIAL_READ_SCHEMAS} from
   "../salesCommercial/schemas";
@@ -627,16 +628,6 @@ export function assertValid(validator: ValidateFunction | undefined,
     );
   }
   if (validator(payload)) return;
-  const detail = (validator.errors ?? [])
-    .map((error) => {
-      const property =
-        error.keyword === "additionalProperties" ?
-          String(error.params.additionalProperty) :
-          "";
-      const path = error.instancePath || "/";
-      const fullPath = `${path}${property ? `/${property}` : ""}`;
-      return `${fullPath}: ${error.message}`;
-    })
-    .join("; ");
-  throw new HttpsError("invalid-argument", detail);
+  throw new HttpsError("invalid-argument",
+    `Fix the input: ${inputProblems(validator.errors)}.`);
 }

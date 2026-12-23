@@ -27,6 +27,18 @@
         "requestId": "example-claim",
         "decision": "reject",
         "decisionReason": "Fixture decision; do not apply."
+      },
+      "context": "organizers",
+      "agent": {
+        "permission": "listings.decide",
+        "rule": "ask",
+        "summary": "Prepare approving or rejecting one organizer claim.",
+        "before": {
+          "action": "organizer-claims.get",
+          "input": {
+            "requestId": "$requestId"
+          }
+        }
       }
     },
     {
@@ -48,6 +60,11 @@
       "summary": "Load one organizer-claim request and its proof references.",
       "example": {
         "requestId": "example-claim"
+      },
+      "context": "organizers",
+      "agent": {
+        "permission": "listings.review",
+        "rule": "look"
       }
     },
     {
@@ -73,6 +90,11 @@
         "requestId": "example-claim-request",
         "decision": "approve",
         "note": "Phone verified; the proof link is the organizer's Instagram."
+      },
+      "context": "organizers",
+      "agent": {
+        "permission": "listings.review",
+        "rule": "do"
       }
     }
   ]

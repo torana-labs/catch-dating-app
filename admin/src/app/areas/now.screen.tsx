@@ -40,6 +40,7 @@ const render: AdminAreaRender = (context) => (
     isSessionReady={context.isSessionReady}
     mode={context.mode}
     onOpen={(destination, targetPath) => openQueueItem(context, destination, targetPath ?? null)}
+    onOpenRequest={(approvalId) => context.navigate(`${adminPathForNav("requests")}/${encodeURIComponent(approvalId)}`)}
   />
 );
 

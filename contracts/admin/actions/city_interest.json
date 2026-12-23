@@ -22,7 +22,12 @@
       "responseSchema": "contracts/callable_responses/admin_get_city_interest_response.schema.json",
       "summary": "Read waitlist interest by city: different people who asked to hear when each city opens, in all and over the last 7 and 30 days.",
       "example": {},
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "sales",
+      "agent": {
+        "permission": "growth.reports",
+        "rule": "look"
+      }
     }
   ]
 }

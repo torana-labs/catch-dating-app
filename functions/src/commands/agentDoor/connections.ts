@@ -30,7 +30,7 @@ export interface ConnectedAgent {
   memberName: string | null;
   mine: boolean;
   scopes: AgentScope[];
-  /** Staff blocked its app for every organizer (appBlocks.ts). */
+  /** Staff blocked its app for every organizer (agentAppBlocks). */
   blocked: boolean;
   connectedAt: string;
   lastActiveAt: string;

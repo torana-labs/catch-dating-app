@@ -93,7 +93,7 @@ test("no tool lets an agent send a message itself", async () => {
   const m = await messenger();
   const applied = await m.tool("apply_draft", {tool: "message_event_update",
     input: INPUT, previewHash: HASH});
-  assert.match(toolText(applied), /draft tool/u);
+  assert.match(toolText(applied), /ask_for_approval/u);
   const drafter = await connect(m.f, ["drafts:write"]);
   const asked = await mcp(m.f, drafter.access_token, "tools/call",
     {name: "ask_for_approval", arguments: {tool: "message_event_update",

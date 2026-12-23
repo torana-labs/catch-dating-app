@@ -26,6 +26,11 @@
         "draftType": "feature_explainer",
         "cityId": "mumbai",
         "title": "CLI workflow fixture"
+      },
+      "context": "insights",
+      "agent": {
+        "permission": "marketing.content",
+        "rule": "do"
       }
     },
     {
@@ -45,7 +50,13 @@
       ],
       "requestSchema": "contracts/callables/admin_get_marketing_ops_dashboard_payload.schema.json",
       "summary": "Load the current reviewable marketing operations dashboard.",
-      "example": {}
+      "example": {},
+      "context": "insights",
+      "agent": {
+        "permission": "marketing.content",
+        "rule": "look",
+        "title": "See the marketing content queue"
+      }
     },
     {
       "actionId": "marketing.record-decision",
@@ -73,6 +84,17 @@
         "checklist": {
           "sourceReviewed": true,
           "copyReviewed": true
+        }
+      },
+      "context": "insights",
+      "agent": {
+        "permission": "marketing.content",
+        "rule": "ask",
+        "summary": "Prepare a review decision on one content item.",
+        "before": {
+          "action": "marketing.get",
+          "input": {},
+          "find": "$targetId"
         }
       }
     }
