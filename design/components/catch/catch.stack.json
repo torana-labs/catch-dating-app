@@ -155,7 +155,7 @@
         "required": false,
         "dartType": "double?",
         "tsType": "number | null",
-        "notes": "Equal rows only: when an equal share of the given width is narrower than this, the row stacks into a column. React has no counterpart yet; its rows collapse by size class."
+        "notes": "Equal rows only, without wrap: when an equal share of the row is narrower than this, the children stack into a column. In React a named gap counts as none when the row is measured."
       },
       {
         "name": "collapseBelow",
@@ -209,8 +209,7 @@
       "equal",
       "wrap",
       "rail",
-      "collapse",
-      "min-share"
+      "collapse"
     ],
     "slots": [
       {

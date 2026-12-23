@@ -24,6 +24,19 @@
 .stack[data-equal] > * { flex: 1 1 0; min-width: 0; }
 
 /*
+ * minShare: an equal row whose children take a line each once the row is
+ * narrower than --catch-stack-min-row. The basis is far below zero in a wider
+ * row, so the children share it, and far above it in a narrower one, so each
+ * wraps to its own line and shrinks to the row's width.
+ */
+.stack[data-direction="row"][data-equal][data-min-share]:not([data-wrap]) {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.stack[data-min-share] > * { flex-basis: calc((var(--catch-stack-min-row) - 100%) * 999); }
+
+/*
  * A railed row (proposal E1) is a grid: the rail keeps its width, the other
  * child takes the rest. A sticky rail pins below the top of the window.
  */
