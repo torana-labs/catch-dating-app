@@ -20,6 +20,8 @@ import {
  */
 export type AttestedPayment = AttestedGuestPaymentDocument;
 export type AttestedMethod = AttestedPayment["method"];
+/** What a payment is for: an offer generation, or one entry at a door. */
+export type AttestedSubject = AttestedPayment["for"];
 export type PaymentReference = AttestedPayment["reference"];
 export type AttestedDecision = Exclude<AttestedPayment["status"], "pending">;
 
@@ -46,8 +48,30 @@ export function attestedPaymentId(offerId: string, generation: number):
       generation < 1) {
     refuse("Invalid offer for a payment record.");
   }
-  return ATTESTED_GUEST_PAYMENT_ID_PREFIX + createHash("sha256")
-    .update(JSON.stringify([offerId, generation])).digest("hex").slice(0, 32);
+  return hashedId([offerId, generation]);
+}
+
+const hashedId = (parts: readonly (string | number)[]): string =>
+  ATTESTED_GUEST_PAYMENT_ID_PREFIX + createHash("sha256")
+    .update(JSON.stringify(parts)).digest("hex").slice(0, 32);
+
+/**
+ * The one record for what a payment is for. An offer keeps its own id; a
+ * door entry's id also covers its kind, the guest and the staff device's
+ * operation id, so an offline retry lands on the same document.
+ * @param {AttestedSubject} subject What the payment is for.
+ * @return {string} The guestPayments id.
+ */
+export function attestedSubjectPaymentId(subject: AttestedSubject): string {
+  switch (subject.kind) {
+  case "offer":
+    return attestedPaymentId(subject.offerId, subject.generation);
+  case "eventDoor":
+    return hashedId([subject.kind, subject.attendeeId, subject.operationId]);
+  case "programDoor":
+    return hashedId([subject.kind, subject.programId, subject.functionId,
+      subject.guestId, subject.operationId]);
+  }
 }
 
 /** A checked reference, and whether it fits its rail's pattern. */
@@ -187,8 +211,7 @@ export function parseAttestedPayment(raw: unknown, paymentId: string):
   AttestedPayment | null {
   if (!validateAttestedGuestPaymentDocument(raw)) return null;
   const payment = raw as unknown as AttestedPayment;
-  if (attestedPaymentId(payment.for.offerId, payment.for.generation) !==
-        paymentId ||
+  if (attestedSubjectPaymentId(payment.for) !== paymentId ||
       payment.refundedAmountMinor > payment.amountMinor) return null;
   return payment;
 }

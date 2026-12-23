@@ -1,0 +1,40 @@
+{
+  "purpose": "attested",
+  "for": {
+    "kind": "eventDoor",
+    "attendeeId": "attendee-asha",
+    "operationId": "door-entry-0001"
+  },
+  "organizerId": "org-riverside",
+  "eventId": "event-sunrise-5k",
+  "contactId": null,
+  "responseId": null,
+  "method": "localTransfer",
+  "confirmation": "hostAttested",
+  "rail": "upi",
+  "reference": {
+    "kind": "transfer",
+    "value": "412345678901"
+  },
+  "amountMinor": 50000,
+  "currency": "INR",
+  "termsRevision": null,
+  "termsHash": null,
+  "status": "received",
+  "recordedByUid": "host-meera",
+  "recordedAtMillis": 1797757200000,
+  "attestedByUid": "host-meera",
+  "attestedAtMillis": 1797760800000,
+  "statementChecked": false,
+  "note": null,
+  "refundedAmountMinor": 0,
+  "refunds": [],
+  "createdAt": {
+    "_seconds": 1797757200,
+    "_nanoseconds": 0
+  },
+  "updatedAt": {
+    "_seconds": 1797760800,
+    "_nanoseconds": 0
+  }
+}
