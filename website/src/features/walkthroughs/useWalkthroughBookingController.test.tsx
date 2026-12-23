@@ -17,6 +17,12 @@ import {useWalkthroughBookingController, walkthroughFieldsOf} from "./useWalkthr
 
 vi.mock("../../firebase", () => ({}));
 
+// The error reporter's door; what it would send is pinned in walkthroughBookingFailure.test.ts.
+const reporter = vi.hoisted(() => ({caught: vi.fn()}));
+vi.mock("@catch/web-config/errorReporting", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@catch/web-config/errorReporting")>(), reportCaughtError: reporter.caught}));
+const reported = () => reporter.caught.mock.calls.map(([error]) => `${(error as Error).name}: ${(error as Error).message}`);
+
 /*
  * The site's real tag controller, allowed on the test host and made afresh
  * for each test, so what reaches Google and Meta is read from the commands
@@ -58,6 +64,8 @@ async function readyToBook(result: ReturnType<typeof renderController>["result"]
 }
 
 describe("walkthrough booking controller", () => {
+  beforeEach(() => reporter.caught.mockClear());
+
   it("asks the page form's name, organisation and what you run, never its preferred time", () => {
     expect(walkthroughFieldsOf(form).map((field) => field.name)).toEqual(["name", "orgName", "whatYouHost"]);
     expect(walkthroughFieldsOf({...form, fields: [{name: "whatYouHost", label: "What you run"}]}).map((field) => field.name))
@@ -89,6 +97,7 @@ describe("walkthrough booking controller", () => {
     expect(scripted.calls.book).toHaveLength(2);
     expect(scripted.calls.book[1].requestId).not.toBe(scripted.calls.book[0].requestId);
     expect(result.current.problem?.problem).toBe("offline");
+    expect(reported()).toEqual(["WalkthroughBookingFailure: booking book failed: offline"]);
   });
 
   it("asks for the code again when the server does not see a verified number", async () => {
@@ -99,6 +108,33 @@ describe("walkthrough booking controller", () => {
     expect(result.current.signIn).toBe(true);
     expect(result.current.problem?.problem).toBe("phone");
     expect(copy.problems.phone).toBeTruthy();
+    expect(reported()).toEqual([]);
+  });
+
+  it("reports a booking refused for a reason that is ours to fix by its fixed name, and a taken time not at all", async () => {
+    const scripted = scriptedWalkthroughClient({book: [
+      walkthroughRefusal("failed-precondition", "slot_taken"),
+      walkthroughRefusal("resource-exhausted"),
+    ]});
+    const {result} = renderController({client: scripted.client, timeZone: null});
+    await readyToBook(result);
+    await act(() => result.current.submitDetails());
+    expect(result.current.notice).toBe(copy.problems.slotTaken);
+    expect(reported()).toEqual([]);
+    await readyToBook(result);
+    await act(() => result.current.submitDetails());
+    expect(result.current.problem?.problem).toBe("rate_limited");
+    expect(reported()).toEqual(["WalkthroughBookingFailure: booking book failed: rate_limited"]);
+    const [sent] = reporter.caught.mock.calls[0] as [Error];
+    expect(sent.cause).toBeUndefined();
+    expect(`${sent.message}\n${sent.stack}`).not.toMatch(/Asha|Harbour|Pottery|9800000001|resource-exhausted/u);
+  });
+
+  it("reports slots that can't be read, and still offers the request form", async () => {
+    const scripted = scriptedWalkthroughClient({slots: [new TypeError("Failed to fetch")]});
+    const {result} = renderController({client: scripted.client, timeZone: null});
+    await waitFor(() => expect(result.current.stage).toEqual({name: "unavailable", reason: "loadFailed"}));
+    expect(reported()).toEqual(["WalkthroughBookingFailure: booking slots failed: failed"]);
   });
 });
 
