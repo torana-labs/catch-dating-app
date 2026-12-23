@@ -8,19 +8,11 @@ import {checkoutNextAction, hostedCheckoutNextAction, paysOnHostedPage,
 import type {PaymentRoutingSnapshot} from "../paymentRouting";
 import {PROVIDER_CAPABILITIES} from "../providerPort";
 
-test("an open Razorpay checkout names its next step", () => {
+test("an open Razorpay checkout names its provider's SDK step", () => {
   assert.deepEqual(checkoutNextAction({orderId: "order_1"}),
-    {nextAction: {type: "razorpayCheckout"}});
+    {nextAction: {type: "sdkCheckout", provider: "razorpay"}});
   // A payment that cannot be paid now has no next step at all.
   assert.deepEqual(checkoutNextAction(null), {});
-});
-
-test("the provider-keyed SDK step is built but not yet emitted", () => {
-  assert.deepEqual(sdkCheckoutNextAction("razorpay"),
-    {type: "sdkCheckout", provider: "razorpay"});
-  // Installed apps older than the sdkCheckout reader still need this.
-  assert.deepEqual(checkoutNextAction({orderId: "order_1"}).nextAction,
-    {type: "razorpayCheckout"});
 });
 
 const nextActionSchema = JSON.parse(readFileSync(path.resolve(__dirname,
