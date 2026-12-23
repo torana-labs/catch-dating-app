@@ -210,6 +210,10 @@ function allowedExternalImport(sourceRelativePath, targetAbsolutePath) {
   // validates them with the generated validators and types.
   if (sourceRelativePath === "server/repositories/publicPageRepository.ts" &&
     targetAbsolutePath === path.join(repoRoot, "tool/contracts/generated/schema_contract_validators.mjs")) return true;
+  // The agent pages' stories and test list every scope and tool there is, so
+  // one added to the catalog without its words fails here. Neither ships.
+  if (["stories/AgentAccess.stories.tsx", "features/agents/agentsModel.test.ts"].includes(sourceRelativePath) &&
+    targetAbsolutePath === path.join(repoRoot, "contracts/commands/catalog.json")) return true;
   return (
     sourceRelativePath === "features/organizers/types.ts" ||
     sourceRelativePath === "features/hostBilling/contracts.ts" ||
@@ -536,6 +540,9 @@ function runSelfTest() {
     path.join(repoRoot, "functions/src/shared/generated/listOrganizerBillsCallableResponse.ts")), false);
   assert.equal(allowedExternalImport("server/repositories/organizerRepository.ts",
     path.join(repoRoot, "functions/src/shared/generated/organizerPublicPageDocument.ts")), false);
+  const commandCatalog = path.join(repoRoot, "contracts/commands/catalog.json");
+  assert.equal(allowedExternalImport("features/agents/agentsModel.test.ts", commandCatalog), true);
+  assert.equal(allowedExternalImport("features/agents/agentsModel.ts", commandCatalog), false);
   assert.equal(allowedExternalImport("stories/fixtures/demoWorld.ts",
     path.join(repoRoot, "tool/demo/demo_seed/scenarios/host-marketing-india.json")), true);
   assert.equal(allowedExternalImport("stories/EventOffer.stories.tsx",
