@@ -233,7 +233,6 @@ export type {
   ListAgentConnectionsCallableResponse,
   ListAgentActivityCallableResponse,
   ListAgentApprovalsCallableResponse,
-  DecideAgentApprovalCallableResponse,
 } from "./services/firebase/agents";
 export {
   openEventBooking,

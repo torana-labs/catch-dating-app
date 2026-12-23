@@ -41,11 +41,9 @@ export type AgentReadHandler = (context: AgentReadContext, input: Data) =>
  * The app's own limits, counted apart for agents, so a busy agent never
  * locks the member it runs as out of the app.
  */
-export const agentRateLimit = (db: FirebaseFirestore.Firestore, uid: string,
-  action: string, limit?: RateLimitConfig): Promise<void> => {
-  if (!limit) throw new Error(`${action} needs its own limit.`);
-  return checkRateLimit(db, uid, `agent_${action}`, limit);
-};
+export const agentRateLimit = ((db: FirebaseFirestore.Firestore, uid: string,
+  action: string, limit: RateLimitConfig) =>
+  checkRateLimit(db, uid, `agent_${action}`, limit)) as typeof checkRateLimit;
 
 /** Phone numbers and emails, in any read that can hold them. */
 export const CONTACT_DETAILS_SCOPE = "people.contacts:read";
