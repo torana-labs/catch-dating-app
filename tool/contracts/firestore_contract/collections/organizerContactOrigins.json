@@ -6,7 +6,7 @@
   "dartModel": null,
   "rulesTestFile": "functions/test/rules/relationship_documents.rules.test.cjs",
   "owner": "approved organizer contact creators and organizer contact merge callables",
-  "writerContext": "organizers",
+  "writerContext": "audience",
   "read": "server only; manager callables may expose bounded provenance summaries",
   "write": "server only; source facts are immutable and currentContactId moves only with merge receipts",
   "exportedFunctions": [

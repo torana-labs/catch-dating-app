@@ -1,4 +1,3 @@
-import {onDocumentCreated} from "firebase-functions/v2/firestore";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import type {
@@ -24,17 +23,10 @@ import {
   writeCommandReceipt,
 } from "../shared/commandReceipts";
 import {organizerManagerUserIds} from "../shared/organizerHosts";
-import {buildChatSignalFacts} from "../marketplace/signalBuilders";
-import {
-  recordParticipantSignalFactsBestEffort,
-} from "../marketplace/participantSignals";
-import {
-  refreshEventSuccessScorecard,
-} from "../marketplace/eventSuccessScorecards";
 import {moderateText} from "../moderation/textFilter";
 import {BRAND} from "../shared/generated/brand";
 
-interface MessageCreatedEvent {
+export interface MessageCreatedEvent {
   id?: string;
   params: {
     matchId: string;
@@ -45,21 +37,28 @@ interface MessageCreatedEvent {
   };
 }
 
-interface MessageCreatedDeps {
+export interface MessageCreatedDeps {
   firestore: () => FirebaseFirestore.Firestore;
   serverTimestamp: () => FirebaseFirestore.FieldValue;
   sendNotification: typeof sendFcmNotification;
   resolvePushTokens?: typeof resolveConversationPushTokens;
-  recordSignalFacts?: typeof recordParticipantSignalFactsBestEffort;
-  refreshScorecard?: typeof refreshEventSuccessScorecard;
+  /** Reports the message to insights, which owns the signal facts. */
+  recordChatSignal: (db: FirebaseFirestore.Firestore, message: {
+    matchId: string;
+    messageId: string;
+    message: ChatMessageDocument;
+    recipientId: string;
+    isFirstMessage: boolean;
+  }) => Promise<void>;
+  /** Rebuilds an event's scorecard, which insights owns. */
+  refreshScorecard: (eventId: string) => Promise<unknown>;
 }
 
-const defaultDeps: MessageCreatedDeps = {
+export const messageCreatedPlatformDeps:
+Omit<MessageCreatedDeps, "recordChatSignal" | "refreshScorecard"> = {
   firestore: () => admin.firestore(),
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
   sendNotification: sendFcmNotification,
-  recordSignalFacts: recordParticipantSignalFactsBestEffort,
-  refreshScorecard: refreshEventSuccessScorecard,
 };
 
 type TimestampLike = {seconds: number; nanoseconds: number};
@@ -99,7 +98,7 @@ export function sentBeforeLastMessage(sentAt: unknown,
  */
 export async function onMessageCreatedHandler(
   event: MessageCreatedEvent,
-  deps: MessageCreatedDeps = defaultDeps
+  deps: MessageCreatedDeps
 ): Promise<void> {
   const {matchId, messageId} = event.params;
   if (!event.data?.data()) return;
@@ -232,17 +231,14 @@ export async function onMessageCreatedHandler(
     return;
   }
 
-  if (isDatingConversation && deps.recordSignalFacts) {
-    await deps.recordSignalFacts(
-      db,
-      buildChatSignalFacts({
-        matchId,
-        messageId,
-        message,
-        recipientId,
-        isFirstMessage,
-      })
-    );
+  if (isDatingConversation) {
+    await deps.recordChatSignal(db, {
+      matchId,
+      messageId,
+      message,
+      recipientId,
+      isFirstMessage,
+    });
   }
 
   const recipientUserDoc = await db.collection("users").doc(recipientId).get();
@@ -283,19 +279,8 @@ async function refreshScorecardsForEvents(
   eventIds: string[],
   deps: MessageCreatedDeps
 ): Promise<void> {
-  const refreshScorecard = deps.refreshScorecard;
-  if (!refreshScorecard || eventIds.length === 0) return;
-  await Promise.all(eventIds.map((eventId) => refreshScorecard(eventId)));
+  await Promise.all(eventIds.map((eventId) => deps.refreshScorecard(eventId)));
 }
-
-/**
- * Retried: the receipt makes a retry a no-op once the transaction commits,
- * and the preview never moves back to an older message.
- */
-export const onMessageCreated = onDocumentCreated(
-  {document: "matches/{matchId}/messages/{messageId}", retry: true},
-  (event) => onMessageCreatedHandler(event)
-);
 
 /**
  * Builds the match-list preview for the latest chat message.

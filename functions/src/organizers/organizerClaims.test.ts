@@ -3,6 +3,7 @@ import test from "node:test";
 import type {CallableRequest} from "firebase-functions/v2/https";
 import {adminDecideOrganizerClaimHandler,
   requestOrganizerClaimHandler} from "./organizerClaims";
+import {prepareClaimSalesTransition} from "../domain/sales/claimTransition";
 
 type Data = Record<string, unknown>;
 class Ref {
@@ -70,7 +71,8 @@ function fixture(visibility: "hidden" | "discoverable" | undefined) {
       return result;
     },
   };
-  const deps = {firestore: () => db as unknown as FirebaseFirestore.Firestore,
+  const deps = {prepareSalesStep: prepareClaimSalesTransition,
+    firestore: () => db as unknown as FirebaseFirestore.Firestore,
     serverTimestamp: () => ({kind: "serverTimestamp"}) as unknown as
       FirebaseFirestore.FieldValue};
   const request = {auth: {uid: "reviewer", token: {admin: true}},

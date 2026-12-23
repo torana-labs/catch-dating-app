@@ -5,7 +5,7 @@
   "typescriptInterface": "OrganizerApplicationFormDocument",
   "rulesTestFile": "functions/test/rules/relationship_documents.rules.test.cjs",
   "owner": "organizer application form callables",
-  "writerContext": "organizers",
+  "writerContext": "forms",
   "read": "server only",
   "write": "server only"
 }

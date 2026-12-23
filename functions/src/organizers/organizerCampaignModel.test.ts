@@ -2,16 +2,17 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as crypto from "node:crypto";
 import {
-  hashCanonical,
   isWhatsappStopCommand,
   nextCampaignRecipientStatus,
   organizerCampaignId,
   organizerCampaignRecipientId,
-  organizerContactChannelStateId,
   organizerMessageTemplateId,
   organizerSenderConnectionId,
   verifyMetaWebhookSignature,
 } from "./organizerCampaignModel";
+import {organizerContactChannelStateId} from
+  "../domain/audience/contactChannelState";
+import {hashCanonical} from "../platform/canonicalHash";
 
 test("campaign ids are opaque, deterministic and scoped", () => {
   const first = organizerCampaignId("organizer-1", "actor-1", "request-1");

@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {applySeatBatch, prepareSeatBatch, SeatBatchCommand} from
   "./seatBatch";
-import {SeatAuthorityError, SeatLedger, SeatReceipt, SeatReservation,
-  SeatTransaction} from "./seatAuthority";
+import {SeatReceipt, SeatReservation, SeatTransaction} from "./seatAuthority";
+import {SeatAuthorityError, SeatLedger} from
+  "../../domain/events/eventSeatPolicy";
 
 type Subject = {key: string; revision: number};
 const policyHash = "a".repeat(64);

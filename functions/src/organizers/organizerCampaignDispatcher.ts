@@ -14,15 +14,8 @@
 import * as admin from "firebase-admin";
 import * as crypto from "node:crypto";
 import * as logger from "firebase-functions/logger";
-import {expr, projectID} from "firebase-functions/params";
-import {onSchedule} from "firebase-functions/v2/scheduler";
-import {
-  CallableRequest,
-  HttpsError,
-  onCall,
-} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithSecrets} from "../shared/callableOptions";
 import type {
   OrganizerCampaignDocument,
   OrganizerCampaignRecipientDocument,
@@ -47,31 +40,31 @@ import {
 } from "./campaignDeliveryWorker";
 import {assertOutboundContentAllowed} from
   "../communications/outboundContentPolicy";
-import {
-  metaWhatsappAppId,
-  metaWhatsappAppSecret,
-  metaWhatsappConfigId,
-  organizerWhatsappAccessTokens,
-} from "./organizerMessagingSetup";
+import {metaWhatsappAppId, metaWhatsappAppSecret, metaWhatsappConfigId} from
+  "./organizerMessagingSetup";
 import {
   MetaWhatsappProvider,
   OrganizerTokenStore,
   metaWhatsappGraphVersion,
 } from "../platform/delivery/organizerWhatsappProvider";
+import type {ReadProgramGuestPhone} from "../domain/messaging/programAudience";
 
 const campaignLeaseMillis = 3 * 60 * 1000;
 const dispatchPageSize = 100;
 const recoveryPageSize = 100;
 
-interface DispatcherDeps {
+export interface DispatcherDeps {
   firestore: () => FirebaseFirestore.Firestore;
   checkRateLimit: typeof checkRateLimit;
   tokenStore: OrganizerTokenStore;
   provider: () => MetaWhatsappProvider;
+  /** Programmes: a programme guest's current phone. */
+  readProgramGuestPhone: ReadProgramGuestPhone;
   now: () => FirebaseFirestore.Timestamp;
 }
 
-const defaultDeps: DispatcherDeps = {
+export const campaignDispatchPlatformDeps:
+Omit<DispatcherDeps, "readProgramGuestPhone"> = {
   firestore: () => admin.firestore(),
   checkRateLimit,
   tokenStore: new OrganizerTokenStore(),
@@ -87,7 +80,7 @@ const defaultDeps: DispatcherDeps = {
 
 export async function dispatchOrganizerCampaignHandler(
   request: CallableRequest<unknown>,
-  deps: DispatcherDeps = defaultDeps,
+  deps: DispatcherDeps,
 ): Promise<OrganizerCampaignCallableResponse> {
   const actorUid = requireAuth(request);
   const data = validateCallableWithAjv<OrganizerCampaignActionCallablePayload>(
@@ -198,6 +191,7 @@ export async function dispatchCampaign(params: {
     params.db,
     params.deps.provider(),
     params.deps.tokenStore,
+    params.deps.readProgramGuestPhone,
     () => params.deps.now().toMillis(),
   );
   const refreshLease = () =>
@@ -357,7 +351,7 @@ const scheduledPassSize = 10;
  * after pass, and every blocked campaign is eventually examined.
  */
 export async function dispatchDueOrganizerCampaigns(
-  deps: DispatcherDeps = defaultDeps,
+  deps: DispatcherDeps,
 ): Promise<void> {
   const db = deps.firestore();
   const now = deps.now();
@@ -435,36 +429,3 @@ export async function dispatchDueOrganizerCampaigns(
     );
   }
 }
-
-const dispatcherCallableLimits = {
-  timeoutSeconds: 540,
-  maxInstances: 10,
-  concurrency: 1,
-};
-
-export const dispatchOrganizerCampaign = onCall(
-  {
-    ...appCheckCallableOptionsWithSecrets(
-      [metaWhatsappAppSecret, organizerWhatsappAccessTokens],
-      dispatcherCallableLimits,
-    ),
-    serviceAccount:
-      expr`catch-whatsapp-reader@${projectID}.iam.gserviceaccount.com`,
-  },
-  (request) => dispatchOrganizerCampaignHandler(request),
-);
-
-export const dispatchScheduledOrganizerCampaigns = onSchedule(
-  {
-    schedule: "every 5 minutes",
-    timeZone: "Asia/Kolkata",
-    timeoutSeconds: 540,
-    maxInstances: 1,
-    secrets: [metaWhatsappAppSecret, organizerWhatsappAccessTokens],
-    // Same reader identity as dispatchOrganizerCampaign: accessor only on the
-    // token vault, never the connection writers' version-manager.
-    serviceAccount:
-      expr`catch-whatsapp-reader@${projectID}.iam.gserviceaccount.com`,
-  },
-  () => dispatchDueOrganizerCampaigns(),
-);

@@ -1,14 +1,12 @@
 /* eslint-disable max-len */
 import {getFirestore, type Firestore} from "firebase-admin/firestore";
-import {onDocumentUpdated} from "firebase-functions/v2/firestore";
-import {defaultListingApprovalDeps} from "../domain/supply/listingApproval";
-import {autoPublishNominatedListing, type AutoPublishOutcome} from "../operations/supplyIntake/autoPublish";
+import type {Change, FirestoreEvent, QueryDocumentSnapshot} from "firebase-functions/v2/firestore";
+import type {NominatedListingOutcome} from "../domain/messaging/nominations";
 import type {CatchAutoReplyOutcome, CatchAutoReplyRequest} from "./autoReply";
 import {nominationLabel, replyCopy} from "./inboundRouter";
-import {inboundRouterDeps, messageNominationsEnabled} from "./inboundRouterRuntime";
+import {catchAutoReply, messageNominationsEnabled} from "./inboundRouterRuntime";
 import {CATCH_RECEIPTS, readCatchReceipt} from "./whatsappEndpointStops";
 import {configuredConsumerScope} from "./whatsappReceiptConsumer";
-import {listingSuppressionHmacKey} from "../listingSuppressions/registry";
 
 // When a listing nominated by message finishes building, publish it if a
 // registered associate sent it and it is complete (autoPublish.ts). A
@@ -17,15 +15,23 @@ import {listingSuppressionHmacKey} from "../listingSuppressions/registry";
 // Instagram nominator heard at the start and gets nothing more. Each organizer in a message gets its own message; a
 // redelivered update never publishes or sends twice.
 
-type IntakeRequestState = Parameters<typeof autoPublishNominatedListing>[2] & {
-  request?: {seed?: {urls?: unknown}};
-};
+export interface NominatedRequestState {
+  status?: unknown;
+  approval?: unknown;
+  request?: {kind?: unknown; market?: unknown; origin?: {kind?: unknown; id?: unknown} | null;
+    submittedBy?: {role?: unknown; uid?: unknown} | null; seed?: {urls?: unknown}};
+  result?: {eventCount?: unknown} | null;
+}
+
+/** Publishes a finished nomination when supply finds nothing left to check. */
+export type PublishNominatedListing = (requestId: string,
+  state: NominatedRequestState) => Promise<NominatedListingOutcome>;
 
 export async function replyWhenListingReady(deps: {
   db: Firestore;
   reply: (request: CatchAutoReplyRequest) => Promise<CatchAutoReplyOutcome>;
-  publish: (requestId: string, state: IntakeRequestState) => Promise<AutoPublishOutcome>;
-}, requestId: string, before: IntakeRequestState | undefined, after: IntakeRequestState | undefined):
+  publish: PublishNominatedListing;
+}, requestId: string, before: NominatedRequestState | undefined, after: NominatedRequestState | undefined):
   Promise<CatchAutoReplyOutcome | "not_applicable"> {
   const origin = after?.request?.origin;
   if (after?.status !== "completed" || before?.status === "completed" ||
@@ -45,17 +51,13 @@ export async function replyWhenListingReady(deps: {
       replyCopy.listingReady(label, eventCount)});
 }
 
-export const onMessageNominationListingReady = onDocumentUpdated({
-  document: "supplyIntakeRequests/{requestId}", maxInstances: 2, retry: true,
-  // Auto-publishing approves the listing, which checks the do-not-list registry.
-  secrets: [listingSuppressionHmacKey],
-}, async (event) => {
+export async function answerFinishedNomination(
+  event: FirestoreEvent<Change<QueryDocumentSnapshot> | undefined, {requestId: string}>,
+  publish: PublishNominatedListing): Promise<void> {
   const scope = configuredConsumerScope();
   if (!scope || !messageNominationsEnabled.value() || !event.data) return;
   const db = getFirestore();
-  const routerDeps = inboundRouterDeps(db, scope);
-  await replyWhenListingReady({db, reply: routerDeps.reply,
-    publish: (requestId, state) => autoPublishNominatedListing({...defaultListingApprovalDeps,
-      getUser: routerDeps.getUser}, requestId, state)}, event.params.requestId,
-    event.data.before.data() as IntakeRequestState | undefined, event.data.after.data() as IntakeRequestState | undefined);
-});
+  await replyWhenListingReady({db, reply: catchAutoReply(db, scope),
+    publish}, event.params.requestId,
+  event.data.before.data() as NominatedRequestState | undefined, event.data.after.data() as NominatedRequestState | undefined);
+}

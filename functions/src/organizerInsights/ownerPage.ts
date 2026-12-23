@@ -29,6 +29,8 @@ import {
   releaseFollowerMessage,
   reserveFollowerMessage,
 } from "./followerMessages";
+import {stageOrganizerOwnerLinks, stageOrganizerPhotoOrder} from
+  "../domain/organizers/organizerPageWrites";
 
 export interface OwnerPageDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -124,7 +126,8 @@ async function setLinks(
     requireOwnerViewCapability(organizer, uid, "links");
     const ownerLinks = storedOwnerLinks(data.links ?? [],
       deps.timestampFromDate);
-    tx.update(ref, {ownerLinks});
+    stageOrganizerOwnerLinks(tx, db, data.organizerId,
+      ownerLinks as OrganizerDocument["ownerLinks"]);
     return ownerLinks;
   });
   return {action: "setLinks", idempotentReplay: false,
@@ -161,8 +164,7 @@ async function setPhotoOrder(
     }
     const organizerPhotos = ids.map((id, position) =>
       ({...byId.get(id)!, position}));
-    tx.update(ref, {organizerPhotos,
-      imageUrl: organizerPhotos[0]?.url ?? null});
+    stageOrganizerPhotoOrder(tx, db, data.organizerId, organizerPhotos);
   });
   return {action: "setPhotoOrder", idempotentReplay: false, links: null,
     photoIds: ids, followerMessages: null};

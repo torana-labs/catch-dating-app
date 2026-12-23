@@ -5,7 +5,7 @@ import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError, onCall} from
   "firebase-functions/v2/https";
 import {resolveIndividualCommunicationPlan} from
-  "../communications/organizerCommunicationPlan";
+  "../domain/audience/organizerCommunicationPlan";
 import {requireAuth} from "../shared/auth";
 import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import type {ArchiveOrganizerSavedAudienceCallablePayload} from
@@ -56,15 +56,17 @@ import {requireOrganizerManager} from
   "../shared/organizerManagerAuthority";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
-import {hashCanonical, organizerContactChannelStateId} from
-  "./organizerCampaignModel";
+import {hashCanonical} from "../platform/canonicalHash";
 import {organizerContactTraitMatchesSegment} from "./organizerAudienceModel";
 import {resolveOrganizerAudienceCoverage} from
   "./organizerAudienceCoverage";
 
-import {assertSavedAudienceSources, savedAudienceSourceMatches,
-  savedAudienceFilterOptions} from "./organizerSavedAudienceSources";
+import {assertSavedAudienceSources, type ReadApplicationAccess,
+  savedAudienceSourceMatches, savedAudienceFilterOptions} from
+  "./organizerSavedAudienceSources";
 import {savedAudienceMemberPage} from "./organizerSavedAudienceMembers";
+import {organizerContactChannelStateId} from
+  "../domain/audience/contactChannelState";
 
 export const organizerSavedAudienceDefinitionVersion = 3;
 export const organizerSavedAudienceEvaluationLimit = 2500;
@@ -83,13 +85,17 @@ export interface SavedAudienceEvaluationRow {
   sourcePredicateKeys?: Set<string>;
 }
 
-interface SavedAudienceDeps {
+export interface SavedAudienceDeps {
   firestore: () => FirebaseFirestore.Firestore;
   checkRateLimit: typeof checkRateLimit;
   now: () => FirebaseFirestore.Timestamp;
 }
 
-const defaultDeps: SavedAudienceDeps = {
+export interface SavedAudiencePreviewDeps extends SavedAudienceDeps {
+  applicationAccess: ReadApplicationAccess;
+}
+
+export const savedAudienceDefaultDeps: SavedAudienceDeps = {
   firestore: () => admin.firestore(),
   checkRateLimit,
   now: () => admin.firestore.Timestamp.now(),
@@ -97,7 +103,7 @@ const defaultDeps: SavedAudienceDeps = {
 
 export async function upsertOrganizerSavedAudienceHandler(
   request: CallableRequest<unknown>,
-  deps: SavedAudienceDeps = defaultDeps,
+  deps: SavedAudienceDeps = savedAudienceDefaultDeps,
 ): Promise<OrganizerSavedAudienceCallableResponse> {
   const actorUid = requireAuth(request);
   const data =
@@ -171,7 +177,7 @@ export async function upsertOrganizerSavedAudienceHandler(
 
 export async function listOrganizerSavedAudiencesHandler(
   request: CallableRequest<unknown>,
-  deps: SavedAudienceDeps = defaultDeps,
+  deps: SavedAudienceDeps = savedAudienceDefaultDeps,
 ): Promise<ListOrganizerSavedAudiencesCallableResponse> {
   const actorUid = requireAuth(request);
   const data =
@@ -227,7 +233,7 @@ export async function listOrganizerSavedAudiencesHandler(
 
 export async function previewOrganizerSavedAudienceHandler(
   request: CallableRequest<unknown>,
-  deps: SavedAudienceDeps = defaultDeps,
+  deps: SavedAudiencePreviewDeps,
 ): Promise<PreviewOrganizerSavedAudienceCallableResponse> {
   const actorUid = requireAuth(request);
   const data =
@@ -252,6 +258,7 @@ export async function previewOrganizerSavedAudienceHandler(
     organizerId: data.organizerId,
     definition: audience!.definition,
     now,
+    applicationAccess: deps.applicationAccess,
   });
   const reachSummary = savedAudienceReachSummary(rows);
   const page = savedAudienceMemberPage({
@@ -327,7 +334,7 @@ export function savedAudienceReachSummary(
 
 export async function archiveOrganizerSavedAudienceHandler(
   request: CallableRequest<unknown>,
-  deps: SavedAudienceDeps = defaultDeps,
+  deps: SavedAudienceDeps = savedAudienceDefaultDeps,
 ): Promise<OrganizerSavedAudienceCallableResponse> {
   const actorUid = requireAuth(request);
   const data =
@@ -370,6 +377,7 @@ export async function resolveSavedAudienceRows(params: {
   organizerId: string;
   definition: AudienceDefinition;
   now: FirebaseFirestore.Timestamp;
+  applicationAccess: ReadApplicationAccess;
 }): Promise<SavedAudienceEvaluationRow[]> {
   const summarySnap = await params.db.collection("organizerAudienceSummaries")
     .doc(params.organizerId).get();
@@ -441,7 +449,8 @@ export async function resolveSavedAudienceRows(params: {
       return [value.contactId, value] as const;
     }));
   const sourceMatches = await savedAudienceSourceMatches(
-    params.db, params.organizerId, params.definition, params.now.toMillis());
+    params.db, params.organizerId, params.definition,
+    params.applicationAccess, params.now.toMillis());
   return contacts.flatMap((row): SavedAudienceEvaluationRow[] => {
     if (row.contact.mergedIntoContactId != null ||
         row.contact.identityState === "merged") return [];
@@ -728,10 +737,6 @@ const savedAudienceCallableLimits = {
 export const upsertOrganizerSavedAudience = onCall(
   appCheckCallableOptionsWithLimits(savedAudienceCallableLimits),
   (request) => upsertOrganizerSavedAudienceHandler(request),
-);
-export const previewOrganizerSavedAudience = onCall(
-  appCheckCallableOptionsWithLimits(savedAudienceCallableLimits),
-  (request) => previewOrganizerSavedAudienceHandler(request),
 );
 export const archiveOrganizerSavedAudience = onCall(
   appCheckCallableOptionsWithLimits(savedAudienceCallableLimits),

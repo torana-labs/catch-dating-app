@@ -1,9 +1,8 @@
-import {onCall, CallableRequest, HttpsError} from
+import {CallableRequest, HttpsError} from
   "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {Timestamp} from "firebase-admin/firestore";
 import * as logger from "firebase-functions/logger";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {requireAuth} from "../shared/auth";
 import type {ReportUserCallablePayload} from
@@ -28,7 +27,6 @@ import {eventOrganizerRef, requireEventOrganizer} from
   "../shared/eventOrganizers";
 import {
   AccountActionDeps,
-  defaultAccountActionDeps,
   takeAccountSafetyAction,
 } from "./accountActions";
 import {
@@ -51,10 +49,10 @@ export interface ReportingDeps {
   accountActions: AccountActionDeps;
 }
 
-const defaultDeps: ReportingDeps = {
+/** Everything but the account actions a report can take at once. */
+export const reportingPlatformDeps: Omit<ReportingDeps, "accountActions"> = {
   firestore: () => admin.firestore(),
   now: () => Timestamp.now(),
-  accountActions: defaultAccountActionDeps,
 };
 
 /**
@@ -176,7 +174,7 @@ export async function fileSafetyReport(
  */
 export async function reportUserHandler(
   request: CallableRequest<unknown>,
-  deps: ReportingDeps = defaultDeps
+  deps: ReportingDeps
 ): Promise<{reported: boolean}> {
   const reporterUserId = requireAuth(request);
   const data = validateCallableWithAjv<ReportUserCallablePayload>(
@@ -211,7 +209,7 @@ export async function reportUserHandler(
  */
 export async function reportGuestHandler(
   request: CallableRequest<unknown>,
-  deps: ReportingDeps = defaultDeps
+  deps: ReportingDeps
 ): Promise<ReportGuestCallableResponse> {
   const reporterUserId = requireAuth(request);
   const data = validateCallableWithAjv<ReportGuestCallablePayload>(
@@ -282,7 +280,16 @@ function normalizeReportUserPayload(data: unknown): unknown {
   });
 }
 
-export const reportUser = onCall(appCheckCallableOptions, async (request) => {
+/**
+ * The deployed reportUser: rate limit, then the report.
+ * @param {CallableRequest<unknown>} request Callable request.
+ * @param {ReportingDeps} deps Dependencies.
+ * @return {Promise<{reported: boolean}>} Result.
+ */
+export async function reportUserEndpoint(
+  request: CallableRequest<unknown>,
+  deps: ReportingDeps
+): Promise<{reported: boolean}> {
   if (request.auth) {
     await checkRateLimit(
       admin.firestore(),
@@ -291,13 +298,22 @@ export const reportUser = onCall(appCheckCallableOptions, async (request) => {
       {maxRequests: 5, windowMs: 60 * 1000}
     );
   }
-  return reportUserHandler(request);
-});
+  return reportUserHandler(request, deps);
+}
 
-export const reportGuest = onCall(appCheckCallableOptions, async (request) => {
+/**
+ * The deployed reportGuest: rate limit, then the report.
+ * @param {CallableRequest<unknown>} request Callable request.
+ * @param {ReportingDeps} deps Dependencies.
+ * @return {Promise<{reported: boolean}>} Result.
+ */
+export async function reportGuestEndpoint(
+  request: CallableRequest<unknown>,
+  deps: ReportingDeps
+): Promise<{reported: boolean}> {
   if (request.auth) {
     await checkRateLimit(admin.firestore(), request.auth.uid, "reportGuest",
       {maxRequests: 10, windowMs: 60 * 1000});
   }
-  return reportGuestHandler(request);
-});
+  return reportGuestHandler(request, deps);
+}

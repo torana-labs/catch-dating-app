@@ -8,10 +8,13 @@ import {assertReadySeatState} from
 import {FirestoreSeatIdentityAuthority, SeatIdentityAlias,
   seatIdentityAliasId, seatIdentityValueHash} from
   "../events/seatIdentityAuthority";
-import {applyFirestoreSeatBatch, assertCurrentReadySeatSnapshot,
-  deriveEventSeatPolicy, FirestoreSeatTransaction,
-  prepareFirestoreSeatBatch} from
-  "../events/seatAuthority/firestoreAdapter";
+import {
+  applyFirestoreSeatBatch,
+  assertCurrentReadySeatSnapshot,
+  FirestoreSeatTransaction,
+  prepareFirestoreSeatBatch,
+} from "../events/seatAuthority/firestoreAdapter";
+import {deriveEventSeatPolicy} from "../domain/events/eventSeatPolicy";
 
 const ACTIVE = new Set(["registered", "checkedIn"]);
 const MAX_READY_GUESTS = 50;

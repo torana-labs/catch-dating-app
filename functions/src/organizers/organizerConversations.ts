@@ -31,6 +31,8 @@ import {requireOrganizerManager} from
   "../shared/organizerManagerAuthority";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {BRAND} from "../shared/generated/brand";
+import {stageOrganizerInquiry} from
+  "../domain/connections/organizerInquiry";
 
 interface OrganizerConversationDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -221,25 +223,13 @@ async function startOrganizerConversationCore(
       return;
     }
 
-    const now = deps.serverTimestamp() as unknown as
-      FirebaseFirestore.Timestamp;
-    const matchDoc: MatchDocument = {
+    stageOrganizerInquiry(tx, db, scopedMatchId, {
       user1Id,
       user2Id,
-      participantIds: [user1Id, user2Id],
-      eventIds: data.eventId ? [data.eventId] : [],
-      createdAt: now,
-      lastMessageAt: null,
-      lastMessagePreview: null,
-      lastMessageSenderId: null,
-      unreadCounts: {[user1Id]: 0, [user2Id]: 0},
-      status: "active",
-      blockedBy: null,
-      blockedAt: null,
-      conversationType: "organizerHostInquiry",
       organizerId: data.organizerId,
-    };
-    tx.create(matchRef, matchDoc);
+      eventId: data.eventId ?? null,
+      now: deps.serverTimestamp(),
+    });
   });
 
   return {matchId: scopedMatchId};

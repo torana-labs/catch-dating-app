@@ -3,9 +3,10 @@ import test from "node:test";
 import {applyTemporaryHold, prepareTemporaryHold,
   TemporaryHoldCommand} from "./temporarySeatHold";
 import {applyCheckoutHold, prepareCheckoutHold} from "./checkoutSeatHold";
-import {applySeatCommand, SeatLedger, SeatReceipt,
-  SeatReservation, SeatTransaction} from "./seatAuthority";
+import {applySeatCommand, SeatReceipt, SeatReservation, SeatTransaction} from
+  "./seatAuthority";
 import {prepareSeatBatch} from "./seatBatch";
+import {SeatLedger} from "../../domain/events/eventSeatPolicy";
 
 class Store implements SeatTransaction {
   value: SeatLedger = {eventId: "event", capacity: 1, occupied: 0,

@@ -53,6 +53,7 @@ function harness() {
     firestore,
     notifications,
     deps: {
+      recordMatchSignal: async () => undefined,
       firestore: () =>
         firestore as unknown as FirebaseFirestore.Firestore,
       serverTimestamp: () =>

@@ -5,7 +5,7 @@
   "typescriptInterface": "OrganizerSenderConnectionDocument",
   "rulesTestFile": "functions/test/rules/server_only_collections.rules.test.cjs",
   "owner": "organizer messaging sender onboarding and provider health sync",
-  "writerContext": "organizers",
+  "writerContext": "messaging",
   "read": "server only",
   "write": "server only"
 }

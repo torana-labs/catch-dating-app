@@ -36,13 +36,13 @@ import {
   AttentionSourceRow,
   DeliveryReviewAttentionSource,
   DesiredHostAttentionItem,
-  momentAttentionWindowMillis,
   MomentAttentionSendSource,
   OfferAttentionSource,
   OrganizerAttentionSources,
   type PayoutProvider,
   type ReadyPaymentConnection,
 } from "./organizerAttentionPolicy";
+import {momentAttentionWindowMillis} from "../moments/momentDocuments";
 
 export const maxAttentionSourceRows = 400;
 const resolvedRetentionMillis = 30 * 24 * 60 * 60 * 1000;

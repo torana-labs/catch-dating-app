@@ -9,7 +9,7 @@ import {
 import {routedProvider} from "../payments/checkout/nextAction";
 import {assertCollectionBindingReady} from "../payments/collectionRouting";
 import type {HostedCheckoutPage} from
-  "../payments/eventCheckout/eventPaymentRuntime";
+  "../payments/khalti/khaltiCheckoutProvider";
 import {KhaltiCheckoutProvider} from
   "../payments/khalti/khaltiCheckoutProvider";
 import {

@@ -1,8 +1,12 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import type {EventDocument} from "../shared/generated/firestoreAdminTypes";
-import {deriveEventSeatPolicy} from "./seatAuthority/firestoreAdapter";
-import {fitsSeatCapacity, heldSeatCount, SeatLedger,
-  validSeatCapacity} from "./seatAuthority/seatAuthority";
+import {
+  deriveEventSeatPolicy,
+  fitsSeatCapacity,
+  heldSeatCount,
+  SeatLedger,
+  validSeatCapacity,
+} from "../domain/events/eventSeatPolicy";
 
 /** Keep permitted event policy edits atomic with their capacity authority.
  *

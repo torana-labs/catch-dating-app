@@ -14,9 +14,9 @@ import {CATCH_RECEIPTS, CATCH_REPLY_OPERATIONS, readCatchOperation} from
   "./whatsappReplyStore";
 import {consumeCatchReplyStatus, advanceCatchDelivery,
   processCatchWhatsappReceipt, reconcileCatchReplyStatuses,
-  needsCatchStatusReconciliation, onCatchWhatsappWebhookEventCreated,
-  onCatchWhatsappReplyOperationWritten} from
+  needsCatchStatusReconciliation, onCatchWhatsappReplyOperationWritten} from
   "./whatsappReceiptConsumer";
+import {onCatchWhatsappWebhookEventCreated} from "./wiring/nominations";
 
 const time = 1800000000000;
 const scope = {wabaId: "123", phoneNumberId: "456"};

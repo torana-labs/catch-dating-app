@@ -1,6 +1,8 @@
 import {onDocumentWritten} from "firebase-functions/v2/firestore";
 import * as admin from "firebase-admin";
 import {AggregateField} from "firebase-admin/firestore";
+import {saveOrganizerReviewTotals} from
+  "../domain/organizers/organizerPageWrites";
 
 interface SyncOrganizerReviewStatsDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -65,7 +67,7 @@ export async function refreshOrganizerReviewStats(
     reviewCount,
     verifiedReviewCount,
   };
-  await organizerRef.set(projection, {merge: true});
+  await saveOrganizerReviewTotals(db, organizerId, projection);
 }
 
 /**

@@ -13,14 +13,14 @@ import type {OrganizerEventOfferPaymentDocument as Payment} from
   "../../shared/generated/firestoreAdminTypes";
 import {validateOrganizerEventOfferPaymentDocument} from
   "../../shared/generated/validators/organizerEventOfferPaymentDocument";
-import {readVerifiedOfferRecipient, type LoadRecipientAuth} from
+import {readVerifiedOfferRecipient} from
   "../../organizerEventOfferRecipients/recipientGrant";
 import {prepareCrmOriginSeatIdentity} from
   "../../events/seatIdentityAuthority";
 import {FirestoreSeatTransaction, assertCurrentReadySeatSnapshot} from
   "../../events/seatAuthority/firestoreAdapter";
 import {fitsSeatCapacity, heldSeatCount} from
-  "../../events/seatAuthority/seatAuthority";
+  "../../domain/events/eventSeatPolicy";
 import {checkoutHoldMillisForRouting} from
   "../../domain/payments/checkoutHold";
 import {prepareCheckoutHold, applyCheckoutHold} from
@@ -35,6 +35,9 @@ import {assertPaymentRouteSnapshot, type PaymentRoutingSnapshot} from
   "../paymentRouting";
 import {assertCollectionRoutingCurrent} from
   "../collectionRouting";
+import {type LoadRecipientAuth} from "../../platform/recipientAuth";
+import {stageNewGuestPayment} from
+  "../../domain/payments/guestPaymentWrites";
 
 export const OFFER_PAYMENT_COLLECTION = GUEST_PAYMENTS;
 export function offerPaymentId(grantId: string, uid: string,
@@ -150,7 +153,8 @@ export async function reserveOfferPayment(params: {
       organizerId, originId, responseId,
       verifiedOfferRecipient: {grantId, uid,
         now: Timestamp.fromMillis(nowMillis),
-        loadCurrentAuthUser: params.loadCurrentAuthUser}});
+        loadCurrentAuthUser: params.loadCurrentAuthUser,
+        readRecipient: readVerifiedOfferRecipient}});
     if (identity.seatAlreadyOccupied) unavailable();
     const seatTx = new FirestoreSeatTransaction(db, tx);
     const [ledger, reservation] = await Promise.all([
@@ -200,7 +204,7 @@ export async function reserveOfferPayment(params: {
     parseOfferPayment(payment, paymentId);
     identity.apply();
     applyCheckoutHold(seatTx, hold);
-    tx.create(ref, payment);
+    stageNewGuestPayment(tx, db, paymentId, payment);
     return {paymentId, payment, replayed: false};
   });
 }

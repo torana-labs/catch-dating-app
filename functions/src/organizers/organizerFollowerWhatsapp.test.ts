@@ -12,14 +12,16 @@ import {
 } from "../shared/contactPermissions";
 import {
   effectiveFollowerWhatsappStatus,
-  followByPhonePermissionReceipt,
   followerUpdateTemplateReady,
   followerUpdateTemplateText,
+  resolveFollowerWhatsappPlan,
+} from "./organizerFollowerWhatsapp";
+import {
+  followByPhonePermissionReceipt,
   followerWhatsappConsentCopyHash,
   followerWhatsappGrant,
   followerWhatsappTermsVersion,
-  resolveFollowerWhatsappPlan,
-} from "./organizerFollowerWhatsapp";
+} from "../domain/organizers/followerWhatsappConsent";
 
 const phone = "+919812345678";
 const at = (millis: number) => Timestamp.fromMillis(millis);

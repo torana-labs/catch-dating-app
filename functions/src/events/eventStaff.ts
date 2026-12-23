@@ -32,7 +32,8 @@ import {
 } from "../shared/eventOrganizers";
 import {checkRateLimit} from "../shared/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
-import {normalizeRosterPhone} from "./eventAttendees";
+import {normalizeRosterPhone} from "../platform/rosterIdentity";
+import {stageEventStaffGrant} from "../domain/events/eventStaffGrants";
 import {stageEventAccessGrant} from "../domain/access/eventAccessGrants";
 import {BRAND} from "../shared/generated/brand";
 
@@ -153,9 +154,7 @@ export async function grantEventStaffHandler(
       updatedAt: committedAt,
       revision: Math.max((current?.revision ?? 0) + 1, committedAt.toMillis()),
     };
-    tx.set(ref, document);
-    // In force for rules the moment it commits (#2474).
-    stageEventAccessGrant(tx, db, document, committedAt);
+    stageEventStaffGrant(tx, db, document, committedAt);
   });
   return eventStaffList(db, data.eventId, deps.now());
 }

@@ -6,6 +6,7 @@ import {validateUpdateEventCallablePayload} from
   "../shared/generated/validators/updateEventInput";
 import {FakeFirestore} from "../shared/testing/programFirestore";
 import {updateEventHandler} from "./mutateEvent";
+import {eventMutationSteps} from "./wiring/mutateEvent";
 import {receiptFor} from "./progressiveSetup/service";
 import {
   eventMediaFingerprint,
@@ -311,6 +312,7 @@ function callableHarness() {
     fields: {photoUrl: wirePhotos[0].url, eventPhotos: wirePhotos},
   };
   const deps = {
+    ...eventMutationSteps,
     firestore: () => h.db,
     timestampFromMillis: (millis: number) => Timestamp.fromMillis(millis),
     serverTimestamp: () => FieldValue.serverTimestamp(),

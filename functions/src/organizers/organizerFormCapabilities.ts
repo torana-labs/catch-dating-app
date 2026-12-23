@@ -5,18 +5,12 @@ import {personFieldCatalog} from
   "../shared/generated/catalogs/personFieldCatalog";
 import {HttpsError} from "firebase-functions/v2/https";
 import {BRAND} from "../shared/generated/brand";
+import {formAnswerDestination} from "../domain/profiles/formProfileProposals";
 
 type Definition = Pick<OrganizerFormDraftDocument["definition"],
   "identityPolicy" | "sections" | "payment" | "messagingConsent" |
   "eventProfile" | "logicRules">;
-type Question = Definition["sections"][number]["questions"][number];
 type AddIssue = (code: string, path: string, message: string) => void;
-
-/** Legacy mappings are classification only, never a sharing instruction. */
-export function formAnswerDestination(question: Question):
-  NonNullable<Question["answerDestination"]> {
-  return question.answerDestination ?? "organizerOnly";
-}
 
 /** The free endpoint can never bypass a published fee. */
 export function requireFreeFormSubmission(definition: Pick<Definition,

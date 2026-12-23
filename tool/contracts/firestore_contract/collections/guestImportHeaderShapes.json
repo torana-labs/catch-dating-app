@@ -5,7 +5,7 @@
   "typescriptInterface": "GuestImportHeaderShapeDocument",
   "rulesTestFile": "functions/test/rules/server_only_collections.rules.test.cjs",
   "owner": "importGuestList",
-  "writerContext": "audience",
+  "writerContext": "bookings",
   "read": "server only",
   "write": "server only"
 }

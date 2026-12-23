@@ -5,7 +5,7 @@
   "typescriptInterface": "OrganizerMessagingWebhookEventDocument",
   "rulesTestFile": "functions/test/rules/server_only_collections.rules.test.cjs",
   "owner": "WhatsApp webhook ingress and receipt processor",
-  "writerContext": "organizers",
+  "writerContext": "messaging",
   "read": "server only",
   "write": "server only"
 }

@@ -24,7 +24,7 @@ export {reconcileOrganizerEventOfferPayments} from
 export {onCancelledEventOfferPayments} from
   "./offerPayments/offerPaymentCancellationTrigger";
 export {createStripeCheckoutSession} from
-  "./createStripeCheckoutSession";
+  "./wiring/stripeCheckoutSession";
 export {
   createStripeHostOnboardingLink,
   refreshStripeHostPaymentAccount,
@@ -33,6 +33,6 @@ export {
   createRazorpayHostPaymentAccount,
   refreshRazorpayHostPaymentAccount,
 } from "./razorpayHostAccounts";
-export {stripeWebhook} from "./stripeWebhook";
+export {stripeWebhook} from "./wiring/stripeWebhook";
 export {onCancelledNativeEventRefunds, onBookingCancellationRefund,
   recoverNativeCancellationRefunds} from "./legacyRefunds/recovery";

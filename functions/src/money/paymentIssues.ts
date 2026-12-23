@@ -38,6 +38,8 @@ import {adminRoles} from "../platform/callables/policies";
 import type {AdminContext} from "../platform/adminAuth";
 import {BRAND} from "../shared/generated/brand";
 import {formatMinorAmount, HOME_CURRENCY} from "../locations/marketConfig";
+import {issueResolutionsCollection, resolutionId, stageIssueResolution} from
+  "../domain/payments/issueResolutions";
 
 /**
  * Money's issues: a guest paid and has no booking, a refund was asked and
@@ -46,7 +48,6 @@ import {formatMinorAmount, HOME_CURRENCY} from "../locations/marketConfig";
  * once, and a refund the provider could not make can be recorded once the
  * organizer has made it another way.
  */
-export const issueResolutionsCollection = "moneyIssueResolutions";
 type Issue = Result["issues"][number];
 type Raw = Record<string, unknown>;
 type CheckoutSource = "publicEvent" | "offer";
@@ -57,15 +58,6 @@ const checkoutSources: CheckoutSource[] = ["publicEvent", "offer"];
 // refund still pending after a day, is waiting on a person.
 const capturedGraceMillis = 15 * minute;
 const refundGraceMillis = 24 * 60 * minute;
-
-/**
- * The resolution id for an issue id: Firestore-safe and reversible.
- * @param {string} issueId Issue id.
- * @return {string} Document id.
- */
-export function resolutionId(issueId: string): string {
-  return Buffer.from(issueId).toString("base64url");
-}
 
 /** A record's currency code, or the home currency when it has none. */
 const currencyOf = (value: unknown) => typeof value === "string" &&
@@ -432,10 +424,9 @@ async function adminManagePaymentIssuesWork(
       outcome = {issueId: issue.issueId, result: "closed", statusAfter};
     }
     if (statusAfter) {
-      const ref = db.collection(issueResolutionsCollection)
-        .doc(resolutionId(issue.issueId));
       const resolution: MoneyIssueResolutionDocument = {schemaVersion: 1,
-        resolutionId: ref.id, issueId: issue.issueId, kind: issue.kind,
+        resolutionId: resolutionId(issue.issueId), issueId: issue.issueId,
+        kind: issue.kind,
         statusAtResolution: issue.status, action,
         note: data.note?.trim() || null, resolvedAtMillis: deps.now(),
         resolvedByUid: actor.uid, title: issue.title,
@@ -444,7 +435,7 @@ async function adminManagePaymentIssuesWork(
         throw new HttpsError("internal", "Invalid resolution.");
       }
       await db.runTransaction(async (tx) => {
-        tx.set(ref, resolution);
+        stageIssueResolution(tx, db, resolution);
         setAdminAuditLogInTransaction(tx, db, actor, {
           action: `adminManagePaymentIssues.${data.action}`,
           targetPath: `${issue.source}/${issue.targetId}`, request,

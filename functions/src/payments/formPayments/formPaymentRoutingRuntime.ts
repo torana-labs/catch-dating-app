@@ -13,8 +13,7 @@ import {prepareCollectionRouting, loadRazorpayPlatformProfile,
   collectionRoutingDefaults as defaults,
   type CollectionRoutingDeps as RoutingDeps} from
   "../collectionRouting";
-import {FormPaymentProcessor, type FormPaymentAuthority} from
-  "./formPaymentProcessor";
+import {FormPaymentProcessor} from "./formPaymentProcessor";
 import {RazorpayRouteProvider} from "./razorpayRouteProvider";
 import {RazorpayRouteFormAuthority, readReadyRouteAccount} from
   "./razorpayRouteFormAuthority";
@@ -24,9 +23,10 @@ import {khaltiCollectionReady} from "../khalti/khaltiCollection";
 import {StripeFormAuthority} from "./stripeFormAuthority";
 import {defaultStripeMerchantDeps, isStripeRoute, stripeCheckoutFor,
   stripeCollectionReady} from "../stripe/stripeCollection";
-import type {HostedCheckoutPage} from "../eventCheckout/eventPaymentRuntime";
+import type {HostedCheckoutPage} from "../khalti/khaltiCheckoutProvider";
 import {paysOnHostedPage} from "../checkout/nextAction";
 import {BRAND} from "../../shared/generated/brand";
+import {type FormPaymentAuthority} from "./formPaymentAuthority";
 
 export interface FormPaymentExecution {
   processor: FormPaymentProcessor;

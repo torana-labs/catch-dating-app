@@ -3,8 +3,7 @@ import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
 import {createFormPaymentFixture} from
   "../payments/formPayments/formPaymentTestStore";
-import {prepareFormProfileProposal, readParticipantFormProfileProposal} from
-  "./organizerFormProfileProposals";
+import {prepareFormProfileProposal} from "./organizerFormProfileProposals";
 import {submitOrganizerFormResponseHandler, organizerFormResponseReceipt} from
   "./organizerFormResponses";
 import {projectFormPayment} from
@@ -13,6 +12,8 @@ import type {OrganizerFormPaymentDocument as Payment,
   OrganizerFormResponseDocument as Response} from
   "../shared/generated/firestoreAdminTypes";
 import {validateOrganizerFormDefinition} from "./organizerForms";
+import {readParticipantFormProfileProposal} from
+  "../domain/profiles/formProfileProposals";
 
 function fixture() {
   const h = createFormPaymentFixture();

@@ -11,7 +11,7 @@ import {commitEventOffers, mutateEventOffer, previewEventOffers} from
 import {AudienceTestStore} from
   "../../organizers/organizerAudienceTestStore";
 import {organizerContactChannelStateId} from
-  "../../organizers/organizerCampaignModel";
+  "../../domain/audience/contactChannelState";
 import {organizerContactOriginId} from
   "../../shared/organizerContactOrigins";
 import {contactPermissionRef} from "../../shared/contactPermissions";

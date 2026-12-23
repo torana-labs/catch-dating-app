@@ -5,12 +5,13 @@ import type {OrganizerEventOfferPaymentDocument as Payment} from
   "../../shared/generated/firestoreAdminTypes";
 import type {ManageEventOfferCheckoutCallableResponse as Response} from
   "../../shared/generated/manageEventOfferCheckoutCallableResponse";
-import {readVerifiedOfferRecipient, type LoadRecipientAuth} from
+import {readVerifiedOfferRecipient} from
   "../../organizerEventOfferRecipients/recipientGrant";
 import {assertCollectionBindingReady} from
   "../collectionRouting";
 
 import {offerGuestCancellationQuote} from "./offerCancellationPolicy";
+import {type LoadRecipientAuth} from "../../platform/recipientAuth";
 
 /** What the guest is paying for, on the checkout and the provider page. */
 export const OFFER_CHECKOUT_TITLE = "Event admission";

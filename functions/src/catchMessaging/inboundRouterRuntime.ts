@@ -1,8 +1,6 @@
-import {getAuth} from "firebase-admin/auth";
 import type {Firestore} from "firebase-admin/firestore";
 import {defineBoolean} from "firebase-functions/params";
-import {defaultMessageNominationDeps} from
-  "../operations/supplyIntake/messageNominations";
+import type {NominationSteps} from "../domain/messaging/nominations";
 import {sendCatchAutoReply, sendCatchAutoReplyWithId} from "./autoReply";
 import type {CatchAutoReplyRequest} from "./autoReply";
 import {autoReplyCredentialVersion, catchTextSender} from "./catchSender";
@@ -35,13 +33,21 @@ function autoReplySender(scope: CatchSenderScope) {
 }
 
 export function inboundRouterDeps(db: Firestore,
-  scope: CatchSenderScope): CatchInboundRouterDeps {
-  const sender = autoReplySender(scope);
+  scope: CatchSenderScope, nominations: NominationSteps):
+  CatchInboundRouterDeps {
   return {
-    ...defaultMessageNominationDeps(db, (uid) => getAuth().getUser(uid)),
-    reply: (request) => sendCatchAutoReply({db, nowMillis: Date.now, sender,
-      scope}, request),
+    db,
+    now: () => new Date(),
+    nominations,
+    reply: catchAutoReply(db, scope),
   };
+}
+
+/** One automatic reply from Catch's number. */
+export function catchAutoReply(db: Firestore, scope: CatchSenderScope) {
+  const sender = autoReplySender(scope);
+  return (request: CatchAutoReplyRequest) => sendCatchAutoReply(
+    {db, nowMillis: Date.now, sender, scope}, request);
 }
 
 /** One automatic reply from Catch's number, with its WhatsApp message id. */

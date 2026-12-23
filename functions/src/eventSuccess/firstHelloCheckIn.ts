@@ -1,4 +1,4 @@
-import {onCall, CallableRequest, HttpsError} from
+import {CallableRequest, HttpsError} from
   "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {prepareMarkBookingAttended} from
@@ -26,10 +26,6 @@ import {
   "../shared/generated/validators/completeEventSuccessFirstHelloMissionInput";
 import {validateCallableWithAjv, requireDoc} from "../shared/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
-import {
-  appCheckCallableOptions,
-  appCheckCallableOptionsWithSecrets,
-} from "../shared/callableOptions";
 import {normalizeEventIdPayload} from "../events/eventPayloadNormalization";
 import {blockDocId} from "../safety/blocking";
 import {eventParticipationId} from "../shared/relationshipDocuments";
@@ -37,11 +33,6 @@ import {
   EVENT_SELF_CHECK_IN_WINDOW_AFTER_MINUTES,
   EVENT_SELF_CHECK_IN_WINDOW_BEFORE_MINUTES,
 } from "../shared/businessRules";
-import {buildAttendanceSignalFact} from "../marketplace/signalBuilders";
-import {
-  ParticipantSignalFactInput,
-  recordParticipantSignalFactsBestEffort,
-} from "../marketplace/participantSignals";
 import {
   EventSuccessRosterParticipant,
   loadEventSuccessRoster,
@@ -49,9 +40,9 @@ import {
 } from "./eventSuccessRoster";
 import {eventRuntimeParticipantId} from "./eventRuntime";
 import {
-  eventVenueSessionRedemptionDocument,
+  consumeVenueSessionRedemption,
+  createVenueSessionRedemption,
   eventVenueSessionRedemptionId,
-  eventVenueSessionSigningKey,
   rejectVenueSessionReplay,
   requireEventVenueSessionDocument,
   verifyEventVenueSessionToken,
@@ -59,16 +50,20 @@ import {
 
 const FIRST_HELLO_MODULE_ID = "first_hello_check_in";
 
-interface FirstHelloDeps {
+export interface FirstHelloDeps {
   firestore: () => FirebaseFirestore.Firestore;
   serverTimestamp: () => FirebaseFirestore.FieldValue;
   nowMillis: () => number;
   verifyVenueSessionToken?: typeof verifyEventVenueSessionToken;
   checkRateLimit?: typeof defaultCheckRateLimit;
-  recordSignalFacts?: (
-    db: FirebaseFirestore.Firestore,
-    facts: ParticipantSignalFactInput[]
-  ) => Promise<void>;
+  /** Reports the check-in to insights, which owns the signal facts. */
+  recordAttendanceSignal: (db: FirebaseFirestore.Firestore, attendance: {
+    eventId: string;
+    organizerId: string;
+    uid: string;
+    attended: boolean;
+    sourceId: string;
+  }) => Promise<void>;
 }
 
 interface EventSuccessPlanDocument {
@@ -102,12 +97,12 @@ interface FirstHelloMissionDocument {
 
 type FirstHelloCandidate = EventSuccessRosterParticipant;
 
-const defaultDeps: FirstHelloDeps = {
+export const firstHelloPlatformDeps:
+Omit<FirstHelloDeps, "recordAttendanceSignal"> = {
   firestore: () => admin.firestore(),
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
   nowMillis: () => Date.now(),
   checkRateLimit: defaultCheckRateLimit,
-  recordSignalFacts: recordParticipantSignalFactsBestEffort,
   verifyVenueSessionToken: verifyEventVenueSessionToken,
 };
 
@@ -126,7 +121,7 @@ const firstHelloAnswerOptions: FirstHelloAnswerOption[] = [
  */
 export async function startEventSuccessFirstHelloMissionHandler(
   request: CallableRequest<unknown>,
-  deps: FirstHelloDeps = defaultDeps
+  deps: FirstHelloDeps
 ): Promise<{missionId: string; attended?: boolean}> {
   const observerUid = requireAuth(request);
   const data = validateCallableWithAjv<
@@ -247,13 +242,13 @@ export async function startEventSuccessFirstHelloMissionHandler(
     }
     rejectVenueSessionReplay(redemptionSnap);
     requireEventVenueSessionDocument(sessionSnap, claims, nowMillis);
-    tx.create(redemptionRef, eventVenueSessionRedemptionDocument({
+    createVenueSessionRedemption(db, tx, redemptionRef.id, {
       claims,
       uid: observerUid,
       purpose: "firstHello",
       now,
       retentionBaseMillis: nowMillis,
-    }));
+    });
     tx.set(missionRef, mission);
   });
 
@@ -273,7 +268,7 @@ export async function startEventSuccessFirstHelloMissionHandler(
  */
 export async function completeEventSuccessFirstHelloMissionHandler(
   request: CallableRequest<unknown>,
-  deps: FirstHelloDeps = defaultDeps
+  deps: FirstHelloDeps
 ): Promise<{attended: boolean}> {
   const observerUid = requireAuth(request);
   const data = validateCallableWithAjv<
@@ -447,20 +442,19 @@ export async function completeEventSuccessFirstHelloMissionHandler(
       completedAt: now,
       updatedAt: now,
     });
-    tx.update(redemptionRef, {consumedAt: now});
+    consumeVenueSessionRedemption(db, tx, mission.venueSessionRedemptionId,
+      now);
     wasMarkedAttended = true;
   });
 
   if (wasMarkedAttended && signalOrganizerId != null) {
-    await deps.recordSignalFacts?.(db, [
-      buildAttendanceSignalFact({
-        eventId: data.eventId,
-        organizerId: signalOrganizerId,
-        uid: observerUid,
-        attended: true,
-        sourceId: `first_hello_${data.eventId}_${observerUid}`,
-      }),
-    ]);
+    await deps.recordAttendanceSignal(db, {
+      eventId: data.eventId,
+      organizerId: signalOrganizerId,
+      uid: observerUid,
+      attended: true,
+      sourceId: `first_hello_${data.eventId}_${observerUid}`,
+    });
   }
 
   logger.info(
@@ -470,16 +464,6 @@ export async function completeEventSuccessFirstHelloMissionHandler(
 
   return {attended: true};
 }
-
-export const startEventSuccessFirstHelloMission = onCall(
-  appCheckCallableOptionsWithSecrets([eventVenueSessionSigningKey]),
-  (request) => startEventSuccessFirstHelloMissionHandler(request)
-);
-
-export const completeEventSuccessFirstHelloMission = onCall(
-  appCheckCallableOptions,
-  (request) => completeEventSuccessFirstHelloMissionHandler(request)
-);
 
 /**
  * Picks an attended, compatible, non-blocked First Hello target.

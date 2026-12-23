@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {FakeFirestore, type FakeData} from "../../shared/testing/fakeFirestore";
-import {eventAttendeeId} from "../../events/eventAttendees";
+import {eventAttendeeId} from "../../platform/rosterIdentity";
 import {prepareMarkBookingAttended} from "./bookingAttendance";
 
 const bookingPath = "eventBookings/event-1_runner-1";

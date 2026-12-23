@@ -14,6 +14,7 @@ CatchThemeMode _themeOf(BuildContext context) =>
     : CatchThemeMode.day;
 
 String _clear(String placeholder) => 'Clear $placeholder';
+String _filterCount(int count) => 'Filter, $count on';
 
 /// One tab-home bar with a toolbar action and a search: the search shows on
 /// expanded windows only.
@@ -43,6 +44,8 @@ class _Bar extends StatelessWidget {
             searchLabel: 'Search',
             clearTooltip: _clear,
             closeSearchLabel: 'Close search',
+            filterLabel: 'Filter',
+            filterCountLabel: _filterCount,
           ),
           placeholder: 'Find a guest or an event',
           tooltip: 'Search',

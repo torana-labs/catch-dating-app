@@ -23,6 +23,7 @@ import {
   replayCommand,
   requirePhoneVerifiedCaller,
 } from "./envelope";
+import {stageEventInviteLink} from "../domain/events/inviteLinkWrites";
 
 // Command promotion.create-kit (contracts/commands/catalog.json; #2062 C3).
 // A phone-verified manager of an event's organizer names the channels and
@@ -102,8 +103,7 @@ export async function createPromotionKitHandler(request: CallableRequest<unknown
         linkKind: link.kind === "promoter" ? "promoter" : "hostChannel", destinationKind: "catchEvent",
         intendedRecipientContactId: null, campaignId, attributionWindowEndsAt: windowEndsAt,
         now: deps.serverTimestamp()});
-      tx.create(inviteRef, documents.link);
-      tx.create(db.collection("eventInviteLinkSecrets").doc(inviteRef.id), documents.secret);
+      stageEventInviteLink(tx, db, inviteRef.id, documents);
       return {...link, inviteLinkId: inviteRef.id, url: `${BRAND.web.origin}/invite/${inviteToken}`};
     });
     const applied = respond("applied", {eventId: input.eventId, organizerId, campaignId, links, reasons: [], hash, receiptId});

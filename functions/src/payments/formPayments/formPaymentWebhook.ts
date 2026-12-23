@@ -16,6 +16,7 @@ import type {FormPaymentCredentials} from "./formPaymentCredentials";
 
 import {processVerifiedEventPaymentOrder} from
   "../eventCheckout/eventPaymentWebhookDispatch";
+import {InvalidFormPaymentWebhook} from "../invalidPaymentWebhook";
 
 interface WebhookDeps {
   db: FirebaseFirestore.Firestore;
@@ -25,8 +26,6 @@ interface WebhookDeps {
   credentials?: Pick<FormPaymentCredentials, "access">;
   now?: () => number;
 }
-
-export class InvalidFormPaymentWebhook extends Error {}
 
 /** Accepts exact signed bytes, then stores a minimal retryable receipt. */
 export async function recordFormPaymentWebhook(input: {

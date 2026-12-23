@@ -13,6 +13,7 @@ import {
   scanFunctionsContexts,
 } from "./check_functions_contexts.mjs";
 import {collectionWrites} from "./lib/functions_collection_writes.mjs";
+import {wiringLogic} from "./lib/functions_wiring_modules.mjs";
 
 const appMap = loadContextMap(JSON.stringify({
   roots: {
@@ -194,6 +195,77 @@ test("a generated dispatch registry is the one module that may import any contex
   assert.equal(unmapped.contextOrder.length, 2);
   assert.throws(() => fixtureMap({dispatchRegistries: "functions/src/dispatch.ts"}),
     /dispatchRegistries must be a path pattern/);
+});
+
+test("a wiring module may import any context and only entries, registries and wiring import it", () => {
+  const map = fixtureMap({wiringModules: "functions/src/*/wiring/*.ts"});
+  assert.deepEqual(placeFunctionsPath("functions/src/events/wiring/registration.ts", map),
+    {layer: "wiring"});
+  assert.deepEqual(placeFunctionsPath("functions/src/events/wiring/nested/registration.ts", map),
+    {layer: "domain", context: "events"});
+  const files = {
+    "functions/src/events/functions.ts": "export {register} from \"./wiring/registration\";\n",
+    "functions/src/events/dispatch/events.generated.ts": "import {deps} from \"../wiring/registration\";\n",
+    "functions/src/hostReadModels/wiring/views.ts":
+      "import {deps} from \"../../events/wiring/registration\";\nexport const viewDeps = deps;\n",
+    "functions/src/events/wiring/registration.ts": [
+      "import {handler} from \"../policy\";",
+      "import {book} from \"../eventAttendees\";",
+      "import {approve} from \"../../domain/supply/x\";",
+      "import {view} from \"../../hostReadModels/view\";",
+      "export const deps = {book, approve: (id: string) => approve(id), view};",
+      "export const register = onCall((request) => handler(request, deps));",
+    ].join("\n"),
+    "functions/src/events/policy.ts": "",
+    "functions/src/events/eventAttendees.ts": "",
+    "functions/src/domain/supply/x.ts": "",
+    "functions/src/hostReadModels/view.ts": "",
+  };
+  const allowed = check(files, map);
+  assert.deepEqual(allowed.findings, []);
+  assert.deepEqual(allowed.contextOrder, []);
+
+  const imported = check({...files,
+    "functions/src/events/policy.ts": "import {deps} from \"./wiring/registration\";\n",
+    "functions/src/hostReadModels/view.ts": "import {deps} from \"../events/wiring/registration\";\n",
+  }, map);
+  assert.deepEqual(imported.findings.map(({rule, path}) => `${rule} ${path}`).sort(), [
+    "wiringImported functions/src/events/policy.ts",
+    "wiringImported functions/src/hostReadModels/view.ts",
+  ]);
+
+  // Without the pattern the module is ordinary domain code.
+  const unmapped = check(files, fixtureMap());
+  assert.ok(unmapped.findings.some(({rule}) => rule === "domainImportsSurface"));
+  assert.throws(() => fixtureMap({wiringModules: "functions/src/wiring.ts"}),
+    /wiringModules must be/);
+});
+
+test("a wiring module holds constants, not rules", () => {
+  const reasons = (...lines) => wiringLogic({file: "functions/src/events/wiring/a.ts",
+    text: lines.join("\n")}).map(({line, reason}) => `${line} ${reason}`);
+  assert.deepEqual(reasons(
+    "import {x} from \"../x\";",
+    "export const deps = {x, y: (id: string) => {",
+    "  void x(id);",
+    "}};",
+    "export const endpoint = onCall({}, (request) => x(request, deps));",
+  ), []);
+  assert.deepEqual(reasons("export function register() {}", "let count = 0;", "export type A = string;"), [
+    "1 declares something other than a constant",
+    "2 declares something other than a constant",
+    "3 declares something other than a constant",
+  ]);
+  assert.deepEqual(reasons("export const a = (id: string) => id ? x(id) : null;"), ["1 contains a conditional"]);
+  assert.deepEqual(reasons("export const a = (db) => db.collection(\"events\").get();"), ["1 calls .collection()"]);
+  assert.deepEqual(reasons("export const a = (db) => db.runTransaction((tx) => x(tx));"),
+    ["1 calls .runTransaction()"]);
+  assert.deepEqual(reasons("export const a = async (id: string) => {", "  await x(id);", "  await y(id);", "};"),
+    ["1 holds a function with a body; write it as one call"]);
+  assert.deepEqual(reasons("export const a = {run() {", "  return x();", "}};"),
+    ["1 holds a function with a body; write it as one call"]);
+  assert.deepEqual(reasons("export const a = (id: string) => {", "  if (id) x(id);", "};"),
+    ["2 contains an if statement"]);
 });
 
 test("lists known imports against the context order one by one", () => {

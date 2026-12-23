@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {eventAttendeeId} from "../events/eventAttendees";
+import {eventAttendeeId} from "../platform/rosterIdentity";
 import type {EventAttendeeDocument} from
   "../shared/generated/firestoreAdminTypes";
 import {organizerContactOriginId} from

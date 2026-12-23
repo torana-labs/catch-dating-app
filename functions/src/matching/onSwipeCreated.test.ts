@@ -9,6 +9,7 @@ import type {
   SwipeDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import type {DemoMetadata} from "../shared/demoMetadata";
+import {buildSwipeSignalFacts} from "../marketplace/signalBuilders";
 
 test(
   "onSwipeCreatedHandler creates a deterministic reciprocal match",
@@ -399,8 +400,9 @@ function deps({
     refreshScorecard: async (eventId: string) => {
       refreshed.push(eventId);
     },
-    recordSignalFacts: async (_db: unknown, facts: unknown) => {
-      signals.push(facts);
+    recordSwipeSignal: async (_db: unknown,
+      ...pick: Parameters<typeof buildSwipeSignalFacts>) => {
+      signals.push(buildSwipeSignalFacts(...pick));
     },
   } as never;
 }

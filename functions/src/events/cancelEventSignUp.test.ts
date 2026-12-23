@@ -13,8 +13,8 @@ import {processLegacyCancellationRefund} from
   "../payments/legacyRefunds/processor";
 import {razorpayOwnershipNotes, resolveRazorpayOrderOwnership} from
   "../payments/razorpayOrderOwnership";
-import {eventAttendeeId} from "./eventAttendees";
-import {deriveEventSeatPolicy} from "./seatAuthority/firestoreAdapter";
+import {eventAttendeeId} from "../platform/rosterIdentity";
+import {deriveEventSeatPolicy} from "../domain/events/eventSeatPolicy";
 import {seatIdentityAliasId, seatIdentityValueHash,
   seatVerifiedPhoneProofId} from "./seatIdentityAuthority";
 import {publishedEventSetup, withStoredEventPolicy} from

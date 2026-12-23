@@ -43,15 +43,14 @@ import {
   type ContactPermission,
 } from "../shared/contactPermissions";
 import {isOrganizerManager} from "../shared/organizerHosts";
-import {
-  organizerCampaignFrequencyCapMillis,
-  organizerContactChannelStateId,
-} from "./organizerCampaignModel";
+import {organizerCampaignFrequencyCapMillis} from "./organizerCampaignModel";
 import {hashEndpoint} from "../platform/delivery/endpointHash";
 import {
   organizerAutomationDueMillis, readOrganizerAutomationEventTx,
 } from "./organizerAutomationSource";
 import {momentFromDocument} from "../moments/momentDocuments";
+import {countMarketingSendAccepted, organizerContactChannelStateId} from
+  "../domain/audience/contactChannelState";
 
 /** Claim-time submission evidence for webhook status correlation. */
 export const AUTOMATION_WHATSAPP_DISPATCHES = WHATSAPP_DISPATCHES;
@@ -522,41 +521,9 @@ async function dispatchAutomationWhatsapp(
     receivedAt: now,
     state: {kind: "accepted", at: now, providerMessageId},
   });
-  await markAutomationAccepted(db, intent.context.organizerId,
+  await countMarketingSendAccepted(db, intent.context.organizerId,
     liveContactId, hashEndpoint(claim.resource.e164), now);
   return {kind: "submitted", outcome: {kind: "accepted", providerMessageId}};
-}
-
-/** The accepted write to the shared frequency counter — identical shape to
- *  the campaign recipient mirror's channel-state update, so campaign and
- *  automation sends draw on one seven-day ledger per contact. */
-async function markAutomationAccepted(
-  db: Firestore, organizerId: string, contactId: string,
-  endpointHash: string, nowMillis: number
-): Promise<void> {
-  const now = admin.firestore.Timestamp.fromMillis(nowMillis);
-  const stateRef = db.collection("organizerContactChannelStates")
-    .doc(organizerContactChannelStateId(organizerId, contactId));
-  await db.runTransaction(async (tx) => {
-    const existing = (await tx.get(stateRef)).data() as
-      | OrganizerContactChannelStateDocument
-      | undefined;
-    tx.set(stateRef, {
-      organizerId,
-      contactId,
-      channel: "whatsapp",
-      endpointHash,
-      suppressionStatus: existing?.suppressionStatus ?? "none",
-      suppressionSource: existing?.suppressionSource ?? null,
-      adminSuppressed: existing?.adminSuppressed ?? false,
-      campaignAcceptedCount: (existing?.campaignAcceptedCount ?? 0) + 1,
-      lastCampaignAcceptedAt: now,
-      lastInboundAt: existing?.lastInboundAt ?? null,
-      lastReplyAt: existing?.lastReplyAt ?? null,
-      createdAt: existing?.createdAt ?? now,
-      updatedAt: now,
-    }, {merge: false});
-  });
 }
 
 /**

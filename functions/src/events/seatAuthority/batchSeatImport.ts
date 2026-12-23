@@ -1,11 +1,18 @@
 import {createHash} from "crypto";
-import {normalizeRosterPhone} from "../eventAttendees";
+import {normalizeRosterPhone} from "../../platform/rosterIdentity";
 import {seatIdentityAliasId, SeatIdentityAlias,
   seatIdentityValueHash} from "../seatIdentityAuthority";
-import {deriveEventSeatPolicy} from "./firestoreAdapter";
-import {assertReadySeatState, heldSeatCount,
-  SeatAuthorityError, SeatLedger, SeatReceipt,
-  SeatReservation, fitsSeatCapacity} from "./seatAuthority";
+import {
+  deriveEventSeatPolicy,
+  fitsSeatCapacity,
+  heldSeatCount,
+  SeatAuthorityError,
+  SeatLedger,
+} from "../../domain/events/eventSeatPolicy";
+import {putEventSeatLedgerInTransaction} from
+  "../../domain/events/eventSeatLedgers";
+import {assertReadySeatState, SeatReceipt, SeatReservation} from
+  "./seatAuthority";
 
 type AliasKind = "attendee" | "phone" | "external";
 const ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/u;
@@ -368,8 +375,7 @@ export class FirestoreBatchSeatImportWriter implements BatchImportSeatWrites {
   constructor(private readonly db: FirebaseFirestore.Firestore,
     private readonly tx: FirebaseFirestore.Transaction) {}
   putLedger(value: SeatLedger): void {
-    this.tx.set(this.db.collection("eventSeatLedgers").doc(value.eventId),
-      value);
+    putEventSeatLedgerInTransaction(this.tx, this.db, value);
   }
   createAlias(id: string, value: SeatIdentityAlias): void {
     this.tx.create(this.db.collection("eventSeatIdentityAliases")

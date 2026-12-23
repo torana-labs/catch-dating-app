@@ -58,12 +58,9 @@ import type {
   TravelFacts,
 } from "./momentModel";
 import {scopeId} from "./momentModel";
-import {recoverProgramActivityJournals, canCloseProgramActivityRun,
-  canRetryProgramActivityJournal,
-  type ProgramActivityRequest, type ProgramActivityOutcome} from
-  "../programs/programActivityDelivery";
-import type {ProgramReminderOutcome}
-  from "../programs/programReminderDelivery";
+import type {ProgramActivityJournals, ProgramActivityOutcome,
+  ProgramActivityRequest, ProgramReminderOutcome, ProgramReminderRequest} from
+  "../domain/messaging/programMomentSends";
 import type {AutomationSendOutcome}
   from "../organizers/automationMomentDelivery";
 
@@ -120,13 +117,10 @@ export interface MomentRunnerDeps {
   }) => Promise<void>;
   /** Program-scoped template sends own a durable intent + shared-core
    *  dispatch — the runner never calls a provider on this path. */
-  deliverProgramReminder: (params: {
-    moment: MomentDefinition;
-    run: RunRecord;
-    facts: AnchorFacts;
-    recipient: ResolvedRecipient;
-    action: Extract<MomentAction, {kind: "sendTemplate"}>;
-  }) => Promise<ProgramReminderOutcome>;
+  deliverProgramReminder: (params: ProgramReminderRequest) =>
+    Promise<ProgramReminderOutcome>;
+  /** Programme delivery records are the proof behind activity journals. */
+  programActivityJournals: ProgramActivityJournals;
   /** Versioned travel staff activity shares the durable send owner. */
   deliverProgramActivity?: (params: ProgramActivityRequest) =>
     Promise<ProgramActivityOutcome>;
@@ -475,19 +469,19 @@ export async function runMomentSweep(
     try {
       const run = runFromDocument(doc.data());
       stage = "runDispatch";
-      await recoverProgramActivityJournals(db, run, (programId, at) =>
+      await deps.programActivityJournals.recover(db, run, (programId, at) =>
         deps.localDayKey({kind: "program", programId}, at));
       const moment = byId.get(run.momentId) ??
         await loadMoment(db, run.momentId);
       if (moment === null) {
-        if (await markRun(db, run, deps.nowMillis(), "skipped",
+        if (await markRun(deps, db, run, deps.nowMillis(), "skipped",
           {reason: "missingMoment"})) summary.runsSkipped += 1;
         else summary.runsDeferred += 1;
         continue;
       }
       const facts = await cachedFacts(db, caches, moment.scope);
       if (facts === null) {
-        if (await markRun(db, run, deps.nowMillis(), "skipped",
+        if (await markRun(deps, db, run, deps.nowMillis(), "skipped",
           {reason: "missingScopeFacts"})) summary.runsSkipped += 1;
         else summary.runsDeferred += 1;
         continue;
@@ -610,17 +604,17 @@ export async function dispatchMomentRun(
   const snap = await db.collection(MOMENT_RUNS_COLLECTION).doc(runId).get();
   if (!snap.exists) return "notFound";
   const run = runFromDocument(snap.data()!);
-  await recoverProgramActivityJournals(db, run, (programId, at) =>
+  await deps.programActivityJournals.recover(db, run, (programId, at) =>
     deps.localDayKey({kind: "program", programId}, at));
   if (run.status !== "planned") return "notPlanned";
   const moment = await loadMoment(db, run.momentId);
   if (moment === null) {
-    return await markRun(db, run, deps.nowMillis(), "skipped",
+    return await markRun(deps, db, run, deps.nowMillis(), "skipped",
       {reason: "missingMoment"}) ? "skipped" : "deferred";
   }
   const facts = await loadAnchorFacts(db, moment.scope);
   if (facts === null) {
-    return await markRun(db, run, deps.nowMillis(), "skipped",
+    return await markRun(deps, db, run, deps.nowMillis(), "skipped",
       {reason: "missingScopeFacts"}) ? "skipped" : "deferred";
   }
   return dispatchRun(db, deps, moment, run, facts, deps.nowMillis());
@@ -648,7 +642,7 @@ export async function runManualMoment(
   await ref.set({...planned.run});
   const facts = await loadAnchorFacts(db, moment.scope);
   if (facts === null) {
-    await markRun(db, planned.run, deps.nowMillis(), "skipped",
+    await markRun(deps, db, planned.run, deps.nowMillis(), "skipped",
       {reason: "missingScopeFacts"});
     return {rejected: "missingScopeFacts"};
   }
@@ -672,12 +666,12 @@ async function dispatchRun(
   if (isTravelOccurrence(run.runId) &&
       (!run.travelOccurrence ||
        run.travelOccurrence.momentRevision !== moment.revision)) {
-    return await markRun(db, run, deps.nowMillis(), "skipped",
+    return await markRun(deps, db, run, deps.nowMillis(), "skipped",
       {reason: "travelMomentRevisionChanged"}) ? "skipped" : "deferred";
   }
   const disposition = resolveFireDisposition(run, moment, facts, now);
   if (disposition !== "dispatch") {
-    return await markRun(db, run, deps.nowMillis(), "skipped",
+    return await markRun(deps, db, run, deps.nowMillis(), "skipped",
       {reason: disposition}) ? "skipped" : "deferred";
   }
   // A time-critical moment (the system start reminder) skips quiet hours:
@@ -690,10 +684,10 @@ async function dispatchRun(
     // honest terminal state instead of parking the run.
     if (run.expiresAtMillis !== undefined &&
         quietEnd > run.expiresAtMillis) {
-      return await markRun(db, run, deps.nowMillis(), "skipped",
+      return await markRun(deps, db, run, deps.nowMillis(), "skipped",
         {reason: "expired"}) ? "skipped" : "deferred";
     }
-    await markRun(db, run, deps.nowMillis(), "planned",
+    await markRun(deps, db, run, deps.nowMillis(), "planned",
       {dueAtMillis: quietEnd});
     return "deferred";
   }
@@ -721,7 +715,8 @@ async function dispatchRun(
     const prior = await sendRef.get();
     const retryUnsent = prior.data()?.deliveryState === "notDispatched" &&
       isTravelOccurrence(run.runId) && moment.scope.kind === "program" &&
-      await canRetryProgramActivityJournal(db, run, recipient.recipientKey,
+      await deps.programActivityJournals.canRetry(db, run,
+        recipient.recipientKey,
         prior.data()?.deliveryMessageId, moment.scope.programId,
         facts.scope.organizerId ?? null, now);
     if (prior.exists && !retryUnsent) {
@@ -789,7 +784,7 @@ async function dispatchRun(
       decisions[decisionIndex] = {kind: "suppress", reason: outcome.reason};
     }
     if (isTravelOccurrence(run.runId) && outcome.deliveryMessageId) {
-      await recoverProgramActivityJournals(db, run, (programId, at) =>
+      await deps.programActivityJournals.recover(db, run, (programId, at) =>
         deps.localDayKey({kind: "program", programId}, at));
     }
     await db.runTransaction(async (tx) => {
@@ -846,14 +841,15 @@ async function dispatchRun(
       // Withheld/deferred recipients outlive the send window: the run
       // expires; the durable delivery records stay reconcilable on their
       // own evidence trail.
-      return await markRun(db, run, deps.nowMillis(), "skipped",
+      return await markRun(deps, db, run, deps.nowMillis(), "skipped",
         {reason: "expired"}) ? "skipped" : "deferred";
     }
-    await markRun(db, run, deps.nowMillis(), "planned", {dueAtMillis: retry});
+    await markRun(deps, db, run, deps.nowMillis(), "planned",
+      {dueAtMillis: retry});
     return "deferred";
   }
   const rollup = rollupPolicy(decisions);
-  const closed = await markRun(db, run, deps.nowMillis(), "dispatched", {
+  const closed = await markRun(deps, db, run, deps.nowMillis(), "dispatched", {
     recipients: resolution.recipients.length,
     sent: rollup.send,
     suppressed: rollup.suppressed,
@@ -971,6 +967,7 @@ async function countSendsToday(
 }
 
 async function markRun(
+  deps: Pick<MomentRunnerDeps, "programActivityJournals">,
   db: Firestore,
   run: RunRecord,
   now: number,
@@ -981,7 +978,7 @@ async function markRun(
   return db.runTransaction(async (tx) => {
     const current = await tx.get(ref);
     if (!current.exists || current.data()?.status !== "planned") return true;
-    if (status !== "planned" && !await canCloseProgramActivityRun(
+    if (status !== "planned" && !await deps.programActivityJournals.canClose(
       tx, db, runFromDocument(current.data()!), now)) {
       // Receipt reconciliation must remain reachable without monopolizing the
       // bounded due page. This wake time never renews the original send window.

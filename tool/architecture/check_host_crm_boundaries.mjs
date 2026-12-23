@@ -23,10 +23,10 @@ const manualQueueOwners = new Set([
 ]);
 // Contact consent (issue #2460) is read through
 // functions/src/shared/contactPermissions.ts and written only by
-// functions/src/messaging/contactPermissions.ts; account deletion erases it.
+// functions/src/domain/profiles/contactPermissions.ts; account deletion erases it.
 const permissionCollectionReviewers = new Set([
   "functions/src/shared/contactPermissions.ts",
-  "functions/src/messaging/contactPermissions.ts",
+  "functions/src/domain/profiles/contactPermissions.ts",
   "functions/src/safety/accountDeletion.ts",
 ]);
 

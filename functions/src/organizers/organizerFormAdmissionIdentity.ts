@@ -1,5 +1,5 @@
 import {createHash} from "crypto";
-import {eventAttendeeId} from "../events/eventAttendees";
+import {eventAttendeeId} from "../platform/rosterIdentity";
 import {organizerContactOriginId} from "../shared/organizerContactOrigins";
 import type {EventAttendeeDocument, OrganizerContactDocument,
   OrganizerContactOriginDocument, OrganizerFormConversionReceiptDocument} from

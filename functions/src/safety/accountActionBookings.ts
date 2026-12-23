@@ -1,18 +1,15 @@
 import type {CallableRequest} from "firebase-functions/v2/https";
 import {HttpsError} from "firebase-functions/v2/https";
-import {cancelEventSignUpHandler, safetyCancelSignUpDeps} from
-  "../events/cancelEventSignUp";
-import {leaveEventWaitlistHandler, safetyLeaveWaitlistDeps} from
-  "../events/joinEventWaitlist";
 import type {AccountSafetyActionDocument} from
   "../shared/generated/firestoreAdminTypes";
 import {millisOf} from "./safetyPolicy";
 
 export type SafetyBookingOutcome = AccountSafetyActionDocument["bookings"];
 
+/** Bookings owns these; safety/wiring/accountActions.ts passes them. */
 export interface SafetyBookingDeps {
-  cancelSignUp: (uid: string, eventId: string) => Promise<void>;
-  leaveWaitlist: (uid: string, eventId: string) => Promise<void>;
+  cancelSignUp: (uid: string, eventId: string) => Promise<unknown>;
+  leaveWaitlist: (uid: string, eventId: string) => Promise<unknown>;
 }
 
 /**
@@ -22,7 +19,8 @@ export interface SafetyBookingDeps {
  * @param {string} eventId Event.
  * @return {CallableRequest<unknown>} Request.
  */
-function guestRequest(uid: string, eventId: string): CallableRequest<unknown> {
+export function guestRequest(uid: string, eventId: string):
+CallableRequest<unknown> {
   return {
     auth: {uid, token: {} as never, rawToken: ""},
     data: {eventId},
@@ -30,17 +28,6 @@ function guestRequest(uid: string, eventId: string): CallableRequest<unknown> {
     acceptsStreaming: false,
   } as CallableRequest<unknown>;
 }
-
-export const defaultSafetyBookingDeps: SafetyBookingDeps = {
-  cancelSignUp: async (uid, eventId) => {
-    await cancelEventSignUpHandler(guestRequest(uid, eventId),
-      safetyCancelSignUpDeps);
-  },
-  leaveWaitlist: async (uid, eventId) => {
-    await leaveEventWaitlistHandler(guestRequest(uid, eventId),
-      safetyLeaveWaitlistDeps);
-  },
-};
 
 /**
  * Cancels a suspended or banned account's future bookings. Bookings paid
@@ -57,7 +44,7 @@ export async function cancelFutureBookingsForSafety(
   db: FirebaseFirestore.Firestore,
   uid: string,
   nowMillis: number,
-  deps: SafetyBookingDeps = defaultSafetyBookingDeps
+  deps: SafetyBookingDeps
 ): Promise<SafetyBookingOutcome> {
   const outcome: SafetyBookingOutcome = {
     cancelledEventIds: [],

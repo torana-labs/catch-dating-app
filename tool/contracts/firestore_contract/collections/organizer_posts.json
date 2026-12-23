@@ -5,7 +5,7 @@
   "typescriptInterface": "OrganizerPostDocument",
   "rulesTestFile": "functions/test/rules/organizers.rules.test.cjs",
   "owner": "createOrganizerPost callable",
-  "writerContext": "organizers",
+  "writerContext": "messaging",
   "read": "any signed-in user",
   "write": "server only"
 }

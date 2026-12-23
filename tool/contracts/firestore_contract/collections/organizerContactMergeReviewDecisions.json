@@ -6,7 +6,7 @@
   "dartModel": null,
   "rulesTestFile": "functions/test/rules/organizers.rules.test.cjs",
   "owner": "organizer contact merge review callables",
-  "writerContext": "organizers",
+  "writerContext": "audience",
   "read": "server only; authorized managers receive sanitized candidate decisions",
   "write": "server only",
   "exportedFunctions": [

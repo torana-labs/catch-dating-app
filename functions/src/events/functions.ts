@@ -3,7 +3,7 @@
 
 export {dispatchEventAttendees} from "./dispatch/eventAttendees.generated";
 export {dispatchEvents} from "./dispatch/events.generated";
-export {signUpForFreeEvent} from "./signUpForFreeEvent";
+export {signUpForFreeEvent} from "./wiring/freeSignUp";
 // TRANSITIONAL: keeps eventParticipations readable for released apps until
 // phase 2 of the eventBookings rename.
 export {onEventBookingMirroredToLegacy} from
@@ -29,9 +29,10 @@ export {
   resolveEventInviteLanding,
 } from "./inviteLinks";
 export {onOrganizerContactEventEdgeInviteAttributed} from
-  "./eventInviteAttributionProjection";
+  "./wiring/inviteAttribution";
 export {decideEventJoinRequest} from "./decideEventJoinRequest";
-export {markEventAttendance} from "./markEventAttendance";
+export {markEventAttendance, selfCheckInAttendance} from
+  "./wiring/attendance";
 export {
   importEventAttendees,
   markEventAttendeeAttendance,
@@ -49,14 +50,13 @@ export {
   createEventRosterHandoff,
   ingestEventRosterWebhook,
 } from "./eventRosterHandoffs";
-export {selfCheckInAttendance} from "./selfCheckInAttendance";
 export {createEventVenueSession} from "./venueSessions";
 export {
   createEvent,
   updateEvent,
   cancelEvent,
   deleteEvent,
-} from "./mutateEvent";
+} from "./wiring/mutateEvent";
 export {publishEventLivePosition} from "./eventLivePositions";
 export {sendEventBroadcast} from "./sendEventBroadcast";
 export {upsertOrganizerEventVenue} from "./organizerEventVenues";
@@ -76,10 +76,10 @@ export {
   updatePrivateEventBasics,
   updatePrivateEventPreferences,
   updatePrivateEventDetails,
-  setEventPublication,
 } from "./progressiveSetup/callables";
-export {configureEventRegistration, managePublicEventCheckout} from
-  "./publicRegistration/callables";
+export {setEventPublication} from "./wiring/publication";
+export {configureEventRegistration} from "./publicRegistration/callables";
+export {managePublicEventCheckout} from "./wiring/publicCheckout";
 export {reconcilePublicEventPayments, onCancelledPublicEventPayments} from
   "./publicRegistration/recovery";
 export {manageEventApprovalNotifications} from

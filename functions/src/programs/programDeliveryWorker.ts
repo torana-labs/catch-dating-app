@@ -2,8 +2,9 @@ import {
   WHATSAPP_DISPATCHES, prepareWhatsappDispatch,
 } from "../delivery/whatsappDispatches";
 import * as admin from "firebase-admin";
-import {prepareProgramActivityChannel, type ProgramFcmSender} from
-  "./programActivityChannel";
+import type {ProgramFcmSender} from
+  "../domain/messaging/programMomentSends";
+import {prepareProgramActivityChannel} from "./programActivityChannel";
 import type {Firestore, Transaction} from "firebase-admin/firestore";
 import {operationContentHash} from "../operations/durableActions";
 import type {

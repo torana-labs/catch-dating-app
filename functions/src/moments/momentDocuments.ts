@@ -34,6 +34,8 @@ import {
 export const MOMENTS_COLLECTION = "organizerMoments";
 export const MOMENT_RUNS_COLLECTION = "organizerMomentRuns";
 export const MOMENT_SENDS_COLLECTION = "organizerMomentSends";
+/** How long a staff-attention send stays on the host's and staff's boards. */
+export const momentAttentionWindowMillis = 24 * 60 * 60 * 1000;
 
 export function momentFromDocument(
   data: Record<string, unknown>,

@@ -10,6 +10,7 @@ import {
   assertCanBeClaimed,
   organizerClaimRequestId,
   prepareOrganizerClaimApproval,
+  type PrepareClaimStep,
 } from "../organizerClaimApproval";
 import {verificationMethod, type VerificationMethod, type VerificationMethodId} from "./methods";
 import {BRAND} from "../../shared/generated/brand";
@@ -37,6 +38,7 @@ export interface VerifiedOutcome {
 }
 
 export interface PurposeContext {
+  prepareSalesStep: PrepareClaimStep;
   serverTimestamp: () => FirebaseFirestore.FieldValue;
   transitionId: string;
   recordedAt: string;
@@ -103,6 +105,7 @@ const claim: VerificationPurpose = {
         transitionId: context.transitionId,
         recordedAt: context.recordedAt,
         serverTimestamp: context.serverTimestamp,
+        prepareSalesStep: context.prepareSalesStep,
       });
     } catch (error) {
       if (error instanceof HttpsError) return null;

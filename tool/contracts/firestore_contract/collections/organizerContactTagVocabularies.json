@@ -6,7 +6,7 @@
   "dartModel": null,
   "rulesTestFile": "functions/test/rules/organizers.rules.test.cjs",
   "owner": "manager-only organizer contact mutation callable",
-  "writerContext": "organizers",
+  "writerContext": "audience",
   "read": "server only; sanitized vocabulary labels are returned by CRM callables",
   "write": "server only",
   "exportedFunctions": [

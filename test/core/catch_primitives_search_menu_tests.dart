@@ -55,14 +55,12 @@ void _registerCatchPrimitivesSearchMenuTests() {
     );
   });
 
-  testWidgets('CatchSearchField expanded mode has no empty trailing control', (
-    tester,
-  ) async {
+  testWidgets('CatchSearchField has no empty trailing control', (tester) async {
     var query = '';
     await tester.pumpWidget(
       _wrap(
         StatefulBuilder(
-          builder: (context, setState) => CatchSearchField.expanded(
+          builder: (context, setState) => CatchSearchField(
             copy: catchSearchFieldCopy(AppLocalizationsEn()),
             value: query,
             placeholder: 'Search forms',

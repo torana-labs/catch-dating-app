@@ -1,13 +1,10 @@
 import {marketPricedCurrency} from "./eventMarketCurrency";
-import {bookingPayments} from "../payments/bookingPayments";
-import {eventSuccessStructureDefaults} from
-  "../shared/generated/eventSuccessPlaybookShapes";
 import {normalizeEventItinerary, assertValidEventItinerary} from
   "./event_itinerary";
 import {eventDistanceLabel, eventTitleLabel} from "../shared/eventLabels";
 import {assertPublicRegistrationTerms} from
   "../domain/events/publicRegistrationTerms";
-import {onCall, CallableRequest, HttpsError} from
+import {CallableRequest, HttpsError} from
   "firebase-functions/v2/https";
 import {randomBytes} from "crypto";
 import {isDeepStrictEqual} from "node:util";
@@ -19,9 +16,6 @@ import {
 import {organizerDefaults} from "./progressiveSetup/service";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
-import {
-  appCheckCallableOptions,
-} from "../shared/callableOptions";
 import {requireAuth} from "../shared/auth";
 import type {
   OrganizerDocument,
@@ -74,8 +68,6 @@ import {
   releaseUserEventScheduleInTransaction,
   replaceOrganizerScheduleInTransaction,
 } from "./scheduleConflicts";
-import {refreshOrganizerNextEvent as defaultRefreshOrganizerNextEvent} from
-  "../organizers/syncOrganizerNextEvent";
 import {
   normalizeCancelEventPayload,
   normalizeCreateEventPayload,
@@ -87,8 +79,6 @@ import {
   normalizeInviteCode,
   normalizePolicy,
 } from "./eventPolicy";
-import {requireScheduledEvent} from
-  "./configuredEvent";
 import {eventDiscoveryProjection} from "./eventDiscoveryProjection";
 import {isOrganizerManager, isOrganizerOwner} from
   "../shared/organizerHosts";
@@ -102,8 +92,6 @@ import {
   removedMediaStoragePaths,
 } from "../shared/mediaStorageLifecycle";
 import {
-  effectiveInteractionModelFor,
-  eventSuccessPrimitivesFor,
   isEventSuccessAccountability,
   isEventSuccessAssignmentAlgorithm,
   isEventSuccessCompatibilityPolicy,
@@ -112,7 +100,6 @@ import {
   isEventSuccessPhoneAvailability,
   isEventSuccessRotationSuitability,
   isEventSuccessUnitOutcome,
-  ResolvedEventSuccessPrimitives,
 } from "../domain/formats/formatPrimitives";
 import {organizerEventSuccessLayoutDocumentId} from
   "../domain/formats/layoutDocumentId";
@@ -120,13 +107,12 @@ import {
   assertOrganizerEventVenueSource,
   organizerEventVenueDocumentId,
 } from "./organizerEventVenues";
-import {stageCancelledEventRefunds} from
-  "../payments/legacyRefunds/recovery";
 import {validateEventPlanChangeDocument} from
   "../shared/generated/validators/eventPlanChangeDocument";
 import {createEventSeatLedgerInTransaction,
-  deleteEventSeatLedgerInTransaction, seatLedgerHoldsPlaces} from
-  "./seatAuthority/eventSeatLedgers";
+  deleteEventSeatLedgerInTransaction, putEventSeatLedgerInTransaction,
+  seatLedgerHoldsPlaces} from
+  "../domain/events/eventSeatLedgers";
 import {prepareEventMutationLedger} from "./eventPolicyMutation";
 import {EVENT_PLAN_CHANGES, eventPlanChangeFields,
   eventPlanChangeSourceId} from "./planChangeRecords";
@@ -135,13 +121,40 @@ import {updateEventMediaRecovery, EventMediaRecoveryReceipt} from
 import {readEventWithCohortCounts} from
   "../domain/events/eventCohortCounts";
 
-interface EventMutationDeps {
+/** What a new event's initial event-success plan offers createEvent. */
+interface NewEventPlan {
+  exists: boolean;
+  create: () => void;
+}
+
+/** The parts of an event change that later contexts own. */
+export interface EventMutationSteps {
+  /** Live: builds the plan the defaults ask for and reads for an old one. */
+  prepareNewPlan: (params: {
+    db: FirebaseFirestore.Firestore;
+    tx: FirebaseFirestore.Transaction;
+    defaults: CreateEventCallablePayload["eventSuccessDefaults"];
+    eventId: string;
+    event: EventDocument;
+    organizerId: string;
+    serverTimestamp?: () => FirebaseFirestore.FieldValue;
+  }) => Promise<NewEventPlan | null>;
+  /** Live: deletes the event's plan with it. */
+  deletePlan: (db: FirebaseFirestore.Firestore,
+    tx: FirebaseFirestore.Transaction, eventId: string) => void;
+  /** Payments: whether any booking payment names the event. */
+  hasBookingPayments: (db: FirebaseFirestore.Firestore,
+    tx: FirebaseFirestore.Transaction, eventId: string) => Promise<boolean>;
+}
+
+export interface EventMutationDeps extends EventMutationSteps {
   firestore: () => FirebaseFirestore.Firestore;
   timestampFromMillis: (millis: number) => FirebaseFirestore.Timestamp;
   nowTimestamp?: () => FirebaseFirestore.Timestamp;
   serverTimestamp?: () => FirebaseFirestore.FieldValue;
   sendNotification?: typeof sendFcmNotification;
   checkRateLimit?: typeof defaultCheckRateLimit;
+  /** Organizers: refreshes the profile's next event. */
   refreshOrganizerNextEvent?: (
     organizerId: string,
     deps?: {
@@ -149,7 +162,11 @@ interface EventMutationDeps {
       nowTimestamp: () => FirebaseFirestore.Timestamp;
     }
   ) => Promise<void>;
-  prepareCancellationRefunds?: typeof stageCancelledEventRefunds;
+  /** Payments: stages refunds for a cancelled event's bookings. */
+  prepareCancellationRefunds?: (input: {
+    db: FirebaseFirestore.Firestore;
+    eventId: string;
+  }) => Promise<void>;
   runtimePublicId?: () => string;
   deleteStoragePaths?: (paths: string[]) => Promise<void>;
 }
@@ -176,12 +193,6 @@ function assertPublishedMutationTarget(data: unknown): void {
 
 type ParsedEventConstraints = NonNullable<
   CreateEventCallablePayload["constraints"]
->;
-type EventSuccessDefaultsPayload = NonNullable<
-  CreateEventCallablePayload["eventSuccessDefaults"]
->;
-type EventSuccessStructureConfigPayload = NonNullable<
-  EventSuccessDefaultsPayload["structureConfig"]
 >;
 type MeetingLocationInput = {
   name: unknown;
@@ -226,19 +237,19 @@ type OrganizerFollowNotificationDocument = {
   pushNotificationsEnabled?: boolean;
 };
 
-const defaultDeps: EventMutationDeps = {
-  firestore: () => admin.firestore(),
-  timestampFromMillis: (millis) =>
-    admin.firestore.Timestamp.fromMillis(millis),
-  nowTimestamp: () => admin.firestore.Timestamp.now(),
-  serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
-  sendNotification: sendFcmNotification,
-  checkRateLimit: defaultCheckRateLimit,
-  refreshOrganizerNextEvent: defaultRefreshOrganizerNextEvent,
-  prepareCancellationRefunds: stageCancelledEventRefunds,
-  runtimePublicId: () => randomBytes(24).toString("base64url"),
-  deleteStoragePaths: deleteMediaStoragePaths,
-};
+export const eventMutationPlatformDeps: Required<Omit<EventMutationDeps,
+  keyof EventMutationSteps | "refreshOrganizerNextEvent" |
+  "prepareCancellationRefunds">> = {
+    firestore: () => admin.firestore(),
+    timestampFromMillis: (millis) =>
+      admin.firestore.Timestamp.fromMillis(millis),
+    nowTimestamp: () => admin.firestore.Timestamp.now(),
+    serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
+    sendNotification: sendFcmNotification,
+    checkRateLimit: defaultCheckRateLimit,
+    runtimePublicId: () => randomBytes(24).toString("base64url"),
+    deleteStoragePaths: deleteMediaStoragePaths,
+  };
 
 /**
  * Creates an event for a club hosted by the signed-in user.
@@ -248,7 +259,7 @@ const defaultDeps: EventMutationDeps = {
  */
 export async function createEventHandler(
   request: CallableRequest<unknown>,
-  deps: EventMutationDeps = defaultDeps
+  deps: EventMutationDeps
 ): Promise<{eventId: string}> {
   const hostUserId = requireAuth(request);
   const data = validateCallableWithAjv<CreateEventCallablePayload>(
@@ -281,9 +292,6 @@ export async function createEventHandler(
     db.collection("events").doc(data.eventId) :
     db.collection("events").doc();
   const privateAccessRef = db.collection("eventPrivateAccess").doc(eventRef.id);
-  const eventSuccessPlanRef = db
-    .collection("eventSuccessPlans")
-    .doc(eventRef.id);
   const organizerRef = db.collection("organizers").doc(organizerId);
   const organizerDefaultsRef = db.collection("organizerEventSetupDefaults")
     .doc(organizerId);
@@ -392,15 +400,17 @@ export async function createEventHandler(
       throw new HttpsError("internal", "Event policy was not normalized.");
     }
     const inviteCode = normalizedInviteCodeForCreate(data, eventPolicy);
-    const eventSuccessPlan = buildCreateEventSuccessPlanDoc({
-      data,
-      eventId: eventRef.id,
-      event,
-      serverTimestamp: deps.serverTimestamp,
-    });
-    const [privateAccessSnap, eventSuccessPlanSnap] = await Promise.all([
+    const [privateAccessSnap, eventSuccessPlan] = await Promise.all([
       tx.get(privateAccessRef),
-      eventSuccessPlan ? tx.get(eventSuccessPlanRef) : Promise.resolve(null),
+      deps.prepareNewPlan({
+        db,
+        tx,
+        defaults: data.eventSuccessDefaults,
+        eventId: eventRef.id,
+        event,
+        organizerId: data.organizerId,
+        serverTimestamp: deps.serverTimestamp,
+      }),
     ]);
     if (privateAccessSnap.exists) {
       throw new HttpsError(
@@ -408,7 +418,7 @@ export async function createEventHandler(
         "Event private access already exists."
       );
     }
-    if (eventSuccessPlanSnap?.exists) {
+    if (eventSuccessPlan?.exists) {
       throw new HttpsError(
         "already-exists",
         "Event success plan already exists."
@@ -432,9 +442,7 @@ export async function createEventHandler(
           admin.firestore.FieldValue.serverTimestamp(),
       });
     }
-    if (eventSuccessPlan) {
-      tx.create(eventSuccessPlanRef, eventSuccessPlan);
-    }
+    eventSuccessPlan?.create();
     createdEvent = event;
   });
 
@@ -465,7 +473,7 @@ export async function createEventHandler(
  */
 export async function updateEventHandler(
   request: CallableRequest<unknown>,
-  deps: EventMutationDeps = defaultDeps
+  deps: EventMutationDeps
 ): Promise<{updated: boolean; receipt?: EventMediaRecoveryReceipt}> {
   const hostUserId = requireAuth(request);
   const data = validateCallableWithAjv<UpdateEventCallablePayload>(
@@ -647,8 +655,7 @@ export async function updateEventHandler(
         .doc(planChange.sourceId), planChange);
     }
     if (seatState.update) {
-      tx.set(db.collection("eventSeatLedgers").doc(data.eventId),
-        seatState.update);
+      putEventSeatLedgerInTransaction(tx, db, seatState.update);
     }
     tx.update(eventRef, patch);
     removedStoragePaths = removedMediaStoragePaths({
@@ -705,7 +712,7 @@ export async function updateEventHandler(
  */
 export async function cancelEventHandler(
   request: CallableRequest<unknown>,
-  deps: EventMutationDeps = defaultDeps
+  deps: EventMutationDeps
 ): Promise<{cancelled: boolean}> {
   const hostUserId = requireAuth(request);
   const data = validateCallableWithAjv<CancelEventCallablePayload>(
@@ -821,7 +828,7 @@ export async function cancelEventHandler(
  */
 export async function deleteEventHandler(
   request: CallableRequest<unknown>,
-  deps: EventMutationDeps = defaultDeps
+  deps: EventMutationDeps
 ): Promise<{deleted: boolean}> {
   const hostUserId = requireAuth(request);
   const data = validateCallableWithAjv<DeleteEventCallablePayload>(
@@ -854,7 +861,7 @@ export async function deleteEventHandler(
       organizerSnap,
       deletedUserSnap,
       participationSnap,
-      paymentSnap,
+      hasBookingPayments,
       reviewSnap,
       attendeeSnap,
       offerSnap,
@@ -868,9 +875,7 @@ export async function deleteEventHandler(
       tx.get(db.collection("eventBookings")
         .where("eventId", "==", data.eventId)
         .limit(1)),
-      tx.get(bookingPayments(db)
-        .where("eventId", "==", data.eventId)
-        .limit(1)),
+      deps.hasBookingPayments(db, tx, data.eventId),
       tx.get(db.collection("reviews")
         .where("eventId", "==", data.eventId)
         .limit(1)),
@@ -893,7 +898,7 @@ export async function deleteEventHandler(
     );
     if (
       !participationSnap.empty ||
-      !paymentSnap.empty ||
+      hasBookingPayments ||
       !reviewSnap.empty || !attendeeSnap.empty || !offerSnap.empty ||
       !admissionSnap.empty || !reservationSnap.empty ||
       seatLedgerHoldsPlaces(ledgerSnap.data())
@@ -913,7 +918,7 @@ export async function deleteEventHandler(
     tx.delete(db.collection("eventPrivateAccess").doc(data.eventId));
     // The event-success plan is the event's own setup too; the host
     // read-model triggers treat a removed plan as a removed source.
-    tx.delete(db.collection("eventSuccessPlans").doc(data.eventId));
+    deps.deletePlan(db, tx, data.eventId);
     // Invite links to a deleted event must stop resolving, and their bearer
     // secrets share the link id. Touches survive: they are short-lived
     // dedupe evidence that expires by TTL. Attributions survive: they are
@@ -1102,207 +1107,6 @@ function buildCreateEventDoc(
 }
 
 /**
- * Builds the optional initial event-success plan owned by createEvent.
- * @param {object} params Source event and callable payload.
- * @return {object|null} Firestore plan doc, or null when disabled.
- */
-function buildCreateEventSuccessPlanDoc(params: {
-  data: CreateEventCallablePayload;
-  eventId: string;
-  event: EventDocument;
-  serverTimestamp?: () => FirebaseFirestore.FieldValue;
-}): Record<string, unknown> | null {
-  const defaults = params.data.eventSuccessDefaults;
-  if (!defaults?.enabled) return null;
-  return buildEventSuccessPlanDoc({defaults, eventId: params.eventId,
-    event: params.event, organizerId: params.data.organizerId,
-    serverTimestamp: params.serverTimestamp});
-}
-
-/** Event-success defaults as createEvent takes them. */
-export type EventSuccessPlanDefaults = EventSuccessDefaultsPayload;
-
-/**
- * Builds a new event-success plan doc for a scheduled event from defaults:
- * createEvent's initial plan, and night.plan's plan on a try-it draft.
- * @param {object} params Defaults, the event and its id.
- * @return {object} Firestore plan doc.
- */
-export function buildEventSuccessPlanDoc(params: {
-  defaults: EventSuccessPlanDefaults;
-  eventId: string;
-  event: EventDocument;
-  organizerId?: string;
-  /** Overrides the event's capacity as the plan's target head count. */
-  targetAttendeeCount?: number;
-  serverTimestamp?: () => FirebaseFirestore.FieldValue;
-}): Record<string, unknown> {
-  const defaults = params.defaults;
-
-  const timestamp = params.serverTimestamp?.() ??
-    admin.firestore.FieldValue.serverTimestamp();
-  const eventFormat = requireScheduledEvent(params.event).eventFormat;
-  const primitives = eventSuccessPrimitivesFor(eventFormat);
-  const interactionModel = effectiveInteractionModelFor(
-    eventFormat.interactionModel,
-    primitives.assignmentAlgorithm
-  );
-  const targetAttendeeCount = clampInteger(
-    params.targetAttendeeCount ?? params.event.capacityLimit,
-    1,
-    1000,
-    20
-  );
-  const playbookId =
-    normalizeString(defaults.playbookId) ??
-    normalizeString(eventFormat.defaultPlaybookId) ??
-    defaultEventSuccessPlaybookIdFor(interactionModel, primitives);
-  const selectedModuleIds = stableStringList(
-    defaults.selectedModuleIds,
-    24,
-    defaultEventSuccessModuleIdsFor(interactionModel, primitives)
-  );
-  const wingmanRequestsSelected =
-    selectedModuleIds.includes("wingman_requests");
-  const contextualOpenersSelected =
-    selectedModuleIds.includes("contextual_openers");
-  const compatibilityQuestionnaireSelected =
-    selectedModuleIds.includes("compatibility_questionnaire");
-
-  return {
-    eventId: params.eventId,
-    organizerId: params.event.organizerId ?? params.organizerId,
-    layoutId: defaults.layoutId ?? null,
-    affinityConstraints: [],
-    spatialOverrides: [],
-    playbookId,
-    selectedModuleIds,
-    targetAttendeeCount,
-    structureConfig: normalizeEventSuccessStructureConfig(
-      defaults.structureConfig,
-      interactionModel,
-      targetAttendeeCount
-    ),
-    hostGoal:
-      normalizeString(defaults.hostGoal) ??
-      "Help attendees meet at least two new people.",
-    wingmanRequestsEnabled: wingmanRequestsSelected,
-    contextualOpenersEnabled: contextualOpenersSelected,
-    compatibilityAffectsRanking:
-      compatibilityQuestionnaireSelected &&
-      (defaults.compatibilityAffectsRanking ??
-        primitives.compatibilityPolicy === "mutualInterestOnly"),
-    questionnaireConfig: normalizeEventSuccessQuestionnaireConfig(
-      defaults.questionnaireConfig
-    ),
-    activeStepIndex: 0,
-    liveControlRevision: 0,
-    assignmentDraftRevision: 0,
-    publishedRotationRoundIndex: -1,
-    publishedRevealRoundIndex: -1,
-    status: "setup",
-    revealStatus: "idle",
-    activeRevealRoundIndex: 0,
-    revealStartedAt: null,
-    attendeePrompt: normalizeNullableString(defaults.attendeePrompt),
-    createdAt: timestamp,
-    updatedAt: timestamp,
-    frozenAt: null,
-    completedAt: null,
-  };
-}
-
-/**
- * Returns a valid event-success structure for the event format.
- * @param {object=} raw Optional client defaults.
- * @param {string} interactionModel Event interaction model.
- * @param {number} targetAttendeeCount Capacity used for whole-group formats.
- * @return {object} Persistable structure config.
- */
-function normalizeEventSuccessStructureConfig(
-  raw: EventSuccessStructureConfigPayload | undefined,
-  interactionModel: EventFormatSnapshot["interactionModel"],
-  targetAttendeeCount: number
-) {
-  const fallback = defaultEventSuccessStructureConfigFor(
-    interactionModel,
-    targetAttendeeCount
-  );
-  const source = isDeprecatedTeamRotationDefault(raw, interactionModel) ?
-    undefined :
-    raw;
-  return {
-    unitKind: source?.unitKind ?? fallback.unitKind,
-    unitSize: source?.unitSize ?? fallback.unitSize,
-    unitCount: source?.unitCount ?? fallback.unitCount,
-    rotationIntervalMinutes:
-      source?.rotationIntervalMinutes ?? fallback.rotationIntervalMinutes,
-    revealCountdownSeconds:
-      source?.revealCountdownSeconds ?? fallback.revealCountdownSeconds,
-    // The host's topology and court or table capacity are kept, not dropped.
-    ...(source?.topology !== undefined ? {topology: source.topology} : {}),
-    ...(source?.resourceCapacity !== undefined ?
-      {resourceCapacity: source.resourceCapacity} : {}),
-  };
-}
-
-/**
- * Detects the old team-rotation fallback that stored a fixed three-team plan.
- * @param {object=} raw Optional client structure config.
- * @param {string} interactionModel Event interaction model.
- * @return {boolean} Whether the fallback should be replaced with auto count.
- */
-function isDeprecatedTeamRotationDefault(
-  raw: EventSuccessStructureConfigPayload | undefined,
-  interactionModel: EventFormatSnapshot["interactionModel"]
-): boolean {
-  return interactionModel === "teamRotations" &&
-    raw?.unitKind === "teams" &&
-    raw.unitSize === 5 &&
-    raw.unitCount === 3 &&
-    raw.rotationIntervalMinutes == null &&
-    (raw.revealCountdownSeconds ?? 10) === 10;
-}
-
-/**
- * Returns a valid questionnaire config from optional defaults.
- * @param {object=} raw Optional questionnaire config.
- * @return {object} Persistable questionnaire config.
- */
-function normalizeEventSuccessQuestionnaireConfig(
-  raw: EventSuccessDefaultsPayload["questionnaireConfig"] | undefined
-) {
-  return {
-    templateId: normalizeString(raw?.templateId) ?? "balanced",
-    ...(raw?.customTitle !== undefined ?
-      {customTitle: normalizeNullableString(raw.customTitle)} :
-      {}),
-    ...(raw?.customQuestions !== undefined ?
-      {customQuestions: raw.customQuestions} :
-      {}),
-  };
-}
-
-/**
- * Returns a stable unique string list, falling back when empty.
- * @param {string[] | undefined} values Candidate strings.
- * @param {number} maxItems Maximum number of returned strings.
- * @param {string[]} fallback Fallback values when candidates are empty.
- * @return {string[]} Stable unique strings.
- */
-function stableStringList(
-  values: string[] | undefined,
-  maxItems: number,
-  fallback: string[]
-): string[] {
-  const normalized = (values ?? [])
-    .map((value) => normalizeString(value))
-    .filter((value): value is string => value !== null);
-  const source = normalized.length > 0 ? normalized : fallback;
-  return [...new Set(source)].sort().slice(0, maxItems);
-}
-
-/**
  * Trims a string and returns null when blank.
  * @param {unknown} value Raw value.
  * @return {string|null} Normalized string.
@@ -1320,141 +1124,6 @@ function normalizeString(value: unknown): string | null {
  */
 function normalizeNullableString(value: unknown): string | null {
   return normalizeString(value);
-}
-
-/**
- * Clamps an integer-like value into a valid range.
- * @param {unknown} value Raw value.
- * @param {number} min Minimum value.
- * @param {number} max Maximum value.
- * @param {number} fallback Fallback when not finite.
- * @return {number} Clamped integer.
- */
-function clampInteger(
-  value: unknown,
-  min: number,
-  max: number,
-  fallback: number
-): number {
-  if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
-  return Math.min(max, Math.max(min, Math.round(value)));
-}
-
-/**
- * Returns default event-success playbook for resolved format primitives.
- * @param {string} interactionModel Effective event interaction model.
- * @param {ResolvedEventSuccessPrimitives} primitives Resolved primitives.
- * @return {string} Playbook id.
- */
-function defaultEventSuccessPlaybookIdFor(
-  interactionModel: EventFormatSnapshot["interactionModel"],
-  primitives: ResolvedEventSuccessPrimitives
-): string {
-  // contracts/catalogs/event_success_playbook_shapes.json; an unknown model
-  // falls back to the pace-pod run, as it always has.
-  const shape = eventSuccessStructureDefaults[interactionModel] ??
-    eventSuccessStructureDefaults.pacePods;
-  return primitives.compatibilityPolicy === "mutualInterestOnly" &&
-    shape.mutualInterestOnlyPlaybookId ?
-    shape.mutualInterestOnlyPlaybookId :
-    shape.defaultPlaybookId;
-}
-
-/**
- * Returns default module ids for an event format.
- * @param {string} interactionModel Effective event interaction model.
- * @param {ResolvedEventSuccessPrimitives} primitives Resolved primitives.
- * @return {string[]} Default module ids.
- */
-function defaultEventSuccessModuleIdsFor(
-  interactionModel: EventFormatSnapshot["interactionModel"],
-  primitives: ResolvedEventSuccessPrimitives
-): string[] {
-  const base = [
-    "host_script",
-    "social_missions",
-    "wingman_requests",
-    "contextual_openers",
-    "decomposed_feedback",
-    "host_analytics",
-  ];
-  switch (interactionModel) {
-  case "pacePods":
-    return [...base, "micro_pods"];
-  case "pairedRotations":
-    return [...base, "guided_rotations", "live_reveal"];
-  case "teamRotations":
-    return [...base, "micro_pods", "live_reveal"];
-  case "seatedTable":
-    // Tables and course changes come from the group assignment tool.
-    // Phone-light: conversation cards are a host opt-in at dinner.
-    return [...base.filter((moduleId) => moduleId !== "social_missions"),
-      "micro_pods"];
-  case "routeStops":
-    return [...base, "first_hello_check_in"];
-  case "freeFormMixer":
-    return primitives.compatibilityPolicy === "mutualInterestOnly" ?
-      [...base, "guided_rotations", "live_reveal",
-        "compatibility_questionnaire"] :
-      [...base, "guided_rotations", "live_reveal"];
-  default:
-    return base;
-  }
-}
-
-/**
- * Resolves optional contract primitives from the event format.
- * @param {EventFormatSnapshot} eventFormat Persisted event format.
- * @return {ResolvedEventSuccessPrimitives} Resolved behavior primitives.
- */
-/**
- * Returns default event-success structure for an event format.
- * @param {string} interactionModel Event interaction model.
- * @param {number} targetAttendeeCount Event target size.
- * @return {object} Structure config.
- */
-function defaultEventSuccessStructureConfigFor(
-  interactionModel: EventFormatSnapshot["interactionModel"],
-  targetAttendeeCount: number
-): EventSuccessStructureConfigPayload {
-  switch (interactionModel) {
-  case "pairedRotations":
-  case "freeFormMixer":
-    return {
-      unitKind: "pairs",
-      unitSize: 2,
-      unitCount: null,
-      rotationIntervalMinutes: 15,
-      revealCountdownSeconds: 10,
-    };
-  case "teamRotations":
-    return {
-      unitKind: "teams",
-      unitSize: 5,
-      unitCount: null,
-      rotationIntervalMinutes: null,
-      revealCountdownSeconds: 10,
-    };
-  case "seatedTable":
-    return {
-      unitKind: "tables",
-      unitSize: 4,
-      unitCount: null,
-      rotationIntervalMinutes: 30,
-      revealCountdownSeconds: 10,
-    };
-  case "pacePods":
-  case "hostLedProgram":
-  case "openFormat":
-  default:
-    return {
-      unitKind: "wholeGroup",
-      unitSize: targetAttendeeCount,
-      unitCount: 1,
-      rotationIntervalMinutes: null,
-      revealCountdownSeconds: 10,
-    };
-  }
 }
 
 /**
@@ -2290,20 +1959,3 @@ function newOrganizerEventNotificationCopy(
         `${eventTitleLabel(event)} at ${eventLocationName(event)}.`,
   };
 }
-
-export const createEvent = onCall(
-  appCheckCallableOptions,
-  (request) => createEventHandler(request)
-);
-export const updateEvent = onCall(
-  appCheckCallableOptions,
-  (request) => updateEventHandler(request)
-);
-export const cancelEvent = onCall(
-  appCheckCallableOptions,
-  (request) => cancelEventHandler(request)
-);
-export const deleteEvent = onCall(
-  appCheckCallableOptions,
-  (request) => deleteEventHandler(request)
-);

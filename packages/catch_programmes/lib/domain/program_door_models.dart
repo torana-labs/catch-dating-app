@@ -170,6 +170,7 @@ class ProgramDoorJournalEntry {
 class ProgramDoorView {
   const ProgramDoorView({
     required this.programId,
+    this.organizerId,
     required this.functionId,
     required this.serverTime,
     required this.accessExpiresAt,
@@ -183,6 +184,7 @@ class ProgramDoorView {
     final map = requiredMap(value, 'program door view');
     return ProgramDoorView(
       programId: requiredString(map, 'programId'),
+      organizerId: map['organizerId'] as String?,
       functionId: requiredString(map, 'functionId'),
       serverTime: requiredDateTime(map, 'serverTimeMillis'),
       accessExpiresAt: requiredNullableDateTime(map, 'accessExpiresAtMillis'),
@@ -202,6 +204,9 @@ class ProgramDoorView {
   }
 
   final String programId;
+
+  /// Who runs the program; null in a copy saved before it was read.
+  final String? organizerId;
   final String functionId;
   final DateTime serverTime;
 

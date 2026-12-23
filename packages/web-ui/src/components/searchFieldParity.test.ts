@@ -24,12 +24,14 @@ describe("SearchField Dart-owned interim geometry", () => {
       expect(styles).toContain(`--catch-search-${cssName}: ${Number(value)}px;`);
     });
   }
-  it("retains the pill, raised compact field, scaled line box and target minimum", () => {
+  it("retains the field corner, raised compact field, scaled line box and target minimum", () => {
     expect(dart).toContain("CatchControlSurfaceSize.compact");
-    expect(dart).toContain("CatchControlSurfaceVariant.pill");
+    expect(dart).toContain("BorderRadius.circular(CatchControlMetrics.radius)");
+    expect(control).toContain("static const double radius = CatchRadius.interactiveTile;");
+    expect(control).not.toContain("CatchControlSurfaceVariant");
     expect(dart).toContain("CatchControlSurfaceTone.raised");
     expect(control).toContain("CatchPlatformTokens.minimumInteractiveExtent");
-    expect(styles).toContain("var(--catch-radius-pill)");
+    expect(styles).toMatch(/\.search \.field,\s*\.search \.trigger\s*\{[^}]*border-radius: var\(--catch-radius-interactive-tile\);/);
     expect(styles).toContain("var(--catch-theme-raised)");
     expect(styles).toContain("var(--catch-typography-web-secondary-line-height) + var(--catch-search-linebox-padding)");
     expect(styles).toContain("min-height: var(--catch-search-target)");
@@ -54,7 +56,7 @@ describe("SearchField Dart-owned interim geometry", () => {
     expect(styles).toMatch(/prefers-reduced-motion: reduce[\s\S]*transition: none/);
   });
   it("keeps fixed and transient entry points, without accepting raw geometry or colour props", () => {
-    expect(source).toContain('recipe?: "field" | "expanded"');
+    expect(source).toContain('recipe?: "field"');
     expect(source).toContain('recipe: "expanding"');
     expect(source).toContain('CatchSearchFieldExtent = "nav"');
     for (const name of ["backgroundColor", "foregroundColor", "borderColor", "maxWidth", "borderRadius"]) {

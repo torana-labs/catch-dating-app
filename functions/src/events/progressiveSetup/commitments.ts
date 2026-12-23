@@ -1,5 +1,4 @@
 import {HttpsError} from "firebase-functions/v2/https";
-import {GUEST_PAYMENTS} from "../../payments/guestPayments";
 import {validateEventDocument} from
   "../../shared/generated/validators/eventDocument";
 import {EVENT_MAX_DURATION_MINUTES} from "../../shared/businessRules";
@@ -13,7 +12,7 @@ export const commitmentCollections = [
   "eventBookings",
   "eventWaitlistOffers",
   "organizerEventOffers",
-  GUEST_PAYMENTS,
+  "guestPayments",
 ] as const;
 
 /**

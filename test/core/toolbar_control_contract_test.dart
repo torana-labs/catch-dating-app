@@ -10,10 +10,13 @@ import 'package:material_ui/material_ui.dart';
 
 void noop() {}
 String clear(String s) => 'Clear $s';
+String filterCount(int count) => 'Filter, $count on';
 const copy = CatchSearchFieldCopy(
   searchLabel: 'Search',
   clearTooltip: clear,
   closeSearchLabel: 'Close search',
+  filterLabel: 'Filter',
+  filterCountLabel: filterCount,
 );
 Widget wrap(Widget child, {double scale = 1}) => MaterialApp(
   theme: AppTheme.light,
