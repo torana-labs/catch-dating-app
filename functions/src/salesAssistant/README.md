@@ -51,6 +51,10 @@ payment state, merge identities, lift a hold, or export a contact list.
 
 ## Which hosts a delegation covers
 
+`hostScope: "assigned"` covers the hosts assigned to the Sales person the
+assistant acts for, read on every call. It allows only what Sales staff may do
+themselves (`admin/sales/staffAccess.ts`).
+
 `hostScope: "all"` covers every Sales host, the ones added later included; it
 is what an approval gives unless the Owner names hosts. With
 `hostScope: "named"`, `organizerIds` lists at most 30 hosts, and the actions
@@ -217,6 +221,11 @@ namespaced by client, as for drafting.
 
 ## MCP door
 
+Sales is one area of the Admin agent door
+([admin/agentDoor](../admin/agentDoor/README.md)), which owns who may connect
+an assistant and the tools for the rest of Admin. Both lists come from one
+address and one token. An assistant with no Sales access sees no Sales tools.
+
 The same delegated actions are MCP tools at `<Admin origin>/mcp` (Streamable
 HTTP, JSON responses, no server stream). The Admin site's Hosting rewrites send
 `/mcp`, `/oauth/*` and the OAuth discovery documents under `/.well-known/` to
@@ -228,7 +237,7 @@ only the Sales door's settings, its tools and what an approval binds.
 
 A client connects with OAuth 2.1: it registers itself
 (`POST /oauth/register`, public clients only), sends the browser to
-`/oauth/authorize` with PKCE S256, and the Admin Owner answers at
+`/oauth/authorize` with PKCE S256, and a staff member answers at
 Settings → Assistants (`adminGetAssistantConnection`,
 `adminDecideAssistantConnection`). The code (two minutes, single use) is exchanged at
 `/oauth/token` for a one-hour access token and a 30-day refresh token that
@@ -241,20 +250,21 @@ all three are server-only and expire by TTL.
 ### Connect an assistant
 
 1. In the assistant app, add `<Admin origin>/mcp` as a custom connector. The
-   app opens Settings → Assistants in Admin; sign in as an Admin Owner. The
+   app opens Settings → Assistants in Admin; sign in to Admin. The
    request lasts ten minutes, so start again from the app if it expired.
-2. Tick what the assistant may do (`access.ts` maps each to its actions):
-   send approved messages, draft messages, prepare demos, or read and update
-   Sales records. All of it covers every Sales host; "Limit to some" names at
-   most 30 instead.
-3. Approve. One transaction creates the assistant account, its 90-day
+2. Tick what the assistant may do. In Sales (`access.ts` maps each to its
+   actions): send approved messages, draft messages, prepare demos, or read
+   and update Sales records. All of it covers every Sales host; "Limit to
+   some" names at most 30 instead. A Sales person's assistant gets records
+   only, on the hosts assigned to them.
+3. Approve, or ask the Owner if you aren't one. One transaction creates the assistant account, its 90-day
    delegation, the audit entry and the connection. The account behind it has
    no password, email or phone, so nobody can sign in to it.
 4. In the app, ask for the outreach status. `outreach_status` answers with
    today's limit and how many messages wait; before an outreach policy is
    saved it says there is none, and `outreach_next` hands out nothing.
 
-Choosing an existing account instead keeps the access it has, unless the Owner
+Choosing an existing assistant instead keeps the access it has, unless the Owner
 presses **Change its access** and gives it another.
 
 Settings → Assistants lists every assistant with access (`connections.ts`):

@@ -190,3 +190,7 @@ export {adminReviewSalesPrivacyPolicy, adminRestrictSalesOrganizer,
   adminPreviewSalesPrivacyPlan, adminReviewSalesPrivacyPlan,
   adminApplySalesPrivacyBatch, adminGetSalesPrivacyCase} from
   "./salesPrivacy/callables";
+export {
+  adminDecideAssistantRequest, adminListAssistantActivity,
+  adminListAssistantRequests,
+} from "./agentDoor/requestCallables";

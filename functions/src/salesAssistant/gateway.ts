@@ -3,6 +3,9 @@ import {createHash} from "node:crypto";
 import type {Request, Response} from "express";
 import {adminRolesFromToken} from "../platform/adminAuth";
 import {createAdminAuditLogInTransaction} from "../platform/adminAudit";
+import {
+  assignedSalesAccountIds, SALES_STAFF_ACTIONS,
+} from "../admin/sales/staffAccess";
 import type {SalesPrincipal} from "../admin/sales/types";
 import {ALL_HOSTS_ACTIONS, ASSISTANT_ACTIONS, QUEUE_ACTIONS, READ_ACTIONS,
   WRITE_ACTIONS} from "./actions";
@@ -31,6 +34,8 @@ export interface AssistantPrincipal {
   queueWide?: boolean;
   /** The Owner approved every Sales host. */
   allHosts?: boolean;
+  /** organizerIds are the hosts assigned to the actor, read for this call. */
+  assignedHosts?: boolean;
 }
 
 export interface AssistantAuthorization {
@@ -51,6 +56,7 @@ export interface AssistantGatewayDeps {
   verifyIdToken(token: string): Promise<{uid: string}>;
   getUser(uid: string): Promise<{
     disabled: boolean; customClaims?: Record<string, unknown>;
+    tokensValidAfterTime?: string;
   }>;
   executeRead(
     db: FirebaseFirestore.Firestore, principal: AssistantPrincipal,
@@ -138,12 +144,15 @@ function actions(value: unknown): string[] {
 interface OrganizerScope {
   queueWide: boolean;
   allHosts: boolean;
+  /** The hosts assigned to the Sales staff member it acts for, now. */
+  assigned: boolean;
   organizerIds: string[];
 }
 
 /**
  * The hosts a delegation covers. It says `hostScope: "all"` and covers every
- * Sales host; or names its organizers; or, as older ones do, names none and
+ * Sales host; or `"assigned"` and covers the ones assigned to the person it
+ * acts for; or names its organizers; or, as older ones do, names none and
  * holds only outreach queue actions, which then reach every approved message
  * in the queue. An empty list alone never means every host, so a delegation
  * issued before `hostScope` existed keeps exactly the access it had.
@@ -154,7 +163,17 @@ function organizerScope(organizerIds: unknown,
     if (!Array.isArray(organizerIds) || organizerIds.length > 0) {
       throw new GatewayError(403, "Delegation scope is invalid.");
     }
-    return {queueWide: false, allHosts: true, organizerIds: []};
+    return {queueWide: false, allHosts: true, assigned: false,
+      organizerIds: []};
+  }
+  if (hostScope === "assigned") {
+    if (!Array.isArray(organizerIds) || organizerIds.length > 0 ||
+        !allowedActions.every((action) =>
+          (SALES_STAFF_ACTIONS as readonly string[]).includes(action))) {
+      throw new GatewayError(403, "Delegation scope is invalid.");
+    }
+    return {queueWide: false, allHosts: false, assigned: true,
+      organizerIds: []};
   }
   if (hostScope !== undefined ||
       allowedActions.some((action) => ALL_HOSTS_ACTIONS.includes(action))) {
@@ -165,11 +184,17 @@ function organizerScope(organizerIds: unknown,
       throw new GatewayError(403,
         "Name the organizers, or set hostScope to all.");
     }
-    return {queueWide: true, allHosts: false, organizerIds: []};
+    return {queueWide: true, allHosts: false, assigned: false,
+      organizerIds: []};
   }
-  return {queueWide: false, allHosts: false,
+  return {queueWide: false, allHosts: false, assigned: false,
     organizerIds: strings(organizerIds, 30)};
 }
+
+/** Who may act in Sales: Sales staff only through their assigned hosts. */
+const worksInSales = (roles: readonly string[], assigned: boolean): boolean =>
+  roles.some((role) => role === "admin" || role === "adminOwner" ||
+    (assigned && role === "salesStaff"));
 
 function sameScope(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((value) => b.includes(value));
@@ -278,11 +303,8 @@ async function manageDelegation(req: Request, deps: AssistantGatewayDeps):
   Promise<unknown> {
   const issuerUid = await ownerUid(req, deps);
   const at = deps.now();
-  await chargeBudget(deps.db, {uid: issuerUid, roles: ["adminOwner"],
-    clientId: "owner", clientAuthUid: issuerUid,
-    delegationId: issuerUid, organizerIds: [],
-    allowedActions: [], fieldIds: [], readEndpoints: false},
-  {perMinute: 10, perDay: 100}, at);
+  await chargeBudget(deps.db, {clientId: "owner", delegationId: issuerUid},
+    {perMinute: 10, perDay: 100}, at);
   const clientMatch = /^\/v1\/clients\/([A-Za-z0-9_-]{3,128})$/u
     .exec(req.path);
   const delegationMatch =
@@ -362,8 +384,12 @@ async function manageDelegation(req: Request, deps: AssistantGatewayDeps):
     const actorUid = id(body.actorUid);
     const clientId = id(body.clientId);
     const allowedActions = actions(body.allowedActions);
-    const {organizerIds, allHosts} = organizerScope(body.organizerIds,
-      allowedActions, body.hostScope);
+    const {organizerIds, allHosts, assigned} = organizerScope(
+      body.organizerIds, allowedActions, body.hostScope);
+    if (assigned) {
+      throw new GatewayError(400, "Sales staff connect an assistant in " +
+        "Admin, at Settings → Assistants.");
+    }
     const hostScope = allHosts ? {hostScope: "all" as const} : {};
     const fieldIds = fieldScope(body.fieldIds);
     const expiresAt = expiry(body.expiresAt);
@@ -546,16 +572,19 @@ export function createSalesAssistantAuthorization(
         !(expiry(liveDelegation.expiresAt) > deps.now().getTime()) ||
         currentEmployee.disabled || currentClientUser.disabled ||
         adminRolesFromToken(currentClientUser.customClaims).length > 0 ||
-        !currentRoles.some((role) =>
-          role === "admin" || role === "adminOwner") ||
+        !worksInSales(currentRoles, liveScope.assigned) ||
         !sameScope(principal.allowedActions ?? [], liveActions) ||
         (principal.queueWide === true) !== liveScope.queueWide ||
         (principal.allHosts === true) !== liveScope.allHosts ||
-        !sameScope(principal.organizerIds ?? [], liveScope.organizerIds) ||
+        // The service re-reads each host's assignment as it writes.
+        (principal.assignedHosts === true) !== liveScope.assigned ||
+        (!liveScope.assigned && !sameScope(principal.organizerIds ?? [],
+          liveScope.organizerIds)) ||
         !sameScope(principal.fieldIds ?? [],
           fieldScope(liveDelegation.fieldIds)) ||
         !liveActions.includes(action) ||
-        (organizerId !== null && !coversOrganizer(liveScope, organizerId)) ||
+        (organizerId !== null && !coversOrganizer(liveScope.assigned ?
+          principal : liveScope, organizerId)) ||
         (fieldId !== null && fieldId !== undefined &&
           !fieldScope(liveDelegation.fieldIds).includes(fieldId))) {
       throw new GatewayError(403, "Delegation changed before execution.",
@@ -621,7 +650,7 @@ export async function delegatedPrincipal(
   const roles = adminRolesFromToken(employeeUser.customClaims);
   if (employeeUser.disabled || clientUser.disabled ||
       adminRolesFromToken(clientUser.customClaims).length > 0 ||
-      !roles.some((role) => role === "admin" || role === "adminOwner")) {
+      !worksInSales(roles, delegation.hostScope === "assigned")) {
     throw new GatewayError(403, "Current employee authority required.");
   }
   if (delegation.revoked === true ||
@@ -636,8 +665,10 @@ export async function delegatedPrincipal(
       "action_not_allowed", "The Owner can allow it in Admin, at Settings → " +
       "Assistants.");
   }
-  const {queueWide, allHosts, organizerIds} = organizerScope(
+  const {queueWide, allHosts, assigned, ...scope} = organizerScope(
     delegation.organizerIds, allowedActions, delegation.hostScope);
+  const organizerIds = assigned ?
+    await assignedSalesAccountIds(deps.db, employeeUid) : scope.organizerIds;
   const fieldIds = fieldScope(delegation.fieldIds);
   return {
     principal: {uid: employeeUid, roles, clientId, clientAuthUid: clientUid,
@@ -645,6 +676,7 @@ export async function delegatedPrincipal(
       organizerIds, allowedActions, fieldIds, readEndpoints: false,
       ...(queueWide ? {queueWide} : {}),
       ...(allHosts ? {allHosts} : {}),
+      ...(assigned ? {assignedHosts: true} : {}),
     },
     perMinute: positiveInteger(delegation.maxRequestsPerMinute, 60),
     perDay: positiveInteger(delegation.maxRequestsPerDay, 1000),
@@ -652,7 +684,8 @@ export async function delegatedPrincipal(
 }
 
 export async function chargeBudget(db: FirebaseFirestore.Firestore,
-  principal: AssistantPrincipal, limits: {perMinute: number; perDay: number},
+  principal: Pick<AssistantPrincipal, "clientId" | "delegationId">,
+  limits: {perMinute: number; perDay: number},
   now: Date): Promise<void> {
   const digest = createHash("sha256")
     .update(`${principal.clientId}:${principal.delegationId}`)

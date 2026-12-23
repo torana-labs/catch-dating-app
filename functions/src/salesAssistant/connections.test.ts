@@ -7,6 +7,7 @@ import Ajv from "ajv";
 import {Timestamp} from "firebase-admin/firestore";
 import {FakeFirestore, type FakeData} from "../shared/testing/fakeFirestore";
 import {accessPermissions, accessScope, liveDelegation} from "./access";
+import {owner} from "./assistantDoorTestSupport";
 import {
   changeAssistantAccess, listAssistantConnections, renewAssistantConnection,
   revokeAssistantConnection,
@@ -14,7 +15,8 @@ import {
 
 const NOW = new Date("2026-12-22T10:00:00.000Z");
 const stamp = (iso: string) => Timestamp.fromDate(new Date(iso));
-const send = accessScope({permissions: ["send"]}) as {allowedActions: string[]};
+const OWNER = ["adminOwner"];
+const send = accessScope({permissions: ["send"]}, OWNER) as {allowedActions: string[]};
 
 const client = (clientId: string, active = true): FakeData => ({
   schemaVersion: 1, classification: "sales_private", clientId,
@@ -24,7 +26,7 @@ const client = (clientId: string, active = true): FakeData => ({
 const delegation = (delegationId: string, clientId: string, expiresAt: string,
   more: FakeData = {}): FakeData => ({
   schemaVersion: 1, classification: "sales_private", delegationId,
-  actorUid: "earlier-owner", clientId, allowedActions: send.allowedActions,
+  actorUid: "owner-uid", clientId, allowedActions: send.allowedActions,
   organizerIds: [], fieldIds: [], expiresAt, revision: 1, revoked: false,
   issuedAt: "2026-12-01T10:00:00.000Z", issuedByUid: "earlier-owner",
   maxRequestsPerMinute: 30, maxRequestsPerDay: 500, ...more});
@@ -44,7 +46,7 @@ function fixture(ownerClaims: Record<string, unknown> = {adminOwner: true}) {
     "assistantDelegations/draft-ended": delegation("draft-ended", "drafter",
       "2026-12-20T10:00:00.000Z", {organizerIds: ["org-one", "org-two"],
         allowedActions: [...(accessScope({permissions: ["draft"],
-          organizerIds: ["org-one"]}) as {allowedActions: string[]})
+          organizerIds: ["org-one"]}, OWNER) as {allowedActions: string[]})
           .allowedActions, "hosts.get"]}),
     "organizers/org-one": {name: "Example Run Club"},
     "assistantOAuthClients/app-one": {clientName: "Example Assistant"},
@@ -74,10 +76,11 @@ function assertMatchesContract(file: string, doc: unknown) {
 
 test("the list says what each assistant may do, where, and until when", async () => {
   const {deps} = fixture();
-  const {assistants} = await listAssistantConnections(deps);
+  const {assistants} = await listAssistantConnections(deps, owner());
   assert.deepEqual(assistants, [
     // Ended access stays listed so the Owner can renew it.
     {clientId: "drafter", appName: null, connected: false, lastActiveAt: null,
+      person: {uid: "owner-uid", name: "owner-uid"}, adminPermissions: [],
       permissions: ["draft"], otherActions: ["hosts.get"],
       missingActions: [],
       organizers: [{organizerId: "org-one", name: "Example Run Club"},
@@ -86,6 +89,7 @@ test("the list says what each assistant may do, where, and until when", async ()
       ended: true},
     {clientId: "sender", appName: "Example Assistant", connected: true,
       lastActiveAt: "2026-12-22T09:30:00.000Z", permissions: ["send"],
+      person: {uid: "owner-uid", name: "owner-uid"}, adminPermissions: [],
       otherActions: [], missingActions: [], organizers: "queue", delegationId: "send-live",
       expiresAt: "2027-02-01T10:00:00.000Z", ended: false},
   ]);
@@ -93,7 +97,7 @@ test("the list says what each assistant may do, where, and until when", async ()
 
 test("access covers every host unless the Owner names some", () => {
   const scoped = (access: Parameters<typeof accessScope>[0]) => {
-    const scope = accessScope(access);
+    const scope = accessScope(access, OWNER);
     assert.ok("allowedActions" in scope);
     return scope;
   };
@@ -118,7 +122,7 @@ test("access covers every host unless the Owner names some", () => {
     "outreach.confirm"]), {permissions: ["send"], otherActions: [],
     missingActions: ["activities.log"]},
   "older access still reads as sending, and says what it lacks");
-  assert.ok("problem" in accessScope({permissions: []}));
+  assert.ok("problem" in accessScope({permissions: []}, OWNER));
 });
 
 test("the Owner widens live access without revoking the assistant",
@@ -128,7 +132,7 @@ test("the Owner widens live access without revoking the assistant",
       access: {permissions: ["send" as const, "records" as const]}};
     const before = {...db.get("assistantDelegations/send-live") as FakeData};
     assert.equal(before.hostScope, undefined);
-    const result = await changeAssistantAccess(deps, "owner-uid", input);
+    const result = await changeAssistantAccess(deps, owner(), input);
     assert.deepEqual(result, {expiresAt: "2027-03-22T10:00:00.000Z"});
     const live = await liveDelegation(deps.db, "sender", NOW);
     assert.equal(live?.data.hostScope, "all");
@@ -143,10 +147,10 @@ test("the Owner widens live access without revoking the assistant",
     assert.equal((db.get(`adminAuditLogs/assistant_${live?.id}`) as FakeData)
       .action, "assistant.connections.changeAccess");
     // A repeat after a lost answer finds the first change.
-    assert.deepEqual(await changeAssistantAccess(deps, "owner-uid", input),
+    assert.deepEqual(await changeAssistantAccess(deps, owner(), input),
       result);
     // A page opened before the change can't overwrite it.
-    await assert.rejects(changeAssistantAccess(deps, "owner-uid",
+    await assert.rejects(changeAssistantAccess(deps, owner(),
       {...input, access: {permissions: ["draft"]}}), /has changed/u);
   });
 
@@ -154,18 +158,18 @@ test("access changes only for a current Owner and an active assistant",
   async () => {
     const access = {permissions: ["send" as const]};
     const former = fixture({admin: true});
-    await assert.rejects(changeAssistantAccess(former.deps, "owner-uid",
+    await assert.rejects(changeAssistantAccess(former.deps, owner(),
       {clientId: "sender", delegationId: "send-live", access}),
     /Current admin owner/u);
     const {db, deps} = fixture();
-    await assert.rejects(changeAssistantAccess(deps, "owner-uid",
+    await assert.rejects(changeAssistantAccess(deps, owner(),
       {clientId: "sender", delegationId: "draft-ended", access}),
     /has changed/u);
-    await assert.rejects(changeAssistantAccess(deps, "owner-uid",
+    await assert.rejects(changeAssistantAccess(deps, owner(),
       {clientId: "sender", delegationId: "send-live",
         access: {permissions: []}}), /Tick at least one/u);
-    await revokeAssistantConnection(deps, "owner-uid", {clientId: "sender"});
-    await assert.rejects(changeAssistantAccess(deps, "owner-uid",
+    await revokeAssistantConnection(deps, owner(), {clientId: "sender"});
+    await assert.rejects(changeAssistantAccess(deps, owner(),
       {clientId: "sender", delegationId: "send-live", access}),
     /has changed/u);
     assert.equal((db.get("assistantDelegations/send-live") as FakeData)
@@ -185,7 +189,8 @@ test("renewing keeps the same access for 90 days from now, once", async () => {
   assert.equal(before.revoked, true);
   assert.deepEqual(live?.data.allowedActions, before.allowedActions);
   assert.deepEqual(live?.data.organizerIds, before.organizerIds);
-  assert.equal(live?.data.actorUid, "owner-uid");
+  // It keeps acting for the person it acted for.
+  assert.equal(live?.data.actorUid, before.actorUid);
   assertMatchesContract("assistant_delegations.schema.json", live?.data);
   assert.equal((db.get(`adminAuditLogs/assistant_${live?.id}`) as FakeData)
     .action, "assistant.connections.renew");
@@ -195,7 +200,7 @@ test("a renewal never revives revoked access or another assistant's", async () =
   const {deps} = fixture();
   await assert.rejects(renewAssistantConnection(deps, "owner-uid",
     {clientId: "drafter", delegationId: "send-live"}), /has changed/u);
-  await revokeAssistantConnection(deps, "owner-uid", {clientId: "drafter"});
+  await revokeAssistantConnection(deps, owner(), {clientId: "drafter"});
   await assert.rejects(renewAssistantConnection(deps, "owner-uid",
     {clientId: "drafter", delegationId: "draft-ended"}), /has changed/u);
   assert.equal(await liveDelegation(deps.db, "drafter", NOW), null);
@@ -208,7 +213,7 @@ test("a renewal never revives revoked access or another assistant's", async () =
 
 test("revoking ends the account, its access and its tokens", async () => {
   const {db, deps} = fixture();
-  await revokeAssistantConnection(deps, "owner-uid", {clientId: "sender"});
+  await revokeAssistantConnection(deps, owner(), {clientId: "sender"});
   const account = db.get("assistantClients/sender") as FakeData;
   assert.equal(account.active, false);
   assertMatchesContract("assistant_clients.schema.json", account);
@@ -221,13 +226,13 @@ test("revoking ends the account, its access and its tokens", async () => {
   }
   // Another assistant keeps its access.
   assert.equal((db.get("assistantClients/drafter") as FakeData).active, true);
-  assert.deepEqual((await listAssistantConnections(deps)).assistants
+  assert.deepEqual((await listAssistantConnections(deps, owner())).assistants
     .map((row) => row.clientId), ["drafter"]);
   assert.equal((db.get("adminAuditLogs/assistant_revoke_sender_2") as FakeData)
     .action, "assistant.connections.revoke");
   // Revoking again changes nothing; an unknown account is an error.
-  await revokeAssistantConnection(deps, "owner-uid", {clientId: "sender"});
+  await revokeAssistantConnection(deps, owner(), {clientId: "sender"});
   assert.equal((db.get("assistantClients/sender") as FakeData).revision, 2);
-  await assert.rejects(revokeAssistantConnection(deps, "owner-uid",
+  await assert.rejects(revokeAssistantConnection(deps, owner(),
     {clientId: "nobody"}), /not found/u);
 });

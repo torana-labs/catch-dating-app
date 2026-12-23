@@ -21,6 +21,13 @@ supplies its own settings and decides what an approval means.
   tool and the code, and each fault of ours as an error. It never logs what
   was sent.
 
+- `approvals.ts` keeps what an agent asks a person to approve, and lets each
+  one run at most once.
+- `activity.ts` records every call: which connection, which action and how it
+  ended, never what was sent.
+- `appBlocks.ts` recognizes an app across its registrations, so staff can stop
+  one everywhere.
+
 A door is an `OAuthDoor`, used by `mcp.ts` as part of an `McpDoor`. The
 `OAuthDoor` names the door's collections, scopes, hosts, consent page and
 token prefix. A token from one door never works at another.
@@ -36,9 +43,10 @@ A grant that stores `scope` gets that scope back in the token response.
 
 Doors:
 
-- The Sales door (`functions/src/salesAssistant/`) runs on the Admin origin.
-  An approval binds one assistant client account under a live delegation the
-  Admin Owner issued.
+- The Admin door (`functions/src/admin/agentDoor/`, with Sales' own tools in
+  `functions/src/salesAssistant/`) runs on the Admin origin. An approval binds
+  one assistant account, which acts for one staff member under a live
+  delegation the Admin Owner approved.
 - The organizer door (`functions/src/commands/agentDoor/`, #3132) runs on
   the website origin. An approval binds the team member who connected the
   agent, one organizer, and the scopes they ticked. Its tools come from the

@@ -294,7 +294,12 @@
       "PlatformCostDocument",
       "AdminListAgentAppsCallableResponse",
       "AdminSetAgentAppBlockCallablePayload",
-      "AdminSetAgentAppBlockCallableResponse"
+      "AdminSetAgentAppBlockCallableResponse",
+      "AdminListAssistantRequestsCallableResponse",
+      "AdminDecideAssistantRequestCallablePayload",
+      "AdminDecideAssistantRequestCallableResponse",
+      "AdminListAssistantActivityCallablePayload",
+      "AdminListAssistantActivityCallableResponse"
     ],
     "website/src/shared/contracts/generated": [
       "EventAssistanceGuestViewCallableResponse",
