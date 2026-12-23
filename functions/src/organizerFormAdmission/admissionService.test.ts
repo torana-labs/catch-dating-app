@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import {createRequire} from "node:module";
+import test, {type TestContext} from "node:test";
 
 import {HttpsError} from "firebase-functions/v2/https";
 import {eventParticipationId} from "../shared/relationshipDocuments";
@@ -17,8 +18,23 @@ import {previewOrganizerFormAdmission, formAdmissionOwnershipId,
   formAdmissionReceiptId} from "./admissionService";
 
 import {fixture, Store, org, eventId, responseId, contactId, requestId,
-  actorUid, offerId, ts, hash, approvedApplicationFixture, Row} from
-  "./admissionTestFixture";
+  actorUid, offerId, ts, hash, approvedApplicationFixture, Row, paidOffer,
+  putAttestedRecord} from "./admissionTestFixture";
+
+/**
+ * Captures the structured warnings the admission logs.
+ * @param {TestContext} context The test.
+ * @return {unknown[][]} Each warning's arguments.
+ */
+function captureWarnings(context: TestContext): unknown[][] {
+  const logger = createRequire(__filename)("firebase-functions/logger") as
+    {warn: (...args: unknown[]) => void};
+  const seen: unknown[][] = [];
+  context.mock.method(logger, "warn", (...args: unknown[]) => {
+    seen.push(args);
+  });
+  return seen;
+}
 
 function denied(error: unknown) {
   return error instanceof SeatAuthorityError ||
@@ -313,10 +329,13 @@ test("attested manual payment lands on a linked imported attendee",
       attestedAmountMinor: 500, attestedCurrency: "INR",
       attestedEventPaymentRevision: 1,
       attestedEventPaymentHash: "a".repeat(64)};
+    const paymentId = putAttestedRecord(store);
     const result = await commit();
     assert.equal(result.attendeeId, guestId);
     const guest = store.get(`eventAttendees/${guestId}`);
     assert.equal(guest?.source, "hostImport");
+    assert.deepEqual(guest?.payment, {paymentId, method: "localTransfer",
+      confirmation: "hostAttested"});
     assert.equal(guest?.revenueAmountMinor, 500);
     assert.equal(guest?.revenueCurrency, "INR");
     assert.equal(guest?.revenueSource, "hostAttested");
@@ -331,6 +350,108 @@ test("admission without an attested payment writes no revenue fact",
     assert.equal(attendee?.revenueSource ?? null, null);
     assert.equal(attendee?.revenueAmountMinor ?? null, null);
   });
+
+test("a host-attested admission points at its received payment record",
+  async (context) => {
+    const warnings = captureWarnings(context);
+    const {store, commit} = fixture();
+    paidOffer(store);
+    const paymentId = putAttestedRecord(store);
+    const result = await commit();
+    const pointer = {paymentId, method: "localTransfer",
+      confirmation: "hostAttested"};
+    const attendee = store.get(`eventAttendees/${result.attendeeId}`);
+    assert.deepEqual(attendee?.payment, pointer);
+    assert.deepEqual(store.get(`organizerFormAdmissionReceipts/${
+      result.receiptId}`)?.payment, pointer);
+    // Revenue still reads the offer's attestation, exactly as before.
+    assert.equal(attendee?.revenueAmountMinor, 500);
+    assert.equal(attendee?.revenueSource, "hostAttested");
+    assert.ok(!store.writes.some((path) => path.startsWith("guestPayments/")));
+    const firstWrite = store.timeline.findIndex((entry) =>
+      entry.startsWith("write:"));
+    assert.ok(store.timeline.indexOf(`read:guestPayments/${paymentId}`) <
+      firstWrite);
+    assert.deepEqual(warnings, []);
+  });
+
+test("an offer reviewed before the record existed admits with no pointer",
+  async (context) => {
+    const warnings = captureWarnings(context);
+    const {store, commit} = fixture();
+    paidOffer(store);
+    const result = await commit();
+    const attendee = store.get(`eventAttendees/${result.attendeeId}`);
+    assert.equal(attendee?.payment, null);
+    assert.equal(attendee?.revenueSource, "hostAttested");
+    assert.equal(store.get(`organizerFormAdmissionReceipts/${
+      result.receiptId}`)?.payment, null);
+    assert.equal(store.get(`eventSeatLedgers/${eventId}`)?.occupied, 1);
+    assert.deepEqual(warnings, []);
+  });
+
+test("a record that disagrees with the offer admits with no pointer and warns",
+  async (context) => {
+    type Case = [string, Parameters<typeof putAttestedRecord>[1],
+      Record<string, unknown>];
+    const cases: Case[] = [["pending", {status: "pending"},
+      {status: "pending", amountMinor: 500, currency: "INR"}],
+    ["rejected", {status: "rejected"},
+      {status: "rejected", amountMinor: 500, currency: "INR"}],
+    ["different amount", {amountMinor: 400},
+      {status: "received", amountMinor: 400, currency: "INR"}],
+    ["different currency", {currency: "USD"},
+      {status: "received", amountMinor: 500, currency: "USD"}]];
+    for (const [name, options, logged] of cases) {
+      await context.test(name, async (inner) => {
+        const warnings = captureWarnings(inner);
+        const {store, commit} = fixture();
+        paidOffer(store);
+        const paymentId = putAttestedRecord(store, options);
+        const result = await commit();
+        const attendee = store.get(`eventAttendees/${result.attendeeId}`);
+        assert.equal(attendee?.payment, null);
+        assert.equal(attendee?.revenueSource, "hostAttested");
+        assert.equal(store.get(`organizerFormAdmissionReceipts/${
+          result.receiptId}`)?.payment, null);
+        assert.equal(store.get(`eventSeatLedgers/${eventId}`)?.occupied, 1);
+        assert.deepEqual(warnings, [[
+          "Attested payment record disagrees with the offer",
+          {offerId, generation: 1, paymentId, ...logged,
+            expectedAmountMinor: 500, expectedCurrency: "INR"}]]);
+      });
+    }
+  });
+
+test("an unreadable document under the record id admits and warns",
+  async (context) => {
+    const warnings = captureWarnings(context);
+    const {store, commit} = fixture();
+    paidOffer(store);
+    const paymentId = putAttestedRecord(store);
+    store.put(`guestPayments/${paymentId}`, {purpose: "attested"});
+    const result = await commit();
+    assert.equal(store.get(`eventAttendees/${result.attendeeId}`)?.payment,
+      null);
+    assert.deepEqual(warnings, [[
+      "Attested payment record disagrees with the offer",
+      {offerId, generation: 1, paymentId, status: "unreadable",
+        amountMinor: null, currency: null, expectedAmountMinor: 500,
+        expectedCurrency: "INR"}]]);
+  });
+
+test("a free admission points at no payment record", async (context) => {
+  const warnings = captureWarnings(context);
+  const {store, commit} = fixture();
+  const result = await commit();
+  assert.equal(store.get(`eventAttendees/${result.attendeeId}`)?.payment,
+    null);
+  assert.equal(store.get(`organizerFormAdmissionReceipts/${
+    result.receiptId}`)?.payment, null);
+  assert.ok(!store.timeline.some((entry) =>
+    entry.startsWith("read:guestPayments/")));
+  assert.deepEqual(warnings, []);
+});
 
 test("foreign roster and mismatched payment proof leave zero writes",
   async () => {
