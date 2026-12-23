@@ -1245,9 +1245,9 @@
         },
         {
           "symbol": "CatchDaySectionHeader",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Chronological section headings own sticky background and uncapped animated counts."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Retired 2026-12-23: no screen used the sticky day heading. CatchSectionHeader draws section headings."
         },
         {
           "symbol": "CatchStepHeader",

@@ -100,54 +100,6 @@ Widget catchSectionHeaderCatalogStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Catalog states',
-  type: CatchDaySectionHeader,
-  path: '[Core catalog]/Sections',
-)
-Widget catchDaySectionHeaderCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CatchDaySectionHeader',
-    catalogId: 'core.widgets.catch_day_section_header',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'regular / sticky delegate',
-        child: Column(
-          children: [
-            const CatchDaySectionHeader(label: 'Today - Wed 27 May', count: 3),
-            SizedBox(
-              height: WidgetbookPreviewLayout.mediaPanelHeight,
-              child: CustomScrollView(
-                slivers: [
-                  const SliverPersistentHeader(
-                    pinned: true,
-                    delegate: CatchDaySectionHeaderDelegate(
-                      label: 'Tomorrow - Thu 28 May',
-                      count: 5,
-                    ),
-                  ),
-                  SliverList.builder(
-                    itemCount: 4,
-                    itemBuilder: (context, index) => Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: CatchSpacing.screenPx,
-                        vertical: CatchSpacing.s1,
-                      ),
-                      child: WidgetbookFrame(
-                        child: Text('Chronological item ${index + 1}'),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
   type: CatchCountText,
   path: '[Core catalog]/Sections',
 )
