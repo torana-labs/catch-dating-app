@@ -18,7 +18,7 @@ export function EventBooking({view, catchEntry, onExternalClick}: {
 }) {
   const {booking} = view;
   const note = view.cancelled ? copy.booking.cancelled : !booking.open ? copy.booking.closed :
-    booking.kind === "external" ? copy.ticketsOn(booking.label) : view.going?.title ?? view.facts.when.value;
+    booking.kind === "external" ? copy.ticketsOn(booking.label) : view.placesLeft ?? "";
   const openLabel = !booking.open ? copy.booking.details :
     booking.kind === "external" ? copy.booking.getTickets : copy.booking.book;
   // "₹499 a place"; an imported event's note says where it is sold, which the line below already does.

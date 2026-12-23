@@ -59,6 +59,14 @@ export const Cancelled: Story = {
   render: () => <EventPageStory page={cancelledEventPage} />,
 };
 
+/** An event that has finished. */
+export const Ended: Story = {
+  render: () => {
+    const view = buildEventPageView(fullEventPage, Date.parse("2026-11-23T00:00:00.000Z"));
+    return <EventPageFrame booking={null} onShare={noop} view={view} />;
+  },
+};
+
 /** Switch each of the ten optional fields on and off, as the board's prototype does. */
 export const OptionalFields: Story = {
   name: "Optional fields",

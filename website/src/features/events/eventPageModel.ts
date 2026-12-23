@@ -93,6 +93,8 @@ export interface EventPageView {
   more: {title: string; cards: EventPageMoreCard[]} | null;
   booking: EventPageBooking;
   priceLabel: string;
+  /** "13 places left", "Full", or null where nobody counts them. */
+  placesLeft: string | null;
 }
 
 const moreGrounds: readonly CatchBandGround[] = ["paper", "indigo", "mint"];
@@ -193,6 +195,8 @@ export function buildEventPageView(page: EventPageData, now: number = Date.now()
       sellsElsewhere ? {kind: "external", ...sellsElsewhere, open} :
         {kind: "catch", eventId: page.eventId, open},
     priceLabel,
+    placesLeft: !open || page.capacity.state === "external" ? null : page.capacity.state === "full" ? "Full" :
+      page.capacity.spotsLeft === null ? null : page.capacity.spotsLeft === 1 ? "1 place left" : `${page.capacity.spotsLeft} places left`,
   };
 }
 
