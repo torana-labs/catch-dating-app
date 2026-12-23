@@ -4,36 +4,32 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// The parts [CatchRowEndLayout] places.
-enum CatchRowEndLayoutSlot { lead, text, end }
-
 /// Places a list row's leading part, its text and the thing at its end.
 ///
 /// The end sits beside the text while it leaves the text at least half the
 /// width, or while [singleLineWidth] says the text still fits on one line.
 /// Otherwise it drops under the text and starts where the text starts, so an
 /// end never squeezes the row's text into an ellipsis.
-class CatchRowEndLayout
-    extends
-        SlottedMultiChildRenderObjectWidget<CatchRowEndLayoutSlot, RenderBox> {
-  const CatchRowEndLayout({
+class CatchRowEndLayout extends MultiChildRenderObjectWidget {
+  CatchRowEndLayout({
     super.key,
-    required this.text,
+    required Widget text,
     required this.padding,
     required this.leadGap,
     required this.endGap,
     required this.stackGap,
-    this.lead,
-    this.end,
+    Widget? lead,
+    Widget? end,
     this.centerLead = false,
     this.alignEndToTop = false,
     this.singleLineWidth,
     this.endSlack = 0,
-  });
+  }) : hasLead = lead != null,
+       hasEnd = end != null,
+       super(children: [?lead, text, ?end]);
 
-  final Widget? lead;
-  final Widget text;
-  final Widget? end;
+  final bool hasLead;
+  final bool hasEnd;
 
   /// Space above and below the row's parts.
   final double padding;
@@ -57,16 +53,6 @@ class CatchRowEndLayout
   final double endSlack;
 
   @override
-  Iterable<CatchRowEndLayoutSlot> get slots => CatchRowEndLayoutSlot.values;
-
-  @override
-  Widget? childForSlot(CatchRowEndLayoutSlot slot) => switch (slot) {
-    CatchRowEndLayoutSlot.lead => lead,
-    CatchRowEndLayoutSlot.text => text,
-    CatchRowEndLayoutSlot.end => end,
-  };
-
-  @override
   RenderCatchRowEndLayout createRenderObject(BuildContext context) =>
       RenderCatchRowEndLayout(
         spec: this,
@@ -84,15 +70,22 @@ class CatchRowEndLayout
   }
 }
 
+/// Where [RenderCatchRowEndLayout] put a child.
+class RowEndLayoutParentData extends ContainerBoxParentData<RenderBox> {}
+
 class RenderCatchRowEndLayout extends RenderBox
-    with SlottedContainerRenderObjectMixin<CatchRowEndLayoutSlot, RenderBox> {
+    with
+        ContainerRenderObjectMixin<RenderBox, RowEndLayoutParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, RowEndLayoutParentData> {
   RenderCatchRowEndLayout({required this._spec, required this._textDirection});
 
   CatchRowEndLayout _spec;
   set spec(CatchRowEndLayout value) {
     final old = _spec;
     _spec = value;
-    if (old.padding != value.padding ||
+    if (old.hasLead != value.hasLead ||
+        old.hasEnd != value.hasEnd ||
+        old.padding != value.padding ||
         old.leadGap != value.leadGap ||
         old.endGap != value.endGap ||
         old.stackGap != value.stackGap ||
@@ -116,12 +109,19 @@ class RenderCatchRowEndLayout extends RenderBox
   bool _endIsBelow = false;
 
   @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! RowEndLayoutParentData) {
+      child.parentData = RowEndLayoutParentData();
+    }
+  }
+
+  @override
   void performLayout() {
     final width = constraints.maxWidth;
     final pad = _spec.padding;
-    final lead = childForSlot(CatchRowEndLayoutSlot.lead);
-    final text = childForSlot(CatchRowEndLayoutSlot.text)!;
-    final end = childForSlot(CatchRowEndLayoutSlot.end);
+    final lead = _spec.hasLead ? firstChild : null;
+    final end = _spec.hasEnd ? lastChild : null;
+    final text = lead == null ? firstChild! : childAfter(lead)!;
 
     lead?.layout(BoxConstraints(maxWidth: width), parentUsesSize: true);
     final textStart = lead == null ? 0.0 : lead.size.width + _spec.leadGap;
@@ -165,7 +165,7 @@ class RenderCatchRowEndLayout extends RenderBox
     size = constraints.constrain(Size(width, height));
 
     void place(RenderBox child, double start, double top) {
-      (child.parentData! as BoxParentData).offset = Offset(
+      (child.parentData! as RowEndLayoutParentData).offset = Offset(
         _textDirection == TextDirection.ltr
             ? start
             : width - start - child.size.width,
@@ -192,27 +192,10 @@ class RenderCatchRowEndLayout extends RenderBox
   }
 
   @override
-  void paint(PaintingContext context, Offset offset) {
-    for (final child in children) {
-      context.paintChild(
-        child,
-        offset + (child.parentData! as BoxParentData).offset,
-      );
-    }
-  }
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
 
   @override
-  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
-    for (final child in children) {
-      final parentData = child.parentData! as BoxParentData;
-      final hit = result.addWithPaintOffset(
-        offset: parentData.offset,
-        position: position,
-        hitTest: (result, transformed) =>
-            child.hitTest(result, position: transformed),
-      );
-      if (hit) return true;
-    }
-    return false;
-  }
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }
