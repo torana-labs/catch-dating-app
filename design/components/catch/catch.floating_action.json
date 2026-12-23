@@ -1,0 +1,137 @@
+{
+  "id": "catch.floating_action",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "The action in light, dark and double text, and on a page, renders in the generated Widgetbook contract; catch_floating_action_test pins its place above the home indicator, a floating bar and a dock, the page's clearance, the keyboard, the tap and the reading order."
+  },
+  "name": "CatchFloatingAction",
+  "status": "active",
+  "kind": "composite",
+  "tier": "T2",
+  "aliases": [
+    "FloatingActionButton",
+    "FloatingButton",
+    "MapButton"
+  ],
+  "summary": "The one action that floats over a page, such as Explore's Map: an ink pill with a glyph and a word, placed by the screen frame.",
+  "dart": {
+    "symbol": "CatchFloatingAction",
+    "file": "packages/catch_ui/lib/src/components/catch_floating_action.dart",
+    "constructors": [
+      "CatchFloatingAction"
+    ]
+  },
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/FloatingAction",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "FloatingAction",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string",
+        "notes": "The word on the pill and its name to a screen reader."
+      },
+      {
+        "name": "icon",
+        "type": "object",
+        "required": true,
+        "dartType": "IconData",
+        "tsType": "ReactNode"
+      },
+      {
+        "name": "onPressed",
+        "type": "callback",
+        "required": true,
+        "dartType": "VoidCallback?",
+        "tsType": "(() => void) | null",
+        "notes": "Null shows nothing: there is no disabled look."
+      }
+    ],
+    "states": [
+      "default",
+      "dark",
+      "large-text",
+      "on-page"
+    ],
+    "slots": [],
+    "tokens": [
+      "radius.pill",
+      "space.s2",
+      "space.s5",
+      "theme.light.color.ink",
+      "theme.light.color.surface",
+      "theme.dark.color.ink",
+      "theme.dark.color.surface"
+    ],
+    "dartRoles": [
+      "CatchTextStyles.buttonMd",
+      "CatchElevation.float",
+      "CatchElevation.focusRing",
+      "CatchPlatformTokens.minimumInteractiveExtent",
+      "CatchComponentLayout.floatingActionGap"
+    ],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "A page has at most one floating action. It goes in CatchScreen.floatingAction, never in a body or in the overlay slot.",
+      "The screen frame places it: centered, a fixed gap above the bottom bar, the dock or the home indicator. It hides while the keyboard is open, and the last row of the page scrolls clear of it.",
+      "CatchButton.floating is a white control that sits on a map; this is the page's own action."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.floating_action",
+    "publicApi": true,
+    "stateOwnership": "local-ui-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "internal-only",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "tokens-and-primitives",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "member",
+    "conceptId": "catch.button",
+    "parentConceptId": "catch.button",
+    "qualifier": "recipe",
+    "decisionRef": "contract-family:catch.button"
+  },
+  "level": "L3",
+  "roleNoun": "Action",
+  "naming": {
+    "useCase": "Floating",
+    "comparedWith": [
+      "catch.button"
+    ],
+    "reason": "The page's one floating action, which the screen frame places and clears the scroll for. CatchButton sits in the page or on a map and takes variants, sizes and states; CatchIconAction has no word; CatchDock spans the bottom edge."
+  }
+}
