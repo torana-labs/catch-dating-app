@@ -11,8 +11,6 @@ import {rosterWithReservedWaitlistOffersInTransaction} from
   "../events/eventPolicy";
 import {eventSourceRevision} from "../events/eventSourceRevision";
 import * as admin from "firebase-admin";
-import * as logger from "firebase-functions/logger";
-import {HttpsError} from "firebase-functions/v2/https";
 import type {PreviewOrganizerFormAdmissionCallablePayload} from
   "../shared/generated/previewOrganizerFormAdmissionCallablePayload";
 import type {PreviewOrganizerFormAdmissionCallableResponse} from
@@ -60,10 +58,6 @@ import {eventOfferId, EventOffer} from
   "../organizerEventOffers/eventOfferDomain";
 import {parseStoredEventOffer} from
   "../organizerEventOffers/eventOfferFirestoreRepository";
-import {attestedPaymentId, type AttestedPayment} from
-  "../payments/attestedPayments/attestedPayment";
-import {readAttestedPaymentIn} from
-  "../payments/attestedPayments/attestedPaymentStore";
 import {AdmissionCommand, AdmissionFacts, AdmissionOwnership,
   AdmissionPolicyError, AdmissionReceipt, decideFormAdmission} from
   "./admissionPolicy";
@@ -189,66 +183,6 @@ function attestedRevenueFields(offer: EventOffer):
     revenueCurrency: manual.attestedCurrency,
     revenueSource: "hostAttested", revenueAllocation: "perAttendee",
     revenueOrderReference: null, revenueOrderAmountMinor: null};
-}
-
-type PaymentPointer = NonNullable<EventAttendeeDocument["payment"]>;
-
-/**
- * The pointer from a host-attested admission to the offer's attested
- * payment record, read inside the admission transaction before any write.
- * The offer's embedded manualPayment stays the admission authority: a
- * missing record (offers reviewed before the record existed) points
- * nowhere, and a record that disagrees with the offer's terms points
- * nowhere and is logged, so no admission that succeeds without the record
- * fails because of it.
- * @param {FirebaseFirestore.Firestore} db Firestore.
- * @param {FirebaseFirestore.Transaction} tx The admission transaction.
- * @param {EventOffer} offer The offer being admitted.
- * @return {Promise<PaymentPointer|null>} The pointer, or null.
- */
-async function attestedPaymentPointer(db: FirebaseFirestore.Firestore,
-  tx: FirebaseFirestore.Transaction, offer: EventOffer):
-  Promise<PaymentPointer | null> {
-  const paymentId = attestedPaymentId(offer.offerId, offer.generation);
-  let record: AttestedPayment | null;
-  try {
-    record = await readAttestedPaymentIn(db, tx, paymentId);
-  } catch (error) {
-    // A document under the id that is not an attested record.
-    if (!(error instanceof HttpsError) ||
-        error.code !== "failed-precondition") throw error;
-    warnDisagreement(offer, paymentId, null);
-    return null;
-  }
-  if (record === null) return null;
-  const snapshot = offer.paymentSnapshot;
-  if (record.status !== "received" ||
-      record.organizerId !== offer.organizerId ||
-      record.amountMinor !== snapshot.expectedAmountMinor ||
-      record.currency !== snapshot.currency) {
-    warnDisagreement(offer, paymentId, record);
-    return null;
-  }
-  return {paymentId, method: record.method, confirmation: "hostAttested"};
-}
-
-/**
- * Logs an attested record that disagrees with the offer it is for. Ids and
- * amounts only: no guest name or contact detail.
- * @param {EventOffer} offer The offer being admitted.
- * @param {string} paymentId The record's id.
- * @param {AttestedPayment|null} record The record; null when unreadable.
- */
-function warnDisagreement(offer: EventOffer, paymentId: string,
-  record: AttestedPayment | null): void {
-  logger.warn("Attested payment record disagrees with the offer", {
-    offerId: offer.offerId, generation: offer.generation, paymentId,
-    status: record?.status ?? "unreadable",
-    amountMinor: record?.amountMinor ?? null,
-    currency: record?.currency ?? null,
-    expectedAmountMinor: offer.paymentSnapshot.expectedAmountMinor,
-    expectedCurrency: offer.paymentSnapshot.currency,
-  });
 }
 
 /** Commits only after re-reading the complete admission authority chain. */
@@ -652,11 +586,6 @@ async function executeAdmission(
         expectedLedgerRevision: ledger.revision};
     const decision = decideFormAdmission(command, facts);
     if (decision.kind !== "commit") conflict("Admission decision changed.");
-    // Only a commit points at the record, so a preview neither reads nor
-    // logs it. The read comes before every write below.
-    const paymentPointer = reviewed &&
-      decision.paymentAuthority === "hostAttested" ?
-      await attestedPaymentPointer(db, tx, offer) : null;
     if (decision.seatAction === "reserve") {
       const withOffers = await rosterWithReservedWaitlistOffersInTransaction(
         tx, db, payload.eventId, {bookedCountsByCohort: {},
@@ -694,7 +623,6 @@ async function executeAdmission(
     if (operationalAttendee && attestedRevenue) {
       Object.assign(operationalAttendee, attestedRevenue);
     }
-    if (operationalAttendee) operationalAttendee.payment = paymentPointer;
     if (decision.rosterAction === "preserveCatch" && !attendeeRaw &&
         !operationalAttendee) {
       unavailable("Catch roster source is unavailable.");
@@ -772,8 +700,7 @@ async function executeAdmission(
       offerGeneration: reviewed.expectedOfferGeneration};
     const storedReceipt = {...receipt,
       paymentSnapshot: offer.paymentSnapshot,
-      manualPayment: offer.manualPayment, applicationApproval,
-      payment: paymentPointer};
+      manualPayment: offer.manualPayment, applicationApproval};
     if (!validateOrganizerFormAdmissionReceiptDocument(storedReceipt) ||
         !validateOrganizerFormAdmissionDocument(ownership)) {
       conflict("Prepared admission receipt is invalid.");
@@ -792,7 +719,7 @@ async function executeAdmission(
     if (decision.rosterAction === "linkExisting" && attendeeRaw &&
         attestedRevenue) {
       tx.update(doc("eventAttendees", attendeeId), {...attestedRevenue,
-        payment: paymentPointer, updatedAt: timestamp});
+        updatedAt: timestamp});
     }
     if (attendeeAliasRef && !attendeeAliasRaw) {
       tx.create(attendeeAliasRef, {...aliasBase, kind: "attendee",
