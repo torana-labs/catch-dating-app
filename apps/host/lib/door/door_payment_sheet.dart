@@ -1,10 +1,10 @@
-import 'package:catch_audience/parts/host_door_guest_row.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/door_payment.dart';
 import 'package:catch_payments/domain/transfer_rails.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +16,48 @@ typedef RecordedDoorPayment = ({
   DoorPaymentReceipt receipt,
 });
 
+/// Opens [DoorPaymentSheet] for one guest, then says what was recorded, or
+/// asks staff to check a reference that does not look like the method's own.
+/// Returns null when staff closed it without recording.
+Future<RecordedDoorPayment?> showDoorPaymentSheet(
+  BuildContext context, {
+  required String guestName,
+  required String currency,
+  required Future<DoorPaymentReceipt> Function(DoorPaymentEntry entry) onRecord,
+  int? paidMinor,
+  String? paidCurrency,
+  int? suggestedMinor,
+}) async {
+  final recorded = await showCatchBottomSheet<RecordedDoorPayment>(
+    context: context,
+    builder: (context) => DoorPaymentSheet(
+      guestName: guestName,
+      currency: currency,
+      paidMinor: paidMinor,
+      paidCurrency: paidCurrency,
+      suggestedMinor: suggestedMinor,
+      onRecord: onRecord,
+    ),
+  );
+  if (recorded == null || !context.mounted) return recorded;
+  final (:entry, :receipt) = recorded;
+  final amount = formatMinorCurrency(
+    entry.amountMinor,
+    currencyCode: entry.currency,
+  );
+  final l10n = context.l10n;
+  showCatchNotice(
+    context,
+    receipt.referenceLooksRight
+        ? l10n.doorPaymentRecorded(amount: amount, name: guestName)
+        : l10n.doorPaymentCheckReference(amount: amount, name: guestName),
+    tone: receipt.referenceLooksRight
+        ? CatchNoticeTone.success
+        : CatchNoticeTone.warning,
+  );
+  return recorded;
+}
+
 /// Recording cash or a transfer from one guest at the door: how they paid,
 /// how much, and a transfer's reference. It stays open until the payment is
 /// recorded, then pops a [RecordedDoorPayment]; a failed send keeps what
@@ -23,16 +65,22 @@ typedef RecordedDoorPayment = ({
 class DoorPaymentSheet extends StatefulWidget {
   const DoorPaymentSheet({
     super.key,
-    required this.guest,
+    required this.guestName,
     required this.currency,
     required this.onRecord,
+    this.paidMinor,
+    this.paidCurrency,
     this.suggestedMinor,
   });
 
-  final HostDoorGuest guest;
+  final String guestName;
 
-  /// The event's currency, which the server requires.
+  /// The event's or program's currency, which the server requires.
   final String currency;
+
+  /// What the guest has already paid, in [paidCurrency] or else [currency].
+  final int? paidMinor;
+  final String? paidCurrency;
 
   /// What the guest's places cost, filled in to start with. Left out once
   /// the guest has a payment.
@@ -62,7 +110,7 @@ class _DoorPaymentSheetState extends State<DoorPaymentSheet> {
   var _sending = false;
   Object? _error;
 
-  bool get _alreadyPaid => (widget.guest.paidMinor ?? 0) > 0;
+  bool get _alreadyPaid => (widget.paidMinor ?? 0) > 0;
 
   int? get _amountMinor {
     final minor = parseMajorCurrencyAmountToMinorUnits(
@@ -126,7 +174,7 @@ class _DoorPaymentSheetState extends State<DoorPaymentSheet> {
     return CatchSheet.standard(
       key: const ValueKey<String>('door-payment-sheet'),
       title: l10n.doorPaymentTitle,
-      subtitle: widget.guest.name,
+      subtitle: widget.guestName,
       footer: CatchButton.sheet(
         key: const ValueKey<String>('door-payment-save'),
         role: CatchButtonEmphasis.commit,
@@ -154,8 +202,8 @@ class _DoorPaymentSheetState extends State<DoorPaymentSheet> {
               tone: CatchNoticeTone.warning,
               body: l10n.doorPaymentAlready(
                 amount: formatMinorCurrency(
-                  widget.guest.paidMinor!,
-                  currencyCode: widget.guest.paidCurrency ?? widget.currency,
+                  widget.paidMinor!,
+                  currencyCode: widget.paidCurrency ?? widget.currency,
                 ),
               ),
             ),

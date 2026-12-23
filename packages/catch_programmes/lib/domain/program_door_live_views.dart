@@ -39,6 +39,7 @@ ProgramDoorView programDoorViewFromViews({
   }
   return ProgramDoorView(
     programId: access.programId,
+    organizerId: header['organizerId'] as String?,
     functionId: functionId,
     serverTime: now,
     accessExpiresAt: access.doorAccessEndsAt(functionId, now),

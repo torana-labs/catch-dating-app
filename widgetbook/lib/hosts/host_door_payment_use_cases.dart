@@ -1,4 +1,3 @@
-import 'package:catch_audience/parts/host_door_guest_row.dart';
 import 'package:catch_host_app/door/door_payment_sheet.dart';
 import 'package:catch_payments/domain/door_payment.dart';
 import 'package:flutter/widgets.dart';
@@ -19,11 +18,7 @@ Future<DoorPaymentReceipt> _record(DoorPaymentEntry entry) async =>
   path: _path,
 )
 Widget doorPaymentSheetUseCase(BuildContext context) => const DoorPaymentSheet(
-  guest: HostDoorGuest(
-    attendeeId: 'tm',
-    name: 'Tara Menon',
-    status: HostDoorGuestStatus.arriving,
-  ),
+  guestName: 'Tara Menon',
   currency: 'NPR',
   suggestedMinor: 50000,
   onRecord: _record,
@@ -36,13 +31,8 @@ Widget doorPaymentSheetUseCase(BuildContext context) => const DoorPaymentSheet(
 )
 Widget doorPaymentSheetPaidUseCase(BuildContext context) =>
     const DoorPaymentSheet(
-      guest: HostDoorGuest(
-        attendeeId: 'dp',
-        name: 'Dev Patel',
-        status: HostDoorGuestStatus.checkedIn,
-        paidMinor: 50000,
-        paidCurrency: 'NPR',
-      ),
+      guestName: 'Dev Patel',
+      paidMinor: 50000,
       currency: 'NPR',
       onRecord: _record,
     );

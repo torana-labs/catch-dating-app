@@ -18,7 +18,6 @@ import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_section.dart'
     show HostManualAttendeeSheet, HostRuntimeClaimList;
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
-import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -296,39 +295,21 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     );
   }
 
-  /// Records what staff took from [guest], then says so, or asks them to
-  /// check a reference that does not look like the method's own.
   Future<void> _recordPayment(HostDoorGuest guest, Event event) async {
     final session = _session;
     final operationId = doorOperationId(guest.attendeeId);
-    final recorded = await showCatchBottomSheet<RecordedDoorPayment>(
-      context: context,
-      builder: (context) => DoorPaymentSheet(
-        guest: guest,
-        currency: event.currency,
-        suggestedMinor: event.priceInPaise * guest.partySize,
-        onRecord: (entry) => session.recordPayment(
-          attendeeId: guest.attendeeId,
-          entry: entry,
-          clientOperationId: operationId,
-        ),
-      ),
-    );
-    if (recorded == null || !mounted) return;
-    final (:entry, :receipt) = recorded;
-    final amount = formatMinorCurrency(
-      entry.amountMinor,
-      currencyCode: entry.currency,
-    );
-    final l10n = context.l10n;
-    showCatchNotice(
+    await showDoorPaymentSheet(
       context,
-      receipt.referenceLooksRight
-          ? l10n.doorPaymentRecorded(amount: amount, name: guest.name)
-          : l10n.doorPaymentCheckReference(amount: amount, name: guest.name),
-      tone: receipt.referenceLooksRight
-          ? CatchNoticeTone.success
-          : CatchNoticeTone.warning,
+      guestName: guest.name,
+      currency: event.currency,
+      paidMinor: guest.paidMinor,
+      paidCurrency: guest.paidCurrency,
+      suggestedMinor: event.priceInPaise * guest.partySize,
+      onRecord: (entry) => session.recordPayment(
+        attendeeId: guest.attendeeId,
+        entry: entry,
+        clientOperationId: operationId,
+      ),
     );
   }
 

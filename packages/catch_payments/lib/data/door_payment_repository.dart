@@ -3,13 +3,16 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
-    show RecordEventDoorPaymentCallableRequest;
+    show
+        RecordEventDoorPaymentCallableRequest,
+        RecordProgramDoorPaymentCallableRequest;
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'door_payment_repository.g.dart';
 
 const _eventCallable = 'recordEventDoorPayment';
+const _programCallable = 'recordProgramDoorPayment';
 
 @riverpod
 DoorPaymentRepository doorPaymentRepository(Ref ref) =>
@@ -32,31 +35,61 @@ class DoorPaymentRepository {
     required String attendeeId,
     required DoorPaymentEntry entry,
     required String clientOperationId,
-  }) async {
+  }) => _record(
+    _eventCallable,
+    RecordEventDoorPaymentCallableRequest(
+      eventId: eventId,
+      attendeeId: attendeeId,
+      method: entry.method.name,
+      rail: null,
+      reference: entry.reference,
+      amountMinor: entry.amountMinor,
+      currency: entry.currency,
+      note: entry.note,
+      clientOperationId: clientOperationId,
+    ).toJson(),
+  );
+
+  /// Records [entry] for one guest at a program function's door, on the same
+  /// terms as [recordForEvent].
+  Future<DoorPaymentReceipt> recordForProgram({
+    required String programId,
+    required String functionId,
+    required String guestId,
+    required DoorPaymentEntry entry,
+    required String clientOperationId,
+  }) => _record(
+    _programCallable,
+    RecordProgramDoorPaymentCallableRequest(
+      programId: programId,
+      functionId: functionId,
+      guestId: guestId,
+      method: entry.method.name,
+      rail: null,
+      reference: entry.reference,
+      amountMinor: entry.amountMinor,
+      currency: entry.currency,
+      note: entry.note,
+      clientOperationId: clientOperationId,
+    ).toJson(),
+  );
+
+  Future<DoorPaymentReceipt> _record(
+    String callable,
+    Map<String, Object?> payload,
+  ) async {
     try {
       return await withBackendErrorContext(
         () async {
           final result = await _functions
-              .httpsCallable(_eventCallable)
-              .call<Object?>(
-                RecordEventDoorPaymentCallableRequest(
-                  eventId: eventId,
-                  attendeeId: attendeeId,
-                  method: entry.method.name,
-                  rail: null,
-                  reference: entry.reference,
-                  amountMinor: entry.amountMinor,
-                  currency: entry.currency,
-                  note: entry.note,
-                  clientOperationId: clientOperationId,
-                ).toJson(),
-              );
+              .httpsCallable(callable)
+              .call<Object?>(payload);
           return doorPaymentReceiptFromCallableData(result.data);
         },
-        context: const BackendErrorContext(
+        context: BackendErrorContext(
           service: BackendService.functions,
           action: 'record door payment',
-          resource: _eventCallable,
+          resource: callable,
         ),
         mapper: mapMissingCallableAsUnavailable,
       );

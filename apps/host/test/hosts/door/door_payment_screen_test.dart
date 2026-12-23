@@ -11,7 +11,6 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/data/door_payment_repository.dart';
 import 'package:catch_payments/domain/door_payment.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
-import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';

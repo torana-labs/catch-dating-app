@@ -24781,6 +24781,8 @@
   "@hostStaffDoorWalkIn": {"description": "Door row badge: not on the invitation list.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
   "hostStaffDoorUndo": "Undo",
   "@hostStaffDoorUndo": {"description": "Door row action: undo a check-in.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
+  "hostStaffDoorUndoCheckIn": "Undo check-in",
+  "@hostStaffDoorUndoCheckIn": {"description": "Opened guest at the door: undo their check-in. Says which action, since Record payment can sit above it.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
   "hostStaffDoorCheckIn": "Check in",
   "@hostStaffDoorCheckIn": {"description": "Door row action: check one guest in.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
   "hostStaffDoorCheckInCount": "Check in {count}",

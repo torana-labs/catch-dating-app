@@ -1,4 +1,3 @@
-import 'package:catch_audience/parts/host_door_guest_row.dart';
 import 'package:catch_host_app/door/door_payment_sheet.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/door_payment.dart';
@@ -40,13 +39,8 @@ Future<_Opened> _open(
               opened.result = await showCatchBottomSheet<RecordedDoorPayment>(
                 context: context,
                 builder: (context) => DoorPaymentSheet(
-                  guest: HostDoorGuest(
-                    attendeeId: 'tm',
-                    name: 'Tara Menon',
-                    status: HostDoorGuestStatus.arriving,
-                    paidMinor: paidMinor,
-                    paidCurrency: paidMinor == null ? null : currency,
-                  ),
+                  guestName: 'Tara Menon',
+                  paidMinor: paidMinor,
                   currency: currency,
                   suggestedMinor: 50000,
                   onRecord: (entry) async {

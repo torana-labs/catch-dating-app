@@ -21,8 +21,10 @@ void main() {
   late TestHttpsCallable callable;
   late DoorPaymentRepository repository;
 
+  late TestFirebaseFunctions functions;
+
   setUp(() {
-    final functions = TestFirebaseFunctions();
+    functions = TestFirebaseFunctions();
     repository = DoorPaymentRepository(functions: functions);
     callable =
         functions.httpsCallable('recordEventDoorPayment') as TestHttpsCallable;
@@ -68,6 +70,25 @@ void main() {
     expect((callable.calls.last! as Map)['reference'], 'TX-1029');
     expect(receipt.alreadyRecorded, isTrue);
     expect(receipt.referenceLooksRight, isFalse);
+  });
+
+  test('a program door payment sends a payload its contract allows', () async {
+    final program =
+        functions.httpsCallable('recordProgramDoorPayment')
+            as TestHttpsCallable;
+    program.resultData = callable.resultData;
+    await repository.recordForProgram(
+      programId: 'program-1',
+      functionId: 'function-1',
+      guestId: 'guest-1',
+      entry: _cash,
+      clientOperationId: 'door_1234_abcd',
+    );
+    _expectValid(
+      'RecordProgramDoorPaymentCallablePayload',
+      program.calls.single,
+    );
+    expect((program.calls.single! as Map)['guestId'], 'guest-1');
   });
 
   test('only the refusal about different details reads as already '

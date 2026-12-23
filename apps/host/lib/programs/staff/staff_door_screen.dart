@@ -1,12 +1,17 @@
 import 'dart:async';
 
+import 'package:catch_host_app/door/door_controller.dart' show doorOperationId;
+import 'package:catch_host_app/door/door_payment_sheet.dart';
 import 'package:catch_host_app/programs/staff/staff_door_body.dart';
+import 'package:catch_host_app/programs/staff/staff_door_payment_controller.dart';
 import 'package:catch_host_app/programs/staff/staff_door_state.dart';
 import 'package:catch_host_app/programs/staff/staff_operations.dart';
 import 'package:catch_host_app/programs/staff/widgets/staff_operations_notice_list.dart';
 import 'package:catch_host_app/programs/staff/widgets/staff_walk_in_sheet.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
+import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/time/time_formatters.dart';
@@ -55,6 +60,10 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
   var _addingWalkIn = false;
   var _walkInParty = 1;
 
+  /// What this phone recorded per guest. The roster does not say who paid,
+  /// so this is what warns before a second payment.
+  final _recordedMinor = <String, int>{};
+
   @override
   String get operationsProgramId => widget.programId;
 
@@ -89,6 +98,7 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
       _ => const StaffDoorState.loading(),
     };
     final view = state.view;
+    final currency = _currency(view?.organizerId);
     final errorMessage = operationsErrorMessage(operations);
     final pending = operations.outbox.pendingCount;
     return CatchRoot(
@@ -151,6 +161,9 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
           onUndo: (guest) => unawaited(_door(operations, guest, 'undoCheckIn')),
           onNoShow: (guest) =>
               unawaited(_door(operations, guest, 'markNoShow')),
+          onWalkInPayment: currency == null
+              ? null
+              : (guest) => unawaited(_recordPayment(guest, currency)),
           onRetry: () => ref.invalidate(
             programDoorViewStreamProvider(widget.programId, widget.functionId),
           ),
@@ -191,6 +204,42 @@ class _StaffDoorScreenState extends ConsumerState<StaffDoorScreen>
               )
             : null,
       ),
+    );
+  }
+
+  /// The currency of the organizer's market, which the server requires; null
+  /// until the organizer has loaded, or where Catch has no market.
+  String? _currency(String? organizerId) {
+    if (organizerId == null) return null;
+    final organizer = ref.watch(watchOrganizerProvider(organizerId)).value;
+    if (organizer == null) return null;
+    final market = organizer.locationMarketId;
+    return cityOptionByName(
+      market.isEmpty ? organizer.location : market,
+    )?.currencyCode;
+  }
+
+  Future<void> _recordPayment(ProgramDoorGuest guest, String currency) async {
+    final payments = ref.read(
+      staffDoorPaymentControllerProvider(widget.programId, widget.functionId),
+    );
+    final operationId = doorOperationId(guest.guestId);
+    final recorded = await showDoorPaymentSheet(
+      context,
+      guestName: guest.displayName,
+      currency: currency,
+      paidMinor: _recordedMinor[guest.guestId],
+      onRecord: (entry) => payments.record(
+        guestId: guest.guestId,
+        entry: entry,
+        clientOperationId: operationId,
+      ),
+    );
+    if (recorded == null) return;
+    _recordedMinor.update(
+      guest.guestId,
+      (minor) => minor + recorded.entry.amountMinor,
+      ifAbsent: () => recorded.entry.amountMinor,
     );
   }
 
