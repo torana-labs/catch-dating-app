@@ -1,3 +1,4 @@
+import {formatMinorAmount} from "../locations/marketConfig";
 import {organizerPaymentLink} from "../platform/paymentLink";
 import {isCatchCheckoutCurrency} from "../platform/paymentRoutes";
 import {BRAND_ORIGIN_PATTERN} from "../shared/generated/brand";
@@ -124,6 +125,8 @@ function renderMessage(
   template: string | null,
   values: Record<Placeholder, string>,
   mode: "reusablePage" | "manualInstructions" | "catchCheckout" | "free",
+  /** What to pay and by when; dropped if it makes the text too long. */
+  terms: string | null,
 ): string | null {
   const authored = nonblank(template ?? "");
   if (authored.length > 1000) return null;
@@ -139,7 +142,8 @@ function renderMessage(
       "Payment link: {paymentLink}" : mode === "manualInstructions" ?
         "Payment instructions: {paymentInstructions}" :
         "No payment is required for this offer.";
-  const defaultTemplate = `${defaultIntro}\n${paymentLine}`;
+  const defaultTemplate = [defaultIntro, ...(terms ? [terms] : []),
+    paymentLine].join("\n");
   const tokens = [...authored.matchAll(/\{([^{}]+)\}/gu)]
     .map((match) => match[1]);
   if (tokens.some((token) => !requiredTokens.includes(token))) return null;
@@ -158,8 +162,27 @@ function renderMessage(
   if (mode === "free" && values.paymentLink) {
     rendered += `\nVerify your phone and accept: ${values.paymentLink}`;
   }
-  if (rendered.length > 2000) return null;
+  if (rendered.length > 2000) {
+    return terms ? renderMessage(template, values, mode, null) : null;
+  }
   return rendered;
+}
+
+/**
+ * The amount and deadline line of the default text, as the platform's own
+ * payment request states them. Null for a free offer.
+ * @param {object} payment The reviewed payment terms.
+ * @param {number} expiresAtMillis When the offer ends.
+ * @param {string} timeZone The event's time zone.
+ * @return {string|null} The line.
+ */
+function payTerms(payment: ReviewedOfferHandoff["payment"],
+  expiresAtMillis: number, timeZone: string): string | null {
+  if (!payment.expectedAmountMinor || !payment.currency) return null;
+  const amount = formatMinorAmount(payment.expectedAmountMinor,
+    payment.currency);
+  const payBy = formatOfferTime(expiresAtMillis, timeZone);
+  return payBy ? `Amount: ${amount}. Pay by ${payBy}.` : `Amount: ${amount}.`;
 }
 
 export function prepareOfferHandoff(
@@ -267,7 +290,7 @@ export function prepareOfferHandoff(
   const editableText = renderMessage(input.messageTemplate, {
     name, event: eventTitle, time: time!, paymentLink: link ?? "",
     paymentInstructions: instructions,
-  }, mode!);
+  }, mode!, payTerms(payment, offer.expiresAtMillis, event.timeZone));
   if (!editableText) {
     return {kind: "blocked", offerId: offer.offerId,
       blockers: ["templateInvalid"]};
