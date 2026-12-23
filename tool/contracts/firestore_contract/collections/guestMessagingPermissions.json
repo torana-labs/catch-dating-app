@@ -8,7 +8,7 @@
   "rulesTestNames": [
     "lets guests read only their own messaging permission rows"
   ],
-  "owner": "messaging contact permission writer, called in the same transaction by every consent writer",
+  "owner": "profiles contact permission writer, called in the same transaction by every consent writer",
   "writerContext": "profiles",
   "read": "the guest gets and lists only rows whose uid is theirs, while their account is not deleted; a row not written yet reads as missing",
   "write": "server only; written from the sender's contact permission in the transaction of every consent decision, deleted at account deletion",
