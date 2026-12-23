@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
 import {
-  attestedPaymentId, decideAttestedPayment, parseAttestedPayment,
+  type AttestedPayment, attestedPaymentId, attestedSubjectPaymentId,
+  type AttestedSubject, decideAttestedPayment, parseAttestedPayment,
   pendingAttestedPayment, type PendingAttestedPaymentInput,
   validateReference,
 } from "./attestedPayment";
@@ -182,4 +183,69 @@ test("a pending record is marked received or rejected once", () => {
   assert.throws(() => decideAttestedPayment(payment, {
     status: "pending" as never, byUid: "host-meera",
     statementChecked: false}, later), refusal("invalid-argument"));
+});
+
+const eventDoor: AttestedSubject = {kind: "eventDoor",
+  attendeeId: "attendee-asha", operationId: "door-entry-0001"};
+const programDoor: AttestedSubject = {kind: "programDoor",
+  programId: "program-lakeside", functionId: "function-welcome",
+  guestId: "walkin-asha", operationId: "door-entry-0001"};
+
+/** A received door record: staff took the money, no statement checked. */
+function doorPayment(subject: AttestedSubject): AttestedPayment {
+  const {payment} = pendingAttestedPayment(attestedInput(), now);
+  return {...payment, for: subject,
+    eventId: subject.kind === "programDoor" ? null : "event-sunrise-5k",
+    contactId: null, responseId: null, termsRevision: null, termsHash: null,
+    recordedByUid: "host-meera", status: "received",
+    attestedByUid: "host-meera", attestedAtMillis: now.toMillis()};
+}
+
+test("each door entry has its own stable id, and offers keep theirs", () => {
+  assert.equal(attestedSubjectPaymentId({kind: "offer",
+    offerId: "offer-lakeside-1", generation: 2}),
+  "ap_42e6dac00a188b8bdcf9caf499e99ac5");
+  const subjects: AttestedSubject[] = [eventDoor, programDoor,
+    {...eventDoor, operationId: "door-entry-0002"},
+    {...eventDoor, attendeeId: "attendee-ravi"},
+    {...programDoor, operationId: "door-entry-0002"},
+    {...programDoor, functionId: "function-dinner"},
+    {...programDoor, guestId: "walkin-ravi"},
+    {...programDoor, programId: "program-hillside"}];
+  const ids = subjects.map(attestedSubjectPaymentId);
+  for (const id of ids) assert.match(id, /^ap_[a-f0-9]{32}$/u);
+  assert.equal(new Set(ids).size, subjects.length);
+  assert.deepEqual(subjects.map(attestedSubjectPaymentId), ids);
+});
+
+test("a door record reads back under its own id only", () => {
+  for (const subject of [eventDoor, programDoor]) {
+    const payment = doorPayment(subject);
+    const paymentId = attestedSubjectPaymentId(subject);
+    assert.equal(parseAttestedPayment(payment, paymentId), payment);
+    assert.equal(parseAttestedPayment(payment,
+      attestedPaymentId("offer-lakeside-1", 2)), null);
+    // A door has no offer terms, form answer or payment page.
+    for (const wrong of [{termsRevision: 3}, {termsHash: "c".repeat(64)},
+      {responseId: "response-asha"}, {contactId: "contact-asha"},
+      {method: "paymentLink", rail: null,
+        reference: {kind: "paymentLink", value: "PL-2231"}}]) {
+      assert.equal(parseAttestedPayment({...payment, ...wrong}, paymentId),
+        null, JSON.stringify(wrong));
+    }
+  }
+  assert.equal(parseAttestedPayment({...doorPayment(eventDoor),
+    eventId: null}, attestedSubjectPaymentId(eventDoor)), null);
+  assert.equal(parseAttestedPayment({...doorPayment(programDoor),
+    eventId: "event-sunrise-5k"}, attestedSubjectPaymentId(programDoor)),
+  null);
+});
+
+test("an offer record still needs its event, contact and terms", () => {
+  const {paymentId, payment} = pendingAttestedPayment(attestedInput(), now);
+  for (const field of ["eventId", "contactId", "termsRevision",
+    "termsHash"] as const) {
+    assert.equal(parseAttestedPayment({...payment, [field]: null}, paymentId),
+      null, field);
+  }
 });

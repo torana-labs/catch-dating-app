@@ -2,8 +2,8 @@ import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
 import {GUEST_PAYMENTS} from "../guestPayments";
 import {
-  type AttestedDecisionInput, type AttestedPayment, decideAttestedPayment,
-  parseAttestedPayment,
+  type AttestedDecisionInput, type AttestedPayment,
+  attestedSubjectPaymentId, decideAttestedPayment, parseAttestedPayment,
 } from "./attestedPayment";
 
 /**
@@ -61,8 +61,8 @@ export function resolveAttestedPaymentCreate(stored: AttestedPayment | null,
   }
   if (stored === null) return {created: true, payment};
   if (stored.organizerId !== payment.organizerId ||
-      stored.for.offerId !== payment.for.offerId ||
-      stored.for.generation !== payment.for.generation) {
+      attestedSubjectPaymentId(stored.for) !==
+        attestedSubjectPaymentId(payment.for)) {
     throw new HttpsError("failed-precondition",
       "This payment record belongs to another offer.");
   }
