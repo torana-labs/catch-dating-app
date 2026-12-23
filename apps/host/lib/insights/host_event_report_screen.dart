@@ -9,7 +9,7 @@ import 'package:catch_host_app/insights/host_event_report_state.dart';
 import 'package:catch_host_app/insights/host_insights_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
-import 'package:catch_pages/reviews/reviews_section.dart';
+import 'package:catch_pages/reviews/review_response_sheet.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';

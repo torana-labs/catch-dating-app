@@ -68,9 +68,10 @@ import 'package:catch_discovery/domain/saved_event.dart';
 import 'package:catch_events/data/event_host_photos_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/event_host_photos.dart';
+import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
+import 'package:catch_events/domain/page_event.dart';
 import 'package:catch_formats/domain/event_success_playbooks/modules.dart';
 import 'package:catch_insights/data/user_analytics_repository.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
@@ -93,12 +94,11 @@ import 'package:catch_organizers/data/organizer_follow_repository.dart';
 import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/event_page.dart';
-import 'package:catch_organizers/domain/organizer_page.dart';
-import 'package:catch_organizers/domain/page_review.dart';
-import 'package:catch_events/domain/page_event.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_follow.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
+import 'package:catch_organizers/domain/organizer_page.dart';
+import 'package:catch_organizers/domain/page_review.dart';
 import 'package:catch_pages/account/auth_session_controller.dart';
 import 'package:catch_pages/account/settings_controller.dart';
 import 'package:catch_pages/celebration/celebration_effects_controller.dart';
@@ -118,7 +118,6 @@ import 'package:catch_pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_pages/organizer/widgets/organizer_detail_body.dart';
-import 'package:catch_pages/organizer/widgets/organizer_page_draft.dart';
 import 'package:catch_pages/sign_in/auth_controller.dart';
 import 'package:catch_pages/sign_in/auth_form_keys.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
@@ -2137,6 +2136,7 @@ OrganizerPage _organizerPageSample({
     String place, {
     String price = 'Free',
     int? spotsLeft,
+    int? cameCount,
     ActivityKind kind = ActivityKind.socialRun,
   }) => PageEvent(
     eventId: id,
@@ -2149,6 +2149,7 @@ OrganizerPage _organizerPageSample({
     place: place,
     priceLabel: price,
     spotsLeft: spotsLeft,
+    cameCount: cameCount,
   );
   PageReview review(
     String id,
@@ -2156,6 +2157,7 @@ OrganizerPage _organizerPageSample({
     int rating,
     String comment,
     DateTime at, {
+    bool verified = true,
     PageReviewReply? reply,
   }) => PageReview(
     id: id,
@@ -2163,6 +2165,7 @@ OrganizerPage _organizerPageSample({
     rating: rating,
     comment: comment,
     createdAt: at,
+    verified: verified,
     reply: reply,
   );
   return OrganizerPage(
@@ -2177,10 +2180,55 @@ OrganizerPage _organizerPageSample({
     mainActivity: ActivityKind.socialRun,
     verified: claimed,
     claim: claimed ? OrganizerPageClaim.verified : OrganizerPageClaim.unclaimed,
+    claimable: !claimed,
+    category: 'Run club',
+    headline: claimed
+        ? 'Low-pressure miles along the sea face, Tuesdays and Sundays. Coffee after, always.'
+        : 'Weekly social runs and a monthly walk along the sea face.',
+    facts: [
+      const OrganizerPageFact(
+        label: 'Where we meet',
+        value: 'Bandstand promenade, Bandra West',
+      ),
+      if (claimed)
+        const OrganizerPageFact(
+          label: 'Who it suits',
+          value: 'First-timers to regulars. Come on your own, most people do.',
+        ),
+    ],
+    links: [
+      if (claimed) ...[
+        OrganizerPageLink(
+          id: 'community',
+          label: 'Join the WhatsApp community',
+          url: Uri.parse('https://chat.whatsapp.com/example'),
+          role: OrganizerPageLinkRole.community,
+          pinned: true,
+        ),
+        OrganizerPageLink(
+          id: 'strava',
+          label: 'Strava club',
+          subtitle: 'Every run, logged',
+          url: Uri.parse('https://www.strava.com/clubs/example'),
+          role: OrganizerPageLinkRole.route,
+        ),
+      ],
+    ],
+    pastEvents: [
+      if (claimed && (events || reviews))
+        for (var week = 1; week <= OrganizerPage.pastEventLimit; week++)
+          event(
+            'org-past-$week',
+            'Sunday Run',
+            DateTime.utc(2026, 5, 31, 1).subtract(Duration(days: 7 * week)),
+            'Bandstand promenade',
+            cameCount: 24,
+          ),
+    ],
     photos: [
       if (photos)
         for (final image in _organizerPagePhotoImages)
-          OrganizerPagePhoto(url: image.assetName, thumbnailUrl: null),
+          OrganizerPagePhoto(url: image.assetName),
     ],
     formats: const ['Social runs', 'Coffee after', 'Beginners welcome'],
     upcomingEvents: [
@@ -2216,7 +2264,6 @@ OrganizerPage _organizerPageSample({
             rating: 4.9,
             verifiedCount: 58,
             count: 61,
-            byStars: {5: 54, 4: 5, 3: 2, 2: 0, 1: 0},
           )
         : const OrganizerPageReviewSummary(),
     latestReviews: [
@@ -2244,8 +2291,9 @@ OrganizerPage _organizerPageSample({
           'org-r3',
           'Tara',
           4,
-          'Lovely crowd. The first kilometre is quicker than you expect.',
+          'Lovely crowd. The first mile is quicker than you expect.',
           DateTime(2026, 4, 26),
+          verified: false,
         ),
       ],
     ],
@@ -2295,37 +2343,7 @@ ScreenCaptureEntry _organizerPageCapture({
         ),
       ),
     ),
-    builder: (context) => OrganizerPageDraft(
-      category: 'Run club',
-      headline: claimed
-          ? 'Low-pressure miles along the sea face, Tuesdays and Sundays. Coffee after, always.'
-          : 'Weekly social runs and a monthly walk along the sea face.',
-      nightsHosted: events || reviews ? 48 : 0,
-      links: [
-        if (claimed) ...[
-          (
-            icon: CatchIcons.chat,
-            title: 'Join the WhatsApp community',
-            subtitle: null,
-          ),
-          (
-            icon: CatchIcons.route,
-            title: 'Strava club',
-            subtitle: 'Every run, logged',
-          ),
-        ],
-      ],
-      facts: [
-        (label: 'Where we meet', value: 'Bandstand promenade, Bandra West'),
-        if (claimed)
-          (
-            label: 'Who it suits',
-            value:
-                'First-timers to regulars. Come on your own, most people do.',
-          ),
-      ],
-      child: _organizerDetailScreenCapture(),
-    ),
+    builder: (context) => _organizerDetailScreenCapture(),
   );
 }
 
@@ -2434,7 +2452,6 @@ Widget _organizerDetailMutationCapture({
                 onUnfollow: isMutating ? null : () {},
                 onSignIn: () {},
                 onToggleNotifications: () {},
-                onShare: () {},
               ),
               onEventSelected: (_) {},
             ),

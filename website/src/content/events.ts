@@ -282,12 +282,6 @@ export const eventPageCopy = {
     strict: "Full refund if you cancel at least 72 hours before the start.",
   },
   goingNote: "After the event, stay in touch with anyone who went.",
-  reviews: {
-    verified: `Booked on ${brand.name}`,
-    unverified: "Unverified",
-    rated: "Rated",
-    reply: (host: string, message: string) => `${host} replied: ${message}`,
-  },
   booking: {
     label: "Booking",
     close: "Close",

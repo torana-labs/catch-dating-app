@@ -365,12 +365,12 @@
     }
   ],
   "composition": {
-    "currentLayout": "OrganizerDetailScreen reads organizerDetailViewModelProvider plus follow and profile streams, maps route/provider branches through HostOrganizerDetailScreenState and body policy through OrganizerDetailBodyState, then composes the organiser page model shared with the website: cover, identity, Follow and Share, next up, socials, Coming up, memberships (app only), What it's like, Reviews and About. Sections with nothing to show disappear. A phone stacks them under a bleeding cover; wider windows keep the same order in the 600 px reading lane.",
-    "targetLayout": "Same page model and order as website/src/features/organizers (HostListingSections). The desktop rail beside the main column waits on CatchStack railSide/railWidth parity with web-ui.",
+    "currentLayout": "OrganizerDetailScreen reads organizerDetailViewModelProvider plus follow and profile streams, maps route/provider branches through HostOrganizerDetailScreenState and body policy through OrganizerDetailBodyState. OrganizerDetailBody draws the sections of contracts/catalogs/public_page_layout.json in its order: heading, Follow, next up, links, more dates, photos, reviews, about. Sections with nothing to show disappear, and each fact shows once.",
+    "targetLayout": "Same sections, order and headings as the website's organizer page, both generated from the shared layout catalog.",
     "sections": [
       {
-        "id": "section.club.cover",
-        "name": "Cover",
+        "id": "section.club.hero",
+        "name": "Cover or color",
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
@@ -378,21 +378,24 @@
         ],
         "flutter": {
           "file": "packages/catch_pages/lib/organizer/widgets/organizer_identity_section.dart",
-          "symbol": "OrganizerPageCover"
+          "symbol": "OrganizerPageHero"
         },
         "currentOwner": "OrganizerDetailBody",
-        "targetOwner": "screen-local section of the organiser page model shared with the website",
+        "targetOwner": "screen-local section of the organizer page, in the order contracts/catalogs/public_page_layout.json shares with the website",
         "dependencies": [
-          "catch.network_image"
+          "catch.network_image",
+          "catch.surface"
         ],
         "states": [
           "photo",
-          "format_colour"
+          "format_color"
         ],
         "previewIds": [
-          "OrganizerPageCover/Cover states"
+          "OrganizerPageHero/Hero states",
+          "OrganizerPageCover/Cover states",
+          "OrganizerHeading/Heading states"
         ],
-        "migration": "Bleeds to the edges on a phone; rounded in the lane on wider windows."
+        "migration": "The first photo, or the format's color with the heading in it. Runs to the edges on a phone; in the lane on wider windows."
       },
       {
         "id": "section.club.identity",
@@ -407,21 +410,22 @@
           "symbol": "OrganizerIdentitySection"
         },
         "currentOwner": "OrganizerDetailBody",
-        "targetOwner": "screen-local section of the organiser page model shared with the website",
+        "targetOwner": "screen-local section of the organizer page, in the order contracts/catalogs/public_page_layout.json shares with the website",
         "dependencies": [
           "catch.text",
           "catch.badge"
         ],
         "states": [
           "verified",
-          "unverified_authority_badge",
+          "unclaimed",
+          "women_led",
           "stats",
           "no_stats"
         ],
         "previewIds": [
           "OrganizerIdentitySection/Identity states"
         ],
-        "migration": "Logo, name with the verified seal, place line and followers and rating."
+        "migration": "What they are and where, the name with its verified seal, the unclaimed label with Claim and Report or remove, the women-led label, their own line, and one line of numbers."
       },
       {
         "id": "section.club.follow",
@@ -436,7 +440,7 @@
           "symbol": "OrganizerFollowSection"
         },
         "currentOwner": "OrganizerDetailBody",
-        "targetOwner": "screen-local section of the organiser page model shared with the website",
+        "targetOwner": "screen-local section of the organizer page, in the order contracts/catalogs/public_page_layout.json shares with the website",
         "dependencies": [
           "catch.button",
           "catch.index_row"
@@ -453,7 +457,7 @@
           "OrganizerFollowSection/Follow states",
           "OrganizerNotificationsRow/Notifications row states"
         ],
-        "migration": "Replaces the membership dock: inline Follow and Share as on the website, with the follower's notifications switch."
+        "migration": "Follow, with what it does under it until the guest follows; then the notifications switch takes that line's place. Share is in the top bar."
       },
       {
         "id": "section.club.next_up",
@@ -468,7 +472,7 @@
           "symbol": "OrganizerNextUpSection"
         },
         "currentOwner": "OrganizerDetailBody",
-        "targetOwner": "screen-local section of the organiser page model shared with the website",
+        "targetOwner": "screen-local section of the organizer page, in the order contracts/catalogs/public_page_layout.json shares with the website",
         "dependencies": [
           "catch.surface",
           "catch.button"
@@ -478,16 +482,18 @@
           "tomorrow",
           "days",
           "weeks",
-          "full"
+          "full",
+          "nothing_coming"
         ],
         "previewIds": [
-          "OrganizerNextUpSection/Next up states"
+          "OrganizerNextUpSection/Next up states",
+          "OrganizerQuietSection/Nothing on the calendar"
         ],
-        "migration": "Hidden when nothing is published."
+        "migration": "Says so when nothing is coming."
       },
       {
-        "id": "section.club.socials",
-        "name": "Socials",
+        "id": "section.club.links",
+        "name": "Links",
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
@@ -495,27 +501,29 @@
         ],
         "flutter": {
           "file": "packages/catch_pages/lib/organizer/widgets/organizer_rail_section.dart",
-          "symbol": "OrganizerSocialsSection"
+          "symbol": "OrganizerLinksSection"
         },
         "currentOwner": "OrganizerDetailBody",
-        "targetOwner": "screen-local section of the organiser page model shared with the website",
+        "targetOwner": "screen-local section of the organizer page, in the order contracts/catalogs/public_page_layout.json shares with the website",
         "dependencies": [
           "catch.icon_button"
         ],
         "states": [
+          "owner_links",
+          "source_links",
           "instagram",
           "phone",
           "email",
           "empty_hidden"
         ],
         "previewIds": [
-          "OrganizerSocialsSection/Socials states"
+          "OrganizerLinksSection/Links states"
         ],
-        "migration": "URL launching stays behind ExternalLinkController in the route callback."
+        "migration": "The links they chose, pinned first, then contacts no link covers. Opening one stays behind ExternalLinkController in the route callback."
       },
       {
         "id": "section.club.schedule",
-        "name": "Coming up",
+        "name": "More dates",
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
@@ -526,20 +534,21 @@
           "symbol": "OrganizerEventsSection"
         },
         "currentOwner": "OrganizerDetailBody",
-        "targetOwner": "screen-local section of the organiser page model shared with the website",
+        "targetOwner": "screen-local section of the organizer page, in the order contracts/catalogs/public_page_layout.json shares with the website",
         "dependencies": [
           "catch.section",
           "catch.index_row"
         ],
         "states": [
           "upcoming_events",
-          "empty",
-          "full_event"
+          "full_event",
+          "women_led_event",
+          "empty_hidden"
         ],
         "previewIds": [
-          "OrganizerEventsSection/Coming up states"
+          "OrganizerEventsSection/More dates states"
         ],
-        "migration": "Always shown; the empty line invites a follow."
+        "migration": "The dates after the next one; hidden when there are none."
       },
       {
         "id": "section.club.photos",
@@ -551,10 +560,10 @@
         ],
         "flutter": {
           "file": "packages/catch_pages/lib/organizer/widgets/organizer_events_section.dart",
-          "symbol": "OrganizerMomentsSection"
+          "symbol": "OrganizerPhotosSection"
         },
         "currentOwner": "OrganizerDetailBody",
-        "targetOwner": "screen-local section of the organiser page model shared with the website",
+        "targetOwner": "screen-local section of the organizer page, in the order contracts/catalogs/public_page_layout.json shares with the website",
         "dependencies": [
           "catch.section",
           "catch.network_image"
@@ -565,64 +574,39 @@
           "empty_hidden"
         ],
         "previewIds": [
-          "OrganizerMomentsSection/Moments states"
+          "OrganizerPhotosSection/Photos states"
         ],
-        "migration": "Two photos a row on a phone, four wider."
-      },
-      {
-        "id": "section.club.rating",
-        "name": "Reviews",
-        "status": "implemented_local",
-        "layer": "section",
-        "claudeComponents": [
-          "Reviews"
-        ],
-        "flutter": {
-          "file": "packages/catch_pages/lib/organizer/widgets/organizer_about_section.dart",
-          "symbol": "OrganizerRatingSection"
-        },
-        "currentOwner": "OrganizerDetailBody",
-        "targetOwner": "screen-local section of the organiser page model shared with the website",
-        "dependencies": [
-          "catch.section",
-          "catch.meter",
-          "catch.text"
-        ],
-        "states": [
-          "rated",
-          "signed_out_hidden"
-        ],
-        "previewIds": [
-          "OrganizerRatingSection/Rating states",
-          "OrganizerStarsRow/Stars row states"
-        ],
-        "migration": "The rating summary over the existing review list."
+        "migration": "Their photos after the cover: two a row on a phone, four wider."
       },
       {
         "id": "section.club.reviews",
-        "name": "Review list",
+        "name": "What people say",
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [
           "ReviewList"
         ],
         "flutter": {
-          "file": "packages/catch_pages/lib/reviews/reviews_section.dart",
+          "file": "packages/catch_pages/lib/organizer/widgets/organizer_about_section.dart",
           "symbol": "OrganizerReviewsSection"
         },
         "currentOwner": "OrganizerDetailBody",
-        "targetOwner": "screen-local section of the organiser page model shared with the website",
+        "targetOwner": "screen-local section of the organizer page, in the order contracts/catalogs/public_page_layout.json shares with the website",
         "dependencies": [
-          "catch.surface"
+          "catch.section",
+          "catch.index_row",
+          "catch.text"
         ],
         "states": [
-          "authenticated_reviews",
-          "empty_reviews"
+          "booked_here",
+          "unverified",
+          "host_reply",
+          "empty_hidden"
         ],
         "previewIds": [
-          "OrganizerReviewsSection/Review states"
+          "OrganizerReviewsSection/Reviews states"
         ],
-        "migration": "Unchanged; drawn inside OrganizerRatingSection."
+        "migration": "The event page's review rows, three at most. The average is in the line of numbers, so it is not said again."
       },
       {
         "id": "section.club.overview",
@@ -638,15 +622,15 @@
           "symbol": "OrganizerAboutSection"
         },
         "currentOwner": "OrganizerDetailBody",
-        "targetOwner": "screen-local section of the organiser page model shared with the website",
+        "targetOwner": "screen-local section of the organizer page, in the order contracts/catalogs/public_page_layout.json shares with the website",
         "dependencies": [
           "catch.section",
           "catch.index_row",
-          "catch.badge"
+          "catch.text"
         ],
         "states": [
           "description",
-          "formats",
+          "facts",
           "hosts",
           "message_available",
           "message_pending",
@@ -655,7 +639,7 @@
         "previewIds": [
           "OrganizerAboutSection/About states"
         ],
-        "migration": "Text, formats as badges, and who runs it with profile and message actions."
+        "migration": "Their own words, a row for each fact, and who runs it with profile and message actions."
       }
     ]
   },

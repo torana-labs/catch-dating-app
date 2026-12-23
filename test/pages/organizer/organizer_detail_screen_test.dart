@@ -320,28 +320,24 @@ void main() {
     expect(find.text('Open organiser'), findsOneWidget);
   });
 
-  testWidgets('a cover-less organiser gets its format colour, not initials', (
-    tester,
-  ) async {
-    final organizer = buildOrganizer(name: 'Morning Miles');
-    await _pumpScreen(
-      tester,
-      overrides: _overrides(
-        organizerId: organizer.id,
-        viewModel: AsyncData(_viewModel(organizer: organizer)),
-      ),
-    );
+  testWidgets(
+    'an organizer without a photo gets its format color, not initials',
+    (tester) async {
+      final organizer = buildOrganizer(name: 'Morning Miles');
+      await _pumpScreen(
+        tester,
+        overrides: _overrides(
+          organizerId: organizer.id,
+          viewModel: AsyncData(_viewModel(organizer: organizer)),
+        ),
+      );
 
-    expect(find.byType(OrganizerPageCover), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(OrganizerPageCover),
-        matching: find.text('MM'),
-      ),
-      findsNothing,
-    );
-    expect(find.text('Morning Miles'), findsWidgets);
-  });
+      expect(find.byType(OrganizerPageHero), findsOneWidget);
+      expect(find.byType(OrganizerPageCover), findsNothing);
+      expect(find.text('MM'), findsNothing);
+      expect(find.text('Morning Miles'), findsWidgets);
+    },
+  );
 
   testWidgets('the host sees the public page without follow or host tools', (
     tester,
@@ -411,7 +407,7 @@ void main() {
     final coHost = find.byKey(const ValueKey<String>('organizer-host-host-2'));
     await tester.scrollUntilVisible(coHost, 300);
     expect(find.text('Owner Host'), findsOneWidget);
-    expect(find.text('Organiser'), findsOneWidget);
+    expect(find.text('Runs it'), findsOneWidget);
     expect(find.text('Host'), findsOneWidget);
     await tester.tap(
       find.descendant(of: coHost, matching: find.text('Message')),
@@ -423,7 +419,7 @@ void main() {
     expect(find.textContaining('Chat '), findsOneWidget);
   });
 
-  testWidgets('Coming up rows open the event', (tester) async {
+  testWidgets('dates after the next one open the event', (tester) async {
     final organizer = buildOrganizer();
     await _pumpRouted(
       tester,
@@ -432,7 +428,10 @@ void main() {
         viewModel: AsyncData(
           _viewModel(
             organizer: organizer,
-            events: [buildEvent(id: 'event-42', organizerId: organizer.id)],
+            events: [
+              buildEvent(id: 'event-41', organizerId: organizer.id),
+              buildEvent(id: 'event-42', organizerId: organizer.id),
+            ],
           ),
         ),
       ),

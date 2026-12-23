@@ -25,7 +25,7 @@ import 'package:catch_pages/event/event_page_state.dart';
 import 'package:catch_pages/event/event_share_card.dart';
 import 'package:catch_pages/event/widgets/event_booking_dock.dart';
 import 'package:catch_pages/organizer/organizer_host_contact_controller.dart';
-import 'package:catch_pages/reviews/reviews_section.dart'
+import 'package:catch_pages/reviews/review_response_sheet.dart'
     show showReviewResponseSheet;
 import 'package:catch_pages/reviews/write_review_sheet.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';

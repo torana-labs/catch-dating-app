@@ -3,6 +3,7 @@ import {eventPageCopy as copy} from "../../content/events";
 import {eventPageHeadings} from "../../shared/pages/generated/publicPageLayout";
 import {activityForKind} from "../organizers/publicDiscovery";
 import type {EventPublicPageDocument} from "../organizers/types";
+import {publicPageReview, type PublicPageReview} from "../../shared/pages/PublicPageReviewRow";
 
 /**
  * What one event page renders: the eventPublicPage read model without its
@@ -24,17 +25,6 @@ export interface EventPageStep {
   body?: string;
   marker: string;
   tag?: string;
-}
-
-export interface EventPageReview {
-  id: string;
-  name: string;
-  rating: number;
-  body: string;
-  meta: string;
-  verified: boolean;
-  /** The organizer's reply, as the organizer page shows it. */
-  reply?: string;
 }
 
 export interface EventPageMoreEvent {
@@ -81,7 +71,7 @@ export interface EventPageView {
   goodToKnow: EventPageGoodToKnow[];
   /** How many are going, or null where nobody is yet or the host hides it. */
   going: number | null;
-  reviews: EventPageReview[];
+  reviews: PublicPageReview[];
   more: EventPageMoreEvent[];
   /** What the booking card and the phone's bar say. */
   price: {label: string; unit?: string; places: string | null};
@@ -127,15 +117,7 @@ export function buildEventPageView(page: EventPageData, now: number = Date.now()
     gettingThere: gettingThereFor(page),
     goodToKnow: goodToKnowFor(page),
     going: goingFor(page),
-    reviews: page.reviews.map((review, index) => ({
-      id: review.id ?? `review-${index}`,
-      name: review.reviewerName,
-      rating: review.rating,
-      body: review.comment,
-      meta: monthLabel(review.createdAt),
-      verified: review.verificationStatus === "verified",
-      ...(review.ownerResponse ? {reply: copy.reviews.reply(review.ownerResponse.hostName, review.ownerResponse.message)} : {}),
-    })),
+    reviews: page.reviews.map((review, index) => publicPageReview(review, index)),
     // The record lists the organizer's coming events, which can hold this one.
     more: page.moreEvents.filter((card) => card.eventId !== page.eventId).slice(0, moreEventsShown).map((card) => {
       const cardStart = zone ? zonedParts(card.startTime, zone) : null;
@@ -310,11 +292,3 @@ function kilometres(metres: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(1);
 }
 
-/** "Oct 2026", fixed in UTC so a cached page never shows a stale "2 weeks ago". */
-function monthLabel(iso: string): string {
-  const millis = Date.parse(iso);
-  if (!Number.isFinite(millis)) return "";
-  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-US", {timeZone: "UTC", month: "short", year: "numeric"})
-    .formatToParts(new Date(millis)).map((part) => [part.type, part.value]));
-  return `${parts.month} ${parts.year}`;
-}

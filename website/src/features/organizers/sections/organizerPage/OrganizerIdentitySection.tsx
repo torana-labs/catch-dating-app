@@ -10,6 +10,7 @@ import {
   CatchStack,
   CatchText,
 } from "@catch/web-ui";
+import type {ReactNode} from "react";
 import {organizerPageCopy as copy} from "../../../../content/organizerPage";
 import {renderAccountForm} from "../../../account/accountForm";
 import type {OrganizerPageController} from "../../useOrganizerPageController";
@@ -17,16 +18,14 @@ import {phoneFieldCopy} from "@content/phoneField";
 import {activePhoneCountry} from "@content/markets";
 
 /**
- * The hero across the content width (owner-approved layout, 17 Nov 2026):
- * the cover, the host's photo, a past event's or the organiser's colour, with the logo
- * over its foot; then the name with its verified seal, the generated page's
- * tag with Claim and Report or remove right under it (listings plan B4,
- * 19 Nov 2026), the women-led label, the headline, the place, and one line of numbers
- * that each have data behind them on the left, and Follow and Share on the
- * right. A phone stacks the buttons under the numbers.
+ * Who they are: the cover, or their format's color with the heading in it,
+ * then the logo, what they are and where, the name with its verified seal, an
+ * unclaimed page's tag with Claim and Report or remove under it, the
+ * women-led label, their own line, and one line of numbers that each have
+ * data behind them. [actions] stand across from it, under it on a phone.
  */
-export function OrganizerIdentitySection({controller}: {controller: OrganizerPageController}) {
-  const {follow, share, view} = controller;
+export function OrganizerIdentitySection({actions, controller}: {actions: ReactNode; controller: OrganizerPageController}) {
+  const {view} = controller;
   const {header} = view;
   const tagActions = header.tagActions ? (
     <CatchStack direction="row" gap={8} wrap>
@@ -45,37 +44,42 @@ export function OrganizerIdentitySection({controller}: {controller: OrganizerPag
   ) : null;
   return (
     <CatchProfileHeader
-      actions={(
-        <CatchStack gap={8}>
-          <CatchStack direction="row" equal gap={8}>
-            <CatchButton
-              fill
-              label={follow.following ? copy.following : copy.follow}
-              leadingIcon={follow.following ? "check" : undefined}
-              onPressed={follow.press}
-              status={follow.pending ? "loading" : "idle"}
-              variant={follow.following ? "secondary" : "primary"}
-            />
-            <CatchButton fill label={copy.share} leadingIcon="share" onPressed={share.toggle} variant="secondary" />
-          </CatchStack>
-          {follow.byPhone ? <CatchText as="p" tone="secondary" variant="body-small">{copy.followNote}</CatchText> : null}
-        </CatchStack>
-      )}
+      actions={actions}
       badges={tagActions || labels ? <CatchStack gap={8}>{tagActions}{labels}</CatchStack> : undefined}
       coverAlt={header.coverUrl ? header.coverAlt ?? copy.coverAlt(view.name) : undefined}
       coverGround={header.accent}
       coverUrl={header.coverUrl}
-      headline={header.headline || undefined}
+      headline={header.headline ?? undefined}
       kicker={header.kicker}
       layout="hero"
       logoUrl={header.logoUrl}
       monogram={header.monogram}
-      monogramGround={header.monogramGround}
       name={view.name}
       stats={header.stats}
       tag={header.tag}
       verifiedLabel={header.verified ? copy.verifiedLabel : undefined}
     />
+  );
+}
+
+/** Follow and Share, with how following by phone works. */
+export function OrganizerFollowActions({controller}: {controller: OrganizerPageController}) {
+  const {follow, share} = controller;
+  return (
+    <CatchStack gap={8}>
+      <CatchStack direction="row" equal gap={8}>
+        <CatchButton
+          fill
+          label={follow.following ? copy.following : copy.follow}
+          leadingIcon={follow.following ? "check" : undefined}
+          onPressed={follow.press}
+          status={follow.pending ? "loading" : "idle"}
+          variant={follow.following ? "secondary" : "primary"}
+        />
+        <CatchButton fill label={copy.share} leadingIcon="share" onPressed={share.toggle} variant="secondary" />
+      </CatchStack>
+      {follow.byPhone ? <CatchText as="p" tone="secondary" variant="body-small">{copy.followNote}</CatchText> : null}
+    </CatchStack>
   );
 }
 

@@ -2,45 +2,30 @@ import {
   CatchButton,
   CatchField,
   CatchGroundCard,
-  CatchIcon,
-  CatchIndexRow,
   CatchSection,
   CatchStack,
   CatchStarInput,
   CatchText,
 } from "@catch/web-ui";
 import {organizerPageCopy as copy} from "../../../../content/organizerPage";
+import {organizerPageHeadings as headings} from "../../../../shared/pages/generated/publicPageLayout";
+import {PublicPageReviewRow} from "../../../../shared/pages/PublicPageReviewRow";
 import type {OrganizerPageController} from "../../useOrganizerPageController";
 import {SignInPrompt} from "../../../account/SignInSheet";
 
 /**
- * What people say: the latest reviews, a row each, labelled Booked on Outmore
- * or Unverified, with the organizer's answer. The average is under the name,
- * so it is not said again here.
+ * What people say: the latest reviews in the event page's rows, and what
+ * Unverified means when one is. The average is under the name, so it is not
+ * said again here.
  */
 export function OrganizerReviewsSection({controller}: {controller: OrganizerPageController}) {
-  const {review, view} = controller;
-  const {reviews} = view;
-  if (!reviews.readable || (!reviews.items.length && !review)) return null;
-  const unverified = reviews.items.some((item) => !item.verified);
+  const {review, view: {reviews}} = controller;
   return (
     <CatchStack gap={12} id="reviews">
-      <CatchSection title="What people say">
-        {reviews.items.slice(0, 3).map((item) => (
-          <CatchIndexRow
-            body={item.body}
-            density="roomy"
-            badge={{label: item.verified ? copy.verifiedReview : copy.unverifiedReview, tone: item.verified ? "success" : "neutral"}}
-            key={item.key}
-            meta={item.reply ? `${item.reply.author} ${item.reply.verb} ${item.reply.text}` : undefined}
-            subtitle={item.meta}
-            title={item.name}
-            trailing={<><CatchIcon name="rating" size={16} /><CatchText numeric variant="label-action">{item.rating}</CatchText></>}
-            wrap
-          />
-        ))}
+      <CatchSection title={headings.reviews}>
+        {reviews.items.map((item) => <PublicPageReviewRow key={item.id} review={item} />)}
       </CatchSection>
-      {unverified ? <CatchText as="p" tone="secondary" variant="body-small">Reviews marked Unverified weren’t booked on Outmore.</CatchText> : null}
+      {reviews.note ? <CatchText as="p" tone="secondary" variant="body-small">{reviews.note}</CatchText> : null}
       {review && !review.open ? <CatchStack align="start"><CatchButton label={copy.writeReview} onPressed={review.toggle} size="md" variant="secondary" /></CatchStack> : null}
       {review?.open ? <OrganizerReviewForm review={review} /> : null}
     </CatchStack>

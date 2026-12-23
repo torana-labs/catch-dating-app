@@ -18,6 +18,12 @@ OrganizerPage buildOrganizerPage(
   ActivityKind? mainActivity,
   bool verified = false,
   OrganizerPageClaim claim = OrganizerPageClaim.claimed,
+  String? category,
+  String? headline,
+  List<OrganizerPageFact> facts = const [],
+  List<OrganizerPageLink> links = const [],
+  List<Event> pastEvents = const [],
+  bool womenLed = false,
 }) {
   final rated = organizer.verifiedRating;
   return OrganizerPage(
@@ -31,6 +37,12 @@ OrganizerPage buildOrganizerPage(
     mainActivity: mainActivity ?? events.firstOrNull?.activityKind,
     verified: verified,
     claim: claim,
+    claimable: claim == OrganizerPageClaim.unclaimed,
+    womenLed: womenLed,
+    category: category,
+    headline: headline,
+    facts: facts,
+    links: links,
     logoUrl: organizer.logoPhotoUrl,
     photos: [
       for (final photo in organizer.organizerPhotos)
@@ -38,14 +50,11 @@ OrganizerPage buildOrganizerPage(
     ],
     formats: organizer.tags,
     upcomingEvents: [for (final event in events) pageEventOf(event)],
+    pastEvents: [for (final event in pastEvents) pageEventOf(event)],
     reviewSummary: OrganizerPageReviewSummary(
       rating: rated?.average,
       verifiedCount: rated?.count ?? 0,
       count: reviews.length,
-      byStars: {
-        for (var stars = 5; stars >= 1; stars--)
-          stars: reviews.where((review) => review.rating == stars).length,
-      },
     ),
     latestReviews: [for (final review in reviews) pageReviewOf(review)],
     followerCount: organizer.memberCount,
@@ -72,7 +81,7 @@ PageReview pageReviewOf(Review review) => PageReview(
 );
 
 /// [event] as a page record lists it.
-PageEvent pageEventOf(Event event) => PageEvent(
+PageEvent pageEventOf(Event event, {bool womenLed = false}) => PageEvent(
   eventId: event.id,
   path: '/events/${event.id}/',
   title: event.title,
@@ -91,4 +100,6 @@ PageEvent pageEventOf(Event event) => PageEvent(
         ),
   photoUrl: event.photoUrl,
   spotsLeft: event.spotsRemaining,
+  cameCount: event.checkedInCount,
+  womenLed: womenLed,
 );

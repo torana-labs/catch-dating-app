@@ -23,6 +23,8 @@ class PageEvent {
     required this.priceLabel,
     this.photoUrl,
     this.spotsLeft,
+    this.cameCount,
+    this.womenLed = false,
     this.soldBy,
   });
 
@@ -49,6 +51,8 @@ class PageEvent {
       priceLabel: event['priceLabel'] as String,
       photoUrl: event['photoUrl'] as String?,
       spotsLeft: booking['spotsLeft'] as int?,
+      cameCount: event['checkedInCount'] as int?,
+      womenLed: data['womenLed'] == true,
       soldBy: PageEventSeller.fromBooking(booking),
     );
   }
@@ -94,6 +98,12 @@ class PageEvent {
   /// Places left on an event booked here; null for one sold elsewhere.
   final int? spotsLeft;
 
+  /// How many checked in; null for an event sold elsewhere.
+  final int? cameCount;
+
+  /// Run by women: the event's own answer, or its organizer's.
+  final bool womenLed;
+
   /// Where an imported event is sold; null for one booked here.
   final PageEventSeller? soldBy;
 
@@ -120,6 +130,8 @@ class PageEvent {
       other.priceLabel == priceLabel &&
       other.photoUrl == photoUrl &&
       other.spotsLeft == spotsLeft &&
+      other.cameCount == cameCount &&
+      other.womenLed == womenLed &&
       other.soldBy == soldBy;
 
   @override
@@ -135,6 +147,8 @@ class PageEvent {
     priceLabel,
     photoUrl,
     spotsLeft,
+    cameCount,
+    womenLed,
     soldBy,
   );
 }

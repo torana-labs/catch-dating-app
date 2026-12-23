@@ -3,7 +3,6 @@ import {
   CatchBanner,
   CatchButton,
   CatchHeroImage,
-  CatchIcon,
   CatchIndexRow,
   CatchSection,
   CatchStack,
@@ -13,13 +12,14 @@ import {
 } from "@catch/web-ui";
 import {Fragment, type ReactNode} from "react";
 import {eventPageCopy as copy} from "../../../content/events";
-import {listingRequestCopy} from "../../../content/listingRequest";
+import {listingRequestCopy, listingRequestHref} from "../../../content/listingRequest";
 import {
   eventPageHeadings as headings,
   eventPageKickers as kickers,
   eventPageLayout,
   type EventPageSection,
 } from "../../../shared/pages/generated/publicPageLayout";
+import {PublicPageReviewRow} from "../../../shared/pages/PublicPageReviewRow";
 import type {EventPageView} from "../eventPageModel";
 
 /**
@@ -49,7 +49,7 @@ export function EventPageMain({view, mapImageUrl, onOutboundClick, onShare}: {
     more: view.more.length ? <EventMore events={view.more} /> : null,
     report: (
       <CatchStack align="start">
-        <CatchButton href={`/listings/request/?event=${encodeURIComponent(view.eventId)}`} label={listingRequestCopy.reportLink}
+        <CatchButton href={listingRequestHref({kind: "event", id: view.eventId})} label={listingRequestCopy.reportLink}
           recipe="text" tone="neutral" />
       </CatchStack>
     ),
@@ -188,24 +188,7 @@ function EventReviews({reviews}: {reviews: EventPageView["reviews"]}) {
   return (
     <CatchStack gap={0} id="event-reviews">
       <CatchSection title={headings.reviews}>
-        {reviews.map((review) => (
-          <CatchIndexRow
-            badge={review.verified ? {label: copy.reviews.verified, tone: "success"} : {label: copy.reviews.unverified, tone: "neutral"}}
-            body={review.body}
-            density="roomy"
-            key={review.id}
-            meta={review.reply}
-            subtitle={review.meta}
-            title={review.name}
-            trailing={(
-              <>
-                <CatchIcon label={copy.reviews.rated} name="rating" size={16} />
-                <CatchText numeric variant="label-action">{review.rating}</CatchText>
-              </>
-            )}
-            wrap
-          />
-        ))}
+        {reviews.map((review) => <PublicPageReviewRow key={review.id} review={review} />)}
       </CatchSection>
     </CatchStack>
   );

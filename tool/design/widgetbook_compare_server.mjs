@@ -1792,7 +1792,6 @@ function buildCandidates() {
         "EventDetailOverviewSection",
         "EventDetailSocialSection",
         "OrganizerReviewsSection",
-        "ReviewsPreviewSection",
         "HostEventsOrganizerSection",
         "DashboardStrideSection",
       ],
@@ -2201,18 +2200,15 @@ function buildCandidates() {
       id: "app-review-family",
       title: "Review family",
       reason:
-        "Review cards, history items, preview sections, owner responses, review sheets, and club/event review sections need one reviews primitive family.",
+        "History items, review sheets, and organizer and event review sections need one reviews primitive family.",
       recommended: "catch.review",
       tags: ["reviews", "social-proof"],
       names: [
-        "ReviewCard",
-        "ReviewsPreviewSection",
         "ReviewHistoryRow",
-        "ReviewOwnerResponseCard",
         "ReviewResponseSheet",
         "WriteReviewSheet",
         "OrganizerReviewsSection",
-        "EventReviewsSection",
+        "EventPageReviewsSection",
       ],
     },
   ];

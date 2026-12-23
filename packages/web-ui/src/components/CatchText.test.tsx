@@ -95,4 +95,14 @@ describe("CatchText", () => {
       expect(screen.getByText(tone).dataset.tone).toBe(tone);
     }
   });
+
+  it("keeps a trailing icon on the line of the last word", () => {
+    render(<CatchText as="h2" trailing={<i role="img" aria-label="Verified" />}>Lantern Lane Supper Society</CatchText>);
+    const heading = screen.getByRole("heading", {level: 2, name: "Lantern Lane Supper Society\u00a0Verified"});
+    const seal = screen.getByRole("img", {name: "Verified"});
+    const kept = [...heading.children].find((child) => child.contains(seal));
+    expect(kept?.textContent).toBe("Society\u00a0");
+    render(<CatchText as="h3" trailing={<i role="img" aria-label="Open" />}>Quizzers</CatchText>);
+    expect(screen.getByRole("heading", {level: 3}).textContent).toBe("Quizzers\u00a0");
+  });
 });

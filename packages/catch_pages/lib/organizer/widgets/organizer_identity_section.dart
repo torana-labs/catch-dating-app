@@ -1,4 +1,4 @@
-import 'package:catch_events/parts/event_catch_format.dart';
+import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_page.dart';
@@ -6,7 +6,6 @@ import 'package:catch_pages/organizer/organizer_action_keys.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/organizer_transition_tags.dart';
 import 'package:catch_pages/organizer/widgets/organizer_page_copy.dart';
-import 'package:catch_pages/organizer/widgets/organizer_page_draft.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -20,17 +19,15 @@ class OrganizerFollowHandlers {
     this.onUnfollow,
     this.onSignIn,
     this.onToggleNotifications,
-    this.onShare,
   });
 
   final VoidCallback? onFollow;
   final VoidCallback? onUnfollow;
   final VoidCallback? onSignIn;
   final VoidCallback? onToggleNotifications;
-  final VoidCallback? onShare;
 }
 
-/// The page's cover: a past night's photo, or the organiser's format colour
+/// The page's cover: a past night's photo, or the organizer's format color
 /// until there is one. It bleeds to the edges on a phone in the board's
 /// shape. On wider screens it runs rounded across the page at the website's
 /// cover height, lower below the expanded size class. It keeps the explore
@@ -99,7 +96,8 @@ class OrganizerPageCover extends StatelessWidget {
   }
 }
 
-/// What they run and where, then their name: the page's one heading.
+/// Their logo, what they are and where, then their name with its verified
+/// seal: the page's one heading.
 class OrganizerHeading extends StatelessWidget {
   const OrganizerHeading({super.key, required this.page});
 
@@ -107,25 +105,35 @@ class OrganizerHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final kicker = [
-      ?OrganizerPageDraft.of(context)?.category,
-      organizerPageCityLine(page),
-    ].join(' · ');
+    final logo = page.logoUrl;
     return CatchStack(
-      gap: CatchStackGap.g8,
+      align: CatchStackAlign.start,
       children: [
-        CatchText(kicker, variant: CatchTextVariant.labelKicker),
+        if (logo != null)
+          CatchAvatar.system(
+            size: CatchAvatarSize.xl,
+            name: page.name,
+            imageUrl: logo,
+            variant: CatchAvatarVariant.square,
+          ),
         CatchStack(
-          direction: CatchStackDirection.row,
           gap: CatchStackGap.g8,
-          align: CatchStackAlign.center,
           children: [
-            Flexible(
-              child: CatchText(page.name, variant: CatchTextVariant.pageTitle),
+            CatchText(
+              organizerPageKicker(page),
+              variant: CatchTextVariant.labelKicker,
             ),
-            if (page.verified)
-              CatchIcon(CatchIcons.verified, label: l10n.organizerPageVerified),
+            CatchText(
+              page.name,
+              variant: CatchTextVariant.pageTitle,
+              trailing: page.verified
+                  ? CatchIcon(
+                      CatchIcons.verified,
+                      size: CatchIconSize.lg,
+                      label: context.l10n.organizerPageVerified,
+                    )
+                  : null,
+            ),
           ],
         ),
       ],
@@ -133,121 +141,111 @@ class OrganizerHeading extends StatelessWidget {
   }
 }
 
-/// The top of the page. With a photo, the photo, with their logo over its
-/// foot, and the heading follows it. Without one, their format's color, and
-/// the heading sits in it.
+/// The top of the page. With a photo, the photo, and the heading follows it.
+/// Without one, their format's color, and the heading sits in it.
 class OrganizerPageHero extends StatelessWidget {
   const OrganizerPageHero({super.key, required this.page, required this.bleed});
 
   final OrganizerPage page;
+
+  /// Runs to the edges and up under the bar, as on a phone.
   final bool bleed;
 
   @override
   Widget build(BuildContext context) {
-    final logo = page.logoUrl;
-    if (page.coverUrl == null) {
-      final color = CatchSurfaceColor.values.firstWhere(
-        (color) =>
-            color.format ==
-            switch (page.mainActivity) {
-              final activity? => catchFormatForActivity(activity),
-              null => CatchFormat.games,
-            },
-      );
-      final heading = CatchStack(
-        gap: CatchStackGap.g12,
-        align: CatchStackAlign.start,
-        children: [
-          if (logo != null)
-            CatchAvatar.system(
-              size: CatchAvatarSize.xl,
-              name: page.name,
-              imageUrl: logo,
-              variant: CatchAvatarVariant.square,
-            ),
-          OrganizerHeading(page: page),
-        ],
-      );
-      if (!bleed) {
-        return CatchSurface(
-          block: CatchSurfaceBlock.spotlight,
-          color: color,
-          child: heading,
-        );
-      }
+    if (page.coverUrl != null) return OrganizerPageCover.of(page, bleed: bleed);
+    final format = organizerPageFormat(page);
+    final color = CatchSurfaceColor.values.firstWhere(
+      (color) => color.format == format,
+    );
+    final heading = OrganizerHeading(page: page);
+    if (!bleed) {
       return CatchSurface(
-        block: CatchSurfaceBlock.band,
+        block: CatchSurfaceBlock.spotlight,
         color: color,
-        padding: CatchSurfacePadding.lg,
-        child: Padding(
-          padding: EdgeInsets.only(
-            top:
-                MediaQuery.paddingOf(context).top +
-                CatchTopBarTokens.compactRowMinHeight +
-                CatchSpacing.s4,
-          ),
-          child: heading,
-        ),
+        child: heading,
       );
     }
-    return OrganizerPageCover.of(page, bleed: bleed);
+    return CatchSurface(
+      block: CatchSurfaceBlock.band,
+      color: color,
+      padding: CatchSurfacePadding.lg,
+      // The color runs up under the status bar and the floating top bar.
+      child: CatchStack(
+        gap: CatchStackGap.g16,
+        children: [
+          SizedBox(
+            height:
+                MediaQuery.paddingOf(context).top +
+                CatchTopBarTokens.compactRowMinHeight,
+          ),
+          heading,
+        ],
+      ),
+    );
   }
 }
 
-/// The heading under a photo, what they say about themselves in a line, and
-/// one line of numbers that each have data behind them.
+/// The heading under a photo, what an unclaimed page is and the ways out of
+/// it, the women-led label, their line about themselves, and one line of numbers that each have
+/// data behind them.
 class OrganizerIdentitySection extends StatelessWidget {
-  const OrganizerIdentitySection({super.key, required this.page});
+  const OrganizerIdentitySection({
+    super.key,
+    required this.page,
+    this.onClaim,
+    this.onReport,
+  });
 
   final OrganizerPage page;
 
+  /// Starts the claim on the website; only an unclaimed page offers it.
+  final VoidCallback? onClaim;
+
+  /// Opens the form to correct or take down an unclaimed page.
+  final VoidCallback? onReport;
+
   @override
   Widget build(BuildContext context) {
-    final draft = OrganizerPageDraft.of(context);
-    final headline = draft?.headline;
-    final nights = draft?.nightsHosted ?? 0;
-    final rating = page.reviewSummary.rating;
-    final claimed =
-        page.claim == OrganizerPageClaim.claimed ||
-        page.claim == OrganizerPageClaim.verified;
-    final stats = [
-      if (rating != null)
-        '${rating.toStringAsFixed(1)} from ${page.reviewSummary.verifiedCount} reviews',
-      if (page.followerCount > 0 && claimed) '${page.followerCount} followers',
-      if (page.followerCount > 0 && !claimed)
-        '${page.followerCount} waiting for the next event',
-      if (nights > 0 && claimed) '$nights events hosted',
-    ].map((stat) => stat.replaceAll(' ', '\u00A0')).join(' · ');
+    final l10n = context.l10n;
+    final stats = organizerPageStatsLine(page, l10n);
     return CatchStack(
-      gap: CatchStackGap.g12,
       children: [
         if (page.coverUrl != null) OrganizerHeading(page: page),
-        if (!claimed)
-          const CatchText(
-            'Unclaimed · Not affiliated with Outmore. Built from public pages.',
+        if (!page.isClaimed) ...[
+          CatchText(
+            l10n.organizerPageUnclaimed(brand: Brand.name),
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           ),
-        if (!claimed)
           CatchStack(
             direction: CatchStackDirection.row,
             gap: CatchStackGap.g8,
+            wrap: true,
             children: [
+              if (page.claimPath != null)
+                CatchButton(
+                  label: l10n.organizerPageClaim,
+                  variant: CatchButtonVariant.secondary,
+                  size: CatchButtonSize.sm,
+                  onPressed: onClaim,
+                ),
               CatchButton(
-                label: 'Claim this page',
-                variant: CatchButtonVariant.secondary,
-                size: CatchButtonSize.sm,
-                onPressed: () {},
-              ),
-              CatchButton(
-                label: 'Report or remove',
+                label: l10n.organizerPageReport,
                 variant: CatchButtonVariant.quiet,
                 size: CatchButtonSize.sm,
-                onPressed: () {},
+                onPressed: onReport,
               ),
             ],
           ),
-        if (headline != null) CatchText(headline),
+        ],
+        if (page.womenLed)
+          CatchBadge(
+            label: l10n.organizerPageWomenLed,
+            tone: CatchBadgeTone.brand,
+          ),
+        if (page.headline case final headline? when headline.isNotEmpty)
+          CatchText(headline),
         if (stats.isNotEmpty)
           CatchText(stats, variant: CatchTextVariant.labelAction),
       ],
@@ -342,11 +340,13 @@ class OrganizerNotificationsRow extends StatelessWidget {
     return CatchIndexRow(
       title: title,
       density: CatchIndexRowSize.compact,
-      trailing: CatchToggleInput(
-        value: enabled,
-        onChanged: toggle == null ? null : (_) => toggle(),
-        semanticLabel: title,
-        contractExemption: 'Organiser notifications on or off.',
+      end: CatchRowEnd.control(
+        CatchToggleInput(
+          value: enabled,
+          onChanged: toggle == null ? null : (_) => toggle(),
+          semanticLabel: title,
+          contractExemption: 'Organizer notifications on or off.',
+        ),
       ),
       onTap: toggle,
     );

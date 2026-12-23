@@ -166,6 +166,14 @@
         "required": false,
         "dartType": "String?",
         "tsType": "string"
+      },
+      {
+        "name": "trailing",
+        "type": "widget",
+        "required": false,
+        "dartType": "CatchIcon?",
+        "tsType": "ReactNode",
+        "notes": "An icon that says something about the text, such as a verified seal. It stays on the line of the last word however the text wraps."
       }
     ],
     "states": [
@@ -173,7 +181,8 @@
       "recolored",
       "aligned",
       "clamped",
-      "numeric"
+      "numeric",
+      "trailing-icon"
     ],
     "slots": [],
     "tokens": [

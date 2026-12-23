@@ -1,18 +1,19 @@
+import {organizerPageHeadings as headings} from "../shared/pages/generated/publicPageLayout.ts";
 import {brand} from "./brand.ts";
 
 /**
  * The words every unclaimed listing carries, wherever it shows: the
- * organiser page's hero tag and the two actions beside it, the short label
- * and report link on organiser cards, and the claim block. Counsel reviews
+ * organizer page's hero tag and the two actions beside it, the short label
+ * and report link on organizer cards, and the claim block. Counsel reviews
  * this wording (owner decision 3, 19 Nov 2026), so it lives only here: a
- * change is a one-line edit. An organiser who has claimed their page shows
- * none of it. No dating wording, and no claim about the organiser beyond
+ * change is a one-line edit. An organizer who has claimed their page shows
+ * none of it. No dating wording, and no claim about the organizer beyond
  * where the page came from.
  */
 export const unclaimedListingCopy = {
-  /** The organiser page's hero tag. */
+  /** The organizer page's hero tag. */
   tag: `Unclaimed · Not affiliated with ${brand.name}. Built from public pages.`,
-  /** The same label, short enough for an organiser card. */
+  /** The same label, short enough for an organizer card. */
   cardLabel: "Unclaimed · Not affiliated",
   claimAction: "Claim this page",
   /** The hero's report action, and its accessible name. */
@@ -21,41 +22,28 @@ export const unclaimedListingCopy = {
   /** A card's report link, and its accessible name, which says whose listing. */
   cardReport: "Report",
   cardReportLabel: (name: string) => `Report or remove the listing for ${name}`,
+  /** The claim block at the foot; the page offers removal once, beside its tag. */
   claim: {
-    title: "Run this club?",
-    body: "Claim this page to edit it, add events and take bookings, or ask us to remove it.",
-    action: "Claim this page",
-    remove: "Ask us to remove it",
+    body: "Claim this page to edit it, add events and take bookings.",
     pending: "A claim for this page is being reviewed.",
-  },
-  /** The line at the foot of an unclaimed page; it opens the listing request form. */
-  footerLink: "Something wrong? Tell us",
-  /**
-   * Anyone can review an unclaimed page once one of its events has passed
-   * (reviewPolicy after_event_end); those reviews are marked Unverified.
-   */
-  reviewPolicy: {
-    open: `Anyone who went can review this page. Reviews marked Unverified weren’t booked on ${brand.name}.`,
-    beforeEvent: `Reviews open once one of these events has passed. Reviews marked Unverified weren’t booked on ${brand.name}.`,
   },
 } as const;
 
 /**
- * Copy for the organiser page (/organizers/<slug>/), a link-in-bio page. It
- * follows the owner-approved WebOrgV2 board and the playbook's event page;
- * where they speak about one sample club (its runs), the copy stays general.
+ * Copy for the organizer page (/organizers/<slug>/), a link-in-bio page. The
+ * section headings are the ones the app shares
+ * (contracts/catalogs/public_page_layout.json).
  */
 export const organizerPageCopy = {
-  generatedTag: unclaimedListingCopy.tag,
-  verifiedLabel: "Verified organiser",
+  verifiedLabel: "Verified organizer",
+  /** What follows each number under the name. */
   stats: {
     followers: (count: number) => (count === 1 ? "follower" : "followers"),
     waiting: "waiting for the next event",
-    /** Beside the average, which counts verified reviews only. */
-    reviews: (verified: number) => `★ · ${verified} verified ${verified === 1 ? "review" : "reviews"}`,
-    hosted: (count: number) => (count === 1 ? "night hosted" : "nights hosted"),
+    /** The average counts reviews from people who booked here. */
+    reviews: (count: number) => `from ${count} ${count === 1 ? "review" : "reviews"}`,
+    hosted: (count: number) => (count === 1 ? "event hosted" : "events hosted"),
   },
-  summarisedFrom: (names: readonly string[]) => `summarised from ${names.length ? names.join(" and ") : "public pages"}`,
   /** Owner-set labels under the name. */
   labels: {womenLed: "Women-led"},
   follow: "Follow",
@@ -87,72 +75,29 @@ export const organizerPageCopy = {
     invalidCode: "Enter the 6-digit code",
     failed: "That didn’t work. Try again in a moment.",
   },
-  nextUp: (countdown: string) => `Next up · ${countdown}`,
+  nextUp: (countdown: string) => `${headings.nextUp.next} · ${countdown}`,
   countdown: (days: number) =>
     days <= 0 ? "today" : days === 1 ? "tomorrow" : days < 14 ? `in ${days} days` : `in ${Math.round(days / 7)} weeks`,
   linksLabel: "Links",
-  socialsLabel: "Social profiles",
-  pinnedUntil: (date: string) => `Pinned until ${date}`,
-  eventsTitle: "Coming up",
-  eventsNote: {
-    /** Where a claimed page's events are sold: on the brand, on other sites, or both in one list. */
-    claimed: (names: readonly string[], onCatch: boolean) => (!names.length ? `On ${brand.name}` :
-      onCatch ? `From ${brand.name} and ${names.join(" and ")}, in one list` : `From ${names.join(" and ")}`),
-    generated: (names: readonly string[]) => `Found on their public ${names.length ? `${names.join(" and ")} pages` : "pages"}`,
-  },
-  eventsEmptyTitle: "Nothing on the calendar yet",
-  eventsEmptyBody: (name: string) => `${name} hasn’t published the next plan. Follow to hear when they do.`,
-  onCatch: `On ${brand.name}`,
+  /** Ends a row's line when another site sells the event. */
+  soldOn: (source: string) => `on ${source}`,
   book: "Book",
   details: "Details",
-  tickets: "Tickets",
   getTickets: "Get tickets",
   spotsLeft: (count: number) => `${count} ${count === 1 ? "place" : "places"} left`,
-  placesLeftShort: (count: number) => `${count} left`,
   full: "Full",
   waitlist: "Waitlist open",
   registerOn: (source: string) => `Register on ${source}`,
   ticketsOn: (source: string) => `Tickets on ${source}`,
-  momentsTitle: {claimed: "What it’s like", generated: "What we found"},
-  moments: {
-    photoTitle: (title: string, month: string) => `${title}, ${month}`,
-    hostPhotoAlt: (name: string, index: number) => `Photo ${index} from ${name}`,
+  photos: {
+    alt: (name: string, index: number) => `Photo ${index} from ${name}`,
+    title: (title: string, month: string) => `${title}, ${month}`,
     went: (count: number) => `${count.toLocaleString("en-IN")} went`,
-    eventsOn: (source: string) => `events on ${source}`,
-    events: "events so far",
-    since: (when: string) => `since ${when}`,
-    usualDay: "their usual day",
-    starts: (time: string) => `${time} starts`,
-    usualPrice: "usual price",
-    mostlyFree: "most are free",
-    average: "people at an average event",
-    averageNote: "counted at the door",
-    photosTitle: "Photos go here",
-    photosCaption: "once the club claims the page",
   },
-  reviewsTitle: "Reviews",
   writeReview: "Write a review",
-  starsRow: (stars: number, count: number) => `${stars} ${stars === 1 ? "star" : "stars"}: ${count} ${count === 1 ? "review" : "reviews"}`,
   ratingLabel: (stars: number) => `${stars} out of 5`,
-  /** The rating's count: the average covers verified reviews only. */
-  verifiedCount: (count: number) => `from ${count} verified ${count === 1 ? "review" : "reviews"}`,
-  /** Reviews with none from a booking yet, so no rating. */
-  unrated: (count: number) => `${count} ${count === 1 ? "review" : "reviews"}, none from an ${brand.name} booking yet, so no rating.`,
-  /** No reviews at all: the rating averages verified reviews only, so there is none yet. */
-  noRating: `No rating yet. The rating counts only reviews from people who booked on ${brand.name}.`,
-  reviewPolicy: {
-    /** The explanation line under the verified and Unverified review labels (playbook event page). */
-    claimed: `Booked on ${brand.name} means the reviewer booked through ${brand.name}. Unverified reviews are shown, and labelled.`,
-    generated: unclaimedListingCopy.reviewPolicy.open,
-    generatedBeforeEvent: unclaimedListingCopy.reviewPolicy.beforeEvent,
-  },
-  verifiedReview: `Booked on ${brand.name}`,
-  unverifiedReview: "Unverified",
-  replied: "replied:",
-  anonymous: "A guest",
-  cannotReply: (name: string) => `${name} hasn’t claimed this page, so they can’t reply yet.`,
-  reviewsEmptyTitle: "No reviews yet",
-  reviewsEmptyBody: "Reviews from people who went show up here.",
+  /** Under the reviews when one of them is marked Unverified. */
+  unverifiedNote: `Reviews marked Unverified weren’t booked on ${brand.name}.`,
   reviewForm: {
     starsLabel: "How was it?",
     textLabel: "What should people know?",
@@ -167,13 +112,25 @@ export const organizerPageCopy = {
     done: (name: string) => `Thanks, ${name}. Your review is up, marked unverified because you didn’t book this event on ${brand.name}.`,
     pending: (name: string) => `Thanks, ${name}. Your review will show here, marked unverified, once it passes a quick check.`,
   },
-  aboutTitle: "About",
-  hostTitle: "Who runs it",
-  claim: unclaimedListingCopy.claim,
-  footer: {
+  /** The rows of About. */
+  facts: {
+    formats: "What they do",
+    when: "When",
+    mostly: (day: string, time: string) => `Mostly ${day}s, ${time}`,
+    turnout: "How many come",
+    about: (count: number) => `About ${count}`,
+    price: "Usual price",
+    /** In rupees: "₹499", or "Free to ₹799, most are free". */
+    priceRange: (low: number, high: number, mostlyFree: boolean) => {
+      const label = (amount: number) => (amount === 0 ? "Free" : `₹${amount.toLocaleString("en-IN")}`);
+      if (low === high) return label(low);
+      return `${label(low)} to ${label(high)}${mostlyFree ? ", most are free" : ""}`;
+    },
+  },
+  /** Who made the page. */
+  credits: {
     claimed: `Made with ${brand.name}`,
-    claimedLink: "Make a page like this",
+    makeOne: "Make a page like this",
     generated: (names: readonly string[]) => `Built by ${brand.name} from public ${names.length ? `${names.join(" and ")} pages` : "pages"}.`,
-    generatedLink: unclaimedListingCopy.footerLink,
   },
 } as const;

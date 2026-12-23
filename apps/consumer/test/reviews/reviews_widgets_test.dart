@@ -6,8 +6,9 @@ import 'package:catch_bookings/bookings.dart'
 import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_pages/reviews/review_keys.dart';
-import 'package:catch_pages/reviews/reviews_section.dart';
+import 'package:catch_pages/reviews/review_response_sheet.dart';
 import 'package:catch_pages/reviews/write_review_controller.dart';
+import 'package:catch_pages/reviews/write_review_sheet.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
@@ -21,27 +22,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('empty attended event section can submit a review', (
-    tester,
-  ) async {
+  testWidgets('the sheet submits a review of the event', (tester) async {
     final repository = _FakeReviewsRepository();
     final user = buildUser(name: 'Asha');
     final container = _reviewsContainer(repository);
     addTearDown(container.dispose);
 
-    await _pumpReviewsSection(
-      tester,
-      container: container,
-      user: user,
-      reviews: const [],
-    );
-
-    expect(find.text('No reviews yet'), findsNothing);
-    expect(find.text('Be the first to review this event.'), findsOneWidget);
-    expect(find.byKey(ReviewKeys.writeReviewButton), findsOneWidget);
-
-    await tester.tap(find.byKey(ReviewKeys.writeReviewButton));
-    await pumpFeatureUi(tester);
+    await _openWriteReviewSheet(tester, container: container, user: user);
 
     await tester.tap(find.byKey(ReviewKeys.ratingStar(4)));
     await tester.tap(find.byKey(ReviewKeys.commentField));
@@ -64,103 +51,6 @@ void main() {
     expect(repository.addedReview?.comment, 'Friendly crew.');
   });
 
-  testWidgets(
-    'empty event reviews keep copy full-width without an icon gutter',
-    (tester) async {
-      final repository = _FakeReviewsRepository();
-      final user = buildUser(name: 'Asha');
-      final container = _reviewsContainer(repository);
-      addTearDown(container.dispose);
-
-      await _pumpReviewsSection(
-        tester,
-        container: container,
-        user: user,
-        reviews: const [],
-      );
-
-      final emptyFinder = find.byType(CatchEmptyState);
-      final emptyState = tester.widget<CatchEmptyState>(emptyFinder);
-      final bounds = tester.getRect(emptyFinder);
-      final message = tester.getRect(
-        find.text('Be the first to review this event.'),
-      );
-
-      expect(
-        find.descendant(
-          of: emptyFinder,
-          matching: find.byIcon(CatchIcons.feedback),
-        ),
-        findsNothing,
-      );
-      expect(message.left, bounds.left);
-      expect(message.width, bounds.width);
-      expect(
-        tester.getRect(find.byKey(ReviewKeys.writeReviewButton)).top,
-        greaterThan(message.bottom),
-      );
-      expect(emptyState.surface, false);
-      expect(emptyState.variant, CatchEmptyStateVariant.inline);
-      expect(emptyState.padding, EdgeInsets.zero);
-      expect(find.text('No reviews yet'), findsNothing);
-      expect(find.byKey(ReviewKeys.writeReviewButton), findsOneWidget);
-    },
-  );
-
-  testWidgets('empty event reviews stay hidden without write access', (
-    tester,
-  ) async {
-    final repository = _FakeReviewsRepository();
-    final user = buildUser(name: 'Asha');
-    final container = _reviewsContainer(repository);
-    addTearDown(container.dispose);
-
-    await _pumpReviewsSection(
-      tester,
-      container: container,
-      user: user,
-      reviews: const [],
-      canWrite: false,
-    );
-
-    expect(find.byType(CatchEmptyState), findsNothing);
-    expect(find.text('No reviews yet'), findsNothing);
-    expect(find.byKey(ReviewKeys.writeReviewButton), findsNothing);
-  });
-
-  testWidgets('club and standalone empty presentations remain explicit', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: const Scaffold(
-          body: Column(
-            children: [
-              OrganizerReviewsSection(reviews: [], currentUid: 'runner-1'),
-              ReviewsPreviewSection(reviews: [], currentUid: 'runner-1'),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    final emptyStates = tester
-        .widgetList<CatchEmptyState>(find.byType(CatchEmptyState))
-        .toList(growable: false);
-
-    expect(emptyStates, hasLength(2));
-    expect(emptyStates.first.surface, true);
-    expect(emptyStates.first.variant, CatchEmptyStateVariant.inline);
-    expect(emptyStates.last.surface, false);
-    expect(emptyStates.last.variant, CatchEmptyStateVariant.stacked);
-    expect(
-      find.text('Reviews appear after members attend an event.'),
-      findsOneWidget,
-    );
-    expect(find.text('No reviews yet'), findsNWidgets(2));
-  });
-
   testWidgets('own review can be edited and deleted from the sheet', (
     tester,
   ) async {
@@ -174,15 +64,12 @@ void main() {
     final container = _reviewsContainer(repository);
     addTearDown(container.dispose);
 
-    await _pumpReviewsSection(
+    await _openWriteReviewSheet(
       tester,
       container: container,
       user: user,
-      reviews: [review],
+      existingReview: review,
     );
-
-    await tester.tap(find.byKey(ReviewKeys.editReviewButton('review-1')));
-    await pumpFeatureUi(tester);
 
     expect(find.text('Edit review'), findsOneWidget);
     expect(find.byKey(ReviewKeys.deleteReviewButton), findsOneWidget);
@@ -206,14 +93,7 @@ void main() {
     final container = _reviewsContainer(repository);
     addTearDown(container.dispose);
 
-    await _pumpReviewsSection(
-      tester,
-      container: container,
-      user: user,
-      reviews: const [],
-    );
-    await tester.tap(find.byKey(ReviewKeys.writeReviewButton));
-    await pumpFeatureUi(tester);
+    await _openWriteReviewSheet(tester, container: container, user: user);
     await tester.tap(find.byKey(ReviewKeys.ratingStar(4)));
 
     final pendingWrite = Completer<void>();
@@ -248,36 +128,8 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('review cards display host responses', (tester) async {
-    final repository = _FakeReviewsRepository();
-    final user = buildUser(name: 'Asha');
-    final review = buildReview(
-      comment: 'Loved the pacing.',
-      ownerResponse: ReviewOwnerResponse(
-        hostUserId: 'host-1',
-        hostName: 'Moonmoth',
-        message: 'Thanks for joining us.',
-        createdAt: DateTime(2026, 6),
-        updatedAt: DateTime(2026, 6),
-      ),
-    );
-    final container = _reviewsContainer(repository);
-    addTearDown(container.dispose);
-
-    await _pumpReviewsSection(
-      tester,
-      container: container,
-      user: user,
-      reviews: [review],
-    );
-
-    expect(find.text('Host response · Moonmoth'), findsOneWidget);
-    expect(find.text('Thanks for joining us.'), findsOneWidget);
-  });
-
   testWidgets('hosts can respond to event reviews', (tester) async {
     final repository = _FakeReviewsRepository();
-    final user = buildUser(uid: 'host-1', name: 'Host');
     final review = buildReview(
       id: 'event-1~runner-1',
       reviewerName: 'Runner',
@@ -286,19 +138,12 @@ void main() {
     final container = _reviewsContainer(repository);
     addTearDown(container.dispose);
 
-    await _pumpReviewsSection(
+    await _openSheet(
       tester,
       container: container,
-      user: user,
-      reviews: [review],
-      canWrite: false,
-      canRespond: true,
+      open: (context) =>
+          showReviewResponseSheet(context: context, review: review),
     );
-
-    expect(find.byKey(ReviewKeys.writeReviewButton), findsNothing);
-
-    await tester.tap(find.byKey(ReviewKeys.respondToReviewButton(review.id)));
-    await pumpFeatureUi(tester);
 
     await tester.tap(find.byKey(ReviewKeys.ownerResponseField));
     await pumpFeatureUi(tester);
@@ -462,37 +307,39 @@ ProviderContainer _reviewsContainer(_FakeReviewsRepository repository) {
   );
 }
 
-Future<void> _pumpReviewsSection(
+Future<void> _openWriteReviewSheet(
   WidgetTester tester, {
   required ProviderContainer container,
   required UserProfile user,
-  required List<Review> reviews,
-  bool canWrite = true,
-  bool canRespond = false,
+  Review? existingReview,
+}) => _openSheet(
+  tester,
+  container: container,
+  open: (context) => showWriteReviewSheet(
+    context: context,
+    organizerId: 'club-1',
+    eventId: 'event-1',
+    reviewer: user,
+    existingReview: existingReview,
+  ),
+);
+
+Future<void> _openSheet(
+  WidgetTester tester, {
+  required ProviderContainer container,
+  required Future<void> Function(BuildContext context) open,
 }) async {
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
         theme: AppTheme.light,
-        home: Scaffold(
-          body: Padding(
-            padding: const EdgeInsets.all(16),
-            child: EventReviewsSection(
-              organizerId: 'club-1',
-              eventId: 'event-1',
-              reviews: reviews,
-              currentUid: user.uid,
-              userProfile: user,
-              canWrite: canWrite,
-              canRespond: canRespond,
-            ),
-          ),
-        ),
+        home: const Scaffold(body: SizedBox.expand()),
       ),
     ),
   );
-  await tester.pump();
+  unawaited(open(tester.element(find.byType(SizedBox))));
+  await pumpFeatureUi(tester);
 }
 
 Future<void> _pumpReviewsHistory(

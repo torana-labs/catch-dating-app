@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
+import 'package:catch_ui/src/primitives/catch_icon.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:flutter/widgets.dart';
 
@@ -21,7 +22,12 @@ class CatchText extends StatelessWidget {
     this.maxLines,
     this.numeric = false,
     this.semanticsLabel,
-  }) : assert(maxLines == null || maxLines > 0);
+    this.trailing,
+  }) : assert(maxLines == null || maxLines > 0),
+       assert(
+         trailing == null || semanticsLabel == null,
+         'The trailing icon is read with the text; label the icon instead.',
+       );
 
   final String data;
   final CatchTextVariant variant;
@@ -35,6 +41,11 @@ class CatchText extends StatelessWidget {
   final bool numeric;
   final String? semanticsLabel;
 
+  /// An icon that says something about the text, such as a verified seal. It
+  /// stays on the line of the last word however the text wraps, and is read
+  /// aloud after it.
+  final CatchIcon? trailing;
+
   @override
   Widget build(BuildContext context) {
     var style = variant
@@ -46,6 +57,34 @@ class CatchText extends StatelessWidget {
     if (numeric) {
       style = style.copyWith(
         fontFeatures: const [FontFeature.tabularFigures()],
+      );
+    }
+    final icon = trailing;
+    if (icon != null) {
+      return Text.rich(
+        TextSpan(
+          // A no-break space holds the icon to the last word. The icon is a
+          // character of its font: a line may always break before a widget.
+          text: '$data\u00A0',
+          children: [
+            TextSpan(
+              text: String.fromCharCode(icon.icon.codePoint),
+              semanticsLabel: icon.label ?? '',
+              style: TextStyle(
+                fontFamily: icon.icon.fontFamily,
+                package: icon.icon.fontPackage,
+                fontSize: icon.size,
+                fontWeight: FontWeight.normal,
+                fontVariations: const [],
+                letterSpacing: 0,
+              ),
+            ),
+          ],
+        ),
+        style: style,
+        textAlign: align,
+        maxLines: maxLines,
+        overflow: maxLines == null ? null : TextOverflow.ellipsis,
       );
     }
     return Text(

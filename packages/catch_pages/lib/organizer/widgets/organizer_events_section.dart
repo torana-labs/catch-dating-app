@@ -8,24 +8,23 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// Opens an event from the organiser page.
+/// Opens an event from the organizer page.
 typedef OrganizerEventSelectionHandler = void Function(PageEvent event);
 
-/// Coming up: the organiser's events, soonest first, as the board's event
-/// rows: the date tile in the format's tint, the time and place, the price
-/// with the places left, and Book. With nothing on the calendar it still
-/// shows, as the website's does, and says that following is how to hear of
-/// the next one.
+/// The dates after the next one, a row each: the date tile in the format's
+/// color, the day, time and place, and the price or that it is full.
 class OrganizerEventsSection extends StatelessWidget {
   const OrganizerEventsSection({
     super.key,
-    required this.organizerName,
     required this.events,
+    this.organizerWomenLed = false,
     this.onEventSelected,
   });
 
-  final String organizerName;
   final List<PageEvent> events;
+
+  /// The page already carries the label, so its rows leave it out.
+  final bool organizerWomenLed;
   final OrganizerEventSelectionHandler? onEventSelected;
 
   @override
@@ -33,7 +32,7 @@ class OrganizerEventsSection extends StatelessWidget {
     final l10n = context.l10n;
     final select = onEventSelected;
     return CatchSection(
-      title: 'More dates',
+      title: l10n.organizerPageMoreDates,
       children: [
         for (final event in events)
           CatchIndexRow(
@@ -46,25 +45,27 @@ class OrganizerEventsSection extends StatelessWidget {
               date: '${event.localStartTime.day}',
               format: catchFormatForActivity(event.activityKind),
             ),
-            subtitle: [
-              '${EventFormatters.shortWeekday(event.localStartTime)}, '
-                  '${organizerPageEventDetail(event)}',
-              if (event.soldBy case final seller?) 'on ${seller.label}',
-            ].join(' · '),
+            badge: event.womenLed && !organizerWomenLed
+                ? CatchIndexRowBadge(
+                    label: l10n.organizerPageWomenLed,
+                    tone: CatchBadgeTone.brand,
+                  )
+                : null,
+            subtitle: organizerPageEventDetail(event, l10n),
             end: CatchRowEnd.value(
               event.isFull ? l10n.organizerPageFull : event.priceLabel,
             ),
-            onTap: select == null ? () {} : () => select(event),
+            onTap: select == null ? null : () => select(event),
           ),
       ],
     );
   }
 }
 
-/// What it's like: the organiser's photos, two across on a phone and four
-/// on a wide page. Nothing when there are none.
-class OrganizerMomentsSection extends StatelessWidget {
-  const OrganizerMomentsSection({super.key, required this.page});
+/// What it's like: their photos after the cover, two across on a phone and
+/// four on a wide page.
+class OrganizerPhotosSection extends StatelessWidget {
+  const OrganizerPhotosSection({super.key, required this.page});
 
   final OrganizerPage page;
 
@@ -99,7 +100,8 @@ class OrganizerMomentsSection extends StatelessWidget {
                             placeholder: organizerPageCoverColor(page),
                             semanticLabel: l10n.organizerPageMomentAlt(
                               name: page.name,
-                              index: index + 1,
+                              // The cover is photo one.
+                              index: index + 2,
                             ),
                           )
                         : const SizedBox.shrink(),

@@ -4866,30 +4866,10 @@ Feature widgets provide typed display copy, media, overlays, and callbacks;
 the canonical material owns shape, layout variants, treatment, and spacing.
 Do not duplicate a poster or polaroid canvas inside a screen.
 
-The Explore organiser card reference composition is:
-
-```dart
-final card = CatchPoster(
-  onTap: onTap,
-  media: OrganizerCover(organizer: organizer),
-  mediaOverlay: Stack(
-    children: [
-      Positioned(
-        top: CatchSpacing.s3,
-        left: CatchSpacing.s3,
-        child: OrganizerAuthorityBadge(
-          state: organizer.organizerAuthority.trustState,
-        ),
-      ),
-      // the follower count badge sits top right
-    ],
-  ),
-  // ...
-);
-```
-
-The organiser page itself follows the website's page model instead of a
-poster: see `packages/catch_pages/lib/organizer/widgets/organizer_detail_body.dart`.
+The organizer page follows the page the website shares instead of a poster.
+`contracts/catalogs/public_page_layout.json` sets its sections and their order;
+`packages/catch_pages/lib/organizer/widgets/organizer_detail_body.dart` draws
+them.
 
 The shared Profile reference composition is:
 

@@ -4,7 +4,6 @@ import 'package:catch_bookings/domain/event_viewer_state.dart';
 import 'package:catch_connections/data/cross_paths_repository.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_events/domain/event_extensions.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_pages/event/event_detail_dock.dart';
 import 'package:catch_pages/event/event_manage_booking_sheet.dart';

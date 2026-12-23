@@ -516,8 +516,8 @@
     }
   ],
   "composition": {
-    "currentLayout": "EventDetailScreen reads eventDetailViewModelProvider, owns the loaded Scaffold, mutation listeners, route callbacks, host/companion display-state derivation, and bottom navigation CTA; EventDetailBody owns the CustomScrollView, hero app bar, ticket band, local sections, host/companion/invite cards, and social section.",
-    "targetLayout": "EventDetailScreen maps provider state into EventDetailScreenState-style adapters and composes registered sections: hero, ticket facts, plan, click hints, itinerary, photo proof, host card, who-is-going, reviews, map, mechanics, good-to-know, companion/invite prompts, and booking dock.",
+    "currentLayout": "EventDetailScreen reads eventDetailViewModelProvider, owns the loaded frame, mutation listeners, route callbacks, sheets and the booking dock. eventPageStateFrom turns the shared page record and the viewer's own booking into EventPageState, and EventDetailBody draws the sections of contracts/catalogs/public_page_layout.json in its order. Sections with nothing to show disappear, and each fact shows once.",
+    "targetLayout": "Same sections, order and headings as the website's event page, both generated from the shared layout catalog. Your status, your booking and the write-a-review action are the app's own.",
     "sections": [
       {
         "id": "section.event.hero",
@@ -532,7 +532,7 @@
           "symbol": "EventHeroImage"
         },
         "currentOwner": "EventDetailBody",
-        "targetOwner": "EventDetailBody",
+        "targetOwner": "screen-local section of the event page, in the order contracts/catalogs/public_page_layout.json shares with the website",
         "dependencies": [
           "catch.network_image"
         ],
@@ -547,60 +547,138 @@
         "migration": "The event photo, full bleed on compact and framed in the reading lane from medium up."
       },
       {
-        "id": "section.event.intro",
-        "name": "Title and facts",
-        "status": "implemented_local",
-        "layer": "section",
-        "claudeComponents": [
-          "TicketStub"
-        ],
-        "flutter": {
-          "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
-          "symbol": "EventIntroSection"
-        },
-        "currentOwner": "EventDetailBody",
-        "targetOwner": "EventDetailBody",
-        "dependencies": [
-          "catch.text",
-          "catch.surface",
-          "catch.stack"
-        ],
-        "states": [
-          "default",
-          "long_location",
-          "collapsed"
-        ],
-        "previewIds": [
-          "EventDetailBody/Full page"
-        ],
-        "migration": "Kicker, title and the website fact tiles: When, Where and Price, in a row from medium up and stacked below."
-      },
-      {
-        "id": "section.event.your_place",
-        "name": "Your place",
+        "id": "section.event.heading",
+        "name": "Heading",
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [],
         "flutter": {
           "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
-          "symbol": "EventYourPlaceSection"
+          "symbol": "EventHeading"
         },
         "currentOwner": "EventDetailBody",
-        "targetOwner": "EventDetailBody",
+        "targetOwner": "screen-local section of the event page, in the order contracts/catalogs/public_page_layout.json shares with the website",
         "dependencies": [
-          "catch.section",
-          "catch.field"
+          "catch.text"
         ],
         "states": [
-          "companion",
-          "invite",
-          "messages",
-          "empty"
+          "photo",
+          "format_color"
         ],
         "previewIds": [
           "EventDetailBody/Full page"
         ],
-        "migration": "Shown only when the viewer has something to do here: the companion, the invite and the event messages; empty disappears."
+        "migration": "What kind of event and its name, once. Who hosts it is in the facts."
+      },
+      {
+        "id": "section.event.status",
+        "name": "Your event status",
+        "status": "implemented_local",
+        "layer": "section",
+        "claudeComponents": [],
+        "flutter": {
+          "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
+          "symbol": "EventStatusSection"
+        },
+        "currentOwner": "EventDetailBody",
+        "targetOwner": "screen-local section of the event page, in the order contracts/catalogs/public_page_layout.json shares with the website",
+        "dependencies": [
+          "catch.surface",
+          "catch.button"
+        ],
+        "states": [
+          "booked",
+          "offer",
+          "approved",
+          "waitlisted",
+          "requested",
+          "started",
+          "attended",
+          "ended",
+          "cancelled"
+        ],
+        "previewIds": [
+          "EventDetailBody/Full page"
+        ],
+        "migration": "How the event stands for this guest, said once and before anything else; no section without a status."
+      },
+      {
+        "id": "section.event.facts",
+        "name": "Who, when and where",
+        "status": "implemented_local",
+        "layer": "section",
+        "claudeComponents": [],
+        "flutter": {
+          "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
+          "symbol": "EventFactsSection"
+        },
+        "currentOwner": "EventDetailBody",
+        "targetOwner": "screen-local section of the event page, in the order contracts/catalogs/public_page_layout.json shares with the website",
+        "dependencies": [
+          "catch.index_row"
+        ],
+        "states": [
+          "host",
+          "when",
+          "where",
+          "price_without_dock",
+          "message_host"
+        ],
+        "previewIds": [
+          "EventDetailBody/Full page"
+        ],
+        "migration": "Who hosts it, when and where, a row each. The price joins them only when no booking dock carries it."
+      },
+      {
+        "id": "section.event.your_booking",
+        "name": "Your booking",
+        "status": "implemented_local",
+        "layer": "section",
+        "claudeComponents": [],
+        "flutter": {
+          "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
+          "symbol": "EventYourBookingSection"
+        },
+        "currentOwner": "EventDetailBody",
+        "targetOwner": "screen-local section of the event page, in the order contracts/catalogs/public_page_layout.json shares with the website",
+        "dependencies": [
+          "catch.index_row"
+        ],
+        "states": [
+          "companion",
+          "messages",
+          "manage",
+          "empty_hidden"
+        ],
+        "previewIds": [
+          "EventDetailBody/Full page"
+        ],
+        "migration": "What a guest with a place can open or change."
+      },
+      {
+        "id": "section.event.welcome",
+        "name": "Coming on your own?",
+        "status": "implemented_local",
+        "layer": "section",
+        "claudeComponents": [],
+        "flutter": {
+          "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
+          "symbol": "EventWelcomeSection"
+        },
+        "currentOwner": "EventDetailBody",
+        "targetOwner": "screen-local section of the event page, in the order contracts/catalogs/public_page_layout.json shares with the website",
+        "dependencies": [
+          "catch.surface"
+        ],
+        "states": [
+          "spotlight",
+          "quiet",
+          "hidden"
+        ],
+        "previewIds": [
+          "EventDetailBody/Full page"
+        ],
+        "migration": "The page's spotlight until the guest books or waits, quiet after that, hidden once the event is over or cancelled."
       },
       {
         "id": "section.event.plan",
@@ -613,46 +691,45 @@
           "symbol": "EventPlanSection"
         },
         "currentOwner": "EventDetailBody",
-        "targetOwner": "EventDetailBody",
+        "targetOwner": "screen-local section of the event page, in the order contracts/catalogs/public_page_layout.json shares with the website",
         "dependencies": [
           "catch.section",
           "catch.text"
         ],
         "states": [
-          "description",
           "itinerary",
           "empty"
         ],
         "previewIds": [
           "EventDetailBody/Full page"
         ],
-        "migration": "The description and the itinerary as one plan section, as on the website; empty disappears."
+        "migration": "The itinerary, a row a step; empty disappears."
       },
       {
-        "id": "section.event.where",
-        "name": "Where",
+        "id": "section.event.getting_there",
+        "name": "Getting there",
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [],
         "flutter": {
           "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
-          "symbol": "EventWhereSection"
+          "symbol": "EventGettingThereSection"
         },
         "currentOwner": "EventDetailBody",
-        "targetOwner": "EventDetailBody",
+        "targetOwner": "screen-local section of the event page, in the order contracts/catalogs/public_page_layout.json shares with the website",
         "dependencies": [
-          "catch.section",
-          "catch.surface"
+          "catch.index_row"
         ],
         "states": [
           "map",
           "no_coordinate",
-          "offline"
+          "offline",
+          "empty"
         ],
         "previewIds": [
           "EventDetailBody/Full page"
         ],
-        "migration": "The meeting point, its details and the map preview; empty disappears."
+        "migration": "The map and what to do on arrival; the venue's name is in the facts."
       },
       {
         "id": "section.event.good_to_know",
@@ -665,7 +742,7 @@
           "symbol": "EventGoodToKnowSection"
         },
         "currentOwner": "EventDetailBody",
-        "targetOwner": "EventDetailBody",
+        "targetOwner": "screen-local section of the event page, in the order contracts/catalogs/public_page_layout.json shares with the website",
         "dependencies": [
           "catch.section",
           "catch.field"
@@ -690,7 +767,7 @@
           "symbol": "EventGoingSection"
         },
         "currentOwner": "EventDetailBody",
-        "targetOwner": "EventDetailBody",
+        "targetOwner": "screen-local section of the event page, in the order contracts/catalogs/public_page_layout.json shares with the website",
         "dependencies": [
           "catch.section",
           "catch.text"
@@ -706,32 +783,6 @@
         "migration": "Counts for everyone; in the app it names only people the viewer knows (#2773 tracks the source)."
       },
       {
-        "id": "section.event.hosts",
-        "name": "Organiser",
-        "status": "implemented_local",
-        "layer": "section",
-        "claudeComponents": [],
-        "flutter": {
-          "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
-          "symbol": "EventOrganizerCard"
-        },
-        "currentOwner": "EventDetailBody",
-        "targetOwner": "EventDetailBody",
-        "dependencies": [
-          "catch.surface",
-          "catch.person_avatar"
-        ],
-        "states": [
-          "default",
-          "rated",
-          "no_photo"
-        ],
-        "previewIds": [
-          "EventDetailBody/Full page"
-        ],
-        "migration": "The organiser card with rating, linking to the organiser page."
-      },
-      {
         "id": "section.event.reviews",
         "name": "Reviews",
         "status": "implemented_local",
@@ -742,7 +793,7 @@
           "symbol": "EventPageReviewsSection"
         },
         "currentOwner": "EventDetailBody",
-        "targetOwner": "EventDetailBody",
+        "targetOwner": "screen-local section of the event page, in the order contracts/catalogs/public_page_layout.json shares with the website",
         "dependencies": [
           "catch.section"
         ],
@@ -754,11 +805,11 @@
         "previewIds": [
           "EventDetailBody/Full page"
         ],
-        "migration": "Recent reviews with responses; empty disappears."
+        "migration": "Review rows with the organizer's reply; empty disappears."
       },
       {
         "id": "section.event.more",
-        "name": "More from the organiser",
+        "name": "More from this organizer",
         "status": "implemented_local",
         "layer": "section",
         "claudeComponents": [],
@@ -767,7 +818,7 @@
           "symbol": "EventMoreSection"
         },
         "currentOwner": "EventDetailBody",
-        "targetOwner": "EventDetailBody",
+        "targetOwner": "screen-local section of the event page, in the order contracts/catalogs/public_page_layout.json shares with the website",
         "dependencies": [
           "catch.event_card",
           "catch.section"
@@ -779,7 +830,7 @@
         "previewIds": [
           "EventDetailBody/Full page"
         ],
-        "migration": "Compact event cards in a horizontal strip with a see-all link under them; empty disappears."
+        "migration": "Their other coming events, a row each; empty disappears."
       },
       {
         "id": "section.event.cross_paths_consent",

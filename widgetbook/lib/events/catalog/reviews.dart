@@ -4,7 +4,6 @@ import 'package:catch_bookings/bookings.dart'
 import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
-import 'package:catch_pages/reviews/reviews_section.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
@@ -17,61 +16,6 @@ import '../../support/page_preview.dart';
 import '../../support/widgetbook_harness.dart';
 import 'fixtures.dart';
 import 'preview.dart';
-
-@widgetbook.UseCase(
-  name: 'Review states',
-  type: EventReviewsSection,
-  path: '[Event Detail]/Sections',
-)
-Widget eventDetailReviewsSectionStates(BuildContext context) {
-  return WidgetbookScrollCatalogFrame(
-    title: 'EventReviewsSection',
-    catalogId: 'section.event.reviews',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'hidden guest',
-        child: const WidgetbookEventHiddenSectionState(
-          message: 'Reviews are not composed for signed-out Event Detail.',
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'member before event',
-        child: EventReviewsSection(
-          organizerId: widgetbookEventsOrganizerId,
-          eventId: widgetbookEvent.id,
-          reviews: const [],
-          currentUid: widgetbookEventsViewerUid,
-          userProfile: widgetbookEventsViewer,
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'attended can review',
-        child: EventReviewsSection(
-          organizerId: widgetbookEventsOrganizerId,
-          eventId: widgetbookEventsPastEvent.id,
-          reviews: widgetbookEventsReviews,
-          currentUid: widgetbookEventsViewerUid,
-          userProfile: widgetbookEventsViewer,
-          canWrite: true,
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'host response actions',
-        child: EventReviewsSection(
-          organizerId: widgetbookEventsOrganizerId,
-          eventId: widgetbookEventsPastEvent.id,
-          reviews: widgetbookEventsReviews,
-          currentUid: 'host-mira',
-          userProfile: widgetbookEventsViewer.copyWith(
-            uid: 'host-mira',
-            name: 'Mira Shah',
-          ),
-          canRespond: true,
-        ),
-      ),
-    ],
-  );
-}
 
 @widgetbook.UseCase(
   name: 'Review history states',

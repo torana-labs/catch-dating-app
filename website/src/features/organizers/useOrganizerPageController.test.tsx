@@ -173,17 +173,17 @@ describe("useOrganizerPageController", () => {
     expect(result.current.review!.error).toBe("");
   });
 
-  it("sends link, event and claim clicks as organiser analytics", () => {
+  it("sends link, event and claim clicks as organizer analytics", () => {
     const {listing, result} = renderController(generatedOrganizerPage);
     const {view} = result.current;
     result.current.openLink(view.links[1]);
     expect(trackOrganizerAnalytics).toHaveBeenLastCalledWith(listing, "contactClick", "source_socialProfile");
-    result.current.openEvent(view.events.rows[0]);
+    result.current.openEvent(view.upcoming[0]);
     expect(trackOrganizerAnalytics).toHaveBeenLastCalledWith(listing, "outboundClick", "external_event_booking", "harbour-sun-1");
     result.current.openClaim();
     expect(trackOrganizerAnalytics).toHaveBeenLastCalledWith(listing, "claimClick", "claim_unlocks_panel");
     const claimed = renderController().result.current;
-    claimed.openEvent(claimed.view.events.rows[0]);
+    claimed.openEvent(claimed.view.upcoming[0]);
     expect(trackOrganizerAnalytics).toHaveBeenLastCalledWith(expect.anything(), "outboundClick", "catch_event_card", "lantern-sun-1");
     const calls = trackOrganizerAnalytics.mock.calls.length;
     claimed.openLink(claimed.view.links[1]);

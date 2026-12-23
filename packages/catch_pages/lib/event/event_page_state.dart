@@ -368,7 +368,7 @@ class EventPageReview {
   final Review? review;
   final String name;
 
-  /// "★ 5".
+  /// "5 stars".
   final String rating;
   final String body;
 
@@ -665,24 +665,28 @@ List<EventPageReview> _reviewsFor(
         l10n: l10n,
       ),
     for (final review in page.reviews)
-      _reviewItem(
-        review: byId[review.id],
-        name: review.reviewerName,
-        rating: review.rating,
-        comment: review.comment,
-        createdAt: review.createdAt,
-        verified: review.verified,
-        reply: switch (review.reply) {
-          PageReviewReply(:final hostName, :final message) => (
-            hostName,
-            message,
-          ),
-          null => null,
-        },
-        l10n: l10n,
-      ),
+      eventPageReviewFrom(review, l10n, actionable: byId[review.id]),
   ];
 }
+
+/// [review] as a public page's row shows it, on this page and the organizer's.
+EventPageReview eventPageReviewFrom(
+  PageReview review,
+  AppLocalizations l10n, {
+  Review? actionable,
+}) => _reviewItem(
+  review: actionable,
+  name: review.reviewerName,
+  rating: review.rating,
+  comment: review.comment,
+  createdAt: review.createdAt,
+  verified: review.verified,
+  reply: switch (review.reply) {
+    PageReviewReply(:final hostName, :final message) => (hostName, message),
+    null => null,
+  },
+  l10n: l10n,
+);
 
 EventPageReview _reviewItem({
   required Review? review,

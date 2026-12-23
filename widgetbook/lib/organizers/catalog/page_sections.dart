@@ -9,7 +9,7 @@ import '../../support/page_preview.dart';
 import 'fixtures.dart';
 
 @widgetbook.UseCase(
-  name: 'Coming up states',
+  name: 'More dates states',
   type: OrganizerEventsSection,
   path: '[Club Detail]/Sections',
 )
@@ -21,7 +21,6 @@ Widget organizerEventsSectionStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'upcoming dates',
         child: OrganizerEventsSection(
-          organizerName: widgetbookOrganizerOrganizer.name,
           events: [
             for (final event in widgetbookOrganizerEvents) pageEventOf(event),
           ],
@@ -29,10 +28,13 @@ Widget organizerEventsSectionStates(BuildContext context) {
         ),
       ),
       WidgetbookPageStateCard(
-        label: 'nothing published',
+        label: 'women-led date',
         child: OrganizerEventsSection(
-          organizerName: widgetbookOrganizerOrganizer.name,
-          events: const [],
+          events: [
+            for (final event in widgetbookOrganizerEvents.take(1))
+              pageEventOf(event, womenLed: true),
+          ],
+          onEventSelected: (_) {},
         ),
       ),
     ],
@@ -40,24 +42,24 @@ Widget organizerEventsSectionStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Moments states',
-  type: OrganizerMomentsSection,
+  name: 'Photos states',
+  type: OrganizerPhotosSection,
   path: '[Club Detail]/Sections',
 )
-Widget organizerMomentsSectionStates(BuildContext context) {
+Widget organizerPhotosSectionStates(BuildContext context) {
   return WidgetbookScrollCatalogFrame(
-    title: 'OrganizerMomentsSection',
+    title: 'OrganizerPhotosSection',
     catalogId: 'section.club.photos',
     children: [
       WidgetbookPageStateCard(
         label: 'several photos',
-        child: OrganizerMomentsSection(
+        child: OrganizerPhotosSection(
           page: buildOrganizerPage(widgetbookOrganizerOrganizer),
         ),
       ),
       WidgetbookPageStateCard(
         label: 'one photo',
-        child: OrganizerMomentsSection(
+        child: OrganizerPhotosSection(
           page: buildOrganizerPage(
             widgetbookOrganizerOrganizer.copyWith(
               organizerPhotos: [
@@ -72,45 +74,23 @@ Widget organizerMomentsSectionStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Rating states',
-  type: OrganizerRatingSection,
+  name: 'Reviews states',
+  type: OrganizerReviewsSection,
   path: '[Club Detail]/Sections',
 )
-Widget organizerRatingSectionStates(BuildContext context) {
+Widget organizerReviewsSectionStates(BuildContext context) {
   return WidgetbookScrollCatalogFrame(
-    title: 'OrganizerRatingSection',
-    catalogId: 'section.club.rating',
+    title: 'OrganizerReviewsSection',
+    catalogId: 'section.club.reviews',
     children: [
       WidgetbookPageStateCard(
-        label: 'rated with reviews',
-        child: OrganizerRatingSection(
+        label: 'latest reviews',
+        child: OrganizerReviewsSection(
           page: buildOrganizerPage(
             widgetbookOrganizerOrganizer,
             reviews: widgetbookOrganizerReviews,
           ),
         ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Stars row states',
-  type: OrganizerStarsRow,
-  path: '[Club Detail]/Sections',
-)
-Widget organizerStarsRowStates(BuildContext context) {
-  return const WidgetbookScrollCatalogFrame(
-    title: 'OrganizerStarsRow',
-    catalogId: 'section.club.rating.stars',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'most',
-        child: OrganizerStarsRow(stars: 5, count: 18, total: 24),
-      ),
-      WidgetbookPageStateCard(
-        label: 'none',
-        child: OrganizerStarsRow(stars: 1, count: 0, total: 24),
       ),
     ],
   );

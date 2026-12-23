@@ -388,7 +388,7 @@ void main() {
       actionable: [mine],
     ).reviews;
 
-    expect(reviews.first.rating, '★ 4');
+    expect(reviews.first.rating, '4 stars');
     expect(reviews.map((item) => item.review?.id), [mine.id, null]);
   });
 

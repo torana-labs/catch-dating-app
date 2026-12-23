@@ -2,6 +2,7 @@ import 'package:catch_events/domain/page_event.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
+import 'package:catch_pages/public_page_layout.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_profiles/domain/profile_readiness.dart';
@@ -87,6 +88,8 @@ class OrganizerDetailBodyState {
     required this.messageableHostUids,
     required this.eventRouteTarget,
     required this.followState,
+    this.links = const [],
+    this.hasMemberships = false,
   });
 
   factory OrganizerDetailBodyState.fromContent(
@@ -96,6 +99,8 @@ class OrganizerDetailBodyState {
     bool organizerPushNotificationsEnabled = false,
     bool isOrganizerPushMutating = false,
     bool isMessageHostPending = false,
+    bool hasMemberships = false,
+    DateTime? now,
   }) => OrganizerDetailBodyState.fromPage(
     page: content.page,
     organizer: content.organizer,
@@ -110,6 +115,8 @@ class OrganizerDetailBodyState {
     organizerPushNotificationsEnabled: organizerPushNotificationsEnabled,
     isOrganizerPushMutating: isOrganizerPushMutating,
     isMessageHostPending: isMessageHostPending,
+    hasMemberships: hasMemberships,
+    now: now,
   );
 
   /// The page record with what this reader may do on it. The Host app opens
@@ -127,9 +134,12 @@ class OrganizerDetailBodyState {
     bool isOrganizerPushMutating = false,
     bool isAuthenticated = false,
     bool isMessageHostPending = false,
+    bool hasMemberships = false,
     AppRole appRole = AppRole.consumer,
     DateTime? now,
   }) {
+    final readAt = now ?? DateTime.now();
+    final links = page.linksAt(readAt);
     final isGuest = !appRole.isHost && !isHost;
     final canReachHosts =
         organizer?.supplyCapabilities.hostContactEnabled ?? false;
@@ -138,7 +148,7 @@ class OrganizerDetailBodyState {
         isGuest &&
         isAuthenticated &&
         canReachHosts &&
-        userProfile?.hasSocialReadyProfileOn(now ?? DateTime.now()) == true;
+        userProfile?.hasSocialReadyProfileOn(readAt) == true;
     return OrganizerDetailBodyState(
       page: page,
       hosts: hosts,
@@ -146,8 +156,11 @@ class OrganizerDetailBodyState {
       isHost: isHost,
       isAuthenticated: isAuthenticated,
       isMessageHostPending: isMessageHostPending,
+      links: links,
       contactActions: [
-        if (page.instagramHandle case final handle?)
+        // Their own links often hold their Instagram already.
+        if (page.instagramHandle case final handle?
+            when !links.any((link) => link.url.host.contains('instagram.')))
           OrganizerContactAction.instagram(handle),
         if (canReachHosts) ...[
           if (organizer?.phoneNumber case final phone?)
@@ -173,6 +186,8 @@ class OrganizerDetailBodyState {
               isPushMutating: isOrganizerPushMutating,
             )
           : null,
+      // Guests join plans from the page; hosts manage them in the Host app.
+      hasMemberships: hasMemberships && !isHost && isAuthenticated,
     );
   }
 
@@ -186,12 +201,36 @@ class OrganizerDetailBodyState {
   final bool isHost;
   final bool isAuthenticated;
   final bool isMessageHostPending;
+
+  /// The links they chose, pinned first, without any that have ended.
+  final List<OrganizerPageLink> links;
   final List<OrganizerContactAction> contactActions;
   final Set<String> messageableHostUids;
   final OrganizerDetailEventRouteTarget eventRouteTarget;
   final OrganizerDetailFollowState? followState;
 
+  /// The organizer has a plan a guest can join.
+  final bool hasMemberships;
+
   PageEvent? get nextEvent => upcomingEvents.firstOrNull;
+
+  /// The dates after the next one.
+  List<PageEvent> get laterEvents => upcomingEvents.skip(1).toList();
+
+  /// Whether the page has something for [section]; one with nothing to show
+  /// leaves no gap.
+  bool shows(OrganizerPageSection section) => switch (section) {
+    OrganizerPageSection.heading ||
+    OrganizerPageSection.nextUp ||
+    OrganizerPageSection.about => true,
+    OrganizerPageSection.follow => followState != null,
+    OrganizerPageSection.links => links.isNotEmpty || contactActions.isNotEmpty,
+    OrganizerPageSection.moreDates => upcomingEvents.length > 1,
+    OrganizerPageSection.memberships => hasMemberships,
+    // The first is the cover.
+    OrganizerPageSection.photos => page.photos.length > 1,
+    OrganizerPageSection.reviews => page.latestReviews.isNotEmpty,
+  };
 
   bool canMessageHost(String hostUid) {
     return messageableHostUids.contains(hostUid) && !isMessageHostPending;

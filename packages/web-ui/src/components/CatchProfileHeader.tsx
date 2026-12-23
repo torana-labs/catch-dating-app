@@ -17,7 +17,7 @@ export interface CatchProfileHeaderStat {
 
 /**
  * rail: the WebOrgV2 board's rail header, a 170px cover over the copy and
- * the actions under it. hero: the organiser page's owner-approved hero
+ * the actions under it. hero: the organizer page's owner-approved hero
  * (17 Nov 2026), the cover across the content width with a 144px logo over
  * its foot, then the copy on the left and the actions on the right, at the
  * foot of the copy; a page narrower than 840px stacks the actions under it.
@@ -100,21 +100,21 @@ export function CatchProfileHeader({
   const showsLogo = !hero || Boolean(logoUrl?.trim());
   const seal = verifiedLabel ? (
     <svg aria-label={verifiedLabel} className={styles.seal} focusable="false" role="img" viewBox="0 0 24 24">
-        <title>{verifiedLabel}</title>
-        <path d="M12 2l2.4 2.1 3.2-.3.7 3.1 2.8 1.6-1.3 2.9 1.3 2.9-2.8 1.6-.7 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.7-3.1-2.8-1.6 1.3-2.9-1.3-2.9 2.8-1.6.7-3.1 3.2.3z" />
-        <path className={styles.check} d="M8.5 12l2.5 2.5 4.5-5" />
-      </svg>
+      <title>{verifiedLabel}</title>
+      <path d="M12 2l2.4 2.1 3.2-.3.7 3.1 2.8 1.6-1.3 2.9 1.3 2.9-2.8 1.6-.7 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.7-3.1-2.8-1.6 1.3-2.9-1.3-2.9 2.8-1.6.7-3.1 3.2.3z" />
+      <path className={styles.check} d="M8.5 12l2.5 2.5 4.5-5" />
+    </svg>
   ) : null;
-  const lastWord = name.trim().split(" ").at(-1) ?? name;
-  const nameStart = name.trim().slice(0, name.trim().length - lastWord.length);
   const heading = (
     <>
       {kicker ? <CatchText as="p" variant="label-kicker">{kicker}</CatchText> : null}
       <span className={styles.nameRow}>
-        <CatchLegacyText as={nameElement} variant="displayM">
-          {hero && seal ? <>{nameStart}<span className={styles.lastWord}>{lastWord}{seal}</span></> : name}
-        </CatchLegacyText>
-        {hero ? null : seal}
+        {hero ? <CatchText as={nameElement} trailing={seal} variant="display-hero">{name}</CatchText> : (
+          <>
+            <CatchLegacyText as={nameElement} variant="displayM">{name}</CatchLegacyText>
+            {seal}
+          </>
+        )}
       </span>
     </>
   );

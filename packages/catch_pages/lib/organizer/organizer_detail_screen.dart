@@ -12,6 +12,7 @@ import 'package:catch_pages/organizer/organizer_host_contact_controller.dart';
 import 'package:catch_pages/organizer/organizer_share.dart';
 import 'package:catch_pages/organizer/widgets/organizer_detail_body.dart';
 import 'package:catch_pages/organizer/widgets/organizer_identity_section.dart';
+import 'package:catch_payments/data/host_membership_repository.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
@@ -86,8 +87,21 @@ class OrganizerDetailScreen extends ConsumerWidget {
     );
 
     if (screenState is HostOrganizerDetailContent) {
+      // Nothing about plans shows until the organizer has published one.
+      final hasMemberships =
+          !screenState.isHost &&
+          screenState.isAuthenticated &&
+          (catchAsyncStateFromAsyncValue(
+                ref.watch(
+                  watchPublishedHostMembershipPlansProvider(organizerId),
+                ),
+              ).value?.isNotEmpty ??
+              false);
+      final now = ref.watch(appClockProvider).now();
       final bodyState = OrganizerDetailBodyState.fromContent(
         screenState,
+        now: now,
+        hasMemberships: hasMemberships,
         appRole: AppConfig.appRole,
         isMutating: joinMutation.isPending || leaveMutation.isPending,
         organizerPushNotificationsEnabled:
@@ -95,6 +109,8 @@ class OrganizerDetailScreen extends ConsumerWidget {
         isOrganizerPushMutating: pushMutation.isPending,
         isMessageHostPending: messageHostMutation.isPending,
       );
+      void openPage(Uri url) =>
+          unawaited(ref.read(externalLinkControllerProvider).openExternal(url));
       Future<void> openOrganizerContact(OrganizerContactAction action) async {
         final links = ref.read(externalLinkControllerProvider);
         if (action.openExternally) {
@@ -145,6 +161,9 @@ class OrganizerDetailScreen extends ConsumerWidget {
         hostName: screenState.organizer?.displayHostName,
         share: ref.read(externalShareControllerProvider),
       );
+      final claimPath = page.claimPath;
+      final compact =
+          CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
       final followState = bodyState.followState;
       final followMutating = followState?.isMutating ?? false;
       return CatchRoot(
@@ -155,11 +174,12 @@ class OrganizerDetailScreen extends ConsumerWidget {
           // A phone's bar sits over the cover until the page scrolls; wider
           // windows keep the tool bar.
           topBar: CatchTopBar(
-            variant:
-                CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact
+            variant: compact
                 ? CatchTopBarVariant.subject
                 : CatchTopBarVariant.tool,
-            title: page.name,
+            // A phone's bar names them once the heading has scrolled away;
+            // beside a heading in view the bar would only say it again.
+            title: compact ? page.name : null,
             back: const CatchTopBarBack(),
             actions: [
               Builder(
@@ -173,7 +193,12 @@ class OrganizerDetailScreen extends ConsumerWidget {
           ),
           body: OrganizerDetailBody(
             state: bodyState,
-            now: ref.watch(appClockProvider).now(),
+            now: now,
+            onClaim: claimPath == null
+                ? null
+                : () => openPage(AppConfig.publicSiteUrl.resolve(claimPath)),
+            onReport: () =>
+                openPage(AppConfig.publicSiteUrl.resolve(page.reportPath)),
             followHandlers: OrganizerFollowHandlers(
               onSignIn: () => context.go(
                 Uri(
@@ -208,16 +233,11 @@ class OrganizerDetailScreen extends ConsumerWidget {
                               !(followState?.pushNotificationsEnabled ?? false),
                         ),
                   ),
-              onShare: () => share(context),
             ),
             onEventSelected: (event) {
               // An imported event opens where it is sold, as on the website.
               if (event.soldBy case final seller?) {
-                unawaited(
-                  ref
-                      .read(externalLinkControllerProvider)
-                      .openExternal(seller.url),
-                );
+                openPage(seller.url);
                 return;
               }
               unawaited(
@@ -239,6 +259,7 @@ class OrganizerDetailScreen extends ConsumerWidget {
               },
             ),
             onMessageHost: messageHost,
+            onLinkSelected: (link) => openPage(link.url),
             onContactSelected: openOrganizerContact,
           ),
         ),
@@ -259,7 +280,7 @@ class OrganizerDetailScreen extends ConsumerWidget {
           variant: opening != null && compact
               ? CatchTopBarVariant.subject
               : CatchTopBarVariant.tool,
-          title: opening?.name,
+          title: compact ? opening?.name : null,
           back: const CatchTopBarBack(),
         ),
         body: switch (screenState) {
@@ -273,17 +294,16 @@ class OrganizerDetailScreen extends ConsumerWidget {
                   children: [
                     if (!compact)
                       OrganizerPageCover.opening(organizer, bleed: false),
-                    CatchAvatar.system(
-                      size: CatchAvatarSize.xl,
-                      name: organizer.name,
-                      imageUrl: organizer.logoPhotoUrl,
-                      variant: CatchAvatarVariant.square,
-                    ),
+                    if (organizer.logoPhotoUrl case final logo?)
+                      CatchAvatar.system(
+                        size: CatchAvatarSize.xl,
+                        name: organizer.name,
+                        imageUrl: logo,
+                        variant: CatchAvatarVariant.square,
+                      ),
                     CatchText(
                       organizer.name,
-                      variant: compact
-                          ? CatchTextVariant.pageTitle
-                          : CatchTextVariant.displayLg,
+                      variant: CatchTextVariant.pageTitle,
                     ),
                     const Center(child: CatchLoadingIndicator()),
                   ],

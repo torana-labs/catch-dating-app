@@ -165,7 +165,7 @@ void main() {
 
         expect(
           find.descendant(
-            of: find.byType(OrganizerIdentitySection),
+            of: find.byType(OrganizerHeading),
             matching: find.text(organizer.name),
           ),
           findsOneWidget,
@@ -179,7 +179,13 @@ void main() {
     ) async {
       AppConfig.configureEntrypointRole(AppRole.host);
       final organizer = _buildOrganizer();
-      final event = _buildEvent(id: 'event-7', organizerId: organizer.id);
+      // The first date is the page's "Next up"; the one after it is a row.
+      final next = _buildEvent(id: 'event-6', organizerId: organizer.id);
+      final event = _buildEvent(
+        id: 'event-7',
+        organizerId: organizer.id,
+        day: 14,
+      );
       final router = GoRouter(
         initialLocation: Routes.hostOrganizerDetailScreen.path.replaceFirst(
           ':organizerId',
@@ -212,11 +218,11 @@ void main() {
             organizerDetailViewModelProvider(organizer.id).overrideWithValue(
               AsyncData(
                 OrganizerDetailViewModel(
-                  page: buildOrganizerPage(organizer, events: [event]),
+                  page: buildOrganizerPage(organizer, events: [next, event]),
                   organizer: organizer,
                   isHost: true,
                   isMember: false,
-                  upcomingEvents: [pageEventOf(event)],
+                  upcomingEvents: [pageEventOf(next), pageEventOf(event)],
                   userProfile: _buildUser(uid: 'host-1'),
                   uid: 'host-1',
                   isAuthenticated: true,
@@ -319,8 +325,12 @@ Future<void> _pumpOrganizerFlow(WidgetTester tester) async {
   await pumpFeatureUi(tester);
 }
 
-Event _buildEvent({required String id, required String organizerId}) {
-  final start = DateTime(2026, 1, 7, 8);
+Event _buildEvent({
+  required String id,
+  required String organizerId,
+  int day = 7,
+}) {
+  final start = DateTime(2026, 1, day, 8);
   return Event(
     id: id,
     organizerId: organizerId,
