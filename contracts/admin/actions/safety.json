@@ -212,8 +212,8 @@
       },
       "context": "safety",
       "agent": {
-        "permission": "safety.cases",
-        "rule": "do"
+        "rule": "people",
+        "why": "Agents only read safety reports; a person decides who handles one."
       }
     },
     {
