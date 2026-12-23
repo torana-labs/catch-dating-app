@@ -26,14 +26,14 @@
     "SettingsSection",
     "SectionPanel",
     "TitledSection",
-    "CatchCollectionSection"
+    "CatchCollectionSection",
+    "CatchDaySectionHeader"
   ],
   "absorbs": [
     "CatchSectionHeader",
     "CatchRowSection",
     "CatchContentSection",
     "CatchDependentRowSection",
-    "CatchDaySectionHeader",
     "CatchStepList"
   ],
   "summary": "Owns section anatomy. Action, collection and status modules share quiet token fill, natural content height, heading, copy and padding. Collections own compact empty content, sibling separators and an optional full-width primary command. Outlined field groups remain separate semantic recipes.",
@@ -780,8 +780,6 @@
       "CatchDividerVariant.fieldRow",
       "CatchKickerText",
       "CatchSectionHeader",
-      "CatchDaySectionHeader",
-      "CatchDaySectionHeaderDelegate",
       "CatchTextStyles.sectionTitle",
       "CatchElevation.focusRing",
       "CatchStroke.hairline",

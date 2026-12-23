@@ -246,13 +246,9 @@ outside a top bar.
 Toolbar navigation, icon actions, menu triggers and collapsed search share a
 44-point visual extent, a platform-sized hit target, centered alignment and
 an 8-point peer gap. Their resting border is `CatchBorder.interactive`; a root
-primary action does not drop its outline. `CatchToolbarButton.selector` owns
-city/current-value controls, and `.action` owns labelled wide-screen commands.
-They use the same outline and 44-point minimum height; accessible text may grow
-the labelled control vertically. Its measured platform text determines both
-painted size and the app bar's reserved leading width. At large text sizes,
-root selectors join actions and search in a separate control row beneath the
-full-width title; opening search replaces those control-row peers. Per-icon
+primary action does not drop its outline. At large text sizes, actions and
+search move to a separate control row beneath the full-width title; opening
+search replaces those control-row peers. Per-icon
 colors, size, radius and plain variants do not belong in app bars, including
 generic and overflow wrappers: icon actions use `CatchIconAction.toolbar`.
 Semantic text commands and step counters retain their existing text recipe; photo/map controls outside the

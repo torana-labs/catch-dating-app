@@ -207,22 +207,6 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('CatchDaySectionHeader composes count renderer', (tester) async {
-    await tester.pumpWidget(
-      _wrap(const CatchDaySectionHeader(label: 'Today', count: 3)),
-    );
-
-    expect(find.text('TODAY'), findsOneWidget);
-    expect(find.byType(CatchCountText), findsOneWidget);
-    expect(find.text('3'), findsOneWidget);
-
-    await tester.pumpWidget(
-      _wrap(const CatchDaySectionHeader(label: 'Tomorrow')),
-    );
-
-    expect(find.byType(CatchCountText), findsNothing);
-  });
-
   testWidgets('CatchStepList numbers instructional rows', (tester) async {
     await tester.pumpWidget(
       _wrap(

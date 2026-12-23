@@ -1,6 +1,4 @@
 import 'package:catch_consumer_app/routing/shell/app_shell_active_tab.dart';
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,50 +29,6 @@ Widget catchDividerCatalogStates(BuildContext context) {
             SizedBox(height: CatchSpacing.s4),
             CatchDivider.fieldRow(),
           ],
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
-  type: CatchFormReviewPageBody,
-  path: '[Core catalog]/Layout',
-)
-Widget catchFormReviewBodyCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CatchFormReviewPageBody',
-    catalogId: 'core.widgets.catch_form_review_body',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'summary / step statuses',
-        child: WidgetbookViewportFrame.device(
-          size: const Size(
-            WidgetbookPreviewLayout.phoneChromeWidth,
-            WidgetbookPreviewLayout.paperScaffoldViewportHeight,
-          ),
-          child: CatchFormReviewPageBody(
-            fieldCopy: catchFieldCopy(context.l10n),
-            statusLabelBuilder: catchFormStepStatusLabelBuilder(context.l10n),
-            message: 'Review the event before publishing.',
-            onStepSelected: _ignoreInt,
-            summaryItems: const [
-              CatchFormReviewSummaryItem(label: 'Event', value: 'Sundowner 5K'),
-            ],
-            items: const [
-              CatchFormStepReviewItem(
-                index: 0,
-                title: 'Event basics',
-                status: CatchFormStepListStatus.complete,
-              ),
-              CatchFormStepReviewItem(
-                index: 1,
-                title: 'Meeting point',
-                status: CatchFormStepListStatus.needsInformation,
-              ),
-            ],
-          ),
         ),
       ),
     ],
@@ -483,5 +437,3 @@ Widget catchViewportSliverCatalogStates(
       ),
   ],
 );
-
-void _ignoreInt(int _) {}
