@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 final _copy = CatchSearchFieldCopy(
   searchLabel: 'Search',
   closeSearchLabel: 'Close search',
+  filterLabel: 'Filter',
+  filterCountLabel: (count) => 'Filter, $count on',
   clearTooltip: (label) => 'Clear $label',
 );
 
@@ -28,7 +30,6 @@ Future<void> _pump(
             child: CatchSearchField(
               copy: _copy,
               value: value,
-              filterLabel: 'Filter',
               filterCount: count,
               onFilter: onFilter,
             ),
@@ -72,8 +73,45 @@ void main() {
   });
 
   testWidgets('it counts the filters that are on', (tester) async {
+    final semantics = tester.ensureSemantics();
     await _pump(tester, onFilter: () {}, count: 2);
     expect(find.text('2'), findsOneWidget);
+    expect(find.bySemanticsLabel('Filter, 2 on'), findsOneWidget);
+    await _pump(tester, onFilter: () {});
+    expect(find.bySemanticsLabel('Filter'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('the box has the field corner, and one height with and without '
+      'the filter button', (tester) async {
+    await _pump(tester);
+    final plain = tester.getSize(find.byType(CatchSearchField)).height;
+    final box = tester.widget<AnimatedContainer>(
+      find.descendant(
+        of: find.byType(CatchControlSurface),
+        matching: find.byType(AnimatedContainer),
+      ),
+    );
+    expect(
+      (box.decoration! as BoxDecoration).borderRadius,
+      BorderRadius.circular(CatchRadius.interactiveTile),
+    );
+    await _pump(tester, onFilter: () {});
+    expect(tester.getSize(find.byType(CatchSearchField)).height, plain);
+    expect(plain, CatchControlMetrics.compactMinHeight);
+  });
+
+  testWidgets('it clears only typed text, and keeps the filter button beside '
+      'the clear button', (tester) async {
+    await _pump(tester, onFilter: () {});
+    expect(find.byType(CatchIconAction), findsNothing);
+    await tester.enterText(find.byType(EditableText), 'Zoya');
+    await tester.pump();
+    expect(find.text('Filter'), findsOneWidget);
+    await tester.tap(find.byIcon(CatchIcons.clear));
+    await tester.pump();
+    expect(find.text('Zoya'), findsNothing);
+    expect(find.byType(CatchIconAction), findsNothing);
   });
 
   testWidgets('it holds in a narrow field at double text size, with a query', (

@@ -14,7 +14,6 @@ type Story = StoryObj<typeof meta>;
 export const SurfaceMd: Story = {};
 export const RaisedCompact: Story = {args: {tone: "raised", size: "compact"}};
 export const Floating: Story = {args: {size: "floating"}};
-export const Pill: Story = {args: {variant: "pill"}};
 export const Focused: Story = {args: {status: "focused"}};
 export const Error: Story = {args: {status: "error"}};
 export const Disabled: Story = {

@@ -42,9 +42,9 @@ import 'package:material_ui/material_ui.dart';
 /// Explore: the city's coming week, by format, and the organisers near you.
 ///
 /// It watches the feed and organiser compositions, builds [ExploreState] and
-/// turns the body's callbacks into navigation. The search sits in the body
-/// on compact and medium windows and in the top bar on expanded ones; the map
-/// opens from the top bar.
+/// turns the body's callbacks into navigation. On compact and medium windows
+/// the search sits in the body with the Filter button inside it; on expanded
+/// windows both are in the top bar. The map opens from the top bar.
 class ExploreScreen extends ConsumerStatefulWidget {
   const ExploreScreen({super.key, this.now});
 
@@ -117,49 +117,12 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       visibleFilters.copyWith(timeFilter: defaultExploreTimeFilter),
       l10n: l10n,
     );
-    final expanded =
-        CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
-
     void selectCity(CityData selected) =>
         ref.read(selectedExploreCityProvider.notifier).setCity(selected);
     void setQuery(String value) =>
         ref.read(exploreSearchQueryProvider.notifier).setQuery(value);
     final canOpenMap = state.mappableCount > 0;
     void openMap() => context.pushNamed(Routes.exploreMapScreen.name);
-
-    final topBar = CatchTopBar(
-      variant: CatchTopBarVariant.tabHome,
-      title: l10n.exploreTitle,
-      search: expanded
-          ? CatchTopBarSearch(
-              copy: catchSearchFieldCopy(l10n),
-              contract:
-                  CatchContractConstraints.exploreSearchCallablePayloadQuery,
-              value: query,
-              placeholder: l10n.exploreSearchPlaceholder,
-              tooltip: l10n.exploreSearchPlaceholder,
-              onChanged: setQuery,
-            )
-          : null,
-      button: CatchTopBarButton(
-        key: const ValueKey<String>('explore-map'),
-        label: l10n.exploreMap,
-        icon: CatchIcons.map,
-        compact: CatchTopBarButtonMode.icon,
-        onPressed: canOpenMap ? openMap : null,
-      ),
-      actions: [
-        if (state.status != ExploreStatus.launching)
-          CatchIconAction.counted(
-            key: const ValueKey<String>('explore-filter-button'),
-            icon: CatchIcons.filters,
-            count: filterButton.activeCount,
-            tooltip: filterButton.filterButtonSemanticLabel,
-            onPressed: _openFilters,
-          ),
-        ExploreCityButton(state: cityPicker, onSelected: selectCity),
-      ],
-    );
 
     final filtersNotifier = ref.read(exploreFiltersProvider.notifier);
     final Widget body;
@@ -174,6 +137,8 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         state: state,
         now: now,
         onQueryChanged: setQuery,
+        filterCount: filterButton.activeCount,
+        onFilter: _openFilters,
         onFormatSelected: (format) =>
             ref.read(exploreFiltersProvider.notifier).setFormat(format),
         onTimeSelected: (filter) =>
@@ -213,10 +178,52 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     }
 
     return CatchRoot(
-      child: CatchScreen(
-        key: const ValueKey<String>('explore-screen'),
-        topBar: topBar,
-        body: body,
+      child: Builder(
+        builder: (context) {
+          // The root measures the window, so its size class is read below it.
+          final expanded =
+              CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
+          return CatchScreen(
+            key: const ValueKey<String>('explore-screen'),
+            topBar: CatchTopBar(
+              variant: CatchTopBarVariant.tabHome,
+              title: l10n.exploreTitle,
+              search: expanded
+                  ? CatchTopBarSearch(
+                      copy: catchSearchFieldCopy(l10n),
+                      contract: CatchContractConstraints
+                          .exploreSearchCallablePayloadQuery,
+                      value: query,
+                      placeholder: l10n.exploreSearchPlaceholder,
+                      tooltip: l10n.exploreSearchPlaceholder,
+                      onChanged: setQuery,
+                    )
+                  : null,
+              // No Map button when no event on screen has a place on the map.
+              button: canOpenMap
+                  ? CatchTopBarButton(
+                      key: const ValueKey<String>('explore-map'),
+                      label: l10n.exploreMap,
+                      icon: CatchIcons.map,
+                      compact: CatchTopBarButtonMode.icon,
+                      onPressed: openMap,
+                    )
+                  : null,
+              actions: [
+                if (expanded && state.status != ExploreStatus.launching)
+                  CatchIconAction.counted(
+                    key: const ValueKey<String>('explore-filter-button'),
+                    icon: CatchIcons.filters,
+                    count: filterButton.activeCount,
+                    tooltip: filterButton.filterButtonSemanticLabel,
+                    onPressed: _openFilters,
+                  ),
+                ExploreCityButton(state: cityPicker, onSelected: selectCity),
+              ],
+            ),
+            body: body,
+          );
+        },
       ),
     );
   }

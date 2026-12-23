@@ -25,7 +25,6 @@
 .surface[data-size="floating"], .surface[data-size="compact"] {
   padding-inline: calc(var(--catch-space-s3) + var(--catch-stroke-emphasis));
 }
-.surface[data-variant="pill"] { border-radius: var(--catch-radius-pill); }
 .surface[data-tone="raised"], .surface[data-enabled="false"] { background: var(--catch-theme-raised); }
 .surface[data-enabled="false"] { --control-line: var(--catch-theme-line2); }
 .surface[data-status="focused"][data-enabled="true"] {

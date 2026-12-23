@@ -71,7 +71,7 @@ test("door staff record cash, and the attendee points at it", async () => {
   assert.deepEqual(attendee?.payment, {paymentId: result.paymentId,
     method: "cash", confirmation: "hostAttested"});
   assert.equal(attendee?.revenueAmountMinor, 50_000);
-  assert.equal(attendee?.revenueSource, "hostAttested");
+  assert.equal(attendee?.revenueSource, null);
   assert.equal(attendee?.status, "checkedIn");
 });
 

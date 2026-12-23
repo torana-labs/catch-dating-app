@@ -46,6 +46,8 @@ Widget _body(ExploreState state) => CatchScreen(
     state: state,
     now: widgetbookExploreNow,
     onQueryChanged: (_) {},
+    filterCount: state.sheetFilterCount,
+    onFilter: () {},
     onFormatSelected: (_) {},
     onTimeSelected: (_) {},
     onOpenEntry: (_) {},

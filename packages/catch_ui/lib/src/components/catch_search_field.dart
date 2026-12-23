@@ -14,12 +14,12 @@ import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text_input.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Handoff `SearchField`: raised pill input with search glyph and quiet clear
-/// target.
+/// The search of one list: a rounded box like every other field, with a search
+/// glyph and a clear button once there is text.
 ///
-/// The field mode can end in a grey filter button ([onFilter]) for the list
-/// it searches, drawn like the dial code inside a phone field. It names
-/// itself with [filterLabel] and counts the filters that are on
+/// When the list can be filtered, the field ends in a grey filter button
+/// ([onFilter]), drawn like the dial code inside a phone field. The button
+/// takes its words from [copy] and counts the filters that are on
 /// ([filterCount]); the caller opens the choices.
 class CatchSearchField extends StatefulWidget {
   /// Full interactive line box shared with the top-bar slot owner.
@@ -50,54 +50,9 @@ class CatchSearchField extends StatefulWidget {
     this.onSubmitted,
     this.onFocusChanged,
     this.semanticLabel,
-    this.backgroundColor,
-    this.borderColor,
-    this.foregroundColor,
-    this.mutedForegroundColor,
     this.onFilter,
-    this.filterLabel,
     this.filterCount = 0,
-    this.filterSemanticLabel,
-  }) : assert(
-         onFilter == null || filterLabel != null,
-         'A filter button needs its label.',
-       ),
-       mode = CatchSearchFieldMode.field,
-       status = CatchSearchFieldStatus.expanded,
-       progress = null,
-       maxWidth = null,
-       onOpenSearch = null,
-       onCloseSearch = null,
-       tooltip = null,
-       collapsedExtent = CatchIconAction.navSize;
-
-  /// A permanently visible browse search.
-  ///
-  /// This mode deliberately has no empty trailing action: an empty field has
-  /// nothing to clear and cannot be closed because it is not transient chrome.
-  const CatchSearchField.expanded({
-    super.key,
-    required this.copy,
-    this.value = '',
-    this.contract,
-    this.contractExemption,
-    this.placeholder,
-    this.onChanged,
-    this.autofocus = false,
-    this.enabled = true,
-    this.textInputAction = TextInputAction.done,
-    this.onSubmitted,
-    this.onFocusChanged,
-    this.semanticLabel,
-    this.backgroundColor,
-    this.borderColor,
-    this.foregroundColor,
-    this.mutedForegroundColor,
-  }) : mode = CatchSearchFieldMode.expanded,
-       onFilter = null,
-       filterLabel = null,
-       filterCount = 0,
-       filterSemanticLabel = null,
+  }) : mode = CatchSearchFieldMode.field,
        status = CatchSearchFieldStatus.expanded,
        progress = null,
        maxWidth = null,
@@ -131,15 +86,9 @@ class CatchSearchField extends StatefulWidget {
     this.onCloseSearch,
     this.tooltip,
     this.collapsedExtent = CatchToolbarMetrics.visualExtent,
-    this.backgroundColor,
-    this.borderColor,
-    this.foregroundColor,
-    this.mutedForegroundColor,
   }) : mode = CatchSearchFieldMode.expanding,
        onFilter = null,
-       filterLabel = null,
-       filterCount = 0,
-       filterSemanticLabel = null;
+       filterCount = 0;
 
   final CatchSearchFieldCopy copy;
   final String value;
@@ -163,24 +112,13 @@ class CatchSearchField extends StatefulWidget {
 
   /// Visual trigger request, clamped to the platform target when allocated.
   final double collapsedExtent;
-  final Color? backgroundColor;
-  final Color? borderColor;
-  final Color? foregroundColor;
-  final Color? mutedForegroundColor;
 
   /// Opens the filters of the list this field searches; null draws no
   /// filter button. Field mode only.
   final VoidCallback? onFilter;
 
-  /// The filter button's caller-localized word, such as "Filter".
-  final String? filterLabel;
-
   /// How many filters are on; zero draws no count.
   final int filterCount;
-
-  /// What a screen reader says for the button, count included; null reads
-  /// [filterLabel].
-  final String? filterSemanticLabel;
 
   @override
   State<CatchSearchField> createState() => _CatchSearchFieldState();
@@ -238,8 +176,8 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
     final placeholder = widget.placeholder ?? widget.copy.searchLabel;
-    final foreground = widget.foregroundColor ?? t.ink;
-    final mutedForeground = widget.mutedForegroundColor ?? t.ink3;
+    final foreground = t.ink;
+    final mutedForeground = t.ink3;
     final textInput = CatchTextInput(
       controller: _controller,
       focusNode: _focusNode,
@@ -275,10 +213,9 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
     );
 
     if (widget.mode != CatchSearchFieldMode.field) {
-      final targetProgress = widget.mode == CatchSearchFieldMode.expanded
-          ? 1.0
-          : (widget.progress ??
-                (widget.status == CatchSearchFieldStatus.expanded ? 1.0 : 0.0));
+      final targetProgress =
+          widget.progress ??
+          (widget.status == CatchSearchFieldStatus.expanded ? 1.0 : 0.0);
       return TweenAnimationBuilder<double>(
         tween: Tween<double>(end: targetProgress),
         duration: MediaQuery.disableAnimationsOf(context)
@@ -320,7 +257,7 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
             final iconOpacity = (1 - (clampedProgress / 0.42)).clamp(0.0, 1.0);
             final fieldInteractive = clampedProgress > 0.72;
             final collapsedInteractive = clampedProgress < 0.08;
-            final radius = BorderRadius.circular(CatchRadius.pill);
+            final radius = BorderRadius.circular(CatchControlMetrics.radius);
             if (fieldInteractive &&
                 widget.autofocus &&
                 widget.enabled &&
@@ -366,8 +303,8 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
                                 widget.enabled
                                     ? CatchInteractiveBorderState.resting
                                     : CatchInteractiveBorderState.disabled,
-                              ).copyWith(color: widget.borderColor),
-                        backgroundColor: widget.backgroundColor ?? t.surface,
+                              ),
+                        backgroundColor: t.surface,
                         padding: EdgeInsets.zero,
                         clipBehavior: Clip.antiAlias,
                         duration: Duration.zero,
@@ -554,7 +491,6 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
             : CatchControlSurfaceStatus.resting,
 
         size: CatchControlSurfaceSize.compact,
-        variant: CatchControlSurfaceVariant.pill,
         tone: CatchControlSurfaceTone.raised,
         enabled: widget.enabled,
 
@@ -571,8 +507,10 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
                   children: [
                     ...searchParts,
                     CatchSearchFilterButton(
-                      label: widget.filterLabel!,
-                      semanticLabel: widget.filterSemanticLabel,
+                      label: widget.copy.filterLabel,
+                      semanticLabel: widget.filterCount == 0
+                          ? null
+                          : widget.copy.filterCountLabel(widget.filterCount),
                       count: widget.filterCount,
                       // The name being searched keeps at least half the
                       // field: large text leaves the button its glyph and
@@ -580,7 +518,7 @@ class _CatchSearchFieldState extends State<CatchSearchField> {
                       glyphOnly:
                           CatchSearchFilterButton.widthOf(
                             context,
-                            label: widget.filterLabel!,
+                            label: widget.copy.filterLabel,
                             count: widget.filterCount,
                           ) >
                           constraints.maxWidth / 2,
