@@ -169,6 +169,24 @@
       "notes": "A host's private fields on its Overview, each with a Change sheet."
     },
     {
+      "id": "workspace_sales_host_duplicate",
+      "kind": "workspace",
+      "owner": "features/sales",
+      "source": "admin/src/features/sales/ui/SalesHostDuplicateWorkspace.tsx",
+      "exportName": "SalesHostDuplicateWorkspace",
+      "css": [],
+      "preview": {
+        "status": "planned",
+        "states": [
+          "may-repeat",
+          "merged-away",
+          "choose-host",
+          "ready"
+        ]
+      },
+      "notes": "On a host that may repeat another, or was merged into one, with the sheet that merges two hosts. The merged host is archived and the merge can be undone."
+    },
+    {
       "id": "workspace_sales_host_history",
       "kind": "workspace",
       "owner": "features/sales",

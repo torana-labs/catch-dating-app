@@ -78,7 +78,8 @@
           "leads.list",
           "leads.complete",
           "drafting.drafts",
-          "outreach.propose"
+          "outreach.propose",
+          "hosts.settleDuplicate"
         ]
       }
     },

@@ -78,3 +78,15 @@ test("the organizer is private supply: no public page, hidden, unclaimed, unveri
   assert.equal(organizer.locationMarketId, plan.market.marketId);
   assert.deepEqual(organizer.publicSources?.map((source) => source.href), ["https://example-club.example/"]);
 });
+
+test("a shared mail or listing site never joins two hosts, and the row's first handle is the host's", async () => {
+  const {plans} = await planNewOrganizers("source-a", [
+    {sourceRowId: "row-2", name: "Lantern Walks", identity: {city: "Mumbai", instagram: "@lantern.walks; @ember.example",
+      website: "https://gmail.com; https://mytribe.in/lantern"}},
+    {sourceRowId: "row-3", name: "Harbor Readers", identity: {city: "Mumbai", instagram: "@harbor.example",
+      website: "https://gmail.com; https://mytribe.in/harbor"}},
+  ]);
+  assert.notEqual(plans.get("row-2"), plans.get("row-3"));
+  assert.equal(plans.get("row-2")?.instagramHandle, "lantern.walks");
+  assert.equal(plans.get("row-3")?.links.some((link) => link.includes("gmail.com")), false);
+});

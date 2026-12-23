@@ -2,8 +2,8 @@ import {invalidateFitQueueInTransaction} from "../salesFitQueue/service";
 import * as admin from "firebase-admin";
 import {createHash} from "node:crypto";
 import {HttpsError} from "firebase-functions/v2/https";
-import {endpointKinds, normalizeEndpoints, type ContactEndpoint} from
-  "./contactEndpoints";
+import {endpointKinds, normalizeEndpoints, personKeys, type ContactEndpoint}
+  from "./contactEndpoints";
 import {salesError} from "./errors";
 import {currentHold, policySignals} from "./qualificationPolicy";
 import type {SalesAccount, SalesPrincipal} from "./types";
@@ -157,6 +157,10 @@ export async function upsertSalesContact(
       createdBy: principal.uid,
     });
   }
+  const savedEndpoints = importEvidence ?
+    (endpoints ?? []).map((endpoint) =>
+      ({...endpoint, evidenceId: importEvidence.evidenceId})) :
+    endpoints ?? current?.endpoints ?? [];
   const relationship = {
     schemaVersion: 1,
     classification: "sales_private",
@@ -188,10 +192,9 @@ export async function upsertSalesContact(
         null :
         (current?.draftReviewEvidenceId ?? null),
     sendAuthority: false,
-    endpoints: importEvidence ?
-      (endpoints ?? []).map((endpoint) =>
-        ({...endpoint, evidenceId: importEvidence.evidenceId})) :
-      endpoints ?? current?.endpoints ?? [],
+    endpoints: savedEndpoints,
+    ...(current?.contactabilityStatus === "suppressed" ? {doNotContactKeys:
+      personKeys(contactId, savedEndpoints)} : {}),
     createdAt: current?.createdAt ?? now,
     updatedAt: now,
     updatedBy: principal.uid,
@@ -472,6 +475,7 @@ function projectRelationship(
   const safe: Record<string, unknown> = {...value,
     channels: endpointKinds(value.endpoints)};
   delete safe.endpoints;
+  delete safe.doNotContactKeys;
   return safe;
 }
 

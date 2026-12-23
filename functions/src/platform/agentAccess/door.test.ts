@@ -65,11 +65,13 @@ function fixture() {
   const calls: Array<{name: string; subject: Data}> = [];
   const mcpDoor: McpDoor = {
     oauth: DOOR,
-    serverInfo: {name: "example", title: "Example", version: "1.0.0"},
+    serverInfo: {name: "example", title: "Example"},
     instructions: "Example tools.",
     describeError: (error) => error instanceof Error &&
       error.message.startsWith("refused:") ? error.message :
       "Unavailable.",
+    refusalCode: (error) => error instanceof Error &&
+      error.message.startsWith("refused:") ? "refused" : null,
     open: (grant, current) => ({
       listTools: async () => String(grant.subject.scope).split(" ")
         .map((scope) => ({name: scope.replace(/\W/gu, "_"), title: scope,
@@ -185,7 +187,7 @@ test("an approval binds the door's own subject, and tokens carry it to MCP", asy
   const init = await mcp(f, tokens.access_token, {jsonrpc: "2.0", id: 1,
     method: "initialize"});
   assert.deepEqual((init.body as {result: Data}).result.serverInfo,
-    f.mcpDoor.serverInfo);
+    {...f.mcpDoor.serverInfo, version: "local"});
   const listed = await mcp(f, tokens.access_token, {jsonrpc: "2.0", id: 2,
     method: "tools/list"});
   assert.deepEqual((listed.body as {result: {tools: Array<{name: string}>}})

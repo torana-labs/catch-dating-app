@@ -51,7 +51,7 @@ const PERMISSIONS: Record<AccessPermission,
       "opportunities.list", "receipts.get", "activities.log", "tasks.upsert",
       "opportunities.upsert", "evidence.propose"],
     since: ["hosts.add", "hosts.update", "contacts.list", "contacts.upsert",
-      "leads.list", "leads.complete"]},
+      "leads.list", "leads.complete", "hosts.settleDuplicate"]},
   };
 
 function permissionActions(permission: AccessPermission,

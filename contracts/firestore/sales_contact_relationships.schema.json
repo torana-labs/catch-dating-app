@@ -184,6 +184,18 @@
       },
       "description": "Ways to reach this person, each normalized the way the identity keys are. Assistants see the kinds, never the values."
     },
+    "doNotContactKeys": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 200
+      },
+      "description": "Only while this person is suppressed: their contact ID and own addresses, so no other host's message reaches them. Assistants never see it."
+    },
     "createdAt": {
       "type": "string",
       "format": "date-time",

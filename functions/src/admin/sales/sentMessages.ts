@@ -1,5 +1,6 @@
 import {createHash} from "node:crypto";
 import {appendOpportunityStageHistory} from "../salesCommercial/service";
+import {mergedHostIds} from "./duplicates";
 import type {OutreachQueueEntry} from "./outreach";
 import type {SalesAccount, SalesActivity, SalesOpportunity,
   SalesOpportunityStage, SalesPrincipal, SalesTask} from "./types";
@@ -44,18 +45,24 @@ export interface MessageHistory {
   queue: OutreachQueueEntry[];
 }
 
-/** Every message and reply on record for a host. Reads only. */
+/**
+ * Every message and reply on record for a host, and for any duplicate merged
+ * into it. Reads only.
+ */
 export async function readMessageHistory(tx: FirebaseFirestore.Transaction,
   db: FirebaseFirestore.Firestore, organizerId: string):
   Promise<MessageHistory> {
-  const activities = db.collection("salesActivities")
-    .where("organizerId", "==", organizerId);
+  const ids = mergedHostIds(organizerId, (await tx.get(db
+    .collection("organizerSalesAccounts").doc(organizerId))).data());
+  const ofHost = (collection: string) => ids.length === 1 ?
+    db.collection(collection).where("organizerId", "==", organizerId) :
+    db.collection(collection).where("organizerId", "in", ids);
+  const activities = ofHost("salesActivities");
   const [sent, replied, queued] = await Promise.all([
     tx.get(activities.where("type", "==", "outreach_sent_manual")
       .limit(HISTORY_LIMIT)),
     tx.get(activities.where("type", "==", "reply").limit(HISTORY_LIMIT)),
-    tx.get(db.collection("salesOutreachQueue")
-      .where("organizerId", "==", organizerId).limit(HISTORY_LIMIT)),
+    tx.get(ofHost("salesOutreachQueue").limit(HISTORY_LIMIT)),
   ]);
   const queue = queued.docs.map((doc) => doc.data() as OutreachQueueEntry);
   const sends = new Map<string, RecordedSend>();

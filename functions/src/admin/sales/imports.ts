@@ -302,6 +302,20 @@ async function resolveRows(rows: ImportRow[], lookup: IdentityLookup):
   return {rows: resolved, notes};
 }
 
+/** Points a row about a host that was merged away at the one that was kept. */
+async function onKeptHosts(db: FirebaseFirestore.Firestore, rows: ImportRow[],
+  get: ReadDocument): Promise<ImportRow[]> {
+  const ids = [...new Set(rows.flatMap((row) =>
+    row.organizerId ? [row.organizerId] : []))];
+  const kept = new Map(await Promise.all(ids.map(async (id) =>
+    [id, (await get(db.collection("organizerSalesAccounts").doc(id))).data()
+      ?.mergedIntoOrganizerId] as const)));
+  return rows.map((row) => {
+    const into = kept.get(row.organizerId ?? "");
+    return typeof into === "string" ? {...row, organizerId: into} : row;
+  });
+}
+
 interface EvaluatedPacket {
   rows: ImportRow[];
   decisions: RowDecision[];
@@ -317,7 +331,7 @@ export async function evaluatePacket(
   reader: SuppressionReader,
 ): Promise<EvaluatedPacket> {
   const resolved = await resolveRows(packet.rows, deps.lookup);
-  let rows = resolved.rows;
+  let rows = await onKeptHosts(db, resolved.rows, get);
   const notes = resolved.notes;
   const refusals = new Map<string, string>();
   const plans = new Map<string, NewOrganizerPlan>();

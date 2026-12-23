@@ -1,3 +1,5 @@
+import * as logger from "firebase-functions/logger";
+import {HttpsError} from "firebase-functions/v2/https";
 import {liveDelegation} from "./access";
 import {ASSISTANT_ACTIONS, READ_ACTIONS} from "./actions";
 import {actionSchema} from "./actionSchemas";
@@ -33,6 +35,9 @@ const TOOL_DESCRIPTIONS: Record<string, string> = {
     "public name, city, and Instagram handle or website. It is matched " +
     "against every known host and the do-not-contact list first, so the " +
     "answer may be exists, or needs_person when it could be several hosts.",
+  "hosts.settleDuplicate": "Say that a host looks like the same organizer " +
+    "as another one: decision flag, the other host's ID and why. An " +
+    "employee decides whether to merge them.",
   "hosts.update": "Update a host's summary or next action. An employee " +
     "sets everything else.",
   "contacts.list": "List the people at a host and which channels each has.",
@@ -49,7 +54,10 @@ const TOOL_DESCRIPTIONS: Record<string, string> = {
   "receipts.get": "Read the receipt of an earlier write by its requestId.",
   "outreach.status": "Start here. Today's new conversations against the " +
     "daily limit, the messages you have in hand with their text, what waits " +
-    "and why it is held, with counts by reason, and what to do next.",
+    "and why it is held, with counts by reason, and what to do next. It " +
+    "also gives the Owner's templates, evidenceRules (what evidence has to " +
+    "show, and the labels to send it with), foundingPlaces by city, and " +
+    "server.version, to quote in a problem report.",
   "activities.log": "Log what happened with a host. A message you sent " +
     "outside the queue is type outreach_sent_manual, with channel and " +
     "attestation sent_elsewhere_by_actor: it moves the deal, opens a " +
@@ -64,11 +72,13 @@ const TOOL_DESCRIPTIONS: Record<string, string> = {
   "evidence.propose": "Propose research evidence for a Sales employee " +
     "to review.",
   "outreach.propose": "Prepare a host's first message in one call: the " +
-    "evidence, the person, the organizer's public handle if none is on " +
-    "record, your opening line, and the Owner's templates for the rest. It " +
-    "answers waiting, or not_ready with everything still missing, and then " +
-    "nothing is saved. The Owner approves it once, and it joins the " +
-    "outreach queue. One call per host; a new one replaces the one waiting.",
+    "evidence, labeled as evidenceRules in outreach_status asks, the " +
+    "person, the organizer's public handle if none is on record or the " +
+    "saved one is wrong, your opening line, and the Owner's templates for " +
+    "the rest. It answers waiting, or not_ready with everything still " +
+    "missing, and then nothing is saved. A warning doesn't stop it. The " +
+    "Owner approves it once, and it joins the outreach queue. One call per " +
+    "host; a new one replaces the one waiting.",
   "outreach.next": "Lease the next approved messages to send. Each comes " +
     "with its recipient and exact text; send it exactly as written, then " +
     "report it with outreach_confirm before the lease ends.",
@@ -142,25 +152,37 @@ function message(error: unknown): string {
 
 export type McpDeps = AssistantGatewayDeps & {allowedHosts?: readonly string[]};
 
+/** What kept a message from being ready: the codes, never the content. */
+function logNotReady(action: string, result: unknown): void {
+  const {status, problems} = (result ?? {}) as
+    {status?: unknown; problems?: Array<{code: string}>};
+  if (status === "not_ready") {
+    logger.info("Sales assistant message not ready", {action,
+      codes: (problems ?? []).map(({code}) => code)});
+  }
+}
+
 /** The Sales door: one assistant client's live delegation, as MCP tools. */
 export function salesMcpDoor(deps: McpDeps): McpDoor {
   return {
     oauth: SALES_OAUTH_DOOR,
-    serverInfo: {name: "sales-assistant", title: "Sales assistant",
-      version: "1.0.0"},
+    serverInfo: {name: "sales-assistant", title: "Sales assistant"},
     instructions: "Sales tools for one assistant account. You act under " +
       "a delegation the Owner issued: only its actions and hosts are " +
       "available, and every write is recorded under your account. " +
       "Before sending: find a host with hosts_search, or add one with " +
-      "hosts_add; read it with hosts_get, and the Owner's templates with " +
-      "outreach_status; then send its evidence and first message together " +
-      "with outreach_propose. The Owner approves every message in Admin. " +
-      "Sending: call outreach_status, " +
+      "hosts_add; read it with hosts_get, and the Owner's templates and " +
+      "evidence rules with outreach_status; then send its evidence and " +
+      "first message together with outreach_propose. The Owner approves " +
+      "every message in Admin. Sending: call outreach_status, " +
       "then outreach_next, send each message exactly as written to its " +
       "recipient, then call outreach_confirm, and log replies with " +
       "activities_log. A refusal is JSON with a code, a message and a " +
       "remedy.",
     describeError: message,
+    refusalCode: (error) => error instanceof GatewayError ||
+      (error instanceof HttpsError && error.code !== "internal") ?
+      assistantFailure(error).code : null,
     open: (grant, current) => salesSession(deps, grant, current),
   };
 }
@@ -210,6 +232,7 @@ function salesSession(deps: McpDeps, grant: AccessGrant,
           action, typeof payload.organizerId === "string" ?
             payload.organizerId : null);
       }
+      logNotReady(action, result);
       return result && typeof result === "object" && !Array.isArray(result) ?
         result as Record<string, unknown> : {result};
     },
