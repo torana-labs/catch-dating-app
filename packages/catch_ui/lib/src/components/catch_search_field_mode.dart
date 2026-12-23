@@ -1,1 +1,1 @@
-enum CatchSearchFieldMode { field, expanding, expanded }
+enum CatchSearchFieldMode { field, expanding }

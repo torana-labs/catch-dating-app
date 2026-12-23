@@ -18,7 +18,6 @@ Widget catchControlShellContractStates(BuildContext context) {
   Widget shell({
     required String label,
     CatchControlSurfaceSize size = CatchControlSurfaceSize.md,
-    CatchControlSurfaceVariant shape = CatchControlSurfaceVariant.rounded,
     CatchControlSurfaceTone tone = CatchControlSurfaceTone.surface,
     bool enabled = true,
     bool hasError = false,
@@ -36,7 +35,6 @@ Widget catchControlShellContractStates(BuildContext context) {
             : CatchControlSurfaceStatus.resting,
 
         size: size,
-        variant: shape,
         tone: tone,
         enabled: enabled,
 
@@ -56,7 +54,6 @@ Widget catchControlShellContractStates(BuildContext context) {
     states: const [
       'surface-md',
       'raised-compact',
-      'pill',
       'focused',
       'error',
       'disabled',
@@ -73,14 +70,6 @@ Widget catchControlShellContractStates(BuildContext context) {
           label: 'Compact raised',
           size: CatchControlSurfaceSize.compact,
           tone: CatchControlSurfaceTone.raised,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'pill',
-        child: shell(
-          label: 'Pill trigger',
-          size: CatchControlSurfaceSize.compact,
-          shape: CatchControlSurfaceVariant.pill,
         ),
       ),
       WidgetbookContractStateCard(
@@ -320,7 +309,6 @@ Widget catchSearchFieldContractStates(BuildContext context) {
           child: WidgetbookContractFieldWidth(
             child: CatchSearchField(
               copy: catchSearchFieldCopy(context.l10n),
-              filterLabel: 'Filter',
               filterCount: count,
               onFilter: widgetbookNoop,
             ),
@@ -382,9 +370,10 @@ Widget catchSearchFieldContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'expanding-expanded',
         child: WidgetbookContractFieldWidth(
-          child: CatchSearchField.expanded(
+          child: CatchSearchField.expanding(
             copy: catchSearchFieldCopy(context.l10n),
             value: 'run club',
+            onCloseSearch: widgetbookNoop,
             onChanged: widgetbookIgnoreString,
           ),
         ),

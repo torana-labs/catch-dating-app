@@ -4,14 +4,12 @@ import type {ReactNode} from "react";
 import styles from "./CatchControlSurface.module.css";
 
 export type CatchControlSurfaceSize = "floating" | "compact" | "md";
-export type CatchControlSurfaceVariant = "rounded" | "pill";
 export type CatchControlSurfaceTone = "surface" | "raised";
 export type CatchControlSurfaceStatus = "resting" | "focused" | "error";
 
 export interface CatchControlSurfaceProps {
   child: ReactNode;
   size?: CatchControlSurfaceSize;
-  variant?: CatchControlSurfaceVariant;
   tone?: CatchControlSurfaceTone;
   enabled?: boolean;
   status?: CatchControlSurfaceStatus;
@@ -23,7 +21,6 @@ export interface CatchControlSurfaceProps {
 export function CatchControlSurface({
   child,
   size = "md",
-  variant = "rounded",
   tone = "surface",
   enabled = true,
   status = "resting",
@@ -33,7 +30,6 @@ export function CatchControlSurface({
   const attributes = {
     className: styles.surface,
     "data-size": size,
-    "data-variant": variant,
     "data-tone": tone,
     "data-status": status,
     "data-enabled": enabled,

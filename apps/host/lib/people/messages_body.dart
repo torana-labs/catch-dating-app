@@ -227,11 +227,7 @@ class HostMessagesBody extends StatelessWidget {
                 contractExemption:
                     'Client-side name filter over the loaded conversations; never persisted.',
                 onChanged: search,
-                filterLabel: l10n.hostMessagesFilter,
                 filterCount: state.filtersOn,
-                filterSemanticLabel: state.filtersOn == 0
-                    ? null
-                    : l10n.hostMessagesFilterOn(count: state.filtersOn),
                 onFilter: onFilters,
               ),
             if (state.filtersOn > 0)

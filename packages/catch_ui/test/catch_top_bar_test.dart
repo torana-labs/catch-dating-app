@@ -581,6 +581,8 @@ void main() {
           searchLabel: 'Search',
           clearTooltip: (placeholder) => 'Clear $placeholder',
           closeSearchLabel: 'Close search',
+          filterLabel: 'Filter',
+          filterCountLabel: (count) => 'Filter, $count on',
         ),
         placeholder: 'Find a guest or an event',
         tooltip: 'Search',

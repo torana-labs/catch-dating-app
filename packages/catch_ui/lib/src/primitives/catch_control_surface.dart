@@ -5,8 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 enum CatchControlSurfaceSize { floating, compact, md }
 
-enum CatchControlSurfaceVariant { rounded, pill }
-
 enum CatchControlSurfaceTone { surface, raised }
 
 enum CatchControlSurfaceStatus { resting, focused, error }
@@ -41,11 +39,8 @@ abstract final class CatchControlMetrics {
     maxHeight: math.max(extent, CatchPlatformTokens.minimumInteractiveExtent),
   );
 
-  static double radius(CatchControlSurfaceVariant shape) => switch (shape) {
-    // Boxed inputs use the design-system interactive-tile radius (12), not sm.
-    CatchControlSurfaceVariant.rounded => CatchRadius.interactiveTile,
-    CatchControlSurfaceVariant.pill => CatchRadius.pill,
-  };
+  /// The one corner of every boxed input.
+  static const double radius = CatchRadius.interactiveTile;
 
   static EdgeInsets contentPadding(CatchControlSurfaceSize size) =>
       switch (size) {
@@ -81,7 +76,6 @@ class CatchControlSurface extends StatelessWidget {
     super.key,
     required this.child,
     this.size = CatchControlSurfaceSize.md,
-    this.variant = CatchControlSurfaceVariant.rounded,
     this.tone = CatchControlSurfaceTone.surface,
     this.enabled = true,
     this.status = CatchControlSurfaceStatus.resting,
@@ -92,7 +86,6 @@ class CatchControlSurface extends StatelessWidget {
 
   final Widget child;
   final CatchControlSurfaceSize size;
-  final CatchControlSurfaceVariant variant;
   final CatchControlSurfaceTone tone;
   final bool enabled;
   final CatchControlSurfaceStatus status;
@@ -103,7 +96,7 @@ class CatchControlSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
-    final radius = BorderRadius.circular(CatchControlMetrics.radius(variant));
+    final radius = BorderRadius.circular(CatchControlMetrics.radius);
     final border = CatchBorder.interactive(
       t,
       status == CatchControlSurfaceStatus.error

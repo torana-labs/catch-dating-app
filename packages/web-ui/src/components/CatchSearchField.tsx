@@ -32,7 +32,7 @@ export interface CatchSearchFieldExpandingProps extends CatchSearchFieldCommonPr
 }
 
 export type CatchSearchFieldProps =
-  | (CatchSearchFieldCommonProps & {recipe?: "field" | "expanded"})
+  | (CatchSearchFieldCommonProps & {recipe?: "field"})
   | CatchSearchFieldExpandingProps;
 const searchGlyph = <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
   <circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" />
