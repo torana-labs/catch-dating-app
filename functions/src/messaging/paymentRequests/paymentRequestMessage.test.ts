@@ -10,6 +10,7 @@ import {eventOfferId} from "../../organizerEventOffers/eventOfferDomain";
 import {organizerContactChannelStateId} from
   "../../organizers/organizerCampaignModel";
 import {hashEndpoint} from "../../platform/delivery/endpointHash";
+import {BRAND} from "../../shared/generated/brand";
 import {whatsappStopId} from "../../shared/organizerWhatsappStops";
 import type {BridgeConfig} from "../transactional/config";
 import {prepareTransactionalMessages} from "../transactional/enqueue";
@@ -134,7 +135,8 @@ test("a payment link goes out by email and WhatsApp for the organizer",
     assert.equal(emails[0].subject, "Pay for your spot at Lantern Evening");
     assert.match(emails[0].text, /^Hi Asha,/u);
     assert.match(emails[0].text, /Amount: ₹500/u);
-    assert.ok(emails[0].text.includes(`Pay here: ${link}`));
+    assert.equal(emails[0].text.split("\n")
+      .find((line) => line.startsWith("Pay here: ")), `Pay here: ${link}`);
     assert.match(emails[0].text, /You pay Lantern Walks directly/u);
     assert.match(emails[0].text, /on behalf of Lantern Walks/u);
     assert.equal(whatsapps[0].to, phone);
@@ -142,7 +144,11 @@ test("a payment link goes out by email and WhatsApp for the organizer",
     const template = CATCH_TEMPLATES.event_payment_request;
     assert.deepEqual(Object.keys(whatsapps[0].variables),
       template.snapshot.variableNames);
-    assert.ok(template.text(whatsapps[0].variables).includes(link));
+    assert.equal(template.text(whatsapps[0].variables),
+      "Hi Asha, Lantern Walks is holding a spot for you at Lantern " +
+      "Evening. To keep it, pay them ₹500 by " +
+      `${whatsapps[0].variables.pay_by}: ${link}. ${BRAND.name} sends this ` +
+      "request on their behalf.");
   });
 
 test("written instructions go by email only", async () => {
