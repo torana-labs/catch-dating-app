@@ -22,7 +22,6 @@ Route transitions: push, modal sheet, crossfade between tabs.
 - `CatchViewport.atWidth`
 - `CatchViewport.sliver`
 - `CatchViewport.scene`
-- `CatchViewport.sliverLane`
 - `CatchViewport.box`
 `catch.app_shell`:
 - `CatchAppShell`

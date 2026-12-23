@@ -24,7 +24,6 @@ class CatchViewport extends StatelessWidget {
        ),
        _sliverBuilder = null,
        _scene = null,
-       _sliverLane = null,
        _boxBuilder = null;
 
   const CatchViewport.atWidth({
@@ -40,7 +39,6 @@ class CatchViewport extends StatelessWidget {
        ),
        _sliverBuilder = null,
        _scene = null,
-       _sliverLane = null,
        _boxBuilder = null;
 
   const CatchViewport.sliver({
@@ -48,7 +46,6 @@ class CatchViewport extends StatelessWidget {
     required CatchViewportSliverBuilder this._sliverBuilder,
   }) : _selection = null,
        _scene = null,
-       _sliverLane = null,
        _boxBuilder = null;
 
   const CatchViewport.scene({
@@ -58,19 +55,6 @@ class CatchViewport extends StatelessWidget {
   }) : _selection = null,
        _sliverBuilder = null,
        _scene = (maxWidth: maxWidth, builder: builder),
-       _sliverLane = null,
-       _boxBuilder = null;
-
-  /// Centers a sliver in a readable lane without boxing or adding gutters.
-  const CatchViewport.sliverLane({
-    super.key,
-    required Widget child,
-    double maxExtent = CatchLayout.screenPageMaxExtent,
-  }) : assert(maxExtent > 0),
-       _selection = null,
-       _sliverBuilder = null,
-       _scene = null,
-       _sliverLane = (child: child, maxExtent: maxExtent),
        _boxBuilder = null;
 
   /// Supplies local box geometry without making a feature own measurement.
@@ -80,11 +64,8 @@ class CatchViewport extends StatelessWidget {
   }) : _boxBuilder = builder,
        _selection = null,
        _sliverBuilder = null,
-       _scene = null,
-       _sliverLane = null;
+       _scene = null;
   final CatchViewportSliverBuilder? _boxBuilder;
-
-  final ({Widget child, double maxExtent})? _sliverLane;
 
   final ({
     WidgetBuilder compactBuilder,
@@ -99,31 +80,11 @@ class CatchViewport extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sliverBuilder = _sliverBuilder;
-    final lane = _sliverLane;
-    if (sliverBuilder != null || lane != null) {
+    if (sliverBuilder != null) {
       return SliverLayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.crossAxisExtent;
-          if (lane != null) {
-            if (width <= lane.maxExtent) return lane.child;
-            return SliverCrossAxisGroup(
-              slivers: [
-                const SliverCrossAxisExpanded(
-                  flex: 1,
-                  sliver: SliverToBoxAdapter(child: SizedBox.shrink()),
-                ),
-                SliverConstrainedCrossAxis(
-                  maxExtent: lane.maxExtent,
-                  sliver: lane.child,
-                ),
-                const SliverCrossAxisExpanded(
-                  flex: 1,
-                  sliver: SliverToBoxAdapter(child: SizedBox.shrink()),
-                ),
-              ],
-            );
-          }
-          return sliverBuilder!(
+          return sliverBuilder(
             context,
             CatchViewportGeometry(
               width: width,
