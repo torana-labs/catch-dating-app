@@ -57,17 +57,20 @@ class EventLocationMapScreen extends StatelessWidget {
           ),
         ),
         Positioned(
-          left: CatchSpacing.s5,
-          right: CatchSpacing.s5,
-          bottom: CatchSpacing.s5,
+          // The sheet floats 8 in from these and clears the home indicator.
+          left: CatchSpacing.s2,
+          right: CatchSpacing.s2,
+          bottom: CatchSpacing.s2,
           child: SafeArea(
             top: false,
-            child: CatchSurface(
-              block: CatchSurfaceBlock.floating,
-              padding: CatchSurfacePadding.md,
+            bottom: false,
+            child: CatchSheet.contained(
+              scrim: false,
+              overMap: true,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  gapH8,
                   Row(
                     children: [
                       CatchIconTile(

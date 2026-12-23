@@ -115,6 +115,11 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Race Course Road main gate'), findsNWidgets(2));
+      // The same card Explore's map floats over its pins.
+      expect(
+        tester.widget<CatchSheet>(find.byType(CatchSheet)).overMap,
+        isTrue,
+      );
       // The one pin's label may run on to the page margin.
       expect(
         tester
@@ -146,6 +151,10 @@ void main() {
 
         expect(find.byType(CatchScreen), findsOneWidget);
         expect(find.byType(EventLocationMapLoadingBody), findsOneWidget);
+        expect(
+          tester.widget<CatchSheet>(find.byType(CatchSheet)).overMap,
+          isTrue,
+        );
         expect(find.byType(CatchSkeleton), findsWidgets);
         expect(find.byType(CircularProgressIndicator), findsNothing);
         expect(findByTooltip('Back'), findsOneWidget);
