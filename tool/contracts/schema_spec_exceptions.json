@@ -290,7 +290,10 @@
       "OrganizerEntitlementCallableResponse",
       "OrganizerEntitlementMutationCallableResponse",
       "OrganizerTrialStatus",
-      "PlatformCostDocument"
+      "PlatformCostDocument",
+      "AdminListAgentAppsCallableResponse",
+      "AdminSetAgentAppBlockCallablePayload",
+      "AdminSetAgentAppBlockCallableResponse"
     ],
     "website/src/shared/contracts/generated": [
       "EventAssistanceGuestViewCallableResponse",

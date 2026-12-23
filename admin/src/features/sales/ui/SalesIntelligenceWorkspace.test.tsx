@@ -46,7 +46,7 @@ function fixture() {
     createdAt: evaluatedAt, reviewedAt: evaluatedAt}]})),
   draft: vi.fn(async () => ({draftId: "draft-one", status: "approved",
     reviewedAt: evaluatedAt, reviewedBy: "employee-one",
-    sendAuthority: false, draft: {draftId: "draft-one", subject: "Private note",
+    sendAuthority: false, sendText: "Approved text", draft: {draftId: "draft-one", subject: "Private note",
       text: "Approved text", contentHash: hash, sendAuthority: false,
       model: {modelId: "deterministic", usage: {inputTokens: 0,
         outputTokens: 0, costMicros: 0}}, sentences: []}})),
@@ -236,6 +236,21 @@ it("sends a waiting draft to Messages to be approved, and says why one was sent 
     {...original, status: "rejected", reviewReason: "Name their next event"}));
   expect(await screen.findByText("Sent back: Name their next event")).toBeTruthy();
   expect(screen.queryByRole("button", {name: "Copy approved text"})).toBeNull();
+});
+
+it("shows a sent message whole, with its link's opens and automatic checks apart", async () => {
+  const {api, view} = fixture();
+  const {rows: [row]} = await api.drafts("org-one");
+  const url = "https://example.com/go/Ab3dEf6hIj9k";
+  vi.mocked(api.drafts).mockResolvedValue({rows: [{...row!, link: url, linkNotice: null, linkOpens: {person: 0, automatic: 2, unclear: 0,
+    beforeSent: 0, lastPersonAt: null, capped: false}}, {...row!, draftId: "draft-two", link: null, linkNotice: null, linkOpens: null}]});
+  vi.mocked(api.draft).mockResolvedValue({...await api.draft("draft-one"), sendText: `Approved text\n\n${url}`});
+  view();
+  expect(await screen.findByText("Tracked link: No likely person yet · 2 likely automatic checks")).toBeTruthy();
+  expect(screen.getByText("No tracked link")).toBeTruthy();
+  fireEvent.click(screen.getAllByRole("button", {name: "Open draft"})[0]!);
+  expect(((await screen.findByLabelText("Message as it goes out")) as HTMLTextAreaElement).value).toBe(`Approved text\n\n${url}`);
+  expect(screen.getByText("No likely person yet · 2 likely automatic checks")).toBeTruthy();
 });
 
 it("shares public citations only after an owner's explicit selection", async () => {

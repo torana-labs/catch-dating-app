@@ -13,6 +13,7 @@ const privatePaths = [
   "agentOAuthClients/client-one", "agentOAuthRequests/request-one",
   "agentOAuthGrants/grant-one", "agentDoorBudgets/budget-one",
   "agentDoorActivity/entry-one", "agentApprovals/approval-one",
+  "agentAppBlocks/block-one",
 ];
 let env;
 

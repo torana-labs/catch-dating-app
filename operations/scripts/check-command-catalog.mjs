@@ -69,6 +69,9 @@ export async function checkCommandCatalog({repoRoot = defaultRepoRoot, catalogPa
         message: "A scope needs a consent-screen description of 1 to 240 characters."});
     }
     if (typeof entry?.sensitive !== "boolean") findings.push({id: "scope-sensitive", scope});
+    if (![undefined, true].includes(entry?.ownerOnly)) {
+      findings.push({id: "scope-owner-only", scope, message: "Set ownerOnly to true, or leave it out."});
+    }
     if (!usedScopes.has(scope)) findings.push({id: "scope-unused", scope});
   }
   const seen = new Set();

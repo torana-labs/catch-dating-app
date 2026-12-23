@@ -181,7 +181,7 @@ class OrganizerAgentsBody extends StatelessWidget {
           date: day.format(agent.lastActiveAt.toLocal()),
         ),
       },
-      if (agent.scopeTitles.isNotEmpty) agent.scopeTitles.join(', '),
+      if (agent.scopeTitles.isNotEmpty) agent.scopeTitles.join(' · '),
     ];
   }
 }

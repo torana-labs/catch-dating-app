@@ -240,7 +240,10 @@ void main() {
     expect(find.text('Example Agent'), findsOneWidget);
     expect(find.text('Connected by you on Dec 12, 2026'), findsOneWidget);
     expect(find.text('Last active in the past hour'), findsOneWidget);
-    expect(find.text('See your events, Create private drafts'), findsOneWidget);
+    expect(
+      find.text('See your events · Create private drafts'),
+      findsOneWidget,
+    );
     expect(find.text('Connected by Dev Patel on Nov 30, 2026'), findsOneWidget);
     expect(find.text('Last active 5 hours ago'), findsOneWidget);
     expect(find.text('Unnamed agent'), findsOneWidget);

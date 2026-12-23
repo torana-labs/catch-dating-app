@@ -8,22 +8,22 @@ import {brand} from "./brand.ts";
  */
 export const hostBillingCopy = {
   title: "Billing",
-  subtitle: `What ${brand.name} charges your organiser, and your bills.`,
-  kicker: "Organiser · {name}",
+  subtitle: `What ${brand.name} charges your organizer, and your bills.`,
+  kicker: "Organizer · {name}",
   loading: "Loading your billing…",
   signedOut: {
     title: "Sign in to see your billing",
-    message: "Use the phone number of the organiser's owner.",
+    message: "Use the phone number of the organizer's owner.",
     action: "Sign in",
   },
   noOrganizers: {
-    title: "No organiser to bill",
-    message: `Billing appears here once you own an organiser on ${brand.name}.`,
+    title: "No organizer to bill",
+    message: `Billing appears here once you own an organizer on ${brand.name}.`,
   },
-  notOwner: "Only the organiser's owner can see its billing.",
+  notOwner: "Only the organizer's owner can see its billing.",
   failed: "Your billing could not load. Try again.",
   retry: "Try again",
-  organizer: "Organiser",
+  organizer: "Organizer",
   trial: {
     title: "Free trial",
     notStarted: "Your free trial starts with your first event.",

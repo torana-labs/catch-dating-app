@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/admin_set_agent_app_block_payload.schema.json",
+  "title": "AdminSetAgentAppBlockCallablePayload",
+  "description": "Callable payload accepted by adminSetAgentAppBlock (Admin Owner): stops one agent app for every organizer, or lets it work again.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "appKey",
+    "blocked"
+  ],
+  "properties": {
+    "appKey": {
+      "type": "string",
+      "pattern": "^(?:https://[^/\\s]{1,255}|[a-z][a-z0-9+.-]{2,40}://|localhost [^\\u0000-\\u001f\\u007f]{1,100})$",
+      "description": "Which app: its website (https://host), its own address scheme (scheme://), or localhost and the name it gave itself.",
+      "maxLength": 300
+    },
+    "blocked": {
+      "type": "boolean"
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "description": "Why, for the audit log. Required to block."
+    }
+  }
+}

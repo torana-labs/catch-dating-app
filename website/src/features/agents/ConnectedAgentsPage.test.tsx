@@ -3,8 +3,8 @@ import {act, cleanup, fireEvent, render, screen, waitFor, within} from "@testing
 import {afterEach, beforeEach, expect, it, vi} from "vitest";
 import type {User} from "../../firebase";
 
-const api = vi.hoisted(() => ({list: vi.fn(), disconnect: vi.fn(), watch: vi.fn(), approvals: vi.fn(), decide: vi.fn(), activity: vi.fn()}));
-vi.mock("../../firebase", () => ({listAgentConnections: api.list, disconnectAgent: api.disconnect,
+const api = vi.hoisted(() => ({list: vi.fn(), disconnect: vi.fn(), watch: vi.fn(), approvals: vi.fn(), decide: vi.fn(), activity: vi.fn(), update: vi.fn()}));
+vi.mock("../../firebase", () => ({updateAgentConnection: api.update, listAgentConnections: api.list, disconnectAgent: api.disconnect,
   listAgentApprovals: api.approvals, decideAgentApproval: api.decide, listAgentActivity: api.activity,
   watchWebsiteAccountAuthState: api.watch}));
 vi.mock("../account/SignInSheet", async () => {
@@ -14,13 +14,17 @@ vi.mock("../account/SignInSheet", async () => {
 import {brand} from "../../content/brand";
 import {connectedAgentsCopy as copy} from "../../content/agents";
 import {ConnectedAgentsPage} from "./ConnectedAgentsPage";
-import type {AgentApproval, ConnectedAgent, ConnectedOrganizer} from "./agentsModel";
+import type {AgentApproval, AgentScope, ConnectedAgent, ConnectedOrganizer} from "./agentsModel";
 
+const grantable: AgentScope[] = [
+  {id: "events:read", title: "See events", description: "Dates and places.", sensitive: false, ownerOnly: false},
+  {id: "events:write", title: "Draft events", description: "Private drafts only.", sensitive: false, ownerOnly: false},
+  {id: "money:read", title: "See your sales", description: "Totals.", sensitive: true, ownerOnly: true}];
 const agent = (connectionId: string, agentName: string, extra: Partial<ConnectedAgent> = {}): ConnectedAgent => ({
-  connectionId, agentName, memberName: "Asha Rao", mine: false, connectedAt: "2026-12-12T12:00:00Z",
+  connectionId, agentName, memberName: "Asha Rao", mine: false, blocked: false, connectedAt: "2026-12-12T12:00:00Z",
   lastActiveAt: "2026-12-22T12:00:00Z", scopes: [
-    {id: "events:read", title: "See events", description: "Dates and places.", sensitive: false},
-    {id: "events:write", title: "Draft events", description: "Private drafts only.", sensitive: false}], ...extra});
+    {id: "events:read", title: "See events", description: "Dates and places.", sensitive: false, ownerOnly: false},
+    {id: "events:write", title: "Draft events", description: "Private drafts only.", sensitive: false, ownerOnly: false}], ...extra});
 const harbor: ConnectedOrganizer = {organizerId: "harbor", name: "Harbor Lane Runners", role: "owner", agents: [
   agent("synthetic-connection-0001", "Example Agent", {mine: true}), agent("synthetic-connection-0002", "Sample Helper")]};
 const lantern: ConnectedOrganizer = {organizerId: "lantern", name: "Lantern Lane", role: "host",
@@ -30,7 +34,7 @@ let signIn: (user: User | null) => void = () => undefined;
 
 async function openSignedIn(organizers: ConnectedOrganizer[], search = "", client = new QueryClient()) {
   vi.stubGlobal("location", {...window.location, search});
-  api.list.mockResolvedValue({organizers});
+  api.list.mockResolvedValue({scopes: grantable, organizers});
   render(<QueryClientProvider client={client}><ConnectedAgentsPage /></QueryClientProvider>);
   act(() => signIn({uid: "member"} as User));
   await waitFor(() => expect(screen.queryByText(copy.loading)).toBeNull());
@@ -66,7 +70,7 @@ it("lists each organizer's own agents, with who connected them", async () => {
   expect(screen.getByText("Example Agent")).toBeTruthy();
   expect(screen.getByText(/^Connected by you on/u)).toBeTruthy();
   expect(screen.getByText(/^Connected by Asha Rao on/u)).toBeTruthy();
-  expect(screen.getAllByText("See events, Draft events")).toHaveLength(2);
+  expect(screen.getAllByText("See events · Draft events")).toHaveLength(2);
   expect(screen.getAllByText(/^Last active Dec/u)).toHaveLength(2);
   expect(screen.queryByText("Lantern Helper")).toBeNull();
   fireEvent.click(screen.getByRole("tab", {name: "Lantern Lane"}));
@@ -121,13 +125,56 @@ it("a reload that fails keeps the list, and one under way can't bring a disconne
   api.list.mockRejectedValueOnce(new Error("offline"));
   await act(() => client.refetchQueries());
   expect(screen.getByText("Example Agent")).toBeTruthy();
-  let reload: (value: {organizers: ConnectedOrganizer[]}) => void = () => undefined;
+  let reload: (value: {scopes: AgentScope[]; organizers: ConnectedOrganizer[]}) => void = () => undefined;
   api.list.mockImplementationOnce(() => new Promise((resolve) => {reload = resolve;}));
   act(() => {void client.refetchQueries();});
   fireEvent.click(askToDisconnect("Example Agent").getByRole("button", {name: copy.confirm.confirm}));
   expect(await screen.findByText("Example Agent is disconnected.")).toBeTruthy();
-  await act(async () => reload({organizers: [harbor]}));
+  await act(async () => reload({scopes: grantable, organizers: [harbor]}));
   expect(screen.queryByText("Example Agent")).toBeNull();
+});
+
+const changeAccess = (name: string) => {
+  fireEvent.click(screen.getByRole("button", {name: `Change access for ${name}`}));
+  return within(screen.getByRole("dialog", {name: `What ${name} can do`}));
+};
+
+it("changes what the member's own agent can do, starting from what it can do now", async () => {
+  api.update.mockRejectedValueOnce(new Error("offline")).mockResolvedValue({scopes: [grantable[0], grantable[2]]});
+  await openSignedIn([harbor]);
+  // Only the person an agent acts as may change it, the owner included.
+  expect(screen.queryByRole("button", {name: "Change access for Sample Helper"})).toBeNull();
+  const dialog = changeAccess("Example Agent");
+  expect(dialog.getAllByRole("checkbox")).toHaveLength(3);
+  fireEvent.click(dialog.getByRole("checkbox", {name: "Draft events"}));
+  fireEvent.click(dialog.getByRole("checkbox", {name: "See your sales"}));
+  const save = dialog.getByRole("button", {name: copy.change.save});
+  act(() => {save.click(); save.click();});
+  expect(await dialog.findByText(copy.change.failed)).toBeTruthy();
+  expect(api.update).toHaveBeenCalledExactlyOnceWith({organizerId: "harbor", connectionId: "synthetic-connection-0001",
+    scopes: ["events:read", "money:read"]});
+  fireEvent.click(dialog.getByRole("button", {name: copy.change.save}));
+  expect(await screen.findByText("Example Agent's access is saved.")).toBeTruthy();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByText("See events · See your sales")).toBeTruthy();
+});
+
+it("offers no owner-only access to a member who isn't the owner, and can't save nothing", async () => {
+  await openSignedIn([{...lantern, agents: [agent("synthetic-connection-0004", "Lantern Helper", {mine: true, scopes: grantable})]}]);
+  const dialog = changeAccess("Lantern Helper");
+  expect(dialog.queryByRole("checkbox", {name: "See your sales"})).toBeNull();
+  for (const name of ["See events", "Draft events"]) fireEvent.click(dialog.getByRole("checkbox", {name}));
+  expect((dialog.getByRole("button", {name: copy.change.save}) as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.click(dialog.getAllByRole("button", {name: copy.change.cancel})[0]);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(api.update).not.toHaveBeenCalled();
+});
+
+it("says when staff blocked an agent's app", async () => {
+  await openSignedIn([{...harbor, agents: [agent("synthetic-connection-0001", "Example Agent", {blocked: true})]}]);
+  expect(screen.getByText(copy.blocked)).toBeTruthy();
+  expect(screen.queryByRole("button", {name: "Change access for Example Agent"})).toBeNull();
+  expect(screen.queryByText(/See events/u)).toBeNull();
 });
 
 it("with no agents it gives the address to add, and copies it", async () => {
@@ -149,7 +196,7 @@ it("says when the member manages no organizer, and offers a retry when the list 
   expect(screen.getByText(copy.noOrganizers.title)).toBeTruthy();
   expect(screen.getByRole("link", {name: copy.noOrganizers.action}).getAttribute("href")).toBe("/host/");
   cleanup();
-  api.list.mockRejectedValueOnce(new Error("offline")).mockResolvedValue({organizers: [harbor]});
+  api.list.mockRejectedValueOnce(new Error("offline")).mockResolvedValue({scopes: grantable, organizers: [harbor]});
   render(<QueryClientProvider client={new QueryClient()}><ConnectedAgentsPage /></QueryClientProvider>);
   act(() => signIn({uid: "member"} as User));
   fireEvent.click(await screen.findByRole("button", {name: copy.retry}));

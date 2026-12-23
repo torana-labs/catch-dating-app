@@ -59,6 +59,10 @@ export async function requireLiveMember(params: {
       now.organizerId !== subject.organizerId) {
     throw new AgentDoorRefusal("This connection was disconnected.");
   }
+  if (now.scope !== subject.scope) {
+    throw new AgentDoorRefusal(
+      "What this agent may do has just changed. Try again.");
+  }
   await requireLiveOrganizer(params.db, subject.organizerId,
     subject.memberUid);
   const account = await params.accountOf(subject.memberUid);

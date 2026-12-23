@@ -97,6 +97,20 @@ it("a message that can't be approved says why and offers only to edit or send it
   expect(button("Approve").disabled).toBe(true);
 });
 
+it("shows whether the message carries a tracked link before it is approved", async () => {
+  waiting = [message("a", "Lantern Club", {link: "https://example.com/go/Ab3dEf6hIj9k", linkNotice: null}),
+    message("b", "Harbor Walks", {link: null, linkNotice: "too_long"}), message("c", "Quiet Hour", {link: null, linkNotice: null}), message("d", "Tide Club")];
+  draw();
+  expect(await screen.findByText("At the end of the message. Opens are recorded once it's approved.")).toBeTruthy();
+  fireEvent.click(button("Next message"));
+  expect(await screen.findByText("None. The message is too long to add one.")).toBeTruthy();
+  fireEvent.click(button("Next message"));
+  expect(await screen.findByText("None. Opens aren't recorded for this message.")).toBeTruthy();
+  fireEvent.click(button("Next message"));
+  await screen.findByText("https://example.com/d");
+  expect(screen.queryByText("Tracked link")).toBeNull();
+});
+
 it("a refused approval keeps the message open, says why and shows what is there now", async () => {
   repository.reviewSalesApproval.mockImplementation(async () => {
     waiting = [message("a", "Lantern Club", {recipient: "new.example"}), waiting[1]!];

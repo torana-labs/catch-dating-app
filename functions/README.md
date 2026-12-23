@@ -403,6 +403,8 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `adminListOrganizerDetails` / `adminGetOrganizerDetails` / `adminUpdateOrganizerDetails` | `src/admin/organizerDetails.ts` | Admin canonical organizer directory, detail, and audited safe patch surface |
 | `getAgentConnection` / `decideAgentConnection` | `src/commands/agentDoor/callables.ts` | A phone-verified team member reads an agent's pending connection request on the website's consent screen, then approves it for one organizer they manage with the scopes they tick, or denies it; returns the agent's redirect. |
 | `listAgentConnections` / `disconnectAgent` | `src/commands/agentDoor/callables.ts` | The agents connected to the organizers a member manages (the owner sees the whole team's, others their own), and ending one: its next call is refused. |
+| `updateAgentConnection` | `src/commands/agentDoor/callables.ts` | Replaces what one connected agent may do, for the phone-verified member who connected it. Only the organizer's owner can allow sales, the plan and bills. |
+| `adminListAgentApps` / `adminSetAgentAppBlock` | `src/commands/agentDoor/staffCallables.ts` | Admin Owner sees how many organizers use each agent app, as counts, and blocks one for every organizer with a reason, or unblocks it; audited |
 | `listAgentActivity` | `src/commands/agentDoor/callables.ts` | What one connected agent did in the last 30 days, without contents, for the member who connected it or the owner. |
 | `listAgentApprovals` / `decideAgentApproval` | `src/commands/agentDoor/callables.ts` | What a member's own agents ask them to approve, and their answer. Approving runs the command as them, only for the preview they saw. |
 

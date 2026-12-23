@@ -222,6 +222,7 @@ export {
   getAgentConnection,
   decideAgentConnection,
   listAgentConnections,
+  updateAgentConnection,
   disconnectAgent,
   listAgentActivity,
   listAgentApprovals,

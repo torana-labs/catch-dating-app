@@ -12,6 +12,7 @@ import {
   requestLead,
   requestTitle,
   safeRedirect,
+  offeredScopes,
   shownName,
   tickedScopes,
   usedTodayLabel,
@@ -19,7 +20,8 @@ import {
   type ConnectedAgent,
 } from "./agentsModel";
 
-const scope = (id: string, title: string, description: string, sensitive: boolean) => ({id, title, description, sensitive});
+const scope = (id: string, title: string, description: string, sensitive: boolean, ownerOnly = false) =>
+  ({id, title, description, sensitive, ownerOnly});
 const scopes = [
   scope("events:read", "See events", "Dates and places.", false),
   scope("guests:read", "See guests", "Names and phone numbers.", true),
@@ -27,7 +29,7 @@ const scopes = [
 const connection: AgentConnection = {requestId: "synthetic-request-000001", clientName: "Example Agent",
   redirectHost: "agent.example", expiresAt: "2026-12-22T10:10:00Z", scopes, organizers: []};
 const agent: ConnectedAgent = {connectionId: "synthetic-connection-0001", agentName: "Example Agent", memberName: "Asha Rao",
-  mine: false, scopes, connectedAt: "2026-12-12T09:00:00Z", lastActiveAt: "2026-12-22T15:40:00Z"};
+  mine: false, blocked: false, scopes, connectedAt: "2026-12-12T09:00:00Z", lastActiveAt: "2026-12-22T15:40:00Z"};
 
 it("reads the request id from the link and refuses anything else", () => {
   expect(connectionRequestId("?connect=synthetic-request-000001")).toBe("synthetic-request-000001");
@@ -40,6 +42,15 @@ it("starts sensitive scopes unticked and keeps every choice the reader made", ()
   expect(tickedScopes(scopes, {})).toEqual(["events:read"]);
   expect(tickedScopes(scopes, {"guests:read": true})).toEqual(["events:read", "guests:read"]);
   expect(tickedScopes(scopes, {"events:read": false})).toEqual([]);
+});
+
+it("offers an owner-only scope to everyone but a member who is not the owner", () => {
+  const all = [...scopes, scope("money:read", "See sales", "Totals.", true, true)];
+  const ids = (role?: "owner" | "host") => offeredScopes(all, role).map((item) => item.id);
+  expect(ids("owner")).toEqual(["events:read", "guests:read", "money:read"]);
+  expect(ids("host")).toEqual(["events:read", "guests:read"]);
+  // Several organizers and none chosen yet: the choice decides.
+  expect(ids()).toContain("money:read");
 });
 
 it("returns to websites, this computer and app schemes, never to a script, a data or a file address", () => {

@@ -319,10 +319,11 @@
           "review-factor",
           "source-restricted",
           "draft-review",
+          "link-opens",
           "manual-copy"
         ]
       },
-      "notes": "Reviewed private scoring, grounded draft preparation and manual copy; no messaging provider."
+      "notes": "Reviewed private scoring, grounded draft preparation and manual copy; no messaging provider. Saved drafts say what was recorded for each message's tracked link, with automatic checks apart, or that it has none."
     },
     {
       "id": "workspace_sales_partner_access",
@@ -394,11 +395,12 @@
         "status": "planned",
         "states": [
           "waiting",
+          "no-link",
           "cannot-be-approved",
           "editing"
         ]
       },
-      "notes": "One message as it will go out: recipient, channel, exact words, and the evidence they rest on. Approve, edit (it then needs approving again) or send back with a reason the writer can read; each decision opens the next message."
+      "notes": "One message as it will go out: recipient, channel, whether it carries a tracked link, exact words, and the evidence they rest on. Approve, edit (it then needs approving again) or send back with a reason the writer can read; each decision opens the next message."
     },
     {
       "id": "workspace_sales_outreach_policy",

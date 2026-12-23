@@ -279,7 +279,7 @@ export interface SalesImportBatch {
   counts: Record<string, number>;
   appliedAt: string;
   appliedBy: string;
-  /** One lead completed from the "Needs contact details" list, not a batch of the file. */
+  /** One lead completed from the "Leads to check" list, not a batch of the file. */
   fromHeldLead?: true;
 }
 

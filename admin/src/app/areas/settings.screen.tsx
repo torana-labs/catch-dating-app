@@ -54,7 +54,7 @@ const render: AdminAreaRender = ({adminRoles: claims, canOpen, mode, navigate, r
         ),
       }] : []),
       ...(adminRoles.includes("adminOwner") ? [{
-        id: "assistants", title: "Assistants", subtitle: "Connect assistant apps to Sales",
+        id: "assistants", title: "Assistants", subtitle: "Access to Sales, organizers' agents",
         render: () => <AssistantConnectionRouteScreen onError={setError} />,
       }] : []),
       ...(canOpen("safety") ? [{
@@ -63,7 +63,7 @@ const render: AdminAreaRender = ({adminRoles: claims, canOpen, mode, navigate, r
       }] : []),
       // Every Settings role reads Discovery; only the owner changes it.
       {
-        id: "discovery", title: "Discovery", subtitle: "Where organisers appear",
+        id: "discovery", title: "Discovery", subtitle: "Where organizers appear",
         render: () => (
           <DiscoverySettingsRouteScreen
             adminRoles={adminRoles}

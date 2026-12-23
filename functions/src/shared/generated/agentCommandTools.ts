@@ -9,6 +9,8 @@ export interface AgentScope {
   title: string;
   description: string;
   sensitive: boolean;
+  /** Only the organizer's owner can use it, so only they may grant it. */
+  ownerOnly: boolean;
 }
 
 /** A catalog command the agent door offers as a tool. */
@@ -40,55 +42,64 @@ export const AGENT_SCOPES: readonly AgentScope[] = [
     "id": "drafts:write",
     "title": "Create private drafts",
     "description": "Create and change private drafts, such as draft events, forms, guest lists, plans and tracked links. Nothing is published or sent to guests.",
-    "sensitive": false
+    "sensitive": false,
+    "ownerOnly": false
   },
   {
     "id": "events:read",
     "title": "See your events",
     "description": "See your upcoming, past, canceled and draft events, with their details and how many people booked, joined the waitlist and checked in.",
-    "sensitive": false
+    "sensitive": false,
+    "ownerOnly": false
   },
   {
     "id": "attendance:read",
     "title": "See who came",
     "description": "See each event's guest list by name, with who booked, checked in, didn't come or is on the waitlist. It leaves out phone numbers and emails.",
-    "sensitive": false
+    "sensitive": false,
+    "ownerOnly": false
   },
   {
     "id": "people:read",
     "title": "See your people",
     "description": "See the people in your contacts: their names, tags, notes, the events they came to and the channels they can be reached on. It leaves out phone numbers and emails.",
-    "sensitive": false
+    "sensitive": false,
+    "ownerOnly": false
   },
   {
     "id": "people.contacts:read",
     "title": "See phone numbers and emails",
     "description": "Also see and export your people's phone numbers and emails. This agent will receive them and can keep them.",
-    "sensitive": true
+    "sensitive": true,
+    "ownerOnly": false
   },
   {
     "id": "forms:read",
     "title": "See form answers",
     "description": "See your forms and what people answered, including any personal or sensitive answers you asked for. This agent will receive them and can keep them.",
-    "sensitive": true
+    "sensitive": true,
+    "ownerOnly": false
   },
   {
     "id": "money:read",
     "title": "See your sales",
     "description": "See ticket sales, refunds, fees and what is left, by event and by month. It can't move money. Only the organizer's owner can use this.",
-    "sensitive": true
+    "sensitive": true,
+    "ownerOnly": true
   },
   {
     "id": "messages:write",
     "title": "Prepare messages to guests",
     "description": "Write a message to an event's guests for you to approve. Nothing is sent until you read it and approve it yourself.",
-    "sensitive": true
+    "sensitive": true,
+    "ownerOnly": false
   },
   {
     "id": "billing:read",
     "title": "See your plan and bills",
     "description": "See your plan, free trial and bills, with a link to the page where you pay them. It can't pay for you. Only the organizer's owner can use this.",
-    "sensitive": true
+    "sensitive": true,
+    "ownerOnly": true
   }
 ];
 

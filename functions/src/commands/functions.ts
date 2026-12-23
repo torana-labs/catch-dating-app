@@ -16,5 +16,8 @@ export {agentDoor} from "./agentDoor/http";
 export {
   decideAgentApproval, decideAgentConnection, disconnectAgent,
   getAgentConnection, listAgentActivity, listAgentApprovals,
-  listAgentConnections,
+  listAgentConnections, updateAgentConnection,
 } from "./agentDoor/callables";
+export {
+  adminListAgentApps, adminSetAgentAppBlock,
+} from "./agentDoor/staffCallables";

@@ -1,0 +1,32 @@
+{
+  "id": "agentAppBlocks",
+  "path": "agentAppBlocks/{blockId}",
+  "rulesMatch": "/agentAppBlocks/{privateDocument=**}",
+  "typescriptInterface": "AgentAppBlockDocument",
+  "dartModel": null,
+  "rulesTestFile": "functions/test/agentDoor.rules.test.cjs",
+  "owner": "functions/src/commands/agentDoor/staffApps.ts",
+  "writerContext": "website",
+  "read": "server only; no client reads it",
+  "write": "server only",
+  "exportedFunctions": [
+    "agentDoor",
+    "adminListAgentApps",
+    "adminSetAgentAppBlock",
+    "getAgentConnection",
+    "decideAgentConnection",
+    "listAgentConnections",
+    "listAgentApprovals",
+    "decideAgentApproval"
+  ],
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "A block names an app, not one registration: agents register anew for each connection and unused registrations expire, so a flag on agentOAuthClients would be escaped by reconnecting. Every agent call reads the block by the hash of the app's address.",
+    "readers": [
+      "agentDoor",
+      "adminListAgentApps",
+      "adminSetAgentAppBlock",
+      "functions/src/commands/agentDoor/appBlocks.ts",
+      "functions/src/commands/agentDoor/staffApps.ts"
+    ]
+  }
+}

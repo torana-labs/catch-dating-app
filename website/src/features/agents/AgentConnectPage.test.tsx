@@ -23,9 +23,9 @@ const harbor = {organizerId: "harbor", name: "Harbor Lane Runners", role: "owner
 const lantern = {organizerId: "lantern", name: "Lantern Lane", role: "host"} as const;
 const connection: AgentConnection = {requestId, clientName: "Example Agent", redirectHost: "agent.example",
   expiresAt: "2026-12-22T10:10:00Z", organizers: [harbor], scopes: [
-    {id: "events:read", title: "See events", description: "Dates and places.", sensitive: false},
-    {id: "guests:read", title: "See guests", description: "Names and phone numbers.", sensitive: true},
-    {id: "events:write", title: "Draft events", description: "Private drafts only.", sensitive: false},
+    {id: "events:read", title: "See events", description: "Dates and places.", sensitive: false, ownerOnly: false},
+    {id: "guests:read", title: "See guests", description: "Names and phone numbers.", sensitive: true, ownerOnly: false},
+    {id: "events:write", title: "Draft events", description: "Private drafts only.", sensitive: false, ownerOnly: false},
   ]};
 const refused = (code: string, reason?: string) =>
   Object.assign(new Error(code), {code: `functions/${code}`, details: reason ? {reason} : undefined});
@@ -115,6 +115,24 @@ it("starts again unticked when another account signs in", async () => {
   await waitFor(() => expect(api.get).toHaveBeenCalledTimes(2));
   await screen.findByRole("heading", {level: 1, name: /wants to connect to/u});
   expect(box("See guests").checked).toBe(false);
+});
+
+it("a member who isn't the owner is told why sales are missing, and never sends them", async () => {
+  const sales = {id: "money:read", title: "See your sales", description: "Totals.", sensitive: true, ownerOnly: true};
+  await openSignedIn({...connection, organizers: [harbor, lantern], scopes: [...connection.scopes, sales]});
+  fireEvent.click(screen.getByText("Harbor Lane Runners"));
+  fireEvent.click(box(sales.title));
+  expect(screen.queryByText(copy.ownerOnly)).toBeNull();
+  fireEvent.click(screen.getByText("Lantern Lane"));
+  expect(screen.queryByRole("checkbox", {name: sales.title})).toBeNull();
+  expect(screen.getByText(copy.ownerOnly)).toBeTruthy();
+  pressAllow();
+  await waitFor(() => expect(api.decide).toHaveBeenCalledExactlyOnceWith(
+    {requestId, decision: "approve", organizerId: "lantern", scopes: ["events:read", "events:write"]}));
+  cleanup();
+  await openSignedIn({...connection, organizers: [lantern], scopes: [sales]});
+  expect(screen.getByText(`${copy.ownerOnly} ${copy.nothingToAllow}`)).toBeTruthy();
+  expect(button(copy.allow).disabled).toBe(true);
 });
 
 it("can't allow nothing", async () => {

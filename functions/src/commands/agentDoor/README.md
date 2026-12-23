@@ -22,7 +22,9 @@ OAuth `/.well-known/` documents to the `agentDoor` Function.
 4. `decideAgentConnection` approves or denies the request. An approval names
    one organizer the member manages, which is checked in the decision's
    transaction. It also names the scopes the member ticked, which must be
-   some of those the agent asked for.
+   some of those the agent asked for. Scopes marked `ownerOnly` in the catalog
+   (sales, the plan and bills) are offered to the organizer's owner alone, and
+   an approval by anyone else that names one is refused.
 5. The approval's subject is `{memberUid, organizerId, scope, connectedAt}`.
    Every token of the connection carries it.
 
@@ -35,6 +37,11 @@ and at `/host/agents/` on the website.
   organizer's owner sees the whole team's. A connection holds one refresh
   token that still works, so one such token is one row. No token, or hash of
   one, leaves the server.
+- `updateAgentConnection` replaces what an agent may do, from its next call,
+  without connecting it again. Only the member who connected it may, since it
+  acts as them. It may add scopes the agent never asked for. Requests waiting
+  for approval end if their scope is taken away. The agent's app may list its
+  tools again only when it next starts.
 - `disconnectAgent` ends a connection for the member who made it or the
   owner. The agent's next call gets a 401. It revokes in one transaction, so
   an agent that refreshes at the same moment can't keep the new pair.
@@ -45,6 +52,24 @@ then revokes the tokens of the agents they had connected by then
 (`revocation.ts`). It goes by the change, not by the team as it is when it
 runs, so rejoining never revives an old agent. A suspended or deleted organizer ends every agent it
 has the same way. A suspended account stops its agents while it lasts.
+
+## Blocking an app
+
+An Admin Owner can stop one agent app for every organizer at once
+(`staffApps.ts`, Admin → Settings → Assistants). `adminListAgentApps` counts
+the connections and organizers of each app and says nothing about which
+organizers they are or what an agent did. `adminSetAgentAppBlock` takes a
+reason and writes the admin audit log.
+
+An agent registers itself again for each connection, so a block can't name a
+registration. It names where the app sends people back to: its website's host,
+or its own address scheme (`appBlocks.ts`). An app that runs on the person's
+computer has neither and is known only by the name it gives itself, which it
+could change, so that block is easy to get around.
+
+A blocked app can't connect or refresh, its calls get a 401, and its waiting
+approvals can't be approved. Its connections aren't revoked, so unblocking
+brings back the ones that haven't expired.
 
 ## Activity
 
@@ -187,7 +212,8 @@ an agent sends can start any of these steps.
 
 ## Records
 
-The door keeps its records in six server-only collections:
+The door keeps its records in seven server-only collections:
 `agentOAuthClients`, `agentOAuthRequests`, `agentOAuthGrants`,
-`agentDoorBudgets`, `agentDoorActivity` and `agentApprovals`. Each has a contract in `contracts/firestore/`, and
-`door.test.ts` checks every document the door writes against it.
+`agentDoorBudgets`, `agentDoorActivity`, `agentApprovals` and
+`agentAppBlocks`. Each has a contract in `contracts/firestore/`, and the tests
+here check every document the door writes against it.
