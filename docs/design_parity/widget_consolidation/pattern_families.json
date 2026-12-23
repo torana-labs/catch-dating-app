@@ -3998,9 +3998,9 @@
       "members": [
         {
           "symbol": "CatchWelcomeText",
-          "disposition": "discard",
-          "preview": "not-applicable",
-          "rationale": "Retired 2026-12-23: no screen used it. The launch reel is drawn by CatchBrandReel."
+          "disposition": "canonical",
+          "preview": "required",
+          "rationale": "Approved .focus and .reel material with localized String and Color presentation inputs."
         }
       ]
     }
