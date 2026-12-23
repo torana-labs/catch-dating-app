@@ -289,11 +289,10 @@ class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
       children: [
         CatchPane(child: list),
         if (group)
-          HostGroupThreadScreen(
+          HostGroupThreadPane(
             key: ValueKey<String>(threadId!),
             organizerId: organizerId,
             threadId: threadId,
-            presentation: HostConversationPresentation.pane,
             onBack: _closeThread,
           )
         else if (conversation != null)

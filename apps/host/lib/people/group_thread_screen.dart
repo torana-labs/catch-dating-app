@@ -11,16 +11,14 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// A group thread, as a pane beside Messages or the whole phone screen. It
-/// watches [hostGroupThreadsProvider]; writing opens the form that already
-/// sends to that audience.
+/// A group thread as the whole phone screen, under a top bar that names the
+/// audience. Beside Messages the thread is a [HostGroupThreadPane].
 class HostGroupThreadScreen extends ConsumerWidget {
   const HostGroupThreadScreen({
     super.key,
     required this.organizerId,
     required this.threadId,
     required this.onBack,
-    this.presentation = HostConversationPresentation.screen,
   });
 
   final String organizerId;
@@ -29,34 +27,12 @@ class HostGroupThreadScreen extends ConsumerWidget {
   final String threadId;
   final VoidCallback onBack;
 
-  /// Its own screen with a top bar on a phone, or a pane beside Messages.
-  final HostConversationPresentation presentation;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final threads = ref.watch(hostGroupThreadsProvider(organizerId));
-    final body = HostGroupThreadBody(
-      key: const ValueKey<String>('host-group-thread'),
-      threads: threads,
-      threadId: threadId,
-      presentation: presentation,
-      onBack: onBack,
-      onWrite: (thread) => _write(context, thread),
-      onCampaign: (campaignId) => context.pushNamed(
-        Routes.hostInboxScreen.name,
-        queryParameters: {
-          'organizerId': organizerId,
-          'workspace': 'campaigns',
-          'campaignId': campaignId,
-        },
-      ),
-      onMore: () =>
-          ref.read(hostSendPagesProvider(organizerId).notifier).loadMore(),
-      onRetry: () => ref.invalidate(hostSendPagesProvider(organizerId)),
-    );
-    if (presentation == HostConversationPresentation.pane) return body;
     final l10n = context.l10n;
-    final thread = threads.threads
+    final thread = ref
+        .watch(hostGroupThreadsProvider(organizerId))
+        .threads
         .where((thread) => thread.id == threadId)
         .firstOrNull;
     return CatchScreen.fixed(
@@ -69,9 +45,57 @@ class HostGroupThreadScreen extends ConsumerWidget {
         kicker: thread == null ? null : hostGroupThreadSize(l10n, thread),
         back: CatchTopBarBack(label: l10n.hostPeopleBack, onPressed: onBack),
       ),
-      body: body,
+      body: HostGroupThreadPane(
+        organizerId: organizerId,
+        threadId: threadId,
+        onBack: onBack,
+        presentation: HostConversationPresentation.screen,
+      ),
     );
   }
+}
+
+/// A group thread's messages: a pane with its own header beside Messages, or
+/// the body of [HostGroupThreadScreen]. It watches [hostGroupThreadsProvider];
+/// writing opens the form that already sends to that audience.
+class HostGroupThreadPane extends ConsumerWidget {
+  const HostGroupThreadPane({
+    super.key,
+    required this.organizerId,
+    required this.threadId,
+    required this.onBack,
+    this.presentation = HostConversationPresentation.pane,
+  });
+
+  final String organizerId;
+
+  /// The group's id, from [HostGroupThread.id].
+  final String threadId;
+  final VoidCallback onBack;
+
+  /// Whether the thread draws its own header.
+  final HostConversationPresentation presentation;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => HostGroupThreadBody(
+    key: const ValueKey<String>('host-group-thread'),
+    threads: ref.watch(hostGroupThreadsProvider(organizerId)),
+    threadId: threadId,
+    presentation: presentation,
+    onBack: onBack,
+    onWrite: (thread) => _write(context, thread),
+    onCampaign: (campaignId) => context.pushNamed(
+      Routes.hostInboxScreen.name,
+      queryParameters: {
+        'organizerId': organizerId,
+        'workspace': 'campaigns',
+        'campaignId': campaignId,
+      },
+    ),
+    onMore: () =>
+        ref.read(hostSendPagesProvider(organizerId).notifier).loadMore(),
+    onRetry: () => ref.invalidate(hostSendPagesProvider(organizerId)),
+  );
 
   void _write(BuildContext context, HostGroupThread thread) {
     if (thread.eventId case final eventId?) {
