@@ -1,13 +1,10 @@
 import {useEffect, useMemo, useRef, useState} from "react";
 import {trackCatchAcquisitionEvent} from "../../analytics";
-import {organizerPolicyForListing} from "../organizers/organizerPolicy";
 import {usePublicHostListings} from "../organizers/usePublicEventListingsController";
-import {
-  isClaimSubmissionEnabledListing,
-  isPubliclyReadableListing,
-} from "../organizers/selectors";
-import type {HostListing} from "../organizers/types";
+import type {DirectoryOrganizer} from "../organizers/types";
 import {emptyClaimRouteState, type ClaimRouteState} from "./claimRouting";
+
+const noOrganizers: readonly DirectoryOrganizer[] = [];
 
 /**
  * Finding the page to claim. A link from an organiser page arrives with the
@@ -15,21 +12,18 @@ import {emptyClaimRouteState, type ClaimRouteState} from "./claimRouting";
  * listing is `useInstantClaimController`'s job.
  */
 export function useClaimFlowController(routeState: ClaimRouteState = emptyClaimRouteState) {
-  const {listings: hostListings} = usePublicHostListings();
-  const previousCatalog = useRef(hostListings);
-  const preselectedListing = routeState.listing &&
-    isPubliclyReadableListing(routeState.listing) ?
-    routeState.listing :
-    null;
+  const {directory = noOrganizers} = usePublicHostListings();
+  const previousDirectory = useRef(directory);
+  const preselectedListing = routeState.listing;
   const claimStarted = useRef(false);
-  const [listing, setListing] = useState<HostListing | null>(preselectedListing);
+  const [listing, setListing] = useState<DirectoryOrganizer | null>(preselectedListing);
   const [query, setQueryState] = useState(preselectedListing?.name ?? "");
 
   const searchResults = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    const claimableListings = hostListings.filter(isClaimSubmissionEnabledListing);
-    if (normalized.length <= 1) return claimableListings.slice(0, 5);
-    return claimableListings
+    const claimable = directory.filter((item) => item.claimStatus === "open");
+    if (normalized.length <= 1) return claimable.slice(0, 5);
+    return claimable
       .filter((item) =>
         [
           item.name,
@@ -40,14 +34,14 @@ export function useClaimFlowController(routeState: ClaimRouteState = emptyClaimR
         ].join(" ").toLowerCase().includes(normalized)
       )
       .slice(0, 8);
-  }, [query, hostListings]);
+  }, [query, directory]);
 
   useEffect(() => {
-    if (previousCatalog.current === hostListings) return;
-    previousCatalog.current = hostListings;
-    setListing(current => current ? hostListings.find(item => item.id === current.id &&
+    if (previousDirectory.current === directory) return;
+    previousDirectory.current = directory;
+    setListing(current => current ? directory.find(item => item.organizerId === current.organizerId &&
       canStillBeClaimed(item)) ?? null : null);
-  }, [hostListings]);
+  }, [directory]);
 
   function markClaimStarted() {
     if (claimStarted.current) return;
@@ -55,7 +49,7 @@ export function useClaimFlowController(routeState: ClaimRouteState = emptyClaimR
     trackCatchAcquisitionEvent({name: "acquisition_start", form: "claim"});
   }
 
-  function selectListing(nextListing: HostListing) {
+  function selectListing(nextListing: DirectoryOrganizer) {
     markClaimStarted();
     setListing(nextListing);
     setQueryState(nextListing.name);
@@ -86,9 +80,8 @@ export function useClaimFlowController(routeState: ClaimRouteState = emptyClaimR
 }
 
 /** A pending review doesn't stop the organiser proving it with a code. */
-function canStillBeClaimed(listing: HostListing) {
-  return isClaimSubmissionEnabledListing(listing) ||
-    organizerPolicyForListing(listing).claimState === "claimPending";
+function canStillBeClaimed({claimStatus}: DirectoryOrganizer) {
+  return claimStatus === "open" || claimStatus === "inReview";
 }
 
 export type ClaimFlowController = ReturnType<typeof useClaimFlowController>;

@@ -190,10 +190,10 @@ export function paymentsLabel(
   switch (payments.state) {
   case "connected":
     return payments.webhookVerified ?
-      {text: "Razorpay connected · webhook working", tone: "success"} :
-      {text: "Razorpay connected · webhook not checked", tone: "warning"};
+      {text: "Payments connected · webhook working", tone: "success"} :
+      {text: "Payments connected · webhook not checked", tone: "warning"};
   case "needsAttention":
-    return {text: "Razorpay needs attention", tone: "danger"};
-  default: return {text: "Razorpay not connected", tone: null};
+    return {text: "Payments need attention", tone: "danger"};
+  default: return {text: "Payments not connected", tone: null};
   }
 }

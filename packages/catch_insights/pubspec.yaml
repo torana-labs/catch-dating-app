@@ -18,6 +18,8 @@ dependencies:
     path: ../catch_events
   catch_formats:
     path: ../catch_formats
+  catch_kernel:
+    path: ../kernel
   catch_l10n:
     path: ../l10n
   catch_platform:

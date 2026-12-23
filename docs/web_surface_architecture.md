@@ -470,14 +470,15 @@ The public website reads Firestore only on the server, through these layers:
 - A new public query uses equality filters only, or an index already deployed
   to production. Equality-only filters need no composite index.
 - Public routes read only the public page read models (`organizerPublicPage`,
-  `eventPublicPage`, `cityPlans`), never `organizers`, `events`,
-  `externalEvents` or `reviews`. `website/src/server/publicCatalog.test.ts`
+  `eventPublicPage`, `cityPlans`, `organizerDirectory`), never `organizers`,
+  `events`, `externalEvents` or `reviews`. `website/src/server/publicCatalog.test.ts`
   records every read and enforces that.
 
 | Route | Assembler | Reads |
 |---|---|---|
 | `/`, `/explore/`, `/cities/`, city pages (`/mumbai/`), `/api/home-catalog` | `assembleHomeCatalog` (`website/src/server/homeCatalog.ts`) | One `cityPlans` document get per market city; a city without a valid document is built from one `assemblePublicCatalog` read |
-| `/claim/`, sitemap, `/api/public-catalog` | `assemblePublicCatalog` | Every `organizerPublicPage` document, read 400 at a time up to 2,000: each page's listing with its listed events |
+| `/claim/`, `/api/public-catalog` without a path | `assembleDirectoryCatalog` | One `organizerDirectory` document get per open city: each public organizer's name, city, page address and claim status |
+| Sitemap | `assembleOrganizerDirectory` | The same documents, for the indexed organizers' page and event addresses |
 | `/organizers/<slug>/` and legacy aliases | `assembleOrganizerDetailCatalog` | One `organizerPublicPage` read by `path` (a second by `legacyPaths` for an alias) |
 | `/events/<id>/` | `assembleEventDetailCatalog` | One `eventPublicPage` document get |
 
@@ -517,10 +518,16 @@ is not a valid document id, reads nothing further and returns 404.
 deduplicate between them. An organizer page view therefore makes two sets of
 bounded queries scoped to that organizer (eight each for the acceptance
 fixture). Home, Explore and the city pages read their `cityPlans` documents in
-the page only, once per view. Because detail routes no longer read whole
-collections, a crossed catalog bound fails `/claim/`, the sitemap and, for a
-city without a `cityPlans` document, home, Explore and that city page;
-organizer and event pages keep serving. `/organizers/` is a 301 to Explore's
+the page only, once per view.
+
+The claim search and the sitemap never read whole pages. The server writes each
+city's `organizerDirectory` document with its `cityPlans` document, from the
+same pages in the same commit, so both follow a page write within seconds. A
+missing or invalid directory fails `/claim/`, `/api/public-catalog` and the
+sitemap rather than leave that city's organizers out; every other page keeps
+serving. Only a city without a valid `cityPlans` document still reads whole
+pages, 400 at a time up to 2,000, and crossing that bound fails home, Explore
+and that city page. `/organizers/` is a 301 to Explore's
 organisers view. `website/scripts/next/lifecycleAcceptance.mjs` and
 `failureAcceptance.mjs` exercise both behaviors against the isolated emulator.
 
@@ -556,9 +563,9 @@ machine.
 
 There is no server-side cross-request cache for browsers. The one exception is
 Cloud Monitoring's uptime check (user agent `GoogleStackdriverMonitoring-UptimeChecks`),
-which made about 1,700 of the 1,800 daily `/api/public-catalog` calls and reads
-the whole catalog each time: its calls share one read every two minutes per instance
-(`readPublicCatalogForProbe`), so the check still proves Firestore answers
+which made about 1,700 of the 1,800 daily `/api/public-catalog` calls: its calls
+share one read every two minutes per instance
+(`readDirectoryCatalogForProbe`), so the check still proves Firestore answers
 without paying for the read every 50 seconds. Every other caller, including the
 browser's live check and the release gates, reads live, and the response stays
 `private, no-store`. Firebase Hosting's CDN

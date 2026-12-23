@@ -68,6 +68,16 @@ void main() {
       await tester.tapAt(Offset(button.center.dx, button.top + 2));
       await tester.tapAt(Offset(button.center.dx, button.bottom - 2));
       expect(taps, 2);
+      // Its label ends at the section's edge, in line with the rows under
+      // it, and the target is still as wide as a small button's.
+      final section = tester.getRect(find.byKey(const Key('with')));
+      final label = tester.getRect(find.text('New'));
+      expect(label.right, section.right);
+      expect(button.right, section.right);
+      expect(
+        button.width,
+        greaterThanOrEqualTo(label.width + CatchButtonTokens.smallPaddingX * 2),
+      );
     },
   );
 

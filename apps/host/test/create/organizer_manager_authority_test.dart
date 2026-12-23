@@ -8,6 +8,7 @@ import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -116,9 +117,8 @@ void main() {
     () {
       AsyncValue<OrganizerDetailViewModel?> resolve(AppRole role) =>
           buildOrganizerDetailViewModel(
+            pageAsync: AsyncData(buildOrganizerPage(_revokedOrganizer())),
             organizerAsync: AsyncData(_revokedOrganizer()),
-            eventsAsync: const AsyncData([]),
-            reviewsAsync: const AsyncData([]),
             userProfileAsync: const AsyncData(null),
             uidAsync: const AsyncData(_removed),
             membershipAsync: const AsyncData(null),

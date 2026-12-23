@@ -1,4 +1,15 @@
 import {FieldPath, Timestamp} from "firebase-admin/firestore";
+import type {CallableRequest} from "firebase-functions/v2/https";
+import {eventPublicationReadiness} from
+  "../../events/progressiveSetup/publicationReadiness";
+import {getOrganizerBillingStatusHandler} from
+  "../../money/organizerBillingStatus";
+import {listOrganizerBillsHandler} from "../../money/organizerOwnBills";
+import {BRAND} from "../../shared/generated/brand";
+import type {EventDocument, OrganizerDocument} from
+  "../../shared/generated/firestoreAdminTypes";
+import {checkRateLimit} from "../../shared/rateLimit";
+import {eventReviewUrl} from "../eventReviewLink";
 import {AgentDoorRefusal} from "./refusal";
 
 // What a connected agent may look up (contracts/commands/catalog.json
@@ -16,6 +27,8 @@ export interface AgentReadContext {
   now: Date;
   /** The organizer the agent is connected to; never from the agent. */
   organizerId: string;
+  /** The team member who connected the agent, as checked for this call. */
+  memberUid: string;
 }
 
 export type AgentReadHandler = (context: AgentReadContext, input: Data) =>
@@ -25,6 +38,9 @@ const WHEN = ["upcoming", "past", "cancelled", "drafts"] as const;
 type When = typeof WHEN[number];
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 50;
+const MAX_BILLS = 12;
+/** Bills are in rupees everywhere (money/organizerBills.ts). */
+const BILL_CURRENCY = "INR";
 
 interface Cursor {
   when: When;
@@ -180,6 +196,8 @@ async function getEvent(context: AgentReadContext, input: Data):
   }
   const place = data.meetingLocation as Data | undefined;
   const currency = text(data.currency);
+  const draft = data.publicationState === "private" &&
+    data.status === "active" ? await draftNeeds(context, data) : null;
   return {event: {
     ...summary(eventId, data, context.now),
     description: text(data.description),
@@ -190,9 +208,58 @@ async function getEvent(context: AgentReadContext, input: Data):
     listing: data.listing === "listed" || data.listing === "link" ?
       data.listing : null,
     cancellationReason: text(data.cancellationReason),
+    missingToPublish: draft,
+    reviewUrl: draft ? eventReviewUrl(eventId) : null,
   }};
+}
+
+/** What publishing a draft still needs, by the check publishing makes. */
+async function draftNeeds(context: AgentReadContext, event: Data):
+  Promise<string[]> {
+  const organizer = (await context.db.collection("organizers")
+    .doc(context.organizerId).get()).data();
+  return eventPublicationReadiness({event: event as unknown as EventDocument,
+    organizer: organizer as OrganizerDocument,
+    nowMillis: context.now.getTime(),
+    timestampFromMillis: (millis) => Timestamp.fromMillis(millis)}).missing;
+}
+
+/**
+ * The billing page's own two reads, called as the member: both refuse anyone
+ * but the organizer's owner. A bill's payment link stays on that page.
+ */
+async function getBilling(context: AgentReadContext, input: Data):
+  Promise<Data> {
+  only(input, []);
+  const {db, organizerId, memberUid} = context;
+  const request = {auth: {uid: memberUid, token: {uid: memberUid}},
+    data: {organizerId}, rawRequest: {headers: {}}, acceptsStreaming: false,
+  } as unknown as CallableRequest<unknown>;
+  const deps = {db: () => db, now: () => context.now.getTime(),
+    checkRateLimit};
+  const {trial, plan} = await getOrganizerBillingStatusHandler(request, deps);
+  const {bills} = await listOrganizerBillsHandler(request, deps);
+  const at = (millis: number | null) =>
+    millis === null ? null : new Date(millis).toISOString();
+  const money = (amountMinor: number) =>
+    ({amountMinor, currency: BILL_CURRENCY});
+  return {
+    plan: {kind: plan.plan, status: plan.status,
+      startsAt: at(plan.startsAtMillis), endsAt: at(plan.endsAtMillis)},
+    trial: {state: trial.state, startsAt: at(trial.startsAtMillis),
+      endsAt: at(trial.endsAtMillis), daysLeft: trial.daysLeft},
+    bills: bills.slice(0, MAX_BILLS).map((bill) => ({
+      periodStart: at(bill.periodStartMillis),
+      periodEnd: at(bill.periodEndMillis), status: bill.status,
+      total: money(bill.totalMinor), ticketSales: money(bill.sales.grossMinor),
+      invoiceNumber: bill.invoiceNumber, dueAt: at(bill.dueAtMillis),
+      paidAt: at(bill.paidAtMillis)})),
+    billingUrl: `${BRAND.web.origin}/host/billing/?organizerId=${
+      encodeURIComponent(organizerId)}`,
+  };
 }
 
 /** The handler behind each catalog read, by readId. */
 export const AGENT_READ_HANDLERS: Readonly<Record<string, AgentReadHandler>> =
-  {"events.list": listEvents, "events.get": getEvent};
+  {"events.list": listEvents, "events.get": getEvent,
+    "billing.get": getBilling};

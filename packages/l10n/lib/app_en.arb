@@ -3662,6 +3662,20 @@
     "x-owner": "product",
     "x-surface": "pages.event"
   },
+  "pagePreviewUnavailableTitle": "Nothing to preview yet",
+  "@pagePreviewUnavailableTitle": {
+    "description": "Host app: title when a draft page is missing something it cannot be shown without.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
+  "pagePreviewUnavailableOrganizer": "Finish the organizer’s details and choose a city that’s open, then open this again.",
+  "@pagePreviewUnavailableOrganizer": {
+    "description": "Host app: what a draft organizer page still needs.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "pages.event"
+  },
   "eventBookSheetTitle": "Book {title}",
   "@eventBookSheetTitle": {
     "description": "Book sheet title, such as Book Tuesday Trivia.",
@@ -6786,17 +6800,6 @@
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.presentation.payments.host_payment_account_card"
-  },
-  "organizersOrganizerShareCardLabelAreaCitylabel": "{area}, {cityLabel}",
-  "@organizersOrganizerShareCardLabelAreaCitylabel": {
-    "description": "Product copy used by packages/catch_pages/lib/organizer/widgets/organizer_share_card.dart (label).",
-    "placeholders": {
-      "area": {},
-      "cityLabel": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "organizers.presentation.detail.widgets.organizer_share_card"
   },
   "organizersOrganizerShareCardSemanticlabelNameCoverPhoto": "{name} cover photo",
   "@organizersOrganizerShareCardSemanticlabelNameCoverPhoto": {

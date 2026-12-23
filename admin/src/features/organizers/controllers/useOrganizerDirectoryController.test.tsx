@@ -142,7 +142,7 @@ describe("organizer record labels", () => {
     expect(paymentsLabel({state: "connected", webhookVerified: true}).tone)
       .toBe("success");
     expect(paymentsLabel({state: "notConnected", webhookVerified: false}).text)
-      .toBe("Razorpay not connected");
+      .toBe("Payments not connected");
   });
 
   it("writes journey steps as sentences", () => {

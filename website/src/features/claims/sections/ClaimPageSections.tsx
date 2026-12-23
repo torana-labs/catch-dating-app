@@ -4,8 +4,8 @@ import {websiteCopy} from "@content/generated";
 import {interpolateContent as fill} from "@content/interpolate";
 import {websiteTemplates} from "@content/templates";
 import {trackMarketingEvent} from "../../../analytics";
-import {organizerPolicyForListing} from "../../organizers/organizerPolicy";
-import type {HostListing} from "../../organizers/types";
+import {organizerListingCopy} from "../../../content/organizer";
+import type {DirectoryOrganizer} from "../../organizers/types";
 import type {ClaimUrlState} from "../claimRouting";
 import {claimWhileYouWaitItems} from "../claimModel";
 import type {ClaimFlowController} from "../useClaimFlowController";
@@ -32,7 +32,7 @@ const landing = flow.landing;
  * The claim page's opening when no step has begun: one headline over a short
  * lead. A link that named its listing asks whether it is yours.
  */
-export function ClaimHeroSection({listing}: {listing: HostListing | null}) {
+export function ClaimHeroSection({listing}: {listing: DirectoryOrganizer | null}) {
   return listing ?
     <ClaimHead body={flow.signIn.body} id="claim-title" title={fill(flow.signIn.title, {name: listing.name})} /> :
     <ClaimHead body={landing.body} id="claim-title" kicker={landing.kicker} title={landing.title} />;
@@ -71,10 +71,10 @@ export function ClaimSearchSection({controller}: {controller: ClaimFlowControlle
             <CatchIndexRow
               chevron
               density="regular"
-              key={item.id}
+              key={item.organizerId}
               leading={<CatchAvatar name={item.name} size={40} />}
               onTap={() => selectListing(item)}
-              status={<CatchBadge label={organizerPolicyForListing(item).badge.label} tone="neutral" />}
+              status={<CatchBadge label={organizerListingCopy.badges.crawledUnclaimed.label} tone="neutral" />}
               subtitle={fill(landing.row, {category: item.category, city: item.city})}
               title={item.name}
             />
@@ -125,7 +125,7 @@ export function ClaimUrlStateSection({
   requestId,
 }: {
   state: ClaimUrlState;
-  listing: HostListing | null;
+  listing: DirectoryOrganizer | null;
   lookup: string | null;
   requestId: string | null;
 }) {

@@ -1,6 +1,6 @@
-import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_page.dart';
+import 'package:catch_pages/organizer/widgets/organizer_page_copy.dart';
 import 'package:catch_pages/organizer/widgets/organizer_share_card.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/riverpod_ui/catch_external_share_sheet.dart';
@@ -10,32 +10,30 @@ import 'package:material_ui/material_ui.dart';
 
 Future<void> showOrganizerShareCardSheet(
   BuildContext context, {
-  required Organizer organizer,
+  required OrganizerPage page,
+  String? hostName,
   required ExternalShareController share,
 }) {
   return showCatchBottomSheet<void>(
     context: context,
     builder: (_) => CatchExternalShareSheet(
-      media: OrganizerShareCard(organizer: organizer),
+      media: OrganizerShareCard(page: page, hostName: hostName),
       share: share,
       fileName: 'catch-organizer-card.png',
       buttonLabel:
           context.l10n.organizersOrganizerHeroAppBarTooltipShareOrganizer,
       footnote: context.l10n.organizersOrganizerShareCardFootnote,
-      subject: organizer.name,
-      text: organizerShareText(organizer, context.l10n),
+      subject: page.name,
+      text: organizerShareText(page, context.l10n),
     ),
   );
 }
 
-String organizerShareText(Organizer organizer, AppLocalizations l10n) {
-  final uri = AppDeepLinks.organizer(
-    organizer.id,
-    publicPath: organizer.publicPage?.canonicalPath,
-  );
+String organizerShareText(OrganizerPage page, AppLocalizations l10n) {
+  final uri = AppDeepLinks.organizer(page.organizerId, publicPath: page.path);
   return [
-    l10n.organizersOrganizerShareTextIntro(organizerName: organizer.name),
-    '${organizer.area}, ${cityLabel(organizer.location)}',
+    l10n.organizersOrganizerShareTextIntro(organizerName: page.name),
+    organizerPageCityLine(page),
     uri.toString(),
   ].join('\n');
 }

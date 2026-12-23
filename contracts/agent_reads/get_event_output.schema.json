@@ -29,7 +29,9 @@
         "arrivalNotes",
         "price",
         "listing",
-        "cancellationReason"
+        "cancellationReason",
+        "missingToPublish",
+        "reviewUrl"
       ],
       "properties": {
         "eventId": {
@@ -157,6 +159,27 @@
             "null"
           ],
           "maxLength": 2000
+        },
+        "missingToPublish": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "description": "What a draft still needs before a person can publish it. Null once published."
+        },
+        "reviewUrl": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 400,
+          "description": "Where a person on the team reviews and publishes a draft. Null once published."
         }
       }
     }

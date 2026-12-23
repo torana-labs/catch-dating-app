@@ -8,6 +8,8 @@ export function isPrivateEventUpdatePath(path: string): boolean {
     path === "/account" || path === "/account/" ||
     path === "/host/billing" || path === "/host/billing/" ||
     path === "/host/agents" || path === "/host/agents/" ||
+    // The review page's address names a private draft.
+    path === "/host/events/review" || path === "/host/events/review/" ||
     // The consent page's address names a pending agent connection.
     path === "/agents/connect" || path === "/agents/connect/" ||
     // A walkthrough booking's manage link names the booking and carries its token.

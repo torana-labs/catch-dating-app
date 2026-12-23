@@ -19,7 +19,7 @@ import {claimGuidance} from "@content/claimGuidance";
 import {claimVerificationCopy as copy} from "@content/claimVerification";
 import {interpolateContent as fill} from "@content/interpolate";
 import {renderAccountForm} from "../../account/accountForm";
-import type {HostListing} from "../../organizers/types";
+import type {DirectoryOrganizer} from "../../organizers/types";
 import type {InstantClaimController} from "../useInstantClaimController";
 import {ClaimHead, ClaimPageCard, ClaimSteps, SplitOnly, UnsplitOnly, claimFormatForListing} from "./ClaimParts";
 
@@ -38,7 +38,7 @@ const titleId = "instant-claim-title";
  * only draws it.
  */
 export function InstantClaimPanel({controller, listing, pendingReview = false, onChangeListing}: {
-  controller: Controller; listing: HostListing; pendingReview?: boolean; onChangeListing?: () => void;
+  controller: Controller; listing: DirectoryOrganizer; pendingReview?: boolean; onChangeListing?: () => void;
 }) {
   const {phase} = controller;
   const claimed = phase === "done";
@@ -73,7 +73,7 @@ export function InstantClaimPanel({controller, listing, pendingReview = false, o
   );
 }
 
-function head(controller: Controller, listing: HostListing) {
+function head(controller: Controller, listing: DirectoryOrganizer) {
   const firstName = controller.account?.account?.displayName?.trim().split(/\s+/u)[0] ?? "";
   switch (controller.phase) {
   case "unavailable":
@@ -99,7 +99,7 @@ function head(controller: Controller, listing: HostListing) {
   }
 }
 
-function renderPhase(controller: Controller, listing: HostListing) {
+function renderPhase(controller: Controller, listing: DirectoryOrganizer) {
   switch (controller.phase) {
   case "unavailable":
     return <CatchStack align="start"><CatchButton href="/help/" label={claimGuidance.help} variant="secondary" /></CatchStack>;
@@ -151,7 +151,7 @@ function renderChoose(controller: Controller) {
 }
 
 /** The code on its spotlight, the numbered steps, the actions and the live status. */
-function renderCode(controller: Controller, listing: HostListing) {
+function renderCode(controller: Controller, listing: DirectoryOrganizer) {
   const {attempt} = controller;
   if (!attempt) return null;
   const other = <CatchStack align="start"><CatchButton label={copy.otherMethod} onPressed={controller.chooseAgain} size="sm" variant="quiet" /></CatchStack>;
@@ -242,7 +242,7 @@ function renderReview(controller: Controller) {
  * code is offered by opening the claim again, where a pending review still
  * lets the owner prove it straight away.
  */
-function renderSent(controller: Controller, listing: HostListing) {
+function renderSent(controller: Controller, listing: DirectoryOrganizer) {
   const firstName = controller.account?.account?.displayName?.trim().split(/\s+/u)[0] ?? "";
   return (
     <CatchStack gap={12}>
@@ -255,7 +255,7 @@ function renderSent(controller: Controller, listing: HostListing) {
   );
 }
 
-function renderDone(listing: HostListing) {
+function renderDone(listing: DirectoryOrganizer) {
   return (
     <CatchStack gap={16} role="status">
       <CatchSection title={flow.next.title}>

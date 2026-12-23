@@ -1,6 +1,6 @@
 import {websiteCopy} from "@content/generated";
 import type {OrganizerClaimRole} from "../../firebase";
-import type {HostListing} from "../organizers/types";
+import type {DirectoryOrganizer} from "../organizers/types";
 
 export type ClaimRole = OrganizerClaimRole;
 
@@ -16,7 +16,7 @@ export const claimRoleOptions: Array<{
   {value: "other", label: websiteCopy["claimmodel_0012"]},
 ];
 
-export function claimWhileYouWaitItems(listing: HostListing | null) {
+export function claimWhileYouWaitItems(listing: DirectoryOrganizer | null) {
   return [
     {
       title: websiteCopy["claimmodel_0007"],

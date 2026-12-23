@@ -1,6 +1,7 @@
 import 'package:catch_account/account.dart';
 import 'package:catch_insights/data/host_event_coach.dart';
 import 'package:catch_insights/domain/insights_tags.dart';
+import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_platform/cache/cache_policy.dart';
 import 'package:catch_platform/cache/cache_tags.dart';
 import 'package:catch_platform/cache/callable_read.dart';
@@ -287,7 +288,7 @@ class HostAnalyticsEventRow {
       fillRate: _num(map['fillRate']),
       checkInRate: _num(map['checkInRate']),
       grossRevenueMinor: _int(map['grossRevenueMinor']),
-      currency: _string(map['currency'], fallback: 'INR'),
+      currency: _string(map['currency'], fallback: defaultCurrencyCode),
       checkoutStartedCount: _int(map['checkoutStartedCount']),
       checkoutDropoffCount: _int(map['checkoutDropoffCount']),
       paymentCompletedCount: _int(map['paymentCompletedCount']),

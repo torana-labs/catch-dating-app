@@ -156,6 +156,7 @@ import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart
 import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';
 import 'package:catch_test_support/event_viewer_state_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_test;
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
@@ -2045,12 +2046,17 @@ OrganizerDetailViewModel _organizerDetailViewModel({
   UserProfile? userProfile,
   bool includeUserProfile = true,
 }) {
+  final page = buildOrganizerPage(
+    organizer ?? _organizerDetailOrganizer,
+    events: upcomingEvents ?? _organizerDetailEvents,
+    reviews: reviews ?? _organizerDetailReviews,
+  );
   return OrganizerDetailViewModel(
+    page: page,
     organizer: organizer ?? _organizerDetailOrganizer,
     isHost: isHost,
     isMember: isMember,
-    upcomingEvents: upcomingEvents ?? _organizerDetailEvents,
-    reviews: reviews ?? _organizerDetailReviews,
+    upcomingEvents: page.upcomingEvents,
     userProfile: includeUserProfile ? userProfile ?? captureViewer : null,
     uid: uid,
     isAuthenticated: isAuthenticated,
@@ -2112,10 +2118,13 @@ Widget _organizerDetailMutationCapture({
           body: _OrganizerFollowErrorNotice(
             error: mutationError,
             child: OrganizerDetailBody(
-              state: OrganizerDetailBodyState.fromDomain(
+              state: OrganizerDetailBodyState.fromPage(
+                page: buildOrganizerPage(
+                  _organizerDetailOrganizer,
+                  events: _organizerDetailEvents,
+                  reviews: _organizerDetailReviews,
+                ),
                 organizer: _organizerDetailOrganizer,
-                upcomingEvents: _organizerDetailEvents,
-                reviews: _organizerDetailReviews,
                 userProfile: isAuthenticated ? captureViewer : null,
                 uid: isAuthenticated ? captureViewerUid : null,
                 isMember: isMember,
@@ -2244,12 +2253,17 @@ OrganizerDetailViewModel _hostOrganizerDetailViewModel({
       ? _hostOrganizerDetailReferenceEvents
       : HostOperationsFixtures.eventsByOrganizer[effectiveOrganizer.id] ??
             const <Event>[];
+  final page = buildOrganizerPage(
+    effectiveOrganizer,
+    events: upcomingEvents ?? defaultEvents,
+    reviews: reviews,
+  );
   return OrganizerDetailViewModel(
+    page: page,
     organizer: effectiveOrganizer,
     isHost: isHost ?? (uid != null && effectiveOrganizer.isHostedBy(uid)),
     isMember: false,
-    upcomingEvents: upcomingEvents ?? defaultEvents,
-    reviews: reviews,
+    upcomingEvents: page.upcomingEvents,
     userProfile: uid == null ? null : HostOperationsFixtures.owner,
     uid: uid,
     isAuthenticated: uid != null,

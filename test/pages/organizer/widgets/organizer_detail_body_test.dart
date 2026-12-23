@@ -8,6 +8,7 @@ import 'package:catch_pages/organizer/widgets/organizer_events_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_identity_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_rail_section.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -37,16 +38,27 @@ OrganizerDetailBodyState _state({
   bool isAuthenticated = true,
   bool isMember = false,
 }) {
-  return OrganizerDetailBodyState.fromDomain(
-    organizer: organizer ?? _organizer(),
-    upcomingEvents: events ?? _events(),
+  final shown = organizer ?? _organizer();
+  final state = OrganizerDetailBodyState.fromPage(
+    page: buildOrganizerPage(shown, events: events ?? _events()),
+    organizer: shown,
     uid: isAuthenticated ? 'runner-1' : null,
-    // Memberships read providers; these tests cover the page model only.
-    isHost: true,
-    showFollowActions: true,
     isMember: isMember,
     isAuthenticated: isAuthenticated,
     now: _now,
+  );
+  // Memberships read providers; these tests cover the page model only.
+  return OrganizerDetailBodyState(
+    page: state.page,
+    hosts: state.hosts,
+    upcomingEvents: state.upcomingEvents,
+    isHost: true,
+    isAuthenticated: state.isAuthenticated,
+    isMessageHostPending: state.isMessageHostPending,
+    contactActions: state.contactActions,
+    messageableHostUids: state.messageableHostUids,
+    eventRouteTarget: state.eventRouteTarget,
+    followState: state.followState,
   );
 }
 
@@ -124,7 +136,7 @@ void main() {
     await _pump(
       tester,
       _state(
-        organizer: buildOrganizer(description: '', tags: const []),
+        organizer: buildOrganizer(tags: const []),
         events: const [],
         isAuthenticated: false,
       ),
@@ -133,7 +145,7 @@ void main() {
     expect(find.byType(OrganizerNextUpSection), findsNothing);
     expect(find.byType(OrganizerSocialsSection), findsNothing);
     expect(find.byType(OrganizerMomentsSection), findsNothing);
-    expect(find.byType(OrganizerRatingSection), findsNothing);
+    expect(find.byType(OrganizerStarsRow), findsNothing);
     // Coming up always shows, with its empty line.
     expect(find.text('Coming up'), findsOneWidget);
     expect(find.textContaining('Nothing on the calendar yet.'), findsOneWidget);

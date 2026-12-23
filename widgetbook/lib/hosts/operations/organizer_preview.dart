@@ -8,6 +8,7 @@ import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
+import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -188,15 +189,19 @@ OrganizerDetailViewModel _organizerDetailViewModel({
   String? uid = 'design-host-owner',
   List<Event>? upcomingEvents,
 }) {
-  return OrganizerDetailViewModel(
-    organizer: widgetbookOrganizer,
-    isHost: isHost,
-    isMember: false,
-    upcomingEvents:
+  final page = buildOrganizerPage(
+    widgetbookOrganizer,
+    events:
         upcomingEvents ??
         HostOperationsFixtures.eventsByOrganizer[widgetbookOrganizer.id] ??
         const [],
-    reviews: const [],
+  );
+  return OrganizerDetailViewModel(
+    page: page,
+    organizer: widgetbookOrganizer,
+    isHost: isHost,
+    isMember: false,
+    upcomingEvents: page.upcomingEvents,
     userProfile: uid == null ? null : HostOperationsFixtures.owner,
     uid: uid,
     isAuthenticated: uid != null,

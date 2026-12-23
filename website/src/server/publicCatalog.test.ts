@@ -19,8 +19,10 @@ vi.mock("./websiteSecrets", () => ({readWebsiteSecret: async () => null}));
 import {buildPublicEventDetailRecords, getEventDetailForPath} from "../features/events/eventDetailModel";
 import {eventMapImagePath} from "./eventMapLink";
 import {
+  assembleDirectoryCatalog,
   assembleEventDetailCatalog,
   assembleOrganizerDetailCatalog,
+  assembleOrganizerDirectory,
   assemblePublicCatalog,
   assembleRouteCatalog,
   memoizeFor,
@@ -166,11 +168,58 @@ describe("probe memo", () => {
   });
 });
 
+/** One city's directory; `patch` changes its first organizer. */
+function directory(citySlug: string, patch: (organizer: Row) => void = () => undefined): Row {
+  const city = fixture("valid/organizer_directory_doc.json");
+  city.citySlug = citySlug;
+  patch((city.organizers as Row[])[0]);
+  return city;
+}
+/** Every open city's directory: Indore's as built, and an empty one for the others. */
+const directoryWorld = (): World => ({organizerDirectory: {
+  indore: directory("indore"), mumbai: {...directory("mumbai"), organizers: []}}});
+
+describe("organizer directory", () => {
+  it("lists every public organizer from one document per open city", async () => {
+    const {reader, reads} = fakeReader(directoryWorld());
+    const catalog = await assembleDirectoryCatalog(reader, builtAt);
+    expect(reads.map((read) => [read.collection, read.doc]).sort())
+      .toEqual([["organizerDirectory", "indore"], ["organizerDirectory", "mumbai"]]);
+    expect(catalog.listings).toEqual([]);
+    expect(catalog.directory?.map((organizer) => [organizer.organizerId, organizer.claimStatus]))
+      .toEqual([["next-proof", "open"], ["owned-proof", "owned"]]);
+    expect(catalog.directory?.some((organizer) => "eventPaths" in organizer || "indexed" in organizer)).toBe(false);
+  });
+
+  it("gives the sitemap the indexed organizers' pages and events", async () => {
+    const indexed = (await assembleOrganizerDirectory(fakeReader(directoryWorld()).reader)).filter((organizer) => organizer.indexed);
+    expect(indexed.map((organizer) => [organizer.path, organizer.eventPaths]))
+      .toEqual([["/organizers/owned-proof/", ["/events/open-upcoming/", "/events/paid-past/"]]]);
+  });
+
+  it("withholds a page or an event two organizers claim, across cities too", async () => {
+    const pages: World = {organizerDirectory: {indore: directory("indore"),
+      mumbai: directory("mumbai", (organizer) => Object.assign(organizer, {organizerId: "elsewhere",
+        path: "/organizers/elsewhere/", indexed: true, eventPaths: ["/events/open-upcoming/", "/events/own/"]}))}};
+    expect((await assembleOrganizerDirectory(fakeReader(pages).reader)).map((organizer) => [organizer.path, organizer.eventPaths]))
+      .toEqual([["/organizers/elsewhere/", ["/events/own/"]], ["/organizers/next-proof/", []]]);
+  });
+
+  it.each([
+    ["missing", (world: World) => {delete world.organizerDirectory.mumbai;}],
+    ["invalid", (world: World) => {world.organizerDirectory.mumbai.schemaVersion = 2;}],
+    ["another city's", (world: World) => {world.organizerDirectory.mumbai = directory("indore");}],
+  ])("fails rather than leave out a city whose list is %s", async (_state, change) => {
+    const world = directoryWorld();
+    change(world);
+    await expect(assembleDirectoryCatalog(fakeReader(world).reader, builtAt)).rejects.toThrow("ORGANIZER_DIRECTORY_UNAVAILABLE");
+  });
+});
+
 describe("route catalog", () => {
-  it.each(["/", "/explore/", "/organizers/", "/claim/", "/claim/alpha/"])("reads the full catalog for %s", async (path) => {
-    const world = {organizerPublicPage: {alpha: organizerPage("alpha")}};
-    const full = await assemblePublicCatalog(fakeReader(world).reader, builtAt);
-    expect(await assembleRouteCatalog(fakeReader(world).reader, path, builtAt)).toEqual(full);
+  it.each(["/claim/", "/claim/next-proof/"])("reads the directory for %s", async (path) => {
+    const full = await assembleDirectoryCatalog(fakeReader(directoryWorld()).reader, builtAt);
+    expect(await assembleRouteCatalog(fakeReader(directoryWorld()).reader, path, builtAt)).toEqual(full);
   });
 
   it.each([

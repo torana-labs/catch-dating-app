@@ -369,7 +369,8 @@ async function assertNoOrganizerConflictByEventsQuery(
     if (eventDocOverlaps(event, params.startTimeMillis, params.endTimeMillis)) {
       throw new HttpsError(
         "failed-precondition",
-        "This organizer already has an event during that time."
+        "This organizer already has an event during that time.",
+        {reason: "organizer_schedule_conflict"}
       );
     }
   }

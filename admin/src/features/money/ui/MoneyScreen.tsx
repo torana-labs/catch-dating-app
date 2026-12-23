@@ -261,7 +261,7 @@ function billsMain(bills: BillsController, nowMillis: number, onSelect: (billId:
     return (
       <CatchEmptyState
         actions={<CatchButton label={bills.isActing ? "Making bills" : "Bill closed cycles now"} onPressed={bills.isActing ? null : () => void bills.generate()} size="sm" />}
-        message="Each organizer is billed per cycle (commission.cycleDays, 30 by default) after its free trial, the day after each cycle closes, for bookings paid into its own Razorpay. Cycle bills appear under the month their cycle ends."
+        message="Each organizer is billed per cycle (commission.cycleDays, 30 by default) after its free trial, the day after each cycle closes, for bookings paid into its own payment account. Cycle bills appear under the month their cycle ends."
         title="No bills for this month yet"
       />
     );
@@ -562,8 +562,8 @@ function MoneyBillInspector({
         <CatchSection note="for their records" title="Their costs">
           <CatchIndexRow
             titleVariant="titleS"
-            subtitle={`Including ${billAmount(sales.providerTaxMinor)} tax. Taken by Razorpay from their account; ${brand.name} never sees this money`}
-            title="Razorpay fees"
+            subtitle={`Including ${billAmount(sales.providerTaxMinor)} tax. Taken by their payment provider from their account; ${brand.name} never sees this money`}
+            title="Payment fees"
             trailing={<Amount minor={sales.providerFeeMinor} />}
           />
           <CatchIndexRow

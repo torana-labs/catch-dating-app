@@ -91,6 +91,7 @@
         "account",
         "host_billing",
         "host_agents",
+        "event_review",
         "agent_connect",
         "weddings",
         "weddings_apply",
@@ -134,6 +135,7 @@
         "account",
         "host_billing",
         "host_agents",
+        "event_review",
         "agent_connect",
         "weddings",
         "event_offer",
@@ -1655,6 +1657,7 @@
         "account",
         "host_billing",
         "host_agents",
+        "event_review",
         "agent_connect",
         "event_booking",
         "event_invite",
@@ -4592,6 +4595,7 @@
         "account",
         "host_billing",
         "host_agents",
+        "event_review",
         "agent_connect",
         "event_booking",
         "event_invite",
@@ -5180,7 +5184,8 @@
       "routeIds": [
         "event_detail_canonical",
         "host_billing",
-        "host_agents"
+        "host_agents",
+        "event_review"
       ],
       "owner": "shared/parts",
       "source": "packages/web-ui/src/components/CatchBreadcrumbRow.tsx",
@@ -5214,6 +5219,7 @@
         "host",
         "host_billing",
         "host_agents",
+        "event_review",
         "weddings",
         "claim",
         "claim_lookup"
@@ -5623,7 +5629,9 @@
         "packages/web-ui/src/components/CatchEmptyState.module.css",
         "packages/web-ui/src/components/CatchLoadingIndicator.module.css",
         "packages/web-ui/src/components/CatchStack.module.css",
-        "packages/web-ui/src/components/CatchText.module.css"
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchForm.module.css",
+        "packages/web-ui/src/components/CatchField.module.css"
       ],
       "storybook": {
         "status": "planned",
@@ -5743,6 +5751,88 @@
       "notes": "/host/agents/: the page drawn from the system, one state per phase."
     },
     {
+      "id": "route_event_review",
+      "kind": "route",
+      "routeIds": [
+        "event_review"
+      ],
+      "owner": "features/eventReview",
+      "source": "website/src/features/eventReview/EventReviewPage.tsx",
+      "exportName": "EventReviewPage",
+      "css": [
+        "packages/web-ui/src/components/CatchFlowLayout.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchForm.module.css",
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchLoadingIndicator.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "signed-out",
+          "loading",
+          "needs-place",
+          "place-results",
+          "private-organizer",
+          "still-needed",
+          "ready",
+          "past",
+          "published",
+          "booking-open",
+          "canceled",
+          "not-found",
+          "failed"
+        ]
+      },
+      "notes": "/host/events/review/: the container: sign-in, live data and actions."
+    },
+    {
+      "id": "event_review_view",
+      "kind": "supporting-component",
+      "routeIds": [
+        "event_review"
+      ],
+      "owner": "features/eventReview",
+      "source": "website/src/features/eventReview/EventReviewPage.tsx",
+      "exportName": "EventReviewView",
+      "css": [
+        "packages/web-ui/src/components/CatchFlowLayout.module.css",
+        "packages/web-ui/src/components/CatchSection.module.css",
+        "packages/web-ui/src/components/CatchGroundCard.module.css",
+        "packages/web-ui/src/components/CatchForm.module.css",
+        "packages/web-ui/src/components/CatchField.module.css",
+        "packages/web-ui/src/components/CatchIndexRow.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchLoadingIndicator.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "planned",
+        "states": [
+          "signed-out",
+          "loading",
+          "needs-place",
+          "place-results",
+          "private-organizer",
+          "still-needed",
+          "ready",
+          "past",
+          "published",
+          "booking-open",
+          "canceled",
+          "not-found",
+          "failed"
+        ]
+      },
+      "notes": "/host/events/review/: the page drawn from the system, one state per phase."
+    },
+    {
       "id": "agent_connect_view",
       "kind": "supporting-component",
       "routeIds": [
@@ -5761,7 +5851,9 @@
         "packages/web-ui/src/components/CatchEmptyState.module.css",
         "packages/web-ui/src/components/CatchLoadingIndicator.module.css",
         "packages/web-ui/src/components/CatchStack.module.css",
-        "packages/web-ui/src/components/CatchText.module.css"
+        "packages/web-ui/src/components/CatchText.module.css",
+        "packages/web-ui/src/components/CatchForm.module.css",
+        "packages/web-ui/src/components/CatchField.module.css"
       ],
       "storybook": {
         "status": "planned",

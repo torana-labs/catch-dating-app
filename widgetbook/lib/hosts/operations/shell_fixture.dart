@@ -29,6 +29,7 @@ import 'package:catch_platform/cache/callable_read.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart';
 import 'package:catch_platform/schema_contracts/generated/host_attention_policies.g.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
+import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -226,17 +227,20 @@ class WidgetbookHostShellScope extends StatelessWidget {
     for (final organizerId in eventOrganizerIds) {
       final organizer = organizersById[organizerId];
       if (organizer != null) {
+        final page = buildOrganizerPage(
+          organizer,
+          events:
+              HostOperationsFixtures.eventsByOrganizer[organizerId] ?? const [],
+        );
         overrides.add(
           organizerDetailViewModelProvider(organizerId).overrideWithValue(
             AsyncData<OrganizerDetailViewModel?>(
               OrganizerDetailViewModel(
+                page: page,
                 organizer: organizer,
                 isHost: true,
                 isMember: false,
-                upcomingEvents:
-                    HostOperationsFixtures.eventsByOrganizer[organizerId] ??
-                    const [],
-                reviews: const [],
+                upcomingEvents: page.upcomingEvents,
                 userProfile: uid == null ? null : HostOperationsFixtures.owner,
                 uid: uid,
                 isAuthenticated: uid != null,

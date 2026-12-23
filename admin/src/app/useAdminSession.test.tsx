@@ -30,6 +30,13 @@ beforeEach(() => {
 });
 
 describe("Admin session authorization epochs", () => {
+  it("is unresolved until Firebase reports, then resolves as signed out", () => {
+    const {result} = renderHook(() => useAdminSession("live"));
+    expect(result.current).toMatchObject({user: null, resolved: false});
+    act(() => tokenChanged(null));
+    expect(result.current).toMatchObject({user: null, resolved: true});
+  });
+
   it("withholds roles immediately on a same-object token refresh and fails closed", async () => {
     const {result} = renderHook(() => useAdminSession("live"));
     act(() => tokenChanged(owner));

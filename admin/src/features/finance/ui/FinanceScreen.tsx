@@ -14,6 +14,8 @@ import {
   type CatchMetricData,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
+import {currencyExponent, currencySymbol, formatHomeAmount, homeCurrency} from "../../../shared/config/money";
+import {generatedMarketCountries} from "../../../shared/config/generated/marketCatalog";
 import type {CostCategory, FinanceMonth} from "../api/financeMonthRepository";
 import type {FinanceMonthController} from "../controllers/useFinanceMonthController";
 
@@ -72,15 +74,20 @@ function recentMonths(month: string): string[] {
   });
 }
 
-/** Paise as rupees, Indian grouping, with a real minus: −₹38,500. */
-function rupees(minor: number): string {
-  return `${minor < 0 ? "−" : ""}₹${Math.round(Math.abs(minor) / 100).toLocaleString("en-IN")}`;
+/** The platform's books, in the home currency, whole: "−₹38,500". */
+function money(minor: number): string {
+  return formatHomeAmount(minor, {whole: true});
 }
 
+const homeLocale = generatedMarketCountries
+  .find((country) => country.currencyCode === homeCurrency)?.locale ?? "en";
+
+/** A large amount, short in the home market's own words ("₹1.5L"); in full below 100,000. */
 function compact(minor: number): string {
-  const value = minor / 100;
-  if (value >= 100_000) return `₹${(value / 100_000).toLocaleString("en-IN", {maximumFractionDigits: 1})}L`;
-  return rupees(minor);
+  const major = minor / 10 ** currencyExponent(homeCurrency);
+  if (Math.abs(major) < 100_000) return money(minor);
+  return `${minor < 0 ? "−" : ""}${currencySymbol(homeCurrency)}` +
+    new Intl.NumberFormat(homeLocale, {notation: "compact", maximumFractionDigits: 1}).format(Math.abs(major));
 }
 
 function Line({title, subtitle, amount, action}: {title: string; subtitle?: string; amount: string; action?: ReactNode}) {
@@ -153,39 +160,39 @@ export function FinanceScreen({
     {label: "Ticket sales", value: compact(sales.netMinor),
       note: growth === null ? `${sales.events} events` : `${growth >= 0 ? "Up" : "Down"} ${Math.abs(growth)}% on ${previous ? monthLong.format(monthDate(previous.month)) : "last month"}`,
       noteTone: growth === null ? "secondary" : growth >= 0 ? "success" : "warning"},
-    {label: `${brand.name} earned`, value: rupees(earned.billedMinor),
+    {label: `${brand.name} earned`, value: money(earned.billedMinor),
       note: sales.netMinor > 0 ? `${(earned.billedMinor * 100 / sales.netMinor).toFixed(1)}% of ticket sales` : "nothing billed"},
-    {label: "Costs", value: rupees(costs.totalMinor), note: ads > 0 ? `${rupees(ads)} of it ads` : undefined},
-    {label: "Left over", value: rupees(data.leftOverMinor), note: "before salaries", noteTone: data.leftOverMinor >= 0 ? "success" : "danger"},
+    {label: "Costs", value: money(costs.totalMinor), note: ads > 0 ? `${money(ads)} of it ads` : undefined},
+    {label: "Left over", value: money(data.leftOverMinor), note: "before salaries", noteTone: data.leftOverMinor >= 0 ? "success" : "danger"},
   ];
   const main = (
     <CatchGap size="section">
       <CatchMetricSection label="The month at a glance" metrics={stats} />
       <CatchSection title={`Ticket sales through ${brand.name}`}>
-        <Line amount={rupees(sales.grossMinor)} subtitle={`${sales.events} events by ${sales.organizers} organizers · paid into their own Razorpay`} title="Ticket sales" />
-        <Line amount={rupees(-sales.refundedMinor)} title="Refunds" />
-        <Line amount={rupees(sales.netMinor)} subtitle="What organizers kept before Razorpay fees" title="Net ticket sales" />
+        <Line amount={money(sales.grossMinor)} subtitle={`${sales.events} events by ${sales.organizers} organizers · paid into their own payment accounts`} title="Ticket sales" />
+        <Line amount={money(-sales.refundedMinor)} title="Refunds" />
+        <Line amount={money(sales.netMinor)} subtitle="What organizers kept before payment fees" title="Net ticket sales" />
       </CatchSection>
       <CatchSection action={{label: "Bills", onPressed: onOpenBills}} title={`What ${brand.name} earned`}>
-        <Line amount={rupees(earned.uncappedMinor)} subtitle={`${earned.billedOrganizers} organizers billed`} title="Commission" />
+        <Line amount={money(earned.uncappedMinor)} subtitle={`${earned.billedOrganizers} organizers billed`} title="Commission" />
         {earned.capsAndTermsMinor !== 0 ? (
           <Line
-            amount={rupees(-Math.abs(earned.capsAndTermsMinor))}
+            amount={money(-Math.abs(earned.capsAndTermsMinor))}
             subtitle={`${earned.cappedOrganizers} hit the cap · ${earned.ownTermsOrganizers} on their own terms`}
             title="Caps and own terms"
           />
         ) : null}
         {earned.trialWaivedMinor > 0 ? (
-          <Line amount={rupees(-earned.trialWaivedMinor)} subtitle={`${earned.freeOrganizers} organizers in their free month`} title="Free months" />
+          <Line amount={money(-earned.trialWaivedMinor)} subtitle={`${earned.freeOrganizers} organizers in their free month`} title="Free months" />
         ) : null}
-        <Line amount={rupees(earned.billedMinor)} subtitle={`Billed this month · ${rupees(earned.paidMinor)} paid so far`} title="Earned" />
-        {earned.writtenOffMinor > 0 ? <Line amount={rupees(-earned.writtenOffMinor)} title="Written off" /> : null}
+        <Line amount={money(earned.billedMinor)} subtitle={`Billed this month · ${money(earned.paidMinor)} paid so far`} title="Earned" />
+        {earned.writtenOffMinor > 0 ? <Line amount={money(-earned.writtenOffMinor)} title="Written off" /> : null}
       </CatchSection>
       <CatchSection title="What it cost">
         {costs.lines.map((line) => (
           <Line
             action={editable.has(line.category) ? <CatchButton label="Change" onPressed={() => setEditing(line)} size="sm" variant="secondary" /> : undefined}
-            amount={rupees(line.amountMinor)}
+            amount={money(line.amountMinor)}
             key={line.category}
             subtitle={line.category === "whatsapp" ?
               `${costs.whatsappMessages.toLocaleString("en-IN")} messages${costs.whatsappIsEstimate ? " · estimated until the invoice is entered" : ""}` :
@@ -193,13 +200,13 @@ export function FinanceScreen({
             title={costTitles[line.category]}
           />
         ))}
-        {costs.nominatorCreditPaidMinor > 0 ? <Line amount={rupees(costs.nominatorCreditPaidMinor)} subtitle="Paid to partners on the 10th" title="Nominator credit" /> : null}
-        <Line amount={rupees(costs.totalMinor)} title="Total" />
+        {costs.nominatorCreditPaidMinor > 0 ? <Line amount={money(costs.nominatorCreditPaidMinor)} subtitle="Paid to partners on the 10th" title="Nominator credit" /> : null}
+        <Line amount={money(costs.totalMinor)} title="Total" />
       </CatchSection>
       <CatchSection title={`Not ${brand.name}'s money`}>
-        <Line amount={rupees(notCatch.providerFeeMinor)} subtitle={`Including ${rupees(notCatch.providerTaxMinor)} tax. Organizers pay these; shown so they can see their net`} title="Razorpay fees on ticket sales" />
+        <Line amount={money(notCatch.providerFeeMinor)} subtitle={`Including ${money(notCatch.providerTaxMinor)} tax. Organizers pay these; shown so they can see their net`} title="Payment fees on ticket sales" />
         <Line
-          amount={notCatch.gstRegistered ? rupees(notCatch.gstMinor) : "—"}
+          amount={notCatch.gstRegistered ? money(notCatch.gstMinor) : "—"}
           subtitle={notCatch.gstRegistered ? `Collected on ${brand.name}'s bills` : "Not registered yet, so bills carry none. Settings → Payments"}
           title="GST"
         />

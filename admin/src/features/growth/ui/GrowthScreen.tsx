@@ -253,7 +253,7 @@ function cohortsView(data: Growth): [ReactNode, ReactNode, CatchMetricData[]] {
         <Definition subtitle="The day the page was published, claimed or not" title="Listed" />
         <Definition subtitle="The day the owner approved the claim" title="Claimed" />
         <Definition subtitle={`The first event on ${brand.name} with at least one booking`} title="Ran an event" />
-        <Definition subtitle="Paid bookings less refunds, into the organizer's Razorpay" title="Ticket sales" />
+        <Definition subtitle="Paid bookings less refunds, into the organizer's own payment account" title="Ticket sales" />
       </CatchSection>
     </CatchGap>
   );

@@ -1,18 +1,17 @@
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_events/data/event_repository.dart';
-import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/page_event.dart';
 import 'package:catch_organizers/data/organizer_follow_repository.dart';
+import 'package:catch_organizers/data/organizer_page_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_follow.dart';
+import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
-import 'package:catch_reviews/data/reviews_repository.dart';
-import 'package:catch_reviews/domain/review.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -22,11 +21,15 @@ part 'organizer_detail_view_model.g.dart';
 @freezed
 abstract class OrganizerDetailViewModel with _$OrganizerDetailViewModel {
   const factory OrganizerDetailViewModel({
-    required Organizer organizer,
+    /// What every reader sees: the record the website draws from.
+    required OrganizerPage page,
+
+    /// Who runs it and how to reach them, which the record leaves out; null
+    /// when it could not be read.
+    required Organizer? organizer,
     required bool isHost,
     required bool isMember,
-    required List<Event> upcomingEvents,
-    required List<Review> reviews,
+    required List<PageEvent> upcomingEvents,
     required UserProfile? userProfile,
     required String? uid,
     required bool isAuthenticated,
@@ -35,28 +38,30 @@ abstract class OrganizerDetailViewModel with _$OrganizerDetailViewModel {
 
 /// **Pattern D: View-model provider**
 ///
-/// Watches the club, events, reviews, user profile, and auth streams and
-/// combines them into a single [OrganizerDetailViewModel].
+/// Combines the organizer's page record with what depends on the reader: who
+/// they are, whether they follow, and whether they run it.
 ///
-/// Club, events, and auth identity are blocking because they control the main
-/// route and schedule. Reviews, profile, and membership state are secondary;
-/// they hydrate the detail screen when available without hiding newly-created
-/// events behind the route's placeholder body.
-// provider-graph: high-fan-out:organizerDetailViewModelProvider accepted -- One organizer page read: the organizer, its events, reviews, the viewer's identity, profile and follow, and the screen clock that decides which events are upcoming, so a capture or test can fix the time.
+/// A guest reads the published page. The Host app opens the same screen as a
+/// preview and reads the page as publishing now would build it, so a draft
+/// shows there before anyone else can see it.
+// provider-graph: high-fan-out:organizerDetailViewModelProvider accepted -- One organizer page read: the page record, the organizer behind it, the viewer's identity, profile and follow, and the screen clock that decides which events are still to come, so a capture or test can fix the time.
 @riverpod
 AsyncValue<OrganizerDetailViewModel?> organizerDetailViewModel(
   Ref ref,
   String organizerId,
 ) {
   final organizerAsync = ref.watch(watchOrganizerProvider(organizerId));
-  final eventsAsync = ref.watch(watchEventsForOrganizerProvider(organizerId));
-  final reviewsAsync = ref.watch(watchReviewsForOrganizerProvider(organizerId));
   final userProfileAsync = ref.watch(watchUserProfileProvider);
   final uidAsync = ref.watch(uidProvider);
-  final reviewsState = catchAsyncStateFromAsyncValue(reviewsAsync);
+  final organizerState = catchAsyncStateFromAsyncValue(organizerAsync);
   final userProfileState = catchAsyncStateFromAsyncValue(userProfileAsync);
-  final uidState = catchAsyncStateFromAsyncValue(uidAsync);
-  final uid = uidState.value;
+  final uid = catchAsyncStateFromAsyncValue(uidAsync).value;
+  final ownsIt = uid != null && organizerState.value?.isHostedBy(uid) == true;
+  final AsyncValue<OrganizerPage?> pageAsync = !AppConfig.appRole.isHost
+      ? ref.watch(watchOrganizerPageProvider(organizerId))
+      : ownsIt
+      ? ref.watch(organizerPagePreviewProvider(organizerId))
+      : const AsyncData(null);
   final membershipAsync = uid == null
       ? const AsyncData<OrganizerFollow?>(null)
       : ref.watch(watchOrganizerFollowProvider(organizerId, uid));
@@ -64,13 +69,13 @@ AsyncValue<OrganizerDetailViewModel?> organizerDetailViewModel(
   // Log errors from secondary (non-blocking) providers so they don't
   // silently disappear when discarded while building
   // buildOrganizerDetailViewModel.
-  if (reviewsState.hasError) {
+  if (organizerState.hasError) {
     ref
         .read(errorLoggerProvider)
         .logError(
-          reviewsState.error!,
-          reviewsState.stackTrace,
-          reason: 'Failed to load reviews for club $organizerId',
+          organizerState.error!,
+          organizerState.stackTrace,
+          reason: 'Failed to load who runs organizer $organizerId',
         );
   }
   if (userProfileState.hasError) {
@@ -84,9 +89,8 @@ AsyncValue<OrganizerDetailViewModel?> organizerDetailViewModel(
   }
 
   return buildOrganizerDetailViewModel(
+    pageAsync: pageAsync,
     organizerAsync: organizerAsync,
-    eventsAsync: eventsAsync,
-    reviewsAsync: reviewsAsync,
     userProfileAsync: userProfileAsync,
     uidAsync: uidAsync,
     membershipAsync: membershipAsync,
@@ -96,85 +100,69 @@ AsyncValue<OrganizerDetailViewModel?> organizerDetailViewModel(
 }
 
 AsyncValue<OrganizerDetailViewModel?> buildOrganizerDetailViewModel({
+  required AsyncValue<OrganizerPage?> pageAsync,
   required AsyncValue<Organizer?> organizerAsync,
-  required AsyncValue<List<Event>> eventsAsync,
-  required AsyncValue<List<Review>> reviewsAsync,
   required AsyncValue<UserProfile?> userProfileAsync,
   required AsyncValue<String?> uidAsync,
   required AsyncValue<OrganizerFollow?> membershipAsync,
   AppRole appRole = AppRole.consumer,
   DateTime? now,
 }) {
+  final page = catchAsyncStateFromAsyncValue(pageAsync);
   final organizer = catchAsyncStateFromAsyncValue(organizerAsync);
-  final events = catchAsyncStateFromAsyncValue(eventsAsync);
-  final reviews = catchAsyncStateFromAsyncValue(reviewsAsync);
   final userProfile = catchAsyncStateFromAsyncValue(userProfileAsync);
   final uid = catchAsyncStateFromAsyncValue(uidAsync);
   final membership = catchAsyncStateFromAsyncValue(membershipAsync);
   final uidValue = uid.value;
   final isAuthenticated = uidValue != null;
 
-  // Always block on core data needed for the route and schedule.
-  if (organizer.isLoading || events.isLoading || uid.isLoading) {
+  // The organizer behind the page only adds to it, so it holds the page back
+  // while it loads and never when it fails.
+  if (page.isLoading || organizer.isLoading || uid.isLoading) {
     return const AsyncLoading();
-  }
-
-  if (organizer.hasError) {
-    return AsyncError(
-      organizer.error!,
-      organizer.stackTrace ?? StackTrace.current,
-    );
-  }
-  if (events.hasError) {
-    return AsyncError(events.error!, events.stackTrace ?? StackTrace.current);
   }
   if (uid.hasError) {
     return AsyncError(uid.error!, uid.stackTrace ?? StackTrace.current);
   }
   final organizerValue = organizer.value;
-  if (organizerValue == null) return const AsyncData(null);
-  final isOwnedHostRoute =
-      uidValue != null && organizerValue.isHostedBy(uidValue);
-  if (appRole.isHost && !isOwnedHostRoute) {
-    return const AsyncData(null);
+  final isHost =
+      uidValue != null && organizerValue?.isHostedBy(uidValue) == true;
+  if (appRole.isHost && organizer.hasError) {
+    // Without it the Host app cannot tell whose page this is.
+    return AsyncError(
+      organizer.error!,
+      organizer.stackTrace ?? StackTrace.current,
+    );
   }
-  if (!appRole.isHost && !organizerValue.isPubliclyBrowseable) {
-    return const AsyncData(null);
+  if (appRole.isHost && !isHost) return const AsyncData(null);
+  if (page.hasError) {
+    return AsyncError(page.error!, page.stackTrace ?? StackTrace.current);
   }
+  final pageValue = page.value;
+  if (pageValue == null) return const AsyncData(null);
   // Membership only controls the consumer join/leave dock. An organizer owner
   // must not lose access to their own page when that unrelated edge is loading
   // or unavailable.
-  if (isAuthenticated && !isOwnedHostRoute && membership.isLoading) {
+  if (isAuthenticated && !isHost && membership.isLoading) {
     return const AsyncLoading();
   }
-  if (isAuthenticated && !isOwnedHostRoute && membership.hasError) {
+  if (isAuthenticated && !isHost && membership.hasError) {
     return AsyncError(
       membership.error!,
       membership.stackTrace ?? StackTrace.current,
     );
   }
 
-  final eventValues = events.value ?? const <Event>[];
-  final effectiveNow = now ?? DateTime.now();
-  final upcomingEvents =
-      eventValues.where((event) => event.isComingUpAt(effectiveNow)).toList()
-        ..sort((a, b) => a.startTime.compareTo(b.startTime));
-  final reviewValues = isAuthenticated
-      ? (reviews.value ?? const <Review>[])
-      : const <Review>[];
-  final userProfileValue = isAuthenticated ? userProfile.value : null;
-  final membershipValue = membership.value;
-  final isActiveMember =
-      membershipValue?.status == OrganizerFollowStatus.active;
-
   return AsyncData(
     OrganizerDetailViewModel(
+      page: pageValue,
       organizer: organizerValue,
-      isHost: isAuthenticated && organizerValue.isHostedBy(uidValue),
-      isMember: isAuthenticated && isActiveMember,
-      upcomingEvents: upcomingEvents,
-      reviews: reviewValues,
-      userProfile: userProfileValue,
+      isHost: isHost,
+      isMember:
+          isAuthenticated &&
+          membership.value?.status == OrganizerFollowStatus.active,
+      upcomingEvents: pageValue.comingUpAt(now ?? DateTime.now()),
+      userProfile: isAuthenticated ? userProfile.value : null,
       uid: uidValue,
       isAuthenticated: isAuthenticated,
     ),

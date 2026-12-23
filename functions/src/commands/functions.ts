@@ -4,6 +4,7 @@
 export {ensureTryItWorkspace} from "./ensureTryItWorkspace";
 export {importOrganizerFromLink} from "./importOrganizerFromLink";
 export {importEventFromLink} from "./importEventFromLink";
+export {draftEvent} from "./draftEvent";
 export {createPromotionKit} from "./createPromotionKit";
 export {importFormFromLink} from "./importFormFromLink";
 export {planNight} from "./planNight";

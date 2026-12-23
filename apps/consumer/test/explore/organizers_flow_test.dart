@@ -4,9 +4,9 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/explore/explore_feed_providers.dart';
 import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
 import 'package:catch_consumer_app/explore/explore_screen.dart';
-import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_organizers/data/organizer_follow_repository.dart';
+import 'package:catch_organizers/data/organizer_page_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_follow.dart';
@@ -19,8 +19,7 @@ import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
-import 'package:catch_reviews/data/reviews_repository.dart';
-import 'package:catch_reviews/domain/review.dart';
+import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,12 +80,9 @@ void main() {
             watchOrganizerProvider(
               organizer.id,
             ).overrideWith((ref) => Stream.value(organizer)),
-            watchEventsForOrganizerProvider(
-              organizer.id,
-            ).overrideWith((ref) => Stream.value(const <Event>[])),
-            watchReviewsForOrganizerProvider(
-              organizer.id,
-            ).overrideWith((ref) => Stream.value(const <Review>[])),
+            watchOrganizerPageProvider(organizer.id).overrideWith(
+              (ref) => Stream.value(buildOrganizerPage(organizer)),
+            ),
             exploreFeedViewModelProvider.overrideWithValue(
               const AsyncData(ExploreFeedViewModel(items: [])),
             ),
@@ -100,7 +96,11 @@ void main() {
       await _pumpOrganizerFlow(tester);
 
       expect(find.text('Sign in to follow'), findsOneWidget);
-      await tester.ensureVisible(find.text('Sign in to follow'));
+      // Centre it so the top bar over the page doesn't take the tap.
+      await Scrollable.ensureVisible(
+        tester.element(find.text('Sign in to follow')),
+        alignment: 0.5,
+      );
       await _pumpOrganizerFlow(tester);
       await tester.tap(find.text('Sign in to follow'));
       await _pumpOrganizerFlow(tester);
@@ -147,12 +147,9 @@ void main() {
               watchOrganizerProvider(
                 organizer.id,
               ).overrideWith((ref) => Stream.value(organizer)),
-              watchEventsForOrganizerProvider(
-                organizer.id,
-              ).overrideWith((ref) => Stream.value(const <Event>[])),
-              watchReviewsForOrganizerProvider(
-                organizer.id,
-              ).overrideWith((ref) => Stream.value(const <Review>[])),
+              watchOrganizerPageProvider(organizer.id).overrideWith(
+                (ref) => Stream.value(buildOrganizerPage(organizer)),
+              ),
               uidProvider.overrideWith((ref) => Stream.value(null)),
               watchUserProfileProvider.overrideWith(
                 (ref) => Stream.value(null),
@@ -215,11 +212,11 @@ void main() {
             organizerDetailViewModelProvider(organizer.id).overrideWithValue(
               AsyncData(
                 OrganizerDetailViewModel(
+                  page: buildOrganizerPage(organizer, events: [event]),
                   organizer: organizer,
                   isHost: true,
                   isMember: false,
-                  upcomingEvents: [event],
-                  reviews: const <Review>[],
+                  upcomingEvents: [pageEventOf(event)],
                   userProfile: _buildUser(uid: 'host-1'),
                   uid: 'host-1',
                   isAuthenticated: true,
@@ -275,12 +272,9 @@ void main() {
               watchOrganizerProvider(
                 organizer.id,
               ).overrideWith((ref) => controller.stream),
-              watchEventsForOrganizerProvider(
-                organizer.id,
-              ).overrideWith((ref) => Stream.value(const <Event>[])),
-              watchReviewsForOrganizerProvider(
-                organizer.id,
-              ).overrideWith((ref) => Stream.value(const <Review>[])),
+              watchOrganizerPageProvider(organizer.id).overrideWith(
+                (ref) => Stream.value(buildOrganizerPage(organizer)),
+              ),
               uidProvider.overrideWith((ref) => Stream.value('runner-2')),
               watchUserProfileProvider.overrideWith(
                 (ref) => Stream.value(_buildUser(uid: 'runner-2')),

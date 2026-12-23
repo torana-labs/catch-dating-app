@@ -7,6 +7,7 @@ export type MarketingRouteId =
   | "host"
   | "host_billing"
   | "host_agents"
+  | "event_review"
   | "agent_connect"
   | "walkthrough_manage"
   | "weddings"
@@ -56,6 +57,7 @@ export const marketingRouteDefinitions = [
   {id: "host", path: "/host/"},
   {id: "host_billing", path: "/host/billing/"},
   {id: "host_agents", path: "/host/agents/"},
+  {id: "event_review", path: "/host/events/review/"},
   {id: "agent_connect", path: "/agents/connect/"},
   {id: "walkthrough_manage", path: "/start/walkthrough/manage/"},
   {id: "weddings", path: "/weddings/"},

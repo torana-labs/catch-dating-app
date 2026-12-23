@@ -66,6 +66,9 @@ const recoveryModules = import.meta.glob<Record<string, unknown>>([
   "../features/eventOffers/EventOfferPage.tsx",
   "../features/account/AccountPage.tsx",
   "../features/hostBilling/HostBillingPage.tsx",
+  "../features/agents/AgentConnectPage.tsx",
+  "../features/agents/ConnectedAgentsPage.tsx",
+  "../features/eventReview/EventReviewPage.tsx",
   "../features/walkthroughs/WalkthroughManagePage.tsx",
   "../features/eventAssistance/EventAssistancePage.tsx",
   "../features/eventRehearsal/EventRehearsalPage.tsx",
@@ -143,6 +146,15 @@ const AccountPage = route(async () => ({
 const HostBillingPage = route(async () => ({
   default: (await import("../features/hostBilling/HostBillingPage")).HostBillingPage,
 }), "../features/hostBilling/HostBillingPage", "HostBillingPage");
+const AgentConnectPage = route(async () => ({
+  default: (await import("../features/agents/AgentConnectPage")).AgentConnectPage,
+}), "../features/agents/AgentConnectPage", "AgentConnectPage");
+const ConnectedAgentsPage = route(async () => ({
+  default: (await import("../features/agents/ConnectedAgentsPage")).ConnectedAgentsPage,
+}), "../features/agents/ConnectedAgentsPage", "ConnectedAgentsPage");
+const EventReviewPage = route(async () => ({
+  default: (await import("../features/eventReview/EventReviewPage")).EventReviewPage,
+}), "../features/eventReview/EventReviewPage", "EventReviewPage");
 const WalkthroughManagePage = route(async () => ({
   default: (await import("../features/walkthroughs/WalkthroughManagePage")).WalkthroughManagePage,
 }), "../features/walkthroughs/WalkthroughManagePage", "WalkthroughManagePage");
@@ -302,7 +314,7 @@ function CanonicalMarketingRouteShell() {
       ? "listing"
       : fallbackPage;
   const routeKey = page === "sales_demo" || page === "event_assistance" || page === "event_offer" || page === "event_booking" ||
-      page === "household_rsvp" || page === "programme_link" || page === "walkthrough_manage" ? page :
+      page === "household_rsvp" || page === "programme_link" || page === "walkthrough_manage" || page === "agent_connect" || page === "event_review" ? page :
     `${location.pathname}${location.search}${location.hash}`;
   const meta = event
     ? pageMetaForEvent(event)
@@ -384,6 +396,9 @@ function CanonicalMarketingRouteShell() {
           <Route path={marketingRoutePaths.event_offer} element={<EventOfferRoute />} />
           <Route path={marketingRoutePaths.account} element={<AccountPage />} />
           <Route path={marketingRoutePaths.host_billing} element={<HostBillingPage />} />
+          <Route path={marketingRoutePaths.host_agents} element={<ConnectedAgentsPage />} />
+          <Route path={marketingRoutePaths.event_review} element={<EventReviewPage />} />
+          <Route path={marketingRoutePaths.agent_connect} element={<AgentConnectPage />} />
           <Route path={marketingRoutePaths.walkthrough_manage} element={<WalkthroughManageRoute />} />
           <Route
             path={marketingRoutePaths.event_assistance}
@@ -510,7 +525,7 @@ function CanonicalMarketingRouteShell() {
        page === "sales_demo" || page === "event_assistance" || page === "event_offer" || page === "event_booking" ||
        page === "event_invite" ||
        page === "household_rsvp" || page === "programme_link" || page === "account" ||
-       page === "host_billing" || page === "walkthrough_manage" ||
+       page === "host_billing" || page === "host_agents" || page === "event_review" || page === "agent_connect" || page === "walkthrough_manage" ||
        page === "public_form" ?
         null : <MarketingConsentBanner />}
     </PageShell>
@@ -572,7 +587,8 @@ function ProgrammeLinkRoute({page: Page, param}: {
 function ClaimRoute() {
   const location = useLocation();
   const {listing} = useParams<{listing?: string}>();
-  const routeState = claimRouteStateForLocation(location, listing);
+  const {directory = []} = usePublicHostListings();
+  const routeState = claimRouteStateForLocation(location, directory, listing);
   return (
     <ClaimPage
       key={`${location.pathname}${location.search}`}

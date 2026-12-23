@@ -2,14 +2,13 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:catch_account/data/auth_repository.dart';
-import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/onboarding/create_organizer_controller.dart';
 import 'package:catch_host_app/organizer/edit/host_organizer_edit_controller.dart';
 import 'package:catch_organizers/actions/organizer_follow_controller.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
-import 'package:catch_organizers/domain/organizer_authority.dart';
 import 'package:catch_organizers/domain/organizer_follow.dart';
+import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_organizers/domain/organizer_signup_source.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
@@ -22,7 +21,7 @@ import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/profile_photo_policy.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
-import 'package:catch_reviews/domain/review.dart';
+import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -173,264 +172,110 @@ void main() {
   });
 
   group('OrganizerDetailViewModel', () {
-    test('builds derived state for hosts, members, and upcoming events', () {
+    final organizer = buildOrganizer();
+    AsyncValue<OrganizerDetailViewModel?> build({
+      AsyncValue<OrganizerPage?>? page,
+      AsyncValue<Organizer?>? organizerAsync,
+      AsyncValue<UserProfile?>? profile,
+      AsyncValue<String?> uid = const AsyncData('runner-1'),
+      AsyncValue<OrganizerFollow?> membership = const AsyncData(null),
+      AppRole appRole = AppRole.consumer,
+      DateTime? now,
+    }) => buildOrganizerDetailViewModel(
+      pageAsync: page ?? AsyncData(buildOrganizerPage(organizer)),
+      organizerAsync: organizerAsync ?? AsyncData(organizer),
+      userProfileAsync: profile ?? AsyncData(buildUser(uid: 'runner-1')),
+      uidAsync: uid,
+      membershipAsync: membership,
+      appRole: appRole,
+      now: now,
+    );
+
+    test('adds the reader to the page and drops events that are over', () {
       final now = DateTime(2025, 1, 1, 9);
-      final futureEvent = buildEvent(
-        id: 'future-event',
-        startTime: now.add(const Duration(hours: 2)),
-      );
-      final soonerFutureRun = buildEvent(
-        id: 'sooner-future-event',
-        startTime: now.add(const Duration(hours: 1)),
-      );
-      final pastEvent = buildEvent(
-        id: 'past-event',
-        startTime: now.subtract(const Duration(hours: 2)),
-      );
-      final result = buildOrganizerDetailViewModel(
-        organizerAsync: AsyncData(buildOrganizer()),
-        eventsAsync: AsyncData([futureEvent, pastEvent, soonerFutureRun]),
-        reviewsAsync: AsyncData([buildReview()]),
-        userProfileAsync: AsyncData(buildUser(uid: 'runner-1')),
-        uidAsync: const AsyncData('runner-1'),
-        membershipAsync: AsyncData(_membership()),
+      final result = build(
+        page: AsyncData(
+          buildOrganizerPage(
+            organizer,
+            events: [
+              buildEvent(
+                id: 'past-event',
+                startTime: now.subtract(const Duration(hours: 5)),
+              ),
+              buildEvent(
+                id: 'future-event',
+                startTime: now.add(const Duration(hours: 1)),
+              ),
+            ],
+            reviews: [buildReview()],
+          ),
+        ),
+        membership: AsyncData(_membership()),
         now: now,
       );
 
       final vm = result.requireValue!;
       expect(vm.isHost, isFalse);
       expect(vm.isMember, isTrue);
-      expect(vm.upcomingEvents.map((event) => event.id), [
-        'sooner-future-event',
-        'future-event',
-      ]);
-      expect(vm.reviews, hasLength(1));
+      expect(vm.upcomingEvents.map((event) => event.eventId), ['future-event']);
+      expect(vm.page.latestReviews, hasLength(1));
     });
 
-    test('returns loading while a core dependency is still loading', () {
-      final result = buildOrganizerDetailViewModel(
-        organizerAsync: const AsyncLoading(),
-        eventsAsync: const AsyncData(<Event>[]),
-        reviewsAsync: const AsyncData(<Review>[]),
-        userProfileAsync: AsyncData(buildUser(uid: 'runner-1')),
-        uidAsync: const AsyncData('runner-1'),
-        membershipAsync: const AsyncData(null),
-      );
-
-      expect(result.isLoading, isTrue);
+    test('loads while the page or who runs it is still loading', () {
+      expect(build(page: const AsyncLoading()).isLoading, isTrue);
+      expect(build(organizerAsync: const AsyncLoading()).isLoading, isTrue);
     });
 
     test('consumer owner relationship suppresses self-directed actions', () {
-      final now = DateTime(2025, 1, 1, 9);
-      final futureEvent = buildEvent(
-        id: 'future-event',
-        startTime: now.add(const Duration(hours: 1)),
-      );
-
-      final result = buildOrganizerDetailViewModel(
-        organizerAsync: AsyncData(buildOrganizer()),
-        eventsAsync: AsyncData([futureEvent]),
-        reviewsAsync: const AsyncLoading(),
-        userProfileAsync: const AsyncLoading(),
-        uidAsync: const AsyncData('host-1'),
-        membershipAsync: const AsyncLoading(),
-        now: now,
-      );
-
-      final vm = result.requireValue!;
+      final vm = build(
+        profile: const AsyncLoading(),
+        uid: const AsyncData('host-1'),
+        membership: const AsyncLoading(),
+      ).requireValue!;
       expect(vm.isHost, isTrue);
-      expect(vm.upcomingEvents.map((event) => event.id), ['future-event']);
-      expect(vm.reviews, isEmpty);
       expect(vm.userProfile, isNull);
       expect(vm.isMember, isFalse);
     });
 
-    test('consumer direct reads reject hidden or suppressed organizers', () {
-      final hidden = buildOrganizer().copyWith(
+    test('an organizer without a page record opens for no guest', () {
+      // Hidden from Explore or not, what decides is the published record.
+      expect(build(page: const AsyncData(null)).value, isNull);
+    });
+
+    test('the Host app previews a draft to the people who run it only', () {
+      final draft = organizer.copyWith(
         appVisibility: OrganizerAppVisibility.hidden,
       );
-      final suppressed = buildOrganizer().copyWith(
-        claim: OrganizerClaim.fromJson({'state': 'suppressed'}),
+      final owned = build(
+        organizerAsync: AsyncData(draft),
+        uid: const AsyncData('host-1'),
+        appRole: AppRole.host,
       );
+      expect(owned.requireValue!.isHost, isTrue);
 
-      for (final organizer in [hidden, suppressed]) {
-        final result = buildOrganizerDetailViewModel(
-          organizerAsync: AsyncData(organizer),
-          eventsAsync: const AsyncData(<Event>[]),
-          reviewsAsync: const AsyncData(<Review>[]),
-          userProfileAsync: const AsyncData(null),
-          uidAsync: const AsyncData(null),
-          membershipAsync: const AsyncData(null),
-        );
-        expect(
-          result.value,
-          isNull,
-          reason: organizer.organizerAuthority.trustState.name,
-        );
+      final other = build(
+        organizerAsync: AsyncData(buildOrganizer(hostUserId: 'owner-1')),
+        uid: const AsyncData('other-host'),
+        appRole: AppRole.host,
+      );
+      expect(other.isLoading || other.hasError, isFalse);
+      expect(other.value, isNull);
+    });
+
+    test('surfaces page and uid errors', () {
+      for (final result in [
+        build(page: AsyncError(StateError('page failed'), StackTrace.empty)),
+        build(uid: AsyncError(StateError('uid failed'), StackTrace.empty)),
+      ]) {
+        expect(result.hasError, isTrue);
+        expect(result.error, isA<StateError>());
       }
     });
 
-    test('host runtime may preview a hidden organizer', () {
-      final result = buildOrganizerDetailViewModel(
-        organizerAsync: AsyncData(
-          buildOrganizer().copyWith(
-            appVisibility: OrganizerAppVisibility.hidden,
-          ),
-        ),
-        eventsAsync: const AsyncData(<Event>[]),
-        reviewsAsync: const AsyncData(<Review>[]),
-        userProfileAsync: AsyncData(buildUser(uid: 'host-1')),
-        uidAsync: const AsyncData('host-1'),
-        membershipAsync: const AsyncData(null),
-        appRole: AppRole.host,
-      );
-
-      expect(result.requireValue, isNotNull);
-      expect(result.requireValue!.isHost, isTrue);
-    });
-
-    test(
-      'host runtime denies a discoverable organizer owned by someone else',
-      () {
-        final result = buildOrganizerDetailViewModel(
-          organizerAsync: AsyncData(buildOrganizer(hostUserId: 'owner-1')),
-          eventsAsync: const AsyncData(<Event>[]),
-          reviewsAsync: const AsyncData(<Review>[]),
-          userProfileAsync: AsyncData(buildUser(uid: 'other-host')),
-          uidAsync: const AsyncData('other-host'),
-          membershipAsync: const AsyncData(null),
-          appRole: AppRole.host,
-        );
-
-        expect(result.value, isNull);
-      },
-    );
-
-    test('cancelled events do not appear in organizer schedules', () {
-      final now = DateTime(2026);
-      final cancelled = buildEvent(
-        id: 'cancelled',
-        startTime: now.add(const Duration(days: 1)),
-      ).copyWith(status: EventLifecycleStatus.cancelled);
-      final active = buildEvent(
-        id: 'active',
-        startTime: now.add(const Duration(days: 2)),
-      );
-
-      final result = buildOrganizerDetailViewModel(
-        organizerAsync: AsyncData(buildOrganizer()),
-        eventsAsync: AsyncData([cancelled, active]),
-        reviewsAsync: const AsyncData(<Review>[]),
-        userProfileAsync: const AsyncData(null),
-        uidAsync: const AsyncData(null),
-        membershipAsync: const AsyncData(null),
-        now: now,
-      );
-
-      expect(result.requireValue!.upcomingEvents.map((event) => event.id), [
-        'active',
-      ]);
-    });
-
-    test('host role derives host club detail state', () {
-      AppConfig.configureEntrypointRole(AppRole.host);
-
-      final result = buildOrganizerDetailViewModel(
-        organizerAsync: AsyncData(buildOrganizer()),
-        eventsAsync: const AsyncData(<Event>[]),
-        reviewsAsync: const AsyncData(<Review>[]),
-        userProfileAsync: const AsyncLoading(),
-        uidAsync: const AsyncData('host-1'),
-        membershipAsync: const AsyncLoading(),
-      );
-
-      expect(result.requireValue!.isHost, isTrue);
-    });
-
-    test('returns null data when the club stream yields no club', () {
-      final result = buildOrganizerDetailViewModel(
-        organizerAsync: const AsyncData(null),
-        eventsAsync: const AsyncData(<Event>[]),
-        reviewsAsync: const AsyncData(<Review>[]),
-        userProfileAsync: AsyncData(buildUser(uid: 'runner-1')),
-        uidAsync: const AsyncData('runner-1'),
-        membershipAsync: const AsyncData(null),
-      );
-
-      expect(result.value, isNull);
-    });
-
-    test('surfaces club stream errors', () {
-      final result = buildOrganizerDetailViewModel(
-        organizerAsync: AsyncError(StateError('club failed'), StackTrace.empty),
-        eventsAsync: const AsyncData(<Event>[]),
-        reviewsAsync: const AsyncData(<Review>[]),
-        userProfileAsync: AsyncData(buildUser(uid: 'runner-1')),
-        uidAsync: const AsyncData('runner-1'),
-        membershipAsync: const AsyncData(null),
-      );
-
-      expect(result.hasError, isTrue);
-      expect(result.error, isA<StateError>());
-    });
-
-    test('surfaces event stream errors', () {
-      final result = buildOrganizerDetailViewModel(
-        organizerAsync: AsyncData(buildOrganizer()),
-        eventsAsync: AsyncError(StateError('events failed'), StackTrace.empty),
-        reviewsAsync: const AsyncData(<Review>[]),
-        userProfileAsync: AsyncData(buildUser(uid: 'runner-1')),
-        uidAsync: const AsyncData('runner-1'),
-        membershipAsync: const AsyncData(null),
-      );
-
-      expect(result.hasError, isTrue);
-      expect(result.error, isA<StateError>());
-    });
-
-    test('uses empty reviews when the review stream is unavailable', () {
-      final result = buildOrganizerDetailViewModel(
-        organizerAsync: AsyncData(buildOrganizer()),
-        eventsAsync: const AsyncData(<Event>[]),
-        reviewsAsync: AsyncError(
-          StateError('reviews failed'),
-          StackTrace.empty,
-        ),
-        userProfileAsync: AsyncData(buildUser(uid: 'runner-1')),
-        uidAsync: const AsyncData('runner-1'),
-        membershipAsync: const AsyncData(null),
-      );
-
-      expect(result.requireValue!.reviews, isEmpty);
-    });
-
-    test('surfaces uid stream errors', () {
-      final result = buildOrganizerDetailViewModel(
-        organizerAsync: AsyncData(buildOrganizer()),
-        eventsAsync: const AsyncData(<Event>[]),
-        reviewsAsync: const AsyncData(<Review>[]),
-        userProfileAsync: AsyncData(buildUser(uid: 'runner-1')),
-        uidAsync: AsyncError(StateError('uid failed'), StackTrace.empty),
-        membershipAsync: const AsyncData(null),
-      );
-
-      expect(result.hasError, isTrue);
-      expect(result.error, isA<StateError>());
-    });
-
     test('uses null profile when profile stream is unavailable', () {
-      final result = buildOrganizerDetailViewModel(
-        organizerAsync: AsyncData(buildOrganizer()),
-        eventsAsync: const AsyncData(<Event>[]),
-        reviewsAsync: const AsyncData(<Review>[]),
-        userProfileAsync: AsyncError(
-          StateError('app user failed'),
-          StackTrace.empty,
-        ),
-        uidAsync: const AsyncData('runner-1'),
-        membershipAsync: const AsyncData(null),
+      final result = build(
+        profile: AsyncError(StateError('app user failed'), StackTrace.empty),
       );
-
       expect(result.requireValue!.userProfile, isNull);
     });
   });
@@ -451,11 +296,11 @@ void main() {
       final state = HostOrganizerDetailScreenState.fromState(
         viewModel: CatchAsyncState<OrganizerDetailViewModel?>.data(
           OrganizerDetailViewModel(
+            page: buildOrganizerPage(organizer),
             organizer: organizer,
             isHost: true,
             isMember: false,
-            upcomingEvents: const <Event>[],
-            reviews: const <Review>[],
+            upcomingEvents: const [],
             userProfile: buildUser(uid: 'host-1'),
             uid: 'host-1',
             isAuthenticated: true,
@@ -463,8 +308,6 @@ void main() {
         ),
         initialOrganizer: null,
         currentUid: 'host-1',
-        currentUserProfile: buildUser(uid: 'host-1'),
-        currentMembership: null,
         appRole: AppRole.host,
       );
 
@@ -472,21 +315,20 @@ void main() {
       final content = state as HostOrganizerDetailContent;
       expect(content.organizer, organizer);
       expect(content.isHost, isTrue);
-      expect(content.publicPreviewMode, isTrue);
-      expect(content.showFollowActions, isFalse);
-      expect(content.isInitialFallback, isFalse);
 
       final bodyState = OrganizerDetailBodyState.fromContent(
         content,
         appRole: AppRole.host,
       );
-      expect(bodyState.isHost, isFalse);
-      expect(bodyState.isMember, isFalse);
       expect(bodyState.followState, isNull);
-      expect(bodyState.canMessageHosts, isFalse);
+      expect(bodyState.messageableHostUids, isEmpty);
+      expect(
+        bodyState.eventRouteTarget,
+        OrganizerDetailEventRouteTarget.hostEventDetail,
+      );
     });
 
-    test('uses initial club fallback while live host data loads', () {
+    test('keeps the tapped organizer on screen while the page loads', () {
       final organizer = buildOrganizer(
         ownerUserId: 'host-1',
         hostUserIds: const ['host-1'],
@@ -495,19 +337,19 @@ void main() {
         viewModel: const CatchAsyncState<OrganizerDetailViewModel?>.loading(),
         initialOrganizer: organizer,
         currentUid: 'host-1',
-        currentUserProfile: buildUser(uid: 'host-1'),
-        currentMembership: null,
         appRole: AppRole.host,
       );
 
-      expect(state, isA<HostOrganizerDetailContent>());
-      final content = state as HostOrganizerDetailContent;
-      expect(content.organizer, organizer);
-      expect(content.isHost, isTrue);
-      expect(content.isAuthenticated, isTrue);
-      expect(content.publicPreviewMode, isTrue);
-      expect(content.showFollowActions, isFalse);
-      expect(content.isInitialFallback, isTrue);
+      expect((state as HostOrganizerDetailLoading).opening, organizer);
+      expect(
+        HostOrganizerDetailScreenState.fromState(
+          viewModel: const CatchAsyncState<OrganizerDetailViewModel?>.loading(),
+          initialOrganizer: organizer,
+          currentUid: 'someone-else',
+          appRole: AppRole.host,
+        ),
+        isA<HostOrganizerDetailNotFound>(),
+      );
     });
 
     test('does not derive guest fallback actions before auth resolves', () {
@@ -515,8 +357,6 @@ void main() {
         viewModel: const CatchAsyncState<OrganizerDetailViewModel?>.loading(),
         initialOrganizer: buildOrganizer(),
         currentUid: null,
-        currentUserProfile: null,
-        currentMembership: null,
         appRole: AppRole.consumer,
         authResolved: false,
       );
@@ -530,8 +370,6 @@ void main() {
           viewModel: const CatchAsyncState<OrganizerDetailViewModel?>.loading(),
           initialOrganizer: null,
           currentUid: null,
-          currentUserProfile: null,
-          currentMembership: null,
           appRole: AppRole.consumer,
         ),
         isA<HostOrganizerDetailLoading>(),
@@ -544,8 +382,6 @@ void main() {
                 ),
                 initialOrganizer: null,
                 currentUid: null,
-                currentUserProfile: null,
-                currentMembership: null,
                 appRole: AppRole.consumer,
               )
               as HostOrganizerDetailError;
@@ -563,8 +399,6 @@ void main() {
           ),
           initialOrganizer: null,
           currentUid: null,
-          currentUserProfile: null,
-          currentMembership: null,
           appRole: AppRole.consumer,
         ),
         isA<HostOrganizerDetailNotFound>(),
@@ -591,10 +425,9 @@ void main() {
         startTime: DateTime(2026, 1, 2, 8),
       );
 
-      final state = OrganizerDetailBodyState.fromDomain(
+      final state = OrganizerDetailBodyState.fromPage(
+        page: buildOrganizerPage(organizer, events: [earlierEvent, laterEvent]),
         organizer: organizer,
-        upcomingEvents: [laterEvent, earlierEvent],
-        reviews: [buildReview()],
         userProfile: _socialReadyUser('runner-1'),
         uid: 'runner-1',
         isMember: true,
@@ -602,7 +435,7 @@ void main() {
         organizerPushNotificationsEnabled: true,
       );
 
-      expect(state.nextEvent, earlierEvent);
+      expect(state.nextEvent?.eventId, 'event-earlier');
       expect(state.contactActions.map((action) => action.kind), [
         OrganizerContactActionKind.instagram,
         OrganizerContactActionKind.phone,
@@ -626,7 +459,6 @@ void main() {
       expect(emailAction.uri.scheme, 'mailto');
       expect(emailAction.uri.path, 'hello@stridesocial.test');
       expect(emailAction.openExternally, isFalse);
-      expect(state.showReviews, isTrue);
       expect(state.messageableHostUids, {'owner-1', 'host-2'});
       expect(state.canMessageHost('runner-1'), isFalse);
       expect(
@@ -648,7 +480,8 @@ void main() {
           ],
         );
 
-        final state = OrganizerDetailBodyState.fromDomain(
+        final state = OrganizerDetailBodyState.fromPage(
+          page: buildOrganizerPage(organizer),
           organizer: organizer,
           uid: 'owner-1',
           isHost: true,
@@ -657,10 +490,8 @@ void main() {
           appRole: AppRole.host,
         );
 
-        expect(state.canMessageHosts, isFalse);
         expect(state.messageableHostUids, isEmpty);
         expect(state.followState, isNull);
-        expect(state.showReviews, isTrue);
         expect(
           state.eventRouteTarget,
           OrganizerDetailEventRouteTarget.hostEventDetail,
@@ -668,32 +499,21 @@ void main() {
       },
     );
 
-    test(
-      'public preview keeps consumer display policy but removes the dock',
-      () {
-        final organizer = buildOrganizer(
-          hostProfiles: const [
-            OrganizerHostProfile(uid: 'owner-1', displayName: 'Owner Host'),
-            OrganizerHostProfile(uid: 'host-2', displayName: 'Co Host'),
-          ],
-        );
+    test('a page shows without anyone to reach when who runs it is unread', () {
+      final state = OrganizerDetailBodyState.fromPage(
+        page: buildOrganizerPage(buildOrganizer(instagramHandle: 'stride')),
+        uid: 'runner-1',
+        userProfile: _socialReadyUser('runner-1'),
+        isAuthenticated: true,
+      );
 
-        final state = OrganizerDetailBodyState.publicPreview(
-          organizer: organizer,
-          uid: 'owner-1',
-        );
-
-        expect(state.isHost, isFalse);
-        expect(state.isMember, isFalse);
-        expect(state.followState, isNull);
-        expect(state.canMessageHosts, isFalse);
-        expect(state.messageableHostUids, isEmpty);
-        expect(
-          state.eventRouteTarget,
-          OrganizerDetailEventRouteTarget.consumerEventDetail,
-        );
-      },
-    );
+      expect(state.hosts, isEmpty);
+      expect(state.messageableHostUids, isEmpty);
+      expect(state.contactActions.map((action) => action.kind), [
+        OrganizerContactActionKind.instagram,
+      ]);
+      expect(state.followState, isNotNull);
+    });
   });
 
   group('CreateOrganizerController', () {

@@ -1,10 +1,12 @@
 import {
   validateCityPlansDocument,
   validateEventPublicPageDocument,
+  validateOrganizerDirectoryDocument,
   validateOrganizerPublicPageDocument,
 } from "../../../../tool/contracts/generated/schema_contract_validators.mjs";
 import type {CityPlansDocument} from "../../../../functions/src/shared/generated/cityPlansDocument";
 import type {EventPublicPageDocument} from "../../../../functions/src/shared/generated/eventPublicPageDocument";
+import type {OrganizerDirectoryDocument} from "../../../../functions/src/shared/generated/organizerDirectoryDocument";
 import type {OrganizerPublicPageDocument} from "../../../../functions/src/shared/generated/organizerPublicPageDocument";
 import type {
   HostListing,
@@ -37,15 +39,15 @@ function validOrganizerPage(doc: PublicDocument | undefined): OrganizerPublicPag
 
 /**
  * The catalog reads organizer pages 400 at a time, and fails rather than
- * truncate past 2,000: the claim page sends every listing to the browser, so
- * more than that needs a search of its own.
+ * truncate past 2,000. Only a home page city without a plans document reads
+ * it; the claim search and the sitemap read the organizer directory.
  */
 const catalogRead = {pageSize: 400, bound: 2_000};
 
 /**
- * Every public organizer page, in organizer id order, for discovery, the
- * directory, claim lookup and the sitemap. Pages that claim one path are all
- * withheld rather than guessed between, as a page view withholds them.
+ * Every public organizer page, in organizer id order. Pages that claim one
+ * path are all withheld rather than guessed between, as a page view withholds
+ * them.
  */
 export async function listOrganizerPages(db: PublicReader): Promise<OrganizerPublicPageDocument[]> {
   const pages = (await readPaged(db.collection("organizerPublicPage"), catalogRead))
@@ -53,9 +55,8 @@ export async function listOrganizerPages(db: PublicReader): Promise<OrganizerPub
       const page = validOrganizerPage(doc);
       return page ? [page] : [];
     });
-  const counts = new Map<string, number>();
-  for (const page of pages) counts.set(page.path, (counts.get(page.path) ?? 0) + 1);
-  return pages.filter((page) => counts.get(page.path) === 1);
+  const paths = countOf(pages.map((page) => page.path));
+  return pages.filter((page) => paths.get(page.path) === 1);
 }
 
 /** A canonical path wins; otherwise one unambiguous legacy alias resolves. */
@@ -98,6 +99,37 @@ export async function findCityPlans(db: PublicReader, citySlug: string): Promise
   const data = snapshot.exists ? snapshot.data() : null;
   return validateCityPlansDocument(data) && (data as CityPlansDocument).citySlug === citySlug ?
     data as CityPlansDocument : null;
+}
+
+/**
+ * Every public organizer in these cities, in brief: one document per city
+ * (functions/src/cityPlans). A city whose list is missing or invalid fails the
+ * read, because a search that quietly leaves out a city tells an organizer
+ * their page does not exist. A path or an event two organizers claim is
+ * withheld, as its page is.
+ */
+export async function listOrganizerDirectory(
+  db: PublicReader, citySlugs: readonly string[]
+): Promise<OrganizerDirectoryDocument["organizers"]> {
+  const cities = await Promise.all(citySlugs.map(async (citySlug) => {
+    const snapshot = await db.collection("organizerDirectory").doc(citySlug).get();
+    const data = snapshot.exists ? snapshot.data() : null;
+    if (!validateOrganizerDirectoryDocument(data) || (data as OrganizerDirectoryDocument).citySlug !== citySlug) {
+      throw new Error("ORGANIZER_DIRECTORY_UNAVAILABLE");
+    }
+    return (data as OrganizerDirectoryDocument).organizers;
+  }));
+  const organizers = cities.flat();
+  const paths = countOf(organizers.map((organizer) => organizer.path));
+  const events = countOf(organizers.flatMap((organizer) => organizer.eventPaths));
+  return organizers.filter((organizer) => paths.get(organizer.path) === 1)
+    .map((organizer) => ({...organizer, eventPaths: organizer.eventPaths.filter((path) => events.get(path) === 1)}));
+}
+
+function countOf(values: readonly string[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
+  return counts;
 }
 
 type CityPlan = CityPlansDocument["plans"][number];

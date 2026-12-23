@@ -26,9 +26,10 @@ produced and is the rollback target
 ([release operations](release_operations.md#website-rollback-to-the-static-vite-build)).
 
 `src/server/publicCatalog.ts` reads only the public page read models
-(`organizerPublicPage`, `eventPublicPage`, `cityPlans`), read 400
-organizer pages at a time up to 2,000 with an eight-second read deadline, and validates every
-document against its contract before serialization. It never reads
+(`organizerPublicPage`, `eventPublicPage`, `cityPlans`, `organizerDirectory`)
+with an eight-second read deadline, and validates every document against its
+contract before serialization. The claim search and the sitemap read one
+`organizerDirectory` document per open city, not every organizer page. It never reads
 `organizers`, `events`, `externalEvents` or `reviews`: Functions decide
 publication when they build the pages (`functions/src/publicPages`), so
 synthetic, withdrawn, suppressed, archived and non-live-market records,
@@ -82,8 +83,8 @@ check answers. Refresh requests time out after eight seconds so a later focus
 can recover without reloading. Booking price/capacity authority stays in
 existing Functions.
 The standalone lifecycle suite also verifies HTML/RSC/data/sitemap withdrawal
-across two instances copied outside the checkout, query-bound refusal and
-unavailable readers.
+across two instances copied outside the checkout, refusal of a missing organizer
+directory and unavailable readers.
 
 Next owns initial canonical/social metadata, escaped Organization/Event JSON-LD,
 robots and a live index-policy-filtered sitemap. Generated organizer snapshots
@@ -135,8 +136,8 @@ picks one explicitly:
 | Variant | Bar | Routes |
 |---|---|---|
 | `guest` (default) | What's on, New to the city (on a page with a city), Safety and For hosts; Get the app (or Get notified) | home, Explore, city pages, `/cities/`, the discovery pages, organiser pages, event pages, account, legal and help pages, 404 |
-| `host` | What's on, the For hosts menu, Pricing and Help; a WhatsApp link; Start free trial | `/host/`, every playbook host page (the organiser types, product pages, ways in, About, Safety, `/programmes/`), `/host/billing/`, `/weddings/`, `/claim/` and `/claim/:listing/`, the demo continuation |
-| `minimal` | the wordmark alone | one-job flows on the site chrome: `/booking/…`, `/invite/…`, `/offer/`, `/f/…` |
+| `host` | What's on, the For hosts menu, Pricing and Help; a WhatsApp link; Start free trial | `/host/`, every playbook host page (the organiser types, product pages, ways in, About, Safety, `/programmes/`), `/host/billing/`, `/host/agents/`, `/weddings/`, `/claim/` and `/claim/:listing/`, the demo continuation |
+| `minimal` | the wordmark alone | one-job flows on the site chrome: `/agents/connect/`, `/host/events/review/`, `/booking/…`, `/invite/…`, `/offer/`, `/f/…` |
 
 The bar opens pages, never a section of the current one (navigation proposal,
 15 Nov). The For hosts menu is the canvas's (`KitHeader` with nav `hosts`,

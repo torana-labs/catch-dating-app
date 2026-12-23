@@ -1,6 +1,5 @@
-import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_pages/organizer/organizer_host_identity_row.dart';
 import 'package:catch_pages/organizer/widgets/organizer_page_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -8,17 +7,17 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 class OrganizerShareCard extends StatelessWidget {
-  const OrganizerShareCard({super.key, required this.organizer});
+  const OrganizerShareCard({super.key, required this.page, this.hostName});
 
-  final Organizer organizer;
+  final OrganizerPage page;
+
+  /// The person who runs it, when the reader may know.
+  final String? hostName;
 
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
-    final tags = visibleOrganizerTags(
-      organizer,
-      limit: CatchLayout.richShareCardMaxTags,
-    );
+    final tags = page.formats.take(CatchLayout.richShareCardMaxTags).toList();
 
     return AspectRatio(
       aspectRatio: CatchLayout.richShareCardAspectRatio,
@@ -27,7 +26,7 @@ class OrganizerShareCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(flex: 4, child: OrganizerShareCover(organizer: organizer)),
+            Expanded(flex: 4, child: OrganizerShareCover(page: page)),
             gapH14,
             Expanded(
               flex: 5,
@@ -42,24 +41,24 @@ class OrganizerShareCard extends StatelessWidget {
                   ),
                   gapH6,
                   CatchText(
-                    organizer.name,
+                    page.name,
                     variant: CatchTextVariant.displaySm,
                     maxLines: 2,
                   ),
                   gapH8,
                   CatchMetaRow(
                     icon: CatchIcons.location,
-                    label: context.l10n
-                        .organizersOrganizerShareCardLabelAreaCitylabel(
-                          area: organizer.area,
-                          cityLabel: cityLabel(organizer.location),
-                        ),
+                    label: organizerPageCityLine(page),
                   ),
-                  gapH8,
-                  CatchMetaRow(
-                    icon: CatchIcons.people,
-                    label: organizerMemberCountLabel(organizer),
-                  ),
+                  if (page.followerCount > 0) ...[
+                    gapH8,
+                    CatchMetaRow(
+                      icon: CatchIcons.people,
+                      label: context.l10n.organizerPageFollowers(
+                        count: page.followerCount,
+                      ),
+                    ),
+                  ],
                   if (tags.isNotEmpty) ...[
                     gapH10,
                     OrganizerTagList(tags: tags),
@@ -68,7 +67,7 @@ class OrganizerShareCard extends StatelessWidget {
                   CatchAttributionRow(
                     brandLabel: context.l10n.coreCatchShareCardFooterTextCatch,
                     trailing: context.l10n.organizersOrganizerShareCardHostedBy(
-                      hostName: organizer.displayHostName,
+                      hostName: hostName ?? page.name,
                     ),
                   ),
                 ],
@@ -82,18 +81,18 @@ class OrganizerShareCard extends StatelessWidget {
 }
 
 class OrganizerShareCover extends StatelessWidget {
-  const OrganizerShareCover({super.key, required this.organizer});
+  const OrganizerShareCover({super.key, required this.page});
 
-  final Organizer organizer;
+  final OrganizerPage page;
 
   @override
   Widget build(BuildContext context) => CatchNetworkImage(
-    organizer.primaryOrganizerPhotoUrl ?? '',
+    page.coverUrl ?? '',
     corner: CatchNetworkImageSize.md,
-    placeholder: organizerPageCoverColor(organizer),
+    placeholder: organizerPageCoverColor(page),
     semanticLabel: context.l10n
         .organizersOrganizerShareCardSemanticlabelNameCoverPhoto(
-          name: organizer.name,
+          name: page.name,
         ),
   );
 }
