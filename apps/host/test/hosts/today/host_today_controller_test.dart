@@ -13,8 +13,6 @@ import 'package:catch_host_app/today/host_today_state.dart';
 import 'package:catch_insights/data/host_analytics_repository.dart';
 import 'package:catch_insights/data/host_attention_repository.dart';
 import 'package:catch_insights/domain/host_attention_item.dart';
-import 'package:catch_organizers/data/agent_connections_repository.dart';
-import 'package:catch_organizers/domain/agent_approval.dart';
 import 'package:catch_platform/schema_contracts/generated/host_attention_policies.g.dart';
 import 'package:catch_test_support/design_fixtures/host_operations_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -62,7 +60,6 @@ ProviderContainer _container({
   Stream<HostAttentionProjection>? attention,
   Future<HostAttendanceOutboxSummary>? outbox,
   Stream<HostRequests>? requests,
-  Future<List<AgentApproval>>? agentApprovals,
 }) {
   final container = ProviderContainer.test(
     overrides: [
@@ -77,9 +74,6 @@ ProviderContainer _container({
         (ref) =>
             requests ??
             Stream.value(const HostRequests(rows: [], complete: true)),
-      ),
-      agentApprovalsProvider.overrideWith(
-        (ref, session) => agentApprovals ?? Future.value(const []),
       ),
       hostTodayAttendanceOutboxProvider(_uid).overrideWith(
         (ref) => outbox ?? Future.value(const HostAttendanceOutboxSummary([])),
@@ -119,49 +113,6 @@ Future<HostTodayState> _settle(ProviderContainer container) async {
 }
 
 void main() {
-  test('what the host\'s agents ask for is work, unread is no all-clear and '
-      'a failed read leaves the rest standing', () async {
-    final request = AgentApproval(
-      id: 'ap_1',
-      organizerId: 'org-1',
-      agentName: 'Example Agent',
-      headline: 'Update to 38 guests of Harbor Night Run',
-      lines: const [],
-      previewHash: 'hash-1',
-      askedAt: todayNow,
-      approveBy: todayNow.add(const Duration(days: 1)),
-    );
-    final asked = (await _settle(
-      _container(
-        events: Stream.value(const []),
-        agentApprovals: Future.value([request, request]),
-      ),
-    )).needsYou;
-    expect(asked.agentApprovals?.headline, request.headline);
-    expect(asked.agentApprovals?.count, 2);
-    expect(asked.checking, isFalse);
-
-    final unread = (await _settle(
-      _container(
-        events: Stream.value(const []),
-        agentApprovals: Completer<List<AgentApproval>>().future,
-      ),
-    )).needsYou;
-    expect(unread.agentApprovals, isNull);
-    expect(unread.checking, isTrue);
-
-    final failed = (await _settle(
-      _container(
-        events: Stream.value(const []),
-        agentApprovals: Future<List<AgentApproval>>.error(StateError('offline'))
-          ..ignore(),
-      ),
-    )).needsYou;
-    expect(failed.agentApprovals, isNull);
-    expect(failed.checking, isFalse);
-    expect(failed.failed, isFalse);
-  });
-
   test('reads loading until the events listener reports', () async {
     final container = _container(events: const Stream.empty());
 

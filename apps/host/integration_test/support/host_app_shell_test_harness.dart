@@ -292,6 +292,8 @@ class HostShellBackend {
         'skuCatalog': const <String, Object?>{},
       },
       // The event report's photos for checked-in guests: none shared yet.
+      // No agent waits for an answer.
+      'listAgentApprovals' => {'approvals': <Object?>[]},
       'listEventHostPhotos' => {
         'eventId': eventId,
         'organizerName': null,

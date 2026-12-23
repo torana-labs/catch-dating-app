@@ -116,6 +116,21 @@ class HostTodayNeedsYou {
   /// The attention queue or the requests could not be read.
   final bool failed;
 
+  /// This work with [approvals] first; [checking] while they are being read.
+  HostTodayNeedsYou withAgentApprovals(
+    HostTodayAgentApprovals? approvals, {
+    required bool checking,
+  }) => HostTodayNeedsYou(
+    agentApprovals: approvals,
+    items: items,
+    requests: requests,
+    requestGroups: requestGroups,
+    requestsComplete: requestsComplete,
+    dueBeforeDoors: dueBeforeDoors,
+    checking: this.checking || checking,
+    failed: failed,
+  );
+
   /// Where [item] opens the requests queue: a join request or waitlist item
   /// whose event has someone of that kind waiting. Null for any other item,
   /// which goes to its own destination.
@@ -192,6 +207,20 @@ class HostTodayState {
   final bool statsPending;
   final Object? error;
   final StackTrace? stackTrace;
+
+  HostTodayState withAgentApprovals(
+    HostTodayAgentApprovals? approvals, {
+    required bool checking,
+  }) => HostTodayState(
+    status: status,
+    tonight: tonight,
+    needsYou: needsYou.withAgentApprovals(approvals, checking: checking),
+    thisWeek: thisWeek,
+    lastThirtyDays: lastThirtyDays,
+    statsPending: statsPending,
+    error: error,
+    stackTrace: stackTrace,
+  );
 
   /// The buttons under the poster: the door, the live console once the
   /// event is under way, and messages; with nothing to feature, New event.
