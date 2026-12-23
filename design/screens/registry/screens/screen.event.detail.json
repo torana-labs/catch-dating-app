@@ -138,6 +138,16 @@
       "notes": "Default authenticated bookable member capture."
     },
     {
+      "id": "event_detail_photo",
+      "status": "captured",
+      "notes": "An event with a photo, a plan and its welcome block, open to book."
+    },
+    {
+      "id": "event_detail_check_in",
+      "status": "captured",
+      "notes": "A booked guest once check-in is open."
+    },
+    {
       "id": "event_detail_member_ticket",
       "status": "captured",
       "notes": "Ticket presentation mode capture."

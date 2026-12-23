@@ -286,12 +286,12 @@
       "id": "empty_schedule",
       "kind": "empty",
       "status": "captured",
-      "source": "OrganizerEventsSection renders its CatchSection empty line when upcomingEvents is empty.",
+      "source": "OrganizerQuietSection stands in the next event's place when upcomingEvents is empty.",
       "captureIds": [
         "club_detail_empty_schedule"
       ],
       "previewIds": [
-        "OrganizerEventsSection/Coming up states"
+        "OrganizerQuietSection/Nothing on the calendar"
       ],
       "nextAction": "Use club_detail_empty_schedule as the consumer no-upcoming-events baseline; host-specific empty copy is covered by host_club_detail_empty_schedule."
     },
