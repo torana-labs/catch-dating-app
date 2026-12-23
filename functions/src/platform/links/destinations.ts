@@ -29,7 +29,7 @@ function destination(kind: DestinationKind, id: string | null,
   return {kind, id, anonymous} as LinkDestination;
 }
 
-/** The page about Outmore for organizers. */
+/** The page that tells organizers about the product. */
 export function hostHomeDestination(): LinkDestination {
   return destination("hostHome", null, false);
 }
