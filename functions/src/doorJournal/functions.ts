@@ -4,3 +4,4 @@
 export {recordProgramDoorJournal} from
   "./recordProgramDoorJournal";
 export {createProgramWalkIn} from "./doorView";
+export {recordProgramDoorPayment} from "./recordProgramDoorPayment";

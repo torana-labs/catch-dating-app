@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/record_program_door_payment_payload.schema.json",
+  "title": "RecordProgramDoorPaymentCallablePayload",
+  "description": "Records cash or a transfer staff took from one guest at a program function's door. The payment id derives from the guest, function and clientOperationId, so an offline retry records it once.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-callable-aliases": [
+    "recordProgramDoorPayment"
+  ],
+  "required": [
+    "programId",
+    "functionId",
+    "guestId",
+    "method",
+    "rail",
+    "reference",
+    "amountMinor",
+    "currency",
+    "note",
+    "clientOperationId"
+  ],
+  "properties": {
+    "programId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    },
+    "functionId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    },
+    "guestId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId"
+    },
+    "method": {
+      "description": "How the guest paid at the door.",
+      "enum": [
+        "localTransfer",
+        "cash"
+      ]
+    },
+    "rail": {
+      "description": "The transferRails id from contracts/catalogs/payments.json the guest paid over. Null uses the organizer's own transfer method, or the country's only one; always null for cash.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Za-z][A-Za-z0-9]{0,39}$"
+    },
+    "reference": {
+      "description": "The transfer's reference, as the guest's app shows it. Required for a transfer; null for cash.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "amountMinor": {
+      "description": "What staff took, in the currency's minor units.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000000
+    },
+    "currency": {
+      "$ref": "../shared/payment_routing.schema.json#/definitions/paymentCurrency"
+    },
+    "note": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "clientOperationId": {
+      "$ref": "../shared/program_common.schema.json#/definitions/clientOperationId"
+    }
+  }
+}
