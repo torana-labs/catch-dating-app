@@ -1,6 +1,7 @@
 import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_audience/domain/crm/host_audience_query.dart';
 import 'package:catch_host_app/people/host_customers_controller.dart';
+import 'package:catch_host_app/people/people_controller.dart';
 import 'package:catch_host_app/people/people_screen.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -11,6 +12,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:riverpod/misc.dart' show Override;
 import 'package:share_plus/share_plus.dart' show ShareParams;
 
 import '../../support/hosts/people/people_captures.dart';
@@ -23,6 +25,7 @@ void main() {
     WidgetTester tester, {
     Object? failure,
     Size size = const Size(390, 1240),
+    List<Override> overrides = const [],
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -32,6 +35,7 @@ void main() {
       ProviderScope(
         overrides: [
           ...hostPeopleCaptureOverrides(),
+          ...overrides,
           hostCustomersControllerProvider.overrideWithValue(probe.customers),
           externalShareControllerProvider.overrideWithValue(
             ExternalShareController(probe.share),
@@ -64,6 +68,22 @@ void main() {
     expect(shared.subject, '${Brand.name} audience export');
     expect(shared.text, '42 organizer contacts.');
     expect(shared.fileNameOverrides, ['audience.csv']);
+  });
+
+  testWidgets('a phone exports what the search shows', (tester) async {
+    final probe = await pump(
+      tester,
+      overrides: [
+        hostPeopleControllerProvider(
+          HostPeopleRequest(organizerId: peopleOrganizer.id, search: 'Kabir'),
+        ).overrideWithValue(peopleState(search: 'Kabir')),
+      ],
+    );
+    await tester.enterText(find.byType(EditableText), 'Kabir');
+    await pumpFeatureUi(tester);
+    await tester.tap(find.byKey(const ValueKey<String>('host-people-export')));
+    await pumpFeatureUi(tester);
+    expect(probe.customers.queries.single.search, 'Kabir');
   });
 
   testWidgets('a truncated export says it reached the limit', (tester) async {

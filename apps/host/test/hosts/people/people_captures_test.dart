@@ -21,6 +21,7 @@ void main() {
   final captures = <(String, WidgetBuilder, CaptureDevice)>[
     ('host_people_phone', (_) => hostPeopleCapture(), phone),
     ('host_people_desktop', (_) => hostPeopleDesktopCapture(), desktop),
+    ('host_people_filter_sheet', (_) => hostPeopleFilterCapture(), phone),
     ('host_person_phone', (_) => hostPersonCapture(), phone),
     ('host_messages_phone', (_) => hostMessagesCapture(), phone),
     ('host_compose_phone', (_) => hostComposeCapture(), phone),

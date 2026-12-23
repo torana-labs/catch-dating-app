@@ -42,21 +42,31 @@ class MapPreview extends StatelessWidget {
       return CatchSurface(
         padding: CatchSurfacePadding.md,
         child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(CatchIcons.map, color: t.ink3, size: CatchIconSize.lg),
-              if (fallbackLabel.trim().isNotEmpty) ...[
-                gapH6,
-                CatchText(
-                  fallbackLabel,
-                  maxLines: 2,
-                  align: TextAlign.center,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
+          // The caller sets the map's height: a label too tall for it at
+          // large text shrinks to fit instead of running over the edge.
+          child: LayoutBuilder(
+            builder: (context, constraints) => FittedBox(
+              fit: BoxFit.scaleDown,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: constraints.maxWidth),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(CatchIcons.map, color: t.ink3, size: CatchIconSize.lg),
+                    if (fallbackLabel.trim().isNotEmpty) ...[
+                      gapH6,
+                      CatchText(
+                        fallbackLabel,
+                        maxLines: 2,
+                        align: TextAlign.center,
+                        variant: CatchTextVariant.bodySmall,
+                        tone: CatchTextTone.secondary,
+                      ),
+                    ],
+                  ],
                 ),
-              ],
-            ],
+              ),
+            ),
           ),
         ),
       );

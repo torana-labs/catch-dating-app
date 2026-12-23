@@ -13,6 +13,7 @@ import 'package:catch_host_app/people/messages_groups_controller.dart';
 import 'package:catch_host_app/people/messages_screen.dart';
 import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_host_app/people/people_controller.dart';
+import 'package:catch_host_app/people/people_filter_sheet.dart';
 import 'package:catch_host_app/people/people_screen.dart';
 import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_host_app/people/person_controller.dart';
@@ -95,6 +96,14 @@ List<Override> hostPeopleCaptureOverrides({
 }
 
 Widget hostPeopleCapture() => const HostPeopleScreen();
+
+/// The People filter sheet over nothing, with Regulars on.
+Widget hostPeopleFilterCapture() => HostPeopleFilterSheet(
+  state: peopleState(filter: HostPeopleFilter.regulars),
+  onFilter: (_) {},
+  onOpenGroup: (_) {},
+  onDone: () {},
+);
 
 Widget hostPeopleDesktopCapture() =>
     const HostPeopleScreen(initialContactId: 'rk');

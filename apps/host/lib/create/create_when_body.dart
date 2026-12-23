@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
@@ -84,6 +86,7 @@ class CreateWhenBody extends StatelessWidget {
     final scheduleLocked = edit?.scheduleLocked ?? false;
     final onPlace = frozen ? null : this.onPlace;
     final onPlaceName = this.onPlaceName;
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
     return CatchStack(
       gap: CatchStackGap.g24,
       children: [
@@ -117,23 +120,22 @@ class CreateWhenBody extends StatelessWidget {
         else ...[
           CatchStack(
             children: [
-              CatchStack(
-                direction: CatchStackDirection.row,
-                justify: CatchStackJustify.between,
-                align: CatchStackAlign.center,
+              // The button drops under the dates when large text leaves the
+              // two no room side by side.
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Expanded(
-                    child: CatchText(
-                      month.format(days.first) == month.format(days.last)
-                          ? context.l10n.hostCreateDateSingle(
-                              date: month.format(days.first),
-                            )
-                          : context.l10n.hostCreateDateRange(
-                              from: month.format(days.first),
-                              to: month.format(days.last),
-                            ),
-                      variant: CatchTextVariant.labelAction,
-                    ),
+                  CatchText(
+                    month.format(days.first) == month.format(days.last)
+                        ? context.l10n.hostCreateDateSingle(
+                            date: month.format(days.first),
+                          )
+                        : context.l10n.hostCreateDateRange(
+                            from: month.format(days.first),
+                            to: month.format(days.last),
+                          ),
+                    variant: CatchTextVariant.labelAction,
                   ),
                   CatchButton(
                     key: const ValueKey<String>('create-pick-date'),
@@ -147,7 +149,8 @@ class CreateWhenBody extends StatelessWidget {
               ),
               CatchRail(
                 label: context.l10n.hostCreateDates,
-                itemWidth: 48,
+                // Days widen with large text; the strip scrolls.
+                itemWidth: 48 * math.max(1, textScale),
                 wrap: CatchRailMode.never,
                 children: [
                   for (final day in days)
@@ -313,6 +316,9 @@ class CreateWhenBody extends StatelessWidget {
             title: context.l10n.hostCreateHowToFindYou,
             contract: CatchContractConstraints
                 .updatePrivateEventDetailsCallablePayloadDetailsVenueValueNotes,
+            titleMaxLines: 2,
+            // At large text the box shows all its words on more lines.
+            maxLines: textScale >= 1.5 ? null : 1,
             initialValue: draft.locationDetails ?? '',
             onChanged: onDirections,
             states: {if (frozen) WidgetState.disabled},

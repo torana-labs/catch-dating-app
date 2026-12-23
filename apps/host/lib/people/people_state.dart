@@ -23,7 +23,7 @@ class HostPeopleOrganizer {
   final Object? error;
 }
 
-/// The Show rail's directory filters. Each one is a segment the audience
+/// The filter sheet's directory filters. Each one is a segment the audience
 /// projection computes, so every count and list is exact.
 enum HostPeopleFilter {
   everyone(null),
@@ -41,7 +41,7 @@ enum HostPeopleFilter {
 /// read the directory.
 enum HostPeopleStatus { loading, ready, error }
 
-/// One filter chip and how many people it holds; null while counting.
+/// One filter and how many people it holds; null while counting.
 @immutable
 class HostPeopleFilterCount {
   const HostPeopleFilterCount({required this.filter, this.count});
@@ -50,7 +50,7 @@ class HostPeopleFilterCount {
   final int? count;
 }
 
-/// A saved group, shown as a link chip on the Show rail.
+/// A saved group, which the filter sheet opens on its own page.
 @immutable
 class HostPeopleGroup {
   const HostPeopleGroup({

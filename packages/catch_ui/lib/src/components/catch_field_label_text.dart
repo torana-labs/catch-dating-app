@@ -61,8 +61,8 @@ class CatchFieldLabelText extends StatelessWidget {
       );
     }
     final t = CatchTokens.of(context);
-    final showOptionalBadge =
-        isOptional && MediaQuery.textScalerOf(context).scale(1) < 1.5;
+    final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.5;
+    final showOptionalBadge = isOptional && !largeText;
     final labelStyle = size == CatchFieldLabelTextSize.lg
         ? CatchTextStyles.titleS(context, color: hasError ? t.danger : t.ink2)
         // `label-action`: 14 / 600, sentence case.
@@ -83,27 +83,28 @@ class CatchFieldLabelText extends StatelessWidget {
 
       // Keep the visible label as its own text node so clients can target the
       // field name without folding the optional qualifier into that name.
-      final text = Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        children: [
-          Flexible(child: labelText),
-          // Large text in a narrow lane shortens the qualifier rather than
-          // overflowing; the name keeps the room it needs first.
-          Flexible(
-            child: Text(
-              copy.optionalSuffix,
-              // Regular weight, so the suffix recedes beside the label.
-              style: effectiveStyle.copyWith(
-                color: hasError ? t.danger : t.ink3,
-                fontWeight: FontWeight.w400,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
+      final suffixText = Text(
+        copy.optionalSuffix,
+        // Regular weight, so the suffix recedes beside the label.
+        style: effectiveStyle.copyWith(
+          color: hasError ? t.danger : t.ink3,
+          fontWeight: FontWeight.w400,
+        ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
       );
+      // At large text the qualifier drops under the name when the two do not
+      // fit side by side, so neither is cut.
+      final text = largeText
+          ? Wrap(children: [labelText, suffixText])
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Flexible(child: labelText),
+                Flexible(child: suffixText),
+              ],
+            );
       return Semantics(
         label: copy.optionalSemantics(label),
         excludeSemantics: true,

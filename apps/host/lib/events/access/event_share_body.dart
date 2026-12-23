@@ -135,19 +135,23 @@ class HostEventShareBody extends StatelessWidget {
               ],
             ),
           if (inviteOnly)
-            CatchSection(
+            // One stack, not a list of rows: no line between the name and the
+            // button that makes the link. The field is a lane of its own.
+            CatchStack(
               children: [
-                CatchField.input(
-                  key: const ValueKey<String>('host-event-invite-new-label'),
-                  copy: catchFieldCopy(l10n),
-                  title: l10n.hostEventsShareNewLabel,
-                  placeholder: l10n.hostEventsShareNewPlaceholder,
-                  maxLength: hostEventInviteLabelLimit,
-                  controller: labelController,
-                  contractExemption:
-                      'A name the host gives an invite link; the create '
-                      'command validates it and stores no contact detail.',
-                  onChanged: onNewLabel,
+                CatchFieldLanes.single(
+                  child: CatchField.input(
+                    key: const ValueKey<String>('host-event-invite-new-label'),
+                    copy: catchFieldCopy(l10n),
+                    title: l10n.hostEventsShareNewLabel,
+                    placeholder: l10n.hostEventsShareNewPlaceholder,
+                    maxLength: hostEventInviteLabelLimit,
+                    controller: labelController,
+                    contractExemption:
+                        'A name the host gives an invite link; the create '
+                        'command validates it and stores no contact detail.',
+                    onChanged: onNewLabel,
+                  ),
                 ),
                 CatchButton(
                   key: const ValueKey<String>('host-event-invite-create'),
