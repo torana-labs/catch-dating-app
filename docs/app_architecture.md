@@ -493,11 +493,11 @@ Rules, checked by `node tool/architecture/check_functions_contexts.mjs`:
    never imports another surface (`surfaceImportsSurface`). Code two clients
    need belongs in a domain context or platform.
 3. A domain context imports only contexts declared before it
-   (`contextOrder`). Today's folders still mix contexts, so the map lists
-   each existing import against the order in `knownContextOrderImports`
-   (file and target, printed by `--list-context-order`). Any other such
-   import fails, and so does a listed one that no longer happens
-   (`staleKnownViolation`), so the list only shrinks.
+   (`contextOrder`). `knownContextOrderImports` in the map (file and target,
+   printed by `--list-context-order`) is empty since 24 December 2026, so
+   every import against the order fails. Move the code to its owner, pass the
+   dependency in from a wiring module, or call the owner's function; do not
+   list the import.
 4. A collection is written only from the `writerContext` its entry in
    `tool/contracts/firestore_contract/collections/<id>.json` names: a domain context, a
    surface for its own read models, `platform`, or `shared` for a deliberate
@@ -505,10 +505,9 @@ Rules, checked by `node tool/architecture/check_functions_contexts.mjs`:
    `sharedWriterReason`). Other contexts call the owner's functions inside
    their own transaction (`foreignWrite`, `writerContext`). The write
    detector reads the syntax tree and follows references it can see, so it
-   is a lower bound. Existing cross-context writes are listed one by one in
-   `knownCrossContextWrites` (file and collection, printed by
-   `--list-foreign-writes`), with the same rule: an unlisted write fails, and
-   a listed one that no longer happens must be removed.
+   is a lower bound. `knownCrossContextWrites` (file and collection, printed
+   by `--list-foreign-writes`) is empty too, so every cross-context write
+   fails.
 5. Every module is placed, and every placement still places a file
    (`unplaced`, `stalePlacement`).
 6. A source collection served by a dispatcher (issue #2451) has one
