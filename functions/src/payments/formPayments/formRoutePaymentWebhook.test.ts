@@ -6,6 +6,7 @@ import {recordFormRoutePaymentWebhook, processFormRoutePaymentWebhook,
   formRouteWebhookConfigurationVersion} from "./formRoutePaymentWebhook";
 import type {OrganizerFormPaymentDocument as Payment} from
   "../../shared/generated/firestoreAdminTypes";
+import {parseRazorpayWebhook} from "./razorpayWebhookEvents";
 import {contractValidator} from "../../shared/contractTestValidators";
 
 const validateOrganizerFormPaymentWebhookDocument =
@@ -34,6 +35,7 @@ async function fixture() {
       platformAccountId: "acc_platform", keyId: "rzp_test_platform",
       keySecret: "key-secret", webhookSecret: "webhook-secret"},
     provider: {
+      parseWebhook: parseRazorpayWebhook,
       fetchPayment: async () => ({id: "pay_one", orderId: "order_one",
         amount: 10000, currency: "INR", status: "captured", captured: true,
         amountRefunded: 0}),

@@ -1,4 +1,4 @@
-import {InvalidFormPaymentWebhook} from "../invalidPaymentWebhook";
+import {InvalidPaymentWebhook} from "../invalidPaymentWebhook";
 import type {ProviderCheckout} from "../providerPort";
 import type {
   EventPaymentLedger,
@@ -52,7 +52,7 @@ export async function reconcileVerifiedEventOrder<
     payment.currency !== order.currency ||
     (payment.providerOrderId && payment.providerOrderId !== order.id)
   ) {
-    throw new InvalidFormPaymentWebhook("Event payment webhook mismatch.");
+    throw new InvalidPaymentWebhook("Event payment webhook mismatch.");
   }
   const processor = await deps.execution({db, paymentId: order.receipt});
   const updated = await processor.reconcile(input.providerPaymentId);

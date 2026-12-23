@@ -166,6 +166,10 @@
                 "live"
               ]
             },
+            "provider": {
+              "description": "The provider that runs this payment. Absent on older servers.",
+              "$ref": "../shared/payment_routing.schema.json#/definitions/paymentProvider"
+            },
             "refundedAmountPaise": {
               "type": "integer",
               "minimum": 0,
