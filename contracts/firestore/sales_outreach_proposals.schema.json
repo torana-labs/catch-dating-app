@@ -83,6 +83,14 @@
           ],
           "maxLength": 30
         },
+        "correctsHandle": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200,
+          "description": "The saved handle this message asks the Owner to replace."
+        },
         "person": {
           "type": "object",
           "additionalProperties": false,

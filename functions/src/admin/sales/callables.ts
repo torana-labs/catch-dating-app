@@ -204,6 +204,7 @@ export const adminApplySalesImportCompensation =
 export const adminUpsertSalesContact = write("contacts.upsert");
 export const adminAddSalesEvidence = write("evidence.add");
 export const adminSetSalesAccountSuppression = write("accounts.setSuppression");
+export const adminSettleSalesDuplicate = write("hosts.settleDuplicate");
 export const adminSetSalesContactability = write("contacts.setContactability");
 
 export const adminProposeSalesEvidence = write("evidence.propose");

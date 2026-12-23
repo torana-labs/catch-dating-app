@@ -44,6 +44,26 @@ export interface SalesAccount {
   suppressionStatus?: SalesHoldStatus;
 }
 
+/** Two records that are, or may be, one organizer. */
+export interface SalesDuplicateLink {organizerId: string; name: string; revision: number}
+export interface SalesDuplicateLinks {
+  /** The host someone thinks this one repeats. */
+  mayRepeat: SalesDuplicateLink | null;
+  /** This host was merged away into it. */
+  mergedInto: SalesDuplicateLink | null;
+  /** The hosts merged into this one. */
+  merged: SalesDuplicateLink[];
+}
+export type SalesDuplicateDecision = "different" | "merge" | "undo";
+export interface SalesSettleDuplicateInput {
+  organizerId: string;
+  requestId: string;
+  expectedRevision: number;
+  otherOrganizerId: string;
+  decision: SalesDuplicateDecision;
+  reason: string;
+}
+
 export interface SalesOrganizerSummary {
   name: string;
   city?: string | null;
@@ -92,7 +112,10 @@ export interface SalesOpportunity {
 export interface SalesAccountDetail {
   account: SalesAccount;
   /** What the latest import said about the host. */
-  imported?: {summary: string | null; instagramHandle: string | null; website: string | null; importedAt: string} | null;
+  imported?: {summary: string | null; instagramHandle: string | null; website: string | null; importedAt: string;
+    /** The fit score its sheet gave it, or the scores a mapped import kept. */
+    score?: Record<string, string | number | boolean | null> | null} | null;
+  duplicate?: SalesDuplicateLinks | null;
   organizerSummary: SalesOrganizerSummary;
   activities: SalesActivity[];
   opportunities: SalesOpportunity[];

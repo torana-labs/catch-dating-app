@@ -119,6 +119,7 @@
     "adminSetSalesContactability",
     "adminSetSalesCustomFieldValue",
     "adminSetWalkthroughAvailability",
+    "adminSettleSalesDuplicate",
     "adminShareSalesDemoPartnerReview",
     "adminUpdateEventDetails",
     "adminUpdateSalesAccount",

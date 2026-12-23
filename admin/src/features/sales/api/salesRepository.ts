@@ -16,7 +16,7 @@ import type {
   SalesTask, SalesUpdateAccountInput,
   SalesUpsertOpportunityInput, SalesUpsertTaskInput,
   SalesContact, SalesContactInput, SalesEvidence, SalesEvidenceInput,
-  SalesImportPacket, SalesImportPreview, SalesSetAccountSuppressionInput,
+  SalesImportPacket, SalesImportPreview, SalesSetAccountSuppressionInput, SalesSettleDuplicateInput,
   SalesImportBatch, SalesImportCompensationInput, SalesImportCompensationPreview,
   SalesHeldLead, SalesHeldLeadInput, SalesHeldLeadPreview, SalesImportForecast, SalesImportForecastInput,
   SalesImportHost, SalesImportResult,
@@ -93,6 +93,12 @@ const sampleDetails = new Map<string, SalesAccountDetail>(sampleNames.map(
     }];
   }
 ));
+
+const [sampleKept, sampleRepeat] = [sampleDetails.get("sample-sales-1"), sampleDetails.get("sample-sales-6")];
+if (sampleKept && sampleRepeat) {
+  sampleRepeat.duplicate = {mergedInto: null, merged: [],
+    mayRepeat: {organizerId: "sample-sales-1", name: sampleKept.organizerSummary.name, revision: 1}};
+}
 
 const sampleReceipts = new Map<string, unknown>();
 const sampleCustomFields: SalesCustomFieldDefinition[] = [
@@ -456,6 +462,28 @@ export async function setSalesAccountSuppression(
       revision: detail.account.revision + 1};
     return {account: structuredClone(detail.account), decision: {reason: input.reason},
       receipt: {requestId: input.requestId, revision: detail.account.revision}};
+  });
+}
+
+/** Merges this host into another, takes a merge back, or records that two hosts differ. */
+export async function settleSalesDuplicate(input: SalesSettleDuplicateInput): Promise<{account: SalesAccount}> {
+  if (dataMode() !== "sample") return call("adminSettleSalesDuplicate", input);
+  return replayOrStore(input.requestId, () => {
+    const [detail, other] = [sampleDetail(input.organizerId), sampleDetail(input.otherOrganizerId)];
+    if (detail.account.revision !== input.expectedRevision) throw new Error("Account changed since review.");
+    const link = ({account, organizerSummary}: SalesAccountDetail) =>
+      ({organizerId: account.organizerId, name: organizerSummary.name, revision: account.revision});
+    const merged = (other.duplicate?.merged ?? []).filter((row) => row.organizerId !== input.organizerId);
+    if (input.decision === "merge") {
+      detail.duplicate = {mayRepeat: null, mergedInto: link(other), merged: detail.duplicate?.merged ?? []};
+      other.duplicate = {mayRepeat: null, mergedInto: null, merged: [...merged, link(detail)]};
+    } else {
+      detail.duplicate = null;
+      if (input.decision === "undo") other.duplicate = merged.length ? {mayRepeat: null, mergedInto: null, merged} : null;
+    }
+    detail.account = {...detail.account, revision: detail.account.revision + 1,
+      ...(input.decision === "different" ? {} : {researchStatus: input.decision === "merge" ? "archived" as const : "needs_research" as const})};
+    return {account: structuredClone(detail.account)};
   });
 }
 

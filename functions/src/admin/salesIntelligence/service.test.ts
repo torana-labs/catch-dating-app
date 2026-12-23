@@ -102,15 +102,20 @@ class MemoryRef {
     return snapshot(this.id, this.db.docs.get(this.path));
   }
 }
+function matches(actual: unknown, op: string, expected: unknown): boolean {
+  return op === "array-contains-any" ? Array.isArray(actual) &&
+    actual.some((item) => (expected as unknown[]).includes(item)) :
+    actual === expected;
+}
 class MemoryCollection {
-  private filters: Array<[string, unknown]> = [];
+  private filters: Array<[string, string, unknown]> = [];
   private max = 100;
   constructor(private db: MemoryDb, private path: string) {}
   doc(id: string) {
     return new MemoryRef(this.db, `${this.path}/${id}`);
   }
-  where(key: string, _operator: string, value: unknown) {
-    this.filters.push([key, value]); return this;
+  where(key: string, op: string, value: unknown) {
+    this.filters.push([key, op, value]); return this;
   }
   limit(max: number) {
     this.max = max; return this;
@@ -118,7 +123,7 @@ class MemoryCollection {
   async get() {
     const docs = [...this.db.docs.entries()].filter(([path, value]) =>
       path.startsWith(`${this.path}/`) &&
-      this.filters.every(([key, expected]) => value[key] === expected))
+      this.filters.every(([key, op, expected]) => matches(value[key], op, expected)))
       .slice(0, this.max).map(([path, value]) =>
         snapshot(path.split("/").at(-1)!, value));
     return {docs, size: docs.length};

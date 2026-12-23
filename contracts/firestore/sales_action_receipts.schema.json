@@ -53,6 +53,7 @@
         "contacts.upsert",
         "evidence.add",
         "accounts.setSuppression",
+        "hosts.settleDuplicate",
         "contacts.setContactability",
         "outreach.next",
         "outreach.confirm",

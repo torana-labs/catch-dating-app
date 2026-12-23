@@ -11,14 +11,42 @@ const STOP_WORDS = new Set(["a", "an", "and", "at", "by", "for", "in", "of", "on
 // are evidence about an organizer, never its identity.
 const IDENTITY_SURFACE_KINDS = new Set(["organizerProfile", "eventCalendar", "socialProfile", "website"]);
 
+// Mail providers. "gmail.com" in a website or handle column is the tail of
+// someone's email address, so it never says who an organizer is.
+const MAIL_HOSTS = new Set([
+  "gmail.com",
+  "googlemail.com",
+  "hotmail.com",
+  "icloud.com",
+  "live.com",
+  "msn.com",
+  "outlook.com",
+  "proton.me",
+  "protonmail.com",
+  "rediffmail.com",
+  "yahoo.co.in",
+  "yahoo.com",
+  "yahoo.in",
+  "ymail.com",
+  "zohomail.in",
+]);
+
+/** Whether a host name, or an Instagram handle that looks like one, is a mail provider. */
+export function isMailHost(value) {
+  return MAIL_HOSTS.has(String(value ?? "").trim().toLowerCase().replace(/^@/, "").replace(/^www\./, ""));
+}
+
 // Hosts where one domain serves many unrelated accounts: the path, not the
 // domain, identifies the organizer, so only the exact page can match.
 const SHARED_HOSTS = new Set([
   "allevents.in",
+  "airtable.com",
   "beacons.ai",
   "bio.link",
   "bit.ly",
+  "bookmyshow.com",
   "chat.whatsapp.com",
+  "district.in",
   "docs.google.com",
   "eventbrite.co.in",
   "eventbrite.com",
@@ -27,18 +55,24 @@ const SHARED_HOSTS = new Set([
   "forms.gle",
   "goo.gl",
   "google.com",
+  "in.bookmyshow.com",
   "insider.in",
   "linkin.bio",
   "linktr.ee",
   "maps.google.com",
   "medium.com",
   "meetup.com",
+  "mytribe.in",
+  "rzp.io",
   "sites.google.com",
+  "strava.com",
   "t.me",
+  "tally.so",
   "threads.net",
   "tiktok.com",
   "townscript.com",
   "twitter.com",
+  "typeform.com",
   "wa.me",
   "whatsapp.com",
   "x.com",
@@ -156,6 +190,7 @@ export function identityKeysForLink(link, {organizerRole = true} = {}) {
 function identityKeyForSurface(surface) {
   if (!IDENTITY_SURFACE_KINDS.has(surface.surfaceKind)) return null;
   const host = surface.host.replace(/^m\./, "");
+  if (isMailHost(host)) return null;
   if (SHARED_HOSTS.has(host)) {
     const path = new URL(surface.canonicalUrl).pathname;
     return path && path !== "/" ? `url:${surface.canonicalUrl}` : null;
@@ -167,6 +202,7 @@ function identityKeyForSurface(surface) {
 export function isIdentityKeyString(key) {
   if (typeof key !== "string" || !key || key.length > 2_100) return false;
   if (/:event:/.test(key)) return false;
+  if (isMailHost(key.replace(/^(?:domain|instagram):/, ""))) return false;
   if (key.startsWith("domain:")) return !SHARED_HOSTS.has(key.slice("domain:".length).replace(/^m\./, ""));
   return true;
 }
