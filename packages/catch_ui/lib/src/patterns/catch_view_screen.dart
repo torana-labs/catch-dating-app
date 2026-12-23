@@ -395,26 +395,6 @@ class _CatchViewScreenState<V> extends State<CatchViewScreen<V>> {
     super.dispose();
   }
 
-  Widget _page(int at, BuildContext frame) {
-    final view = widget.views[at];
-    return _CatchViewPage(
-      key: ValueKey<Object?>(view.value),
-      at: at,
-      onScreen: _onScreen,
-      child: NotificationListener<Notification>(
-        onNotification: (notification) =>
-            _handleViewNotification(view.value, notification, frame),
-        child: PrimaryScrollController(
-          controller: _controllerFor(view.value),
-          // The frame scrolls a view unless the view owns its scrolling.
-          child: view.fixed
-              ? view.body
-              : CatchScreenBodyViewport(child: view.body),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final current = widget.views[_index];
@@ -471,17 +451,61 @@ class _CatchViewScreenState<V> extends State<CatchViewScreen<V>> {
           gestures: compact ? _gestures(body) : const {},
           child: NotificationListener<Notification>(
             onNotification: _handlePagerNotification,
-            child: PageView(
+            child: PageView.custom(
               controller: _pager,
               // The page's own drag would swallow the route's back swipe, so
               // the recognizer above drives the position.
               physics: const NeverScrollableScrollPhysics(
                 parent: ClampingScrollPhysics(),
               ),
-              children: [
-                for (var slot = 0; slot < widget.views.length; slot++)
-                  _page(_move?.viewAt(slot) ?? slot, body),
-              ],
+              childrenDelegate: SliverChildListDelegate(
+                // Each view below states its own; none is an item of a list.
+                addAutomaticKeepAlives: false,
+                addRepaintBoundaries: false,
+                addSemanticIndexes: false,
+                [
+                  for (var slot = 0; slot < widget.views.length; slot++)
+                    if (_move?.viewAt(slot) ?? slot case final at)
+                      if (widget.views[at] case final view)
+                        KeepAlive(
+                          key: ValueKey<Object?>(view.value),
+                          keepAlive: true,
+                          child: RepaintBoundary(
+                            child: ValueListenableBuilder<Set<int>>(
+                              valueListenable: _onScreen,
+                              // Off screen a view keeps its state but runs
+                              // nothing and takes no focus.
+                              builder: (context, onScreen, child) =>
+                                  ExcludeFocus(
+                                    excluding: !onScreen.contains(at),
+                                    child: TickerMode(
+                                      enabled: onScreen.contains(at),
+                                      child: child!,
+                                    ),
+                                  ),
+                              child: NotificationListener<Notification>(
+                                onNotification: (notification) =>
+                                    _handleViewNotification(
+                                      view.value,
+                                      notification,
+                                      body,
+                                    ),
+                                child: PrimaryScrollController(
+                                  controller: _controllerFor(view.value),
+                                  // The frame scrolls a view unless the view owns
+                                  // its scrolling.
+                                  child: view.fixed
+                                      ? view.body
+                                      : CatchScreenBodyViewport(
+                                          child: view.body,
+                                        ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                ],
+              ),
             ),
           ),
         ),
@@ -521,44 +545,4 @@ class _ViewDragRecognizer extends HorizontalDragGestureRecognizer {
   @override
   bool isPointerPanZoomAllowed(PointerPanZoomStartEvent event) =>
       (mayDrag?.call(event) ?? true) && super.isPointerPanZoomAllowed(event);
-}
-
-/// One view in the pager: kept alive once built, and running and focusable
-/// only while it is on screen.
-class _CatchViewPage extends StatefulWidget {
-  const _CatchViewPage({
-    super.key,
-    required this.at,
-    required this.onScreen,
-    required this.child,
-  });
-
-  final int at;
-  final ValueListenable<Set<int>> onScreen;
-  final Widget child;
-
-  @override
-  State<_CatchViewPage> createState() => _CatchViewPageState();
-}
-
-class _CatchViewPageState extends State<_CatchViewPage>
-    with AutomaticKeepAliveClientMixin {
-  @override
-  bool get wantKeepAlive => true;
-
-  @override
-  Widget build(BuildContext context) {
-    super.build(context);
-    return ValueListenableBuilder<Set<int>>(
-      valueListenable: widget.onScreen,
-      builder: (context, onScreen, child) {
-        final shown = onScreen.contains(widget.at);
-        return ExcludeFocus(
-          excluding: !shown,
-          child: TickerMode(enabled: shown, child: child!),
-        );
-      },
-      child: widget.child,
-    );
-  }
 }
