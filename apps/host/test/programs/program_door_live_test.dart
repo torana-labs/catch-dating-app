@@ -137,6 +137,7 @@ void main() {
       final door = await repository(
         firestore,
       ).watchDoorView('p1', 'f1', 'u1').first;
+      expect(door.organizerId, 'o1');
       expect(door.function.name, 'Sangeet');
       expect(door.function.venueNotes, 'ring Ravi');
       expect(door.guests.map((g) => g.displayName), [
