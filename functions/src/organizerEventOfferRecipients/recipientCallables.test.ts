@@ -207,3 +207,46 @@ test("event access metadata is opt-in for existing strict paid clients",
       includeEventAccess: true}), h.deps);
     assert.equal(result.payment?.eventId, eventId);
   });
+
+test("an offer stored before collectionMethod still opens Catch checkout",
+  async () => {
+    const h = await harness();
+    const snapshot = h.store.get(`organizerEventOffers/${offerId}`)!
+      .paymentSnapshot as Record<string, unknown>;
+    delete snapshot.collectionMethod;
+    assert.equal(snapshot.collectionMode, "catchCheckout");
+    const found = await manageEventOfferCheckoutHandler(request({
+      action: "find", grantId: h.invitation.grantId}), h.deps);
+    assert.equal(found.grant?.amountPaise, 10000);
+    const prepared = await manageEventOfferCheckoutHandler(request({
+      action: "prepare", grantId: h.invitation.grantId,
+      requestId: "checkout_request1", cancellationPolicy:
+        offerCancellationPolicy(
+          h.store.get(`events/${eventId}`) as unknown as EventDocument)}),
+    h.deps);
+    assert.ok(prepared.payment);
+    assert.equal(h.routes(), 1);
+  });
+
+test("a stored collectionMethod decides whether an offer is checkout",
+  async () => {
+    const h = await harness();
+    const snapshot = h.store.get(`organizerEventOffers/${offerId}`)!
+      .paymentSnapshot as Record<string, unknown>;
+    const prepare = () => manageEventOfferCheckoutHandler(request({
+      action: "prepare", grantId: h.invitation.grantId,
+      requestId: "checkout_request1", cancellationPolicy:
+        offerCancellationPolicy(
+          h.store.get(`events/${eventId}`) as unknown as EventDocument)}),
+    h.deps);
+    snapshot.collectionMethod = "paymentLink";
+    await assert.rejects(prepare());
+    assert.equal(h.routes(), 0);
+    snapshot.collectionMethod = "providerCheckout";
+    const prepared = await prepare();
+    assert.ok(prepared.payment);
+    const stored = h.store.get(
+      `${OFFER_PAYMENT_COLLECTION}/${prepared.payment.paymentId}`)!;
+    assert.equal((stored.paymentSnapshot as Record<string, unknown>)
+      .collectionMethod, "providerCheckout");
+  });

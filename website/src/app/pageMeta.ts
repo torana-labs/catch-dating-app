@@ -32,6 +32,7 @@ export type PageKey =
   | "account"
   | "host_billing"
   | "host_agents"
+  | "event_review"
   | "agent_connect"
   | "walkthrough_manage"
   | "public_form"
@@ -157,6 +158,7 @@ export function getPageKey(
   if (pathname === "/account" || pathname === "/account/") return "account";
   if (pathname === "/host/billing" || pathname === "/host/billing/") return "host_billing";
   if (pathname === "/host/agents" || pathname === "/host/agents/") return "host_agents";
+  if (pathname === "/host/events/review" || pathname === "/host/events/review/") return "event_review";
   if (pathname === "/agents/connect" || pathname === "/agents/connect/") return "agent_connect";
   if (pathname === "/start/walkthrough/manage" || pathname === "/start/walkthrough/manage/") return "walkthrough_manage";
   if (pathname.startsWith("/event-update/")) return "event_assistance";

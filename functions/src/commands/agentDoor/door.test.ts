@@ -93,7 +93,8 @@ function fixture() {
     db: db as unknown as FirebaseFirestore.Firestore, now: () => NOW,
     phoneOf: async (uid) => ({"member-uid": "+919800000001",
       "owner-uid": "+919800000002"})[uid] ?? null,
-    handlers: {createPromotionKit: handler, importGuestList: handler},
+    handlers: {createPromotionKit: handler, importGuestList: handler,
+      draftEvent: handler},
   };
   return {db, deps, requests};
 }
@@ -144,18 +145,20 @@ function toolText(reply: {result?: Data}): string {
   return ((reply.result?.content as Array<{text: string}>)[0]).text;
 }
 
-test("every agent command has a handler and requires an event", () => {
+test("every agent command has a handler and names an event or leaves the organizer to the door", () => {
   assert.ok(AGENT_COMMAND_TOOLS.length > 0);
   for (const tool of AGENT_COMMAND_TOOLS) {
     assert.ok(AGENT_COMMAND_HANDLERS[tool.callable], tool.callable);
-    assert.ok((tool.inputSchema.required as string[]).includes("eventId"),
+    assert.equal((tool.inputSchema.required as string[]).includes("eventId"),
+      tool.target === "event", tool.commandId);
+    assert.equal((tool.inputSchema.properties as Data).organizerId, undefined,
       tool.commandId);
   }
   for (const tool of AGENT_READ_TOOLS) {
     assert.ok(AGENT_READ_HANDLERS[tool.readId], tool.readId);
   }
   assert.deepEqual([...AGENT_OAUTH_DOOR.scopes],
-    ["drafts:write", "events:read"]);
+    ["drafts:write", "events:read", "billing:read"]);
 });
 
 test("a team member approves an agent for an organizer they manage, with the scopes they tick", async () => {
@@ -164,7 +167,10 @@ test("a team member approves an agent for an organizer they manage, with the sco
   const view = await readAgentConnection(f.deps, requestId);
   assert.equal(view.clientName, "Example Agent");
   assert.deepEqual(view.scopes.map((scope) => scope.id),
-    ["drafts:write", "events:read"]);
+    ["drafts:write", "events:read", "billing:read"]);
+  // Only money starts unticked.
+  assert.deepEqual(view.scopes.filter((scope) => scope.sensitive)
+    .map((scope) => scope.id), ["billing:read"]);
   await assert.rejects(decideAgentConnection(f.deps, "member-uid",
     {requestId, decision: "approve", scopes: ["drafts:write"]}),
   /Choose the organizer/u);
@@ -250,6 +256,39 @@ test("an agent works only on its organizer's events, and stops when the member l
       links: [{label: "Instagram"}]}});
   assert.match(toolText(removed), /owners and managers/u);
   assert.equal(f.requests.length, 0);
+});
+
+test("an organizer's command gets the connected organizer from the door, never from the agent", async () => {
+  const f = fixture();
+  const {access_token: token} = await connect(f);
+  const draft = (args: Data) => mcp(f, token, "tools/call",
+    {name: "event_draft", arguments: args});
+  const input = {name: "Harbor Lane Run", localDate: "2027-01-10",
+    localStartTime: "07:00"};
+  await draft(input);
+  const previewed = f.requests[0].data as Data;
+  assert.deepEqual(previewed.input, {...input, organizerId: "org-one"});
+  assert.equal(f.requests[0].auth?.uid, "member-uid");
+
+  // The member manages org-two as well; the agent can't reach it.
+  assert.match(toolText(await draft({...input, organizerId: "org-two"})),
+    /Leave out organizerId/u);
+  assert.match(toolText(await draft({...input, eventId: "event-two"})),
+    /isn't one of this organizer's events/u);
+  assert.match(toolText(await draft({...input, eventId: "a/b"})),
+    /Name the event/u);
+  assert.equal(f.requests.length, 1);
+
+  // Setting an earlier value again is a new action; a retry is not.
+  const apply = async (previewHash: string) => {
+    await mcp(f, token, "tools/call", {name: APPLY_DRAFT, arguments: {
+      tool: "event_draft", input: {eventId: "event-one", capacity: 20},
+      previewHash}});
+    return (f.requests.at(-1)?.data as Data).idempotencyKey;
+  };
+  const first = await apply("a".repeat(64));
+  assert.equal(await apply("a".repeat(64)), first);
+  assert.notEqual(await apply("b".repeat(64)), first);
 });
 
 test("one key per connection, command and input", () => {
@@ -376,6 +415,57 @@ test("an event read names its fields, so counts by gender or pair never leave", 
   assert.deepEqual(found.price, {amountMinor: 50000, currency: "INR"});
   assert.equal(found.booked, 12);
   assert.doesNotMatch(JSON.stringify(found), /gender|women|pair|token/iu);
+});
+
+test("a draft says what publishing still needs and where a person does it", async () => {
+  const f = withEvents();
+  const {access_token: token} = await connect(f, ["events:read"]);
+  const get = async (eventId: string) => (await readTool(f, token,
+    "events_get", {eventId}, "get_event_output.schema.json")).event as Data;
+  const draft = await get("draft");
+  assert.equal(draft.reviewUrl,
+    `${ISSUER}/host/events/review/?eventId=draft`);
+  assert.ok((draft.missingToPublish as string[])
+    .includes("organizerVisibility"));
+  const published = await get("soon");
+  assert.equal(published.reviewUrl, null);
+  assert.equal(published.missingToPublish, null);
+});
+
+test("the owner's agent reads the plan and bills, with no payment link; nobody else's can", async () => {
+  const f = fixture();
+  f.db.put("organizerBills/bill-one", {billId: "bill-one",
+    organizerId: "org-one", organizerName: "Harbor Lane Runners",
+    month: "2026-11", periodStartMillis: Date.UTC(2026, 10, 1),
+    periodEndMillis: Date.UTC(2026, 11, 1), status: "sent",
+    sales: {paymentCount: 4, eventCount: 1, grossMinor: 200000,
+      refundedMinor: 0, providerFeeMinor: 4000},
+    commission: {amountMinor: 10000, capMinor: 1000000, capped: false,
+      trialWaivedMinor: 0},
+    gst: {registered: false, amountMinor: 0}, totalMinor: 10000,
+    refundCredit: null, invoiceNumber: "INV-1",
+    dueAtMillis: Date.UTC(2026, 11, 10),
+    paymentLink: {url: "https://pay.example.test/secret"},
+    paidAtMillis: null, paidMinor: null});
+  f.db.put("organizerBills/bill-two", {organizerId: "org-one",
+    status: "toSend"});
+  const owner = await connect(f, ["billing:read"], "owner-uid");
+  const billing = await readTool(f, owner.access_token, "billing_get", {},
+    "get_billing_output.schema.json");
+  assert.deepEqual((billing.bills as Data[]).map((bill) => bill.total),
+    [{amountMinor: 10000, currency: "INR"}]);
+  assert.equal(billing.billingUrl,
+    `${ISSUER}/host/billing/?organizerId=org-one`);
+  assert.doesNotMatch(JSON.stringify(billing), /pay\.example/u);
+
+  const member = await connect(f, ["billing:read"]);
+  const refused = await mcp(f, member.access_token, "tools/call",
+    {name: "billing_get", arguments: {}});
+  assert.equal(refused.result?.isError, true);
+  assert.match(toolText(refused), /owner/u);
+  const drafter = await connect(f, ["drafts:write"], "owner-uid");
+  assert.equal((await mcp(f, drafter.access_token, "tools/call",
+    {name: "billing_get", arguments: {}})).error?.code, -32602);
 });
 
 test("event reads refuse other organizers' events, odd input and a missing scope", async () => {

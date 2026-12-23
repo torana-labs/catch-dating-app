@@ -161,6 +161,13 @@
       "twitterDescription": "Connected agents for organizers on Outmore.",
       "robots": "noindex, follow"
     },
+    "event_review": {
+      "title": "Review your event | Outmore",
+      "description": "Check a private event draft on Outmore, pick its place and publish it.",
+      "canonicalPath": "/host/events/review/",
+      "twitterDescription": "Review and publish your event on Outmore.",
+      "robots": "noindex, follow"
+    },
     "agent_connect": {
       "title": "Connect an agent | Outmore",
       "description": "Choose what an AI agent can do for your organizer on Outmore.",

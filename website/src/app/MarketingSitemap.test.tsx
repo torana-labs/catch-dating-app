@@ -113,6 +113,10 @@ describe("consolidated public sitemap", () => {
     for (const path of ["/agents/", "/agents/connect/x/", "/host/agents/x/"]) expect(getPageKey(path)).toBe("not_found");
     expect(pageMeta.agent_connect.robots).toBe("noindex, follow");
     expect(pageMeta.host_agents.robots).toBe("noindex, follow");
+    for (const path of ["/host/events/review/", "/host/events/review"]) expect(getPageKey(path)).toBe("event_review");
+    for (const path of ["/host/events/", "/host/events/review/x/"]) expect(getPageKey(path)).toBe("not_found");
+    expect(pageMeta.event_review.robots).toBe("noindex, follow");
+    expect(retiredMarketingDestination({pathname: "/host/events/review", search: "?eventId=synthetic-event", hash: ""})).toBeNull();
     expect(retiredMarketingDestination({pathname: "/agents/connect", search: "?connect=synthetic-request", hash: ""})).toBeNull();
     expect(retiredMarketingDestination({pathname: "/host/agents/", search: "", hash: ""})).toBeNull();
   });

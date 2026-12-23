@@ -4,7 +4,8 @@ import {loadCommandCatalog} from "../src/command-client/command-catalog.mjs";
 import {agentToolsSource, writeAgentTools} from "../scripts/generate-agent-tools.mjs";
 
 // The organizer agent door's tool list is generated from the catalog: only
-// commands that list the agent surface, each naming an event.
+// commands that list the agent surface. Each names an event, or leaves the
+// organizer for the door to fill in.
 
 function exported(source, name) {
   const match = source.match(new RegExp(`export const ${name}: [^=]+= (\\[[\\s\\S]*?\\n\\]);`, "u"));
@@ -12,7 +13,7 @@ function exported(source, name) {
   return JSON.parse(match[1]);
 }
 
-test("the agent tool list holds exactly the catalog's agent commands, each needing an event", async () => {
+test("the agent tool list holds exactly the catalog's agent commands, and never asks for the organizer", async () => {
   const catalog = await loadCommandCatalog();
   const source = await agentToolsSource();
   const tools = exported(source, "AGENT_COMMAND_TOOLS");
@@ -23,10 +24,15 @@ test("the agent tool list holds exactly the catalog's agent commands, each needi
     assert.equal(tool.scope, command.scope);
     assert.equal(tool.effect, command.effect);
     assert.equal(tool.callable, command.callable);
-    assert.ok(tool.inputSchema.required.includes("eventId"), tool.commandId);
-    assert.match(tool.inputSchema.properties.eventId.description, /organizer this agent is connected to/u);
+    assert.equal(tool.inputSchema.properties.organizerId, undefined, tool.commandId);
+    assert.ok(!tool.inputSchema.required.includes("organizerId"), tool.commandId);
+    assert.equal(tool.inputSchema.required.includes("eventId"), tool.target === "event", tool.commandId);
+    if (tool.target === "event") {
+      assert.match(tool.inputSchema.properties.eventId.description, /organizer this agent is connected to/u);
+    }
     assert.equal(tool.inputSchema.additionalProperties, false);
   }
+  assert.equal(tools.find((tool) => tool.commandId === "event.draft")?.target, "organizer");
   assert.deepEqual(exported(source, "AGENT_READ_TOOLS").map((tool) => [tool.readId, tool.scope]),
     catalog.reads.filter((read) => read.surfaces.includes("agent")).map((read) => [read.readId, read.scope]));
   assert.deepEqual(exported(source, "AGENT_SCOPES").map((scope) => scope.id), Object.keys(catalog.scopes));
