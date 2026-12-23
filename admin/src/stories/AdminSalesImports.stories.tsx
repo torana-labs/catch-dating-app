@@ -100,7 +100,7 @@ const section = (rows: SalesHeldLead[], heldLeads: object) => (
 );
 
 export const SalesHeldLeadsStory: Story = {
-  name: "Needs contact details · list states",
+  name: "Leads to check · list states",
   parameters: {catchComponent: {id: "workspace_sales_held_leads", states: ["list", "loading", "empty", "error"]}},
   render: () => (
     <CatchStack gap="section">
@@ -117,14 +117,14 @@ const form = (lead: SalesHeldLead, over: object = {}) => ({details: heldLeadDeta
   add: async () => true, dismiss: async () => true, ...over}) as unknown as HeldLeadController;
 
 export const SalesHeldLeadStory: Story = {
-  name: "Needs contact details · a lead to add",
+  name: "Leads to check · a lead to add",
   parameters: {catchComponent: {id: "workspace_sales_held_lead", states: ["complete"]}},
   render: () => <SalesHeldLeadWorkspace isSaving={false} lead={leads[0]!} onClose={noop} controller={form(leads[0]!, {canAdd: true,
     details: {...heldLeadDetails(leads[0]!), instagram: "@lantern.example"}, outcome: outcome(4, "created", "new_organizer")})} />,
 };
 
 export const SalesHeldLeadMatchStory: Story = {
-  name: "Needs contact details · could be a host",
+  name: "Leads to check · could be a host",
   parameters: {catchComponent: {id: "workspace_sales_held_lead", states: ["choose-host"]}},
   render: () => <SalesHeldLeadWorkspace isSaving={false} lead={leads[2]!} onClose={noop} controller={form(leads[2]!, {
     outcome: outcome(12, "unresolved", "identity_ambiguous"),

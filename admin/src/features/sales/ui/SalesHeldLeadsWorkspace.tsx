@@ -40,7 +40,7 @@ export function SalesHeldLeadsWorkspace({controller, onOpen}: {
   const {heldLeads, leads} = controller;
   const state = salesListState(heldLeads, leads.length);
   return (
-    <CatchSection title="Needs contact details" container="tile" {...(state === "rows" && !heldLeads.hasNextPage ? {count: leads.length} : {})}>
+    <CatchSection title="Leads to check" container="tile" {...(state === "rows" && !heldLeads.hasNextPage ? {count: leads.length} : {})}>
       {state === "error" || heldLeads.isRefetchError ? <CatchEmptyState
         title={state === "error" ? "Leads could not be loaded" : "This list could not be refreshed"}
         actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void heldLeads.refetch()} />} /> : null}
@@ -66,7 +66,7 @@ export function SalesHeldLeadWorkspace({controller: c, isSaving: saving, lead, o
   const closeOnSave = (saved: boolean) => { if (saved) onClose(); };
   const reason = c.reason.trim();
   return (
-    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={heldLeadTitle(lead)} subtitle="Needs contact details"
+    <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={heldLeadTitle(lead)} subtitle="Leads to check"
       footer={dismissing ? <CatchButton fullWidth label="Dismiss this lead"
         onPressed={reason && reason.length <= reasonLimit && !saving ? () => void c.dismiss().then(closeOnSave) : null} /> :
         c.canAdd ? <CatchButton fullWidth label={c.outcome?.reason === "new_organizer" ? "Add this host" : "Add to the matching host"}

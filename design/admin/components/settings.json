@@ -103,6 +103,25 @@
       "notes": "The assistants with access to Sales: what each may do, on every host or only some, when it was last active and when its access ends. Renew gives the same access for 90 more days; Change access edits what it may do without revoking it, and a row says when older access could be widened; Revoke asks first in a CatchDialog."
     },
     {
+      "id": "workspace_agent_apps",
+      "kind": "workspace",
+      "owner": "features/settings",
+      "source": "admin/src/features/settings/ui/AgentAppsWorkspace.tsx",
+      "exportName": "AgentAppsWorkspace",
+      "css": [],
+      "preview": {
+        "status": "ready",
+        "story": "admin/src/stories/AdminAgentApps.stories.tsx",
+        "exportName": "AgentAppsStory",
+        "states": [
+          "used-and-blocked",
+          "empty",
+          "load-error"
+        ]
+      },
+      "notes": "The apps organizers connected their own agents with, below the assistants: where each leads, how many connections and organizers use it, and Block or Unblock for every organizer. Blocking asks why in a CatchDialog. It shows counts only."
+    },
+    {
       "id": "workspace_assistant_connection",
       "kind": "workspace",
       "owner": "features/settings",

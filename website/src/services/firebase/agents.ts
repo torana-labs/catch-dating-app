@@ -11,6 +11,8 @@ import type {ListAgentActivityCallableResponse} from "../../../../functions/src/
 import type {ListAgentApprovalsCallableResponse} from "../../../../functions/src/shared/generated/listAgentApprovalsCallableResponse";
 import type {ListAgentConnectionsCallablePayload} from "../../../../functions/src/shared/generated/listAgentConnectionsCallablePayload";
 import type {ListAgentConnectionsCallableResponse} from "../../../../functions/src/shared/generated/listAgentConnectionsCallableResponse";
+import type {UpdateAgentConnectionCallablePayload} from "../../../../functions/src/shared/generated/updateAgentConnectionCallablePayload";
+import type {UpdateAgentConnectionCallableResponse} from "../../../../functions/src/shared/generated/updateAgentConnectionCallableResponse";
 import {claimFirebaseConfigured} from "../../firebaseConfig";
 import {invokeWebsiteCallable} from "./runtime";
 
@@ -29,6 +31,7 @@ export type {
   ListAgentActivityCallableResponse,
   ListAgentApprovalsCallableResponse,
   DecideAgentApprovalCallableResponse,
+  UpdateAgentConnectionCallableResponse,
 };
 
 const capability = "Agent connections";
@@ -43,6 +46,10 @@ export function decideAgentConnection(payload: DecideAgentConnectionCallablePayl
 
 export function listAgentConnections(payload: ListAgentConnectionsCallablePayload = {}): Promise<ListAgentConnectionsCallableResponse> {
   return invokeWebsiteCallable("listAgentConnections", payload, claimFirebaseConfigured, capability);
+}
+
+export function updateAgentConnection(payload: UpdateAgentConnectionCallablePayload): Promise<UpdateAgentConnectionCallableResponse> {
+  return invokeWebsiteCallable("updateAgentConnection", payload, claimFirebaseConfigured, capability);
 }
 
 export function disconnectAgent(payload: DisconnectAgentCallablePayload): Promise<DisconnectAgentCallableResponse> {
