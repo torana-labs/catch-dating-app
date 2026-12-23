@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/agent_approvals.schema.json",
   "title": "AgentApprovalDocument",
-  "description": "Something a connected agent asked its team member to approve: the command, its exact input, and the preview the member is shown. approveBy is 24 hours after it was asked; the record is deleted by Firestore TTL after 30 days.",
+  "description": "Something a connected agent asked its team member to approve: the command, its exact input, and the preview the member is shown. approveBy is 24 hours after it was asked, or after the member last approved it when the command hasn't finished; the record is deleted by Firestore TTL after 30 days.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -22,6 +22,8 @@
     "createdAt",
     "approveBy",
     "decidedAt",
+    "attemptId",
+    "attemptAt",
     "expiresAt"
   ],
   "properties": {
@@ -89,6 +91,24 @@
       "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
     },
     "decidedAt": {
+      "anyOf": [
+        {
+          "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "attemptId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 64,
+      "description": "The answer that is running the command now. Only one runs at a time; one that stopped without ending is replaced after 150 seconds."
+    },
+    "attemptAt": {
       "anyOf": [
         {
           "$ref": "../shared/event_common.schema.json#/definitions/timestamp"

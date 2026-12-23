@@ -102,7 +102,8 @@ const spec = (deps: PrepareEventUpdateDeps): CallableSpec<Payload, Actor, Respon
       throw new HttpsError("invalid-argument", "Event id is invalid.");
     }
     if (data.mode === "apply") requireApproval(data);
-    await deps.checkRateLimit(db, actor.uid, "prepareEventUpdate", {maxRequests: 30, windowMs: MINUTE_MS});
+    // An agent's previews never use up the person's own allowance.
+    await deps.checkRateLimit(db, actor.uid, data.surface === "agent" ? "agent_prepareEventUpdate" : "prepareEventUpdate", {maxRequests: 30, windowMs: MINUTE_MS});
     return data.mode === "preview" ? preview(db, deps, data.input, actor.uid) :
       apply(db, deps, data, actor.uid, request);
   },
@@ -171,7 +172,10 @@ async function evaluate(db: FirebaseFirestore.Firestore, now: Date,
   if (audience?.recipients.length === 0) reasons.push("no_recipients");
   return {
     target, reasons, targetUids, audience,
-    unreachableCount: audience && read.roster ? unreachable(read.roster, [...targetUids, uid]) : null,
+    // One total for every reason: who blocked whom, or closed their account,
+    // is not for the organizer to learn.
+    unreachableCount: audience && read.roster ?
+      unreachable(read.roster, [...audience.recipients.map((recipient) => recipient.uid), uid]) : null,
     hash: commandPreviewHash(COMMAND_ID, uid, input, {title: target.title, organizerId: target.event.organizerId,
       ...eventState(target.event), reasons, recipients: audience?.recipients.map(({uid}) => uid).sort() ?? null}),
   };
@@ -184,7 +188,7 @@ const ROSTER_STATUSES: Record<Input["audience"], EventAttendeeDocument["status"]
   everyone: ["registered", "checkedIn", "waitlisted"],
 };
 
-/** Guest-list entries no targeted account stands for; null past the limit. */
+/** Guest-list entries the update won't reach; null past the limit. */
 function unreachable(roster: FirebaseFirestore.QuerySnapshot, reached: string[]): number | null {
   if (roster.size > ROSTER_SCAN_LIMIT) return null;
   const uids = new Set(reached);
@@ -218,8 +222,9 @@ async function apply(db: FirebaseFirestore.Firestore, deps: PrepareEventUpdateDe
 
   const message: SendEventBroadcastCallablePayload = {
     requestId: `update_${commandReceiptKey(uid, idempotencyKey)}`, ...input};
-  const started = await db.collection("eventBroadcasts")
-    .doc(eventBroadcastId({actorUid: uid, eventId: input.eventId, requestId: message.requestId})).get();
+  const broadcastRef = db.collection("eventBroadcasts")
+    .doc(eventBroadcastId({actorUid: uid, eventId: input.eventId, requestId: message.requestId}));
+  const started = await broadcastRef.get();
   let sent: SendEventBroadcastCallableResponse | null = null;
   let evaluation: Evaluation | null = null;
   try {
@@ -245,7 +250,8 @@ async function apply(db: FirebaseFirestore.Firestore, deps: PrepareEventUpdateDe
         claimed = true;
       });
     } catch (error) {
-      throw plainSendError(error, {started: started.exists, claimed});
+      const begun = started.exists || (claimed && (await broadcastRef.get()).exists);
+      throw plainSendError(error, {started: begun, claimed: claimed && !begun});
     }
   }
 
@@ -302,7 +308,7 @@ function plainSendError(error: unknown, {started, claimed}: {started: boolean; c
     return new HttpsError(error.code, "This request changed. Start again with a new request.",
       {reason: "idempotency_key_reused"});
   }
-  if (started && error.code === "failed-precondition") {
+  if (started && ["failed-precondition", "not-found", "permission-denied"].includes(error.code)) {
     return new HttpsError(error.code, "This update started sending but didn't finish, and it can't continue now. Some guests may have it.",
       {reason: "send_unfinished"});
   }
@@ -315,8 +321,6 @@ function previewResponse(input: Input, evaluation: Evaluation, pushCount: number
     eventId: input.eventId, eventName: eventTitleLabel(target.event), organizerId: target.event.organizerId,
     audience: input.audience, title: target.title, body: input.body,
     recipientCount: audience?.recipients.length ?? null,
-    // One total: who blocked whom is not for the organizer to learn.
-    skippedCount: audience && evaluation.targetUids.length - audience.recipients.length,
     pushCount, unreachableCount: evaluation.unreachableCount, delivery: null, reasons,
   };
   return {
@@ -337,7 +341,6 @@ function appliedResponse(input: Input, sent: SendEventBroadcastCallableResponse,
   const lines = [`${delivered} got the notice in the ${BRAND.name} app. ${sent.pushAcceptedCount} also got a push.`];
   if (failed > 0) lines.push(`We couldn't deliver it to ${failed}.`);
   if (unconfirmed > 0) lines.push(`${unconfirmed} ${unconfirmed === 1 ? "push" : "pushes"} may not have arrived.`);
-  if (sent.excludedCount > 0) lines.push(skippedLine(sent.excludedCount));
   return {
     commandId: COMMAND_ID, status: "applied", previewHash: facts.hash,
     summary: {headline: headline.slice(0, 200), lines},
@@ -347,7 +350,7 @@ function appliedResponse(input: Input, sent: SendEventBroadcastCallableResponse,
     result: {
       eventId: input.eventId, eventName: facts.eventName, organizerId: facts.organizerId,
       audience: input.audience, title: facts.title, body: input.body,
-      recipientCount: sent.recipientCount, skippedCount: sent.excludedCount, pushCount: sent.pushAcceptedCount,
+      recipientCount: sent.recipientCount, pushCount: sent.pushAcceptedCount,
       unreachableCount: facts.unreachableCount,
       delivery: {broadcastId: sent.broadcastId, status: sent.status, deliveredCount: delivered, failedCount: failed,
         pushUnconfirmedCount: unconfirmed},
@@ -385,21 +388,16 @@ function previewSummary(result: Result): Response["summary"] {
   };
 }
 
-function leftOutLines({audience, recipientCount, skippedCount, unreachableCount}: Result): string[] {
-  if (recipientCount === null || skippedCount === null) return [];
+function leftOutLines({audience, recipientCount, unreachableCount}: Result): string[] {
+  if (recipientCount === null) return [];
   const lines: string[] = [];
-  if (skippedCount > 0) lines.push(skippedLine(skippedCount));
   const list = audience === "prospective" ? "waitlist" : "guest list";
   if (unreachableCount === null) {
     lines.push(`Anyone on your ${list} without a booking in the app won't get it. The list is too long to count them here.`);
   } else if (unreachableCount > 0) {
-    lines.push(`${unreachableCount} ${unreachableCount === 1 ? "entry" : "entries"} on your ${list} won't get it, because they have no booking in the app.`);
+    lines.push(`${unreachableCount} ${unreachableCount === 1 ? "entry" : "entries"} on your ${list} can't get it in the app.`);
   }
   return lines;
-}
-
-function skippedLine(count: number): string {
-  return `${count} ${count === 1 ? "guest is" : "guests are"} left out because of a block or a closed account.`;
 }
 
 /** Summary lines hold 300 characters, so a long text takes up to three. */

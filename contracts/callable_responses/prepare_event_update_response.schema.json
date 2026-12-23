@@ -17,7 +17,7 @@
     "result": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["eventId", "eventName", "organizerId", "audience", "title", "body", "recipientCount", "skippedCount", "pushCount", "unreachableCount", "delivery", "reasons"],
+      "required": ["eventId", "eventName", "organizerId", "audience", "title", "body", "recipientCount", "pushCount", "unreachableCount", "delivery", "reasons"],
       "properties": {
         "eventId": {"$ref": "../shared/event_common.schema.json#/definitions/documentId"},
         "eventName": {"type": "string", "minLength": 1, "maxLength": 160},
@@ -26,9 +26,8 @@
         "title": {"type": "string", "minLength": 1, "maxLength": 160, "description": "The exact title guests see."},
         "body": {"type": "string", "minLength": 1, "maxLength": 500, "description": "The exact text guests see."},
         "recipientCount": {"type": ["integer", "null"], "minimum": 0, "maximum": 500, "description": "Guests the update goes to. Null when it was refused before they were counted."},
-        "skippedCount": {"type": ["integer", "null"], "minimum": 0, "maximum": 500, "description": "Guests in the audience the update leaves out, because of a block or a closed account. Null when they were not counted."},
         "pushCount": {"type": ["integer", "null"], "minimum": 0, "maximum": 500, "description": "Preview: an estimate of the guests who allow this push and have a device. Sent: pushes the push service accepted. Null when not counted."},
-        "unreachableCount": {"type": ["integer", "null"], "minimum": 0, "maximum": 1000, "description": "Guest-list entries in this audience that the update can't reach, because no app booking is linked to them. One entry can hold a party. Null when not counted, including when the guest list is too long to count here."},
+        "unreachableCount": {"type": ["integer", "null"], "minimum": 0, "maximum": 1000, "description": "Guest-list entries in this audience that the update can't reach, for any reason. The reasons aren't told apart: one of them is a block. One entry can hold a party. Null when not counted, including when the guest list is too long to count here."},
         "delivery": {
           "description": "How the send went. Null until it is sent.",
           "anyOf": [

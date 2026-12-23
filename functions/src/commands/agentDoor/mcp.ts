@@ -20,6 +20,7 @@ import {canonical} from "./canonical";
 import {AGENT_OAUTH_DOOR, agentSubject} from "./door";
 import {chargeCall, readMeter} from "./limits";
 import type {AgentNotices} from "./notices";
+import {personIds} from "./personIds";
 import {AGENT_READ_HANDLERS} from "./reads";
 import {AgentDoorRefusal, AgentRateRefusal} from "./refusal";
 
@@ -46,6 +47,8 @@ export interface AgentDoorDeps extends OAuthDeps {
   /** An account's verified phone and whether it is disabled. */
   accountOf: AccountOf;
   notices: AgentNotices;
+  /** The key people's ids are encrypted with before an agent sees them. */
+  personIdSecret: () => string;
   /** Handlers by callable name. */
   handlers: Readonly<Record<string, CommandHandler>>;
 }
@@ -285,7 +288,8 @@ function agentSession(deps: AgentDoorDeps, grant: AccessGrant,
       }});
     try {
       return await handler({db: deps.db, now: deps.now(), organizerId,
-        memberUid, scopes: new Set(scope.split(" ")), meter}, input);
+        memberUid, scopes: new Set(scope.split(" ")), meter,
+        personIds: personIds(deps.personIdSecret(), organizerId)}, input);
     } finally {
       trace.people = used.people;
       trace.files = used.files;
@@ -299,8 +303,9 @@ function agentSession(deps: AgentDoorDeps, grant: AccessGrant,
     let failure: unknown;
     let result: Data = {};
     try {
-      const caller = await member();
+      // First, so a refused agent that keeps calling can't fill the log.
       await chargeCall(deps, grant.familyId);
+      const caller = await member();
       result = await work(caller, trace);
     } catch (error) {
       if (error instanceof AgentRateRefusal) throw error;

@@ -7,7 +7,7 @@ import {connect, fixture, mcp, NOW, toolText, type Data} from
   "./doorTestFixtures";
 import {CALLS_PER_MINUTE, EXPORTS_PER_DAY, PEOPLE_PER_DAY, readMeter,
   UNUSUAL_FLOOR} from "./limits";
-import {revokeStrandedAgents, strandsAgents} from "./revocation";
+import {revokeStrandedAgents, strandedAgents} from "./revocation";
 
 // Every call an agent makes leaves one line, with no guest's data in it; the
 // limits hold; and an agent stops with the person or organizer behind it.
@@ -133,22 +133,34 @@ test("leaving the team kills an agent's tokens for good, and only theirs", async
     .map(([, grant]) => `${grant.memberUid}@${grant.organizerId}`);
   const before = f.db.get("organizers/org-one") as Data;
   const after = {...before, hostUserIds: ["owner-uid"]};
-  assert.equal(strandsAgents(before, after), true);
-  assert.equal(strandsAgents(before, {...before, name: "New name"}), false);
-  assert.equal(strandsAgents(undefined, before), false);
-  assert.equal(strandsAgents(before, undefined), true);
-  assert.equal(strandsAgents(before, {...before,
-    publicPage: {publishStatus: "removed"}}), true);
+  const left = strandedAgents(before, after);
+  assert.deepEqual(left, new Set(["member-uid"]));
+  assert.equal(strandedAgents(before, {...before, name: "New name"}), null);
+  assert.equal(strandedAgents(undefined, before), null);
+  assert.equal(strandedAgents(before, undefined), "everyone");
+  assert.equal(strandedAgents(before, {...before,
+    publicPage: {publishStatus: "removed"}}), "everyone");
 
-  f.db.put("organizers/org-one", after);
-  assert.ok(await revokeStrandedAgents(f.deps.db, "org-one") > 0);
+  // They were already back on the team when this ran: it still ends the agent.
+  assert.ok(await revokeStrandedAgents(f.deps.db, "org-one", left!, NOW) > 0);
   assert.deepEqual([...new Set(live())].sort(),
     ["member-uid@org-two", "owner-uid@org-one"]);
-  assert.equal(await revokeStrandedAgents(f.deps.db, "org-one"), 0);
-  // Rejoining doesn't bring the old agent back.
-  f.db.put("organizers/org-one", before);
-  assert.ok(!live().includes("member-uid@org-one"));
-  f.db.remove("organizers/org-one");
-  await revokeStrandedAgents(f.deps.db, "org-one");
+  assert.equal(await revokeStrandedAgents(f.deps.db, "org-one", left!, NOW), 0);
+  // An agent connected after they came back isn't touched by a late retry.
+  f.deps.now = () => new Date(NOW.getTime() + 1000);
+  await connect(f, ["events:read"]);
+  assert.equal(await revokeStrandedAgents(f.deps.db, "org-one", left!, NOW), 0);
+  assert.ok(live().includes("member-uid@org-one"));
+  await revokeStrandedAgents(f.deps.db, "org-one", "everyone", f.deps.now());
   assert.deepEqual([...new Set(live())], ["member-uid@org-two"]);
+});
+
+test("a refused agent that keeps calling can't fill the log", async () => {
+  const f = fixture();
+  const {access_token: token} = await connect(f, ["events:read"]);
+  f.disabled.add("member-uid");
+  for (let index = 0; index < 70; index++) {
+    await mcp(f, token, "tools/call", {name: "events_list", arguments: {}});
+  }
+  assert.equal(entries(f).length, 60);
 });

@@ -9,10 +9,10 @@ import type {GetOrganizerContactDetailCallableResponse} from
 import {encodeContactCursor, exportOrganizerContactsHandler,
   getOrganizerContactDetailHandler, listOrganizerContactsHandler} from
   "../../organizers/organizerContacts";
-import {checkRateLimit} from "../../shared/rateLimit";
-import {CONTACT_DETAILS_SCOPE, idInput, isoMillis, memberRequest, only,
-  pageLimit, text, type AgentReadContext, type AgentReadHandler, type Data}
-  from "./readKit";
+import {agentRateLimit, CONTACT_DETAILS_SCOPE, idInput, isoMillis,
+  memberRequest, only, pageLimit, text, type AgentReadContext,
+  type AgentReadHandler, type Data} from
+  "./readKit";
 import {AgentDoorRefusal} from "./refusal";
 
 // The people an agent may look up: the Host app's own contact list, contact
@@ -29,21 +29,38 @@ type Sort = keyof typeof SORTS;
 type ContactRow = ListOrganizerContactsCallableResponse["contacts"][number];
 type PersonEvent = GetOrganizerContactDetailCallableResponse["events"][number];
 
+/** App pages one name search reads to fill the agent's page. */
+const SEARCH_PAGES = 3;
+
 const HIDDEN = "[hidden]";
 const EMAIL =
   /[^\s@<>()[\],;:"]{1,64}@[^\s@<>()[\],;:"]{1,190}\.[^\s@<>()[\],;:".]+/gu;
-/** Nine digits or more, or seven after a plus. A date alone has eight. */
+/** What people put between the digits of one number; a price starts anew. */
+const GAP = "[^\\p{L}\\p{N}\\p{Sc}]{0,5}";
+/**
+ * Nine digits or more, seven after a plus, or eight written as one number or
+ * as two halves. A date has eight too, but isn't written that way, and a pair
+ * of years isn't a number.
+ */
 const PHONE = new RegExp(
-  "\\+\\p{Nd}(?:[\\s().\\p{Pd}]{0,3}\\p{Nd}){6,}|" +
-  "\\p{Nd}(?:[\\s().\\p{Pd}]{0,3}\\p{Nd}){8,}", "gu");
+  `\\+\\p{Nd}(?:${GAP}\\p{Nd}){6,}|\\p{Nd}(?:${GAP}\\p{Nd}){8,}|` +
+  "(?<!\\p{Nd})(?!(?:19|20)\\p{Nd}{2}[^\\p{Nd}]+(?:19|20)\\p{Nd}{2})" +
+  `\\p{Nd}{4}${GAP}\\p{Nd}{4}(?!\\p{Nd})`, "gu");
 const ONLY_A_PHONE = /^[\s+().\p{Pd}\p{Nd}]{7,}$/u;
 
 export const contactsGranted = (context: AgentReadContext): boolean =>
   context.scopes.has(CONTACT_DETAILS_SCOPE);
 
+/** Text with look-alike characters made plain and invisible ones dropped. */
+const plainText = (value: string): string =>
+  value.normalize("NFKC").replace(/\p{Cf}/gu, "");
+
 /** Text a person typed, without any phone number or email in it. */
-export const hideContacts = (value: string): string =>
-  value.replace(EMAIL, HIDDEN).replace(PHONE, HIDDEN);
+export function hideContacts(value: string): string {
+  const plain = plainText(value);
+  const shown = plain.replace(EMAIL, HIDDEN).replace(PHONE, HIDDEN);
+  return shown === plain ? value : shown;
+}
 
 /**
  * A person's name. A guest who gave none is stored under their phone number
@@ -52,7 +69,7 @@ export const hideContacts = (value: string): string =>
 export function personName(value: unknown, granted: boolean): string | null {
   const name = text(value);
   if (!name || granted) return name;
-  if (ONLY_A_PHONE.test(name)) return null;
+  if (ONLY_A_PHONE.test(plainText(name))) return null;
   const shown = hideContacts(name);
   if (shown === name) return name;
   const rest = shown.replaceAll(HIDDEN, " ").replace(/\s+/gu, " ")
@@ -60,9 +77,19 @@ export function personName(value: unknown, granted: boolean): string | null {
   return /\p{L}/u.test(rest) ? rest : null;
 }
 
+/**
+ * The contact's tags. A label is typed text, so without the contact scope a
+ * tag whose label holds a phone number or email is left out whole: its id is
+ * made from the label.
+ */
+const tagRows = (tags: ReadonlyArray<{tagId: string; label: string}> |
+  undefined, granted: boolean) => (tags ?? [])
+  .filter(({label}) => granted || hideContacts(label) === label)
+  .map(({tagId, label}) => ({tagId, label}));
+
 const handlerDeps = (context: AgentReadContext) => ({
   firestore: () => context.db,
-  checkRateLimit,
+  checkRateLimit: agentRateLimit,
   // Only the handlers that save a contact hash its phone number.
   identitySecret: (): string => {
     throw new Error("Agent reads never use the contact identity secret.");
@@ -120,9 +147,11 @@ async function appCursor(context: AgentReadContext, value: unknown,
     throw refusal;
   }
   const {db, organizerId} = context;
+  const contactId = context.personIds.open(personId);
+  if (!contactId) throw refusal;
   const [contactSnap, traitSnap] = await db.getAll(
-    db.collection("organizerContacts").doc(personId),
-    db.collection("organizerContactTraits").doc(personId));
+    db.collection("organizerContacts").doc(contactId),
+    db.collection("organizerContactTraits").doc(contactId));
   const contact = contactSnap.data() as OrganizerContactDocument | undefined;
   const traits = traitSnap.data() as OrganizerContactTraitDocument | undefined;
   if (!contact || contact.organizerId !== organizerId) throw refusal;
@@ -133,23 +162,24 @@ async function appCursor(context: AgentReadContext, value: unknown,
     plan: search.tagId ? "manualTag" : search.query ? "search" : "people",
     sort: SORTS[search.sort],
     search: search.query?.toLocaleLowerCase("en") ?? null,
-    value: String(last[search.sort]()), contactId: personId,
+    value: String(last[search.sort]()), contactId,
     segmentId: null, manualTagId: search.tagId});
 }
 
-function personRow(row: ContactRow, granted: boolean): Data {
+function personRow(context: AgentReadContext, row: ContactRow): Data {
+  const granted = contactsGranted(context);
   // The app's own rule (organizerAudienceModel.ts): a yes and a number.
   const reachable = (status: string) =>
     status === "optedIn" && row.phoneE164 !== null;
   return {
-    personId: row.contactId,
+    personId: context.personIds.seal(row.contactId),
     name: personName(row.displayName, granted),
     phone: granted ? row.phoneE164 : null,
     email: granted ? row.email : null,
     eventsAttended: row.attendedEventCount,
     eventsBooked: row.expectedEventCount,
     lastAttendedAt: isoMillis(row.lastAttendedAtMillis),
-    tags: (row.manualTags ?? []).map(({tagId, label}) => ({tagId, label})),
+    tags: tagRows(row.manualTags, granted),
     groups: row.segmentIds,
     reachableOn: [
       ...(reachable(row.whatsappStatus) && !row.whatsappAdminSuppressed ?
@@ -171,21 +201,32 @@ export const searchPeople: AgentReadHandler = async (context, input) => {
   const granted = contactsGranted(context);
   // A guest without a name is searchable by their phone number or email.
   // Without the scope, a match the agent can't see is dropped, or it could
-  // spell a number out one digit at a time.
+  // spell a number out one digit at a time. So more pages may be needed.
   const checkNames = !granted && search.query !== null;
-  const cursor = granted ? input.cursor ?? null :
-    await appCursor(context, input.cursor, search);
-  const result = await listOrganizerContactsHandler(memberRequest(context, {
-    organizerId: context.organizerId, limit: checkNames ? MAX_LIMIT : limit,
-    cursor, query: search.query, manualTagId: search.tagId,
-    sort: SORTS[sort]}), handlerDeps(context));
   const prefix = search.query?.toLocaleLowerCase("en") ?? "";
-  const found = result.contacts.map((row) => personRow(row, granted))
-    .filter((person) => !checkNames || String(person.name ?? "")
-      .toLocaleLowerCase("en").startsWith(prefix));
+  const found: Data[] = [];
+  let cursor = granted ? input.cursor ?? null :
+    await appCursor(context, input.cursor, search);
+  let lastRead: Data | undefined;
+  let result: ListOrganizerContactsCallableResponse;
+  let pages = 0;
+  do {
+    result = await listOrganizerContactsHandler(memberRequest(context, {
+      organizerId: context.organizerId, limit: checkNames ? MAX_LIMIT : limit,
+      cursor, query: search.query, manualTagId: search.tagId,
+      sort: SORTS[sort]}), handlerDeps(context));
+    const rows = result.contacts.map((row) => personRow(context, row));
+    lastRead = rows.at(-1) ?? lastRead;
+    found.push(...rows.filter((person) => !checkNames ||
+      String(person.name ?? "").toLocaleLowerCase("en").startsWith(prefix)));
+    cursor = result.nextCursor;
+    pages += 1;
+  } while (checkNames && cursor !== null && found.length < limit &&
+    pages < SEARCH_PAGES);
   const people = found.slice(0, limit);
-  const last = people.at(-1);
-  const more = result.nextCursor !== null || found.length > people.length;
+  // The next page starts after the last person read, shown or not.
+  const last = found.length > limit ? people.at(-1) : lastRead;
+  const more = result.nextCursor !== null || found.length > limit;
   await context.meter.people(people.length);
   return {
     people,
@@ -193,8 +234,7 @@ export const searchPeople: AgentReadHandler = async (context, input) => {
       more && last ? encodeCursor(search, String(last.personId)) : null,
     matchCount: result.matchCountCoverage === "exact" && !checkNames ?
       result.matchCount : null,
-    tags: (result.manualTagVocabulary ?? [])
-      .map(({tagId, label}) => ({tagId, label})),
+    tags: tagRows(result.manualTagVocabulary, granted),
     contactDetails: granted,
   };
 };
@@ -214,8 +254,10 @@ function personEvent(event: PersonEvent): Data {
 
 export const getPerson: AgentReadHandler = async (context, input) => {
   only(input, ["personId"]);
-  const contactId = idInput(input, "personId",
-    "Name the person, from people_search.");
+  const refusal = "Name the person, from people_search.";
+  const contactId = context.personIds.open(
+    idInput(input, "personId", refusal));
+  if (!contactId) throw new AgentDoorRefusal(refusal);
   const person = await getOrganizerContactDetailHandler(memberRequest(context,
     {organizerId: context.organizerId, contactId, includeHistory: false}),
   handlerDeps(context));
@@ -224,12 +266,11 @@ export const getPerson: AgentReadHandler = async (context, input) => {
   await context.meter.people(1);
   return {
     person: {
-      personId: person.contactId,
+      personId: context.personIds.seal(person.contactId),
       name: personName(person.displayName, granted),
       phone: granted ? person.phoneE164 : null,
       email: granted ? person.email : null,
-      tags: (person.manualTags ?? []).map(({tagId, label}) =>
-        ({tagId, label})),
+      tags: tagRows(person.manualTags, granted),
       // Null when the notes couldn't be read, so it never looks like none.
       notes: person.notesCoverage === "unavailable" ? null :
         (person.notes ?? []).map((note) => ({

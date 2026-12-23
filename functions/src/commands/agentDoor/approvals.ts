@@ -4,7 +4,7 @@ import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {OAuthError, type OAuthDeps} from "../../platform/agentAccess/oauth";
 import {AGENT_COMMAND_TOOLS} from "../../shared/generated/agentCommandTools";
 import type {CommandSummary} from "../envelope";
-import {requireLiveOrganizer} from "./access";
+import {requireLiveOrganizer, type AccountOf} from "./access";
 import {recordActivity} from "./activity";
 import {canonical} from "./canonical";
 import {AGENT_OAUTH_DOOR} from "./door";
@@ -22,6 +22,9 @@ export const AGENT_APPROVALS = "agentApprovals";
 export const APPROVAL_HOURS = 24;
 const PENDING_LIMIT = 20;
 const KEEP_MS = 30 * 24 * 60 * 60 * 1000;
+const APPROVE_MS = APPROVAL_HOURS * 60 * 60 * 1000;
+/** Longer than decideAgentApproval may run, so a dead attempt frees itself. */
+const ATTEMPT_MS = 150 * 1000;
 
 type Data = Record<string, unknown>;
 
@@ -68,7 +71,9 @@ const collection = (deps: OAuthDeps) => deps.db.collection(AGENT_APPROVALS);
 
 /**
  * Stores what the agent asked for. Asking again for the same thing while it
- * still waits refreshes that request, so it never waits twice.
+ * still waits refreshes that request, so it never waits twice. One a person
+ * already approved but that hasn't finished is returned as it is: a second
+ * request could reach the same guests again.
  */
 export async function askForApproval(deps: OAuthDeps, params: {
   connectionId: string; oauthClientId: string; organizerId: string;
@@ -84,12 +89,15 @@ export async function askForApproval(deps: OAuthDeps, params: {
     connectionId:ASCENDING, status:ASCENDING, approveBy:ASCENDING) */
   const waiting = collection(deps)
     .where("connectionId", "==", params.connectionId)
-    .where("status", "==", "pending")
+    .where("status", "in", ["pending", "approving"])
     .where("approveBy", ">", Timestamp.fromDate(now))
     .orderBy("approveBy").limit(PENDING_LIMIT);
   return deps.db.runTransaction(async (tx) => {
     const open = (await tx.get(waiting)).docs;
     const same = open.find((doc) => doc.data().inputHash === inputHash);
+    if (same?.data().status === "approving") {
+      return {view: viewOf(same.data(), now), isNew: false};
+    }
     if (!same && open.length >= PENDING_LIMIT) {
       throw new AgentDoorRefusal(`${PENDING_LIMIT} requests already wait for ` +
         "approval. Ask the person to answer some first.");
@@ -103,9 +111,8 @@ export async function askForApproval(deps: OAuthDeps, params: {
       commandId: params.commandId, input: params.input, inputHash,
       previewHash: params.previewHash, summary: params.summary,
       status: "pending", createdAt: Timestamp.fromDate(now),
-      approveBy: Timestamp.fromMillis(now.getTime() +
-        APPROVAL_HOURS * 60 * 60 * 1000),
-      decidedAt: null,
+      approveBy: Timestamp.fromMillis(now.getTime() + APPROVE_MS),
+      decidedAt: null, attemptId: null, attemptAt: null,
       expiresAt: Timestamp.fromMillis(now.getTime() + KEEP_MS)};
     tx.set(ref, doc);
     return {view: viewOf(doc, now), isNew: !same};
@@ -143,17 +150,21 @@ export async function listAgentApprovals(deps: OAuthDeps, uid: string):
     .sort((a, b) => b.requestedAt.localeCompare(a.requestedAt))};
 }
 
-/** Whether the agent that asked is still connected. */
+/**
+ * Whether the agent that asked is still connected: it holds the one refresh
+ * token that still works, as in connections.ts.
+ */
 async function connected(deps: OAuthDeps, connectionId: string):
   Promise<boolean> {
   const live = await deps.db.collection(AGENT_OAUTH_DOOR.collections.grants)
-    .where("familyId", "==", connectionId).where("revoked", "==", false)
-    .where("used", "==", false).limit(10).get();
+    .where("familyId", "==", connectionId).where("kind", "==", "refresh")
+    .where("revoked", "==", false).where("used", "==", false).limit(10).get();
   return live.docs.some((doc) =>
     millis(doc.data().expiresAt) > deps.now().getTime());
 }
 
 export interface DecideDeps extends OAuthDeps {
+  accountOf: AccountOf;
   handlers: Readonly<Record<string, CommandHandler>>;
 }
 
@@ -196,8 +207,10 @@ export async function decideAgentApproval(deps: DecideDeps,
       .catch((error) => {
         throw error instanceof AgentDoorRefusal ? gone() : error;
       });
-    if (!await connected(deps, String(seen.connectionId))) throw gone();
+    if (!await connected(deps, String(seen.connectionId)) ||
+        (await deps.accountOf(uid)).disabled) throw gone();
   }
+  const attemptId = randomBytes(12).toString("base64url");
   const claimed = await deps.db.runTransaction(async (tx) => {
     const data = (await tx.get(ref)).data();
     if (!data) throw gone();
@@ -214,8 +227,18 @@ export async function decideAgentApproval(deps: DecideDeps,
     }
     if (status !== "pending" && status !== "approving") throw gone();
     if (data.previewHash !== input.previewHash) return data;
-    tx.update(ref, {status: "approving"});
-    return {...data, status: "approving"} as Data;
+    // One attempt at a time, so what follows never races another one.
+    if (status === "approving" &&
+        millis(data.attemptAt) + ATTEMPT_MS > now.getTime()) {
+      throw new HttpsError("aborted", "This is already being sent. Check " +
+        "again in a few minutes.", {reason: "send_in_progress"});
+    }
+    // Finishing a stopped attempt gets its own 24 hours.
+    const attempt = {status: "approving", attemptId,
+      attemptAt: Timestamp.fromDate(now), approveBy: Timestamp.fromMillis(
+        Math.max(millis(data.approveBy), now.getTime() + APPROVE_MS))};
+    tx.update(ref, attempt);
+    return {...data, ...attempt, first: status === "pending"} as Data;
   });
   if (claimed.status === "declined") {
     await record(deps, claimed, "declined");
@@ -233,12 +256,15 @@ export async function decideAgentApproval(deps: DecideDeps,
     idempotencyKey: claimed.approvalId, surface: input.surface,
     input: claimed.input, ...payload}} as CallableRequest<unknown>) as
     Promise<Data>;
-  // Back to waiting, unless another answer finished it in the meantime.
-  const reopen = (patch: Data = {}) => deps.db.runTransaction(async (tx) => {
-    if ((await tx.get(ref)).data()?.status === "approving") {
-      tx.update(ref, {status: "pending", ...patch});
+  // Ends this attempt, unless a later one took over.
+  const endAttempt = (patch: Data) => deps.db.runTransaction(async (tx) => {
+    if ((await tx.get(ref)).data()?.attemptId === attemptId) {
+      tx.update(ref, {attemptId: null, attemptAt: null, ...patch});
     }
   });
+  // Back to waiting: only when the command says nothing was sent.
+  const reopen = (patch: Data = {}) => endAttempt({status: "pending",
+    approveBy: seen.approveBy, ...patch});
   let outcome: CommandSummary;
   try {
     const response = await call({mode: "apply", confirm: {
@@ -249,7 +275,10 @@ export async function decideAgentApproval(deps: DecideDeps,
     }
     outcome = response.summary as CommandSummary;
   } catch (error) {
-    if (!(error instanceof HttpsError)) throw error;
+    if (!(error instanceof HttpsError)) {
+      await endAttempt({});
+      throw error;
+    }
     const reason = (error.details as {reason?: string} | undefined)?.reason;
     if (reason === "changed_since_preview") {
       const fresh = await call({mode: "preview"});
@@ -260,14 +289,17 @@ export async function decideAgentApproval(deps: DecideDeps,
       const patch = {previewHash: fresh.previewHash, summary: fresh.summary};
       await reopen(patch);
       return {status: "changed", approval: viewOf({...claimed, ...patch,
-        status: "pending"}, now)};
+        status: "pending", approveBy: seen.approveBy}, now)};
     }
-    if (REFUSED.includes(error.code) && !STARTED.includes(reason ?? "")) {
-      await reopen();
-    }
+    // A refusal proves nothing was sent only on the first attempt. Later it
+    // may come before the command looks at what an earlier attempt sent.
+    if (claimed.first && REFUSED.includes(error.code) &&
+        !STARTED.includes(reason ?? "")) await reopen();
+    else await endAttempt({});
     throw error;
   }
-  const done = {status: "approved", decidedAt: Timestamp.fromDate(now)};
+  const done = {status: "approved", decidedAt: Timestamp.fromDate(now),
+    attemptId: null, attemptAt: null};
   await ref.update(done);
   await record(deps, claimed, "approved");
   // What happened, in the command's words, in place of what would happen.

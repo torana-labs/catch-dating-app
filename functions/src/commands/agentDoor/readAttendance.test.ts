@@ -10,6 +10,7 @@ import type {FakeData, FakeFirestore} from
   "../../shared/testing/fakeFirestore";
 import {getAttendance} from "./readAttendance";
 import type {AgentReadContext, Data} from "./readKit";
+import {personIds} from "./personIds";
 import {AgentDoorRefusal} from "./refusal";
 
 // What a connected agent learns about an event's guests.
@@ -30,7 +31,9 @@ function agent(db: FakeFirestore, refusePast = Infinity) {
   const metered: number[] = [];
   const context: AgentReadContext = {db: db.asFirestore(),
     now: new Date(AFTER_END + 1), organizerId: ORGANIZER, memberUid: MANAGER,
-    scopes: new Set(["attendance:read"]), meter: {
+    scopes: new Set(["attendance:read"]),
+    personIds: personIds("test-person-id-secret-of-32-chars", "org-one"),
+    meter: {
       people: async (count) => {
         metered.push(count);
         if (count > refusePast) throw new AgentDoorRefusal("Daily limit.");

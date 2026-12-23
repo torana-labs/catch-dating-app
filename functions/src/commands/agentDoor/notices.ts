@@ -23,9 +23,12 @@ export interface AgentNotices {
 
 const DEVICES = 20;
 
-async function push(uid: string, organizerId: string, type: string,
+async function push(recipient: () => Promise<string | null>,
+  organizerId: string, type: string,
   copy: {title: string; body: string}): Promise<void> {
   try {
+    const uid = await recipient();
+    if (!uid) return;
     const tokens = await resolveConversationPushTokens(admin.firestore(), uid,
       "host");
     await Promise.all(tokens.slice(0, DEVICES).map((token) =>
@@ -40,15 +43,14 @@ async function push(uid: string, organizerId: string, type: string,
 
 export const agentNotices: AgentNotices = {
   approvalAsked: ({organizerId, memberUid, agentName}) =>
-    push(memberUid, organizerId, "agentApprovalAsked",
+    push(async () => memberUid, organizerId, "agentApprovalAsked",
       notificationCopy("agentApprovalAsked", {agentName})),
-  unusualReading: async ({organizerId, agentName, people}) => {
-    const organizer = (await admin.firestore().collection("organizers")
-      .doc(organizerId).get()).data() as OrganizerDocument | undefined;
-    const owner = organizer ? organizerOwnerUserId(organizer) : null;
-    if (!owner) return;
-    await push(owner, organizerId, "agentUnusualReading",
-      notificationCopy("agentUnusualReading", {agentName,
-        people: String(people)}));
-  },
+  unusualReading: ({organizerId, agentName, people}) =>
+    push(async () => {
+      const organizer = (await admin.firestore().collection("organizers")
+        .doc(organizerId).get()).data() as OrganizerDocument | undefined;
+      return organizer ? organizerOwnerUserId(organizer) : null;
+    }, organizerId, "agentUnusualReading",
+    notificationCopy("agentUnusualReading", {agentName,
+      people: String(people)})),
 };

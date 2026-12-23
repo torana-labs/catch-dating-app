@@ -94,6 +94,7 @@ export function fixture() {
         notices.push({kind: "unusualReading", ...params});
       },
     },
+    personIdSecret: () => "test-person-id-secret-of-32-chars",
     handlers: {createPromotionKit: handler, importGuestList: handler,
       draftEvent: handler, prepareEventUpdate: handler},
   };

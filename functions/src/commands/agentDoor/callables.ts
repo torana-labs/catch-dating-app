@@ -32,6 +32,7 @@ import {validateListAgentApprovalsCallablePayload} from
 import {validateListAgentConnectionsCallablePayload} from
   "../../shared/generated/validators/listAgentConnectionsInput";
 import {requirePhoneVerifiedCaller} from "../envelope";
+import {accountOf} from "./access";
 import {
   listAgentActivity as activity, type AgentActivityPage,
 } from "./activity";
@@ -159,7 +160,7 @@ export const decideAgentApproval = callableWithLimits<
       input: validateDecideAgentApprovalCallablePayload,
       handle: ({request, data, actor}) => {
         requirePhoneVerifiedCaller(request);
-        return answer({...deps(), handlers: AGENT_COMMAND_HANDLERS}, request,
-          actor.uid, data).catch(rethrow);
+        return answer({...deps(), accountOf, handlers: AGENT_COMMAND_HANDLERS},
+          request, actor.uid, data).catch(rethrow);
       },
     });

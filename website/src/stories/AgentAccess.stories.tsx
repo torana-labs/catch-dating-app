@@ -43,7 +43,7 @@ const approval: AgentApproval = {approvalId: "ap_synthetic000000000000001", orga
     "Title: Update from Harbor Lane Runners",
     "Text: We start at 7:00 AM tomorrow, 30 minutes earlier.\nMeet at the north gate and bring water.",
     "Each guest gets a notice in the app. About 18 also get a push.",
-    "2 entries on your guest list won't get it, because they have no booking in the app.",
+    "2 entries on your guest list can't get it in the app.",
     "Nothing is sent until someone on the team approves it."]}};
 const approvals: AgentApprovalsController = {approvals: [], listFailed: false, decide: noop, deciding: null, outcome: null};
 const activity: AgentActivityController = {openId: null, toggle: noop, phase: "ready", today: {people: 0, exports: 0}, entries: [],

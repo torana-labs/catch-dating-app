@@ -41,8 +41,9 @@ and at `/host/agents/` on the website.
 
 A member who leaves the team needs no disconnect. Every call checks they
 still manage the organizer (`access.ts`), and a projection on `organizers`
-then revokes their agents' tokens (`revocation.ts`), so rejoining never
-revives an old agent. A suspended or deleted organizer ends every agent it
+then revokes the tokens of the agents they had connected by then
+(`revocation.ts`). It goes by the change, not by the team as it is when it
+runs, so rejoining never revives an old agent. A suspended or deleted organizer ends every agent it
 has the same way. A suspended account stops its agents while it lasts.
 
 ## Activity
@@ -52,7 +53,8 @@ the call ended, and how many people and files it covered. The input and the
 answer are never stored. Entries are kept for a year. `listAgentActivity`
 shows a connection's last 30 days to the member who connected it and to the
 owner. A read whose entry can't be saved isn't answered. Calls over the
-minute limit aren't logged, so a loop can't flood the log.
+minute limit aren't logged, so a loop can't flood the log. The limit counts
+refused calls too.
 
 ## Limits
 
@@ -61,6 +63,9 @@ minute limit aren't logged, so a loop can't flood the log.
 - 60 calls a minute.
 - 5,000 people read a day.
 - 10 export files a day.
+
+The app's own limits on lists and exports are counted apart for agents
+(`agentRateLimit`), so a busy agent never locks its member out of the app.
 
 A day is a UTC day. When a connection reads more people in a day than the
 organizer has contacts (and more than 200), the owner's Host app gets a push,
@@ -101,15 +106,18 @@ The rest follow from these rules:
 - Phone numbers and emails need `people.contacts:read`. Without it they are
   null, and they are also removed from the names, notes and answers people
   typed them into. An export file always holds them, so exports need it too
-  (`alsoNeeds` in the catalog).
+  (`alsoNeeds` in the catalog). A tag whose label holds one is left out.
+- `personId` is encrypted (`personIds.ts`). A contact's own id is a hash that
+  can be made from a phone number, so it never leaves.
 - `attendance.get` and `money.summary` answer from
   `domain/live/eventGuestReport.ts` and `money/organizerSalesReport.ts`. A
   no-show counts only once a host recorded it, a sale counts what was paid,
   and currencies are never added together.
 - `money.summary` and `billing.get` are the owner's alone, as in the app.
 - Withdrawn form answers never leave.
-- Export files go to `agent-exports/` in storage, behind a link that ends in
-  ten minutes. The daily commands sweep deletes files a day old
+- People exports go to `agent-exports/` in storage, behind a link that ends
+  in ten minutes. Form exports are the app's own, with its 15-minute link; a
+  withdrawal makes a new file, so a link never leads to withdrawn answers. The daily commands sweep deletes files a day old
   (`exportFileSweep.ts`).
 
 `events.get` also says what a private draft still needs before it can be
@@ -154,11 +162,15 @@ refuses to apply it, and so does the command (`approval_required`):
    `/host/agents/?approval=<id>` and can follow up with `approvals_status`.
 2. Only that member sees the request and may answer it, signed in with their
    phone. They see the command's own summary, with the exact text and count.
-3. `decideAgentApproval` runs the command as that member with the hash of the
+3. Asking again while a request waits, or while an approved one hasn't
+   finished, gives the same request back.
+4. `decideAgentApproval` runs the command as that member with the hash of the
    preview they saw. If anything changed since, nothing runs, and they get
    the new preview to review.
-4. The approval's id is the idempotency key, so trying again never sends
-   twice. A request ends when its agent is disconnected.
+5. The approval's id is the idempotency key, so trying again never sends
+   twice. One answer runs at a time (`attemptId`). A request goes back to
+   waiting only when the command says nothing was sent; otherwise it stays
+   approved, to be finished within 24 hours of the last try. A request ends when its agent is disconnected.
 
 `event.draft` ends with a link to `/host/events/review/`, where a
 person who manages the organizer:

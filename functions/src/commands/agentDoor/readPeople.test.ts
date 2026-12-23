@@ -8,6 +8,7 @@ import {Timestamp} from "firebase-admin/firestore";
 import {FakeFirestore, FakeQuery} from "../../shared/testing/fakeFirestore";
 import {CONTACT_DETAILS_SCOPE, type AgentReadContext, type Data} from
   "./readKit";
+import {personIds} from "./personIds";
 import {exportPeople, getPerson, hideContacts, personName, searchPeople,
   type PeopleExportDeps} from "./readPeople";
 import {AgentDoorRefusal} from "./refusal";
@@ -18,6 +19,8 @@ import {AgentDoorRefusal} from "./refusal";
 const NOW = new Date("2026-12-23T10:30:00.000Z");
 const at = (value: string) => Timestamp.fromDate(new Date(value));
 const VIP = "a".repeat(32);
+const PEOPLE = personIds("test-person-id-secret-of-32-chars", "org-one");
+const idOf = (contactId: string) => PEOPLE.seal(contactId);
 
 // The shared fake has no startAt/endAt, which the app's name search uses on
 // its first order.
@@ -113,7 +116,8 @@ function run(db: FakeFirestore, options: {contacts?: boolean;
     organizerId: options.organizerId ?? "org-one", memberUid: "member-uid",
     scopes: new Set(["people:read",
       ...(options.contacts ? [CONTACT_DETAILS_SCOPE] : [])]),
-    meter: {people: count, exportFile: () => count("file")}};
+    meter: {people: count, exportFile: () => count("file")},
+    personIds: PEOPLE};
   return {context, counted};
 }
 
@@ -131,12 +135,13 @@ const search = async (context: AgentReadContext, input: Data = {}) =>
   valid("search_people_output.schema.json",
     await searchPeople(context, input));
 const rows = (output: Data) => output.people as Data[];
-const ids = (output: Data) => rows(output).map((row) => row.personId);
+const ids = (output: Data) => rows(output)
+  .map((row) => PEOPLE.open(String(row.personId)));
 
 test("search hides phones and emails, and names that are one, without the contact scope", async () => {
   const {context, counted} = run(fixture());
   const output = await search(context);
-  assert.deepEqual(rows(output).map((row) => [row.personId, row.name]), [
+  assert.deepEqual(rows(output).map((row, index) => [ids(output)[index], row.name]), [
     ["asha", "Asha Rao"], ["nameless", null], ["mailed", null],
     ["zoya", "Zoya"]]);
   assert.equal(output.contactDetails, false);
@@ -215,7 +220,7 @@ test("a person's page keeps notes, events and counts, and drops everything inter
   const db = fixture();
   const {context, counted} = run(db);
   const output = valid("get_person_output.schema.json",
-    await getPerson(context, {personId: "asha"}));
+    await getPerson(context, {personId: idOf("asha")}));
   const hidden = output.person as Data;
   assert.deepEqual([hidden.phone, hidden.email, output.contactDetails],
     [null, null, false]);
@@ -231,7 +236,7 @@ test("a person's page keeps notes, events and counts, and drops everything inter
     {booked: 3, attended: 2, cancelled: 1, notCheckedIn: 1});
   assert.deepEqual(counted, [1]);
   const full = valid("get_person_output.schema.json", await getPerson(
-    run(db, {contacts: true}).context, {personId: "asha"}));
+    run(db, {contacts: true}).context, {personId: idOf("asha")}));
   const shown = full.person as Data;
   assert.deepEqual([shown.phone, shown.email, full.contactDetails],
     ["+919800000011", "asha@guests.example", true]);
@@ -240,7 +245,7 @@ test("a person's page keeps notes, events and counts, and drops everything inter
     assert.doesNotMatch(json,
       /secret|987654|7654321|revenue|identity|merge|linked|receipt/iu);
   }
-  const nameless = (await getPerson(context, {personId: "nameless"}))
+  const nameless = (await getPerson(context, {personId: idOf("nameless")}))
     .person as Data;
   assert.equal(nameless.name, null);
 });
@@ -248,8 +253,12 @@ test("a person's page keeps notes, events and counts, and drops everything inter
 test("another organizer's people are out of reach", async () => {
   const {context, counted} = run(fixture());
   // The member manages both organizers; the agent is connected to one.
-  await assert.rejects(getPerson(context, {personId: "elsewhere"}),
+  await assert.rejects(getPerson(context, {personId: idOf("elsewhere")}),
     {code: "not-found"});
+  // Neither a contact's own id nor one made for another organizer opens it.
+  for (const personId of ["asha", personIds("test-person-id-secret-of-32-chars", "org-two").seal("asha")]) {
+    await assert.rejects(getPerson(context, {personId}), AgentDoorRefusal);
+  }
   await assert.rejects(getPerson(context, {}), AgentDoorRefusal);
   assert.ok(!ids(await search(context, {limit: 100})).includes("elsewhere"));
   assert.deepEqual(counted, [4]);
@@ -259,7 +268,7 @@ test("a meter refusal returns nobody and makes no file", async () => {
   const {context} = run(fixture(), {contacts: true, refuse: true});
   const file = bucket();
   await assert.rejects(searchPeople(context, {}), /Daily limit/u);
-  await assert.rejects(getPerson(context, {personId: "asha"}),
+  await assert.rejects(getPerson(context, {personId: idOf("asha")}),
     /Daily limit/u);
   await assert.rejects(exportPeople(context, {}, file.deps), /Daily limit/u);
   assert.equal(file.saved.length, 0);
@@ -313,4 +322,49 @@ test("contact details are taken out of text, and other numbers stay", () => {
   assert.equal(personName("98000 00011", true), "98000 00011");
   assert.equal(hideContacts("Table 12 on 2026-12-24, ₹1500, wa.me/919800000011"),
     "Table 12 on 2026-12-24, ₹1500, wa.me/[hidden]");
+});
+
+test("a person's id gives nothing away and stays the same", () => {
+  const contactId = `oc_${"c".repeat(48)}`;
+  assert.equal(idOf(contactId), idOf(contactId));
+  assert.equal(PEOPLE.open(idOf(contactId)), contactId);
+  assert.ok(idOf(contactId).length <= 180);
+  assert.doesNotMatch(Buffer.from(idOf(contactId).slice(2), "base64url").toString("latin1"), /oc_|ccc/u);
+  const [head, last] = [idOf(contactId).slice(0, -1), idOf(contactId).at(-1)];
+  assert.equal(PEOPLE.open(head + (last === "A" ? "Q" : "A")), null, "changed");
+});
+
+test("a number is hidden however its digits are split", () => {
+  for (const number of ["98000/00011", "98000,00011", "98000_00011", "98000:00011", "98000•00011", "98000    00011",
+    "98000\u200b00011", "+65/9123/4567", "9123 4567", "91234567", "９８０００００011", "asha＠guests.example"]) {
+    assert.match(hideContacts(`Call ${number} soon`), /^Call \[hidden\] soon$/u, number);
+    assert.equal(personName(number, false), null, number);
+  }
+  for (const plain of ["2026-12-24", "24/12/2026", "2025-2026", "7:30", "₹1,50,000", "ﬁne ½"]) {
+    assert.equal(hideContacts(plain), plain, plain);
+  }
+});
+
+test("a tag whose label holds a number is left out without the contact scope", async () => {
+  const db = fixture();
+  const label = "Call 98000 00011";
+  const vocabulary = db.get("organizerContactTagVocabularies/org-one") as {tags: Data[]};
+  db.put("organizerContactTagVocabularies/org-one", {organizerId: "org-one",
+    tags: [{...vocabulary.tags[0], label, normalizedLabel: label.toLowerCase()}]});
+  const hidden = [await search(run(db).context),
+    await getPerson(run(db).context, {personId: idOf("asha")})];
+  assert.doesNotMatch(JSON.stringify(hidden), new RegExp(`98000|${VIP}`, "u"));
+  assert.match(JSON.stringify(await search(run(db, {contacts: true}).context)), /Call 98000 00011/u);
+});
+
+test("a name search goes on past matches it can't show", async () => {
+  const extra: Record<string, Data> = {};
+  for (let index = 0; index < 120; index++) {
+    const email = `a${String(index).padStart(3, "0")}@guests.example`;
+    Object.assign(extra, person(`mail-${index}`, {name: email, email, seen: "2026-12-22"}));
+  }
+  const db = fixture();
+  for (const [path, data] of Object.entries(extra)) db.put(path, data);
+  const output = await search(run(db).context, {query: "a", sort: "name"});
+  assert.deepEqual([ids(output), output.nextCursor], [["asha"], null]);
 });

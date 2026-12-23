@@ -6,6 +6,7 @@ import {FakeFirestore, type FakeData} from
   "../../shared/testing/fakeFirestore";
 import type {AgentReadContext, Data} from "./readKit";
 import {getMoneySummary} from "./readMoney";
+import {personIds} from "./personIds";
 import {AgentDoorRefusal} from "./refusal";
 
 // What a connected agent learns about an organizer's sales.
@@ -47,7 +48,9 @@ function agent(sales: FakeData[], memberUid = "owner-uid",
   });
   const context: AgentReadContext = {db: db.asFirestore(),
     now: new Date(now), organizerId: "org-one", memberUid,
-    scopes: new Set(["money:read"]), meter: {
+    scopes: new Set(["money:read"]),
+    personIds: personIds("test-person-id-secret-of-32-chars", "org-one"),
+    meter: {
       people: async () => assert.fail("Sales name no people"),
       exportFile: async () => assert.fail("Sales export no file")}};
   const read = async (input: Data = {}): Promise<Answer> => {

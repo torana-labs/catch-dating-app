@@ -48,9 +48,9 @@ function decodeCursor(value: unknown, eventId: string, status: Status):
 
 /** A guest's name, unless it holds a phone number or an email address. */
 function shownName(name: string): string | null {
-  const plain = name.normalize("NFKC").trim();
+  const plain = name.normalize("NFKC").replace(/\p{Cf}/gu, "").trim();
   return plain === "" || /\S@\S/u.test(plain) ||
-    /\p{Nd}(?:[\s().+\-/]*\p{Nd}){6,}/u.test(plain) ? null : name.trim();
+    /\p{Nd}(?:[^\p{L}\p{N}]*\p{Nd}){6,}/u.test(plain) ? null : name.trim();
 }
 
 /** Names in order, then the guests whose name isn't shown. */

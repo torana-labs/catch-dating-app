@@ -8,9 +8,9 @@ import {listOrganizerFormResponsesHandler} from
   "../../organizers/organizerFormOperations";
 import type {OrganizerFormResponseDocument, OrganizerFormVersionDocument} from
   "../../shared/generated/firestoreAdminTypes";
-import {checkRateLimit} from "../../shared/rateLimit";
-import {count, idInput, iso, isoMillis, memberRequest, only, pageLimit, text,
-  type AgentReadContext, type AgentReadHandler, type Data} from "./readKit";
+import {agentRateLimit, count, idInput, iso, isoMillis, memberRequest, only,
+  pageLimit, text, type AgentReadContext, type AgentReadHandler, type Data} from
+  "./readKit";
 import {contactsGranted, hideContacts, personName, requireContacts} from
   "./readPeople";
 import {AgentDoorRefusal} from "./refusal";
@@ -41,7 +41,8 @@ const defaultDeps: AgentFormDeps = {
 
 const handlerDeps = (context: AgentReadContext, deps: AgentFormDeps) => ({
   firestore: () => context.db, storageBucket: deps.storageBucket,
-  checkRateLimit, timestamp: () => Timestamp.fromDate(context.now)});
+  checkRateLimit: agentRateLimit,
+  timestamp: () => Timestamp.fromDate(context.now)});
 
 function decodeCursor(value: unknown): {updatedAt: number; id: string} | null {
   if (value === undefined) return null;
@@ -124,7 +125,12 @@ function answerOf(snapshot: Snapshot, question: Question | undefined,
     return answer === null || answer === "" ||
       (Array.isArray(answer) && answer.length === 0) ? null : "Attached";
   }
-  if (granted || !TYPED.has(kind)) return answer;
+  if (granted) return answer;
+  // A number question can still be answered with a phone number.
+  if (typeof answer === "number") {
+    return Math.abs(answer) >= 1e6 ? null : answer;
+  }
+  if (!TYPED.has(kind)) return answer;
   if (Array.isArray(answer)) return answer.map(hideContacts);
   return typeof answer === "string" ? hideContacts(answer) : answer;
 }
@@ -184,10 +190,26 @@ export async function listFormResponses(context: AgentReadContext,
   };
 }
 
+/** When an answer to this form was last withdrawn, or 0. */
+async function lastWithdrawal(context: AgentReadContext, formId: string):
+  Promise<number> {
+  /* firestore-index: organizerFormResponses (
+    organizerId:ASCENDING, formId:ASCENDING, status:ASCENDING,
+    withdrawnAt:DESCENDING) */
+  const newest = await context.db.collection("organizerFormResponses")
+    .where("organizerId", "==", context.organizerId)
+    .where("formId", "==", formId).where("status", "==", "withdrawn")
+    .orderBy("withdrawnAt", "desc").limit(1).get();
+  const at = newest.docs[0]?.data().withdrawnAt;
+  return at instanceof Timestamp ? at.toMillis() : 0;
+}
+
 /**
  * The app's own export, which a worker builds after the request. Asking again
  * within the hour finds the same export and reads it straight from its
  * document, so waiting for a file spends none of the member's export budget.
+ * A withdrawal makes a new export, so no link is given to a file that still
+ * holds the withdrawn answers.
  */
 export async function exportFormResponses(context: AgentReadContext,
   input: Data, deps: AgentFormDeps = defaultDeps): Promise<Data> {
@@ -200,8 +222,9 @@ export async function exportFormResponses(context: AgentReadContext,
   const formId = await agentForm(context, input);
   const {organizerId, memberUid} = context;
   const now = context.now.getTime();
+  const withdrawal = await lastWithdrawal(context, formId);
   const requestIdAt = (millis: number) => "agent-" + createHash("sha256")
-    .update([organizerId, memberUid, formId, format,
+    .update([organizerId, memberUid, formId, format, withdrawal,
       Math.floor(millis / HOUR_MS)].join("\u001f")).digest("hex").slice(0, 48);
   const exportDeps = handlerDeps(context, deps);
   const existing = (millis: number, createdSinceMillis: number) =>

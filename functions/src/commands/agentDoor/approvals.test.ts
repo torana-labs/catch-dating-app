@@ -1,6 +1,7 @@
 /* eslint-disable max-len */
 import assert from "node:assert/strict";
 import {test} from "node:test";
+import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {
   decideAgentApproval, listAgentApprovals, type ApprovalView,
@@ -174,4 +175,65 @@ test("asking twice waits once, and 20 requests is the most that wait", async () 
   assert.match(toolText(await m.ask(HASH, {...INPUT, body: "One more"})),
     /already wait/u);
   assert.equal((await m.waiting()).length, 20);
+});
+
+test("while an approved send hasn't finished, asking again gives the same request back", async () => {
+  const m = await messenger();
+  await m.ask();
+  const [approval] = await m.waiting();
+  m.command.fail = new HttpsError("internal", "It stopped.");
+  await assert.rejects(m.decide(approval), /stopped/u);
+  const again = (await m.ask()).result?.structuredContent as Data;
+  assert.deepEqual([again.approvalId, again.status], [approval.approvalId, "approving"]);
+  assert.equal((await m.waiting()).length, 1);
+  // It can still be finished a day after it was first asked for.
+  m.f.deps.now = () => new Date(NOW.getTime() + 23 * HOUR);
+  await assert.rejects(m.decide(approval), /stopped/u);
+  m.f.deps.now = () => new Date(NOW.getTime() + 25 * HOUR);
+  m.command.fail = null;
+  assert.equal((await m.decide(approval)).status, "approved");
+});
+
+test("a refusal after an earlier attempt never says nothing was sent", async () => {
+  const m = await messenger();
+  await m.ask();
+  const [approval] = await m.waiting();
+  m.command.fail = new HttpsError("internal", "It stopped.");
+  await assert.rejects(m.decide(approval), /stopped/u);
+  for (const code of ["resource-exhausted", "permission-denied", "not-found"] as const) {
+    m.command.fail = new HttpsError(code, "Not now.");
+    await assert.rejects(m.decide(approval), /Not now/u);
+    assert.equal((await m.waiting())[0].status, "approving", code);
+    await assert.rejects(m.decide(approval, "decline"), /approved this already/u);
+  }
+});
+
+test("a second click while the first is sending is turned away", async () => {
+  const m = await messenger();
+  await m.ask();
+  const [approval] = await m.waiting();
+  const send = m.f.deps.handlers.prepareEventUpdate;
+  let second: unknown;
+  m.f.deps.handlers = {...m.f.deps.handlers, prepareEventUpdate: async (request) => {
+    second = await m.decide(approval).catch((error) => error);
+    return send(request);
+  }};
+  assert.equal((await m.decide(approval)).status, "approved");
+  assert.equal(((second as HttpsError).details as Data).reason, "send_in_progress");
+  assert.equal(m.command.applied.length, 1);
+});
+
+test("a disabled account can't approve, and leftover tokens don't hide a request", async () => {
+  const m = await messenger();
+  await m.ask();
+  const [path, grant] = Object.entries(Object.fromEntries(m.f.db.children("agentOAuthGrants")))
+    .find(([, data]) => (data as Data).kind === "access") as [string, Data];
+  for (let index = 0; index < 12; index++) {
+    m.f.db.put(`agentOAuthGrants/0${index}${path}`, {...grant, expiresAt: Timestamp.fromMillis(NOW.getTime() - HOUR)});
+  }
+  const [approval] = await m.waiting();
+  m.f.disabled.add("member-uid");
+  await assert.rejects(m.decide(approval), /isn't waiting/u);
+  m.f.disabled.clear();
+  assert.equal((await m.decide(approval)).status, "approved");
 });

@@ -1,3 +1,4 @@
+import * as admin from "firebase-admin";
 import type {AccessGrant} from "../../platform/agentAccess/oauth";
 import {organizerPageOff} from "../../organizers/pageStatus";
 import type {OrganizerDocument} from
@@ -19,6 +20,11 @@ export interface MemberAccount {
 
 export type AccountOf = (uid: string) => Promise<MemberAccount>;
 
+export const accountOf: AccountOf = async (uid) => {
+  const user = await admin.auth().getUser(uid);
+  return {phone: user.phoneNumber ?? null, disabled: user.disabled};
+};
+
 /** Refuses unless the member still manages an organizer that isn't off. */
 export async function requireLiveOrganizer(db: FirebaseFirestore.Firestore,
   organizerId: string, memberUid: string): Promise<OrganizerDocument> {
@@ -27,6 +33,9 @@ export async function requireLiveOrganizer(db: FirebaseFirestore.Firestore,
   if (!organizer || !isOrganizerManager(organizer, memberUid)) {
     throw new AgentDoorRefusal("The team member who connected this agent " +
       "no longer manages this organizer.");
+  }
+  if (organizer.archived === true || organizer.status === "archived") {
+    throw new AgentDoorRefusal("This organizer is archived.");
   }
   if (organizerPageOff(organizer)) {
     throw new AgentDoorRefusal(

@@ -12,6 +12,7 @@ import {CONTACT_DETAILS_SCOPE, type AgentReadContext, type Data} from
   "./readKit";
 import {exportFormResponses, listFormResponses, listForms, type AgentFormDeps}
   from "./readForms";
+import {personIds} from "./personIds";
 import {AgentDoorRefusal} from "./refusal";
 
 // The form reads run the Host app's own handlers, and its export worker,
@@ -106,7 +107,8 @@ function run(db: FakeFirestore, options: {contacts?: boolean;
     now: options.now ?? NOW, organizerId: "org-one", memberUid: "member-uid",
     scopes: new Set(["forms:read",
       ...(options.contacts ? [CONTACT_DETAILS_SCOPE] : [])]),
-    meter: {people: count, exportFile: () => count("file")}};
+    meter: {people: count, exportFile: () => count("file")},
+    personIds: personIds("test-person-id-secret-of-32-chars", "org-one")};
   return {context, counted};
 }
 
@@ -296,6 +298,29 @@ test("an export is polled to its link without counting or spending again", async
   assert.deepEqual(counted, ["file"]);
   assert.equal(spent.length, 1);
   assert.deepEqual(budget(db), spent);
+});
+
+test("a withdrawal after the file was made gives a new file, never the old link", async () => {
+  const db = fixture();
+  const {context, counted} = run(db, {contacts: true});
+  const file = bucket();
+  const ask = async () => valid(EXPORT, await exportFormResponses(context, {formId: "signup"}, file.deps));
+  const build = () => Promise.all(db.paths("organizerFormExports/").map((path) =>
+    processOrganizerFormExport(path.split("/")[1], {firestore: () => db.asFirestore(),
+      checkRateLimit: async () => undefined, storageBucket: file.deps.storageBucket,
+      timestamp: () => Timestamp.fromDate(NOW)})));
+  await ask();
+  await build();
+  assert.equal((await ask()).status, "completed");
+  const [id, answered] = db.children("organizerFormResponses").find(([, data]) => data.status === "submitted" &&
+    JSON.stringify(data).includes("asha@guests.example")) as [string, Data];
+  db.put(`organizerFormResponses/${id}`, {...answered, status: "withdrawn", withdrawnAt: Timestamp.fromDate(NOW)});
+  const next = await ask();
+  assert.deepEqual([next.status, next.downloadUrl], ["pending", null]);
+  await build();
+  assert.equal((await ask()).status, "completed");
+  assert.doesNotMatch(file.saved.at(-1) as string, /asha@guests\.example/u);
+  assert.deepEqual(counted, ["file", "file"]);
 });
 
 test("another format or a later hour is a new export, but a wait across the hour isn't", async () => {

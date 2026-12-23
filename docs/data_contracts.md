@@ -2149,7 +2149,9 @@ read and write, and each collection's `expiresAt` has a Firestore TTL policy.
   `listAgentActivity` returns the last 30 days.
 - `agentApprovals/{approvalId}`: a previewed command waiting for the member
   who connected the agent, with its exact input, summary and preview hash.
-  `approveBy` is 24 hours after it was asked; the record goes after 30 days.
+  `approveBy` is 24 hours after it was asked, or after the last try to finish
+  an approved one; `attemptId` lets one answer run at a time. The record goes
+  after 30 days.
   `decideAgentApproval` is the only way it runs.
 
 The Sales door's `assistantOAuth*` collections are separate and stay

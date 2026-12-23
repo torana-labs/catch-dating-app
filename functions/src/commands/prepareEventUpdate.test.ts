@@ -113,12 +113,13 @@ test("the preview shows the exact text and counts, writes nothing, and the send 
   assert.equal(preview.status, "previewed");
   assert.deepEqual(preview.result, {eventId: "event-1", eventName: "Sunday sea-face run", organizerId: "org-1",
     audience: "booked", title: "Update from Driftwood Bay Runners", body: BODY, recipientCount: 2,
-    skippedCount: 4, pushCount: 1, unreachableCount: 3, delivery: null, reasons: []});
+    pushCount: 1, unreachableCount: 3, delivery: null, reasons: []});
   assert.equal(preview.summary.headline, "Update to 2 guests of Sunday sea-face run");
   assert.ok(preview.summary.lines.includes(`Text: ${BODY}`));
   assert.deepEqual(h.db.paths(), before, "a preview writes nothing");
   assert.equal(h.sends.count, 0);
-  assert.deepEqual(h.limits, ["host-1:prepareEventUpdate:30/60000"]);
+  // Apart from the person's own allowance, which an agent can't use up.
+  assert.deepEqual(h.limits, ["host-1:agent_prepareEventUpdate:30/60000"]);
 
   const applied = await h.run(applyOf(preview.previewHash));
   assert.equal(applied.status, "applied");
@@ -126,7 +127,7 @@ test("the preview shows the exact text and counts, writes nothing, and the send 
   assert.equal(applied.result.recipientCount, preview.result.recipientCount);
   assert.equal(applied.result.pushCount, preview.result.pushCount);
   assert.deepEqual([applied.result.delivery?.status, applied.result.delivery?.deliveredCount,
-    applied.result.delivery?.failedCount, applied.result.skippedCount], ["completed", 2, 0, 4]);
+    applied.result.delivery?.failedCount], ["completed", 2, 0]);
   assert.deepEqual(h.pushes.map(({token, title, body}) => [token, title, body]),
     [["token-1", preview.result.title, preview.result.body]]);
   const [notice] = h.db.paths("notifications/guest-1/");
@@ -256,6 +257,15 @@ test("a crash during the send finishes the same frozen audience once", async () 
   const retry = await h.run(applyOf(previewHash));
   assert.equal(retry.status, "applied");
   assert.deepEqual([h.notified(), h.pushes.length, h.db.paths("eventBroadcasts/").length], [["guest-1", "guest-2"], 1, 1]);
+});
+
+test("a send that started and then fails for good is never called unsent", async () => {
+  const h = harness();
+  const {previewHash} = await h.run(previewOf());
+  h.hooks.afterSend = () => {
+    throw new HttpsError("permission-denied", "You don't manage this event.");
+  };
+  await assert.rejects(h.run(applyOf(previewHash)), refusal("permission-denied", "send_unfinished"));
 });
 
 test("a partial send says how many got it", async () => {

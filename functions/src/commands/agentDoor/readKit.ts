@@ -1,5 +1,7 @@
 import {Timestamp} from "firebase-admin/firestore";
 import type {CallableRequest} from "firebase-functions/v2/https";
+import {checkRateLimit, type RateLimitConfig} from "../../shared/rateLimit";
+import type {PersonIds} from "./personIds";
 import {AgentDoorRefusal} from "./refusal";
 
 // What every agent read shares (README.md, Reads): the member and organizer
@@ -28,10 +30,22 @@ export interface AgentReadContext {
   /** The scopes the member granted. The door already checked the read's own. */
   scopes: ReadonlySet<string>;
   meter: AgentReadMeter;
+  /** People's ids as this organizer's agents see them. */
+  personIds: PersonIds;
 }
 
 export type AgentReadHandler = (context: AgentReadContext, input: Data) =>
   Promise<Data>;
+
+/**
+ * The app's own limits, counted apart for agents, so a busy agent never
+ * locks the member it runs as out of the app.
+ */
+export const agentRateLimit = (db: FirebaseFirestore.Firestore, uid: string,
+  action: string, limit?: RateLimitConfig): Promise<void> => {
+  if (!limit) throw new Error(`${action} needs its own limit.`);
+  return checkRateLimit(db, uid, `agent_${action}`, limit);
+};
 
 /** Phone numbers and emails, in any read that can hold them. */
 export const CONTACT_DETAILS_SCOPE = "people.contacts:read";
