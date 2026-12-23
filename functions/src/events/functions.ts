@@ -38,8 +38,7 @@ export {
   registerPublicEvent,
   setEventAttendeeAttendance,
 } from "./eventAttendees";
-export {recordEventDoorPayment} from
-  "../domain/bookings/recordEventDoorPayment";
+export {recordEventDoorPayment} from "./recordEventDoorPayment";
 export {grantEventStaff, revokeEventStaff} from "./eventStaff";
 export {heartbeatEventStaffPresence} from "./eventStaffPresence";
 export {

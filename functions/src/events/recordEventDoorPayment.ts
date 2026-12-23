@@ -2,25 +2,25 @@ import * as admin from "firebase-admin";
 import {HttpsError} from "firebase-functions/v2/https";
 import {
   prepareDoorPaymentIn,
-} from "../../payments/attestedPayments/doorPaymentStore";
+} from "../payments/attestedPayments/doorPaymentStore";
 import {callable, type CallableSpec} from
-  "../../platform/callables/callable";
+  "../platform/callables/callable";
 import {type SignedInActor, signedIn} from
-  "../../platform/callables/policies";
+  "../platform/callables/policies";
 import {requireEventOperatorPermission} from
-  "../../shared/eventOperatorAuthority";
+  "../shared/eventOperatorAuthority";
 import {eventOrganizerId, eventOrganizerRef, requireEventOrganizer} from
-  "../../shared/eventOrganizers";
+  "../shared/eventOrganizers";
 import type {EventAttendeeDocument, EventDocument} from
-  "../../shared/generated/firestoreAdminTypes";
+  "../shared/generated/firestoreAdminTypes";
 import type {RecordDoorPaymentCallableResponse} from
-  "../../shared/generated/recordDoorPaymentCallableResponse";
+  "../shared/generated/recordDoorPaymentCallableResponse";
 import type {RecordEventDoorPaymentCallablePayload} from
-  "../../shared/generated/recordEventDoorPaymentCallablePayload";
+  "../shared/generated/recordEventDoorPaymentCallablePayload";
 import {validateRecordEventDoorPaymentCallablePayload} from
-  "../../shared/generated/validators/recordEventDoorPaymentInput";
-import {checkRateLimit} from "../../shared/rateLimit";
-import {requireDoc} from "../../shared/validation";
+  "../shared/generated/validators/recordEventDoorPaymentInput";
+import {checkRateLimit} from "../shared/rateLimit";
+import {requireDoc} from "../shared/validation";
 
 export interface EventDoorPaymentDeps {
   firestore: () => FirebaseFirestore.Firestore;

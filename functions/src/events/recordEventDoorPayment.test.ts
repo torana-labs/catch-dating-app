@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as admin from "firebase-admin";
 import {parseAttestedPayment} from
-  "../../payments/attestedPayments/attestedPayment";
-import {runCallable} from "../../platform/callables/callable";
+  "../payments/attestedPayments/attestedPayment";
+import {runCallable} from "../platform/callables/callable";
 import {FakeFirestore, type FakeData} from
-  "../../shared/testing/programFirestore";
-import {request} from "../../shared/testing/programFixtures";
+  "../shared/testing/programFirestore";
+import {request} from "../shared/testing/programFixtures";
 import {eventDoorPaymentSpec} from "./recordEventDoorPayment";
 
 const now = admin.firestore.Timestamp.fromMillis(1_800_000_000_000);
