@@ -2,6 +2,7 @@ import {
   CatchButton,
   CatchDock,
   CatchEmptyState,
+  CatchIndexRow,
   CatchMetaRow,
   CatchPaneLayout,
   CatchSection,
@@ -11,13 +12,18 @@ import {
   type CatchTableColumn,
 } from "@catch/web-ui";
 import {useState} from "react";
+import type {SalesApprovals} from "../api/salesApprovalsRepository";
+import type {SalesInHandOutreach} from "../api/salesRepository";
 import type {SalesAccountDetail, SalesTask} from "../api/salesTypes";
 import {dueLabel, researchLabels, stageLabel, taskKindLabels, todayKinds, todayScopeLabels, type TodayKind, type TodayScope} from "../controllers/salesLabels";
 import type {SalesTodayController} from "../controllers/useSalesTodayController";
 
 export type SalesTodayModel = Pick<SalesTodayController,
   "scope" | "setScope" | "kind" | "setKind" | "rows" | "counts" | "selected" | "nextTask" | "position" |
-  "logAndComplete" | "snooze" | "complete" | "isSaving"> & {account: SalesAccountDetail | null; names: ReadonlyMap<string, string>};
+  "logAndComplete" | "snooze" | "complete" | "isSaving"> & {account: SalesAccountDetail | null; names: ReadonlyMap<string, string>;
+    /** The messages waiting on this person; null for a sales associate, who doesn't approve them. */
+    messages: {approvals: SalesApprovals | null; approvalsFailed: boolean; retryApprovals: () => void;
+      inHand: readonly SalesInHandOutreach[]; onOpen: (target: "approve" | "send" | {draftId: string}) => void} | null};
 
 interface Row {
   key: string;
@@ -72,6 +78,29 @@ function inspector(model: SalesTodayModel, task: SalesTask, note: string, setNot
   );
 }
 
+/** "Harbor", "Harbor and Lantern", "Harbor, Lantern and 3 more". */
+function namedHosts(rows: ReadonlyArray<{organizerName: string}>, total: number): string {
+  const shown = rows.slice(0, total > 3 ? 2 : 3).map((row) => row.organizerName || "Host");
+  return new Intl.ListFormat("en-IN").format(total > shown.length ? [...shown, `${total - shown.length} more`] : shown);
+}
+
+/** The messages waiting for a yes, and the ones taken and not yet reported. Nothing waiting draws nothing. */
+function MessagesToday({approvals, approvalsFailed, retryApprovals, inHand, onOpen}: NonNullable<SalesTodayModel["messages"]>) {
+  const waiting = approvals?.waiting ?? 0;
+  const oldest = approvals?.approvals[0];
+  if (!approvalsFailed && !waiting && !inHand.length) return null;
+  return (
+    <CatchSection title="Messages">
+      {approvalsFailed ? <CatchIndexRow density="regular" title="Messages to approve could not be loaded"
+        action={{label: "Try again", onPressed: retryApprovals}} /> : null}
+      {waiting ? <CatchIndexRow density="regular" title={waiting === 1 ? "1 message to approve" : `${waiting} messages to approve`}
+        subtitle={namedHosts(approvals?.approvals ?? [], waiting)} chevron onTap={() => onOpen(oldest ? {draftId: oldest.draftId} : "approve")} /> : null}
+      {inHand.length ? <CatchIndexRow density="regular" title={inHand.length === 1 ? "1 message to send and report" : `${inHand.length} messages to send and report`}
+        subtitle={namedHosts(inHand, inHand.length)} chevron onTap={() => onOpen("send")} /> : null}
+    </CatchSection>
+  );
+}
+
 /** A sales associate's day: their tasks by when they are due, done from the pane beside them. */
 export function SalesTodayScreen({model, selectedTaskId, onSelect}: {
   model: SalesTodayModel;
@@ -104,6 +133,7 @@ export function SalesTodayScreen({model, selectedTaskId, onSelect}: {
             ...todayKinds.map((entry) => ({label: entry.label, count: model.counts.kinds[entry.value],
               selected: model.kind === entry.value, onPressed: () => model.setKind(entry.value as TodayKind)})),
           ]}} />
+        {model.messages ? <MessagesToday {...model.messages} /> : null}
         {rows.length ? <CatchTable columns={columns} rows={rows} label="Today" rowKey="key" selectedKey={selectedTaskId}
           onRowPressed={(row) => { setNote(""); onSelect(row.key); }} density="compact" /> :
           <CatchEmptyState title="Nothing due" message="Every task in this view is done." kind="done" />}

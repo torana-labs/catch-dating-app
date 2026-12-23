@@ -4,7 +4,11 @@ import {OUTREACH_QUEUE, OUTREACH_TEMPLATES, queueEntryForApprovedDraft,
 import {foundingPlacesOpen} from "../sales/foundingOffer";
 import {TRACKED_LINKS_ENABLED, draftTrackedLink, linkMatches, mintOutreachLink,
   outreachLinkNotice, trackedOutreachMessage} from "../sales/outreachLinks";
-import {assertSalesMaterialPrivacyOpen} from "../sales/privacyBoundary";
+import {salesError} from "../sales/errors";
+import {outreachWording, outreachWordingHash, sameHandle} from
+  "../sales/outreachApprovals";
+import {assertSalesMaterialPrivacyOpen, filterSalesPrivacyRows} from
+  "../sales/privacyBoundary";
 import {assertSalesPrivacyOpen, assertSalesPrivacyOpenRead} from "../salesPrivacy/model";
 import {invalidateFitQueueInTransaction} from "../salesFitQueue/service";
 import {createAdminAuditLogInTransaction} from "../../platform/adminAudit";
@@ -366,11 +370,19 @@ export async function getIntelligenceCatalog(deps: IntelligenceDeps,
   evaluatedAt: deps.now().toISOString()};
 }
 
-/** An intentionally capped organizer list; full drafts require current-source get. */
+/** How many waiting approvals one read returns; each is checked in full. */
+const APPROVALS_LIMIT = 25;
+const DRAFTS_LIMIT = 100;
+
+/**
+ * One organizer's drafts, or, without an organizer, every message waiting
+ * for approval across hosts, each exactly as it would go out.
+ */
 export async function listOutreachDrafts(deps: IntelligenceDeps,
   principal: SalesPrincipal, payload: unknown): Promise<Record<string, unknown>> {
   employee(principal);
   const input = object(payload, ["organizerId"]);
+  if (input.organizerId === undefined) return listApprovals(deps, principal);
   const organizerId = id(input.organizerId);
   await assertSalesStaffAccount(deps.db, principal, organizerId);
   await deps.authorize(principal, false);
@@ -396,12 +408,88 @@ export async function listOutreachDrafts(deps: IntelligenceDeps,
   }
   await deps.authorize(principal, false);
   await assertSalesStaffAccount(deps.db, principal, organizerId);
-  return {rows: rows.map((row) => ({draftId: row.draftId,
-    contactId: row.contactId, opportunityId: row.opportunityId,
-    subject: row.draft.subject, status: row.status,
-    contentHash: row.draft.contentHash, createdAt: row.createdAt,
-    reviewedAt: row.reviewedAt})).sort((a, b) =>
+  return {rows: rows.map((row) => {
+    const wording = row.edit ?? row.draft;
+    return {draftId: row.draftId,
+      contactId: row.contactId, opportunityId: row.opportunityId,
+      subject: wording.subject ?? null, status: row.status,
+      contentHash: wording.contentHash, createdAt: row.createdAt,
+      reviewedAt: row.reviewedAt, reviewReason: row.reviewReason ?? null};
+  }).sort((a, b) =>
     b.createdAt.localeCompare(a.createdAt) || a.draftId.localeCompare(b.draftId))};
+}
+
+/** The messages waiting for a person to approve, oldest first. */
+async function listApprovals(deps: IntelligenceDeps,
+  principal: SalesPrincipal): Promise<Record<string, unknown>> {
+  await deps.authorize(principal, false);
+  await assertSalesStaffScope(deps.db, principal);
+  const {db} = deps;
+  const pending = (await db.collection("salesOutreachDrafts")
+    .where("status", "==", "pending_review").limit(DRAFTS_LIMIT + 1).get()).docs
+    .map((doc) => doc.data()).filter((row) =>
+      row.classification === "sales_private" && !row.participantScope &&
+      (!isAssignedSalesStaff(principal) ||
+        principal.organizerIds?.includes(row.organizerId)));
+  const open = await filterSalesPrivacyRows(db, pending) as typeof pending;
+  const waiting = open.sort((a, b) =>
+    String(a.createdAt).localeCompare(String(b.createdAt)) ||
+    String(a.draftId).localeCompare(String(b.draftId)));
+  const approvals = await Promise.all(waiting.slice(0, APPROVALS_LIMIT)
+    .map((row) => approvalCard(deps, principal, String(row.draftId))));
+  await deps.authorize(principal, false);
+  return {rows: [], approvals: approvals.filter((card) => card !== null),
+    waiting: Math.min(waiting.length, DRAFTS_LIMIT),
+    moreWaiting: waiting.length > DRAFTS_LIMIT};
+}
+
+/** One waiting message: its exact words, who gets it, and what it rests on. */
+async function approvalCard(deps: IntelligenceDeps, principal: SalesPrincipal,
+  draftId: string): Promise<Record<string, unknown> | null> {
+  const {db} = deps;
+  const stored = (await db.collection("salesOutreachDrafts").doc(draftId).get()).data();
+  if (stored?.status !== "pending_review") return null;
+  // Approving would run this same check, so say now if it would refuse.
+  const problem = await db.runTransaction(async (tx) => {
+    await requireCurrentDraft(deps, principal, tx, draftId);
+    return null;
+  }).catch((error: unknown) => {
+    if (error instanceof Error && "code" in error &&
+        ["aborted", "failed-precondition"].includes(String(error.code))) return error.message;
+    throw error;
+  });
+  const [organizer, contact, relationship] = await Promise.all([
+    db.collection("organizers").doc(stored.organizerId).get(),
+    db.collection("salesContacts").doc(stored.contactId).get(),
+    db.collection("salesContactRelationships")
+      .doc(salesRelationshipId(stored.organizerId, stored.contactId)).get()]);
+  const observations = (stored.draft.sentences as RenderedDraft["sentences"])
+    .filter((part) => part.kind === "observation");
+  const evidence = await Promise.all(observations.map(async (part) => {
+    const clause = (await db.collection("salesIntelligenceClauses")
+      .doc(part.sourceIds[0]).get()).data();
+    const sources = await Promise.all(((clause?.evidenceIds ?? []) as string[])
+      .map(async (evidenceId) => (await db.collection("salesEvidence")
+        .doc(evidenceId).get()).data()));
+    return {claim: part.text, sources: sources.flatMap((source) => source ? [{
+      sourceRef: String(source.sourceRef), observedAt: String(source.observedAt),
+      excerpt: (source.excerpt ?? null) as string | null}] : [])};
+  }));
+  const wording = outreachWording(stored);
+  const byEmail = stored.draft.channel === "email";
+  const endpoints = (relationship.data()?.endpoints ?? []) as Array<{kind: string; value: string}>;
+  const address = byEmail ? endpoints.find((endpoint) => endpoint.kind === "email")?.value :
+    organizer.data()?.instagramHandle;
+  return {draftId, organizerId: stored.organizerId,
+    organizerName: String(organizer.data()?.name ?? stored.organizerId),
+    contactName: (contact.data()?.displayName ?? null) as string | null,
+    channel: byEmail ? "email" : "instagram_dm",
+    recipient: (address || null) as string | null,
+    subject: wording?.subject ?? null, text: wording?.text ?? "",
+    sendText: trackedOutreachMessage(wording?.text ?? "", draftTrackedLink(stored)),
+    contentHash: wording?.contentHash ?? stored.draft.contentHash,
+    edited: !!stored.edit, purpose: stored.sourceRequest.purpose,
+    evidence, problem, createdAt: stored.createdAt};
 }
 
 export async function saveScoreSnapshot(deps: IntelligenceDeps,
@@ -457,10 +545,14 @@ export async function saveIntelligenceClause(deps: IntelligenceDeps,
   const evidenceIds = uniqueIds(input.evidenceIds, 8);
   const validUntil = iso(input.validUntil);
   const permission = input.permission;
+  if (kind !== "cta" && evidenceIds.length === 0) {
+    throw salesError("invalid-argument", "clause_needs_evidence",
+      "This clause names no evidence.",
+      "Add the evidenceIds that support it, from drafting.catalog. Only a cta can go without.");
+  }
   if (!["observation", "capability", "reference", "cta"].includes(String(kind)) ||
       !["not_required", "private_mention", "withdrawn"].includes(String(permission)) ||
       (kind === "reference" && permission !== "private_mention") ||
-      (kind !== "cta" && evidenceIds.length === 0) ||
       (templateId && (!["capability", "cta"].includes(String(kind)) ||
         permission !== "not_required"))) {
     return fail("invalid-argument", "Invalid bounded clause source or permission.");
@@ -1018,7 +1110,11 @@ async function requireCurrentDraftCore(deps: Pick<IntelligenceDeps, "db" | "now"
   }
   assertPersistedOutreachDraftIntegrity(stored, draftId,
     current.bundle as Record<string, unknown>);
-  return {ref, stored};
+  const wording = outreachWording(stored);
+  if (!wording) {
+    return fail("failed-precondition", "Stored outreach content differs from its exact artifact.");
+  }
+  return {ref, stored, wording};
 }
 
 /** Shared read/replay check; saved content and approved sources must agree. */
@@ -1040,25 +1136,70 @@ export function assertPersistedOutreachDraftIntegrity(stored: FirebaseFirestore.
   checkedDraft({...draft, inputHash: hash(currentBundle)}, currentBundle);
 }
 
+/** A reviewer's own wording: plain text that may run over several lines. */
+function messageText(value: unknown): string {
+  if (typeof value !== "string") {
+    return fail("invalid-argument", "Invalid reviewed text.");
+  }
+  const lines = value.replace(/\r\n?/gu, "\n").split("\n");
+  for (const line of lines) if (line.trim()) text(line.trim(), 2000);
+  const message = lines.map((line) => line.trimEnd()).join("\n").trim();
+  if (!message || message.length > 2000) {
+    return fail("invalid-argument", "Write a message of up to 2,000 characters.");
+  }
+  return message;
+}
+
+/**
+ * A person's decision on one exact message. Approving it puts it in the
+ * outreach queue, bound to its words, channel and recipient. Rejecting it
+ * keeps the reason for whoever drafted it. Editing it keeps the new words
+ * beside the draft and sends it back for approval: an edit never approves.
+ */
 export async function reviewOutreachDraft(deps: IntelligenceDeps,
   principal: SalesPrincipal, payload: unknown) {
   const input = object(payload, ["requestId", "draftId", "expectedContentHash",
-    "factualValidity", "tone", "channelReadiness"]);
+    "factualValidity", "tone", "channelReadiness", "decision", "reason",
+    "subject", "text", "recipient"]);
   const request = requestId(input.requestId);
   const draftId = id(input.draftId);
   const expectedContentHash = text(input.expectedContentHash, 64);
-  if (input.factualValidity !== "verified" || input.tone !== "approved" ||
+  if (input.decision === "reject") {
+    return rejectOutreachDraft(deps, principal, {request, draftId,
+      expectedContentHash, reason: text(input.reason, 500)});
+  }
+  if (input.decision === "edit") {
+    return editOutreachDraft(deps, principal, {request, draftId,
+      expectedContentHash, text: messageText(input.text),
+      subject: input.subject === null || input.subject === undefined ? null :
+        text(input.subject, 160)});
+  }
+  if ((input.decision !== undefined && input.decision !== "approve") ||
+      input.factualValidity !== "verified" || input.tone !== "approved" ||
       input.channelReadiness !== "manual_copy_only") {
     return fail("invalid-argument", "Explicit factual, tone and manual-channel review required.");
   }
+  const recipient = input.recipient === undefined ? undefined :
+    input.recipient === null ? null : text(input.recipient, 160);
   return mutate(deps, principal, "draft.review", request,
     {draftId, expectedContentHash, factualValidity: input.factualValidity,
-      tone: input.tone, channelReadiness: input.channelReadiness}, false,
+      tone: input.tone, channelReadiness: input.channelReadiness,
+      ...(recipient === undefined ? {} : {recipient})}, false,
     async (tx, now) => {
-      const {ref, stored} = await requireCurrentDraft(deps, principal, tx, draftId);
+      const {ref, stored, wording} = await requireCurrentDraft(deps, principal, tx, draftId);
       if (stored.status !== "pending_review" ||
-          stored.draft.contentHash !== expectedContentHash) {
+          wording.contentHash !== expectedContentHash) {
         return fail("aborted", "Exact draft has changed since review.");
+      }
+      const organizer = (await tx.get(deps.db.collection("organizers")
+        .doc(stored.organizerId))).data();
+      const handle = typeof organizer?.instagramHandle === "string" ?
+        organizer.instagramHandle : null;
+      if (stored.draft.channel === "message" && recipient !== undefined &&
+          !sameHandle(recipient, handle)) {
+        throw salesError("aborted", "recipient_changed",
+          "The recipient changed since you opened this message.",
+          "Refresh, check who gets it, then approve again.");
       }
       // The rebuild above refused a founding line with no places left; the
       // queue checks again before it hands the message out.
@@ -1070,13 +1211,15 @@ export async function reviewOutreachDraft(deps: IntelligenceDeps,
       const foundingOffer = usedClauses.some((snap) =>
         snap.data()?.offer === "founding_place");
       tx.update(ref, {status: "approved", reviewedAt: now,
-        reviewedBy: principal.uid});
+        reviewedBy: principal.uid, reviewReason: null});
       // The approved message waits in the outreach queue (sales/outreach.ts).
       // Partner drafts keep their own copy flow.
       if (!stored.participantScope) {
         tx.create(deps.db.collection(OUTREACH_QUEUE).doc(draftId),
-          queueEntryForApprovedDraft(stored.draft, now, foundingOffer,
-            draftTrackedLink(stored)));
+          queueEntryForApprovedDraft({draftId, organizerId: stored.organizerId,
+            contactId: stored.contactId, opportunityId: stored.opportunityId,
+            channel: stored.draft.channel, contentHash: wording.contentHash},
+          now, foundingOffer, draftTrackedLink(stored), handle));
       }
       return {draftId, exactContentHash: expectedContentHash,
         factualValidity: "verified", tone: "approved",
@@ -1087,6 +1230,113 @@ export async function reviewOutreachDraft(deps: IntelligenceDeps,
     });
 }
 
+/** The queue entry a reject or an edit withdraws, or null without one. */
+async function withdrawableEntry(tx: FirebaseFirestore.Transaction,
+  db: FirebaseFirestore.Firestore, draftId: string) {
+  const ref = db.collection(OUTREACH_QUEUE).doc(draftId);
+  const snap = await tx.get(ref);
+  if (snap.exists && snap.data()?.state !== "ready") {
+    throw salesError("failed-precondition", "already_handed_out",
+      "This message was already handed out, so it can't change.",
+      "Record what happened to it, then draft a new message.");
+  }
+  return snap.exists ? ref : null;
+}
+
+function reviewable(stored: FirebaseFirestore.DocumentData | undefined,
+  expectedContentHash: string): FirebaseFirestore.DocumentData {
+  if (!stored || stored.classification !== "sales_private") {
+    return fail("not-found", "Private outreach draft not found.");
+  }
+  if (stored.participantScope) {
+    return fail("permission-denied", "Partner drafts retain their separate authority.");
+  }
+  if (!["pending_review", "approved"].includes(stored.status) ||
+      outreachWording(stored)?.contentHash !== expectedContentHash) {
+    return fail("aborted", "Exact draft has changed since review.");
+  }
+  return stored;
+}
+
+function rejectOutreachDraft(deps: IntelligenceDeps, principal: SalesPrincipal,
+  input: {request: string; draftId: string; expectedContentHash: string; reason: string}) {
+  const {draftId, expectedContentHash, reason} = input;
+  return mutate(deps, principal, "draft.reject", input.request,
+    {draftId, expectedContentHash, reason}, false, async (tx, now) => {
+      const ref = deps.db.collection("salesOutreachDrafts").doc(draftId);
+      // Its sources may have changed since; a person can still turn it down.
+      reviewable((await tx.get(ref)).data(), expectedContentHash);
+      const queued = await withdrawableEntry(tx, deps.db, draftId);
+      if (queued) tx.delete(queued);
+      tx.update(ref, {status: "rejected", reviewReason: reason,
+        reviewedAt: now, reviewedBy: principal.uid});
+      return {draftId, decision: "rejected", exactContentHash: expectedContentHash,
+        sendAuthority: false, providerConfirmed: false, reviewedAt: now};
+    });
+}
+
+function editOutreachDraft(deps: IntelligenceDeps, principal: SalesPrincipal,
+  input: {request: string; draftId: string; expectedContentHash: string;
+    text: string; subject: string | null}) {
+  const {draftId, expectedContentHash} = input;
+  return mutate(deps, principal, "draft.edit", input.request,
+    {draftId, expectedContentHash, text: input.text, subject: input.subject},
+    false, async (tx, now) => {
+      const {ref, stored} = await requireCurrentDraft(deps, principal, tx, draftId);
+      reviewable(stored, expectedContentHash);
+      if (input.subject !== null && stored.draft.channel !== "email") {
+        return fail("invalid-argument", "Only an email has a subject.");
+      }
+      const contentHash = outreachWordingHash(input.subject, input.text);
+      if (contentHash === expectedContentHash) {
+        return fail("invalid-argument", "The words are the same. Change them, or approve the message.");
+      }
+      const link = draftTrackedLink(stored);
+      if (link && outreachLinkNotice(input.text)) {
+        return fail("invalid-argument", "This message already ends with a link. Leave the site address out of the text.");
+      }
+      const queued = await withdrawableEntry(tx, deps.db, draftId);
+      if (queued) tx.delete(queued);
+      tx.update(ref, {status: "pending_review", reviewedAt: null,
+        reviewedBy: null, reviewReason: null,
+        edit: {subject: input.subject, text: input.text, contentHash,
+          editedAt: now, editedBy: principal.uid}});
+      return {draftId, decision: "edited", exactContentHash: contentHash,
+        sendAuthority: false, providerConfirmed: false, reviewedAt: null};
+    });
+}
+
+/** What became of the drafts, for whoever wrote them. Never the queue's text. */
+export async function listDraftOutcomes(deps: IntelligenceDeps,
+  inScope: (organizerId: string) => boolean, input: {organizerId?: string;
+    status?: string; limit: number}): Promise<Record<string, unknown>> {
+  let query: FirebaseFirestore.Query = deps.db.collection("salesOutreachDrafts");
+  if (input.organizerId) query = query.where("organizerId", "==", input.organizerId);
+  if (input.status) query = query.where("status", "==", input.status);
+  const drafts = (await query.limit(DRAFTS_LIMIT * 5).get()).docs
+    .map((doc) => doc.data()).filter((row) =>
+      row.classification === "sales_private" && !row.participantScope &&
+      inScope(String(row.organizerId)));
+  const open = await filterSalesPrivacyRows(deps.db, drafts) as typeof drafts;
+  const newest = open.sort((a, b) =>
+    String(b.reviewedAt ?? b.createdAt).localeCompare(String(a.reviewedAt ?? a.createdAt)));
+  const rows = await Promise.all(newest.slice(0, input.limit).map(async (row) => {
+    const queued = row.status === "approved" ? (await deps.db
+      .collection(OUTREACH_QUEUE).doc(row.draftId).get()).data() : undefined;
+    const wording = outreachWording(row);
+    return {draftId: row.draftId, organizerId: row.organizerId,
+      contactId: row.contactId, opportunityId: row.opportunityId,
+      channel: row.draft.channel, status: row.status,
+      reason: row.reviewReason ?? null, edited: !!row.edit,
+      createdAt: row.createdAt, reviewedAt: row.reviewedAt ?? null,
+      queueState: queued?.state ?? null,
+      // Approved words leave only through outreach.next, under the cap.
+      ...(row.status === "approved" ? {} :
+        {subject: wording?.subject ?? null, text: wording?.text ?? null})};
+  }));
+  return {rows, total: open.length};
+}
+
 export async function copyOutreachDraft(deps: IntelligenceDeps,
   principal: SalesPrincipal, payload: unknown) {
   const input = object(payload, ["requestId", "draftId", "expectedContentHash"]);
@@ -1095,10 +1345,10 @@ export async function copyOutreachDraft(deps: IntelligenceDeps,
   const expectedContentHash = text(input.expectedContentHash, 64);
   return mutate(deps, principal, "draft.copy", request,
     {draftId, expectedContentHash}, false, async (tx, now) => {
-      const {stored} = await requireCurrentDraft(deps, principal, tx, draftId);
+      const {stored, wording} = await requireCurrentDraft(deps, principal, tx, draftId);
       const queued = (await tx.get(deps.db.collection(OUTREACH_QUEUE).doc(draftId))).data();
       if (stored.status !== "approved" ||
-          stored.draft.contentHash !== expectedContentHash) {
+          wording.contentHash !== expectedContentHash) {
         return fail("failed-precondition", "Current reviewed draft is required for copying.");
       }
       // `text` is what to send, link included; exactContentHash covers
@@ -1108,9 +1358,9 @@ export async function copyOutreachDraft(deps: IntelligenceDeps,
           (link && link.url !== queued?.trackedLink?.url)) {
         return fail("failed-precondition", "The draft's link changed since approval.");
       }
-      return {draftId, subject: stored.draft.subject as string | null,
-        text: trackedOutreachMessage(stored.draft.text as string, link),
-        approvedText: stored.draft.text as string,
+      return {draftId, subject: wording.subject,
+        text: trackedOutreachMessage(wording.text, link),
+        approvedText: wording.text,
         link: link?.url ?? null,
         exactContentHash: expectedContentHash,
         copiedAt: now, sendAuthority: false, providerConfirmed: false};
@@ -1126,11 +1376,12 @@ export async function getOutreachDraft(deps: IntelligenceDeps,
   const draftId = id(input.draftId);
   await deps.authorize(principal, false);
   const result = await deps.db.runTransaction(async (tx) => {
-    const {stored} = await requireCurrentDraft(deps, principal, tx, draftId);
+    const {stored, wording} = await requireCurrentDraft(deps, principal, tx, draftId);
     const link = draftTrackedLink(stored);
-    return {draftId, draft: stored.draft, trackedLink: link,
-      linkNotice: stored.linkNotice ?? null,
-      sendText: trackedOutreachMessage(stored.draft.text as string, link),
+    return {draftId, draft: {...stored.draft, ...wording}, trackedLink: link,
+      linkNotice: stored.linkNotice ?? null, edited: !!stored.edit,
+      reviewReason: stored.reviewReason ?? null,
+      sendText: trackedOutreachMessage(wording.text, link),
       status: stored.status,
       reviewedAt: stored.reviewedAt, reviewedBy: stored.reviewedBy,
       sendAuthority: false};

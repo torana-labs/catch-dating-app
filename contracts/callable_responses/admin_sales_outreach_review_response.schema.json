@@ -7,9 +7,6 @@
   "required": [
     "draftId",
     "exactContentHash",
-    "factualValidity",
-    "tone",
-    "channelReadiness",
     "sendAuthority",
     "providerConfirmed",
     "reviewedAt"
@@ -40,11 +37,22 @@
       "const": false
     },
     "reviewedAt": {
-      "type": "string",
+      "type": [
+        "string",
+        "null"
+      ],
       "format": "date-time"
+    },
+    "decision": {
+      "enum": [
+        "edited",
+        "rejected"
+      ],
+      "description": "Absent for an approval."
     }
   },
   "x-callable-aliases": [
     "adminReviewSalesOutreachDraft"
-  ]
+  ],
+  "description": "approve returns the three review fields; edit returns the new content hash, still waiting for approval."
 }

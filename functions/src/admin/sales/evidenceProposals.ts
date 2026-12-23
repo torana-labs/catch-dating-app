@@ -1,3 +1,4 @@
+import {salesError} from "./errors";
 import * as admin from "firebase-admin";
 import {createHash} from "node:crypto";
 import {HttpsError} from "firebase-functions/v2/https";
@@ -30,8 +31,10 @@ export async function proposeSalesEvidence(
     throw new HttpsError("not-found", "Sales account not found.");
   }
   if (principal.clientId && input.contactId) {
-    throw new HttpsError("permission-denied",
-      "Assistant proposals cannot contain contact evidence.");
+    throw salesError("permission-denied", "person_evidence_private",
+      "Assistant proposals cannot contain contact evidence.",
+      "Propose it about the host, without contactId. An employee records " +
+      "evidence about a person.");
   }
   if (input.contactId) {
     const relationship = await tx.get(db.collection("salesContactRelationships")

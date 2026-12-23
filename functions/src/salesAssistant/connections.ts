@@ -1,7 +1,9 @@
 import {createAdminAuditLogInTransaction} from "../platform/adminAudit";
 import {
-  ACCESS_MS, accessPermissions, liveDelegation, prepareDelegation,
+  ACCESS_MS, accessPermissions, accessScope, approvalDelegation,
+  changedDelegationId, liveDelegation, namedOrganizers, prepareDelegation,
   renewalDelegationId, unrevokedDelegations, type AccessPermission,
+  type AccessRequest,
 } from "./access";
 import {
   assertAccessParties, OAUTH_COLLECTIONS, OAuthError,
@@ -25,7 +27,10 @@ export interface AssistantConnectionRow {
   permissions: AccessPermission[];
   /** Actions outside those permissions, issued through the HTTP API. */
   otherActions: string[];
-  organizers: "queue" | Array<{organizerId: string; name: string | null}>;
+  /** Newer actions of those permissions, until the Owner approves them. */
+  missingActions: string[];
+  organizers: "all" | "queue" |
+    Array<{organizerId: string; name: string | null}>;
   delegationId: string | null;
   expiresAt: string | null;
   /** True once the 90 days are over. */
@@ -70,13 +75,7 @@ export async function listAssistantConnections(deps: OAuthDeps):
     const token = newest(usable)?.data();
     const app = token ? (await db.collection(OAUTH_COLLECTIONS.clients)
       .doc(String(token.oauthClientId)).get()).data() : undefined;
-    const organizerIds = (last?.data.organizerIds as string[] | undefined) ??
-      [];
-    const organizers = await Promise.all(organizerIds.map(async (id) => {
-      const name = (await db.collection("organizers").doc(id).get())
-        .data()?.name;
-      return {organizerId: id, name: typeof name === "string" ? name : null};
-    }));
+    const organizers = await namedOrganizers(db, last?.data);
     return {
       clientId: client.id,
       appName: typeof app?.clientName === "string" ? app.clientName : null,
@@ -84,8 +83,10 @@ export async function listAssistantConnections(deps: OAuthDeps):
       lastActiveAt: token ?
         new Date(millis(token.createdAt)).toISOString() : null,
       ...accessPermissions((last?.data.allowedActions as
-        string[] | undefined) ?? []),
-      organizers: last && !organizers.length ? "queue" as const : organizers,
+        string[] | undefined) ?? [],
+      last?.data.hostScope === "all" ? "all" : "named"),
+      organizers: last?.data.hostScope === "all" ? "all" as const :
+        last && !organizers.length ? "queue" as const : organizers,
       delegationId: last?.id ?? null,
       expiresAt: last ? String(last.data.expiresAt) : null,
       ended: !live,
@@ -132,6 +133,7 @@ export async function renewAssistantConnection(deps: ConnectionDecisionDeps,
     const issue = await prepareDelegation(tx, db, ownerUid, at, {
       delegationId, actorUid: ownerUid, clientId: input.clientId,
       allowedActions: seen.allowedActions, organizerIds: seen.organizerIds,
+      ...(seen.hostScope === "all" ? {hostScope: "all" as const} : {}),
       fieldIds: seen.fieldIds,
       maxRequestsPerMinute: seen.maxRequestsPerMinute,
       maxRequestsPerDay: seen.maxRequestsPerDay, expiresAt});
@@ -145,6 +147,64 @@ export async function renewAssistantConnection(deps: ConnectionDecisionDeps,
         after: {delegationId, expiresAt, source: "salesAssistant"},
       }, {docId: `assistant_${delegationId}`});
     return {expiresAt};
+  });
+}
+
+/**
+ * Replaces what an assistant may do with the Owner's new ticks, for 90 days,
+ * while its app stays connected. Names the access the Owner saw, so a stale
+ * page never overwrites a newer decision. Repeating a change returns it.
+ */
+export async function changeAssistantAccess(deps: ConnectionDecisionDeps,
+  ownerUid: string, input: {clientId: string; delegationId: string | null;
+    access: AccessRequest}): Promise<{expiresAt: string | null}> {
+  const scope = accessScope(input.access);
+  if ("problem" in scope) {
+    throw new OAuthError(400, "invalid_request", scope.problem);
+  }
+  const {db} = deps;
+  const clientRef = db.collection("assistantClients").doc(input.clientId);
+  const delegations = db.collection("assistantDelegations");
+  const delegationId = changedDelegationId(
+    input.delegationId ?? input.clientId, scope);
+  return db.runTransaction(async (tx) => {
+    const [clientDoc, open, changedDoc] = await Promise.all([
+      tx.get(clientRef),
+      tx.get(unrevokedDelegations(db, input.clientId)),
+      tx.get(delegations.doc(delegationId))]);
+    const client = clientDoc.data();
+    const done = changedDoc.data();
+    if (client?.active !== true) throw changed();
+    if (done && done.revoked !== true) {
+      return {expiresAt: String(done.expiresAt)};
+    }
+    const seen = input.delegationId === null ? null :
+      open.docs.find((doc) => doc.id === input.delegationId);
+    if (done || (input.delegationId === null ? open.docs.length > 0 : !seen)) {
+      throw changed();
+    }
+    await assertAccessParties(deps, ownerUid, String(client.authUid));
+    const now = deps.now();
+    const delegation = {...approvalDelegation({requestId: delegationId,
+      ownerUid, clientId: input.clientId, ...scope, now}), delegationId};
+    const issue = await prepareDelegation(tx, db, ownerUid,
+      now.toISOString(), delegation);
+    // Reads end here.
+    issue();
+    const before = seen?.data();
+    createAdminAuditLogInTransaction(tx, db,
+      {uid: ownerUid, roles: ["adminOwner"]}, {
+        action: "assistant.connections.changeAccess",
+        targetPath: clientRef.path, requestId: delegationId,
+        before: before ? {delegationId: input.delegationId,
+          allowedActions: before.allowedActions,
+          hostScope: before.hostScope ?? "named",
+          organizers: (before.organizerIds as string[]).length} : {},
+        after: {delegationId, allowedActions: scope.allowedActions,
+          hostScope: scope.hostScope, organizers: scope.organizerIds.length,
+          expiresAt: delegation.expiresAt, source: "salesAssistant"},
+      }, {docId: `assistant_${delegationId}`});
+    return {expiresAt: delegation.expiresAt};
   });
 }
 

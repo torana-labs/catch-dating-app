@@ -2,10 +2,11 @@ import {
   CatchButton, CatchEmptyState, CatchField, CatchIndexRow, CatchStack, CatchText, CatchSection, CatchSheet,
 } from "@catch/web-ui";
 import {useState} from "react";
-import type {SalesOutreachItem, SalesOutreachPolicy, SalesOutreachStatus, SalesOutreachTemplate,
+import type {SalesInHandOutreach, SalesOutreachPolicy, SalesOutreachStatus, SalesOutreachTemplate,
   SalesUnconfirmedOutreach} from "../api/salesRepository";
 import {selectChoices} from "../controllers/salesLabels";
 import type {OutreachNotSentReason, SalesOutreachController} from "../controllers/useSalesOutreachController";
+import {salesMessageText, salesRecipientLabel} from "./salesMessageText";
 
 const notSentLabels: Record<OutreachNotSentReason, string> = {
   recipient_unavailable: "Couldn't reach them",
@@ -23,27 +24,34 @@ export function outreachStatusLine(status: SalesOutreachStatus): string {
   return [`${status.quota.used} of ${status.quota.cap} new conversations today`, ...queue].join(" · ");
 }
 
-function recipientLine(item: SalesOutreachItem): string {
-  const to = item.channel === "instagram_dm" ? `Instagram @${item.instagramHandle ?? ""}` : `Email ${item.email ?? ""}`;
-  return `${to}${item.newThread ? " · new conversation" : " · follow-up"}`;
+function recipientLine(item: SalesInHandOutreach): string {
+  return [salesRecipientLabel(item.channel, item.channel === "instagram_dm" ? item.instagramHandle : item.email),
+    item.newThread === undefined ? null : item.newThread ? "new conversation" : "follow-up"].filter(Boolean).join(" · ");
 }
 
-function OutreachItemRow({controller, item}: {controller: SalesOutreachController; item: SalesOutreachItem}) {
+/** One message in hand: copy it, send it from the account's own app, then say what happened. */
+function OutreachItemRow({controller, item}: {controller: SalesOutreachController; item: SalesInHandOutreach}) {
   const [reason, setReason] = useState<OutreachNotSentReason | null>(null);
   const [copied, setCopied] = useState(false);
+  const {subject, text} = item;
   const copy = async () => {
-    await navigator.clipboard.writeText(item.subject ? `${item.subject}\n\n${item.text}` : item.text);
+    await navigator.clipboard.writeText(subject ? `${subject}\n\n${text}` : text ?? "");
     setCopied(true);
   };
   return (
-    <CatchSection title={item.organizerName || "Host"} container="tile">
-      <CatchStack gap={12}>
-        <CatchText as="p" variant="body-small" tone="secondary">{recipientLine(item)}</CatchText>
-        {item.subject ? <CatchText as="p" variant="body-small" tone="secondary">Subject: {item.subject}</CatchText> : null}
-        <CatchText as="p" variant="body">{item.text}</CatchText>
-        <CatchButton label={copied ? "Copied" : "Copy message"} variant="secondary" size="sm" onPressed={() => void copy()} />
-        <CatchButton label="I sent it" size="sm"
-          onPressed={controller.isSaving ? null : () => void controller.report(item, "sent")} />
+    <CatchSection title={item.organizerName || "Host"} dividers="none">
+      <CatchStack gap={16}>
+        {text === undefined ? <CatchText as="p" variant="body" role="alert">
+          Don't send this one. It changed after you took it. If it already went out, mark it sent.</CatchText> : <>
+          <CatchText as="p" variant="body-small" tone="secondary">{recipientLine(item)}</CatchText>
+          {subject ? <CatchText as="p" variant="body-small" tone="secondary">Subject: {subject}</CatchText> : null}
+          {salesMessageText(text)}
+        </>}
+        <CatchStack direction="row" gap={8} wrap>
+          {text === undefined ? null : <CatchButton label={copied ? "Copied" : "Copy message"} variant="secondary" size="sm" onPressed={() => void copy()} />}
+          <CatchButton label="I sent it" size="sm"
+            onPressed={controller.isSaving ? null : () => void controller.report(item, "sent")} />
+        </CatchStack>
         <CatchField recipe="select" title="Didn't send it?" value={reason ?? ""}
           onChanged={(value) => setReason(value ? value as OutreachNotSentReason : null)}
           {...selectChoices([{value: "", label: "Pick why"}, ...(Object.entries(notSentLabels) as Array<[OutreachNotSentReason, string]>)
@@ -189,38 +197,59 @@ function TemplatesSheet({controller, onClose}: {controller: SalesOutreachControl
   );
 }
 
-/** Settings → Sales → Outreach: send approved messages by hand, and the Owner's limits and policy. */
-export function SalesOutreachWorkspace({canSetPolicy, controller}: {
-  canSetPolicy: boolean; controller: SalesOutreachController;
-}) {
-  const [sheet, setSheet] = useState<"limits" | "qualification" | "templates" | null>(null);
+/** Why nothing is in hand, and what would put something there. */
+function nothingInHand(status: SalesOutreachStatus): string {
+  if (!status.policy) return "Set the daily limit in Settings → Sales first.";
+  if (status.sendable) return "Take the next messages, send each exactly as written, then mark it.";
+  if (status.waiting) return "Approved messages are waiting, but none can go out now.";
+  return status.drafts?.pending ? "Approve a message first. Approved messages come out here." :
+    "No message is approved and waiting to go out.";
+}
+
+/** Sales → Messages → To send: the approved messages this person sends by hand, and the ones nobody reported. */
+export function SalesOutreachWorkspace({controller}: {controller: SalesOutreachController}) {
   const {status, items, held} = controller;
   return (
     <>
-      <CatchSection title="Outreach" count={items.length} container="tile"
+      <CatchSection title="In hand" count={items.length} dividers="none"
         action={{label: "Send the next messages", onPressed: () => { if (!controller.isSaving) void controller.takeNext(); }}}>
         {status.isError ? <CatchEmptyState title="Outreach status could not be loaded"
           actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void status.refetch()} />} /> : null}
         {status.isPending ? <CatchText as="p" variant="body-small" tone="secondary">Loading outreach…</CatchText> : null}
         {status.data ? <CatchText as="p" variant="body-small" tone="secondary" role="status">{outreachStatusLine(status.data)}</CatchText> : null}
         {held ? <CatchText as="p" variant="body-small" tone="secondary">{held}</CatchText> : null}
-        {status.isSuccess && !items.length ? <CatchEmptyState title="No messages in hand"
-          message="Approved messages come out here one batch at a time. Send each exactly as written, then mark it." /> : null}
-        {canSetPolicy && status.data ? <CatchStack gap={12}>
-          <CatchIndexRow title="Daily outreach limits" titleVariant="bodyM"
-            subtitle={status.data?.policy ? `${status.data.policy.startingDailyCap} a day, +${status.data.policy.weeklyIncrease} a week, up to ${status.data.policy.maximumDailyCap}` : "Not set"}
-            onTap={() => setSheet("limits")} />
-          <CatchIndexRow title="Qualification policy" titleVariant="bodyM"
-            subtitle={status.data?.qualification ? `${status.data.qualification.policyId ?? "unnamed"} ${status.data.qualification.version ?? ""}` : "Not set"}
-            onTap={() => setSheet("qualification")} />
-          <CatchIndexRow title="Message templates" titleVariant="bodyM"
-            subtitle={status.data?.templates ? `${status.data.templates.items.length} templates` : "Not set"}
-            onTap={() => setSheet("templates")} />
-        </CatchStack> : null}
+        {status.data && !items.length ? <CatchEmptyState title="No messages in hand" message={nothingInHand(status.data)} /> : null}
       </CatchSection>
       {(status.data?.unconfirmed?.items ?? []).map((item) =>
         <UnconfirmedOutreachRow key={item.draftId} controller={controller} item={item} />)}
       {items.map((item) => <OutreachItemRow key={item.draftId} controller={controller} item={item} />)}
+    </>
+  );
+}
+
+/** Settings → Sales: the Owner's daily limits, qualification policy and message templates. */
+export function SalesOutreachPolicyWorkspace({controller}: {controller: SalesOutreachController}) {
+  const [sheet, setSheet] = useState<"limits" | "qualification" | "templates" | null>(null);
+  const {status} = controller;
+  const {policy, qualification, templates} = status.data ?? {};
+  return (
+    <>
+      <CatchSection title="Outreach rules" container="tile">
+        {status.isError ? <CatchEmptyState title="Outreach rules could not be loaded"
+          actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void status.refetch()} />} /> : null}
+        {status.isPending ? <CatchText as="p" variant="body-small" tone="secondary">Loading outreach rules…</CatchText> : null}
+        {status.data ? <CatchStack gap={12}>
+          <CatchIndexRow title="Daily outreach limits" titleVariant="bodyM"
+            subtitle={policy ? `${policy.startingDailyCap} a day, +${policy.weeklyIncrease} a week, up to ${policy.maximumDailyCap}` : "Not set"}
+            onTap={() => setSheet("limits")} />
+          <CatchIndexRow title="Qualification policy" titleVariant="bodyM"
+            subtitle={qualification ? `${qualification.policyId ?? "unnamed"} ${qualification.version ?? ""}` : "Not set"}
+            onTap={() => setSheet("qualification")} />
+          <CatchIndexRow title="Message templates" titleVariant="bodyM"
+            subtitle={templates ? `${templates.items.length} templates` : "Not set"}
+            onTap={() => setSheet("templates")} />
+        </CatchStack> : null}
+      </CatchSection>
       {sheet === "limits" ? <OutreachPolicySheet controller={controller} onClose={() => setSheet(null)} /> : null}
       {sheet === "qualification" ? <QualificationPolicySheet controller={controller} onClose={() => setSheet(null)} /> : null}
       {sheet === "templates" ? <TemplatesSheet controller={controller} onClose={() => setSheet(null)} /> : null}

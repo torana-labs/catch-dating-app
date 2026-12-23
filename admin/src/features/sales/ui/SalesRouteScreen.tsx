@@ -1,7 +1,9 @@
-import {CatchEmptyState, CatchPageTabBar, CatchPaneLayout, CatchTopBar, CatchWorkspaceHeader} from "@catch/web-ui";
+import {CatchEmptyState, CatchPageBody, CatchPageTabBar, CatchPaneLayout, CatchTopBar, CatchWorkspaceHeader, useCatchViewport} from "@catch/web-ui";
 import {useSalesDealsController, useSalesHostName, useSalesHostNames} from "../controllers/useSalesDealsController";
+import {useSalesApprovals, useSalesApprovalsController} from "../controllers/useSalesApprovalsController";
 import {useSalesHostCommercialController} from "../controllers/useSalesHostCommercialController";
 import {useSalesHostsController} from "../controllers/useSalesHostsController";
+import {useSalesOutreachController, useSalesOutreachStatus} from "../controllers/useSalesOutreachController";
 import {useSalesTodayController} from "../controllers/useSalesTodayController";
 import {useMyNominationsController} from "../controllers/useMyNominationsController";
 import {MyNominationsScreen} from "./MyNominationsScreen";
@@ -12,11 +14,12 @@ import {renderSalesFitQueueWorkspace} from "./SalesFitQueueWorkspace";
 import {renderSalesFunnelWorkspace} from "./SalesFunnelWorkspace";
 import {SalesHostsScreen} from "./SalesHostsScreen";
 import {SalesIntelligenceWorkspace} from "./SalesIntelligenceWorkspace";
+import {SalesMessagesScreen, type SalesMessagesView} from "./SalesMessagesScreen";
 import {SalesPartnerAccessWorkspace} from "./SalesPartnerAccessWorkspace";
 import {renderSalesPrivacyWorkspace} from "./SalesPrivacyWorkspace";
 import {SalesTodayScreen} from "./SalesTodayScreen";
 
-export type SalesScreenArea = "today" | "hosts" | "deals" | "nominations";
+export type SalesScreenArea = "today" | "messages" | "hosts" | "deals" | "nominations";
 
 interface Props {
   uid: string | null;
@@ -29,18 +32,25 @@ interface Props {
   onOpenHostPage: (organizerId: string, page: "fit" | "privacy" | "demo") => void;
   /** Which of one host's own pages is open. */
   hostPage: "main" | "fit" | "privacy" | "demo" | "add" | "fit-queue";
+  messagesView: SalesMessagesView;
+  /** Messages to approve or to send, or one message waiting for approval. */
+  onOpenMessages: (target: SalesMessagesView | {draftId: string}) => void;
   onOpenOrganizer: (organizerId: string) => void;
   onAddHost: () => void;
   onOpenFitQueue: () => void;
   onError: (message: string | null) => void;
-  onNotice: (message: string) => void;
+  onNotice: (message: string | null) => void;
 }
 
-function Today({uid, ownWorkOnly, selectedId, onSelect, onError, onNotice}: Props) {
+function Today({uid, ownWorkOnly, selectedId, onSelect, onOpenMessages, onError, onNotice}: Props) {
   const names = useSalesHostNames();
   const controller = useSalesTodayController({ownerUid: ownWorkOnly ? uid : null, onError, onNotice,
     selectedTaskId: selectedId, onSelect});
-  return <SalesTodayScreen model={{...controller, account: controller.account.data ?? null, names}}
+  const approvals = useSalesApprovals({enabled: !ownWorkOnly});
+  const outreach = useSalesOutreachStatus({enabled: !ownWorkOnly});
+  const messages = ownWorkOnly ? null : {approvals: approvals.data ?? null, approvalsFailed: approvals.isError && !approvals.data,
+    retryApprovals: () => void approvals.refetch(), inHand: outreach.data?.inHand ?? [], onOpen: onOpenMessages};
+  return <SalesTodayScreen model={{...controller, account: controller.account.data ?? null, names, messages}}
     onSelect={onSelect} selectedTaskId={selectedId} />;
 }
 
@@ -93,11 +103,28 @@ function Nominations({selectedId, onSelect, onAddHost}: Props) {
   return <MyNominationsScreen model={controller} onNominate={onAddHost} onSelect={onSelect} selectedItemId={selectedId} />;
 }
 
+function Messages({selectedId, messagesView, onSelect, onOpenMessages, onError, onNotice}: Props) {
+  const approvals = useSalesApprovalsController({selectedDraftId: selectedId, onSelect, onError, onNotice});
+  const outreach = useSalesOutreachController({onError, onNotice});
+  return <SalesMessagesScreen approvals={approvals} outreach={outreach} view={messagesView} onView={onOpenMessages}
+    selectedDraftId={selectedId} onSelect={onSelect} />;
+}
+
 const areaTabs = [
   {value: "today", label: "Today", href: "/sales/today"},
+  {value: "messages", label: "Messages", href: "/sales/messages"},
   {value: "hosts", label: "Hosts", href: "/sales/hosts"},
   {value: "deals", label: "Deals", href: "/sales/deals"},
 ];
+
+/** The owner's Sales tabs, with how many messages wait for approval. On a phone they take the bar's whole width. */
+function SalesTabs({area}: {area: SalesScreenArea}) {
+  const waiting = useSalesApprovals({enabled: true}).data?.waiting;
+  const {sizeClass} = useCatchViewport();
+  const tabs = <CatchPageTabBar label="Sales" selected={area} size="sm" fill={false}
+    options={areaTabs.map((tab) => tab.value === "messages" && waiting ? {...tab, count: waiting} : tab)} />;
+  return sizeClass === "compact" ? <CatchPageBody pt="s3" pb="s0">{tabs}</CatchPageBody> : <CatchTopBar title="Sales" actions={tabs} />;
+}
 
 /**
  * The live Sales routes: each area's controller and queries, drawn by its screen. A sales
@@ -106,11 +133,10 @@ const areaTabs = [
 export function SalesRouteScreen({area, ...props}: Props & {area: SalesScreenArea}) {
   const screen = area === "hosts" ? (props.hostPage === "fit-queue" ? <FitQueue {...props} /> :
     props.selectedId && props.hostPage !== "main" && props.hostPage !== "add" ? <HostOwnPage {...props} /> : <Hosts {...props} />) : area === "deals" ? <Deals {...props} /> :
-    area === "nominations" ? <Nominations {...props} /> : <Today {...props} />;
+    area === "messages" ? (props.ownWorkOnly ? <CatchEmptyState title="Only the owner and admins can open this" /> : <Messages {...props} />) : area === "nominations" ? <Nominations {...props} /> : <Today {...props} />;
   if (props.ownWorkOnly || area === "nominations") return screen;
   return <>
-    <CatchTopBar title="Sales" actions={
-      <CatchPageTabBar label="Sales" options={areaTabs} selected={area} size="sm" fill={false} />} />
+    <SalesTabs area={area} />
     {screen}
   </>;
 }

@@ -112,9 +112,16 @@ export interface SalesContact {
     contactabilityReason?: string | null;
     draftReviewEvidenceId?: string | null;
     sendAuthority: false;
-    endpoints?: Array<{kind: "email" | "phone"; value: string;
-      verificationStatus: "unverified" | "verified"; evidenceId?: string | null}>;
+    endpoints?: SalesEndpoint[];
   };
+}
+
+/** One way to reach a person. The server stores each the way it recognizes a repeat. */
+export interface SalesEndpoint {
+  kind: "email" | "phone" | "instagram" | "website";
+  value: string;
+  verificationStatus: "unverified" | "verified";
+  evidenceId?: string | null;
 }
 
 export type SalesHoldStatus = "clear" | "held" | "suppressed";

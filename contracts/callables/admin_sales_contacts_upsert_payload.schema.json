@@ -84,7 +84,7 @@
         },
         "endpoints": {
           "type": "array",
-          "maxItems": 3,
+          "maxItems": 8,
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -97,7 +97,9 @@
               "kind": {
                 "enum": [
                   "email",
-                  "phone"
+                  "phone",
+                  "instagram",
+                  "website"
                 ]
               },
               "value": {

@@ -13,7 +13,9 @@
     "status",
     "reviewedAt",
     "reviewedBy",
-    "sendAuthority"
+    "sendAuthority",
+    "edited",
+    "reviewReason"
   ],
   "properties": {
     "draftId": {
@@ -79,7 +81,8 @@
     "status": {
       "enum": [
         "pending_review",
-        "approved"
+        "approved",
+        "rejected"
       ]
     },
     "reviewedAt": {
@@ -97,6 +100,17 @@
     },
     "sendAuthority": {
       "const": false
+    },
+    "edited": {
+      "type": "boolean",
+      "description": "A reviewer changed the words; draft then carries theirs."
+    },
+    "reviewReason": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 500
     }
   },
   "x-callable-aliases": [

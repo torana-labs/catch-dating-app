@@ -349,9 +349,6 @@ function DraftPanel({c, organizerId}: {c: Controller; organizerId: string}) {
     copyEpoch.current += 1;
     return () => {copyEpoch.current += 1;};
   }, []);
-  const [factsChecked, setFactsChecked] = useState(false);
-  const [acknowledgedDraftKey, setAcknowledgedDraftKey] = useState("");
-  const [toneChecked, setToneChecked] = useState(false);
   const [copyStatus, setCopyStatus] = useState("");
   const account = c.account.data?.account;
   const now = c.catalog.data?.evaluatedAt ?? new Date().toISOString();
@@ -360,10 +357,8 @@ function DraftPanel({c, organizerId}: {c: Controller; organizerId: string}) {
     account.suppressionStatus !== "suppressed" &&
     c.catalog.data?.policy?.status === "active";
   const selected = c.draft.data;
-  const reviewKey = selected ? `${selected.draftId}:${selected.draft.contentHash}` : "";
   useEffect(() => {
-    setFactsChecked(false); setToneChecked(false); setCopyStatus("");
-    setAcknowledgedDraftKey("");
+    setCopyStatus("");
   }, [selected?.draftId, selected?.draft.contentHash]);
   const copy = async () => {
     const epoch = copyEpoch.current;
@@ -405,7 +400,7 @@ function DraftPanel({c, organizerId}: {c: Controller; organizerId: string}) {
       {c.drafts.data?.rows.length ? c.drafts.data.rows.map((row) => <CatchIndexRow key={row.draftId} title={row.subject ?? "Message draft"} titleVariant="bodyM"
         subtitle={`${label(row.status)} · ${date(row.createdAt)}`}
         trailing={<CatchButton {...small} label="Open draft" onPressed={locked ? null : () => {
-          c.setSelectedDraftId(row.draftId); setFactsChecked(false); setToneChecked(false); setCopyStatus("");
+          c.setSelectedDraftId(row.draftId); setCopyStatus("");
         }} />} />) : <CatchEmptyState title="No drafts have been prepared for this host." />}
       {c.draft.isError ? <QueryProblem message="This draft is no longer current." retry={() => void c.draft.refetch()} /> : null}
       {selected ? <>
@@ -418,15 +413,11 @@ function DraftPanel({c, organizerId}: {c: Controller; organizerId: string}) {
           {label: "Status", value: label(selected.status)},
         ]} />
         {selected.status === "pending_review" ? <>
-          <CatchCheckboxInput value={factsChecked && acknowledgedDraftKey === reviewKey}
-            onChanged={(checked) => {setFactsChecked(checked); setAcknowledgedDraftKey(reviewKey);}}
-            label="I checked every factual claim against the current source." />
-          <CatchCheckboxInput value={toneChecked && acknowledgedDraftKey === reviewKey}
-            onChanged={(checked) => {setToneChecked(checked); setAcknowledgedDraftKey(reviewKey);}}
-            label="I approve the tone and understand this is manual copy only." />
-          <CatchButton {...small} label="Approve exact draft" onPressed={!factsChecked || !toneChecked || acknowledgedDraftKey !== reviewKey || locked ? null :
-            () => void c.review(selected.draftId, selected.draft.contentHash)} />
-        </> : <CatchButton {...small} label="Copy approved text" onPressed={locked ? null : () => void copy()} />}
+          <CatchLegacyText as="p" variant="supporting">Approve, edit or send it back in Messages, where you can see who gets it.</CatchLegacyText>
+          <CatchButton {...small} label="Open it in Messages" href={`/sales/messages/${encodeURIComponent(selected.draftId)}`} />
+        </> : selected.status === "rejected" ? <CatchLegacyText as="p" variant="supporting">
+          Sent back: {selected.reviewReason ?? "no reason recorded"}</CatchLegacyText> :
+          <CatchButton {...small} label="Copy approved text" onPressed={locked ? null : () => void copy()} />}
         {copyStatus ? <CatchLegacyText as="p" variant="supporting" role="status">{copyStatus}</CatchLegacyText> : null}
       </> : null}
     </CatchGap>

@@ -2,6 +2,9 @@ import {invalidateFitQueueInTransaction} from "../salesFitQueue/service";
 import * as admin from "firebase-admin";
 import {createHash} from "node:crypto";
 import {HttpsError} from "firebase-functions/v2/https";
+import {endpointKinds, normalizeEndpoints, type ContactEndpoint} from
+  "./contactEndpoints";
+import {salesError} from "./errors";
 import {currentHold, policySignals} from "./qualificationPolicy";
 import type {SalesAccount, SalesPrincipal} from "./types";
 
@@ -22,12 +25,7 @@ export interface ContactInput {
     role: string;
     decisionInfluence: "unknown" | "decision_maker" | "influencer" | "operator";
     primary: boolean;
-    endpoints?: Array<{
-      kind: "email" | "phone";
-      value: string;
-      verificationStatus: "unverified" | "verified";
-      evidenceId?: string | null;
-    }>;
+    endpoints?: ContactEndpoint[];
   };
 }
 
@@ -128,11 +126,12 @@ export async function upsertSalesContact(
     principal.readEndpoints === false &&
     input.relationship.endpoints !== undefined
   ) {
-    throw new HttpsError(
-      "permission-denied",
+    throw salesError("permission-denied", "endpoints_are_private",
       "Endpoint changes are outside delegated Sales scope.",
-    );
+      "Add the person without endpoints. An employee adds how to reach them.");
   }
+  const endpoints = input.relationship.endpoints &&
+    normalizeEndpoints(input.relationship.endpoints);
   const importEvidence = importRowSnap && importEvidenceRef ?
     importedContactEvidence(importRowSnap, input, contactId,
       importEvidenceRef.id, principal, now) : null;
@@ -141,6 +140,10 @@ export async function upsertSalesContact(
     accountSnap.data()?.suppressionStatus === "clear" ?
     await currentHold(tx, db, input.organizerId, now, [importEvidence]) :
     null;
+  // New ways to reach someone need another review, but never lift a decision
+  // not to contact them.
+  const reviewAgain = input.relationship.endpoints !== undefined &&
+    !["held", "suppressed"].includes(String(current?.contactabilityStatus));
   if (!contactSnap.exists) {
     tx.create(contactRef, {
       schemaVersion: 1,
@@ -164,30 +167,30 @@ export async function upsertSalesContact(
     decisionInfluence: input.relationship.decisionInfluence,
     primary: input.relationship.primary,
     contactabilityStatus:
-      input.relationship.endpoints !== undefined ?
+      reviewAgain ?
         "unknown" :
         (current?.contactabilityStatus ?? "unknown"),
     contactabilityReason:
-      input.relationship.endpoints !== undefined ?
+      reviewAgain ?
         "endpoints_changed" :
         (current?.contactabilityReason ?? null),
     contactabilityAt:
-      input.relationship.endpoints !== undefined ?
+      reviewAgain ?
         now :
         (current?.contactabilityAt ?? null),
     contactabilityBy:
-      input.relationship.endpoints !== undefined ?
+      reviewAgain ?
         principal.uid :
         (current?.contactabilityBy ?? null),
     draftReviewEvidenceId:
-      input.relationship.endpoints !== undefined ?
+      reviewAgain ?
         null :
         (current?.draftReviewEvidenceId ?? null),
     sendAuthority: false,
     endpoints: importEvidence ?
-      (input.relationship.endpoints ?? []).map((endpoint) =>
+      (endpoints ?? []).map((endpoint) =>
         ({...endpoint, evidenceId: importEvidence.evidenceId})) :
-      input.relationship.endpoints ?? current?.endpoints ?? [],
+      endpoints ?? current?.endpoints ?? [],
     createdAt: current?.createdAt ?? now,
     updatedAt: now,
     updatedBy: principal.uid,
@@ -328,7 +331,7 @@ function importedContactEvidence(
   const routes = new Set((Array.isArray(row.contactRoutes) ?
     row.contactRoutes : []).map((route: {kind: string; value: string}) =>
     `${route.kind}\u0000${route.value}`));
-  const endpoints = input.relationship.endpoints ?? [];
+  const endpoints = normalizeEndpoints(input.relationship.endpoints ?? []);
   if (!endpoints.length || endpoints.some((endpoint) =>
     !routes.has(`${endpoint.kind}\u0000${endpoint.value}`))) {
     throw new HttpsError("failed-precondition",
@@ -464,7 +467,9 @@ function projectRelationship(
   principal: SalesPrincipal,
 ): Record<string, unknown> {
   if (principal.readEndpoints !== false) return value;
-  const safe = {...value};
+  // The kinds say a channel exists; the addresses stay with employees.
+  const safe: Record<string, unknown> = {...value,
+    channels: endpointKinds(value.endpoints)};
   delete safe.endpoints;
   return safe;
 }

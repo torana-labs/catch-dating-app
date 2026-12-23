@@ -21,7 +21,7 @@ function fixture() {
   drafts: vi.fn(async () => ({rows: []})), draft: vi.fn(),
   job: vi.fn(), assess: vi.fn(), savePolicy: vi.fn(), saveClause: vi.fn(),
   reviewClause: vi.fn(),
-  generate: vi.fn(), review: vi.fn(), copy: vi.fn()} as IntelligenceApi;
+  generate: vi.fn(), copy: vi.fn()} as IntelligenceApi;
   const client = new QueryClient({defaultOptions: {queries: {retry: false}}});
   const wrapper = ({children}: {children: ReactNode}) =>
     <QueryClientProvider client={client}>{children}</QueryClientProvider>;
@@ -74,22 +74,15 @@ it("definitive source rejection releases the pending request", async () => {
   expect(api.job).not.toHaveBeenCalled();
 });
 
-it("review and copy keep exact content hash in server receipts", async () => {
+it("copy keeps the exact content hash in the server receipt", async () => {
   const {api, wrapper} = fixture();
   const hash = "c".repeat(64);
-  vi.mocked(api.review).mockResolvedValue({draftId: "draft-one",
-    exactContentHash: hash, sendAuthority: false, providerConfirmed: false});
   vi.mocked(api.copy).mockResolvedValue({draftId: "draft-one",
     exactContentHash: hash, sendAuthority: false, providerConfirmed: false,
     subject: null, text: "Approved text", copiedAt: "2026-09-28T10:00:00.000Z"});
   const {result} = renderHook(() => useSalesIntelligenceController({actorUid: "employee-one",
     organizerId, api}), {wrapper});
-  await act(async () => {await result.current.review("draft-one", hash);});
   await act(async () => {await result.current.copy("draft-one", hash);});
-  expect(api.review).toHaveBeenCalledWith(expect.objectContaining({
-    draftId: "draft-one", expectedContentHash: hash,
-    factualValidity: "verified", tone: "approved",
-    channelReadiness: "manual_copy_only"}));
   expect(api.copy).toHaveBeenCalledWith(expect.objectContaining({
     draftId: "draft-one", expectedContentHash: hash}));
 });

@@ -3,6 +3,7 @@
   "$id": "https://catch.app/contracts/callables/admin_sales_outreach_list_request.schema.json",
   "title": "AdminListSalesOutreachDraftsRequest",
   "type": "object", "additionalProperties": false,
-  "required": ["organizerId"],
+  "description": "One organizer's drafts, or, without an organizer, every message waiting for approval.",
+  "required": [],
   "properties": {"organizerId": {"type": "string", "minLength": 1, "maxLength": 96, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"}}
 }

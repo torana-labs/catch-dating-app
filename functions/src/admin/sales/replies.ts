@@ -1,16 +1,16 @@
 import {appendOpportunityStageHistory} from "../salesCommercial/service";
-import {OUTREACH_QUEUE, type OutreachQueueEntry} from "./outreach";
+import type {MessageHistory} from "./sentMessages";
 import type {SalesOpportunity, SalesOpportunityStage, SalesPrincipal,
   SalesTask} from "./types";
 
-/** How many of a host's sent messages a reply looks back over. */
-const SENT_SCAN_LIMIT = 25;
 const DAY_MS = 86_400_000;
 /** Stages a reply moves forward; a later stage already says more. */
 const BEFORE_CONVERSATION = new Set<SalesOpportunityStage>(
   ["new_enquiry", "ready_to_contact", "contacted"]);
 
 export interface ReplyEffects {
+  /** Whether any message to this host is on record before the reply. */
+  answersMessage: boolean;
   /** The assistant clients whose messages this reply answers. */
   answeredClientIds: string[];
   closedTaskIds: string[];
@@ -22,32 +22,28 @@ export interface ReplyEffects {
 
 /**
  * What a logged reply changes. The follow-ups opened by messages sent
- * before the reply close, since the host answered. The deal those messages
- * were for, or the one the reply names, moves into conversation with a
- * dated next step: answering them. Every read happens here, before any
- * write, so the caller can still refuse the log.
+ * before the reply close, since the host answered; it makes no difference
+ * whether those went through the queue or were logged. The deal those
+ * messages were for, or the one the reply names, moves into conversation
+ * with a dated next step: answering them. Every read happens here, before
+ * any write, so the caller can still refuse the log.
  */
 export async function prepareReply(tx: FirebaseFirestore.Transaction,
   db: FirebaseFirestore.Firestore, principal: SalesPrincipal, input: {
     organizerId: string; opportunityId: string | null; requestId: string;
-    occurredAt: string; now: string;
+    history: MessageHistory; occurredAt: string; now: string;
   }): Promise<ReplyEffects> {
-  const sent = (await tx.get(db.collection(OUTREACH_QUEUE)
-    .where("organizerId", "==", input.organizerId)
-    .where("state", "==", "sent").limit(SENT_SCAN_LIMIT))).docs
-    .map((doc) => doc.data() as OutreachQueueEntry)
-    .filter((entry) => entry.sentAt &&
-      Date.parse(entry.sentAt) <= Date.parse(input.occurredAt))
-    .sort((left, right) => String(right.sentAt).localeCompare(
-      String(left.sentAt)));
-  const taskRefs = sent.flatMap((entry) => entry.followUpTaskId ?
-    [db.collection("salesTasks").doc(entry.followUpTaskId)] : []);
-  const opportunityId = input.opportunityId ?? sent[0]?.opportunityId ?? null;
+  const sent = input.history.sends.filter((send) =>
+    Date.parse(send.occurredAt) <= Date.parse(input.occurredAt));
+  const taskIds = [...new Set(sent.flatMap((send) =>
+    send.followUpTaskId ? [send.followUpTaskId] : []))];
+  const opportunityId = input.opportunityId ??
+    sent.find((send) => send.opportunityId)?.opportunityId ?? null;
   const opportunityRef = opportunityId ?
     db.collection("salesOpportunities").doc(opportunityId) : null;
   const [opportunitySnap, ...taskSnaps] = await Promise.all([
     opportunityRef ? tx.get(opportunityRef) : Promise.resolve(null),
-    ...taskRefs.map((ref) => tx.get(ref))]);
+    ...taskIds.map((id) => tx.get(db.collection("salesTasks").doc(id)))]);
   const openTasks = taskSnaps.flatMap((snap) => {
     const task = snap.data() as SalesTask | undefined;
     return task && task.organizerId === input.organizerId &&
@@ -64,8 +60,9 @@ export async function prepareReply(tx: FirebaseFirestore.Transaction,
       stageEnteredAt: input.now, revision: opportunity.revision + 1,
       updatedAt: input.now, updatedBy: principal.uid} : null;
   return {
-    answeredClientIds: sent.flatMap((entry) =>
-      entry.lease?.holderClientId ? [entry.lease.holderClientId] : []),
+    answersMessage: sent.length > 0,
+    answeredClientIds: sent.flatMap((send) =>
+      send.clientId ? [send.clientId] : []),
     closedTaskIds: openTasks.map(({task}) => task.taskId),
     opportunityId: opportunity?.opportunityId ?? null,
     opportunityStage: (next ?? opportunity)?.stage ?? null,

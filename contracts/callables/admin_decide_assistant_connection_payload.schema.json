@@ -30,7 +30,7 @@
       "required": [
         "permissions"
       ],
-      "description": "What the assistant may do for 90 days. Required without clientId; an existing account keeps its current access when omitted.",
+      "description": "What the assistant may do for 90 days. Required without clientId. With an existing account it replaces the current access; omit it to keep that access.",
       "properties": {
         "permissions": {
           "type": "array",
@@ -54,7 +54,7 @@
             "type": "string",
             "pattern": "^[A-Za-z0-9_-]{3,128}$"
           },
-          "description": "Organizers it may work on. Required unless the only permission is send, which then covers the whole outreach queue."
+          "description": "Names the only hosts the assistant may work on. Omit it to cover every Sales host."
         }
       }
     }

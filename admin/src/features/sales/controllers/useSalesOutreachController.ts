@@ -1,9 +1,9 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
-import {useCallback, useRef, useState} from "react";
+import {useCallback, useMemo, useRef, useState} from "react";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {
   confirmSalesOutreach, getSalesOutreachStatus, nextSalesOutreach, saveSalesOutreachPolicy,
-  saveSalesOutreachTemplates, saveSalesQualificationPolicy, type SalesOutreachItem,
+  saveSalesOutreachTemplates, saveSalesQualificationPolicy, type SalesInHandOutreach,
   type SalesOutreachPolicy, type SalesOutreachTemplate, type SalesUnconfirmedOutreach,
 } from "../api/salesRepository";
 import {salesErrorMessage} from "./salesLabels";
@@ -27,6 +27,7 @@ const heldLabels: Record<string, string> = {
   account_suppressed: "the host is on hold",
   identity_review: "identity needs review",
   draft_changed: "the message changed since approval",
+  recipient_changed: "the Instagram handle changed since approval",
   contact_not_reviewed: "the contact isn't reviewed",
 };
 
@@ -41,9 +42,19 @@ export function heldSummary(held: ReadonlyArray<{reason: string}>): string | nul
   return `${held.length} held: ${[...counts].map(([label, count]) => `${label} (${count})`).join(", ")}`;
 }
 
+/** Why approved messages wait, from the counts the queue keeps. */
+export function blockerSummary(blockers: ReadonlyArray<{reason: string; count: number}>): string | null {
+  return heldSummary(blockers.flatMap(({reason, count}) => Array.from({length: count}, () => ({reason}))));
+}
+
+/** Where the outreach queue stands, shared by Today, Messages and Settings. */
+export function useSalesOutreachStatus({enabled}: {enabled: boolean}) {
+  return useQuery({queryKey: ["sales", "outreach-status"], queryFn: getSalesOutreachStatus, enabled});
+}
+
 /**
- * Settings → Sales → Outreach: today's count against the cap, the messages
- * leased to this person to send by hand, and the Owner's two policies.
+ * The outreach queue: today's count against the cap, the messages this person
+ * has in hand to send (Sales → Messages), and the Owner's policies (Settings → Sales).
  */
 export function useSalesOutreachController({onError, onNotice}: {
   onError: (message: string | null) => void;
@@ -52,10 +63,15 @@ export function useSalesOutreachController({onError, onNotice}: {
   const queryClient = useQueryClient();
   const {beginOperation, endOperation} = useAdminPendingOperationGuard();
   const pendingRequestIds = useRef(new Map<string, string>());
-  const [items, setItems] = useState<SalesOutreachItem[]>([]);
+  const [taken, setTaken] = useState<SalesInHandOutreach[]>([]);
   const [held, setHeld] = useState<string | null>(null);
 
-  const status = useQuery({queryKey: ["sales", "outreach-status"], queryFn: getSalesOutreachStatus});
+  const status = useSalesOutreachStatus({enabled: true});
+  // The queue remembers what is in hand. `taken` covers a backend that doesn't say yet.
+  const reported = status.data?.inHand;
+  const unconfirmed = status.data?.unconfirmed?.items;
+  const items = useMemo(() => (reported ?? taken).filter((item) =>
+    !unconfirmed?.some((entry) => entry.draftId === item.draftId)), [reported, taken, unconfirmed]);
   const lease = useMutation({mutationFn: nextSalesOutreach});
   const confirm = useMutation({mutationFn: confirmSalesOutreach});
   const saveOutreach = useMutation({mutationFn: saveSalesOutreachPolicy});
@@ -91,21 +107,21 @@ export function useSalesOutreachController({onError, onNotice}: {
     const result = await execute("next", crypto.randomUUID(), (requestId) =>
       lease.mutateAsync({requestId, limit: OUTREACH_BATCH}), null);
     if (!result) return;
-    setItems((current) => [...current, ...result.items.filter((item) =>
-      !current.some((held) => held.draftId === item.draftId))]);
+    setTaken((current) => [...current, ...result.items.filter((item) => !current.some((held) => held.draftId === item.draftId))
+      .map((item) => ({...item, leasedAt: new Date().toISOString(), leaseExpired: false}))]);
     setHeld(heldSummary(result.held));
     onNotice(result.items.length ? `${result.items.length} message${result.items.length === 1 ? "" : "s"} to send.` :
       "No messages to send right now.");
   }, [execute, lease, onNotice]);
 
-  const report = useCallback(async (item: SalesOutreachItem, outcome: "sent" | "not_sent",
+  const report = useCallback(async (item: SalesInHandOutreach, outcome: "sent" | "not_sent",
     reason?: OutreachNotSentReason) => {
     const material = {draftId: item.draftId, outcome, reason};
     const done = await execute("confirm", material, (requestId) => confirm.mutateAsync({
       requestId, organizerId: item.organizerId, draftId: item.draftId, outcome,
       occurredAt: new Date().toISOString(), ...(reason ? {reason} : {})}),
     outcome === "sent" ? `Marked sent to ${item.organizerName}.` : `Marked not sent to ${item.organizerName}.`);
-    if (done) setItems((current) => current.filter((entry) => entry.draftId !== item.draftId));
+    if (done) setTaken((current) => current.filter((entry) => entry.draftId !== item.draftId));
     return done !== null;
   }, [confirm, execute]);
 
@@ -118,7 +134,7 @@ export function useSalesOutreachController({onError, onNotice}: {
       requestId, organizerId: item.organizerId, draftId: item.draftId, outcome,
       occurredAt: outcome === "sent" && item.leasedAt ? item.leasedAt : new Date().toISOString(),
       ...(outcome === "not_sent" ? {reason: "other"} : {})}), notice);
-    if (done) setItems((current) => current.filter((entry) => entry.draftId !== item.draftId));
+    if (done) setTaken((current) => current.filter((entry) => entry.draftId !== item.draftId));
   }, [confirm, execute]);
 
   const saveOutreachPolicy = useCallback(async (policy: SalesOutreachPolicy) => {
@@ -140,7 +156,9 @@ export function useSalesOutreachController({onError, onNotice}: {
   }, [execute, saveLibrary, status.data]);
 
   return {
-    status, items, held, takeNext, report, settle, saveOutreachPolicy, saveQualificationPolicy, saveTemplates,
+    status, items,
+    held: held ?? blockerSummary(status.data?.blockers ?? []),
+    takeNext, report, settle, saveOutreachPolicy, saveQualificationPolicy, saveTemplates,
     isSaving: lease.isPending || confirm.isPending || saveOutreach.isPending || saveQualification.isPending ||
       saveLibrary.isPending,
   };

@@ -34,6 +34,5 @@ export const salesIntelligenceApi: IntelligenceApi = {
   saveClause: (input) => call("adminSaveSalesIntelligenceClause", input),
   reviewClause: (input) => call("adminReviewSalesIntelligenceClause", input),
   generate: (input) => call("adminGenerateSalesOutreachDraft", input),
-  review: (input) => call("adminReviewSalesOutreachDraft", input),
   copy: (input) => call("adminCopySalesOutreachDraft", input),
 };

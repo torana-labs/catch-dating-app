@@ -20,6 +20,13 @@ describe("Sales routes", () => {
     expect(resolveAdminRoute("/sales/hosts/host-1/privacy")).toMatchObject({nav: "sales-hosts", salesHostPage: "privacy", params: {salesOrganizerId: "host-1"}});
   });
 
+  it("opens the messages to approve, the ones to send, and one message", () => {
+    expect(resolveAdminRoute("/sales/messages")).toMatchObject({nav: "sales-messages", salesMessagesView: "approve"});
+    expect(resolveAdminRoute("/sales/messages/send")).toMatchObject({nav: "sales-messages", salesMessagesView: "send", params: {}});
+    expect(resolveAdminRoute("/sales/messages/draft-1")).toMatchObject({nav: "sales-messages", salesMessagesView: "approve",
+      params: {salesDraftId: "draft-1"}});
+  });
+
   it("adding a host opens over Hosts", () => {
     expect(resolveAdminRoute("/sales/add-host")).toMatchObject({nav: "sales-hosts", salesHostPage: "add"});
     expect(resolveAdminRoute("/sales/fit-queue")).toMatchObject({nav: "sales-hosts", salesHostPage: "fit-queue"});

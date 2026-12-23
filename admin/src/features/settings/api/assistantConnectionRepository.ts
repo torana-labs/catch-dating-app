@@ -15,13 +15,15 @@ export type AssistantConnectionRequest = {
   assistants: Array<{
     clientId: string;
     displayName: string;
-    delegation: {allowedActions: string[]; organizers: number | "queue"; expiresAt: string} | null;
+    delegation: {allowedActions: string[]; permissions: AssistantPermission[]; organizers: "all" | "queue" | number;
+      namedOrganizers: Array<{organizerId: string; name: string | null}>; expiresAt: string} | null;
   }>;
 };
 
 /** What the Owner may let an assistant do; the server maps each to actions. */
 export type AssistantPermission = "send" | "draft" | "demo" | "records";
 
+/** Without organizerIds, the access covers every Sales host. */
 export type AssistantAccess = {permissions: AssistantPermission[]; organizerIds?: string[]};
 
 export type AssistantOrganizer = {organizerId: string; name: string; city: string | null};
@@ -36,7 +38,9 @@ export type ConnectedAssistant = {
   permissions: AssistantPermission[];
   /** Actions outside those permissions, given through the HTTP API. */
   otherActions: string[];
-  organizers: "queue" | Array<{organizerId: string; name: string | null}>;
+  /** Newer actions of those permissions, which the Owner hasn't approved yet. */
+  missingActions: string[];
+  organizers: "all" | "queue" | Array<{organizerId: string; name: string | null}>;
   delegationId: string | null;
   expiresAt: string | null;
   ended: boolean;
@@ -56,7 +60,7 @@ export async function getAssistantConnection(requestId: string): Promise<Assista
       expiresAt: new Date(Date.now() + 10 * 60_000).toISOString(),
       assistants: [{clientId: "example-agent", displayName: "example-agent",
         delegation: {allowedActions: ["outreach.status", "outreach.next", "outreach.confirm"],
-          organizers: "queue", expiresAt: new Date(Date.now() + 6 * 86_400_000).toISOString()}}]};
+          permissions: ["send"], organizers: "queue", namedOrganizers: [], expiresAt: new Date(Date.now() + 6 * 86_400_000).toISOString()}}]};
   }
   return call("adminGetAssistantConnection", {requestId});
 }
@@ -73,18 +77,23 @@ export async function listConnectedAssistants(): Promise<ConnectedAssistant[]> {
     const days = (count: number) => new Date(Date.now() + count * 86_400_000).toISOString();
     return [
       {clientId: "example-drafter", appName: null, connected: false, lastActiveAt: null, permissions: ["draft", "records"],
-        otherActions: [], organizers: [{organizerId: "example-run-club", name: "Example Run Club"},
+        otherActions: [], missingActions: [], organizers: [{organizerId: "example-run-club", name: "Example Run Club"},
           {organizerId: "example-supper-club", name: "Example Supper Club"}],
         delegationId: "access-example-drafter", expiresAt: days(-2), ended: true},
       {clientId: "example-agent", appName: "Example assistant", connected: true, lastActiveAt: days(0), permissions: ["send"],
-        otherActions: [], organizers: "queue", delegationId: "access-example-agent", expiresAt: days(62), ended: false},
+        otherActions: [], missingActions: ["activities.log"], organizers: "queue", delegationId: "access-example-agent",
+        expiresAt: days(62), ended: false},
+      {clientId: "example-researcher", appName: "Example researcher", connected: true, lastActiveAt: days(-1),
+        permissions: ["send", "draft", "demo", "records"], otherActions: [], missingActions: [], organizers: "all",
+        delegationId: "access-example-researcher", expiresAt: days(88), ended: false},
     ];
   }
   return (await call<object, {assistants: ConnectedAssistant[]}>("adminListAssistantConnections", {})).assistants;
 }
 
 export async function updateConnectedAssistant(input:
-  {clientId: string; decision: "renew"; delegationId: string} | {clientId: string; decision: "revoke"}):
+  {clientId: string; decision: "renew"; delegationId: string} | {clientId: string; decision: "revoke"} |
+  {clientId: string; decision: "change"; delegationId?: string; access: AssistantAccess}):
   Promise<{expiresAt: string | null}> {
   if (dataMode() === "sample") throw new Error("Assistants can't be changed with sample data.");
   return call("adminUpdateAssistantConnection", input);

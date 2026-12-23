@@ -17,13 +17,48 @@
     "decision": {
       "enum": [
         "renew",
+        "change",
         "revoke"
       ]
     },
     "delegationId": {
       "type": "string",
       "pattern": "^[A-Za-z0-9_-]{3,128}$",
-      "description": "The access the Owner saw. Required to renew; ignored to revoke."
+      "description": "The access the Owner saw. Required to renew; for a change, omit it only when the account has no access. Ignored to revoke."
+    },
+    "access": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "permissions"
+      ],
+      "description": "What the assistant may do for the next 90 days. Required for a change, which replaces its access; ignored otherwise.",
+      "properties": {
+        "permissions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "send",
+              "draft",
+              "demo",
+              "records"
+            ]
+          }
+        },
+        "organizerIds": {
+          "type": "array",
+          "maxItems": 30,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{3,128}$"
+          },
+          "description": "Names the only hosts the assistant may work on. Omit it to cover every Sales host."
+        }
+      }
     }
   }
 }
