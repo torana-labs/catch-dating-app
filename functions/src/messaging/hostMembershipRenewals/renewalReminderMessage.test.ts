@@ -38,7 +38,8 @@ const khaltiConnection = `kpc_${"b".repeat(32)}`;
 
 const lanes = (email: boolean, whatsapp: boolean): BridgeConfig => ({
   lanes: {guestPaymentReceipt: {email: true, whatsapp: true},
-    hostMembershipRenewalReminder: {email, whatsapp}},
+    hostMembershipRenewalReminder: {email, whatsapp},
+    paymentRequest: {email: false, whatsapp: false}},
   catchWhatsapp: {wabaId: "100", phoneNumberId: "200"},
 });
 

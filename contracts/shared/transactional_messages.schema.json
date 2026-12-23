@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/shared/transactional_messages.schema.json",
   "title": "TransactionalMessages",
-  "description": "The messaging bridge's delivery intent and attempt (functions/src/messaging/transactional). A transactional message is one message type (what is said: a guest payment receipt, a membership renewal reminder) to one recipient, sent from the platform's own sender in one lane. Each lane is its own intent with its own route: email through the platform's transactional email credential, WhatsApp through the platform's own number with an approved template. Records live in the shared deliveryMessages outbox with source transactionalMessage.",
+  "description": "The messaging bridge's delivery intent and attempt (functions/src/messaging/transactional). A transactional message is one message type (what is said: a guest payment receipt, a membership renewal reminder, a payment request) to one recipient, sent from the platform's own sender in one lane. Each lane is its own intent with its own route: email through the platform's transactional email credential, WhatsApp through the platform's own number with an approved template. Records live in the shared deliveryMessages outbox with source transactionalMessage.",
   "definitions": {
     "Id": {
       "type": "string",
@@ -12,8 +12,8 @@
     },
     "MessageType": {
       "type": "string",
-      "enum": ["guestPaymentReceipt", "hostMembershipRenewalReminder"],
-      "description": "What the message says. guestPaymentReceipt: the receipt for one guestReceipts record (a payment or a refund). hostMembershipRenewalReminder: a prepaid membership's renewal reminder, its subject <membershipId>:<periodEndMillis>:<lead|due>: lead when the renewal window opens before the period end, due once the period has ended. The daily renewal job enqueues each one once."
+      "enum": ["guestPaymentReceipt", "hostMembershipRenewalReminder", "paymentRequest"],
+      "description": "What the message says. guestPaymentReceipt: the receipt for one guestReceipts record (a payment or a refund). hostMembershipRenewalReminder: a prepaid membership's renewal reminder, its subject <membershipId>:<periodEndMillis>:<lead|due>: lead when the renewal window opens before the period end, due once the period has ended. The daily renewal job enqueues each one once. paymentRequest: how to pay an event offer off-checkout, its subject <offerId>:<generation>."
     },
     "Lane": {
       "type": "string",
