@@ -23,7 +23,9 @@ export default {
   // A hosted payment page returns a guest who paid in the app to
   // /app/booking/..., the one address the app claims as a link. Without the
   // app it opens the website's booking page with the same ?payment= query
-  // (Next passes the query through).
+  // (Next passes the query through). The app's other link, a membership
+  // renewal reminder's /app/memberships, is a page of its own instead
+  // (features/appMemberships): it is never redirected.
   async redirects() {
     return [{source: "/app/booking/:eventId", destination: "/booking/:eventId", permanent: false}];
   },
