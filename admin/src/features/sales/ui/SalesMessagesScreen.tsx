@@ -1,4 +1,4 @@
-import {CatchEmptyState, CatchGap, CatchPaneLayout, CatchWorkspaceHeader} from "@catch/web-ui";
+import {CatchEmptyState, CatchPaneLayout, CatchStack, CatchWorkspaceHeader} from "@catch/web-ui";
 import type {SalesApprovalsController} from "../controllers/useSalesApprovalsController";
 import type {SalesOutreachController} from "../controllers/useSalesOutreachController";
 import {SalesApprovalsWorkspace, SalesApprovalWorkspace} from "./SalesApprovalsWorkspace";
@@ -37,10 +37,10 @@ export function SalesMessagesScreen({approvals, proposals, outreach, view, onVie
     <CatchPaneLayout pattern="queue" detailOpen={selectedDraftId !== null}
       main={<>
         {header}
-        <CatchGap size="section">
+        <CatchStack gap={28}>
           {proposals ? <SalesProposalsWorkspace controller={proposals} selectedId={selectedDraftId} onSelect={onSelect} /> : null}
           {showApprovals ? <SalesApprovalsWorkspace controller={approvals} selectedDraftId={selectedDraftId} onSelect={onSelect} /> : null}
-        </CatchGap>
+        </CatchStack>
       </>}
       detail={proposal && proposals ? <SalesProposalWorkspace key={proposal.proposalId} card={proposal} controller={proposals}
         onClose={() => onSelect(null)} onSelect={onSelect} /> : selected ? <SalesApprovalWorkspace key={selected.draftId} card={selected} controller={approvals}
