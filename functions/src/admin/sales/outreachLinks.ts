@@ -2,8 +2,9 @@ import {createHash} from "node:crypto";
 import {BRAND} from "../../shared/generated/brand";
 import {destinationPath, hostHomeDestination} from
   "../../platform/links/destinations";
-import {LINK_URL_LENGTH, issueLink, linkToken, storedSiteLink,
-  type FollowedLink, type LinkMessageReaders, type SiteLink} from
+import {LINK_URL_LENGTH, issueLink, issuedLink, linkToken, personalLinkId,
+  storedSiteLink, type FollowedLink, type LinkMessageReaders,
+  type SiteLink} from
   "../../platform/links/siteLinks";
 
 /**
@@ -44,6 +45,35 @@ export function issueOutreachLink(tx: FirebaseFirestore.Transaction,
 export function trackedOutreachMessage(text: string,
   link: SiteLink | null | undefined): string {
   return link ? `${text}\n\n${link.url}` : text;
+}
+
+/** A message handed out to send, as its sender gets it. */
+interface HandedMessage {
+  draftId?: unknown;
+  text?: unknown;
+  approvedText?: unknown;
+  link?: unknown;
+}
+
+/**
+ * The same message as a receipt keeps it: the link's id in place of its
+ * address. Receipts are kept for good and a link is not.
+ */
+export function messageForReceipt<T extends HandedMessage>(message: T): T {
+  return message.link ? {...message, text: message.approvedText, link: null,
+    linkId: personalLinkId("salesOutreach", String(message.draftId))} :
+    message;
+}
+
+/** Puts a receipt's link back, for as long as the link itself is kept. */
+export async function messageFromReceipt<T extends HandedMessage>(
+  db: FirebaseFirestore.Firestore, kept: T): Promise<T> {
+  const {linkId, ...message} = kept as T & {linkId?: unknown};
+  if (typeof linkId !== "string") return kept;
+  const link = await issuedLink(db, linkId);
+  return {...message, text: trackedOutreachMessage(
+    String(message.approvedText), link), link: link?.url ?? null} as
+    unknown as T;
 }
 
 /** Why a new draft gets no tracked link, or null when it gets one. */

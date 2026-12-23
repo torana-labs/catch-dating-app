@@ -134,6 +134,12 @@ export function linkToken(path: unknown): string | null {
   return TOKEN_PATTERN.test(token) ? token : null;
 }
 
+/** The id a personal link has, whether or not it was ever issued. */
+export function personalLinkId(purpose: LinkPurpose, messageKey: string):
+  string {
+  return sha256("personal-link", purpose, messageKey);
+}
+
 function siteLink(linkId: string, token: string,
   expiresAt: string | null): SiteLink {
   return {linkId, url: `${BRAND.web.origin}${LINK_PATH_PREFIX}${token}`,
@@ -174,7 +180,7 @@ export async function issueLink(tx: FirebaseFirestore.Transaction,
   // Everyone gets an anonymous destination's one link, so sending it to a
   // single person doesn't make it theirs.
   const linkId = anonymous ? sha256("anonymous-link", kind, id ?? "") :
-    sha256("personal-link", request.purpose, request.messageKey);
+    personalLinkId(request.purpose, request.messageKey);
   const ref = db.collection(LINKS).doc(linkId);
   const existing = (await tx.get(ref)).data() as StoredLink | undefined;
   if (existing) {
@@ -209,6 +215,19 @@ export async function issueLink(tx: FirebaseFirestore.Transaction,
     recordedOpens: 0};
   tx.create(ref, link);
   return siteLink(linkId, link.token, link.expiresAt);
+}
+
+/**
+ * An issued link by its id, or null once its record is deleted. A record that
+ * mentions a link keeps this id instead of the address, so it can't outlive
+ * the link.
+ */
+export async function issuedLink(db: FirebaseFirestore.Firestore,
+  linkId: string): Promise<SiteLink | null> {
+  const link = (await db.collection(LINKS).doc(linkId).get()).data() as
+    StoredLink | undefined;
+  return link ? siteLink(linkId, link.token,
+    link.audience === "personal" ? link.expiresAt : null) : null;
 }
 
 /** A link someone followed: where it goes, and what recording needs. */

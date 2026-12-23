@@ -15,6 +15,7 @@ import type {SalesServiceDeps} from "./service";
 import type {SalesPrincipal} from "./types";
 import {dailyNewThreadCap, localDate, QUEUE_WIDE_ACTIONS,
   queueEntryForApprovedDraft} from "./outreach";
+import {personalLinkId} from "../../platform/links/siteLinks";
 import {salesErrorDetails} from "./errors";
 import {outreachWordingHash} from "./outreachApprovals";
 import {salesRelationshipId} from "./records";
@@ -1608,7 +1609,10 @@ test("next hands out the text to send, link included, and holds a changed link",
   async () => {
     const {db, deps} = outreachFixture();
     const url = "https://example.test/go/Ab3dEf6hIj9k";
-    const trackedLink = {linkId: "a".repeat(64), url};
+    const linkId = personalLinkId("salesOutreach", "draft-1");
+    const trackedLink = {linkId, url};
+    db.docs.set(`trackedLinks/${linkId}`, {audience: "personal",
+      token: "Ab3dEf6hIj9k", expiresAt: "2027-04-19T00:00:00.000Z"});
     db.docs.set("salesOutreachDrafts/draft-1", {
       ...db.docs.get("salesOutreachDrafts/draft-1"),
       trackedLink: {...trackedLink, expiresAt: "2027-04-19T00:00:00.000Z"}});
@@ -1632,7 +1636,55 @@ test("next hands out the text to send, link included, and holds a changed link",
     // A draft recorded before links carries none and still goes out.
     assert.deepEqual([items[1].draftId, items[1].text, items[1].link],
       ["draft-3", "Hello, club 3.", null]);
+
+    // The receipt keeps the link's id, never its address. While the link's
+    // record is kept, reading or repeating the request gives the link again.
+    const receipts = () => JSON.stringify([...db.docs.entries()].filter(
+      ([key]) => key.startsWith("salesActionReceipts/")));
+    assert.equal(receipts().includes("Ab3dEf6hIj9k"), false);
+    const again = async () => [
+      (await executeSalesAction(employee, "outreach.next",
+        {requestId: "req-next-0001", limit: 5}, deps)).items as Doc[],
+      ((await executeSalesRead(employee, "receipts.get",
+        {requestId: "req-next-0001"}, deps)).receipt as Doc).items as Doc[]];
+    for (const kept of await again()) {
+      assert.match(String(kept[0].link), /\/go\/Ab3dEf6hIj9k$/u);
+      assert.equal(kept[0].text, `Hello, club 1.\n\n${kept[0].link}`);
+      assert.equal("linkId" in kept[0], false);
+      assert.deepEqual(kept[1], items[1]);
+    }
+    db.docs.delete(`trackedLinks/${linkId}`);
+    for (const kept of await again()) {
+      assert.deepEqual([kept[0].text, kept[0].link], ["Hello, club 1.", null]);
+    }
+
+    // Nothing but the call that hands the message out shows the link.
+    const status = await executeSalesRead(employee, "outreach.status", {},
+      deps);
+    assert.equal(JSON.stringify(status).includes("Ab3dEf6hIj9k"), false);
+    const confirmed = await executeSalesAction(employee, "outreach.confirm",
+      {requestId: "req-confirm-1", organizerId: "org-1", draftId: "draft-1",
+        outcome: "sent", occurredAt: "2026-12-21T04:59:00.000Z"}, deps);
+    assert.equal(JSON.stringify(confirmed).includes("Ab3dEf6hIj9k"), false);
+    // Sent, its activity logged and its deal moved: only the draft and its
+    // queue entry hold the address.
+    assert.deepEqual([...db.docs.entries()].filter(([, doc]) =>
+      JSON.stringify(doc).includes("Ab3dEf6hIj9k")).map(([key]) => key).sort(),
+    ["salesOutreachDrafts/draft-1", "salesOutreachQueue/draft-1"]);
   });
+
+test("a receipt with a link needs the permission to send", async () => {
+  const {deps} = outreachFixture();
+  await executeSalesAction(owner, "outreach.policy.save",
+    {requestId: "req-policy-01", expectedRevision: 0, policy}, deps);
+  await executeSalesAction(employee, "outreach.next",
+    {requestId: "req-next-0001", limit: 5}, deps);
+  const read = (allowedActions: string[]) => executeSalesRead(
+    {...employee, allowedActions}, "receipts.get",
+    {requestId: "req-next-0001"}, deps);
+  await assert.rejects(read(["receipts.get"]), /outside delegation/u);
+  assert.ok((await read(["receipts.get", "outreach.next"])).receipt);
+});
 
 test("next leases up to the cap of new conversations, one per organizer",
   async () => {

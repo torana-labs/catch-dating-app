@@ -848,6 +848,10 @@ test("a recorded draft carries one tracked link, and copying gives the message w
     expectedContentHash: contentHash});
   assert.deepEqual([copied.text, copied.approvedText, copied.link],
     [`${approvedText}\n\n${tracked.url}`, approvedText, tracked.url]);
+  const receipts = JSON.stringify([...f.db.docs.entries()].filter(([key]) => key.startsWith("salesIntelligenceReceipts/")));
+  assert.equal(receipts.includes(tracked.url.slice(-12)), false, "a receipt keeps the link's id, never its address");
+  assert.deepEqual(await copyOutreachDraft(f.deps, actor, {requestId: "copy-link", draftId,
+    expectedContentHash: contentHash}), copied);
   // What an assistant reads about its drafts never holds the link.
   const outcomes = await listDraftOutcomes(f.deps, () => true, {limit: 5});
   assert.equal((outcomes.rows as unknown[]).length, 1);
@@ -1017,12 +1021,16 @@ test("reviewers see whether a message has a tracked link, and its opens", async 
   const [key, stored] = [...f.db.docs.entries()].find(([path]) => path.startsWith("salesOutreachDrafts/"))!;
   const {linkId, url} = stored.trackedLink as {linkId: string; url: string};
   assert.equal((await waiting(f)).link, url);
+  const results = () => listDraftOutcomes(f.deps, () => true, {limit: 5});
+  const before = await results();
   f.db.docs.set(`trackedLinks/${linkId}/trackedLinkEvents/open-1`, {type: "opened",
     kind: "person_likely", sendState: "confirmed", occurredAt: started});
   f.db.docs.set(`trackedLinks/${linkId}/trackedLinkEvents/open-2`, {type: "opened",
     kind: "automated", sendState: "unconfirmed", occurredAt: started});
   assert.deepEqual((await rows(f))[0].linkOpens, {person: 1, automatic: 1, unclear: 0, beforeSent: 0,
     lastPersonAt: started, capped: false});
+  // An open is a hint for a person to follow up. An assistant's results don't know about it.
+  assert.deepEqual(await results(), before);
 
   f.db.docs.set(key, {...stored, trackedLink: undefined, linkNotice: "too_long"});
   assert.deepEqual([(await rows(f))[0].linkNotice, (await waiting(f)).linkNotice], ["too_long", "too_long"]);
