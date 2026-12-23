@@ -3537,8 +3537,8 @@ same role (`CatchLegacySheet` beside `CatchSheet`, say). A legacy member skips
   Header owns a heading assembly with optional supporting copy, count or
   actions; HeaderTitle owns the title itself. Section and sheet presentation
   recipes use `CatchSectionHeader.kicker` and `CatchSheetHeader.branded`.
-  Screen, chronological sticky-feed and step-progress headers retain their
-  independently consumed layout or behavior. `CatchCollapsedHeaderTitle`
+  Screen and step-progress headers retain their independently consumed layout
+  or behavior. `CatchCollapsedHeaderTitle`
   reacts to inherited header-collapse progress without owning the sliver.
 - **Files.** Snake case of the primary public class; suffix vocabulary
   `_screen`, `_controller`, `_view_model`, `_state`, `_repository`,

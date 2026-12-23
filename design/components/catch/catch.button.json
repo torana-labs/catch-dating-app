@@ -28,11 +28,11 @@
     "SecondaryButton",
     "AppButton",
     "ActionButton",
-    "CtaButton"
+    "CtaButton",
+    "CatchToolbarButton"
   ],
   "absorbs": [
     "CatchNavigationButton",
-    "CatchToolbarButton",
     "CatchChoiceButton"
   ],
   "summary": "Canonical labelled action with CTA, command, current-selection, counted floating and native text-action recipes.",

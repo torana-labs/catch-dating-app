@@ -1496,7 +1496,6 @@ function buildCandidates() {
       tags: ["header", "sections"],
       names: [
         "CatchSectionHeader",
-        "CatchDaySectionHeader",
         "HostOrganizerSectionHeader",
         "LiveSectionHeader",
         "BlockHeader",
