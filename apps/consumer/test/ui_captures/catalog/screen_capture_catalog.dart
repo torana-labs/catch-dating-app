@@ -115,6 +115,7 @@ import 'package:catch_pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_pages/organizer/widgets/organizer_detail_body.dart';
+import 'package:catch_pages/organizer/widgets/organizer_page_draft.dart';
 import 'package:catch_pages/sign_in/auth_controller.dart';
 import 'package:catch_pages/sign_in/auth_form_keys.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
@@ -2091,7 +2092,7 @@ OrganizerPage _organizerPageSample({
     path: '/organizers/${_organizerDetailOrganizer.id}/',
     name: 'Sea Face Social',
     description:
-        'A member-led running club for low-pressure miles, good coffee, and people who remember your name. Come on your own, most people do.',
+        'A member-led running club for low-pressure miles, good coffee, and people who remember your name. We regroup at every turn, so nobody runs alone.',
     city: 'Mumbai',
     area: 'Bandra West',
     instagramHandle: 'seafacesocial.example',
@@ -2215,7 +2216,37 @@ ScreenCaptureEntry _organizerPageCapture({
         ),
       ),
     ),
-    builder: (context) => _organizerDetailScreenCapture(),
+    builder: (context) => OrganizerPageDraft(
+      category: 'Run club',
+      headline: claimed
+          ? 'Low-pressure miles along the sea face, Tuesdays and Sundays. Coffee after, always.'
+          : 'Weekly social runs and a monthly walk along the sea face.',
+      nightsHosted: events || reviews ? 48 : 0,
+      links: [
+        if (claimed) ...[
+          (
+            icon: CatchIcons.chat,
+            title: 'Join the WhatsApp community',
+            subtitle: null,
+          ),
+          (
+            icon: CatchIcons.route,
+            title: 'Strava club',
+            subtitle: 'Every run, logged',
+          ),
+        ],
+      ],
+      facts: [
+        (label: 'Where we meet', value: 'Bandstand promenade, Bandra West'),
+        if (claimed)
+          (
+            label: 'Who it suits',
+            value:
+                'First-timers to regulars. Come on your own, most people do.',
+          ),
+      ],
+      child: _organizerDetailScreenCapture(),
+    ),
   );
 }
 

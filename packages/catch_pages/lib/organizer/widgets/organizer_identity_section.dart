@@ -1,11 +1,12 @@
+import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_pages/organizer/organizer_action_keys.dart';
-import 'package:catch_pages/organizer/organizer_authority_badge.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/organizer_transition_tags.dart';
 import 'package:catch_pages/organizer/widgets/organizer_page_copy.dart';
+import 'package:catch_pages/organizer/widgets/organizer_page_draft.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -98,9 +99,103 @@ class OrganizerPageCover extends StatelessWidget {
   }
 }
 
-/// Who they are: the logo, the name with its verified seal (or how far the
-/// listing has got when it is not verified), where they are and their
-/// handle, and one line of numbers that each have data behind them.
+/// What they run and where, then their name: the page's one heading.
+class OrganizerHeading extends StatelessWidget {
+  const OrganizerHeading({super.key, required this.page});
+
+  final OrganizerPage page;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final kicker = [
+      ?OrganizerPageDraft.of(context)?.category,
+      organizerPageCityLine(page),
+    ].join(' · ');
+    return CatchStack(
+      gap: CatchStackGap.g8,
+      children: [
+        CatchText(kicker, variant: CatchTextVariant.labelKicker),
+        CatchStack(
+          direction: CatchStackDirection.row,
+          gap: CatchStackGap.g8,
+          align: CatchStackAlign.center,
+          children: [
+            Flexible(
+              child: CatchText(page.name, variant: CatchTextVariant.pageTitle),
+            ),
+            if (page.verified)
+              CatchIcon(CatchIcons.verified, label: l10n.organizerPageVerified),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// The top of the page. With a photo, the photo, with their logo over its
+/// foot, and the heading follows it. Without one, their format's color, and
+/// the heading sits in it.
+class OrganizerPageHero extends StatelessWidget {
+  const OrganizerPageHero({super.key, required this.page, required this.bleed});
+
+  final OrganizerPage page;
+  final bool bleed;
+
+  @override
+  Widget build(BuildContext context) {
+    final logo = page.logoUrl;
+    if (page.coverUrl == null) {
+      final color = CatchSurfaceColor.values.firstWhere(
+        (color) =>
+            color.format ==
+            switch (page.mainActivity) {
+              final activity? => catchFormatForActivity(activity),
+              null => CatchFormat.games,
+            },
+      );
+      final heading = CatchStack(
+        gap: CatchStackGap.g12,
+        align: CatchStackAlign.start,
+        children: [
+          if (logo != null)
+            CatchAvatar.system(
+              size: CatchAvatarSize.xl,
+              name: page.name,
+              imageUrl: logo,
+              variant: CatchAvatarVariant.square,
+            ),
+          OrganizerHeading(page: page),
+        ],
+      );
+      if (!bleed) {
+        return CatchSurface(
+          block: CatchSurfaceBlock.spotlight,
+          color: color,
+          child: heading,
+        );
+      }
+      return CatchSurface(
+        block: CatchSurfaceBlock.band,
+        color: color,
+        padding: CatchSurfacePadding.lg,
+        child: Padding(
+          padding: EdgeInsets.only(
+            top:
+                MediaQuery.paddingOf(context).top +
+                CatchTopBarTokens.compactRowMinHeight +
+                CatchSpacing.s4,
+          ),
+          child: heading,
+        ),
+      );
+    }
+    return OrganizerPageCover.of(page, bleed: bleed);
+  }
+}
+
+/// The heading under a photo, what they say about themselves in a line, and
+/// one line of numbers that each have data behind them.
 class OrganizerIdentitySection extends StatelessWidget {
   const OrganizerIdentitySection({super.key, required this.page});
 
@@ -108,43 +203,51 @@ class OrganizerIdentitySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final stats = organizerPageStatsLine(page, l10n);
-    final compact =
-        CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact;
+    final draft = OrganizerPageDraft.of(context);
+    final headline = draft?.headline;
+    final nights = draft?.nightsHosted ?? 0;
+    final rating = page.reviewSummary.rating;
+    final claimed =
+        page.claim == OrganizerPageClaim.claimed ||
+        page.claim == OrganizerPageClaim.verified;
+    final stats = [
+      if (rating != null)
+        '${rating.toStringAsFixed(1)} from ${page.reviewSummary.verifiedCount} reviews',
+      if (page.followerCount > 0 && claimed) '${page.followerCount} followers',
+      if (page.followerCount > 0 && !claimed)
+        '${page.followerCount} waiting for the next event',
+      if (nights > 0 && claimed) '$nights events hosted',
+    ].join(' · ');
     return CatchStack(
-      align: CatchStackAlign.start,
+      gap: CatchStackGap.g12,
       children: [
-        CatchAvatar.system(
-          size: CatchAvatarSize.xl,
-          name: page.name,
-          imageUrl: page.logoUrl,
-          variant: CatchAvatarVariant.square,
-        ),
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g8,
-          align: CatchStackAlign.center,
-          children: [
-            Flexible(
-              child: CatchText(
-                page.name,
-                variant: compact
-                    ? CatchTextVariant.pageTitle
-                    : CatchTextVariant.displayLg,
+        if (page.coverUrl != null) OrganizerHeading(page: page),
+        if (!claimed)
+          const CatchText(
+            'Unclaimed · Not affiliated with Outmore. Built from public pages.',
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          ),
+        if (!claimed)
+          CatchStack(
+            direction: CatchStackDirection.row,
+            gap: CatchStackGap.g8,
+            children: [
+              CatchButton(
+                label: 'Claim this page',
+                variant: CatchButtonVariant.secondary,
+                size: CatchButtonSize.sm,
+                onPressed: () {},
               ),
-            ),
-            if (page.verified)
-              CatchIcon(CatchIcons.verified, label: l10n.organizerPageVerified),
-          ],
-        ),
-        if (!page.verified)
-          OrganizerAuthorityBadge(state: organizerPageTrust(page.claim)),
-        CatchText(
-          organizerPagePlaceLine(page),
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),
+              CatchButton(
+                label: 'Report or remove',
+                variant: CatchButtonVariant.quiet,
+                size: CatchButtonSize.sm,
+                onPressed: () {},
+              ),
+            ],
+          ),
+        if (headline != null) CatchText(headline),
         if (stats.isNotEmpty)
           CatchText(stats, variant: CatchTextVariant.labelAction),
       ],
@@ -152,75 +255,67 @@ class OrganizerIdentitySection extends StatelessWidget {
   }
 }
 
-/// Follow and Share side by side, the note on what following does under
-/// them, and the notifications switch once the guest follows. A guest who
-/// is not signed in gets Sign in to follow.
+/// Follow, with what it does under it until the guest follows; then the
+/// notifications switch takes that line's place. Share is in the top bar.
 class OrganizerFollowSection extends StatelessWidget {
   const OrganizerFollowSection({
     super.key,
     required this.state,
     required this.handlers,
+    this.showsNote = true,
   });
 
   final OrganizerDetailFollowState state;
   final OrganizerFollowHandlers handlers;
 
+  /// False when the empty calendar under it already says what Follow does.
+  final bool showsNote;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final busy = state.isMutating;
-    final follow = !state.isAuthenticated
-        ? CatchButton(
+    final follows = state.isAuthenticated && state.isMember;
+    final status = busy ? CatchButtonStatus.loading : CatchButtonStatus.idle;
+    return CatchStack(
+      gap: CatchStackGap.g8,
+      children: [
+        if (!state.isAuthenticated)
+          CatchButton(
             label: l10n.organizerPageSignInToFollow,
             onPressed: handlers.onSignIn,
             fullWidth: true,
           )
-        : state.isMember
-        ? CatchButton(
+        else if (follows)
+          CatchButton(
             key: OrganizerActionKeys.leaveButton,
             label: l10n.organizerPageFollowing,
             leading: CatchIcon(CatchIcons.check),
             variant: CatchButtonVariant.secondary,
-            status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
+            status: status,
             onPressed: handlers.onUnfollow,
             fullWidth: true,
           )
-        : CatchButton(
+        else
+          CatchButton(
             key: OrganizerActionKeys.joinButton,
             label: l10n.organizerPageFollow,
-            status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
+            status: status,
             onPressed: handlers.onFollow,
             fullWidth: true,
-          );
-    return CatchStack(
-      gap: CatchStackGap.g8,
-      children: [
-        CatchStack(
-          direction: CatchStackDirection.row,
-          gap: CatchStackGap.g8,
-          equal: true,
-          children: [
-            follow,
-            CatchButton(
-              label: l10n.organizerPageShare,
-              leading: CatchIcon(CatchIcons.share),
-              variant: CatchButtonVariant.secondary,
-              onPressed: handlers.onShare,
-              fullWidth: true,
-            ),
-          ],
-        ),
-        CatchText(
-          l10n.organizerPageFollowNote,
-          variant: CatchTextVariant.bodySmall,
-          tone: CatchTextTone.secondary,
-        ),
-        if (state.isAuthenticated && state.isMember)
+          ),
+        if (follows)
           OrganizerNotificationsRow(
             enabled: state.pushNotificationsEnabled,
             onToggle: busy || state.isPushMutating
                 ? null
                 : handlers.onToggleNotifications,
+          )
+        else if (showsNote)
+          CatchText(
+            l10n.organizerPageFollowNote,
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
           ),
       ],
     );

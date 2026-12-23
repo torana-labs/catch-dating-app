@@ -2,6 +2,7 @@ import 'package:catch_events/domain/page_event.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/widgets/organizer_page_copy.dart';
+import 'package:catch_pages/organizer/widgets/organizer_page_draft.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -69,8 +70,35 @@ class OrganizerNextUpSection extends StatelessWidget {
   }
 }
 
-/// The organiser's profiles (Instagram, phone, email) as the board's row of
-/// round icon buttons under the links.
+/// Said in the next event's place when there is none.
+class OrganizerQuietSection extends StatelessWidget {
+  const OrganizerQuietSection({super.key, required this.follows});
+
+  final bool follows;
+
+  @override
+  Widget build(BuildContext context) => CatchSurface(
+    child: CatchStack(
+      gap: CatchStackGap.g2,
+      children: [
+        const CatchText(
+          'Nothing on the calendar yet',
+          variant: CatchTextVariant.titleRow,
+        ),
+        CatchText(
+          follows
+              ? 'New dates show in your Home feed.'
+              : 'Follow, and new dates show in your Home feed.',
+          variant: CatchTextVariant.bodySmall,
+          tone: CatchTextTone.secondary,
+        ),
+      ],
+    ),
+  );
+}
+
+/// Where else to find them: the links they chose, then their profiles and
+/// how to reach them, a row each.
 class OrganizerSocialsSection extends StatelessWidget {
   const OrganizerSocialsSection({
     super.key,
@@ -85,29 +113,39 @@ class OrganizerSocialsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final select = onSelected;
+    final links = OrganizerPageDraft.of(context)?.links ?? const [];
     return Semantics(
       container: true,
       label: l10n.organizerPageSocialsLabel,
-      child: CatchStack(
-        direction: CatchStackDirection.row,
-        gap: CatchStackGap.g8,
-        wrap: true,
+      child: CatchSection(
         children: [
+          for (final link in links)
+            CatchIndexRow(
+              icon: link.icon,
+              title: link.title,
+              subtitle: link.subtitle,
+              density: CatchIndexRowSize.regular,
+              end: const CatchRowEnd.opens(),
+              onTap: () {},
+            ),
           for (final action in actions)
-            CatchIconAction.icon(
+            CatchIndexRow(
               key: ValueKey<String>('organizer-social-${action.kind.name}'),
               icon: switch (action.kind) {
                 OrganizerContactActionKind.instagram => CatchIcons.photo,
                 OrganizerContactActionKind.phone => CatchIcons.phone,
                 OrganizerContactActionKind.email => CatchIcons.email,
               },
-              tooltip: switch (action.kind) {
+              title: switch (action.kind) {
                 OrganizerContactActionKind.instagram =>
                   l10n.organizerPageInstagram,
                 OrganizerContactActionKind.phone => l10n.organizerPageCall,
                 OrganizerContactActionKind.email => l10n.organizerPageEmail,
               },
-              onPressed: select == null ? null : () => select(action),
+              subtitle: action.label,
+              density: CatchIndexRowSize.regular,
+              end: const CatchRowEnd.opens(),
+              onTap: select == null ? null : () => select(action),
             ),
         ],
       ),

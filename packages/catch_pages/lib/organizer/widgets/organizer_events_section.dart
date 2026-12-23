@@ -33,27 +33,28 @@ class OrganizerEventsSection extends StatelessWidget {
     final l10n = context.l10n;
     final select = onEventSelected;
     return CatchSection(
-      title: l10n.organizerPageComingUp,
-      empty: l10n.organizerPageComingUpEmpty(name: organizerName),
+      title: 'More dates',
       children: [
         for (final event in events)
           CatchIndexRow(
             key: ValueKey<String>('club-schedule-event-${event.eventId}'),
             title: event.title,
-            density: CatchIndexRowSize.roomy,
+            titleMaxLines: 2,
+            density: CatchIndexRowSize.regular,
             date: CatchIndexRowDate(
-              day: EventFormatters.shortWeekday(event.localStartTime),
+              day: EventFormatters.shortMonth(event.localStartTime),
               date: '${event.localStartTime.day}',
               format: catchFormatForActivity(event.activityKind),
             ),
-            subtitle: organizerPageEventDetail(event),
-            meta: organizerPageEventMeta(event, l10n),
-            action: CatchIndexRowAction(
-              label: organizerPageEventAction(event, l10n),
-              variant: CatchIndexRowActionVariant.primary,
-              onPressed: select == null ? null : () => select(event),
+            subtitle: [
+              '${EventFormatters.shortWeekday(event.localStartTime)}, '
+                  '${organizerPageEventDetail(event)}',
+              if (event.soldBy case final seller?) 'on ${seller.label}',
+            ].join(' · '),
+            end: CatchRowEnd.value(
+              event.isFull ? l10n.organizerPageFull : event.priceLabel,
             ),
-            onTap: select == null ? null : () => select(event),
+            onTap: select == null ? () {} : () => select(event),
           ),
       ],
     );
@@ -73,7 +74,7 @@ class OrganizerMomentsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final photos = page.photos.take(photoLimit).toList();
+    final photos = page.photos.skip(1).take(photoLimit).toList();
     final perRow =
         CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact ? 2 : 4;
     return CatchSection(

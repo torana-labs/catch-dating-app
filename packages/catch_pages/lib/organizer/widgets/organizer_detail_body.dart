@@ -4,6 +4,7 @@ import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/widgets/organizer_about_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_events_section.dart';
 import 'package:catch_pages/organizer/widgets/organizer_identity_section.dart';
+import 'package:catch_pages/organizer/widgets/organizer_page_draft.dart';
 import 'package:catch_pages/organizer/widgets/organizer_rail_section.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -63,25 +64,34 @@ class OrganizerDetailBody extends StatelessWidget {
     final identity = OrganizerIdentitySection(page: page);
     final follow = followState == null
         ? null
-        : OrganizerFollowSection(state: followState, handlers: followHandlers);
+        : OrganizerFollowSection(
+            state: followState,
+            handlers: followHandlers,
+            showsNote: nextEvent != null,
+          );
     final nextUp = nextEvent == null
-        ? null
+        ? OrganizerQuietSection(follows: followState?.isMember ?? false)
         : OrganizerNextUpSection(
             event: nextEvent,
             now: now ?? DateTime.now(),
             onOpen: selectEvent == null ? null : () => selectEvent(nextEvent),
           );
-    final socials = state.contactActions.isEmpty
+    final socials =
+        state.contactActions.isEmpty &&
+            (OrganizerPageDraft.of(context)?.links.isEmpty ?? true)
         ? null
         : OrganizerSocialsSection(
             actions: state.contactActions,
             onSelected: onContactSelected,
           );
-    final events = OrganizerEventsSection(
-      organizerName: page.name,
-      events: state.upcomingEvents,
-      onEventSelected: selectEvent,
-    );
+    final later = state.upcomingEvents.skip(1).toList();
+    final events = later.isEmpty
+        ? null
+        : OrganizerEventsSection(
+            organizerName: page.name,
+            events: later,
+            onEventSelected: selectEvent,
+          );
     // Guests join plans from the page; hosts manage them in the Host app.
     final memberships = !state.isHost && state.isAuthenticated
         ? HostMembershipPlansSection(
@@ -90,10 +100,12 @@ class OrganizerDetailBody extends StatelessWidget {
             currency: currencyCodeForCityName(page.city),
           )
         : null;
-    final moments = page.photos.isEmpty
+    final moments = page.photos.length < 2
         ? null
         : OrganizerMomentsSection(page: page);
-    final reviews = OrganizerRatingSection(page: page);
+    final reviews = page.latestReviews.isEmpty
+        ? null
+        : OrganizerRatingSection(page: page);
     final about = OrganizerAboutSection(
       page: page,
       hosts: state.hosts,
@@ -117,14 +129,14 @@ class OrganizerDetailBody extends StatelessWidget {
             railWidth: CatchStackSize.wide,
             children: [identity, follow],
           );
-    final side = [?nextUp, ?socials];
-    final main = [events, ?memberships, ?moments, reviews, about];
+    final side = [nextUp, ?socials];
+    final main = [?events, ?memberships, ?moments, ?reviews, about];
 
     if (compact) {
       return CatchStack(
         gap: CatchStackGap.none,
         children: [
-          OrganizerPageCover.of(page, bleed: true),
+          OrganizerPageHero(page: page, bleed: true),
           CatchPageBody(
             child: CatchStack(
               gap: CatchStackGap.section,
@@ -146,7 +158,7 @@ class OrganizerDetailBody extends StatelessWidget {
           child: CatchStack(
             gap: CatchStackGap.section,
             children: [
-              OrganizerPageCover.of(page, bleed: false),
+              OrganizerPageHero(page: page, bleed: false),
               head,
               if (side.isEmpty)
                 mainColumn
