@@ -170,7 +170,8 @@ refuses to apply it, and so does the command (`approval_required`):
 5. The approval's id is the idempotency key, so trying again never sends
    twice. One answer runs at a time (`attemptId`). A request goes back to
    waiting only when the command says nothing was sent; otherwise it stays
-   approved, to be finished within 24 hours of the last try. A request ends when its agent is disconnected.
+   approved, to be finished within 24 hours of the last try. A request ends
+   when its agent is disconnected.
 
 `event.draft` ends with a link to `/host/events/review/`, where a
 person who manages the organizer:
