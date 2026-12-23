@@ -135,10 +135,26 @@
       "agent": {
         "permission": "money.settings",
         "rule": "ask",
-        "summary": "Prepare granting one entitlement after a manual payment. A manual invoice needs its receiptRef.",
+        "summary": "Prepare granting one entitlement after a manual payment. Give the invoice receipt it was paid with.",
         "before": {
           "none": "A grant adds to what the organizer has, and its operationId makes a repeat harmless."
-        }
+        },
+        "fill": {
+          "source": "manualInvoice"
+        },
+        "needs": [
+          "organizerId",
+          "operationId",
+          "sku",
+          "unit",
+          "quantityTotal",
+          "receiptRef"
+        ],
+        "may": [
+          "validFromMillis",
+          "validUntilMillis",
+          "note"
+        ]
       }
     },
     {
@@ -485,12 +501,12 @@
           "generate": {
             "permission": "money.bills",
             "rule": "ask",
-            "summary": "Prepare making a month's bills from its bookings.",
+            "summary": "Prepare making the bills that are due for every organizer, and refreshing those not sent yet. The month picks which bills to show.",
             "before": {
               "action": "finance.manage-organizer-bills:list",
               "input": {
                 "month": "$month",
-                "organizerId": "$organizerId",
+                "organizerId": null,
                 "billId": null,
                 "expectedRevision": null,
                 "note": null
@@ -499,9 +515,8 @@
             "needs": [
               "month"
             ],
-            "may": [
-              "organizerId"
-            ]
+            "may": [],
+            "title": "Prepare making the bills that are due"
           },
           "send": {
             "permission": "money.bills",

@@ -1,5 +1,10 @@
 import type {ErrorObject} from "ajv";
 
+/** The two ways a schema says that text can't be blank. */
+const isBlank = (error: ErrorObject) => (error.keyword === "minLength" &&
+  error.params.limit === 1) || (error.keyword === "pattern" &&
+  error.params.pattern === "\\S");
+
 /** Says nothing about which field to change. */
 const EMPTY = new Set(["if", "anyOf", "oneOf"]);
 
@@ -20,7 +25,8 @@ export function inputProblems(errors: readonly ErrorObject[] | null |
     }
     return `${at || "The input"} ${
       error.keyword === "additionalProperties" ?
-        `has no field ${error.params.additionalProperty}` : error.message}`;
+        `has no field ${error.params.additionalProperty}` :
+        isBlank(error) ? "can't be empty" : error.message}`;
   }));
   return [...problems].slice(0, most).join("; ");
 }

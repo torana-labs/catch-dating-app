@@ -73,3 +73,19 @@ test("tool names are unique, short and safe for every client", () => {
   assert.equal(new Set(names).size, names.length);
   for (const name of names) assert.match(name, /^[a-z][a-z0-9_]{2,63}$/u);
 });
+
+test("a field an agent needs takes a value, never null or blank", () => {
+  const tools = adminAgentTools({catalog, permissions, repoRoot});
+  const byName = new Map(tools.map((tool) => [tool.name, tool.inputSchema]));
+  for (const name of ["events_update", "organizers_update"]) {
+    const {properties, required} = byName.get(name);
+    assert.ok(required.includes("reviewNote"), name);
+    assert.deepEqual([properties.reviewNote.type, properties.reviewNote.minLength],
+      ["string", 1], name);
+  }
+  const note = byName.get("finance_payment_issues_record_refund").properties.note;
+  assert.equal(note.type, "string");
+  // What it may leave out still takes null.
+  assert.deepEqual(byName.get("finance_organizer_bills_send").properties.note.type,
+    ["string", "null"]);
+});

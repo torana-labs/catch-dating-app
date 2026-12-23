@@ -44,8 +44,8 @@ export function agentToolName({action, operation, agent}) {
 /**
  * The tools of every operation an agent may call, with the input schema it
  * sees. An operation of several leaves out the field that selects it and lists
- * the fields it needs and may take; the door fills in the rest, with null
- * where the callable wants every field.
+ * the fields it needs, each with a value, and may take. The door fills in the
+ * rest, with null where the callable wants every field.
  */
 export function adminAgentTools({catalog, permissions, repoRoot}) {
   const granted = new Map(permissions.areas.flatMap((area) =>
@@ -70,7 +70,8 @@ export function adminAgentTools({catalog, permissions, repoRoot}) {
         fill: {...(operation ? {[by]: operation} : {}), ...fill}, nulls,
         before: agent.before ?? null,
         inputSchema: {type: "object", additionalProperties: false,
-          properties: Object.fromEntries(shown),
+          properties: Object.fromEntries(shown.map(([key, value]) =>
+            [key, needs.includes(key) ? given(value) : value])),
           required: shown.map(([key]) => key).filter((key) => needs.includes(key) ||
             (schema.required.includes(key) && !nulls.includes(key)))},
         // Without this an agent learns which fields go together only when the
@@ -85,6 +86,25 @@ const admitsNull = (schema) => schema === undefined ? false :
   schema.type === "null" || (Array.isArray(schema.type) && schema.type.includes("null")) ||
   (schema.enum ?? []).includes(null) ||
   (schema.anyOf ?? schema.oneOf ?? []).some(admitsNull);
+
+/**
+ * A field an agent must fill in: no null and no empty text. Callables often
+ * allow both so one shape can serve several operations, and then refuse them,
+ * which a person would see only after approving.
+ */
+function given(schema) {
+  const {anyOf, oneOf, ...rest} = schema;
+  const some = (anyOf ?? oneOf)?.filter((branch) => branch.type !== "null").map(given);
+  if (some?.length === 1) return {...rest, ...some[0]};
+  if (some) return {...rest, [anyOf ? "anyOf" : "oneOf"]: some};
+  const types = [schema.type].flat().filter((type) => type !== "null");
+  const free = types.includes("string") && !["enum", "const", "pattern", "format", "minLength"]
+    .some((key) => key in schema);
+  return {...schema, ...(schema.type ? {type: types.length === 1 ? types[0] : types} : {}),
+    ...(schema.enum ? {enum: schema.enum.filter((value) => value !== null)} : {}),
+    // Text of spaces only is empty too.
+    ...(free ? {minLength: 1, pattern: "\\S"} : {})};
+}
 
 /** One operation's object schema, with every reference resolved. */
 function operationSchema(repoRoot, {action, operation, by, agent}) {

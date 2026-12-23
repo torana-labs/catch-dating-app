@@ -770,16 +770,59 @@
       "targetField": "blueprintId",
       "context": "sales",
       "agent": {
-        "permission": "sales.pipeline",
-        "rule": "ask",
-        "summary": "Prepare sharing a demo with a partner for review.",
-        "before": {
-          "record": "salesDemoBlueprints",
-          "id": "$blueprintId",
-          "show": [
-            "organizerId",
-            "state"
-          ]
+        "by": "decision",
+        "operations": {
+          "share": {
+            "permission": "sales.pipeline",
+            "rule": "ask",
+            "tool": "demo_share_with_partner",
+            "title": "Prepare sharing a demo with a partner",
+            "summary": "Prepare sharing a demo with a partner for review, until a date you give.",
+            "before": {
+              "record": "salesDemoBlueprints",
+              "id": "$blueprintId",
+              "show": [
+                "organizerId",
+                "state"
+              ]
+            },
+            "needs": [
+              "requestId",
+              "blueprintId",
+              "expectedBlueprintRevision",
+              "expectedSharingRevision",
+              "partnerUid",
+              "expectedAssignmentRevision",
+              "expectedPreviewHash",
+              "expiresAt"
+            ],
+            "may": []
+          },
+          "withdraw": {
+            "permission": "sales.pipeline",
+            "rule": "ask",
+            "tool": "demo_stop_sharing_with_partner",
+            "title": "Prepare taking a demo back from a partner",
+            "summary": "Prepare taking back a demo that was shared with a partner.",
+            "before": {
+              "record": "salesDemoBlueprints",
+              "id": "$blueprintId",
+              "show": [
+                "organizerId",
+                "state"
+              ]
+            },
+            "needs": [
+              "requestId",
+              "blueprintId",
+              "expectedBlueprintRevision",
+              "expectedSharingRevision",
+              "partnerUid",
+              "expectedAssignmentRevision",
+              "expectedPreviewHash"
+            ],
+            "may": []
+          }
         }
       }
     },

@@ -110,7 +110,8 @@ function toolsFor(scope: string): McpTool[] {
         "Send the tool's name, the same input and the preview's previewHash. " +
         "Refused if anything changed since the preview; preview again then.",
       inputSchema: carryOut(drafts.map((tool) => tool.name)),
-      annotations: own,
+      // It can replace what an earlier draft or guest row said.
+      annotations: {...own, destructiveHint: true},
     }] : []),
     ...(forApproval.length ? [{
       name: ASK_FOR_APPROVAL, title: "Ask the person to approve",

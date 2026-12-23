@@ -196,7 +196,12 @@
           "input": {
             "organizerId": "$organizerId"
           }
-        }
+        },
+        "needs": [
+          "organizerId",
+          "fields",
+          "reviewNote"
+        ]
       }
     }
   ]
