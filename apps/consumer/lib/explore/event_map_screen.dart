@@ -36,6 +36,8 @@ class EventMap extends ConsumerStatefulWidget {
     this.distanceRingSemanticHint,
     this.deviceLocation,
     this.showOverviewControl = false,
+    this.overviewRequest = 0,
+    this.chromePadding = EdgeInsets.zero,
     this.preserveCanvasWhenEmpty = false,
     this.selectedEventId,
     this.initialSelectedEventId,
@@ -57,6 +59,13 @@ class EventMap extends ConsumerStatefulWidget {
   final String? distanceRingSemanticHint;
   final AsyncValue<LocationCoordinate?>? deviceLocation;
   final bool showOverviewControl;
+
+  /// Raise this to show every event again, from a control the screen draws
+  /// itself.
+  final int overviewRequest;
+
+  /// What the screen's own controls cover at each edge of the map.
+  final EdgeInsets chromePadding;
   final bool preserveCanvasWhenEmpty;
   final String? selectedEventId;
   final String? initialSelectedEventId;
@@ -148,6 +157,8 @@ class _EventMapState extends ConsumerState<EventMap> {
                       distanceRingLabel: widget.distanceRingLabel,
                       distanceRingSemanticHint: widget.distanceRingSemanticHint,
                       showOverviewControl: widget.showOverviewControl,
+                      overviewRequest: widget.overviewRequest,
+                      chromePadding: widget.chromePadding,
                       onEventSelected: _selectEvent,
                       onExternalEventSelected: _selectExternalEvent,
                       onMapTapped: _clearSelection,

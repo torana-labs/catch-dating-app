@@ -1,107 +1,175 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _accent = Color(0xFF2E7D5B);
+const _format = CatchFormat.games;
 
-Widget _host(Widget child) => MaterialApp(
-  home: CatchRoot(
-    theme: CatchThemeMode.day,
-    child: Center(child: child),
-  ),
-);
+Widget _host(Widget child, {CatchThemeMode theme = CatchThemeMode.day}) =>
+    MaterialApp(
+      home: CatchRoot(
+        theme: theme,
+        child: Center(child: child),
+      ),
+    );
 
-Icon _glyph(WidgetTester tester) => tester.widget<Icon>(
-  find.descendant(
-    of: find.byType(CatchMapMarker),
-    matching: find.byIcon(CatchIcons.location),
-  ),
-);
+/// The dot, then the label's pill when there is one.
+List<BoxDecoration> _decorations(WidgetTester tester) => [
+  for (final box in tester.widgetList<DecoratedBox>(
+    find.descendant(
+      of: find.byType(CatchMapMarker),
+      matching: find.byType(DecoratedBox),
+    ),
+  ))
+    box.decoration as BoxDecoration,
+];
+
+Color? _labelColor(WidgetTester tester, String label) => tester
+    .renderObject<RenderParagraph>(
+      find.descendant(of: find.text(label), matching: find.byType(RichText)),
+    )
+    .text
+    .style
+    ?.color;
 
 void main() {
-  testWidgets('a resting marker draws the glyph in its accent', (tester) async {
-    await tester.pumpWidget(_host(const CatchMapMarker(accent: _accent)));
+  testWidgets('an unlabelled marker is a dot in its format colour', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_host(const CatchMapMarker(format: _format)));
 
-    final glyph = _glyph(tester);
-    expect(glyph.color, _accent);
-    expect(glyph.size, CatchLayout.activityMapPinRestingSize);
-    expect(glyph.shadows, hasLength(1));
-    expect(find.byType(CatchBadge), findsNothing);
+    final dot = _decorations(tester).single;
+    expect(dot.color, _format.accent);
+    expect(dot.shape, BoxShape.circle);
+    expect(dot.border?.top.color, CatchTokens.light.ground);
+    expect(dot.boxShadow, CatchElevation.mapPin);
+    expect(
+      tester.getSize(find.byType(CatchMapMarker)),
+      Size.square(CatchMapMarker.dotExtent(selected: false)),
+    );
   });
 
-  testWidgets('a selected marker grows and flags its label in capitals', (
+  testWidgets('a resting marker keeps its label, on the ground', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(const CatchMapMarker(format: _format, label: ' Trivia · Tue ')),
+    );
+
+    expect(find.text('Trivia · Tue'), findsOneWidget);
+    final [_, pill] = _decorations(tester);
+    expect(pill.color, CatchTokens.light.ground);
+    expect(_labelColor(tester, 'Trivia · Tue'), CatchTokens.light.ink);
+  });
+
+  testWidgets('a selected marker grows and fills its label with the format', (
     tester,
   ) async {
     await tester.pumpWidget(
       _host(
         const CatchMapMarker(
-          accent: _accent,
+          format: _format,
           selected: true,
-          label: ' Dinner ',
+          label: 'Trivia · Tue',
         ),
       ),
     );
 
-    expect(_glyph(tester).size, CatchLayout.activityMapPinSelectedSize);
-    expect(find.byType(CatchBadge), findsOneWidget);
-    expect(find.text('DINNER'), findsOneWidget);
+    final [_, pill] = _decorations(tester);
+    expect(pill.color, _format.accent);
+    expect(_labelColor(tester, 'Trivia · Tue'), _format.ink);
+    expect(
+      CatchMapMarker.dotExtent(selected: true),
+      greaterThan(CatchMapMarker.dotExtent(selected: false)),
+    );
   });
 
-  testWidgets('a label shows only on a selected marker and never blank', (
-    tester,
-  ) async {
+  testWidgets('a blank label draws no pill', (tester) async {
+    await tester.pumpWidget(
+      _host(const CatchMapMarker(format: _format, selected: true, label: '  ')),
+    );
+
+    expect(_decorations(tester), hasLength(1));
+  });
+
+  testWidgets('a long label stops at the widest pill', (tester) async {
+    const label = 'The amphitheatre steps beside the old harbour gate';
+    await tester.pumpWidget(
+      _host(const CatchMapMarker(format: _format, label: label)),
+    );
+
+    expect(
+      tester.getSize(find.byType(CatchMapMarker)).width,
+      CatchMapMarker.dotExtent(selected: false) +
+          CatchMapMarker.labelGap +
+          CatchMapMarker.labelMaxWidth,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the night label takes the night ground and ink', (tester) async {
     await tester.pumpWidget(
       _host(
-        const Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CatchMapMarker(accent: _accent, label: 'Dinner'),
-            CatchMapMarker(accent: _accent, selected: true, label: '  '),
-          ],
-        ),
+        const CatchMapMarker(format: _format, label: 'Trivia · Tue'),
+        theme: CatchThemeMode.night,
       ),
     );
 
-    expect(find.byType(CatchBadge), findsNothing);
+    final [_, pill] = _decorations(tester);
+    expect(pill.color, CatchTokens.dark.ground);
+    expect(_labelColor(tester, 'Trivia · Tue'), CatchTokens.dark.ink);
   });
 
-  testWidgets('a size overrides the glyph size in either state', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _host(const CatchMapMarker(accent: _accent, selected: true, size: 44)),
-    );
-
-    expect(_glyph(tester).size, 44);
-  });
-
-  testWidgets('a tappable marker takes taps on its glyph, not between', (
+  testWidgets('a tappable marker takes taps on its dot and its label', (
     tester,
   ) async {
     var taps = 0;
     await tester.pumpWidget(
       _host(
         CatchMapMarker(
-          accent: _accent,
-          selected: true,
-          label: 'Dinner',
+          format: _format,
+          label: 'Trivia · Tue',
           onTap: () => taps++,
         ),
       ),
     );
 
-    await tester.tap(find.byIcon(CatchIcons.location));
+    final marker = tester.getRect(find.byType(CatchMapMarker));
+    await tester.tapAt(
+      marker.centerLeft + Offset(CatchMapMarker.anchorX(selected: false), 0),
+    );
     expect(taps, 1);
+    await tester.tapAt(tester.getCenter(find.text('Trivia · Tue')));
+    expect(taps, 2);
+  });
 
-    final flag = tester.getRect(find.byType(CatchBadge));
-    final glyph = tester.getRect(find.byIcon(CatchIcons.location));
-    await tester.tapAt(Offset(glyph.center.dx, (flag.bottom + glyph.top) / 2));
-    expect(taps, 1);
+  testWidgets('a bare dot still has a full tap target around its anchor', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(CatchMapMarker(format: _format, onTap: () {})),
+    );
+
+    final marker = tester.getRect(find.byType(CatchMapMarker));
+    expect(
+      marker.size,
+      Size.square(CatchPlatformTokens.minimumInteractiveExtent),
+    );
+    final dot = tester.getRect(
+      find.descendant(
+        of: find.byType(CatchMapMarker),
+        matching: find.byType(DecoratedBox),
+      ),
+    );
+    expect(
+      dot.center - marker.centerLeft,
+      Offset(CatchMapMarker.anchorX(selected: false), 0),
+    );
   });
 
   testWidgets('an inert marker adds no gesture handling', (tester) async {
-    await tester.pumpWidget(_host(const CatchMapMarker(accent: _accent)));
+    await tester.pumpWidget(_host(const CatchMapMarker(format: _format)));
 
     expect(
       find.descendant(

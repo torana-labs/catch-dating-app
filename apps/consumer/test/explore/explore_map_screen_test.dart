@@ -9,6 +9,7 @@ import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/event/event_detail_route_transition.dart';
 import 'package:catch_pages/event/tiles/event_tile_data.dart';
+import 'package:catch_pages/event_map/widgets/event_pins_map.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/device/external_links.dart';
@@ -145,6 +146,23 @@ Future<_Harness> _pumpMap(
   return harness;
 }
 
+Finder _tooltip(String message) => find.byWidgetPredicate(
+  (widget) => widget is Tooltip && widget.message == message,
+);
+
+void _usePhone(
+  WidgetTester tester, {
+  Size size = const Size(390, 844),
+  double textScale = 1,
+}) {
+  tester.view
+    ..physicalSize = size
+    ..devicePixelRatio = 1;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+}
+
 Finder _sheet(String eventId) =>
     find.byKey(ValueKey<String>('explore-map-sheet-$eventId'));
 
@@ -152,7 +170,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('ExploreMapScreen', () {
-    testWidgets('names the window and city in its top bar', (tester) async {
+    testWidgets('floats its title, back and list over a full map', (
+      tester,
+    ) async {
       final organizer = buildOrganizer(id: 'club-title');
       await _pumpMap(
         tester,
@@ -161,10 +181,117 @@ void main() {
         ),
       );
 
+      expect(find.byType(CatchTopBar), findsNothing);
       expect(find.text('This week in Mumbai'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.text('This week in Mumbai')),
+        isSemantics(isHeader: true),
+      );
+      expect(_tooltip('Back to Explore'), findsOneWidget);
+      expect(find.bySemanticsLabel('Show as a list'), findsOneWidget);
+      expect(tester.getTopLeft(find.byType(EventPinsMap)), Offset.zero);
+      expect(find.text('Social run · Thu'), findsOneWidget);
       expect(find.bySemanticsLabel('Select Carter Road'), findsOneWidget);
       // The map has no distance ring or distance control any more.
       expect(find.byType(CatchDistanceOverlay), findsNothing);
+    });
+
+    testWidgets('a desktop window keeps its top bar', (tester) async {
+      tester.view
+        ..physicalSize = const Size(1280, 800)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final organizer = buildOrganizer(id: 'club-wide');
+      await _pumpMap(
+        tester,
+        feed: () => ExploreFeedViewModel(
+          items: [_item('event-wide', organizer, 'Carter Road')],
+        ),
+      );
+
+      expect(find.byType(CatchTopBar), findsOneWidget);
+      expect(find.byKey(const ValueKey('explore-map-list')), findsOneWidget);
+    });
+
+    testWidgets('the location control sits above the event card', (
+      tester,
+    ) async {
+      _usePhone(tester);
+      final organizer = buildOrganizer(id: 'club-card');
+      await _pumpMap(
+        tester,
+        feed: () => ExploreFeedViewModel(
+          items: [_item('event-card', organizer, 'Carter Road')],
+        ),
+      );
+      final control = find.byKey(const ValueKey('explore-map-distance'));
+      final overview = find.byKey(const ValueKey('explore-map-overview'));
+      expect(tester.getRect(control).bottom, 844 - CatchSpacing.s4);
+      expect(
+        tester.getRect(overview).bottom,
+        tester.getRect(control).top - CatchSpacing.s2,
+      );
+
+      await tester.tap(overview);
+      await pumpFeatureUi(tester);
+      await tester.tap(find.bySemanticsLabel('Select Carter Road'));
+      await pumpFeatureUi(tester);
+      final card = tester.getRect(
+        find
+            .ancestor(
+              of: find.byKey(const ValueKey('explore-map-open')),
+              matching: find.byWidgetPredicate(
+                (widget) =>
+                    widget is DecoratedBox &&
+                    widget.decoration is BoxDecoration &&
+                    (widget.decoration as BoxDecoration).borderRadius ==
+                        BorderRadius.circular(CatchRadius.xl),
+              ),
+            )
+            .evaluate()
+            .map((element) => find.byWidget(element.widget))
+            .single,
+      );
+      expect(tester.getRect(control).bottom, card.top - CatchSpacing.s4);
+      expect(card.left, CatchSpacing.s4);
+      expect(card.right, 390 - CatchSpacing.s4);
+      expect(card.bottom, 844 - CatchSpacing.s4);
+    });
+
+    testWidgets('the card stacks its buttons when they do not fit', (
+      tester,
+    ) async {
+      final organizer = buildOrganizer(id: 'club-stack');
+      for (final (size, scale, sideBySide) in [
+        // The test font is far wider than the app's, so the wide case is a
+        // wide phone window; the pictures show 390 side by side.
+        (const Size(560, 844), 1.0, true),
+        (const Size(320, 640), 1.0, false),
+        (const Size(560, 844), 2.0, false),
+        (const Size(320, 640), 2.0, false),
+      ]) {
+        _usePhone(tester, size: size, textScale: scale);
+        await _pumpMap(
+          tester,
+          feed: () => ExploreFeedViewModel(
+            items: [_item('event-stack', organizer, 'Carter Road')],
+          ),
+          initialSelectedEventId: 'event-stack',
+        );
+
+        final open = tester.getRect(
+          find.byKey(const ValueKey('explore-map-open')),
+        );
+        final directions = tester.getRect(
+          find.byKey(const ValueKey('explore-map-directions')),
+        );
+        expect(
+          open.top == directions.top,
+          sideBySide,
+          reason: '$size at ${scale}x',
+        );
+        expect(tester.takeException(), isNull, reason: '$size at ${scale}x');
+      }
     });
 
     testWidgets('a pin opens the sheet before the event page', (tester) async {
@@ -275,6 +402,9 @@ void main() {
         tester.element(find.byType(ExploreMapScreen)),
       );
       final control = find.byKey(const ValueKey('explore-map-distance'));
+      // Once located, the control always shows the value a tap changes.
+      expect(find.text('Any'), findsOneWidget);
+      expect(_tooltip('Distance, Any. Tap to change'), findsOneWidget);
       expect(
         container.read(exploreFiltersProvider).distanceFilter,
         ExploreDistanceFilter.any,
@@ -291,6 +421,7 @@ void main() {
         await pumpFeatureUi(tester);
         expect(container.read(exploreFiltersProvider).distanceFilter, filter);
         expect(find.text('Within $km km'), findsOneWidget);
+        expect(find.text('$km km'), findsOneWidget);
       }
 
       await tester.tap(control);
@@ -313,7 +444,11 @@ void main() {
         ),
       );
 
-      expect(find.text('Use my location'), findsOneWidget);
+      expect(_tooltip('Use my location'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Use my location to set a distance'),
+        findsOneWidget,
+      );
       await tester.tap(find.byKey(const ValueKey('explore-map-distance')));
       await pumpFeatureUi(tester);
 

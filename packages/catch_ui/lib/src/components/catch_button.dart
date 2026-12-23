@@ -214,7 +214,9 @@ class CatchButton extends StatefulWidget {
        foregroundColor = null,
        borderColor = null;
 
-  /// Raised floating action with optional value text and a typed count badge.
+  /// Floating action with optional value text and a typed count badge: a
+  /// pill with a soft shadow and no outline, the labelled partner of
+  /// [CatchIconActionVariant.float].
   CatchButton.floating({
     super.key,
     IconData? icon,
@@ -516,10 +518,10 @@ class _CatchButtonState extends State<CatchButton> {
       );
 
       final pill = CatchPaintSurface(
-        radius: CatchRadius.button,
-        emphasis: CatchSurfaceEmphasis.raised,
+        radius: CatchRadius.pill,
+        boxShadow: CatchElevation.iconButtonFloat,
         backgroundColor: t.floatingPillFill,
-        borderRole: _focused ? CatchBorderRole.focus : CatchBorderRole.control,
+        borderRole: _focused ? CatchBorderRole.focus : null,
         padding: EdgeInsets.only(
           left: CatchSpacing.s4,
           right: count > 0

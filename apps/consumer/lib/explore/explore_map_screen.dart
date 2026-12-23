@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/explore/event_map_screen.dart' show EventMap;
@@ -21,6 +22,7 @@ import 'package:catch_pages/event_map/event_map_view_model.dart'
         ExternalEventMapItem,
         hasEventMapPin,
         hasExternalEventMapPin;
+import 'package:catch_pages/event_map/widgets/map_overlay_top_bar.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -37,7 +39,8 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// A pin picks its event into the sheet at the bottom, with the way to its
 /// page and directions to it; an event hosted elsewhere opens its source.
-/// The list button and back both return to the feed.
+/// The list button and back both return to the feed. The map runs edge to edge
+/// under floating controls; a desktop window keeps the bar over the map.
 class ExploreMapScreen extends ConsumerStatefulWidget {
   const ExploreMapScreen({
     super.key,
@@ -62,6 +65,7 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
   String? _lastViewerCacheKey;
   String? _lastMarketId;
   AsyncValue<EventMapViewModel>? _lastMap;
+  int _overviewRequest = 0;
 
   @override
   void initState() {
@@ -137,10 +141,18 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
       sheet = CatchSheet.contained(
         key: ValueKey<String>('explore-map-sheet-${event.id}'),
         scrim: false,
+        // Side by side while both labels fit in half the card; a narrow phone
+        // or large text stacks them.
         footer: CatchStack(
           direction: CatchStackDirection.row,
           gap: CatchStackGap.g8,
           equal: true,
+          minShare: math.max(
+            CatchButton.minimumLabelWidth(context, l10n.exploreMapSeeEvent),
+            CatchButton.minimumLabelWidth(context, l10n.exploreMapDirections) +
+                CatchIconSize.xs +
+                CatchSpacing.micro6,
+          ),
           children: [
             CatchButton(
               key: const ValueKey<String>('explore-map-open'),
@@ -231,54 +243,104 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
       }
     }
 
-    return CatchRoot(
-      child: CatchScreen.fixed(
-        key: const ValueKey<String>('explore-map-screen'),
-        topBar: CatchTopBar(
-          variant: CatchTopBarVariant.tool,
-          title: l10n.exploreMapTitle(
-            when: switch (filters.timeFilter) {
-              ExploreTimeFilter.tonight =>
-                l10n.exploreExploreFilterRailLabelTonight,
-              ExploreTimeFilter.thisWeek =>
-                l10n.exploreExploreFilterRailLabelThisWeek,
-              ExploreTimeFilter.nextWeek => l10n.exploreTimeNextWeek,
-            },
-            city: city.label,
-          ),
-          back: CatchTopBarBack(
-            label: l10n.exploreMapBack,
-            onPressed: backToList,
-          ),
-          actions: [
-            CatchIconAction.toolbar(
-              key: const ValueKey<String>('explore-map-list'),
-              icon: CatchIcons.list,
-              tooltip: l10n.exploreMapShowList,
-              onPressed: backToList,
-            ),
-          ],
-        ),
-        body: EventMap(
-          enableNetworkTiles: widget.enableNetworkTiles,
-          viewModel: map,
-          deviceLocation: deviceLocationAsync,
-          distanceRingRadiusKm: ringKm,
-          distanceRingLabel: ringKm == null
-              ? null
-              : l10n.exploreExploreMapScreenLabelWithinDistance(
-                  distanceKm: ringKm.round(),
+    final title = l10n.exploreMapTitle(
+      when: switch (filters.timeFilter) {
+        ExploreTimeFilter.tonight => l10n.exploreExploreFilterRailLabelTonight,
+        ExploreTimeFilter.thisWeek =>
+          l10n.exploreExploreFilterRailLabelThisWeek,
+        ExploreTimeFilter.nextWeek => l10n.exploreTimeNextWeek,
+      },
+      city: city.label,
+    );
+    void changeDistance() {
+      if (!locationLoading) unawaited(_cycleDistance());
+    }
+
+    const distanceKey = ValueKey<String>('explore-map-distance');
+    final distancePill = CatchTooltip(
+      message: distanceSemantics,
+      mode: CatchTooltipMode.silent,
+      child: CatchButton.floating(
+        key: distanceKey,
+        icon: CatchIcons.nearMe,
+        label: distanceLabel,
+        value: hasDeviceLocation ? distanceValue : null,
+        semanticsLabel: distanceSemantics,
+        onPressed: changeDistance,
+      ),
+    );
+    final emptyState = feed?.isEmpty != true
+        ? null
+        : CatchEmptyState(
+            surface: true,
+            variant: CatchEmptyStateVariant.inline,
+            icon: emptyDistanceKm != null ? CatchIcons.nearMe : CatchIcons.map,
+            title: emptyDistanceKm != null
+                ? l10n.exploreExploreMapScreenTitleNoEventsWithinDistance(
+                    distanceKm: emptyDistanceKm,
+                  )
+                : filters.hasActiveFilters
+                ? l10n.exploreExploreMapScreenTitleNoEventsMatchMap
+                : l10n.exploreEmptyTitle(city: city.label),
+            message: emptyDistanceKm != null
+                ? l10n.exploreExploreMapScreenMessageTryWiderOrShowCity(
+                    cityLabel: city.label,
+                  )
+                : filters.hasActiveFilters
+                ? l10n.exploreExploreMapScreenMessageChangeFiltersToBringEventsBack
+                : l10n.exploreEmptyMessage,
+            actions: [
+              if (widerFilter != null && widerKm != null)
+                CatchButton(
+                  label: l10n.exploreExploreMapScreenActionExpandToDistance(
+                    distanceKm: widerKm,
+                  ),
+                  size: CatchButtonSize.md,
+                  onPressed: () => unawaited(_applyDistanceFilter(widerFilter)),
                 ),
-          distanceRingSemanticHint:
-              l10n.exploreExploreMapScreenHintChangeDistance,
-          onDistanceRingTapped: () => unawaited(_cycleDistance()),
-          showOverviewControl: true,
-          preserveCanvasWhenEmpty: true,
-          selectedEventId: _selectedId,
-          // The distance control floats over the map, under the top bar, as
-          // it did before the redraw; the board's top bar keeps only the
-          // list button so the title stays whole.
-          overlay: Stack(
+              if (emptyDistanceKm != null)
+                CatchButton(
+                  label: l10n.exploreExploreMapScreenActionShowAll,
+                  size: CatchButtonSize.md,
+                  variant: CatchButtonVariant.secondary,
+                  onPressed: () => unawaited(
+                    _applyDistanceFilter(ExploreDistanceFilter.any),
+                  ),
+                )
+              else if (filters.hasActiveFilters)
+                CatchButton(
+                  label: l10n.exploreExploreScreenLabelClearFilters,
+                  size: CatchButtonSize.md,
+                  onPressed: () =>
+                      ref.read(exploreFiltersProvider.notifier).clear(),
+                ),
+            ],
+          );
+
+    const listKey = ValueKey<String>('explore-map-list');
+    final wide =
+        CatchWindowSize.fromWidth(MediaQuery.sizeOf(context).width) ==
+        CatchWindowSize.expanded;
+    final chromePadding = EdgeInsets.only(
+      top: MapOverlayTopBar.coveredExtentOf(context),
+      bottom: CatchTabViewportScope.scrollTerminalClearanceOf(
+        context,
+        extra: CatchSpacing.s4,
+      ),
+    );
+    const sheetInset = EdgeInsets.fromLTRB(
+      CatchSpacing.s2,
+      CatchSpacing.s4,
+      CatchSpacing.s2,
+      CatchSpacing.s2,
+    );
+    final emptyInset = CatchInsets.contentHorizontal.copyWith(
+      top: CatchSpacing.s4,
+      bottom: chromePadding.bottom,
+    );
+
+    final overlay = wide
+        ? Stack(
             children: [
               Align(
                 alignment: AlignmentDirectional.topEnd,
@@ -287,82 +349,165 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
                     top: CatchSpacing.s4,
                     bottom: 0,
                   ),
+                  child: distancePill,
+                ),
+              ),
+              if (emptyState != null)
+                Align(alignment: Alignment.bottomCenter, child: emptyState),
+            ],
+          )
+        : Stack(
+            children: [
+              MapOverlayTopBar(
+                title: title,
+                backLabel: l10n.exploreMapBack,
+                onBack: backToList,
+                trailing: CatchTooltip(
+                  message: l10n.exploreMapShowList,
+                  mode: CatchTooltipMode.silent,
                   child: CatchButton.floating(
-                    key: const ValueKey<String>('explore-map-distance'),
-                    icon: CatchIcons.nearMe,
-                    label: distanceLabel,
-                    value: hasDeviceLocation ? distanceValue : null,
-                    semanticsLabel: distanceSemantics,
-                    onPressed: () {
-                      if (!locationLoading) unawaited(_cycleDistance());
-                    },
+                    key: listKey,
+                    icon: CatchIcons.list,
+                    // Borrowed from Host's stay planner until Explore has its
+                    // own key: another task holds the strings file.
+                    label: l10n.hostProgramLodgingList,
+                    semanticsLabel: l10n.exploreMapShowList,
+                    onPressed: backToList,
                   ),
                 ),
               ),
-              if (feed?.isEmpty == true)
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: CatchEmptyState(
-                    surface: true,
-                    variant: CatchEmptyStateVariant.inline,
-                    icon: emptyDistanceKm != null
-                        ? CatchIcons.nearMe
-                        : CatchIcons.map,
-                    title: emptyDistanceKm != null
-                        ? l10n.exploreExploreMapScreenTitleNoEventsWithinDistance(
-                            distanceKm: emptyDistanceKm,
-                          )
-                        : filters.hasActiveFilters
-                        ? l10n.exploreExploreMapScreenTitleNoEventsMatchMap
-                        : l10n.exploreEmptyTitle(city: city.label),
-                    message: emptyDistanceKm != null
-                        ? l10n.exploreExploreMapScreenMessageTryWiderOrShowCity(
-                            cityLabel: city.label,
-                          )
-                        : filters.hasActiveFilters
-                        ? l10n.exploreExploreMapScreenMessageChangeFiltersToBringEventsBack
-                        : l10n.exploreEmptyMessage,
-                    actions: [
-                      if (widerFilter != null && widerKm != null)
-                        CatchButton(
-                          label: l10n
-                              .exploreExploreMapScreenActionExpandToDistance(
-                                distanceKm: widerKm,
+              // Never taller than the space under the top controls: a card with
+              // large text scrolls inside it.
+              Positioned(
+                top: chromePadding.top,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: CatchInsets.contentHorizontal,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        spacing: CatchSpacing.s2,
+                        children: [
+                          if (catchAsyncStateFromAsyncValue(map).value != null)
+                            CatchIconAction(
+                              key: const ValueKey<String>(
+                                'explore-map-overview',
                               ),
-                          size: CatchButtonSize.md,
-                          onPressed: () =>
-                              unawaited(_applyDistanceFilter(widerFilter)),
+                              variant: CatchIconActionVariant.float,
+                              borderRadius: CatchRadius.pill,
+                              tooltip: l10n
+                                  .eventsEventPinsMapTooltipShowAllEventsAndDistance,
+                              onPressed: () =>
+                                  setState(() => _overviewRequest += 1),
+                              child: CatchIcon(CatchIcons.fitToView),
+                            ),
+                          // The glyph alone asks for the location; once it is
+                          // known the pill always shows the distance a tap
+                          // changes.
+                          if (hasDeviceLocation)
+                            distancePill
+                          else
+                            Semantics(
+                              container: true,
+                              button: true,
+                              enabled: true,
+                              label: distanceSemantics,
+                              excludeSemantics: true,
+                              onTap: changeDistance,
+                              child: CatchIconAction(
+                                key: distanceKey,
+                                variant: CatchIconActionVariant.float,
+                                borderRadius: CatchRadius.pill,
+                                tooltip: distanceLabel,
+                                onPressed: changeDistance,
+                                child: CatchIcon(CatchIcons.nearMe),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    // The sheet floats 8 in from the edges; 8 more lines it up
+                    // with the controls above it.
+                    if (sheet != null)
+                      Flexible(
+                        child: SingleChildScrollView(
+                          padding: sheetInset,
+                          child: sheet,
                         ),
-                      if (emptyDistanceKm != null)
-                        CatchButton(
-                          label: l10n.exploreExploreMapScreenActionShowAll,
-                          size: CatchButtonSize.md,
-                          variant: CatchButtonVariant.secondary,
-                          onPressed: () => unawaited(
-                            _applyDistanceFilter(ExploreDistanceFilter.any),
-                          ),
-                        )
-                      else if (filters.hasActiveFilters)
-                        CatchButton(
-                          label: l10n.exploreExploreScreenLabelClearFilters,
-                          size: CatchButtonSize.md,
-                          onPressed: () =>
-                              ref.read(exploreFiltersProvider.notifier).clear(),
+                      )
+                    else if (emptyState != null)
+                      Flexible(
+                        child: SingleChildScrollView(
+                          padding: emptyInset,
+                          child: emptyState,
                         ),
+                      )
+                    else
+                      SizedBox(height: chromePadding.bottom),
+                  ],
+                ),
+              ),
+            ],
+          );
+    final body = EventMap(
+      enableNetworkTiles: widget.enableNetworkTiles,
+      viewModel: map,
+      deviceLocation: deviceLocationAsync,
+      distanceRingRadiusKm: ringKm,
+      distanceRingLabel: ringKm == null
+          ? null
+          : l10n.exploreExploreMapScreenLabelWithinDistance(
+              distanceKm: ringKm.round(),
+            ),
+      distanceRingSemanticHint: l10n.exploreExploreMapScreenHintChangeDistance,
+      onDistanceRingTapped: () => unawaited(_cycleDistance()),
+      showOverviewControl: wide,
+      overviewRequest: _overviewRequest,
+      chromePadding: wide ? EdgeInsets.zero : chromePadding,
+      preserveCanvasWhenEmpty: true,
+      selectedEventId: _selectedId,
+      overlay: overlay,
+      onRetry: () => ref.retryFailedReads(
+        feedState.error,
+        composition: exploreFeedViewModelProvider,
+      ),
+      onEventSelected: (event) => _select(event.id),
+      onExternalEventSelected: (event) => _select('external:${event.id}'),
+      onSelectionCleared: () => _select(null),
+    );
+    return CatchRoot(
+      child: CatchScreen.fullBleed(
+        key: const ValueKey<String>('explore-map-screen'),
+        body: wide
+            ? Column(
+                children: [
+                  CatchTopBar(
+                    variant: CatchTopBarVariant.tool,
+                    title: title,
+                    back: CatchTopBarBack(
+                      label: l10n.exploreMapBack,
+                      onPressed: backToList,
+                    ),
+                    actions: [
+                      CatchIconAction.toolbar(
+                        key: listKey,
+                        icon: CatchIcons.list,
+                        tooltip: l10n.exploreMapShowList,
+                        onPressed: backToList,
+                      ),
                     ],
                   ),
-                ),
-            ],
-          ),
-          onRetry: () => ref.retryFailedReads(
-            feedState.error,
-            composition: exploreFeedViewModelProvider,
-          ),
-          onEventSelected: (event) => _select(event.id),
-          onExternalEventSelected: (event) => _select('external:${event.id}'),
-          onSelectionCleared: () => _select(null),
-        ),
-        overlay: sheet,
+                  Expanded(child: body),
+                ],
+              )
+            : body,
+        // On a phone the card sits in the column under the map's controls.
+        overlay: wide ? sheet : null,
       ),
     );
   }

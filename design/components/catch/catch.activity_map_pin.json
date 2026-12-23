@@ -13,7 +13,7 @@
     "EventMapPin",
     "LocationPin"
   ],
-  "summary": "Canonical activity-colored map pin for resting and selected map marks with optional uppercased selected-state flag text.",
+  "summary": "An event's pin on a map: CatchMapMarker in the format colour its activity takes, with a label at rest and when selected.",
   "dart": {
     "symbol": "ActivityMapPin",
     "file": "packages/catch_events/lib/parts/activity_map_pin.dart",
@@ -77,12 +77,6 @@
         "dartType": "String?"
       },
       {
-        "name": "size",
-        "type": "number",
-        "required": false,
-        "dartType": "double?"
-      },
-      {
         "name": "onTap",
         "type": "callback",
         "required": false,
@@ -90,30 +84,22 @@
       }
     ],
     "states": [
+      "dot",
       "resting",
       "selected",
-      "selected-label",
-      "custom-size"
+      "tappable"
     ],
     "slots": [],
     "tokens": [
-      "space.s1",
       "space.s2",
       "radius.pill",
-      "layout.activityMapPinRestingSize",
-      "layout.activityMapPinSelectedSize",
-      "layout.activityMapPinFlagMaxWidth",
-      "layout.activityMapPinNativeCanvasPadding",
-      "layout.activityMapPinShadowBlur",
-      "layout.activityMapPinShadowDy",
-      "opacity.activityMapPinShadow",
       "theme.light.color.ink",
-      "theme.light.color.primaryInk"
+      "theme.light.color.ground"
     ],
     "dartRoles": [
       "ActivityKind",
-      "ActivityPalette",
-      "CatchIcons.pin"
+      "catchFormatForActivity",
+      "CatchMapMarker"
     ],
     "goldens": [],
     "accessibility": {
@@ -133,8 +119,8 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "Use for activity map marks; do not create feature-specific pin glyphs for Explore or event maps unless the map interaction introduces a genuinely new state.",
-      "Selected flag labels are uppercased at the primitive boundary and native map surfaces should render byte-backed markers from the same token metrics."
+      "Use for activity map marks; do not create feature-specific pins for Explore or event maps unless the map interaction introduces a genuinely new state.",
+      "Labels keep the case they are stored in. Native map surfaces paint the same marker into a bitmap through CatchMapPinRaster."
     ]
   },
   "governance": {

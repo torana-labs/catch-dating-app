@@ -105,25 +105,44 @@ List<int> eventMapMarkerGroupSizes(
   cameraZoom,
 ).map((group) => group.items.length).toList(growable: false);
 
+/// Spreads the fallback map's pins down the canvas, one to a row, so their
+/// labels never meet. A row starts at its own point across the width and moves
+/// back when its label would pass the far edge.
 class _EventFixturePinLayoutDelegate extends MultiChildLayoutDelegate {
-  _EventFixturePinLayoutDelegate({required this.selected});
+  _EventFixturePinLayoutDelegate({
+    required this.pinCount,
+    required this.chromeTop,
+  });
 
-  final List<bool> selected;
+  final int pinCount;
+
+  /// What the screen's controls cover at the top.
+  final double chromeTop;
+
+  static const List<double> _rowStarts = [0.52, 0.34, 0.2, 0.56, 0.42];
+
+  /// Rows end here, above the picked event's card.
+  static const double _rowsEnd = 0.58;
 
   @override
   void performLayout(Size size) {
-    final markerTop = size.height * 0.32;
-    final markerLaneWidth = size.width / (selected.length + 1);
-    for (var index = 0; index < selected.length; index += 1) {
+    const gutter = CatchSpacing.s4;
+    final rowsTop = chromeTop + CatchSpacing.s6;
+    final rowHeight =
+        math.max(0, size.height * _rowsEnd - rowsTop) / math.max(1, pinCount);
+    final loose = BoxConstraints(
+      maxWidth: math.max(0, size.width - gutter * 2),
+      maxHeight: size.height,
+    );
+    for (var index = 0; index < pinCount; index += 1) {
       if (!hasChild(index)) continue;
-      layoutChild(index, CatchLayout.activityMapPinSlotConstraints);
+      final pin = layoutChild(index, loose);
+      final start = size.width * _rowStarts[index % _rowStarts.length];
       positionChild(
         index,
         Offset(
-          (markerLaneWidth * (index + 1)) - _placeholderPinSlotWidth / 2,
-          markerTop +
-              (index.isEven ? 0 : CatchSpacing.s6) -
-              _placeholderPinAnchorOffset(selected[index]),
+          math.max(gutter, math.min(start, size.width - gutter - pin.width)),
+          rowsTop + rowHeight * (index + 0.5) - pin.height / 2,
         ),
       );
     }
@@ -131,7 +150,7 @@ class _EventFixturePinLayoutDelegate extends MultiChildLayoutDelegate {
 
   @override
   bool shouldRelayout(covariant _EventFixturePinLayoutDelegate oldDelegate) =>
-      !listEquals(selected, oldDelegate.selected);
+      pinCount != oldDelegate.pinCount || chromeTop != oldDelegate.chromeTop;
 }
 
 @visibleForTesting
@@ -153,9 +172,6 @@ double _eventMapFixtureRequestedRingSize(double? radiusKm) {
     _ => 640.0,
   };
 }
-
-double _placeholderPinAnchorOffset(bool selected) =>
-    CatchLayout.activityMapPinAnchorOffset(selected);
 
 bool _canSelectMapItem(
   EventMapPinItem item, {

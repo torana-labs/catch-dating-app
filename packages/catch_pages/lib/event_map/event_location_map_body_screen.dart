@@ -43,7 +43,11 @@ class EventLocationMapScreen extends StatelessWidget {
         Positioned.fill(
           child: EventPinsMap(
             items: [
-              EventMapItem(event: state.event, status: EventTileStatus.open),
+              EventMapItem(
+                event: state.event,
+                status: EventTileStatus.open,
+                pinLabel: state.locationName,
+              ),
             ],
             initialCenter: state.startingPoint!,
             initialZoom: 15.5,

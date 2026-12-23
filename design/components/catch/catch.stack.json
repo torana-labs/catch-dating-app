@@ -150,6 +150,14 @@
         "notes": "Rows only: children share the width."
       },
       {
+        "name": "minShare",
+        "type": "number",
+        "required": false,
+        "dartType": "double?",
+        "tsType": "number | null",
+        "notes": "Equal rows only: when an equal share of the given width is narrower than this, the row stacks into a column. React has no counterpart yet; its rows collapse by size class."
+      },
+      {
         "name": "collapseBelow",
         "type": "enum",
         "required": false,
@@ -201,7 +209,8 @@
       "equal",
       "wrap",
       "rail",
-      "collapse"
+      "collapse",
+      "min-share"
     ],
     "slots": [
       {

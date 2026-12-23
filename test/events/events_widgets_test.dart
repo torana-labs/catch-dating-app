@@ -107,9 +107,14 @@ void main() {
       );
 
       expect(find.text('Event location'), findsNothing);
-      // The map marker and the address row both draw the location role.
-      expect(find.byIcon(CatchIcons.location), findsNWidgets(2));
-      expect(find.text('Race Course Road main gate'), findsOneWidget);
+      // Only the address row draws the location role; the pin is a dot that
+      // says where to meet, as the row does.
+      expect(find.byIcon(CatchIcons.location), findsOneWidget);
+      expect(
+        find.widgetWithText(CatchMapMarker, 'Race Course Road main gate'),
+        findsOneWidget,
+      );
+      expect(find.text('Race Course Road main gate'), findsNWidgets(2));
       expect(
         find.text('Look for the Catch demo pacer near the entrance.'),
         findsOneWidget,

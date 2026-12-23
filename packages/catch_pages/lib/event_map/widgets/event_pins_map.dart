@@ -4,20 +4,17 @@ import 'dart:math' as math;
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/external_event.dart';
 import 'package:catch_events/parts/activity_map_pin.dart';
+import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/event_map/event_map_view_model.dart';
 import 'package:catch_platform/maps/location_map.dart';
 import 'package:catch_platform/maps/map_pin_bitmaps.dart';
-import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
 part 'event_pins_map_support.dart';
-
-const double _placeholderPinSlotWidth = CatchLayout.activityMapPinFlagMaxWidth;
 
 class EventPinsMap extends StatefulWidget {
   const EventPinsMap({
@@ -34,6 +31,8 @@ class EventPinsMap extends StatefulWidget {
     this.distanceRingLabel,
     this.distanceRingSemanticHint,
     this.showOverviewControl = false,
+    this.overviewRequest = 0,
+    this.chromePadding = EdgeInsets.zero,
     this.onEventSelected,
     this.onExternalEventSelected,
     this.onMapTapped,
@@ -53,6 +52,14 @@ class EventPinsMap extends StatefulWidget {
   final String? distanceRingLabel;
   final String? distanceRingSemanticHint;
   final bool showOverviewControl;
+
+  /// Raise this to bring every pin and the distance ring back into view, from
+  /// a control the screen draws itself.
+  final int overviewRequest;
+
+  /// What the screen's own controls cover at each edge. Pins and the
+  /// distance ring's label are framed clear of it.
+  final EdgeInsets chromePadding;
   final ValueChanged<Event>? onEventSelected;
   final ValueChanged<ExternalEvent>? onExternalEventSelected;
   final VoidCallback? onMapTapped;
@@ -112,6 +119,9 @@ class _EventPinsMapState extends State<EventPinsMap> {
   @override
   void didUpdateWidget(covariant EventPinsMap oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.overviewRequest != widget.overviewRequest) {
+      _restoreOverview();
+    }
     final nextSelectedCenter = widget.selectedEventCenter;
     if (nextSelectedCenter != null &&
         !_samePoint(_lastAppliedCenter, nextSelectedCenter)) {
@@ -152,6 +162,7 @@ class _EventPinsMapState extends State<EventPinsMap> {
         distanceRingRadiusKm: widget.distanceRingRadiusKm,
         distanceRingLabel: widget.distanceRingLabel,
         distanceRingSemanticHint: widget.distanceRingSemanticHint,
+        chromePadding: widget.chromePadding,
         onEventSelected: onEventSelected,
         onExternalEventSelected: onExternalEventSelected,
         onMapTapped: widget.onMapTapped,
@@ -173,6 +184,11 @@ class _EventPinsMapState extends State<EventPinsMap> {
             circles: _mapCircles(context),
             rotateGesturesEnabled: false,
             tiltGesturesEnabled: false,
+            // The far edge keeps room for the labels, which hang to the right
+            // of their pins and are not part of the bounds the camera fits.
+            padding: widget.chromePadding.copyWith(
+              right: widget.chromePadding.right + CatchSpacing.s16,
+            ),
             onTap: widget.onMapTapped == null
                 ? null
                 : (_) => widget.onMapTapped!(),
@@ -196,7 +212,7 @@ class _EventPinsMapState extends State<EventPinsMap> {
             duration: _mapOverlayMotionDuration(context),
             curve: CatchMotion.standardCurve,
             left: offset.dx,
-            top: offset.dy,
+            top: _clearOfChrome(offset.dy),
             child: FractionalTranslation(
               translation: const Offset(-0.5, -0.5),
               child: CatchDistanceOverlay.label(
@@ -215,6 +231,7 @@ class _EventPinsMapState extends State<EventPinsMap> {
                 padding: CatchInsets.eventMapOverviewControl,
                 child: CatchIconAction(
                   variant: CatchIconActionVariant.float,
+                  borderRadius: CatchRadius.pill,
                   tooltip: context
                       .l10n
                       .eventsEventPinsMapTooltipShowAllEventsAndDistance,
@@ -227,6 +244,16 @@ class _EventPinsMapState extends State<EventPinsMap> {
       ],
     );
   }
+
+  /// Drops a ring label that would sit behind the controls at the top to just
+  /// below them. One above the map's edge stays out of view.
+  double _clearOfChrome(double labelCenter) => labelCenter < 0
+      ? labelCenter
+      : math.max(
+          labelCenter,
+          widget.chromePadding.top +
+              CatchPlatformTokens.minimumInteractiveExtent / 2,
+        );
 
   Iterable<MapMarker> _markersFor(List<_MapMarkerGroup> groups) sync* {
     for (final group in groups) {
@@ -278,7 +305,6 @@ class _EventPinsMapState extends State<EventPinsMap> {
         id: group.id,
         position: group.center,
         bitmap: bitmap,
-        anchor: bitmap == null ? const Offset(0.5, 1) : const Offset(0.5, 0.5),
         zIndex: 3,
         infoTitle: context.l10n.eventsEventPinsMapSemanticsEventCluster(
           count: group.items.length,
@@ -293,7 +319,7 @@ class _EventPinsMapState extends State<EventPinsMap> {
     final restingKey = _EventMapPinIconKey(
       activityKindName: item.activityKind.name,
       selected: false,
-      label: null,
+      label: eventMapPinLabel(item),
     );
     final bitmapState = eventMapPinBitmapState(
       selectedBitmap: _pinBitmaps[iconKey],
@@ -446,7 +472,13 @@ class _EventPinsMapState extends State<EventPinsMap> {
   void _ensureMapPinBitmaps(List<_MapMarkerGroup> markerGroups) {
     final pixelRatio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
     final t = CatchTokens.of(context);
-    final textStyle = CatchTextStyles.badge(context, color: t.primaryInk);
+    // The style a CatchText in this role would paint with here.
+    final textStyle = DefaultTextStyle.of(context).style.merge(
+      CatchTextVariant.labelBadge.style(
+        CatchRootScope.sizeClassOf(context),
+        register: CatchRootScope.registerOf(context),
+      ),
+    );
     final clusterTextStyle = CatchTextStyles.badge(context, color: t.bg);
     final mapLibraryLabel =
         context.l10n.eventsEventPinsMapVisiblecopyCatchEventMap;
@@ -502,15 +534,12 @@ class _EventPinsMapState extends State<EventPinsMap> {
           _failedPinBitmapKeys.contains(key)) {
         continue;
       }
-      final activity = ActivityPalette.resolve(context, item.activityKind);
       _pendingPinBitmapKeys.add(key);
       unawaited(
         buildMapPinBitmap(
-              activityColor: activity.accent,
-              inkColor: t.ink,
-              shadowColor: t.ink.withValues(
-                alpha: CatchOpacity.activityMapPinShadow,
-              ),
+              format: catchFormatForActivity(item.activityKind),
+              ground: t.ground,
+              ink: t.ink,
               selected: key.selected,
               label: key.label,
               pixelRatio: pixelRatio,
@@ -543,11 +572,10 @@ class _EventPinsMapState extends State<EventPinsMap> {
   }
 
   _EventMapPinIconKey _eventMapPinIconKey(EventMapPinItem item) {
-    final selected = item.mapId == widget.selectedEventId;
     return _EventMapPinIconKey(
       activityKindName: item.activityKind.name,
-      selected: selected,
-      label: selected ? eventMapPinFlagLabel(item) : null,
+      selected: item.mapId == widget.selectedEventId,
+      label: eventMapPinLabel(item),
     );
   }
 
@@ -618,7 +646,7 @@ Duration _mapOverlayMotionDuration(BuildContext context) {
 }
 
 @visibleForTesting
-String eventMapPinFlagLabel(EventMapPinItem item) => item.pinFlagLabel;
+String eventMapPinLabel(EventMapPinItem item) => item.pinLabel;
 
 @visibleForTesting
 String eventMapMarkerSemanticLabel(EventMapPinItem item) =>
@@ -643,6 +671,7 @@ class EventPinsFallbackMap extends StatelessWidget {
     required this.distanceRingRadiusKm,
     this.distanceRingLabel,
     this.distanceRingSemanticHint,
+    this.chromePadding = EdgeInsets.zero,
     required this.onEventSelected,
     this.onExternalEventSelected,
     this.onMapTapped,
@@ -655,6 +684,7 @@ class EventPinsFallbackMap extends StatelessWidget {
   final double? distanceRingRadiusKm;
   final String? distanceRingLabel;
   final String? distanceRingSemanticHint;
+  final EdgeInsets chromePadding;
   final ValueChanged<Event>? onEventSelected;
   final ValueChanged<ExternalEvent>? onExternalEventSelected;
   final VoidCallback? onMapTapped;
@@ -703,9 +733,8 @@ class EventPinsFallbackMap extends StatelessWidget {
           Positioned.fill(
             child: CustomMultiChildLayout(
               delegate: _EventFixturePinLayoutDelegate(
-                selected: [
-                  for (final item in items) selectedEventId == item.mapId,
-                ],
+                pinCount: items.length,
+                chromeTop: chromePadding.top,
               ),
               children: [
                 for (final indexed in items.indexed)
@@ -732,31 +761,23 @@ class EventPinsFallbackMap extends StatelessWidget {
                                 .eventsEventPinsMapLabelSelectLocationname(
                                   locationName: indexed.$2.locationName,
                                 ),
-                      child: Center(
-                        child: ActivityMapPin(
-                          activityKind: indexed.$2.activityKind,
-                          selected: selectedEventId == indexed.$2.mapId,
-                          label: selectedEventId == indexed.$2.mapId
-                              ? eventMapPinFlagLabel(indexed.$2)
-                              : null,
-                          size: selectedEventId == indexed.$2.mapId
-                              ? CatchLayout.activityMapPinSelectedSize
-                              : CatchLayout.activityMapPinRestingSize,
-                          onTap:
-                              !_canSelectMapItem(
+                      child: ActivityMapPin(
+                        activityKind: indexed.$2.activityKind,
+                        selected: selectedEventId == indexed.$2.mapId,
+                        label: eventMapPinLabel(indexed.$2),
+                        onTap:
+                            !_canSelectMapItem(
+                              indexed.$2,
+                              onEventSelected: onEventSelected,
+                              onExternalEventSelected: onExternalEventSelected,
+                            )
+                            ? null
+                            : () => _selectMapItem(
                                 indexed.$2,
                                 onEventSelected: onEventSelected,
                                 onExternalEventSelected:
                                     onExternalEventSelected,
-                              )
-                              ? null
-                              : () => _selectMapItem(
-                                  indexed.$2,
-                                  onEventSelected: onEventSelected,
-                                  onExternalEventSelected:
-                                      onExternalEventSelected,
-                                ),
-                        ),
+                              ),
                       ),
                     ),
                   ),

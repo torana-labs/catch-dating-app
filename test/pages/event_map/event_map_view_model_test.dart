@@ -96,6 +96,28 @@ void main() {
       expect(fallbackViewModel.hasPinnedEvents, isFalse);
     });
 
+    test('a pin says its format and day unless the map names it', () {
+      final event = buildEvent(
+        id: 'labelled',
+        startTime: DateTime(2026, 1, 2, 7),
+        startingPointLat: 19.0,
+        startingPointLng: 72.8,
+      );
+
+      expect(
+        EventMapItem(event: event, status: EventTileStatus.open).pinLabel,
+        'Social run · Fri',
+      );
+      expect(
+        EventMapItem(
+          event: event,
+          status: EventTileStatus.open,
+          pinLabel: 'Carter Road gate',
+        ).pinLabel,
+        'Carter Road gate',
+      );
+    });
+
     test('filters past and cancelled events out of the map surface', () {
       final past = buildEvent(id: 'past', startTime: DateTime(2025, 12, 31, 7));
       final cancelled = buildEvent(

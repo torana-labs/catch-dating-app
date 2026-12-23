@@ -13,7 +13,7 @@ Widget catchStackContractStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchStack',
     contractId: 'catch.stack',
-    states: const ['gaps', 'equal', 'wrap', 'rail', 'collapse'],
+    states: const ['gaps', 'equal', 'wrap', 'rail', 'collapse', 'min-share'],
     children: [
       WidgetbookContractStateCard(
         label: 'gaps',
@@ -132,6 +132,38 @@ Widget catchStackContractStates(BuildContext context) {
                       collapseBelow: CatchWindowSize.medium,
                       gap: CatchStackGap.section,
                       children: [_Cell('first'), _Cell('second')],
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'min-share',
+        description: 'Two buttons part when half the width is too narrow.',
+        child: Column(
+          spacing: CatchSpacing.s4,
+          children: [
+            for (final width in const [320.0, 200.0])
+              SizedBox(
+                width: width,
+                child: CatchStack(
+                  direction: CatchStackDirection.row,
+                  gap: CatchStackGap.g8,
+                  equal: true,
+                  minShare: 140,
+                  children: [
+                    CatchButton(
+                      label: 'See event',
+                      fullWidth: true,
+                      onPressed: () {},
+                    ),
+                    CatchButton(
+                      label: 'Directions',
+                      variant: CatchButtonVariant.secondary,
+                      fullWidth: true,
+                      onPressed: () {},
                     ),
                   ],
                 ),

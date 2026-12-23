@@ -295,8 +295,12 @@ Widget mapOverlayControlsState(BuildContext context) {
           ),
         ),
         MapOverlayTopBar(
-          trailing: Icon(CatchIcons.location),
-          below: const Text('Carter Road Jetty'),
+          title: 'This week in Bandra',
+          trailing: CatchButton.floating(
+            icon: CatchIcons.list,
+            label: 'List',
+            onPressed: widgetbookNoop,
+          ),
           onBack: widgetbookNoop,
         ),
       ],
