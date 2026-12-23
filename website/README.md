@@ -311,8 +311,14 @@ Primary web events:
 - `cta_click`
 - `lead_form_viewed`
 - `lead_form_started`
-- `lead_form_submitted`
-- `lead_form_succeeded`
+- `lead_form_submitted`; with `form_id` `walkthrough_booking`, the
+  walkthrough booking's first press that sends valid details (which opens
+  the sign-in sheet, or books straight away for a verified number)
+- `lead_form_succeeded`; with `form_id` `walkthrough_booking`, a booking the
+  server accepted. Both booking steps go to Google Analytics only, after the
+  analytics choice, and are never an Ads or Meta conversion: the booking's
+  one conversion stays its host lead (`generate_lead`, and under marketing
+  `Lead` and the Ads conversion).
 - `lead_form_failed`
 - `city_selected`
 - `role_selected`
