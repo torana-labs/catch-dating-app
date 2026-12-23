@@ -100,6 +100,8 @@ test("due: each wake picks the entries for its UTC minute and hour", () => {
   assert.deepEqual(names("2026-12-14T21:37:00Z"), ["mobile-beta.yml"]);
   assert.deepEqual(names("2026-12-15T02:23:00Z"), ["ci-nightly.yml"]);
   assert.deepEqual(names("2026-12-15T03:41:00Z"), ["test-read-map.yml"]);
+  assert.deepEqual(names("2026-12-15T04:23:00Z"), ["app-check-watch.yml"]);
+  assert.deepEqual(names("2026-12-15T04:41:00Z"), ["booking-check.yml"]);
   assert.deepEqual(names("2026-12-15T05:17:00Z"), ["proof-reuse-daily.yml"]);
   assert.deepEqual(names("2026-12-15T05:47:00Z"), ["cron-watchdog.yml"]);
   // The trigger's other minutes in other hours dispatch nothing.

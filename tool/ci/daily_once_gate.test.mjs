@@ -89,3 +89,74 @@ console.log(JSON.stringify({artifacts: exists ? [{name: "proof-reuse-daily-2026-
     fs.rmSync(dir, {recursive: true, force: true});
   }
 });
+
+/*
+ * The daily prod watches (App Check watch, Walkthrough booking check) are
+ * report-only checks whose late fallback schedule must never hide a missed
+ * day: their marker is uploaded only after the check succeeded, so the gate
+ * skips a day that was done and nothing else. The rules the simulation below
+ * follows are read from each workflow first, so it is the workflow's
+ * behavior, not a copy of it.
+ */
+const prodWatches = [
+  {file: "app-check-watch.yml", job: "watch", marker: "app-check-watch-day", check: "node tool/ci/app_check_watch.mjs"},
+  {file: "booking-check.yml", job: "check", marker: "booking-check-day", check: "node tool/ci/booking_check.mjs"},
+];
+const gatedWake = "github.event_name == 'schedule' || inputs.scheduled == true";
+
+/** The job's block of the workflow: from `  <job>:` to the next job or the end. */
+function jobBlock(source, job) {
+  const start = source.indexOf(`\n  ${job}:\n`);
+  assert.ok(start >= 0, `job ${job}`);
+  const rest = source.slice(start + 1);
+  const next = rest.slice(1).search(/\n {2}[\w-]+:\n/u);
+  return next < 0 ? rest : rest.slice(0, next + 2);
+}
+
+test("the daily prod watches: the gate decides the on-time dispatch and the schedule, and fails open", () => {
+  for (const {file, job, marker} of prodWatches) {
+    const source = fs.readFileSync(new URL(`../../.github/workflows/${file}`, import.meta.url), "utf8");
+    assert.match(source, /^ {2}workflow_dispatch:\n {4}inputs:\n {6}scheduled:\n(?: {8}.*\n)+/mu, file);
+    assert.match(source, new RegExp(String.raw`SCHEDULED_DISPATCH: \$\{\{ inputs\.scheduled == true \}\}\n {8}run: node tool/ci/daily_once_gate\.mjs --artifact "${marker}-\$DAY"\n`, "u"), file);
+    const check = jobBlock(source, job);
+    assert.match(check, /^ {4}needs: gate$/mu, file);
+    // Only the gate's own "false" skips; a failed gate leaves run empty and the check runs.
+    const condition = check.match(/^ {4}if: \$\{\{ (.+) \}\}$/mu)?.[1];
+    assert.equal(condition, "!cancelled() && github.ref == 'refs/heads/main' && needs.gate.outputs.run != 'false'", file);
+  }
+});
+
+test("the daily prod watches: a late fallback skips after a completed on-time run, and runs if it failed or never started", () => {
+  for (const {file, job, marker, check} of prodWatches) {
+    const source = fs.readFileSync(new URL(`../../.github/workflows/${file}`, import.meta.url), "utf8");
+    const steps = jobBlock(source, job).split(/\n(?= {6}- )/u);
+    const checkAt = steps.findIndex((step) => step.includes(`run: ${check}`));
+    const markerAt = steps.findIndex((step) => step.includes("actions/upload-artifact@"));
+    assert.ok(checkAt > 0 && markerAt > checkAt, `${file}: the marker is uploaded after the check`);
+    // Every step from the check on runs only if the steps before it succeeded:
+    // no always(), failure() or continue-on-error lets a failed check upload the marker.
+    for (const step of steps.slice(checkAt)) assert.doesNotMatch(step, /always\(\)|failure\(\)|continue-on-error/u, file);
+    for (const step of steps.slice(checkAt + 1)) assert.ok(step.includes(`if: \${{ ${gatedWake} }}`), `${file}: only gated wakes mark the day`);
+    assert.ok(steps[markerAt].includes(`name: ${marker}-\${{ env.MARKER }}`), file);
+
+    // A UTC day of wakes, as the workflow handles them.
+    const day = "2026-12-23";
+    const simulate = (wakes) => {
+      const artifacts = [];
+      return wakes.map(({event, scheduledDispatch = false, checkSucceeds = true, hour}) => {
+        const {run} = decideDailyRun({event, scheduledDispatch, artifacts, now: Date.parse(`${day}T${hour}:00Z`)});
+        const marks = event === "schedule" || scheduledDispatch;
+        if (run && checkSucceeds && marks) artifacts.push(artifact(`${marker}-${day}`));
+        return run;
+      });
+    };
+    const onTime = (checkSucceeds) => ({event: "workflow_dispatch", scheduledDispatch: true, checkSucceeds, hour: "04:23"});
+    const lateFallback = {event: "schedule", hour: "11:51"};
+    assert.deepEqual(simulate([onTime(true), lateFallback]), [true, false], `${file}: done on time, the fallback skips`);
+    assert.deepEqual(simulate([onTime(false), lateFallback]), [true, true], `${file}: the on-time check failed, the fallback runs`);
+    assert.deepEqual(simulate([lateFallback]), [true], `${file}: the Worker missed the day, the fallback runs`);
+    // A run by hand works at any time, before or after the day's check, and never stands in for it.
+    const byHand = (hour) => ({event: "workflow_dispatch", hour});
+    assert.deepEqual(simulate([byHand("02:00"), onTime(true), byHand("05:00"), lateFallback]), [true, true, true, false], file);
+  }
+});
