@@ -42,6 +42,19 @@ test("imported endpoints stay proposed while OTP evidence is verified", () => {
   assert.notEqual(verified[0].identityHash, verified[1].identityHash);
 });
 
+test("an amount without a source reaches the contact as host attested", () => {
+  const sourceOf = (overrides: Partial<EventAttendeeDocument>) =>
+    organizerContactEventEdge({
+      attendeeId: "attendee-1", attendee: attendee(overrides),
+      contactId: "contact-1", eventStartAt: null, eventEndAt: null,
+      eventDisplayName: null, eventOriginMode: null, eventProvider: null, now,
+    }).revenueSource;
+  const paid = {revenueAmountMinor: 50_000, revenueCurrency: "INR"};
+  assert.equal(sourceOf({...paid, revenueSource: null}), "hostAttested");
+  assert.equal(sourceOf({...paid, revenueSource: "hostImport"}), "hostImport");
+  assert.equal(sourceOf({revenueAmountMinor: null, revenueSource: null}), null);
+});
+
 test("zero-event traits retain standalone contacts without attendance", () => {
   const contact = organizerContact({primarySource: "hostForm"});
   const traits = organizerContactTraits({

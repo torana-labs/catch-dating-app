@@ -115,6 +115,18 @@ export function organizerIdentityClaimId(identityHash: string): string {
   return `ocic_${identityHash.slice(0, 48)}`;
 }
 
+/**
+ * Where an attendee's revenue came from. Every import and provider names its
+ * source, so an amount without one is what the organizer attested.
+ * @param {EventAttendeeDocument} attendee The attendee.
+ * @return {string|null} The source, or null without an amount.
+ */
+function attendeeRevenueSource(attendee: EventAttendeeDocument):
+  OrganizerContactEventEdgeDocument["revenueSource"] {
+  return attendee.revenueSource ??
+    ((attendee.revenueAmountMinor ?? null) === null ? null : "hostAttested");
+}
+
 /** Maps one canonical attendee into a rebuildable organizer event edge. */
 export function organizerContactEventEdge(params: {
   attendeeId: string;
@@ -158,7 +170,7 @@ export function organizerContactEventEdge(params: {
     checkedInAt: attendee.checkedInAt,
     revenueAmountMinor: attendee.revenueAmountMinor ?? null,
     revenueCurrency: attendee.revenueCurrency ?? null,
-    revenueSource: attendee.revenueSource ?? null,
+    revenueSource: attendeeRevenueSource(attendee),
     revenueAllocation: attendee.revenueAllocation ?? null,
     revenueOrderReference: attendee.revenueOrderReference ?? null,
     inviteLinkId: attendee.inviteLinkId ?? null,
