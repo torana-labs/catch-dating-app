@@ -1,4 +1,3 @@
-import {organizerPageHeadings as headings} from "../shared/pages/generated/publicPageLayout.ts";
 import {brand} from "./brand.ts";
 
 /**
@@ -75,10 +74,10 @@ export const organizerPageCopy = {
     invalidCode: "Enter the 6-digit code",
     failed: "That didn’t work. Try again in a moment.",
   },
-  nextUp: (countdown: string) => `${headings.nextUp.next} · ${countdown}`,
   countdown: (days: number) =>
     days <= 0 ? "today" : days === 1 ? "tomorrow" : days < 14 ? `in ${days} days` : `in ${Math.round(days / 7)} weeks`,
   linksLabel: "Links",
+  instagram: "Instagram",
   /** Ends a row's line when another site sells the event. */
   soldOn: (source: string) => `on ${source}`,
   book: "Book",

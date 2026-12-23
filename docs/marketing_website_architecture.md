@@ -686,7 +686,7 @@ The website is already split out of the old monolithic shell:
   `website/src/content/organizerPage.ts`, the one place counsel edits it.
   Claimed and verified organisers show none of it.
 - Organizer and event pages render reviews with one row,
-  `website/src/shared/pages/PublicPageReviewRow.tsx`, including the
+  `website/src/features/reviews/PublicPageReviewRow.tsx`, including the
   organizer's reply. `CatchReviewItem` is the home page's quote card. The old listing review
   shells (`ReviewSignalLane`, `ReviewSignalCard` and the `ListingReview*`
   wrappers) were retired with those pages (CAT-251, CAT-252).

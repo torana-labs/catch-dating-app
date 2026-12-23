@@ -3,7 +3,7 @@ import {eventPageCopy as copy} from "../../content/events";
 import {eventPageHeadings} from "../../shared/pages/generated/publicPageLayout";
 import {activityForKind} from "../organizers/publicDiscovery";
 import type {EventPublicPageDocument} from "../organizers/types";
-import {publicPageReview, type PublicPageReview} from "../../shared/pages/PublicPageReviewRow";
+import {publicPageReview, type PublicPageReview} from "../reviews/PublicPageReviewRow";
 
 /**
  * What one event page renders: the eventPublicPage read model without its

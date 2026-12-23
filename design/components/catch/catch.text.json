@@ -45,7 +45,8 @@
         "recolored",
         "aligned",
         "clamped",
-        "numeric"
+        "numeric",
+        "trailing-icon"
       ]
     },
     "notes": "React takes the text as children, variant as the kebab-case role (display-hero … label-code, page-title, section-title, hero), and as, htmlFor, className and style, which are web-only. The responsive roles resolve through the size class. CatchLegacyText (with CatchLegacyTextVariant and the CatchTextColor and CatchTextAccent colours) is the pre-redesign text, kept @deprecated for legacy callers until P7. CatchWordmark (CatchWordmark.tsx) is the brand drawn from the generated outline the Flutter CatchWordmark paints, at the site top bar's or footer band's size, with an optional sub-brand in coral; the top bar and the footers render it so their wordmarks cannot drift."
@@ -184,7 +185,12 @@
       "numeric",
       "trailing-icon"
     ],
-    "slots": [],
+    "slots": [
+      {
+        "name": "trailing",
+        "kind": "optional-trailing-widget"
+      }
+    ],
     "tokens": [
       "theme.light.color.ink",
       "theme.light.color.ink2",
@@ -332,10 +338,6 @@
       "reason": "A calendar date on a palette ground, read as one time element. It sets its weekday and day with catch.text roles (or, small, in the canvas's own date-square type) and is not a text role; it shares the tile role noun with catch.analytics_metric, catch.icon_tile and catch.option_card but shows no figure or trend, no icon and no choice, so it implements none of them."
     },
     {
-      "entry": "website:shared_fact_tile",
-      "reason": "A label, its value and an optional note on a ground. It sets them in text roles; it is a fact tile, not a text primitive."
-    },
-    {
       "entry": "website:shared_feature_tile",
       "reason": "One feature in a grid of features: an optional figure and note, an h3 title, a body, ticked lines and a foot with a fix line, an afterwards line and a link's words and arrow, filled with a Website v2 ground. It sets its copy with catch.text, ticks with catch.marker and, when it has a link, becomes that link across its whole face with a catch.icon arrow at its foot, and re-provides its ground to its children as catch.root's ground does; it is not an icon, a marker or a root. Its name shares the tile role noun with catch.analytics_metric, catch.icon_tile and catch.option_card, but it is an authored feature in a marketing grid: no measured value, no icon-only tile and no selectable option."
     },
@@ -354,10 +356,6 @@
     {
       "entry": "website:shared_host_app_handoff",
       "reason": "A website block that ends a web flow continuing in the Host app: a heading, one line and the store buttons in a white outlined CatchGroundCard. It composes CatchStack, CatchText and CatchButton and implements none of their contracts."
-    },
-    {
-      "entry": "website:shared_link_tile",
-      "reason": "One link in a link-in-bio list: an icon tile, title, subtitle, owner stats and an outward arrow. It sets its words in text roles; it is a link tile, not a text primitive."
     },
     {
       "entry": "website:shared_linked_text",
@@ -386,10 +384,6 @@
     {
       "entry": "website:shared_profile_header",
       "reason": "The organiser page's identity block: a cover photo or ground, a monogram over its foot, the name with an optional seal, a tag, badges, the headline, meta and stats lines and the caller's actions, in the board's rail or the page's hero. It draws the monogram through catch.person_avatar, the cover through catch.detail_media's hero image and its words in catch.text; it is a profile header, not an avatar, image assembly or text role, and implements none of their contracts."
-    },
-    {
-      "entry": "website:shared_rating_summary",
-      "reason": "An average rating over its star distribution with a count and a policy note. It sets the figures and labels in text roles; it is a rating summary, not a text primitive."
     },
     {
       "entry": "website:shared_review_item",

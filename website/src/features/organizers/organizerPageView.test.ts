@@ -93,11 +93,11 @@ describe("organizerPageView", () => {
   it("counts imported past events as events hosted, as well as Catch ones", () => {
     const imported = generatedOrganizerPage.pastMoments;
     const page = {...claimedOrganizerPage, pastMoments: [...claimedOrganizerPage.pastMoments.slice(0, 2), ...imported]};
-    expect(view(page).header.stats.at(-1)).toEqual({value: "6", label: "events hosted"});
+    expect(view(page).header.stats.at(-1)).toEqual({value: "6", label: copy.stats.hosted(2)});
     // The record keeps the latest 24, so a full list may stand for more.
     const many = Array.from({length: 24}, (_, index) => ({...imported[0], eventId: `past-${index}`}));
-    expect(view({...claimedOrganizerPage, pastMoments: many}).header.stats.at(-1)).toEqual({value: "24+", label: "events hosted"});
-    expect(view({...claimedOrganizerPage, pastMoments: many.slice(0, 1)}).header.stats.at(-1)).toEqual({value: "1", label: "event hosted"});
+    expect(view({...claimedOrganizerPage, pastMoments: many}).header.stats.at(-1)).toEqual({value: "24+", label: copy.stats.hosted(2)});
+    expect(view({...claimedOrganizerPage, pastMoments: many.slice(0, 1)}).header.stats.at(-1)).toEqual({value: "1", label: copy.stats.hosted(1)});
   });
 
   it("hides numbers that have no data behind them", () => {
@@ -248,13 +248,13 @@ describe("organizerPageView", () => {
 
   it("lists what they do, their own facts and what their events are usually like, never intake notes", () => {
     const {about} = view(claimedOrganizerPage);
-    expect(about.facts[0]).toEqual({label: "What they do", value: "Social runs, Tempo runs, Lantern Night, Half-marathon training"});
+    expect(about.facts[0]).toEqual({label: copy.facts.formats, value: "Social runs, Tempo runs, Lantern Night, Half-marathon training"});
     expect(about.host).toEqual({name: "Kabir Rao", role: "Founder · pace lead", initials: "KR"});
     const generated = view(generatedOrganizerPage).about.facts;
     expect(generated.slice(1)).toEqual([
-      expect.objectContaining({label: "Usual meeting point"}),
-      {label: "When", value: "Mostly Sundays, 6:30 AM"},
-      {label: "Usual price", value: "Free to ₹799, most are free"},
+      expect.objectContaining({value: "Harbour walk, Colaba"}),
+      {label: copy.facts.when, value: "Mostly Sundays, 6:30 AM"},
+      {label: copy.facts.price, value: "Free to ₹799, most are free"},
     ]);
   });
 
@@ -270,8 +270,8 @@ describe("organizerPageView", () => {
 
   it("signs a claimed page off as made with Catch, with its report, and a generated one with where it came from", () => {
     expect(view(claimedOrganizerPage).credits).toEqual({line: `Made with ${brand.name}`, actions: [
-      {label: "Make a page like this", href: "/host/", tone: "accent"},
-      {label: "Report or remove this listing", href: `/listings/request/?organizer=${claimedOrganizerPage.organizerId}`, tone: "neutral"},
+      {label: copy.credits.makeOne, href: "/host/", tone: "accent"},
+      {label: unclaimedListingCopy.reportActionLabel, href: `/listings/request/?organizer=${claimedOrganizerPage.organizerId}`, tone: "neutral"},
     ]});
     // The report is beside a generated page's tag, once.
     expect(view(generatedOrganizerPage).credits).toEqual({line: `Built by ${brand.name} from public Luma and Instagram pages.`, actions: []});

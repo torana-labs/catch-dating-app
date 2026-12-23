@@ -19,7 +19,7 @@ import {
   eventPageLayout,
   type EventPageSection,
 } from "../../../shared/pages/generated/publicPageLayout";
-import {PublicPageReviewRow} from "../../../shared/pages/PublicPageReviewRow";
+import {PublicPageReviewRow} from "../../reviews/PublicPageReviewRow";
 import type {EventPageView} from "../eventPageModel";
 
 /**

@@ -276,7 +276,7 @@ class EventFactsSection extends StatelessWidget {
           onTap: onOpenOrganizer,
         ),
         CatchIndexRow(
-          icon: CatchIcons.eventOutlined,
+          icon: CatchIcons.event,
           title: state.when.value,
           subtitle: state.when.note,
           density: CatchIndexRowSize.regular,
@@ -284,7 +284,7 @@ class EventFactsSection extends StatelessWidget {
           onTap: null,
         ),
         CatchIndexRow(
-          icon: CatchIcons.locationOnOutlined,
+          icon: CatchIcons.location,
           title: state.where.value,
           titleMaxLines: 3,
           subtitle: state.where.note,
@@ -372,7 +372,7 @@ class EventYourBookingSection extends StatelessWidget {
           ),
         if (state.canLeave || state.preferences)
           CatchIndexRow(
-            icon: CatchIcons.settingsOutlined,
+            icon: CatchIcons.settings,
             title: state.canLeave
                 ? l10n.eventPageManageTitle
                 : l10n.eventPagePreferencesTitle,

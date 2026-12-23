@@ -2,7 +2,6 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_pages/event/event_page_state.dart';
-import 'package:catch_test_support/event_page_fixture.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -24,19 +23,15 @@ void main() {
       status: EventLifecycleStatus.cancelled,
       cancellationReason: 'Heavy rain',
     );
-    List<String> notesFor(Event event) => [
-      for (final note in eventPageStateFrom(
-        page: buildEventPage(event),
-        event: event,
-        l10n: AppLocalizationsEn(),
-        now: DateTime(2026),
-      ).goodToKnow)
-        note.body,
-    ];
-    expect(notesFor(event), contains('Heavy rain'));
-    expect(
-      notesFor(event.copyWith(status: EventLifecycleStatus.active)),
-      isNot(contains('Heavy rain')),
+    EventPageStatus? statusFor(Event event) => eventPageStatusFrom(
+      event: event,
+      participation: null,
+      now: DateTime(2026),
+      l10n: AppLocalizationsEn(),
     );
+    expect(statusFor(event)?.kind, EventPageStatusKind.cancelled);
+    expect(statusFor(event)?.body, 'Heavy rain');
+    final active = event.copyWith(status: EventLifecycleStatus.active);
+    expect(statusFor(active), isNull);
   });
 }

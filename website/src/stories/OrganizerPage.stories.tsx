@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {CatchBand, CatchRoot, CatchStack} from "@catch/web-ui";
+import {CatchBand, CatchRoot, CatchSection, CatchStack} from "@catch/web-ui";
 import type {ReactNode} from "react";
 import {MemoryRouter} from "react-router";
 import {expect, userEvent, within} from "storybook/test";
@@ -21,6 +21,7 @@ import {
   type OrganizerPageBackends,
   type OrganizerPageController,
 } from "../features/organizers/useOrganizerPageController";
+import {PublicPageReviewRow} from "../features/reviews/PublicPageReviewRow";
 import {WebsiteQueryProvider} from "../shared/query/queryClient";
 import {
   claimedOrganizerPage,
@@ -172,6 +173,12 @@ export const Identity: Story = {
   },
 };
 
+/** Follow and Share, with what following does under them. */
+export const FollowActions: Story = {
+  parameters: {catchComponent: {id: "organizer_follow_actions", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["follow-and-share"]}},
+  render: () => <SectionStory column="rail" pages={[claimedOrganizerPage]} render={(controller) => <OrganizerFollowActions controller={controller} />} />,
+};
+
 /** The women-led label under the name, from the read model's `womenLed`. */
 export const IdentityWomenLed: Story = {
   parameters: {catchComponent: {id: "organizer_identity_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["claimed"]}},
@@ -277,6 +284,15 @@ export const PhotosUploaded: Story = {
 export const Reviews: Story = {
   parameters: {catchComponent: {id: "organizer_reviews_section", routeIds: ["organizer_listing_canonical", "organizer_listing_legacy"], states: ["verified-and-unverified"]}},
   render: () => <SectionStory column="main" pages={[claimedOrganizerPage]} render={(controller) => <OrganizerReviewsSection controller={controller} />} />,
+};
+
+/** The review row the event page shares: booked here, not, and with the organizer's reply. */
+export const ReviewRow: Story = {
+  parameters: {catchComponent: {id: "public_page_review_row", routeIds: ["event_detail_canonical", "organizer_listing_canonical", "organizer_listing_legacy"], states: ["booked-here", "unverified", "organizer-reply"]}},
+  render: () => (
+    <SectionStory column="main" pages={[claimedOrganizerPage]}
+      render={({view}) => <CatchSection>{view.reviews.items.map((review) => <PublicPageReviewRow key={review.id} review={review} />)}</CatchSection>} />
+  ),
 };
 
 /** A generated page's reviews, which it cannot reply to yet. */

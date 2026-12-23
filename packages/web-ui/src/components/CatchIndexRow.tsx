@@ -57,7 +57,7 @@ export interface CatchIndexRowProps {
   trailing?: ReactNode;
   /** A value on the right ("Meher", "₹7,400", "42"). */
   value?: ReactNode;
-  /** A short fixed state after the title ("Booked on Outmore"), as Flutter's badge. */
+  /** A short fixed state after the title ("Women-led"), as Flutter's badge. */
   badge?: {label: string; tone?: CatchBadgeTone};
   /** Status text at the end of the title line ("Tonight", "Full"). */
   status?: ReactNode;

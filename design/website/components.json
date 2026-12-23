@@ -588,8 +588,8 @@
         "organizer_listing_canonical",
         "organizer_listing_legacy"
       ],
-      "owner": "shared/pages",
-      "source": "website/src/shared/pages/PublicPageReviewRow.tsx",
+      "owner": "features/reviews",
+      "source": "website/src/features/reviews/PublicPageReviewRow.tsx",
       "exportName": "PublicPageReviewRow",
       "css": [
         "packages/web-ui/src/components/CatchIndexRow.module.css",
@@ -600,9 +600,11 @@
       "storybook": {
         "status": "ready",
         "story": "website/src/stories/OrganizerPage.stories.tsx",
-        "exportName": "Reviews",
+        "exportName": "ReviewRow",
         "states": [
-          "verified-and-unverified"
+          "booked-here",
+          "unverified",
+          "organizer-reply"
         ]
       },
       "notes": "One review on the organizer and event pages: who, whether they booked here, which event and when, the stars, what they said and the organizer's reply. A CatchIndexRow, the same row the app draws."
@@ -661,6 +663,31 @@
         ]
       },
       "notes": "The page's hero: CatchProfileHeader's hero layout with the host's first photo, or the name in the organizer's color without one; the logo when they have one; what they are and where; the name with its verified seal; the unclaimed label with Claim and Report or remove; the women-led label; their own line; and one line of numbers whose figures each have data behind them, with Follow and Share across from it."
+    },
+    {
+      "id": "organizer_follow_actions",
+      "kind": "section",
+      "routeIds": [
+        "organizer_listing_canonical",
+        "organizer_listing_legacy"
+      ],
+      "owner": "features/organizers/sections",
+      "source": "website/src/features/organizers/sections/organizerPage/OrganizerIdentitySection.tsx",
+      "exportName": "OrganizerFollowActions",
+      "css": [
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css",
+        "packages/web-ui/src/components/CatchText.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/OrganizerPage.stories.tsx",
+        "exportName": "FollowActions",
+        "states": [
+          "follow-and-share"
+        ]
+      },
+      "notes": "Follow and Share, with what following does on the line under them. Sits across from the identity's copy, or under it on a phone."
     },
     {
       "id": "organizer_next_up_section",

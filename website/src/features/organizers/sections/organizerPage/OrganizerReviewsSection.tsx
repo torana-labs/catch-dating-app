@@ -9,7 +9,7 @@ import {
 } from "@catch/web-ui";
 import {organizerPageCopy as copy} from "../../../../content/organizerPage";
 import {organizerPageHeadings as headings} from "../../../../shared/pages/generated/publicPageLayout";
-import {PublicPageReviewRow} from "../../../../shared/pages/PublicPageReviewRow";
+import {PublicPageReviewRow} from "../../../reviews/PublicPageReviewRow";
 import type {OrganizerPageController} from "../../useOrganizerPageController";
 import {SignInPrompt} from "../../../account/SignInSheet";
 

@@ -2,7 +2,8 @@ import {catchAvatarInitialsOf, catchFormatAccentOf, catchFormatOf, type CatchFor
 import {brand} from "@catch/brand";
 import {listingRequestCopy, listingRequestHref} from "../../content/listingRequest";
 import {organizerPageCopy as copy, unclaimedListingCopy as unclaimed} from "../../content/organizerPage";
-import {publicPageReview, type PublicPageReview} from "../../shared/pages/PublicPageReviewRow";
+import {organizerPageHeadings as headings} from "../../shared/pages/generated/publicPageLayout";
+import {publicPageReview, type PublicPageReview} from "../reviews/PublicPageReviewRow";
 import type {OrganizerPageEvent, OrganizerPageRecord} from "./organizerPage";
 
 /** `claimed` is the organizer's own page; `generated` is built from public pages before a claim. */
@@ -286,7 +287,7 @@ function nextUpView(row: OrganizerEventView, item: OrganizerPageEvent, readAt: n
   const start = new Date(item.event.startTime);
   const days = Math.round((Date.parse(dayKey(start, zone)) - Date.parse(dayKey(new Date(readAt), zone))) / 86_400_000);
   const when = `${row.date.weekday} ${row.date.day} ${row.date.month}, ${formatDate(start, zone, clock)}`;
-  const shared = {...row, label: copy.nextUp(copy.countdown(days)),
+  const shared = {...row, label: [headings.nextUp.next, copy.countdown(days)].join(" · "),
     when: [when, item.event.location.split(",")[0]?.trim()].filter(Boolean).join(" · ")};
   if (item.source === "external") {
     const sold = priceOf(row.price) === 0 ? copy.registerOn(item.booking.label) : copy.ticketsOn(item.booking.label);
@@ -313,7 +314,7 @@ function linksOf(record: OrganizerPageRecord, readAt: number): OrganizerLinkView
   const links = own.length ? own : sourceLinksOf(record);
   const handle = record.identity.instagramHandle?.replace(/^@/u, "");
   if (!handle || links.some((link) => /(?:^|\.)instagram\./u.test(hostOf(link.href)))) return links;
-  return [...links, {key: "instagram", href: `https://www.instagram.com/${encodeURIComponent(handle)}/`, title: "Instagram",
+  return [...links, {key: "instagram", href: `https://www.instagram.com/${encodeURIComponent(handle)}/`, title: copy.instagram,
     subtitle: `@${handle}`, icon: "photo", analytics: {eventName: "contactClick", source: "source_socialProfile"}}];
 }
 
