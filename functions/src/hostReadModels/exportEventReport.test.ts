@@ -103,10 +103,10 @@ test("a cancelled event has no no-shows, and an event without guests a header",
 test("a name can't run as a spreadsheet formula", async () => {
   const db = eventWithGuests({one: attendee({
     displayName: "=HYPERLINK(\"https://trap.example\",\"Hi\")"})});
-  db.put("hostSaleViews/one", sale({guestName: "@SUM(A1)"}));
+  db.put("hostSaleViews/one", sale({guestName: "@example(A1)"}));
   assert.match((await run(db, "guests")).lines[0],
     /^"'=HYPERLINK\(""https/u);
-  assert.match((await run(db, "sales")).lines[0], /^'@SUM\(A1\),/u);
+  assert.match((await run(db, "sales")).lines[0], /^'@example\(A1\),/u);
 });
 
 test("each payment is listed, and totals never mix currencies or checkouts",
