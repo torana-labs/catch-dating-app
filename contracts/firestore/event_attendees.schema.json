@@ -116,6 +116,7 @@
       "pattern": "^[A-Z]{3}$"
     },
     "revenueSource": {
+      "description": "Where the amount came from. Null with an amount means the organizer attested it. The server does not write hostAttested here, because Host app builds that predate the value fail the whole guest list on it; the contact edge derives it.",
       "type": ["string", "null"],
       "enum": ["hostImport", "hostEstimate", "providerOrder", "hostAttested", null]
     },

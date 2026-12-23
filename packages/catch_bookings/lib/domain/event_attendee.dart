@@ -25,7 +25,12 @@ enum EventSuccessAccountabilityResolution { returned, departed }
 
 enum EventAttendeeImportFormat { csv, xlsx, manual }
 
-enum EventAttendeeRevenueSource { hostImport, hostEstimate, providerOrder }
+enum EventAttendeeRevenueSource {
+  hostImport,
+  hostEstimate,
+  providerOrder,
+  hostAttested,
+}
 
 enum EventAttendeeRevenueAllocation { perAttendee, sharedOrder }
 
@@ -52,6 +57,9 @@ abstract class EventAttendee with _$EventAttendee {
     @Default(1) int partySize,
     int? revenueAmountMinor,
     String? revenueCurrency,
+    // A source this build does not know reads as none, so one row never fails
+    // the event's whole guest list.
+    @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
     EventAttendeeRevenueSource? revenueSource,
     EventAttendeeRevenueAllocation? revenueAllocation,
     String? revenueOrderReference,
