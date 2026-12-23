@@ -63,7 +63,8 @@ test("a transfer names a rail of the organizer's country and is checked " +
   // PayID has no reference pattern: nothing to warn about.
   assert.deepEqual(check("AU", "payId", "Riverside run club"),
     {reference: transfer("Riverside run club"), looksRight: true});
-  // A rail outside the country, an unknown rail, or no country at all.
+  // A rail outside the country, an unknown rail, a rail with no country,
+  // or no rail where the country has one.
   for (const [country, rail] of [["NP", "upi"], ["IN", "nepalQr"],
     ["IN", "swift"], [null, "upi"], ["IN", null]] as const) {
     assert.throws(() => check(country, rail, "412345678901"),
@@ -72,11 +73,36 @@ test("a transfer names a rail of the organizer's country and is checked " +
   assert.throws(() => validateReference("IN", "localTransfer", "upi",
     {kind: "paymentRecord", value: "412345678901"}),
   refusal("invalid-argument"));
-  for (const value of ["   ", "", "4".repeat(181)]) {
+  for (const value of ["   ", "", "4".repeat(241)]) {
     assert.throws(() => check("IN", "upi", value),
       refusal("invalid-argument"));
   }
-  assert.equal(check("IN", "upi", "4".repeat(180)).looksRight, false);
+  assert.equal(check("IN", "upi", "4".repeat(240)).looksRight, false);
+});
+
+test("a transfer in a country without catalog rails names none", () => {
+  const transfer = {kind: "transfer" as const, value: " Bank transfer 4417 "};
+  assert.deepEqual(validateReference("US", "localTransfer", null, transfer),
+    {reference: {kind: "transfer", value: "Bank transfer 4417"},
+      looksRight: true});
+  // Still a transfer reference, and still no rail the country lacks.
+  assert.throws(() => validateReference("US", "localTransfer", null,
+    {kind: "paymentRecord", value: "ap_1"}), refusal("invalid-argument"));
+  assert.throws(() => validateReference("US", "localTransfer", "upi",
+    transfer), refusal("invalid-argument"));
+  // A country with rails still needs one. No known country offers no
+  // rail either, so the transfer is recorded without one.
+  for (const country of ["IN", "AU", "NP"]) {
+    assert.throws(() => validateReference(country, "localTransfer", null,
+      transfer), refusal("invalid-argument"));
+  }
+  assert.equal(validateReference(null, "localTransfer", null, transfer)
+    .looksRight, true);
+  const {payment} = pendingAttestedPayment(attestedInput({
+    countryIsoCode: "US", rail: null, currency: "USD",
+    reference: transfer}), now);
+  assert.equal(payment.method, "localTransfer");
+  assert.equal(payment.rail, null);
 });
 
 test("links and cash quote their own references and name no rail", () => {

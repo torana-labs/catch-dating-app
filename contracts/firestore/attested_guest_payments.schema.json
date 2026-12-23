@@ -97,7 +97,7 @@
       "description": "The organizer, not a payment provider, confirms this payment."
     },
     "rail": {
-      "description": "The transferRails id from contracts/catalogs/payments.json the guest paid over. Set for localTransfer and null otherwise.",
+      "description": "The transferRails id from contracts/catalogs/payments.json the guest paid over. Set for localTransfer where the country has catalog rails; null otherwise.",
       "type": [
         "string",
         "null"
@@ -219,7 +219,10 @@
       "then": {
         "properties": {
           "rail": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "reference": {
             "properties": {
