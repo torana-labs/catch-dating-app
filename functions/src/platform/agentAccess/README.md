@@ -16,7 +16,9 @@ supplies its own settings and decides what an approval means.
 - `mcp.ts` is the MCP endpoint, `POST /mcp`. It uses Streamable HTTP with JSON
   responses and opens no server stream. It refuses browser origins other
   than the issuer, checks the access token on every request, and answers
-  `initialize`, `ping`, `tools/list` and `tools/call`. The version it
+  `initialize`, `ping`, `tools/list` and `tools/call`. A client on protocol
+  version 2026-07-28, which has no handshake, gets `server/discover`,
+  `tools/list` and `tools/call` in that version's form. The server version it
   reports is the running deploy. It logs each refused call as the door, the
   tool and the code, and each fault of ours as an error. It never logs what
   was sent.
