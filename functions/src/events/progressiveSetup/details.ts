@@ -4,6 +4,8 @@ import {normalizeUploadedPhotosForFirestore} from
   "../../shared/uploadedPhotoNormalization";
 import * as admin from "firebase-admin";
 import {HttpsError} from "firebase-functions/v2/https";
+import {putEventSeatLedgerInTransaction} from
+  "../../domain/events/eventSeatLedgers";
 import type {EventDocument, OrganizerEventVenueDocument} from
   "../../shared/generated/firestoreAdminTypes";
 import {validateEventDocument} from
@@ -294,8 +296,7 @@ export async function updatePrivateEventDetails(params: {
       eventPolicy: next.eventPolicy as EventDocument["eventPolicy"],
       terms, savedCode: privateAccessSnap.data()?.inviteCode}) : null;
     if (ledger?.ledger) {
-      tx.set(db.collection("eventSeatLedgers").doc(command.eventId),
-        ledger.ledger);
+      putEventSeatLedgerInTransaction(tx, db, ledger.ledger);
     }
     if (terms && privateAccessSnap) {
       if (inviteCode) {

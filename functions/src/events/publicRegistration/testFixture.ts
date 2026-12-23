@@ -13,7 +13,7 @@ import {
   eventId,
   org,
 } from "../../organizerFormAdmission/admissionTestFixture";
-import {deriveEventSeatPolicy} from "../seatAuthority/firestoreAdapter";
+import {deriveEventSeatPolicy} from "../../domain/events/eventSeatPolicy";
 import {publicCheckoutQuote} from "./policy";
 import {reservePublicPayment} from "./reservation";
 import {finalizePublicPayment} from "./admission";

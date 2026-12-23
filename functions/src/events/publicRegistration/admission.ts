@@ -12,8 +12,7 @@ import {validatePublicEventAdmissionReceiptDocument} from
 import {validateEventAttendeeDocument} from
   "../../shared/generated/validators/eventAttendeeDocument";
 import {SeatIdentityAuthorityError} from "../seatIdentityAuthority";
-import {SeatAuthorityError, reservationPlaces} from
-  "../seatAuthority/seatAuthority";
+import {reservationPlaces} from "../seatAuthority/seatAuthority";
 import {
   FirestoreSeatTransaction,
   assertCurrentReadySeatSnapshot,
@@ -51,6 +50,7 @@ import {recordPublicMemberBenefitUse} from
   "../../hostMemberships/publicCheckout";
 import {updateEventBookingCounters} from
   "../../domain/events/eventDocumentWrites";
+import {SeatAuthorityError} from "../../domain/events/eventSeatPolicy";
 
 type Result = "admitted" | "refundPending" | "unchanged";
 /** Only the provider processor may establish captured state. Its current,

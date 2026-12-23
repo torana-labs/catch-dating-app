@@ -20,7 +20,7 @@ import {prepareCrmOriginSeatIdentity} from
 import {FirestoreSeatTransaction, assertCurrentReadySeatSnapshot} from
   "../../events/seatAuthority/firestoreAdapter";
 import {fitsSeatCapacity, heldSeatCount} from
-  "../../events/seatAuthority/seatAuthority";
+  "../../domain/events/eventSeatPolicy";
 import {checkoutHoldMillisForRouting} from
   "../../domain/payments/checkoutHold";
 import {prepareCheckoutHold, applyCheckoutHold} from

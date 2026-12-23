@@ -19,10 +19,10 @@ import {canonicalJson} from
 import {prepareCrmOriginSeatIdentity, SeatIdentityAuthorityError,
   seatIdentityAliasId, seatIdentityValueHash} from
   "../../events/seatIdentityAuthority";
-import {eventAttendeeId} from "../../events/eventAttendees";
+import {eventAttendeeId} from "../../platform/rosterIdentity";
 import {FirestoreSeatTransaction, assertCurrentReadySeatSnapshot} from
   "../../events/seatAuthority/firestoreAdapter";
-import {SeatAuthorityError} from "../../events/seatAuthority/seatAuthority";
+import {SeatAuthorityError} from "../../domain/events/eventSeatPolicy";
 import {prepareCheckoutHold, applyCheckoutHold} from
   "../../events/seatAuthority/checkoutSeatHold";
 import {formAdmissionOwnershipId, formAdmissionReceiptId} from

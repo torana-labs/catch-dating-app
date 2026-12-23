@@ -3,19 +3,17 @@ import {
   assertReadySeatState,
   CanonicalSeatIdentity,
   checkoutHeldCount,
-  heldSeatCount,
   MAX_RESERVATION_PLACES,
   reservationPlaces,
-  SeatAuthorityError,
   SeatCommand,
-  SeatLedger,
   SeatReceipt,
   SeatReservation,
   SeatTransaction,
-  fitsSeatCapacity,
 } from "./seatAuthority";
 import {CHECKOUT_HOLD_MILLIS, isCheckoutHoldMillis} from
   "../../domain/payments/checkoutHold";
+import {fitsSeatCapacity, heldSeatCount, SeatAuthorityError, SeatLedger} from
+  "../../domain/events/eventSeatPolicy";
 
 export type CheckoutHoldOperation = "checkoutHold" |
   "confirmCheckoutHold" | "releaseCheckoutHold";

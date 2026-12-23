@@ -32,7 +32,7 @@ import {
 } from "../shared/eventOrganizers";
 import {checkRateLimit} from "../shared/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
-import {normalizeRosterPhone} from "./eventAttendees";
+import {normalizeRosterPhone} from "../platform/rosterIdentity";
 import {stageEventAccessGrant} from "../domain/access/eventAccessGrants";
 import {BRAND} from "../shared/generated/brand";
 

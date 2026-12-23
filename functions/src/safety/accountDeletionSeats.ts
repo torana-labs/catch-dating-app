@@ -6,9 +6,13 @@ import {FirestoreSeatIdentityAuthority, seatIdentityAliasId,
   seatIdentityValueHash,
   seatVerifiedPhoneProofId} from
   "../events/seatIdentityAuthority";
-import {applyFirestoreSeat, assertCurrentReadySeatSnapshot,
-  deriveEventSeatPolicy, FirestoreSeatTransaction,
-  prepareFirestoreSeat} from "../events/seatAuthority/firestoreAdapter";
+import {
+  applyFirestoreSeat,
+  assertCurrentReadySeatSnapshot,
+  FirestoreSeatTransaction,
+  prepareFirestoreSeat,
+} from "../events/seatAuthority/firestoreAdapter";
+import {deriveEventSeatPolicy} from "../domain/events/eventSeatPolicy";
 
 const ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/u;
 

@@ -7,7 +7,7 @@ import {crmContactConversionTarget, convertOrganizerFormResponseHandler} from
 import type {CallableRequest} from "firebase-functions/v2/https";
 import {AudienceTestStore} from "./organizerAudienceTestStore";
 import {withdrawOrganizerFormResponseHandler} from "./organizerFormResponses";
-import {deriveEventSeatPolicy} from "../events/seatAuthority/firestoreAdapter";
+import {deriveEventSeatPolicy} from "../domain/events/eventSeatPolicy";
 
 const submittedAt = admin.firestore.Timestamp.fromMillis(1_000);
 

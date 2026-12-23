@@ -4,8 +4,7 @@ import {createHash} from "crypto";
 import * as admin from "firebase-admin";
 import {HttpsError} from "firebase-functions/v2/https";
 import {eventBroadcastDeliveryKey} from "../shared/eventBroadcasts";
-import {deriveEventSeatPolicy} from
-  "../events/seatAuthority/firestoreAdapter";
+import {deriveEventSeatPolicy} from "../domain/events/eventSeatPolicy";
 import {seatIdentityAliasId, seatIdentityValueHash,
   seatVerifiedPhoneProofId} from "../events/seatIdentityAuthority";
 import {deleteAccountEventParticipations} from "./accountDeletionSeats";

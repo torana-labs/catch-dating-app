@@ -10,7 +10,7 @@ import {catchNativeEventOrigin} from "../shared/testUtils";
 import {catchNativeOriginPatch} from
   "./progressiveSetup/publicationReadiness";
 import type {EventDocument} from "../shared/generated/firestoreAdminTypes";
-import {deriveEventSeatPolicy} from "./seatAuthority/firestoreAdapter";
+import {deriveEventSeatPolicy} from "../domain/events/eventSeatPolicy";
 import {seatIdentityAliasId, seatIdentityValueHash,
   seatVerifiedPhoneProofId} from "./seatIdentityAuthority";
 import {publishedEventSetup, withStoredEventPolicy} from

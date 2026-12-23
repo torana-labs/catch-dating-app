@@ -1,8 +1,8 @@
 import type {StoredTryItWorkspace} from "./workspace";
 import {deleteTryItDraftEvent} from "../domain/events/eventDocumentWrites";
 import {deleteEventSeatLedgerInTransaction, eventSeatRecordCollections,
-  seatLedgerHasHolds} from "../events/seatAuthority/eventSeatLedgers";
-import type {SeatLedger} from "../events/seatAuthority/seatAuthority";
+  seatLedgerHasHolds} from "../domain/events/eventSeatLedgers";
+import type {SeatLedger} from "../domain/events/eventSeatPolicy";
 
 // Removing a try-it workspace's guest data before its organizer goes (owner
 // decision on #2061, 19 Nov 2026, question 1 (a)). A due workspace whose

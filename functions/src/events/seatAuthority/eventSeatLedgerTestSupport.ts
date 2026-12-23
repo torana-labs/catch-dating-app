@@ -1,4 +1,4 @@
-import {deriveEventSeatPolicy} from "./firestoreAdapter";
+import {deriveEventSeatPolicy} from "../../domain/events/eventSeatPolicy";
 
 /**
  * Test fixtures only. Every event has its seat ledger, so a fixture that

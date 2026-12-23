@@ -18,7 +18,7 @@ import {
   FirestoreSeatTransaction,
   assertCurrentReadySeatSnapshot,
 } from "../seatAuthority/firestoreAdapter";
-import {heldSeatCount} from "../seatAuthority/seatAuthority";
+import {heldSeatCount} from "../../domain/events/eventSeatPolicy";
 import {checkoutHoldMillisForRouting} from
   "../../domain/payments/checkoutHold";
 import {

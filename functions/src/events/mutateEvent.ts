@@ -125,8 +125,9 @@ import {stageCancelledEventRefunds} from
 import {validateEventPlanChangeDocument} from
   "../shared/generated/validators/eventPlanChangeDocument";
 import {createEventSeatLedgerInTransaction,
-  deleteEventSeatLedgerInTransaction, seatLedgerHoldsPlaces} from
-  "./seatAuthority/eventSeatLedgers";
+  deleteEventSeatLedgerInTransaction, putEventSeatLedgerInTransaction,
+  seatLedgerHoldsPlaces} from
+  "../domain/events/eventSeatLedgers";
 import {prepareEventMutationLedger} from "./eventPolicyMutation";
 import {EVENT_PLAN_CHANGES, eventPlanChangeFields,
   eventPlanChangeSourceId} from "./planChangeRecords";
@@ -647,8 +648,7 @@ export async function updateEventHandler(
         .doc(planChange.sourceId), planChange);
     }
     if (seatState.update) {
-      tx.set(db.collection("eventSeatLedgers").doc(data.eventId),
-        seatState.update);
+      putEventSeatLedgerInTransaction(tx, db, seatState.update);
     }
     tx.update(eventRef, patch);
     removedStoragePaths = removedMediaStoragePaths({

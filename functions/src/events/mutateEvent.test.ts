@@ -10,7 +10,7 @@ import {
   deleteEventHandler,
   updateEventHandler,
 } from "./mutateEvent";
-import {deriveEventSeatPolicy} from "./seatAuthority/firestoreAdapter";
+import {deriveEventSeatPolicy} from "../domain/events/eventSeatPolicy";
 import type {FcmParams} from "../shared/notifications";
 import {EVENT_PLAN_CHANGES, eventPlanChangeSourceId} from
   "./planChangeRecords";

@@ -6,8 +6,7 @@ import {eventParticipationId} from "../shared/relationshipDocuments";
 import {LumaProviderError} from "./organizerLumaProvider";
 import {seatIdentityAliasId, seatIdentityValueHash} from
   "../events/seatIdentityAuthority";
-import {deriveEventSeatPolicy} from
-  "../events/seatAuthority/firestoreAdapter";
+import {deriveEventSeatPolicy} from "../domain/events/eventSeatPolicy";
 import {externalEventMappingId, lumaAttendeeDocument, providerSyncRunId,
   reconcileLumaGuests, syncOrganizerProviderEventHandler} from
   "./organizerProviderSetup";

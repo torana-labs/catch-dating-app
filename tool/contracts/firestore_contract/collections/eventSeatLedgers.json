@@ -5,7 +5,7 @@
   "typescriptInterface": "EventSeatLedgerDocument",
   "rulesTestFile": "functions/test/rules/server_only_collections.rules.test.cjs",
   "owner": "Seat authority (functions/src/events/seatAuthority, seatIdentityAuthority)",
-  "writerContext": "bookings",
+  "writerContext": "events",
   "read": "server only",
   "write": "server only"
 }

@@ -63,11 +63,7 @@ import {requireEventOperatorPermission} from
   "../shared/eventOperatorAuthority";
 import {checkRateLimit} from "../shared/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
-import {
-  eventAttendeeId,
-  normalizeRosterPhone,
-  onboardingDraftSeed,
-} from "../events/eventAttendees";
+import {onboardingDraftSeed} from "../events/eventAttendees";
 import {resolveInviteAttributionToken} from "../events/inviteLinks";
 import {FirestoreSeatIdentityAuthority, prepareCatchUidSeatIdentity} from
   "../events/seatIdentityAuthority";
@@ -111,6 +107,8 @@ import {
 } from "./runtimeProfile";
 import {readRuntimeDataRequestProjection, reconcileRuntimeDataRequest} from
   "./operations/runtimeRequiredDataStore";
+import {eventAttendeeId, normalizeRosterPhone} from
+  "../platform/rosterIdentity";
 export {
   completedRuntimeFieldIds,
   optionalRuntimeFieldIds,

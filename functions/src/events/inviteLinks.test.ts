@@ -8,7 +8,7 @@ import {
   inviteLinkTokenHash,
   resolveEventInviteLandingHandler,
 } from "./inviteLinks";
-import {eventAttendeeId} from "./eventAttendees";
+import {eventAttendeeId} from "../platform/rosterIdentity";
 
 type FakeData = Record<string, unknown>;
 

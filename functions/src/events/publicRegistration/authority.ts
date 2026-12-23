@@ -11,7 +11,7 @@ import {
   requireEventOrganizer,
 } from "../../shared/eventOrganizers";
 import {requireDoc} from "../../shared/validation";
-import {normalizeRosterPhone} from "../eventAttendees";
+import {normalizeRosterPhone} from "../../platform/rosterIdentity";
 import {readEventWithCohortCounts} from
   "../../domain/events/eventCohortCounts";
 

@@ -1,4 +1,4 @@
-import {deriveEventSeatPolicy} from "../events/seatAuthority/firestoreAdapter";
+import {deriveEventSeatPolicy} from "../domain/events/eventSeatPolicy";
 import {releaseCrossPathsPairHold} from "./pairHolds";
 import assert from "node:assert/strict";
 import test from "node:test";

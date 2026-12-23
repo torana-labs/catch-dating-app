@@ -4,7 +4,7 @@ import {FirestoreSeatIdentityAuthority, prepareCatchUidSeatIdentity} from
   "../events/seatIdentityAuthority";
 import {assertCurrentReadySeatSnapshot, FirestoreSeatTransaction} from
   "../events/seatAuthority/firestoreAdapter";
-import {heldSeatCount} from "../events/seatAuthority/seatAuthority";
+import {heldSeatCount} from "../domain/events/eventSeatPolicy";
 import {applyTemporaryHold, prepareTemporaryHold,
   TemporaryHoldOperation} from "../events/seatAuthority/temporarySeatHold";
 

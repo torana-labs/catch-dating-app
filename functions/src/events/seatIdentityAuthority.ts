@@ -1,5 +1,7 @@
 import {createHash} from "crypto";
-import {normalizeRosterPhone} from "./eventAttendees";
+import {advanceEventSeatLedgerRevision} from
+  "../domain/events/eventSeatLedgers";
+import {normalizeRosterPhone} from "../platform/rosterIdentity";
 import {readVerifiedOfferRecipient, type LoadRecipientAuth} from
   "../organizerEventOfferRecipients/recipientGrant";
 
@@ -803,7 +805,9 @@ async function prepareVerifiedUidAttendeeEnrollmentInternal(params: Parameters<
         phoneE164: normalized.value,
         migrationRevision: ledger.migrationRevision, state: "current"});
       tx.update(attendeeRef, {linkedUid: uid, linkedAt: now, updatedAt: now});
-      if (seatActive) tx.update(ledgerRef, {revision: ledger.revision + 1});
+      if (seatActive) {
+        advanceEventSeatLedgerRevision(tx, db, eventId, ledger.revision);
+      }
     }};
 }
 

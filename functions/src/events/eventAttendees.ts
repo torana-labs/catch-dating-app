@@ -3,8 +3,12 @@ import {assertPublicEventAge} from "../profiles/eventProfileRequirements";
 import {publicGuestMembership} from "./publicRegistration/authority";
 import {assertPublicRegistrationPolicy} from "./publicRegistration/policy";
 import {publicRegistrationMode} from "../domain/events/publicRegistrationTerms";
-import {fitsSeatCapacity, heldSeatCount, SeatAuthorityError} from
-  "./seatAuthority/seatAuthority";
+import {
+  deriveEventSeatPolicy,
+  fitsSeatCapacity,
+  heldSeatCount,
+  SeatAuthorityError,
+} from "../domain/events/eventSeatPolicy";
 import {requirePublicConfiguredEvent} from "./configuredEvent";
 import {createHash} from "crypto";
 import * as admin from "firebase-admin";
@@ -82,15 +86,23 @@ import {FirestoreSeatIdentityAuthority, prepareCatchUidSeatIdentity,
   prepareVerifiedUidAttendeeEnrollment, seatIdentityAliasId,
   SeatIdentityAuthorityError, seatIdentityValueHash} from
   "./seatIdentityAuthority";
-import {applyFirestoreSeat, prepareFirestoreSeat, deriveEventSeatPolicy,
+import {
+  applyFirestoreSeat,
   assertCurrentReadySeatSnapshot,
-  FirestoreSeatTransaction} from
-  "./seatAuthority/firestoreAdapter";
+  FirestoreSeatTransaction,
+  prepareFirestoreSeat,
+} from "./seatAuthority/firestoreAdapter";
 import {assertAccountMayBook} from "../safety/accountStanding";
 import {applyBatchImportSeats, prepareFirestoreBatchSeatImport} from
   "./seatAuthority/batchSeatImport";
 import {updateEventBookingCounters} from "../domain/events/eventDocumentWrites";
 import {BRAND} from "../shared/generated/brand";
+import {eventAttendeeId, normalizeRosterPhone} from
+  "../platform/rosterIdentity";
+
+// organizerFormAdmission/admissionService.ts still reads these from here.
+export {eventAttendeeId, normalizeRosterPhone} from
+  "../platform/rosterIdentity";
 
 type ImportRow = ImportEventAttendeesCallablePayload["rows"][number];
 type ImportError = EventAttendeeImportDocument["errors"][number];
@@ -1328,30 +1340,6 @@ export function allocateSharedOrderRevenue(rows: PreparedRow[]): void {
       row.revenueOrderAmountMinor = orderAmount;
     });
   }
-}
-
-export function normalizeRosterPhone(
-  value: string | null | undefined
-): {value: string | null; issue: string | null} {
-  const input = stringOrNull(value);
-  if (input === null) return {value: null, issue: null};
-  let normalized = input.replace(/[^\d+]/g, "");
-  if (normalized.startsWith("00")) normalized = `+${normalized.slice(2)}`;
-  if (!normalized.startsWith("+")) {
-    const digits = normalized.replace(/^0+/, "");
-    normalized = digits.length === 10 ? `+91${digits}` : `+${digits}`;
-  }
-  if (!/^\+[1-9][0-9]{7,14}$/.test(normalized)) {
-    return {
-      value: null,
-      issue: "Use a complete phone number with country code.",
-    };
-  }
-  return {value: normalized, issue: null};
-}
-
-export function eventAttendeeId(eventId: string, stableKey: string): string {
-  return `att_${sha256(`${eventId}|${stableKey}`).slice(0, 48)}`;
 }
 
 function eventAttendeeImportId(params: {

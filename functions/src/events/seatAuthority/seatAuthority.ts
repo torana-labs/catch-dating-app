@@ -1,24 +1,18 @@
 import {createHash} from "crypto";
 import {isCheckoutHoldMillis} from "../../domain/payments/checkoutHold";
+import {
+  fitsSeatCapacity,
+  heldSeatCount,
+  SeatAuthorityError,
+  SeatLedger,
+  validSeatCapacity,
+} from "../../domain/events/eventSeatPolicy";
+
+// organizerFormAdmission/admissionService.ts still reads these from here.
+export {fitsSeatCapacity, heldSeatCount, SeatAuthorityError} from
+  "../../domain/events/eventSeatPolicy";
 
 /** Private server-owned records. No endpoint or path is registered here. */
-export interface SeatLedger {
-  eventId: string;
-  /** Place limit; null while the host has set no capacity (no limit). */
-  capacity: SeatCapacity;
-  occupied: number;
-  /** Missing means zero. Never include held seats in bookedCount. */
-  checkoutHeld?: number;
-  /** Policy-expiring holds, distinct from payment attempts. */
-  temporaryHeld?: number;
-  revision: number;
-  capacityRevision: number;
-  policyVersion: "legacy" | "v1" | "v2";
-  policyHash: string;
-  migrationRevision: number;
-  state: "ready" | "unreconciled" | "revoked";
-}
-
 export interface SeatReservation {
   eventId: string;
   canonicalKey: string;
@@ -94,13 +88,6 @@ export interface PreparedSeatPlan {
   readonly receipt: Readonly<SeatReceipt> | null;
 }
 
-export class SeatAuthorityError extends Error {
-  constructor(readonly code: "invalid" | "conflict" | "unavailable",
-    message: string) {
-    super(message);
-  }
-}
-
 const idPattern = /^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/u;
 function validId(value: unknown): value is string {
   return typeof value === "string" && idPattern.test(value);
@@ -118,22 +105,6 @@ function hash(value: unknown): string {
 /** Matches the attendee row's partySize ceiling; callers set tighter limits. */
 export const MAX_RESERVATION_PLACES = 20;
 
-/** A ledger's place limit. Null means the host has set no capacity yet, so
- * the event takes any number of places; a set limit is a positive integer. */
-export type SeatCapacity = number | null;
-
-/** Whether a stored capacity is a valid limit or the no-limit null. */
-export function validSeatCapacity(value: unknown): value is SeatCapacity {
-  return value === null ||
-    typeof value === "number" && Number.isSafeInteger(value) && value >= 1;
-}
-
-/** Whether [places] fit within [capacity]; every count fits no limit. */
-export function fitsSeatCapacity(capacity: SeatCapacity,
-  places: number): boolean {
-  return capacity === null || places <= capacity;
-}
-
 /** Places a reservation holds; a reservation without `places` holds one. */
 export function reservationPlaces(
   reservation: Pick<SeatReservation, "places"> | null | undefined): number {
@@ -144,21 +115,6 @@ export function reservationPlaces(
     fail("unavailable", "Seat reservation place count is malformed.");
   }
   return places;
-}
-
-/** Expired holds still consume capacity until atomically released. */
-export function heldSeatCount(ledger: SeatLedger): number {
-  const checkout = ledger.checkoutHeld === undefined ? 0 : ledger.checkoutHeld;
-  const temporary = ledger.temporaryHeld === undefined ? 0 :
-    ledger.temporaryHeld;
-  const held = checkout + temporary;
-  if (!nonnegative(checkout) || !nonnegative(temporary) ||
-      !nonnegative(held) || !nonnegative(ledger.occupied) ||
-      !Number.isSafeInteger(ledger.occupied + held) ||
-      !fitsSeatCapacity(ledger.capacity, ledger.occupied + held)) {
-    fail("unavailable", "Held seat inventory needs reconciliation.");
-  }
-  return held;
 }
 
 /** Payment-specific count, validated against all shared seat inventory. */

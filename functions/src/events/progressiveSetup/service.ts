@@ -14,7 +14,7 @@ import {
   PrivateEventBasicsInput,
 } from "./basics";
 import {createEventSeatLedgerInTransaction} from
-  "../seatAuthority/eventSeatLedgers";
+  "../../domain/events/eventSeatLedgers";
 import {OrganizerSetupDefaults} from "./defaults";
 import {projectManagerEventSetupDefaults} from
   "../../organizers/eventSetupDefaults/service";

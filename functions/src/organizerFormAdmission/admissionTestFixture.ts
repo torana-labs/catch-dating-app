@@ -2,8 +2,7 @@ import assert from "node:assert/strict";
 import {FieldValue, Timestamp} from "firebase-admin/firestore";
 import {createHash} from "node:crypto";
 
-import {deriveEventSeatPolicy} from
-  "../events/seatAuthority/firestoreAdapter";
+import {deriveEventSeatPolicy} from "../domain/events/eventSeatPolicy";
 
 import {seatIdentityAliasId, seatIdentityValueHash} from
   "../events/seatIdentityAuthority";

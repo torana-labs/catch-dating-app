@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
-import {SeatAuthorityError} from "../events/seatAuthority/seatAuthority";
+import {SeatAuthorityError} from "../domain/events/eventSeatPolicy";
 import {SeatIdentityAuthorityError} from "../events/seatIdentityAuthority";
 import {OfferDomainError} from "../organizerEventOffers/eventOfferDomain";
 import {AdmissionPolicyError} from "./admissionPolicy";

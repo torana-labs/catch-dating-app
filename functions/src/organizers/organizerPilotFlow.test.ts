@@ -28,7 +28,7 @@ import type {OrganizerContactDocument, OrganizerContactTraitDocument,
   OrganizerFormResponseDocument, EventAttendeeDocument,
   OrganizerFormVersionDocument} from
   "../shared/generated/firestoreAdminTypes";
-import {eventAttendeeId} from "../events/eventAttendees";
+import {eventAttendeeId} from "../platform/rosterIdentity";
 import {formAdmissionContactId, formConversionReceiptId} from
   "./organizerFormAdmissionIdentity";
 import {listOrganizerFormResponsesHandler} from "./organizerFormOperations";

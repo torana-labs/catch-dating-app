@@ -4,7 +4,7 @@ import {communityMembershipId, readCommunityMembership} from
 import {prepareNativePaidBooking, NativePaidBooking} from
   "../payments/nativeBooking";
 import {preparePairSeatTransition} from "../crossPaths/pairSeatAuthority";
-import {heldSeatCount} from "./seatAuthority/seatAuthority";
+import {heldSeatCount} from "../domain/events/eventSeatPolicy";
 import * as admin from "firebase-admin";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {
@@ -34,7 +34,7 @@ import {
 } from "../shared/notifications";
 import {prepareUserEventScheduleClaimInTransaction} from
   "./scheduleConflicts";
-import {requireEventSeatLedger} from "./seatAuthority/eventSeatLedgers";
+import {requireEventSeatLedger} from "../domain/events/eventSeatLedgers";
 import {prepareCatchUidSeatIdentity,
   prepareVerifiedUidGuestSeatLink, seatIdentityAliasId} from
   "./seatIdentityAuthority";

@@ -1,10 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  applySeatCommand, applySeatPlan, prepareSeatCommand,
-  CanonicalSeatIdentity, SeatAuthorityError, SeatCommand,
-  SeatLedger, SeatReceipt, SeatReservation, SeatTransaction,
+  applySeatCommand,
+  applySeatPlan,
+  CanonicalSeatIdentity,
+  prepareSeatCommand,
+  SeatCommand,
+  SeatReceipt,
+  SeatReservation,
+  SeatTransaction,
 } from "./seatAuthority";
+import {SeatAuthorityError, SeatLedger} from
+  "../../domain/events/eventSeatPolicy";
 
 type Subject = {key: string; revision: number};
 const identity = async (subject: Subject): Promise<CanonicalSeatIdentity> =>

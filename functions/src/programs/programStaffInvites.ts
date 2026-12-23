@@ -30,7 +30,7 @@ import {
 } from "../shared/programAuthority";
 import {stageProgramAuthority} from "./programAuthorityWrites";
 import {staffTimestampMillis} from "../shared/eventOperatorAuthority";
-import {normalizeRosterPhone} from "../events/eventAttendees";
+import {normalizeRosterPhone} from "../platform/rosterIdentity";
 import {
   dedupeDuties,
   authorizeProgramStaffGrant,

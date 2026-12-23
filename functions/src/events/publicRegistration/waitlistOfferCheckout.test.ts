@@ -6,7 +6,7 @@ import {managePublicEventCheckoutHandler as handle} from "./callables";
 import {processorFixture} from "./processorTestFixture";
 import {reservePublicPayment} from "./reservation";
 import {uid, phone, eventId, now, org} from "./testFixture";
-import {deriveEventSeatPolicy} from "../seatAuthority/firestoreAdapter";
+import {deriveEventSeatPolicy} from "../../domain/events/eventSeatPolicy";
 import {rosterWithReservedWaitlistOffersInTransaction} from "../eventPolicy";
 import {
   PUBLIC_PAYMENT_COLLECTION,
