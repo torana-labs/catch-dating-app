@@ -5,10 +5,11 @@ import {listConnectedAssistants, updateConnectedAssistant} from "../api/assistan
 
 const queryKey = ["settings", "connected-assistants"];
 
-/** Settings → Assistants: the assistants with access to Sales, and the Owner's renew, change and revoke. */
-export function useConnectedAssistantsController({enabled, onError}: {
+/** Settings → Assistants: the assistants with access to Admin, and renewing, changing and revoking it. */
+export function useConnectedAssistantsController({enabled, onError, onNotice}: {
   enabled: boolean;
   onError: (message: string | null) => void;
+  onNotice: (message: string | null) => void;
 }) {
   const {beginOperation, endOperation} = useAdminPendingOperationGuard();
   const client = useQueryClient();
@@ -19,7 +20,8 @@ export function useConnectedAssistantsController({enabled, onError}: {
     if (!token) return false;
     onError(null);
     try {
-      await change.mutateAsync(input);
+      const {askedOwner} = await change.mutateAsync(input);
+      if (askedOwner) onNotice("Sent to the Owner. The change starts when they approve it.");
       return true;
     } catch (error) {
       onError(error instanceof Error ? error.message : "The change could not be saved.");
@@ -29,7 +31,7 @@ export function useConnectedAssistantsController({enabled, onError}: {
       await client.invalidateQueries({queryKey});
       endOperation(token);
     }
-  }, [beginOperation, change, client, endOperation, onError]);
+  }, [beginOperation, change, client, endOperation, onError, onNotice]);
   return {assistants, update, isSaving: change.isPending};
 }
 

@@ -26,7 +26,7 @@
       {"id": "records.edit", "title": "Prepare corrections", "description": "Prepare corrections to organizer and event records for you to approve.", "sensitive": false}
     ]},
     {"id": "safety", "title": "Safety", "permissions": [
-      {"id": "safety.cases", "title": "Read safety reports", "description": "Read safety reports and account actions, and assign a reviewer. Reports name guests and describe incidents, and this agent will receive them. It never decides a case.", "sensitive": true, "roles": ["adminOwner", "safetyReviewer"]}
+      {"id": "safety.cases", "title": "Read safety reports", "description": "Read safety reports and account actions. Reports name guests and describe incidents, and this agent will receive them. It never decides a case.", "sensitive": true, "roles": ["adminOwner", "safetyReviewer"]}
     ]},
     {"id": "people", "title": "People", "permissions": [
       {"id": "people.search", "title": "Look up people", "description": "Search people and open launch applications and activity reports. Phone numbers and emails are left out.", "sensitive": true},

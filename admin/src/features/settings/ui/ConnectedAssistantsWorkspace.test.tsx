@@ -10,28 +10,31 @@ const repository = vi.hoisted(() => ({listConnectedAssistants: vi.fn(), updateCo
   searchAssistantOrganizers: vi.fn()}));
 vi.mock("../api/assistantConnectionRepository", () => repository);
 
-const sender: ConnectedAssistant = {clientId: "sender", appName: "Example Assistant", connected: true,
+const me = {uid: "me", name: "Sample Owner"};
+const sender: ConnectedAssistant = {clientId: "sender", person: me, adminPermissions: [], appName: "Example Assistant", connected: true,
   lastActiveAt: "2026-12-22T09:30:00.000Z", permissions: ["send"], otherActions: [], missingActions: ["activities.log"], organizers: "queue",
   delegationId: "send-live", expiresAt: "2027-02-01T10:00:00.000Z", ended: false};
-const drafter: ConnectedAssistant = {clientId: "drafter", appName: null, connected: false, lastActiveAt: null,
+const drafter: ConnectedAssistant = {clientId: "drafter", person: me, adminPermissions: ["listings.review"], appName: null, connected: false, lastActiveAt: null,
   permissions: ["send", "draft"], otherActions: ["hosts.get"], missingActions: [],
   organizers: [{organizerId: "org-one", name: "Example Run Club"}, {organizerId: "org-two", name: null}],
   delegationId: "draft-ended", expiresAt: "2026-12-20T10:00:00.000Z", ended: true};
 
 const onError = vi.fn();
+const onNotice = vi.fn();
 afterEach(cleanup);
 beforeEach(() => {
   vi.clearAllMocks();
-  repository.listConnectedAssistants.mockResolvedValue([drafter, sender]);
-  repository.updateConnectedAssistant.mockResolvedValue({expiresAt: null});
+  repository.listConnectedAssistants.mockResolvedValue({assistants: [drafter, sender], waiting: []});
+  repository.updateConnectedAssistant.mockResolvedValue({expiresAt: null, askedOwner: false});
 });
 
-function Harness() {
-  return <ConnectedAssistantsWorkspace controller={useConnectedAssistantsController({enabled: true, onError})} />;
+function Harness({roles}: {roles: string[]}) {
+  return <ConnectedAssistantsWorkspace controller={useConnectedAssistantsController({enabled: true, onError, onNotice})}
+    currentUserUid="me" roles={roles} />;
 }
-const draw = () => render(
+const draw = (roles = ["adminOwner"]) => render(
   <QueryClientProvider client={new QueryClient({defaultOptions: {queries: {retry: false}}})}>
-    <AdminPendingOperationProvider><Harness /></AdminPendingOperationProvider>
+    <AdminPendingOperationProvider><Harness roles={roles} /></AdminPendingOperationProvider>
   </QueryClientProvider>,
 );
 
@@ -42,7 +45,7 @@ it("says what each assistant may do, where, and until when", async () => {
   expect(screen.getByText("Until 1 Feb")).toBeTruthy();
   expect(screen.getByText("Last active 22 Dec · Change its access to let it work on every host")).toBeTruthy();
   expect(screen.getByText("drafter")).toBeTruthy();
-  expect(screen.getByText("Can send approved messages, draft messages, and 1 other action for Example Run Club and org-two")).toBeTruthy();
+  expect(screen.getByText("Can send approved messages, draft messages, and 1 other action for Example Run Club and org-two. In Admin: Review listings")).toBeTruthy();
   expect(screen.getByText("Ended 20 Dec")).toBeTruthy();
   expect(screen.getByText(/No app is signed in/u)).toBeTruthy();
 });
@@ -79,7 +82,7 @@ it("an assistant limited to named hosts keeps that limit until the Owner lifts i
   fireEvent.click(screen.getByRole("checkbox", {name: /Prepare demos/u}));
   fireEvent.click(save());
   await waitFor(() => expect(repository.updateConnectedAssistant.mock.calls[0]?.[0]).toMatchObject({
-    access: {permissions: ["send", "draft", "demo"], organizerIds: ["org-one", "org-two"]}}));
+    access: {permissions: ["send", "draft", "demo"], adminPermissions: ["listings.review"], organizerIds: ["org-one", "org-two"]}}));
 });
 
 it("asks before revoking", async () => {
@@ -102,11 +105,32 @@ it("reports a refused change and reloads the list", async () => {
 });
 
 it("says when nothing has access, or the list can't load", async () => {
-  repository.listConnectedAssistants.mockResolvedValue([]);
+  repository.listConnectedAssistants.mockResolvedValue({assistants: [], waiting: []});
   draw();
-  expect(await screen.findByText("No assistant has access to Sales.")).toBeTruthy();
+  expect(await screen.findByText("No assistant has access to Admin.")).toBeTruthy();
   cleanup();
   repository.listConnectedAssistants.mockRejectedValue(new Error("offline"));
   draw();
   expect(await screen.findByRole("button", {name: "Try again"})).toBeTruthy();
+});
+
+it("the Owner sees who an assistant acts for, and leaves its access to them", async () => {
+  repository.listConnectedAssistants.mockResolvedValue({waiting: [], assistants: [
+    {...sender, person: {uid: "staff", name: "Sample Reviewer"}, permissions: [], missingActions: [], organizers: [],
+      adminPermissions: ["safety.cases"]}]});
+  draw();
+  expect(await screen.findByText("In Admin: Read safety reports")).toBeTruthy();
+  expect(screen.getByText(/Acts for Sample Reviewer/u)).toBeTruthy();
+  expect(screen.queryByRole("button", {name: /Change access/u})).toBeNull();
+  expect(screen.getByRole("button", {name: "Revoke Example Assistant"})).toBeTruthy();
+});
+
+it("other staff ask the Owner to renew, and see what waits", async () => {
+  repository.listConnectedAssistants.mockResolvedValue({assistants: [sender],
+    waiting: [{approvalId: "ap_one", agentName: "Second Assistant", requestedAt: "2026-12-23T08:00:00.000Z"}]});
+  repository.updateConnectedAssistant.mockResolvedValue({expiresAt: null, askedOwner: true});
+  draw(["salesStaff"]);
+  expect(await screen.findByText("Waiting for the Owner")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", {name: "Renew Example Assistant for 90 days"}));
+  await waitFor(() => expect(onNotice).toHaveBeenCalledWith("Sent to the Owner. The change starts when they approve it."));
 });

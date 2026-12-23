@@ -4,7 +4,7 @@ import {loadAdminCallableValidators} from
 import {functions} from "../../../shared/api/firebaseFunctions";
 import {dataMode} from "../../../shared/api/dataMode";
 
-/** A pending MCP connection request, as the Owner sees it before answering. */
+/** A pending MCP connection request, as the staff member sees it before answering. */
 export type AssistantConnectionRequest = {
   requestId: string;
   /** What the connecting app calls itself; it chose this name. */
@@ -12,39 +12,50 @@ export type AssistantConnectionRequest = {
   /** Where the approval is sent back to. */
   redirectHost: string;
   expiresAt: string;
+  /** The caller's own assistants, and for the Owner those whose access ended. */
   assistants: Array<{
     clientId: string;
     displayName: string;
-    delegation: {allowedActions: string[]; permissions: AssistantPermission[]; organizers: "all" | "queue" | number;
+    delegation: {allowedActions: string[]; permissions: AssistantPermission[]; adminPermissions: string[]; organizers: AssistantHosts | number;
       namedOrganizers: Array<{organizerId: string; name: string | null}>; expiresAt: string} | null;
   }>;
 };
 
-/** What the Owner may let an assistant do; the server maps each to actions. */
+/** What an assistant may do in Sales; the server maps each to actions. */
 export type AssistantPermission = "send" | "draft" | "demo" | "records";
 
-/** Without organizerIds, the access covers every Sales host. */
-export type AssistantAccess = {permissions: AssistantPermission[]; organizerIds?: string[]};
+/** Every Sales host, the outreach queue only, or the hosts assigned to the person it acts for. */
+export type AssistantHosts = "all" | "queue" | "assigned";
+
+/** Without organizerIds, the Sales permissions cover every host the person works on. */
+export type AssistantAccess = {permissions: AssistantPermission[]; adminPermissions?: string[]; organizerIds?: string[]};
 
 export type AssistantOrganizer = {organizerId: string; name: string; city: string | null};
 
-/** An assistant with access to Sales, or whose access has run out. */
+/** An assistant with access to Admin, or whose access has run out. */
 export type ConnectedAssistant = {
   clientId: string;
+  /** Who it acts for. */
+  person: {uid: string; name: string} | null;
   /** What the connected app calls itself; null when no app is signed in. */
   appName: string | null;
   connected: boolean;
   lastActiveAt: string | null;
   permissions: AssistantPermission[];
+  adminPermissions: string[];
   /** Actions outside those permissions, given through the HTTP API. */
   otherActions: string[];
   /** Newer actions of those permissions, which the Owner hasn't approved yet. */
   missingActions: string[];
-  organizers: "all" | "queue" | Array<{organizerId: string; name: string | null}>;
+  organizers: AssistantHosts | Array<{organizerId: string; name: string | null}>;
   delegationId: string | null;
   expiresAt: string | null;
   ended: boolean;
 };
+
+/** Access the caller asked the Owner for. */
+export type WaitingAssistant = {approvalId: string; agentName: string; requestedAt: string};
+export type ConnectedAssistants = {assistants: ConnectedAssistant[]; waiting: WaitingAssistant[]};
 
 async function call<Request extends object, Response>(name: string, payload: Request): Promise<Response> {
   const {validateAdminCallableRequest, validateAdminCallableResponse} = await loadAdminCallableValidators(name);
@@ -60,41 +71,42 @@ export async function getAssistantConnection(requestId: string): Promise<Assista
       expiresAt: new Date(Date.now() + 10 * 60_000).toISOString(),
       assistants: [{clientId: "example-agent", displayName: "example-agent",
         delegation: {allowedActions: ["outreach.status", "outreach.next", "outreach.confirm"],
-          permissions: ["send"], organizers: "queue", namedOrganizers: [], expiresAt: new Date(Date.now() + 6 * 86_400_000).toISOString()}}]};
+          permissions: ["send"], adminPermissions: ["listings.review"], organizers: "queue", namedOrganizers: [], expiresAt: new Date(Date.now() + 6 * 86_400_000).toISOString()}}]};
   }
   return call("adminGetAssistantConnection", {requestId});
 }
 
 export async function decideAssistantConnection(input: {
   requestId: string; decision: "approve" | "deny"; clientId?: string; access?: AssistantAccess;
-}): Promise<{redirectUrl: string}> {
+}): Promise<{redirectUrl: string | null; askedOwner: boolean}> {
   if (dataMode() === "sample") throw new Error("Connections aren't available with sample data.");
   return call("adminDecideAssistantConnection", input);
 }
 
-export async function listConnectedAssistants(): Promise<ConnectedAssistant[]> {
+export async function listConnectedAssistants(): Promise<ConnectedAssistants> {
   if (dataMode() === "sample") {
     const days = (count: number) => new Date(Date.now() + count * 86_400_000).toISOString();
-    return [
-      {clientId: "example-drafter", appName: null, connected: false, lastActiveAt: null, permissions: ["draft", "records"],
+    const owner = {uid: "sample-owner", name: "Sample Owner"};
+    return {waiting: [], assistants: [
+      {clientId: "example-drafter", person: owner, adminPermissions: [], appName: null, connected: false, lastActiveAt: null, permissions: ["draft", "records"],
         otherActions: [], missingActions: [], organizers: [{organizerId: "example-run-club", name: "Example Run Club"},
           {organizerId: "example-supper-club", name: "Example Supper Club"}],
         delegationId: "access-example-drafter", expiresAt: days(-2), ended: true},
-      {clientId: "example-agent", appName: "Example assistant", connected: true, lastActiveAt: days(0), permissions: ["send"],
+      {clientId: "example-agent", person: owner, adminPermissions: ["listings.review", "support.inbox"], appName: "Example assistant", connected: true, lastActiveAt: days(0), permissions: ["send"],
         otherActions: [], missingActions: ["activities.log"], organizers: "queue", delegationId: "access-example-agent",
         expiresAt: days(62), ended: false},
-      {clientId: "example-researcher", appName: "Example researcher", connected: true, lastActiveAt: days(-1),
+      {clientId: "example-researcher", person: owner, adminPermissions: [], appName: "Example researcher", connected: true, lastActiveAt: days(-1),
         permissions: ["send", "draft", "demo", "records"], otherActions: [], missingActions: [], organizers: "all",
         delegationId: "access-example-researcher", expiresAt: days(88), ended: false},
-    ];
+    ]};
   }
-  return (await call<object, {assistants: ConnectedAssistant[]}>("adminListAssistantConnections", {})).assistants;
+  return call<object, ConnectedAssistants>("adminListAssistantConnections", {});
 }
 
 export async function updateConnectedAssistant(input:
   {clientId: string; decision: "renew"; delegationId: string} | {clientId: string; decision: "revoke"} |
   {clientId: string; decision: "change"; delegationId?: string; access: AssistantAccess}):
-  Promise<{expiresAt: string | null}> {
+  Promise<{expiresAt: string | null; askedOwner: boolean}> {
   if (dataMode() === "sample") throw new Error("Assistants can't be changed with sample data.");
   return call("adminUpdateAssistantConnection", input);
 }

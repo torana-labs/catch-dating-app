@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/callables/admin_update_assistant_connection_payload.schema.json",
   "title": "AdminUpdateAssistantConnectionCallablePayload",
-  "description": "Callable payload accepted by adminUpdateAssistantConnection (Admin Owner).",
+  "description": "Callable payload accepted by adminUpdateAssistantConnection: the Owner for any assistant, other staff for their own. Renewing or changing waits for the Owner unless the Owner does it.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -24,7 +24,7 @@
     "delegationId": {
       "type": "string",
       "pattern": "^[A-Za-z0-9_-]{3,128}$",
-      "description": "The access the Owner saw. Required to renew; for a change, omit it only when the account has no access. Ignored to revoke."
+      "description": "The access the person saw. Required to renew; for a change, omit it only when the account has no access. Ignored to revoke."
     },
     "access": {
       "type": "object",
@@ -36,7 +36,7 @@
       "properties": {
         "permissions": {
           "type": "array",
-          "minItems": 1,
+          "minItems": 0,
           "maxItems": 4,
           "uniqueItems": true,
           "items": {
@@ -46,7 +46,19 @@
               "demo",
               "records"
             ]
-          }
+          },
+          "description": "What it may do as a Sales assistant. Empty when it only gets adminPermissions."
+        },
+        "adminPermissions": {
+          "type": "array",
+          "maxItems": 40,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]+\\.[a-z]+$",
+            "maxLength": 40
+          },
+          "description": "Entries of contracts/admin/agent_permissions.json. Each needs a role the staff member has."
         },
         "organizerIds": {
           "type": "array",
@@ -56,7 +68,7 @@
             "type": "string",
             "pattern": "^[A-Za-z0-9_-]{3,128}$"
           },
-          "description": "Names the only hosts the assistant may work on. Omit it to cover every Sales host."
+          "description": "Names the only hosts the Sales permissions work on. Omit it to cover every Sales host, or, for Sales staff, the hosts assigned to them."
         }
       }
     }
