@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import {createHmac} from "node:crypto";
 import test from "node:test";
-import {
-  formWebhookEvents, isCapturedProviderPayment, RazorpayFormProvider,
-} from "./razorpayFormProvider";
+import {isCapturedProviderPayment, RazorpayFormProvider} from
+  "./razorpayFormProvider";
+import {formWebhookEvents} from "./razorpayWebhookEvents";
 import {PaymentProviderError, PROVIDER_CAPABILITIES} from "../providerPort";
 import {BRAND} from "../../shared/generated/brand";
 

@@ -50,6 +50,7 @@ final class OrganizerCheckoutPayment {
     required this.status,
     required this.amountPaise,
     required this.currency,
+    this.provider,
     this.checkout,
     PaymentNextAction? nextAction,
     this.expiresAtMillis,
@@ -63,6 +64,10 @@ final class OrganizerCheckoutPayment {
   final String status;
   final int amountPaise;
   final String currency;
+
+  /// The payments catalog id of the provider that runs this payment, or null
+  /// from a server that does not say.
+  final String? provider;
   final OrganizerCheckout? checkout;
 
   final PaymentNextAction? _nextAction;
@@ -187,6 +192,7 @@ final class OrganizerCheckoutResponse {
       } else {
         nextAction = PaymentNextAction.legacy(hasCheckout: checkout != null);
       }
+      final provider = rawPayment['provider'];
       final cancellationQuote = rawPayment['cancellationQuote'];
       final cancellationPolicy = rawPayment['cancellationPolicy'];
       payment = OrganizerCheckoutPayment(
@@ -194,6 +200,7 @@ final class OrganizerCheckoutResponse {
         status: status,
         amountPaise: amount,
         currency: currency,
+        provider: provider is String ? provider : null,
         checkout: checkout,
         nextAction: nextAction,
         expiresAtMillis: _int(rawPayment['expiresAtMillis']),
