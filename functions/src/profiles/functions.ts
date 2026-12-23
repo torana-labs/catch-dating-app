@@ -17,5 +17,5 @@ export {updateUserProfile} from "./updateUserProfile";
 export {
   generateProfilePhotoThumbnail,
 } from "./generateProfilePhotoThumbnail";
-export {manageWebsiteAccount} from "./websiteAccount";
+export {manageWebsiteAccount} from "./wiring/websiteAccount";
 export {dispatchUsers} from "./dispatch/users.generated";

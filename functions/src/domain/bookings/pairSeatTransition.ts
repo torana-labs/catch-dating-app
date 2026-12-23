@@ -1,12 +1,12 @@
 import * as admin from "firebase-admin";
 import {HttpsError} from "firebase-functions/v2/https";
 import {FirestoreSeatIdentityAuthority, prepareCatchUidSeatIdentity} from
-  "../events/seatIdentityAuthority";
+  "../../events/seatIdentityAuthority";
 import {assertCurrentReadySeatSnapshot, FirestoreSeatTransaction} from
-  "../events/seatAuthority/firestoreAdapter";
-import {heldSeatCount} from "../events/seatAuthority/seatAuthority";
+  "../../events/seatAuthority/firestoreAdapter";
+import {heldSeatCount} from "../events/eventSeatPolicy";
 import {applyTemporaryHold, prepareTemporaryHold,
-  TemporaryHoldOperation} from "../events/seatAuthority/temporarySeatHold";
+  TemporaryHoldOperation} from "../../events/seatAuthority/temporarySeatHold";
 
 /** Read-only pair transition. The caller validates invitation, policy,
  * participants and free/captured payment authority in this same transaction.

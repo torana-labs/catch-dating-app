@@ -15,11 +15,10 @@ import type {CheckoutProvider} from "../providerPort";
 import {requireReadyFormPaymentConnection} from "./formPaymentConnectionPolicy";
 import {expireFormPaymentReservation, finalizeCapturedFormPayment} from
   "./formPaymentSubmission";
-import {CheckoutProcessor, type CheckoutAuthority, type CheckoutMerchant,
-  type CheckoutSourcePort} from "../checkout/checkoutProcessor";
-
-export type FormPaymentMerchant = CheckoutMerchant;
-export type FormPaymentAuthority = CheckoutAuthority<Payment>;
+import {CheckoutProcessor, type CheckoutSourcePort} from
+  "../checkout/checkoutProcessor";
+import {FormPaymentAuthority, FormPaymentMerchant} from
+  "./formPaymentAuthority";
 
 interface ProcessorDeps {
   db: FirebaseFirestore.Firestore;

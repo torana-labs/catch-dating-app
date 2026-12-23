@@ -9,6 +9,7 @@ import {
   processOrganizerMessagingWebhookEvent,
   shouldRetryOrganizerWebhookEvent,
 } from "./organizerWhatsappWebhook";
+import {programWhatsappSteps} from "../domain/programmes/whatsappSteps";
 
 const NOW = Date.parse("2026-12-17T12:00:00.000Z");
 
@@ -61,6 +62,7 @@ test("a transient failure is rethrown so the trigger retries, and a stale " +
 
   const fresh = failingDb();
   await assert.rejects(processOrganizerMessagingWebhookEvent({
+    programs: programWhatsappSteps,
     db: fresh.db, eventId: "event-1", event: statusEvent(), now,
     eventTime: new Date(NOW - 60_000).toISOString(),
   }), /UNAVAILABLE/);
@@ -71,6 +73,7 @@ test("a transient failure is rethrown so the trigger retries, and a stale " +
 
   const stale = failingDb();
   await processOrganizerMessagingWebhookEvent({
+    programs: programWhatsappSteps,
     db: stale.db, eventId: "event-2", event: statusEvent(), now,
     eventTime: new Date(NOW - ORGANIZER_WEBHOOK_RETRY_WINDOW_MS - 1)
       .toISOString(),

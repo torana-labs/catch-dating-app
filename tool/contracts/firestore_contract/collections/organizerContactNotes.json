@@ -6,7 +6,7 @@
   "dartModel": null,
   "rulesTestFile": "functions/test/rules/organizers.rules.test.cjs",
   "owner": "manager-only organizer contact note callables",
-  "writerContext": "organizers",
+  "writerContext": "audience",
   "read": "current organizer managers get and list one contact's notes (organizerId equality) while their account is not deleted; the Host person page reads the newest",
   "write": "server only",
   "exportedFunctions": [

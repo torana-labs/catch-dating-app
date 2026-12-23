@@ -6,7 +6,7 @@
   "dartModel": "packages/catch_audience/lib/domain/crm/host_whatsapp_thread.dart",
   "rulesTestFile": "functions/test/rules/organizers.rules.test.cjs",
   "owner": "organizer WhatsApp inbox and reply callables",
-  "writerContext": "organizers",
+  "writerContext": "messaging",
   "read": "server only; managers read hostWhatsappThreadViews",
   "write": "server only",
   "exportedFunctions": [

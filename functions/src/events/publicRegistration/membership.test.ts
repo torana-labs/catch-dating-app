@@ -7,7 +7,7 @@ import {communityMembershipRows} from
   "../../memberships/communityMembershipFixture";
 import {hasEventCommunityMembership} from
   "../../memberships/communityMembershipAuthority";
-import {deriveEventSeatPolicy} from "../seatAuthority/firestoreAdapter";
+import {deriveEventSeatPolicy} from "../../domain/events/eventSeatPolicy";
 import {eventPolicyFromEvent} from "../eventPolicy";
 import {eventGuestEntry} from "../../guestEvents/eventGuestEntry";
 import {publicFixture, uid, org, now, eventId} from "./testFixture";

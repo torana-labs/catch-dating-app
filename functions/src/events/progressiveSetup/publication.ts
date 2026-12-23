@@ -1,4 +1,6 @@
 import {HttpsError} from "firebase-functions/v2/https";
+import {putEventSeatLedgerInTransaction} from
+  "../../domain/events/eventSeatLedgers";
 import {FieldValue} from "firebase-admin/firestore";
 import {followersFirstChoice} from "../followersFirst";
 import {publishedBookingModePatch} from "./publishedEdit";
@@ -183,8 +185,7 @@ export async function setEventPublication(params: {
       });
     }
     if (ledger?.ledger) {
-      tx.set(db.collection("eventSeatLedgers").doc(command.eventId),
-        ledger.ledger);
+      putEventSeatLedgerInTransaction(tx, db, ledger.ledger);
     }
     tx.update(eventRef, {...patch, ...Object.fromEntries(removals.map(
       (key) => [key, FieldValue.delete()]))});

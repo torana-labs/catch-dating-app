@@ -53,7 +53,7 @@ function harness() {
         issuedAtMillis: 900_000,
         expiresAtMillis: 1_100_000,
       }),
-      recordSignalFacts: async () => undefined,
+      recordAttendanceSignal: async () => undefined,
       incrementInviteLink: async () => undefined,
     },
   };

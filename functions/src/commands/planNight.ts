@@ -6,7 +6,7 @@ import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {planNight as buildNightPlan, type NightPlan} from "../eventSuccess/nightPlan";
 import {effectiveInteractionModelFor, eventSuccessPrimitivesFor} from "../domain/formats/formatPrimitives";
-import {buildEventSuccessPlanDoc, type EventSuccessPlanDefaults} from "../events/mutateEvent";
+import {buildEventSuccessPlanDoc, createEventSuccessPlan, type EventSuccessPlanDefaults} from "../domain/live/eventSuccessPlan";
 import {stagePlanSetupUpdate, type PlanSetupFields} from "../eventSuccess/planSetup";
 import {updatePrivateEventDetails, type UpdatePrivateEventDetailsCommand} from "../events/progressiveSetup/details";
 import {assertPrivateEventBasicsEditable} from "../events/progressiveSetup/commitments";
@@ -147,7 +147,7 @@ async function apply(db: FirebaseFirestore.Firestore, deps: PlanNightDeps, ctx: 
         structureConfig: {...(existing.structureConfig as Data | undefined ?? {}),
           ...unitFields(plan)} as PlanSetupFields["structureConfig"]}, deps.serverTimestamp);
     } else {
-      tx.create(planRef, deps.buildPlanDoc({
+      createEventSuccessPlan(db, tx, eventId, deps.buildPlanDoc({
         defaults: {enabled: true, playbookId: plan.playbookId,
           structureConfig: unitFields(plan)} as unknown as EventSuccessPlanDefaults,
         eventId, event: event as EventDocument, organizerId, targetAttendeeCount: plan.guestCount,

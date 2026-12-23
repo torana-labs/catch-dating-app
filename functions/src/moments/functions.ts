@@ -6,7 +6,6 @@ export {
   armOrganizerMoment,
   pauseOrganizerMoment,
   resumeOrganizerMoment,
-  runOrganizerMoment,
 } from "./momentCallables";
 export {
   onOrganizerMomentViewChanged,
@@ -15,4 +14,5 @@ export {
 export {
   organizerMomentSweep,
   programTravelLegMoments,
-} from "./momentSchedule";
+  runOrganizerMoment,
+} from "./wiring/moments";

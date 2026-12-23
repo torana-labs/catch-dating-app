@@ -5,11 +5,13 @@ import type {CallableRequest} from "firebase-functions/v2/https";
 import {FakeFirestore} from "../operations/testFirestore";
 import {adminDecideOrganizerClaimHandler} from "../organizers/organizerClaims";
 import {adminRecommendOrganizerClaimHandler} from "./organizerClaimRecommendation";
+import {prepareClaimSalesTransition} from "../domain/sales/claimTransition";
 
 function harness(status = "pending") {
   const db = new FakeFirestore();
   db.write("organizerClaimRequests/claim-1", {requestId: "claim-1", organizerId: "brindle", requesterUid: "arjun", status});
-  const deps = {firestore: () => db as unknown as FirebaseFirestore.Firestore,
+  const deps = {prepareSalesStep: prepareClaimSalesTransition,
+    firestore: () => db as unknown as FirebaseFirestore.Firestore,
     serverTimestamp: () => "SERVER_TIMESTAMP" as never, now: () => new Date("2026-10-30T09:00:00.000Z")};
   const request = (data: Record<string, unknown>, token: Record<string, unknown> = {support: true}) =>
     ({auth: {uid: "dev", token}, data: {requestId: "claim-1", decision: "approve", note: " Phone verified. ", ...data},

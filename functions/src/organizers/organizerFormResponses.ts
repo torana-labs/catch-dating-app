@@ -1,5 +1,3 @@
-import {redactResponseSummary} from "../domain/forms/responseSummaryRedaction";
-import {responseSummaryId} from "../domain/forms/responseSummaryIds";
 import {readParticipantFormResponseProof} from
   "../profiles/participantFormActivitySource";
 import {organizerFormEventTargetAvailable, requireOrganizerFormEventTarget} from
@@ -10,8 +8,7 @@ import {formMessagingOffer, formMessagingChoices,
   "./organizerFormMessagingConsent";
 import {createHash, randomBytes} from "crypto";
 import {organizerFormEmbedAssets} from "./organizerFormEmbed";
-import {prepareFormProfileProposal, readParticipantFormProfileProposal} from
-  "./organizerFormProfileProposals";
+import {prepareFormProfileProposal} from "./organizerFormProfileProposals";
 import {requireFreeFormSubmission} from "./organizerFormCapabilities";
 import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError, onCall} from
@@ -118,6 +115,10 @@ import {canonicalCityMarketId, publicFormCityOptions,
   organizerFormAnswerSuggestions} from
   "./organizerFormPublicFields";
 import {BRAND} from "../shared/generated/brand";
+import {readParticipantFormProfileProposal} from
+  "../domain/profiles/formProfileProposals";
+import {prepareReusableIntakeFields} from
+  "../domain/profiles/intakeProfiles";
 
 type FormDefinition = OrganizerFormVersionDocument["definition"];
 type PublicFormProjection = GetPublicOrganizerFormCallableResponse;
@@ -131,7 +132,21 @@ interface OrganizerFormResponseDeps {
   timestamp: () => FirebaseFirestore.Timestamp;
 }
 
-const defaultDeps: OrganizerFormResponseDeps = {
+/** Redacts Catch Host's copy of a response in the withdrawal transaction. */
+export type PrepareResponseSummaryRedaction = (
+  tx: FirebaseFirestore.Transaction,
+  db: FirebaseFirestore.Firestore,
+  responseId: string
+) => Promise<(params: {organizerId: string; withdrawnAtMillis: number}) =>
+  void>;
+
+/** wiring/formResponses.ts passes the Host step, which forms may not import. */
+export interface WithdrawOrganizerFormResponseDeps extends
+  OrganizerFormResponseDeps {
+  prepareSummaryRedaction: PrepareResponseSummaryRedaction;
+}
+
+export const formResponsePlatformDeps: OrganizerFormResponseDeps = {
   firestore: () => admin.firestore(),
   storageBucket: () => admin.storage().bucket(),
   checkRateLimit,
@@ -154,7 +169,7 @@ const publicFormsOrigin = BRAND.web.origin;
 /** Resolves only the active immutable definition and bounded organizer copy. */
 export async function getPublicOrganizerFormHandler(
   request: CallableRequest<unknown>,
-  deps: OrganizerFormResponseDeps = defaultDeps
+  deps: OrganizerFormResponseDeps = formResponsePlatformDeps
 ): Promise<GetPublicOrganizerFormCallableResponse> {
   const data = validateCallableWithAjv<GetPublicOrganizerFormCallablePayload>(
     request,
@@ -193,7 +208,7 @@ export async function getPublicOrganizerFormHandler(
 /** Starts an idempotent, version-bound response draft. */
 export async function beginOrganizerFormResponseHandler(
   request: CallableRequest<unknown>,
-  deps: OrganizerFormResponseDeps = defaultDeps
+  deps: OrganizerFormResponseDeps = formResponsePlatformDeps
 ): Promise<BeginOrganizerFormResponseCallableResponse> {
   const data = validateCallableWithAjv<
     BeginOrganizerFormResponseCallablePayload
@@ -381,7 +396,7 @@ export async function beginOrganizerFormResponseHandler(
 /** Saves a complete answer snapshot under an optimistic revision guard. */
 export async function saveOrganizerFormResponseDraftHandler(
   request: CallableRequest<unknown>,
-  deps: OrganizerFormResponseDeps = defaultDeps
+  deps: OrganizerFormResponseDeps = formResponsePlatformDeps
 ): Promise<SaveOrganizerFormResponseDraftCallableResponse> {
   const data = validateCallableWithAjv<
     SaveOrganizerFormResponseDraftCallablePayload
@@ -453,7 +468,7 @@ export async function saveOrganizerFormResponseDraftHandler(
 /** Creates a short-lived, size-bounded signed POST policy for one answer. */
 export async function createOrganizerFormAssetIntentHandler(
   request: CallableRequest<unknown>,
-  deps: OrganizerFormResponseDeps = defaultDeps
+  deps: OrganizerFormResponseDeps = formResponsePlatformDeps
 ): Promise<CreateOrganizerFormAssetIntentCallableResponse> {
   const data = validateCallableWithAjv<
     CreateOrganizerFormAssetIntentCallablePayload
@@ -601,7 +616,7 @@ export async function createOrganizerFormAssetIntentHandler(
 /** Verifies uploaded object metadata before it can be attached to an answer. */
 export async function finalizeOrganizerFormAssetHandler(
   request: CallableRequest<unknown>,
-  deps: OrganizerFormResponseDeps = defaultDeps
+  deps: OrganizerFormResponseDeps = formResponsePlatformDeps
 ): Promise<FinalizeOrganizerFormAssetCallableResponse> {
   const data = validateCallableWithAjv<
     FinalizeOrganizerFormAssetCallablePayload
@@ -683,7 +698,7 @@ export function matchesAuthorizedFormAssetMetadata(
 /** Submits one draft exactly once while retaining its immutable version. */
 export async function submitOrganizerFormResponseHandler(
   request: CallableRequest<unknown>,
-  deps: OrganizerFormResponseDeps = defaultDeps
+  deps: OrganizerFormResponseDeps = formResponsePlatformDeps
 ): Promise<SubmitOrganizerFormResponseCallableResponse> {
   const data = validateCallableWithAjv<
     SubmitOrganizerFormResponseCallablePayload
@@ -822,34 +837,10 @@ export async function persistOrganizerFormSubmission(params: {
   const reusableFields = draft.respondentUid &&
     draft.identityKind === "phoneVerified" && draft.consentAccepted ?
     reusablePublicFormFields(version.definition, submittedAnswers, now) : [];
-  let writeReusableFields = () => undefined;
-  if (reusableFields.length > 0 && draft.respondentUid) {
-    const intakeRef = db.collection("participantIntakeProfiles")
-      .doc(draft.respondentUid);
-    const [intakeSnap, deleted] = await Promise.all([
-      tx.get(intakeRef),
-      tx.get(db.collection("deletedUsers").doc(draft.respondentUid)),
-    ]);
-    if (!deleted.exists) {
-      const previous = intakeSnap.data() as ParticipantIntakeProfileDocument |
-      undefined;
-      const byId = new Map((previous?.fields ?? []).map((field) =>
-        [field.canonicalFieldId, field]));
-      for (const field of reusableFields) {
-        byId.set(field.canonicalFieldId, field);
-      }
-      const updated: ParticipantIntakeProfileDocument = {
-        fields: [...byId.values()].sort((left, right) =>
-          left.canonicalFieldId.localeCompare(right.canonicalFieldId)),
-        revision: (previous?.revision ?? 0) + 1,
-        createdAt: previous?.createdAt ?? now,
-        updatedAt: now,
-      };
-      writeReusableFields = () => {
-        tx.set(intakeRef, updated);
-      };
-    }
-  }
+  const writeReusableFields = reusableFields.length > 0 &&
+    draft.respondentUid ? await prepareReusableIntakeFields(tx, db, {
+      uid: draft.respondentUid, fields: reusableFields, now}) :
+    () => undefined;
   const response: OrganizerFormResponseDocument = {
     organizerId: draft.organizerId,
     formId: draft.formId,
@@ -947,7 +938,7 @@ export function responseIdentitySnapshot(
 /** Withdraws a submitted response without deleting its audit envelope. */
 export async function withdrawOrganizerFormResponseHandler(
   request: CallableRequest<unknown>,
-  deps: OrganizerFormResponseDeps = defaultDeps
+  deps: WithdrawOrganizerFormResponseDeps
 ): Promise<WithdrawOrganizerFormResponseCallableResponse> {
   const data = validateCallableWithAjv<
     WithdrawOrganizerFormResponseCallablePayload
@@ -968,11 +959,10 @@ export async function withdrawOrganizerFormResponseHandler(
   );
   const responseRef = db.collection("organizerFormResponses")
     .doc(data.responseId);
-  const summaryRef = db.collection("hostResponseSummaries")
-    .doc(responseSummaryId("response", data.responseId));
   const response = await db.runTransaction(async (tx) => {
-    const [snapshot, summarySnap] = await Promise.all([
-      tx.get(responseRef), tx.get(summaryRef),
+    const [snapshot, redactSummary] = await Promise.all([
+      tx.get(responseRef),
+      deps.prepareSummaryRedaction(tx, db, data.responseId),
     ]);
     if (!snapshot.exists) {
       throw new HttpsError("not-found", "Form response not found.");
@@ -984,11 +974,8 @@ export async function withdrawOrganizerFormResponseHandler(
     requireResponseAuthority(current, request, data.withdrawalToken);
     // Redaction commits with authority, including idempotent withdrawal.
     const now = deps.timestamp();
-    const redacted = redactResponseSummary(summarySnap.data(),
-      current.organizerId, "response", data.responseId,
-      current.withdrawnAt?.toMillis() ?? now.toMillis());
-    if (redacted) tx.set(summaryRef, redacted);
-    else tx.delete(summaryRef);
+    redactSummary({organizerId: current.organizerId,
+      withdrawnAtMillis: current.withdrawnAt?.toMillis() ?? now.toMillis()});
     if (current.status === "withdrawn") return current;
     const withdrawn: OrganizerFormResponseDocument = {
       ...current,
@@ -1012,7 +999,7 @@ export async function withdrawOrganizerFormResponseHandler(
 /** Creates a manager-owned source link with an opaque stable token. */
 export async function createOrganizerFormShareLinkHandler(
   request: CallableRequest<unknown>,
-  deps: OrganizerFormResponseDeps = defaultDeps
+  deps: OrganizerFormResponseDeps = formResponsePlatformDeps
 ): Promise<CreateOrganizerFormShareLinkCallableResponse> {
   const actorUid = requireAuth(request);
   const data = validateCallableWithAjv<
@@ -1082,7 +1069,7 @@ export async function createOrganizerFormShareLinkHandler(
 /** Returns the canonical URL and a CSP-safe hosted iframe snippet. */
 export async function getOrganizerFormShareAssetsHandler(
   request: CallableRequest<unknown>,
-  deps: OrganizerFormResponseDeps = defaultDeps
+  deps: OrganizerFormResponseDeps = formResponsePlatformDeps
 ): Promise<GetOrganizerFormShareAssetsCallableResponse> {
   const actorUid = requireAuth(request);
   const data = validateCallableWithAjv<
@@ -1808,13 +1795,7 @@ export const submitOrganizerFormResponse = onCall(
   (request) => submitOrganizerFormResponseHandler(request)
 );
 
-export const withdrawOrganizerFormResponse = onCall(
-  appCheckCallableOptionsWithLimits(publicCallableLimits),
-  (request) => withdrawOrganizerFormResponseHandler(request)
-);
-
 export const createOrganizerFormShareLink = onCall(
   appCheckCallableOptionsWithLimits(publicCallableLimits),
   (request) => createOrganizerFormShareLinkHandler(request)
 );
-

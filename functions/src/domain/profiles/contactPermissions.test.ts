@@ -2,16 +2,16 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
 import {FormPaymentTestStore} from
-  "../payments/formPayments/formPaymentTestStore";
+  "../../payments/formPayments/formPaymentTestStore";
 import {
   inboundStopPermissionReceipt,
   organizerCommunicationPreferenceId,
-} from "../shared/organizerCommunicationPreferences";
+} from "../../shared/organizerCommunicationPreferences";
 import {followByPhonePermissionReceipt, followerWhatsappGrant} from
-  "../organizers/organizerFollowerWhatsapp";
+  "../organizers/followerWhatsappConsent";
 import {contactPermissionAllows, organizerWhatsappKeys,
-  type ContactPermission} from "../shared/contactPermissions";
-import {contractValidator} from "../shared/contractTestValidators";
+  type ContactPermission} from "../../shared/contactPermissions";
+import {contractValidator} from "../../shared/contractTestValidators";
 import {
   grantFromReceipt,
   nextContactPermission,

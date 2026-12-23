@@ -9,7 +9,7 @@ import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {hasBlockingRelationshipInTransaction} from "../safety/blocking";
 import {requireVerifiedParticipant} from "../profiles/claimFormProfile";
 import {readParticipantFormProfileProposal} from
-  "../organizers/organizerFormProfileProposals";
+  "../domain/profiles/formProfileProposals";
 import type {
   EventChatProfileShareDocument as Share,
   ParticipantOrganizerCardDocument as Card,

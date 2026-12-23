@@ -346,7 +346,7 @@
       "status": "tested",
       "source": "resolveIndividualCommunicationPlan catchAccountRequired route blocker",
       "tests": [
-        "functions/src/communications/organizerCommunicationPlan.test.ts",
+        "functions/src/domain/audience/organizerCommunicationPlan.test.ts",
         "apps/host/test/hosts/organizer/organizer_screen_test.dart"
       ],
       "nextAction": "Capture the server-resolved manual handoff path for an organizer-only contact."
@@ -357,7 +357,7 @@
       "status": "tested",
       "source": "resolveIndividualCommunicationPlan identityAmbiguous route blocker",
       "tests": [
-        "functions/src/communications/organizerCommunicationPlan.test.ts",
+        "functions/src/domain/audience/organizerCommunicationPlan.test.ts",
         "apps/host/test/hosts/organizer/organizer_screen_test.dart"
       ],
       "nextAction": "Capture the server-resolved ambiguous-identity messaging boundary."
@@ -456,7 +456,7 @@
       "status": "tested",
       "source": "resolveIndividualCommunicationPlan available Catch chat route",
       "tests": [
-        "functions/src/communications/organizerCommunicationPlan.test.ts",
+        "functions/src/domain/audience/organizerCommunicationPlan.test.ts",
         "apps/host/test/hosts/host_crm_repository_test.dart",
         "apps/host/test/hosts/organizer/organizer_screen_test.dart"
       ],
@@ -468,7 +468,7 @@
       "status": "tested",
       "source": "resolveIndividualCommunicationPlan unavailable Catch chat route with blocker",
       "tests": [
-        "functions/src/communications/organizerCommunicationPlan.test.ts",
+        "functions/src/domain/audience/organizerCommunicationPlan.test.ts",
         "apps/host/test/hosts/host_crm_repository_test.dart",
         "apps/host/test/hosts/organizer/organizer_screen_test.dart"
       ],
@@ -480,7 +480,7 @@
       "status": "tested",
       "source": "resolveIndividualCommunicationPlan + HostCustomerConversationCard",
       "tests": [
-        "functions/src/communications/organizerCommunicationPlan.test.ts",
+        "functions/src/domain/audience/organizerCommunicationPlan.test.ts",
         "apps/host/test/hosts/organizer/organizer_screen_test.dart",
         "apps/host/test/hosts/host_crm_repository_test.dart"
       ],

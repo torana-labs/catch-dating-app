@@ -1,5 +1,5 @@
 import {currencyFor} from "../locations/marketConfig";
-import {preparePairSeatTransition} from "./pairSeatAuthority";
+import {preparePairSeatTransition} from "../domain/bookings/pairSeatTransition";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import {onDocumentCreated, onDocumentWritten} from

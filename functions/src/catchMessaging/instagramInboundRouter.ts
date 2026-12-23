@@ -2,11 +2,11 @@
 import {createHash} from "node:crypto";
 import {Timestamp, type Firestore} from "firebase-admin/firestore";
 import {logger} from "firebase-functions";
-import {queueMessageNominations, type MessageNominationDeps} from "../operations/supplyIntake/messageNominations";
-import {resolveInstagramNominator} from "../operations/supplyIntake/nominators";
+import type {NominationSteps} from "../domain/messaging/nominations";
 import type {InstagramInboundMessage} from "../organizers/instagramClaimProtocol";
 import type {InstagramMessagingProvider} from "../organizers/instagramMessagingProvider";
 import type {OrganizerClaimInstagramMessageDocument} from "../shared/generated/organizerClaimInstagramMessageDocument";
+import type {checkRateLimit} from "../shared/rateLimit";
 import {classifyCatchInbound} from "./inboundIntent";
 import {isLinkInBio, nominationLabel, replyCopy} from "./inboundRouter";
 
@@ -31,8 +31,11 @@ type ReceiptOutcome = Extract<OrganizerClaimInstagramMessageDocument["outcome"],
   "nominationQueued" | "nominationWithoutLinks" | "nominationRateLimited" | "nominationUnclear" | "shareWithoutProfile">;
 export type InstagramRouteOutcome = ReceiptOutcome | "support" | "replayed";
 
-export interface InstagramInboundRouterDeps extends MessageNominationDeps {
+export interface InstagramInboundRouterDeps {
   db: Firestore;
+  now: () => Date;
+  checkRateLimit: typeof checkRateLimit;
+  nominations: NominationSteps;
   provider: () => InstagramMessagingProvider;
   serverTimestamp: () => FirebaseFirestore.FieldValue;
 }
@@ -50,7 +53,7 @@ export async function routeInstagramInbound(deps: InstagramInboundRouterDeps,
     const profile = profileUrl(pageUrl);
     return profile ? [profile] : [];
   })].filter(Boolean).join("\n");
-  const parsed = await deps.parse(text);
+  const parsed = await deps.nominations.parse(text);
   const intent = classifyCatchInbound({text: message.text ?? "", isNominator: true,
     nominationCount: parsed.nominations.length, notes: parsed.nominations.map((nomination) => nomination.notes),
     awaitingClarification: false});
@@ -71,7 +74,7 @@ export async function routeInstagramInbound(deps: InstagramInboundRouterDeps,
   const username = await deps.provider().lookupUsername(message.senderId);
   if (!username) return "support";
   const now = deps.now();
-  const nominator = await deps.db.runTransaction((tx) => resolveInstagramNominator(tx, deps.db, deps, username, now));
+  const nominator = await deps.nominations.resolveNominator(username, now);
   if (!nominator) return "support";
 
   let outcome: ReceiptOutcome;
@@ -86,7 +89,7 @@ export async function routeInstagramInbound(deps: InstagramInboundRouterDeps,
     outcome = "nominationWithoutLinks";
     body = replyCopy.nominationWithoutLinks;
   } else {
-    const queued = await queueMessageNominations(deps, {messageKey: message.messageKey,
+    const queued = await deps.nominations.queue({messageKey: message.messageKey,
       receivedAtMillis: now.getTime(), nominator, parsed});
     if (queued.outcome === "rate_limited") {
       outcome = "nominationRateLimited";

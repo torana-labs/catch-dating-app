@@ -1,6 +1,6 @@
 import {HttpsError} from "firebase-functions/v2/https";
-import {deriveEventSeatPolicy} from "./firestoreAdapter";
-import {heldSeatCount, SeatLedger} from "./seatAuthority";
+import {deriveEventSeatPolicy, heldSeatCount, SeatLedger} from
+  "./eventSeatPolicy";
 
 /**
  * An event's seat ledger lifecycle. Every event is created with its ledger,
@@ -42,6 +42,32 @@ export function createEventSeatLedgerInTransaction(
 ): void {
   tx.create(db.collection(ledgers).doc(eventId),
     newEventSeatLedger(eventId, event));
+}
+
+/**
+ * Store a ledger the caller read in this transaction and changed: the event
+ * editor's new capacity, or the seat adapter's new counts.
+ */
+export function putEventSeatLedgerInTransaction(
+  tx: Pick<FirebaseFirestore.Transaction, "set">,
+  db: FirebaseFirestore.Firestore,
+  ledger: SeatLedger,
+): void {
+  tx.set(db.collection(ledgers).doc(ledger.eventId), ledger);
+}
+
+/**
+ * Move only the ledger's revision, so a seat command planned against the
+ * earlier guest identity is refused. The places it counts do not change.
+ */
+export function advanceEventSeatLedgerRevision(
+  tx: Pick<FirebaseFirestore.Transaction, "update">,
+  db: FirebaseFirestore.Firestore,
+  eventId: string,
+  currentRevision: number,
+): void {
+  tx.update(db.collection(ledgers).doc(eventId),
+    {revision: currentRevision + 1});
 }
 
 /**

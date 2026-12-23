@@ -1,8 +1,7 @@
 import type {Firestore} from "firebase-admin/firestore";
 import {logger} from "firebase-functions";
 import {armDefaultThankYou} from "../../eventSuccess/closeOut";
-import {MOMENTS_COLLECTION, momentToDocument} from
-  "../../moments/momentDocuments";
+import {createMomentIfAbsent} from "../../moments/momentDefaults";
 import type {MomentDefinition} from "../../moments/momentModel";
 import {eventStartReminder} from "../../moments/momentTemplates";
 
@@ -57,16 +56,12 @@ export async function armDefaultMomentsOnPublish(params: {
         eventEndMillis: end, nowMillis, replan: params.replan});
     }
     if (wanted.arrival) {
-      const ref = db.collection(MOMENTS_COLLECTION)
-        .doc(`${eventId}_event_start_reminder`);
-      if (!(await ref.get()).exists) {
-        const name = typeof event.name === "string" && event.name.trim() ?
-          event.name.trim() : undefined;
-        const moment = eventStartReminder({eventId, name},
-          {armedBy: {approvedByUid: actorUid, approvedAtMillis: nowMillis}});
-        await ref.set(momentToDocument(moment, nowMillis, true));
-        armed.arrival = true;
-      }
+      const name = typeof event.name === "string" && event.name.trim() ?
+        event.name.trim() : undefined;
+      armed.arrival = await createMomentIfAbsent(db,
+        eventStartReminder({eventId, name},
+          {armedBy: {approvedByUid: actorUid, approvedAtMillis: nowMillis}}),
+        nowMillis);
     }
   } catch (error) {
     logger.warn("Default event messages were not armed on publish",

@@ -24,6 +24,8 @@ import {
 } from "../platform/callables/callable";
 import {adminRoles} from "../platform/callables/policies";
 import {prepareSalesTakedown} from "../salesDemo/takedown";
+import {stageOrganizerSuspension} from "../domain/organizers/organizerPageWrites";
+import {stageTakedownRequest} from "../domain/supply/takedownRequestWrites";
 
 /**
  * Admin's steps on a listing request. Ops and support acknowledge, ask for
@@ -289,13 +291,6 @@ async function readOrganizerSuspension(tx: FirebaseFirestore.Transaction, db: Fi
     detail: off ? `page already ${publishStatus}` : `page suspended (was ${publishStatus})`};
 }
 
-/** What a suspension writes: off the site, out of search and every format page count. */
-export const organizerSuspensionPatch = {
-  "publicPage.publishStatus": "suppressed",
-  "publicPage.indexStatus": "noindex",
-  "publicPage.robots": "noindex, follow",
-} as const;
-
 /** Takes one step on one request. */
 /**
  * adminUpdateTakedownRequest: takedownReadRoles only (STR-10 policy).
@@ -348,10 +343,10 @@ async function adminUpdateTakedownRequestWork(
     const entry = {at: stamp, action: historyActions[step.action], byUid: context.uid, status,
       detail: [suspension?.detail ?? detail, step.note?.trim()].filter(Boolean).join(" · ").slice(0, 500) || null};
     const next: Stored = {...before, ...changes, history: [...before.history, entry].slice(-maxHistory), updatedAt: stamp};
-    tx.set(ref, next);
+    stageTakedownRequest(tx, db, step.requestId, next);
     sales?.apply();
     if (suspension?.write) {
-      tx.update(suspension.ref, organizerSuspensionPatch);
+      stageOrganizerSuspension(tx, db, suspension.organizerId);
       setAdminAuditLogInTransaction(tx, db, context, {
         action: "adminUpdateTakedownRequest",
         targetPath: suspension.ref.path,

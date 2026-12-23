@@ -5,6 +5,7 @@ import {FakeFirestore, type FakeData} from "../shared/testing/fakeFirestore";
 import {guestInstallation} from "../shared/testing/pushInstallationFixture";
 import {CallableRequest} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
+import {deferCompanionReadyCue} from "../eventSuccess/deferredGuestCues";
 import {markEventAttendanceHandler} from "./markEventAttendance";
 import type {FcmParams} from "../shared/notifications";
 
@@ -105,7 +106,8 @@ function buildHarness(
       now: () => now,
       increment: (value: number) => FieldValue.increment(value),
       checkRateLimit: async () => undefined,
-      recordSignalFacts: async () => undefined,
+      recordAttendanceSignal: async () => undefined,
+      deferCompanionReadyCue,
       sendNotification: async (notification: FcmParams) => {
         notifications.push(notification);
       },

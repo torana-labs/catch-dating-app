@@ -19,7 +19,7 @@ import {publicHostMembershipQuoteTerms} from
 import {plan as membershipPlan, planId as membershipPlanId} from
   "../../hostMemberships/testFixture";
 import {CHECKOUT_HOLD_MILLIS} from "../../domain/payments/checkoutHold";
-import {deriveEventSeatPolicy} from "../seatAuthority/firestoreAdapter";
+import {deriveEventSeatPolicy} from "../../domain/events/eventSeatPolicy";
 import {cancelPaidEventAdmission} from
   "../../payments/eventCheckout/eventPaymentCancellation";
 import {releaseEventPaymentHold} from

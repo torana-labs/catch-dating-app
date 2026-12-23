@@ -3,7 +3,8 @@ import type {Firestore} from "firebase-admin/firestore";
 import {logger} from "firebase-functions";
 import type {SupplyIntakeRequest} from "../../shared/generated/supplyIntakeRequest";
 import {checkRateLimit as defaultCheckRateLimit} from "../../shared/rateLimit";
-import type {NominatorAuthority, NominatorDeps} from "./nominators";
+import type {NominationSteps} from "../../domain/messaging/nominations";
+import {resolveInstagramNominator, resolveWhatsappNominator, type NominatorAuthority, type NominatorDeps} from "./nominators";
 import {createSupplyIntakeRequest, intakeMarket, supplyIntakeRequestId} from "./requests";
 import {packagedMessageParser, type ParsedNominationMessage} from "./runtime";
 
@@ -97,4 +98,18 @@ export async function queueMessageNominations(deps: MessageNominationDeps, {mess
 export function defaultMessageNominationDeps(db: Firestore, getUser: NominatorDeps["getUser"]): MessageNominationDeps {
   return {db, getUser, now: () => new Date(), checkRateLimit: defaultCheckRateLimit,
     parse: async (text) => (await packagedMessageParser()).parseNominationMessage(text)};
+}
+
+/** Nominations sent to the WhatsApp number; senders are endpoint hashes. */
+export function whatsappNominationSteps(deps: MessageNominationDeps): NominationSteps {
+  return {parse: deps.parse, queue: (message) => queueMessageNominations(deps, message),
+    resolveNominator: (endpointHash, now) =>
+      deps.db.runTransaction((tx) => resolveWhatsappNominator(tx, deps.db, deps, endpointHash, now))};
+}
+
+/** Nominations sent to the Instagram account; senders are usernames. */
+export function instagramNominationSteps(deps: MessageNominationDeps): NominationSteps {
+  return {parse: deps.parse, queue: (message) => queueMessageNominations(deps, message),
+    resolveNominator: (username, now) =>
+      deps.db.runTransaction((tx) => resolveInstagramNominator(tx, deps.db, deps, username, now))};
 }

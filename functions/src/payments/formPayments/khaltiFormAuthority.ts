@@ -7,7 +7,7 @@ import {assertKhaltiBindingReady, resolveKhaltiMerchant,
   defaultKhaltiMerchantDeps, type KhaltiMerchantDeps} from
   "../khalti/khaltiCollection";
 import type {FormPaymentAuthority, FormPaymentMerchant} from
-  "./formPaymentProcessor";
+  "./formPaymentAuthority";
 
 /**
  * A form fee paid into the organizer's own Khalti account. The payment is

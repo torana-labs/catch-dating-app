@@ -1,8 +1,9 @@
 import type {StoredTryItWorkspace} from "./workspace";
 import {deleteTryItDraftEvent} from "../domain/events/eventDocumentWrites";
 import {deleteEventSeatLedgerInTransaction, eventSeatRecordCollections,
-  seatLedgerHasHolds} from "../events/seatAuthority/eventSeatLedgers";
-import type {SeatLedger} from "../events/seatAuthority/seatAuthority";
+  seatLedgerHasHolds} from "../domain/events/eventSeatLedgers";
+import type {SeatLedger} from "../domain/events/eventSeatPolicy";
+import {isTryItFormDraft} from "../domain/forms/tryItForms";
 
 // Removing a try-it workspace's guest data before its organizer goes (owner
 // decision on #2061, 19 Nov 2026, question 1 (a)). A due workspace whose
@@ -129,39 +130,6 @@ export async function readWorkspaceForms(
     }
   }
   return {kind: "try_it_only", formIds: forms.docs.map((doc) => doc.id)};
-}
-
-/**
- * A try-it form is disposable while it is still an unpublished draft of the
- * workspace's own organizer.
- * @return {boolean} Whether the form can go with the workspace.
- */
-export function isTryItFormDraft(form: Record<string, unknown>,
-  organizerId: string): boolean {
-  return form.status === "draft" && form.organizerId === organizerId;
-}
-
-/**
- * Pass 1, forms: deletes each try-it draft form with its draft definition,
- * each in a transaction that checks it is still an unpublished draft.
- * @return {Promise<number>} How many documents were deleted.
- */
-export async function deleteTryItForms(db: FirebaseFirestore.Firestore,
-  organizerId: string, formIds: string[]): Promise<number> {
-  let deleted = 0;
-  for (const formId of formIds) {
-    deleted += await db.runTransaction(async (tx) => {
-      const formRef = db.collection("organizerForms").doc(formId);
-      const form = (await tx.get(formRef)).data();
-      // A form published since the sweep looked keeps the workspace on the
-      // next run.
-      if (form && !isTryItFormDraft(form, organizerId)) return 0;
-      tx.delete(formRef);
-      tx.delete(db.collection("organizerFormDrafts").doc(formId));
-      return 2;
-    });
-  }
-  return deleted;
 }
 
 /** What one disposal pass did. */

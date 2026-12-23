@@ -2,15 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {applyCheckoutHold, CheckoutHoldCommand,
   prepareCheckoutHold} from "./checkoutSeatHold";
-import {
-  applySeatCommand,
-  SeatLedger,
-  SeatReceipt,
-  SeatReservation,
-  SeatTransaction,
-} from "./seatAuthority";
+import {applySeatCommand, SeatReceipt, SeatReservation, SeatTransaction} from
+  "./seatAuthority";
 import {CHECKOUT_HOLD_MILLIS} from "../../domain/payments/checkoutHold";
 import {prepareSeatBatch} from "./seatBatch";
+import {SeatLedger} from "../../domain/events/eventSeatPolicy";
 
 type Identity = {key: string; revision: number};
 const resolveIdentity = async (subject: Identity) => subject;

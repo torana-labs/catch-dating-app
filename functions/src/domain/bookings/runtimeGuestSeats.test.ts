@@ -7,8 +7,7 @@ import type {
   EventAttendeeDocument,
   EventDocument,
 } from "../../shared/generated/firestoreAdminTypes";
-import {deriveEventSeatPolicy} from
-  "../../events/seatAuthority/firestoreAdapter";
+import {deriveEventSeatPolicy} from "../events/eventSeatPolicy";
 import {seatIdentityAliasId} from "../../events/seatIdentityAuthority";
 import {
   prepareApprovedRuntimeGuestSeat,

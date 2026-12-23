@@ -2,8 +2,7 @@ import crypto from "node:crypto";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import {defineBoolean, defineString} from "firebase-functions/params";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
-import {appCheckCallableOptions} from "../shared/callableOptions";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
@@ -33,7 +32,7 @@ import {normalizeInstagramUsername} from "./organizerClaimSources";
 import {extractClaimCode} from "./instagramClaimProtocol";
 import type {InstagramInboundMessage} from "./instagramClaimProtocol";
 import type {InstagramMessagingProvider} from "./instagramMessagingProvider";
-import {defaultLumaClaimPageReader} from "./lumaClaimPage";
+import type {PrepareClaimStep} from "./organizerClaimApproval";
 import type {LumaClaimPageReader} from "./lumaClaimPage";
 import type {ConfirmOrganizerClaimVerificationCallablePayload} from
   "../shared/generated/confirmOrganizerClaimVerificationCallablePayload";
@@ -105,6 +104,8 @@ export interface ClaimVerificationDeps {
   randomCode: () => string;
   /** Reads Luma calendar pages; hidden while page fetching is off. */
   lumaPages: () => LumaClaimPageReader;
+  /** Sales records the claim as activity on the account. */
+  prepareSalesStep: PrepareClaimStep;
   checkRateLimit?: (
     db: FirebaseFirestore.Firestore,
     key: string,
@@ -117,7 +118,8 @@ export interface InstagramClaimMessageDeps extends ClaimVerificationDeps {
   provider: () => InstagramMessagingProvider;
 }
 
-export const defaultClaimVerificationDeps: ClaimVerificationDeps = {
+export const claimVerificationPlatformDeps:
+Omit<ClaimVerificationDeps, "lumaPages" | "prepareSalesStep"> = {
   firestore: () => admin.firestore(),
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
   now: () => Date.now(),
@@ -130,7 +132,6 @@ export const defaultClaimVerificationDeps: ClaimVerificationDeps = {
     };
   },
   randomCode: () => crypto.randomInt(0, 1_000_000).toString().padStart(6, "0"),
-  lumaPages: defaultLumaClaimPageReader,
   checkRateLimit: defaultCheckRateLimit,
 };
 
@@ -147,7 +148,7 @@ function methodEnvironment(deps: ClaimVerificationDeps):
 
 export async function getOrganizerClaimVerificationOptionsHandler(
   request: CallableRequest<unknown>,
-  deps: ClaimVerificationDeps = defaultClaimVerificationDeps
+  deps: ClaimVerificationDeps
 ): Promise<OrganizerClaimVerificationOptionsCallableResponse> {
   const uid = requireAuth(request);
   const data = validateCallableWithAjv<
@@ -188,7 +189,7 @@ export async function getOrganizerClaimVerificationOptionsHandler(
 
 export async function startOrganizerClaimVerificationHandler(
   request: CallableRequest<unknown>,
-  deps: ClaimVerificationDeps = defaultClaimVerificationDeps
+  deps: ClaimVerificationDeps
 ): Promise<StartOrganizerClaimVerificationCallableResponse> {
   const requesterUid = requireAuth(request);
   const data = validateCallableWithAjv<
@@ -479,7 +480,8 @@ async function stageVerified(
 ): Promise<{claimRequestId: string | null} | null> {
   const outcome = await attemptPurpose(attempt).stageVerified(
     tx, db, attempt, proof,
-    {serverTimestamp: deps.serverTimestamp, transitionId, recordedAt});
+    {serverTimestamp: deps.serverTimestamp, transitionId, recordedAt,
+      prepareSalesStep: deps.prepareSalesStep});
   if (!outcome) return null;
   const timestamp = deps.serverTimestamp();
   tx.update(db.collection(collections.attempts).doc(attempt.attemptId), {
@@ -505,7 +507,7 @@ async function stageVerified(
  */
 export async function confirmOrganizerClaimVerificationHandler(
   request: CallableRequest<unknown>,
-  deps: ClaimVerificationDeps = defaultClaimVerificationDeps
+  deps: ClaimVerificationDeps
 ): Promise<ConfirmOrganizerClaimVerificationCallableResponse> {
   const uid = requireAuth(request);
   const data = validateCallableWithAjv<
@@ -726,16 +728,3 @@ function normalizePayload(value: unknown): Record<string, unknown> {
       {organizerId: data.organizerId.trim()} : {}),
   };
 }
-
-export const getOrganizerClaimVerificationOptions = onCall(
-  appCheckCallableOptions,
-  (request) => getOrganizerClaimVerificationOptionsHandler(request)
-);
-export const startOrganizerClaimVerification = onCall(
-  appCheckCallableOptions,
-  (request) => startOrganizerClaimVerificationHandler(request)
-);
-export const confirmOrganizerClaimVerification = onCall(
-  appCheckCallableOptions,
-  (request) => confirmOrganizerClaimVerificationHandler(request)
-);

@@ -16,12 +16,13 @@ import {FirestoreSeatIdentityAuthority, SeatIdentityAuthorityError} from
   "../../events/seatIdentityAuthority";
 import {FirestoreSeatTransaction, assertCurrentReadySeatSnapshot} from
   "../../events/seatAuthority/firestoreAdapter";
-import {prepareSeatCommand, applySeatPlan, reservationPlaces,
-  SeatAuthorityError} from "../../events/seatAuthority/seatAuthority";
+import {applySeatPlan, prepareSeatCommand, reservationPlaces} from
+  "../../events/seatAuthority/seatAuthority";
 import {catchBookingCancellation, isPublicPaymentBooking} from
   "../../events/publicRegistration/catchBookingBridge";
 import {readEventWithCohortCounts} from
   "../../domain/events/eventCohortCounts";
+import {SeatAuthorityError} from "../../domain/events/eventSeatPolicy";
 function unavailable(): never {
   throw new HttpsError("failed-precondition",
     "Paid cancellation needs reconciliation.");

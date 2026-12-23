@@ -1,8 +1,5 @@
-import {bookingPayments} from "../payments/bookingPayments";
-import {onCall, CallableRequest} from
-  "firebase-functions/v2/https";
+import type {CallableRequest} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {requireAuth} from "../shared/auth";
 import {eventBroadcastDeliveryKey} from "../shared/eventBroadcasts";
@@ -10,10 +7,6 @@ import type {
   ProfilePhoto,
   OrganizerContactIdentityLinkDocument,
 } from "../shared/generated/firestoreAdminTypes";
-import {releaseCrossPathsPairHold} from "../crossPaths/pairHolds";
-import {deleteAccountEventParticipations} from "./accountDeletionSeats";
-import {endAccountHostMemberships} from
-  "../hostMemberships/accountDeletion";
 import {safetyRetainUntil} from "./safetyPolicy";
 import {retainSafetyRecordsForDeletedAccount} from "./safetyRetention";
 import {queueEventDataCleanup} from "./accountDeletionEventData";
@@ -22,15 +15,47 @@ import {queueSupportRecordCleanup} from "./accountDeletionSupportRecords";
 
 type StorageBucket = ReturnType<ReturnType<typeof admin.storage>["bucket"]>;
 
-interface AccountDeletionDeps {
+/**
+ * Deletion steps owned by contexts declared after safety, which safety may
+ * not import. wiring/accountDeletion.ts passes the deployed ones.
+ */
+export interface AccountDeletionContextSteps {
+  /** Bookings: releases the account's seats, event by event. */
+  deleteEventParticipations: (params: {
+    db: FirebaseFirestore.Firestore;
+    uid: string;
+    now: FirebaseFirestore.FieldValue;
+    nowMillis: number;
+  }) => Promise<void>;
+  /** Connections: releases one pair reservation. */
+  releasePairHold: (params: {
+    db: FirebaseFirestore.Firestore;
+    holdId: string;
+    reason: "safety_state_changed";
+  }) => Promise<unknown>;
+  /** Payments: stops billing for the account's paid memberships. */
+  endHostMemberships: (uid: string) => Promise<unknown>;
+  /** Payments: marks the account's booking payments. */
+  queueBookingPayments: (
+    db: FirebaseFirestore.Firestore,
+    uid: string,
+    now: FirebaseFirestore.FieldValue,
+    writer: DeletionWriter
+  ) => Promise<void>;
+}
+
+export interface AccountDeletionDeps {
   auth: () => admin.auth.Auth;
   firestore: () => FirebaseFirestore.Firestore;
   storageBucket: () => StorageBucket;
   serverTimestamp: () => FirebaseFirestore.FieldValue;
   checkRateLimit?: typeof defaultCheckRateLimit;
+  contextSteps: AccountDeletionContextSteps;
 }
 
-const defaultDeps: AccountDeletionDeps = {
+/** Everything but the steps owned by later contexts. */
+export const accountDeletionPlatformDeps:
+Omit<AccountDeletionDeps, "contextSteps"> = {
   auth: () => admin.auth(),
   firestore: () => admin.firestore(),
   storageBucket: () => admin.storage().bucket(),
@@ -46,7 +71,7 @@ const defaultDeps: AccountDeletionDeps = {
  */
 export async function requestAccountDeletionHandler(
   request: CallableRequest<null>,
-  deps: AccountDeletionDeps = defaultDeps
+  deps: AccountDeletionDeps
 ): Promise<{deleted: boolean}> {
   const uid = requireAuth(request);
   const db = deps.firestore();
@@ -107,6 +132,7 @@ export async function requestAccountDeletionHandler(
     writer,
     afterCommit,
     bucket: deps.storageBucket(),
+    contextSteps: deps.contextSteps,
   });
   await removeOrganizerHostIdentity(db, uid);
   await retainSafetyRecordsForDeletedAccount(db, uid, Date.now());
@@ -236,16 +262,18 @@ async function queueRelationshipCleanup(params: {
   writer: BatchQueue;
   afterCommit: BatchQueue;
   bucket: StorageBucket;
+  contextSteps: AccountDeletionContextSteps;
 }) {
-  const {db, uid, now, writer, afterCommit, bucket} = params;
+  const {db, uid, now, writer, afterCommit, bucket, contextSteps} = params;
   // Release pair holds while their persisted UID identity proof is current.
-  await queueCrossPathsPairHoldCleanup(db, uid, writer);
+  await queueCrossPathsPairHoldCleanup(db, uid, writer,
+    contextSteps.releasePairHold);
   // The seat ledger, participation and linked attendee identity update
   // share one transaction, including attendee-only imported seats.
-  await deleteAccountEventParticipations({db, uid, now,
+  await contextSteps.deleteEventParticipations({db, uid, now,
     nowMillis: Date.now()});
   // Paid memberships stop billing before their records are erased below.
-  await endAccountHostMemberships(uid).catch(() => undefined);
+  await contextSteps.endHostMemberships(uid).catch(() => undefined);
   await Promise.all([
     queueOrganizerFollowCleanup(db, uid, writer),
     queueOrganizerAudienceIdentityCleanup(db, uid, now, writer),
@@ -257,7 +285,7 @@ async function queueRelationshipCleanup(params: {
     queueSwipeCleanup(db, uid, writer),
     queueMatchCleanup(db, uid, now, writer),
     queueReviewCleanup(db, uid, now, writer),
-    queuePaymentCleanup(db, uid, now, writer),
+    contextSteps.queueBookingPayments(db, uid, now, writer),
     queueNotificationCleanup(db, uid, writer),
     queueEventBroadcastCleanup(db, uid, writer),
     queueContactPermissionCleanup(db, uid, writer),
@@ -372,13 +400,14 @@ async function queueAccessCleanup(
 async function queueCrossPathsPairHoldCleanup(
   db: FirebaseFirestore.Firestore,
   uid: string,
-  writer: BatchQueue
+  writer: BatchQueue,
+  releasePairHold: AccountDeletionContextSteps["releasePairHold"]
 ) {
   const holds = await db.collection("crossPathsPairHolds")
     .where("participantIds", "array-contains", uid)
     .get();
   for (const doc of holds.docs) {
-    await releaseCrossPathsPairHold({
+    await releasePairHold({
       db,
       holdId: doc.id,
       reason: "safety_state_changed",
@@ -631,24 +660,6 @@ async function queueReviewCleanup(
     reviewerDeleted: true,
     reviewerDeletedAt: now,
     updatedAt: now,
-  }, {merge: true}));
-}
-
-/**
- * Keeps payment records but removes them from active user-facing ownership.
- */
-async function queuePaymentCleanup(
-  db: FirebaseFirestore.Firestore,
-  uid: string,
-  now: FirebaseFirestore.FieldValue,
-  writer: BatchQueue
-) {
-  const payments = await bookingPayments(db)
-    .where("userId", "==", uid)
-    .get();
-  payments.forEach((doc) => writer.set(doc.ref, {
-    userDeleted: true,
-    userDeletedAt: now,
   }, {merge: true}));
 }
 
@@ -938,9 +949,3 @@ export function storagePathFromDownloadUrl(url: string): string | null {
     return null;
   }
 }
-
-export const requestAccountDeletion = onCall(appCheckCallableOptions, (
-  request
-) =>
-  requestAccountDeletionHandler(request as CallableRequest<null>)
-);

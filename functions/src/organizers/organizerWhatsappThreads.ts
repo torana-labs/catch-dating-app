@@ -34,7 +34,8 @@ import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {assertOutboundContentAllowed} from
   "../communications/outboundContentPolicy";
-import {organizerContactChannelStateId} from "./organizerCampaignModel";
+import {organizerContactChannelStateId} from
+  "../domain/audience/contactChannelState";
 import {
   metaWhatsappAppId,
   metaWhatsappAppSecret,

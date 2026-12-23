@@ -63,11 +63,8 @@ import {requireEventOperatorPermission} from
   "../shared/eventOperatorAuthority";
 import {checkRateLimit} from "../shared/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
-import {
-  eventAttendeeId,
-  normalizeRosterPhone,
-  onboardingDraftSeed,
-} from "../events/eventAttendees";
+import {onboardingDraftSeed, prepareOnboardingPrefill} from
+  "../domain/profiles/onboardingDrafts";
 import {resolveInviteAttributionToken} from "../events/inviteLinks";
 import {FirestoreSeatIdentityAuthority, prepareCatchUidSeatIdentity} from
   "../events/seatIdentityAuthority";
@@ -89,7 +86,7 @@ import {requireRuntimeVenueEvent,
   type RuntimeVenueEventDocument} from "../events/configuredEvent";
 import {
   assertEventCheckInWindow,
-  eventVenueSessionRedemptionDocument,
+  createVenueSessionRedemption,
   eventVenueSessionRedemptionId,
   eventVenueSessionSigningKey,
   rejectVenueSessionReplay,
@@ -111,6 +108,8 @@ import {
 } from "./runtimeProfile";
 import {readRuntimeDataRequestProjection, reconcileRuntimeDataRequest} from
   "./operations/runtimeRequiredDataStore";
+import {eventAttendeeId, normalizeRosterPhone} from
+  "../platform/rosterIdentity";
 export {
   completedRuntimeFieldIds,
   optionalRuntimeFieldIds,
@@ -483,14 +482,13 @@ export async function submitEventRuntimeProfileHandler(
   const participantRef = db.collection("eventRuntimeParticipants")
     .doc(eventRuntimeParticipantId(resolved.eventId, uid));
   const planRef = db.collection("eventSuccessPlans").doc(resolved.eventId);
-  const draftRef = db.collection("onboarding_drafts").doc(uid);
   const userRef = db.collection("users").doc(uid);
 
   return db.runTransaction(async (tx) => {
-    const [participantSnap, planSnap, draftSnap, userSnap] = await Promise.all([
+    const [participantSnap, planSnap, prefill, userSnap] = await Promise.all([
       tx.get(participantRef),
       tx.get(planRef),
-      tx.get(draftRef),
+      prepareOnboardingPrefill(tx, db, uid),
       tx.get(userRef),
     ]);
     const participant = requireRuntimeParticipant(
@@ -574,13 +572,7 @@ export async function submitEventRuntimeProfileHandler(
       updatedAt: now,
     });
     if (payload.saveAsCatchPrefill && !userSnap.exists) {
-      const existingDraft = draftSnap.exists ?
-        draftSnap.data() as OnboardingDraftDocument : null;
-      tx.set(
-        draftRef,
-        onboardingPrefillPatch(existingDraft, profile, phone),
-        {merge: true}
-      );
+      prefill.apply(onboardingPrefillPatch(prefill.existing, profile, phone));
     }
     return {status: accessStatus, requiredFieldIds, completedFieldIds};
   });
@@ -692,13 +684,13 @@ export async function checkInEventRuntimeHandler(
     }
     assertEventCheckInWindow(event, now.toMillis());
     requireEventVenueSessionDocument(sessionSnap, claims, now.toMillis());
-    tx.create(redemptionRef, eventVenueSessionRedemptionDocument({
+    createVenueSessionRedemption(db, tx, redemptionRef.id, {
       claims,
       uid,
       purpose: "attendance",
       now,
       retentionBaseMillis: now.toMillis(),
-    }));
+    });
     checkInRuntimeGuest({tx, eventRef, attendeeRef, attendee,
       checkedInBy: uid, now, touchEvent: true});
     return {status: "checkedIn", alreadyCheckedIn: false};

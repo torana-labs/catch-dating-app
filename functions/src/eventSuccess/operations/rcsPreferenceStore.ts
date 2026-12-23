@@ -23,7 +23,7 @@ import {Permission, ConsentReceipt, parseRcsPermission,
   rcsPermissionClearsStop, RCS_CONSENT_VERSION, RCS_CONSENT_HASH,
   RCS_CONSENT_TEXT} from "./rcsConsent";
 import {EventContactPermissionWriter} from
-  "../../messaging/eventContactPermissions";
+  "../../domain/profiles/eventContactPermissions";
 import {requireOneEventRow, writeEventChannelDecision} from
   "./eventContactGrants";
 

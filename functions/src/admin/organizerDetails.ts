@@ -53,6 +53,8 @@ import {
   runCallable,
 } from "../platform/callables/callable";
 import {adminRoles} from "../platform/callables/policies";
+import {stageOrganizerDetails} from
+  "../domain/organizers/organizerPageWrites";
 
 const organizerDetailsRoles = ["admin", "adminOwner", "support"] as const;
 
@@ -440,7 +442,7 @@ async function adminUpdateOrganizerDetailsWork(
         correction
       );
     }
-    tx.update(organizerRef, patch);
+    stageOrganizerDetails(tx, db, data.organizerId, patch);
     setAdminAuditLogInTransaction(tx, db, adminContext, {
       action: "adminUpdateOrganizerDetails",
       targetPath: organizerRef.path,

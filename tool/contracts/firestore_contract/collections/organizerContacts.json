@@ -6,7 +6,7 @@
   "dartModel": null,
   "rulesTestFile": "functions/test/rules/host_summary_reads.rules.test.cjs",
   "owner": "organizer audience projection and manager-only CRM callables",
-  "writerContext": "organizers",
+  "writerContext": "audience",
   "read": "server only; manager access is through safe paginated callables",
   "write": "server only",
   "exportedFunctions": [

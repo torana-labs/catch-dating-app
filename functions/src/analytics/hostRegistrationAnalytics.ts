@@ -1,7 +1,7 @@
-import {isCatchCheckoutCurrency} from "../platform/paymentRoutes";
+import {isCatchCheckoutCurrency, isPaymentRoute} from
+  "../platform/paymentRoutes";
 import {GUEST_PAYMENTS, type GuestPaymentPurpose} from
   "../payments/guestPayments";
-import {isPaymentRoute} from "../platform/paymentRoutes";
 import type {HostAnalyticsCallableResponse as Response}
   from "../shared/generated/hostAnalyticsCallableResponse";
 

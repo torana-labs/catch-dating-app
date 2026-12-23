@@ -11,13 +11,8 @@ import type {AnchorFacts, MomentAction, MomentDefinition,
   RunRecord} from "../moments/momentModel";
 import type {SuppressionReason} from "../moments/momentPolicy";
 import type {ResolvedRecipient} from "../moments/momentDocuments";
-
-/** How the runner should journal a durable-delivery outcome. */
-export type ProgramReminderOutcome =
-  | {kind: "sent"}
-  | {kind: "suppressed"; reason: SuppressionReason}
-  /** Transient withholding — the run should re-fire, not mark sent. */
-  | {kind: "retry"; reason: string};
+import type {ProgramReminderOutcome} from
+  "../domain/messaging/programMomentSends";
 
 function suppressReason(reason: string): SuppressionReason {
   switch (reason) {

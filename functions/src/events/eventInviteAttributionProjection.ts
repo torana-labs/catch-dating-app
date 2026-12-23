@@ -1,25 +1,28 @@
 import {createHash} from "crypto";
 import * as admin from "firebase-admin";
-import {onDocumentWritten} from "firebase-functions/v2/firestore";
 import type {
   EventInviteAttributionDocument,
   EventInviteLinkDocument,
   OrganizerContactEventEdgeDocument,
 } from "../shared/generated/firestoreAdminTypes";
-import {rebuildOrganizerContact} from
-  "../organizers/organizerAudienceProjection";
 import {
   isStaleSourceEvent,
-  sourceVersionOf,
   type SourceVersion,
 } from "../shared/sourceVersion";
 
-interface AttributionProjectionDeps {
+export interface AttributionProjectionDeps {
   firestore: () => FirebaseFirestore.Firestore;
   timestamp: () => FirebaseFirestore.Timestamp;
+  /** Refreshes the referring contact's counters, which audience owns. */
+  rebuildContact: (contactId: string, receiptId: string, deps: {
+    firestore: () => FirebaseFirestore.Firestore;
+    timestamp: () => FirebaseFirestore.Timestamp;
+    identitySecret: () => string;
+  }) => Promise<unknown>;
 }
 
-const defaultDeps: AttributionProjectionDeps = {
+export const attributionProjectionPlatformDeps:
+Omit<AttributionProjectionDeps, "rebuildContact"> = {
   firestore: () => admin.firestore(),
   timestamp: () => admin.firestore.Timestamp.now(),
 };
@@ -37,7 +40,7 @@ type AttributionOperation = "credit" | "reversal";
 export async function projectEventInviteAttributions(
   before: OrganizerContactEventEdgeDocument | undefined,
   after: OrganizerContactEventEdgeDocument | undefined,
-  deps: AttributionProjectionDeps = defaultDeps,
+  deps: AttributionProjectionDeps,
   edgeRef?: FirebaseFirestore.DocumentReference
 ): Promise<void> {
   const edge = after ?? before;
@@ -71,7 +74,7 @@ export async function projectEventInviteAttributionEvent(
   edgeId: string,
   before: OrganizerContactEventEdgeDocument | undefined,
   eventVersion: SourceVersion | undefined,
-  deps: AttributionProjectionDeps = defaultDeps
+  deps: AttributionProjectionDeps
 ): Promise<"applied" | "stale"> {
   const edgeRef = deps.firestore().collection("organizerContactEventEdges")
     .doc(edgeId);
@@ -200,7 +203,7 @@ async function projectAttributionTransition(
       link.intendedRecipientContactId ?? null : null;
   });
   if (advocateContactId !== null) {
-    await rebuildOrganizerContact(
+    await deps.rebuildContact(
       advocateContactId,
       `${attributionIdValue}|advocate`,
       {
@@ -306,12 +309,3 @@ function attributionId(
  * Retried: attribution ids make each credit and reversal a single create,
  * and every fact is decided by the edge as stored now.
  */
-export const onOrganizerContactEventEdgeInviteAttributed = onDocumentWritten(
-  {document: "organizerContactEventEdges/{edgeId}", retry: true},
-  async (event) => {
-    const before = event.data?.before.data() as
-      OrganizerContactEventEdgeDocument | undefined;
-    await projectEventInviteAttributionEvent(event.params.edgeId, before,
-      sourceVersionOf(event.data?.after));
-  }
-);

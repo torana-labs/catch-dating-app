@@ -1,6 +1,6 @@
 import {hasEventCommunityMembership} from
   "../memberships/communityMembershipAuthority";
-import {onCall, CallableRequest, HttpsError} from
+import {CallableRequest, HttpsError} from
   "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import type {
@@ -8,7 +8,6 @@ import type {
   UserProfileDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import {signUpUserForEvent} from "./signUpUserForEvent";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {requireAuth} from "../shared/auth";
 import type {
@@ -37,8 +36,8 @@ import {
   InviteAttribution,
   resolveInviteAttribution,
 } from "./inviteLinks";
-import {requireActiveCrossPathsPairHold} from
-  "../crossPaths/pairHoldValidation";
+import type {PreparePairPlan, RequireActivePairHold} from
+  "../domain/bookings/pairPlan";
 import {
   evaluateHostMembershipContext,
   hostMembershipRestrictionCopy,
@@ -48,7 +47,7 @@ import {
 import {fetchEventWithCohortCounts} from
   "../domain/events/eventCohortCounts";
 
-interface SignUpForFreeEventDeps {
+export interface SignUpForFreeEventDeps {
   firestore: () => FirebaseFirestore.Firestore;
   checkRateLimit: typeof checkRateLimit;
   signUpForEvent: (
@@ -61,19 +60,25 @@ interface SignUpForFreeEventDeps {
       hasHostApproval?: boolean;
       inviteAttribution?: InviteAttribution | null;
       crossPathsPairHoldId?: string | null;
+      preparePairPlan?: PreparePairPlan;
     }
   ) => Promise<void>;
   readMembershipContext: typeof readHostMembershipContext;
   nowMillis: () => number;
+  /** Connections: the hold a pair booking uses. */
+  requirePairHold: RequireActivePairHold;
+  /** Connections: confirms the pair's plan with the booking. */
+  preparePairPlan: PreparePairPlan;
 }
 
-const defaultDeps: SignUpForFreeEventDeps = {
-  firestore: () => admin.firestore(),
-  checkRateLimit,
-  signUpForEvent: signUpUserForEvent,
-  readMembershipContext: readHostMembershipContext,
-  nowMillis: Date.now,
-};
+export const freeSignUpBookingDeps: Omit<SignUpForFreeEventDeps,
+  "requirePairHold" | "preparePairPlan"> = {
+    firestore: () => admin.firestore(),
+    checkRateLimit,
+    signUpForEvent: signUpUserForEvent,
+    readMembershipContext: readHostMembershipContext,
+    nowMillis: Date.now,
+  };
 
 /**
  * Callable implementation for signing the caller up for a free event.
@@ -83,7 +88,7 @@ const defaultDeps: SignUpForFreeEventDeps = {
  */
 export async function signUpForFreeEventHandler(
   request: CallableRequest<unknown>,
-  deps: SignUpForFreeEventDeps = defaultDeps
+  deps: SignUpForFreeEventDeps
 ): Promise<{success: boolean}> {
   const uid = requireAuth(request);
   const payload = validateCallableWithAjv<EventBookingCallablePayload>(
@@ -136,7 +141,7 @@ export async function signUpForFreeEventHandler(
     inviteCode,
   });
   const pairHold = crossPathsPairHoldId ?
-    await requireActiveCrossPathsPairHold({
+    await deps.requirePairHold({
       db,
       holdId: crossPathsPairHoldId,
       eventId,
@@ -193,7 +198,8 @@ export async function signUpForFreeEventHandler(
     hasValidInvite: hasValidInvite || hasWaitlistOfferAccess,
     ...(hasHostApproval ? {hasHostApproval} : {}),
     ...(inviteAttribution ? {inviteAttribution} : {}),
-    ...(crossPathsPairHoldId ? {crossPathsPairHoldId} : {}),
+    ...(crossPathsPairHoldId ? {crossPathsPairHoldId,
+      preparePairPlan: deps.preparePairPlan} : {}),
   });
   if (membershipContext && membershipEntitlement) {
     await recordHostMembershipBenefitUse({db, context: membershipContext,
@@ -203,7 +209,3 @@ export async function signUpForFreeEventHandler(
 
   return {success: true};
 }
-
-export const signUpForFreeEvent = onCall(appCheckCallableOptions, (request) =>
-  signUpForFreeEventHandler(request)
-);

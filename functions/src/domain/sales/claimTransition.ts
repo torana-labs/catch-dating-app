@@ -1,14 +1,7 @@
 import {createHash} from "node:crypto";
-import type {SalesActivity} from "../admin/sales/types";
-
-export interface ClaimSalesTransition {
-  organizerId: string;
-  claimRequestId: string;
-  transitionId: string;
-  status: "requested" | "approved" | "rejected";
-  actorUid: string;
-  recordedAt: string;
-}
+import type {SalesActivity} from "../../admin/sales/types";
+import type {OrganizerClaimTransition, PrepareClaimStep} from
+  "../../organizers/organizerClaimApproval";
 
 const noop = () => {};
 // An organizer's Sales tasks, read to find the listing's claim invite: a
@@ -20,7 +13,7 @@ function idFor(prefix: string, key: string): string {
     .slice(0, 40)}`;
 }
 
-function claimActivity(transition: ClaimSalesTransition,
+function claimActivity(transition: OrganizerClaimTransition,
   note: string): SalesActivity {
   const activityId = idFor("claim", transition.transitionId);
   return {
@@ -38,11 +31,8 @@ function claimActivity(transition: ClaimSalesTransition,
 /** Read before any product writes; stage only if the claim transition succeeds.
  * This projection records an existing product decision and grants no authority.
  */
-export async function prepareClaimSalesTransition(
-  tx: FirebaseFirestore.Transaction,
-  db: FirebaseFirestore.Firestore,
-  transition: ClaimSalesTransition
-): Promise<() => void> {
+export const prepareClaimSalesTransition: PrepareClaimStep = async (
+  tx, db, transition) => {
   const restriction = await tx.get(db.collection("salesPrivacyRestrictions")
     .doc(transition.organizerId));
   if (restriction.exists) return noop;
@@ -97,7 +87,7 @@ export async function prepareClaimSalesTransition(
       });
     }
   };
-}
+};
 
 /** The open "Invite … to claim" tasks a listing approval created. */
 function openClaimInvites(snapshot: FirebaseFirestore.QuerySnapshot):

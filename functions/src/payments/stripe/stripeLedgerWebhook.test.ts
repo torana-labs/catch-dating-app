@@ -6,6 +6,7 @@ import {stripeWebhookHandler} from "../stripeWebhook";
 import type {StripeClient} from "../stripe";
 import {handleStripeLedgerEvent, type StripeLedgerWebhookDeps} from
   "./stripeLedgerWebhook";
+import {stripeWebhookDeps} from "../wiring/stripeWebhook";
 
 const PUBLIC_ID = `pp_${"a".repeat(32)}`;
 const OFFER_ID = `ep_${"b".repeat(32)}`;
@@ -147,7 +148,8 @@ test("the webhook routes ledger sessions before the booking path",
     const payload = eventPayload("checkout.session.completed",
       {id: SESSION, client_reference_id: OFFER_ID});
     await stripeWebhookHandler(payload, stripeSignature(payload), "whsec_test",
-      {firestore: () => h.db as unknown as FirebaseFirestore.Firestore,
+      {...stripeWebhookDeps,
+        firestore: () => h.db as unknown as FirebaseFirestore.Firestore,
         stripe: () => noStripe(),
         serverTimestamp: () => "server-now",
         signUpForEvent: async () => {
@@ -164,7 +166,8 @@ test("a booking session still takes the booking path", async () => {
   const payload = eventPayload("checkout.session.expired",
     {id: SESSION, client_reference_id: "payment_1"});
   await stripeWebhookHandler(payload, stripeSignature(payload), "whsec_test",
-    {firestore: () => h.db as unknown as FirebaseFirestore.Firestore,
+    {...stripeWebhookDeps,
+      firestore: () => h.db as unknown as FirebaseFirestore.Firestore,
       stripe: () => noStripe(),
       serverTimestamp: () => "server-now",
       signUpForEvent: async () => undefined,

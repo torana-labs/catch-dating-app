@@ -29,7 +29,7 @@ import {runAssistanceTransaction} from "../../platform/transactionCallback";
 import {EndpointStop, parseWhatsappStop, WHATSAPP_ENDPOINT_STOPS,
   whatsappStopId} from "../../shared/organizerWhatsappStops";
 import {EventContactPermissionWriter} from
-  "../../messaging/eventContactPermissions";
+  "../../domain/profiles/eventContactPermissions";
 import {requireOneEventRow, writeEventChannelDecision} from
   "./eventContactGrants";
 

@@ -11,7 +11,7 @@ import type {ContactPermissionReceipt, ContactSender} from
   "../shared/contactPermissions";
 import {grantFromReceipt, nextContactPermission,
   readContactPermissionState, writeContactPermissionState} from
-  "../messaging/contactPermissions";
+  "../domain/profiles/contactPermissions";
 import {BRAND} from "../shared/generated/brand";
 
 type Choices = NonNullable<

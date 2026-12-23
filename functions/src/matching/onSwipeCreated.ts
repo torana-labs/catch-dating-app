@@ -1,4 +1,3 @@
-import {onDocumentCreated} from "firebase-functions/v2/firestore";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import {createHash} from "node:crypto";
@@ -9,16 +8,8 @@ import type {
 import {
   schemaProfileDecisionCollectionPath,
   schemaProfileDecisionOutgoingSubcollectionPath,
-  schemaProfileDecisionTriggerPath,
 } from "../shared/generated/schemaPaths";
 import {hasBlockingRelationship} from "../safety/blocking";
-import {buildSwipeSignalFacts} from "../marketplace/signalBuilders";
-import {
-  recordParticipantSignalFactsBestEffort,
-} from "../marketplace/participantSignals";
-import {
-  refreshEventSuccessScorecard,
-} from "../marketplace/eventSuccessScorecards";
 import {isCurrentPick} from "./deckEraDecision";
 import {demoMetadataFromSources} from "../shared/demoMetadata";
 import type {DemoMetadata} from "../shared/demoMetadata";
@@ -29,7 +20,7 @@ interface SwipeCreatedParams {
   swipeData: SwipeDocument | undefined;
 }
 
-interface SwipeCreatedDeps {
+export interface SwipeCreatedDeps {
   firestore: () => FirebaseFirestore.Firestore;
   hasBlockingRelationship: (
     db: FirebaseFirestore.Firestore,
@@ -38,18 +29,20 @@ interface SwipeCreatedDeps {
   ) => Promise<boolean>;
   arrayUnion: (...elements: string[]) => FirebaseFirestore.FieldValue;
   serverTimestamp: () => FirebaseFirestore.FieldValue;
-  recordSignalFacts?: typeof recordParticipantSignalFactsBestEffort;
-  refreshScorecard?: typeof refreshEventSuccessScorecard;
+  /** Reports the pick to insights, which owns the signal facts. */
+  recordSwipeSignal: (db: FirebaseFirestore.Firestore, swiperId: string,
+    targetId: string, swipe: SwipeDocument) => Promise<void>;
+  /** Rebuilds an event's scorecard, which insights owns. */
+  refreshScorecard: (eventId: string) => Promise<unknown>;
 }
 
-const defaultDeps: SwipeCreatedDeps = {
+export const swipeCreatedPlatformDeps:
+Omit<SwipeCreatedDeps, "recordSwipeSignal" | "refreshScorecard"> = {
   firestore: () => admin.firestore(),
   hasBlockingRelationship,
   arrayUnion: (...elements) =>
     admin.firestore.FieldValue.arrayUnion(...elements),
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
-  recordSignalFacts: recordParticipantSignalFactsBestEffort,
-  refreshScorecard: refreshEventSuccessScorecard,
 };
 
 /**
@@ -68,7 +61,7 @@ const defaultDeps: SwipeCreatedDeps = {
  */
 export async function onSwipeCreatedHandler(
   {swiperId, targetId, swipeData}: SwipeCreatedParams,
-  deps: SwipeCreatedDeps = defaultDeps
+  deps: SwipeCreatedDeps
 ): Promise<void> {
   if (!swipeData || swipeData.direction !== "like") return;
   if (!isCurrentPick(swipeData)) {
@@ -86,12 +79,7 @@ export async function onSwipeCreatedHandler(
     return;
   }
 
-  if (deps.recordSignalFacts) {
-    await deps.recordSignalFacts(
-      db,
-      buildSwipeSignalFacts(swiperId, targetId, swipeData)
-    );
-  }
+  await deps.recordSwipeSignal(db, swiperId, targetId, swipeData);
   const refreshedEventIds = new Set<string>();
   const refreshEvents = (eventIds: string[]) =>
     refreshScorecardsForEvents(
@@ -227,19 +215,8 @@ async function refreshScorecardsForEvents(
   eventIds: string[],
   deps: SwipeCreatedDeps
 ): Promise<void> {
-  const refreshScorecard = deps.refreshScorecard;
-  if (!refreshScorecard || eventIds.length === 0) return;
-  await Promise.all(eventIds.map((eventId) => refreshScorecard(eventId)));
+  await Promise.all(eventIds.map((eventId) => deps.refreshScorecard(eventId)));
 }
-
-export const onSwipeCreated = onDocumentCreated(
-  schemaProfileDecisionTriggerPath,
-  async (event) => {
-    const {swiperId, targetId} = event.params;
-    const swipeData = event.data?.data() as SwipeDocument | undefined;
-    await onSwipeCreatedHandler({swiperId, targetId, swipeData});
-  }
-);
 
 /**
  * The demo marker a new match takes from its two likes. A match is demo

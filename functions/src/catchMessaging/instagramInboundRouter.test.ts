@@ -14,6 +14,7 @@ import {BRAND} from "../shared/generated/brand";
 import type {OrganizerClaimInstagramMessageDocument} from
   "../shared/generated/organizerClaimInstagramMessageDocument";
 import {contractValidator} from "../shared/contractTestValidators";
+import {instagramNominationSteps} from "../operations/supplyIntake/messageNominations";
 
 const validateOrganizerClaimInstagramMessageDocument =
   contractValidator<OrganizerClaimInstagramMessageDocument>(
@@ -49,14 +50,16 @@ function setup({limited = false} = {}) {
     lookups++;
     return lookupUsername(senderId);
   };
+  const checkRateLimit = async (_db: unknown, _key: string, action: string) => {
+    if (limited && action === "messageNomination") throw Object.assign(new Error("limited"), {code: "resource-exhausted"});
+  };
   const deps: InstagramInboundRouterDeps = {
     db: store.asFirestore(),
     now: () => NOW,
-    getUser: async () => ({disabled: false, customClaims: {salesStaff: true}}),
-    parse: async (text) => (await packagedMessageParser()).parseNominationMessage(text),
-    checkRateLimit: async (_db, _key, action) => {
-      if (limited && action === "messageNomination") throw Object.assign(new Error("limited"), {code: "resource-exhausted"});
-    },
+    checkRateLimit,
+    nominations: instagramNominationSteps({db: store.asFirestore(), now: () => NOW, checkRateLimit,
+      getUser: async () => ({disabled: false, customClaims: {salesStaff: true}}),
+      parse: async (text) => (await packagedMessageParser()).parseNominationMessage(text)}),
     provider: () => provider,
     serverTimestamp: () => NOW as unknown as FirebaseFirestore.FieldValue,
   };

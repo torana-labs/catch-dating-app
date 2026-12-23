@@ -27,7 +27,10 @@ import {requireReadyFormPaymentConnection} from "./formPaymentConnectionPolicy";
 import {formPaymentId} from "./formPaymentIdentity";
 import {assertPaymentRouteCurrent, assertPaymentRouteSnapshot,
   type PaymentRoutingSnapshot} from "../paymentRouting";
-import type {FormPaymentAuthority} from "./formPaymentProcessor";
+import type {FormPaymentAuthority} from "./formPaymentAuthority";
+import {stageFormPaymentRefundDue, stageFormPaymentReservationReleased,
+  stageFormPaymentSubmitted, stageNewGuestPayment} from
+  "../../domain/payments/guestPaymentWrites";
 
 /** Reserves capacity and freezes the draft before any provider side effect. */
 export async function reserveFormPayment(params: {
@@ -205,7 +208,7 @@ export async function reserveFormPayment(params: {
     }
     // Keep uploads and the frozen draft through the reconciliation window.
     const expiresAt = Timestamp.fromMillis(now.toMillis() + 30 * 86400_000);
-    tx.create(paymentRef, payment);
+    stageNewGuestPayment(tx, db, paymentId, payment);
     tx.update(draftRef, {paymentAttemptId: paymentId, expiresAt,
       updatedAt: now});
     for (const ref of assets) tx.update(ref, {expiresAt});
@@ -234,7 +237,7 @@ export async function finalizeCapturedFormPayment(params: {
         "Payment is not finalizable.");
     }
     if (payment.reservationReleased) {
-      tx.update(ref, {status: "refundPending", updatedAt: now,
+      stageFormPaymentRefundDue(tx, db, paymentId, {now,
         lastErrorCode: "reservationReleased"});
       return "refundPending";
     }
@@ -250,7 +253,7 @@ export async function finalizeCapturedFormPayment(params: {
     const form = formSnap.exists ? requireDoc<Form>(formSnap,
       "OrganizerFormDocument") : null;
     if (!canFinalizeFrozenForm({paymentId, payment, draft, version, form})) {
-      tx.update(ref, {status: "refundPending", updatedAt: now,
+      stageFormPaymentRefundDue(tx, db, paymentId, {now,
         lastErrorCode: "frozenSubmissionUnavailable"});
       return "refundPending";
     }
@@ -261,7 +264,7 @@ export async function finalizeCapturedFormPayment(params: {
       kind: version.definition.defaultTargetKind,
       targetId: version.definition.defaultTargetId,
       nowMillis: now.toMillis()})) {
-      tx.update(ref, {status: "refundPending", updatedAt: now,
+      stageFormPaymentRefundDue(tx, db, paymentId, {now,
         lastErrorCode: "formEventUnavailable"});
       return "refundPending";
     }
@@ -276,7 +279,7 @@ export async function finalizeCapturedFormPayment(params: {
           !["failed-precondition", "internal"].includes(error.code)) {
         throw error;
       }
-      tx.update(ref, {status: "refundPending", updatedAt: now,
+      stageFormPaymentRefundDue(tx, db, paymentId, {now,
         lastErrorCode: "frozenUploadUnavailable"});
       return "refundPending";
     }
@@ -287,8 +290,7 @@ export async function finalizeCapturedFormPayment(params: {
     tx.update(formSnap.ref, {
       pendingPaymentCount: FieldValue.increment(-1),
     });
-    tx.update(ref, {status: "submitted", responseId, reservationReleased: true,
-      submittedAt: now, updatedAt: now, lastErrorCode: null});
+    stageFormPaymentSubmitted(tx, db, paymentId, {now, responseId});
     return "submitted";
   });
 }
@@ -315,7 +317,7 @@ export async function expireFormPaymentReservation(params: {
     const status = payment.status === "reviewRequired" ? "reviewRequired" :
       payment.refundedAmountPaise === payment.amountPaise ?
         "refunded" : payment.capturedAt ? "refundPending" : "expired";
-    tx.update(ref, {status, reservationReleased: true, updatedAt: now});
+    stageFormPaymentReservationReleased(tx, db, paymentId, {now, status});
   });
 }
 

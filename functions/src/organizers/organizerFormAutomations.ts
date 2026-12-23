@@ -1,8 +1,6 @@
 import {addExistingOrganizerContactTag} from "./organizerContacts";
 import {createHash, randomUUID} from "crypto";
-import {onSchedule} from "firebase-functions/v2/scheduler";
 import * as admin from "firebase-admin";
-import {onDocumentWritten} from "firebase-functions/v2/firestore";
 import {
   CallableRequest,
   HttpsError,
@@ -71,8 +69,7 @@ import {
   handoffAutomationMessage,
   syncAutomationCompanionMoments,
 } from "./organizerAutomationHandoff";
-import {buildMomentRunnerDeps} from "../moments/momentWiring";
-import {dispatchMomentRun} from "../moments/momentRunner";
+import {withdrawApplication} from "../domain/forms/applicationWithdrawal";
 
 type RuleProjection = CreateOrganizerFormAutomationCallableResponse;
 type AutomationAction =
@@ -94,10 +91,15 @@ export interface AutomationDeps {
   /** Messaging actions hand off to the moments orchestration layer; the
    *  seam owns durable intent minting + companion run dispatch. */
   handoffMessage?: typeof handoffAutomationMessage;
-  dispatchMomentRun?: (runId: string) => Promise<unknown>;
 }
 
-const defaultDeps: AutomationDeps = {
+/** What running a rule needs beyond editing one. */
+export interface AutomationRunDeps extends AutomationDeps {
+  /** Sends the handed-off moment run now; programmes' sends are wired in. */
+  dispatchMomentRun: (runId: string) => Promise<unknown>;
+}
+
+export const automationPlatformDeps: AutomationDeps = {
   firestore: () => admin.firestore(),
   checkRateLimit,
   timestamp: () => admin.firestore.Timestamp.now(),
@@ -132,7 +134,7 @@ interface RunCursor {
 /** Creates or replaces a revisioned rule and never returns webhook secrets. */
 export async function createOrganizerFormAutomationHandler(
   request: CallableRequest<unknown>,
-  deps: AutomationDeps = defaultDeps,
+  deps: AutomationDeps = automationPlatformDeps,
 ): Promise<CreateOrganizerFormAutomationCallableResponse> {
   const actorUid = requireAuth(request);
   const data =
@@ -370,7 +372,7 @@ async function automationFormContext(
 /** Enabling is approval of the displayed configuration for future events. */
 export async function setOrganizerFormAutomationStateHandler(
   request: CallableRequest<unknown>,
-  deps: AutomationDeps = defaultDeps,
+  deps: AutomationDeps = automationPlatformDeps,
 ): Promise<SetOrganizerFormAutomationStateCallableResponse> {
   const actorUid = requireAuth(request);
   const data =
@@ -521,7 +523,7 @@ function enabledActionKinds(
 /** Lists bounded rule definitions and execution history. */
 export async function listOrganizerFormAutomationRunsHandler(
   request: CallableRequest<unknown>,
-  deps: AutomationDeps = defaultDeps,
+  deps: AutomationDeps = automationPlatformDeps,
 ): Promise<ListOrganizerFormAutomationRunsCallableResponse> {
   const actorUid = requireAuth(request);
   const data =
@@ -602,7 +604,7 @@ export async function dispatchOrganizerFormAutomations(
   responseId: string,
   before: OrganizerFormResponseDocument | undefined,
   after: OrganizerFormResponseDocument | undefined,
-  deps: AutomationDeps = defaultDeps,
+  deps: AutomationRunDeps,
 ): Promise<void> {
   const kind = formAutomationEventKind(before, after);
   if (kind) await dispatchAutomationEvent(kind, responseId, deps);
@@ -612,7 +614,7 @@ export async function dispatchOrganizerApplicationAutomations(
   applicationId: string,
   before: OrganizerApplicationDocument | undefined,
   after: OrganizerApplicationDocument | undefined,
-  deps: AutomationDeps = defaultDeps,
+  deps: AutomationRunDeps,
 ): Promise<void> {
   if (
     before?.reviewStatus !== "approved" &&
@@ -626,7 +628,7 @@ export async function dispatchOrganizerAttendanceAutomations(
   edgeId: string,
   before: OrganizerContactEventEdgeDocument | undefined,
   after: OrganizerContactEventEdgeDocument | undefined,
-  deps: AutomationDeps = defaultDeps,
+  deps: AutomationRunDeps,
 ): Promise<void> {
   if (
     after?.checkedIn &&
@@ -640,7 +642,7 @@ export async function dispatchOrganizerAttendanceAutomations(
 async function dispatchAutomationEvent(
   kind: OrganizerAutomationEventKind,
   sourceId: string,
-  deps: AutomationDeps,
+  deps: AutomationRunDeps,
 ): Promise<void> {
   const event = await readOrganizerAutomationEvent(
     deps.firestore(),
@@ -667,7 +669,7 @@ async function dispatchAutomationEvent(
 }
 
 export async function processDueOrganizerAutomations(
-  deps: AutomationDeps = defaultDeps,
+  deps: AutomationRunDeps,
 ): Promise<void> {
   const due = await deps
     .firestore()
@@ -705,7 +707,7 @@ export async function projectApplicationPurposeResponse(
   responseId: string,
   before: OrganizerFormResponseDocument | undefined,
   after: OrganizerFormResponseDocument | undefined,
-  deps: AutomationDeps = defaultDeps,
+  deps: AutomationDeps = automationPlatformDeps,
 ): Promise<void> {
   const eventKind = formAutomationEventKind(before, after);
   if (!after || !eventKind) return;
@@ -727,21 +729,8 @@ export async function projectApplicationPurposeResponse(
     return;
   }
   if (eventKind === "withdrawn") {
-    const applicationId = deterministicId("formapplication", responseId);
-    const ref = deps
-      .firestore()
-      .collection("organizerApplications")
-      .doc(applicationId);
-    await deps.firestore().runTransaction(async (tx) => {
-      const snapshot = await tx.get(ref);
-      if (!snapshot.exists) return;
-      const application = snapshot.data() as {reviewStatus?: string};
-      if (application.reviewStatus === "withdrawn") return;
-      tx.update(ref, {
-        reviewStatus: "withdrawn",
-        updatedAt: deps.timestamp(),
-      });
-    });
+    await withdrawApplication(deps.firestore(),
+      deterministicId("formapplication", responseId), deps.timestamp);
     return;
   }
   const request = {
@@ -771,7 +760,7 @@ async function enqueueAutomationRule(
   event: OrganizerAutomationEvent,
   ruleId: string,
   rule: OrganizerFormAutomationRuleDocument,
-  deps: AutomationDeps,
+  deps: AutomationRunDeps,
 ): Promise<void> {
   if (rule.updatedAt.toMillis() > event.occurredAt.toMillis()) return;
   const runId = deterministicId(
@@ -817,7 +806,7 @@ async function enqueueAutomationRule(
 /** Leases fence workers; successful action identities survive retries. */
 export async function processOrganizerAutomationRun(
   runId: string,
-  deps: AutomationDeps = defaultDeps,
+  deps: AutomationRunDeps,
 ): Promise<void> {
   const db = deps.firestore();
   const ref = db.collection("organizerFormAutomationRuns").doc(runId);
@@ -1050,7 +1039,7 @@ export async function processOrganizerAutomationRun(
 
 interface AutomationActionContext {
   db: FirebaseFirestore.Firestore;
-  deps: AutomationDeps;
+  deps: AutomationRunDeps;
   runId: string;
   ruleId: string;
   event: OrganizerAutomationEvent;
@@ -1093,14 +1082,11 @@ async function runAutomationAction(
           action,
           nowMillis: () => deps.timestamp().toMillis(),
         });
-        const dispatch = deps.dispatchMomentRun ??
-          ((runId: string) => dispatchMomentRun(
-            buildMomentRunnerDeps({firestore: deps.firestore}), runId));
         // A future-due run waits for the moments sweep — dispatching now
         // would only bounce off the claim's business-delay recheck.
         const dispatched = handoff.dueAtMillis >
             deps.timestamp().toMillis() ?
-          "deferred" : await dispatch(handoff.momentRunId);
+          "deferred" : await deps.dispatchMomentRun(handoff.momentRunId);
         if (dispatched === "notFound") {
           throw new HttpsError(
             "internal", "Automation moment run vanished after handoff.");
@@ -1678,78 +1664,15 @@ export const setOrganizerFormAutomationState = onCall(
   (request) => setOrganizerFormAutomationStateHandler(request),
 );
 
-export const onOrganizerFormResponseAutomated = onDocumentWritten(
-  {
-    document: "organizerFormResponses/{responseId}",
-    retry: true,
-    timeoutSeconds: 300,
-    maxInstances: 20,
-    secrets: [organizerContactIdentityKey],
-  },
-  async (event) => {
-    const before = event.data?.before.data() as
-      | OrganizerFormResponseDocument
-      | undefined;
-    const after = event.data?.after.data() as
-      | OrganizerFormResponseDocument
-      | undefined;
-    await Promise.all([
-      projectApplicationPurposeResponse(
-        event.params.responseId,
-        before,
-        after,
-      ),
-      dispatchOrganizerFormAutomations(
-        event.params.responseId,
-        before,
-        after,
-      ),
-    ]);
-  },
-);
-
-export const onOrganizerApplicationAutomated = onDocumentWritten(
-  {
-    document: "organizerApplications/{applicationId}",
-    retry: true,
-    timeoutSeconds: 300,
-    maxInstances: 20,
-    secrets: [organizerContactIdentityKey],
-  },
-  (event) =>
-    dispatchOrganizerApplicationAutomations(
-      event.params.applicationId,
-      event.data?.before.data() as OrganizerApplicationDocument | undefined,
-      event.data?.after.data() as OrganizerApplicationDocument | undefined,
-    ),
-);
-
-export const onOrganizerAttendanceAutomated = onDocumentWritten(
-  {
-    document: "organizerContactEventEdges/{edgeId}",
-    retry: true,
-    timeoutSeconds: 300,
-    maxInstances: 20,
-    secrets: [organizerContactIdentityKey],
-  },
-  (event) =>
-    dispatchOrganizerAttendanceAutomations(
-      event.params.edgeId,
-      event.data?.before.data() as
-        | OrganizerContactEventEdgeDocument
-        | undefined,
-      event.data?.after.data() as
-        | OrganizerContactEventEdgeDocument
-        | undefined,
-    ),
-);
-
-export const retryOrganizerAutomations = onSchedule(
-  {
-    schedule: "every 1 minutes",
-    timeoutSeconds: 300,
-    maxInstances: 1,
-    secrets: [organizerContactIdentityKey],
-  },
-  () => processDueOrganizerAutomations(),
-);
+/** A submitted or withdrawn response updates the queue and runs its rules. */
+export async function automateFormResponse(
+  responseId: string,
+  before: OrganizerFormResponseDocument | undefined,
+  after: OrganizerFormResponseDocument | undefined,
+  deps: AutomationRunDeps,
+): Promise<void> {
+  await Promise.all([
+    projectApplicationPurposeResponse(responseId, before, after, deps),
+    dispatchOrganizerFormAutomations(responseId, before, after, deps),
+  ]);
+}

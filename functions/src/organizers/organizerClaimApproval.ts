@@ -20,10 +20,29 @@ import {
 } from "../shared/notifications";
 import {organizerSupplyCapabilitiesFor} from
   "../shared/organizerSupplyCapabilities";
-import {prepareClaimSalesTransition} from "./claimSalesActivity";
 import {stageOrganizerAccessGrants} from
   "../domain/access/organizerAccessGrants";
 import {BRAND} from "../shared/generated/brand";
+
+/** A claim's recorded decision, for the records that follow it. */
+export interface OrganizerClaimTransition {
+  organizerId: string;
+  claimRequestId: string;
+  transitionId: string;
+  status: "requested" | "approved" | "rejected";
+  actorUid: string;
+  recordedAt: string;
+}
+
+/**
+ * Reads what a follow-on record needs, before any write in the transaction,
+ * and returns the step that stages it.
+ */
+export type PrepareClaimStep = (
+  tx: FirebaseFirestore.Transaction,
+  db: FirebaseFirestore.Firestore,
+  transition: OrganizerClaimTransition
+) => Promise<() => void>;
 
 /**
  * Everything that turns a claim request into ownership. Staff approval and
@@ -54,6 +73,7 @@ export interface OrganizerClaimApproval {
   transitionId: string;
   recordedAt: string;
   serverTimestamp: () => FirebaseFirestore.FieldValue;
+  prepareSalesStep: PrepareClaimStep;
 }
 
 /**
@@ -106,7 +126,7 @@ export async function prepareOrganizerClaimApproval(
       `The requester must finish their ${BRAND.name} account before claiming.`
     );
   }
-  const stageSalesTransition = await prepareClaimSalesTransition(tx, db, {
+  const stageSalesTransition = await approval.prepareSalesStep(tx, db, {
     organizerId, claimRequestId: requestId,
     transitionId: approval.transitionId, status: "approved",
     actorUid: approval.notificationActorUid, recordedAt: approval.recordedAt,

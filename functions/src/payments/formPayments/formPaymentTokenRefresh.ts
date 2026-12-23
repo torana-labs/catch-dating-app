@@ -4,7 +4,8 @@ import {onSchedule} from "firebase-functions/v2/scheduler";
 import * as logger from "firebase-functions/logger";
 import type {OrganizerPaymentConnectionDocument as Connection} from
   "../../shared/generated/firestoreAdminTypes";
-import {formPaymentRuntime, formPaymentsConfigured} from "./formPaymentRuntime";
+import {formPaymentPlatform, formPaymentsConfigured} from
+  "./formPaymentPlatform";
 import type {FormPaymentCredentials} from "./formPaymentCredentials";
 
 /** Ready connections are refreshed this long before their token expires, so
@@ -66,7 +67,7 @@ export const refreshOrganizerFormPaymentTokens = onSchedule({
 }, async () => {
   if (!formPaymentsConfigured()) return;
   try {
-    const runtime = await formPaymentRuntime();
+    const runtime = await formPaymentPlatform();
     const summary = await refreshOrganizerFormPaymentTokensHandler({
       db: runtime.db, mode: runtime.mode, credentials: runtime.credentials});
     if (summary.refreshed || summary.failed || summary.deferred) {

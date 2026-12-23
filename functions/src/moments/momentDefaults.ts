@@ -74,18 +74,21 @@ export async function ensureEventDefaultMoments(
     if (!reminderEligible(data)) continue;
     const input = {eventId: doc.id, name: readEventName(data)};
     const armedBy = {approvedByUid: SYSTEM_UID, approvedAtMillis: now};
-    if (await createIfAbsent(db, eventStartReminder(input, {armedBy}), now)) {
+    if (await createMomentIfAbsent(db,
+      eventStartReminder(input, {armedBy}), now)) {
       summary.created += 1;
     }
     if (!(await hasCloseOutThankYou(db, doc.id)) &&
-        await createIfAbsent(db, eventFeedbackPrompt(input, {armedBy}), now)) {
+        await createMomentIfAbsent(db,
+          eventFeedbackPrompt(input, {armedBy}), now)) {
       summary.created += 1;
     }
   }
   return summary;
 }
 
-async function createIfAbsent(
+/** Saves a new moment; one that already exists is left alone. */
+export async function createMomentIfAbsent(
   db: Firestore,
   moment: MomentDefinition,
   now: number,
@@ -94,6 +97,17 @@ async function createIfAbsent(
   if ((await ref.get()).exists) return false;
   await ref.set(momentToDocument(moment, now, true));
   return true;
+}
+
+/** Saves a moment over its stored copy, or as a new one. */
+export async function saveMoment(
+  db: Firestore,
+  moment: MomentDefinition,
+  now: number,
+  created: boolean,
+): Promise<void> {
+  await db.collection(MOMENTS_COLLECTION).doc(moment.momentId)
+    .set(momentToDocument(moment, now, created), {merge: true});
 }
 
 async function hasCloseOutThankYou(

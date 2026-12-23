@@ -1,6 +1,6 @@
 import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
-import {SeatAuthorityError} from "../events/seatAuthority/seatAuthority";
+import {SeatAuthorityError} from "../domain/events/eventSeatPolicy";
 import {SeatIdentityAuthorityError} from "../events/seatIdentityAuthority";
 import {OfferDomainError} from "../organizerEventOffers/eventOfferDomain";
 import {requireAuth} from "../shared/auth";

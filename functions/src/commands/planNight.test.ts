@@ -5,7 +5,7 @@ import type {CallableRequest} from "firebase-functions/v2/https";
 import {FakeFirestore} from "../operations/testFirestore";
 import {contractValidator} from "../shared/contractTestValidators";
 import {schemaErrorMessages} from "../shared/generated/schemaValidationRuntime";
-import {buildEventSuccessPlanDoc} from "../events/mutateEvent";
+import {buildEventSuccessPlanDoc} from "../domain/live/eventSuccessPlan";
 import type {UpdatePrivateEventDetailsCommand} from "../events/progressiveSetup/details";
 import {validateUpdatePrivateEventDetailsCallablePayload} from
   "../shared/generated/validators/updatePrivateEventDetailsInput";

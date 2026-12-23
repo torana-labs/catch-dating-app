@@ -13,7 +13,7 @@ function functionsRoster() {
     const load = createFunctionsRequire();
     rosterModules ??= {
       projection: load("./lib/events/eventAttendeeProjection.js"),
-      attendees: load("./lib/events/eventAttendees.js"),
+      rosterIdentity: load("./lib/platform/rosterIdentity.js"),
       admin: load("firebase-admin"),
     };
   } catch (error) {
@@ -34,7 +34,7 @@ async function linkedAttendeeId(db, eventId, uid) {
 }
 
 function uidAttendeeId(eventId, uid) {
-  return functionsRoster().attendees.eventAttendeeId(eventId, `uid:${uid}`);
+  return functionsRoster().rosterIdentity.eventAttendeeId(eventId, `uid:${uid}`);
 }
 function functionsEventPolicy() {
   try {

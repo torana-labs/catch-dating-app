@@ -2,7 +2,8 @@ import {runAssistanceTransaction as transact} from
   "../../platform/transactionCallback";
 import {createHash} from "node:crypto";
 import {getFirestore, Firestore, Transaction} from "firebase-admin/firestore";
-import {onDocumentCreated} from "firebase-functions/v2/firestore";
+import type {FirestoreEvent, QueryDocumentSnapshot} from
+  "firebase-functions/v2/firestore";
 import {operationContentHash} from "../../operations/durableActions";
 import type {OrganizerMessagingWebhookEventDocument as QueueEvent} from
   "../../shared/generated/organizerMessagingWebhookEventDocument";
@@ -11,8 +12,6 @@ import {validateOrganizerMessagingWebhookEventDocument} from
 import {validateOrganizerCampaignWebhookReceiptDocument} from
   "../../shared/generated/validators/organizerCampaignWebhookReceiptDocument";
 import {WhatsappDeliveryStore} from "./whatsappDeliveryStore";
-import {ProgramWhatsappDeliveryStore} from
-  "../../programs/programWhatsappDeliveryStore";
 import {CampaignWhatsappDeliveryStore} from
   "../../organizers/campaignWhatsappDeliveryStore";
 import {AutomationWhatsappDeliveryStore} from
@@ -22,11 +21,19 @@ import {WhatsappReplyStore} from "./whatsappReplyStore";
 import {whatsappAttemptFromReplyId} from "./whatsappReplyProtocol";
 import {whatsappAttemptFromStatus} from
   "../../platform/delivery/whatsappDeliveryProtocol";
+import {stageAssistanceProcessing} from
+  "../../domain/messaging/webhookEvents";
 
 type Processing = NonNullable<QueueEvent["assistanceProcessing"]>;
 export type WhatsappProcessingOutcome = Processing["outcome"];
-type Consumers = {
-  delivery: Pick<WhatsappDeliveryStore, "consumeQueued">;
+/** Consumes a queued status receipt for the outbox that owns the attempt. */
+export type WhatsappReceiptConsumer =
+  Pick<WhatsappDeliveryStore, "consumeQueued">;
+/** Programmes' outbox; wired in, because programmes build on events. */
+export type ProgramReceiptConsumer =
+  (db: Firestore, clock: () => number) => WhatsappReceiptConsumer;
+export type WhatsappWebhookConsumers = {
+  delivery: WhatsappReceiptConsumer;
   replies: Pick<WhatsappReplyStore, "consumeQueued">;
 };
 const collection = "organizerMessagingWebhookEvents";
@@ -35,15 +42,14 @@ const collection = "organizerMessagingWebhookEvents";
  *  assistance and program deliveries share the signed correlation format;
  *  the claim-time dispatch doc decides which store may consume it. */
 class RoutedWhatsappDeliveryStore
-implements Pick<WhatsappDeliveryStore, "consumeQueued"> {
+implements WhatsappReceiptConsumer {
   private readonly eventStore: WhatsappDeliveryStore;
-  private readonly programStore: ProgramWhatsappDeliveryStore;
   private readonly campaignStore: CampaignWhatsappDeliveryStore;
   private readonly automationStore: AutomationWhatsappDeliveryStore;
 
-  constructor(private readonly db: Firestore, clock: () => number) {
+  constructor(private readonly db: Firestore, clock: () => number,
+    private readonly programStore: WhatsappReceiptConsumer) {
     this.eventStore = new WhatsappDeliveryStore(db, clock);
-    this.programStore = new ProgramWhatsappDeliveryStore(db, clock);
     this.campaignStore = new CampaignWhatsappDeliveryStore(db, clock);
     this.automationStore = new AutomationWhatsappDeliveryStore(db, clock);
   }
@@ -87,18 +93,20 @@ export function isEventAssistanceWhatsappEvent(value: unknown): boolean {
       reply.payload : reply.id) !== null;
 }
 
+/** Every outbox that can own a status receipt, and guests' replies. */
+export function whatsappWebhookConsumers(db: Firestore, clock: () => number,
+  programs: ProgramReceiptConsumer): WhatsappWebhookConsumers {
+  return {
+    delivery: new RoutedWhatsappDeliveryStore(db, clock, programs(db, clock)),
+    replies: new WhatsappReplyStore(db, clock),
+  };
+}
+
 /** At-least-once queue processing; domain consumers own atomic effects. */
 export class EventWhatsappWebhookProcessor {
-  private readonly consumers: Consumers;
-
   constructor(private readonly db: Firestore,
-    private readonly clock: () => number = Date.now,
-    consumers?: Consumers) {
-    this.consumers = consumers ?? {
-      delivery: new RoutedWhatsappDeliveryStore(db, clock),
-      replies: new WhatsappReplyStore(db, clock),
-    };
-  }
+    private readonly clock: () => number,
+    private readonly consumers: WhatsappWebhookConsumers) {}
 
   async process(eventId: string): Promise<WhatsappProcessingOutcome> {
     if (!/^omwe_[a-f0-9]{48}$/.test(eventId) || eventId.length !== 53) {
@@ -157,7 +165,7 @@ export class EventWhatsappWebhookProcessor {
       })) throw new Error("Invalid WhatsApp processing checkpoint");
       // Preserve the latest Inbox/campaign fields read in this transaction.
       // Their concurrent updates force a retry and cannot be overwritten.
-      tx.set(this.db.collection(collection).doc(eventId),
+      stageAssistanceProcessing(tx, this.db, eventId,
         {...current.event, assistanceProcessing});
       return outcome;
     });
@@ -220,14 +228,17 @@ export async function processEventAssistanceWhatsappEvent(
 // Firebase 2nd-gen retries failed events for a bounded window. Native reply
 // expiry is also an explicit terminal result; permanent rejections are acked.
 // https://firebase.google.com/docs/functions/retries
-export const onEventAssistanceWhatsappEventCreated = onDocumentCreated({
-  document: "organizerMessagingWebhookEvents/{eventId}", retry: true,
-  timeoutSeconds: 60,
-}, async (event) => {
+export async function consumeEventAssistanceWhatsappEvent(
+  event: FirestoreEvent<QueryDocumentSnapshot | undefined, {eventId: string}>,
+  programs: ProgramReceiptConsumer
+): Promise<void> {
   if (!isEventAssistanceWhatsappEvent(event.data?.data())) return;
+  const db = getFirestore();
   await processEventAssistanceWhatsappEvent(
-    new EventWhatsappWebhookProcessor(getFirestore()), event.params.eventId);
-});
+    new EventWhatsappWebhookProcessor(db, Date.now,
+      whatsappWebhookConsumers(db, Date.now, programs)),
+    event.params.eventId);
+}
 
 function millis(value: {_seconds: number; _nanoseconds: number}): number {
   return value._seconds * 1000 + value._nanoseconds / 1_000_000;

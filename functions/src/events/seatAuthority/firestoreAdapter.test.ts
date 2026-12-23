@@ -5,8 +5,10 @@ import {applyFirestoreSeat, applyFirestoreSeatBatch,
   assertCurrentReadySeatSnapshot,
   prepareFirestoreSeat, prepareFirestoreSeatBatch,
   SeatIdentityAuthority} from "./firestoreAdapter";
-import {SeatAuthorityError, SeatCommand, SeatLedger} from "./seatAuthority";
+import {SeatCommand} from "./seatAuthority";
 import {SeatBatchCommand} from "./seatBatch";
+import {SeatAuthorityError, SeatLedger} from
+  "../../domain/events/eventSeatPolicy";
 
 type Subject = {contactId: string; uid: string};
 const event = () => ({organizerId: "org-1", status: "active",

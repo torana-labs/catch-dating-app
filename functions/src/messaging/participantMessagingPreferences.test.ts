@@ -18,7 +18,8 @@ import {normalizeFormMessagingDecision} from
   "../organizers/organizerFormMessagingConsent";
 import {withdrawParticipantMessagingPermissionHandler as withdraw} from
   "./participantMessagingPreferences";
-import {catchPermissionViewId} from "./guestMessagingPermissionStore";
+import {catchPermissionViewId} from
+  "../domain/profiles/guestMessagingPermissionStore";
 import type {WithdrawParticipantMessagingPermissionCallableResponse} from
   "../shared/generated/withdrawParticipantMessagingPermissionCallableResponse";
 import {contractValidator} from "../shared/contractTestValidators";

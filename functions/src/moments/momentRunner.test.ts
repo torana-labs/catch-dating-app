@@ -18,6 +18,7 @@ import {
 import type {MomentDefinition} from "./momentModel";
 import {validateOrganizerMomentRunDocument} from
   "../shared/generated/validators/organizerMomentRunDocument";
+import {programMomentSends} from "../domain/programmes/momentSends";
 
 const ts = (millis: number) => admin.firestore.Timestamp.fromMillis(millis);
 
@@ -89,6 +90,7 @@ const sangeetReminder: MomentDefinition = {
 function makeDeps(db: FakeFirestore, now: number) {
   const sent: Array<{e164: string; runId: string; recipientKey: string}> = [];
   const deps: MomentRunnerDeps = {
+    programActivityJournals: programMomentSends.journals,
     firestore: () => db as never,
     nowMillis: () => now,
     quietEndMillis: () => null,

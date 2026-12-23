@@ -27,3 +27,13 @@ export function communityMembershipFactPatch(
     },
   };
 }
+
+/** Records one organizer's community decision among the guest's facts. */
+export function stageCommunityMembershipFact(
+  tx: FirebaseFirestore.Transaction,
+  db: FirebaseFirestore.Firestore,
+  membership: OrganizerCommunityMembershipDocument
+): void {
+  tx.set(db.collection(guestBookingFactsCollection).doc(membership.uid),
+    communityMembershipFactPatch(membership), {merge: true});
+}

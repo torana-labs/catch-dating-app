@@ -1,6 +1,6 @@
 /** Participant self-check-in backed by a live, signed Host venue session. */
 
-import {CallableRequest, HttpsError, onCall} from
+import {CallableRequest, HttpsError} from
   "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {prepareMarkBookingAttended} from
@@ -15,46 +15,47 @@ import {
 import {validateCallableWithAjv} from "../shared/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import type {EventDocument} from "../shared/generated/firestoreAdminTypes";
-import {appCheckCallableOptionsWithSecrets} from
-  "../shared/callableOptions";
 import {eventParticipationId} from "../shared/relationshipDocuments";
 import {normalizeEventIdPayload} from "./eventPayloadNormalization";
-import {buildAttendanceSignalFact} from "../marketplace/signalBuilders";
-import {recordParticipantSignalFactsBestEffort} from
-  "../marketplace/participantSignals";
 import {incrementInviteLinkCounterBestEffort} from "./inviteLinks";
 import {
   assertEventCheckInWindow,
-  eventVenueSessionRedemptionDocument,
+  createVenueSessionRedemption,
   eventVenueSessionRedemptionId,
-  eventVenueSessionSigningKey,
   rejectVenueSessionReplay,
   requireEventVenueSessionDocument,
   verifyEventVenueSessionToken,
 } from "./venueSessions";
 
-interface SelfCheckInDeps {
+export interface SelfCheckInDeps {
   firestore: () => FirebaseFirestore.Firestore;
   now: () => FirebaseFirestore.Timestamp;
   checkRateLimit?: typeof defaultCheckRateLimit;
   verifyToken?: typeof verifyEventVenueSessionToken;
-  recordSignalFacts?: typeof recordParticipantSignalFactsBestEffort;
+  /** Reports the check-in to insights, which owns the signal facts. */
+  recordAttendanceSignal: (db: FirebaseFirestore.Firestore, attendance: {
+    eventId: string;
+    organizerId: string;
+    uid: string;
+    attended: boolean;
+    sourceId: string;
+  }) => Promise<void>;
   incrementInviteLink?: typeof incrementInviteLinkCounterBestEffort;
 }
 
-const defaultDeps: SelfCheckInDeps = {
+export const selfCheckInPlatformDeps:
+Omit<SelfCheckInDeps, "recordAttendanceSignal"> = {
   firestore: () => admin.firestore(),
   now: () => admin.firestore.Timestamp.now(),
   checkRateLimit: defaultCheckRateLimit,
   verifyToken: verifyEventVenueSessionToken,
-  recordSignalFacts: recordParticipantSignalFactsBestEffort,
   incrementInviteLink: incrementInviteLinkCounterBestEffort,
 };
 
 /** Redeems a live Host venue session and marks a Consumer booking attended. */
 export async function selfCheckInAttendanceHandler(
   request: CallableRequest<unknown>,
-  deps: SelfCheckInDeps = defaultDeps
+  deps: SelfCheckInDeps
 ): Promise<{userId: string; attended: true}> {
   const userId = requireAuth(request);
   const {eventId, venueSessionToken} = validateCallableWithAjv<
@@ -128,13 +129,13 @@ export async function selfCheckInAttendanceHandler(
     if (participation.status === "attended") return;
     assertEventCheckInWindow(event, now.toMillis());
     requireEventVenueSessionDocument(sessionSnap, claims, now.toMillis());
-    tx.create(redemptionRef, eventVenueSessionRedemptionDocument({
+    createVenueSessionRedemption(db, tx, redemptionRef.id, {
       claims,
       uid: userId,
       purpose: "attendance",
       now,
       retentionBaseMillis: now.toMillis(),
-    }));
+    });
     attendance.apply({bookingSnap: participationSnap,
       organizerId: event.organizerId});
     signalOrganizerId = event.organizerId;
@@ -147,21 +148,14 @@ export async function selfCheckInAttendanceHandler(
       inviteLinkId,
       field: "checkedInCount",
     });
-    await deps.recordSignalFacts?.(db, [
-      buildAttendanceSignalFact({
-        eventId,
-        organizerId: signalOrganizerId,
-        uid: userId,
-        attended: true,
-        sourceId: `self_check_in_${eventId}_${userId}`,
-      }),
-    ]);
+    await deps.recordAttendanceSignal(db, {
+      eventId,
+      organizerId: signalOrganizerId,
+      uid: userId,
+      attended: true,
+      sourceId: `self_check_in_${eventId}_${userId}`,
+    });
   }
   logger.info("[attendance] Signed venue check-in", {eventId, userId});
   return {userId, attended: true};
 }
-
-export const selfCheckInAttendance = onCall(
-  appCheckCallableOptionsWithSecrets([eventVenueSessionSigningKey]),
-  (request) => selfCheckInAttendanceHandler(request)
-);

@@ -19,7 +19,7 @@ import {
 import {suvbotSeedPrefix} from "./suvbotWorld";
 import type {SuvbotWorldPlan} from "./suvbotWorld";
 import {eventSeatRecordCollections} from
-  "../events/seatAuthority/eventSeatLedgers";
+  "../domain/events/eventSeatLedgers";
 import {catchUidSeatKey} from "../events/seatIdentityAuthority";
 
 export const SUVBOT_UID = "suvbot";

@@ -9,7 +9,7 @@
     "keeps guest payment state server-only"
   ],
   "owner": "organizer form payment server operations",
-  "writerContext": "payments",
+  "writerContext": "forms",
   "read": "server only; owner and manager callable projections omit credentials",
   "write": "server only",
   "exportedFunctions": [

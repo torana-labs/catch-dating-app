@@ -13,6 +13,7 @@ import {CATCH_RECEIPTS, type CatchReceipt} from "./whatsappEndpointStops";
 import {catchEndpointHash} from "./whatsappReply";
 import {contractValidator} from "../shared/contractTestValidators";
 import {BRAND} from "../shared/generated/brand";
+import {whatsappNominationSteps} from "../operations/supplyIntake/messageNominations";
 
 const validateSupplyIntakeRequestsDocument =
   contractValidator("SupplyIntakeRequestsDocument");
@@ -46,11 +47,12 @@ function setup({nominator = true, limited = false} = {}) {
   const deps: CatchInboundRouterDeps = {
     db: store.asFirestore(),
     now: () => NOW,
-    getUser: async () => ({disabled: false, customClaims: {salesStaff: true}}),
-    parse: async (text) => (await packagedMessageParser()).parseNominationMessage(text),
-    checkRateLimit: async () => {
-      if (limited) throw Object.assign(new Error("limited"), {code: "resource-exhausted"});
-    },
+    nominations: whatsappNominationSteps({db: store.asFirestore(), now: () => NOW,
+      getUser: async () => ({disabled: false, customClaims: {salesStaff: true}}),
+      parse: async (text) => (await packagedMessageParser()).parseNominationMessage(text),
+      checkRateLimit: async () => {
+        if (limited) throw Object.assign(new Error("limited"), {code: "resource-exhausted"});
+      }}),
     reply: async (request) => {
       replies.push(request);
       return "sent";

@@ -4,8 +4,8 @@ import {assertUnpartitionedAdmission} from
   "../domain/events/admissionEligibility";
 import {newFormAttendee} from "./admissionRoster";
 import {assertAccountMayBook} from "../safety/accountStanding";
-import {fitsSeatCapacity, heldSeatCount} from
-  "../events/seatAuthority/seatAuthority";
+import {deriveEventSeatPolicy, fitsSeatCapacity, heldSeatCount} from
+  "../domain/events/eventSeatPolicy";
 import {createHash} from "node:crypto";
 import {rosterWithReservedWaitlistOffersInTransaction} from
   "../events/eventPolicy";
@@ -46,12 +46,11 @@ import {organizerContactOriginId} from
   "../shared/organizerContactOrigins";
 import {eventParticipationId} from "../shared/relationshipDocuments";
 import {eventAttendeeId, normalizeRosterPhone} from
-  "../events/eventAttendees";
+  "../platform/rosterIdentity";
 import {prepareCrmOriginSeatIdentity,
   FirestoreSeatIdentityAuthority, seatIdentityAliasId,
   seatIdentityValueHash} from "../events/seatIdentityAuthority";
 import {applyFirestoreSeat, assertCurrentReadySeatSnapshot,
-  deriveEventSeatPolicy,
   FirestoreSeatTransaction, prepareFirestoreSeat} from
   "../events/seatAuthority/firestoreAdapter";
 import {formConversionReceiptId} from
@@ -514,7 +513,8 @@ async function executeAdmission(
       responseId: payload.responseId,
       verifiedOfferRecipient: recipient ? {grantId: params.recipientGrantId!,
         uid: actorUid, now: admin.firestore.Timestamp.fromMillis(now),
-        loadCurrentAuthUser: params.loadCurrentAuthUser} : undefined,
+        loadCurrentAuthUser: params.loadCurrentAuthUser,
+        readRecipient: readVerifiedOfferRecipient} : undefined,
       verifiedRespondent: !recipient && verifiedPhone &&
         response.respondentUid ?
         {uid: response.respondentUid, currentAuthPhoneNumber: verifiedPhone,
