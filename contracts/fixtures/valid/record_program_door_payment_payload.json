@@ -1,0 +1,12 @@
+{
+  "programId": "program-lakeside",
+  "functionId": "function-dinner",
+  "guestId": "guest-asha",
+  "method": "cash",
+  "rail": null,
+  "reference": null,
+  "amountMinor": 50000,
+  "currency": "INR",
+  "note": null,
+  "clientOperationId": "door-ipad-000000001"
+}

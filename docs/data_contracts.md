@@ -5432,6 +5432,17 @@ also updates the `programFunctionGuests` row and recomputes
 operations report per-operation reasons (`alreadyCheckedIn`,
 `notCheckedIn`, `functionCheckInDisabled`, `duplicateJournalId`,
 `invalidTransition`) without blocking the batch's valid writes.
+
+Money taken at a door is a separate fact from attendance.
+`recordProgramDoorPayment` and `recordEventDoorPayment` write one
+`guestPayments/{paymentId}` with `purpose: attested` and a `for` of
+`programDoor` or `eventDoor`: cash, or a transfer with its reference. Whoever
+may check guests in at that door may record it. It is `received` at once with
+`statementChecked: false`. The id derives from the guest and the device's
+`clientOperationId`, so an outbox replay records it once, and the same id with
+different details is refused. At an event it also sets the attendee's
+`payment` pointer and `hostAttested` revenue, but only where the row has none.
+
 The door read models (`programDoorFunctions`, `programDoorRows`,
 `programDoorJournalViews`, below) are the scoped read side of the same lane:
 door-duty holders (`functionCheckIn`, `functionLead`) read the function
