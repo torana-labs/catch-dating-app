@@ -18,6 +18,16 @@ import {collectionMethodForMode, offerCollectionMethod} from
   "../domain/formats/eventSetupPreferences/offerCollectionMethod";
 import {BRAND} from "../shared/generated/brand";
 import {commandRequestHash} from "../shared/commandReceipts";
+import {Timestamp} from "firebase-admin/firestore";
+import {
+  type AttestedPayment, attestedPaymentId, pendingAttestedPayment,
+} from "../payments/attestedPayments/attestedPayment";
+import {
+  resolveAttestedPaymentCreate, resolveAttestedPaymentDecision,
+} from "../payments/attestedPayments/attestedPaymentStore";
+import {
+  offerAttestedMethod, offerTransferRail, pendingOfferAttestedPayment,
+} from "../payments/attestedPayments/offerAttestedPayment";
 
 /**
  * Application service, not a callable. The server-only Firestore adapter uses
@@ -153,7 +163,21 @@ export interface OfferTransaction {
     Promise<OfferBatchReceiptLookup>;
   hasMergedContactOffer(organizerId: string, eventId: string,
     canonicalContactId: string): Promise<boolean>;
+  /**
+   * The organizer's country (from its market) and its default transfer rail
+   * (event setup defaults collectionMethods.localTransfer.rail), each null
+   * when unknown. Read for an offer's attested payment record.
+   */
+  organizerPaymentSetup(organizerId: string): Promise<{
+    countryIsoCode: string | null; defaultTransferRail: string | null}>;
+  /** The attested payment record under its id, or null when none. */
+  attestedPayment(paymentId: string): Promise<AttestedPayment | null>;
   putOffer(offer: EventOffer): void;
+  /**
+   * Writes an attested payment record read earlier in this transaction:
+   * creates it when the read found none, else replaces it.
+   */
+  putAttestedPayment(paymentId: string, payment: AttestedPayment): void;
   createActionReceipt(receipt: OfferActionReceipt): void;
   createBatchReceipt(receipt: OfferBatchReceiptRecord): void;
   appendAudit(entry: OfferAuditEntry): void;
@@ -519,6 +543,64 @@ function audit(tx: OfferTransaction, actor: OfferActor,
     reviewNote: result.offer.manualPayment.reviewNote});
 }
 
+/**
+ * The attested payment record an evidence action writes beside the offer's
+ * manualPayment, which published Host apps still read (#2986). Recording
+ * evidence creates the pending record; the host's review decides it,
+ * first creating it when the evidence was recorded before the record
+ * existed. Provider checkout, an offer without a method or currency, and a
+ * free offer write none. Every read happens here, before any write; a
+ * refused reference (a rail the country needs but the organizer has not
+ * set) fails the whole action.
+ * @param {OfferTransaction} tx The offer transaction.
+ * @param {OfferActor} actor The acting host.
+ * @param {OfferAction} action The action.
+ * @param {OfferTransition} result The action's transition.
+ * @param {number} nowMillis The write time.
+ * @return {Promise<object|null>} The record to write, or null.
+ */
+async function attestedPaymentWrite(tx: OfferTransaction, actor: OfferActor,
+  action: OfferAction, result: OfferTransition, nowMillis: number):
+  Promise<{paymentId: string; payment: AttestedPayment} | null> {
+  if (result.replayed || (action.kind !== "recordEvidence" &&
+      action.kind !== "reconcileEvidence")) return null;
+  const offer = result.offer;
+  if (offerAttestedMethod(offer.paymentSnapshot) === null) return null;
+  const now = Timestamp.fromMillis(nowMillis);
+  const paymentId = attestedPaymentId(offer.offerId, offer.generation);
+  const stored = await tx.attestedPayment(paymentId);
+  const pending = async (): Promise<AttestedPayment> => {
+    const setup = await tx.organizerPaymentSetup(offer.organizerId);
+    const input = pendingOfferAttestedPayment({offer,
+      evidenceReference: offer.manualPayment.evidenceReference ?? "",
+      countryIsoCode: setup.countryIsoCode,
+      rail: offerTransferRail(setup.countryIsoCode,
+        setup.defaultTransferRail),
+      recordedByUid: actor.uid});
+    if (input === null) fail("conflict", "Offer payment cannot be recorded.");
+    return pendingAttestedPayment(input, now).payment;
+  };
+  if (action.kind === "recordEvidence") {
+    const resolved = resolveAttestedPaymentCreate(stored, paymentId,
+      await pending());
+    return resolved.created ? {paymentId, payment: resolved.payment} : null;
+  }
+  let current = stored;
+  if (current === null) {
+    // Evidence recorded before this record existed: it was recorded when
+    // the offer says, not now.
+    const created = await pending();
+    current = {...created, recordedAtMillis:
+      offer.manualPayment.evidenceRecordedAtMillis ??
+        created.recordedAtMillis};
+  }
+  return {paymentId, payment: resolveAttestedPaymentDecision(current,
+    offer.organizerId, {status: action.decision === "hostAttestedReceived" ?
+      "received" : "rejected", byUid: actor.uid,
+    statementChecked: action.bankReceiptChecked,
+    note: action.reviewNote.trim()}, now)};
+}
+
 /** Read authorization, state and receipt inside the same transaction. */
 export async function mutateEventOffer(params: {
   repository: OfferRepository;
@@ -594,7 +676,11 @@ export async function mutateEventOffer(params: {
     const nowMillis = tx.nowMillis();
     const result = applyEventOfferAction({current, context, action,
       nowMillis, priorReceipt});
+    // Reads stay ahead of every write.
+    const attested = await attestedPaymentWrite(tx, actor, action, result,
+      nowMillis);
     audit(tx, actor, action, current, result, nowMillis);
+    if (attested) tx.putAttestedPayment(attested.paymentId, attested.payment);
     return result;
   });
 }

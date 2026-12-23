@@ -10,7 +10,7 @@ import type {
   OrganizerContactDocument, OrganizerContactOriginDocument,
   OrganizerFormResponseDocument, OrganizerFormVersionDocument,
   OrganizerFormConversionReceiptDocument,
-  OrganizerContactChannelStateDocument,
+  OrganizerContactChannelStateDocument, OrganizerDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import {contactPermissionRef, contactPermissionStatus,
   readContactPermission} from "../shared/contactPermissions";
@@ -45,6 +45,12 @@ import {
   commandReceiptRef,
   writeCommandReceipt,
 } from "../shared/commandReceipts";
+import {organizerCountry, parseCollectionMethods} from
+  "../organizers/eventSetupDefaults/collectionMethods";
+import type {AttestedPayment} from
+  "../payments/attestedPayments/attestedPayment";
+import {readAttestedPaymentIn, writeAttestedPaymentIn} from
+  "../payments/attestedPayments/attestedPaymentStore";
 
 /**
  * Server-only storage adapter, intentionally not registered as a callable.
@@ -259,6 +265,10 @@ export class FirestoreEventOfferRepository implements OfferRepository {
       const actionReceipts: OfferActionReceipt[] = [];
       const batchReceipts: OfferBatchReceiptRecord[] = [];
       const audits: OfferAuditEntry[] = [];
+      // Attested payment ids read in this attempt, and whether each held a
+      // record; writes wait until the callback's reads are done.
+      const attestedReads = new Map<string, boolean>();
+      const pendingAttested = new Map<string, AttestedPayment>();
       const read = async (collection: string, id: string) =>
         (await firestoreTx.get(this.db.collection(collection).doc(id)))
           .data();
@@ -596,8 +606,34 @@ export class FirestoreEventOfferRepository implements OfferRepository {
           }
           return false;
         },
+        organizerPaymentSetup: async (organizerId) => {
+          const [organizer, defaults] = await Promise.all([
+            read("organizers", organizerId),
+            read("organizerEventSetupDefaults", organizerId),
+          ]);
+          const eventSetup = object(defaults) &&
+            defaults.organizerId === organizerId &&
+            object(defaults.eventSetup) ? defaults.eventSetup : null;
+          const methods = eventSetup === null ? null :
+            parseCollectionMethods(eventSetup.collectionMethods);
+          return {countryIsoCode: organizer ?
+            organizerCountry(organizer as OrganizerDocument) : null,
+          defaultTransferRail: methods?.localTransfer.rail ?? null};
+        },
+        attestedPayment: async (paymentId) => {
+          const stored = await readAttestedPaymentIn(this.db, firestoreTx,
+            paymentId);
+          attestedReads.set(paymentId, stored !== null);
+          return stored;
+        },
         putOffer: (offer) => {
           pendingOffers.set(offer.offerId, offer);
+        },
+        putAttestedPayment: (paymentId, payment) => {
+          if (!attestedReads.has(paymentId)) {
+            throw new Error("Read an attested payment before writing it.");
+          }
+          pendingAttested.set(paymentId, payment);
         },
         createActionReceipt: (receipt) => {
           actionReceipts.push(receipt);
@@ -636,6 +672,10 @@ export class FirestoreEventOfferRepository implements OfferRepository {
       for (const entry of audits) {
         firestoreTx.create(this.db.collection(collections.audit)
           .doc(key(entry.offerId, entry.requestId)), entry);
+      }
+      for (const [paymentId, payment] of pendingAttested) {
+        writeAttestedPaymentIn(this.db, firestoreTx, paymentId, payment,
+          attestedReads.get(paymentId) === true);
       }
       return result;
     });
