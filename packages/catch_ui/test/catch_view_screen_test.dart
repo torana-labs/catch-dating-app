@@ -306,6 +306,33 @@ void main() {
       expect(find.byKey(const ValueKey('message')), findsOneWidget);
     });
 
+    testWidgets('between two items each label takes its ink from the pill '
+        'over it, and at rest the labels draw plainly', (tester) async {
+      await _pump(tester);
+      final masked = find.descendant(
+        of: find.byKey(const ValueKey('catch_view_screen.switcher')),
+        matching: find.byType(ShaderMask),
+      );
+      expect(masked, findsNothing);
+
+      final finger = await _drag(tester, _middle, -160);
+      expect(masked, findsOneWidget);
+      // Both labels sit inside the one mask, so the pill inks whichever
+      // part of either it covers.
+      expect(
+        find.descendant(of: masked, matching: find.text('People')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: masked, matching: find.text('Messages')),
+        findsOneWidget,
+      );
+      await finger.up();
+      await pumpUi(tester);
+
+      expect(masked, findsNothing);
+    });
+
     testWidgets('a short drag settles back and asks for nothing', (
       tester,
     ) async {

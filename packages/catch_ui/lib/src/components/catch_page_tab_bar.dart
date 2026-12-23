@@ -160,8 +160,8 @@ class CatchPageTabBar<T> extends StatelessWidget
 
   /// Segmented with [fill] only: where the pill is between the items, for a
   /// body the finger moves. 0.5 is halfway from the first item to the second.
-  /// The pill follows it as it changes, and the selected ink moves to the
-  /// nearer item. [selected] stays the committed value.
+  /// The pill follows it as it changes, and each label takes its ink from
+  /// the part of it the pill covers. [selected] stays the committed value.
   final ValueListenable<double>? position;
   final bool _segmentedPill;
 
@@ -266,6 +266,9 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
 
   /// The track's inset around the pill.
   static const double _inset = CatchSpacing.micro3;
+
+  /// How near an item a followed position counts as resting on it.
+  static const double _settled = 0.001;
 
   @override
   Widget build(BuildContext context) {
@@ -387,18 +390,26 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
                 final between = at - from;
                 double startOf(int item) =>
                     widths.take(item).fold<double>(0, (sum, w) => sum + w);
+                final pillStart =
+                    startOf(from) + (startOf(to) - startOf(from)) * between;
+                final pillWidth =
+                    widths[from] + (widths[to] - widths[from]) * between;
+                final labels = Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < options.length; i++)
+                      item(i, widths[i], inked: at.round(), fit: fit),
+                  ],
+                );
                 return Stack(
                   children: [
                     AnimatedPositionedDirectional(
                       duration: duration,
                       curve: GeneratedCatchEasingTokens.standard,
-                      start:
-                          startOf(from) +
-                          (startOf(to) - startOf(from)) * between,
+                      start: pillStart,
                       top: 0,
                       bottom: 0,
-                      width:
-                          widths[from] + (widths[to] - widths[from]) * between,
+                      width: pillWidth,
                       child: DecoratedBox(
                         key: const ValueKey<String>('catch_segmented.pill'),
                         decoration: BoxDecoration(
@@ -407,13 +418,38 @@ class _CatchSegmentedPill<T> extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (var i = 0; i < options.length; i++)
-                          item(i, widths[i], inked: at.round(), fit: fit),
-                      ],
-                    ),
+                    // Between two items each label takes its ink from the
+                    // part of it the pill covers, so neither is ever light
+                    // on the track or dark on the pill. At rest the labels
+                    // draw as they always have.
+                    if (between < _settled || between > 1 - _settled)
+                      labels
+                    else
+                      ShaderMask(
+                        blendMode: BlendMode.srcIn,
+                        shaderCallback: (bounds) {
+                          final leading = switch (Directionality.of(context)) {
+                            TextDirection.ltr => pillStart,
+                            TextDirection.rtl =>
+                              bounds.width - pillStart - pillWidth,
+                          };
+                          final from = (leading / bounds.width).clamp(0.0, 1.0);
+                          final to = ((leading + pillWidth) / bounds.width)
+                              .clamp(0.0, 1.0);
+                          return LinearGradient(
+                            colors: [
+                              t.ink,
+                              t.ink,
+                              t.onPrimary,
+                              t.onPrimary,
+                              t.ink,
+                              t.ink,
+                            ],
+                            stops: [0, from, from, to, to, 1],
+                          ).createShader(bounds);
+                        },
+                        child: labels,
+                      ),
                   ],
                 );
               }
