@@ -7,7 +7,7 @@ import {useConnectedAssistantsController} from "../controllers/useConnectedAssis
 import {ConnectedAssistantsWorkspace} from "./ConnectedAssistantsWorkspace";
 
 const repository = vi.hoisted(() => ({listConnectedAssistants: vi.fn(), updateConnectedAssistant: vi.fn(),
-  searchAssistantOrganizers: vi.fn()}));
+  searchAssistantOrganizers: vi.fn(), listAssistantActivity: vi.fn()}));
 vi.mock("../api/assistantConnectionRepository", () => repository);
 
 const me = {uid: "me", name: "Sample Owner"};
@@ -133,4 +133,19 @@ it("other staff ask the Owner to renew, and see what waits", async () => {
   expect(await screen.findByText("Waiting for the Owner")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", {name: "Renew Example Assistant for 90 days"}));
   await waitFor(() => expect(onNotice).toHaveBeenCalledWith("Sent to the Owner. The change starts when they approve it."));
+});
+
+it("shows every call an assistant made, a page at a time", async () => {
+  repository.listAssistantActivity
+    .mockResolvedValueOnce({nextCursor: "1766480000000_one", entries: [
+      {activityId: "one", action: "hosts.settleDuplicate", outcome: "saved", at: "2026-12-23T08:00:00.000Z"}]})
+    .mockResolvedValueOnce({nextCursor: null, entries: [
+      {activityId: "two", action: "finance.manage-organizer-bills:send", outcome: "asked", at: "2026-12-22T08:00:00.000Z"}]});
+  draw();
+  fireEvent.click(await screen.findByRole("button", {name: "What Example Assistant did"}));
+  expect(await screen.findByText("Hosts: settle duplicate")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", {name: "Show more"}));
+  expect(await screen.findByText("Finance: manage organizer bills, send")).toBeTruthy();
+  expect(screen.getByText("Asked for approval")).toBeTruthy();
+  expect(repository.listAssistantActivity.mock.calls).toEqual([["sender", null], ["sender", "1766480000000_one"]]);
 });

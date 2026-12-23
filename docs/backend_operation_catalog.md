@@ -1163,7 +1163,9 @@ live authorization sources, pricing, credentials and activation remain separate.
 identity and short-lived employee delegation. Every operation revalidates the
 client, employee, delegation and budget; there is no direct database credential
 handoff. Evidence suggestions enter an employee review queue. Connecting a
-particular assistant vendor is separate from deploying this endpoint.
+particular assistant vendor is separate from deploying this endpoint. The same
+function serves the MCP door for all of Admin
+([owner doc](../functions/src/admin/agentDoor/README.md)).
 
 `salesDemo/callables.ts` owns preview, explicit verified-contact start, synthetic
 steps, owner blueprint/invitation management and bounded expiration cleanup.
@@ -1194,7 +1196,7 @@ response, payment or messaging authority.
 projection. `adminPreviewSalesImportCompensation` and
 `adminApplySalesImportCompensation` own read-only owner review and exact-hash
 application of one proven import correction. Each action is registered in the
-Admin action catalog; no assistant delegation exposes these controls.
+Admin action catalog, whose agent rule says what an assistant may do with it.
 
 
 ### Private Sales history, report and privacy operations
@@ -1209,8 +1211,8 @@ Admin action catalog; no assistant delegation exposes these controls.
 | `adminApplySalesPrivacyBatch`, `adminGetSalesPrivacyCase` | Current Owner including receipt replay/post-read checks; atomic reviewed batches of at most 20 records, dependency-first order, saved cursor and receipts. Product ownership is untouched; `completeDeletion` remains false. |
 
 The new operations use strict request/response contracts and appear in the
-Admin action catalog as control-plane operations; they are not delegated
-third-party assistant actions. App Check and bounded rate limits apply to
+Admin action catalog as control-plane operations. Reviewing a policy or plan,
+restricting an organizer and applying a batch are for people only. App Check and bounded rate limits apply to
 callables. The Admin host Activity pane shows source history, Pipeline shows
 company totals, and Owner privacy controls are reachable both from a host and
 through a canonical-name lookup in Settings after a Sales companion is removed.

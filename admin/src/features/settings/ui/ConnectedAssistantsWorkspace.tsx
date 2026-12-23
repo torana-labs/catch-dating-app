@@ -5,6 +5,7 @@ import {useState} from "react";
 import {shortDateLabel} from "../../../shared/domain/recordDates";
 import type {AssistantPermission, ConnectedAssistant} from "../api/assistantConnectionRepository";
 import type {ConnectedAssistantsController} from "../controllers/useConnectedAssistantsController";
+import {AssistantActivitySheet} from "./AssistantActivitySheet";
 import {accessChoiceReady, accessFrom, AssistantAccessWorkspace, type AssistantAccessChoice} from "./AssistantAccessWorkspace";
 import {adminPermissionsLine} from "./assistantAccessCopy";
 
@@ -75,6 +76,7 @@ export function ConnectedAssistantsWorkspace({controller, currentUserUid, roles}
   const isOwner = roles.includes("adminOwner");
   const {assistants, update, isSaving} = controller;
   const [revoking, setRevoking] = useState<ConnectedAssistant | null>(null);
+  const [showing, setShowing] = useState<ConnectedAssistant | null>(null);
   const [changing, setChanging] = useState<ConnectedAssistant | null>(null);
   const actions = (assistant: ConnectedAssistant) => {
     const {clientId, delegationId, person} = assistant;
@@ -87,6 +89,8 @@ export function ConnectedAssistantsWorkspace({controller, currentUserUid, roles}
           onPressed={isSaving ? null : () => void update({clientId, decision: "renew", delegationId})} /> : null}
         {isMine ? <CatchButton label="Change access" semanticsLabel={`Change access for ${nameOf(assistant)}`} size="sm" variant="secondary"
           onPressed={isSaving ? null : () => setChanging(assistant)} /> : null}
+        <CatchButton label="What it did" semanticsLabel={`What ${nameOf(assistant)} did`} size="sm" variant="secondary"
+          onPressed={() => setShowing(assistant)} />
         <CatchButton label="Revoke" semanticsLabel={`Revoke ${nameOf(assistant)}`} size="sm" variant="secondary"
           onPressed={isSaving ? null : () => setRevoking(assistant)} />
       </>
@@ -113,6 +117,7 @@ export function ConnectedAssistantsWorkspace({controller, currentUserUid, roles}
         ))}
       </CatchSection>
       {changing ? <ChangeAccessSheet key={changing.clientId} assistant={changing} controller={controller} roles={roles} onClose={() => setChanging(null)} /> : null}
+      {showing ? <AssistantActivitySheet clientId={showing.clientId} name={nameOf(showing)} onClose={() => setShowing(null)} /> : null}
       <CatchDialog open={revoking !== null} onClose={() => setRevoking(null)}
         title={`Revoke ${revoking ? nameOf(revoking) : "this assistant"}?`}
         message="It stops working at once and this can't be undone. To use it again, connect it from the app and approve it as a new assistant."

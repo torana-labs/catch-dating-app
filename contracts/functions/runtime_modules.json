@@ -819,6 +819,7 @@
     "AdminListAgentAppsCallablePayload",
     "AdminSetAgentAppBlockCallablePayload",
     "AdminListAssistantRequestsCallablePayload",
+    "AdminListAssistantActivityCallablePayload",
     "AdminDecideAssistantRequestCallablePayload"
   ],
   "types": [
@@ -1062,6 +1063,7 @@
     "AdminListAgentAppsCallableResponse",
     "AdminSetAgentAppBlockCallableResponse",
     "AdminListAssistantRequestsCallableResponse",
+    "AdminListAssistantActivityCallableResponse",
     "AdminDecideAssistantRequestCallableResponse"
   ]
 }

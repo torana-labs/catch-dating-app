@@ -86,11 +86,11 @@
     },
     "agentApprovals": {
       "handling": "kept",
-      "reason": "Something an agent asked the member to approve: their uid, their organizer, the organizer's own message text and a guest count, with no guest's data. It can't be approved after 24 hours or once the account is deleted, and it expires by Firestore TTL after 30 days."
+      "reason": "Something an agent asked a member or a staff member to approve: their uid, the organizer, and what the action would be sent. An organizer's holds its own message text and a guest count, with no guest's data. A staff request may name the record or person an Admin action is about, by id. It can't be approved after 24 hours or once the account is deleted, and it expires by Firestore TTL after 30 days."
     },
     "agentDoorActivity": {
       "handling": "kept",
-      "reason": "The organizer's record of what a connected agent did: the member's uid, the tool's name and counts, with no profile data and no input or answer. It is the organizer's security log and expires by Firestore TTL after a year."
+      "reason": "The record of what a connected agent did for an organizer or for staff: the member's uid, the tool's name and counts, with no profile data and no input or answer. It is a security log and expires by Firestore TTL after a year."
     },
     "agentOAuthGrants": {
       "handling": "kept",

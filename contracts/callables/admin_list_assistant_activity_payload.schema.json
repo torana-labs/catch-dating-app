@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/callables/admin_list_assistant_activity_payload.schema.json",
+  "title": "AdminListAssistantActivityCallablePayload",
+  "description": "Callable payload accepted by adminListAssistantActivity: one assistant's last 30 days. The person it acts for or the Admin Owner may.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "clientId"
+  ],
+  "properties": {
+    "clientId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{3,128}$"
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160
+    }
+  }
+}

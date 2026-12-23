@@ -122,3 +122,17 @@ export async function searchAssistantOrganizers(query: string): Promise<Assistan
     "adminListSalesAccounts", {query, limit: 25});
   return page.rows;
 }
+
+export type AssistantActivityEntry = {activityId: string; action: string; at: string;
+  outcome: "done" | "previewed" | "saved" | "refused" | "failed" | "asked" | "approved" | "declined"};
+export type AssistantActivityPage = {entries: AssistantActivityEntry[]; nextCursor: string | null};
+
+/** What one assistant did in the last 30 days, newest first. */
+export async function listAssistantActivity(clientId: string, cursor: string | null): Promise<AssistantActivityPage> {
+  if (dataMode() === "sample") {
+    return {nextCursor: null, entries: [
+      {activityId: "one", action: "listings.list", outcome: "done", at: new Date().toISOString()},
+      {activityId: "two", action: "tasks.upsert", outcome: "saved", at: new Date(Date.now() - 3_600_000).toISOString()}]};
+  }
+  return call("adminListAssistantActivity", {clientId, ...(cursor ? {cursor} : {})});
+}

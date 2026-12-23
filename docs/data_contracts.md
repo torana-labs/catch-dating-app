@@ -2164,15 +2164,19 @@ policy on `expiresAt`.
   calls per minute, and for people read and export files per connection per
   UTC day.
 - `agentDoorActivity/{activityId}`: one entry per agent call or approval
-  answer: connection, member, organizer, tool, scope, outcome, and counts of
-  people and files. It never holds the input or the answer. Kept for a year;
+  answer: connection, member, organizer (none for a staff assistant), tool,
+  scope, outcome, and counts of people and files. It never holds the input or the answer. Kept for a year;
   `listAgentActivity` returns the last 30 days.
 - `agentApprovals/{approvalId}`: a previewed command waiting for the member
   who connected the agent, with its exact input, summary and preview hash.
   `approveBy` is 24 hours after it was asked, or after the last try to finish
   an approved one; `attemptId` lets one answer run at a time. The record goes
   after 30 days.
-  `decideAgentApproval` is the only way it runs.
+  `decideAgentApproval` is the only way it runs. One with no `organizerId` is
+  a staff member's: an Admin action their assistant asked for, which only
+  they answer, or `assistants.connect`, a staff member asking for an
+  assistant, which only an Admin Owner answers. `adminDecideAssistantRequest`
+  runs both.
 - `agentAppBlocks/{blockId}`: an agent app an Admin Owner stopped for every
   organizer, keyed by the SHA-256 of `appKey` (the app's website host, its
   address scheme, or for one on the person's computer its own name), with the
@@ -8390,7 +8394,13 @@ employee-approved outreach draft; partner drafts keep their own copy flow.
   finds only those, and `hosts.add` and `leads.*` can't be held. An empty list
   alone never means every host: an older delegation with neither covers only
   the outreach queue, and logs only replies to messages that client sent,
-  without naming a deal. Only an Owner's approval issues a wider delegation.
+  without naming a deal. `hostScope: "assigned"` covers the hosts assigned to
+  the Sales staff member it acts for, read at each call. `adminPermissions`
+  names what it may do in the rest of Admin
+  (`contracts/admin/agent_permissions.json`); with only those,
+  `allowedActions` is empty and it has no Sales tools. `actorUid` is who it
+  acts for, and no call goes past the roles they have then. Only an Owner's
+  approval issues or widens a delegation.
 - An assistant adds a host through the CSV import's own batch, matching and
   do-not-list check (source `assistant:{clientId}`, mapping version
   `assistant-v1`). It can't choose between possible matches, dismiss a lead,

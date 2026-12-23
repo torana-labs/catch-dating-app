@@ -1,6 +1,5 @@
 import * as admin from "firebase-admin";
-import {HttpsError} from "firebase-functions/v2/https";
-import {OAuthError} from "../../platform/agentAccess/oauth";
+import {rethrow} from "../../platform/agentAccess/callableErrors";
 import {callable, callableWithLimits} from "../../platform/callables/callable";
 import {signedIn, type SignedInActor} from "../../platform/callables/policies";
 import type {DecideAgentApprovalCallablePayload} from
@@ -61,20 +60,6 @@ import {AGENT_COMMAND_HANDLERS} from "./handlers";
 // run as them. Later they see what their agents did (activity.ts), answer
 // what they ask for (approvals.ts), and change what they may do or disconnect
 // them (connections.ts).
-
-export function rethrow(error: unknown): never {
-  if (error instanceof OAuthError) {
-    if (error.status === 409) {
-      throw new HttpsError("failed-precondition", error.message,
-        {reason: "connection_closed"});
-    }
-    throw new HttpsError(error.status === 404 ? "not-found" :
-      error.status === 400 ? "invalid-argument" :
-        error.status === 403 ? "permission-denied" : "failed-precondition",
-    error.message);
-  }
-  throw error;
-}
 
 const deps = () => ({db: admin.firestore(), now: () => new Date()});
 

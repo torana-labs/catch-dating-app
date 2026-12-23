@@ -13,7 +13,7 @@ import {ADMIN_AGENT_CALLABLES, type AdminCallable} from "./callables";
 import {redactContacts} from "./redact";
 import {adminDecideAssistantRequest} from "./requestCallables";
 import {adminSession} from "./session";
-import {permissionsFor} from "./staff";
+import {permissionsFor} from "../../salesAssistant/adminPermissions";
 
 // An Admin agent holds less than the staff member it acts for, changes
 // nothing a person has to decide, and never sees how to reach somebody.

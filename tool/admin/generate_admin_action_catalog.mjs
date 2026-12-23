@@ -22,6 +22,8 @@ export const catalogGenerator = "tool/admin/generate_admin_action_catalog.mjs";
 const AGENT_TYPES = `/** A permission a staff member can give their agent. */
 export interface AdminAgentPermission {
   id: string;
+  /** The area's title, as the consent screen groups them. */
+  area: string;
   title: string;
   sensitive: boolean;
 }
@@ -160,7 +162,7 @@ export function renderFunctions(value) {
     AGENT_TYPES +
     `export const ADMIN_AGENT_PERMISSIONS: readonly AdminAgentPermission[] = ${
       JSON.stringify(permissions.areas.flatMap((area) => area.permissions.map(
-        ({id, title, sensitive}) => ({id, title, sensitive}))), null, 2)};\n\n` +
+        ({id, title, sensitive}) => ({id, area: area.title, title, sensitive}))), null, 2)};\n\n` +
     `export const ADMIN_AGENT_TOOLS: readonly AdminAgentTool[] = ${JSON.stringify(tools, null, 2)};\n`;
 }
 

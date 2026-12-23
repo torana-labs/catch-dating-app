@@ -37,6 +37,43 @@ The call runs the action's own callable, so its role check, validation, rate
 limit and audit entry apply. It reports the time the access was given as the
 sign-in time, so an action that needs a recent sign-in refuses.
 
+## Connecting
+
+Any staff member can connect an assistant, and it acts for them alone
+(`connect.ts`). The consent screen offers what their roles allow and no more.
+
+1. The Owner's approval gives the access at once, for 90 days.
+2. Anyone else's asks the Owner. The request waits at Admin → Requests for 24
+   hours, and nothing is created meanwhile. Asking again replaces it, and an
+   approval gives exactly what the Owner saw.
+3. After an approval the person starts the connection again from the app and
+   chooses that assistant.
+
+Renewing and changing access work the same way. The person and the Owner can
+each end it at once. The roles are read again when access is given and on
+every call, so a role that ended takes its tools with it.
+
+A Sales person's assistant can only have "Read and update Sales records", on
+the hosts assigned to them at the time of each call. In a delegation,
+`adminPermissions` holds the permissions outside Sales' own tools and
+`hostScope: "assigned"` marks that case.
+
+## One list of tools
+
+`salesAssistant/mcp.ts` serves the Sales tools and joins the ones from here
+(`session.ts`) under one address, one token and one request budget. Sales
+doesn't import the console: `salesAssistant/http.ts` passes these tools in, and
+the boundary map counts that file and `connectionCallables.ts` as Admin's.
+
+Every call is logged with who, which action and how it ended, never what was
+sent. Settings → Assistants → **What it did** shows the last 30 days to the
+person and the Owner (`activity.ts`).
+
+The function holds the do-not-list key and no payment key. Actions that need
+one only run from a person's approval, in `adminDecideAssistantRequest`.
+`connect.test.ts` fails when a tool that runs at once needs a key the
+function lacks.
+
 ## Asking
 
 An ask stores the action, its input and a hash of the record as the action's

@@ -31,6 +31,34 @@
       }
     },
     {
+      "actionId": "assistant-activity.list",
+      "callable": "adminListAssistantActivity",
+      "workflowIds": [
+        "agent-activity"
+      ],
+      "guiPath": "/settings/assistants",
+      "roles": [
+        "admin",
+        "adminOwner",
+        "safetyReviewer",
+        "salesStaff",
+        "support"
+      ],
+      "kind": "read",
+      "risk": "sensitive-read",
+      "requestSchema": "contracts/callables/admin_list_assistant_activity_payload.schema.json",
+      "responseSchema": "contracts/callable_responses/admin_list_assistant_activity_response.schema.json",
+      "summary": "List what one staff assistant did in the last 30 days, call by call.",
+      "example": {
+        "clientId": "example-agent"
+      },
+      "context": "access",
+      "agent": {
+        "rule": "people",
+        "why": "A person checks what an assistant did; an assistant reads its own requests with approvals_status."
+      }
+    },
+    {
       "actionId": "assistant-requests.list",
       "callable": "adminListAssistantRequests",
       "workflowIds": [

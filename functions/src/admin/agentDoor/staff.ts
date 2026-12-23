@@ -1,6 +1,7 @@
 import {adminRolesFromToken, type AdminRoleClaim} from
   "../../platform/adminAuth";
 import {liveDelegation} from "../../salesAssistant/access";
+import {mayUse} from "../../salesAssistant/adminPermissions";
 import {ADMIN_AGENT_TOOLS, type AdminAgentTool} from
   "../../shared/generated/adminActionCatalog";
 
@@ -58,18 +59,9 @@ export async function staffAgent(deps: {db: FirebaseFirestore.Firestore;
 export const TOOLS_BY_ID: ReadonlyMap<string, AdminAgentTool> =
   new Map(ADMIN_AGENT_TOOLS.map((tool) => [tool.id, tool]));
 
-const mayUse = (roles: readonly string[], tool: AdminAgentTool) =>
-  tool.roles.some((role) => roles.includes(role));
-
 /** The Admin tools this agent has right now. */
 export function toolsOf(agent: StaffAgent): AdminAgentTool[] {
   return ADMIN_AGENT_TOOLS.filter((tool) =>
     agent.permissions.has(tool.permission) &&
     mayUse(agent.person.roles, tool));
-}
-
-/** The permissions someone with these roles could give an agent. */
-export function permissionsFor(roles: readonly string[]): Set<string> {
-  return new Set(ADMIN_AGENT_TOOLS.filter((tool) => mayUse(roles, tool))
-    .map((tool) => tool.permission));
 }

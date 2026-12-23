@@ -16,7 +16,7 @@ export const APPROVAL_HOURS = 24;
 export const PENDING_LIMIT = 20;
 const KEEP_MS = 30 * 24 * 60 * 60 * 1000;
 const APPROVE_MS = APPROVAL_HOURS * 60 * 60 * 1000;
-/** Longer than an approving Function may run, so a dead attempt frees itself. */
+/** Longer than an approving Function may run: a dead attempt frees itself. */
 const ATTEMPT_MS = 330 * 1000;
 
 type Data = Record<string, unknown>;
@@ -87,6 +87,50 @@ const WAITING_SCAN = 200;
 
 const collection = (deps: OAuthDeps) => deps.db.collection(AGENT_APPROVALS);
 
+/** A request as it is stored, waiting for its person. */
+function pendingApproval(door: ApprovalDoor["oauth"], approvalId: string,
+  params: Omit<ApprovalRequest, "oauthClientId"> & {agentName: string;
+    inputHash: string}, now: Date): Data {
+  return {schemaVersion: 1, classification: door.classification, approvalId,
+    connectionId: params.connectionId, organizerId: params.organizerId,
+    memberUid: params.memberUid, agentName: params.agentName,
+    commandId: params.commandId, input: params.input,
+    inputHash: params.inputHash, previewHash: params.previewHash,
+    summary: params.summary, status: "pending",
+    createdAt: Timestamp.fromDate(now),
+    approveBy: Timestamp.fromMillis(now.getTime() + APPROVE_MS),
+    decidedAt: null, attemptId: null, attemptAt: null,
+    expiresAt: Timestamp.fromMillis(now.getTime() + KEEP_MS)};
+}
+
+export const approvalRef = (db: FirebaseFirestore.Firestore,
+  approvalId: string) => db.collection(AGENT_APPROVALS).doc(approvalId);
+
+/** Whether a request still waits for an answer. */
+export const isWaiting = (data: Data | undefined, now: Date): data is Data =>
+  data !== undefined && statusOf(data, now) === "pending";
+
+/**
+ * Stores a request a person makes themself, whose approval is one
+ * transaction (admin/agentDoor/connect.ts). Asking again replaces it.
+ */
+export function storeApproval(tx: FirebaseFirestore.Transaction,
+  deps: OAuthDeps, door: OAuthDoor, approvalId: string,
+  params: Omit<ApprovalRequest, "oauthClientId"> & {agentName: string;
+    inputHash: string}): void {
+  tx.set(approvalRef(deps.db, approvalId),
+    pendingApproval(door, approvalId, params, deps.now()));
+}
+
+/** Closes such a request, in the transaction that carries it out. */
+export function closeApproval(tx: FirebaseFirestore.Transaction,
+  deps: OAuthDeps, approvalId: string, status: "approved" | "declined"):
+  Data {
+  const patch = {status, decidedAt: Timestamp.fromDate(deps.now())};
+  tx.update(approvalRef(deps.db, approvalId), patch);
+  return patch;
+}
+
 /** What an agent asks a person to approve, as it was previewed. */
 export interface ApprovalRequest {
   connectionId: string;
@@ -132,17 +176,8 @@ export async function askForApproval(deps: OAuthDeps, door: ApprovalDoor,
         "approval. Ask the person to answer some first.");
     }
     const ref = same?.ref ?? collection(deps).doc(approvalId);
-    const doc = {schemaVersion: 1,
-      classification: door.oauth.classification, approvalId: ref.id,
-      connectionId: params.connectionId, organizerId: params.organizerId,
-      memberUid: params.memberUid,
-      agentName: String(client?.clientName ?? "") || "Unnamed agent",
-      commandId: params.commandId, input: params.input, inputHash,
-      previewHash: params.previewHash, summary: params.summary,
-      status: "pending", createdAt: Timestamp.fromDate(now),
-      approveBy: Timestamp.fromMillis(now.getTime() + APPROVE_MS),
-      decidedAt: null, attemptId: null, attemptAt: null,
-      expiresAt: Timestamp.fromMillis(now.getTime() + KEEP_MS)};
+    const doc = pendingApproval(door.oauth, ref.id, {...params, inputHash,
+      agentName: String(client?.clientName ?? "") || "Unnamed agent"}, now);
     tx.set(ref, doc);
     return {view: viewOf(doc, now), isNew: !same};
   });
