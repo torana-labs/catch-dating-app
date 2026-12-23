@@ -69,16 +69,19 @@ class HostPeopleFilterSheet extends StatelessWidget {
             CatchSection(
               kicker: l10n.hostSavedAudiencesManage,
               children: [
+                // The same sheet row as the choices above, so the two lists
+                // read as one menu; a group is an action, never checked.
                 for (final group in state.groups)
-                  CatchIndexRow(
+                  CatchMenuRow<HostPeopleGroup>.sheet(
                     key: ValueKey<String>(
                       'host-people-group-${group.audienceId}',
                     ),
-                    title: group.name,
-                    meta: people(group.count),
-                    density: CatchIndexRowSize.compact,
-                    onTap: () => onOpenGroup(group),
-                    end: const CatchRowEnd.opens(),
+                    item: CatchMenuItem<HostPeopleGroup>(
+                      value: group,
+                      label: group.name,
+                      sublabel: people(group.count),
+                    ),
+                    onSelected: (value, _) => onOpenGroup(value),
                   ),
               ],
             ),
