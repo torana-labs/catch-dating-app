@@ -12,8 +12,11 @@ import {
   askForApproval, nameIn, type AdminApprovalDeps,
 } from "./approvals";
 import {previewTool} from "./preview";
-import {assertNoNumberSearch, redactContacts} from "./redact";
-import {agentError, agentRequest, payloadFor, runTool, type Data} from "./run";
+import {assertNoNumberSearch, redactContacts} from
+  "../../salesAssistant/redact";
+import {
+  agentError, agentRequest, fieldChoice, payloadFor, runTool, type Data,
+} from "./run";
 import {staffAgent, toolsOf, type StaffAgent} from "./staff";
 
 // The Admin console's actions as agent tools (README.md). A look answers
@@ -43,8 +46,9 @@ const NOTE: Record<AdminAgentTool["rule"], string> = {
 
 function toolFor(tool: AdminAgentTool): McpTool {
   const read = tool.rule === "look";
-  return {name: tool.name, title: tool.id,
-    description: `${tool.summary}${NOTE[tool.rule]}`,
+  return {name: tool.name, title: tool.title,
+    description: `${tool.summary}${NOTE[tool.rule]}${
+      tool.oneOf ? ` ${fieldChoice(tool.oneOf)}` : ""}`,
     inputSchema: tool.inputSchema,
     annotations: {readOnlyHint: read, destructiveHint: false,
       idempotentHint: read, openWorldHint: false}};

@@ -2,9 +2,10 @@ import Ajv, {type ValidateFunction} from "ajv";
 import addFormats from "ajv-formats";
 import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {GatewayError} from "../../salesAssistant/failures";
+import {inputProblems} from "../../shared/inputProblems";
 import type {AdminAgentTool} from "../../shared/generated/adminActionCatalog";
 import type {AdminCallable} from "./callables";
-import {assertNoPlaceholder, redactContacts} from "./redact";
+import {assertNoPlaceholder, redactContacts} from "../../salesAssistant/redact";
 import type {StaffPerson} from "./staff";
 
 // Runs one Admin action for an agent, or for the person who approved it,
@@ -27,15 +28,21 @@ function validatorFor(tool: AdminAgentTool): ValidateFunction {
   return validate;
 }
 
+/** The sets of fields a tool takes, when it takes one of several. */
+export const fieldChoice = (sets: readonly (readonly string[])[]): string =>
+  `Send one of these sets of fields: ${
+    sets.map((fields) => fields.join(", ")).join("; or ")}.`;
+
 /** The callable's whole payload, from what the agent sent. */
 export function payloadFor(tool: AdminAgentTool, input: Data): Data {
   const validate = validatorFor(tool);
   if (!validate(input)) {
-    const problems = (validate.errors ?? []).slice(0, 5).map((error) =>
-      `${error.instancePath.slice(1).replace(/\//gu, ".") || "input"} ${
-        error.keyword === "additionalProperties" ?
-          `has no field ${error.params.additionalProperty}` : error.message}`);
-    throw new GatewayError(400, `Fix the input: ${problems.join("; ")}.`);
+    throw new GatewayError(400,
+      `Fix the input: ${inputProblems(validate.errors)}.`);
+  }
+  if (tool.oneOf && !tool.oneOf.some((fields) =>
+    fields.every((field) => field in input))) {
+    throw new GatewayError(400, fieldChoice(tool.oneOf));
   }
   if (tool.rule !== "look") assertNoPlaceholder(input);
   return {...Object.fromEntries(tool.nulls.map((key) => [key, null])),

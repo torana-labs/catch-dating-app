@@ -25,6 +25,13 @@ export function adminAgentOperations(catalog) {
 export const operationId = ({action, operation}) =>
   operation ? `${action.actionId}:${operation}` : action.actionId;
 
+/** The longest title that fits a connector's permission list. */
+export const MAX_TITLE = 60;
+
+/** What a person reads as the tool's name: its own, or its summary's start. */
+export const agentToolTitle = ({action, agent}) => agent.title ??
+  (agent.summary ?? action.summary).split(/[.;:,(]\s|[.;:,]?$| by | with | before /u)[0].trim();
+
 /** The MCP tool's name, such as finance_organizer_bills_mark_paid. */
 export function agentToolName({action, operation, agent}) {
   if (agent.tool) return agent.tool;
@@ -58,6 +65,7 @@ export function adminAgentTools({catalog, permissions, repoRoot}) {
         name: agentToolName(entry), id: operationId(entry), callable: action.callable,
         rule: agent.rule, permission: agent.permission,
         roles: action.roles.filter((role) => !permission?.roles || permission.roles.includes(role)),
+        title: agentToolTitle(entry),
         summary: agent.summary ?? action.summary, guiPath: action.guiPath,
         fill: {...(operation ? {[by]: operation} : {}), ...fill}, nulls,
         before: agent.before ?? null,
@@ -65,6 +73,10 @@ export function adminAgentTools({catalog, permissions, repoRoot}) {
           properties: Object.fromEntries(shown),
           required: shown.map(([key]) => key).filter((key) => needs.includes(key) ||
             (schema.required.includes(key) && !nulls.includes(key)))},
+        // Without this an agent learns which fields go together only when the
+        // person has approved and the callable refuses.
+        ...(schema.choices ? {oneOf: schema.choices.map((fields) =>
+          fields.filter((key) => !(key in fill)))} : {}),
       };
     });
 }
@@ -101,7 +113,10 @@ function operationSchema(repoRoot, {action, operation, by, agent}) {
     }
   }
   if (operation) delete properties[by];
-  return {properties, required: Object.keys(properties).filter((key) =>
+  const needed = branches.map((branch) => (branch.required ?? [])
+    .filter((key) => !(operation && key === by)));
+  const differ = new Set(needed.map((fields) => fields.toSorted().join())).size > 1;
+  return {properties, choices: differ ? needed : null, required: Object.keys(properties).filter((key) =>
     branches.every((branch) => (branch.required ?? []).includes(key)))};
 }
 
@@ -167,6 +182,9 @@ export function adminAgentFindings({catalog, permissions, repoRoot, contexts}) {
     if (!AGENT_RULES.includes(agent.rule)) {
       find("agent-rule-missing", entry, "Say what an agent may do with this: look, do, ask or people.");
       continue;
+    }
+    if (agent.rule !== "people" && agentToolTitle(entry).length > MAX_TITLE) {
+      find("agent-title-long", entry, `Give it a title of ${MAX_TITLE} letters or fewer.`);
     }
     if (agent.rule === "people") {
       if (!agent.why) find("agent-why-missing", entry, "Say why only a person does this.");

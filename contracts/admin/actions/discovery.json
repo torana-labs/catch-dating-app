@@ -27,7 +27,9 @@
       "context": "discovery",
       "agent": {
         "permission": "settings.read",
-        "rule": "look"
+        "rule": "look",
+        "title": "See the discovery rules",
+        "summary": "Read where organizers with an account, and organizers without one yet, appear to guests, with the defaults."
       }
     },
     {

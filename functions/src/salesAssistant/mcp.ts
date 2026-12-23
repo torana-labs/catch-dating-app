@@ -1,3 +1,4 @@
+import {assertNoPlaceholder, salesAnswer} from "./redact";
 import * as logger from "firebase-functions/logger";
 import {HttpsError} from "firebase-functions/v2/https";
 import {liveDelegation} from "./access";
@@ -25,6 +26,41 @@ import {SALES_OAUTH_DOOR} from "./oauth";
 // (platform/agentAccess). An access token names one assistant client; each
 // request resolves that client's live delegation and runs every check the
 // HTTP API runs.
+
+/** What a person reads as each tool's name in their AI app. */
+const TOOL_TITLES: Record<string, string> = {
+  "hosts.search": "Search hosts",
+  "hosts.get": "Open hosts",
+  "hosts.add": "Add a host",
+  "hosts.settleDuplicate": "Say whether two hosts are the same",
+  "hosts.update": "Update a host's summary or next step",
+  "contacts.list": "List the people at a host",
+  "contacts.upsert": "Add or correct a person at a host",
+  "leads.list": "List leads with missing details",
+  "leads.complete": "Complete a waiting lead",
+  "tasks.list": "List tasks",
+  "opportunities.list": "List deals",
+  "fields.list": "List private fields",
+  "receipts.get": "Look up an earlier change",
+  "outreach.status": "See today's outreach",
+  "activities.log": "Log what happened with a host",
+  "tasks.upsert": "Add or change a task",
+  "opportunities.upsert": "Add or change a deal",
+  "fields.create": "Create a private field",
+  "fields.setValue": "Set a private field on a host",
+  "evidence.propose": "Propose research evidence",
+  "outreach.propose": "Prepare a first message for approval",
+  "outreach.next": "Get approved messages to send",
+  "outreach.confirm": "Report whether a message was sent",
+  "drafting.catalog": "See a host's evidence and approved wording",
+  "drafting.saveClause": "Save wording for a follow-up",
+  "drafting.generate": "Ask for a follow-up draft",
+  "drafting.job": "See a requested draft",
+  "drafting.drafts": "List messages and what became of them",
+  "demos.capability": "See whether demos are open",
+  "demos.blueprint": "Open a demo plan",
+  "demos.saveBlueprint": "Save a demo plan",
+};
 
 const TOOL_DESCRIPTIONS: Record<string, string> = {
   "hosts.search": "Find Sales hosts by name, exact Instagram handle " +
@@ -121,6 +157,23 @@ export function toolName(action: string): string {
   return action.replace(/\./gu, "_");
 }
 
+const ACTION_NAMES = new RegExp(`\\b(?:${ASSISTANT_ACTIONS
+  .map((action) => action.replace(".", "\\.")).join("|")})\\b`, "gu");
+
+/**
+ * Advice as an MCP client can follow it: the HTTP API says hosts.get, and
+ * the tool is hosts_get. Only our own words change, never a stored text.
+ */
+export function inToolNames(value: unknown,
+  keys: readonly string[] = ["next", "remedy"]): unknown {
+  if (Array.isArray(value)) return value.map((row) => inToolNames(row, keys));
+  if (!value || typeof value !== "object" ||
+      Object.getPrototypeOf(value) !== Object.prototype) return value;
+  return Object.fromEntries(Object.entries(value).map(([key, entry]) =>
+    [key, typeof entry === "string" && keys.includes(key) ?
+      entry.replace(ACTION_NAMES, toolName) : inToolNames(entry, keys)]));
+}
+
 function actionFor(name: unknown): string | null {
   if (typeof name !== "string") return null;
   return ASSISTANT_ACTIONS.find((action) => toolName(action) === name) ?? null;
@@ -137,10 +190,11 @@ export function toolsFor(allowedActions: readonly string[]): McpTool[] {
       const read = isRead(action);
       return {
         name: toolName(action),
-        title: action,
+        title: TOOL_TITLES[action] ?? action,
         description: `${TOOL_DESCRIPTIONS[action] ?? action}${read ? "" :
           WRITE_NOTE}`,
-        inputSchema: actionSchema(action),
+        inputSchema: inToolNames(actionSchema(action), ["description"]) as
+          Record<string, unknown>,
         annotations: {readOnlyHint: read, destructiveHint: false,
           idempotentHint: !read, openWorldHint: false},
       };
@@ -150,7 +204,7 @@ export function toolsFor(allowedActions: readonly string[]): McpTool[] {
 /** A refusal the assistant can parse: what happened, and what to do. */
 function message(error: unknown): string {
   const {code, message: text, remedy} = assistantFailure(error);
-  return JSON.stringify({code, message: text, remedy});
+  return JSON.stringify(inToolNames({code, message: text, remedy}));
 }
 
 /** The rest of Admin, for one connected assistant. */
@@ -255,6 +309,7 @@ function salesSession(deps: McpDeps, grant: AccessGrant,
     delegated: DelegatedScope): Promise<unknown> => {
     const authorization = createSalesAssistantAuthorization(deps, identity);
     if (!isRead(action)) {
+      assertNoPlaceholder(payload);
       return deps.executeAction(deps.db, delegated.principal, action,
         payload, deps.now(), authorization);
     }
@@ -286,8 +341,9 @@ function salesSession(deps: McpDeps, grant: AccessGrant,
           return run(action, payload, delegated);
         });
       logNotReady(action, result);
-      return result && typeof result === "object" && !Array.isArray(result) ?
-        result as Record<string, unknown> : {result};
+      const answer = inToolNames(salesAnswer(action, result));
+      return answer && typeof answer === "object" && !Array.isArray(answer) ?
+        answer as Record<string, unknown> : {result: answer};
     },
   };
 }

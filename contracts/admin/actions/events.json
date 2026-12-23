@@ -30,7 +30,9 @@
       "context": "events",
       "agent": {
         "permission": "records.read",
-        "rule": "look"
+        "rule": "look",
+        "title": "List events, ours and imported",
+        "summary": "List our own and imported events as one table with a source, exact view totals and chip counts."
       }
     },
     {
@@ -55,7 +57,8 @@
       "context": "events",
       "agent": {
         "permission": "records.read",
-        "rule": "look"
+        "rule": "look",
+        "title": "Open one event"
       }
     },
     {
@@ -81,7 +84,8 @@
       "context": "events",
       "agent": {
         "permission": "records.read",
-        "rule": "look"
+        "rule": "look",
+        "title": "List events"
       }
     },
     {

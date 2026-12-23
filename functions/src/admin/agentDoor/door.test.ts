@@ -10,7 +10,7 @@ import {
   decideAdminApproval, listAdminApprovals, type AdminApprovalView,
 } from "./approvals";
 import {ADMIN_AGENT_CALLABLES, type AdminCallable} from "./callables";
-import {redactContacts} from "./redact";
+import {redactContacts} from "../../salesAssistant/redact";
 import {adminDecideAssistantRequest} from "./requestCallables";
 import {payloadFor} from "./run";
 import {adminSession} from "./session";

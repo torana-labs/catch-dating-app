@@ -25,7 +25,9 @@
       "context": "access",
       "agent": {
         "permission": "settings.read",
-        "rule": "look"
+        "rule": "look",
+        "title": "See one person's Admin roles",
+        "summary": "Load the Admin roles assigned to one exact Firebase uid."
       }
     },
     {
@@ -49,7 +51,8 @@
       "context": "access",
       "agent": {
         "permission": "settings.read",
-        "rule": "look"
+        "rule": "look",
+        "title": "List who has Admin roles"
       }
     },
     {

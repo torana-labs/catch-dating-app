@@ -1,3 +1,4 @@
+import {assertNoPlaceholder, salesAnswer} from "./redact";
 import * as admin from "firebase-admin";
 import {createHash} from "node:crypto";
 import type {Request, Response} from "express";
@@ -789,15 +790,16 @@ export function createSalesAssistantGateway(deps: AssistantGatewayDeps) {
         async () => {
           assertPayload(action, payload, scope.principal);
           if (!isRead) {
-            return deps.executeAction(deps.db, scope.principal, action,
-              payload, deps.now(), authorization);
+            assertNoPlaceholder(payload);
+            return salesAnswer(action, await deps.executeAction(deps.db,
+              scope.principal, action, payload, deps.now(), authorization));
           }
           const answer = await deps.executeRead(deps.db, scope.principal,
             action, payload, authorization);
           await authorization.authorizeRead(deps.db, scope.principal, action,
             typeof payload.organizerId === "string" ?
               payload.organizerId : null);
-          return answer;
+          return salesAnswer(action, answer);
         });
       res.status(200).json({schemaVersion: 1, asOf: deps.now().toISOString(),
         result});

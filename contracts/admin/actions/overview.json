@@ -29,7 +29,8 @@
       "context": "insights",
       "agent": {
         "permission": "growth.reports",
-        "rule": "look"
+        "rule": "look",
+        "title": "See host, organizer or event numbers"
       }
     },
     {

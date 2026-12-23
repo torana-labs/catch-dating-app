@@ -214,7 +214,8 @@
       "context": "supply",
       "agent": {
         "permission": "listings.review",
-        "rule": "look"
+        "rule": "look",
+        "title": "List the listing rules that are still off"
       }
     },
     {
@@ -292,7 +293,9 @@
       "context": "supply",
       "agent": {
         "permission": "sales.nominate",
-        "rule": "do"
+        "rule": "do",
+        "title": "Check a listed organizer for new events",
+        "summary": "Read new events for an unclaimed organizer we already list, from given links or its page's event-calendar links; they go through the event publication policy."
       }
     }
   ]

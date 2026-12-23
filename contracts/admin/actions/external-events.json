@@ -28,7 +28,8 @@
       "context": "supply",
       "agent": {
         "permission": "listings.review",
-        "rule": "look"
+        "rule": "look",
+        "title": "List outside events"
       }
     },
     {

@@ -102,8 +102,10 @@ same moment, the request waits again and can be declined.
 
 ## Contact details
 
-`redact.ts` takes phone numbers and emails out of every answer, whatever field
-they are in. Public social handles stay. An agent can't send the placeholder
+[`redact.ts`](../../salesAssistant/redact.ts) takes phone numbers and emails out of every answer, whatever field
+they are in. Public social handles stay. Sales
+answers pass through it too, except a message to send, whose approved words
+leave exactly as written. An agent can't send the placeholder
 back as a value. Nor can it look people up by phone number, because who matches
 a few digits gives the number away.
 

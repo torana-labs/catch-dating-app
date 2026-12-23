@@ -38,6 +38,8 @@ export interface AdminAgentTool {
   rule: "look" | "do" | "ask";
   permission: string;
   roles: readonly string[];
+  /** What a person reads, such as in their AI app's list of tools. */
+  title: string;
   summary: string;
   guiPath: string;
   /** Fields the door sets, and the ones it sends as null when left out. */
@@ -52,6 +54,8 @@ export interface AdminAgentTool {
       show?: readonly string[]} |
     {record: string; id: string; show: readonly string[]} | null;
   inputSchema: Record<string, unknown>;
+  /** Sets of fields, one of which is needed. */
+  oneOf?: readonly (readonly string[])[];
 }
 
 `;

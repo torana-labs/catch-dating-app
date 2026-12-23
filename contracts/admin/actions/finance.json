@@ -73,7 +73,8 @@
       "context": "payments",
       "agent": {
         "permission": "money.reports",
-        "rule": "look"
+        "rule": "look",
+        "title": "Download a month's ledger"
       }
     },
     {
@@ -99,7 +100,9 @@
       "context": "payments",
       "agent": {
         "permission": "money.reports",
-        "rule": "look"
+        "rule": "look",
+        "title": "See one month of Finance",
+        "summary": "Read one month of Finance line by line: ticket sales, what the company earned, costs and what is not the company's money."
       }
     },
     {
@@ -132,7 +135,7 @@
       "agent": {
         "permission": "money.settings",
         "rule": "ask",
-        "summary": "Prepare granting one entitlement after a manual payment.",
+        "summary": "Prepare granting one entitlement after a manual payment. A manual invoice needs its receiptRef.",
         "before": {
           "none": "A grant adds to what the organizer has, and its operationId makes a repeat harmless."
         }
@@ -160,7 +163,9 @@
       "context": "payments",
       "agent": {
         "permission": "money.reports",
-        "rule": "look"
+        "rule": "look",
+        "title": "See commercial terms and overrides",
+        "summary": "Review the platform's commercial terms, one scope's recent revisions, every organizer override, and find an organizer to add an override for."
       }
     },
     {
@@ -992,7 +997,8 @@
       "context": "payments",
       "agent": {
         "permission": "money.reports",
-        "rule": "look"
+        "rule": "look",
+        "title": "See one event's messaging budget"
       }
     },
     {

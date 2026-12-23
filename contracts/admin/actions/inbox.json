@@ -108,7 +108,9 @@
       "context": "messaging",
       "agent": {
         "permission": "support.inbox",
-        "rule": "look"
+        "rule": "look",
+        "title": "List the Admin inbox",
+        "summary": "List one page of the Admin inbox (listings, events, claims, inquiries, launch access and stuck intake), oldest first, with real totals per scope and type."
       }
     },
     {

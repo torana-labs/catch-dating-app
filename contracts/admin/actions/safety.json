@@ -55,7 +55,11 @@
       "context": "insights",
       "agent": {
         "permission": "people.search",
-        "rule": "look"
+        "rule": "look",
+        "title": "See one person's activity report",
+        "needs": [
+          "userId"
+        ]
       }
     },
     {
@@ -268,7 +272,8 @@
       "context": "safety",
       "agent": {
         "permission": "safety.cases",
-        "rule": "look"
+        "rule": "look",
+        "title": "Open one safety report"
       }
     },
     {
@@ -293,7 +298,8 @@
       "context": "safety",
       "agent": {
         "permission": "settings.read",
-        "rule": "look"
+        "rule": "look",
+        "title": "See the safety settings"
       }
     },
     {

@@ -28,7 +28,8 @@
       "context": "payments",
       "agent": {
         "permission": "growth.reports",
-        "rule": "look"
+        "rule": "look",
+        "title": "See growth for a range"
       }
     },
     {

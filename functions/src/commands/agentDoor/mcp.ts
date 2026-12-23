@@ -83,13 +83,13 @@ function toolsFor(scope: string): McpTool[] {
   const tools = grantedTools(scope);
   const drafts = tools.filter((tool) => tool.effect === "draft");
   const reads: McpTool[] = grantedReads(scope).map((tool) => ({
-    name: tool.name, title: tool.readId, description: tool.summary,
+    name: tool.name, title: tool.title, description: tool.summary,
     inputSchema: tool.inputSchema,
     annotations: {readOnlyHint: true, destructiveHint: false,
       idempotentHint: true, openWorldHint: false},
   }));
   const listed: McpTool[] = tools.map((tool) => ({
-    name: tool.name, title: tool.commandId, description: describe(tool),
+    name: tool.name, title: tool.title, description: describe(tool),
     inputSchema: tool.inputSchema,
     // A preview can keep private working state, such as a guest list's
     // review session, so it isn't marked read-only.
@@ -335,9 +335,12 @@ function agentSession(deps: AgentDoorDeps, grant: AccessGrant,
     const tool = tools.find((candidate) => candidate.name === args.tool &&
       (candidate.effect === "draft") === draft);
     if (!tool) {
-      throw new AgentDoorRefusal(draft ?
-        "Name a draft tool this agent may use." :
-        "Name a tool that needs approval and that this agent may use.");
+      const waits = tools.some(({name}) => draft && name === args.tool);
+      throw new AgentDoorRefusal(waits ?
+        `${args.tool} needs the person's approval. Call ` +
+          `${ASK_FOR_APPROVAL} with the same input and previewHash.` : draft ?
+          "Name a draft tool this agent may use." :
+          "Name a tool that needs approval and that this agent may use.");
     }
     if (typeof args.previewHash !== "string" ||
         !/^[a-f0-9]{64}$/u.test(args.previewHash)) {

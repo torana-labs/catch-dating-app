@@ -54,7 +54,8 @@
       "context": "insights",
       "agent": {
         "permission": "marketing.content",
-        "rule": "look"
+        "rule": "look",
+        "title": "See the marketing content queue"
       }
     },
     {

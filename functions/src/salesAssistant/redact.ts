@@ -1,4 +1,4 @@
-import {GatewayError} from "../../salesAssistant/failures";
+import {GatewayError} from "./failures";
 
 // An agent never receives a way to reach somebody. Every answer passes
 // through here on its way out, so a new field in an Admin screen can't leak a
@@ -56,6 +56,16 @@ export function redactContacts(value: unknown, key = ""): unknown {
     .filter(([, entry]) => entry !== undefined)
     .map(([name, entry]) => [name, redactContacts(entry, name)]));
 }
+
+/**
+ * Answers that carry a message to send. Its words were approved as they are,
+ * so a link or an address in them has to leave unchanged.
+ */
+const EXACT_WORDS = new Set(["outreach.next", "outreach.status"]);
+
+/** A Sales answer as an assistant gets it. */
+export const salesAnswer = (action: string, answer: unknown): unknown =>
+  EXACT_WORDS.has(action) ? answer : redactContacts(answer);
 
 /** Stops an agent writing back the placeholder it was shown. */
 export function assertNoPlaceholder(input: unknown): void {

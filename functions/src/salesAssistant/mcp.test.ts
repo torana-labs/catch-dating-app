@@ -9,7 +9,8 @@ import {accessScope} from "./access";
 import {ASSISTANT_ACTIONS} from "./actions";
 import {owner} from "./assistantDoorTestSupport";
 import type {AssistantGatewayDeps} from "./gateway";
-import {handleMcp, toolName, toolsFor} from "./mcp";
+import {handleMcp, inToolNames, toolName, toolsFor} from "./mcp";
+import {salesAnswer} from "./redact";
 import {readFileSync} from "node:fs";
 import {dirname, resolve} from "node:path";
 import {DEMO_MAPPINGS_SCHEMA, DEMO_PREVIEW_SCHEMA, DEMO_READ_FORM_SCHEMA,
@@ -567,6 +568,28 @@ test("demo tools' input schemas repeat the blueprint contracts", () => {
   assert.deepEqual(tools.map((tool) => [tool.name, tool.annotations.readOnlyHint]),
     [["demos_capability", true], ["demos_blueprint", true], ["demos_saveBlueprint", false]]);
   const save = tools.find((tool) => tool.name === "demos_saveBlueprint");
-  assert.equal(save?.inputSchema, DEMO_SCHEMAS["demos.saveBlueprint"]);
+  assert.deepEqual(save?.inputSchema, DEMO_SCHEMAS["demos.saveBlueprint"]);
   assert.match(save?.description ?? "", /Admin Owner reviews every draft/u);
+});
+
+test("every Sales tool has a name a person can read", () => {
+  const titles = toolsFor(ASSISTANT_ACTIONS).map((tool) => tool.title);
+  assert.equal(new Set(titles).size, ASSISTANT_ACTIONS.length);
+  assert.deepEqual(titles.filter((title) => !/^[A-Z][^.]{3,59}$/u.test(title)), []);
+});
+
+test("advice names the tools an MCP client has, and leaves stored words alone", () => {
+  assert.deepEqual(inToolNames({next: "Call hosts.get. Then outreach.confirm.",
+    holds: [{remedy: "Send it in outreach.propose."}], note: "They run hosts.get"}),
+  {next: "Call hosts_get. Then outreach_confirm.",
+    holds: [{remedy: "Send it in outreach_propose."}], note: "They run hosts.get"});
+  const [propose] = toolsFor(["outreach.propose"]);
+  assert.doesNotMatch(JSON.stringify(propose.inputSchema), /hosts\.get|outreach\.status/u);
+});
+
+test("a contact written into a Sales note stays with staff, and approved words stay exact", () => {
+  const text = "Reach me on +91 98000 00021 or asha@guests.example";
+  assert.deepEqual(salesAnswer("tasks.list", {rows: [{title: text, instagramHandle: "asha.walks"}]}),
+    {rows: [{title: "Reach me on [hidden] or [hidden]", instagramHandle: "asha.walks"}]});
+  assert.deepEqual(salesAnswer("outreach.next", {items: [{text}]}), {items: [{text}]});
 });

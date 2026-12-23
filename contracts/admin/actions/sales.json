@@ -533,7 +533,8 @@
       "agent": {
         "permission": "sales.pipeline",
         "rule": "look",
-        "summary": "Read who a demo was shared with for review."
+        "summary": "Read who a demo was shared with for review.",
+        "title": "See who a demo was shared with"
       }
     },
     {
@@ -1060,7 +1061,8 @@
       "agent": {
         "permission": "sales.pipeline",
         "rule": "look",
-        "summary": "List hosts by how well they fit."
+        "summary": "List hosts by how well they fit.",
+        "title": "List hosts by fit"
       }
     },
     {
