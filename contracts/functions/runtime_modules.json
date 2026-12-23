@@ -1061,9 +1061,6 @@
     "DisconnectAgentCallableResponse",
     "UpdateAgentConnectionCallableResponse",
     "AdminListAgentAppsCallableResponse",
-    "AdminSetAgentAppBlockCallableResponse",
-    "AdminListAssistantRequestsCallableResponse",
-    "AdminListAssistantActivityCallableResponse",
-    "AdminDecideAssistantRequestCallableResponse"
+    "AdminSetAgentAppBlockCallableResponse"
   ]
 }
