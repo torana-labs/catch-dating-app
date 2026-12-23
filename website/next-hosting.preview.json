@@ -275,6 +275,13 @@
         }
       },
       {
+        "source": "/go/**",
+        "function": {
+          "functionId": "openOutreachLink",
+          "region": "asia-south1"
+        }
+      },
+      {
         "source": "**",
         "run": {
           "serviceId": "catch-website-next-preview",
