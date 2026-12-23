@@ -171,7 +171,10 @@ function catchAttendee(eventId: string, organizerId: string, uid: string,
 /**
  * Revenue fact asserted by an offer's attested manual payment, when one is
  * present. The fact lands on the operational attendee so the rebuildable
- * contact-event edge projects it into customer revenue history.
+ * contact-event edge projects it into customer revenue history. An amount
+ * without a source means the organizer attested it: installed Host apps
+ * cannot read an attendee whose source is "hostAttested", and one such row
+ * fails the event's whole guest list.
  */
 function attestedRevenueFields(offer: EventOffer):
   Pick<EventAttendeeDocument, "revenueAmountMinor" | "revenueCurrency" |
@@ -187,7 +190,7 @@ function attestedRevenueFields(offer: EventOffer):
   }
   return {revenueAmountMinor: amount,
     revenueCurrency: manual.attestedCurrency,
-    revenueSource: "hostAttested", revenueAllocation: "perAttendee",
+    revenueSource: null, revenueAllocation: "perAttendee",
     revenueOrderReference: null, revenueOrderAmountMinor: null};
 }
 
