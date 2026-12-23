@@ -35,6 +35,7 @@ export type PageKey =
   | "event_review"
   | "agent_connect"
   | "walkthrough_manage"
+  | "app_memberships"
   | "public_form"
   | "claim"
   | "listing_requests"
@@ -161,6 +162,7 @@ export function getPageKey(
   if (pathname === "/host/events/review" || pathname === "/host/events/review/") return "event_review";
   if (pathname === "/agents/connect" || pathname === "/agents/connect/") return "agent_connect";
   if (pathname === "/start/walkthrough/manage" || pathname === "/start/walkthrough/manage/") return "walkthrough_manage";
+  if (pathname === "/app/memberships" || pathname === "/app/memberships/") return "app_memberships";
   if (pathname.startsWith("/event-update/")) return "event_assistance";
   if (pathname.startsWith("/rehearse/")) return "event_rehearsal";
   if (pathname.startsWith("/invite/")) return "event_invite";

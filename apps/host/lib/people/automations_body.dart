@@ -40,12 +40,26 @@ class HostAutomationsBody extends StatelessWidget {
     );
     final whatsapp = CatchSurface(
       padding: CatchSurfacePadding.sm,
-      child: MessagingSwitchRow(
+      // The note runs under the title and its switch, at the card's full
+      // width, so it is never cut.
+      child: CatchIndexRow(
         key: const ValueKey<String>('host-automations-whatsapp'),
         title: l10n.hostPeopleAutomationsWhatsapp,
-        note: l10n.hostPeopleAutomationsWhatsappNote,
-        value: state.whatsappOn ?? false,
-        onChanged: state.whatsappOn == null ? null : (_) => onWhatsapp(),
+        density: CatchIndexRowSize.compact,
+        onTap: state.whatsappOn == null ? null : onWhatsapp,
+        end: CatchRowEnd.control(
+          CatchToggleInput(
+            value: state.whatsappOn ?? false,
+            onChanged: state.whatsappOn == null ? null : (_) => onWhatsapp(),
+            semanticLabel: l10n.hostPeopleAutomationsWhatsapp,
+            contractExemption: 'Opens the WhatsApp setup.',
+          ),
+        ),
+        footer: CatchText(
+          l10n.hostPeopleAutomationsWhatsappNote,
+          variant: CatchTextVariant.bodyMeta,
+          tone: CatchTextTone.secondary,
+        ),
       ),
     );
     final Widget rules = switch (state.status) {
@@ -60,13 +74,18 @@ class HostAutomationsBody extends StatelessWidget {
       HostAutomationsStatus.ready => CatchStack(
         gap: CatchStackGap.g16,
         children: [
-          CatchMetricTile.stat(
-            label: l10n.hostPeopleAutomationsSent,
-            value: state.sentMore
-                ? l10n.hostPeopleCountAtLeast(
-                    count: numbers.format(state.sentThisMonth),
-                  )
-                : numbers.format(state.sentThisMonth),
+          // A stat tile keeps the height of a row of tiles, which left an
+          // empty band under this one on its own; the block fits its text.
+          CatchSurface(
+            child: CatchMetricTile.stat(
+              label: l10n.hostPeopleAutomationsSent,
+              value: state.sentMore
+                  ? l10n.hostPeopleCountAtLeast(
+                      count: numbers.format(state.sentThisMonth),
+                    )
+                  : numbers.format(state.sentThisMonth),
+              mode: CatchMetricTileMode.plain,
+            ),
           ),
           _HostAutomationsSection(
             title: l10n.hostPeopleAutomationsAroundTitle,

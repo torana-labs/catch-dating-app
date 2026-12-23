@@ -10,6 +10,7 @@ export type MarketingRouteId =
   | "event_review"
   | "agent_connect"
   | "walkthrough_manage"
+  | "app_memberships"
   | "weddings"
   | "weddings_apply"
   | "organizer_search"
@@ -60,6 +61,7 @@ export const marketingRouteDefinitions = [
   {id: "event_review", path: "/host/events/review/"},
   {id: "agent_connect", path: "/agents/connect/"},
   {id: "walkthrough_manage", path: "/start/walkthrough/manage/"},
+  {id: "app_memberships", path: "/app/memberships"},
   {id: "weddings", path: "/weddings/"},
   {id: "weddings_apply", path: "/weddings/apply/"},
 

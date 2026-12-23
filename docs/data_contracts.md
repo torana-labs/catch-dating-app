@@ -8265,6 +8265,14 @@ Phone and email also resolve through `contactRoutes` on rows an earlier import a
 
 A row left `unresolved` because it names no host Sales can identify (`new_organizer_needs_identity`, `new_organizer_needs_city`, `identity_unresolved`, `identity_ambiguous`) is a held lead. Its lineage row at `salesImportJobs/{importId}/rows/{rowId}` is the only record. It is open until `heldResolution` is set: `resolved`, `superseded` by a later import that held it again, or `dismissed` with a reason. `adminListSalesImports` with `view: "held"` lists open ones. Completing one is a one-row import with mapping version `held-v1`. A job lists the held rows it settled in `settledHeldRows`. Rows keep `name` and `city`; older rows have only `originalCells`.
 
+A contact relationship (`salesContactRelationships`) holds up to eight
+`endpoints` of kind `email`, `phone`, `instagram` or `website`. Each address is
+stored once, normalized the way the identity keys are; a phone number without a
+country code stays as typed. Saving endpoints returns the contact review to
+`unknown`, except when it is `held` or `suppressed`: that decision stays.
+Assistants learn which kinds exist, never a value, and can't write one. The
+organizer's own public handle stays on the organizer.
+
 Sales evidence (`salesEvidence`) may carry `basis`: `observed`, or `inferred`
 for a worked-out value such as an estimate. Absent means observed.
 - Qualification rules in `salesSettings/qualificationPolicy` may count only
@@ -8285,8 +8293,24 @@ for a worked-out value such as an estimate. Absent means observed.
   clear account, unless one is open already.
 - An outreach clause cites only observed evidence.
 
+An outreach draft (`salesOutreachDrafts`) is `pending_review`, `approved` or
+`rejected`, and its generated words never change.
+- A reviewer's own wording is kept beside them as `edit`, with its own
+  `contentHash`, and is used in their place. An edit returns the draft to
+  `pending_review`; it never approves.
+- `reviewReason` says why a draft was rejected, for whoever wrote it.
+- Editing or rejecting an approved draft deletes its queue entry while that is
+  still `ready`. Once the message is handed out, both are refused.
+- `adminListSalesOutreachDrafts` without an `organizerId` lists the drafts that
+  wait, across hosts and oldest first, each with its exact text, recipient,
+  channel and evidence, and why approving would be refused now.
+
 The outreach queue (`salesOutreachQueue/{draftId}`) holds one entry per
 employee-approved outreach draft; partner drafts keep their own copy flow.
+- Approval binds the exact words, the channel and, for a direct message, the
+  organizer's handle at that moment (`recipientHandle`). `outreach.next` holds
+  the message as `recipient_changed` if the handle has changed since. Entries
+  approved before this field existed have none.
 - `sales.outreach.next` leases up to ten entries to the caller for 30 minutes,
   one per organizer. Before each lease it rechecks the Sales account, the draft,
   the contact review, qualification against the current evidence, privacy
@@ -8298,20 +8322,31 @@ employee-approved outreach draft; partner drafts keep their own copy flow.
   that organizer. Its holder can still report late, or an employee records what
   happened. `send_again`, which puts it back in the queue, is for employees
   only. `outreach.status` counts these messages and lists them for employees.
+  It also returns the caller's own messages in hand, how many can go out now,
+  and why the others can't, as counts by reason.
 - A message to an organizer never messaged before is a new conversation. New
-  conversations count against a daily cap in the policy's time zone; follow-ups
-  don't. The cap and its weekly ramp live in `salesSettings/outreachPolicy`,
-  which only the Admin Owner saves. With no policy, nothing is handed out.
+  conversations count against a daily cap in the policy's time zone, whether
+  they went through the queue (`newThreadDate`) or were logged
+  (`newConversationDate`, below); follow-ups don't. The cap and its weekly
+  ramp live in `salesSettings/outreachPolicy`, which only the Admin Owner saves.
+  With no policy, nothing is handed out.
 - Instagram DMs go to the organizer's own handle (`organizer_account`); email
   goes to the reviewed contact's endpoint (`person`), and only to a caller who
   may read endpoints.
 - Agents reach the queue through the Sales assistant API
-  (`functions/src/salesAssistant`) as their own client accounts. A delegation
-  holding only `outreach.status`, `outreach.next` and `outreach.confirm` may
-  leave `organizerIds` empty and then covers the whole queue. It may also hold
-  `activities.log`, which then logs only replies from organizers that client
-  messaged earlier, without naming a deal. A lease records `holderClientId`, so
-  one client can't confirm another's message.
+  (`functions/src/salesAssistant`) as their own client accounts. A lease
+  records `holderClientId`, so one client can't confirm another's message.
+- `assistantDelegations` say which hosts a client covers. `hostScope: "all"`,
+  with `organizerIds` empty, covers every Sales host, later ones included.
+  Without `hostScope`, `organizerIds` names at most 30; `hosts.search` then
+  finds only those, and `hosts.add` and `leads.*` can't be held. An empty list
+  alone never means every host: an older delegation with neither covers only
+  the outreach queue, and logs only replies to messages that client sent,
+  without naming a deal. Only an Owner's approval issues a wider delegation.
+- An assistant adds a host through the CSV import's own batch, matching and
+  do-not-list check (source `assistant:{clientId}`, mapping version
+  `assistant-v1`). It can't choose between possible matches, dismiss a lead,
+  approve, merge, export or lift a hold.
 - The Owner's template library (`salesSettings/outreachTemplates`,
   `sales.outreach.templates.save`) holds copy any organizer's clauses may
   repeat. A clause saved with a `templateId` must match the template's kind
@@ -8324,14 +8359,16 @@ employee-approved outreach draft; partner drafts keep their own copy flow.
   draft, and the draft's sentences name their clauses, so reports read copy
   features from there.
 - Delegated agents prepare drafts through `drafting.catalog`,
-  `drafting.saveClause`, `drafting.generate` and `drafting.job`, for named
-  organizers only. They run as the delegation's employee without the Owner
-  role, with request IDs namespaced by client, and save clauses unapproved
-  unless they repeat a template. Draft review, copy and approval stay with
-  employees in Admin.
+  `drafting.saveClause`, `drafting.generate` and `drafting.job`, for the
+  hosts their delegation covers, and read what became of them with
+  `drafting.drafts`. They run as the delegation's employee, an Owner reduced
+  to an admin, with request IDs namespaced by client, and save clauses
+  unapproved unless they repeat a template. Draft review, copy and approval
+  stay with employees in Admin.
 - Delegated agents save draft Sales demo blueprints through
-  `demos.capability`, `demos.blueprint` and `demos.saveBlueprint`, for named
-  organizers only, through the same `salesDemo` services as the Admin Owner.
+  `demos.capability`, `demos.blueprint` and `demos.saveBlueprint`, for the
+  hosts their delegation covers, through the same `salesDemo` services as the
+  Admin Owner.
   A `salesDemoBlueprints` setup plan may be `mode: "imported"`: the
   organizer's own form in the Forms AI reader's answer shape, checked by that
   reader's parser and the form validator on save and built by the Forms
@@ -8349,6 +8386,30 @@ employee-approved outreach draft; partner drafts keep their own copy flow.
   `recipientType`, opens a follow-up task, and moves a `new_enquiry` or
   `ready_to_contact` opportunity to `contacted`. `not_sent` gives a new
   conversation's place back.
+
+`sales.activities.log` records a message sent outside the queue
+(`outreach_sent_manual`) or a `reply`. A sent message has the same effects as
+`sales.outreach.confirm`, through the same routine
+(`functions/src/admin/sales/sentMessages.ts`) and in one transaction with its
+activity.
+- `newConversationDate` is the local day a logged message opened a
+  conversation. It takes one of that day's places. Logging is never refused
+  for the cap, because the message already went out; the queue then hands out
+  fewer.
+- `backfilled: true` marks a message or reply logged on a later local day than
+  it happened. It takes no place in the cap. One an assistant logged doesn't
+  make a later message to that host a follow-up, or logging would be a way
+  around the cap. A date in the future is refused.
+- `followUpTaskId` names the follow-up the message opened, and that task's
+  `sentActivityId` names the message. A message to a host on hold, or older
+  than a later message or reply, opens none.
+- `loggedByClientId` names the assistant that logged it; absent for an employee.
+- A reply needs an earlier message to that host on record. A message with the
+  same host, channel and time, or a reply with the same host and time, returns
+  the first record. While a queue message to the host is out, an assistant can't
+  log a sent message, and an employee can't on the same channel: report the
+  queue's with `sales.outreach.confirm`.
+- All of these fields are optional, and activities written before them have none.
 
 Tracked outreach links (`salesOutreachLinks/{linkId}`,
 `functions/src/admin/sales/outreachLinks.ts`) are off until

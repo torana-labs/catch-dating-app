@@ -70,6 +70,7 @@ writeRoute("/host/agents/", staticRouteMeta(websiteMeta, "host_agents", baseUrl)
 writeRoute("/host/events/review/", staticRouteMeta(websiteMeta, "event_review", baseUrl));
 writeRoute("/agents/connect/", staticRouteMeta(websiteMeta, "agent_connect", baseUrl));
 writeRoute("/start/walkthrough/manage/", staticRouteMeta(websiteMeta, "walkthrough_manage", baseUrl));
+writeRoute("/app/memberships/", staticRouteMeta(websiteMeta, "app_memberships", baseUrl));
 writeRoute("/event-update/", staticRouteMeta(websiteMeta, "event_assistance", baseUrl));
 writeRoute("/rehearse/", staticRouteMeta(websiteMeta, "event_rehearsal", baseUrl));
 writeRoute("/invite/", staticRouteMeta(websiteMeta, "event_invite", baseUrl));

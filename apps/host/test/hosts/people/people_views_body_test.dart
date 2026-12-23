@@ -268,6 +268,25 @@ void main() {
     expect(find.text('1,204'), findsOneWidget);
     expect(find.text('Around each event'), findsOneWidget);
     expect(find.text('Keeping people coming'), findsOneWidget);
+    // The note runs under the switch at the card's full width, uncut.
+    final note = tester.widget<Text>(
+      find.textContaining('You pay what WhatsApp charges'),
+    );
+    expect(note.maxLines, isNull);
+    final whatsappRow = find.byKey(const ValueKey('host-automations-whatsapp'));
+    expect(
+      tester.getRect(find.textContaining('You pay what WhatsApp charges')).top,
+      greaterThanOrEqualTo(
+        tester
+            .getRect(
+              find.descendant(
+                of: whatsappRow,
+                matching: find.byType(CatchToggleInput),
+              ),
+            )
+            .bottom,
+      ),
+    );
     expect(find.text('After someone comes to a night'), findsOneWidget);
 
     await tester.tap(find.text('Welcome, here’s what’s on'));

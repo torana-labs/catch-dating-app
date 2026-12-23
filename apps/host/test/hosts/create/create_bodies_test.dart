@@ -213,7 +213,11 @@ void main() {
   });
 
   group('when and where', () {
-    Widget body(CreateFlowState state, {List<Object>? calls}) => CreateWhenBody(
+    Widget body(
+      CreateFlowState state, {
+      List<Object>? calls,
+      bool enableNetworkTiles = true,
+    }) => CreateWhenBody(
       state: state,
       today: _today,
       onDate: (day) => calls?.add(day),
@@ -222,6 +226,7 @@ void main() {
       onEnd: () => calls?.add('end'),
       onPlace: () => calls?.add('place'),
       onDirections: (_) {},
+      enableNetworkTiles: enableNetworkTiles,
     );
 
     testWidgets('shows three weeks, the times and the place', (tester) async {
@@ -238,6 +243,35 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('create-pick-date')));
       await tester.tap(find.byKey(const ValueKey('create-day-28')));
       expect(calls, ['calendar', DateTime(2026, 10, 28)]);
+    });
+
+    testWidgets('fits 320 wide at double text: the dates sit over the '
+        'button, days widen and nothing overflows', (tester) async {
+      final directions = find.byKey(const ValueKey('create-directions'));
+      final day = find.byKey(const ValueKey('create-day-28'));
+      await _pump(tester, body(_state(draft: _trivia)));
+      expect(tester.getSize(day).width, 48);
+      expect(tester.widget<CatchField>(directions).maxLines, 1);
+
+      await _pump(
+        tester,
+        body(_state(draft: _trivia), enableNetworkTiles: false),
+        size: const Size(320, 2400),
+        textScale: 2,
+      );
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(day).width, 96);
+      expect(
+        tester.getRect(find.byKey(const ValueKey('create-pick-date'))).top,
+        greaterThanOrEqualTo(
+          tester
+              .getRect(
+                find.text(l10n.hostCreateDateRange(from: 'Oct', to: 'Nov')),
+              )
+              .bottom,
+        ),
+      );
+      expect(tester.widget<CatchField>(directions).maxLines, isNull);
     });
 
     testWidgets('asks for a date and a start, and a place to pick', (
