@@ -4,7 +4,8 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Places a list row's leading part, its text and the thing at its end.
+/// Places a list row's leading part, its text, the thing at its end and its
+/// footer.
 ///
 /// The end sits beside the text while it leaves the text at least half the
 /// width, or while [singleLineWidth] says the text still fits on one line.
@@ -18,18 +19,22 @@ class CatchRowEndLayout extends MultiChildRenderObjectWidget {
     required this.leadGap,
     required this.endGap,
     required this.stackGap,
+    required this.footerGap,
     Widget? lead,
     Widget? end,
+    Widget? footer,
     this.centerLead = false,
     this.alignEndToTop = false,
     this.singleLineWidth,
     this.endSlack = 0,
   }) : hasLead = lead != null,
        hasEnd = end != null,
-       super(children: [?lead, text, ?end]);
+       hasFooter = footer != null,
+       super(children: [?lead, text, ?end, ?footer]);
 
   final bool hasLead;
   final bool hasEnd;
+  final bool hasFooter;
 
   /// Space above and below the row's parts.
   final double padding;
@@ -38,6 +43,9 @@ class CatchRowEndLayout extends MultiChildRenderObjectWidget {
 
   /// Space between the text and an end that dropped under it.
   final double stackGap;
+
+  /// Space above a footer, which spans the row from the text's start.
+  final double footerGap;
 
   /// Centers the lead against the text instead of meeting its top.
   final bool centerLead;
@@ -85,6 +93,8 @@ class RenderCatchRowEndLayout extends RenderBox
     _spec = value;
     if (old.hasLead != value.hasLead ||
         old.hasEnd != value.hasEnd ||
+        old.hasFooter != value.hasFooter ||
+        old.footerGap != value.footerGap ||
         old.padding != value.padding ||
         old.leadGap != value.leadGap ||
         old.endGap != value.endGap ||
@@ -120,7 +130,12 @@ class RenderCatchRowEndLayout extends RenderBox
     final width = constraints.maxWidth;
     final pad = _spec.padding;
     final lead = _spec.hasLead ? firstChild : null;
-    final end = _spec.hasEnd ? lastChild : null;
+    final footer = _spec.hasFooter ? lastChild : null;
+    final end = !_spec.hasEnd
+        ? null
+        : footer == null
+        ? lastChild
+        : childBefore(footer);
     final text = lead == null ? firstChild! : childAfter(lead)!;
 
     lead?.layout(BoxConstraints(maxWidth: width), parentUsesSize: true);
@@ -162,6 +177,17 @@ class RenderCatchRowEndLayout extends RenderBox
         endTop + endSize.height + math.max(0, pad - slack),
       );
     }
+    var footerTop = 0.0;
+    if (footer != null) {
+      footer.layout(
+        BoxConstraints.tightFor(width: available),
+        parentUsesSize: true,
+      );
+      final endBottom = end == null ? 0.0 : endTop + endSize.height - slack;
+      footerTop =
+          math.max(contentTop + contentHeight, endBottom) + _spec.footerGap;
+      height = footerTop + footer.size.height + pad;
+    }
     size = constraints.constrain(Size(width, height));
 
     void place(RenderBox child, double start, double top) {
@@ -186,6 +212,7 @@ class RenderCatchRowEndLayout extends RenderBox
       textStart,
       contentTop + (center ? (contentHeight - text.size.height) / 2 : 0),
     );
+    if (footer != null) place(footer, textStart, footerTop);
     if (end != null) {
       place(end, _endIsBelow ? textStart : width - endSize.width, endTop);
     }

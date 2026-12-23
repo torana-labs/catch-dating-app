@@ -220,42 +220,33 @@ class CatchIndexRow extends StatelessWidget {
     // ellipsis.
     final largeText = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
     // A row with an end wraps its title before cutting it, and at large text
-    // never cuts it.
+    // never cuts it: an ellipsis with no line limit would cut line one.
     final titleLines = end != null && largeText
         ? null
         : (end != null || largeText) && titleMaxLines < 2
         ? 2
         : titleMaxLines;
-    // An ellipsis with no line limit would cut the first line.
     final titleOverflow = titleLines == null ? null : TextOverflow.ellipsis;
-    final Widget titleText;
     // Every row title reads at the system row size, 16 px semibold, as the
     // system ListRow draws it; a caller's titleStyle still wins.
-    if (titleStyle == null) {
-      final base = CatchTextVariant.titleRow.style(sizeClass);
-      titleText = Text(
-        title,
-        maxLines: titleLines,
-        overflow: titleOverflow,
-        style: switch (emphasis) {
-          CatchIndexRowEmphasis.regular => base,
-          CatchIndexRowEmphasis.unread => base.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-          CatchIndexRowEmphasis.done => base.copyWith(
-            color: t.ink2,
-            fontWeight: FontWeight.w400,
-          ),
-        },
-      );
-    } else {
-      titleText = Text(
-        title,
-        maxLines: titleLines,
-        overflow: titleOverflow,
-        style: titleStyle,
-      );
-    }
+    final base = CatchTextVariant.titleRow.style(sizeClass);
+    final titleText = Text(
+      title,
+      maxLines: titleLines,
+      overflow: titleOverflow,
+      style:
+          titleStyle ??
+          switch (emphasis) {
+            CatchIndexRowEmphasis.regular => base,
+            CatchIndexRowEmphasis.unread => base.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+            CatchIndexRowEmphasis.done => base.copyWith(
+              color: t.ink2,
+              fontWeight: FontWeight.w400,
+            ),
+          },
+    );
     final status = this.status;
     final statusText = status == null
         ? null
@@ -386,7 +377,7 @@ class CatchIndexRow extends StatelessWidget {
                   ),
                 ),
               ],
-              if (footer != null) ...[gapH6, footer!],
+              if (footer != null && end == null) ...[gapH6, footer!],
             ],
           );
     final main = leading ?? _leadPart(context, t);
@@ -545,6 +536,9 @@ class CatchIndexRow extends StatelessWidget {
               : end is CatchRowEndOpens || endValue != null && onTap != null))
         Icon(CatchIcons.disclosure, size: CatchIconSize.xs, color: t.ink2),
     ];
+    // A footer keeps the full width: the whole end sits above it.
+    final wideFooter = end == null ? null : footer;
+    final onTitle = wideFooter != null && edge.isNotEmpty;
     final pad = system
         ? switch (density) {
             CatchIndexRowSize.compact => CatchSpacing.micro10,
@@ -583,6 +577,7 @@ class CatchIndexRow extends StatelessWidget {
             leadGap: system ? CatchSpacing.s3 : CatchSpacing.s4,
             endGap: CatchSpacing.s3,
             stackGap: CatchSpacing.s1,
+            footerGap: CatchSpacing.micro6,
             centerLead: rankLead,
             alignEndToTop: hasBody && !hasChip,
             singleLineWidth: side == null || stacked || badge != null
@@ -602,10 +597,20 @@ class CatchIndexRow extends StatelessWidget {
                     child: ExcludeSemantics(child: leadCopy),
                   )
                 : leadCopy,
-            end: side,
+            end: onTitle
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: CatchSpacing.s2,
+                    children: [
+                      if (side != null) Flexible(child: side),
+                      ...edge,
+                    ],
+                  )
+                : side,
+            footer: wideFooter,
           ),
         ),
-        if (edge.isNotEmpty) ...[
+        if (edge.isNotEmpty && !onTitle) ...[
           if (side == null) gapW12 else gapW8,
           Padding(
             padding: EdgeInsets.symmetric(vertical: pad),

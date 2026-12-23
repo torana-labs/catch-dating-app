@@ -256,6 +256,34 @@ void main() {
     expect(layout.endIsBelow, isTrue);
   });
 
+  for (final (name, end) in [
+    ('opens', const CatchRowEnd.opens()),
+    ('shows a value', const CatchRowEnd.value('4 guests')),
+  ]) {
+    testWidgets('a footer keeps the whole width of a row that $name', (
+      tester,
+    ) async {
+      const footer = Key('footer');
+      await _pump(
+        tester,
+        CatchIndexRow(
+          title: 'Rhea Kapoor',
+          density: CatchIndexRowSize.compact,
+          onTap: () {},
+          end: end,
+          footer: const SizedBox(key: footer, height: 24),
+        ),
+      );
+      final row = tester.getRect(find.byType(CatchIndexRow));
+      final footerRect = tester.getRect(find.byKey(footer));
+      expect(footerRect.width, row.width);
+      expect(
+        tester.getRect(_chevron).bottom,
+        lessThanOrEqualTo(footerRect.top),
+      );
+    });
+  }
+
   test('a label over twelve characters is refused', () {
     expect(
       () => CatchRowEnd.action(label: 'Check in nows', onPressed: () {}),
