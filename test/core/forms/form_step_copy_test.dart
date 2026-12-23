@@ -75,27 +75,6 @@ void main() {
     expect(selected, 1);
   });
 
-  testWidgets('review body forwards labels and its selection callback', (
-    tester,
-  ) async {
-    int? selected;
-    await tester.pumpWidget(
-      _app(
-        CatchFormReviewPageBody(
-          fieldCopy: catchFieldCopy(AppLocalizationsEn()),
-          message: 'Review your details.',
-          items: _items,
-          statusLabelBuilder: _statusLabel,
-          onStepSelected: (index) => selected = index,
-        ),
-      ),
-    );
-
-    expect(find.text('À compléter'), findsOneWidget);
-    await tester.tap(find.text('Notes'));
-    expect(selected, 2);
-  });
-
   testWidgets('overview sheet keeps caller copy and returns the chosen step', (
     tester,
   ) async {

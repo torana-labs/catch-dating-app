@@ -3723,7 +3723,7 @@
       "priority": "P1",
       "status": "approved",
       "targetContract": "catch.screen_body",
-      "qualityReference": "CatchFormReviewPageBody",
+      "qualityReference": "CatchFormStepList",
       "decisionSource": "owner-delegated:2026-09-09 source and rendered review",
       "acceptedVisualDelta": [
         "No production rendering or behavior changes. Catalog headings may use the reviewed public names."
@@ -3737,9 +3737,9 @@
         },
         {
           "symbol": "CatchFormReviewPageBody",
-          "disposition": "register",
-          "preview": "required",
-          "rationale": "Composes final-review copy, read-only summary fields and the canonical form-step navigator inside one scrolling body with bottom-action clearance. PageBody supplies generic geometry; FormStepRowList supplies navigable status rows without owning this review page or its submission."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Retired 2026-12-23: no screen used the ready-made review page. CatchFormStepList and showCatchFormStepSheet keep the step list."
         },
         {
           "symbol": "CatchFormStepOverview",
@@ -3750,10 +3750,9 @@
         },
         {
           "symbol": "CatchFormReviewBody",
-          "disposition": "unify",
-          "target": "CatchFormReviewPageBody",
+          "disposition": "discard",
           "preview": "not-applicable",
-          "rationale": "Use the PageBody role for the existing final-review composition. It keeps reusing the form-step list and does not create a second row renderer."
+          "rationale": "Its replacement, CatchFormReviewPageBody, was retired on 2026-12-23 because no screen used it."
         }
       ]
     },
