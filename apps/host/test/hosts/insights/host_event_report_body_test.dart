@@ -67,7 +67,11 @@ class _Calls {
   final downloads = <HostEventReportDownload>[];
 }
 
-Future<_Calls> _pump(WidgetTester tester, HostEventReportState state) async {
+Future<_Calls> _pump(
+  WidgetTester tester,
+  HostEventReportState state, {
+  List<HostEventReportDownload> downloads = HostEventReportDownload.values,
+}) async {
   tester.view.physicalSize = const Size(390, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -83,6 +87,7 @@ Future<_Calls> _pump(WidgetTester tester, HostEventReportState state) async {
             onAllReviews: () => calls.allReviews++,
             onInviteAll: () => calls.inviteAll++,
             onChoose: () => calls.choose++,
+            downloads: downloads,
             onDownload: calls.downloads.add,
           ),
         ),
@@ -138,6 +143,19 @@ void main() {
       HostEventReportDownload.guestList,
       HostEventReportDownload.payments,
     ]);
+  });
+
+  testWidgets('a viewer without payments gets the guest list alone', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _content(),
+      downloads: const [HostEventReportDownload.guestList],
+    );
+
+    expect(find.text('Guest list and check-ins'), findsOneWidget);
+    expect(find.text('Bookings and payments'), findsNothing);
   });
 
   testWidgets('without matches, a next event or more reviews those parts '

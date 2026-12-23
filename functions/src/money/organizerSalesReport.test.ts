@@ -5,7 +5,8 @@ import {planLegacyCancellationRefund} from "../payments/legacyRefunds/intent";
 import type {PaymentDocument} from "../shared/generated/firestoreAdminTypes";
 import {FakeFirestore, type FakeData} from "../shared/testing/fakeFirestore";
 import {readHostSaleView} from "../hostReadModels/saleViewStore";
-import {readOrganizerEventSales, readOrganizerMonthSales} from
+import {eventSalesTotals, readOrganizerEventPayments,
+  readOrganizerMonthSales} from
   "./organizerSalesReport";
 
 const DECEMBER = Date.UTC(2026, 11, 10);
@@ -23,10 +24,10 @@ const monthsOf = (db: FakeFirestore, fromMonth = "2026-12",
   toMonth = "2026-12", limits?: {cap: number; pageSize: number}) =>
   readOrganizerMonthSales(db.asFirestore(),
     {organizerId: "org-one", fromMonth, toMonth}, limits);
-const eventOf = (db: FakeFirestore,
+const eventOf = async (db: FakeFirestore,
   limits?: {cap: number; pageSize: number}) =>
-  readOrganizerEventSales(db.asFirestore(),
-    {organizerId: "org-one", eventId: "event-one"}, limits);
+  eventSalesTotals(await readOrganizerEventPayments(db.asFirestore(),
+    {organizerId: "org-one", eventId: "event-one"}, limits));
 
 test("partial and full refunds come off, and a kept fee can go below zero",
   async () => {

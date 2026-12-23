@@ -64,11 +64,22 @@ class HostTodayRequestGroup {
   final int count;
 }
 
+/// What the host's own AI agents ask them to approve: the newest request in
+/// the server's words, and how many wait.
+@immutable
+class HostTodayAgentApprovals {
+  const HostTodayAgentApprovals({required this.headline, required this.count});
+
+  final String headline;
+  final int count;
+}
+
 /// The open attention items, most urgent first, and everyone waiting across
 /// the organizer's coming events.
 @immutable
 class HostTodayNeedsYou {
   const HostTodayNeedsYou({
+    this.agentApprovals,
     this.items = const <HostAttentionItem>[],
     this.requests = const <HostRequest>[],
     this.requestGroups = const <HostTodayRequestGroup>[],
@@ -78,6 +89,9 @@ class HostTodayNeedsYou {
     this.failed = false,
   });
 
+  /// Null when no agent waits for an answer. They run out after a day, so
+  /// they come before [items].
+  final HostTodayAgentApprovals? agentApprovals;
   final List<HostAttentionItem> items;
 
   /// Everyone waiting across the coming events (join requests and
@@ -101,6 +115,21 @@ class HostTodayNeedsYou {
 
   /// The attention queue or the requests could not be read.
   final bool failed;
+
+  /// This work with [approvals] first; [checking] while they are being read.
+  HostTodayNeedsYou withAgentApprovals(
+    HostTodayAgentApprovals? approvals, {
+    required bool checking,
+  }) => HostTodayNeedsYou(
+    agentApprovals: approvals,
+    items: items,
+    requests: requests,
+    requestGroups: requestGroups,
+    requestsComplete: requestsComplete,
+    dueBeforeDoors: dueBeforeDoors,
+    checking: this.checking || checking,
+    failed: failed,
+  );
 
   /// Where [item] opens the requests queue: a join request or waitlist item
   /// whose event has someone of that kind waiting. Null for any other item,
@@ -178,6 +207,20 @@ class HostTodayState {
   final bool statsPending;
   final Object? error;
   final StackTrace? stackTrace;
+
+  HostTodayState withAgentApprovals(
+    HostTodayAgentApprovals? approvals, {
+    required bool checking,
+  }) => HostTodayState(
+    status: status,
+    tonight: tonight,
+    needsYou: needsYou.withAgentApprovals(approvals, checking: checking),
+    thisWeek: thisWeek,
+    lastThirtyDays: lastThirtyDays,
+    statsPending: statsPending,
+    error: error,
+    stackTrace: stackTrace,
+  );
 
   /// The buttons under the poster: the door, the live console once the
   /// event is under way, and messages; with nothing to feature, New event.

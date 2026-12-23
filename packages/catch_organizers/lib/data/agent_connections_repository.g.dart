@@ -148,3 +148,218 @@ final class AgentConnectionsFamily extends $Family
   @override
   String toString() => r'agentConnectionsProvider';
 }
+
+/// What the signed-in member's agents ask them to approve, for any organizer
+/// they manage. Requests arrive while Today or Connected agents is hidden, so
+/// every return reads them again. Keyed by the signed-in period.
+
+@ProviderFor(agentApprovals)
+final agentApprovalsProvider = AgentApprovalsFamily._();
+
+/// What the signed-in member's agents ask them to approve, for any organizer
+/// they manage. Requests arrive while Today or Connected agents is hidden, so
+/// every return reads them again. Keyed by the signed-in period.
+
+final class AgentApprovalsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<AgentApproval>>,
+          List<AgentApproval>,
+          FutureOr<List<AgentApproval>>
+        >
+    with
+        $FutureModifier<List<AgentApproval>>,
+        $FutureProvider<List<AgentApproval>> {
+  /// What the signed-in member's agents ask them to approve, for any organizer
+  /// they manage. Requests arrive while Today or Connected agents is hidden, so
+  /// every return reads them again. Keyed by the signed-in period.
+  AgentApprovalsProvider._({
+    required AgentApprovalsFamily super.from,
+    required AuthenticatedSession super.argument,
+  }) : super(
+         retry: null,
+         name: r'agentApprovalsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$agentApprovalsHash();
+
+  @override
+  String toString() {
+    return r'agentApprovalsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<AgentApproval>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<AgentApproval>> create(Ref ref) {
+    final argument = this.argument as AuthenticatedSession;
+    return agentApprovals(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is AgentApprovalsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$agentApprovalsHash() => r'01d809542497e4aaa701d33d391851318dd5afca';
+
+/// What the signed-in member's agents ask them to approve, for any organizer
+/// they manage. Requests arrive while Today or Connected agents is hidden, so
+/// every return reads them again. Keyed by the signed-in period.
+
+final class AgentApprovalsFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<List<AgentApproval>>,
+          AuthenticatedSession
+        > {
+  AgentApprovalsFamily._()
+    : super(
+        retry: null,
+        name: r'agentApprovalsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// What the signed-in member's agents ask them to approve, for any organizer
+  /// they manage. Requests arrive while Today or Connected agents is hidden, so
+  /// every return reads them again. Keyed by the signed-in period.
+
+  AgentApprovalsProvider call(AuthenticatedSession session) =>
+      AgentApprovalsProvider._(argument: session, from: this);
+
+  @override
+  String toString() => r'agentApprovalsProvider';
+}
+
+/// What one connected agent did in the last 30 days, a page at a time.
+
+@ProviderFor(AgentActivity)
+final agentActivityProvider = AgentActivityFamily._();
+
+/// What one connected agent did in the last 30 days, a page at a time.
+final class AgentActivityProvider
+    extends $AsyncNotifierProvider<AgentActivity, AgentActivityLog> {
+  /// What one connected agent did in the last 30 days, a page at a time.
+  AgentActivityProvider._({
+    required AgentActivityFamily super.from,
+    required ({String organizerId, String connectionId}) super.argument,
+  }) : super(
+         retry: null,
+         name: r'agentActivityProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$agentActivityHash();
+
+  @override
+  String toString() {
+    return r'agentActivityProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  AgentActivity create() => AgentActivity();
+
+  @override
+  bool operator ==(Object other) {
+    return other is AgentActivityProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$agentActivityHash() => r'2bbfd7a00dc0a366a2a6e43e4d326b8cda316032';
+
+/// What one connected agent did in the last 30 days, a page at a time.
+
+final class AgentActivityFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          AgentActivity,
+          AsyncValue<AgentActivityLog>,
+          AgentActivityLog,
+          FutureOr<AgentActivityLog>,
+          ({String organizerId, String connectionId})
+        > {
+  AgentActivityFamily._()
+    : super(
+        retry: null,
+        name: r'agentActivityProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// What one connected agent did in the last 30 days, a page at a time.
+
+  AgentActivityProvider call({
+    required String organizerId,
+    required String connectionId,
+  }) => AgentActivityProvider._(
+    argument: (organizerId: organizerId, connectionId: connectionId),
+    from: this,
+  );
+
+  @override
+  String toString() => r'agentActivityProvider';
+}
+
+/// What one connected agent did in the last 30 days, a page at a time.
+
+abstract class _$AgentActivity extends $AsyncNotifier<AgentActivityLog> {
+  late final _$args = ref.$arg as ({String organizerId, String connectionId});
+  String get organizerId => _$args.organizerId;
+  String get connectionId => _$args.connectionId;
+
+  FutureOr<AgentActivityLog> build({
+    required String organizerId,
+    required String connectionId,
+  });
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref =
+        this.ref as $Ref<AsyncValue<AgentActivityLog>, AgentActivityLog>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<AgentActivityLog>, AgentActivityLog>,
+              AsyncValue<AgentActivityLog>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(
+      ref,
+      () => build(
+        organizerId: _$args.organizerId,
+        connectionId: _$args.connectionId,
+      ),
+    );
+  }
+}

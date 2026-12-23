@@ -93,6 +93,20 @@ String? hostOrganizerPaymentsRouteFromMessageData(Map<String, Object?> data) {
   ).toString();
 }
 
+/// Host notices about connected agents open Connected agents: one asks for
+/// the member's approval, or read unusually many people's details.
+String? hostOrganizerAgentsRouteFromMessageData(Map<String, Object?> data) {
+  if (!AppConfig.appRole.isHost) return null;
+  const agentTypes = {'agentApprovalAsked', 'agentUnusualReading'};
+  if (!agentTypes.contains(data['type'])) return null;
+  final organizerId = data['organizerId'];
+  if (organizerId is! String || organizerId.isEmpty) return null;
+  return Uri(
+    path: Routes.hostOrganizerScreen.path,
+    queryParameters: {'organizerId': organizerId, 'tab': 'agents'},
+  ).toString();
+}
+
 String? eventCompanionRouteFromMessageData(Map<String, Object?> data) {
   if (AppConfig.appRole.isHost) return null;
   if (data['type'] != 'eventCompanionReady') return null;
@@ -141,6 +155,7 @@ String? routeFromMessageData(Map<String, Object?> data) {
   }
   return hostEventManageRouteFromMessageData(data) ??
       hostOrganizerPaymentsRouteFromMessageData(data) ??
+      hostOrganizerAgentsRouteFromMessageData(data) ??
       chatRouteFromMessageData(data) ??
       eventCompanionRouteFromMessageData(data) ??
       eventDetailRouteFromMessageData(data) ??

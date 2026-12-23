@@ -18,8 +18,10 @@ import 'package:catch_host_app/today/host_today_controller.dart';
 import 'package:catch_insights/data/host_analytics_repository.dart';
 import 'package:catch_insights/data/host_attention_repository.dart';
 import 'package:catch_insights/domain/host_attention_item.dart';
+import 'package:catch_organizers/data/agent_connections_repository.dart';
 import 'package:catch_organizers/data/host_profile_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_organizers/domain/agent_approval.dart';
 import 'package:catch_organizers/domain/host_profile.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/update_organizer_patch.dart';
@@ -127,6 +129,7 @@ List<Object> hostOperationsProviderOverrides({
   HostAnalyticsRepository analyticsRepository =
       const HostFixtureAnalyticsRepository(),
   Map<String, List<HostAttentionItem>>? attentionByOrganizer,
+  List<AgentApproval> agentApprovals = const [],
 }) {
   final uid = HostOperationsFixtures.hostUid;
   final hosted = hostedOrganizers ?? HostOperationsFixtures.organizers;
@@ -168,6 +171,7 @@ List<Object> hostOperationsProviderOverrides({
       (ref, organizerId) =>
           Stream.value(const HostRequests(rows: [], complete: true)),
     ),
+    agentApprovalsProvider.overrideWith((ref, session) async => agentApprovals),
     hostAttentionProjectionProvider.overrideWith(
       (ref, organizerId) => Stream.value(
         HostAttentionProjection(

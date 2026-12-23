@@ -2,20 +2,35 @@ import {FieldPath} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
 import {bookingPayments} from "../payments/bookingPayments";
 import {assertLegacyRefundAuthority} from "../payments/legacyRefunds/intent";
-import type {HostSaleViewDocument, PaymentDocument} from
+import type {HostSaleViewDocument, OrganizerDocument, PaymentDocument} from
   "../shared/generated/firestoreAdminTypes";
+import {isOrganizerOwner} from "../shared/organizerHosts";
 
 // An organizer's sales added up, one total per currency. The source is
 // hostSaleViews, which the Host Sales screen reads: one row for each website
 // ticket, offer or form fee paid into the organizer's own account. The caller
-// checks that the reader owns the organizer. Agents read it today; the Host
-// app's event CSV should read the same functions.
+// checks that the reader owns the organizer (canReadSales). Agents and the
+// Host app's payments CSV (hostReadModels/exportEventReport.ts) read it.
 
 /** The projection hostReadModels/saleViewStore.ts writes. */
 const SALE_VIEWS = "hostSaleViews";
 const PAGE_SIZE = 500;
 /** The most sales one report adds up. Past it the report refuses. */
 export const SALES_REPORT_CAP = 5000;
+
+/** What anyone else is told. */
+export const SALES_OWNER_ONLY = "Only the organizer's owner can see sales.";
+
+/**
+ * Whether this person may see the organizer's sales: the check
+ * firestore.rules makes for hostSaleViews.
+ * @param {OrganizerDocument | undefined} organizer The organizer.
+ * @param {string} uid The person.
+ * @return {boolean} True for the organizer's owner alone.
+ */
+export const canReadSales = (organizer: OrganizerDocument | undefined,
+  uid: string): boolean =>
+  organizer !== undefined && isOrganizerOwner(organizer, uid);
 
 type Raw = Record<string, unknown>;
 interface Limits {cap: number; pageSize: number}
@@ -147,25 +162,32 @@ export async function readOrganizerMonthSales(
       ({eventId, name, totals: totals.list()}))};
 }
 
+/** One in-app booking payment that became a booking. */
+export interface InAppBooking {
+  payment: PaymentDocument;
+  /** Null when its refunded amount isn't known, so no total holds it. */
+  sale: {currency: string; grossMinor: number; refundedMinor: number} | null;
+}
+
 /**
- * One event's sales, with its in-app booking payments kept apart: those go
- * through another checkout and never reach the Sales screen. They name their
- * event but not their organizer, so only an event's can be read. The caller
- * checks the event is the organizer's.
+ * The payments behind one event's sales, with its in-app booking payments
+ * kept apart: those go through another checkout and never reach the Sales
+ * screen. They name their event but not their organizer, so only an event's
+ * can be read. The caller checks the event is the organizer's.
  * @param {FirebaseFirestore.Firestore} db Firestore.
  * @param {object} input The organizer and its event.
  * @param {Limits} limits The cap and page size, for each of the two reads.
  * @return {Promise<object>} The sales and the in-app bookings.
  */
-export async function readOrganizerEventSales(
+export async function readOrganizerEventPayments(
   db: FirebaseFirestore.Firestore,
   input: {organizerId: string; eventId: string},
   limits: Limits = defaultLimits):
-  Promise<{totals: SalesTotal[]; inApp: InAppSales}> {
+  Promise<{sales: HostSaleViewDocument[]; bookings: InAppBooking[]}> {
   const {organizerId, eventId} = input;
   const refusal = tooMany("That event has", limits);
   // Equality filters in document order: single-field indexes serve both.
-  const [sales, bookings] = await Promise.all([
+  const [sales, payments] = await Promise.all([
     readAll(db.collection(SALE_VIEWS)
       .where("organizerId", "==", organizerId)
       .where("eventId", "==", eventId)
@@ -173,25 +195,40 @@ export async function readOrganizerEventSales(
     readAll(bookingPayments(db).where("eventId", "==", eventId)
       .orderBy(FieldPath.documentId()), refusal, limits),
   ]);
-  const totals = new Totals();
-  for (const sale of sales as unknown as HostSaleViewDocument[]) {
-    addSale(totals, sale);
-  }
-  const inApp = new Totals();
-  let unclearCount = 0;
-  for (const payment of bookings as unknown as PaymentDocument[]) {
+  const bookings = (payments as unknown as PaymentDocument[])
     // As contact spend counts them: a payment that never became a booking is
     // no sale. A fully refunded booking stays one here, as on Sales.
-    if (payment.signUpFailed ||
-        !["completed", "refunded"].includes(payment.status)) continue;
-    const gross = payment.amountMinor ?? payment.amount;
-    const refunded = refundedMinor(payment);
-    const currency = String(payment.currency).trim().toUpperCase();
-    if (refunded === null || !Number.isSafeInteger(gross) || gross < 0 ||
-        !/^[A-Z]{3}$/u.test(currency)) {
-      unclearCount += 1;
+    .filter((payment) => !payment.signUpFailed &&
+      ["completed", "refunded"].includes(payment.status))
+    .map((payment) => {
+      const grossMinor = payment.amountMinor ?? payment.amount;
+      const refunded = refundedMinor(payment);
+      const currency = String(payment.currency).trim().toUpperCase();
+      const known = refunded !== null && Number.isSafeInteger(grossMinor) &&
+        grossMinor >= 0 && /^[A-Z]{3}$/u.test(currency);
+      return {payment, sale: known ?
+        {currency, grossMinor, refundedMinor: refunded} : null};
+    });
+  return {sales: sales as unknown as HostSaleViewDocument[], bookings};
+}
+
+/**
+ * Those payments added up.
+ * @param {object} payments What readOrganizerEventPayments returned.
+ * @return {object} The sales' totals, and the in-app bookings' apart.
+ */
+export function eventSalesTotals({sales, bookings}: {
+  sales: HostSaleViewDocument[]; bookings: InAppBooking[];
+}): {totals: SalesTotal[]; inApp: InAppSales} {
+  const totals = new Totals();
+  for (const sale of sales) addSale(totals, sale);
+  const inApp = new Totals();
+  let unclearCount = 0;
+  for (const {sale} of bookings) {
+    if (sale) {
+      inApp.add(sale.currency, sale.grossMinor, sale.refundedMinor, 0);
     } else {
-      inApp.add(currency, gross, refunded, 0);
+      unclearCount += 1;
     }
   }
   return {totals: totals.list(), inApp: {unclearCount,

@@ -85,6 +85,10 @@ Every caching duration lives in `packages/platform/lib/cache/cache_policies.dart
 which names the owner. Changing a value is a product decision; no read owner
 writes a `Duration` inline.
 
+A widget watches a read that is always refetched on return; another provider
+must not. A provider that rebuilds on the read's answer drops it and returns to
+it, which counts as a return, so it would ask the server again without end.
+
 | Policy | Data | Kept after leaving | Stale after | Answer |
 |---|---|---|---|---|
 | `hostReports` | Host analytics, form analytics, attendance report, roster insights, CRM and programme counts | 10 min | 5 min | Q1 |

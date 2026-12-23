@@ -17,6 +17,7 @@ import 'package:catch_host_app/today/host_today_controller.dart';
 import 'package:catch_insights/data/host_analytics_repository.dart';
 import 'package:catch_insights/data/host_attention_repository.dart';
 import 'package:catch_insights/domain/host_attention_item.dart';
+import 'package:catch_organizers/data/agent_connections_repository.dart';
 import 'package:catch_organizers/data/host_profile_repository.dart';
 import 'package:catch_organizers/data/host_tracking_settings_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
@@ -181,6 +182,8 @@ class WidgetbookHostShellScope extends StatelessWidget {
               hostedOrganizersStream ??
               Stream<List<Organizer>>.value(effectiveHostedOrganizers),
         ),
+      // No agent waits for an answer.
+      agentApprovalsProvider.overrideWith((ref, session) => const []),
       if (settledAt != null) ...[
         // The session follows the fixture's uid, the attendance outbox is
         // empty, and the thirty-day report is the fixture report.

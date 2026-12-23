@@ -51,7 +51,9 @@ test("walk-ins and imported guests count without a booking or a profile",
     assert.equal(event.name, "Harbor Lane Run");
     assert.deepEqual(guests.find((guest) => guest.attendeeId === "walkin"),
       {attendeeId: "walkin", name: "Ravi Sample", status: "checked_in",
-        partySize: 3, checkedInAtMillis: STARTS + 30_000});
+        partySize: 3, guestNames: [], ticketType: null, source: "hostManual",
+        registeredAtMillis: STARTS - 1000, waitlistedAtMillis: null,
+        checkedInAtMillis: STARTS + 30_000, cancelledAtMillis: null});
   });
 
 test("a cancelled event has no no-shows and expects nobody", async () => {

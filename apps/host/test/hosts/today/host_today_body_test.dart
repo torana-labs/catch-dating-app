@@ -69,6 +69,7 @@ class _Calls {
   final attention = <HostAttentionItem>[];
   final requests = <HostTodayRequestFocus>[];
   final actions = <HostTodayAction>[];
+  int agentApprovals = 0;
   int viewEvents = 0;
   int insights = 0;
   int retries = 0;
@@ -95,6 +96,7 @@ Future<_Calls> _pump(
             onOpenEvent: calls.events.add,
             onOpenAttention: calls.attention.add,
             onOpenRequests: calls.requests.add,
+            onOpenAgentApprovals: () => calls.agentApprovals++,
             onAction: calls.actions.add,
             onViewEvents: () => calls.viewEvents++,
             onOpenInsights: () => calls.insights++,
@@ -109,6 +111,28 @@ Future<_Calls> _pump(
 }
 
 void main() {
+  testWidgets('what an agent asks to approve leads Needs you', (tester) async {
+    HostTodayState asking(int count) => HostTodayState(
+      status: HostTodayStatus.empty,
+      needsYou: HostTodayNeedsYou(
+        agentApprovals: HostTodayAgentApprovals(
+          headline: 'Update to 38 guests of Harbor Night Run',
+          count: count,
+        ),
+      ),
+    );
+    final calls = await _pump(tester, asking(1));
+    expect(find.text('Your agent needs your approval'), findsOneWidget);
+    await tester.tap(find.text('Update to 38 guests of Harbor Night Run'));
+    expect(calls.agentApprovals, 1);
+
+    await _pump(tester, asking(3));
+    expect(
+      find.text('Update to 38 guests of Harbor Night Run, and 2 more'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('content shows tonight, its actions, the work, the week and '
       'the stats in board order', (tester) async {
     final calls = await _pump(tester, _content());

@@ -1,10 +1,10 @@
 import {monthOf, monthsBetween} from "../../money/billComputation";
-import {readOrganizerEventSales, readOrganizerMonthSales, type SalesTotal}
-  from "../../money/organizerSalesReport";
+import {canReadSales, eventSalesTotals, readOrganizerEventPayments,
+  readOrganizerMonthSales, SALES_OWNER_ONLY, type SalesTotal} from
+  "../../money/organizerSalesReport";
 import {BRAND} from "../../shared/generated/brand";
 import type {OrganizerDocument} from
   "../../shared/generated/firestoreAdminTypes";
-import {isOrganizerOwner} from "../../shared/organizerHosts";
 import {agentEvent, only, text, type AgentReadContext, type AgentReadHandler,
   type Data} from "./readKit";
 import {AgentDoorRefusal} from "./refusal";
@@ -21,12 +21,11 @@ const NOTE = "These are sales, not bank payouts. A refund counts in the " +
   `far. ${BRAND.name}'s commission isn't taken off, and memberships and ` +
   "payments confirmed by hand aren't included.";
 
-/** The same check as firestore.rules makes for hostSaleViews. */
 async function requireOwner(context: AgentReadContext): Promise<void> {
   const organizer = (await context.db.collection("organizers")
     .doc(context.organizerId).get()).data() as OrganizerDocument | undefined;
-  if (!organizer || !isOrganizerOwner(organizer, context.memberUid)) {
-    throw new AgentDoorRefusal("Only the organizer's owner can see sales.");
+  if (!canReadSales(organizer, context.memberUid)) {
+    throw new AgentDoorRefusal(SALES_OWNER_ONLY);
   }
 }
 
@@ -68,8 +67,8 @@ export const getMoneySummary: AgentReadHandler = async (context, input) => {
       throw new AgentDoorRefusal("Send eventId or the months, not both.");
     }
     const {eventId, event} = await agentEvent(context, input);
-    const {totals, inApp} = await readOrganizerEventSales(db,
-      {organizerId, eventId});
+    const {totals, inApp} = eventSalesTotals(
+      await readOrganizerEventPayments(db, {organizerId, eventId}));
     return {
       period: null,
       event: {eventId, name: text(event.name)},

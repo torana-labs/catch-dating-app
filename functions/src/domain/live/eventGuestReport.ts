@@ -1,11 +1,13 @@
 import {FieldPath, Timestamp, type Firestore} from "firebase-admin/firestore";
 import {invalidSource} from "../../eventSuccess/operations/groupProgressSource";
+import type {EventAttendeeDocument} from
+  "../../shared/generated/firestoreAdminTypes";
 import {attendanceEventAuthority} from "./attendanceDispositionReader";
 import {buildEventAttendanceReport, type Report} from "./attendanceReport";
 
 // Who came to one event, by name: the attendance report's own classification
-// joined to the guest list it was made from. Agents read it today; the Host
-// app's event CSV should read the same function.
+// joined to the guest list it was made from. Agents and the Host app's guest
+// list CSV (hostReadModels/exportEventReport.ts) read it.
 
 type Classification = Report["members"][number]["classification"];
 
@@ -23,7 +25,14 @@ export interface EventGuest {
   status: EventGuestStatus;
   /** Places the row holds: the guest and anyone arriving with them. */
   partySize: number;
+  /** The names of those arriving with them, when the booking gave any. */
+  guestNames: string[];
+  ticketType: string | null;
+  source: EventAttendeeDocument["source"];
+  registeredAtMillis: number | null;
+  waitlistedAtMillis: number | null;
   checkedInAtMillis: number | null;
+  cancelledAtMillis: number | null;
 }
 
 export interface EventGuestTotals {
@@ -96,7 +105,9 @@ export async function readEventGuestReport(db: Firestore, input: {
     const rows = await tx.get(db.collection("eventAttendees")
       .where("eventId", "==", eventId).orderBy(FieldPath.documentId())
       .limit(report.members.length + 1)
-      .select("displayName", "partySize", "checkedInAt"));
+      .select("displayName", "partySize", "guestNames", "ticketType",
+        "source", "registeredAt", "waitlistedAt", "checkedInAt",
+        "cancelledAt"));
     const rowById = new Map(rows.docs.map((row) => [row.id, row.data()]));
     const guests = report.members.map(({attendeeId, classification}) => {
       const row = rowById.get(attendeeId);
@@ -104,8 +115,15 @@ export async function readEventGuestReport(db: Firestore, input: {
       const status = statusOf(classification);
       return {attendeeId, name: String(row.displayName), status,
         partySize: typeof row.partySize === "number" ? row.partySize : 1,
+        guestNames: Array.isArray(row.guestNames) ?
+          row.guestNames.map(String) : [],
+        ticketType: typeof row.ticketType === "string" ? row.ticketType : null,
+        source: row.source as EventGuest["source"],
+        registeredAtMillis: millis(row.registeredAt),
+        waitlistedAtMillis: millis(row.waitlistedAt),
         checkedInAtMillis: status === "checked_in" ?
-          millis(row.checkedInAt) : null};
+          millis(row.checkedInAt) : null,
+        cancelledAtMillis: millis(row.cancelledAt)};
     });
     const {counts, closure} = report;
     const checkedIn = counts.attended;
