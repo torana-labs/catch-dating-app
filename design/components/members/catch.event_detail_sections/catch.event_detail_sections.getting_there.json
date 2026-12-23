@@ -1,10 +1,11 @@
 {
-  "id": "catch.event_detail_sections.where",
-  "symbol": "EventWhereSection",
+  "id": "catch.event_detail_sections.getting_there",
+  "symbol": "EventGettingThereSection",
   "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
-  "summary": "Meeting point, map preview and open-map action.",
+  "summary": "How to find the meeting point: the address, the organizer's directions and a map.",
   "states": [
     "map",
+    "route",
     "no-map-tiles"
   ],
   "governance": {

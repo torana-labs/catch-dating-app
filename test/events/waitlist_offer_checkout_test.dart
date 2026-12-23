@@ -27,7 +27,7 @@ final _l10n = AppLocalizationsEn();
 final _now = DateTime(2026, 7, 21, 9);
 final _farFuture = DateTime(2100).millisecondsSinceEpoch;
 const _paymentId = 'pp_0123456789abcdef0123456789abcdef';
-const _acceptAndPay = 'Accept spot and pay';
+const _acceptAndPay = 'Accept and pay';
 const _catchOrigin = EventOrigin(
   mode: EventOriginMode.catchNative,
   bookingAuthority: EventBookingAuthority.catchPlatform,
@@ -256,7 +256,6 @@ void main() {
         state.primaryAction,
         EventDetailBookingDockAction.acceptWaitlistOffer,
       );
-      expect(state.waitlistOfferExpiresAt, accepted.waitlistOfferExpiresAt);
       // No member price, saving or plan upsell applies to the offer.
       expect(state.priceNote, isNull);
       expect(state.membershipNote, isNull);

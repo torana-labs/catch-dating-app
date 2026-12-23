@@ -8,6 +8,7 @@ import 'package:catch_pages/event/event_detail_view_model.dart';
 import 'package:catch_payments/data/payment_repository.dart';
 import 'package:catch_test_support/event_page_fixture.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart'
     show FakeOrganizersRepository;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -64,7 +65,8 @@ void main() {
       );
       await tester.pump();
 
-      await _scrollUntilVisible(tester, find.text('Meet people at this event'));
+      await _openManage(tester, 'Messages and privacy');
+      expect(find.text('Meet people at this event'), findsOneWidget);
       expect(find.textContaining('not a public attendee list'), findsOneWidget);
     });
 
@@ -124,13 +126,21 @@ void main() {
       );
       await tester.pump();
 
-      await _scrollUntilVisible(tester, find.text('Meet people at this event'));
+      await _openManage(tester, 'Messages and privacy');
+      expect(find.text('Meet people at this event'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('cross_paths.event_consent.toggle')),
         findsOneWidget,
       );
     });
   });
+}
+
+/// Consent sits with what else the guest can change, one tap from the page.
+Future<void> _openManage(WidgetTester tester, String row) async {
+  await _scrollUntilVisible(tester, find.text(row));
+  await tester.tap(find.text(row));
+  await pumpFeatureUi(tester);
 }
 
 Future<void> _scrollUntilVisible(WidgetTester tester, Finder finder) async {

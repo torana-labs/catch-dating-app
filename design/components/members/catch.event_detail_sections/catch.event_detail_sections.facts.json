@@ -1,13 +1,13 @@
 {
-  "id": "catch.event_detail_sections.intro",
-  "symbol": "EventIntroSection",
+  "id": "catch.event_detail_sections.facts",
+  "symbol": "EventFactsSection",
   "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
-  "summary": "Kicker, title, host line and the when, where and price fact tiles, then the description.",
+  "summary": "Three rows: who hosts, when, and where, plus the price when no bar carries it.",
   "states": [
     "standard",
     "verified-host",
-    "rated-host",
-    "no-description"
+    "message-host",
+    "with-price"
   ],
   "governance": {
     "conceptRole": "screen",

@@ -1,3 +1,4 @@
+import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/event_policy.dart';
@@ -6,6 +7,7 @@ import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_organizers/domain/event_page.dart';
 import 'package:catch_pages/event/event_page_state.dart';
+import 'package:catch_pages/public_page_layout.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/event_page_fixture.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
@@ -28,7 +30,6 @@ void main() {
     List<Review> published = const [],
     List<Review> actionable = const [],
     List<Event> moreEvents = const [],
-    bool canWriteReview = false,
     String? currentUid,
   }) {
     final event = buildEvent(
@@ -47,7 +48,6 @@ void main() {
       reviews: actionable,
       l10n: l10n,
       now: now,
-      canWriteReview: canWriteReview,
       currentUid: currentUid,
     );
   }
@@ -55,13 +55,12 @@ void main() {
   test('leaves out the sections the event has nothing for', () {
     final state = stateFor();
 
-    expect(state.plan, isNull);
-    expect(state.going, isNull);
-    expect(state.reviews, isNull);
-    expect(state.more, isNull);
-    expect(state.yourPlace.isEmpty, isTrue);
+    expect(EventPageSection.values.where(state.shows), [
+      EventPageSection.facts,
+      EventPageSection.description,
+      EventPageSection.gettingThere,
+    ]);
     expect(state.organizer.name, 'Stride Social');
-    expect(state.host.name, 'Stride Social');
   });
 
   test('shows the plan whoever is looking', () {
@@ -127,18 +126,186 @@ void main() {
     expect(notes[4].body, l10n.eventPageJoiningApproval);
   });
 
-  test('a cancelled event says so and drops what no longer applies', () {
-    final event = buildEvent(
-      startTime: start,
-      priceInPaise: 49900,
-      bookedCount: 3,
-      status: EventLifecycleStatus.cancelled,
-    );
-    final state = stateOf(event);
+  test('explains the waitlist only to a guest who finds the event full', () {
+    final full = buildEvent(startTime: start, bookedCount: 20);
+    List<String> labels({EventPageStatus? status}) => [
+      for (final note in eventPageStateFrom(
+        page: buildEventPage(full, organizer: buildOrganizer()),
+        event: full,
+        l10n: l10n,
+        now: now,
+        status: status,
+      ).goodToKnow)
+        note.label,
+    ];
 
-    expect(state.goodToKnow, hasLength(1));
-    expect(state.goodToKnow.single.body, l10n.eventPageCancelledNote);
-    expect(state.going, isNull);
+    expect(labels(), contains(l10n.eventPageWaitlistTitle));
+    expect(
+      labels(
+        status: const EventPageStatus(
+          kind: EventPageStatusKind.booked,
+          title: 'Booked',
+        ),
+      ),
+      isNot(contains(l10n.eventPageWaitlistTitle)),
+    );
+    expect(
+      stateFor(bookedCount: 3).goodToKnow.map((note) => note.label),
+      isNot(contains(l10n.eventPageWaitlistTitle)),
+    );
+  });
+
+  group('how the event stands for a guest', () {
+    EventPageStatus? standing(
+      EventParticipationStatus? status, {
+      Event? event,
+      DateTime? at,
+      EventWaitlistOfferStatus? offer,
+      bool approvedToBook = false,
+      bool canReview = false,
+      bool hasReviewed = false,
+    }) {
+      final subject =
+          event ??
+          buildEvent(
+            startTime: start,
+            endTime: start.add(const Duration(hours: 2)),
+          );
+      return eventPageStatusFrom(
+        event: subject,
+        participation: status == null
+            ? null
+            : buildEventParticipation(
+                event: subject,
+                uid: 'runner-1',
+                status: status,
+                waitlistOfferStatus: offer,
+                waitlistOfferExpiresAt: offer == null
+                    ? null
+                    : now.add(const Duration(hours: 3)),
+              ),
+        now: at ?? now,
+        l10n: l10n,
+        approvedToBook: approvedToBook,
+        canReview: canReview,
+        hasReviewed: hasReviewed,
+      );
+    }
+
+    final after = start.add(const Duration(hours: 3));
+    final during = start.add(const Duration(minutes: 30));
+
+    test('says nothing to someone who can simply book', () {
+      expect(standing(null), isNull);
+      expect(standing(EventParticipationStatus.cancelled), isNull);
+    });
+
+    test('booked, checking in, then checked in', () {
+      final booked = standing(EventParticipationStatus.signedUp)!;
+      expect(booked.kind, EventPageStatusKind.booked);
+      expect(booked.title, l10n.eventPageBookedTitle);
+      expect(booked.body, isNull);
+      expect(
+        standing(
+          EventParticipationStatus.signedUp,
+          at: start.subtract(const Duration(minutes: 5)),
+        )!.body,
+        l10n.eventPageBookedCheckIn,
+      );
+      expect(
+        standing(EventParticipationStatus.attended, at: during)!.title,
+        l10n.eventPageCheckedInTitle,
+      );
+    });
+
+    test('an offered place says how long it is held, and can be booked', () {
+      final offer = standing(
+        EventParticipationStatus.waitlisted,
+        offer: EventWaitlistOfferStatus.active,
+      )!;
+      expect(offer.kind.canBook, isTrue);
+      expect(offer.body, contains('12:00 PM'));
+    });
+
+    test('a waiting guest is told how places open for this event', () {
+      Event waiting(EventWaitlistMode mode) => buildEvent(
+        startTime: start,
+        eventPolicy: EventPolicyBundle(
+          admissionPolicy: EventAdmissionPolicy.open(
+            capacityLimit: 12,
+            waitlistPolicy: EventWaitlistPolicy(mode: mode),
+          ),
+          pricingPolicy: const EventPricingPolicy.fixed(MoneyAmount.inPaise(0)),
+        ),
+      );
+      final inOrder = standing(
+        EventParticipationStatus.waitlisted,
+        event: waiting(EventWaitlistMode.rankedOffer),
+      )!;
+      final together = standing(
+        EventParticipationStatus.waitlisted,
+        event: waiting(EventWaitlistMode.broadcastFirstComeFirstServed),
+      )!;
+      expect(inOrder.kind, EventPageStatusKind.waitlisted);
+      expect(inOrder.kind.canBook, isFalse);
+      expect(inOrder.body, l10n.eventPageWaitlistedInOrder);
+      expect(together.body, contains('notified together'));
+    });
+
+    test('a request waits for the organizer, then can be booked', () {
+      final event = buildEvent(
+        startTime: start,
+        eventPolicy: EventPolicyBundle.requestToJoinEvent(
+          capacityLimit: 12,
+          basePriceInPaise: 0,
+        ),
+      );
+      final requested = standing(
+        EventParticipationStatus.waitlisted,
+        event: event,
+      )!;
+      final approved = standing(
+        EventParticipationStatus.waitlisted,
+        event: event,
+        approvedToBook: true,
+      )!;
+      expect(requested.kind, EventPageStatusKind.requested);
+      expect(requested.title, l10n.eventPageRequestedTitle);
+      expect(approved.title, l10n.eventPageApprovedTitle);
+      expect(approved.kind.canBook, isTrue);
+    });
+
+    test('under way, over and cancelled', () {
+      expect(standing(null, at: during)!.kind, EventPageStatusKind.started);
+      expect(standing(null, at: after)!.kind, EventPageStatusKind.ended);
+      final cancelled = standing(
+        EventParticipationStatus.signedUp,
+        event: buildEvent(
+          startTime: start,
+          status: EventLifecycleStatus.cancelled,
+        ),
+      )!;
+      expect(cancelled.kind.isOver, isTrue);
+      expect(cancelled.body, l10n.eventPageCancelledNote);
+    });
+
+    test('asks a guest who went for a review, or offers to edit theirs', () {
+      EventPageStatus went({bool canReview = true, bool hasReviewed = false}) =>
+          standing(
+            EventParticipationStatus.attended,
+            at: after,
+            canReview: canReview,
+            hasReviewed: hasReviewed,
+          )!;
+      expect(went().title, l10n.eventPageAttendedAsk);
+      expect(went().reviewLabel, l10n.reviewsReviewsSectionLabelWriteAReview);
+      expect(went(hasReviewed: true).title, l10n.eventPageAttendedTitle);
+      expect(
+        went(hasReviewed: true).reviewLabel,
+        l10n.reviewsReviewsSectionLabelEditYourReview,
+      );
+      expect(went(canReview: false).reviewLabel, isNull);
+    });
   });
 
   test('a price the host still hides has no per-place note', () {
@@ -148,8 +315,8 @@ void main() {
     ).copyWith(priceHiddenUntilBookingOpens: true);
     final state = stateOf(event);
 
-    expect(state.price.value, 'Price when booking opens');
-    expect(state.price.note, isNull);
+    expect(state.price.label, 'Price when booking opens');
+    expect(state.price.unit, isNull);
   });
 
   test('an end on another day is dated', () {
@@ -200,57 +367,58 @@ void main() {
     expect(place.routeDistance, isNull);
   });
 
-  test('counts who is going without naming anyone', () {
-    final going = stateFor(bookedCount: 3).going!;
+  test('counts who is going and what is left, in one place each', () {
+    final state = stateFor(bookedCount: 3);
 
-    expect(going.title, '3 going · 17 places left');
-    expect(going.note, l10n.eventPageGoingNote);
+    expect(state.goingCount, 3);
+    expect(state.price.places, '17 places left');
+    expect(state.price.scarce, isFalse);
+    expect(stateFor(bookedCount: 18).price.scarce, isTrue);
+    expect(stateFor(bookedCount: 20).price.places, l10n.organizerPageFull);
   });
 
-  test("offers a review to write, or the guest's own to edit", () {
-    final none = stateFor(canWriteReview: true).reviews!;
-    expect(none.items, isEmpty);
-    expect(none.writeLabel, l10n.reviewsReviewsSectionLabelWriteAReview);
-
+  test('a review the viewer may act on carries itself', () {
     final mine = buildReview(rating: 4);
-    final own = stateFor(
-      canWriteReview: true,
+    final reviews = stateFor(
       currentUid: 'runner-1',
       published: [
         mine,
         buildReview(id: 'r2', reviewerUserId: 'runner-2'),
       ],
       actionable: [mine],
-    ).reviews!;
-    expect(own.writeLabel, l10n.reviewsReviewsSectionLabelEditYourReview);
-    expect(own.items.first.rating, '★ 4');
-    expect(own.items.map((item) => item.review?.id), [mine.id, null]);
+    ).reviews;
+
+    expect(reviews.first.rating, '★ 4');
+    expect(reviews.map((item) => item.review?.id), [mine.id, null]);
   });
 
   test('a review just written shows before the record has it', () {
     final mine = buildReview(id: 'new', rating: 3);
     final reviews = stateFor(
-      canWriteReview: true,
       currentUid: 'runner-1',
       published: [buildReview(id: 'r2', reviewerUserId: 'runner-2')],
       actionable: [mine],
-    ).reviews!;
+    ).reviews;
 
-    expect(reviews.items, hasLength(2));
-    expect(reviews.items.first.review, mine);
+    expect(reviews, hasLength(2));
+    expect(reviews.first.review, mine);
   });
 
-  test("lists the organizer's coming events as the record orders them", () {
+  test("lists the organizer's other coming events, never this one", () {
     Event other(String id, int days) => buildEvent(
       id: id,
       startTime: now.add(Duration(days: days)),
       endTime: now.add(Duration(days: days, hours: 2)),
     );
     final more = stateFor(
-      moreEvents: [other('past', -3), other('e1', 1), other('e2', 2)],
-    ).more!;
+      moreEvents: [
+        other('past', -3),
+        other('event-1', 5),
+        other('e1', 1),
+        other('e2', 2),
+      ],
+    ).more;
 
-    expect(more.title, 'More from Stride Social');
-    expect(more.events.map((item) => item.event.eventId), ['e1', 'e2']);
+    expect(more.map((item) => item.event.eventId), ['e1', 'e2']);
   });
 }

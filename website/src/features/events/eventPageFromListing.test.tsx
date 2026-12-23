@@ -48,8 +48,8 @@ describe("eventPageFromListing", () => {
     expect(page?.reviews.map((review) => review.id)).toEqual(["review-3", "review-2"]);
     expect(page?.moreEvents).toEqual([]);
     const view = buildEventPageView(page!, Date.parse("2098-12-01T00:00:00.000Z"));
-    expect(view.kindLabel).not.toMatch(/single|mixer|dating/iu);
-    expect(view.going?.title).toBe("20 going · full");
+    expect(view.kicker).not.toMatch(/single|mixer|dating/iu);
+    expect([view.going, view.price.places]).toEqual([20, "Full"]);
   });
 
   it("books an imported event on its source", () => {

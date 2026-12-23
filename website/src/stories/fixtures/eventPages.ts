@@ -131,7 +131,7 @@ const page = (item: EventPageData["item"], rest: Partial<EventPageData> = {}): E
 /** A Catch event with all ten optional fields: the board's catch_full. */
 export const fullEventPage: EventPageData = page(catchItem(fullEvent));
 
-/** The same event after its organiser called it off. */
+/** The same event after its organizer called it off. */
 export const cancelledEventPage: EventPageData = {...fullEventPage, cancelled: true};
 
 /** The ten optional fields, as the board's prototype toggles them. */
@@ -182,7 +182,7 @@ const importedEvent: ExternalItem["event"] = {
 
 /**
  * An imported Luma event: title, time, place, price and description only,
- * with the organiser's unverified page reviews. The board's luma_import.
+ * with the organizer's unverified page reviews. The board's luma_import.
  */
 export const importedEventPage: EventPageData = page({
   source: "external",

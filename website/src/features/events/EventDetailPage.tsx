@@ -122,11 +122,9 @@ export function EventPageFrame({booking, breadcrumbs, children, mapImageUrl, onS
           * sticks while the page scrolls, and the page takes the rest (RbWebEventV2, E1).
           */}
         <CatchBand as="div" pb="compact" pt="compact" width="content">
-          <CatchStack collapseBelow="expanded" direction="row" gap={48} railWidth={booking && view.booking.open ? "narrow" : undefined} stickyRail>
-            <CatchStack gap={40}>
-              <EventPageMain mapImageUrl={mapImageUrl} onShare={onShare} view={view} />
-            </CatchStack>
-            {view.booking.open ? booking : null}
+          <CatchStack collapseBelow="expanded" direction="row" gap={48} railWidth={view.status ? undefined : "narrow"} stickyRail>
+            <EventPageMain mapImageUrl={mapImageUrl} onShare={onShare} view={view} />
+            {view.status ? null : booking}
           </CatchStack>
         </CatchBand>
       </WebsitePageMain>

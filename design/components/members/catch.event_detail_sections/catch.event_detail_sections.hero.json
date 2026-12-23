@@ -2,10 +2,10 @@
   "id": "catch.event_detail_sections.hero",
   "symbol": "EventHeroImage",
   "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
-  "summary": "The event photo, bleed on phones and framed from medium; the format poster when there is no photo.",
+  "summary": "The event photo, bleeding on phones and framed from medium. Without a photo, the format's color carries the kicker and the event's name.",
   "states": [
     "photo",
-    "poster",
+    "format-color",
     "framed"
   ],
   "governance": {

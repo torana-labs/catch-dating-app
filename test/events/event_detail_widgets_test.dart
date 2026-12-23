@@ -133,8 +133,8 @@ void main() {
 
     testWidgets('renders the loaded state', (tester) async {
       final event = buildEvent(
-        startTime: DateTime(2025, 4, 23, 18),
-        endTime: DateTime(2025, 4, 23, 19),
+        startTime: DateTime(2099, 4, 22, 18),
+        endTime: DateTime(2099, 4, 22, 19),
       );
       await pumpEventsTestApp(
         tester,
@@ -143,7 +143,6 @@ void main() {
           organizerId: 'club-1',
           eventId: 'event-1',
         ),
-        viewerState: viewerFixture(reason: 'past'),
         overrides: [
           organizersRepositoryProvider.overrideWithValue(
             FakeOrganizersRepository(),
@@ -175,6 +174,54 @@ void main() {
       expect(find.text('Coffee after the run.'), findsOneWidget);
       expect(find.text('What to expect'), findsNothing);
       expect(find.text('Booking policy'), findsNothing);
+    });
+
+    testWidgets('an event that is over says so and takes no bookings', (
+      tester,
+    ) async {
+      final event = buildEvent(
+        startTime: DateTime(2025, 4, 23, 18),
+        endTime: DateTime(2025, 4, 23, 19),
+      );
+      await pumpEventsTestApp(
+        tester,
+        const EventDetailScreen(
+          enableMapNetworkTiles: false,
+          organizerId: 'club-1',
+          eventId: 'event-1',
+        ),
+        viewerState: viewerFixture(reason: 'past'),
+        overrides: [
+          organizersRepositoryProvider.overrideWithValue(
+            FakeOrganizersRepository(),
+          ),
+          eventDetailViewModelProvider('event-1').overrideWith(
+            (ref) => AsyncData(
+              EventDetailViewModel(
+                page: buildEventPage(
+                  event,
+                  organizer: buildOrganizer(),
+                  included: 'Coffee after the run.',
+                ),
+                event: event,
+                userProfile: buildUser(),
+                reviews: const [],
+                isAuthenticated: true,
+                isHost: false,
+                isSaved: false,
+                participation: null,
+              ),
+            ),
+          ),
+          paymentRepositoryProvider.overrideWithValue(FakePaymentRepository()),
+        ],
+      );
+      await tester.pump();
+
+      expect(find.text('Wednesday Evening Run'), findsOneWidget);
+      expect(find.text('This event has ended'), findsOneWidget);
+      expect(find.text('Good to know', skipOffstage: false), findsNothing);
+      expect(find.byType(CatchDock), findsNothing);
     });
 
     testWidgets('keeps the tapped event in view while it loads', (
@@ -273,7 +320,7 @@ void main() {
 
     for (final (hasChat, places) in [(true, 1), (false, 0)]) {
       testWidgets(
-        'a guest ${hasChat ? 'with' : 'without'} a chat sees $places place',
+        'a guest ${hasChat ? 'with' : 'without'} a chat sees $places way in',
         (tester) async {
           final event = buildEvent();
           await pumpEventsTestApp(
@@ -317,7 +364,7 @@ void main() {
           await tester.pump();
 
           expect(
-            find.text('Your place', skipOffstage: false),
+            find.text('Event chat', skipOffstage: false),
             findsNWidgets(places),
           );
         },

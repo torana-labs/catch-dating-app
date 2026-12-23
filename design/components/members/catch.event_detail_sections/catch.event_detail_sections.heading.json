@@ -1,11 +1,11 @@
 {
-  "id": "catch.event_detail_sections.organizer",
-  "symbol": "EventOrganizerCard",
+  "id": "catch.event_detail_sections.heading",
+  "symbol": "EventHeading",
   "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
-  "summary": "The organiser card with their page link and, when allowed, message host.",
+  "summary": "The kicker and the event's name, the one place the page says it.",
   "states": [
     "standard",
-    "message-host"
+    "no-kicker"
   ],
   "governance": {
     "conceptRole": "screen",

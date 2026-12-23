@@ -471,7 +471,9 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
           variant: compact && overPhoto
               ? CatchTopBarVariant.subject
               : CatchTopBarVariant.tool,
-          title: title,
+          // A phone's bar names the event once its heading has scrolled away;
+          // beside a heading in view the bar would only say it again.
+          title: compact ? title : null,
           back: CatchTopBarBack(label: l10n.eventPageBack),
           actions: [
             if (toggleSaved != null)

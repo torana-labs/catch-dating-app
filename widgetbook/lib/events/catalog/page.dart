@@ -26,8 +26,50 @@ Widget eventDetailBodyFullPage(BuildContext context) => _EventPagePreview(
     reviews: widgetbookEventsReviews,
     l10n: context.l10n,
     now: widgetbookEventsNow,
-    canWriteReview: true,
-    yourPlace: const EventPageYourPlace(companion: true, invite: true),
+  ),
+);
+
+@widgetbook.UseCase(name: 'Booked', type: EventDetailBody, path: _path)
+Widget eventDetailBodyBooked(BuildContext context) => _EventPagePreview(
+  state: eventPageStateFrom(
+    page: buildEventPage(widgetbookEvent, organizer: widgetbookEventsOrganizer),
+    event: widgetbookEvent,
+    l10n: context.l10n,
+    now: widgetbookEventsNow,
+    status: EventPageStatus(
+      kind: EventPageStatusKind.booked,
+      title: context.l10n.eventPageBookedTitle,
+    ),
+    yourBooking: const EventPageYourBooking(
+      companion: true,
+      invite: true,
+      chat: EventPageChat.open,
+      canLeave: true,
+      preferences: true,
+    ),
+  ),
+);
+
+@widgetbook.UseCase(name: 'Went', type: EventDetailBody, path: _path)
+Widget eventDetailBodyAttended(BuildContext context) => _EventPagePreview(
+  state: eventPageStateFrom(
+    page: buildEventPage(
+      widgetbookEvent,
+      organizer: widgetbookEventsOrganizer,
+      moreEvents: widgetbookEventsAgendaEvents(),
+    ),
+    event: widgetbookEvent,
+    l10n: context.l10n,
+    now: widgetbookEventsNow,
+    status: EventPageStatus(
+      kind: EventPageStatusKind.attended,
+      title: context.l10n.eventPageAttendedAsk,
+      reviewLabel: context.l10n.reviewsReviewsSectionLabelWriteAReview,
+    ),
+    yourBooking: const EventPageYourBooking(
+      chat: EventPageChat.failed,
+      preferences: true,
+    ),
   ),
 );
 
@@ -63,6 +105,10 @@ class _EventPagePreview extends StatelessWidget {
         onInvite: (_) {},
         onWriteReview: () {},
         onMessageHost: () {},
+        onAddToCalendar: (_) {},
+        onManage: () {},
+        onOpenChat: () {},
+        onRetryChat: () {},
       ),
     ),
   );

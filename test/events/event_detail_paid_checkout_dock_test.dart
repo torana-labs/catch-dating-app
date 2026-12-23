@@ -39,10 +39,7 @@ void main() {
     final state = dock(seats: true);
     expect(state.primaryAction, EventDetailBookingDockAction.book);
     expect(state.label, 'Book event');
-    expect(
-      state.catchLine,
-      'After the event, stay in touch with anyone who went',
-    );
+    expect(state.note, isNull);
   });
 
   test('other paid seats are unavailable with a reason before any tap', () {
@@ -50,8 +47,8 @@ void main() {
     expect(state.primaryAction, EventDetailBookingDockAction.none);
     expect(state.label, 'Paid booking unavailable');
     expect(
-      state.catchLine,
-      'The organiser hasn’t opened paid booking in the app for this event.',
+      state.note,
+      'The organizer hasn’t opened paid booking in the app for this event.',
     );
     expect(state.isPrimaryActionEnabled, isFalse);
   });

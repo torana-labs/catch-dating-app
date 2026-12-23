@@ -2,7 +2,7 @@
   "id": "catch.event_detail_sections.plan",
   "symbol": "EventPlanSection",
   "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
-  "summary": "The organiser's itinerary when it is visible to guests.",
+  "summary": "The organizer's running order, one row per part.",
   "states": [
     "parts"
   ],

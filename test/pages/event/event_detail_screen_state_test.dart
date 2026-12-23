@@ -148,13 +148,7 @@ void main() {
       expect(state.buttonKey, EventDetailBookingDockButtonKey.book);
       expect(state.leadingKind, EventDetailBookingDockLeadingKind.price);
       expect(state.price, isNotEmpty);
-      expect(state.priceNote, '3 spots left');
-      expect(state.priceWarn, true);
-      expect(state.useAccent, true);
-      expect(
-        state.catchLine,
-        'After the event, stay in touch with anyone who went',
-      );
+      expect(state.note, isNull);
       expect(state.isPrimaryActionEnabled, true);
 
       final unsupported = eventDetailBookingDockStateFrom(
@@ -190,32 +184,43 @@ void main() {
         ),
       );
 
-      expect(state.label, 'Join event — 20 spots left');
+      expect(state.label, 'Join event');
       expect(state.primaryAction, EventDetailBookingDockAction.book);
       expect(state.isLoading, true);
       expect(state.isPrimaryActionEnabled, false);
       expect(state.error, isA<StateError>());
     });
 
-    test('cancelled events never fall through to the ended state', () {
-      final event = events.buildEvent().copyWith(
-        status: EventLifecycleStatus.cancelled,
-        cancellationReason: 'Unsafe weather',
-      );
+    test('has nothing to do once the event is cancelled, on or over', () {
+      final event = events.buildEvent();
+      EventDetailBookingDockState dockAt(Event event, DateTime now) =>
+          eventDetailBookingDockStateFrom(
+            l10n: _l10n,
+            event: event,
+            userProfile: _socialReadyUser(),
+            participation: null,
+            now: now,
+            hasInviteCode: false,
+            supportsPaidBookings: true,
+          );
 
-      final state = eventDetailBookingDockStateFrom(
-        l10n: _l10n,
-        event: event,
-        userProfile: _socialReadyUser(),
-        participation: null,
-        now: event.startTime.subtract(const Duration(hours: 1)),
-        hasInviteCode: false,
-        supportsPaidBookings: true,
+      final before = event.startTime.subtract(const Duration(hours: 1));
+      expect(dockAt(event, before).visible, isTrue);
+      expect(
+        dockAt(
+          event.copyWith(
+            status: EventLifecycleStatus.cancelled,
+            cancellationReason: 'Unsafe weather',
+          ),
+          before,
+        ).visible,
+        isFalse,
       );
-
-      expect(state.label, 'This event was cancelled');
-      expect(state.primaryAction, EventDetailBookingDockAction.none);
-      expect(state.isPrimaryActionEnabled, isFalse);
+      expect(dockAt(event, event.startTime).visible, isFalse);
+      expect(
+        dockAt(event, event.endTime.add(const Duration(hours: 1))).visible,
+        isFalse,
+      );
     });
 
     test('derives request-to-join and run preference gate actions', () {
@@ -239,7 +244,6 @@ void main() {
       expect(request.label, 'Request to join');
       expect(request.primaryAction, EventDetailBookingDockAction.joinWaitlist);
       expect(request.buttonKey, EventDetailBookingDockButtonKey.joinWaitlist);
-      expect(request.useAccent, true);
 
       final gated = eventDetailBookingDockStateFrom(
         l10n: _l10n,
@@ -283,16 +287,12 @@ void main() {
         ),
       );
 
-      expect(state.label, 'Accept spot');
+      expect(state.label, 'Accept your place');
       expect(
         state.primaryAction,
         EventDetailBookingDockAction.acceptWaitlistOffer,
       );
-      expect(
-        state.leadingKind,
-        EventDetailBookingDockLeadingKind.waitlistOffer,
-      );
-      expect(state.waitlistOfferExpiresAt, expiresAt);
+      expect(state.leadingKind, EventDetailBookingDockLeadingKind.status);
       expect(
         state.secondaryAction,
         EventDetailBookingDockAction.declineWaitlistOffer,

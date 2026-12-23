@@ -487,7 +487,9 @@ EventDetailViewModel _eventDetailCaptureViewModel({
       moreEvents:
           moreEvents ??
           [
-            _eventDetailEvent,
+            // A state's own copy of the sample event is the same event.
+            if (resolvedEvent.startTime != _eventDetailEvent.startTime)
+              _eventDetailEvent,
             _eventDetailPhotoEvent,
             _eventDetailEvent.copyWith(
               id: 'event-detail-next',

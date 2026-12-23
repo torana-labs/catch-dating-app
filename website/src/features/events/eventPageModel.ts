@@ -1,5 +1,6 @@
-import {catchFormatAccentOf, catchFormatOf, type CatchBandGround, type CatchFormat, type CatchTextAccent} from "@catch/web-ui";
+import {catchFormatOf, type CatchFormat} from "@catch/web-ui";
 import {eventPageCopy as copy} from "../../content/events";
+import {eventPageHeadings} from "../../shared/pages/generated/publicPageLayout";
 import {activityForKind} from "../organizers/publicDiscovery";
 import type {EventPublicPageDocument} from "../organizers/types";
 
@@ -12,17 +13,10 @@ export type EventPageData = Omit<EventPublicPageDocument, "builtAt" | "contentHa
 type CatchItem = Extract<EventPageData["item"], {source: "catch"}>;
 type CatchEvent = CatchItem["event"];
 
-export interface EventPageFact {
-  label: string;
-  value: string;
-  note?: string;
-}
-
 export interface EventPageGoodToKnow {
   key: "included" | "bring" | "accessibility" | "cancellation" | "joining";
   label: string;
   body: string;
-  accent?: CatchTextAccent;
 }
 
 export interface EventPageStep {
@@ -36,173 +30,150 @@ export interface EventPageReview {
   id: string;
   name: string;
   rating: number;
-  ratingLabel: string;
   body: string;
   meta: string;
   verified: boolean;
-  /** The organiser's reply, as the organiser page shows it. */
-  reply?: {author: string; text: string; verb: string};
+  /** The organizer's reply, as the organizer page shows it. */
+  reply?: string;
 }
 
-export interface EventPageMoreCard {
+export interface EventPageMoreEvent {
   href: string;
-  label: string;
   title: string;
-  meta: string;
-  ground: CatchBandGround;
+  /** The date tile, or null for an event in no known time zone. */
+  date: {month: string; day: string} | null;
+  detail: string;
+  price: string;
   format: CatchFormat;
-  /** Where an imported event is sold, such as Luma; Catch events have none. */
-  source?: string;
 }
 
 export type EventPageBooking =
-  | {kind: "catch"; eventId: string; open: boolean}
-  | {kind: "external"; url: string; label: string; open: boolean};
+  | {kind: "catch"; eventId: string}
+  | {kind: "external"; url: string; label: string};
 
-/** Every section's content, or null where the event has nothing to show. */
+/**
+ * Every section's content, or null (an empty list) where the event has
+ * nothing to show. Each fact has one home, as
+ * contracts/catalogs/public_page_layout.json sets.
+ */
 export interface EventPageView {
   eventId: string;
   path: string;
   title: string;
-  accent: CatchTextAccent;
-  /** The system format the hero, markers and cards take; games when the activity has none yet. */
+  /** The activity ("Social run"), over the title. */
+  kicker: string;
+  /** The system format the heading, markers and date tiles take; games when the activity has none yet. */
   format: CatchFormat;
-  kindLabel: string;
-  /** The activity alone ("Social run"), as the poster's format label. */
-  activityLabel: string;
-  media:
-    | {kind: "photo"; url: string; alt: string}
-    | {kind: "poster"; kicker: string; date: string; title: string; place: string};
-  host: {name: string; path: string; verified: boolean; rating: string | null};
-  facts: {when: EventPageFact; where: EventPageFact; price: EventPageFact};
+  photo: {url: string; alt: string} | null;
+  /** Set once the event is cancelled or over: the page then leads with what comes next and takes no bookings. */
+  status: {kind: "cancelled" | "ended"; title: string; body: string | null} | null;
+  organizer: {name: string; path: string; logoUrl?: string; verified: boolean; rating: string | null};
+  when: {value: string; note?: string};
+  where: {value: string; note?: string};
   description: string | null;
-  moments: Array<{title: string; body: string}> | null;
+  welcome: Array<{title: string; body: string}>;
   plan: {title: string; steps: EventPageStep[]} | null;
-  where: {
-    place: string;
+  gettingThere: {
     note: string | null;
     mapsHref: string;
     map: {latitude: number; longitude: number; alt: string} | null;
   };
   goodToKnow: EventPageGoodToKnow[];
-  going: {title: string; note: string; going: number} | null;
-  /** The organiser called the event off: the page says so and takes no bookings. */
-  cancelled: boolean;
-  organizer: {name: string; path: string; initials: string; logoUrl?: string; summary: string};
-  reviews: {note: string; items: EventPageReview[]} | null;
-  more: {title: string; cards: EventPageMoreCard[]} | null;
+  /** How many are going, or null where nobody is yet or the host hides it. */
+  going: number | null;
+  reviews: EventPageReview[];
+  more: EventPageMoreEvent[];
+  /** What the booking card and the phone's bar say. */
+  price: {label: string; unit?: string; places: string | null};
   booking: EventPageBooking;
-  priceLabel: string;
-  /** "13 places left", "Full", or null where nobody counts them. */
-  placesLeft: string | null;
 }
-
-const moreGrounds: readonly CatchBandGround[] = ["paper", "indigo", "mint"];
 
 export function buildEventPageView(page: EventPageData, now: number = Date.now()): EventPageView {
   const {item, organizer} = page;
   const event = item.event;
-  const accent = catchFormatAccentOf(event.activityKind) ?? "indigo";
-  const activity = activityForKind(event.activityKind).label;
   const catchEvent = item.source === "catch" ? item.event : null;
   const zone = validZone(event.timezone);
   const start = zone ? zonedParts(event.startTime, zone) : null;
   const end = zone && event.endTime ? zonedParts(event.endTime, zone) : null;
-  const where = placeFact(event.location, catchEvent?.meetingLocation?.name);
   const photo = catchEvent?.photoUrl?.trim();
-  const cancelled = page.cancelled === true;
-  const open = !cancelled && isOpen(event.startTime, event.endTime, now);
+  const status = statusFor(page, now);
+  const format = catchFormatOf(event.activityKind) ?? "games";
   // The host's guest settings on a Catch event: tickets sold elsewhere, and a
   // price hidden until Catch registration opens.
   const sellsElsewhere = catchEvent?.externalBooking ?
     {url: catchEvent.externalBooking.url,
       label: copy.ticketPlatforms[catchEvent.externalBooking.provider] ?? copy.ticketPlatforms.generic} : null;
-  const priceLabel = catchEvent?.priceHidden ? copy.priceHidden : event.priceLabel;
+  const booking: EventPageBooking = item.source === "external" ?
+    {kind: "external", url: item.booking.url, label: item.booking.label} :
+    sellsElsewhere ? {kind: "external", ...sellsElsewhere} : {kind: "catch", eventId: page.eventId};
   return {
     eventId: page.eventId,
     path: page.path,
     title: event.title,
-    accent,
-    format: catchFormatOf(event.activityKind) ?? "games",
-    kindLabel: item.source === "external" ? copy.importedKind(activity, item.booking.label) : activity,
-    activityLabel: activity,
-    media: photo ? {kind: "photo", url: photo, alt: copy.photoAlt(event.title)} : {
-      kind: "poster", kicker: organizer.name, date: start ? dayLabel(start) : event.date,
-      title: event.title, place: event.location,
-    },
-    host: {
-      name: organizer.name, path: organizer.path, verified: organizer.verified,
+    kicker: activityForKind(event.activityKind).label,
+    format,
+    photo: photo ? {url: photo, alt: copy.photoAlt(event.title)} : null,
+    status,
+    organizer: {
+      name: organizer.name, path: organizer.path, logoUrl: organizer.logo.imageUrl, verified: organizer.verified,
       rating: organizer.rating !== null && organizer.reviewCount > 0 ?
         copy.rating(organizer.rating.toFixed(1), organizer.reviewCount) : null,
     },
-    facts: {
-      when: start ? {label: copy.facts.when, value: dayLabel(start), note: timeRange(start, end)} :
-        {label: copy.facts.when, value: event.date},
-      where: {label: copy.facts.where, ...where},
-      price: {label: copy.facts.price, value: priceLabel, note: item.source === "external" ?
-        copy.ticketsOn(item.booking.label) : sellsElsewhere ? copy.ticketsOn(sellsElsewhere.label) :
-          !catchEvent?.priceHidden && (catchEvent?.amountPaise ?? 0) > 0 ? copy.perPerson : undefined},
-    },
+    when: start ? {value: dayLabel(start), note: timeRange(start, end)} : {value: event.date},
+    where: placeFact(event.location, catchEvent?.meetingLocation?.name),
     description: event.summary.trim() || null,
-    moments: catchEvent ? momentsFor(catchEvent) : null,
+    welcome: (catchEvent?.catchExperienceActivities ?? []).map((activity) => copy.welcome[activity]),
     plan: catchEvent ? planFor(catchEvent, start) : null,
-    where: whereFor(page),
+    gettingThere: gettingThereFor(page),
     goodToKnow: goodToKnowFor(page),
-    going: cancelled ? null : goingFor(page),
-    cancelled,
-    organizer: {
-      name: organizer.name,
-      path: organizer.path,
-      initials: organizer.logo.text,
-      logoUrl: organizer.logo.imageUrl,
-      summary: [
-        copy.organizer.summary(organizer.category, organizer.city),
-        organizer.followerCount > 0 ? copy.organizer.followers(organizer.followerCount.toLocaleString("en-IN")) : "",
-        organizer.upcomingEventCount > 0 ? copy.organizer.upcoming(organizer.upcomingEventCount) : "",
-      ].filter(Boolean).join(" · "),
+    going: goingFor(page),
+    reviews: page.reviews.map((review, index) => ({
+      id: review.id ?? `review-${index}`,
+      name: review.reviewerName,
+      rating: review.rating,
+      body: review.comment,
+      meta: monthLabel(review.createdAt),
+      verified: review.verificationStatus === "verified",
+      ...(review.ownerResponse ? {reply: copy.reviews.reply(review.ownerResponse.hostName, review.ownerResponse.message)} : {}),
+    })),
+    // The record lists the organizer's coming events, which can hold this one.
+    more: page.moreEvents.filter((card) => card.eventId !== page.eventId).slice(0, moreEventsShown).map((card) => {
+      const cardStart = zone ? zonedParts(card.startTime, zone) : null;
+      return {
+        href: card.path,
+        title: card.title,
+        date: cardStart ? {month: cardStart.month, day: cardStart.day} : null,
+        detail: [cardStart ? `${cardStart.weekday}, ${clock(cardStart, true)}` : card.date, placeFact(card.location).value]
+          .filter(Boolean).join(" · "),
+        price: card.priceLabel,
+        format: catchFormatOf(card.activityKind) ?? format,
+      };
+    }),
+    price: {
+      label: catchEvent?.priceHidden ? copy.priceHidden : event.priceLabel,
+      ...(booking.kind === "catch" && !catchEvent?.priceHidden && (catchEvent?.amountPaise ?? 0) > 0 ?
+        {unit: copy.perPlace} : {}),
+      places: placesFor(page),
     },
-    reviews: page.reviews.length ? {
-      note: copy.reviews.note(organizer.name),
-      items: page.reviews.map((review, index) => ({
-        id: review.id ?? `review-${index}`,
-        name: review.reviewerName,
-        rating: review.rating,
-        ratingLabel: copy.reviews.stars(review.rating),
-        body: review.comment,
-        meta: monthLabel(review.createdAt),
-        verified: review.verificationStatus === "verified",
-        ...(review.ownerResponse ? {reply: {author: review.ownerResponse.hostName, text: review.ownerResponse.message,
-          verb: copy.reviews.replied}} : {}),
-      })),
-    } : null,
-    more: page.moreEvents.length ? {
-      title: copy.more.title(organizer.name),
-      cards: page.moreEvents.map((card, index) => {
-        const cardStart = zone ? zonedParts(card.startTime, zone) : null;
-        return {
-          href: card.path,
-          label: cardStart ? `${dayLabel(cardStart)} · ${clock(cardStart, true)}` : card.date,
-          title: card.title,
-          meta: `${card.priceLabel} · ${card.booking.kind === "external" ? card.booking.label : copy.more.onCatch}`,
-          ground: moreGrounds[index % moreGrounds.length],
-          format: catchFormatOf(card.activityKind) ?? catchFormatOf(event.activityKind) ?? "games",
-          ...(card.booking.kind === "external" ? {source: card.booking.label} : {}),
-        };
-      }),
-    } : null,
-    booking: item.source === "external" ?
-      {kind: "external", url: item.booking.url, label: item.booking.label, open} :
-      sellsElsewhere ? {kind: "external", ...sellsElsewhere, open} :
-        {kind: "catch", eventId: page.eventId, open},
-    priceLabel,
-    placesLeft: !open || page.capacity.state === "external" ? null : page.capacity.state === "full" ? "Full" :
-      page.capacity.spotsLeft === null ? null : page.capacity.spotsLeft === 1 ? "1 place left" : `${page.capacity.spotsLeft} places left`,
+    booking,
   };
 }
 
-function momentsFor(event: CatchEvent): EventPageView["moments"] {
-  const moments = (event.catchExperienceActivities ?? []).map((activity) => copy.moments[activity]);
-  return moments.length ? moments : null;
+/** The app shows as many; the organizer's page has the rest. */
+const moreEventsShown = 3;
+
+function statusFor(page: EventPageData, now: number): EventPageView["status"] {
+  if (page.cancelled === true) return {kind: "cancelled", ...copy.status.cancelled};
+  const {startTime, endTime} = page.item.event;
+  const end = Date.parse(endTime ?? startTime);
+  return Number.isFinite(end) && end < now ? {kind: "ended", title: copy.status.ended, body: null} : null;
+}
+
+/** "13 places left", "Full", or null where nobody counts them. */
+function placesFor({capacity}: EventPageData): string | null {
+  if (capacity.state === "external") return null;
+  if (capacity.state === "full") return copy.full;
+  return capacity.spotsLeft === null ? null : copy.placesLeft(capacity.spotsLeft);
 }
 
 function planFor(event: CatchEvent, start: ZonedParts | null): EventPageView["plan"] {
@@ -210,7 +181,7 @@ function planFor(event: CatchEvent, start: ZonedParts | null): EventPageView["pl
   if (!itinerary.length) return null;
   const startMillis = Date.parse(event.startTime);
   return {
-    title: start ? copy.plan[partOfDay(start.hour24)] : copy.plan.day,
+    title: start ? eventPageHeadings.plan[partOfDay(start.hour24)] : copy.planUndated,
     steps: itinerary.map((step) => {
       const at = start && Number.isFinite(startMillis) ?
         zonedParts(new Date(startMillis + step.offsetMinutes * 60_000).toISOString(), start.zone) : null;
@@ -225,18 +196,17 @@ function planFor(event: CatchEvent, start: ZonedParts | null): EventPageView["pl
   };
 }
 
-function whereFor(page: EventPageData): EventPageView["where"] {
+function gettingThereFor(page: EventPageData): EventPageView["gettingThere"] {
   const {item} = page;
   const meeting = item.source === "catch" ? item.event.meetingLocation : undefined;
   const details = item.event.locationDetails?.trim();
   const place = meeting ? [meeting.name, meeting.address?.trim()].filter(Boolean).join(", ") : item.event.location;
   const note = meeting?.notes?.trim() || details ||
-    (item.source === "external" ? copy.where.externalNote(item.booking.label) : null);
+    (item.source === "external" ? copy.gettingThere.externalNote(item.booking.label) : null);
   return {
-    place,
     note,
     mapsHref: meeting ? mapsHref(`${meeting.latitude},${meeting.longitude}`, meeting.placeId) : mapsHref(item.event.location),
-    map: meeting ? {latitude: meeting.latitude, longitude: meeting.longitude, alt: copy.where.mapAlt(place)} : null,
+    map: meeting ? {latitude: meeting.latitude, longitude: meeting.longitude, alt: copy.gettingThere.mapAlt(place)} : null,
   };
 }
 
@@ -246,28 +216,21 @@ function goodToKnowFor(page: EventPageData): EventPageGoodToKnow[] {
   const included = page.item.source === "catch" ? page.item.event.included?.trim() : undefined;
   const joining = page.item.source === "catch" ? (page.item.event.admissionLabels ?? []).map((label) => copy.joining[label]) : [];
   const items: Array<EventPageGoodToKnow | null> = [
-    included ? {key: "included", label: copy.goodToKnow.included, body: included, accent: "coral"} : null,
+    included ? {key: "included", label: copy.goodToKnow.included, body: included} : null,
     event.requirements?.trim() ? {key: "bring", label: copy.goodToKnow.bring, body: event.requirements.trim()} : null,
-    event.accessibility?.trim() ? {key: "accessibility", label: copy.goodToKnow.accessibility, body: event.accessibility.trim(), accent: "mint"} : null,
+    event.accessibility?.trim() ? {key: "accessibility", label: copy.goodToKnow.accessibility, body: event.accessibility.trim()} : null,
     // A free event has no paid cancellation terms to state, and a called-off one refunds everyone.
-    policy && policy !== "notApplicable" && !page.cancelled ? {key: "cancellation", label: copy.goodToKnow.cancellation, body: copy.cancellation[policy], accent: "indigo"} : null,
-    joining.length ? {key: "joining", label: copy.goodToKnow.joining, body: joining.join(" "), accent: "magenta"} : null,
+    policy && policy !== "notApplicable" && !page.cancelled ? {key: "cancellation", label: copy.goodToKnow.cancellation, body: copy.cancellation[policy]} : null,
+    joining.length ? {key: "joining", label: copy.goodToKnow.joining, body: joining.join(" ")} : null,
   ];
   return items.filter((entry): entry is EventPageGoodToKnow => entry !== null);
 }
 
-function goingFor(page: EventPageData): EventPageView["going"] {
-  const {capacity} = page;
-  // The host can hide who else is going.
-  if (page.item.source === "catch" && page.item.event.showGuestList === false) return null;
-  // Nobody booked yet is nothing to show; the booking card still counts the spots.
-  if (capacity.state === "external" || !capacity.capacityLimit || !capacity.bookedCount ||
-    capacity.spotsLeft === null) return null;
-  const going = capacity.bookedCount;
-  if (capacity.state === "full") {
-    return {title: copy.going.full(going), note: capacity.waitlistAvailable ? copy.going.waitlist : copy.going.privacy, going};
-  }
-  return {title: copy.going.title(going, capacity.spotsLeft), note: copy.going.privacy, going};
+function goingFor(page: EventPageData): number | null {
+  const {capacity, item} = page;
+  // The host can hide who else is going, and nobody booked yet is nothing to show.
+  if (item.source === "catch" && item.event.showGuestList === false) return null;
+  return capacity.state === "external" ? null : capacity.bookedCount || null;
 }
 
 /** A place name and its area, from the meeting point or the first part of the location. */
@@ -281,11 +244,6 @@ function mapsHref(query: string, placeId?: string | null): string {
   const params = new URLSearchParams({api: "1", query});
   if (placeId) params.set("query_place_id", placeId);
   return `https://www.google.com/maps/search/?${params.toString()}`;
-}
-
-function isOpen(startTime: string, endTime: string | null, now: number): boolean {
-  const end = Date.parse(endTime ?? startTime);
-  return !Number.isFinite(end) || end >= now;
 }
 
 interface ZonedParts {
