@@ -80,7 +80,7 @@ export function PublicPage({page, readAt, contact, home, discovery}: {
       location: {"@type": "Place", name: event.location},
       organizer: {"@type": "Organization", name: event.listing.name, url: `${brand.web.origin}${event.listing.path}`}};
     const shown = event && eventRoute?.page.eventId === event.eventId ? eventRoute.page : null;
-    // The breadcrumb the page draws, stated once more for search: What's on, the open city, the event.
+    // Where the event sits in the site, for search only: What's on, the open city, the event.
     if (structured !== null && shown) structured = [structured, eventBreadcrumbJsonLd(
       eventBreadcrumbs({city: shown.organizer.city, title: shown.item.event.title}), {origin: brand.web.origin, path: shown.path})];
     content = event && shown ?

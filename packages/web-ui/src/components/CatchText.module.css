@@ -236,3 +236,13 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
 }
+
+/* A trailing icon goes to the next line with the last word, never alone. */
+.lastWord { white-space: nowrap; }
+/* Centered on the capitals: half a small letter's height, then up to half a capital's. */
+.trailing {
+  position: relative;
+  top: -0.09em;
+  display: inline-flex;
+  vertical-align: middle;
+}

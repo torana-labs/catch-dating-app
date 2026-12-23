@@ -37,10 +37,6 @@ abstract final class CatchPhotoGradeColors {
   static const Color darkWarmHighlight = Color(0x14F3C778);
 }
 
-abstract final class CatchIconButtonColors {
-  static const Color floatingForeground = Color(0xFF16140F);
-}
-
 abstract final class CatchWelcomeColors {
   static const Color reelMaskClear = Color(0x00FFFFFF);
   static const Color reelMaskOpaque = Color(0xFFFFFFFF);

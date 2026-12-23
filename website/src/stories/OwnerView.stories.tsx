@@ -52,7 +52,7 @@ function OpenBar({tab, view}: {tab: OwnerTab; view: OwnerViewData}) {
     initialUid: "story-owner", organizerId: page.organizerId, replyName: pageView.name ?? "", reviews: ownerViewStoryReviews});
   return (
     <OwnerView controller={controller} displayUrl={pageView.shareUrl.replace(/^https:\/\//u, "").replace(/\/$/u, "")}
-      events={pageView.events.rows} name={pageView.name} readAt={organizerPageReadAt} />
+      events={pageView.upcoming} name={pageView.name} readAt={organizerPageReadAt} />
   );
 }
 

@@ -2,7 +2,7 @@
   "id": "catch.event_detail_sections.good_to_know",
   "symbol": "EventGoodToKnowSection",
   "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
-  "summary": "What's included, what to bring, getting in and cancelling notes.",
+  "summary": "What's included, what to bring, getting in, the waitlist once it matters, and cancelling.",
   "states": [
     "notes"
   ],

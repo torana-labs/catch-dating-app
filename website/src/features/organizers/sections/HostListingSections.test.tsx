@@ -37,19 +37,18 @@ const follows = (first: Element, second: Element) =>
 
 describe("HostListingSections", () => {
   // The whole page and its many role queries: a loaded machine needs more than the default 5s.
-  it("opens with identity, follow, the next event and the pinned link, then the calendar, moments, reviews, about and the site footer", () => {
+  it("draws the sections in the shared order, then the site footer", () => {
     const {container} = renderPage(claimedOrganizerPage);
-    const name = screen.getByRole("heading", {level: 1, name: "Lantern Lane Runners"});
+    const name = screen.getByRole("heading", {level: 1, name: /^Lantern Lane Runners/u});
     const follow = screen.getByRole("button", {name: "Follow"});
     const nextUp = screen.getByRole("link", {name: /Next up · in 2 days/u});
     const links = screen.getByRole("navigation", {name: "Links"});
-    const order = [name, follow, nextUp, links, container.querySelector("#events")!,
-      screen.getByRole("heading", {name: "What it’s like"}), container.querySelector("#reviews")!,
-      container.querySelector("#about")!, container.querySelector("footer")!];
+    const order = [name, follow, nextUp, links, ...["More dates", "What it’s like", "What people say", "About"]
+      .map((heading) => screen.getByRole("heading", {name: heading})), container.querySelector("footer")!];
     for (let index = 1; index < order.length; index += 1) expect(follows(order[index - 1], order[index])).toBe(true);
     expect(within(links).getAllByRole("link")[0].textContent).toContain("Lantern Night · Sat 14 Nov");
-    expect(screen.getByRole("img", {name: "Verified organiser"})).toBeTruthy();
-    // Every organiser page carries the one site header, with the main site's links.
+    expect(screen.getByRole("img", {name: "Verified organizer"})).toBeTruthy();
+    // Every organizer page carries the one site header, with the main site's links.
     const primary = screen.getByRole("navigation", {name: "Primary"});
     expect(within(primary).getAllByRole("link").map((link) => link.textContent)).toEqual(["What’s on", "Safety", "For hosts"]);
     expect(within(screen.getByRole("banner")).getByRole("link", {name: guestAppActionLabel}).getAttribute("href")).toBe("/app/");
@@ -58,61 +57,59 @@ describe("HostListingSections", () => {
     expect(footer.getByRole("link", {name: "What’s on"}).getAttribute("href")).toBe("/explore/");
     expect(footer.getByRole("link", {name: "Weddings"})).toBeTruthy();
     expect(footer.getByRole("button", {name: "Privacy choices"})).toBeTruthy();
-    // Each proof line has data behind it; the rating counts verified reviews only and says how many.
-    // The hero carries them across the page, above the rail.
-    const rail = container.querySelector("aside[aria-label='Lantern Lane Runners']")!;
-    const hero = name.closest("main")!;
-    for (const stat of ["2,140 followers", "4.8 ★ · 120 verified reviews", "12 nights hosted"]) {
-      expect(hero.textContent).toContain(stat);
-      expect(rail.textContent).not.toContain(stat);
-    }
-    expect(within(rail as HTMLElement).getByRole("navigation", {name: "Social profiles"})).toBeTruthy();
-    // The help band ends every organiser page with the WhatsApp line.
+    // The help band ends every organizer page with the WhatsApp line.
     expect(footer.getByText("We reply on WhatsApp, usually within an hour.")).toBeTruthy();
     expect(screen.getByRole("link", {name: "Make a page like this"}).getAttribute("href")).toBe("/host/");
   }, 20_000);
 
-  it("links Catch events to their page and imported events to where they are sold", () => {
-    const {container} = renderPage(claimedOrganizerPage);
-    const events = within(container.querySelector("#events") as HTMLElement);
-    expect(events.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
-      "/events/lantern-sun-1/", "/events/lantern-wed-4/", "https://luma.com/lantern-lantern-night-14",
-      "/events/lantern-15k-22/", "/events/lantern-sun-29/",
-    ]);
-    expect(events.getByRole("heading", {name: "Coming up"})).toBeTruthy();
-    expect(events.getByText(`From ${brand.name} and Luma, in one list`)).toBeTruthy();
-    expect(events.getAllByText(`On ${brand.name}`)).toHaveLength(4);
-    expect(events.getByText("Luma")).toBeTruthy();
+  it("says each fact once", () => {
+    renderPage(claimedOrganizerPage);
+    const main = within(screen.getByRole("main"));
+    for (const fact of [/^Lantern Lane Runners/u, "Verified organizer"]) {
+      expect(main.getAllByRole(fact === "Verified organizer" ? "img" : "heading", {name: fact})).toHaveLength(1);
+    }
+    // The rating, the followers and the events hosted share one line under the name.
+    const line = "4.8 from 120 reviews · 2,140 followers · 12 events hosted";
+    expect(main.getAllByText((_, element) => element?.children.length === 0 &&
+      element.textContent?.replaceAll("\u00a0", " ") === line)).toHaveLength(1);
+    const text = screen.getByRole("main").textContent!.replaceAll("\u00a0", " ");
+    for (const fact of ["4.8", "2,140", "events hosted", "Bandra West, Mumbai", "Sun 1 Nov"]) {
+      expect(text.split(fact), fact).toHaveLength(2);
+    }
   });
 
-  it("labels each review Booked on Catch or Unverified and explains the labels", () => {
+  it("links Catch events to their page and imported events to where they are sold", () => {
+    const {container} = renderPage(claimedOrganizerPage);
+    expect(screen.getByRole("link", {name: /Next up/u}).getAttribute("href")).toBe("/events/lantern-sun-1/");
+    const events = within(container.querySelector("#events") as HTMLElement);
+    expect(events.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+      "/events/lantern-wed-4/", "https://luma.com/lantern-lantern-night-14", "/events/lantern-15k-22/", "/events/lantern-sun-29/",
+    ]);
+    expect(events.getAllByText(/on Luma$/u)).toHaveLength(1);
+  });
+
+  it("labels each review Booked on Catch or Unverified and explains Unverified", () => {
     const {container} = renderPage(claimedOrganizerPage);
     const reviews = within(container.querySelector("#reviews") as HTMLElement);
     expect(reviews.getAllByText(`Booked on ${brand.name}`)).toHaveLength(2);
     expect(reviews.getAllByText("Unverified")).toHaveLength(1);
-    expect(reviews.getByText(`Booked on ${brand.name} means the reviewer booked through ${brand.name}. Unverified reviews are shown, and labelled.`)).toBeTruthy();
-    expect(reviews.getByText("from 120 verified reviews")).toBeTruthy();
-    expect(reviews.getByText("Kabir")).toBeTruthy();
+    expect(reviews.getByText(`Reviews marked Unverified weren’t booked on ${brand.name}.`)).toBeTruthy();
+    expect(reviews.getByText(/^Kabir replied: /u)).toBeTruthy();
   });
 
-  it("keeps the Catch header and the claim pitch on a generated page, and never shows intake notes", () => {
+  it("ends a generated page with the claim, and never shows intake notes", () => {
     const {container} = renderPage(generatedOrganizerPage);
-    expect(screen.getByRole("navigation", {name: "Primary"})).toBeTruthy();
     const claim = container.querySelector("#claim") as HTMLElement;
-    expect(follows(claim, container.querySelector("#events")!)).toBe(true);
+    expect(follows(container.querySelector("#about")!, claim)).toBe(true);
     expect(within(claim).getByRole("heading", {name: "Run this club?"})).toBeTruthy();
-    expect(claim.textContent).toContain("Claim this page to edit it, add events and take bookings, or ask us to remove it.");
+    expect(claim.textContent).toContain("Claim this page to edit it, add events and take bookings.");
     expect(within(claim).getByRole("link", {name: "Claim this page"}).getAttribute("href")).toBe("/claim/harbour-line-run-club/");
-    expect(within(claim).getByRole("link", {name: "Ask us to remove it"}).getAttribute("href")).toBe("/listings/request/?organizer=harbour-line-run-club");
     expect(container.textContent).not.toMatch(/already working for you|Meta Pixel|asked to hear about your next event/u);
     expect(screen.queryByText("Seeded by an operator")).toBeNull();
     expect(screen.queryByText(/Claim state|Unclaimed seed listing/u)).toBeNull();
-    expect(screen.queryByRole("img", {name: "Verified organiser"})).toBeNull();
-    expect(screen.getAllByText("Harbour Line Run Club hasn’t claimed this page, so they can’t reply yet.")).toHaveLength(2);
-    expect(screen.getByRole("link", {name: "Something wrong? Tell us"}).getAttribute("href")).toBe("/listings/request/?organizer=harbour-line-run-club");
+    expect(screen.queryByRole("img", {name: "Verified organizer"})).toBeNull();
     // No verified review yet, so no rating anywhere on the page.
-    expect(screen.queryByText(/★ ·/u)).toBeNull();
-    expect(screen.getByText(`2 reviews, none from an ${brand.name} booking yet, so no rating.`)).toBeTruthy();
+    expect(container.textContent).not.toMatch(/from\s\d+\sreview/u);
   });
 
   it("labels an unclaimed page in words beside the name, with Claim and Report or remove, and a claimed page with neither", () => {
@@ -121,15 +118,14 @@ describe("HostListingSections", () => {
     const tag = screen.getByText(`Unclaimed · Not affiliated with ${brand.name}. Built from public pages.`);
     const claim = screen.getAllByRole("link", {name: "Claim this page"})[0];
     const report = screen.getByRole("link", {name: "Report or remove this listing"});
-    expect(report.textContent).toBe("Report or remove");
     for (const [first, second] of [[name, tag], [tag, claim], [claim, report], [report, screen.getByRole("button", {name: "Follow"})]]) {
       expect(follows(first, second)).toBe(true);
     }
     expect(claim.getAttribute("href")).toBe("/claim/harbour-line-run-club/");
-    // Every report link on an unclaimed page opens the request form with this organiser filled in.
+    // An unclaimed page offers its removal once, with this organizer filled in.
     // (The site footer's own link to the form, with no listing, is the site's, not this page's.)
     const reportLinks = within(screen.getByRole("main")).getAllByRole("link").filter((link) => link.getAttribute("href")?.startsWith("/listings/request/"));
-    expect(reportLinks.map((link) => link.getAttribute("href"))).toEqual(Array(3).fill("/listings/request/?organizer=harbour-line-run-club"));
+    expect(reportLinks.map((link) => link.getAttribute("href"))).toEqual(["/listings/request/?organizer=harbour-line-run-club"]);
     cleanup();
     renderPage(claimedOrganizerPage);
     expect(screen.queryByText(/Unclaimed|Not affiliated/u)).toBeNull();
@@ -148,7 +144,7 @@ describe("HostListingSections", () => {
     expect(screen.getByRole("link", {name: "Report or remove this listing"}).getAttribute("href")).toBe("/listings/request/?organizer=harbour-line-run-club");
   });
 
-  it("says nothing about the organiser's own domain until custom domains ship", () => {
+  it("says nothing about the organizer's own domain until custom domains ship", () => {
     const {container} = renderPage(generatedOrganizerPage);
     expect(container.textContent).not.toMatch(/own domain|custom domain/iu);
     cleanup();
@@ -156,7 +152,7 @@ describe("HostListingSections", () => {
     expect(claimed.container.textContent).not.toMatch(/own domain|custom domain/iu);
   });
 
-  it("shows the women-led label when the read model says the organiser is women-led", () => {
+  it("shows the women-led label when the read model says the organizer is women-led", () => {
     renderPage({...claimedOrganizerPage, womenLed: true});
     expect(screen.getByText("Women-led")).toBeTruthy();
     cleanup();
@@ -174,21 +170,25 @@ describe("HostListingSections", () => {
     expect(screen.queryByLabelText(/Mobile number/u)).toBeNull();
   });
 
-  it("says when the calendar is empty and when nobody has reviewed yet", () => {
+  it("says when the calendar is empty, and leaves reviews out until there is one", () => {
     renderPage(emptyCalendarOrganizerPage);
     expect(screen.getByText("Nothing on the calendar yet")).toBeTruthy();
     expect(screen.queryByRole("link", {name: /Next up/u})).toBeNull();
+    expect(screen.queryByRole("heading", {name: "More dates"})).toBeNull();
     cleanup();
     renderPage(noReviewsOrganizerPage);
-    expect(screen.getByText("No reviews yet")).toBeTruthy();
-    // The rating counts verified reviews only, and the page says so while there is none.
-    expect(screen.getByText(`No rating yet. The rating counts only reviews from people who booked on ${brand.name}.`)).toBeTruthy();
-    expect(screen.queryByText(/★ ·/u)).toBeNull();
+    expect(screen.queryByRole("heading", {name: "What people say"})).toBeNull();
+  });
+
+  it("labels a women-led event among the dates", () => {
+    const [first, second, ...rest] = claimedOrganizerPage.upcomingEvents;
+    const {container} = renderPage({...claimedOrganizerPage, upcomingEvents: [first, {...second, womenLed: true}, ...rest]});
+    expect(within(container.querySelector("#events") as HTMLElement).getAllByText("Women-led")).toHaveLength(1);
   });
 
   it("renders from the listing when the route has no read model", () => {
     const demo = (demoListings as HostListing[]).find((listing) => listing.catchEvents?.length)!;
     renderPage(null, demo);
-    expect(screen.getByRole("heading", {level: 1, name: demo.name})).toBeTruthy();
+    expect(screen.getByRole("heading", {level: 1, name: (name) => name.startsWith(demo.name)})).toBeTruthy();
   });
 });

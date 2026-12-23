@@ -217,3 +217,173 @@ final class OrganizerPagePreviewFamily extends $Family
   @override
   String toString() => r'organizerPagePreviewProvider';
 }
+
+@ProviderFor(watchEventPage)
+final watchEventPageProvider = WatchEventPageFamily._();
+
+final class WatchEventPageProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<EventPage?>,
+          EventPage?,
+          Stream<EventPage?>
+        >
+    with $FutureModifier<EventPage?>, $StreamProvider<EventPage?> {
+  WatchEventPageProvider._({
+    required WatchEventPageFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'watchEventPageProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$watchEventPageHash();
+
+  @override
+  String toString() {
+    return r'watchEventPageProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<EventPage?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<EventPage?> create(Ref ref) {
+    final argument = this.argument as String;
+    return watchEventPage(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is WatchEventPageProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$watchEventPageHash() => r'62f17d9bd727fa16ab4c904ca46e3e3493bf7956';
+
+final class WatchEventPageFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<EventPage?>, String> {
+  WatchEventPageFamily._()
+    : super(
+        retry: null,
+        name: r'watchEventPageProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  WatchEventPageProvider call(String eventId) =>
+      WatchEventPageProvider._(argument: eventId, from: this);
+
+  @override
+  String toString() => r'watchEventPageProvider';
+}
+
+/// Read each time the preview opens, as [organizerPagePreview] is.
+
+@ProviderFor(eventPagePreview)
+final eventPagePreviewProvider = EventPagePreviewFamily._();
+
+/// Read each time the preview opens, as [organizerPagePreview] is.
+
+final class EventPagePreviewProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<EventPage?>,
+          EventPage?,
+          FutureOr<EventPage?>
+        >
+    with $FutureModifier<EventPage?>, $FutureProvider<EventPage?> {
+  /// Read each time the preview opens, as [organizerPagePreview] is.
+  EventPagePreviewProvider._({
+    required EventPagePreviewFamily super.from,
+    required ({String organizerId, String eventId}) super.argument,
+  }) : super(
+         retry: null,
+         name: r'eventPagePreviewProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$eventPagePreviewHash();
+
+  @override
+  String toString() {
+    return r'eventPagePreviewProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<EventPage?> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<EventPage?> create(Ref ref) {
+    final argument = this.argument as ({String organizerId, String eventId});
+    return eventPagePreview(
+      ref,
+      organizerId: argument.organizerId,
+      eventId: argument.eventId,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is EventPagePreviewProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$eventPagePreviewHash() => r'91ce69f63eb3c6d5d84bf225ef8740ac9d76c04b';
+
+/// Read each time the preview opens, as [organizerPagePreview] is.
+
+final class EventPagePreviewFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<EventPage?>,
+          ({String organizerId, String eventId})
+        > {
+  EventPagePreviewFamily._()
+    : super(
+        retry: null,
+        name: r'eventPagePreviewProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Read each time the preview opens, as [organizerPagePreview] is.
+
+  EventPagePreviewProvider call({
+    required String organizerId,
+    required String eventId,
+  }) => EventPagePreviewProvider._(
+    argument: (organizerId: organizerId, eventId: eventId),
+    from: this,
+  );
+
+  @override
+  String toString() => r'eventPagePreviewProvider';
+}

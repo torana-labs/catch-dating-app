@@ -1,5 +1,6 @@
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_organizers/domain/organizer.dart';
+import 'package:catch_organizers/domain/organizer_page.dart';
 import 'package:catch_pages/organizer/organizer_action_keys.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/widgets/organizer_about_section.dart';
@@ -34,31 +35,19 @@ List<Event> _events() => [
 
 OrganizerDetailBodyState _state({
   Organizer? organizer,
+  OrganizerPage? page,
   List<Event>? events,
   bool isAuthenticated = true,
   bool isMember = false,
 }) {
   final shown = organizer ?? _organizer();
-  final state = OrganizerDetailBodyState.fromPage(
-    page: buildOrganizerPage(shown, events: events ?? _events()),
+  return OrganizerDetailBodyState.fromPage(
+    page: page ?? buildOrganizerPage(shown, events: events ?? _events()),
     organizer: shown,
     uid: isAuthenticated ? 'runner-1' : null,
     isMember: isMember,
     isAuthenticated: isAuthenticated,
     now: _now,
-  );
-  // Memberships read providers; these tests cover the page model only.
-  return OrganizerDetailBodyState(
-    page: state.page,
-    hosts: state.hosts,
-    upcomingEvents: state.upcomingEvents,
-    isHost: true,
-    isAuthenticated: state.isAuthenticated,
-    isMessageHostPending: state.isMessageHostPending,
-    contactActions: state.contactActions,
-    messageableHostUids: state.messageableHostUids,
-    eventRouteTarget: state.eventRouteTarget,
-    followState: state.followState,
   );
 }
 
@@ -68,6 +57,9 @@ Future<void> _pump(
   Size size = const Size(390, 844),
   CatchWindowSize sizeClass = CatchWindowSize.compact,
   OrganizerFollowHandlers handlers = const OrganizerFollowHandlers(),
+  VoidCallback? onClaim,
+  VoidCallback? onReport,
+  OrganizerLinkHandler? onLinkSelected,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -82,6 +74,9 @@ Future<void> _pump(
             state: state,
             now: _now,
             followHandlers: handlers,
+            onClaim: onClaim,
+            onReport: onReport,
+            onLinkSelected: onLinkSelected,
           ),
         ),
       ),
@@ -100,11 +95,11 @@ void main() {
     await _pump(tester, _state());
 
     final order = [
-      OrganizerPageCover,
+      OrganizerHeroImage,
       OrganizerIdentitySection,
       OrganizerFollowSection,
       OrganizerNextUpSection,
-      OrganizerSocialsSection,
+      OrganizerLinksSection,
       OrganizerEventsSection,
     ];
     for (final type in order) {
@@ -128,7 +123,7 @@ void main() {
     );
     expect(
       _top(tester, OrganizerAboutSection),
-      greaterThan(_top(tester, OrganizerRatingSection)),
+      greaterThan(_top(tester, OrganizerEventsSection)),
     );
   });
 
@@ -143,34 +138,151 @@ void main() {
     );
 
     expect(find.byType(OrganizerNextUpSection), findsNothing);
-    expect(find.byType(OrganizerSocialsSection), findsNothing);
-    expect(find.byType(OrganizerMomentsSection), findsNothing);
-    expect(find.byType(OrganizerStarsRow), findsNothing);
-    // Coming up always shows, with its empty line.
-    expect(find.text('Coming up'), findsOneWidget);
-    expect(find.textContaining('Nothing on the calendar yet.'), findsOneWidget);
+    expect(find.byType(OrganizerLinksSection), findsNothing);
+    expect(find.byType(OrganizerEventsSection), findsNothing);
+    expect(find.byType(OrganizerPhotosSection), findsNothing);
+    expect(find.byType(OrganizerReviewsSection), findsNothing);
+    // What's next always says something.
+    expect(find.text('Nothing on the calendar yet'), findsOneWidget);
   });
 
-  testWidgets(
-    'the stats line shows followers and a rating only with verified reviews',
-    (tester) async {
-      await _pump(tester, _state());
-      final stats = find.textContaining('48 followers');
-      expect(stats, findsOneWidget);
-      expect(tester.widget<Text>(stats).data, contains('4.6'));
-      expect(tester.widget<Text>(stats).data, contains('from 12 reviews'));
+  testWidgets('one line of numbers, each only with data behind it', (
+    tester,
+  ) async {
+    await _pump(tester, _state());
+    expect(
+      find.text(
+        '4.6 from 12 reviews · 48 followers'
+            .replaceAll(' ', '\u00A0')
+            .replaceAll('\u00A0·\u00A0', ' · '),
+      ),
+      findsOneWidget,
+    );
 
-      await _pump(tester, _state(organizer: buildOrganizer(memberCount: 3)));
-      expect(find.text('3 followers'), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(OrganizerIdentitySection),
-          matching: find.textContaining('reviews'),
+    await _pump(tester, _state(organizer: buildOrganizer(memberCount: 3)));
+    expect(find.text('3\u00A0followers'), findsOneWidget);
+    expect(find.textContaining('reviews'), findsNothing);
+  });
+
+  testWidgets('a women-led label shows once, on the page or on the event', (
+    tester,
+  ) async {
+    await _pump(tester, _state());
+    expect(find.text('Women-led'), findsNothing);
+
+    await _pump(
+      tester,
+      _state(
+        page: buildOrganizerPage(
+          _organizer(),
+          events: _events(),
+          womenLed: true,
         ),
-        findsNothing,
+      ),
+    );
+    expect(find.text('Women-led'), findsOneWidget);
+
+    final events = [
+      for (final event in _events()) pageEventOf(event, womenLed: true),
+    ];
+    for (final (organizerWomenLed, labels) in [(false, 2), (true, 0)]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: CatchRoot(
+            child: OrganizerEventsSection(
+              events: events,
+              organizerWomenLed: organizerWomenLed,
+            ),
+          ),
+        ),
       );
-    },
-  );
+      expect(find.text('Women-led'), findsNWidgets(labels));
+    }
+  });
+
+  testWidgets('an unclaimed page says so once, with both ways out', (
+    tester,
+  ) async {
+    var claims = 0;
+    var reports = 0;
+    final organizer = buildOrganizer(memberCount: 3);
+    await _pump(
+      tester,
+      _state(
+        page: buildOrganizerPage(
+          organizer,
+          claim: OrganizerPageClaim.unclaimed,
+        ),
+      ),
+      onClaim: () => claims++,
+      onReport: () => reports++,
+    );
+
+    expect(find.textContaining('Unclaimed'), findsOneWidget);
+    expect(
+      find.text('3 waiting for the next event'.replaceAll(' ', '\u00A0')),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Claim this page'));
+    await tester.tap(find.text('Report or remove'));
+    expect((claims, reports), (1, 1));
+
+    await _pump(tester, _state());
+    expect(find.text('Claim this page'), findsNothing);
+    expect(find.text('Report or remove'), findsNothing);
+  });
+
+  testWidgets('their links come first and Instagram is not listed twice', (
+    tester,
+  ) async {
+    final opened = <String>[];
+    await _pump(
+      tester,
+      _state(
+        page: buildOrganizerPage(
+          _organizer(),
+          links: [
+            OrganizerPageLink(
+              id: 'gone',
+              label: 'Last month’s tickets',
+              url: Uri.parse('https://tickets.example/may'),
+              showUntil: _now.subtract(const Duration(days: 1)),
+            ),
+            OrganizerPageLink(
+              id: 'insta',
+              label: 'Follow our Instagram',
+              url: Uri.parse('https://www.instagram.com/example'),
+            ),
+            OrganizerPageLink(
+              id: 'chat',
+              label: 'Join the community',
+              url: Uri.parse('https://chat.example/lantern'),
+              pinned: true,
+            ),
+          ],
+        ),
+      ),
+      onLinkSelected: (link) => opened.add(link.id),
+    );
+
+    final rows = tester
+        .widgetList<CatchIndexRow>(
+          find.descendant(
+            of: find.byType(OrganizerLinksSection),
+            matching: find.byType(CatchIndexRow),
+          ),
+        )
+        .map((row) => row.title)
+        .toList();
+    expect(rows.take(2), ['Join the community', 'Follow our Instagram']);
+    expect(rows, isNot(contains('Last month’s tickets')));
+    expect(rows, isNot(contains('Instagram')));
+    expect(find.text('chat.example/lantern'), findsOneWidget);
+
+    await tester.tap(find.text('Join the community'));
+    expect(opened, ['chat']);
+  });
 
   testWidgets('signed-out guests are sent to sign in to follow', (
     tester,

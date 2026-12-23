@@ -3,6 +3,7 @@ import 'package:catch_pages/event/event_detail_view_model.dart';
 import 'package:catch_pages/event_map/event_location_map_screen.dart';
 import 'package:catch_pages/event_map/event_location_map_state.dart';
 import 'package:catch_platform/device/external_links.dart';
+import 'package:catch_test_support/event_page_fixture.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -141,6 +142,7 @@ class _MapRouteScope extends StatelessWidget {
 }
 
 EventDetailViewModel _eventVm(Event event) => EventDetailViewModel(
+  page: buildEventPage(event),
   event: event,
   userProfile: widgetbookUtilityViewer,
   reviews: const [],

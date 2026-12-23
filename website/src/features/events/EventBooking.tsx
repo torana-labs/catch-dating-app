@@ -16,24 +16,19 @@ export function EventBooking({view, catchEntry, onExternalClick}: {
   catchEntry: ReactNode;
   onExternalClick: () => void;
 }) {
-  const {booking} = view;
-  const note = view.cancelled ? copy.booking.cancelled : !booking.open ? copy.booking.closed :
-    booking.kind === "external" ? copy.ticketsOn(booking.label) : view.going?.title ?? view.facts.when.value;
-  const openLabel = !booking.open ? copy.booking.details :
-    booking.kind === "external" ? copy.booking.getTickets : copy.booking.book;
-  // "₹499 a place"; an imported event's note says where it is sold, which the line below already does.
-  const price = booking.kind === "catch" ? [view.priceLabel, view.facts.price.note].filter(Boolean).join(" ") : view.priceLabel;
+  const {booking, price} = view;
+  const external = booking.kind === "external";
   return (
     <CatchStickyAside
       closeLabel={copy.booking.close}
       dock={(
         <CatchStack gap={2}>
-          <CatchText variant="title-row">{price}</CatchText>
-          <CatchText maxLines={1} tone="secondary" variant="body-meta">{note}</CatchText>
+          <CatchText variant="title-row">{[price.label, price.unit].filter(Boolean).join(" ")}</CatchText>
+          <CatchText maxLines={1} tone="secondary" variant="body-meta">{external ? copy.ticketsOn(booking.label) : price.places}</CatchText>
         </CatchStack>
       )}
       label={copy.booking.label}
-      openLabel={openLabel}
+      openLabel={external ? copy.booking.getTickets : copy.booking.book}
       sheetTitle={view.title}
     >
       <EventBookingCard catchEntry={catchEntry} onExternalClick={onExternalClick} view={view} />

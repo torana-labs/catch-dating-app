@@ -68,7 +68,7 @@ export function OwnerView({controller, displayUrl, events, name, readAt}: {
 export function OwnerSignInPrompt({controller}: {controller: OwnerViewController}) {
   if (!controller.signedOut) return null;
   return (
-    <CatchStack align="center" direction="row" gap={8} justify="center" wrap>
+    <CatchStack align="center" direction="row" gap={8} wrap>
       <CatchText tone="secondary" variant="body-small">{copy.signIn.title}</CatchText>
       <SignInButton label={copy.signIn.action} />
     </CatchStack>

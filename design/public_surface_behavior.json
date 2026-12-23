@@ -6359,7 +6359,7 @@
             "sends an imported event to its source as a booking click",
             "hands a Catch event to the guest entry",
             "closes every optional section and keeps the page complete without them",
-            "completes an imported event with organiser reviews labelled as such"
+            "completes an imported event, its reviews marked unverified"
           ]
         }
       ],

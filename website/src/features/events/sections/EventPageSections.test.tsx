@@ -11,7 +11,7 @@ import {
 import {hostListings} from "../../organizers/data";
 import {EventDetailPage} from "../EventDetailPage";
 import {buildEventPageView, type EventPageData} from "../eventPageModel";
-import {EventBookingCard, EventPageHeader, EventPageMain} from "./EventPageSections";
+import {EventBookingCard, EventPageMain} from "./EventPageSections";
 
 const observeOrganizerPageView = vi.hoisted(() => vi.fn(() => vi.fn()));
 const trackOrganizerAnalytics = vi.hoisted(() => vi.fn());
@@ -38,30 +38,20 @@ function main(page: EventPageData) {
 }
 
 describe("Event page sections", () => {
-  it("says a cancelled event was cancelled, under its title and in place of booking", () => {
-    main(cancelledEventPage);
-    expect(screen.getByText("This event was cancelled.")).toBeTruthy();
-    cleanup();
-    render(<EventBookingCard catchEntry={<p>Booking steps</p>} onExternalClick={() => undefined} view={view(cancelledEventPage)} />);
-    expect(screen.getByText("This event was cancelled.")).toBeTruthy();
-    expect(screen.queryByText("Booking steps")).toBeNull();
-  });
+  const headingsOf = () => screen.getAllByRole("heading", {level: 2}).map((heading) => heading.textContent);
 
-  it("shows every section of a fully described Catch event", () => {
+  it("shows every section of a fully described Catch event, in the shared order", () => {
     main(fullEventPage);
     expect(screen.getByRole("heading", {level: 1}).textContent).toBe("Half-marathon training: 15K");
     expect(screen.getByRole("img", {name: "Photo for Half-marathon training: 15K"})).toBeTruthy();
-    for (const name of ["You won’t be sitting alone.", "The plan for the morning", "Where", "Good to know",
-      "27 going · 13 places left", "What people say", "More from Salt Air Run Club"]) {
-      expect(screen.getByRole("heading", {name})).toBeTruthy();
-    }
+    expect(headingsOf()).toEqual(["You won’t be sitting alone.", "The plan for the morning", "Getting there", "Good to know",
+      "27 going", "What people say", "More from this organizer"]);
     const plan = screen.getByRole("heading", {name: "The plan for the morning"}).closest("section") as HTMLElement;
     for (const [time, step] of [["5:45", "Meet at the steps"], ["6:00", "Warm-up"], ["6:10", "15K in three pace groups"], ["7:50", "Stretch and breakfast"]]) {
       expect(within(plan).getByText(time)).toBeTruthy();
       expect(within(plan).getByText(step)).toBeTruthy();
     }
     expect(within(plan).getByText("15 km")).toBeTruthy();
-    expect(within(screen.getByRole("list", {name: "More from Salt Air Run Club"})).getAllByRole("listitem")).toHaveLength(3);
     expect(screen.getAllByText(`Booked on ${brand.name}`)).toHaveLength(2);
     expect(screen.getByText("Nov 2026")).toBeTruthy();
     expect(screen.getByText("We've added a 7:00 per km group from this Sunday.", {exact: false})).toBeTruthy();
@@ -69,22 +59,38 @@ describe("Event page sections", () => {
     expect(screen.getByRole("link", {name: /Sunset Run & Social/}).getAttribute("href")).toBe("/events/salt-air-sunset-run-social/");
   });
 
+  it.each([["with a photo", fullEventPage], ["without one", bareEventPage]] as const)(
+    "says each fact once %s", (_name, page) => {
+      main(page);
+      for (const fact of ["Half-marathon training: 15K", "Salt Air Run Club", "Sun 22 Nov", "Verified", "4.8 from 186 reviews"]) {
+        expect(screen.getAllByText(fact), fact).toHaveLength(1);
+      }
+      // The price and the places left sit with the booking.
+      expect(screen.queryByText("₹299")).toBeNull();
+      expect(screen.queryByText(/places left/u)).toBeNull();
+    });
+
   it("closes every optional section and keeps the page complete without them", () => {
     main(bareEventPage);
-    for (const name of ["You won’t be sitting alone.", "The plan for the morning", "Good to know", "What people say"]) {
-      expect(screen.queryByRole("heading", {name})).toBeNull();
-    }
-    expect(screen.queryByText(/going/)).toBeNull();
-    // The poster repeats the page's own words, so only the title heading names the event.
+    expect(headingsOf()).toEqual(["Getting there", "More from this organizer"]);
     expect(screen.queryByRole("img", {name: "Photo for Half-marathon training: 15K"})).toBeNull();
-    expect(screen.getByRole("img", {name: "Verified organiser"})).toBeTruthy();
-    expect(screen.getByRole("heading", {level: 1}).textContent).toBe("Half-marathon training: 15K");
-    // The poster and the When fact both carry the date.
-    expect(screen.getAllByText("Sun 22 Nov")).toHaveLength(2);
     const maps = screen.getByRole("link", {name: /Open in Google Maps/});
     expect(maps.getAttribute("href")).toBe("https://www.google.com/maps/search/?api=1&query=Bandra+West%2C+Mumbai");
     expect(maps.getAttribute("target")).toBe("_blank");
     expect(maps.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+
+  it("leads a cancelled event with that and what comes next", () => {
+    main(cancelledEventPage);
+    expect(screen.getByText("This event is cancelled")).toBeTruthy();
+    expect(screen.getByText("The organizer called it off.")).toBeTruthy();
+    expect(headingsOf()).toEqual(["More from this organizer", "What people say"]);
+  });
+
+  it("says an event has ended", () => {
+    render(<EventPageMain view={view(fullEventPage, Date.parse("2026-11-23T00:00:00.000Z"))} />);
+    expect(screen.getByText("This event has ended")).toBeTruthy();
+    expect(headingsOf()).toEqual(["More from this organizer", "What people say"]);
   });
 
   it("draws the map only when the page has a static map of the meeting point", () => {
@@ -94,49 +100,35 @@ describe("Event page sections", () => {
     expect(screen.getByRole("img", {name: "Map of Seaface Steps, Bandra West"}).getAttribute("src")).toBe("/maps/seaface.png");
   });
 
-  it("completes an imported event with organiser reviews labelled as such", () => {
+  it("completes an imported event, its reviews marked unverified", () => {
     main(importedEventPage);
-    expect(screen.getByText("Social run · imported from Luma")).toBeTruthy();
     expect(screen.getByText("The exact meeting point is on the Luma page.")).toBeTruthy();
-    expect(screen.getByText("About Salt Air Run Club, from their page")).toBeTruthy();
     expect(screen.getAllByText("Unverified")).toHaveLength(2);
     expect(screen.queryByText(`Booked on ${brand.name}`, {exact: false})).toBeNull();
     expect(screen.queryByRole("link", {name: /claim/iu})).toBeNull();
   });
 
-  it("names the organiser who hosts it and shares from the head", () => {
+  it("shares from beside the name", () => {
     const onShare = vi.fn();
-    render(<EventPageHeader onShare={onShare} view={view(fullEventPage)} />);
-    expect(screen.getByText("Hosted by")).toBeTruthy();
-    expect(screen.getByRole("link", {name: "Salt Air Run Club"}).getAttribute("href"))
-      .toBe("/organizers/mumbai/salt-air-run-club/");
-    expect(screen.getByText("· 4.8 from 186 reviews")).toBeTruthy();
+    render(<EventPageMain onShare={onShare} view={view(fullEventPage)} />);
     fireEvent.click(screen.getByRole("button", {name: "Share"}));
     expect(onShare).toHaveBeenCalledOnce();
   });
 });
 
 describe("Event booking card", () => {
-  const card = (page: EventPageData, now?: number) => {
+  const card = (page: EventPageData) => {
     const onExternalClick = vi.fn();
-    render(<EventBookingCard catchEntry={<p>Guest entry</p>} onExternalClick={onExternalClick} view={view(page, now)} />);
+    render(<EventBookingCard catchEntry={<p>Guest entry</p>} onExternalClick={onExternalClick} view={view(page)} />);
     return onExternalClick;
   };
 
-  it("hands a Catch event to the guest entry", () => {
+  it("hands a Catch event to the guest entry, with the price and places left", () => {
     card(fullEventPage);
     expect(screen.getByRole("heading", {name: "₹299"})).toBeTruthy();
     expect(screen.getByText("a place")).toBeTruthy();
-    expect(screen.getByText("Sun 22 Nov · 5:45 to 8:30 AM")).toBeTruthy();
+    expect(screen.getByText("13 places left")).toBeTruthy();
     expect(screen.getByText("Guest entry")).toBeTruthy();
-    // The board's card closes with the cancellation terms.
-    expect(screen.getByText(/^Full refund if you cancel/u)).toBeTruthy();
-  });
-
-  it("keeps the guest entry out of a finished event", () => {
-    card(fullEventPage, Date.parse("2026-11-23T00:00:00.000Z"));
-    expect(screen.getByText("Booking is closed for this event.")).toBeTruthy();
-    expect(screen.queryByText("Guest entry")).toBeNull();
   });
 
   it("sends an imported event to its source as a booking click", () => {
@@ -160,7 +152,7 @@ describe("EventDetailPage", () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  it("observes the organiser's analytics for the event and cleans up", () => {
+  it("observes the organizer's analytics for the event and cleans up", () => {
     const {unmount} = render(<EventDetailPage listing={listing} page={importedEventPage} />);
     expect(observeOrganizerPageView).toHaveBeenCalledWith(listing, "eventView", "event_detail", importedEventPage.eventId);
     expect(observeOrganizerProviders).toHaveBeenCalledWith(listing, importedEventPage.eventId,
@@ -172,7 +164,7 @@ describe("EventDetailPage", () => {
     expect(stopProviders).toHaveBeenCalledOnce();
   });
 
-  it("records the source link as the organiser's booking click", () => {
+  it("records the source link as the organizer's booking click", () => {
     render(<EventDetailPage listing={listing} page={importedEventPage} />);
     fireEvent.click(screen.getAllByRole("link", {name: /Get tickets on Luma/})[0]);
     expect(trackOrganizerAnalytics).toHaveBeenCalledWith(listing, "outboundClick", "external_event_booking", importedEventPage.eventId);
@@ -195,6 +187,16 @@ describe("EventDetailPage", () => {
     } as EventPageData} />);
     const booking = screen.getByRole("complementary", {name: "Booking"});
     expect(within(booking).getByText("Guest entry for salt-air-15k-training")).toBeTruthy();
+  });
+
+  it("takes no bookings once the event is over or cancelled", () => {
+    render(<EventDetailPage listing={listing} page={cancelledEventPage} />);
+    expect(screen.queryByRole("complementary", {name: "Booking"})).toBeNull();
+    expect(screen.queryByText(/^Guest entry/u)).toBeNull();
+    cleanup();
+    vi.setSystemTime(Date.parse("2026-11-23T00:00:00.000Z"));
+    render(<EventDetailPage listing={listing} page={fullEventPage} />);
+    expect(screen.queryByRole("complementary", {name: "Booking"})).toBeNull();
   });
 
   it("renders the same page for an invitation, whose token only the browser reads", () => {

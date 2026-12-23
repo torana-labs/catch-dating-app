@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "pages": {
+    "event": {
+      "facts": {
+        "name": "heading",
+        "activity": "heading",
+        "standing": "status",
+        "organizer": "facts",
+        "organizerRating": "facts",
+        "when": "facts",
+        "venue": "facts",
+        "price": "booking",
+        "placesLeft": "booking",
+        "arrivalNote": "gettingThere",
+        "bookedCount": "going"
+      },
+      "sections": {
+        "heading": {"note": "The kind of event and its name, inside the format's color when there is no photo."},
+        "status": {"note": "How the event stands for this reader: booked, waitlisted, ended or cancelled."},
+        "facts": {"note": "Who hosts it, when and where: a row each."},
+        "yourBooking": {
+          "note": "What a guest with a place can open or change.",
+          "on": ["app"],
+          "heading": {"open": "Your booking", "over": "Keep in touch"},
+          "arb": {"open": "eventPageYourBookingTitle", "over": "eventPageKeepInTouchTitle"}
+        },
+        "description": {"note": "What it is, in the organizer's words."},
+        "welcome": {
+          "note": "Coming on your own: what the host does so nobody stands alone.",
+          "kicker": "Coming on your own?",
+          "heading": "You won’t be sitting alone.",
+          "arb": "eventPageWelcomeTitle",
+          "kickerArb": "eventPageWelcomeKicker"
+        },
+        "plan": {
+          "note": "The running order.",
+          "heading": {
+            "morning": "The plan for the morning",
+            "afternoon": "The plan for the afternoon",
+            "evening": "The plan for the evening"
+          },
+          "arb": "eventPagePlanTitle"
+        },
+        "gettingThere": {
+          "note": "The map and what to do on arrival.",
+          "heading": "Getting there",
+          "arb": "eventPageWhereTitle"
+        },
+        "goodToKnow": {
+          "note": "What is included, what to bring, access, cancelling and joining: a row each.",
+          "heading": "Good to know",
+          "arb": "eventsEventDetailOverviewSectionTitleGoodToKnow"
+        },
+        "going": {
+          "note": "How many are going.",
+          "heading": "{count} going",
+          "arb": "eventPageGoingTitle"
+        },
+        "reviews": {
+          "note": "The organizer's latest reviews.",
+          "heading": "What people say",
+          "arb": "eventPageReviewsTitle"
+        },
+        "more": {
+          "note": "The organizer's next events.",
+          "heading": "More from this organizer",
+          "arb": "eventPageMoreTitle"
+        },
+        "report": {"note": "Report or remove this listing.", "on": ["website"]}
+      },
+      "layouts": {
+        "open": {
+          "intro": ["heading", "status", "facts"],
+          "body": [
+            "yourBooking", "description", "welcome", "plan", "gettingThere",
+            "goodToKnow", "going", "reviews", "more", "report"
+          ]
+        },
+        "over": {
+          "intro": ["heading", "status", "facts"],
+          "body": ["yourBooking", "more", "description", "reviews", "report"]
+        }
+      }
+    },
+    "organizer": {
+      "facts": {
+        "name": "heading",
+        "category": "heading",
+        "place": "heading",
+        "headline": "heading",
+        "rating": "heading",
+        "followers": "heading",
+        "eventsHosted": "heading",
+        "nextEvent": "nextUp",
+        "description": "about",
+        "formats": "about",
+        "host": "about"
+      },
+      "sections": {
+        "heading": {"note": "The cover, what they are and where, their name, their line and their numbers."},
+        "follow": {"note": "Follow, and on the website Share."},
+        "nextUp": {
+          "note": "The next event, or that nothing is on the calendar.",
+          "heading": {"next": "Next up", "none": "Nothing on the calendar yet"},
+          "arb": {"next": "organizerPageNextUp", "none": "organizerPageQuietTitle"}
+        },
+        "links": {"note": "The links they chose, then their profiles: a row each."},
+        "moreDates": {
+          "note": "The dates after the next one.",
+          "heading": "More dates",
+          "arb": "organizerPageMoreDates"
+        },
+        "memberships": {"note": "Plans a guest can join.", "on": ["app"]},
+        "photos": {
+          "note": "Their photos after the cover.",
+          "heading": "What it’s like",
+          "arb": "organizerPageMoments"
+        },
+        "reviews": {
+          "note": "Their latest reviews. The rating is in the heading.",
+          "heading": "What people say",
+          "arb": "eventPageReviewsTitle"
+        },
+        "about": {
+          "note": "Their own words, a row for each fact, and who runs it.",
+          "heading": "About",
+          "arb": "organizerPageAbout"
+        },
+        "claim": {
+          "note": "An unclaimed page's way in for whoever runs the club.",
+          "on": ["website"],
+          "heading": "Run this club?"
+        },
+        "credits": {"note": "Who made the page, and the way to report it.", "on": ["website"]}
+      },
+      "layouts": {
+        "page": {
+          "hero": ["heading", "follow"],
+          "rail": ["nextUp", "links"],
+          "main": ["moreDates", "memberships", "photos", "reviews", "about", "claim", "credits"]
+        }
+      }
+    }
+  }
+}

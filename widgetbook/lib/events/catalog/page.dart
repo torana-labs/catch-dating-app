@@ -3,6 +3,7 @@ import 'package:catch_pages/event/cross_paths_event_consent_section.dart';
 import 'package:catch_pages/event/cross_paths_event_consent_state.dart';
 import 'package:catch_pages/event/event_detail_body.dart';
 import 'package:catch_pages/event/event_page_state.dart';
+import 'package:catch_test_support/event_page_fixture.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -15,24 +16,68 @@ const _path = '[Event Detail]/Page';
 @widgetbook.UseCase(name: 'Full page', type: EventDetailBody, path: _path)
 Widget eventDetailBodyFullPage(BuildContext context) => _EventPagePreview(
   state: eventPageStateFrom(
+    page: buildEventPage(
+      widgetbookEvent,
+      organizer: widgetbookEventsOrganizer,
+      reviews: widgetbookEventsReviews,
+      moreEvents: widgetbookEventsAgendaEvents(),
+    ),
     event: widgetbookEvent,
-    organizer: widgetbookEventsOrganizer,
     reviews: widgetbookEventsReviews,
-    moreEvents: widgetbookEventsAgendaEvents(),
     l10n: context.l10n,
     now: widgetbookEventsNow,
-    canWriteReview: true,
-    yourPlace: const EventPageYourPlace(companion: true, invite: true),
+  ),
+);
+
+@widgetbook.UseCase(name: 'Booked', type: EventDetailBody, path: _path)
+Widget eventDetailBodyBooked(BuildContext context) => _EventPagePreview(
+  state: eventPageStateFrom(
+    page: buildEventPage(widgetbookEvent, organizer: widgetbookEventsOrganizer),
+    event: widgetbookEvent,
+    l10n: context.l10n,
+    now: widgetbookEventsNow,
+    status: EventPageStatus(
+      kind: EventPageStatusKind.booked,
+      title: context.l10n.eventPageBookedTitle,
+    ),
+    yourBooking: const EventPageYourBooking(
+      companion: true,
+      invite: true,
+      chat: EventPageChat.open,
+      canLeave: true,
+      preferences: true,
+    ),
+  ),
+);
+
+@widgetbook.UseCase(name: 'Went', type: EventDetailBody, path: _path)
+Widget eventDetailBodyAttended(BuildContext context) => _EventPagePreview(
+  state: eventPageStateFrom(
+    page: buildEventPage(
+      widgetbookEvent,
+      organizer: widgetbookEventsOrganizer,
+      moreEvents: widgetbookEventsAgendaEvents(),
+    ),
+    event: widgetbookEvent,
+    l10n: context.l10n,
+    now: widgetbookEventsNow,
+    status: EventPageStatus(
+      kind: EventPageStatusKind.attended,
+      title: context.l10n.eventPageAttendedAsk,
+      reviewLabel: context.l10n.reviewsReviewsSectionLabelWriteAReview,
+    ),
+    yourBooking: const EventPageYourBooking(
+      chat: EventPageChat.failed,
+      preferences: true,
+    ),
   ),
 );
 
 @widgetbook.UseCase(name: 'Empty sections', type: EventDetailBody, path: _path)
 Widget eventDetailBodyEmptySections(BuildContext context) => _EventPagePreview(
   state: eventPageStateFrom(
+    page: buildEventPage(widgetbookEventDetailFixture()),
     event: widgetbookEventDetailFixture(),
-    organizer: null,
-    reviews: const [],
-    moreEvents: const [],
     l10n: context.l10n,
     now: widgetbookEventsNow,
   ),
@@ -60,6 +105,10 @@ class _EventPagePreview extends StatelessWidget {
         onInvite: (_) {},
         onWriteReview: () {},
         onMessageHost: () {},
+        onAddToCalendar: (_) {},
+        onManage: () {},
+        onOpenChat: () {},
+        onRetryChat: () {},
       ),
     ),
   );

@@ -177,6 +177,7 @@ void main() {
       event: run,
       settle: false,
     );
+    await openManageBooking(tester);
     await tester.tap(find.byKey(EventActionKeys.cancelBookingButton));
     await flushAppShellCallbacks(tester);
     await pumpMutationUi(tester);

@@ -470,6 +470,26 @@ void _registerCatchPrimitivesControlsTests() {
     expect(taps, 1);
   });
 
+  for (final (name, theme) in [
+    ('light', AppTheme.light),
+    ('dark', AppTheme.dark),
+  ]) {
+    testWidgets('a floating icon draws in the $name theme ink', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          CatchIconAction(
+            variant: CatchIconActionVariant.float,
+            onPressed: () {},
+            child: Icon(CatchIcons.back),
+          ),
+          theme: theme,
+        ),
+      );
+      final icon = tester.element(find.byIcon(CatchIcons.back));
+      expect(IconTheme.of(icon).color, CatchTokens.of(icon).ink);
+    });
+  }
+
   test(
     'compact-control constructors reject invalid count and label states',
     () {

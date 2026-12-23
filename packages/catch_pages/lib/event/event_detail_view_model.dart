@@ -6,7 +6,9 @@ import 'package:catch_discovery/domain/saved_event.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_organizers/data/organizer_follow_repository.dart';
+import 'package:catch_organizers/data/organizer_page_repository.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
+import 'package:catch_organizers/domain/event_page.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_follow.dart';
 import 'package:catch_platform/app_config.dart';
@@ -24,8 +26,17 @@ part 'event_detail_view_model.g.dart';
 @freezed
 abstract class EventDetailViewModel with _$EventDetailViewModel {
   const factory EventDetailViewModel({
-    required Event event,
+    /// What every reader sees: the record the website draws from. Null while a
+    /// published [event] has none, which `eventPageWithoutRecord` covers.
+    required EventPage? page,
+
+    /// The event a guest books, shares and maps. Null while it is a draft,
+    /// which only the organizer's team can open, as a preview.
+    required Event? event,
     required UserProfile? userProfile,
+
+    /// The reviews of this event the viewer may act on: their own to edit,
+    /// and in the Host app the ones to answer.
     required List<Review> reviews,
     required bool isAuthenticated,
     required bool isHost,
@@ -35,7 +46,7 @@ abstract class EventDetailViewModel with _$EventDetailViewModel {
   }) = _EventDetailViewModel;
 }
 
-// provider-graph: high-fan-out:eventDetailViewModelProvider accepted -- The eight dependencies form one Event Detail route projection: auth resolution, event and organizer authority, viewer profile, reviews, saved state, participation, and organizer membership. Their loading and error precedence is intentionally centralized so Event Detail and its map route cannot render inconsistent visibility or viewer actions.
+// provider-graph: high-fan-out:eventDetailViewModelProvider accepted -- The nine dependencies form one Event Detail route projection: auth resolution, the page record, event and organizer authority, viewer profile, reviews, saved state, participation, and organizer membership. Their loading and error precedence is intentionally centralized so Event Detail and its map route cannot render inconsistent visibility or viewer actions.
 /// **Pattern D: View-model provider**
 ///
 /// Watches several stream/future providers and combines them into one
@@ -46,20 +57,38 @@ abstract class EventDetailViewModel with _$EventDetailViewModel {
 /// **When to use this pattern:** Screens that need data from multiple
 /// independent sources and want a single `.when(loading:error:data:)` call
 /// instead of managing multiple async states.
+///
+/// A guest reads the published page record. The Host app opens the same screen
+/// as a preview and reads the page as publishing now would build it, so a
+/// draft shows there first; [draftOf] names its organizer, which a guest-safe
+/// read of a draft event does not.
 @riverpod
 AsyncValue<EventDetailViewModel?> eventDetailViewModel(
   Ref ref,
-  String eventId,
-) {
+  String eventId, {
+  String? draftOf,
+}) {
   final uidAsync = ref.watch(uidProvider);
   final uidState = catchAsyncStateFromAsyncValue(uidAsync);
   final uid = uidState.value;
   final isAuthenticated = uid != null;
   final eventAsync = ref.watch(watchEventProvider(eventId));
   final event = catchAsyncStateFromAsyncValue(eventAsync).value;
-  final organizerAsync = event == null
+  final organizerId = event?.organizerId ?? draftOf;
+  final organizerAsync = organizerId == null
       ? const AsyncData<Organizer?>(null)
-      : ref.watch(fetchOrganizerProvider(event.organizerId));
+      : ref.watch(fetchOrganizerProvider(organizerId));
+  final ownsIt =
+      uid != null &&
+      catchAsyncStateFromAsyncValue(organizerAsync).value?.isHostedBy(uid) ==
+          true;
+  final AsyncValue<EventPage?> pageAsync = !AppConfig.appRole.isHost
+      ? ref.watch(watchEventPageProvider(eventId))
+      : ownsIt && organizerId != null
+      ? ref.watch(
+          eventPagePreviewProvider(organizerId: organizerId, eventId: eventId),
+        )
+      : const AsyncData(null);
   final savedEventAsync = uid == null
       ? const AsyncData<SavedEvent?>(null)
       : ref.watch(watchSavedEventProvider(uid, eventId));
@@ -71,6 +100,7 @@ AsyncValue<EventDetailViewModel?> eventDetailViewModel(
       : ref.watch(watchOrganizerFollowProvider(event.organizerId, uid));
 
   return buildEventDetailViewModel(
+    pageAsync: pageAsync,
     eventAsync: eventAsync,
     userProfileAsync: ref.watch(watchUserProfileProvider),
     reviewsAsync: ref.watch(watchReviewsForEventProvider(eventId)),
@@ -88,6 +118,7 @@ AsyncValue<EventDetailViewModel?> eventDetailViewModel(
 }
 
 AsyncValue<EventDetailViewModel?> buildEventDetailViewModel({
+  required AsyncValue<EventPage?> pageAsync,
   required AsyncValue<Event?> eventAsync,
   required AsyncValue<UserProfile?> userProfileAsync,
   required AsyncValue<List<Review>> reviewsAsync,
@@ -103,6 +134,7 @@ AsyncValue<EventDetailViewModel?> buildEventDetailViewModel({
   Object? authError,
   StackTrace? authStackTrace,
 }) {
+  final pageState = catchAsyncStateFromAsyncValue(pageAsync);
   final eventState = catchAsyncStateFromAsyncValue(eventAsync);
   final userProfileState = catchAsyncStateFromAsyncValue(userProfileAsync);
   final reviewsState = catchAsyncStateFromAsyncValue(reviewsAsync);
@@ -120,10 +152,9 @@ AsyncValue<EventDetailViewModel?> buildEventDetailViewModel({
     return AsyncError(authError, authStackTrace ?? StackTrace.current);
   }
 
-  // Event and organizer authority are blocking for every viewer. Rendering a
-  // public event before its organizer resolves can leak a hidden listing and
-  // transiently show the wrong guest actions.
-  if (eventState.isLoading || organizerState.isLoading) {
+  // The page, the event and the organizer behind them are blocking for every
+  // viewer: without all three the page shows the wrong guest actions.
+  if (pageState.isLoading || eventState.isLoading || organizerState.isLoading) {
     return const AsyncLoading();
   }
   // For authenticated users, also block on reviews + user profile.
@@ -136,7 +167,13 @@ AsyncValue<EventDetailViewModel?> buildEventDetailViewModel({
     }
   }
 
-  // Event error is always fatal.
+  // Page and event errors are always fatal.
+  if (pageState.hasError) {
+    return AsyncError(
+      pageState.error!,
+      pageState.stackTrace ?? StackTrace.current,
+    );
+  }
   if (eventState.hasError) {
     return AsyncError(
       eventState.error!,
@@ -178,8 +215,9 @@ AsyncValue<EventDetailViewModel?> buildEventDetailViewModel({
     }
   }
 
+  final page = pageState.value;
   final event = eventState.value;
-  if (event == null) return const AsyncData(null);
+  if (event == null && !appRole.isHost) return const AsyncData(null);
   final organizer = organizerState.value;
   if (organizer == null) return const AsyncData(null);
   final isOwnedHostRoute =
@@ -187,8 +225,18 @@ AsyncValue<EventDetailViewModel?> buildEventDetailViewModel({
   if (appRole.isHost && !isOwnedHostRoute) {
     return const AsyncData(null);
   }
-  if (!appRole.isHost && !organizer.isPubliclyBrowseable) {
-    return const AsyncData(null);
+  // The Host app previews the record itself. A guest can open an event whose
+  // record is missing: anyone while its organizer is listed, and whoever holds
+  // a place or a request whatever happened to the listing.
+  if (page == null) {
+    final standing = isAuthenticated ? participationState.value?.status : null;
+    final holdsPlace =
+        standing == EventParticipationStatus.signedUp ||
+        standing == EventParticipationStatus.waitlisted ||
+        standing == EventParticipationStatus.attended;
+    if (appRole.isHost || !(organizer.isPubliclyBrowseable || holdsPlace)) {
+      return const AsyncData(null);
+    }
   }
   if (isAuthenticated && !isOwnedHostRoute && membershipState.isLoading) {
     return const AsyncLoading();
@@ -214,6 +262,7 @@ AsyncValue<EventDetailViewModel?> buildEventDetailViewModel({
 
   return AsyncData(
     EventDetailViewModel(
+      page: page,
       event: event,
       userProfile: userProfile,
       reviews: reviews,

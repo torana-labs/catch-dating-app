@@ -5,6 +5,7 @@ import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_page.dart';
+import 'package:catch_organizers/domain/page_review.dart';
 import 'package:catch_reviews/domain/review.dart';
 
 /// A page record for [organizer] with [events] and [reviews] on it, for tests
@@ -17,6 +18,12 @@ OrganizerPage buildOrganizerPage(
   ActivityKind? mainActivity,
   bool verified = false,
   OrganizerPageClaim claim = OrganizerPageClaim.claimed,
+  String? category,
+  String? headline,
+  List<OrganizerPageFact> facts = const [],
+  List<OrganizerPageLink> links = const [],
+  List<Event> pastEvents = const [],
+  bool womenLed = false,
 }) {
   final rated = organizer.verifiedRating;
   return OrganizerPage(
@@ -30,6 +37,12 @@ OrganizerPage buildOrganizerPage(
     mainActivity: mainActivity ?? events.firstOrNull?.activityKind,
     verified: verified,
     claim: claim,
+    claimable: claim == OrganizerPageClaim.unclaimed,
+    womenLed: womenLed,
+    category: category,
+    headline: headline,
+    facts: facts,
+    links: links,
     logoUrl: organizer.logoPhotoUrl,
     photos: [
       for (final photo in organizer.organizerPhotos)
@@ -37,40 +50,38 @@ OrganizerPage buildOrganizerPage(
     ],
     formats: organizer.tags,
     upcomingEvents: [for (final event in events) pageEventOf(event)],
+    pastEvents: [for (final event in pastEvents) pageEventOf(event)],
     reviewSummary: OrganizerPageReviewSummary(
       rating: rated?.average,
       verifiedCount: rated?.count ?? 0,
       count: reviews.length,
-      byStars: {
-        for (var stars = 5; stars >= 1; stars--)
-          stars: reviews.where((review) => review.rating == stars).length,
-      },
     ),
-    latestReviews: [
-      for (final review in reviews)
-        OrganizerPageReview(
-          id: review.id,
-          reviewerName: review.reviewerName,
-          rating: review.rating,
-          comment: review.comment,
-          createdAt: review.createdAt,
-          reply: switch (review.ownerResponse) {
-            final reply? => OrganizerPageReviewReply(
-              hostName: reply.hostName,
-              hostAvatarUrl: reply.hostAvatarUrl,
-              message: reply.message,
-              updatedAt: reply.updatedAt,
-            ),
-            null => null,
-          },
-        ),
-    ],
+    latestReviews: [for (final review in reviews) pageReviewOf(review)],
     followerCount: organizer.memberCount,
   );
 }
 
+/// [review] as a page record shows it.
+PageReview pageReviewOf(Review review) => PageReview(
+  id: review.id,
+  reviewerName: review.reviewerName,
+  rating: review.rating,
+  comment: review.comment,
+  createdAt: review.createdAt,
+  verified: review.verificationStatus == 'verified',
+  reply: switch (review.ownerResponse) {
+    final reply? => PageReviewReply(
+      hostName: reply.hostName,
+      hostAvatarUrl: reply.hostAvatarUrl,
+      message: reply.message,
+      updatedAt: reply.updatedAt,
+    ),
+    null => null,
+  },
+);
+
 /// [event] as a page record lists it.
-PageEvent pageEventOf(Event event) => PageEvent(
+PageEvent pageEventOf(Event event, {bool womenLed = false}) => PageEvent(
   eventId: event.id,
   path: '/events/${event.id}/',
   title: event.title,
@@ -79,11 +90,16 @@ PageEvent pageEventOf(Event event) => PageEvent(
   endTime: event.endTime,
   timezone: event.eventTimezone,
   place: event.effectiveMeetingLocation?.name ?? '',
-  priceLabel: event.priceInPaise == 0
+  priceLabel: event.priceHiddenForGuests
+      ? 'Price when booking opens'
+      : event.priceInPaise == 0
       ? 'Free'
       : EventFormatters.priceInPaise(
           event.priceInPaise,
           currencyCode: event.currency,
         ),
+  photoUrl: event.photoUrl,
   spotsLeft: event.spotsRemaining,
+  cameCount: event.checkedInCount,
+  womenLed: womenLed,
 );

@@ -123,4 +123,23 @@ void main() {
       contains('${Brand.webOrigin}/invite/v2_personal_token'),
     );
   });
+
+  testWidgets('a price the host still hides is never shared as free', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: EventShareCard(
+            // The guest-safe copy of the event leaves the amount out.
+            event: buildEvent().copyWith(priceHiddenUntilBookingOpens: true),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Price when booking opens'), findsOneWidget);
+    expect(find.text('Free'), findsNothing);
+  });
 }

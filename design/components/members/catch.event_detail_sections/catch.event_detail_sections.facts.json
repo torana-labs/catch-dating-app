@@ -1,0 +1,16 @@
+{
+  "id": "catch.event_detail_sections.facts",
+  "symbol": "EventFactsSection",
+  "file": "packages/catch_pages/lib/event/widgets/event_page_section.dart",
+  "summary": "Three rows: who hosts, when, and where, plus the price when no bar carries it.",
+  "states": [
+    "standard",
+    "verified-host",
+    "message-host",
+    "with-price"
+  ],
+  "governance": {
+    "conceptRole": "screen",
+    "decisionRef": "contract-kind:screen-contract"
+  }
+}

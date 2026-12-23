@@ -1,6 +1,7 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import type {ReactNode} from "react";
 import {catchTextTones, catchTextVariants} from "./catchCoreVocabulary";
+import {CatchIcon} from "./CatchIcon";
 import {CatchRoot} from "./CatchRoot";
 import {CatchStack} from "./CatchStack";
 import {CatchSurface} from "./CatchSurface";
@@ -29,8 +30,8 @@ const sentence = "Come on your own. Leave knowing a few more people.";
 /**
  * catch.text on the web, in the record's states: roles (the 25 variants: the
  * 22 roles and the three responsive ones, as headings where the role is one),
- * recolored (every tone), aligned, clamped (two lines) and numeric (tabular
- * figures).
+ * recolored (every tone), aligned, clamped (two lines), numeric (tabular
+ * figures) and trailing-icon (stays with the last word).
  */
 export const Contract: Story = {
   render: () => (
@@ -66,6 +67,11 @@ export const Contract: Story = {
           <State label="clamped">
             <CatchSurface>
               <CatchText maxLines={2} variant="body">{sentence.repeat(8)}</CatchText>
+            </CatchSurface>
+          </State>
+          <State label="trailing-icon">
+            <CatchSurface>
+              <CatchText as="p" trailing={<CatchIcon label="Verified" name="verified" size={24} />} variant="page-title">The Lantern Lane Supper and Board Games Society</CatchText>
             </CatchSurface>
           </State>
         </CatchStack>

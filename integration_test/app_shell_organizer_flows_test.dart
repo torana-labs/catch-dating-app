@@ -130,6 +130,7 @@ void main() {
     await tapScheduleEvent(tester, run);
 
     expect(find.text('Carter Road Amphitheatre'), findsWidgets);
-    expect(find.text('Join event — 18 spots left'), findsOneWidget);
+    expect(find.text('Join event'), findsOneWidget);
+    expect(find.text('18 places left'), findsOneWidget);
   });
 }
