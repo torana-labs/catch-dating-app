@@ -1,6 +1,10 @@
+import 'package:catch_host_app/organizer/agent_activity_body.dart';
+import 'package:catch_host_app/organizer/agent_approvals_section.dart';
 import 'package:catch_host_app/organizer/agents_body.dart';
 import 'package:catch_host_app/organizer/agents_state.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_organizers/domain/agent_activity.dart';
+import 'package:catch_organizers/domain/agent_approval.dart';
 import 'package:catch_organizers/domain/agent_connection.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,20 +46,50 @@ final _agents = [
   ),
 ];
 
-Widget _body(OrganizerAgentsState state) => SizedBox(
+AgentApproval _approval({bool started = false}) => AgentApproval(
+  id: 'approval-update',
+  organizerId: 'organizer-example',
+  agentName: 'Example Agent',
+  headline: 'Update to 38 guests of Harbor Night Run',
+  lines: const [
+    'We start at 7:15 pm instead of 7:00 pm. Meet at the pier steps.',
+  ],
+  previewHash: 'preview-example',
+  askedAt: DateTime(2026, 12, 22, 14, 30),
+  approveBy: DateTime(2026, 12, 23, 14, 30),
+  started: started,
+);
+
+Widget _screen(Widget body) => SizedBox(
   width: WidgetbookPreviewLayout.phoneChromeWidth,
   height: WidgetbookPreviewLayout.hostEditorViewportHeight,
-  child: CatchRoot(
-    child: CatchScreen(
-      body: OrganizerAgentsBody(
-        state: state,
-        address: Brand.webUri('/mcp').toString(),
-        onDisconnect: (_) {},
-        onCopyAddress: () {},
-      ),
-    ),
+  child: CatchRoot(child: CatchScreen(body: body)),
+);
+
+Widget _body(OrganizerAgentsState state) => _screen(
+  OrganizerAgentsBody(
+    state: state,
+    address: Brand.webUri('/mcp').toString(),
+    onDecide: (_, _) {},
+    onRetryApprovals: () {},
+    onActivity: (_) {},
+    onDisconnect: (_) {},
+    onCopyAddress: () {},
   ),
 );
+
+Widget _card({bool started = false, AgentApprovalDecision? answering}) =>
+    _screen(
+      CatchPageBody.screen(
+        children: [
+          OrganizerAgentApprovalCard(
+            approval: _approval(started: started),
+            answering: answering,
+            onDecide: answering == null ? (_) {} : null,
+          ),
+        ],
+      ),
+    );
 
 @widgetbook.UseCase(name: 'Agents', type: OrganizerAgentsBody, path: _path)
 Widget organizerAgentsList(BuildContext context) =>
@@ -81,3 +115,88 @@ Widget organizerAgentsDisconnecting(BuildContext context) => _body(
 )
 Widget organizerAgentsEmpty(BuildContext context) =>
     _body(OrganizerAgentsState(agents: const [], now: _now));
+
+@widgetbook.UseCase(
+  name: 'Waiting for approval',
+  type: OrganizerAgentsBody,
+  path: _path,
+)
+Widget organizerAgentsWaiting(BuildContext context) => _body(
+  OrganizerAgentsState(
+    agents: _agents,
+    now: _now,
+    approvals: OrganizerAgentApprovalsState(approvals: [_approval()]),
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'Request changed before the answer',
+  type: OrganizerAgentsBody,
+  path: _path,
+)
+Widget organizerAgentsRequestChanged(BuildContext context) => _body(
+  OrganizerAgentsState(
+    agents: _agents,
+    now: _now,
+    approvals: OrganizerAgentApprovalsState(
+      approvals: [_approval()],
+      answer: const OrganizerAgentAnswer(OrganizerAgentAnswerKind.changed),
+    ),
+  ),
+);
+
+@widgetbook.UseCase(
+  name: 'Waiting',
+  type: OrganizerAgentApprovalCard,
+  path: _path,
+)
+Widget organizerAgentApprovalWaiting(BuildContext context) => _card();
+
+@widgetbook.UseCase(
+  name: 'Approving',
+  type: OrganizerAgentApprovalCard,
+  path: _path,
+)
+Widget organizerAgentApprovalApproving(BuildContext context) =>
+    _card(answering: AgentApprovalDecision.approve);
+
+@widgetbook.UseCase(
+  name: 'Started, can only be finished',
+  type: OrganizerAgentApprovalCard,
+  path: _path,
+)
+Widget organizerAgentApprovalStarted(BuildContext context) =>
+    _card(started: true);
+
+@widgetbook.UseCase(
+  name: 'Last 30 days',
+  type: OrganizerAgentActivityBody,
+  path: _path,
+)
+Widget organizerAgentActivity(BuildContext context) => _screen(
+  OrganizerAgentActivityBody(
+    log: AgentActivityLog(
+      entries: [
+        AgentActivityEntry(
+          id: 'activity-asked',
+          action: 'message.event-update',
+          outcome: AgentActivityOutcome.asked,
+          people: 38,
+          at: DateTime(2026, 12, 22, 14, 30),
+        ),
+        AgentActivityEntry(
+          id: 'activity-read',
+          action: 'people.search',
+          outcome: AgentActivityOutcome.done,
+          people: 12,
+          at: DateTime(2026, 12, 22, 14, 20),
+        ),
+      ],
+      peopleToday: 50,
+      filesToday: 0,
+      nextCursor: 'older',
+    ),
+    loadingMore: false,
+    onMore: () {},
+  ),
+);

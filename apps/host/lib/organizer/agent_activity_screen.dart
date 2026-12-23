@@ -54,9 +54,12 @@ class OrganizerAgentActivityScreen extends ConsumerWidget {
         onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
     } else {
-      name = ref
-          .watch(agentConnectionsProvider(organizer.id))
-          .value
+      // The bar says "Activity" until the agent's name is read, or when it
+      // can't be.
+      final agents = catchAsyncStateFromAsyncValue(
+        ref.watch(agentConnectionsProvider(organizer.id)),
+      ).value;
+      name = agents
           ?.where((agent) => agent.id == connectionId)
           .firstOrNull
           ?.agentName;

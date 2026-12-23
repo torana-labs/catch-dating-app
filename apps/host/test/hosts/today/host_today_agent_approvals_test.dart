@@ -10,6 +10,7 @@ import 'package:catch_organizers/domain/agent_approval.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
+import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -88,7 +89,7 @@ void main() {
         ),
       );
       for (var i = 0; i < 20; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
+        await pumpFeatureUiFor(tester, const Duration(milliseconds: 100));
       }
 
       expect(agents.reads, 1);
@@ -97,7 +98,7 @@ void main() {
         fails ? findsNothing : findsOneWidget,
       );
       await tester.pumpWidget(const SizedBox());
-      await tester.pump(const Duration(minutes: 3));
+      await pumpFeatureUiFor(tester, const Duration(minutes: 3));
     });
   }
 }

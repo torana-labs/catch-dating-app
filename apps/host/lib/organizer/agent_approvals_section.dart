@@ -16,8 +16,19 @@ List<Widget> organizerAgentApprovals(
   required VoidCallback onRetry,
 }) {
   final l10n = context.l10n;
+  final answer = state.answer;
+  final notice = answer == null ? null : _answerWords(l10n, answer);
   return [
-    if (state.answer case final answer?) _AnswerNotice(answer: answer),
+    if (notice != null)
+      Semantics(
+        liveRegion: true,
+        child: CatchNotice.inline(
+          key: const ValueKey<String>('organizer-agent-answer'),
+          title: notice.title,
+          body: notice.body,
+          tone: notice.tone,
+        ),
+      ),
     if (state.failed)
       CatchNotice.inline(
         key: const ValueKey<String>('organizer-agent-approvals-failed'),
@@ -36,7 +47,7 @@ List<Widget> organizerAgentApprovals(
           CatchStack(
             children: [
               for (final approval in state.approvals)
-                _ApprovalCard(
+                OrganizerAgentApprovalCard(
                   key: ValueKey<String>('organizer-approval-${approval.id}'),
                   approval: approval,
                   answering: state.answering?.id == approval.id
@@ -53,8 +64,47 @@ List<Widget> organizerAgentApprovals(
   ];
 }
 
-class _ApprovalCard extends StatelessWidget {
-  const _ApprovalCard({
+/// How [answer] ended, in words, and how serious it is.
+({String? title, String body, CatchNoticeTone tone}) _answerWords(
+  AppLocalizations l10n,
+  OrganizerAgentAnswer answer,
+) => switch (answer.kind) {
+  OrganizerAgentAnswerKind.approved => (
+    title: answer.lines.isEmpty ? null : answer.headline,
+    body: answer.lines.isEmpty ? answer.headline : answer.lines.join('\n'),
+    tone: CatchNoticeTone.success,
+  ),
+  OrganizerAgentAnswerKind.declined => (
+    title: null,
+    body: l10n.hostOrganizerAgentsApprovalDeclined,
+    tone: CatchNoticeTone.neutral,
+  ),
+  OrganizerAgentAnswerKind.changed => (
+    title: null,
+    body: l10n.hostOrganizerAgentsApprovalChanged,
+    tone: CatchNoticeTone.warning,
+  ),
+  OrganizerAgentAnswerKind.gone => (
+    title: null,
+    body: l10n.hostOrganizerAgentsApprovalGone,
+    tone: CatchNoticeTone.warning,
+  ),
+  OrganizerAgentAnswerKind.refused => (
+    title: null,
+    body: answer.headline,
+    tone: CatchNoticeTone.danger,
+  ),
+  OrganizerAgentAnswerKind.unconfirmed => (
+    title: null,
+    body: l10n.hostOrganizerAgentsApprovalFailed,
+    tone: CatchNoticeTone.danger,
+  ),
+};
+
+/// One request from the member's agent: everything it would do, who asked
+/// and when it runs out, then Approve and Decline.
+class OrganizerAgentApprovalCard extends StatelessWidget {
+  const OrganizerAgentApprovalCard({
     super.key,
     required this.approval,
     required this.answering,
@@ -74,21 +124,6 @@ class _ApprovalCard extends StatelessWidget {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final decide = onDecide;
-    CatchButton button(
-      AgentApprovalDecision decision,
-      String label,
-      CatchButtonVariant variant,
-    ) => CatchButton(
-      key: ValueKey<String>(
-        'organizer-approval-${decision.name}-${approval.id}',
-      ),
-      label: label,
-      variant: variant,
-      status: answering == decision
-          ? CatchButtonStatus.loading
-          : CatchButtonStatus.idle,
-      onPressed: decide == null ? null : () => decide(decision),
-    );
     return CatchSurface(
       child: CatchStack(
         align: CatchStackAlign.start,
@@ -118,68 +153,34 @@ class _ApprovalCard extends StatelessWidget {
             gap: CatchStackGap.g8,
             wrap: true,
             children: [
-              button(
-                AgentApprovalDecision.approve,
-                l10n.hostOrganizerAgentsApprove,
-                CatchButtonVariant.primary,
-              ),
-              // One that already started can only be finished.
-              if (!approval.started)
-                button(
-                  AgentApprovalDecision.decline,
-                  l10n.hostOrganizerAgentsDecline,
-                  CatchButtonVariant.secondary,
+              for (final (decision, label, variant) in [
+                (
+                  AgentApprovalDecision.approve,
+                  l10n.hostOrganizerAgentsApprove,
+                  CatchButtonVariant.primary,
+                ),
+                // One that already started can only be finished.
+                if (!approval.started)
+                  (
+                    AgentApprovalDecision.decline,
+                    l10n.hostOrganizerAgentsDecline,
+                    CatchButtonVariant.secondary,
+                  ),
+              ])
+                CatchButton(
+                  key: ValueKey<String>(
+                    'organizer-approval-${decision.name}-${approval.id}',
+                  ),
+                  label: label,
+                  variant: variant,
+                  status: answering == decision
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  onPressed: decide == null ? null : () => decide(decision),
                 ),
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _AnswerNotice extends StatelessWidget {
-  const _AnswerNotice({required this.answer});
-
-  final OrganizerAgentAnswer answer;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final (String text, CatchNoticeTone tone) = switch (answer.kind) {
-      OrganizerAgentAnswerKind.approved => (
-        answer.lines.join('\n'),
-        CatchNoticeTone.success,
-      ),
-      OrganizerAgentAnswerKind.declined => (
-        l10n.hostOrganizerAgentsApprovalDeclined,
-        CatchNoticeTone.neutral,
-      ),
-      OrganizerAgentAnswerKind.changed => (
-        l10n.hostOrganizerAgentsApprovalChanged,
-        CatchNoticeTone.warning,
-      ),
-      OrganizerAgentAnswerKind.gone => (
-        l10n.hostOrganizerAgentsApprovalGone,
-        CatchNoticeTone.warning,
-      ),
-      OrganizerAgentAnswerKind.refused => (
-        answer.headline,
-        CatchNoticeTone.danger,
-      ),
-      OrganizerAgentAnswerKind.unconfirmed => (
-        l10n.hostOrganizerAgentsApprovalFailed,
-        CatchNoticeTone.danger,
-      ),
-    };
-    final approved = answer.kind == OrganizerAgentAnswerKind.approved;
-    return Semantics(
-      liveRegion: true,
-      child: CatchNotice.inline(
-        key: const ValueKey<String>('organizer-agent-answer'),
-        title: approved && text.isNotEmpty ? answer.headline : null,
-        body: approved && text.isEmpty ? answer.headline : text,
-        tone: tone,
       ),
     );
   }

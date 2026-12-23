@@ -69,16 +69,18 @@ class EventReportRepository {
     StackTrace stackTrace,
     BackendErrorContext context,
   ) {
-    if (error is FirebaseFunctionsException) {
-      if (error.details case {'reason': tooLargeCode}) {
-        return BackendOperationException(
-          code: tooLargeCode,
-          message: error.message ?? tooLargeCode,
-          cause: error,
-          stackTrace: stackTrace,
-          context: context,
-        );
-      }
+    final details = backendCallableErrorDetails(
+      error,
+      code: 'resource-exhausted',
+    );
+    if (details case {'reason': tooLargeCode}) {
+      return BackendOperationException(
+        code: tooLargeCode,
+        message: backendCallableErrorIdentity(error)?.message ?? tooLargeCode,
+        cause: error,
+        stackTrace: stackTrace,
+        context: context,
+      );
     }
     return mapMissingCallableAsUnavailable(error, stackTrace, context);
   }

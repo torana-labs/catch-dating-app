@@ -209,7 +209,10 @@ class _HostTodayScreenState extends ConsumerState<HostTodayScreen> {
         now: now,
         cityName: organizer.location,
       );
-      final session = ref.watch(authenticatedSessionProvider).value;
+      // Agents' requests join Needs you once the session is known.
+      final session = catchAsyncStateFromAsyncValue(
+        ref.watch(authenticatedSessionProvider),
+      ).value;
       final state = hostTodayWithAgentApprovals(
         ref.watch(hostTodayControllerProvider(request)),
         session == null

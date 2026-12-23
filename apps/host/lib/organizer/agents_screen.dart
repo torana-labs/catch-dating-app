@@ -93,7 +93,10 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
       final value = catchAsyncStateFromAsyncValue(ref.watch(provider));
       final agents = value.value;
       final error = value.error;
-      final session = ref.watch(authenticatedSessionProvider).value;
+      final signedIn = catchAsyncStateFromAsyncValue(
+        ref.watch(authenticatedSessionProvider),
+      );
+      final session = signedIn.value;
       final requests = session == null ? null : agentApprovalsProvider(session);
       final approvals = requests == null
           ? null
@@ -105,10 +108,12 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
           if (next is AsyncData && !next.isLoading) _changed.clear();
         });
       }
+      final asked = approvals?.value;
+      final askedFailed =
+          asked == null &&
+          (signedIn.hasError || (approvals?.hasError ?? false));
       // Both are read at once; a request never pops in over the agents.
-      if (agents != null &&
-          approvals != null &&
-          (approvals.value != null || approvals.hasError)) {
+      if (agents != null && (asked != null || askedFailed)) {
         body = OrganizerAgentsBody(
           state: OrganizerAgentsState(
             agents: [
@@ -119,12 +124,11 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
             disconnectingId: _disconnectingId,
             approvals: OrganizerAgentApprovalsState(
               approvals: [
-                for (final approval
-                    in approvals.value ?? const <AgentApproval>[])
+                for (final approval in asked ?? const <AgentApproval>[])
                   if (!_over.contains(approval.id))
                     _changed[approval.id] ?? approval,
               ],
-              failed: approvals.hasError && approvals.value == null,
+              failed: askedFailed,
               answering: _answering,
               answer: _answer,
             ),
@@ -132,7 +136,8 @@ class _OrganizerAgentsScreenState extends ConsumerState<OrganizerAgentsScreen> {
           address: _address,
           onDecide: (approval, decision) =>
               unawaited(_decide(approval, decision)),
-          onRetryApprovals: () => ref.invalidate(requests!),
+          onRetryApprovals: () =>
+              ref.invalidate(requests ?? authenticatedSessionProvider),
           onActivity: (agent) => context.goNamed(
             Routes.hostOrganizerScreen.name,
             queryParameters: {

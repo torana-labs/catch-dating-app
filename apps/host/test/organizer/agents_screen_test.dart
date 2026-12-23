@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_account/data/force_update_provider.dart';
 import 'package:catch_host_app/organizer/agent_activity_body.dart';
 import 'package:catch_host_app/organizer/agent_activity_screen.dart';
@@ -171,6 +172,7 @@ Future<ProviderContainer> _pump(
   List<String?>? copied,
   Size size = const Size(390, 1600),
   double textScale = 1,
+  Object? sessionError,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -205,6 +207,10 @@ Future<ProviderContainer> _pump(
           (ref) => Future.error(StateError('no package info in tests')),
         ),
         agentConnectionsRepositoryProvider.overrideWithValue(agents),
+        if (sessionError != null)
+          authenticatedSessionProvider.overrideWithValue(
+            AsyncError(sessionError, StackTrace.empty),
+          ),
         appClockProvider.overrideWithValue(AppClock.custom(() => _now)),
         clipboardSetterProvider.overrideWithValue(
           (data) async => copied?.add(data.text),
@@ -484,6 +490,21 @@ void main() {
       expect(agents.decisions.single.$2, AgentApprovalDecision.decline);
       expect(_inNotice('Declined. Nothing was sent.'), findsOneWidget);
       expect(_decline(), findsNothing);
+    });
+
+    testWidgets('a session that cannot be read leaves the agents and says the '
+        'requests could not be loaded', (tester) async {
+      await _pump(
+        tester,
+        _Agents([_mine])..waiting.add(_request()),
+        sessionError: StateError('offline'),
+      );
+
+      expect(find.text('Connected by you on Dec 12, 2026'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('organizer-agent-approvals-failed')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a changed request shows its new version to review, and '

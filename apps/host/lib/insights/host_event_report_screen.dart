@@ -12,6 +12,7 @@ import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/reviews/reviews_section.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -54,7 +55,10 @@ class HostEventReportScreen extends ConsumerWidget {
       cityName: organizer.location,
     );
     final state = ref.watch(hostEventReportControllerProvider(request));
-    final isOwner = organizer.isOwnedBy(ref.watch(uidProvider).value);
+    // The payments file adds a choice for the owner: it stays hidden until
+    // the signed-in account is known.
+    final uid = catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value;
+    final isOwner = organizer.isOwnedBy(uid);
     listenToCatchMutationErrors(
       context,
       ref,
