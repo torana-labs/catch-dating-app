@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import {FieldValue} from "firebase-admin/firestore";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {validateOrganizerEntitlementsDocument} from
   "../shared/generated/validators/organizerEntitlementsDocument";
@@ -149,8 +150,9 @@ function depsFor(firestore: FakeFirestore) {
     rateLimitActions,
     deps: {
       firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
-      serverTimestamp: () => ts(now) as
-        unknown as FirebaseFirestore.FieldValue,
+      // The real placeholder, as deployed: it never passes the validator, so
+      // a record that holds one is refused here too.
+      serverTimestamp: () => FieldValue.serverTimestamp(),
       timestampFromMillis: (millis: number) =>
         ts(millis) as unknown as FirebaseFirestore.Timestamp,
       now: () => now,
