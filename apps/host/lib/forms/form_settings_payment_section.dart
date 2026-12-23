@@ -6,6 +6,7 @@ import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_host_app/forms/host_form_payment_controller.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_payments/domain/payment_markets.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -16,7 +17,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The form's fee and the payment account it collects through: the app's,
-/// the organizer's own merchant account, or their Razorpay connection.
+/// the organizer's own merchant account, or their sign-in connection.
 ///
 /// Reads the organizer's payment setup (the same single account as
 /// Payouts) and runs its connect, reconnect, refresh and disconnect
@@ -187,7 +188,9 @@ class HostFormFeeSection extends StatelessWidget {
             title: l10n.hostFormPaymentNotReadyTitle,
             body: !oauth
                 ? l10n.hostFormPaymentCollectionUnavailable
-                : l10n.hostFormPaymentUnavailable,
+                : l10n.hostFormPaymentUnavailable(
+                    providerLabel: signInPaymentProvider.label,
+                  ),
           )
         else ...[
           // The same single organizer account as Payouts: events, forms and
@@ -197,7 +200,11 @@ class HostFormFeeSection extends StatelessWidget {
               key: ValueKey<String>(
                 'host-form-connection-${connection.connectionId}',
               ),
-              title: connection.accountId ?? l10n.hostFormPaymentConnect,
+              title:
+                  connection.accountId ??
+                  l10n.hostFormPaymentConnect(
+                    providerLabel: signInPaymentProvider.label,
+                  ),
               subtitle:
                   '${_connectionStatus(l10n, connection)} · '
                   '${connection.mode == HostFormPaymentMode.test ? l10n.hostFormPaymentTest : l10n.hostFormPaymentLive}',
@@ -220,13 +227,17 @@ class HostFormFeeSection extends StatelessWidget {
           ],
           if (setup.liveConnections.isEmpty) ...[
             CatchText(
-              l10n.hostFormPaymentConnectHelp,
+              l10n.hostFormPaymentConnectHelp(
+                providerLabel: signInPaymentProvider.label,
+              ),
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
             ),
             CatchButton(
               key: const ValueKey<String>('host-form-connect'),
-              label: l10n.hostFormPaymentConnect,
+              label: l10n.hostFormPaymentConnect(
+                providerLabel: signInPaymentProvider.label,
+              ),
               leading: CatchIcon(CatchIcons.openExternal),
               fullWidth: true,
               status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
@@ -235,13 +246,17 @@ class HostFormFeeSection extends StatelessWidget {
           ] else if (setup.connectionState !=
               HostPaymentConnectionState.ready) ...[
             CatchText(
-              l10n.hostFormPaymentConnectHelp,
+              l10n.hostFormPaymentConnectHelp(
+                providerLabel: signInPaymentProvider.label,
+              ),
               variant: CatchTextVariant.bodySmall,
               tone: CatchTextTone.secondary,
             ),
             CatchButton(
               key: const ValueKey<String>('host-form-reconnect'),
-              label: l10n.hostPayoutsRazorpayReconnectTitle,
+              label: l10n.hostPayoutsProviderReconnectTitle(
+                providerLabel: signInPaymentProvider.label,
+              ),
               leading: CatchIcon(CatchIcons.openExternal),
               fullWidth: true,
               status: busy ? CatchButtonStatus.loading : CatchButtonStatus.idle,
@@ -251,7 +266,9 @@ class HostFormFeeSection extends StatelessWidget {
           if (ready.isEmpty)
             CatchNotice.inline(
               title: l10n.hostFormPaymentConfigure,
-              body: l10n.hostFormPaymentConnectionRequired,
+              body: l10n.hostFormPaymentConnectionRequired(
+                providerLabel: signInPaymentProvider.label,
+              ),
               tone: CatchNoticeTone.warning,
             ),
         ],
@@ -315,7 +332,7 @@ class HostFormFeeSection extends StatelessWidget {
   }
 }
 
-/// How a Razorpay connection stands; a ready status with a refresh or
+/// How a sign-in connection stands; a ready status with a refresh or
 /// setup error still needs reconnecting.
 String _connectionStatus(
   AppLocalizations l10n,
@@ -325,9 +342,11 @@ String _connectionStatus(
   HostFormPaymentConnectionStatus.ready =>
     connection.ready
         ? l10n.hostFormPaymentReady
-        : l10n.hostFormPaymentAttention,
+        : l10n.hostFormPaymentAttention(
+            providerLabel: signInPaymentProvider.label,
+          ),
   HostFormPaymentConnectionStatus.needsAttention =>
-    l10n.hostFormPaymentAttention,
+    l10n.hostFormPaymentAttention(providerLabel: signInPaymentProvider.label),
   HostFormPaymentConnectionStatus.disconnected =>
     l10n.hostFormPaymentDisconnected,
 };
@@ -436,7 +455,9 @@ class _HostFormFeeSheetState extends State<HostFormFeeSheet> {
           else
             CatchField<String>.select(
               copy: copy,
-              title: l10n.hostFormPaymentAccount,
+              title: l10n.hostFormPaymentAccount(
+                providerLabel: signInPaymentProvider.label,
+              ),
               value: _connectionId,
               values: [for (final c in widget.connections) c.connectionId],
               contract: CatchContractConstraints

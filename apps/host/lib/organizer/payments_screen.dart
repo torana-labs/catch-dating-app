@@ -71,12 +71,14 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
           final l10n = context.l10n;
           final confirmed = await showCatchAdaptiveDialog<bool>(
             context: context,
-            title: l10n.hostOrganizerRazorpayDisconnectTitle,
-            message: l10n.hostOrganizerRazorpayDisconnectBody,
+            title: l10n.hostOrganizerPaymentAccountDisconnectTitle(
+              providerLabel: signInPaymentProvider.label,
+            ),
+            message: l10n.hostOrganizerPaymentAccountDisconnectBody,
             actions: [
               CatchDialogAction(label: l10n.hostOrganizerCancel, value: false),
               CatchDialogAction(
-                label: l10n.hostOrganizerRazorpayDisconnect,
+                label: l10n.hostOrganizerPaymentAccountDisconnect,
                 value: true,
                 isDestructive: true,
               ),

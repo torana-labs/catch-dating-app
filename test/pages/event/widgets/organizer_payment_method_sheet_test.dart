@@ -32,6 +32,7 @@ void main() {
         sheet: OrganizerPaymentMethodSheet(
           amountPaise: 50000,
           currency: 'INR',
+          providerLabel: 'Razorpay',
           refundDeadline: DateTime(2026, 11, 1, 19),
         ),
       );
@@ -75,6 +76,7 @@ void main() {
       sheet: const OrganizerPaymentMethodSheet(
         amountPaise: 12550,
         currency: 'INR',
+        providerLabel: 'Razorpay',
       ),
     );
     expect(find.text('Pay ₹125.50'), findsOneWidget);
