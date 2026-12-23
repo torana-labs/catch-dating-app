@@ -29,6 +29,10 @@
       "description": "The Nepali wallet gateway a nepalDirect payment runs through, chosen by the guest at checkout.",
       "enum": ["khalti", "esewa"]
     },
+    "paymentProvider": {
+      "description": "A provider in the payments catalog (contracts/catalogs/payments.json).",
+      "enum": ["razorpay", "stripe", "khalti", "esewa"]
+    },
     "providerPageUrl": {
       "description": "The provider's own page for a hosted checkout, saved when the checkout is created, for providers whose checkout id does not give it (Stripe Checkout). Absent for every other provider and before a checkout exists.",
       "type": "string", "pattern": "^https://\\S{1,2040}$", "maxLength": 2048

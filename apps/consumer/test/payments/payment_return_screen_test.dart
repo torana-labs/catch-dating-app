@@ -22,13 +22,16 @@ import 'package:material_ui/material_ui.dart';
 
 const _paymentId = 'pp_0123456789abcdef0123456789abcdef';
 
-PaymentConfirmationData _data(PaymentStatus status) => PaymentConfirmationData(
+PaymentConfirmationData _data(
+  PaymentStatus status, {
+  String provider = 'khalti',
+}) => PaymentConfirmationData(
   paymentId: _paymentId,
   orderId: _paymentId,
   amountInPaise: 60000,
   currency: 'NPR',
   eventId: 'event-1',
-  provider: 'khalti',
+  provider: provider,
   status: status,
 );
 
@@ -95,6 +98,20 @@ void main() {
     expect(find.text(_paymentId), findsOneWidget);
     expect(find.text('Checkout is waiting'), findsNothing);
   });
+
+  for (final (provider, name) in [
+    ('esewa', 'eSewa'),
+    ('stripe', 'Stripe'),
+    ('', 'Checkout'),
+  ]) {
+    testWidgets('a pending payment is named "$name"', (tester) async {
+      await _pumpReturn(
+        tester,
+        payment: () async => _data(PaymentStatus.pending, provider: provider),
+      );
+      expect(find.textContaining('Finish payment in $name'), findsOneWidget);
+    });
+  }
 
   testWidgets('a pending payment shows the checkout still waiting', (
     tester,

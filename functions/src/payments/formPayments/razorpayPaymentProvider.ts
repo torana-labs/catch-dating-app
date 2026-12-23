@@ -1,11 +1,12 @@
 import {verifyPaymentSignatureWithSecret} from "../razorpay";
-import {type CheckoutProvider, isCurrencyCode, PaymentProviderError,
-  PROVIDER_CAPABILITIES,
-  type ProviderCheckout, type ProviderPayment, type ProviderRefund} from
-  "../providerPort";
+import {isCurrencyCode, PaymentProviderError, PROVIDER_CAPABILITIES,
+  type ProviderCheckout, type ProviderPayment, type ProviderRefund,
+  type WebhookProvider} from "../providerPort";
+import {parseRazorpayWebhook} from "./razorpayWebhookEvents";
 
 /** Payment transport has no dependency on partner onboarding configuration. */
-export class RazorpayPaymentProvider implements CheckoutProvider {
+export class RazorpayPaymentProvider implements WebhookProvider {
+  readonly parseWebhook = parseRazorpayWebhook;
   readonly capabilities = PROVIDER_CAPABILITIES.razorpay;
 
   constructor(
