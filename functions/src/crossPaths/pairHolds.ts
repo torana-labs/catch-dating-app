@@ -1,4 +1,4 @@
-import {preparePairSeatTransition} from "./pairSeatAuthority";
+import {preparePairSeatTransition} from "../domain/bookings/pairSeatTransition";
 import * as admin from "firebase-admin";
 import {onSchedule} from "firebase-functions/v2/scheduler";
 import type {CrossPathsPairHoldDocument} from

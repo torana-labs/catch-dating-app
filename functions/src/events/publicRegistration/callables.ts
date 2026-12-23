@@ -8,8 +8,8 @@ import {
 } from "firebase-functions/v2/https";
 import {requireAuth} from "../../shared/auth";
 import {checkRateLimit} from "../../shared/rateLimit";
-import {appCheckCallableOptionsWithLimits,
-  appCheckCallableOptionsWithSecrets} from "../../shared/callableOptions";
+import {appCheckCallableOptionsWithLimits} from
+  "../../shared/callableOptions";
 import {validateCallableWithAjv} from "../../shared/validation";
 import {validateManagePublicEventCheckoutCallablePayload as validateInput} from
   "../../shared/generated/validators/managePublicEventCheckoutInput";
@@ -29,10 +29,6 @@ import {
 import {cancelPaidEventAdmission} from
   "../../payments/eventCheckout/eventPaymentCancellation";
 import {resolveInviteAttributionToken} from "../inviteLinks";
-import {
-  adClientIdentity,
-  recordPublicCheckoutAdContext,
-} from "../../acquisition/adConversionContext";
 import {
   assertCurrentPublicGuest,
   readPublicEventSource,
@@ -54,7 +50,6 @@ import {
 import {publicGuestCheckoutQuote, reservePublicPayment} from
   "./reservation";
 import {publicPaymentExecutionFor} from "./runtime";
-import {stripeSecretKey} from "../../payments/stripe";
 import {projectPublicPayment} from "./projection";
 import {readPublicPaidAdmission} from "./admissionProof";
 import {
@@ -62,6 +57,10 @@ import {
   configureEventRegistration as configure,
   registrationReceiptRef,
 } from "./configure";
+import {type AdClientIdentity, adClientIdentity} from
+  "../../platform/adClientIdentity";
+import type {ManagePublicEventCheckoutCallablePayload} from
+  "../../shared/generated/managePublicEventCheckoutCallablePayload";
 
 /** Clients match `details.reason`, never the message text. */
 export const ORGANIZER_PAYMENTS_NOT_READY = "organizerPaymentsNotReady";
@@ -103,12 +102,28 @@ export const publicCheckoutDefaults = {
   project: projectPublicPayment,
   invite: resolveInviteAttributionToken,
   cancel: cancelPaidEventAdmission,
-  adContext: recordPublicCheckoutAdContext,
+};
+
+type AdClick = Extract<ManagePublicEventCheckoutCallablePayload,
+  {action: "prepare"}>["adContext"];
+
+export type PublicCheckoutDeps = typeof publicCheckoutDefaults & {
+  /** Supply: keeps the ad click that led to this checkout. Never throws. */
+  adContext: (checkout: {
+    db: FirebaseFirestore.Firestore;
+    paymentId: string;
+    uid: string;
+    eventId: string;
+    organizerId: string;
+    click: AdClick;
+    client: AdClientIdentity;
+    nowMillis: number;
+  }) => Promise<unknown>;
 };
 
 export async function managePublicEventCheckoutHandler(
   request: CallableRequest<unknown>,
-  deps = publicCheckoutDefaults,
+  deps: PublicCheckoutDeps,
 ): Promise<Response> {
   const uid = requireAuth(request);
   const phone = request.auth?.token.phone_number;
@@ -380,15 +395,6 @@ export async function configureEventRegistrationHandler(
   }
   return result;
 }
-// A checkout runs its saved route, which may be Stripe.
-export const managePublicEventCheckout = onCall(
-  appCheckCallableOptionsWithSecrets([stripeSecretKey], {
-    timeoutSeconds: 120,
-    maxInstances: 10,
-    concurrency: 10,
-  }),
-  (request) => managePublicEventCheckoutHandler(request),
-);
 export const configureEventRegistration = onCall(
   appCheckCallableOptionsWithLimits({
     timeoutSeconds: 120,

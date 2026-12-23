@@ -6,7 +6,7 @@
   "dartModel": null,
   "rulesTestFile": "functions/test/rules/relationship_documents.rules.test.cjs",
   "owner": "external provider roster reconciliation callable",
-  "writerContext": "organizers",
+  "writerContext": "bookings",
   "read": "server only; sanitized result is callable-owned",
   "write": "server only",
   "exportedFunctions": [

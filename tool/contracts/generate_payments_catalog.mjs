@@ -108,6 +108,13 @@ function dartList(name, values, indent) {
     `${indent}],`].join("\n");
 }
 
+// Matches dart format: a string that passes 80 columns moves to its own line.
+function dartStringField(name, value, indent) {
+  const line = `${indent}${name}: ${dartString(value)},`;
+  return line.length <= 80 ? line :
+    `${indent}${name}:\n${indent}    ${dartString(value)},`;
+}
+
 /**
  * The Dart copy: one enum value per provider, in catalog order, so a
  * provider's id is its name and the catalog order is `values`.
@@ -135,6 +142,14 @@ export function renderDartModule(catalog) {
     ...abilities.map(([ability]) =>
       `      ${ability}: ${dartValue(provider.abilities[ability])},`),
     "    ),",
+    "  )",
+  ].join("\n"));
+  const rails = Object.entries(catalog.transferRails).map(([id, rail]) => [
+    `  ${dartIdentifier(id)}(`,
+    `    label: ${dartString(rail.label)},`,
+    dartList("countries", rail.countries, "    "),
+    dartStringField("referenceLabel", rail.reference.label, "    "),
+    dartStringField("referenceHint", rail.reference.hint, "    "),
     "  )",
   ].join("\n"));
   return `// copy:allow-file(Generated payment provider brand names)
@@ -169,6 +184,31 @@ ${values.join(",\n")};
   final List<String> countries;
 
   final PaymentProviderAbilities abilities;
+}
+
+/// The bank and wallet transfer methods in catalog order. A method's catalog
+/// id is its \`name\`.
+enum CatalogTransferRail {
+${rails.join(",\n")};
+
+  const CatalogTransferRail({
+    required this.label,
+    required this.countries,
+    required this.referenceLabel,
+    required this.referenceHint,
+  });
+
+  /// The method's name, as guests know it.
+  final String label;
+
+  /// The ISO countries whose guests pay this way.
+  final List<String> countries;
+
+  /// What the guest's app calls the transfer's reference.
+  final String referenceLabel;
+
+  /// Where the guest finds that reference.
+  final String referenceHint;
 }
 `;
 }

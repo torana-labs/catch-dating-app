@@ -1,8 +1,6 @@
 import {
   WHATSAPP_DISPATCHES, prepareWhatsappDispatch,
 } from "../delivery/whatsappDispatches";
-import {readProgramGuestFields} from
-  "../workspaces/workspaceFieldAuthority";
 import * as admin from "firebase-admin";
 import type {Firestore, Transaction} from "firebase-admin/firestore";
 import {operationContentHash} from "../operations/durableActions";
@@ -45,15 +43,15 @@ import {
   readContactPermission,
   type ContactPermission,
 } from "../shared/contactPermissions";
-import {
-  classifyMetaError,
-  hashCanonical,
-  organizerCampaignFrequencyCapMillis,
-  organizerContactChannelStateId,
-} from "./organizerCampaignModel";
+import {classifyMetaError, organizerCampaignFrequencyCapMillis} from
+  "./organizerCampaignModel";
 import {hashEndpoint} from "../platform/delivery/endpointHash";
 import {campaignVariables} from "./organizerCampaigns";
 import {followerRecipientSuppression} from "./organizerFollowerWhatsappLeg";
+import {organizerContactChannelStateId, stageMarketingSendAccepted} from
+  "../domain/audience/contactChannelState";
+import {hashCanonical} from "../platform/canonicalHash";
+import type {ReadProgramGuestPhone} from "../domain/messaging/programAudience";
 
 type CampaignRouteId = ProviderBinding["routeId"];
 
@@ -172,7 +170,8 @@ interface CampaignFactSnapshot {
  * permission snapshot and the staged writes commit atomically.
  */
 async function readCampaignFacts(
-  tx: Transaction, db: Firestore, intent: MessageIntent, nowMillis: number
+  tx: Transaction, db: Firestore, intent: MessageIntent, nowMillis: number,
+  readProgramGuestPhone: ReadProgramGuestPhone
 ): Promise<{
   gate: DeliveryDispatchGate;
   suppression: ExclusionReason | null;
@@ -300,12 +299,10 @@ async function readCampaignFacts(
       endpointGuest.programId === program.programId &&
       endpointGuest.organizerId === intent.context.organizerId ? {
       ...endpointGuest,
-      phoneE164: (await readProgramGuestFields({db, tx,
+      phoneE164: await readProgramGuestPhone({db, tx,
         programId: program.programId,
         organizerId: intent.context.organizerId,
-        guestId: program.endpointGuestId, guest: endpointGuest,
-        fields: ["phoneE164"], includeAlternatives: false}))
-        .values.phoneE164,
+        guestId: program.endpointGuestId, guest: endpointGuest}),
     } : undefined;
   const suppression = program ?
     programSuppressionReason({
@@ -551,6 +548,7 @@ async function dispatchCampaignWhatsapp(
   messageId: string, attemptId: string, intent: MessageIntent,
   sender: PreparedWhatsappSender,
   provider: Pick<MetaWhatsappProvider, "sendTemplate">,
+  readProgramGuestPhone: ReadProgramGuestPhone,
   clock: () => number
 ): Promise<CampaignRecipientDispatchResult> {
   const claim = await outbox.claimLiveDispatch<{
@@ -619,12 +617,11 @@ async function dispatchCampaignWhatsapp(
               guest.organizerId !== intent.context.organizerId) {
             return {kind: "withheld"};
           }
-          const fields = await readProgramGuestFields({db, tx,
+          const phoneE164 = await readProgramGuestPhone({db, tx,
             programId: program.programId,
             organizerId: intent.context.organizerId,
-            guestId: program.endpointGuestId, guest,
-            fields: ["phoneE164"], includeAlternatives: false});
-          if (fields.values.phoneE164 !== recipient.endpointE164 ||
+            guestId: program.endpointGuestId, guest});
+          if (phoneE164 !== recipient.endpointE164 ||
               guest.householdId !== program.householdId ||
               program.householdId !== null && (!household ||
                 household.programId !== program.programId ||
@@ -774,22 +771,12 @@ async function markRecipientAccepted(
       updatedAt: now,
     });
     if (stateRef && recipient.contactId) {
-      tx.set(stateRef, {
+      stageMarketingSendAccepted(tx, db, existingState, {
         organizerId: recipient.organizerId,
         contactId: recipient.contactId,
-        channel: "whatsapp",
         endpointHash: recipient.endpointHash,
-        suppressionStatus: existingState?.suppressionStatus ?? "none",
-        suppressionSource: existingState?.suppressionSource ?? null,
-        adminSuppressed: existingState?.adminSuppressed ?? false,
-        campaignAcceptedCount:
-          (existingState?.campaignAcceptedCount ?? 0) + 1,
-        lastCampaignAcceptedAt: now,
-        lastInboundAt: existingState?.lastInboundAt ?? null,
-        lastReplyAt: existingState?.lastReplyAt ?? null,
-        createdAt: existingState?.createdAt ?? now,
-        updatedAt: now,
-      }, {merge: false});
+        now,
+      });
     }
     tx.update(campaignRef, {
       "deliveryCounts.pending": admin.firestore.FieldValue.increment(-1),
@@ -958,6 +945,7 @@ export class CampaignDeliveryWorker {
   constructor(private readonly db: Firestore,
     private readonly provider: Pick<MetaWhatsappProvider, "sendTemplate">,
     private readonly credentials: Pick<OrganizerTokenStore, "accessBound">,
+    private readonly readProgramGuestPhone: ReadProgramGuestPhone,
     private readonly clock: () => number = Date.now) {}
 
   private outbox(): CampaignDeliveryOutbox {
@@ -1065,7 +1053,7 @@ export class CampaignDeliveryWorker {
     const readFacts: ReadDeliveryFacts<MessageIntent, ProviderBinding> =
       async (tx, liveIntent, now) => {
         const {gate, suppression, snapshot} = await readCampaignFacts(
-          tx, this.db, liveIntent, now);
+          tx, this.db, liveIntent, now, this.readProgramGuestPhone);
         lastSuppression = suppression;
         const routes: DeliveryRouteReadiness<ProviderBinding>[] = [];
         const routeId: CampaignRouteId = snapshot ?
@@ -1191,6 +1179,7 @@ export class CampaignDeliveryWorker {
     }
     return dispatchCampaignWhatsapp(this.db, reserving, messageId,
       attempt.attemptId, intent,
-      {connection, template, accessToken}, this.provider, this.clock);
+      {connection, template, accessToken}, this.provider,
+      this.readProgramGuestPhone, this.clock);
   }
 }

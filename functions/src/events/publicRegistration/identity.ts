@@ -4,7 +4,7 @@ import type {EventAttendeeDocument} from
   "../../shared/generated/firestoreAdminTypes";
 import {validateEventAttendeeDocument} from
   "../../shared/generated/validators/eventAttendeeDocument";
-import {eventAttendeeId} from "../eventAttendees";
+import {eventAttendeeId} from "../../platform/rosterIdentity";
 import {
   FirestoreSeatIdentityAuthority,
   prepareCatchUidSeatIdentity,

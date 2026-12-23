@@ -23,6 +23,8 @@ import {
   ProgressiveSetupDependencies, ProgressiveSetupResult, receiptFor,
   requireRevision,
 } from "./service";
+import {stageEventSetupPreferences} from
+  "../../domain/events/eventSetupPreferences";
 
 /** Saves event preferences without changing existing offers or defaults. */
 export async function updatePrivateEventPreferences(params: {
@@ -128,7 +130,7 @@ export async function updatePrivateEventPreferences(params: {
     projectEventPreferences({organizerId: command.organizerId,
       eventId: command.eventId, revision: revision + 1,
       preferences, paymentTerms}, command.organizerId, command.eventId);
-    tx.set(preferencesRef, {organizerId: command.organizerId,
+    stageEventSetupPreferences(tx, db, {organizerId: command.organizerId,
       eventId: command.eventId, revision: revision + 1, preferences,
       paymentTerms, updatedByUid: actorUid, updatedAt: deps.serverTimestamp()});
     tx.update(eventRef, {setupRevision: setupRevision + 1,

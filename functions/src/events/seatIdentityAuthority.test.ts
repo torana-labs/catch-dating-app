@@ -7,7 +7,7 @@ import {FirestoreSeatIdentityAuthority, seatIdentityAliasId,
   linkVerifiedUidToGuestSeat, prepareCrmOriginSeatIdentity,
   prepareVerifiedUidAttendeeEnrollment} from
   "./seatIdentityAuthority";
-import {eventAttendeeId} from "./eventAttendees";
+import {eventAttendeeId} from "../platform/rosterIdentity";
 
 type Row = Record<string, unknown>;
 type Subject = Parameters<FirestoreSeatIdentityAuthority["resolve"]>[0][

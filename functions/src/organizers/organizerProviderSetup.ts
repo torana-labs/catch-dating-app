@@ -51,7 +51,7 @@ import {requireOrganizerManager} from
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {eventAttendeeId, normalizeRosterPhone} from
-  "../events/eventAttendees";
+  "../platform/rosterIdentity";
 import {prepareProviderSeatChanges} from "./organizerProviderSeats";
 import {organizerProviderCatalog} from "./organizerProviderCatalog";
 import {

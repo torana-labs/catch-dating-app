@@ -1,4 +1,5 @@
-import {currencyMinorUnitExponent} from "../locations/marketConfig";
+import {currencyMinorUnitExponent, marketForIdOrAlias} from
+  "../locations/marketConfig";
 // Builds the Firestore documents for one tester's private copy of a demo
 // world at one moment. The world's clock is shifted so the chosen moment is
 // now; guest state is derived from the world's attendance records with the
@@ -9,10 +10,9 @@ import {createHash} from "node:crypto";
 import {eventDiscoveryProjection} from "../events/eventDiscoveryProjection";
 import {catchBookingAttendeeDocument} from
   "../events/eventAttendeeProjection";
-import {eventAttendeeId} from "../events/eventAttendees";
+import {eventAttendeeId} from "../platform/rosterIdentity";
 import {cohortIdForUser, normalizePolicy} from "../events/eventPolicy";
 import {publishedEventBasics} from "../events/progressiveSetup/basics";
-import {marketForIdOrAlias} from "../locations/marketConfig";
 import type {CanonicalMarket} from "../locations/marketConfig";
 import {
   photoPromptCatalog,
@@ -41,7 +41,7 @@ import {
   isCheckedInAt,
 } from "./demoWorld";
 import type {DemoDocWrite} from "./suvbotDocValidation";
-import {newEventSeatLedger} from "../events/seatAuthority/eventSeatLedgers";
+import {newEventSeatLedger} from "../domain/events/eventSeatLedgers";
 import {seatReservationDocId} from "../events/seatAuthority/firestoreAdapter";
 import {catchUidSeatKey, seatIdentityAliasId, seatIdentityValueHash,
   seatVerifiedPhoneProofId} from "../events/seatIdentityAuthority";

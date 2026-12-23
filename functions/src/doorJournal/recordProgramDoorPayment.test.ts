@@ -74,7 +74,8 @@ test("door staff record a payment once for a guest on the list", async () => {
   assert.deepEqual(await run(db, cash), {...first, alreadyRecorded: true});
   assert.equal(payments(db).length, 1);
   await assert.rejects(run(db, {...cash, method: "localTransfer",
-    reference: "412345678901"}), refusal("failed-precondition"));
+    reference: "412345678901"}), {code: "failed-precondition",
+    details: {reason: "recordedDifferently"}});
 });
 
 test("a walk-in can pay as soon as they are checked in", async () => {

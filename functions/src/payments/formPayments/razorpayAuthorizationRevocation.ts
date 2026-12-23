@@ -12,7 +12,7 @@ import type {
   OrganizerDocument,
   OrganizerPaymentConnectionDocument as Connection,
 } from "../../shared/generated/firestoreAdminTypes";
-import {formPaymentPartnerWebhookConfig} from "./formPaymentRuntime";
+import {formPaymentPartnerWebhookConfig} from "./formPaymentPlatform";
 import {PaymentProviderError} from "../providerPort";
 import {RAZORPAY_OAUTH_CONNECTION} from "./razorpayConnections";
 

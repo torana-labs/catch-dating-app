@@ -10,12 +10,13 @@ import {
 } from "../contracts/lib/firestore_contract.mjs";
 import {loadContextMap} from "./check_context_map.mjs";
 import {collectionWrites} from "./lib/functions_collection_writes.mjs";
+import {wiringLogic} from "./lib/functions_wiring_modules.mjs";
 
 const functionsMapPath = "tool/architecture/functions_context_map.json";
 const appMapPath = "tool/architecture/context_map.json";
 const registryPath = firestoreContractDir;
 const sourceRoot = "functions/src/";
-const layers = new Set(["platform", "domain", "surface", "entry", "dispatch"]);
+const layers = new Set(["platform", "domain", "surface", "wiring", "entry", "dispatch"]);
 
 const isCliEntrypoint =
   process.argv[1] != null &&
@@ -100,6 +101,18 @@ export function loadFunctionsContextMap(source, appMap) {
     dispatchRegistry = new RegExp(`^${pattern.split("*")
       .map((part) => part.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")).join("[^/]+")}$`, "u");
   }
+  // Wiring modules: where an area hands its deployed endpoints functions from
+  // contexts their handlers may not import. One pattern, one folder deep.
+  let wiringModule = null;
+  if (map.wiringModules != null) {
+    const pattern = map.wiringModules;
+    if (typeof pattern !== "string" || !pattern.startsWith(sourceRoot) ||
+        !pattern.endsWith("/wiring/*.ts") || pattern.split("*").length !== 3) {
+      throw new Error(`wiringModules must be ${sourceRoot}*/wiring/*.ts.`);
+    }
+    wiringModule = new RegExp(`^${pattern.split("*")
+      .map((part) => part.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")).join("[^/]+")}$`, "u");
+  }
   const legacy = [];
   const seen = new Set();
   for (const entry of map.legacy ?? []) {
@@ -130,7 +143,7 @@ export function loadFunctionsContextMap(source, appMap) {
       throw new Error(`${retired} is retired: list each known violation in ${list} instead.`);
     }
   }
-  return {roots, contextRank, surfaces, entries, entryPatterns, legacy, dispatchRegistry,
+  return {roots, contextRank, surfaces, entries, entryPatterns, legacy, dispatchRegistry, wiringModule,
     knownContextOrderImports: knownList(map, "knownContextOrderImports", "--list-context-order"),
     knownCrossContextWrites: knownList(map, "knownCrossContextWrites", "--list-foreign-writes")};
 }
@@ -205,6 +218,7 @@ export function placeFunctionsPath(relativePath, map) {
   if (map.dispatchRegistry?.test(relativePath)) return {layer: "dispatch"};
   if (map.entries.has(relativePath) ||
       (map.entryPatterns ?? []).some((pattern) => pattern.test(relativePath))) return {layer: "entry"};
+  if (map.wiringModule?.test(relativePath)) return {layer: "wiring"};
   const {roots} = map;
   if (relativePath.startsWith(roots.platform)) return {layer: "platform"};
   if (relativePath.startsWith(roots.domain)) {
@@ -251,8 +265,9 @@ export function relativeImports(relativePath, source, exists) {
 // platform imports only platform; a domain context imports platform and the
 // contexts declared before it; a surface imports platform, any domain context
 // and its own files; nothing but the entry point imports a surface. A
-// generated dispatch registry is the one module that may import any context
-// or surface, and only an area entry imports it (issue #2451).
+// generated dispatch registry may import any context or surface, and only an
+// area entry imports it (issue #2451). So may a wiring module, which
+// only an area entry, a dispatch registry or other wiring imports.
 export function importFinding(from, to, map) {
   if (from.layer === "entry") return null;
   if (to.layer === "entry") return {rule: "entryImported", reason: "only the deploy tooling reads index.ts"};
@@ -261,6 +276,11 @@ export function importFinding(from, to, map) {
       reason: `${describe(from)} imports a dispatch registry; only its area's functions.ts re-exports it`};
   }
   if (from.layer === "dispatch") return null;
+  if (to.layer === "wiring") {
+    return from.layer === "wiring" ? null : {rule: "wiringImported",
+      reason: `${describe(from)} imports a wiring module; take the function as a dependency instead`};
+  }
+  if (from.layer === "wiring") return null;
   if (from.layer === "platform") {
     return to.layer === "platform" ? null :
       {rule: "platformImportsUp", reason: `platform code imports ${describe(to)}`};
@@ -283,6 +303,7 @@ function describe(place) {
   if (place.layer === "domain") return `domain context ${place.context}`;
   if (place.layer === "surface") return `surface ${place.surface}`;
   if (place.layer === "dispatch") return "a dispatch registry";
+  if (place.layer === "wiring") return "a wiring module";
   return place.layer;
 }
 
@@ -314,6 +335,11 @@ export function checkFunctionsContexts({files, map, exists}) {
       continue;
     }
     placed += 1;
+    if (from.layer === "wiring") {
+      for (const {line, reason} of wiringLogic({file: filePath, text: source})) {
+        finding("wiringLogic", filePath, line, `a wiring module ${reason}; move it to the context that owns it`);
+      }
+    }
     for (const {target, line} of relativeImports(filePath, source, exists)) {
       const to = placeFunctionsPath(target, map);
       if (to == null) continue;
@@ -415,7 +441,10 @@ imports a surface, a surface never imports another surface, and domain
 contexts import only contexts declared before them, and a collection is
 written only from the writerContext ${registryPath} names. A generated
 dispatch registry (the map's dispatchRegistries pattern) may import any
-context or surface, and only an area entry may import it.
+context or surface, and only an area entry may import it. A wiring module
+(the map's wiringModules pattern) may import any context or surface, holds only
+constants that call something, and is imported only by an area entry, a dispatch
+registry or another wiring module.
 
 Until issue #1350's file splits land, today's context-order imports and
 cross-context writes are listed one by one in the map's

@@ -4,9 +4,14 @@ import {requestViewEventsForParticipation} from
   "../hostReadModels/requestViewTriggers";
 import {outcomeUnitId, pairLabelWithoutAccount} from
   "./accountDeletionEventData";
-import {deleteRunnerOne} from "./accountDeletionTestHarness";
+import {deleteRunnerOneWith, type FakeDocumentData} from
+  "./accountDeletionTestHarness";
 import {syncOrganizerFollowerStatsHandler} from
   "../organizers/syncOrganizerFollowerStats";
+import {accountDeletionContextSteps} from "./wiring/accountDeletion";
+
+const deleteRunnerOne = (seed: Record<string, FakeDocumentData>) =>
+  deleteRunnerOneWith(seed, accountDeletionContextSteps);
 
 // One test per collection of #2468 group 1 (guest event and dating data).
 // runner-1 is the deleted account; runner-2 and runner-3 are other guests.

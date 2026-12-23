@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type {sendFcmNotification} from "../shared/notifications";
 import {onMessageCreatedHandler} from "./onMessageCreated";
+import {buildChatSignalFacts} from "../marketplace/signalBuilders";
 
 type FakeData = Record<string, unknown>;
 type Notification = Parameters<typeof sendFcmNotification>[0];
@@ -209,11 +210,11 @@ function harness({
       refreshScorecard: async (eventId: string) => {
         scorecardRefreshes.push(eventId);
       },
-      recordSignalFacts: async (
+      recordChatSignal: async (
         _db: FirebaseFirestore.Firestore,
-        facts: unknown
+        message: Parameters<typeof buildChatSignalFacts>[0]
       ) => {
-        signalFactBatches.push(facts);
+        signalFactBatches.push(buildChatSignalFacts(message));
       },
     },
   };

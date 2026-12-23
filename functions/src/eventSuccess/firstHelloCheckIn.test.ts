@@ -8,6 +8,7 @@ import {
 } from "./firstHelloCheckIn";
 import {isHttpsError} from "../shared/testUtils";
 import {eventVenueSessionRedemptionId} from "../events/venueSessions";
+import {buildAttendanceSignalFact} from "../marketplace/signalBuilders";
 
 const venueSessionId = "session_123456789012345678901234";
 const venueSessionToken =
@@ -253,11 +254,11 @@ function harness(overrides: Record<string, FakeData | undefined> = {}) {
       ) => {
         rateLimitCalls.push(`${uid}:${action}`);
       },
-      recordSignalFacts: async (
+      recordAttendanceSignal: async (
         _db: FirebaseFirestore.Firestore,
-        facts: unknown[]
+        attendance: Parameters<typeof buildAttendanceSignalFact>[0]
       ) => {
-        recordedSignals.push(...facts);
+        recordedSignals.push(buildAttendanceSignalFact(attendance));
       },
     },
   };

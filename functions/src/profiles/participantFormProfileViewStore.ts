@@ -8,7 +8,7 @@ import type {
   ParticipantOrganizerCardDocument as Card,
 } from "../shared/generated/firestoreAdminTypes";
 import {readParticipantFormProfileProposal} from
-  "../organizers/organizerFormProfileProposals";
+  "../domain/profiles/formProfileProposals";
 
 export const participantFormProfileViewsCollection =
   "participantFormProfileViews";

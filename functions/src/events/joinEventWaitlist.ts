@@ -39,7 +39,7 @@ import {normalizeEventIdPayload} from "./eventPayloadNormalization";
 import {requireCatchBookingAuthority} from "./eventOrigin";
 import {requirePublicConfiguredEvent, requireEventTimeRange} from
   "./configuredEvent";
-import {requireEventSeatLedger} from "./seatAuthority/eventSeatLedgers";
+import {requireEventSeatLedger} from "../domain/events/eventSeatLedgers";
 import {loadVerifiedRosterPhone, participationAfterPatch,
   readCatchBookingRoster, writeCatchBookingRoster} from "./catchBookingRoster";
 import {

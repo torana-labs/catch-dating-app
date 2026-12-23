@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as admin from "firebase-admin";
 import {validateOrganizerFormDefinition} from "./organizerForms";
-import {formAnswerDestination, requireFreeFormSubmission} from
-  "./organizerFormCapabilities";
+import {requireFreeFormSubmission} from "./organizerFormCapabilities";
+import {formAnswerDestination} from "../domain/profiles/formProfileProposals";
 
 type Definition = Parameters<typeof validateOrganizerFormDefinition>[0];
 type Question = Definition["sections"][number]["questions"][number];

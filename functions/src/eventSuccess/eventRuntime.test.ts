@@ -3,10 +3,8 @@ import test from "node:test";
 import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
-import {eventAttendeeId, importEventAttendeesHandler} from
-  "../events/eventAttendees";
-import {deriveEventSeatPolicy} from
-  "../events/seatAuthority/firestoreAdapter";
+import {importEventAttendeesHandler} from "../events/eventAttendees";
+import {deriveEventSeatPolicy} from "../domain/events/eventSeatPolicy";
 import {seatIdentityAliasId, seatIdentityValueHash,
   seatVerifiedPhoneProofId} from "../events/seatIdentityAuthority";
 import {eventVenueSessionRedemptionId} from "../events/venueSessions";
@@ -27,6 +25,7 @@ import {
 } from "./eventRuntime";
 import {withEventSeatLedgers} from
   "../events/seatAuthority/eventSeatLedgerTestSupport";
+import {eventAttendeeId} from "../platform/rosterIdentity";
 
 type FakeData = Record<string, unknown>;
 

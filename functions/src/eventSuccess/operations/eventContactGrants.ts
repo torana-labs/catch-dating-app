@@ -15,7 +15,7 @@ import {
   storedMillis,
 } from "../../shared/eventContactPermissions";
 import {EventContactPermissionWriter, EventContactReceiptWrite} from
-  "../../messaging/eventContactPermissions";
+  "../../domain/profiles/eventContactPermissions";
 import {Permission as SmsPermission, parseSmsPermission, smsPermissionId} from
   "./smsPermissionRecords";
 import {ConsentReceipt as SmsReceipt, parseSmsConsentReceipt} from

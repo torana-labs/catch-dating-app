@@ -10,7 +10,6 @@ import type {ListOrganizerSavedAudiencesCallableResponse} from
   "../shared/generated/listOrganizerSavedAudiencesCallableResponse";
 import {savedAudienceSpendMatches, staticAudienceMembers} from
   "./organizerSavedAudienceMembership";
-import {organizerApplicationAccess} from "./organizerApplicationAccess";
 
 type Definition = OrganizerSavedAudienceDocument["definition"];
 type Predicate = Definition["predicates"][number];
@@ -19,6 +18,17 @@ type Question = Sections[number]["questions"][number];
 type Options = NonNullable<
   ListOrganizerSavedAudiencesCallableResponse["filterOptions"]>;
 const sourceLimit = 5000;
+
+/**
+ * Whether the organizer may still read an application's answers, and the
+ * form response they came from. Forms owns the rule, so callers pass its
+ * organizerApplicationAccess.
+ */
+export type ReadApplicationAccess = (params: {
+  db: FirebaseFirestore.Firestore;
+  applicationId: string;
+  application: OrganizerApplicationDocument;
+}) => Promise<{accessState: string; sourceResponseId: string | null}>;
 
 async function bounded(query: FirebaseFirestore.Query, cap = sourceLimit,
   tx?: FirebaseFirestore.Transaction) {
@@ -94,7 +104,8 @@ export async function assertSavedAudienceSources(
  */
 export async function savedAudienceSourceMatches(
   db: FirebaseFirestore.Firestore,
-  organizerId: string, definition: Definition, nowMillis = Date.now()):
+  organizerId: string, definition: Definition,
+  applicationAccess: ReadApplicationAccess, nowMillis = Date.now()):
   Promise<Map<string, Set<string>>> {
   await assertSavedAudienceSources(db, organizerId, definition, false);
   const sources = definition.predicates.filter((p) =>
@@ -146,7 +157,7 @@ export async function savedAudienceSourceMatches(
       for (const doc of apps) {
         const application = doc.data() as OrganizerApplicationDocument;
         if (application.reviewStatus !== predicate.reviewStatus) continue;
-        const access = await organizerApplicationAccess({db,
+        const access = await applicationAccess({db,
           applicationId: doc.id, application});
         if (access.accessState === "revokedParticipantGrant") continue;
         const key = (access.sourceResponseId ? "hostFormResponse:" :

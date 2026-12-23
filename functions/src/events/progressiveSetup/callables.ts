@@ -35,7 +35,6 @@ import {validatePrivateEventSetupMutationCallableResponse} from
   "../../shared/generated/validators/privateEventSetupMutationOutput";
 
 import {setEventPublication as setPublication} from "./publication";
-import {armDefaultMomentsOnPublish} from "./publishMoments";
 import {validateSetEventPublicationCallablePayload} from
   "../../shared/generated/validators/setEventPublicationInput";
 import {validateEventPublicationCallableResponse} from
@@ -48,7 +47,19 @@ export interface SetupCallableDependencies {
   service: (db: FirebaseFirestore.Firestore) => ProgressiveSetupDependencies;
 }
 
-const defaultDeps: SetupCallableDependencies = {
+export interface PublicationCallableDependencies extends
+  SetupCallableDependencies {
+  /** Live: arms the messages the organizer's defaults ask for. */
+  armDefaultMoments: (params: {
+    db: FirebaseFirestore.Firestore;
+    eventId: string;
+    organizerId: string;
+    actorUid: string;
+    nowMillis: number;
+  }) => Promise<unknown>;
+}
+
+export const setupCallableDependencies: SetupCallableDependencies = {
   firestore: () => admin.firestore(),
   checkRateLimit,
   service: (db) => ({
@@ -61,7 +72,7 @@ const defaultDeps: SetupCallableDependencies = {
 
 /** Authenticated entry point; transaction owns final manager authority. */
 export async function createPrivateEventSetupHandler(
-  request: CallableRequest<unknown>, deps = defaultDeps
+  request: CallableRequest<unknown>, deps = setupCallableDependencies
 ) {
   const actorUid = requireAuth(request);
   const command = validateCallableWithAjv(request,
@@ -75,7 +86,7 @@ export async function createPrivateEventSetupHandler(
 
 /** Keeps mutation request identity intact through the service receipt. */
 export async function updatePrivateEventBasicsHandler(
-  request: CallableRequest<unknown>, deps = defaultDeps
+  request: CallableRequest<unknown>, deps = setupCallableDependencies
 ) {
   const actorUid = requireAuth(request);
   const command = validateCallableWithAjv(request,
@@ -89,7 +100,7 @@ export async function updatePrivateEventBasicsHandler(
 
 /** A weekly series has its own bucket: one request creates up to eight. */
 export async function createPrivateEventSeriesHandler(
-  request: CallableRequest<unknown>, deps = defaultDeps
+  request: CallableRequest<unknown>, deps = setupCallableDependencies
 ) {
   const actorUid = requireAuth(request);
   const command = validateCallableWithAjv(request,
@@ -116,7 +127,7 @@ export const updatePrivateEventBasics = onCall(appCheckCallableOptions,
 
 /** Saves a reviewed event-local settings snapshot in private storage. */
 export async function updatePrivateEventPreferencesHandler(
-  request: CallableRequest<unknown>, deps = defaultDeps
+  request: CallableRequest<unknown>, deps = setupCallableDependencies
 ) {
   const actorUid = requireAuth(request);
   const command = validateCallableWithAjv(request,
@@ -133,7 +144,7 @@ export const updatePrivateEventPreferences = onCall(appCheckCallableOptions,
 
 /** Adds optional details without publishing or activating paid admission. */
 export async function updatePrivateEventDetailsHandler(
-  request: CallableRequest<unknown>, deps = defaultDeps
+  request: CallableRequest<unknown>, deps = setupCallableDependencies
 ) {
   const actorUid = requireAuth(request);
   const command = validateCallableWithAjv(request,
@@ -154,7 +165,7 @@ export const updatePrivateEventDetails = onCall(appCheckCallableOptions,
 
 /** Changes visibility; registration and guest state stay separate. */
 export async function setEventPublicationHandler(
-  request: CallableRequest<unknown>, deps = defaultDeps
+  request: CallableRequest<unknown>, deps: PublicationCallableDependencies
 ) {
   const actorUid = requireAuth(request);
   const command = validateCallableWithAjv(request,
@@ -171,14 +182,12 @@ export async function setEventPublicationHandler(
   // The organizer's automatic-message defaults arm their moments once the
   // event is public; each is create-only, so settings saves change nothing.
   if (!result.replayed && result.publicationState === "published") {
-    await armDefaultMomentsOnPublish({db, eventId: command.eventId,
+    await deps.armDefaultMoments({db, eventId: command.eventId,
       organizerId: command.organizerId, actorUid,
       nowMillis: (deps.nowMillis ?? Date.now)()});
   }
   return result;
 }
-export const setEventPublication = onCall(appCheckCallableOptions,
-  (request) => setEventPublicationHandler(request));
 
 /**
  * Kept for installed Host builds that send admission-terms saves here; the
@@ -188,7 +197,7 @@ export const setEventPublication = onCall(appCheckCallableOptions,
  * callables (#2174).
  */
 export async function reconcilePrivateEventSeatsHandler(
-  request: CallableRequest<unknown>, deps = defaultDeps
+  request: CallableRequest<unknown>, deps = setupCallableDependencies
 ) {
   const actorUid = requireAuth(request);
   const command = validateCallableWithAjv(request,

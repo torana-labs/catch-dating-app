@@ -13,6 +13,7 @@ import {isSocialReadyUserProfile} from "../shared/profileReadiness";
 import type {ManageWebsiteAccountCallableResponse} from
   "../shared/generated/manageWebsiteAccountCallableResponse";
 import {contractValidator} from "../shared/contractTestValidators";
+import {websiteAccountDeps} from "./wiring/websiteAccount";
 
 const validateManageWebsiteAccountCallableResponse =
   contractValidator<ManageWebsiteAccountCallableResponse>(
@@ -25,6 +26,7 @@ function fixture() {
   const store = new FormPaymentTestStore();
   const authUser = {uid: "guest", disabled: false, phoneNumber: phone};
   const deps = {
+    ...websiteAccountDeps,
     db: () => store as unknown as FirebaseFirestore.Firestore,
     now: () => today,
     loadUser: async () => authUser,

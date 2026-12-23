@@ -24,7 +24,7 @@ import {
   SMS_CONSENT_VERSION, smsPermissionHasReceipt,
 } from "./smsConsent";
 import {EventContactPermissionWriter} from
-  "../../messaging/eventContactPermissions";
+  "../../domain/profiles/eventContactPermissions";
 import {requireOneEventRow, writeEventChannelDecision} from
   "./eventContactGrants";
 

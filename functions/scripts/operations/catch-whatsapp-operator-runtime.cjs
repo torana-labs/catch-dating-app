@@ -347,7 +347,8 @@ function createOperatorRuntime({home = process.env.CATCH_WHATSAPP_OPERATOR_HOME,
     const store = new CatchAppAuthorityStore(db, {projectId: profile.scope.projectId,
       now, firebase, withAuditedAuthFence: async () => unavailable(),
       withFreshAuthContext: (who, callback) => withCatchFreshAuthContext(firebase, who, callback, now)});
-    const journal = new FirestoreOperatorSetupJournal(db, store, sources, token);
+    const {stageOperatorRoleAssignment} = require("../../lib/admin/operatorRoleAssignment.js");
+    const journal = new FirestoreOperatorSetupJournal(db, store, sources, token, stageOperatorRoleAssignment);
     return {sources, store, journal, engine: new helper.CatchWhatsappOperatorSetup(sources, journal)};
   };
   const readinessFor = saved => require("./catch-whatsapp-operator-readiness.cjs")

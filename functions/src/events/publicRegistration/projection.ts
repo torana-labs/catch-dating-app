@@ -1,7 +1,6 @@
 import {checkoutNextAction, hostedCheckoutNextAction, paysOnHostedPage,
   type PaymentNextAction} from "../../payments/checkout/nextAction";
-import type {LoadRecipientAuth} from
-  "../../organizerEventOfferRecipients/recipientGrant";
+import type {LoadRecipientAuth} from "../../platform/recipientAuth";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {PublicEventPaymentDocument as Payment} from
   "../../shared/generated/firestoreAdminTypes";

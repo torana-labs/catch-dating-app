@@ -3,6 +3,7 @@ import test from "node:test";
 import * as admin from "firebase-admin";
 import {dispatchDueOrganizerCampaigns} from "./organizerCampaignDispatcher";
 import {FakeFirestore, type FakeData} from "../shared/testing/programFirestore";
+import {readProgramGuestPhone} from "../domain/programmes/campaignAudience";
 
 const T0 = 1_800_000_000_000;
 const PASS_MILLIS = 5 * 60 * 1000;
@@ -46,6 +47,7 @@ function schedulerDeps(db: FakeFirestore, clock: {millis: number}) {
     firestore: () => db as unknown as FirebaseFirestore.Firestore,
     checkRateLimit: async () => undefined,
     tokenStore: {accessBound: async () => "test-token"} as never,
+    readProgramGuestPhone,
     provider: () => ({
       sendTemplate: async () => {
         throw new Error("No row in these fixtures may reach the provider.");

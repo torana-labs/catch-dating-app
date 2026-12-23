@@ -52,7 +52,7 @@ import {
 } from "./scheduleConflicts";
 import {isPublicPaymentBooking} from
   "./publicRegistration/catchBookingBridge";
-import {requireEventSeatLedger} from "./seatAuthority/eventSeatLedgers";
+import {requireEventSeatLedger} from "../domain/events/eventSeatLedgers";
 import {FirestoreSeatIdentityAuthority,
   prepareCatchUidSeatIdentity} from "./seatIdentityAuthority";
 import {applyFirestoreSeatBatch, FirestoreSeatBatchPreparation,

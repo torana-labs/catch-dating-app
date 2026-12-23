@@ -8,8 +8,8 @@
   "rulesTestNames": [
     "lets a guest get and list only their own contact permissions"
   ],
-  "owner": "messaging contact permission writer, called in the same transaction by every consent writer",
-  "writerContext": "messaging",
+  "owner": "profiles contact permission writer, called in the same transaction by every consent writer",
+  "writerContext": "profiles",
   "read": "server only; no client and no organiser reads receipts",
   "write": "server only and append-only: created by the consent writer that records the decision",
   "exportedFunctions": [

@@ -9,7 +9,7 @@
     "keeps organizer form state server-only"
   ],
   "owner": "manager-only organizer form lifecycle callables",
-  "writerContext": "organizers",
+  "writerContext": "forms",
   "read": "server only; managers receive bounded callable projections",
   "write": "server only",
   "exportedFunctions": [

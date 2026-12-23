@@ -3,8 +3,12 @@ import {assertPublicEventAge} from "../profiles/eventProfileRequirements";
 import {publicGuestMembership} from "./publicRegistration/authority";
 import {assertPublicRegistrationPolicy} from "./publicRegistration/policy";
 import {publicRegistrationMode} from "../domain/events/publicRegistrationTerms";
-import {fitsSeatCapacity, heldSeatCount, SeatAuthorityError} from
-  "./seatAuthority/seatAuthority";
+import {
+  deriveEventSeatPolicy,
+  fitsSeatCapacity,
+  heldSeatCount,
+  SeatAuthorityError,
+} from "../domain/events/eventSeatPolicy";
 import {requirePublicConfiguredEvent} from "./configuredEvent";
 import {createHash} from "crypto";
 import * as admin from "firebase-admin";
@@ -14,7 +18,6 @@ import type {
   EventAttendeeDocument,
   EventAttendeeImportDocument,
   EventDocument,
-  OnboardingDraftDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import type {ImportEventAttendeesCallablePayload} from
   "../shared/generated/importEventAttendeesCallablePayload";
@@ -65,7 +68,7 @@ import {
   "../shared/organizerCommunicationPreferences";
 import {grantFromReceipt, nextContactPermission,
   readContactPermissionState, writeContactPermissionState} from
-  "../messaging/contactPermissions";
+  "../domain/profiles/contactPermissions";
 import {
   contactPermissionReceiptRef,
   type ContactGrant,
@@ -82,15 +85,21 @@ import {FirestoreSeatIdentityAuthority, prepareCatchUidSeatIdentity,
   prepareVerifiedUidAttendeeEnrollment, seatIdentityAliasId,
   SeatIdentityAuthorityError, seatIdentityValueHash} from
   "./seatIdentityAuthority";
-import {applyFirestoreSeat, prepareFirestoreSeat, deriveEventSeatPolicy,
+import {
+  applyFirestoreSeat,
   assertCurrentReadySeatSnapshot,
-  FirestoreSeatTransaction} from
-  "./seatAuthority/firestoreAdapter";
+  FirestoreSeatTransaction,
+  prepareFirestoreSeat,
+} from "./seatAuthority/firestoreAdapter";
 import {assertAccountMayBook} from "../safety/accountStanding";
 import {applyBatchImportSeats, prepareFirestoreBatchSeatImport} from
   "./seatAuthority/batchSeatImport";
 import {updateEventBookingCounters} from "../domain/events/eventDocumentWrites";
 import {BRAND} from "../shared/generated/brand";
+import {eventAttendeeId, normalizeRosterPhone} from
+  "../platform/rosterIdentity";
+import {prepareOnboardingDraft} from
+  "../domain/profiles/onboardingDrafts";
 
 type ImportRow = ImportEventAttendeesCallablePayload["rows"][number];
 type ImportError = EventAttendeeImportDocument["errors"][number];
@@ -846,7 +855,6 @@ export async function registerPublicEventHandler(
   const eventRef = db.collection("events").doc(payload.eventId);
   const attendeeId = eventAttendeeId(payload.eventId, `phone:${phone}`);
   const attendeeRef = db.collection("eventAttendees").doc(attendeeId);
-  const onboardingDraftRef = db.collection("onboarding_drafts").doc(uid);
 
   return db.runTransaction(async (tx) => {
     const eventSnap = await tx.get(eventRef);
@@ -872,12 +880,12 @@ export async function registerPublicEventHandler(
     const [
       organizerSnap,
       attendeeSnap,
-      onboardingDraftSnap,
+      startOnboardingDraft,
       contact,
     ] = await Promise.all([
       tx.get(eventOrganizerRef(db, event)),
       tx.get(selectedAttendeeRef),
-      tx.get(onboardingDraftRef),
+      prepareOnboardingDraft(tx, db, uid),
       readContactPermissionState(db, tx, {uid,
         sender: {kind: "organizer", organizerId}}),
     ]);
@@ -1031,12 +1039,7 @@ export async function registerPublicEventHandler(
     createAttendeeAlias();
     applySeat();
     tx.set(selectedAttendeeRef, document);
-    if (!onboardingDraftSnap.exists) {
-      tx.create(onboardingDraftRef, onboardingDraftSeed({
-        displayName,
-        phoneE164: phone,
-      }));
-    }
+    startOnboardingDraft({displayName, phoneE164: phone});
     for (let index = 0; index < permissionReceipts.length; index += 1) {
       if (receiptSnaps[index].exists) {
         assertPermissionReceiptReplay(receiptSnaps[index],
@@ -1056,22 +1059,6 @@ export async function registerPublicEventHandler(
         status === "waitlisted" ? "waitlisted" : "registered",
     };
   });
-}
-
-/** Builds the private Consumer onboarding seed for an OTP-only attendee. */
-export function onboardingDraftSeed(params: {
-  displayName: string;
-  phoneE164: string;
-}): OnboardingDraftDocument {
-  const phone = splitSupportedPhone(params.phoneE164);
-  return {
-    step: 1,
-    draftVersion: 2,
-    firstName: params.displayName.trim().slice(0, 80),
-    lastName: "",
-    phoneNumber: phone.nationalNumber,
-    countryCode: phone.countryCode,
-  };
 }
 
 /**
@@ -1148,21 +1135,6 @@ function assertPermissionReceiptReplay(
       "Stored communication permission evidence is inconsistent."
     );
   }
-}
-
-function splitSupportedPhone(phoneE164: string): {
-  countryCode: string;
-  nationalNumber: string;
-} {
-  for (const countryCode of ["+977", "+91", "+61", "+1"]) {
-    if (phoneE164.startsWith(countryCode)) {
-      return {
-        countryCode,
-        nationalNumber: phoneE164.slice(countryCode.length),
-      };
-    }
-  }
-  return {countryCode: "", nationalNumber: phoneE164};
 }
 
 export function publicRegistrationStatus(params: {
@@ -1328,30 +1300,6 @@ export function allocateSharedOrderRevenue(rows: PreparedRow[]): void {
       row.revenueOrderAmountMinor = orderAmount;
     });
   }
-}
-
-export function normalizeRosterPhone(
-  value: string | null | undefined
-): {value: string | null; issue: string | null} {
-  const input = stringOrNull(value);
-  if (input === null) return {value: null, issue: null};
-  let normalized = input.replace(/[^\d+]/g, "");
-  if (normalized.startsWith("00")) normalized = `+${normalized.slice(2)}`;
-  if (!normalized.startsWith("+")) {
-    const digits = normalized.replace(/^0+/, "");
-    normalized = digits.length === 10 ? `+91${digits}` : `+${digits}`;
-  }
-  if (!/^\+[1-9][0-9]{7,14}$/.test(normalized)) {
-    return {
-      value: null,
-      issue: "Use a complete phone number with country code.",
-    };
-  }
-  return {value: normalized, issue: null};
-}
-
-export function eventAttendeeId(eventId: string, stableKey: string): string {
-  return `att_${sha256(`${eventId}|${stableKey}`).slice(0, 48)}`;
 }
 
 function eventAttendeeImportId(params: {

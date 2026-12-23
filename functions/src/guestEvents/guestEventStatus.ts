@@ -14,13 +14,14 @@ import type {EventAttendeeDocument, EventDocument,
   OrganizerApplicationDocument} from "../shared/generated/firestoreAdminTypes";
 import {organizerApplicationAccess} from
   "../organizers/organizerApplicationAccess";
-import {readVerifiedOfferRecipient, type LoadRecipientAuth} from
+import {readVerifiedOfferRecipient} from
   "../organizerEventOfferRecipients/recipientGrant";
 import {projectPublicPayment} from "../events/publicRegistration/projection";
 import {sameExceptClock} from "./eventGuestEntry";
 import {guestEventCard} from "./guestEventCard";
 import {offerCollectionMethod} from
   "../domain/formats/eventSetupPreferences/offerCollectionMethod";
+import {type LoadRecipientAuth} from "../platform/recipientAuth";
 
 /**
  * guestEventStatuses/{eventId}_{uid}: what one guest's own records say about

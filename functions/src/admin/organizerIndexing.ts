@@ -27,6 +27,8 @@ import {
 } from "../platform/callables/callable";
 import {adminRoles} from "../platform/callables/policies";
 import type {AdminContext} from "../platform/adminAuth";
+import {stageOrganizerIndexReview} from
+  "../domain/organizers/organizerPageWrites";
 
 const indexReviewRoles = ["admin", "adminOwner", "support"] as const;
 
@@ -126,18 +128,18 @@ async function adminSetOrganizerIndexStatusWork(
       });
     }
 
-    const patch = {
-      "publicPage.indexStatus": data.indexStatus,
-      "publicPage.publishStatus": publishStatus,
-      "publicPage.robots": robots,
-      "publicPage.indexReview": {
+    stageOrganizerIndexReview(tx, db, {
+      organizerId: data.organizerId,
+      indexStatus: data.indexStatus,
+      publishStatus,
+      robots,
+      review: {
         reviewedAt: timestamp,
         reviewedByUid: adminContext.uid,
-        indexStatus: data.indexStatus,
         checklist: data.checklist,
         reviewNote: data.reviewNote ?? null,
       },
-      "adminSearch": buildOrganizerAdminSearchProjection(
+      adminSearch: buildOrganizerAdminSearchProjection(
         data.organizerId,
         organizerWithPublicPageForSearch(before, {
           indexStatus: data.indexStatus,
@@ -147,8 +149,7 @@ async function adminSetOrganizerIndexStatusWork(
         timestamp,
         "adminSetOrganizerIndexStatus"
       ),
-    };
-    tx.update(organizerRef, patch);
+    });
     setAdminAuditLogInTransaction(tx, db, adminContext, {
       action: "adminSetOrganizerIndexStatus",
       targetPath: organizerRef.path,

@@ -35,7 +35,7 @@ import {
 } from "../shared/programAuthority";
 import {staffTimestampMillis} from "../shared/eventOperatorAuthority";
 import {stageProgramAuthority} from "./programAuthorityWrites";
-import {normalizeRosterPhone} from "../events/eventAttendees";
+import {normalizeRosterPhone} from "../platform/rosterIdentity";
 import {eventStaffDisplayName, resolveStaffAuthUser} from
   "../events/eventStaff";
 import type {

@@ -28,7 +28,7 @@ import type {OrganizerContactDocument, OrganizerContactTraitDocument,
   OrganizerFormResponseDocument, EventAttendeeDocument,
   OrganizerFormVersionDocument} from
   "../shared/generated/firestoreAdminTypes";
-import {eventAttendeeId} from "../events/eventAttendees";
+import {eventAttendeeId} from "../platform/rosterIdentity";
 import {formAdmissionContactId, formConversionReceiptId} from
   "./organizerFormAdmissionIdentity";
 import {listOrganizerFormResponsesHandler} from "./organizerFormOperations";
@@ -37,6 +37,9 @@ import type {UpdateOrganizerFormDraftCallablePayload} from
   "../shared/generated/updateOrganizerFormDraftCallablePayload";
 import {withEventSeatLedgers} from
   "../events/seatAuthority/eventSeatLedgerTestSupport";
+import {savedAudiencePreviewDeps} from "./wiring/savedAudiences";
+import {attendeeProjectionDeps} from "./wiring/audienceProjection";
+import {readProgramAudience} from "../domain/programmes/campaignAudience";
 
 type Definition = UpdateOrganizerFormDraftCallablePayload["definition"];
 type Question = Definition["sections"][number]["questions"][number];
@@ -195,7 +198,8 @@ for (const rsvp of [true, false]) {
     assert.equal(attendee.status, "registered");
     assert.equal(attendee.linkedUid, null);
     await projectEventAttendeeToOrganizerAudience(admitted.resultId!, undefined,
-      attendee, "pilot-projection", h.deps);
+      attendee, "pilot-projection",
+      {...attendeeProjectionDeps, ...h.deps});
     const contacts = Object.entries(h.store.docs).filter(([path]) =>
       path.startsWith("organizerContacts/"));
     assert.equal(contacts.length, 1,
@@ -219,7 +223,7 @@ for (const rsvp of [true, false]) {
     }), {...h.deps, now: () => now});
     const audiencePreview = await previewOrganizerSavedAudienceHandler(host({
       organizerId: "org-1", audienceId: audience.audienceId,
-    }), {...h.deps, now: () => now});
+    }), {...savedAudiencePreviewDeps, ...h.deps, now: () => now});
     assert.equal(audiencePreview.matchCount, 1);
     assert.equal(audiencePreview.coverage, "exact");
     const campaign = await upsertOrganizerCampaignHandler(host({
@@ -228,7 +232,7 @@ for (const rsvp of [true, false]) {
       connectionId: "fixture-sender", templateId: "fixture-template",
       templateVariables: {payment_link: "https://example.com/pay/pilot"},
       eventId: "event-1",
-    }), {...h.deps, now: () => now});
+    }), {...h.deps, readProgramAudience, now: () => now});
     assert.equal(campaign.savedAudienceId, audience.audienceId);
     assert.deepEqual(
       h.store.docs[`organizerCampaigns/${campaign.campaignId}`]
@@ -262,7 +266,8 @@ for (const rsvp of [true, false]) {
       host(secondInput), h.deps), second);
     await projectEventAttendeeToOrganizerAudience(second.resultId!, undefined,
       h.store.docs[`eventAttendees/${second.resultId}`] as unknown as
-        EventAttendeeDocument, "pilot-second-projection", h.deps);
+        EventAttendeeDocument, "pilot-second-projection",
+      {...attendeeProjectionDeps, ...h.deps});
     assert.equal(Object.keys(h.store.docs).filter((p) =>
       p.startsWith("organizerContacts/")).length, 1);
     assert.equal(Object.keys(h.store.docs).some((p) =>

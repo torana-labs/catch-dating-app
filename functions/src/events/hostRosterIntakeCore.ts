@@ -3,8 +3,8 @@ import type {ImportEventAttendeesCallablePayload} from
   "../shared/generated/importEventAttendeesCallablePayload";
 import {validateImportEventAttendeesCallablePayload} from
   "../shared/generated/validators/importEventAttendeesInput";
-import {canonicalImportPayload, eventAttendeeId, prepareImportRows} from
-  "./eventAttendees";
+import {canonicalImportPayload, prepareImportRows} from "./eventAttendees";
+import {eventAttendeeId} from "../platform/rosterIdentity";
 
 type ImportRow = ImportEventAttendeesCallablePayload["rows"][number];
 // Intake reviews named columns; party size comes from direct import only.

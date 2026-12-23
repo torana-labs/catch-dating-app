@@ -6,7 +6,7 @@
   "dartModel": null,
   "rulesTestFile": "functions/test/rules/server_only_collections.rules.test.cjs",
   "owner": "organizer contact merge and unmerge callables",
-  "writerContext": "organizers",
+  "writerContext": "audience",
   "read": "server only; authorized managers receive sanitized merge history",
   "write": "server only",
   "exportedFunctions": [

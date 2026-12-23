@@ -19,9 +19,8 @@ import {contractValidator} from "../shared/contractTestValidators";
 import {LISTING_SUPPRESSIONS, suppressionModule} from "./registry";
 import * as nominationsModule from "../operations/supplyIntake/nominations";
 import * as refreshModule from "../operations/supplyIntake/organizerEventRefresh";
-import * as whatsappReceiptModule from "../catchMessaging/whatsappReceiptConsumer";
-import * as listingReadyModule from "../catchMessaging/listingReadyReply";
-import * as instagramWebhookModule from "../organizers/instagramClaimWebhook";
+import * as messageNominationsModule from "../catchMessaging/wiring/nominations";
+import * as instagramWebhookModule from "../organizers/wiring/instagramClaimWebhook";
 import * as approvalModule from "../admin/organizerListingApproval";
 import * as createOrganizerModule from "../organizers/createOrganizer";
 import * as formImportModule from "../commands/importFormFromLink";
@@ -242,7 +241,7 @@ test("listing approval refuses a listing whose built links match a case, and fai
 });
 
 test("every Function that reaches a suppression check binds the registry key", () => {
-  const modules = [nominationsModule, refreshModule, whatsappReceiptModule, listingReadyModule, instagramWebhookModule, approvalModule,
+  const modules = [nominationsModule, refreshModule, messageNominationsModule, instagramWebhookModule, approvalModule,
     createOrganizerModule, formImportModule, eventImportModule, organizerImportModule];
   const exports = Object.assign({}, ...modules) as Record<string, {__endpoint?: {secretEnvironmentVariables?: Array<{key: string}>}}>;
   for (const name of ["adminNominateOrganizer", "onSalesInboundIntentForIntake", "adminRefreshOrganizerEvents",

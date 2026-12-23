@@ -2,6 +2,7 @@ import {Timestamp} from "firebase-admin/firestore";
 import type {PaymentRoutingSnapshot} from "../paymentRouting";
 import type {PaymentCurrency} from "../../platform/paymentRoutes";
 import type {PaymentRefund} from "../checkout/checkoutProcessor";
+import {EventPaymentSettlement} from "../checkout/checkoutProcessor";
 
 /** Financial state shared by event checkouts. Source-specific ledgers validate
  * their complete persisted contracts before returning this projection.
@@ -72,19 +73,6 @@ export interface EventSeatPaymentState extends EventPaymentState {
 export type EventPaymentAdmissionReader<P extends EventSeatPaymentState> =
   (input: {db: FirebaseFirestore.Firestore; tx: FirebaseFirestore.Transaction;
     payment: P; paymentId: string}) => Promise<{attendeeId: string}>;
-
-export interface EventPaymentSettlement {
-  state: "waiting" | "releasePending" | "released" | "settled" | "blocked" |
-    "reviewRequired" | "reversed";
-  transferId: string | null;
-  nextAttemptAtMillis: number;
-  leaseUntilMillis: number;
-  leaseId: string | null;
-  authorizedAtMillis: number | null;
-  completedAtMillis: number | null;
-  releasedAtMillis: number | null;
-  settledAtMillis: number | null;
-}
 
 /**
  * Records, in the fulfilling transaction, that a captured event payment

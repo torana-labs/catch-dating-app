@@ -1,10 +1,20 @@
 import {createHash} from "crypto";
 import {
-  assertReadySeatState, heldSeatCount, CanonicalSeatIdentity,
-  reservationPlaces, SeatAuthorityError, SeatLedger, SeatOperation,
-  SeatReceipt, SeatReservation, SeatTransaction, fitsSeatCapacity,
-  validSeatCapacity,
+  assertReadySeatState,
+  CanonicalSeatIdentity,
+  reservationPlaces,
+  SeatOperation,
+  SeatReceipt,
+  SeatReservation,
+  SeatTransaction,
 } from "./seatAuthority";
+import {
+  fitsSeatCapacity,
+  heldSeatCount,
+  SeatAuthorityError,
+  SeatLedger,
+  validSeatCapacity,
+} from "../../domain/events/eventSeatPolicy";
 
 const ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/u;
 const safe = (value: unknown): value is number =>

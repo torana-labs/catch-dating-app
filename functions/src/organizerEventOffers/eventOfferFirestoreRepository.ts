@@ -14,13 +14,12 @@ import type {
 } from "../shared/generated/firestoreAdminTypes";
 import {contactPermissionRef, contactPermissionStatus,
   readContactPermission} from "../shared/contactPermissions";
-import {
-  organizerContactChannelStateId,
-} from "../organizers/organizerCampaignModel";
+import {organizerContactChannelStateId} from
+  "../domain/audience/contactChannelState";
 import {hashEndpoint} from "../platform/delivery/endpointHash";
 import {whatsappStopId} from "../shared/organizerWhatsappStops";
 import {resolveIndividualCommunicationPlan} from
-  "../communications/organizerCommunicationPlan";
+  "../domain/audience/organizerCommunicationPlan";
 import {projectEventPreferences} from
   "../events/progressiveSetup/preferences";
 import {eventSourceRevision} from "../events/eventSourceRevision";

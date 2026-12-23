@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import {test} from "node:test";
 import {seatIdentityAliasId, seatIdentityValueHash} from
   "../seatIdentityAuthority";
-import {deriveEventSeatPolicy} from "./firestoreAdapter";
-import {SeatLedger, SeatReceipt, SeatReservation} from "./seatAuthority";
+import {deriveEventSeatPolicy, SeatLedger} from
+  "../../domain/events/eventSeatPolicy";
+import {SeatReceipt, SeatReservation} from "./seatAuthority";
 import {applyBatchImportSeats, BatchImportSeatReadSet,
   BatchImportSeatRow, BatchImportSeatWrites,
   prepareBatchImportSeats} from "./batchSeatImport";

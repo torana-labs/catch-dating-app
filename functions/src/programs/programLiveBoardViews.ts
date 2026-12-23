@@ -11,9 +11,8 @@ import type {
   ProgramTravelCountViewDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import {staffTimestampMillis} from "../shared/eventOperatorAuthority";
-import {momentAttentionWindowMillis} from
-  "../organizers/organizerAttentionPolicy";
-import {MOMENT_SENDS_COLLECTION} from "../moments/momentDocuments";
+import {momentAttentionWindowMillis, MOMENT_SENDS_COLLECTION} from
+  "../moments/momentDocuments";
 import {PROGRAM_ALERTS_COLLECTION, programAlertDocId, travelAlerts} from
   "./programLiveBoard";
 import {staffAttentionSend} from "./programStaffAttention";

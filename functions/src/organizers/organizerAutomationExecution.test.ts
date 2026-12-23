@@ -12,7 +12,7 @@ import type {
 } from "../shared/generated/firestoreAdminTypes";
 import {AudienceTestStore} from "./organizerAudienceTestStore";
 import {
-  AutomationDeps,
+  AutomationRunDeps,
   createOrganizerFormAutomationHandler,
   dispatchOrganizerFormAutomations,
   dispatchOrganizerApplicationAutomations,
@@ -21,6 +21,9 @@ import {
   processDueOrganizerAutomations,
   setOrganizerFormAutomationStateHandler,
 } from "./organizerFormAutomations";
+import {programMomentSends} from "../domain/programmes/momentSends";
+import {dispatchMomentRun} from "../moments/momentRunner";
+import {buildMomentRunnerDeps} from "../moments/momentWiring";
 
 const time = 1800000000000;
 const stamp = (offset = 0) => Timestamp.fromMillis(time + offset);
@@ -69,7 +72,10 @@ function harness() {
     "organizerFormAutomationRules/rule": {...rule},
   });
   const calls: string[] = [];
-  const deps: AutomationDeps = {
+  const deps: AutomationRunDeps = {
+    dispatchMomentRun: (runId) => dispatchMomentRun(
+      buildMomentRunnerDeps(programMomentSends,
+        {firestore: () => store.asFirestore()}), runId),
     firestore: () => store.asFirestore(),
     timestamp: () => Timestamp.fromMillis(now),
     checkRateLimit: async () => undefined,

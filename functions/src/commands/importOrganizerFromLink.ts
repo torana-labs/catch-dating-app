@@ -30,6 +30,8 @@ import {assertSameTryItRead, readTryItEvents, readTryItLink, tryItReadRequestId}
 import {aiOrganizerRequest, importAiOrganizer, lazyPageAi, sharedPageAiFallback, storageSnapshotReader, storedPageInput,
   type AiOrganizer, type LazyPageAi, type PageAiDeps} from "./aiPage";
 import {BRAND} from "../shared/generated/brand";
+import {stageOrganizerDetails} from "../domain/organizers/organizerPageWrites";
+import {stageTryItImportApplied} from "../domain/supply/tryItImports";
 
 // Command organizer.import-from-link (contracts/commands/catalog.json; #2060).
 // A phone-verified visitor with a try-it workspace sends one public link. The
@@ -201,9 +203,8 @@ async function apply(db: FirebaseFirestore.Firestore, deps: ImportOrganizerFromL
     await stageTryItWorkspace(tx, db, lookup, {uid: ctx.uid, now, commandId: COMMAND_ID, surface: data.surface,
       organizerName: typeof organizer.name === "string" ? organizer.name : "Organizer", marketId: "",
       serverTimestamp: deps.serverTimestamp});
-    tx.update(db.collection("organizers").doc(organizerId), organizerPatch(organizer, listing, proposal, ctx, deps, now));
-    tx.update(requestRef, {tryItImport: {...record(stored.tryItImport), appliedAt: now.toISOString()},
-      updatedAt: now.toISOString()});
+    stageOrganizerDetails(tx, db, organizerId, organizerPatch(organizer, listing, proposal, ctx, deps, now));
+    stageTryItImportApplied(tx, db, {requestId: ctx.requestId, tryItImport: record(stored.tryItImport), now});
     const applied = respond(ctx, "applied", {organizerId, match, proposal, reasons: match ? ["possible_existing_listing"] : [],
       hash, receiptId, ...aiReview(aiRead.state === "read" && needsAi(adapterListing) ? aiRead : {state: "none"})});
     recordCommand(tx, db, {commandId: COMMAND_ID, uid: ctx.uid, idempotencyKey: data.idempotencyKey, requestHash,

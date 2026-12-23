@@ -6,7 +6,7 @@
   "dartModel": null,
   "rulesTestFile": "functions/test/rules/relationship_documents.rules.test.cjs",
   "owner": "attendance and First Hello callables",
-  "writerContext": "live",
+  "writerContext": "events",
   "read": "server only; callers receive bounded callable results",
   "write": "server only",
   "exportedFunctions": [

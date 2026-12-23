@@ -204,7 +204,8 @@ test("OTP offer grant enrolls anonymous CRM and UID as one canonical seat",
         eventId, organizerId: org, originId: h.originId, responseId,
         verifiedOfferRecipient: {grantId: invitation.grantId, uid,
           now: Timestamp.fromMillis(2200),
-          loadCurrentAuthUser: async () => ({uid, phoneNumber: phone})}});
+          loadCurrentAuthUser: async () => ({uid, phoneNumber: phone}),
+          readRecipient: readVerifiedOfferRecipient}});
       plan.apply();
       return plan.identity;
     });

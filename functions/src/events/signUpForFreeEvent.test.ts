@@ -6,6 +6,7 @@ import type {HostMembershipContext} from
   "../hostMemberships/entitlementReader";
 import {publishedEventSetup, withStoredEventPolicy} from
   "../domain/events/testing/eventSetupFixture";
+import {freeSignUpDeps} from "./wiring/freeSignUp";
 
 test(
   "signUpForFreeEventHandler books a free event through shared signer",
@@ -138,6 +139,7 @@ test("private or missing-price setup cannot enter free signup", async () => {
     await assert.rejects(signUpForFreeEventHandler(
       request("runner-1", {eventId: "event-1"}),
       {
+        ...freeSignUpDeps,
         ...deps({events: {"event-1": candidate}}),
         signUpForEvent: async () => {
           signedUp = true;
@@ -315,6 +317,7 @@ function deps({
   } as unknown as FirebaseFirestore.Firestore;
 
   return {
+    ...freeSignUpDeps,
     firestore: () => firestore,
     checkRateLimit: checkRateLimit ?? (async (_db, uid, action) => {
       rateLimitCalls.push({uid, action});

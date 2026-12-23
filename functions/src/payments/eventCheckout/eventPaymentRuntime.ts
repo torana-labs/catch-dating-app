@@ -11,21 +11,11 @@ import type {EventPaymentAuthority, EventPaymentProcessorDeps} from
 import type {EventPaymentState} from "./eventPaymentState";
 import type {PaymentRoutingSnapshot} from "../paymentRouting";
 import type {PaymentCurrency} from "../../platform/paymentRoutes";
-import {KhaltiCheckoutProvider, type KhaltiCheckoutPage} from
+import {HostedCheckoutPage, KhaltiCheckoutProvider} from
   "../khalti/khaltiCheckoutProvider";
 import {resolveKhaltiMerchant} from "../khalti/khaltiCollection";
 import {defaultStripeMerchantDeps, isStripeRoute, stripeCheckoutFor} from
   "../stripe/stripeCollection";
-
-/**
- * The page a hosted checkout sends the guest to and back from, whichever
- * provider runs it. The return URL names the payment, so the page asks the
- * server for its status; the hold's end bounds the provider's own page.
- */
-export interface HostedCheckoutPage extends KhaltiCheckoutPage {
-  /** When the payment's hold ends. */
-  expiresAtMillis: number;
-}
 
 /** Recovery loads the frozen configuration, regardless of today's default. */
 export async function eventPaymentProviderFor(input: {

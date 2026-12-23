@@ -4,7 +4,7 @@ import {Timestamp} from "firebase-admin/firestore";
 import {FakeFirestore} from "../shared/testing/programFirestore";
 import {baseSeed} from "../shared/testing/programFixtures";
 import {momentAttentionWindowMillis} from
-  "../organizers/organizerAttentionPolicy";
+  "../moments/momentDocuments";
 import {
   alertResolution,
   programAlertViewId,

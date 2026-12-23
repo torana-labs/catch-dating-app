@@ -37,7 +37,8 @@ import {appCheckCallableOptionsWithLimits,
   appCheckCallableOptionsWithSecrets} from "../../shared/callableOptions";
 import {requireDoc, validateCallableWithAjv} from "../../shared/validation";
 import {reserveFormPayment} from "./formPaymentSubmission";
-import {formPaymentRuntime, formPaymentsConfigured} from "./formPaymentRuntime";
+import {formPaymentsConfigured} from "./formPaymentPlatform";
+import {formPaymentRuntime} from "./formPaymentRuntime";
 import {projectFormPayment} from "./formPaymentProjection";
 import {formPaymentId} from "./formPaymentIdentity";
 import {prepareFormPaymentRouting, formPaymentExecutionFor,

@@ -44,14 +44,12 @@ import {createOrganizerContactInTransaction} from "./organizerContacts";
 import {resolveOrganizerAudienceCoverage} from "./organizerAudienceCoverage";
 import {organizerContactOriginId} from "../shared/organizerContactOrigins";
 import {authorizeFormMutation} from "./organizerFormTarget";
-import {
-  eventAttendeeId,
-  importEventAttendeesForHost,
-  normalizeRosterPhone,
-} from "../events/eventAttendees";
+import {importEventAttendeesForHost} from "../events/eventAttendees";
 
 import {formConversionReceiptId} from "./organizerFormAdmissionIdentity";
 import {BRAND} from "../shared/generated/brand";
+import {eventAttendeeId, normalizeRosterPhone} from
+  "../platform/rosterIdentity";
 
 type ConversionFields =
   PreviewOrganizerFormConversionCallableResponse["fields"];

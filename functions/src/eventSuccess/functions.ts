@@ -30,7 +30,7 @@ export {onEventAssistanceRcsCallbackCreated} from
 export {eventAssistanceRcsWebhook} from
   "./operations/rcsDeliveryWebhook";
 export {onEventAssistanceWhatsappEventCreated} from
-  "./operations/whatsappWebhookProcessing";
+  "./wiring/whatsappWebhookProcessing";
 export {eventAssistanceSmsDeliveryWebhook} from
   "./operations/smsDeliveryWebhook";
 export {
@@ -103,7 +103,7 @@ export {
 export {
   completeEventSuccessFirstHelloMission,
   startEventSuccessFirstHelloMission,
-} from "./firstHelloCheckIn";
+} from "./wiring/firstHello";
 export {resolveEventAssistanceCase} from
   "./operations/hostCasesHandlers";
 export {repairEventAssistanceDelivery} from

@@ -2,6 +2,8 @@ import {createHash} from "crypto";
 import {HttpsError} from "firebase-functions/v2/https";
 import {seatIdentityAliasId, seatIdentityValueHash} from
   "../events/seatIdentityAuthority";
+import {stageMergedSeatAliases, stageRestoredSeatAliases} from
+  "../domain/bookings/contactSeatAliases";
 
 type AliasKind = "contact" | "contactOrigin";
 export interface AliasCore {
@@ -360,16 +362,7 @@ export async function prepareContactMergeSeats(params: {
       "Too many seat facts for an atomic contact merge.");
   }
   return {evidence, apply: () => {
-    for (const move of evidence.seatMoves) {
-      const ref = db.collection("eventSeatIdentityAliases").doc(move.aliasId);
-      if (move.before === null) {
-        tx.create(ref, {eventId: move.eventId, organizerId,
-          kind: move.kind, valueHash: move.valueHash, ...move.after});
-      } else {
-        tx.update(ref, {canonicalKey: move.after.canonicalKey,
-          identityRevision: move.after.identityRevision});
-      }
-    }
+    stageMergedSeatAliases(tx, db, organizerId, evidence.seatMoves);
   }};
 }
 
@@ -501,14 +494,6 @@ export async function prepareContactUnmergeSeats(params: {
     }
   }
   return () => {
-    for (const move of moves) {
-      const ref = db.collection("eventSeatIdentityAliases").doc(move.aliasId);
-      if (move.before === null) {
-        tx.delete(ref);
-      } else {
-        tx.update(ref, {canonicalKey: move.before.canonicalKey,
-          identityRevision: move.before.identityRevision});
-      }
-    }
+    stageRestoredSeatAliases(tx, db, moves);
   };
 }

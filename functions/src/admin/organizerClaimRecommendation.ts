@@ -14,6 +14,7 @@ import {
 } from "../platform/callables/callable";
 import {adminRoles} from "../platform/callables/policies";
 import type {AdminContext} from "../platform/adminAuth";
+import {stageOrganizerClaimRecommendation} from "../domain/organizers/organizerPageWrites";
 
 /**
  * Ops recommend a claim; the owner decides it (adminDecideOrganizerClaim).
@@ -80,7 +81,7 @@ async function adminRecommendOrganizerClaimWork(
     if (before.status !== "pending") {
       throw new HttpsError("failed-precondition", "This claim request has already been decided.");
     }
-    tx.update(ref, {recommendation, updatedAt: deps.serverTimestamp()});
+    stageOrganizerClaimRecommendation(tx, db, {requestId: data.requestId, recommendation, updatedAt: deps.serverTimestamp()});
     setAdminAuditLogInTransaction(tx, db, adminContext, {
       action: "adminRecommendOrganizerClaim",
       targetPath: ref.path,

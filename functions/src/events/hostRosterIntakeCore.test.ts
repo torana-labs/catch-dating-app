@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {eventAttendeeId} from "./eventAttendees";
+import {eventAttendeeId} from "../platform/rosterIdentity";
 import {
   approveHostRosterIntakeApply,
   createHostRosterIntakeDraft,

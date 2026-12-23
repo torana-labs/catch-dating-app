@@ -4,9 +4,9 @@ import test, {type TestContext} from "node:test";
 
 import {HttpsError} from "firebase-functions/v2/https";
 import {eventParticipationId} from "../shared/relationshipDocuments";
-import {eventAttendeeId} from "../events/eventAttendees";
+import {eventAttendeeId} from "../platform/rosterIdentity";
 
-import {SeatAuthorityError} from "../events/seatAuthority/seatAuthority";
+import {SeatAuthorityError} from "../domain/events/eventSeatPolicy";
 import {FirestoreSeatIdentityAuthority, SeatIdentityAuthorityError} from
   "../events/seatIdentityAuthority";
 

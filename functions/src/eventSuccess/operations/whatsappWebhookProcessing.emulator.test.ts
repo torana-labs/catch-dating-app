@@ -18,9 +18,12 @@ import {whatsappStatusCorrelation} from
   "../../platform/delivery/whatsappDeliveryProtocol";
 import {
   EventWhatsappWebhookProcessor, isEventAssistanceWhatsappEvent,
-  onEventAssistanceWhatsappEventCreated, processEventAssistanceWhatsappEvent,
+  processEventAssistanceWhatsappEvent,
   WhatsappReplyAwaitingDelivery,
+  whatsappWebhookConsumers,
 } from "./whatsappWebhookProcessing";
+import {onEventAssistanceWhatsappEventCreated, programReceiptConsumer} from
+  "../wiring/whatsappWebhookProcessing";
 
 const queue = "organizerMessagingWebhookEvents/";
 const receipts = "organizerCampaignWebhookReceipts/";
@@ -52,7 +55,8 @@ async function status(h: Harness, state = "sent") {
     String(dispatch.payloadHash)), state);
 }
 function processor(h: Harness) {
-  return new EventWhatsappWebhookProcessor(h.db, () => h.clock.now);
+  return new EventWhatsappWebhookProcessor(h.db, () => h.clock.now,
+    whatsappWebhookConsumers(h.db, () => h.clock.now, programReceiptConsumer));
 }
 async function checkpoint(h: Harness, id: string) {
   const event = await h.read(queue + id);

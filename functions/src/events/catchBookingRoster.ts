@@ -5,7 +5,8 @@ import type {
   EventBookingDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import {eventParticipationId} from "../shared/relationshipDocuments";
-import {eventAttendeeId, normalizeRosterPhone} from "./eventAttendees";
+import {eventAttendeeId, normalizeRosterPhone} from
+  "../platform/rosterIdentity";
 import {catchBookingAttendeeDocument} from "./eventAttendeeProjection";
 import {bookingSharesEventProfile, eventGuestProfileData,
   eventGuestProfileRef} from "../shared/eventGuestProfiles";

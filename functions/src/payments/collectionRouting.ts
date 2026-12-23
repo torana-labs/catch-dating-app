@@ -14,7 +14,7 @@ import {PaymentRoutingRegistry, readPaymentRoute, assertPaymentRouteCurrent,
 import {RazorpayPlatformPaymentConfigLoader,
   razorpayPlatformPaymentConfigVersion,
   type RazorpayPlatformPaymentConfig} from "./razorpayPlatformPaymentConfig";
-import {formPaymentRuntime} from "./formPayments/formPaymentRuntime";
+import {formPaymentPlatform} from "./formPayments/formPaymentPlatform";
 import {resolveCommercialTerms, resolveCommercialTermsIfConfigured} from
   "../commercialTerms/resolver";
 import {atSourceFeeMinor, moneyFlowForRoute, type CommercialTermsSnapshot} from
@@ -46,7 +46,7 @@ function platformLoader(): RazorpayPlatformPaymentConfigLoader {
 }
 
 export interface CollectionRoutingDeps {
-  oauth: typeof formPaymentRuntime;
+  oauth: typeof formPaymentPlatform;
   platformVersion: () => string;
   platform: (version: string) => Promise<RazorpayPlatformPaymentConfig>;
   verifyDestination: (profile: RazorpayPlatformPaymentConfig,
@@ -58,7 +58,7 @@ export interface CollectionRoutingDeps {
 }
 export const collectionRoutingDefaults:
   CollectionRoutingDeps = {
-    oauth: formPaymentRuntime,
+    oauth: formPaymentPlatform,
     platformVersion: () => razorpayPlatformPaymentConfigVersion.value().trim(),
     platform: (version) => platformLoader().load(version),
     verifyDestination: async (profile, accountId, productId) => {

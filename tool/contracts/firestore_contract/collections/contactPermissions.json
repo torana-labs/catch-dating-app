@@ -9,8 +9,8 @@
     "lets a guest get and list only their own contact permissions",
     "lets only the guest read their event-day consent document (#2494)"
   ],
-  "owner": "messaging contact permission writer, called in the same transaction by every consent writer",
-  "writerContext": "messaging",
+  "owner": "profiles contact permission writer, called in the same transaction by every consent writer",
+  "writerContext": "profiles",
   "read": "the guest gets and lists only their own documents by path while their account is not deleted; no organiser reads them directly, organisers get counts and audiences through the server's senderId + granted collection-group query",
   "write": "server only; written in the transaction of every consent decision (registration, follow by phone, form submission and promotion, inbound STOP, withdrawal, event-day preferences and withdrawal links, approval-notification choices), deleted at account deletion and, for event documents, by TTL after expiresAt",
   "exportedFunctions": [

@@ -6,6 +6,7 @@ import {
   createPrivateEventSetupHandler,
   updatePrivateEventDetailsHandler, setEventPublicationHandler,
   reconcilePrivateEventSeatsHandler,
+  type PublicationCallableDependencies,
   SetupCallableDependencies,
   updatePrivateEventBasicsHandler,
   updatePrivateEventPreferencesHandler,
@@ -24,7 +25,10 @@ const create = {organizerId: "org1", requestId: "request-1", basics: {
 
 test("callable auth and payload validation precede rate or database access",
   async () => {
-    const deps: SetupCallableDependencies = {
+    const deps: PublicationCallableDependencies = {
+      armDefaultMoments: async () => {
+        throw new Error("Unexpected message setup");
+      },
       firestore: () => {
         throw new Error("Unexpected database access");
       },

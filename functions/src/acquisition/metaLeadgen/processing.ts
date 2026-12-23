@@ -14,8 +14,8 @@ import {
   parseMetaLead,
 } from "./protocol";
 import {META_LEADGEN_EVENTS} from "./webhook";
+import {recordInboundIntent} from "../../domain/sales/inboundIntents";
 
-const SALES_INBOUND_INTENTS = "salesInboundIntents";
 const GRAPH = "https://graph.facebook.com/v26.0";
 const MAX_ATTEMPTS = 10;
 
@@ -100,12 +100,7 @@ export async function processLeadgenReceipt(deps: LeadProcessDeps,
     await finish("ignored", "no_contact");
     return "no_contact";
   }
-  try {
-    await deps.db.collection(SALES_INBOUND_INTENTS).doc(intent.intentId)
-      .create(intent);
-  } catch (error) {
-    if ((error as {code?: unknown}).code !== 6) throw error;
-  }
+  await recordInboundIntent(deps.db, intent);
   const contact = leadContact(lead);
   await finish("processed", "intent_created", {intentId: intent.intentId,
     phoneSha256: contact.phoneSha256, emailSha256: contact.emailSha256});

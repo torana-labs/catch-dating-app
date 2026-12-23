@@ -1,4 +1,3 @@
-import {onDocumentCreated} from "firebase-functions/v2/firestore";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import type {
@@ -16,31 +15,29 @@ import {
 import {resolveConversationPushTokens} from "../shared/conversationPushTargets";
 import {demoMetadataFromSources} from "../shared/demoMetadata";
 import {withEventReceipt} from "../shared/eventReceipts";
-import {buildMatchSignalFacts} from "../marketplace/signalBuilders";
-import {
-  recordParticipantSignalFactsBestEffort,
-} from "../marketplace/participantSignals";
 
-interface MatchCreatedEvent {
+export interface MatchCreatedEvent {
   params: {matchId: string};
   data?: {
     data(): FirebaseFirestore.DocumentData | undefined;
   };
 }
 
-interface MatchCreatedDeps {
+export interface MatchCreatedDeps {
   firestore: () => FirebaseFirestore.Firestore;
   serverTimestamp: () => FirebaseFirestore.FieldValue;
   sendNotification: typeof sendFcmNotification;
   resolvePushTokens?: typeof resolveConversationPushTokens;
-  recordSignalFacts?: typeof recordParticipantSignalFactsBestEffort;
+  /** Reports the new match to insights, which owns the signal facts. */
+  recordMatchSignal: (db: FirebaseFirestore.Firestore, matchId: string,
+    match: MatchDocument) => Promise<void>;
 }
 
-const defaultDeps: MatchCreatedDeps = {
+export const matchCreatedPlatformDeps:
+Omit<MatchCreatedDeps, "recordMatchSignal"> = {
   firestore: () => admin.firestore(),
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
   sendNotification: sendFcmNotification,
-  recordSignalFacts: recordParticipantSignalFactsBestEffort,
 };
 
 /**
@@ -50,7 +47,7 @@ const defaultDeps: MatchCreatedDeps = {
  */
 export async function onMatchCreatedHandler(
   event: MatchCreatedEvent,
-  deps: MatchCreatedDeps = defaultDeps
+  deps: MatchCreatedDeps
 ): Promise<void> {
   const {matchId} = event.params;
   const match = event.data?.data() as MatchDocument | undefined;
@@ -77,9 +74,7 @@ export async function onMatchCreatedHandler(
   const profile2Name = profile2?.name ?? "Someone";
   const latestEventId = latestMatchEventId(match);
 
-  if (deps.recordSignalFacts) {
-    await deps.recordSignalFacts(db, buildMatchSignalFacts(matchId, match));
-  }
+  await deps.recordMatchSignal(db, matchId, match);
 
   await Promise.all([
     setActivityNotification(db, {
@@ -179,8 +174,3 @@ export async function onMatchCreatedHandler(
 function latestMatchEventId(match: MatchDocument): string | undefined {
   return match.eventIds.at(-1);
 }
-
-export const onMatchCreated = onDocumentCreated(
-  "matches/{matchId}",
-  (event) => onMatchCreatedHandler(event)
-);

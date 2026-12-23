@@ -8,7 +8,7 @@ import type {EmailSubmission, TransactionalEmail} from
 import {FakeFirestore} from "../../operations/testFirestore";
 import {eventOfferId} from "../../organizerEventOffers/eventOfferDomain";
 import {organizerContactChannelStateId} from
-  "../../organizers/organizerCampaignModel";
+  "../../domain/audience/contactChannelState";
 import {hashEndpoint} from "../../platform/delivery/endpointHash";
 import {BRAND} from "../../shared/generated/brand";
 import {whatsappStopId} from "../../shared/organizerWhatsappStops";

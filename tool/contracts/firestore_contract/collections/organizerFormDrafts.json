@@ -9,7 +9,7 @@
     "keeps organizer form state server-only"
   ],
   "owner": "manager-only organizer form draft callables",
-  "writerContext": "organizers",
+  "writerContext": "forms",
   "read": "server only; managers receive a safe editor projection",
   "write": "server only with optimistic revision checks",
   "exportedFunctions": [
