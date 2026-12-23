@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {CHECKS, CHECK_IDS, findingKey, scoreMeasurement} from "./score.mjs";
+import {loadCopy} from "./repeat.mjs";
 import {dedupeFit, fitIssues, kitFindings, screenIssues} from "./rank.mjs";
 
 export const REPORT_SCHEMA_VERSION = 1;
@@ -11,7 +12,7 @@ export const REPORT_SCHEMA_VERSION = 1;
 const readJson = file => JSON.parse(fs.readFileSync(file, "utf8"));
 
 /** One screen's variants from disk, scored. Missing files count as failures. */
-export function scoreScreen(entry, runDir, rules) {
+export function scoreScreen(entry, runDir, rules, {app, copy} = {}) {
   const dir = path.join(runDir, "screens", entry.id);
   const variants = [];
   const failures = [];
@@ -26,7 +27,7 @@ export function scoreScreen(entry, runDir, rules) {
     const fit = dedupeFit(fs.existsSync(fitFile) ? readJson(fitFile) : {});
     const png = fs.existsSync(path.join(dir, `${label}.png`)) ? `screens/${entry.id}/${label}.png` : null;
     if (m.threw) failures.push({id: entry.id, variant: label, reason: m.threw});
-    const scored = m.texts ? scoreMeasurement(m, rules) : {findings: Object.fromEntries(CHECK_IDS.map(k => [k, []])), stats: {}};
+    const scored = m.texts ? scoreMeasurement(m, rules, {app, copy}) : {findings: Object.fromEntries(CHECK_IDS.map(k => [k, []])), stats: {}};
     variants.push({
       label,
       w: m.w,
@@ -115,19 +116,20 @@ export function summarize(screens, label) {
 }
 
 /** report.json for a run directory. */
-export function buildReport({runDir, rules, rulesInfo, app, runId, options, coverage}) {
+export function buildReport({runDir, rules, rulesInfo, app, appName = app, runId, options, coverage}) {
   const catalog = readJson(path.join(runDir, "catalog.json"));
   const entries = catalog.entries ?? [];
   const screens = [];
   const failures = [];
   const kitWide = new Map();
+  const copy = loadCopy(rules);
   for (const entry of entries) {
     if (entry.kind === "unknown") {
       failures.push({id: entry.id, variant: null, reason: `not in the catalog: ${entry.error ?? ""}`.trim()});
       continue;
     }
     if (entry.kind === "fragment") continue;
-    const {screen, kit, failures: f} = scoreScreen(entry, runDir, rules);
+    const {screen, kit, failures: f} = scoreScreen(entry, runDir, rules, {app, copy});
     screens.push(screen);
     failures.push(...f);
     for (const k of kit) {
@@ -146,6 +148,7 @@ export function buildReport({runDir, rules, rulesInfo, app, runId, options, cove
     schemaVersion: REPORT_SCHEMA_VERSION,
     tool: "tool/ui_capture/audit/run.mjs",
     app,
+    appName,
     runId,
     createdAt: new Date().toISOString(),
     options: {...options, textScale: catalog.textScale, pixelRatio: catalog.pixelRatio, fullPage: catalog.fullPage, maxHeight: catalog.maxHeight, wideMinWidth: catalog.wideMinWidth, phones: catalog.phones},

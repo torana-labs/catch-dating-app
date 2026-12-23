@@ -973,18 +973,21 @@ holds only authored usage decisions, and the doc-metadata check fails if a
 generated inventory is committed there again. `tool/ci/generated_inventories.mjs`,
 which materialized both into tracked files in CI, is retired.
 
-## Host UI Audit
+## UI Audit
 
 `node tool/ui_capture/audit/run.mjs --app host` (`ui-capture:audit`) renders
-every Host catalog capture with a measuring probe
+every Host catalog capture, and `--app consumer` every guest app capture, with
+a measuring probe
 (`packages/catch_test_support/lib/ui_captures/audit/ui_audit_probe.dart`) at
 390x812 and 320x568, and wide entries at their own size, light theme. A page
 that scrolls renders again as tall as its content, so the PNG and the
 text-fit check cover the whole page; the report marks where the first screen
 ends. The Node side scores each measurement against
 `tool/ui_capture/audit/audit_rules.json`, which the design rulebook owns and
-`audit_rules.schema.json` validates: no threshold lives in code. Output goes
-to the ignored `build/ui_audit/host/<run-id>/`: per screen and width the
+`audit_rules.schema.json` validates: no threshold lives in code. The `repeat`
+check (`lib/repeat.mjs`) reports a name, date or place shown more than once on
+a screen; it leaves out the app's own wording by reading `app_en.arb`. Output
+goes to the ignored `build/ui_audit/<app>/<run-id>/`: per screen and width the
 measurement JSON, the fit findings and a PNG, plus `report.json` and an
 `index.html` that opens from disk. `--ids`, `--text-scale 1.3`,
 `--baseline <run-dir|previous>` (what improved, regressed or is new),

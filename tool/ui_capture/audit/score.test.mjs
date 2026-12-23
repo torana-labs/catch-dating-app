@@ -215,6 +215,26 @@ test("ranking splits a screen's own problems from kit-wide ones", () => {
   assert.match(kit[0].text, /34 tall; the rules allow 48, 40, 36, 32/u);
 });
 
+test("the brand font rule holds only in the apps it names", () => {
+  const m = cleanPage();
+  m.texts.push({o: 1, r: [20, 130, 300, 36], s: 38, w: 760, f: "packages/catch_ui/Archivo", c: "", t: "Sunday Walk"});
+  assert.equal(scoreMeasurement(m, rules).findings.brandFont.length, 1);
+  assert.equal(scoreMeasurement(m, rules, {app: "consumer"}).findings.brandFont.length, 0);
+});
+
+test("each repeated fact is one problem on its screen", () => {
+  const m = cleanPage();
+  for (const [t, y] of [["Sunday Walk", 130], ["Sunday Walk", 160], ["Sun 7 Jun", 190], ["7 June", 220]]) {
+    m.texts.push({o: 1, r: [20, y, 300, 20], s: 15, w: 400, f: "", c: "", t});
+  }
+  const {findings} = scoreMeasurement(m, rules);
+  assert.deepEqual(screenIssues(findings, 390, rules).map(i => [i.check, i.points, i.text, i.rects.length]), [
+    ["repeat", 3, "“Sunday Walk” is shown 2 times; a name or place is shown once.", 2],
+    ["repeat", 3, "“7 Jun” is shown 2 times; a date is shown once.", 2],
+  ]);
+  assert.deepEqual(findings.repeat.map(findingKey), ["Sunday Walk", "7 Jun"]);
+});
+
 test("brand-font findings are kit-wide work and carry no screen points", () => {
   const m = cleanPage();
   m.pieces.push({i: 3, n: "CatchText", p: 1, r: [20, 130, 300, 36], variant: "displayTitle"});

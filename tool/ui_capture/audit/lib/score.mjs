@@ -2,6 +2,7 @@
 // check reads one screen's measurement (texts, boxes and kit pieces, as the
 // probe writes them) and returns findings. Every threshold comes from the
 // rules file (audit_rules.json); nothing here decides what is allowed.
+import {repeatedFacts} from "./repeat.mjs";
 
 /** Check ids in report order, with what each one asks. */
 export const CHECKS = [
@@ -25,6 +26,7 @@ export const CHECKS = [
   ["gap", "Sections are the section gap apart"],
   ["badgeSentence", "Badges hold a short state, not a sentence"],
   ["listInTile", "No list of rows inside a tile"],
+  ["repeat", "A name, date or place is shown once"],
 ];
 export const CHECK_IDS = CHECKS.map(([id]) => id);
 
@@ -101,8 +103,11 @@ function counter(values) {
 
 const f = (check, fields) => ({check, ...fields});
 
-/** Every check on one measurement. Returns {findings, stats}. */
-export function scoreMeasurement(measurement, rules) {
+/**
+ * Every check on one measurement of `app`. `copy` is the app's own wording,
+ * from loadCopy(). Returns {findings, stats}.
+ */
+export function scoreMeasurement(measurement, rules, {app = "host", copy = new Set()} = {}) {
   const d = measurement.byId ? measurement : indexMeasurement(measurement);
   const W = d.w;
   const H = d.h;
@@ -250,10 +255,10 @@ export function scoreMeasurement(measurement, rules) {
   stats.bar = bar;
   if (bar === "none") out.header.push(f("header", {piece: "none", label: "none"}));
 
-  // The brand font only where the rules allow: on a screen whose top bar kind
+  // In the apps the rule names, the brand font only where the rules allow: on a screen whose top bar kind
   // is listed, or inside a listed piece (a preview of what guests see).
   const bf = rules.brandFont;
-  if (!bf.allowedBars.includes(bar)) {
+  if (bf.apps.includes(app) && !bf.allowedBars.includes(bar)) {
     for (const t of d.texts) {
       if (t.s === null || t.s === undefined || !(t.f ?? "").includes(bf.family)) continue;
       const ch = realChain(d, t.o, rules);
@@ -326,6 +331,9 @@ export function scoreMeasurement(measurement, rules) {
     }
   }
   stats.metricTiles = d.pieces.filter(p => p.n === rules.textMix.metricTile && p.r && p.r[3] > 0).length;
+
+  // Rule 2: a name, date or place once.
+  out.repeat.push(...repeatedFacts(d, rules, copy).map(x => f("repeat", x)));
 
   // Text mix on the first screen.
   const tm = rules.textMix;
