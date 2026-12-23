@@ -3,7 +3,7 @@ import {openRazorpayCheckout} from "./razorpayCheckout";
 
 const checkout = {publicToken: "rzp_test_oauth_public", orderId: "order_one",
   amountPaise: 20000, currency: "INR" as const,
-  description: "Application fee",
+  description: "",
   expiresAtMillis: 9e12};
 afterEach(() => {delete window.Razorpay; vi.restoreAllMocks();});
 
