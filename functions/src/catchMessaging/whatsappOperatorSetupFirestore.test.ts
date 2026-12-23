@@ -26,6 +26,7 @@ import type {CatchWhatsappReadinessApprovalDocument} from
   "../shared/generated/catchWhatsappReadinessApprovalDocument";
 import type {CatchWhatsappReplyReadinessDocument} from
   "../shared/generated/catchWhatsappReplyReadinessDocument";
+import {stageOperatorRoleAssignment} from "../admin/operatorRoleAssignment";
 
 type Data = Record<string, unknown>;
 type Ref = {path: string; id: string; get: () => Promise<unknown>;
@@ -170,7 +171,7 @@ function fixture(consolidated = false) {
     withFreshAuthContext: (identity, callback) =>
       withCatchFreshAuthContext(firebase, identity, callback, () => now)});
   const journal = new FirestoreOperatorSetupJournal(db, store, sources,
-    async () => "synthetic-google-token");
+    async () => "synthetic-google-token", stageOperatorRoleAssignment);
   const engine = new CatchWhatsappOperatorSetup(sources, journal);
   const initialize = async () => {
     plan = planOperatorSetup(scope, await sources.snapshot(),

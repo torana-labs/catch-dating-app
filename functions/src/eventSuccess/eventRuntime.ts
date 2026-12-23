@@ -63,7 +63,8 @@ import {requireEventOperatorPermission} from
   "../shared/eventOperatorAuthority";
 import {checkRateLimit} from "../shared/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
-import {onboardingDraftSeed} from "../events/eventAttendees";
+import {onboardingDraftSeed, prepareOnboardingPrefill} from
+  "../domain/profiles/onboardingDrafts";
 import {resolveInviteAttributionToken} from "../events/inviteLinks";
 import {FirestoreSeatIdentityAuthority, prepareCatchUidSeatIdentity} from
   "../events/seatIdentityAuthority";
@@ -481,14 +482,13 @@ export async function submitEventRuntimeProfileHandler(
   const participantRef = db.collection("eventRuntimeParticipants")
     .doc(eventRuntimeParticipantId(resolved.eventId, uid));
   const planRef = db.collection("eventSuccessPlans").doc(resolved.eventId);
-  const draftRef = db.collection("onboarding_drafts").doc(uid);
   const userRef = db.collection("users").doc(uid);
 
   return db.runTransaction(async (tx) => {
-    const [participantSnap, planSnap, draftSnap, userSnap] = await Promise.all([
+    const [participantSnap, planSnap, prefill, userSnap] = await Promise.all([
       tx.get(participantRef),
       tx.get(planRef),
-      tx.get(draftRef),
+      prepareOnboardingPrefill(tx, db, uid),
       tx.get(userRef),
     ]);
     const participant = requireRuntimeParticipant(
@@ -572,13 +572,7 @@ export async function submitEventRuntimeProfileHandler(
       updatedAt: now,
     });
     if (payload.saveAsCatchPrefill && !userSnap.exists) {
-      const existingDraft = draftSnap.exists ?
-        draftSnap.data() as OnboardingDraftDocument : null;
-      tx.set(
-        draftRef,
-        onboardingPrefillPatch(existingDraft, profile, phone),
-        {merge: true}
-      );
+      prefill.apply(onboardingPrefillPatch(prefill.existing, profile, phone));
     }
     return {status: accessStatus, requiredFieldIds, completedFieldIds};
   });

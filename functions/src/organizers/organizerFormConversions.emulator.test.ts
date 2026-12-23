@@ -8,6 +8,8 @@ import type {CallableRequest} from "firebase-functions/v2/https";
 import {AudienceTestStore} from "./organizerAudienceTestStore";
 import {withdrawOrganizerFormResponseHandler} from "./organizerFormResponses";
 import {deriveEventSeatPolicy} from "../domain/events/eventSeatPolicy";
+import {prepareResponseSummaryRedaction} from
+  "../hostReadModels/responseSummaryRedaction";
 
 const submittedAt = admin.firestore.Timestamp.fromMillis(1_000);
 
@@ -500,7 +502,8 @@ test("Firestore conversion authority, receipts and attendee handoff",
           await withdrawOrganizerFormResponseHandler({
             auth: {uid: "person", token: {}}, data: {responseId: "response1",
               withdrawalToken: null, requestId: "withdraw-emulator"},
-          } as CallableRequest<unknown>, deps);
+          } as CallableRequest<unknown>, {...deps,
+            prepareSummaryRedaction: prepareResponseSummaryRedaction});
         } else {
           await db.runTransaction(async (tx) => {
             const ref = db.doc(loss === "delete" ?

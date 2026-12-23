@@ -18,7 +18,6 @@ import type {
   EventAttendeeDocument,
   EventAttendeeImportDocument,
   EventDocument,
-  OnboardingDraftDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import type {ImportEventAttendeesCallablePayload} from
   "../shared/generated/importEventAttendeesCallablePayload";
@@ -99,6 +98,8 @@ import {updateEventBookingCounters} from "../domain/events/eventDocumentWrites";
 import {BRAND} from "../shared/generated/brand";
 import {eventAttendeeId, normalizeRosterPhone} from
   "../platform/rosterIdentity";
+import {prepareOnboardingDraft} from
+  "../domain/profiles/onboardingDrafts";
 
 // organizerFormAdmission/admissionService.ts still reads these from here.
 export {eventAttendeeId, normalizeRosterPhone} from
@@ -858,7 +859,6 @@ export async function registerPublicEventHandler(
   const eventRef = db.collection("events").doc(payload.eventId);
   const attendeeId = eventAttendeeId(payload.eventId, `phone:${phone}`);
   const attendeeRef = db.collection("eventAttendees").doc(attendeeId);
-  const onboardingDraftRef = db.collection("onboarding_drafts").doc(uid);
 
   return db.runTransaction(async (tx) => {
     const eventSnap = await tx.get(eventRef);
@@ -884,12 +884,12 @@ export async function registerPublicEventHandler(
     const [
       organizerSnap,
       attendeeSnap,
-      onboardingDraftSnap,
+      startOnboardingDraft,
       contact,
     ] = await Promise.all([
       tx.get(eventOrganizerRef(db, event)),
       tx.get(selectedAttendeeRef),
-      tx.get(onboardingDraftRef),
+      prepareOnboardingDraft(tx, db, uid),
       readContactPermissionState(db, tx, {uid,
         sender: {kind: "organizer", organizerId}}),
     ]);
@@ -1043,12 +1043,7 @@ export async function registerPublicEventHandler(
     createAttendeeAlias();
     applySeat();
     tx.set(selectedAttendeeRef, document);
-    if (!onboardingDraftSnap.exists) {
-      tx.create(onboardingDraftRef, onboardingDraftSeed({
-        displayName,
-        phoneE164: phone,
-      }));
-    }
+    startOnboardingDraft({displayName, phoneE164: phone});
     for (let index = 0; index < permissionReceipts.length; index += 1) {
       if (receiptSnaps[index].exists) {
         assertPermissionReceiptReplay(receiptSnaps[index],
@@ -1068,22 +1063,6 @@ export async function registerPublicEventHandler(
         status === "waitlisted" ? "waitlisted" : "registered",
     };
   });
-}
-
-/** Builds the private Consumer onboarding seed for an OTP-only attendee. */
-export function onboardingDraftSeed(params: {
-  displayName: string;
-  phoneE164: string;
-}): OnboardingDraftDocument {
-  const phone = splitSupportedPhone(params.phoneE164);
-  return {
-    step: 1,
-    draftVersion: 2,
-    firstName: params.displayName.trim().slice(0, 80),
-    lastName: "",
-    phoneNumber: phone.nationalNumber,
-    countryCode: phone.countryCode,
-  };
 }
 
 /**
@@ -1160,21 +1139,6 @@ function assertPermissionReceiptReplay(
       "Stored communication permission evidence is inconsistent."
     );
   }
-}
-
-function splitSupportedPhone(phoneE164: string): {
-  countryCode: string;
-  nationalNumber: string;
-} {
-  for (const countryCode of ["+977", "+91", "+61", "+1"]) {
-    if (phoneE164.startsWith(countryCode)) {
-      return {
-        countryCode,
-        nationalNumber: phoneE164.slice(countryCode.length),
-      };
-    }
-  }
-  return {countryCode: "", nationalNumber: phoneE164};
 }
 
 export function publicRegistrationStatus(params: {

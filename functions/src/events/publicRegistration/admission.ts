@@ -22,7 +22,8 @@ import {
 } from "../seatAuthority/checkoutSeatHold";
 import {releaseEventPaymentHold} from
   "../../payments/eventCheckout/eventPaymentExpiry";
-import {onboardingDraftSeed} from "../eventAttendees";
+import {prepareOnboardingDraft} from
+  "../../domain/profiles/onboardingDrafts";
 import {
   assertCurrentPublicGuest,
   readPublicEventSource,
@@ -147,10 +148,10 @@ export async function finalizePublicPayment(input: {
         registrationUnavailable();
       }
       const seats = new FirestoreSeatTransaction(db, tx);
-      const [ledger, reservation, draft] = await Promise.all([
+      const [ledger, reservation, startOnboardingDraft] = await Promise.all([
         seats.ledger(eventId),
         seats.reservation(eventId, p.canonicalSeatKey),
-        tx.get(db.collection("onboarding_drafts").doc(uid)),
+        prepareOnboardingDraft(tx, db, uid),
       ]);
       assertCurrentReadySeatSnapshot({
         event,
@@ -281,12 +282,7 @@ export async function finalizePublicPayment(input: {
         bookedCount: ledger.occupied + placeCount,
         ...catchBooking?.eventCounts(event),
       });
-      if (!draft.exists) {
-        tx.create(
-          db.collection("onboarding_drafts").doc(uid),
-          onboardingDraftSeed({displayName, phoneE164: p.phoneE164}),
-        );
-      }
+      startOnboardingDraft({displayName, phoneE164: p.phoneE164});
       tx.create(receiptRef, receipt);
       catchBooking?.apply(event);
       markEventPaymentAdmitted(tx, paymentRef, {routing: p.routing,

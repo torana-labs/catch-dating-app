@@ -2,10 +2,7 @@ import * as admin from "firebase-admin";
 import {logger} from "firebase-functions";
 import {onSchedule} from "firebase-functions/v2/scheduler";
 import {setAdminAuditLogInTransaction} from "../platform/adminAudit";
-import {organizerRouteReservationId} from
-  "../domain/organizers/organizerPublishingGuards";
-import {growthFactsCollection} from "../growth/organizerGrowthFacts";
-import {organizerRelationshipId} from "../shared/relationshipDocuments";
+import {prepareGrowthFactsRemoval} from "../growth/organizerGrowthFacts";
 import {pushInstallationsQuery} from "../shared/consumerPushToken";
 import {deleteOldExportFiles} from "./exportFileSweep";
 import {
@@ -16,12 +13,14 @@ import {
 import {
   deleteOrganizerContacts,
   deleteTryItDrafts,
-  deleteTryItForms,
   readWorkspaceEvents,
   readWorkspaceForms,
 } from "./workspaceDisposal";
 import {stageOrganizerAccessGrants} from
   "../domain/access/organizerAccessGrants";
+import {deleteTryItForms} from "../domain/forms/tryItForms";
+import {prepareWorkspaceOrganizerRemoval} from
+  "../domain/organizers/organizerPageWrites";
 
 // An untouched try-it workspace is removed 30 days after its last command
 // (owner decision, 18 Nov 2026). Each command pushes expiresAt out; this
@@ -126,33 +125,14 @@ export async function expireTryItWorkspace(deps: WorkspaceExpiryDeps,
       return "disposing" as const;
     }
 
-    const page = organizer?.publicPage as {canonicalPath?: unknown} |
-      undefined;
-    const canonicalPath = typeof page?.canonicalPath === "string" ?
-      page.canonicalPath : null;
-    const routeRef = canonicalPath ? db.collection("publicRouteReservations")
-      .doc(organizerRouteReservationId(canonicalPath)) : null;
-    const growthRef = db.collection(growthFactsCollection)
-      .doc(pointer.organizerId);
-    const teamRef = db.collection("organizerTeamMemberships")
-      .doc(organizerRelationshipId(pointer.organizerId, uid));
-    const [routeSnap, growthSnap, teamSnap] = await Promise.all([
-      routeRef ? tx.get(routeRef) : Promise.resolve(null),
-      tx.get(growthRef),
-      tx.get(teamRef),
+    const [removal, removeGrowthFacts] = await Promise.all([
+      prepareWorkspaceOrganizerRemoval(tx, db, {
+        organizerId: pointer.organizerId, ownerUid: uid, organizer,
+        releasedByUid: WORKSPACE_EXPIRY_ACTOR}),
+      prepareGrowthFactsRemoval(tx, db, pointer.organizerId),
     ]);
-    const route = routeSnap?.data();
-    const releaseRoute = Boolean(routeRef && route?.status === "active" &&
-      route.targetPath === organizerRef.path);
-    const timestamp = deps.serverTimestamp();
-    if (organizer) tx.delete(organizerRef);
-    if (routeRef && releaseRoute) {
-      tx.update(routeRef, {status: "released", updatedAt: timestamp,
-        releasedAt: timestamp, releasedByUid: WORKSPACE_EXPIRY_ACTOR,
-        replacementRoutePath: null});
-    }
-    if (growthSnap.exists) tx.delete(growthRef);
-    if (teamSnap.exists) tx.delete(teamRef);
+    removal.apply(deps.serverTimestamp());
+    removeGrowthFacts();
     // The workspace's access documents go with it (#2474 step 3).
     stageOrganizerAccessGrants(tx, db, {organizerId: pointer.organizerId,
       before: organizer ?? {ownerUserId: uid}, after: null,
@@ -162,10 +142,11 @@ export async function expireTryItWorkspace(deps: WorkspaceExpiryDeps,
     setAdminAuditLogInTransaction(tx, db,
       {uid: WORKSPACE_EXPIRY_ACTOR, roles: []}, {
         action: "expireTryItWorkspace", targetPath: organizerRef.path,
-        before: {organizerId: pointer.organizerId, canonicalPath,
+        before: {organizerId: pointer.organizerId,
+          canonicalPath: removal.canonicalPath,
           lastCommandAt: pointer.lastCommandAt},
         after: {organizerDeleted: Boolean(organizer),
-          routeReleased: releaseRoute, outcome: "expired"},
+          routeReleased: removal.releaseRoute, outcome: "expired"},
         note: "A try-it workspace nobody used for 30 days was removed and " +
           "its page address freed.",
         serverTimestamp: deps.serverTimestamp,

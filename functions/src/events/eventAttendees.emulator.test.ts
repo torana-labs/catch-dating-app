@@ -10,7 +10,6 @@ import type {ImportEventAttendeesCallablePayload} from
 import {
   attendanceReceiptId,
   importEventAttendeesForHost,
-  onboardingDraftSeed,
   prepareImportRows,
   publicRegistrationPermissionReceipts,
   publicRegistrationStatus,
@@ -28,6 +27,7 @@ import {withEventSeatLedgers} from "./seatAuthority/eventSeatLedgerTestSupport";
 import {BRAND} from "../shared/generated/brand";
 import {eventAttendeeId, normalizeRosterPhone} from
   "../platform/rosterIdentity";
+import {onboardingDraftSeed} from "../domain/profiles/onboardingDrafts";
 
 type FakeData = Record<string, unknown>;
 

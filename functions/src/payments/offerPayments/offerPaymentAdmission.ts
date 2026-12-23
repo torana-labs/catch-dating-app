@@ -16,8 +16,7 @@ import {readVerifiedOfferRecipient} from
 import {OfferDomainError} from "../../organizerEventOffers/eventOfferDomain";
 import {canonicalJson} from
   "../../domain/formats/eventSetupPreferences/resolve";
-import {prepareCrmOriginSeatIdentity, SeatIdentityAuthorityError,
-  seatIdentityAliasId, seatIdentityValueHash} from
+import {prepareCrmOriginSeatIdentity, SeatIdentityAuthorityError} from
   "../../events/seatIdentityAuthority";
 import {eventAttendeeId} from "../../platform/rosterIdentity";
 import {FirestoreSeatTransaction, assertCurrentReadySeatSnapshot} from
@@ -42,6 +41,8 @@ import {markEventPaymentAdmitted, markEventPaymentRefundPending} from
 
 import {assertPaidOfferAdmission} from "./offerPaymentAdmissionProof";
 import {type LoadRecipientAuth} from "../../platform/recipientAuth";
+import {prepareOfferAttendee} from
+  "../../domain/bookings/contactSeatAliases";
 
 type Result = "admitted" | "refundPending" | "unchanged";
 function unavailable(): never {
@@ -147,17 +148,9 @@ export async function finalizeCapturedOfferPayment(params: {
         resolveIdentity: async () => identity.identity});
       const attendeeId = eventAttendeeId(eventId,
         `external:form-admission:${responseId}`);
-      const attendeeRef = db.collection("eventAttendees").doc(attendeeId);
-      const externalKey = responseId.trim().toLowerCase();
-      const aliases = [
-        {kind: "attendee" as const, value: attendeeId},
-        {kind: "external" as const, value: externalKey},
-      ].map((alias) => ({...alias,
-        ref: db.collection("eventSeatIdentityAliases").doc(
-          seatIdentityAliasId(eventId, alias.kind, alias.value))}));
-      const occupied = await Promise.all([tx.get(attendeeRef),
-        ...aliases.map((alias) => tx.get(alias.ref))]);
-      if (occupied.some((snap) => snap.exists)) unavailable();
+      const bookAttendee = await prepareOfferAttendee(tx, db, {eventId,
+        organizerId, attendeeId, externalKey: responseId.trim().toLowerCase()});
+      if (!bookAttendee) return unavailable();
       const now = Timestamp.fromMillis(nowMillis);
       const attendee = {...newFormAttendee(eventId, organizerId, responseId,
         source.contact, source.response, source.phoneE164, now),
@@ -199,14 +192,9 @@ export async function finalizeCapturedOfferPayment(params: {
       applyCheckoutHold(seatTx, confirm);
       updateEventBookingCounters(tx, db.collection("events").doc(eventId),
         {bookedCount: ledger.occupied + 1});
-      tx.create(attendeeRef, attendee);
-      for (const alias of aliases) {
-        tx.create(alias.ref, {eventId, organizerId, kind: alias.kind,
-          valueHash: seatIdentityValueHash(alias.kind, alias.value),
-          canonicalKey: payment.canonicalSeatKey,
-          identityRevision: payment.identityRevision,
-          migrationRevision: payment.migrationRevision, state: "ready"});
-      }
+      bookAttendee(attendee, {canonicalKey: payment.canonicalSeatKey,
+        identityRevision: payment.identityRevision,
+        migrationRevision: payment.migrationRevision});
       tx.create(receiptRef, receipt);
       tx.create(ownershipRef, ownership);
       markEventPaymentAdmitted(tx, paymentRef, {routing: payment.routing,

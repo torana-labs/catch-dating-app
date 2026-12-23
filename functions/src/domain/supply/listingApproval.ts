@@ -23,9 +23,10 @@ import {reserveOrganizerCanonicalRoute} from "../organizers/organizerPublishingG
 import {assertProgrammaticListingChecklist} from "./supplyVisibilityPolicy";
 import {formatsForListingCategories, labelsForFormats, type ProgrammaticListingFormat} from "./listingProgramFormats";
 import {assertListingProgramOpen} from "./listingProgramState";
-import {newSalesAccount} from "../../admin/sales/account";
-import type {SalesActivity, SalesOpportunity, SalesTask} from "../../admin/sales/types";
-import {growthFactsCollection, listingChannel, newGrowthFacts} from "../../growth/organizerGrowthFacts";
+import {stageListingGrowthFacts} from "../../growth/organizerGrowthFacts";
+import {stageNewOrganizer} from "../organizers/organizerPageWrites";
+import {prepareInboundIntentLink} from "../sales/inboundIntents";
+import {stageListingSalesRecords} from "../sales/listingSales";
 import {checkListingSuppression, suppressionModule} from "../../listingSuppressions/registry";
 import {BRAND} from "../../shared/generated/brand";
 
@@ -191,13 +192,11 @@ export async function approveListing(deps: ListingApprovalDeps, approver: Listin
     // handle or link the nomination did not, and a case may postdate intake.
     await assertListingNotSuppressed(tx, db, {data, listing, request: stored.request});
     const origin = stored.request.origin;
-    const intentRef = origin?.kind === "sales_inbound_intent" ?
-      db.collection("salesInboundIntents").doc(origin.id) : null;
-    const intentSnap = intentRef ? await tx.get(intentRef) : null;
+    const enquiry = origin?.kind === "sales_inbound_intent" ?
+      await prepareInboundIntentLink(tx, db, origin.id) : null;
     // Staff already linked this enquiry to an organizer: approving the
     // listing would make a second one and credit its nominator there.
-    const linkedTo = intentSnap?.data()?.status === "linked" ?
-      intentSnap.data()?.organizerId : null;
+    const linkedTo = enquiry?.intent?.status === "linked" ? enquiry.intent.organizerId : null;
     if (typeof linkedTo === "string" && linkedTo) {
       throw new HttpsError("failed-precondition", "This enquiry is already " +
         `linked to organizer ${linkedTo}. Update that organizer instead of ` +
@@ -226,13 +225,13 @@ export async function approveListing(deps: ListingApprovalDeps, approver: Listin
       serverTimestamp: deps.serverTimestamp,
     });
 
-    tx.create(organizerRef, organizer);
+    stageNewOrganizer(tx, db, organizerId, organizer);
     // The listing fixes the organizer's one acquisition channel and its first nominator.
-    const channel = listingChannel({requestId: listing.requestId, kind: listing.kind,
-      submittedBy: listing.submittedBy, submittedAt: new Date(stored.request.submittedAt ?? now),
-      originKind: origin?.kind ?? null, intent: intentSnap?.data() ?? null});
-    tx.create(db.collection(growthFactsCollection).doc(organizerId),
-      newGrowthFacts(organizerId, market.marketId, channel, admin.firestore.Timestamp.fromDate(new Date(now))));
+    stageListingGrowthFacts(tx, db, {organizerId, marketId: market.marketId,
+      now: admin.firestore.Timestamp.fromDate(new Date(now)),
+      listing: {requestId: listing.requestId, kind: listing.kind, submittedBy: listing.submittedBy,
+        submittedAt: new Date(stored.request.submittedAt ?? now), originKind: origin?.kind ?? null,
+        intent: enquiry?.intent ?? null}});
     const receipt: OrganizerIntakeCurationDecisionDocument = {
       schemaVersion: 1, operationId: approvalId, operationType: "create_entity_draft", operationStatus: "active",
       entityId: organizerId, sourceCandidateId: listing.listingId, sourceWorkItemId: data.listingWorkItemId,
@@ -249,16 +248,12 @@ export async function approveListing(deps: ListingApprovalDeps, approver: Listin
     tx.create(db.collection(reviewDecisionCollection).doc(organizerId), decision);
     tx.update(requestRef, {approval: {approvalId, organizerId, approvedByUid: adminContext.uid, approvedAt: now,
       materialHash, salesOwnerUid}, updatedAt: now});
-    if (intentRef && intentSnap?.data()?.status === "needs_identity_review") {
-      const intent = intentSnap.data() ?? {};
-      tx.update(intentRef, {revision: Number(intent.revision) + 1, status: "linked", organizerId,
-        linkedAt: admin.firestore.Timestamp.fromDate(new Date(now)), linkedBy: adminContext.uid,
-        linkRequestId: approvalId, updatedAt: admin.firestore.Timestamp.fromDate(new Date(now))});
-    }
+    enquiry?.link({organizerId, linkedBy: adminContext.uid, linkRequestId: approvalId, at: new Date(now)});
     if (salesRecords) {
-      writeSalesRecords(tx, db, {approvalId, organizerId, organizer, ownerUid: salesOwnerUid,
-        actorUid: adminContext.uid, now, listing, origin: salesOrigin(origin?.kind), name: data.name,
-        activityLead: approver.activityLead});
+      stageListingSalesRecords(tx, db, {approvalId, organizerId, organizer, ownerUid: salesOwnerUid,
+        actorUid: adminContext.uid, now, requestId: listing.requestId, categories: listing.categories,
+        originKind: origin?.kind, name: data.name,
+        activityLead: `${approver.activityLead} from ${frontDoorLabel(listing)}`});
     }
     setAdminAuditLogInTransaction(tx, db, adminContext, {
       action: approver.auditAction, targetPath: organizerRef.path, request, before: {},
@@ -331,45 +326,6 @@ async function assertListingNotSuppressed(tx: FirebaseFirestore.Transaction, db:
     throw new HttpsError("failed-precondition", `This listing matches do-not-list case ${suppression.match.caseId} ` +
       "and cannot be approved.", {reason: "listing_suppressed", caseId: suppression.match.caseId});
   }
-}
-
-type SalesOrigin = "admin_nomination" | "sales_inbound_intent" | "message_nomination" | "discovery_run" | "none";
-
-/** The Sales activity names only the front doors its contract lists; any other origin reads as none. */
-function salesOrigin(kind: string | undefined): SalesOrigin {
-  return kind === "admin_nomination" || kind === "sales_inbound_intent" || kind === "message_nomination" ||
-    kind === "discovery_run" ? kind : "none";
-}
-
-function writeSalesRecords(tx: FirebaseFirestore.Transaction, db: FirebaseFirestore.Firestore, input: {
-  approvalId: string; organizerId: string; organizer: OrganizerDocument; ownerUid: string; actorUid: string;
-  now: string; listing: ReviewedListing; origin: SalesOrigin; name: string; activityLead: string;
-}): void {
-  const {approvalId, organizerId, ownerUid, actorUid, now} = input;
-  const account = {...newSalesAccount(organizerId, input.organizer as unknown as Record<string, unknown>,
-    ownerUid, now), eventTypes: input.listing.categories.slice(0, 12), updatedBy: actorUid};
-  tx.create(db.collection("organizerSalesAccounts").doc(organizerId), account);
-  const opportunityId = `${approvalId}_opportunity`;
-  const opportunity: SalesOpportunity = {schemaVersion: 1, classification: "sales_private", opportunityId,
-    organizerId, revision: 1, motion: "first_workflow_pilot", stage: "new_enquiry", ownerUid,
-    nextStep: `Invite ${input.name} to claim their page`, nextStepAt: null, stageEnteredAt: now,
-    createdAt: now, updatedAt: now, updatedBy: actorUid};
-  tx.create(db.collection("salesOpportunities").doc(opportunityId), opportunity);
-  const task = (suffix: string, kind: SalesTask["kind"], title: string): SalesTask => ({
-    schemaVersion: 1, classification: "sales_private", taskId: `${approvalId}_${suffix}`, organizerId,
-    contactId: null, revision: 1, kind, title, dueAt: null, ownerUid, status: "open",
-    createdAt: now, updatedAt: now, updatedBy: actorUid});
-  for (const entry of [task("review", "research", "Check the published listing and its events"),
-    task("claim", "follow_up", `Invite ${input.name} to claim their page`)]) {
-    tx.create(db.collection("salesTasks").doc(entry.taskId), entry);
-  }
-  const activityId = `${approvalId}_approved`;
-  const activity: SalesActivity = {schemaVersion: 1, classification: "sales_private", activityId, organizerId,
-    opportunityId, type: "listing_approved", channel: null, outcome: null, providerConfirmed: false, occurredAt: now,
-    recordedAt: now, note: `${input.activityLead} from ${frontDoorLabel(input.listing)}. ` +
-      "Published as an unclaimed page, not yet indexed.", actorUid,
-    source: {kind: "supply_intake", requestId: input.listing.requestId, approvalId, origin: input.origin}};
-  tx.create(db.collection("salesActivities").doc(activityId), activity);
 }
 
 function frontDoorLabel(listing: ReviewedListing): string {

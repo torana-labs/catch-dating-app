@@ -13,10 +13,11 @@ import {eventChatMembershipId, requireEventChatMember,
 import {chatHash, chatIdentityReader, emptyReactionCounts, eventChatReactionId,
   messageDefaults, messageUnavailable, nextChatRevision, readableChatMessage,
   type EventChatMessageDeps} from "./eventChatMessageShared";
-import type {EventChatMessageDocument as Message,
-  EventChatReactionDocument as Reaction, EventChatPresenceDocument as Presence,
-  ModerationFlagDocument} from
-  "../shared/generated/firestoreAdminTypes";
+import type {
+  EventChatMessageDocument as Message,
+  EventChatReactionDocument as Reaction,
+  EventChatPresenceDocument as Presence,
+} from "../shared/generated/firestoreAdminTypes";
 import {
   eventChatReceiptRef,
   eventChatRequestHash,
@@ -36,6 +37,7 @@ import type {SetEventChatReactionCallableResponse} from
 import {bumpEventChatSignalIn} from "../chatSignals/eventChatSignals";
 import type {SetEventChatTypingCallableResponse} from
   "../shared/generated/setEventChatTypingCallableResponse";
+import {stageModerationFlag} from "../domain/safety/safetyRecordWrites";
 
 export async function sendEventChatMessageHandler(
   request: CallableRequest<unknown>,
@@ -105,11 +107,11 @@ export async function sendEventChatMessageHandler(
     });
     bumpEventChatSignalIn(tx, db, data.eventId, "message");
     if (moderation.action === "flag") {
-      tx.create(db.collection("moderationFlags").doc(), {
+      stageModerationFlag(tx, db, {
         targetUserId: uid, flagType: "banned_text", source: "chat_message",
         status: "pending", createdAt: now, contextId: messageRef.id,
         context: `Event room ${data.eventId}`,
-      } satisfies ModerationFlagDocument);
+      });
     }
     return {messageId: messageRef.id, sequence, replayed: false};
   });

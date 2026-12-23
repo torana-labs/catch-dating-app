@@ -36,6 +36,8 @@ import {assertPaymentRouteSnapshot, type PaymentRoutingSnapshot} from
 import {assertCollectionRoutingCurrent} from
   "../collectionRouting";
 import {type LoadRecipientAuth} from "../../platform/recipientAuth";
+import {stageNewGuestPayment} from
+  "../../domain/payments/guestPaymentWrites";
 
 export const OFFER_PAYMENT_COLLECTION = GUEST_PAYMENTS;
 export function offerPaymentId(grantId: string, uid: string,
@@ -201,7 +203,7 @@ export async function reserveOfferPayment(params: {
     parseOfferPayment(payment, paymentId);
     identity.apply();
     applyCheckoutHold(seatTx, hold);
-    tx.create(ref, payment);
+    stageNewGuestPayment(tx, db, paymentId, payment);
     return {paymentId, payment, replayed: false};
   });
 }

@@ -52,8 +52,8 @@ export {
   getPublicOrganizerForm,
   saveOrganizerFormResponseDraft,
   submitOrganizerFormResponse,
-  withdrawOrganizerFormResponse,
 } from "./organizerFormResponses";
+export {withdrawOrganizerFormResponse} from "./wiring/formResponses";
 export {
   getOrganizerFormResponseDetail,
   listOrganizerFormResponses,
