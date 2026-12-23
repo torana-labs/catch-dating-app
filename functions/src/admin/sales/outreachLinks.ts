@@ -245,6 +245,56 @@ export function classifyOpen(request: OpenRequest,
   return {kind: "person_likely", reason: "browser", client};
 }
 
+/** What Sales shows about a link's opens. Never proof of who opened it. */
+export interface OutreachLinkOpenSummary {
+  /** Opens after the confirmed send that look like a person's. */
+  person: number;
+  /** Previews, scanners and prefetches, before or after the send. */
+  automatic: number;
+  /** Opens after the confirmed send that can't be told apart. */
+  unclear: number;
+  /** Other opens from before anyone marked the message sent. */
+  beforeSent: number;
+  lastPersonAt: string | null;
+  /** The link reached its limit, so later opens were not recorded. */
+  capped: boolean;
+}
+
+/**
+ * Sums a link's recorded opens for the people who review messages. An open
+ * counts as a person's only after a confirmed send and only when nothing
+ * marks it as automatic; opens of a message marked not sent are left out.
+ */
+export function summarizeOutreachLinkOpens(
+  opens: FirebaseFirestore.DocumentData[]): OutreachLinkOpenSummary {
+  const summary: OutreachLinkOpenSummary = {person: 0, automatic: 0,
+    unclear: 0, beforeSent: 0, lastPersonAt: null,
+    capped: opens.length >= MAX_RECORDED_OPENS};
+  for (const open of opens) {
+    if (open.classification !== "sales_private" ||
+        open.sendState === "not_sent") continue;
+    if (open.kind === "automated") summary.automatic++;
+    else if (open.sendState !== "confirmed") summary.beforeSent++;
+    else if (open.kind !== "person_likely") summary.unclear++;
+    else {
+      summary.person++;
+      if (summary.lastPersonAt === null ||
+          open.occurredAt > summary.lastPersonAt) {
+        summary.lastPersonAt = open.occurredAt;
+      }
+    }
+  }
+  return summary;
+}
+
+/** Reads and sums the opens of one link, at most MAX_RECORDED_OPENS. */
+export async function readOutreachLinkOpens(db: FirebaseFirestore.Firestore,
+  linkId: string): Promise<OutreachLinkOpenSummary> {
+  const opens = await db.collection(OUTREACH_LINKS).doc(linkId)
+    .collection(OUTREACH_LINK_OPENS).limit(MAX_RECORDED_OPENS).get();
+  return summarizeOutreachLinkOpens(opens.docs.map((doc) => doc.data()));
+}
+
 /**
  * Records one open of the link in `path`, if it is a live link of an
  * approved draft whose account is not suppressed. Unknown, malformed or

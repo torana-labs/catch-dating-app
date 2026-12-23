@@ -70,6 +70,80 @@
               "null"
             ],
             "maxLength": 500
+          },
+          "link": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 120,
+            "pattern": "^https://[a-z0-9.-]+/go/[A-Za-z0-9]{12}$",
+            "description": "The tracked link sent after the text, or null when the message has none."
+          },
+          "linkNotice": {
+            "enum": [
+              null,
+              "untracked_link_in_text",
+              "too_long"
+            ],
+            "description": "Why the message has no tracked link: its wording already links to the site, or the link would pass the text limit. Null with no link means links were off when it was drafted."
+          },
+          "linkOpens": {
+            "description": "What was recorded when the link was opened; null without a link. An open shows that someone opened the link we sent, never who.",
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "person",
+                  "automatic",
+                  "unclear",
+                  "beforeSent",
+                  "lastPersonAt",
+                  "capped"
+                ],
+                "properties": {
+                  "person": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "description": "Opens after the confirmed send that look like a person's."
+                  },
+                  "automatic": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "description": "Likely automatic checks: link previews, mail scanners and prefetches."
+                  },
+                  "unclear": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "description": "Opens after the confirmed send that can't be told apart from an automatic check."
+                  },
+                  "beforeSent": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "description": "Other opens from before anyone marked the message sent."
+                  },
+                  "lastPersonAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time"
+                  },
+                  "capped": {
+                    "type": "boolean",
+                    "description": "The link reached its limit, so later opens were not recorded."
+                  }
+                }
+              }
+            ]
           }
         }
       }
@@ -217,6 +291,23 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "link": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 120,
+            "pattern": "^https://[a-z0-9.-]+/go/[A-Za-z0-9]{12}$",
+            "description": "The tracked link sent after the text, or null when the message has none."
+          },
+          "linkNotice": {
+            "enum": [
+              null,
+              "untracked_link_in_text",
+              "too_long"
+            ],
+            "description": "Why the message has no tracked link: its wording already links to the site, or the link would pass the text limit. Null with no link means links were off when it was drafted."
           }
         }
       }
