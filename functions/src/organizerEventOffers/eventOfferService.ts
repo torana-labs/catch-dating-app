@@ -14,6 +14,8 @@ import {
   EventOfferPaymentSnapshot, eventOfferId,
   OfferAction, OfferActionReceipt, OfferDomainError, OfferTransition,
 } from "./eventOfferDomain";
+import {collectionMethodForMode, offerCollectionMethod} from
+  "../domain/formats/eventSetupPreferences/offerCollectionMethod";
 import {BRAND} from "../shared/generated/brand";
 import {commandRequestHash} from "../shared/commandReceipts";
 
@@ -314,6 +316,7 @@ function paymentSnapshotFor(input: {paymentTerms: EventPaymentTerms;
   }
   return {...snapshot, expiresAtMillis,
     collectionMode: terms.preferredCollection,
+    collectionMethod: collectionMethodForMode(terms.preferredCollection),
     personalPaymentLink: organizerPaymentLink};
 }
 
@@ -478,10 +481,11 @@ export async function prepareEventOfferHandoff(params: {
       eventPaymentHash: snapshot.eventPaymentHash},
     messageTemplate: snapshot.messageTemplate,
     nowMillis: tx.nowMillis()};
-    return {reviewed, sourceResponseId: context.sourceResponseId};
+    return {reviewed, sourceResponseId: context.sourceResponseId,
+      collectionMethod: offerCollectionMethod(snapshot)};
   });
-  const {reviewed, sourceResponseId} = prepared;
-  const recipientFlow = reviewed.payment.collectionMode === "catchCheckout" ||
+  const {reviewed, sourceResponseId, collectionMethod} = prepared;
+  const recipientFlow = collectionMethod === "providerCheckout" ||
     reviewed.payment.expectedAmountMinor === 0;
   if (!recipientFlow || !params.issueInvitation) {
     return prepareOfferHandoff(reviewed);

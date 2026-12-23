@@ -279,6 +279,14 @@
           "destination": "/host/agents/index.html"
         },
         {
+          "source": "/host/events/review/**",
+          "destination": "/host/events/review/index.html"
+        },
+        {
+          "source": "/host/events/review",
+          "destination": "/host/events/review/index.html"
+        },
+        {
           "source": "/agents/connect/**",
           "destination": "/agents/connect/index.html"
         },

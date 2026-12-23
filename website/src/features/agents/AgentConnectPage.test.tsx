@@ -3,8 +3,9 @@ import {act, cleanup, fireEvent, render, screen, waitFor} from "@testing-library
 import {afterEach, beforeEach, expect, it, vi} from "vitest";
 import type {User} from "../../firebase";
 
-const api = vi.hoisted(() => ({get: vi.fn(), decide: vi.fn(), watch: vi.fn()}));
-vi.mock("../../firebase", () => ({getAgentConnection: api.get, decideAgentConnection: api.decide,
+const api = vi.hoisted(() => ({get: vi.fn(), decide: vi.fn(), watch: vi.fn(), command: vi.fn()}));
+vi.mock("../../firebase", () => ({invokeTryItCommand: api.command, readTryItCaller: vi.fn(),
+  getAgentConnection: api.get, decideAgentConnection: api.decide,
   watchWebsiteAccountAuthState: api.watch}));
 vi.mock("../account/SignInSheet", async () => {
   const {CatchButton} = await import("@catch/web-ui");
@@ -140,14 +141,26 @@ it("chooses the only organizer silently, and none of several until the member do
   expect(api.decide.mock.calls[0][0].organizerId).toBe("lantern");
 });
 
-it("points a member with no organizer to the host page and lets them cancel", async () => {
-  api.get.mockResolvedValue({...connection, organizers: []});
+it("sets up an organizer for a member who has none, then goes on with the same request", async () => {
+  api.get.mockResolvedValueOnce({...connection, organizers: []}).mockResolvedValue(connection);
+  const reply = {commandId: "workspace.ensure", previewHash: "a".repeat(64), summary: {headline: "This creates your private organizer.",
+    lines: ["Only you can see it until you publish it."]}};
+  api.command.mockResolvedValueOnce({...reply, status: "previewed"}).mockResolvedValueOnce({...reply, status: "applied"});
   open();
   act(() => signIn({uid: "member"} as User));
   expect(await screen.findByRole("heading", {level: 1, name: copy.noOrganizers.title})).toBeTruthy();
-  expect(screen.getByRole("link", {name: copy.noOrganizers.action}).getAttribute("href")).toBe("/host/");
   expect(screen.queryByRole("button", {name: copy.allow})).toBeNull();
   expect(button(copy.cancel)).toBeTruthy();
+  fireEvent.change(screen.getByRole("textbox", {name: copy.noOrganizers.name}), {target: {value: harbor.name}});
+  fireEvent.change(screen.getByRole("combobox", {name: copy.noOrganizers.city}), {target: {value: "in-mh-mumbai"}});
+  // False: the page stopped the browser's own submit, which would drop the request from the address.
+  expect(fireEvent.submit(screen.getByRole("form", {name: copy.noOrganizers.title}))).toBe(false);
+  expect(await screen.findByText("Only you can see it until you publish it.")).toBeTruthy();
+  expect(api.command.mock.calls.map(([, payload]) => payload.mode)).toEqual(["preview"]);
+  fireEvent.click(button(copy.noOrganizers.create));
+  await screen.findByRole("heading", {level: 1, name: "Example Agent wants to connect to Harbor Lane Runners"});
+  expect(api.get).toHaveBeenCalledTimes(2);
+  expect(api.decide).not.toHaveBeenCalled();
 });
 
 it("cancelling denies the request and returns to the agent", async () => {

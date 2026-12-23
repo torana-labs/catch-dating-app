@@ -1,0 +1,172 @@
+import {useMutation} from "@tanstack/react-query";
+import {useEffect, useRef, useState} from "react";
+import {
+  openEventBooking,
+  publishEvent,
+  readPlace,
+  saveEventDetails,
+  saveOrganizerPage,
+  searchPlaces,
+  watchWebsiteAccountAuthState,
+  type PlacePrediction,
+} from "../../firebase";
+import {watchEventSetup, watchManagedEvent, watchManagedOrganizer, watchOrganizerSetupDefaults} from "../../firebaseReadModels";
+import {liveReadErrorCode, useLiveRead} from "../../shared/query/useLiveRead";
+import {
+  meetingLocation,
+  parseBooking,
+  parseReviewedEvent,
+  parseReviewedOrganizer,
+  readyToPublish,
+  refusal,
+  reviewEventId,
+  searchArea,
+  setupDefaultsHash,
+  type ReviewedEvent,
+  type ReviewedOrganizer,
+} from "./eventReviewModel";
+
+export type EventReviewPhase = "loading" | "signedOut" | "notFound" | "failed" | "draft" | "past" | "canceled" | "published";
+
+export interface EventReviewController {
+  phase: EventReviewPhase;
+  event: ReviewedEvent | null;
+  organizer: ReviewedOrganizer | null;
+  /** A save the listener has not shown yet; publishing waits for it. */
+  settling: boolean;
+  search: {results: readonly PlacePrediction[] | null; busy: boolean; failed: boolean};
+  searchPlace: (query: string) => void;
+  choosePlace: (place: PlacePrediction) => void;
+  choosing: string | null;
+  placeFailed: boolean;
+  makePublic: (fields: {description: string; area: string}) => void;
+  makingPublic: boolean;
+  publicFailed: "verify" | "failed" | null;
+  canPublish: boolean;
+  publish: () => void;
+  publishing: boolean;
+  publishFailed: "changed" | "clash" | "failed" | null;
+  /** Null until the published event has loaded, and for tickets sold elsewhere. */
+  booking: {open: boolean} | null;
+  openBooking: () => void;
+  openingBooking: boolean;
+  bookingFailed: "payments" | "failed" | null;
+  refresh: () => void;
+}
+
+const newId = (prefix: string) => `${prefix}-${Array.from(globalThis.crypto.getRandomValues(new Uint8Array(16)),
+  (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
+
+/**
+ * The review page: the event a link names (?eventId=), live as an agent or a
+ * teammate changes it, and the three things only a person does here: pick
+ * the exact place, make the organizer's page public, and publish. Each goes
+ * through the Host app's own callable, which checks the signed-in manager.
+ */
+export function useEventReviewController(): EventReviewController {
+  const [eventId] = useState(() => typeof window === "undefined" ? null : reviewEventId(window.location.search));
+  const [identity, setIdentity] = useState<{uid: string | null; loaded: boolean}>({uid: null, loaded: false});
+  const [attempt, setAttempt] = useState(0);
+  const [savedRevision, setSavedRevision] = useState(0);
+  const [nowMillis, setNowMillis] = useState(() => Date.now());
+  // One Google session covers a search and the place picked from it.
+  const session = useRef<string | null>(null);
+  useEffect(() => watchWebsiteAccountAuthState((user) => setIdentity({uid: user?.uid ?? null, loaded: true})), []);
+  useEffect(() => {
+    const timer = setInterval(() => setNowMillis(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+  const {uid} = identity;
+
+  const eventRead = useLiveRead<ReviewedEvent | null>(uid && eventId ? `${uid}/${eventId}/${attempt}` : null,
+    (onValue, onError) => watchEventSetup(eventId!, (row) => onValue(parseReviewedEvent(row)), onError));
+  const event = eventRead.data ?? null;
+  const organizerKey = uid && event ? `${uid}/${event.organizerId}/${attempt}` : null;
+  const organizerRead = useLiveRead<ReviewedOrganizer | null>(organizerKey, (onValue, onError) =>
+    watchManagedOrganizer(event!.organizerId, (row) => onValue(parseReviewedOrganizer(event!.organizerId, uid!, row)), onError));
+  const defaultsRead = useLiveRead<string | null>(organizerKey, (onValue, onError) =>
+    watchOrganizerSetupDefaults(event!.organizerId, (row) => onValue(setupDefaultsHash(row)), onError));
+  const bookingRead = useLiveRead<{open: boolean; revision: number}>(uid && event?.published && !event.soldElsewhere ?
+    `${uid}/${event.eventId}/${attempt}` : null, (onValue, onError) =>
+    watchManagedEvent(event!.eventId, (row) => onValue(parseBooking(row)), onError));
+  const organizer = organizerRead.data ?? null;
+  const settling = event !== null && savedRevision > event.revision;
+
+  const search = useMutation({retry: false, gcTime: 0, mutationFn: (query: string) => {
+    session.current ??= newId("place");
+    return searchPlaces({input: query, sessionToken: session.current, ...searchArea(event!.marketId)});
+  }});
+  const choose = useMutation({retry: false, gcTime: 0, mutationFn: async (picked: PlacePrediction) => {
+    if (!defaultsRead.data) throw new Error("The organizer's setup defaults have not loaded.");
+    const place = await readPlace({placeId: picked.placeId, ...(session.current ? {sessionToken: session.current} : {})});
+    session.current = null;
+    return saveEventDetails({organizerId: event!.organizerId, eventId: event!.eventId, requestId: newId("place"),
+      expectedSetupRevision: event!.revision, reviewedDefaultsHash: defaultsRead.data,
+      details: {venue: {mode: "set", value: meetingLocation(place, picked.mainText, event!.place?.notes ?? null)}}});
+  }, onSuccess: ({setupRevision}) => {
+    setSavedRevision(setupRevision);
+    search.reset();
+  }});
+  const makePublic = useMutation({retry: false, gcTime: 0, mutationFn: async (fields: {description: string; area: string}) => {
+    const {organizerId} = organizer!;
+    // Going public is checked against the saved page, so the text goes first.
+    await saveOrganizerPage({organizerId, fields});
+    await saveOrganizerPage({organizerId, fields: {publicListingEnabled: true}});
+  }});
+  const publish = useMutation({retry: false, gcTime: 0, mutationFn: () => publishEvent({organizerId: event!.organizerId,
+    eventId: event!.eventId, requestId: newId("publish"), expectedSetupRevision: event!.revision, publicationState: "published"}),
+  onSuccess: ({setupRevision}) => setSavedRevision(setupRevision)});
+  const booking = useMutation({retry: false, gcTime: 0, mutationFn: () => openEventBooking({organizerId: event!.organizerId,
+    eventId: event!.eventId, requestId: newId("booking"), expectedRegistrationRevision: bookingRead.data!.revision,
+    mode: event!.terms!.priceMinor === 0 ? "free" : "paid"})});
+
+  const code = liveReadErrorCode(eventRead.error);
+  const phase: EventReviewPhase = !eventId ? "notFound" :
+    !identity.loaded ? "loading" :
+      !uid ? "signedOut" :
+        eventRead.status === "error" ? code === "permission-denied" ? "notFound" : "failed" :
+          eventRead.status === "pending" ? "loading" :
+            !event ? "notFound" :
+              organizerRead.status === "error" || defaultsRead.status === "error" ? "failed" :
+                organizerRead.status === "pending" || defaultsRead.status === "pending" ? "loading" :
+                  !organizer ? "notFound" :
+                    event.canceled ? "canceled" :
+                      event.published ? "published" :
+                        event.startTimeMillis <= nowMillis ? "past" : "draft";
+  const busy = settling || choose.isPending || makePublic.isPending || publish.isPending;
+  const canPublish = phase === "draft" && !busy && readyToPublish(event!, organizer!, nowMillis);
+  const publishRefusal = publish.error ? refusal(publish.error) : null;
+  const bookingRefusal = booking.error ? refusal(booking.error) : null;
+  return {
+    phase, event, organizer, settling, canPublish,
+    search: {results: search.data ?? null, busy: search.isPending, failed: search.isError},
+    searchPlace: (query) => {
+      if (event && !search.isPending) search.mutate(query);
+    },
+    choosePlace: (place) => {
+      if (event && !busy) choose.mutate(place);
+    },
+    choosing: choose.isPending ? choose.variables.placeId : null,
+    placeFailed: choose.isError,
+    makePublic: (fields) => {
+      if (organizer?.isOwner && !busy) makePublic.mutate(fields);
+    },
+    makingPublic: makePublic.isPending,
+    publicFailed: !makePublic.error ? null :
+      refusal(makePublic.error).reason === "import_verification_required" ? "verify" : "failed",
+    publish: () => {
+      if (canPublish) publish.mutate();
+    },
+    publishing: publish.isPending || (settling && publish.isSuccess),
+    publishFailed: !publishRefusal ? null : publishRefusal.code === "aborted" ? "changed" :
+      publishRefusal.reason === "organizer_schedule_conflict" ? "clash" : "failed",
+    booking: bookingRead.data && event?.terms ? {open: bookingRead.data.open} : null,
+    openBooking: () => {
+      if (event?.terms && bookingRead.data && !bookingRead.data.open && !booking.isPending) booking.mutate();
+    },
+    openingBooking: booking.isPending,
+    bookingFailed: !bookingRefusal ? null : event?.terms?.priceMinor && bookingRefusal.code === "failed-precondition" ?
+      "payments" : "failed",
+    refresh: () => setAttempt((value) => value + 1),
+  };
+}

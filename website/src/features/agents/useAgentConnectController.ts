@@ -15,6 +15,7 @@ import {
   type AgentConnection,
   type AgentOrganizer,
 } from "./agentsModel";
+import {useNewOrganizerController, type NewOrganizerController} from "./useNewOrganizerController";
 
 export type AgentConnectPhase = "loading" | "signedOut" | "phoneNeeded" | "expired" | "failed" | "noOrganizers" | "ready" |
   "answered" | "unsafe";
@@ -29,6 +30,8 @@ export interface AgentConnectController {
   canAllow: boolean;
   deciding: "approve" | "deny" | null;
   decideFailed: boolean;
+  /** Sets up an organizer for a member who manages none, then goes on with the same request. */
+  newOrganizer: NewOrganizerController;
   allow: () => void;
   cancel: () => void;
   /** Opens the agent again, for a browser that blocked or dismissed the first try. */
@@ -60,6 +63,7 @@ export function useAgentConnectController(): AgentConnectController {
 
   const request = useQuery({queryKey: ["agent-connect", uid, requestId], enabled: Boolean(uid && requestId), retry: false,
     gcTime: 0, staleTime: Infinity, queryFn: () => getAgentConnection({requestId: requestId!})});
+  const newOrganizer = useNewOrganizerController(uid, () => void request.refetch());
   const connection = request.data ?? null;
   const organizer = chosenOrganizer(connection?.organizers ?? [], chosen);
   const ticked = tickedScopes(connection?.scopes ?? [], choices);
@@ -94,7 +98,7 @@ export function useAgentConnectController(): AgentConnectController {
                   connection.organizers.length === 0 ? "noOrganizers" : "ready";
   const canAllow = phase === "ready" && organizer !== null && ticked.length > 0 && !decision.isPending;
   return {
-    phase, connection, organizer, ticked, canAllow,
+    phase, connection, organizer, ticked, canAllow, newOrganizer,
     chooseOrganizer: setChosen,
     tick: (scopeId, value) => setChoices((current) => ({...current, [scopeId]: value})),
     deciding: decision.isPending ? decision.variables.decision : null,
