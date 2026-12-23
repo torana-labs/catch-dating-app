@@ -18,8 +18,10 @@ import {FirestoreEventOfferRepository, offerBatchReceiptRef,
   offerBatchReceiptResult} from "./eventOfferFirestoreRepository";
 import {eventOfferId} from "./eventOfferDomain";
 import {buildCommandReceipt} from "../shared/commandReceipts";
-import {commitEventOffers, prepareEventOfferHandoff,
+import {commitEventOffers, mutateEventOffer, prepareEventOfferHandoff,
   previewEventOffers} from "./eventOfferService";
+import {attestedPaymentId} from
+  "../payments/attestedPayments/attestedPayment";
 
 const now = 1_800_000_000_000;
 const organizerId = "organizer-one";
@@ -234,3 +236,52 @@ test("app-free manual handoff respects opt-out, admin suppression and STOP",
     }
   });
 
+
+test("actual adapter writes the attested record beside the offer's review",
+  async () => {
+    const store = fixture();
+    const paid: ResolvedEventPreferences = {...preferences,
+      collectionPreference: {value: "manualInstructions", source: "event"},
+      paymentInstructions: {value: "Pay the club by UPI", source: "event"},
+      expectedAmountMinor: {value: 1200, source: "event"}};
+    store.docs[`eventSetupPreferences/${eventId}`] = {organizerId, eventId,
+      revision: 1, paymentTerms: eventPaymentTermsFromPreferences(paid, 1),
+      preferences: paid};
+    store.docs[`organizers/${organizerId}`] = {
+      ...store.docs[`organizers/${organizerId}`],
+      locationMarketId: "in-mh-mumbai"};
+    store.docs[`organizerEventSetupDefaults/${organizerId}`] = {organizerId,
+      revision: 1, eventSetup: {collectionMethods: {
+        paymentLink: {enabled: false, url: null},
+        localTransfer: {enabled: true, rail: "upi",
+          payee: "riverside@upi"},
+        cash: {enabled: false}}}};
+    const repository = new FirestoreEventOfferRepository(
+      store.asFirestore(), () => now);
+    const preview = await previewEventOffers({repository, actor, input});
+    const receipt = await commitEventOffers({repository, actor,
+      input: {...input, requestId: "attested-adapter-batch",
+        planDigest: preview.planDigest}});
+    const [{offerId, revision, generation}] = receipt.results;
+    const evidence = await mutateEventOffer({repository, actor, row,
+      action: {kind: "recordEvidence", requestId: "attested-adapter-evidence",
+        expectedRevision: revision, expectedGeneration: generation,
+        evidenceReference: "412345678901"}});
+    const path = `guestPayments/${attestedPaymentId(offerId, generation)}`;
+    assert.equal(store.docs[path].status, "pending");
+    assert.equal(store.docs[path].rail, "upi");
+    assert.equal(store.docs[path].responseId, responseId);
+    const review = () => (store.docs[`organizerEventOffers/${offerId}`] as
+      {manualPayment: {status: string}}).manualPayment.status;
+    assert.equal(review(), "evidenceSubmitted");
+    // Evidence recorded before the record existed is decided all the same.
+    delete store.docs[path];
+    await mutateEventOffer({repository, actor, row, action: {
+      kind: "reconcileEvidence", requestId: "attested-adapter-review",
+      expectedRevision: evidence.offer.revision,
+      expectedGeneration: generation, decision: "hostAttestedReceived",
+      reviewNote: "Statement checked", bankReceiptChecked: true}});
+    assert.equal(store.docs[path].status, "received");
+    assert.equal(store.docs[path].statementChecked, true);
+    assert.equal(review(), "hostAttestedReceived");
+  });
