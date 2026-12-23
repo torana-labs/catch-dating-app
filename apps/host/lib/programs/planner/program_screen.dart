@@ -75,7 +75,8 @@ class HostProgramScreen extends ConsumerStatefulWidget {
 class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
   late HostProgramGuestFilter _filter = widget.filter;
 
-  /// Guests reads its lists and work access only once it has been shown.
+  /// Guests reads its lists and work access only once it has been shown:
+  /// selected, or built by the view screen as a swipe brings it in.
   late bool _guestsShown = widget.view == HostProgramView.guests;
 
   String get _programId => widget.programId;
@@ -377,8 +378,19 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
                         actions: guestActions!,
                       )
                     : null,
+                // The view screen builds this body the moment Guests first
+                // comes into view, by a tap or under a finger mid-swipe, and
+                // the reads start from there.
                 body: guestReads == null
-                    ? const SizedBox.shrink()
+                    ? Builder(
+                        builder: (context) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (!mounted || _guestsShown) return;
+                            setState(() => _guestsShown = true);
+                          });
+                          return const SizedBox.shrink();
+                        },
+                      )
                     : HostProgramGuestsViewBody(
                         state: state,
                         reads: guestReads,

@@ -8,10 +8,10 @@ import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/error/error.dart';
 
 /// Switching between whole views of a screen goes through CatchViewScreen
-/// only: the view lives in the link, one header owns the switcher, and a
-/// switch never pushes a page. A segmented control over an enum named for
-/// views (`...View`, `...Tab`) anywhere else, in any of its shapes, is a
-/// hand-built view switch.
+/// only: the view lives in the link, one header owns the switcher, a phone
+/// swipes between the views, and a switch never pushes a page. A segmented
+/// control over an enum named for views (`...View`, `...Tab`) anywhere else,
+/// in any of its shapes, is a hand-built view switch.
 /// An enum that narrows a list is named for the filter instead (`...Filter`,
 /// `...Range`, `...Segment`) and stays in the body.
 class CatchViewSwitchRule extends AnalysisRule {
