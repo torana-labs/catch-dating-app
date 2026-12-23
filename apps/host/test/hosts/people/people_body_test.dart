@@ -12,10 +12,9 @@ import '../../support/hosts/people/people_fixtures.dart';
 import 'people_test_pump.dart';
 
 class _Calls {
-  final filters = <HostPeopleFilter>[];
-  final groups = <HostPeopleGroup>[];
   final people = <HostAudienceContact>[];
   final searches = <String>[];
+  int filters = 0;
   int more = 0;
   int retry = 0;
   int message = 0;
@@ -28,8 +27,8 @@ Future<_Calls> _pumpPhone(WidgetTester tester, HostPeopleState state) async {
     tester,
     HostPeopleBody(
       state: state,
-      onFilter: calls.filters.add,
-      onOpenGroup: calls.groups.add,
+      onSearch: calls.searches.add,
+      onFilters: () => calls.filters++,
       onOpenPerson: calls.people.add,
       onLoadMore: () => calls.more++,
       onRetry: () => calls.retry++,
@@ -39,8 +38,10 @@ Future<_Calls> _pumpPhone(WidgetTester tester, HostPeopleState state) async {
 }
 
 void main() {
-  testWidgets('the phone list shows the Show rail, the kicker and the rows '
-      'with their badges, and no view switcher of its own', (tester) async {
+  testWidgets('the phone list shows the search with its Filter button, the '
+      'kicker and the rows with their badges, and no pills of its own', (
+    tester,
+  ) async {
     final calls = await _pumpPhone(tester, peopleState());
 
     // The People screen's header owns the views.
@@ -49,29 +50,23 @@ void main() {
       findsNothing,
     );
     expect(find.text('Messages'), findsNothing);
-    expect(find.text('Show'), findsNothing);
-    for (final label in ['Everyone', 'Regulars', 'New', 'Drifting']) {
-      expect(find.text(label), findsWidgets);
-    }
-    expect(find.text('Trivia regulars'), findsOneWidget);
+    expect(find.byType(CatchRail), findsNothing);
+    expect(find.text('Trivia regulars'), findsNothing);
+    expect(find.text('Search 1,284 people'), findsOneWidget);
     expect(find.text('Everyone · 1,284, most recent first'), findsOneWidget);
     expect(find.text('Rhea Kapoor'), findsOneWidget);
     expect(find.text('6 nights · last on Tue 20 Oct'), findsOneWidget);
     expect(find.text('No nights yet'), findsNWidgets(2));
     expect(find.text('Regular'), findsNWidgets(2));
 
-    final drifting = find.byKey(const ValueKey('host-people-filter-drifting'));
-    await tester.ensureVisible(drifting);
-    await tester.tap(drifting);
-    final trivia = find.byKey(const ValueKey('host-people-group-trivia'));
-    await tester.ensureVisible(trivia);
-    await tester.tap(trivia);
+    await tester.tap(find.text('Filter'));
+    await tester.enterText(find.byType(EditableText), 'Kabir');
     await tester.tap(find.text('Rhea Kapoor'));
     await tester.ensureVisible(find.text('Show more'));
     await tester.tap(find.text('Show more'));
 
-    expect(calls.filters, [HostPeopleFilter.drifting]);
-    expect(calls.groups.single.audienceId, 'trivia');
+    expect(calls.filters, 1);
+    expect(calls.searches, ['Kabir']);
     expect(calls.people.single.contactId, 'rk');
     expect(calls.more, 1);
   });

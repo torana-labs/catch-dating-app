@@ -4,19 +4,20 @@ import 'package:catch_host_app/people/parts/people_duplicates_row.dart';
 import 'package:catch_host_app/people/people_state.dart';
 import 'package:catch_host_app/people/widgets/people_list.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-/// The People view on a phone, in board order: the Show rail of filters
-/// and saved groups, the kicker for the list and the people it holds.
+/// The People view on a phone, in order: the search with its Filter button,
+/// the kicker for the list, which names the filter that is on, and the
+/// people it holds.
 class HostPeopleBody extends StatelessWidget {
   const HostPeopleBody({
     super.key,
     required this.state,
-    required this.onFilter,
-    required this.onOpenGroup,
+    required this.onSearch,
+    required this.onFilters,
     required this.onOpenPerson,
     required this.onLoadMore,
     required this.onRetry,
@@ -25,8 +26,10 @@ class HostPeopleBody extends StatelessWidget {
   });
 
   final HostPeopleState state;
-  final ValueChanged<HostPeopleFilter> onFilter;
-  final ValueChanged<HostPeopleGroup> onOpenGroup;
+  final ValueChanged<String> onSearch;
+
+  /// Opens the filter sheet.
+  final VoidCallback onFilters;
   final ValueChanged<HostAudienceContact> onOpenPerson;
   final VoidCallback onLoadMore;
   final VoidCallback onRetry;
@@ -41,33 +44,27 @@ class HostPeopleBody extends StatelessWidget {
     final numbers = NumberFormat.decimalPattern(
       Localizations.localeOf(context).toLanguageTag(),
     );
+    final total = state.total;
+    final filtersOn = state.filter == HostPeopleFilter.everyone ? 0 : 1;
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
-        CatchRail(
-          label: l10n.hostPeopleShowLabel,
-          wrap: CatchRailMode.never,
-          children: [
-            for (final option in state.filters)
-              CatchChip.choice(
-                key: ValueKey<String>(
-                  'host-people-filter-${option.filter.name}',
-                ),
-                label: hostPeopleFilterLabel(l10n, option.filter),
-                count: option.count,
-                selected: option.filter == state.filter,
-                mode: CatchChipMode.single,
-                onPressed: () => onFilter(option.filter),
-              ),
-            for (final group in state.groups)
-              CatchChip.link(
-                key: ValueKey<String>('host-people-group-${group.audienceId}'),
-                label: group.name,
-                count: group.count,
-                leading: CatchIcon(CatchIcons.people, size: CatchIconSize.xs),
-                onPressed: () => onOpenGroup(group),
-              ),
-          ],
+        CatchSearchField(
+          key: const ValueKey<String>('host-people-search'),
+          copy: catchSearchFieldCopy(l10n),
+          value: state.search,
+          contractExemption: 'Local People directory search query.',
+          placeholder: total == null
+              ? l10n.hostPeopleSearchPlain
+              : l10n.hostPeopleSearch(count: numbers.format(total)),
+          semanticLabel: l10n.hostPeopleSearchLabel,
+          onChanged: onSearch,
+          filterLabel: l10n.hostMessagesFilter,
+          filterCount: filtersOn,
+          filterSemanticLabel: filtersOn == 0
+              ? null
+              : l10n.hostMessagesFilterOn(count: filtersOn),
+          onFilter: onFilters,
         ),
         if ((duplicates, onOpenDuplicates) case (
           final summary?,
@@ -86,7 +83,7 @@ class HostPeopleBody extends StatelessWidget {
   }
 }
 
-/// The filter chip's label.
+/// The filter's name, on its row in the sheet and in the kicker.
 String hostPeopleFilterLabel(AppLocalizations l10n, HostPeopleFilter filter) =>
     switch (filter) {
       HostPeopleFilter.everyone => l10n.hostPeopleFilterEveryone,
