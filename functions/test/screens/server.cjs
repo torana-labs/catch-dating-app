@@ -10,15 +10,12 @@
 //
 // It prints one line of JSON when it is ready.
 
-const fs = require("node:fs");
 const http = require("node:http");
-const path = require("node:path");
-const {openBackend} = require("./backend.cjs");
+const {loadRules, openBackend} = require("./backend.cjs");
 const {CONNECTION_ID, PAYMENT_ID} = require("./records.cjs");
 const {missingIndexes, readIndexes} = require("../sweep/firestoreIndexes.cjs");
 const {PEOPLE, PHONES, idFor} = require("../sweep/world.cjs");
 
-const RULES = process.env.CATCH_SCREENS_RULES ?? path.resolve(__dirname, "../../../firestore.rules");
 const PARAMETERS = ["organizerId", "eventId", "formId", "programId", "contactId", "responseId", "sessionId", "applicationId",
   "pickupPointId", "hotelId", "audienceId", "functionId", "matchId", "invitationId",
   "householdId", "guestId", "threadId", "momentId", "vendorId"];
@@ -31,9 +28,7 @@ async function openServer({shard, person}) {
   const documents = `projects/${project}/databases/(default)/documents`;
   const indexes = readIndexes();
 
-  const loaded = await fetch(`${emulator}/emulator/v1/projects/${project}:securityRules`, {method: "PUT",
-    body: JSON.stringify({rules: {files: [{name: "firestore.rules", content: fs.readFileSync(RULES, "utf8")}]}})});
-  if (!loaded.ok) throw new Error(`The emulator refused firestore.rules: ${await loaded.text()}`);
+  await loadRules();
 
   const bearer = (who) => {
     const uid = PEOPLE[who];

@@ -24,3 +24,18 @@ test("a choice of shapes doesn't repeat itself or list its own machinery",
     const shape = {type: "object", required: ["held"], properties: {}};
     assert.equal(problems({anyOf: [shape, shape]}, {}), "held is required");
   });
+
+test("only the shape an input is closest to is described", () => {
+  const strict = (required: string[], properties: object) => ({type: "object",
+    additionalProperties: false, required, properties});
+  const list = strict(["rows"],
+    {rows: {type: "array"}, note: {type: "string"}});
+  const file = strict(["scope", "names"], {scope: {type: "string"}, names: {}});
+  assert.equal(problems({anyOf: [file, list]}, {rows: [], note: 1}),
+    "note must be string");
+  const person = strict(["name", "city"], {name: {}, city: {}});
+  assert.equal(problems({anyOf: [{type: "null"}, person]}, {}),
+    "name is required; city is required");
+  assert.equal(problems({anyOf: [{type: "string"}, {type: "null"}]}, 1),
+    "The input must be string");
+});

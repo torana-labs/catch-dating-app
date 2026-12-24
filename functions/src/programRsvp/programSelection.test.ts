@@ -52,12 +52,12 @@ describe("resolveProgramSelection", () => {
     );
     assert.deepEqual(
       out.recipients.map((r) => r.recipientKey),
-      ["guest:g1", "guest:g2", "guest:g3", "guest:g4"],
+      ["guest:g1", "guest:g2", "guest:g3", "guest:g4", "guest:g6"],
     );
-    // g5 qualifies then drops via noPhone; only g6 (program notInvited)
-    // qualifies on no function.
+    // A function open to all guests includes g6, whom nobody has written to
+    // yet. g5 qualifies then drops via noPhone.
     assert.equal(out.excluded.noPhone, 1);
-    assert.equal(out.excluded.notSelected, 1);
+    assert.equal(out.excluded.notSelected, 0);
   });
 
   it("selectedGuests functions only invite marked rows", () => {
@@ -117,8 +117,8 @@ describe("resolveProgramSelection", () => {
       ],
     );
     // Every (function, invitee) pair outside the filter counts: f1
-    // misses g1/g3/g4/g5, f3 misses g2/g3/g4/g5 (pending counts too).
-    assert.equal(out.excluded.rsvpFiltered, 8);
+    // misses g1/g3/g4/g5/g6, f3 misses g2/g3/g4/g5/g6 (pending counts too).
+    assert.equal(out.excluded.rsvpFiltered, 10);
     assert.deepEqual(
       out.recipients.map((r) => r.recipientKey),
       ["guest:g1", "guest:g2"],

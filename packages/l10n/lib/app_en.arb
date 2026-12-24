@@ -13716,6 +13716,13 @@
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
+  "coreAppErrorMessageCannotFinish": "We couldn’t finish this because some of our records don’t match. Contact support for help.",
+  "@coreAppErrorMessageCannotFinish": {
+    "description": "The server refused for a reason only support can act on.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.app_error_message"
+  },
   "coreAppErrorMessageVisiblecopyThisDataIsStill": "This data is still getting set up. Please try again in a moment.",
   "@coreAppErrorMessageVisiblecopyThisDataIsStill": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",

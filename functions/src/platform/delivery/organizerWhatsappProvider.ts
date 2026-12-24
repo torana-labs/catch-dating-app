@@ -1,3 +1,4 @@
+import {fromOutside} from "../../shared/outsideService";
 import {SecretManagerServiceClient} from "@google-cloud/secret-manager";
 import * as admin from "firebase-admin";
 import {SecretVersionReferenceGuard} from "../../shared/secretVersionReference";
@@ -124,7 +125,8 @@ export class OrganizerTokenStore {
 
   async disable(versionResource: string): Promise<void> {
     await this.references.assert(versionResource, this.secretId);
-    await this.client.disableSecretVersion({name: versionResource});
+    await fromOutside("The place we keep sign-ins", () =>
+      this.client.disableSecretVersion({name: versionResource}));
   }
 
   /** New dispatches require a pinned version and its exact sender envelope. */

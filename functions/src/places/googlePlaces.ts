@@ -2,6 +2,7 @@ import {HttpsError} from "firebase-functions/v2/https";
 import {defineSecret} from "firebase-functions/params";
 import * as logger from "firebase-functions/logger";
 import {canonicalMarkets} from "../locations/marketConfig";
+import {fromOutside} from "../shared/outsideService";
 
 export const googleMapsPlacesApiKey = defineSecret(
   "GOOGLE_MAPS_PLACES_API_KEY"
@@ -56,6 +57,9 @@ interface GooglePlaceDetailsResponse {
   };
 }
 
+const askPlaces = (url: string | URL, init: RequestInit) =>
+  fromOutside("Place search", () => fetch(url, init));
+
 /**
  * Calls Google Places Autocomplete (New) for meeting-point search.
  * @param {object} params Autocomplete request parameters.
@@ -87,7 +91,7 @@ export async function autocompletePlaces({
     countryIsoCode,
   });
 
-  const response = await fetch(autocompleteEndpoint, {
+  const response = await askPlaces(autocompleteEndpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -212,7 +216,7 @@ export async function getPlaceDetails({
     url.searchParams.set("sessionToken", sessionToken);
   }
 
-  const response = await fetch(url, {
+  const response = await askPlaces(url, {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
@@ -226,7 +230,7 @@ export async function getPlaceDetails({
   const lng = json.location?.longitude;
   if (json.id == null || lat == null || lng == null) {
     throw new HttpsError(
-      "internal",
+      "unavailable",
       "Google Places returned an incomplete place details response."
     );
   }
@@ -253,7 +257,7 @@ async function parsePlacesResponse<T>(response: Response): Promise<T> {
     json = text.length > 0 ? JSON.parse(text) : {};
   } catch {
     throw new HttpsError(
-      "internal",
+      "unavailable",
       "Google Places returned a malformed response."
     );
   }
@@ -266,7 +270,7 @@ async function parsePlacesResponse<T>(response: Response): Promise<T> {
       upstreamMessage: extractGoogleErrorMessage(json),
     });
     throw new HttpsError(
-      "internal",
+      "unavailable",
       "Place lookup is unavailable right now. Please try again."
     );
   }

@@ -49,7 +49,8 @@
         "motion": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 160
+          "maxLength": 96,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
         },
         "stage": {
           "enum": [

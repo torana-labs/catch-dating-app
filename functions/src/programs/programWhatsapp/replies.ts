@@ -50,6 +50,7 @@ import {
   type ProgramThread,
 } from "./threads";
 import {BRAND} from "../../shared/generated/brand";
+import {logHiddenCause} from "../../shared/hiddenCause";
 
 // Free-text replies inside the 24-hour window, for the planner (callable)
 // and the assistant (lane W2, through sendProgramServiceReply). The shape
@@ -280,7 +281,8 @@ export async function sendProgramWhatsappText(deps: ProgramReplyDeps,
       organizerId: reservation.connection.organizerId,
       connectionId: reservation.connectionId,
     });
-  } catch {
+  } catch (error) {
+    logHiddenCause("reading a program’s WhatsApp sign-in", error);
     await releasePendingOperation(db, operationRef, bodyHash);
     throw new HttpsError("internal",
       "The wedding's WhatsApp credentials are unavailable.");
@@ -359,7 +361,8 @@ export async function sendProgramWhatsappText(deps: ProgramReplyDeps,
       tx.update(operationRef, {state: "completed", providerMessageId,
         updatedAtMillis: deps.now().toMillis()});
     });
-  } catch {
+  } catch (error) {
+    logHiddenCause("saving a sent program WhatsApp reply", error);
     await markOperationUnknown(db, operationRef, bodyHash, deps.now());
     throw new HttpsError("unavailable",
       `WhatsApp accepted the reply, but ${BRAND.name} could not confirm its ` +

@@ -205,7 +205,7 @@ test("imported listings stay out of search and never show intake prose",
       assert.ok(!serialized.includes(operatorText), operatorText);
     }
     assert.match(listing.description,
-      /^Next proof organizer is an event producer in /u);
+      /^Next proof organizer is listed under event producer in /u);
     assert.equal(listing.sourceSummary, listing.description);
     assert.deepEqual(listing.facts, [{label: "Location", value: "Indore"}]);
     assert.deepEqual(listing.sources.map((source) => source.label),
@@ -233,7 +233,7 @@ test("an approved listing with no description still reaches the site " +
   const listing = projectPublicOrganizer("next-proof", data, markets);
   assert.ok(listing, "the sourced summary stands in before validation");
   assert.match(listing.description,
-    /^Next proof organizer is an event producer in /u);
+    /^Next proof organizer is listed under event producer in /u);
   assert.equal(listing.sourceSummary, listing.description);
   assert.equal(listing.capabilities.claimRequest.state, "enabled");
 

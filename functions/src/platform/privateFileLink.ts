@@ -1,6 +1,7 @@
 import {File, GenerateSignedPostPolicyV4Options, SignedPostPolicyV4Output,
   Storage} from "@google-cloud/storage";
 import {GoogleAuth, Impersonated} from "google-auth-library";
+import {fromOutside} from "../shared/outsideService";
 import {runtimeProjectId} from "../shared/secretVersionReference";
 
 /**
@@ -44,16 +45,20 @@ function signedBy(account: LinkAccount, file: File, signAs: SignAs): File {
 /** A link anyone holding it can read [file] with, until [expiresAtMillis]. */
 export async function privateFileLink(file: File, expiresAtMillis: number,
   signAs: SignAs = signThroughGoogle): Promise<string> {
-  const [url] = await signedBy("catch-form-review", file, signAs)
-    .getSignedUrl({action: "read", expires: expiresAtMillis});
-  return url;
+  return fromOutside("File storage", async () => {
+    const [url] = await signedBy("catch-form-review", file, signAs)
+      .getSignedUrl({action: "read", expires: expiresAtMillis});
+    return url;
+  });
 }
 
 /** A form a browser can add exactly the described file with. */
 export async function privateUploadForm(file: File,
   options: GenerateSignedPostPolicyV4Options,
   signAs: SignAs = signThroughGoogle): Promise<SignedPostPolicyV4Output> {
-  const [form] = await signedBy("catch-form-upload", file, signAs)
-    .generateSignedPostPolicyV4(options);
-  return form;
+  return fromOutside("File storage", async () => {
+    const [form] = await signedBy("catch-form-upload", file, signAs)
+      .generateSignedPostPolicyV4(options);
+    return form;
+  });
 }

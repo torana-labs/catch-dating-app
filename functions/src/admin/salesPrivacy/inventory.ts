@@ -71,10 +71,22 @@ const GLOBAL_SALES_COLLECTIONS = [
   "assistantDelegations", "assistantManagementReceipts",
   "adminAuditLogs", "adminActionExecutions",
 ] as const;
-const SAFE_COLLECTIONS = new Set<string>([
+/** Read to say what is left, never to erase: one assistant may serve many hosts. */
+const REPORTED_ONLY = new Set<string>([
+  "assistantDelegations", "assistantManagementReceipts"]);
+const PLAN_COLLECTIONS = new Set<string>([
   "organizerSalesAccounts", "salesContacts", ...DIRECT_SALES_COLLECTIONS,
-  ...GLOBAL_SALES_COLLECTIONS,
+  ...GLOBAL_SALES_COLLECTIONS.filter((name) => !REPORTED_ONLY.has(name)),
 ]);
+/** A record a cleanup plan may hold: what builds a plan and what runs it agree. */
+export function isPlanPath(path: string): boolean {
+  if (isLinkPath(path)) return true;
+  const [collection, id, child, childId, ...rest] = path.split("/");
+  return PLAN_COLLECTIONS.has(collection) && Boolean(id) && rest.length === 0 &&
+    (child === undefined || Boolean(childId) && (
+      collection === "organizerSalesAccounts" && child === "customValues" ||
+      collection === "salesImportJobs" && child === "rows"));
+}
 
 export function firestoreInventoryPort(db: FirebaseFirestore.Firestore): InventoryPort {
   const rows = (docs: FirebaseFirestore.QueryDocumentSnapshot[]) => docs.map(
@@ -188,12 +200,7 @@ export async function inventorySalesOrganizer(port: InventoryPort,
   const add = (row: InventoryRow, disposition: InventoryItem["disposition"] =
   "delete") => {
     const parts = row.path.split("/");
-    const isLink = isLinkPath(row.path);
-    if (!isLink && (!SAFE_COLLECTIONS.has(parts[0]) ||
-        !(parts.length === 2 || parts.length === 4 &&
-        parts[0] === "organizerSalesAccounts" && parts[2] === "customValues" ||
-        parts.length === 4 && parts[0] === "salesImportJobs" &&
-        parts[2] === "rows"))) {
+    if (!isPlanPath(row.path)) {
       block("unsafe_path", row.path); return;
     }
     if (row.data.classification !== "sales_private" &&

@@ -144,7 +144,7 @@ test("selectedGuests apply creates invited rows and revokes drops",
     assert.equal(row(db, "fn-sangeet_g-1")!.invited, false);
   });
 
-test("allGuests apply writes no rows and revokes stale invited rows",
+test("opening a function to all guests writes no rows and drops nobody",
   async () => {
     const db = new FakeFirestore({...seed(),
       "programFunctionGuests/fn-sangeet_g-3": {
@@ -161,13 +161,11 @@ test("allGuests apply writes no rows and revokes stale invited rows",
     });
     const out = await applyInvites(db, "manager-1",
       {invitationMode: "allGuests", expectedRevision: 1});
-    // g-3 is program-level notInvited: its stale invited row revokes.
+    // Nobody has written to g-3 yet, but the function is open to everyone.
     assert.deepEqual({c: out.createdCount, r: out.revokedCount},
-      {c: 0, r: 1});
-    assert.equal(row(db, "fn-sangeet_g-3")!.invited, false);
-    // The revoked attending row stops counting toward expected.
-    assert.equal(db.getDoc("programFunctions/fn-sangeet")!.expectedCount, 0);
-    assert.equal(db.getDoc("programGuests/g-3")!.rsvpStatus, "declined");
+      {c: 0, r: 0});
+    assert.equal(row(db, "fn-sangeet_g-3")!.invited, true);
+    assert.equal(db.getDoc("programFunctions/fn-sangeet")!.expectedCount, 2);
   });
 
 const denied = (err: unknown) =>
@@ -213,7 +211,7 @@ test("selectedGuests function rejects uninvited unless overridden",
         {invitationMode: "selectedGuests"}),
     });
     await assert.rejects(recordRsvp(db, "staff-1"),
-      /notInvited/);
+      /isn’t invited to this function/);
     const out = await recordRsvp(db, "staff-1", {allowUninvited: true});
     assert.equal(row(db, "fn-sangeet_g-1")!.invited, true);
     assert.equal(out.guestRsvpStatus, "attending");

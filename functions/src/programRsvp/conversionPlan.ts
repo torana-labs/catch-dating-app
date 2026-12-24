@@ -60,6 +60,14 @@ export interface FunctionGuestUpsert {
 export type ConversionRejectionReason =
   "unknownGuest" | "unknownFunction" | "functionCancelled" | "notInvited";
 
+/** Why an answer can't be saved, for whoever is giving it. */
+export const rejectionMessages: Record<ConversionRejectionReason, string> = {
+  unknownGuest: "This guest is no longer on the list.",
+  unknownFunction: "This function is no longer part of the program.",
+  functionCancelled: "This function was cancelled.",
+  notInvited: "This guest isn’t invited to this function.",
+};
+
 export interface ConversionPlan {
   functionGuestUpserts: FunctionGuestUpsert[];
   // Program-level rollup after this response lands; computed from the

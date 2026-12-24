@@ -1,3 +1,4 @@
+import {errorText} from "../../shared/errors/errorText";
 import {CatchButton, CatchField, CatchFlowLayout, CatchForm, CatchGroundCard, CatchLoadingIndicator, CatchStack, CatchText} from "@catch/web-ui";
 import type {ReactNode} from "react";
 import {continuationCopy} from "../../content/salesDemoContinuation";
@@ -191,7 +192,7 @@ function ContinuationClaim({view, email, phone}: {
             requesterName: name.trim(), requesterRole: role, businessEmail: businessEmail.trim() || null,
             businessPhone: businessPhone.trim() || null, proofUrls, message: message.trim() || null});
           setRequestId(result.requestId);
-        } catch (error) {setNotice(error instanceof Error ? error.message : continuationCopy.retryRequest);}
+        } catch (error) {setNotice(errorText(error, continuationCopy.retryRequest));}
         finally {locked.current = false;}
       }}>
         <CatchStack gap={12}>

@@ -204,11 +204,11 @@ export async function issueProgramWebLinkHandler(
   } else if (data.kind === "family") {
     if (access.role !== "manager") {
       throw new HttpsError("permission-denied",
-        "Only a programme manager can share the family link.");
+        "Only a program manager can share the family link.");
     }
     if (data.subjectId !== data.programId) {
       throw new HttpsError("invalid-argument",
-        "A family link is for the programme itself.");
+        "A family link is for the program itself.");
     }
     const programEnd = staffTimestampMillis(access.program.endsAt) + DAY;
     expiresAtMillis = Math.min(Math.max(programEnd, now + DAY),
@@ -216,7 +216,7 @@ export async function issueProgramWebLinkHandler(
   } else {
     if (access.role !== "manager") {
       throw new HttpsError("permission-denied",
-        "Only a programme manager can share a vendor run sheet.");
+        "Only a program manager can share a vendor run sheet.");
     }
     const vendor = (await db.collection("transportVendors")
       .doc(data.subjectId).get()).data() as Record<string, unknown> |

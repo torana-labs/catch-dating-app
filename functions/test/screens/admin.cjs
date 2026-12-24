@@ -133,7 +133,7 @@ async function sweepAdmin({shard = 1, shards = 1, only = null, workers = 3, shot
 
   try {
     const rows = await walk({
-      origin: site.origin, pages, follow, storage: staff.storage,
+      origin: site.origin, pages, follow, storage: [staff.storage],
       ready: (name) => document.body.innerText.includes(name), // eslint-disable-line no-undef
       readyWith: staff.displayName,
       dead: (href) => !URL.canParse(href) || inside(href) && admin.patternOf(new URL(href).pathname) === "*",
@@ -148,9 +148,9 @@ async function sweepAdmin({shard = 1, shards = 1, only = null, workers = 3, shot
 }
 
 /** What is wrong and has not been judged right in reviewed.json, in plain words. */
-function verdict({rows, unopened}, reviewed) {
+function verdict({rows, unopened}, reviewed, samples = "SAMPLE_IDS (functions/test/screens/admin.cjs)") {
   const covers = (entry, {pattern}, {doing, what}) =>
-    pattern.startsWith(entry.page) && what.startsWith(entry.what) && (!entry.doing || doing === entry.doing);
+    !entry.unopened && pattern.startsWith(entry.page) && what.startsWith(entry.what) && (!entry.doing || doing === entry.doing);
   const news = new Set();
   for (const row of rows) {
     for (const problem of row.problems) {
@@ -158,7 +158,7 @@ function verdict({rows, unopened}, reviewed) {
       news.add(`${row.target}, ${problem.doing}: ${problem.what}${problem.sent ? `\n    sent ${problem.sent}` : ""}`);
     }
   }
-  for (const route of unopened) news.add(`${route} was never opened: give its id a sample in SAMPLE_IDS (functions/test/screens/admin.cjs)`);
+  for (const route of unopened.filter((page) => !reviewed.some((entry) => entry.unopened && entry.page === page))) news.add(`${route} was never opened: give its id a sample in ${samples}`);
   return [...news];
 }
 
