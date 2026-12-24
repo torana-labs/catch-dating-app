@@ -395,7 +395,7 @@ jobs:
       - run: npm --workspace catch-admin run generate
 
       - name: Install the browser
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
 
       - name: Restore the Firebase CLI and emulators
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
