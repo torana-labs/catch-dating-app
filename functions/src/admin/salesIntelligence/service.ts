@@ -176,7 +176,7 @@ const WITHOUT_POLICY = "none";
 function requireCurrentPolicy(raw: FirebaseFirestore.DocumentData | undefined): IntelligencePolicy {
   if (!raw || raw.classification !== "sales_private" ||
       raw.policyRecordId !== "current" || !Number.isInteger(raw.revision)) {
-    return fail("failed-precondition", "Versioned intelligence policy is unavailable.");
+    return fail("failed-precondition", "Fit scoring isn't set up yet: the Owner hasn't saved a fit policy.");
   }
   const policyRevision = raw.revision as number;
   const updatedAt = raw.updatedAt as string;
