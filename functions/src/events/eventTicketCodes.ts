@@ -1,9 +1,7 @@
 import {createHmac, timingSafeEqual} from "node:crypto";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {requireEventOperatorPermission} from
   "../shared/eventOperatorAuthority";
 import {eventOrganizerRef, requireEventOrganizer} from
@@ -34,6 +32,8 @@ import {GuestLinkKeyStore} from
   "../platform/guestLinkKeyStore";
 import type {GuestLinkSigningKeys} from "../platform/guestLinkSigningKeys";
 import {logHiddenCause} from "../shared/hiddenCause";
+import {eventTeam, recordOwner} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 /**
  * Guest ticket codes. A code is stateless: it names one attendee row of one
@@ -250,12 +250,16 @@ function normalizePayload(value: unknown): unknown {
   return input;
 }
 
-export const getEventTicketCode = onCall(
-  appCheckCallableOptions,
-  (request) => getEventTicketCodeHandler(request)
-);
+export const getEventTicketCode = callable({
+  name: "getEventTicketCode",
+  policy: recordOwner,
+  input: validateGetEventTicketCodeCallablePayload,
+  handler: (request) => getEventTicketCodeHandler(request),
+});
 
-export const resolveEventTicketCode = onCall(
-  appCheckCallableOptions,
-  (request) => resolveEventTicketCodeHandler(request)
-);
+export const resolveEventTicketCode = callable({
+  name: "resolveEventTicketCode",
+  policy: eventTeam,
+  input: validateResolveEventTicketCodeCallablePayload,
+  handler: (request) => resolveEventTicketCodeHandler(request),
+});

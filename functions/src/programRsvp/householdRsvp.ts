@@ -1,11 +1,8 @@
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall, onRequest} from
+import {CallableRequest, HttpsError, onRequest} from
   "firebase-functions/v2/https";
 import {defineSecret} from "firebase-functions/params";
 import {requireAuth} from "../shared/auth";
-import {
-  appCheckCallableOptionsWithSecrets,
-} from "../shared/callableOptions";
 import {checkIpRateLimit, checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {
@@ -71,6 +68,8 @@ import {
 } from "./rsvpTravelBlocks";
 import {reconcileTravelLegState} from "../transport/travelLegState";
 import {requireMutableTravelLeg} from "../transport/travelPartyPolicy";
+import {linkHolder, programTeam} from "../platform/callables/policies";
+import {callableWithSecrets} from "../platform/callables/callable";
 
 export const householdRsvpSecret =
   defineSecret("PROGRAM_HOUSEHOLD_RSVP_SECRET");
@@ -613,20 +612,35 @@ export async function submitProgramHouseholdRsvpHandler(
   return result!;
 }
 
-export const issueProgramHouseholdRsvpLink = onCall(
-  appCheckCallableOptionsWithSecrets([householdRsvpSecret],
-    rsvpCallableLimits),
-  (request) => issueProgramHouseholdRsvpLinkHandler(request)
+export const issueProgramHouseholdRsvpLink = callableWithSecrets(
+  [householdRsvpSecret],
+  rsvpCallableLimits,
+  {
+    name: "issueProgramHouseholdRsvpLink",
+    policy: programTeam,
+    input: validateIssueProgramHouseholdRsvpLinkCallablePayload,
+    handler: (request) => issueProgramHouseholdRsvpLinkHandler(request),
+  },
 );
-export const getProgramHouseholdRsvpView = onCall(
-  appCheckCallableOptionsWithSecrets([householdRsvpSecret],
-    rsvpCallableLimits),
-  (request) => getProgramHouseholdRsvpViewHandler(request)
+export const getProgramHouseholdRsvpView = callableWithSecrets(
+  [householdRsvpSecret],
+  rsvpCallableLimits,
+  {
+    name: "getProgramHouseholdRsvpView",
+    policy: linkHolder("household link"),
+    input: validateGetProgramHouseholdRsvpViewCallablePayload,
+    handler: (request) => getProgramHouseholdRsvpViewHandler(request),
+  },
 );
-export const submitProgramHouseholdRsvp = onCall(
-  appCheckCallableOptionsWithSecrets([householdRsvpSecret],
-    rsvpCallableLimits),
-  (request) => submitProgramHouseholdRsvpHandler(request)
+export const submitProgramHouseholdRsvp = callableWithSecrets(
+  [householdRsvpSecret],
+  rsvpCallableLimits,
+  {
+    name: "submitProgramHouseholdRsvp",
+    policy: linkHolder("household link"),
+    input: validateSubmitProgramHouseholdRsvpCallablePayload,
+    handler: (request) => submitProgramHouseholdRsvpHandler(request),
+  },
 );
 
 export type HouseholdBundle = Awaited<ReturnType<typeof loadHouseholdBundle>>;

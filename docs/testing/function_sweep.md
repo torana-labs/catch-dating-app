@@ -25,6 +25,11 @@ the same few sample people. It then calls each Function:
 - with every record it reads in its oldest form (required fields only), and
   with each record it changes missing.
 
+It also holds each Function to its access policy
+([Backend operation catalog](../backend_operation_catalog.md)): it fails when
+anyone gets in whom the policy doesn't name. `ADMITS` in `verdict.cjs` says who
+that is for each policy, so a new policy needs a line there.
+
 A refusal that says why is fine. These are not:
 
 | Fault | Usual cause |
@@ -87,7 +92,8 @@ Fix the Function, then look for the same mistake elsewhere: most faults come in
 families. `reviewed.json` holds what a person has judged right, each with its
 reason:
 
-- `strangers`, `signedOut`: Functions that should answer anyone.
+- `strangers`, `signedOut`: Functions that answer more people than their policy
+  names, such as one that tells a stranger they have no booking.
 - `inStories`: Functions only a story gets into. The story test checks the list.
 - `unreached`: Functions the practice world can't get into yet, with what stops
   them. The sweep still checks that they refuse properly.

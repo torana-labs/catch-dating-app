@@ -1,8 +1,6 @@
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {isOrganizerManager} from "../shared/organizerHosts";
@@ -41,6 +39,9 @@ import {validateEventHostPhotoDocument} from
 import {privateFileLink} from "../platform/privateFileLink";
 import {logHiddenCause} from "../shared/hiddenCause";
 import {fromOutside} from "../shared/outsideService";
+import {organizerManagers, signedInWithin} from
+  "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 // Host photos for checked-in guests. The host team stages one original per
 // photo at events/{eventId}/hostPhotoUploads/{photoId}/original.{ext} (the
@@ -431,15 +432,22 @@ const reencodeLimits = {timeoutSeconds: 120, memory: "1GiB" as const,
   maxInstances: 20};
 const readLimits = {timeoutSeconds: 60, maxInstances: 20};
 
-export const addEventHostPhoto = onCall(
-  appCheckCallableOptionsWithLimits(reencodeLimits),
-  (request) => addEventHostPhotoHandler(request),
-);
-export const listEventHostPhotos = onCall(
-  appCheckCallableOptionsWithLimits(readLimits),
-  (request) => listEventHostPhotosHandler(request),
-);
-export const deleteEventHostPhoto = onCall(
-  appCheckCallableOptionsWithLimits(readLimits),
-  (request) => deleteEventHostPhotoHandler(request),
-);
+export const addEventHostPhoto = callableWithLimits(reencodeLimits, {
+  name: "addEventHostPhoto",
+  policy: organizerManagers,
+  input: validateAddEventHostPhotoCallablePayload,
+  handler: (request) => addEventHostPhotoHandler(request),
+});
+export const listEventHostPhotos = callableWithLimits(readLimits, {
+  name: "listEventHostPhotos",
+  policy: signedInWithin(
+    "photos go only to checked-in guests and the event's managers"),
+  input: validateListEventHostPhotosCallablePayload,
+  handler: (request) => listEventHostPhotosHandler(request),
+});
+export const deleteEventHostPhoto = callableWithLimits(readLimits, {
+  name: "deleteEventHostPhoto",
+  policy: organizerManagers,
+  input: validateDeleteEventHostPhotoCallablePayload,
+  handler: (request) => deleteEventHostPhotoHandler(request),
+});

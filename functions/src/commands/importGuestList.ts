@@ -1,8 +1,7 @@
 import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
 import {logger} from "firebase-functions";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
-import {appCheckCallableOptions} from "../shared/callableOptions";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import type {ImportGuestListCallablePayload} from
@@ -64,6 +63,8 @@ import {
   type GuestListTarget,
 } from "./guestListTarget";
 import {logHiddenCause} from "../shared/hiddenCause";
+import {signedInWithin} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 // Command guests.import-list (contracts/commands/catalog.json; #2061). One
 // guest importer for every surface: the file is read on the server by the
@@ -488,8 +489,12 @@ function describeReviewSession(params: {
   reviewFields: [], skipped: [], truncatedCount: 0});
 }
 
-export const importGuestList = onCall(appCheckCallableOptions,
-  (request) => importGuestListHandler(request));
+export const importGuestList = callable({
+  name: "importGuestList",
+  policy: signedInWithin("saving to an organizer needs its managers"),
+  input: validateImportGuestListCallablePayload,
+  handler: (request) => importGuestListHandler(request),
+});
 
 /**
  * Asks the model fallback for a mapping from headers and column shapes. Null

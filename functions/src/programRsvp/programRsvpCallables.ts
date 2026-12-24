@@ -1,8 +1,6 @@
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {
@@ -44,6 +42,8 @@ import {
   type ProgramGuestLike,
 } from "./functionInvitation";
 import {functionCountPatch, rollupGuestRsvpForFunctions} from "./rsvpRollup";
+import {programTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 interface ProgramRsvpDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -427,11 +427,21 @@ export async function recordProgramFunctionRsvpHandler(
   return result!;
 }
 
-export const applyProgramFunctionInvitations = onCall(
-  appCheckCallableOptionsWithLimits(rsvpCallableLimits),
-  (request) => applyProgramFunctionInvitationsHandler(request)
+export const applyProgramFunctionInvitations = callableWithLimits(
+  rsvpCallableLimits,
+  {
+    name: "applyProgramFunctionInvitations",
+    policy: programTeam,
+    input: validateApplyProgramFunctionInvitationsCallablePayload,
+    handler: (request) => applyProgramFunctionInvitationsHandler(request),
+  },
 );
-export const recordProgramFunctionRsvp = onCall(
-  appCheckCallableOptionsWithLimits(rsvpCallableLimits),
-  (request) => recordProgramFunctionRsvpHandler(request)
+export const recordProgramFunctionRsvp = callableWithLimits(
+  rsvpCallableLimits,
+  {
+    name: "recordProgramFunctionRsvp",
+    policy: programTeam,
+    input: validateRecordProgramFunctionRsvpCallablePayload,
+    handler: (request) => recordProgramFunctionRsvpHandler(request),
+  },
 );

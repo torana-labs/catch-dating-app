@@ -11,8 +11,7 @@ import {organizerFormEmbedAssets} from "./organizerFormEmbed";
 import {prepareFormProfileProposal} from "./organizerFormProfileProposals";
 import {requireFreeFormSubmission} from "./organizerFormCapabilities";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import type {BeginOrganizerFormResponseCallablePayload} from
   "../shared/generated/beginOrganizerFormResponseCallablePayload";
 import type {BeginOrganizerFormResponseCallableResponse} from
@@ -95,10 +94,6 @@ import {
   validateWithdrawOrganizerFormResponseCallablePayload,
 } from
   "../shared/generated/validators/withdrawOrganizerFormResponseInput";
-import {appCheckCallableOptionsWithLimits} from
-  "../shared/callableOptions";
-import {appCheckCallableOptionsForFormUpload} from
-  "../shared/organizerFormUploadIdentity";
 import {normalizePayloadStrings} from
   "../shared/callablePayloadNormalization";
 import {requireAuth} from "../shared/auth";
@@ -120,6 +115,10 @@ import {readParticipantFormProfileProposal} from
 import {prepareReusableIntakeFields} from
   "../domain/profiles/intakeProfiles";
 import {logHiddenCause} from "../shared/hiddenCause";
+import {linkHolder, organizerManagers, publicCallable} from
+  "../platform/callables/policies";
+import {callableAsFormUploader, callableWithLimits} from
+  "../platform/callables/callable";
 
 type FormDefinition = OrganizerFormVersionDocument["definition"];
 type PublicFormProjection = GetPublicOrganizerFormCallableResponse;
@@ -1763,46 +1762,81 @@ const publicCallableLimits = {
   maxInstances: 40,
 };
 
-export const getPublicOrganizerForm = onCall(
-  appCheckCallableOptionsWithLimits({
+export const getPublicOrganizerForm = callableWithLimits(
+  {
     ...publicCallableLimits,
     memory: "512MiB",
-  }),
-  (request) => getPublicOrganizerFormHandler(request)
+  },
+  {
+    name: "getPublicOrganizerForm",
+    policy: publicCallable("anyone can read and answer a published form"),
+    input: validateGetPublicOrganizerFormCallablePayload,
+    handler: (request) => getPublicOrganizerFormHandler(request),
+  },
 );
 
-export const beginOrganizerFormResponse = onCall(
-  appCheckCallableOptionsWithLimits({
+export const beginOrganizerFormResponse = callableWithLimits(
+  {
     ...publicCallableLimits,
     memory: "512MiB",
-  }),
-  (request) => beginOrganizerFormResponseHandler(request)
+  },
+  {
+    name: "beginOrganizerFormResponse",
+    policy: publicCallable("anyone can read and answer a published form"),
+    input: validateBeginOrganizerFormResponseCallablePayload,
+    handler: (request) => beginOrganizerFormResponseHandler(request),
+  },
 );
 
-export const saveOrganizerFormResponseDraft = onCall(
-  appCheckCallableOptionsWithLimits(publicCallableLimits),
-  (request) => saveOrganizerFormResponseDraftHandler(request)
+export const saveOrganizerFormResponseDraft = callableWithLimits(
+  publicCallableLimits,
+  {
+    name: "saveOrganizerFormResponseDraft",
+    policy: linkHolder("form draft or response link"),
+    input: validateSaveOrganizerFormResponseDraftCallablePayload,
+    handler: (request) => saveOrganizerFormResponseDraftHandler(request),
+  },
 );
 
-export const createOrganizerFormAssetIntent = onCall(
-  appCheckCallableOptionsForFormUpload(publicCallableLimits),
-  (request) => createOrganizerFormAssetIntentHandler(request)
+export const createOrganizerFormAssetIntent = callableAsFormUploader(
+  publicCallableLimits,
+  {
+    name: "createOrganizerFormAssetIntent",
+    policy: linkHolder("form draft or response link"),
+    input: validateCreateOrganizerFormAssetIntentCallablePayload,
+    handler: (request) => createOrganizerFormAssetIntentHandler(request),
+  },
 );
 
-export const finalizeOrganizerFormAsset = onCall(
-  appCheckCallableOptionsWithLimits({
+export const finalizeOrganizerFormAsset = callableWithLimits(
+  {
     ...publicCallableLimits,
     memory: "512MiB",
-  }),
-  (request) => finalizeOrganizerFormAssetHandler(request)
+  },
+  {
+    name: "finalizeOrganizerFormAsset",
+    policy: linkHolder("form draft or response link"),
+    input: validateFinalizeOrganizerFormAssetCallablePayload,
+    handler: (request) => finalizeOrganizerFormAssetHandler(request),
+  },
 );
 
-export const submitOrganizerFormResponse = onCall(
-  appCheckCallableOptionsWithLimits(publicCallableLimits),
-  (request) => submitOrganizerFormResponseHandler(request)
+export const submitOrganizerFormResponse = callableWithLimits(
+  publicCallableLimits,
+  {
+    name: "submitOrganizerFormResponse",
+    policy: linkHolder("form draft or response link"),
+    input: validateSubmitOrganizerFormResponseCallablePayload,
+    handler: (request) => submitOrganizerFormResponseHandler(request),
+  },
 );
 
-export const createOrganizerFormShareLink = onCall(
-  appCheckCallableOptionsWithLimits(publicCallableLimits),
-  (request) => createOrganizerFormShareLinkHandler(request)
+export const createOrganizerFormShareLink = callableWithLimits(
+  publicCallableLimits,
+  {
+    name: "createOrganizerFormShareLink",
+    policy: organizerManagers,
+    input: validateCreateOrganizerFormShareLinkCallablePayload,
+    handler: (request) => createOrganizerFormShareLinkHandler(request),
+  },
 );

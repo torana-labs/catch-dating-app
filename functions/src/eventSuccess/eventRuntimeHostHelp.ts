@@ -1,10 +1,7 @@
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {operationContentHash} from "../operations/durableActions";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithSecrets} from
-  "../shared/callableOptions";
 import type {EventAssistanceCaseDocument} from
   "../shared/generated/eventAssistanceCaseDocument";
 import type {EventAttendeeDocument} from
@@ -38,6 +35,8 @@ import {
   readGuestSourceFacts,
 } from "./operations/guestRecords";
 import {logHiddenCause} from "../shared/hiddenCause";
+import {eventGuests} from "../platform/callables/policies";
+import {callableWithSecrets} from "../platform/callables/callable";
 
 /** Help stays open to guests for a while after the event's end. */
 const helpAfterEndMillis = 2 * 60 * 60 * 1000;
@@ -192,7 +191,13 @@ export async function requestEventRuntimeHostHelpHandler(
   return response;
 }
 
-export const requestEventRuntimeHostHelp = onCall(
-  appCheckCallableOptionsWithSecrets([eventVenueSessionSigningKey]),
-  (request) => requestEventRuntimeHostHelpHandler(request)
+export const requestEventRuntimeHostHelp = callableWithSecrets(
+  [eventVenueSessionSigningKey],
+  {},
+  {
+    name: "requestEventRuntimeHostHelp",
+    policy: eventGuests,
+    input: validateRequestEventRuntimeHostHelpCallablePayload,
+    handler: (request) => requestEventRuntimeHostHelpHandler(request),
+  },
 );

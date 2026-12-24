@@ -1,11 +1,6 @@
 import * as logger from "firebase-functions/logger";
-import {onCall} from "firebase-functions/v2/https";
 import {deferCompanionReadyCue} from "../../eventSuccess/deferredGuestCues";
 import {recordAttendanceSignal} from "../../marketplace/signalRecorders";
-import {
-  appCheckCallableOptions,
-  appCheckCallableOptionsWithSecrets,
-} from "../../shared/callableOptions";
 import {
   type EventAttendeeDeps,
   eventAttendeePlatformDeps,
@@ -24,6 +19,17 @@ import {
   selfCheckInPlatformDeps,
 } from "../selfCheckInAttendance";
 import {eventVenueSessionSigningKey} from "../venueSessions";
+import {eventGuests, eventManagers, eventTeam} from
+  "../../platform/callables/policies";
+import {validateMarkEventAttendeeAttendanceCallablePayload} from
+  "../../shared/generated/validators/markEventAttendeeAttendanceInput";
+import {callable, callableWithSecrets} from "../../platform/callables/callable";
+import {validateSetEventAttendeeAttendanceCallablePayload} from
+  "../../shared/generated/validators/setEventAttendeeAttendanceInput";
+import {validateMarkEventAttendanceCallablePayload} from
+  "../../shared/generated/validators/markEventAttendanceInput";
+import {validateSelfCheckInAttendanceCallablePayload} from
+  "../../shared/generated/validators/selfCheckInAttendanceInput";
 
 const markEventAttendanceDeps: MarkEventAttendanceDeps = {
   ...markEventAttendancePlatformDeps,
@@ -48,22 +54,37 @@ const eventAttendeeDeps: EventAttendeeDeps = {
       }),
 };
 
-export const markEventAttendeeAttendance = onCall(
-  appCheckCallableOptions,
-  (request) => markEventAttendeeAttendanceHandler(request, eventAttendeeDeps)
-);
+export const markEventAttendeeAttendance = callable({
+  name: "markEventAttendeeAttendance",
+  policy: eventTeam,
+  input: validateMarkEventAttendeeAttendanceCallablePayload,
+  handler: (request) =>
+    markEventAttendeeAttendanceHandler(request, eventAttendeeDeps),
+});
 
-export const setEventAttendeeAttendance = onCall(
-  appCheckCallableOptions,
-  (request) => setEventAttendeeAttendanceHandler(request, eventAttendeeDeps)
-);
+export const setEventAttendeeAttendance = callable({
+  name: "setEventAttendeeAttendance",
+  policy: eventTeam,
+  input: validateSetEventAttendeeAttendanceCallablePayload,
+  handler: (request) =>
+    setEventAttendeeAttendanceHandler(request, eventAttendeeDeps),
+});
 
-export const markEventAttendance = onCall(
-  appCheckCallableOptions,
-  (request) => markEventAttendanceHandler(request, markEventAttendanceDeps)
-);
+export const markEventAttendance = callable({
+  name: "markEventAttendance",
+  policy: eventManagers,
+  input: validateMarkEventAttendanceCallablePayload,
+  handler: (request) =>
+    markEventAttendanceHandler(request, markEventAttendanceDeps),
+});
 
-export const selfCheckInAttendance = onCall(
-  appCheckCallableOptionsWithSecrets([eventVenueSessionSigningKey]),
-  (request) => selfCheckInAttendanceHandler(request, selfCheckInDeps)
+export const selfCheckInAttendance = callableWithSecrets(
+  [eventVenueSessionSigningKey],
+  {},
+  {
+    name: "selfCheckInAttendance",
+    policy: eventGuests,
+    input: validateSelfCheckInAttendanceCallablePayload,
+    handler: (request) => selfCheckInAttendanceHandler(request, selfCheckInDeps),
+  },
 );

@@ -1,12 +1,7 @@
 import {createHash} from "crypto";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {
-  appCheckCallableOptions,
-  appCheckCallableOptionsWithSecrets,
-} from "../shared/callableOptions";
 import type {
   EventAttendeeDocument,
   EventDocument,
@@ -111,6 +106,9 @@ import {readRuntimeDataRequestProjection, reconcileRuntimeDataRequest} from
   "./operations/runtimeRequiredDataStore";
 import {eventAttendeeId, normalizeRosterPhone} from
   "../platform/rosterIdentity";
+import {eventGuests, eventTeam, publicCallable} from
+  "../platform/callables/policies";
+import {callable, callableWithSecrets} from "../platform/callables/callable";
 export {
   completedRuntimeFieldIds,
   optionalRuntimeFieldIds,
@@ -1309,27 +1307,41 @@ function sha256(value: string): string {
   return createHash("sha256").update(value).digest("hex");
 }
 
-export const getEventRuntimeBootstrap = onCall(
-  appCheckCallableOptions,
-  (request) => getEventRuntimeBootstrapHandler(request)
+export const getEventRuntimeBootstrap = callable({
+  name: "getEventRuntimeBootstrap",
+  policy: publicCallable("the event page loads before a guest signs in"),
+  input: validateGetEventRuntimeBootstrapCallablePayload,
+  handler: (request) => getEventRuntimeBootstrapHandler(request),
+});
+
+export const claimEventRuntimeAccess = callable({
+  name: "claimEventRuntimeAccess",
+  policy: eventGuests,
+  input: validateClaimEventRuntimeAccessCallablePayload,
+  handler: (request) => claimEventRuntimeAccessHandler(request),
+});
+
+export const submitEventRuntimeProfile = callable({
+  name: "submitEventRuntimeProfile",
+  policy: eventGuests,
+  input: validateSubmitEventRuntimeProfileCallablePayload,
+  handler: (request) => submitEventRuntimeProfileHandler(request),
+});
+
+export const checkInEventRuntime = callableWithSecrets(
+  [eventVenueSessionSigningKey],
+  {},
+  {
+    name: "checkInEventRuntime",
+    policy: eventGuests,
+    input: validateCheckInEventRuntimeCallablePayload,
+    handler: (request) => checkInEventRuntimeHandler(request),
+  },
 );
 
-export const claimEventRuntimeAccess = onCall(
-  appCheckCallableOptions,
-  (request) => claimEventRuntimeAccessHandler(request)
-);
-
-export const submitEventRuntimeProfile = onCall(
-  appCheckCallableOptions,
-  (request) => submitEventRuntimeProfileHandler(request)
-);
-
-export const checkInEventRuntime = onCall(
-  appCheckCallableOptionsWithSecrets([eventVenueSessionSigningKey]),
-  (request) => checkInEventRuntimeHandler(request)
-);
-
-export const approveEventRuntimeClaim = onCall(
-  appCheckCallableOptions,
-  (request) => approveEventRuntimeClaimHandler(request)
-);
+export const approveEventRuntimeClaim = callable({
+  name: "approveEventRuntimeClaim",
+  policy: eventTeam,
+  input: validateApproveEventRuntimeClaimCallablePayload,
+  handler: (request) => approveEventRuntimeClaimHandler(request),
+});

@@ -1,10 +1,8 @@
 import {assertTravelLegRevision} from "./travelLegRevision";
 import {validateTravelPartyMembership} from "./travelPartyPolicy";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {validateCallableWithAjv} from "../shared/validation";
 import {
   assertRevision,
@@ -45,6 +43,8 @@ import {
 
 import {defaultProgramDataDeps} from "../shared/programDataDeps";
 import type {ProgramDataDeps} from "../shared/programDataDeps";
+import {programTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 const dispatchCallableLimits = {timeoutSeconds: 60, maxInstances: 40};
 const receiptRetentionMillis = 7 * 24 * 60 * 60 * 1000;
@@ -658,15 +658,24 @@ function normalizePayload(value: unknown): unknown {
   return trimmed;
 }
 
-export const dispatchProgramTrip = onCall(
-  appCheckCallableOptionsWithLimits(dispatchCallableLimits),
-  (request) => dispatchProgramTripHandler(request)
+export const dispatchProgramTrip = callableWithLimits(dispatchCallableLimits, {
+  name: "dispatchProgramTrip",
+  policy: programTeam,
+  input: validateDispatchProgramTripCallablePayload,
+  handler: (request) => dispatchProgramTripHandler(request),
+});
+export const markProgramTripArrived = callableWithLimits(
+  dispatchCallableLimits,
+  {
+    name: "markProgramTripArrived",
+    policy: programTeam,
+    input: validateProgramTripActionCallablePayload,
+    handler: (request) => markProgramTripArrivedHandler(request),
+  },
 );
-export const markProgramTripArrived = onCall(
-  appCheckCallableOptionsWithLimits(dispatchCallableLimits),
-  (request) => markProgramTripArrivedHandler(request)
-);
-export const voidProgramTrip = onCall(
-  appCheckCallableOptionsWithLimits(dispatchCallableLimits),
-  (request) => voidProgramTripHandler(request)
-);
+export const voidProgramTrip = callableWithLimits(dispatchCallableLimits, {
+  name: "voidProgramTrip",
+  policy: programTeam,
+  input: validateProgramTripActionCallablePayload,
+  handler: (request) => voidProgramTripHandler(request),
+});
