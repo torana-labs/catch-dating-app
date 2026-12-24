@@ -9,9 +9,12 @@ import {runEnvironmentReadiness} from "./check_environment_readiness.mjs";
 
 const target = uploadIdentityTarget("dev", "catchdates-dev");
 const member = `serviceAccount:${target.email}`;
+const project = {projectNumber: "123"};
+const runtime = "serviceAccount:123-compute@developer.gserviceaccount.com";
 const binding = (role, who = member) => ({role, members: [who]});
 function readyState() {
   return {
+    project,
     signingApi: [{config: {name: "iamcredentials.googleapis.com"}}],
     account: {email: target.email, disabled: false},
     role: {includedPermissions: [signingPermission], stage: "GA"},
@@ -20,7 +23,7 @@ function readyState() {
       binding(target.inspectorRole, `serviceAccount:${target.deployer}`)]},
     bucket: {cors: mergeUploadCors(target)},
     bucketPolicy: {bindings: [binding("roles/storage.objectCreator")]},
-    accountPolicy: {bindings: [binding(target.role),
+    accountPolicy: {bindings: [{role: target.role, members: [member, runtime]},
       binding("roles/iam.serviceAccountUser", `serviceAccount:${target.deployer}`)]},
   };
 }
@@ -30,18 +33,20 @@ test("dedicated upload account needs only create access and self signing", () =>
   assert.equal(evaluateUploadIdentity(target, state).ready, true);
   state.projectPolicy.bindings.push(binding("roles/editor", "user:other@example.com"));
   assert.equal(evaluateUploadIdentity(target, state).ready, true);
-  for (const key of ["bucket", "signingApi", "account", "role", "projectPolicy", "bucketPolicy", "accountPolicy"]) {
+  for (const key of ["project", "bucket", "signingApi", "account", "role", "projectPolicy", "bucketPolicy", "accountPolicy"]) {
     const broken = {...readyState(), [key]: null};
     assert.equal(evaluateUploadIdentity(target, broken).ready, false, key);
   }
 });
 
-test("broader roles or shared runtime delegation fail closed without modifying IAM", () => {
+test("broader roles or any other delegation fail closed without modifying IAM", () => {
   for (const mutate of [
     (s) => s.role.includedPermissions.push("iam.serviceAccounts.getAccessToken"),
     (s) => s.projectPolicy.bindings.push(binding("roles/editor")),
     (s) => s.bucketPolicy.bindings.push(binding("roles/storage.objectAdmin")),
-    (s) => s.accountPolicy.bindings[0].members.push("serviceAccount:123-compute@developer.gserviceaccount.com"),
+    (s) => s.accountPolicy.bindings[0].members.push("serviceAccount:456-compute@developer.gserviceaccount.com"),
+    (s) => s.accountPolicy.bindings.push(binding("roles/iam.serviceAccountTokenCreator", runtime)),
+    (s) => s.projectPolicy.bindings.push(binding(target.role)),
     (s) => {s.account.disabled = true;},
   ]) {
     const state = readyState(); mutate(state);
@@ -51,13 +56,25 @@ test("broader roles or shared runtime delegation fail closed without modifying I
   }
 });
 
-test("provisioning is explicit, idempotent, and never changes the default runtime", () => {
+test("Functions must be able to ask this account to sign, and nothing more", () => {
+  const state = readyState();
+  state.accountPolicy.bindings[0].members.pop();
+  const result = evaluateUploadIdentity(target, state);
+  assert.deepEqual(result.missing, ["functions-signing"]);
+  assert.deepEqual(provisioningCommands(target, result), [[
+    "iam", "service-accounts", "add-iam-policy-binding", target.email,
+    `--project=${target.projectId}`, `--member=${runtime}`,
+    `--role=${target.role}`, "--condition=None",
+  ]]);
+});
+
+test("provisioning is explicit, idempotent, and gives the default runtime one grant", () => {
   assert.throws(() => parseArgs(["--env", "prod", "--apply"]), /allow-prod/);
   assert.equal(parseArgs(["--env", "prod"]).apply, false);
   assert.deepEqual(provisioningCommands(target, evaluateUploadIdentity(target, readyState())), []);
-  const commands = provisioningCommands(target, evaluateUploadIdentity(target, {}));
-  assert.equal(commands.length, 10);
-  assert.equal(JSON.stringify(commands).includes("-compute@"), false);
+  const commands = provisioningCommands(target, evaluateUploadIdentity(target, {project}));
+  assert.equal(commands.length, 11);
+  assert.equal(commands.filter((c) => c.includes(`--member=${runtime}`)).length, 1);
   assert.equal(JSON.stringify(commands).includes("roles/iam.serviceAccountTokenCreator"), false);
   assert.equal(JSON.stringify(commands).includes("keys"), false);
 });
@@ -101,7 +118,7 @@ test("browser POST CORS is limited to Catch origins and preserves other rules", 
 
 test("private review identity can only read objects and never creates uploads", () => {
   const review = uploadIdentityTarget("dev", "catchdates-dev", "review");
-  const commands = provisioningCommands(review, evaluateUploadIdentity(review, {}));
+  const commands = provisioningCommands(review, evaluateUploadIdentity(review, {project}));
   assert.ok(commands.some((c) => c.includes("--role=roles/storage.objectViewer")));
   assert.equal(commands.some((c) => c.includes("--role=roles/storage.objectCreator")), false);
   assert.equal(commands.some((c) => c.includes("--cors-file=<generated-on-apply>")), false);

@@ -38,6 +38,7 @@ import {validateDeleteEventHostPhotoCallableResponse} from
   "../shared/generated/validators/deleteEventHostPhotoOutput";
 import {validateEventHostPhotoDocument} from
   "../shared/generated/validators/eventHostPhotoDocument";
+import {privateFileLink} from "../platform/privateFileLink";
 
 // Host photos for checked-in guests. The host team stages one original per
 // photo at events/{eventId}/hostPhotoUploads/{photoId}/original.{ext} (the
@@ -206,9 +207,7 @@ export async function hasCheckedIn(db: FirebaseFirestore.Firestore,
 
 async function signedUrl(bucket: HostPhotoBucket, path: string,
   expiresAtMillis: number): Promise<string> {
-  const [url] = await bucket.file(path)
-    .getSignedUrl({action: "read", expires: expiresAtMillis});
-  return url;
+  return privateFileLink(bucket.file(path), expiresAtMillis);
 }
 
 async function photoItem(bucket: HostPhotoBucket,

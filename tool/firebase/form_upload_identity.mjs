@@ -43,6 +43,7 @@ export function uploadIdentityTarget(environment, projectId, purpose = "upload")
 export function identityReadCommands(target) {
   const project = `--project=${target.projectId}`;
   return {
+    project: ["projects", "describe", target.projectId],
     signingApi: ["services", "list", "--enabled", project,
       "--filter=config.name=iamcredentials.googleapis.com"],
     account: ["iam", "service-accounts", "describe", target.email, project],
@@ -62,6 +63,13 @@ function hasBinding(policy, member, role) {
   return bindingsFor(policy, member).some((b) => b.role === role && !b.condition);
 }
 
+/** The account most Functions run as. It may ask this one to sign a file link. */
+function functionsRuntime(state) {
+  const number = String(state.project?.projectNumber ?? "");
+  return /^[1-9][0-9]*$/u.test(number)
+    ? `serviceAccount:${number}-compute@developer.gserviceaccount.com` : null;
+}
+
 export function mergeUploadCors(target, existing = []) {
   const missingOrigins = target.origins.filter((origin) => !existing.some((rule) =>
     rule.origin?.includes(origin) && rule.method?.includes("POST")));
@@ -74,6 +82,7 @@ export function mergeUploadCors(target, existing = []) {
 export function evaluateUploadIdentity(target, state) {
   const member = `serviceAccount:${target.email}`;
   const deployer = `serviceAccount:${target.deployer}`;
+  const runtime = functionsRuntime(state);
   const missing = [];
   const unsafe = [];
   const currentCors = state.bucket?.cors ?? [];
@@ -107,17 +116,21 @@ export function evaluateUploadIdentity(target, state) {
   if (bindingsFor(state.bucketPolicy, member).some((b) =>
     b.role !== target.storageRole || b.condition)) unsafe.push("extra-bucket-access");
   if (!hasBinding(state.accountPolicy, member, target.role)) missing.push("self-signing");
+  if (!runtime) unsafe.push("unknown-project-number");
+  else if (!hasBinding(state.accountPolicy, runtime, target.role)) {
+    missing.push("functions-signing");
+  }
   if (!hasBinding(state.accountPolicy, deployer, "roles/iam.serviceAccountUser")) {
     missing.push("deployer-act-as");
   }
   for (const b of state.accountPolicy?.bindings ?? []) {
-    const expected = b.role === target.role ? member :
-      b.role === "roles/iam.serviceAccountUser" ? deployer : null;
-    if (!expected || b.condition || b.members.some((m) => m !== expected)) {
+    const expected = b.role === target.role ? [member, runtime] :
+      b.role === "roles/iam.serviceAccountUser" ? [deployer] : [];
+    if (b.condition || b.members.some((m) => !expected.includes(m))) {
       unsafe.push("unexpected-account-delegation");
     }
   }
-  return {ready: missing.length === 0 && unsafe.length === 0, missing, unsafe, cors};
+  return {ready: missing.length === 0 && unsafe.length === 0, missing, unsafe, cors, runtime};
 }
 
 export function provisioningCommands(target, assessment) {
@@ -160,6 +173,10 @@ export function provisioningCommands(target, assessment) {
   if (missing.has("self-signing")) commands.push([
     "iam", "service-accounts", "add-iam-policy-binding", target.email, project,
     member, `--role=${target.role}`, "--condition=None",
+  ]);
+  if (missing.has("functions-signing")) commands.push([
+    "iam", "service-accounts", "add-iam-policy-binding", target.email, project,
+    `--member=${assessment.runtime}`, `--role=${target.role}`, "--condition=None",
   ]);
   if (missing.has("deployer-act-as")) commands.push([
     "iam", "service-accounts", "add-iam-policy-binding", target.email, project,
