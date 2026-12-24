@@ -5,6 +5,7 @@ import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/people/compose_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/failed_reads.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -61,18 +62,23 @@ HostComposeState hostComposeController(Ref ref, HostComposeRequest request) {
       events: upcoming,
     );
   }
-  final participations = catchAsyncStateFromAsyncValue(
+  final people = catchAsyncStateFromAsyncValue(
     ref.watch(watchEventParticipationsForEventProvider(event.id)),
-  ).value;
-  final roster = participations == null
-      ? null
-      : EventParticipationRoster.fromParticipations(participations);
+  );
+  final participations = people.value;
+  // Until these arrive nobody knows who the message would reach.
+  if (participations == null) {
+    return people.hasError
+        ? HostComposeState(status: HostComposeStatus.error, error: people.error)
+        : const HostComposeState.loading();
+  }
+  final roster = EventParticipationRoster.fromParticipations(participations);
   return HostComposeState(
     status: HostComposeStatus.ready,
     events: upcoming,
     event: event,
-    booked: roster?.bookedCount ?? 0,
-    waitlisted: roster?.waitlistedCount ?? 0,
+    booked: roster.bookedCount,
+    waitlisted: roster.waitlistedCount,
   );
 }
 
@@ -119,7 +125,7 @@ class HostComposeReadActions {
 
   final Ref _ref;
 
-  /// Reads the compose screen again after a failure.
-  void retryHostComposeReads(String organizerId) =>
-      _ref.invalidate(watchEventsForOrganizerProvider(organizerId));
+  /// Runs the reads that failed with [error] again.
+  void retryHostComposeReads(Object error) =>
+      readsThatFailedWith(error).forEach(_ref.invalidate);
 }

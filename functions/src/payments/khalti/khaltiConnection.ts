@@ -15,6 +15,7 @@ import {organizerManager, type CallablePolicy} from
   "../../platform/callables/policies";
 import {KhaltiClient, type KhaltiMode} from "./khaltiClient";
 import {KhaltiCredentialVault} from "./khaltiCredentialVault";
+import {logHiddenCause} from "../../shared/hiddenCause";
 
 /**
  * An organizer's own Khalti merchant account (#2714). The organizer pastes
@@ -118,7 +119,8 @@ async function connect(deps: KhaltiConnectionDeps,
   let version: string;
   try {
     version = await vault.save({organizerId, connectionId, mode, secretKey});
-  } catch {
+  } catch (error) {
+    logHiddenCause("storing a Khalti key", error);
     throw new HttpsError("unavailable",
       "Khalti connection is unavailable. Try again later.");
   }
@@ -147,7 +149,8 @@ async function connect(deps: KhaltiConnectionDeps,
         disconnectedAt: null, lastErrorCode: null,
       });
     });
-  } catch {
+  } catch (error) {
+    logHiddenCause("saving a Khalti connection", error);
     await vault.disable(version).catch(() => undefined);
     throw new HttpsError("unavailable",
       "Khalti connection is unavailable. Try again later.");
@@ -178,7 +181,8 @@ async function check(deps: KhaltiConnectionDeps,
   try {
     ({secretKey} = await deps.vault().access(value.secretVersionResource,
       {organizerId, connectionId, mode}));
-  } catch {
+  } catch (error) {
+    logHiddenCause("reading a stored Khalti key", error);
     throw new HttpsError("unavailable",
       "Khalti connection is unavailable. Try again later.");
   }
@@ -198,7 +202,8 @@ async function acceptsKey(deps: KhaltiConnectionDeps, mode: KhaltiMode,
   secretKey: string): Promise<boolean> {
   try {
     return await deps.client(mode).acceptsKey(secretKey);
-  } catch {
+  } catch (error) {
+    logHiddenCause("asking Khalti to accept a key", error);
     throw new HttpsError("unavailable",
       "Khalti could not be reached. Try again in a few minutes.");
   }

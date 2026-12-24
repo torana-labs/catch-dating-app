@@ -105,10 +105,11 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
         : null;
     final page = state.guests;
     return HostProgramGuestsReads(
+      // The guest list names only the groups its guests are in, so on its own
+      // an empty one does not mean there are none.
       groups:
           ref.watch(programGuestGroupListProvider(_programId)).value ??
-          page?.groups ??
-          const <ProgramGuestGroupRow>[],
+          (page == null || page.groups.isEmpty ? null : page.groups),
       households:
           ref.watch(programHouseholdListProvider(_programId)).value ??
           page?.households ??
@@ -168,7 +169,7 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
           context,
           programId: _programId,
           households: reads.households,
-          groups: reads.groups,
+          groups: reads.groups ?? const <ProgramGuestGroupRow>[],
         ),
       ),
       onEditGroup: (group) => unawaited(

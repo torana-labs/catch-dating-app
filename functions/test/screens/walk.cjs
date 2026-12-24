@@ -28,7 +28,7 @@ const inPage = {
   busy() {
     const says = /^(?:Loading|Checking|Opening)\b[^.]{0,60}(?:…|\.\.\.)$|^Loading\b/u;
     return [
-      ...[...document.querySelectorAll("[aria-busy=true],[role=progressbar]")].filter((el) => el.checkVisibility())
+      ...[...document.querySelectorAll("[aria-busy=true],[role=progressbar]:not([aria-valuenow])")].filter((el) => el.checkVisibility())
         .map((el) => el.getAttribute("aria-label") ?? (el.textContent.trim().slice(0, 60) || el.tagName)),
       ...[...document.querySelectorAll("body *")].filter((el) => !el.children.length && says.test(el.textContent.trim()) &&
         el.checkVisibility()).map((el) => el.textContent.trim().slice(0, 60)),
@@ -45,6 +45,8 @@ const inPage = {
     return [...scope.querySelectorAll("button,[role=tab],[role=button],[role=menuitem],[role=option],summary,tbody tr")]
       .filter((el) => shown(el) && !el.disabled && el.getAttribute("aria-disabled") !== "true" &&
         (el.tagName !== "TR" || getComputedStyle(el.querySelector("td") ?? el).cursor === "pointer"))
+      // A long list, such as every country, is one control with many answers.
+      .filter((el) => el.getAttribute("role") !== "option" || el.parentElement.children.length < 9 || el === el.parentElement.children[0])
       .map((el, at) => {
         el.setAttribute("data-press", at);
         return {at, panel: name, row: el.tagName === "TR",
@@ -85,13 +87,17 @@ const inPage = {
 };
 /* eslint-enable no-undef */
 
+// A date someone would type is always three weeks away.
+const ahead = new Date(Date.now() + 21 * 86400000).toISOString().slice(0, 10);
 const SAMPLES = {
-  byType: {"date": "2027-01-15", "datetime-local": "2027-01-15T18:00", "time": "18:00", "month": "2027-01", "number": "5",
+  byType: {"date": ahead, "datetime-local": `${ahead}T18:00`, "time": "18:00", "month": ahead.slice(0, 7), "number": "5",
     "email": "sample@example.com", "url": "https://example.com/sample", "tel": "+919800000009"},
   byLabel: [["user id|\\buid\\b", "hostSweepPerson000001"], ["email", "sample@example.com"], ["\\burl\\b|link|website", "https://example.com/sample"],
     ["phone|number|whatsapp", "+919800000009"], ["organizer id|organizer$", "organizer00000000001"]],
   text: "Sample reason text",
 };
+
+const PAGE_LIMIT_MS = 6 * 60000;
 
 /**
  * Visits every page in `pages`, and the pages those lead to that `follow` accepts.
@@ -104,11 +110,17 @@ const SAMPLES = {
  * @param {Function} app.ready Given the page's text, whether the app has started.
  * @param {Function} app.answer Answers (name, payload) with a backend outcome.
  * @param {Function} app.fulfil Answers any other request, or undefined to block it.
- * @param {string[]} app.storage A [key, value] to keep in the browser's storage.
+ * @param {Function} [app.local] Answers a request to the app's own server
+ *   that would leave this machine, or undefined to let it through.
+ * @param {Function} [app.through] Whether a request may go on as it is.
+ * @param {string[]} [app.browserArgs] What to start the browser with; with
+ *   any, it accepts this run's own certificate.
+ * @param {string[][]} app.storage Each [key, value] to keep in the browser's storage.
  * @param {number} workers Pages open at once.
+ * @param {boolean} log Says when each page is done and how long it took.
  * @return {Promise<object[]>} One row per page, with what went wrong on it.
  */
-async function walk(app, {workers = 3, shots = null, press = true, fail = true} = {}) {
+async function walk(app, {workers = 3, shots = null, press = true, fail = true, log = false} = {}) {
   const {chromium} = require("playwright");
   const queue = [...app.pages];
   const seen = new Set(queue.map(({target}) => target));
@@ -116,11 +128,12 @@ async function walk(app, {workers = 3, shots = null, press = true, fail = true} 
   const failedOn = new Set();
   const rows = [];
 
-  async function visit(context, {target, pattern}) {
+  async function visit(context, {target, pattern}, watch) {
     const page = await context.newPage();
     const problems = [];
     const calls = new Set();
     let doing = "opening it";
+    watch.what = () => doing;
     const note = (what) => problems.push({doing, what});
     let open = 0;
     let quietSince = Date.now();
@@ -131,13 +144,21 @@ async function walk(app, {workers = 3, shots = null, press = true, fail = true} 
     page.on("console", (message) => {
       if (message.type() === "error" && !/Failed to load resource/u.test(message.text())) note(`console error: ${message.text().slice(0, 260)}`);
     });
+    if (app.local) {
+      await page.route((url) => url.origin === app.origin, async (route) => {
+        const body = await app.local(new URL(route.request().url()));
+        return body ? route.fulfill({status: 200, contentType: "application/json", body: JSON.stringify(body)}) : route.fallback();
+      });
+    }
     await page.route((url) => url.origin !== app.origin, async (route) => {
       const request = route.request();
       const url = new URL(request.url());
       if (request.method() === "OPTIONS") return route.fulfill({status: 204, headers: CORS});
       const reply = (status, body) => route.fulfill({status, headers: CORS, contentType: "application/json", body: JSON.stringify(body)}).catch(() => {});
+      if (app.through?.(url)) return route.continue().catch(() => {});
       if (!url.hostname.endsWith(".cloudfunctions.net")) {
         const body = await app.fulfil(url);
+        if (typeof body === "string") return route.fulfill({status: 200, headers: CORS, contentType: "text/javascript", body}).catch(() => {});
         return body ? reply(200, body) : route.abort().catch(() => {});
       }
       const name = url.pathname.slice(1);
@@ -164,6 +185,8 @@ async function walk(app, {workers = 3, shots = null, press = true, fail = true} 
 
     const look = () => page.evaluate(inPage.look);
     const goTo = async () => {
+      // Going to the same page with the same #part would only scroll to it.
+      if (target.includes("#")) await page.goto("about:blank");
       const load = () => page.goto(`${app.origin}${target}`, {waitUntil: "domcontentloaded", timeout: 60000});
       // The page may be moving itself elsewhere at that moment, which stops ours.
       for (let tries = 1; ; tries += 1) {
@@ -195,16 +218,16 @@ async function walk(app, {workers = 3, shots = null, press = true, fail = true} 
       }
       return left;
     };
-    const judge = (state, before = {alerts: []}) => {
+    const judge = async (state, before = {alerts: []}) => {
       for (const alert of state.alerts) if (!before.alerts.includes(alert) && doing === "opening it") note(`says: ${alert}`);
       for (const [odd] of state.text.matchAll(ODD)) note(`odd text: ${odd.trim()}`);
-      for (const link of state.links) if (app.dead(link)) note(`link that goes nowhere: ${link.replace(app.origin, "")}`);
+      for (const link of state.links) if (await app.dead(link)) note(`link that goes nowhere: ${link.replace(app.origin, "")}`);
     };
 
     await goTo();
     for (const left of await settle()) note(`still loading: ${left}`);
     const first = await look();
-    judge(first);
+    await judge(first);
     for (const link of first.links) join(app.follow(link));
     if (shots) await page.screenshot({path: `${shots}/${target.replace(/[^a-z0-9]+/giu, "_").slice(0, 90)}.png`, fullPage: true}).catch(() => {});
 
@@ -288,7 +311,7 @@ async function walk(app, {workers = 3, shots = null, press = true, fail = true} 
         if (missed) note(/intercepts pointer events/u.test(missed) ? "can't be pressed: something covers it" : "can't be pressed");
         for (const left of await settle(8000)) note(`still loading: ${left}`);
         const after = await look();
-        judge(after, before);
+        await judge(after, before);
         for (const link of after.links) join(app.follow(link));
         const moved = after.url.split("?")[0] !== first.url.split("?")[0];
         if (after.url !== before.url) join(app.follow(`${app.origin}${after.url}`));
@@ -310,21 +333,33 @@ async function walk(app, {workers = 3, shots = null, press = true, fail = true} 
 
   let active = 0;
   await Promise.all(Array.from({length: workers}, async () => {
-    const browser = await chromium.launch({channel: "chromium"});
-    const context = await browser.newContext({viewport: {width: 1360, height: 900}, locale: "en-IN", timezoneId: "Asia/Kolkata"});
-    await context.addInitScript(([key, value]) => localStorage.setItem(key, value), app.storage); // eslint-disable-line no-undef
+    const browser = await chromium.launch({channel: "chromium", args: app.browserArgs ?? []});
+    const context = await browser.newContext({viewport: {width: 1360, height: 900}, locale: "en-IN", timezoneId: "Asia/Kolkata", ignoreHTTPSErrors: Boolean(app.browserArgs)});
+    await context.addInitScript(({origin, kept}) => {
+      // Only on our own pages: a payment window or a blank page has no such place.
+      if (location.origin === origin) kept.forEach(([key, value]) => localStorage.setItem(key, value)); // eslint-disable-line no-undef
+    }, {origin: new URL(app.origin).origin, kept: app.storage});
     while (queue.length || active) {
       const next = queue.shift();
       if (!next) { await new Promise((resolve) => setTimeout(resolve, 100)); continue; }
       active += 1;
+      let clock;
+      const began = Date.now();
+      const doingNow = {};
       try {
-        await visit(context, next);
+        // A page whose own script never ends answers nothing, and would hold the check for good.
+        await Promise.race([visit(context, next, doingNow), new Promise((_, reject) => {
+          clock = setTimeout(() => reject(new Error(`it was not done in ${PAGE_LIMIT_MS / 60000} minutes, while ${doingNow.what?.() ?? "opening it"}`)), PAGE_LIMIT_MS);
+        })]);
       } catch (error) {
+        for (const page of context.pages()) page.close().catch(() => {});
         rows.push({...next, calls: [], problems: [{doing: "checking it", what: `the check stopped: ${error.message.split("\n")[0]}`}]});
       }
+      clearTimeout(clock);
       active -= 1;
+      if (log) console.error(`${Math.round((Date.now() - began) / 1000)}s ${next.target}`);
     }
-    await browser.close();
+    await Promise.race([browser.close(), new Promise((resolve) => setTimeout(resolve, 10000))]);
   }));
   return rows;
 }

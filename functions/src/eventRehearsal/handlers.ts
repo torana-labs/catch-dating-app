@@ -18,7 +18,7 @@ import {rehearsalRouteDecisions} from "./routeDecisions";
 import {practiceAccountabilityProjection} from "./accountability";
 import {publishRehearsalHostView, rehearsalHostViews,
   type RehearsalProjector, type RehearsalViewer} from "./hostView";
-import {createHash, randomBytes, timingSafeEqual} from "node:crypto";
+import {createHash, timingSafeEqual} from "node:crypto";
 import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError, onCall} from
   "firebase-functions/v2/https";
@@ -127,6 +127,7 @@ import {
 
 import {operationContentHash} from "../operations/durableActions";
 import {isOrganizerManager} from "../shared/organizerHosts";
+import {randomId} from "../shared/randomId";
 import {applyPracticeHostCommand, applyPracticeGuestReply,
   applyPracticeAutomations} from
   "./assistanceTransactions";
@@ -800,7 +801,8 @@ export async function injectEventRehearsalBehaviorHandler(
       }
       const actorSnap = reads[3] as FirebaseFirestore.DocumentSnapshot;
       if (!actorSnap?.exists) {
-        throw new HttpsError("not-found", "Synthetic actor not found.");
+        throw new HttpsError("not-found",
+          "This practice guest is no longer here.");
       }
       const actor = requireDoc<EventRehearsalActorDocument>(
         actorSnap,
@@ -885,7 +887,8 @@ export async function controlEventRehearsalSpatialHandler(
       );
     }
     if (!actorSnap.exists) {
-      throw new HttpsError("not-found", "Synthetic actor not found.");
+      throw new HttpsError("not-found",
+        "This practice guest is no longer here.");
     }
     const actor = requireDoc<EventRehearsalActorDocument>(
       actorSnap,
@@ -1020,7 +1023,7 @@ export async function rotateEventRehearsalGuestLinkHandler(
   });
   await requireHostSession(db, data.sessionId, uid);
   await deleteBySession(db, guestViews, data.sessionId);
-  const publicRehearsalId = randomToken(24);
+  const publicRehearsalId = randomId(24);
   await db.collection(sessions).doc(data.sessionId).update({
     publicRehearsalId,
     viewerTokenHash: sha256(publicRehearsalId),
@@ -1346,8 +1349,8 @@ async function createSession(
 ): Promise<CreateEventRehearsalCallableResponse> {
   const uid = owner.uid;
   const now = admin.firestore.Timestamp.now();
-  const sessionId = randomToken(18);
-  const publicRehearsalId = randomToken(24);
+  const sessionId = randomId(18);
+  const publicRehearsalId = randomId(24);
   const source = data.sourceEventId && !overrides.setup ?
     await sourceSetup(db, data.organizerId, data.sourceEventId) : null;
   const guestSource = data.guestSource ?? "simulated";
@@ -2264,10 +2267,6 @@ function guestRateLimitIdentity(
 ): string {
   return `rehearsal_${sha256(`${publicRehearsalId}:${clientIdentity}`)
     .slice(0, 40)}`;
-}
-
-function randomToken(bytes: number): string {
-  return randomBytes(bytes).toString("base64url");
 }
 
 function sha256(value: string): string {

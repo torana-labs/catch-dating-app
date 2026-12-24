@@ -11,7 +11,7 @@ export async function forwardWebsiteFunction(request: Request, name: "joinWaitli
     const body = request.method === "POST" ? await request.text() : undefined;
     if (body && Buffer.byteLength(body) > 32_768) return new Response(null, {status: 413, headers});
     const forwarded = new Headers();
-    for (const key of ["content-type", "x-firebase-appcheck", "origin"]) {
+    for (const key of ["content-type", "x-firebase-appcheck", "authorization", "origin"]) {
       const value = request.headers.get(key); if (value) forwarded.set(key, value);
     }
     const response = await fetch(target, {method: request.method, headers: forwarded, body,

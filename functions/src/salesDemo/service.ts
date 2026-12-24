@@ -18,11 +18,12 @@ import {
   commandRequestHash,
   writeCommandReceipt,
 } from "../shared/commandReceipts";
+import {randomId} from "../shared/randomId";
 import {authorizeFormMutation} from "../organizers/organizerFormTarget";
 import {createOrganizerFormInTransaction} from "../organizers/organizerForms";
 import {currentSetupPlan, importedSetupForm, reviewedSetupPlan,
   setupPlanHash} from "./setupPlan";
-import {createHash, createHmac, timingSafeEqual, randomBytes} from
+import {createHash, createHmac, timingSafeEqual} from
   "node:crypto";
 import {DEMO_ACTIONS, DEMO_CAPABILITY, Blueprint, ContactBinding,
   CurrentUser, DemoAction, Identity, Invitation, Preview, Session,
@@ -1064,7 +1065,7 @@ async function reviewedOrganizerSetup(deps: DemoDeps, identity: Identity,
   blueprint: Blueprint, tx: FirebaseFirestore.Transaction,
   prepare: boolean,
   requestedSetupHash: unknown): Promise<Record<string, unknown>> {
-  const publicFormId = randomBytes(24).toString("base64url");
+  const publicFormId = randomId(24);
   const plan = currentSetupPlan(blueprint.setupPlan);
   const setupHash = setupPlanHash(plan);
   const organizerId = blueprint.organizerId;

@@ -4,8 +4,10 @@
 // practice world. Calls run one at a time, because each is undone when it ends,
 // so a page can press Save, Delete or Refund and the next page sees the same world.
 
-module.exports = {openBackend};
+module.exports = {loadRules, openBackend};
 
+const fs = require("node:fs");
+const path = require("node:path");
 const {records} = require("./records.cjs");
 const {openWorld} = require("../sweep/sweep.cjs");
 const {PEOPLE, PHONES} = require("../sweep/world.cjs");
@@ -28,8 +30,19 @@ function wire({result, error}) {
     status: code.toUpperCase().replaceAll("-", "_"), message: error.message, details: error.details}}};
 }
 
-async function openBackend({shard}) {
-  const {call, stage, world} = await openWorld({shard: `screens-${shard}`, optional: "all", make: records});
+const RULES = process.env.CATCH_SCREENS_RULES ?? path.resolve(__dirname, "../../../firestore.rules");
+
+/** Puts firestore.rules in front of the practice records, for whatever reads them directly. */
+async function loadRules() {
+  const loaded = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${process.env.GCLOUD_PROJECT}:securityRules`, {method: "PUT",
+    body: JSON.stringify({rules: {files: [{name: "firestore.rules", content: fs.readFileSync(RULES, "utf8")}]}})});
+  if (!loaded.ok) throw new Error(`The emulator refused firestore.rules: ${await loaded.text()}`);
+}
+
+/** @param {string} [project] What to call the practice project, when an app was built for one. */
+async function openBackend({shard, project}) {
+  const opened = await openWorld({shard: `screens-${shard}`, optional: "all", make: records, project});
+  const {call, stage, world} = opened;
   for (const [name, person, payload] of MADE) {
     const {outcome} = await call(name, person, payload, {keep: true});
     if (outcome.kind !== "ok") throw new Error(`The practice world needs ${name}, which answered ${outcome.why}`);
@@ -38,13 +51,13 @@ async function openBackend({shard}) {
   const inTurn = (work) => (last = last.then(work, work));
 
   /** @return {Promise<object>} What the Function did, and the HTTP answer for it. */
-  async function answer(name, person, payload) {
+  async function answer(name, person, payload, options) {
     if (!stage.callables[name]) {
       const error = {code: "not-found", message: `No Function is called ${name}.`};
       return {kind: "broken", why: error.message, ...wire({error})};
     }
-    const done = await inTurn(() => call(name, person, payload));
-    return {...done.outcome, code: done.error?.code, ...wire(done)};
+    const done = await inTurn(() => call(name, person, payload, options));
+    return {...done.outcome, code: done.error?.code, wrote: done.paths, ...wire(done)};
   }
 
   /** What Firebase Auth keeps in the browser for someone who has signed in. */
@@ -63,5 +76,5 @@ async function openBackend({shard}) {
       createdAt: "1700000000000", lastLoginAt: "1700000000000", apiKey, appName: "[DEFAULT]"};
     return {displayName, user, storage: [`firebase:authUser:${apiKey}:[DEFAULT]`, JSON.stringify(saved)]};
   }
-  return {answer, signedIn, world};
+  return {answer, signedIn, world, opened};
 }

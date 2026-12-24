@@ -51,7 +51,7 @@ test("app configuration revisions, retry and audit", async () => {
   assert.equal(selected.selection.route, "razorpayRoute");
   assert.equal(selected.appRevision, 1);
   await assert.rejects(readPaymentRoute({db, organizerId: "org",
-    purpose: "eventAdmission"}), /disabled/);
+    purpose: "eventAdmission"}), /isn’t available/);
 });
 
 test("organizer existence and purpose isolation", async () => {
@@ -68,7 +68,7 @@ test("organizer existence and purpose isolation", async () => {
   assert.equal((await readPaymentRoute({db, organizerId: "org",
     purpose: "eventAdmission"})).selection.route, "razorpayOAuth");
   await assert.rejects(readPaymentRoute({db, organizerId: "other",
-    purpose: "eventAdmission"}), /disabled/);
+    purpose: "eventAdmission"}), /isn’t available/);
 });
 
 test("invalid settings and injected secrets never write", async () => {
@@ -99,7 +99,7 @@ test("membership money flow is routed like tickets and forms", async () => {
     hostMembership: null}), deps);
   assert.equal(cleared.hostMembership, null);
   await assert.rejects(readPaymentRoute({db, organizerId: "org",
-    purpose: "hostMembership"}), /disabled/);
+    purpose: "hostMembership"}), /isn’t available/);
 });
 
 test("policies stored before memberships read as membership-off",
@@ -110,7 +110,7 @@ test("policies stored before memberships read as membership-off",
     assert.equal("hostMembership" in stored, false);
     assert.equal((await manage(request(read), deps)).hostMembership, null);
     await assert.rejects(readPaymentRoute({db, organizerId: "org",
-      purpose: "hostMembership"}), /disabled/);
+      purpose: "hostMembership"}), /isn’t available/);
   });
 
 test("a market policy replaces the app default in its country", async () => {
@@ -143,7 +143,7 @@ test("a market policy replaces the app default in its country", async () => {
   // A market policy's null purpose disables it; it never falls back to the
   // app default's Indian route.
   await assert.rejects(readPaymentRoute({db, organizerId: "kathmandu",
-    purpose: "eventAdmission"}), /disabled/);
+    purpose: "eventAdmission"}), /isn’t available/);
 });
 
 test("a default never applies to an organizer in another country",

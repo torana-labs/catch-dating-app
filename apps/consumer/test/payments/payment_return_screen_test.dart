@@ -44,7 +44,7 @@ Future<void> _pumpReturn(
   final shown = buildEvent(priceInPaise: 60000);
   await tester.pumpWidget(
     ProviderScope(
-      // The screen's Try again owns retries, not Riverpod's backoff.
+      // The screen's Check again owns retries, not Riverpod's backoff.
       retry: (_, _) => null,
       overrides: [
         paymentReturnProvider(
@@ -146,6 +146,20 @@ void main() {
     expect(find.text("You're in."), findsNothing);
   });
 
+  testWidgets('a payment that can’t be read is never called failed', (
+    tester,
+  ) async {
+    await _pumpReturn(
+      tester,
+      payment: () async =>
+          throw const PaymentFailedException('Unable to reach checkout.'),
+    );
+    expect(find.text('Payment failed'), findsNothing);
+    expect(find.text('Try payment again'), findsNothing);
+    expect(find.textContaining('don’t pay again'), findsOneWidget);
+    expect(find.text('Check again'), findsOneWidget);
+  });
+
   testWidgets('another guest’s payment shows an error, not the payment', (
     tester,
   ) async {
@@ -154,8 +168,8 @@ void main() {
       payment: () async =>
           throw const PaymentFailedException('Payment unavailable.'),
     );
-    expect(find.text('Payment failed'), findsOneWidget);
-    expect(find.text('Try payment again'), findsOneWidget);
+    expect(find.text('We’re still checking your payment'), findsOneWidget);
+    expect(find.text('Check again'), findsOneWidget);
     expect(find.text('View payment history'), findsOneWidget);
     expect(find.text(_paymentId), findsNothing);
     expect(find.text("You're in."), findsNothing);
@@ -170,7 +184,7 @@ void main() {
       payment: () async =>
           throw const PaymentFailedException('This payment link is not valid.'),
     );
-    expect(find.text('Payment failed'), findsOneWidget);
+    expect(find.text('We’re still checking your payment'), findsOneWidget);
     expect(find.text('View payment history'), findsOneWidget);
     expect(find.text("You're in."), findsNothing);
   });

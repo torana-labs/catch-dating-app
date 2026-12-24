@@ -86,6 +86,13 @@ Map<String, Object?> _response({
   'serverTimeMillis': 1,
 };
 
+/// The guest may have paid: the screen says so, and not to pay again.
+final _mayHavePaid = isA<PaymentFailedException>().having(
+  (error) => error.reason,
+  'reason',
+  PaymentFailureReason.unconfirmed,
+);
+
 void main() {
   late TestFirebaseFunctions functions;
   late FakeRazorpay razorpay;
@@ -258,8 +265,29 @@ void main() {
         signature: 'sig',
       ),
     );
-    await expectLater(future, throwsA(isA<PaymentFailedException>()));
+    await expectLater(future, throwsA(_mayHavePaid));
   });
+
+  test(
+    'a guest who paid is never told it failed when checking fails',
+    () async {
+      replies['find'] = (_) => _response(payment: _payment());
+      replies['status'] = (_) => throw TestFirebaseFunctionsException(
+        code: 'unavailable',
+        message: 'The connection was lost.',
+      );
+      final future = book();
+      await flushTestEventQueue();
+      razorpay.emitSuccess(
+        const RazorpaySuccessResponse(
+          paymentId: 'pay_1',
+          orderId: 'order_organizer1',
+          signature: 'sig',
+        ),
+      );
+      await expectLater(future, throwsA(_mayHavePaid));
+    },
+  );
 
   test(
     'a checkout whose amount disagrees with its payment is rejected',

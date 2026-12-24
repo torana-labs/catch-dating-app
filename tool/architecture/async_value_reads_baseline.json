@@ -30,7 +30,7 @@
     "apps/host/lib/onboarding/setup_screen.dart": 1,
     "apps/host/lib/organizer/audience_screen.dart": 2,
     "apps/host/lib/organizer/organizer_controller.dart": 2,
-    "apps/host/lib/organizer/payments_screen.dart": 2,
+    "apps/host/lib/organizer/payments_screen.dart": 1,
     "apps/host/lib/organizer/sales_screen.dart": 4,
     "apps/host/lib/organizer/settings_screen.dart": 3,
     "apps/host/lib/programs/planner/program_branding_screen.dart": 1,

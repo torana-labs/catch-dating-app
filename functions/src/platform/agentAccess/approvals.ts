@@ -3,6 +3,7 @@ import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
 import {canonical} from "./canonical";
 import {OAuthError, type OAuthDeps, type OAuthDoor} from "./oauth";
+import {randomId} from "../../shared/randomId";
 
 // Pending approvals, shared by every agent door (README.md, Approvals). An
 // agent may prepare something it can't do itself. Only the person it acts
@@ -267,7 +268,7 @@ export async function decideApproval(deps: OAuthDeps, door: ApprovalDoor,
     if (!held.has(door.permissionOf(String(seen.commandId))) ||
         !(await run.mayApprove(seen))) throw gone();
   }
-  const attemptId = randomBytes(12).toString("base64url");
+  const attemptId = randomId(12);
   const claimed = await deps.db.runTransaction(async (tx) => {
     const data = (await tx.get(ref)).data();
     if (!data) throw gone();

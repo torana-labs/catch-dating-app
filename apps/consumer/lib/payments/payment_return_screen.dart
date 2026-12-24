@@ -2,9 +2,7 @@ import 'package:catch_consumer_app/payments/payment_confirmation_screen.dart';
 import 'package:catch_consumer_app/payments/payment_return_view_model.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/payment_confirmation_data.dart';
-import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_error_scaffold.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// checkouts use it, so the website's `/booking/` links stay in the browser.
 /// The payment is rebuilt from our id alone, so the link works with the app
 /// cold, and the guest sees the ticket, the checkout still waiting, or what
-/// went wrong. A link without a valid payment id says it is not valid.
+/// went wrong. A payment the app can't read says so, and not to pay twice.
 class PaymentReturnScreen extends ConsumerWidget {
   const PaymentReturnScreen({
     super.key,
@@ -43,24 +41,25 @@ class PaymentReturnScreen extends ConsumerWidget {
       // running attempt's deadline.
       initialLoadTimeout: null,
       loadingBuilder: (_) => const PaymentConfirmationLoadingScreen(),
-      // Another guest's or an unknown payment fails on the server, so the
-      // guest sees why instead of a stranger's payment.
-      errorBuilder: (context, e, _, onBoundaryRetry) =>
-          CatchLocalizedErrorScaffold(
-            e,
-            context: AppErrorContext.payments,
-            onRetry: onBoundaryRetry,
-            actions: [
-              CatchButton(
-                label: context
-                    .l10n
-                    .paymentsPaymentConfirmationScreenLabelViewPaymentHistory,
-                variant: CatchButtonVariant.secondary,
-                onPressed: () =>
-                    context.goNamed(Routes.paymentHistoryScreen.name),
-              ),
-            ],
+      // Reading a payment failed, which says nothing about the payment: a
+      // guest who has paid must never be told it failed or asked to pay again.
+      // Another guest's or an unknown payment ends here too.
+      errorBuilder: (context, e, _, onBoundaryRetry) => CatchErrorScaffold(
+        title: context.l10n.coreAppErrorMessagePaymentUnconfirmedTitle,
+        message: context.l10n.coreAppErrorMessagePaymentUnconfirmed,
+        icon: CatchIcons.paymentUnavailable,
+        onRetry: onBoundaryRetry,
+        retryLabel: context.l10n.coreAppErrorMessagePaymentCheckAgain,
+        actions: [
+          CatchButton(
+            label: context
+                .l10n
+                .paymentsPaymentConfirmationScreenLabelViewPaymentHistory,
+            variant: CatchButtonVariant.secondary,
+            onPressed: () => context.goNamed(Routes.paymentHistoryScreen.name),
           ),
+        ],
+      ),
       builder: (_, data) => PaymentConfirmationScreen(data: data),
     );
   }

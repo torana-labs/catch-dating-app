@@ -31,14 +31,13 @@ export {
 export {onOrganizerContactEventEdgeInviteAttributed} from
   "./wiring/inviteAttribution";
 export {decideEventJoinRequest} from "./decideEventJoinRequest";
-export {markEventAttendance, selfCheckInAttendance} from
-  "./wiring/attendance";
 export {
-  importEventAttendees,
+  markEventAttendance,
   markEventAttendeeAttendance,
-  registerPublicEvent,
+  selfCheckInAttendance,
   setEventAttendeeAttendance,
-} from "./eventAttendees";
+} from "./wiring/attendance";
+export {importEventAttendees, registerPublicEvent} from "./eventAttendees";
 export {recordEventDoorPayment} from "./recordEventDoorPayment";
 export {grantEventStaff, revokeEventStaff} from "./eventStaff";
 export {heartbeatEventStaffPresence} from "./eventStaffPresence";

@@ -56,7 +56,10 @@ class HostPeopleBody extends StatelessWidget {
           contractExemption: 'Local People directory search query.',
           placeholder: total == null
               ? l10n.hostPeopleSearchPlain
-              : l10n.hostPeopleSearch(count: numbers.format(total)),
+              : l10n.hostPeopleSearch(
+                  total: total,
+                  count: numbers.format(total),
+                ),
           semanticLabel: l10n.hostPeopleSearchLabel,
           onChanged: onSearch,
           filterCount: filtersOn,

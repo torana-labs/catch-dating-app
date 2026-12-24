@@ -13,6 +13,7 @@ import {validateCatchWhatsappReadinessApprovalDocument} from
   "../shared/generated/validators/catchWhatsappReadinessApprovalDocument";
 import {validateCatchWhatsappReadinessIngressDocument} from
   "../shared/generated/validators/catchWhatsappReadinessIngressDocument";
+import {logHiddenCause} from "../shared/hiddenCause";
 
 /**
  * Historical verified Auth/token observations at the exact review, NOT a
@@ -118,7 +119,8 @@ function exactKeys(value: unknown, keys: string[]): void {
 async function privateResult<T>(read: () => Promise<T>): Promise<T> {
   try {
     return await read();
-  } catch {
+  } catch (error) {
+    logHiddenCause("reading the private WhatsApp readiness evidence", error);
     // Protected backends may include private content in their exception text.
     fail();
   }

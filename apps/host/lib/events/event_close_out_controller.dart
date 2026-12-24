@@ -29,7 +29,7 @@ HostEventCloseOutState hostEventCloseOutController(
   );
   final error = eventValue.error ?? attendeesValue.error;
   final attendees = attendeesValue.value;
-  if (error != null && attendees == null) {
+  if (error != null && (attendees == null || !eventValue.hasData)) {
     return HostEventCloseOutState(
       status: HostEventCloseOutStatus.error,
       error: error,

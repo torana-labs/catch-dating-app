@@ -70,7 +70,7 @@ function openStage({project = "demo-catch-sweep"} = {}) {
   return {seen, callables, db: getEmulatorFirestore()};
 }
 
-const {PEOPLE, PHONES, bind, contractsAt, hydrate, recordContracts, records, written} = require("./world.cjs");
+const {PEOPLE, PHONES, bind, contractsAt, hydrate, operationContracts, recordContracts, records, written} = require("./world.cjs");
 const {build, failures} = require("./contractValues.cjs");
 const {explore, follow, guess, recordAt} = require("./explore.cjs");
 
@@ -138,8 +138,14 @@ function requestFrom(person, data) {
 function outcomeOf(error, noted) {
   if (noted.missing.length) return {kind: "broken", why: `no index: ${noted.missing[0]}`};
   if (!error) return {kind: "ok"};
-  if (noted.outside.length) return {kind: "outside", why: noted.outside[0]};
   const {HttpsError} = require("firebase-functions/v2/https");
+  // Nothing outside answers here, as on a day it is down. Saying so is right; crashing is not.
+  if (noted.outside.length) {
+    const told = (error instanceof HttpsError || error?.httpErrorCode) && !["internal", "unknown"].includes(error.code);
+    const at = String(error?.stack ?? "").split("\n").find((line) => line.includes("/functions/lib/"))?.replace(/^.*\/functions\/lib\//u, "").replace(/\)$/u, "");
+    return told ? {kind: "outside", why: noted.outside[0]} :
+      {kind: "broken", why: `crashes when ${noted.outside[0]} ${process.env.SWEEP_OUTSIDE === "refuse" ? "refuses" : "is down"}: ${String(error?.message ?? error).split("\n")[0].slice(0, 160)}`, where: at ?? ""};
+  }
   const frames = String(error.stack ?? "").split("\n").filter((line) => line.includes("/functions/lib/"))
     .map((line) => line.replace(/^.*\/functions\/lib\//u, "").replace(/\)$/u, "")).slice(0, 5);
   const where = frames[0] ?? "";
@@ -151,7 +157,7 @@ function outcomeOf(error, noted) {
 }
 
 function makeCaller({seen, callables, db}, world, contracts) {
-  return async function call(name, person, payload, {times = 1, overlay = null, keep = false} = {}) {
+  return async function call(name, person, payload, {times = 1, overlay = null, keep = false, leave = false} = {}) {
     await world.layOver(overlay);
     seen.read.clear();
     seen.empty.length = 0;
@@ -208,7 +214,8 @@ function makeCaller({seen, callables, db}, world, contracts) {
     const empty = [...seen.empty];
     const ownSchemas = [...seen.ownSchemas];
     if (keep) await world.adopt(paths);
-    else await world.putBack(new Set([...paths, ...(overlay?.keys() ?? [])]));
+    // The caller puts these back itself, once nothing needs them.
+    else if (!leave) await world.putBack(new Set([...paths, ...(overlay?.keys() ?? [])]));
     return {read, empty, ownSchemas, outcome, invalid: [...new Set(invalid)], contractsUsed, paths, unchanged, result: answers[0].result, error: answers[0].error};
   };
 }
@@ -246,10 +253,10 @@ const WAYS_IN = path.join(__dirname, "ways_in.json");
 const readWaysIn = () => fs.existsSync(WAYS_IN) ? JSON.parse(fs.readFileSync(WAYS_IN, "utf8")).functions : {};
 
 /** A stage with the practice world on it, ready to call any Function. */
-async function openWorld({shard, optional, make}) {
+async function openWorld({shard, optional, make, project = `demo-catch-sweep-${optional}-${shard}`}) {
   const now = new Date();
-  const stage = openStage({project: `demo-catch-sweep-${optional}-${shard}`});
-  const contracts = recordContracts();
+  const stage = openStage({project});
+  const contracts = [...recordContracts(), ...operationContracts()];
   const world = await seedWorld(stage.db, {now, optional, make});
   const call = makeCaller(stage, world, contracts);
   const schemas = require("./contractRegistry.cjs").schemas();
@@ -331,6 +338,15 @@ async function sweep({shard = 1, shards = 1, only = null, optional = "all", ways
     // Records written before a field existed lack it, and some were never
     // written at all. A call that works must cope with both.
     const usual = await attempt(row.best, start[0][1]);
+    if (usual.outcome.kind === "outside") {
+      // The other bad day: they answer, and say no.
+      process.env.SWEEP_OUTSIDE = "refuse";
+      try {
+        note(row.best, "refused outside", await attempt(row.best, start[0][1]));
+      } finally {
+        delete process.env.SWEEP_OUTSIDE;
+      }
+    }
     if (usual.outcome.kind === "ok") {
       const stageFor = prepared(start[0][1], way?.steps ?? []);
       const again = async (label, documentPath, value) => {

@@ -4,6 +4,7 @@ import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/watch_documents.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 /// The directory row of one contact: its `hostContactSummaries` row and
@@ -63,39 +64,29 @@ class HostContactDetailReads {
     String organizerId,
     List<String> contactIds,
   ) {
-    if (contactIds.isEmpty) {
-      return Stream.value(const <String, HostContactSummaryRow>{});
-    }
-    if (contactIds.length > ReadLimitPolicy.multiIdChunk) {
-      throw ArgumentError.value(
-        contactIds.length,
-        'contactIds',
-        'At most ${ReadLimitPolicy.multiIdChunk} contacts per read.',
-      );
-    }
-    return withBackendErrorStream(
-      () => _db
-          .collection(summaries)
-          .where('organizerId', isEqualTo: organizerId)
-          .where(FieldPath.documentId, whereIn: contactIds)
-          .limit(ReadLimitPolicy.multiIdChunk)
-          .snapshots()
-          .map(
-            (snapshot) => {
-              for (final doc in snapshot.docs)
-                if (doc.data()['row'] case final Map<Object?, Object?> row)
-                  doc.id: (
-                    contact: HostAudienceContact.fromMap(row),
-                    linkedAccount: doc.data()['linkedAccount'] == true,
-                  ),
-            },
+    return watchDocumentsOneByOne(
+      ids: contactIds,
+      collection: _db.collection(summaries),
+      read: (document) {
+        final data = document.data();
+        if (data?['organizerId'] != organizerId) return null;
+        return switch (data?['row']) {
+          final Map<Object?, Object?> row => (
+            id: document.id,
+            row: (
+              contact: HostAudienceContact.fromMap(row),
+              linkedAccount: data?['linkedAccount'] == true,
+            ),
           ),
+          _ => null,
+        };
+      },
       context: const BackendErrorContext(
         service: BackendService.firestore,
         action: 'watch organizer contacts by id',
         resource: summaries,
       ),
-    );
+    ).map((rows) => {for (final (:id, :row) in rows) id: row});
   }
 
   /// The contact's traits, revenue and newest event rows while listened to.

@@ -49,7 +49,7 @@ import {
   validateSubmitProgramHouseholdRsvpCallablePayload,
 } from
   "../shared/generated/validators/submitProgramHouseholdRsvpInput";
-import {buildConversionPlan} from "./conversionPlan";
+import {buildConversionPlan, rejectionMessages} from "./conversionPlan";
 import {
   resolveEffectiveInviteSet,
   type FunctionGuestRowLike,
@@ -208,6 +208,11 @@ async function loadHouseholdBundle(
     throw new HttpsError("not-found", "Program not found.");
   }
   const program = programSnap.data() as OrganizerProgramDocument;
+  // A family's link closes with the program, as every other link does.
+  if (program.status === "archived") {
+    throw new HttpsError("not-found",
+      "This invitation is no longer open. Ask your hosts for help.");
+  }
   const householdSnap = await read(
     db.collection("programHouseholds").doc(householdId));
   if (!householdSnap.exists ||
@@ -391,7 +396,6 @@ export async function submitProgramHouseholdRsvpHandler(
   await db.runTransaction(async (tx) => {
     const bundle = await loadHouseholdBundle(
       db, identity.programId, identity.householdId, tx);
-    requireProgramMutable(bundle.program);
     const {household, guests, rowsByGuest, functions} = bundle;
     const now = deps.now();
     const memberIds = new Set(household.memberGuestIds);
@@ -448,7 +452,7 @@ export async function submitProgramHouseholdRsvpHandler(
       });
       if (plan.rejected) {
         throw new HttpsError("failed-precondition",
-          `RSVP rejected: ${plan.rejected.reason}.`);
+          rejectionMessages[plan.rejected.reason], plan.rejected);
       }
       const upsert = plan.functionGuestUpserts[0];
       const prior = bundle.rowMeta.get(upsert.joinKey);

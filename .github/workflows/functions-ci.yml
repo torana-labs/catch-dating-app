@@ -91,6 +91,15 @@ jobs:
           CATCH_UNIT_TEST_JUNIT_PATH: ${{ inputs.mode == 'nightly' && format('{0}/build/ci/functions-unit-junit.xml', github.workspace) || '' }}
         run: npm --prefix functions test
 
+      # What the backend deploy does next with the build the tests made
+      # (_backend-deploy.yml), so code it could not package, such as an import
+      # functions/package.json does not declare, stops here and not at release.
+      - name: Package Functions as the deploy does
+        run: >-
+          node functions/scripts/build-deploy-codebases.cjs
+          --config-out build/firebase.deploy.json
+          --manifest-out build/functions-codebases.json
+
       # The tests built functions/lib. Main and its merge queue publish that
       # tested build under its input hash, so the backend deploy can ship it
       # instead of compiling again (tool/firebase/functions_build_hash.mjs).

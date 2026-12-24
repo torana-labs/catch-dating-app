@@ -37,7 +37,7 @@ class StaffGuestsState {
     this.hotels = const <ProgramHotel>[],
     this.households = const <StaffGuestsHousehold>[],
     this.unaffiliated = const <ProgramGuestRow>[],
-    this.groups = const <ProgramGuestGroupRow>[],
+    this.groups,
     this.allHouseholds = const <ProgramHouseholdRow>[],
     this.rows = const <(String, String), ProgramFunctionGuestRow>{},
     this.canManage = false,
@@ -93,7 +93,7 @@ class StaffGuestsState {
       ]..sort((a, b) => a.household.label.compareTo(b.household.label)),
       unaffiliated: unaffiliated
         ..sort((a, b) => a.displayName.compareTo(b.displayName)),
-      groups: groups ?? page.groups,
+      groups: groups ?? (page.groups.isEmpty ? null : page.groups),
       allHouseholds: households ?? page.households,
       rows: {
         for (final row in page.functionGuests)
@@ -118,8 +118,9 @@ class StaffGuestsState {
   final List<ProgramGuestRow> unaffiliated;
 
   /// Every group and household, empty ones included, for Add guest and the
-  /// group list.
-  final List<ProgramGuestGroupRow> groups;
+  /// group list. Groups are null until they are read, which is not the same as
+  /// having none.
+  final List<ProgramGuestGroupRow>? groups;
   final List<ProgramHouseholdRow> allHouseholds;
 
   /// Each guest's join row for each function, keyed (guest, function).

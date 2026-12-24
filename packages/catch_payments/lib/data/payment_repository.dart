@@ -300,6 +300,7 @@ class PaymentRepository {
   AppException _normalizePaymentError(
     Object error, {
     required String fallbackMessage,
+    PaymentFailureReason reason = PaymentFailureReason.notCompleted,
     StackTrace? stackTrace,
   }) {
     return normalizeBackendError(
@@ -310,7 +311,10 @@ class PaymentRepository {
         action: 'process payment',
         resource: 'payments',
       ),
-      mapper: _paymentErrorMapper(fallbackMessage: fallbackMessage),
+      mapper: _paymentErrorMapper(
+        fallbackMessage: fallbackMessage,
+        reason: reason,
+      ),
     );
   }
 
@@ -377,7 +381,10 @@ final class _PaymentAttempt {
   bool verifying = false;
 }
 
-BackendErrorMapper _paymentErrorMapper({required String fallbackMessage}) {
+BackendErrorMapper _paymentErrorMapper({
+  required String fallbackMessage,
+  PaymentFailureReason reason = PaymentFailureReason.notCompleted,
+}) {
   return (error, stackTrace, context) {
     if (error is FirebaseFunctionsException) {
       final details = error.details;
@@ -397,6 +404,7 @@ BackendErrorMapper _paymentErrorMapper({required String fallbackMessage}) {
         error.message == null || error.message!.isEmpty
             ? fallbackMessage
             : error.message!,
+        reason: reason,
         debugMessage: '${error.plugin}/${error.code}: ${error.message}',
         cause: error,
         stackTrace: stackTrace,
@@ -407,6 +415,7 @@ BackendErrorMapper _paymentErrorMapper({required String fallbackMessage}) {
       // Unexpected SDK/runtime errors may contain implementation details or
       // user data. Keep those diagnostics off the user-facing message.
       fallbackMessage,
+      reason: reason,
       debugMessage: '${error.runtimeType}: $error',
       cause: error,
       stackTrace: stackTrace,

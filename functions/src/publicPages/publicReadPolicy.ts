@@ -58,9 +58,7 @@ export function publicEventAuthorized(id: unknown, raw: unknown): boolean {
   if (!publicDocumentId(id) || !data || synthetic(data) ||
       data.publicationState !== "published" ||
       data.status !== "active") return false;
-  const organizerId = data.organizerId;
-  return publicDocumentId(organizerId) &&
-    !(data.organizerId && data.organizerId !== data.organizerId);
+  return publicDocumentId(data.organizerId);
 }
 
 /** Was public until its organizer called it off. People still open its link,

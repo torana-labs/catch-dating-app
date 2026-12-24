@@ -6,6 +6,7 @@ import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_events/domain/private_event_setup_basics.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/country_markets.dart';
+import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_platform/schema_contracts/field_value_validation.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -744,24 +745,15 @@ class PrivateEventBasicSummary {
 /// Journals keep timestamps as serialized maps; the setup view delivers
 /// Firestore timestamps, which [UploadedPhoto.fromJson] reads directly.
 UploadedPhoto privateEventPhotoFromJson(Map<String, dynamic> json) {
-  DateTime timestamp(Map<dynamic, dynamic> value) {
-    final seconds = value['_seconds'];
-    final nanos = value['_nanoseconds'];
-    if (seconds is! int || nanos is! int || nanos < 0 || nanos >= 1000000000) {
-      throw const FormatException('Invalid event photo timestamp');
-    }
-    return DateTime.fromMicrosecondsSinceEpoch(
-      seconds * 1000000 + nanos ~/ 1000,
-    );
-  }
-
   return UploadedPhoto.fromJson({
     ...json,
-    'createdAt': json['createdAt'] is Map
-        ? timestamp(json['createdAt'] as Map)
-        : json['createdAt'],
-    'updatedAt': json['updatedAt'] is Map
-        ? timestamp(json['updatedAt'] as Map)
-        : json['updatedAt'],
+    'createdAt': dateTimeFromFirestoreValue(
+      json['createdAt'],
+      field: 'createdAt',
+    ),
+    'updatedAt': dateTimeFromFirestoreValue(
+      json['updatedAt'],
+      field: 'updatedAt',
+    ),
   });
 }

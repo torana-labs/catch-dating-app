@@ -371,7 +371,7 @@ void main() {
       );
       expect(find.text('26 came'), findsOneWidget);
       expect(find.text('of 28 booked'), findsOneWidget);
-      expect(find.textContaining('Check the 1 people'), findsOneWidget);
+      expect(find.textContaining('Check the 1 person'), findsOneWidget);
       expect(find.text('Ishaan Bose'), findsOneWidget);
       await tester.tap(
         find.descendant(

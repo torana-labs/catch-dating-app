@@ -3,7 +3,7 @@ import {PAYMENT_ROUTE_RULES, selectionServesRouteMarket} from
 import {readPaymentRoute} from "../payments/paymentRouting";
 import {readReadyRouteAccount} from
   "../payments/formPayments/razorpayRouteFormAuthority";
-import {createHash, randomBytes} from "crypto";
+import {createHash} from "crypto";
 import {authorizeFormMutation, requireOrganizerFormEventTarget} from
   "./organizerFormTarget";
 import {validateFormCapabilities} from "./organizerFormCapabilities";
@@ -99,6 +99,7 @@ import {requireOrganizerManager} from
 import {checkRateLimit} from "../shared/rateLimit";
 import {checkInstanceRateLimit} from "../shared/instanceRateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
+import {randomId} from "../shared/randomId";
 import {BRAND} from "../shared/generated/brand";
 
 type FormDefinition = OrganizerFormDraftDocument["definition"];
@@ -126,7 +127,7 @@ const defaultDeps: OrganizerFormsDeps = {
   firestore: () => admin.firestore(),
   checkRateLimit,
   timestamp: () => admin.firestore.Timestamp.now(),
-  publicFormId: () => randomBytes(24).toString("base64url"),
+  publicFormId: () => randomId(24),
 };
 
 export interface FormTemplateQuestion {

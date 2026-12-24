@@ -99,21 +99,35 @@ import {eventAttendeeId, normalizeRosterPhone} from
   "../platform/rosterIdentity";
 import {prepareOnboardingDraft} from
   "../domain/profiles/onboardingDrafts";
+import {type MovedBooking, setBookingArrival} from
+  "../domain/bookings/bookingAttendance";
 
 type ImportRow = ImportEventAttendeesCallablePayload["rows"][number];
 type ImportError = EventAttendeeImportDocument["errors"][number];
 
-interface EventAttendeeDeps {
+export interface EventAttendeeDeps {
   firestore: () => FirebaseFirestore.Firestore;
   checkRateLimit: typeof checkRateLimit;
   timestamp: () => FirebaseFirestore.Timestamp;
+  /** Does what follows a check-in for a guest with a Catch booking. */
+  followAttendance?: (db: FirebaseFirestore.Firestore, change: {
+    eventId: string;
+    event: EventDocument;
+    booking: MovedBooking;
+  }) => Promise<void>;
 }
 
-const defaultDeps: EventAttendeeDeps = {
+export const eventAttendeePlatformDeps: EventAttendeeDeps = {
   firestore: () => admin.firestore(),
   checkRateLimit,
   timestamp: () => admin.firestore.Timestamp.now(),
 };
+
+/** A check-in that also changed the guest's Catch booking. */
+interface MovedAttendance {
+  event: EventDocument;
+  booking: MovedBooking;
+}
 
 const attendanceReceiptCommand = "setEventAttendeeAttendance";
 
@@ -136,7 +150,8 @@ async function prepareAttendanceSeatChange(params: {
   requestId: string;
   nowMillis: number;
 }): Promise<{apply: () => void;
-  nextStatus: EventAttendeeDocument["status"]}> {
+  nextStatus: EventAttendeeDocument["status"];
+  bookingSnap: FirebaseFirestore.DocumentSnapshot | null}> {
   const {db, tx, eventId, organizerId, attendeeId} = params;
   const subject = params.source === "catchBooking" && params.linkedUid ?
     {kind: "verifiedUid" as const, uid: params.linkedUid} :
@@ -147,11 +162,13 @@ async function prepareAttendanceSeatChange(params: {
   });
   if (!identity) {
     throw new HttpsError("failed-precondition",
-      "Guest seat identity requires reconciliation.");
+      "We can’t tell which place on the list is this guest’s. " +
+      "Contact support.");
   }
-  const participation = params.linkedUid ?
-    (await tx.get(db.collection("eventBookings")
-      .doc(eventParticipationId(eventId, params.linkedUid)))).data() : null;
+  const bookingSnap = params.linkedUid ?
+    await tx.get(db.collection("eventBookings")
+      .doc(eventParticipationId(eventId, params.linkedUid))) : null;
+  const participation = bookingSnap?.data() ?? null;
   if (participation && (participation.eventId !== eventId ||
       participation.uid !== params.linkedUid ||
       (participation.organizerId) !== organizerId ||
@@ -176,7 +193,8 @@ async function prepareAttendanceSeatChange(params: {
         independentCatchActive});
   } catch {
     throw new HttpsError("failed-precondition",
-      "Guest attendance and seat authority disagree.");
+      "This guest’s place is out of step with the event’s count. Contact " +
+        "support.");
   }
   if (reservation?.checkoutHold || reservation?.temporaryHold) {
     throw new HttpsError("failed-precondition",
@@ -185,8 +203,7 @@ async function prepareAttendanceSeatChange(params: {
   const wasActive = occupiesSeat(params.previous) || independentCatchActive;
   const willBeActive = occupiesSeat(nextStatus) || independentCatchActive;
   if (wasActive === willBeActive) {
-    return {apply: () => undefined,
-      nextStatus};
+    return {apply: () => undefined, nextStatus, bookingSnap};
   }
   const prepared = await prepareFirestoreSeat({db, tx,
     identityAuthority: {resolve: async () => identity},
@@ -201,7 +218,7 @@ async function prepareAttendanceSeatChange(params: {
   });
   return {apply: () => {
     applyFirestoreSeat(prepared);
-  }, nextStatus};
+  }, nextStatus, bookingSnap};
 }
 
 export interface EventAttendeeImportResult {
@@ -242,7 +259,7 @@ interface PreparedRow {
  */
 export async function importEventAttendeesHandler(
   request: CallableRequest<unknown>,
-  deps: EventAttendeeDeps = defaultDeps
+  deps: EventAttendeeDeps = eventAttendeePlatformDeps
 ): Promise<EventAttendeeImportResult> {
   const hostUid = requireAuth(request);
   const payload = validateCallableWithAjv<
@@ -275,7 +292,7 @@ export async function importEventAttendeesForHost(
       payloadHash: string
     ) => Promise<void> | void;
   },
-  deps: EventAttendeeDeps = defaultDeps
+  deps: EventAttendeeDeps = eventAttendeePlatformDeps
 ): Promise<EventAttendeeImportResult> {
   const {hostUid, payload} = params;
   const db = deps.firestore();
@@ -400,7 +417,8 @@ export async function importEventAttendeesForHost(
         ledger.policyHash !== policy.policyHash ||
         ledger.policyVersion !== policy.policyVersion) {
       throw new HttpsError("failed-precondition",
-        "Event seat policy needs reconciliation.");
+        "This event’s place count is out of step, so guests can’t be " +
+          "imported. Contact support.");
     }
     const readyLedgerOccupied = ledger.occupied;
     const unlinkedRows = [] as Array<{
@@ -548,7 +566,7 @@ export async function importEventAttendeesForHost(
 /** Toggles Host-managed check-in for an operational attendee. */
 export async function markEventAttendeeAttendanceHandler(
   request: CallableRequest<unknown>,
-  deps: EventAttendeeDeps = defaultDeps
+  deps: EventAttendeeDeps = eventAttendeePlatformDeps
 ): Promise<{attendeeId: string; attended: boolean}> {
   const hostUid = requireAuth(request);
   const payload = validateCallableWithAjv<
@@ -565,7 +583,9 @@ export async function markEventAttendeeAttendanceHandler(
 
   const eventRef = db.collection("events").doc(payload.eventId);
   const attendeeRef = db.collection("eventAttendees").doc(payload.attendeeId);
-  return db.runTransaction(async (tx) => {
+  let moved: MovedAttendance | null = null;
+  const result = await db.runTransaction(async (tx) => {
+    moved = null;
     const eventSnap = await tx.get(eventRef);
     if (!eventSnap.exists) {
       throw new HttpsError("not-found", "Event not found.");
@@ -629,8 +649,20 @@ export async function markEventAttendeeAttendanceHandler(
       attendanceRevision: (attendee.attendanceRevision ?? 0) + 1,
       updatedAt: now,
     });
+    updateEventBookingCounters(tx, eventRef, {
+      checkedInCount: admin.firestore.FieldValue.increment(attended ? 1 : -1),
+      updatedAt: now,
+    });
+    const booking = setBookingArrival({tx,
+      bookingSnap: seatChange.bookingSnap, arrived: attended, now});
+    if (booking) moved = {event, booking};
     return {attendeeId: payload.attendeeId, attended};
   });
+  if (moved) {
+    await deps.followAttendance?.(db,
+      {eventId: payload.eventId, ...(moved as MovedAttendance)});
+  }
+  return result;
 }
 
 /**
@@ -639,7 +671,7 @@ export async function markEventAttendeeAttendanceHandler(
  */
 export async function setEventAttendeeAttendanceHandler(
   request: CallableRequest<unknown>,
-  deps: EventAttendeeDeps = defaultDeps
+  deps: EventAttendeeDeps = eventAttendeePlatformDeps
 ): Promise<SetEventAttendeeAttendanceCallableResponse> {
   const hostUid = requireAuth(request);
   const payload = validateCallableWithAjv<
@@ -671,7 +703,9 @@ export async function setEventAttendeeAttendanceHandler(
     desiredCheckedIn: payload.desiredCheckedIn,
     clientOperationId: payload.clientOperationId,
   });
-  return db.runTransaction(async (tx) => {
+  let moved: MovedAttendance | null = null;
+  const result = await db.runTransaction(async (tx) => {
+    moved = null;
     const [eventSnap, receiptSnap] = await Promise.all([
       tx.get(eventRef),
       tx.get(receiptRef),
@@ -744,8 +778,8 @@ export async function setEventAttendeeAttendanceHandler(
     if (payload.expectedRevision !== priorRevision) {
       throw new HttpsError(
         "aborted",
-        "Attendance changed on another device. Current revision: " +
-          `${priorRevision}.`
+        "This guest was just updated on another device. Refresh and try " +
+          "again."
       );
     }
     const alreadyCheckedIn = attendee.status === "checkedIn";
@@ -781,6 +815,10 @@ export async function setEventAttendeeAttendanceHandler(
         ),
         updatedAt: now,
       });
+      const booking = setBookingArrival({tx,
+        bookingSnap: seatChange.bookingSnap,
+        arrived: payload.desiredCheckedIn, now});
+      if (booking) moved = {event, booking};
     }
     writeCommandReceipt(tx, receiptRef, {
       command: attendanceReceiptCommand,
@@ -797,6 +835,11 @@ export async function setEventAttendeeAttendanceHandler(
       changed,
     };
   });
+  if (moved) {
+    await deps.followAttendance?.(db,
+      {eventId: payload.eventId, ...(moved as MovedAttendance)});
+  }
+  return result;
 }
 
 /**
@@ -806,7 +849,7 @@ export async function setEventAttendeeAttendanceHandler(
  */
 export async function registerPublicEventHandler(
   request: CallableRequest<unknown>,
-  deps: EventAttendeeDeps = defaultDeps
+  deps: EventAttendeeDeps = eventAttendeePlatformDeps
 ): Promise<RegisterPublicEventCallableResponse> {
   const uid = requireAuth(request);
   const payload = validateCallableWithAjv<RegisterPublicEventCallablePayload>(
@@ -892,7 +935,7 @@ export async function registerPublicEventHandler(
         nowMillis: now.toMillis()}));
     if (publicRegistrationMode(event) !== "free") {
       throw new HttpsError("failed-precondition",
-        "Registration must match the event's current terms.");
+        "This event isn’t taking free registrations.");
     }
     const permissionReceipts = registrationReplay ? [] :
       publicRegistrationPermissionReceipts({
@@ -915,7 +958,7 @@ export async function registerPublicEventHandler(
     if (!ledger || ledger.state !== "ready" ||
         ledger.capacity !== (policy.admission.capacityLimit ?? null)) {
       throw new HttpsError("failed-precondition",
-        "Event seat authority needs reconciliation.");
+        "This event can’t take bookings right now. Ask the organizer.");
     }
     const readyCount = ledger.occupied + heldSeatCount(ledger);
     if (existing && existing.eventId !== payload.eventId ||
@@ -1442,16 +1485,6 @@ function sha256(value: string): string {
 export const importEventAttendees = onCall(
   appCheckCallableOptions,
   (request) => importEventAttendeesHandler(request)
-);
-
-export const markEventAttendeeAttendance = onCall(
-  appCheckCallableOptions,
-  (request) => markEventAttendeeAttendanceHandler(request)
-);
-
-export const setEventAttendeeAttendance = onCall(
-  appCheckCallableOptions,
-  (request) => setEventAttendeeAttendanceHandler(request)
 );
 
 export const registerPublicEvent = onCall(

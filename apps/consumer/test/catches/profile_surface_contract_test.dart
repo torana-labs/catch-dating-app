@@ -1,6 +1,6 @@
-import 'package:catch_consumer_app/catches/shared/profile_surface/profile_body.dart';
-import 'package:catch_consumer_app/catches/shared/profile_surface/profile_view.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_pages/profile/profile_surface/profile_body.dart';
+import 'package:catch_pages/profile/profile_surface/profile_view.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';

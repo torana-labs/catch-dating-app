@@ -1,3 +1,4 @@
+import {errorText} from "../../shared/errors/errorText";
 import {canPay, hostedPaymentPage, openHostedPaymentPage, openSdkCheckout, sdkCheckoutAction}
   from "../../shared/payments/nextAction";
 import {useCallback, useEffect, useRef, useState} from "react";
@@ -61,8 +62,7 @@ export function usePublicFormPayment(publicFormId: string,
   }, [onReceipt, persist]);
   const report = useCallback((error: unknown, epoch: number) => {
     if (mountedRef.current && epoch === epochRef.current) {
-      setStatus({tone: "is-error", message: error instanceof Error ? error.message :
-        "Payment is being checked. Try again."});
+      setStatus({tone: "is-error", message: errorText(error, "Payment is being checked. Try again.")});
     }
   }, []);
   const check = useCallback(async () => {

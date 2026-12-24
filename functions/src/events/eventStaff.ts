@@ -253,7 +253,7 @@ export async function resolveStaffAuthUser(
       );
     }
     throw new HttpsError(
-      "internal",
+      "unavailable",
       "Unable to verify this operator right now. Try again."
     );
   }

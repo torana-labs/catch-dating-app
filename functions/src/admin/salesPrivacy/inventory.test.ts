@@ -2,7 +2,7 @@
 import {strict as assert} from "node:assert";
 import {test} from "node:test";
 import {HttpsError} from "firebase-functions/v2/https";
-import {inventorySalesOrganizer, type InventoryPort,
+import {DIRECT_SALES_COLLECTIONS, inventorySalesOrganizer, isPlanPath, type InventoryPort,
   type InventoryRow} from "./inventory";
 
 function memory(rows: InventoryRow[]): InventoryPort {
@@ -29,6 +29,15 @@ const sentLink = (id: string, organizerId: string, opens: number): InventoryRow[
 ];
 const privateRow = (path: string, data: Record<string, unknown>): InventoryRow =>
   ({path, data: {schemaVersion: 1, classification: "sales_private", ...data}});
+
+test("every record a plan lists is one the plan may be run with", async () => {
+  const {items} = await inventorySalesOrganizer(memory(DIRECT_SALES_COLLECTIONS.map(
+    (name) => privateRow(`${name}/one`, {organizerId: "org-a"}))), "org-a");
+  assert.equal(items.length, DIRECT_SALES_COLLECTIONS.length);
+  assert.deepEqual(items.filter((item) => !isPlanPath(item.path)), []);
+  for (const path of ["assistantDelegations/one", "users/one", "salesTasks/one/notes/two",
+    "organizerSalesAccounts/one/customValues"]) assert.equal(isPlanPath(path), false, path);
+});
 
 test("provider preparation content is scoped for deletion and shared accounting remains retained", async () => {
   const result = await inventorySalesOrganizer(memory([

@@ -1,6 +1,6 @@
-import 'package:catch_consumer_app/public_profile/public_profile_screen_state.dart';
-import 'package:catch_consumer_app/public_profile/public_profile_screen_view_model.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
+import 'package:catch_pages/profile/public_profile_screen_state.dart';
+import 'package:catch_pages/profile/public_profile_screen_view_model.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

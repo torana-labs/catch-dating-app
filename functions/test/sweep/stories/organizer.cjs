@@ -1,0 +1,282 @@
+"use strict";
+
+// An organizer's wider work: multi-day programs, contacts, messages,
+// connected providers and agents, and guests' cross-paths plans.
+
+const {ORGANIZER, newId} = require("./common.cjs");
+
+const at = {organizerId: ORGANIZER};
+const longId = (what) => `${newId(what)}-0000000000000000`;
+const HOUR = 3600000;
+
+const PLACE = {name: "Sample Hall", address: "1 Sample Street", latitude: 22.7, longitude: 75.8};
+
+/** A free event five days ahead, open for booking. */
+async function openEvent({step, now}, rest = {}) {
+  const startTimeMillis = Math.floor(now.getTime() / HOUR) * HOUR + 5 * 24 * HOUR;
+  const {eventId} = await step("createEvent", "owner", {...at, name: "Open evening", startTimeMillis, endTimeMillis: startTimeMillis + 2 * HOUR, meetingPoint: PLACE.name, meetingLocation: PLACE,
+    startingPointLat: PLACE.latitude, startingPointLng: PLACE.longitude, distanceKm: 0, pace: "easy", capacityLimit: 20, description: "Come as you are.", priceInPaise: 0, ...rest});
+  return eventId;
+}
+
+/**
+ * Answers for providers while [work] runs, as the stage lets nothing out.
+ * [answers] maps an address's path to a reply; secrets are kept in memory.
+ */
+async function withProviders(host, answers, work) {
+  const {SecretManagerServiceClient} = require("@google-cloud/secret-manager");
+  const vault = new Map();
+  const secrets = {
+    createSecret: async () => [{}],
+    addSecretVersion: async ({parent, payload}) => {
+      const name = `${parent}/versions/${vault.size + 1}`;
+      vault.set(name, payload.data);
+      return [{name}];
+    },
+    accessSecretVersion: async ({name}) => [{payload: {data: vault.get(name)}}],
+    disableSecretVersion: async () => [{}],
+  };
+  const kept = {fetch: globalThis.fetch, ...Object.fromEntries(Object.keys(secrets).map((name) => [name, SecretManagerServiceClient.prototype[name]]))};
+  globalThis.fetch = async (input, init) => {
+    const url = new URL(typeof input === "string" ? input : input.url ?? String(input));
+    const reply = url.hostname === host && answers[url.pathname];
+    return reply ? new Response(JSON.stringify(reply), {status: 200, headers: {"content-type": "application/json"}}) : await kept.fetch(input, init);
+  };
+  Object.assign(SecretManagerServiceClient.prototype, secrets);
+  try {
+    return await work();
+  } finally {
+    const {fetch, ...originals} = kept;
+    globalThis.fetch = fetch;
+    Object.assign(SecretManagerServiceClient.prototype, originals);
+  }
+}
+
+/** A three-day program with a household of two, a hotel, a car and a pickup. */
+async function openProgram({step, days, now}) {
+  const ms = (count) => Date.parse(days(count));
+  const {entityId: programId, revision} = await step("createOrganizerProgram", "owner", {...at, kind: "wedding", title: "Sample weekend", timezone: "Asia/Kolkata",
+    startsAtMillis: ms(-1), endsAtMillis: ms(3), rsvpDeadlineAtMillis: ms(1), capabilities: ["arrivalsTransport", "accommodation", "messaging"], requestId: longId("program")});
+  const on = {programId};
+  await step("updateOrganizerProgram", "owner", {...on, expectedRevision: revision, status: "active"});
+  const guest = async (displayName) => (await step("upsertProgramGuest", "owner", {...on, displayName, phoneE164: null, rsvpStatus: "pending"})).entityId;
+  const guests = [await guest("Sample Aunt"), await guest("Sample Uncle")];
+  const {entityId: householdId} = await step("upsertProgramHousehold", "owner", {...on, label: "The Sample family", primaryContactName: "Sample Aunt", primaryPhoneE164: "+919000000021", memberGuestIds: guests});
+  const {entityId: functionId, revision: made} = await step("upsertProgramFunction", "owner", {...on, name: "Welcome dinner", startsAtMillis: ms(1), endsAtMillis: ms(1) + 3 * HOUR, venueName: "Sample Hall"});
+  await step("applyProgramFunctionInvitations", "owner", {...on, functionId, invitationMode: "selectedGuests", selectedGuestIds: guests, expectedRevision: made});
+  const {entityId: hotelId} = await step("upsertProgramHotel", "owner", {...on, name: "Sample Hotel", address: "1 Sample Road"});
+  const {entityId: pickupPointId} = await step("upsertProgramPickupPoint", "owner", {...on, kind: "airport", label: "Arrivals gate", iataCode: "IDR"});
+  const {entityId: vendorId} = await step("upsertTransportVendor", "owner", {...at, name: "Sample Cars", programIds: [programId]});
+  return {on, programId, guests, householdId, functionId, hotelId, pickupPointId, vendorId, ms, now};
+}
+
+module.exports = {
+  "a household answers, sends its IDs and gets a room": async (t) => {
+    const {step, upload, now, check} = t;
+    const {on, programId, guests, householdId, functionId, hotelId, ms} = await openProgram(t);
+    // Nobody is named for the lunch, so it is open to every guest.
+    const {entityId: lunchId} = await step("upsertProgramFunction", "owner", {...on, name: "Farewell lunch", startsAtMillis: ms(2), endsAtMillis: ms(2) + 3 * HOUR, venueName: "Sample Hall"});
+    const {token} = await step("issueProgramHouseholdRsvpLink", "owner", {...on, householdId});
+    const view = await step("getProgramHouseholdRsvpView", "nobody", {token});
+    check(view.members.every(({functions}) => functions.some((entry) => entry.functionId === lunchId)), "a function open to all guests is missing from the family's page");
+    if (!view.collectsGuestIds || view.members[0].functions[0].functionId !== functionId) throw new Error(JSON.stringify(view));
+    await step("submitProgramHouseholdRsvp", "nobody", {token, messagingConsent: true, responses: guests.map((guestId) => ({guestId, functionId, rsvpStatus: "attending", partySize: 1, responseNote: null})),
+      travel: [{guestId: guests[0], kind: "inbound", flightNumber: "XX123", scheduledArrivalAtMillis: now.getTime() + 2 * HOUR, destinationHotelId: hotelId, passengers: 1, luggageUnits: 1}]});
+    // One guest sends an ID, and guest relations accept it.
+    const form = await step("createProgramAssetUpload", "nobody", {token, kind: "guestId", contentType: "image/png", sizeBytes: 100, requestId: newId("idcard")}, {outside: true});
+    const {programAssetPath} = t.lib("programs/programAssets.js");
+    const assetId = form?.assetId ?? `guestId_${"a".repeat(40)}`;
+    upload(programAssetPath(programId, "guestId", assetId), {bytes: Buffer.from("a small picture"), contentType: "image/png", metadata: {"asset-id": assetId, "program-id": programId, "subject": householdId}});
+    const sent = await step("submitProgramGuestId", "nobody", {token, guestId: guests[0], idKind: "passport", numberLast4: "12ab", frontAssetId: assetId, requestId: newId("sendid")});
+    const {members} = await step("getProgramGuestIdStatus", "nobody", {token});
+    if (members.map(({guestId, status}) => guestId === guests[0] ? status : "").join("") !== "submitted") throw new Error(JSON.stringify(members));
+    await step("decideProgramGuestId", "owner", {...on, guestId: guests[0], decision: "accept", expectedRevision: sent.revision, requestId: newId("accept")});
+    // Rooms are held, one is given to the guest, and the hotel sees both.
+    const {entityId: roomBlockId} = await step("upsertProgramRoomBlock", "owner", {...on, hotelId, label: "Garden rooms", roomType: "Twin", totalRooms: 5, heldForGroupIds: [], startsAtMillis: ms(0), endsAtMillis: ms(3), maxOccupantsPerRoom: 2});
+    const {entityId: stayId} = await step("upsertProgramStay", "owner", {...on, guestId: guests[0], hotelId, roomBlockId, roomLabel: "101", status: "confirmed", startsAtMillis: ms(0), endsAtMillis: ms(3)});
+    const link = async (kind, subjectId) => (await step("issueProgramWebLink", "owner", {...on, kind, subjectId})).token;
+    await step("getProgramHotelHandover", "nobody", {token: await link("hotelHandover", hotelId)});
+    const porter = await link("hamperPorter", hotelId);
+    await step("getProgramHamperWebView", "nobody", {token: porter});
+    await step("upsertProgramHamper", "nobody", {token: porter, stayId, status: "placed", requestId: newId("hamper")});
+    await step("getProgramHamperWebView", "nobody", {token: porter});
+    await step("getProgramFamilyView", "nobody", {token: await link("family", programId)});
+  },
+  "a car collects a guest, and a second trip is called off": async (t) => {
+    const {step, now} = t;
+    const {on, guests, hotelId, pickupPointId, vendorId, ms} = await openProgram(t);
+    // A team member gets an invite to their own number and takes the desk.
+    const {entityId: inviteId} = await step("inviteProgramStaff", "owner", {...on, phoneNumber: "+919800000004", displayName: "Sample Dispatcher", duties: [{duty: "transportDispatcher", pickupPointIds: [], hotelIds: []}], expiresAtMillis: ms(2)});
+    await step("claimProgramStaffInvite", "stranger", {inviteId});
+    const ready = async (guestId) => {
+      const {entityId: legId, revision} = await step("upsertProgramTravelLeg", "owner", {...on, guestId, kind: "inbound", flightNumber: "XX123", scheduledArrivalAtMillis: now.getTime() - HOUR, pickupPointId, destinationHotelId: hotelId, passengers: 1, luggageUnits: 1, requiredCapabilities: [], dedicatedVehicle: false});
+      const done = await step("setProgramTravelReadiness", "stranger", {...on, legId, action: "markReady", expectedRevision: revision, clientOperationId: newId("ready"), observedAtMillis: now.getTime()});
+      return {legId, revision: done.revision};
+    };
+    const send = async (leg, plateDisplay) => await step("dispatchProgramTrip", "stranger", {...on, pickupPointId, destinationHotelId: hotelId, vehicleClassId: "sedan", plateDisplay, vendorId, legIds: [leg.legId], expectedLegRevisions: [leg], clientOperationId: newId("dispatch")});
+    const first = await send(await ready(guests[0]), "MP09 AB 1234");
+    const second = await send(await ready(guests[1]), "MP09 AB 5678");
+    const link = async (kind, subjectId) => (await step("issueProgramWebLink", "owner", {...on, kind, subjectId})).token;
+    const trip = await step("getProgramDriverTrip", "nobody", {token: await link("driverTrip", first.tripId)});
+    if (trip.passengers.length !== 1) throw new Error(JSON.stringify(trip));
+    await step("markProgramTripArrived", "stranger", {...on, tripId: first.tripId, expectedRevision: first.revision, clientOperationId: newId("arrived")});
+    await step("voidProgramTrip", "stranger", {...on, tripId: second.tripId, expectedRevision: second.revision, reason: "The guest took a taxi", clientOperationId: newId("void")});
+    const sheet = await step("getProgramVendorRunSheet", "nobody", {token: await link("vendorRunSheet", vendorId)});
+    if (sheet.trips.length !== 1) throw new Error(JSON.stringify(sheet));
+  },
+  "an assistant is connected, and its message waits for a yes": async (t) => {
+    const {step, backstage, db, lib, PEOPLE} = t;
+    const eventId = await openEvent(t);
+    for (const person of ["guest", "stranger"]) await step("signUpForFreeEvent", person, {eventId});
+    // The assistant's own side of the door, which is a web page rather than a Function.
+    const {authorize, exchangeToken, registerClient, sha256} = lib("platform/agentAccess/oauth.js");
+    const {AGENT_OAUTH_DOOR: door} = lib("commands/agentDoor/door.js");
+    const deps = {db, now: () => new Date()};
+    const redirect = "https://agent.example.com/callback", verifier = "v".repeat(48), scopes = ["drafts:write", "messages:write"];
+    const {client_id: clientId} = await backstage(() => registerClient(deps, door, {client_name: "Sample Assistant", redirect_uris: [redirect]}));
+    const {location} = await backstage(() => authorize(deps, door, lib("shared/generated/brand.js").BRAND.web.origin, {client_id: clientId, redirect_uri: redirect, response_type: "code",
+      code_challenge_method: "S256", code_challenge: Buffer.from(sha256(verifier), "hex").toString("base64url"), scope: scopes.join(" "), state: "sample"}));
+    const requestId = new URL(location).searchParams.get("connect");
+    await step("getAgentConnection", "owner", {requestId});
+    const {redirectUrl} = await step("decideAgentConnection", "owner", {requestId, decision: "approve", ...at, scopes: ["drafts:write"]});
+    await backstage(() => exchangeToken(deps, door, {grant_type: "authorization_code", code: new URL(redirectUrl).searchParams.get("code"), client_id: clientId, code_verifier: verifier, redirect_uri: redirect}));
+    const {organizers: [{agents: [{connectionId}]}]} = await step("listAgentConnections", "owner", at);
+    await step("updateAgentConnection", "owner", {...at, connectionId, scopes});
+    // It asks to message the guests, and the host says yes.
+    const input = {eventId, audience: "booked", body: "Doors open at seven."};
+    const {previewHash, summary} = await step("prepareEventUpdate", "owner", {mode: "preview", idempotencyKey: longId("ask"), surface: "website", input});
+    const {view: {approvalId}} = await backstage(() => lib("commands/agentDoor/approvals.js").askForApproval(deps, {connectionId, oauthClientId: clientId, ...at, memberUid: PEOPLE.owner, commandId: "message.event-update", input, previewHash, summary}));
+    const answer = await step("decideAgentApproval", "owner", {approvalId, decision: "approve", previewHash, surface: "website"});
+    if (answer.approval?.status !== "approved") throw new Error(JSON.stringify(answer));
+  },
+  "a guest list comes in from a file, twice over": async (t) => {
+    const {step} = t;
+    const eventId = await openEvent(t);
+    await step("importEventAttendees", "owner", {eventId, importKey: longId("import"), fileName: "guests.csv", format: "csv", rows: [{rowId: "row-1", displayName: "Sample Friend", phone: "+919000000031", status: "registered"}]});
+    const file = {fileName: "more-guests.csv", contentBase64: Buffer.from("Name,Phone\nSample Friend,+919000000031\nSample Cousin,+919000000032\n").toString("base64")};
+    const ask = {idempotencyKey: longId("list"), surface: "website", input: {eventId, file}};
+    const {previewHash} = await step("importGuestList", "owner", {...ask, mode: "preview"});
+    await step("importGuestList", "owner", {...ask, mode: "apply", confirm: {commandId: "guests.import-list", previewHash}});
+    const {docs} = await t.db.collection("eventAttendees").where("eventId", "==", eventId).get();
+    if (docs.length !== 2) throw new Error(`${docs.length} guests on the list`);
+  },
+  "a host sets up a nudge, pauses it and brings it back": async (t) => {
+    const {step} = t;
+    const eventId = await openEvent(t);
+    const scope = {kind: "event", eventId};
+    const {moment: {momentId}} = await step("upsertOrganizerMoment", "owner", {scope, name: "Say hello", initiation: {kind: "manual"}, sense: "audience", audience: {kind: "eventParticipants", statuses: ["signedUp"]},
+      action: {kind: "push", notificationType: "eventReminder", preferenceKey: "eventReminders"}});
+    const states = [];
+    for (const name of ["armOrganizerMoment", "pauseOrganizerMoment", "resumeOrganizerMoment"]) states.push((await step(name, "owner", {scope, momentId})).moment.status);
+    if (states.join() !== "armed,paused,armed") throw new Error(states.join());
+  },
+  "two records of one person are told apart, joined and split again": async (t) => {
+    const {step, db, lib} = t;
+    const add = async (displayName) => (await step("createOrganizerContact", "owner", {...at, displayName, phoneE164: "+919000000041"})).contactId;
+    const ids = [await add("Sample Friend"), await add("S. Friend")];
+    const candidateId = lib("organizers/organizerContactMergeReview.js").organizerContactMergeCandidateId(ORGANIZER, [...ids].sort());
+    const review = {...at, candidateId, contactIds: ids};
+    const {revision: decided} = await step("reviewOrganizerContactMergeCandidate", "owner", {...review, decision: "differentPeople", expectedRevision: null});
+    await step("reviewOrganizerContactMergeCandidate", "owner", {...review, decision: "reopen", expectedRevision: decided});
+    const revisions = await Promise.all(ids.map(async (id) => (await db.doc(`organizerContacts/${id}`).get()).data().revision));
+    const {receiptId: mergeReceiptId} = await step("mergeOrganizerContacts", "owner", {...at, survivorContactId: ids[0], sourceContactId: ids[1], survivorRevision: revisions[0], sourceRevision: revisions[1], confirmConflicts: true, idempotencyKey: longId("merge")});
+    await step("unmergeOrganizerContacts", "owner", {...at, mergeReceiptId, idempotencyKey: longId("unmerge")});
+    // The host writes to one of them from their own phone.
+    const task = await step("prepareOrganizerManualSendTask", "owner", {...at, contactId: ids[0], requestId: newId("send"), intent: "individualConversation", prefillText: "See you on Friday!"});
+    const on = {...at, taskId: task.taskId, expectedRevision: task.revision};
+    await step("validateOrganizerManualSendTaskLaunch", "owner", on);
+    await step("openOrganizerManualSendTask", "owner", on);
+  },
+  "a guest and the hosts write to each other": async (t) => {
+    const {step, db, put, PEOPLE} = t;
+    await step("startOrganizerConversation", "guest", {...at, hostUid: PEOPLE.owner});
+    const [contact] = (await db.collection("organizerContacts").get()).docs;
+    // The guest's own record at this organizer, matched to their account.
+    await put(contact.ref.path, {...contact.data(), linkedUid: PEOPLE.stranger, identityState: "verified", identityConfidence: "verified", ambiguousCandidateContactIds: [], mergedIntoContactId: null});
+    await step("startOrganizerContactConversation", "owner", {...at, contactId: contact.id});
+  },
+  "a warned guest appeals": async (t) => {
+    const {step, db, PEOPLE} = t;
+    await step("adminTakeAccountSafetyAction", "staff", {uid: PEOPLE.stranger, kind: "warn", durationDays: null, reasonCode: "rude_messages", messageToUser: "Please keep messages kind.", caseTargetPath: null, notifyReporter: false, appealable: true, note: "Two complaints"});
+    const {docs: [action]} = await db.collection("accountSafetyActions").where("uid", "==", PEOPLE.stranger).get();
+    await step("submitSafetyAppeal", "stranger", {actionId: action.id, text: "I think there was a mix-up."});
+  },
+  "an event sold on another site keeps its guest list in step": async (t) => {
+    const {step, db, days} = t;
+    const eventId = await openEvent(t, {externalOrigin: {provider: "luma"}, eventSuccessDefaults: {enabled: true, selectedModuleIds: [], moduleSelectionConfigured: true}});
+    const event = {id: "evt-sample0001", name: "Open evening", platform: "luma", access: "manage", start_at: days(5)};
+    const answers = {
+      "/v1/calendars/get": {id: "cal-sample0001", name: "Sample calendar"},
+      "/v1/events/get": {event},
+      "/v1/calendars/events/list": {entries: [event], has_more: false},
+      "/v1/events/guests/list": {entries: [{id: "gst-sample0001", user_name: "Sample Friend", phone_number: "+919000000051", user_email: "friend@example.com", approval_status: "approved", registered_at: days(-1), event_tickets: []}], has_more: false},
+    };
+    await withProviders("public-api.luma.com", answers, async () => {
+      const on = {...at, eventId}, apiKey = "sample-key-0000000001";
+      const {events: [{externalEventId}]} = await step("listOrganizerLumaEvents", "owner", {...on, apiKey});
+      await step("connectOrganizerLumaProvider", "owner", {...on, externalEventId, apiKey});
+      const {createdCount} = await step("syncOrganizerProviderEvent", "owner", {...on, clientOperationId: longId("sync")});
+      if (createdCount !== 1) throw new Error(`${createdCount} guests came in`);
+    });
+    const {docs} = await db.collection("eventAttendees").where("eventId", "==", eventId).get();
+    if (docs.length !== 1) throw new Error(`${docs.length} guests on the list`);
+  },
+  "an organizer sends from its own WhatsApp number": async (t) => {
+    const {step} = t;
+    const waba = "100000000000001", phone = "100000000000002", business = "100000000000003";
+    const kept = {...process.env};
+    // The runner's settings leave these two out.
+    Object.assign(process.env, {META_WHATSAPP_APP_ID: "sample", META_WHATSAPP_EMBEDDED_SIGNUP_CONFIG_ID: "sample", META_WHATSAPP_GRAPH_VERSION: "v23.0"});
+    const answers = Object.fromEntries(Object.entries({
+      "oauth/access_token": {access_token: "sample-access-token"},
+      [waba]: {id: waba, owner_business_info: {id: business}},
+      [`${waba}/phone_numbers`]: {data: [{id: phone}]},
+      [`${waba}/subscribed_apps`]: {success: true},
+      [phone]: {id: phone, display_phone_number: "+91 90000 00061", verified_name: "Sample Club", quality_rating: "GREEN", messaging_limit_tier: "TIER_250"},
+      [`${waba}/message_templates`]: {data: [{id: "200000000000001", name: "event_reminder", language: "en", status: "APPROVED", category: "UTILITY", parameter_format: "POSITIONAL", components: [{type: "BODY", text: "Hi {{1}}, see you soon.", example: {body_text: [["Asha"]]}}]}]},
+      [`${phone}/messages`]: {messages: [{id: "wamid.sample0001"}]},
+    }).map(([name, reply]) => [`/v23.0/${name}`, reply]));
+    try {
+      await withProviders("graph.facebook.com", answers, async () => {
+        const {connection: {connectionId}} = await step("completeOrganizerWhatsappConnection", "owner", {...at, authorizationCode: "sample-code-00000000000001", wabaId: waba, phoneNumberId: phone, businessId: business});
+        const {templates: [template]} = await step("syncOrganizerWhatsappTemplates", "owner", {...at, connectionId});
+        await step("sendOrganizerWhatsappTest", "owner", {...at, connectionId, templateId: template.templateId, toE164: "+919000000062", templateVariables: Object.fromEntries(template.variableNames.map((name) => [name, "Sample Friend"]))});
+      });
+    } finally {
+      for (const name of ["META_WHATSAPP_APP_ID", "META_WHATSAPP_EMBEDDED_SIGNUP_CONFIG_ID", "META_WHATSAPP_GRAPH_VERSION"]) {
+        if (kept[name] === undefined) delete process.env[name];
+        else process.env[name] = kept[name];
+      }
+    }
+  },
+  "two guests plan to go to an event together, and one calls it off": async (t) => {
+    const {step, backstage, db, put, lib, stamp, days, PEOPLE} = t;
+    // Neither has been reported.
+    for (const collection of ["reports", "moderationFlags"]) await t.without(collection);
+    // The pilot runs in one city only, so the organizer moves there.
+    const organizer = db.doc(`organizers/${ORGANIZER}`);
+    await put(organizer.path, {...(await organizer.get()).data(), location: "in-mh-mumbai", locationMarketId: "in-mh-mumbai"});
+    const eventId = await openEvent(t);
+    await step("adminUpdateEventDetails", "staff", {eventId, reviewNote: "Pilot event", fields: {crossPathsDiscoveryEnabled: true}});
+    // Two people whose full profiles match, saved by the app itself.
+    const {crossPathsProfileFingerprint} = lib("crossPaths/showcaseEligibility.js");
+    for (const [person, gender, interest] of [["guest", "man", "woman"], ["stranger", "woman", "man"]]) {
+      const uid = PEOPLE[person], ref = db.doc(`users/${uid}`), data = (await ref.get()).data();
+      const of = (list) => [0, 1, 2].map((index) => ({...list[0], position: index}));
+      await put(ref.path, {...data, gender, interestedInGenders: [interest], dateOfBirth: stamp(new Date(days(-30 * 365))), minAgePreference: 20, maxAgePreference: 45, relationshipGoal: "relationship", prefsHideRelationshipGoal: false,
+        prefsShowInCrossPaths: true, profileComplete: true, deleted: false, synthetic: false, profilePhotos: of(data.profilePhotos).map((photo) => ({...photo, id: `photo-${photo.position}`})),
+        profilePrompts: of(data.profilePrompts).map(({position, ...prompt}) => ({...prompt, promptId: `prompt-${position}`}))});
+      await backstage(() => lib("profiles/syncPublicProfile.js").syncUserProfileProjectionsHandler(uid));
+      // Nothing in the product writes this approval since its Admin screen went.
+      const then = stamp(t.now);
+      await put(`crossPathsShowcaseEligibility/${uid}`, {status: "eligible", reasonCodes: [], ruleVersion: 1, reviewVersion: 1, profileFingerprint: crossPathsProfileFingerprint((await db.doc(`publicProfiles/${uid}`).get()).data()),
+        reviewChecklist: {primaryPortraitClear: true, profileRepresentsCurrentMember: true, showcasePolicyReviewed: true}, reviewNote: "Looks right", reviewedByUid: PEOPLE.staff, reviewedAt: then, updatedAt: then});
+      await step("signUpForFreeEvent", person, {eventId});
+      await step("setCrossPathsEventConsent", person, {eventId, enabled: true, termsVersion: 1, source: "event_detail"});
+    }
+    const {suggestions: [suggestion]} = await step("getCrossPathsSuggestions", "guest", {eventIds: [eventId], sessionId: longId("session")});
+    const {invitationId} = await step("sendCrossPathsInvitation", "guest", {eventId, recipientUid: PEOPLE.stranger, suggestionToken: suggestion.suggestionToken});
+    await step("respondCrossPathsInvitation", "stranger", {invitationId, decision: "accept"});
+    await step("cancelCrossPathsInvitationOrPlan", "guest", {invitationId});
+  },
+};

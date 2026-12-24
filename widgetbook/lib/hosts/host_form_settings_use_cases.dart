@@ -249,6 +249,23 @@ Widget hostFormTargetEventListPreview(BuildContext context) => _frame(
 );
 
 @widgetbook.UseCase(
+  name: 'Events did not load',
+  type: HostFormTargetNotice,
+  path: _path,
+)
+Widget hostFormTargetNoticePreview(BuildContext context) => _frame(
+  HostFormTargetNotice(
+    targets: HostFormTargetController(
+      organizerId: _organizerId,
+      accountId: 'preview-host',
+      loadPage: ({required organizerId, cursor}) =>
+          Future.error(StateError('Preview has no events')),
+      currentAccountId: () => 'preview-host',
+    ),
+  ),
+);
+
+@widgetbook.UseCase(
   name: 'Fee and account',
   type: HostFormSettingsPaymentSection,
   path: _path,
