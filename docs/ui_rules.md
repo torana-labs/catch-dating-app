@@ -18,10 +18,11 @@ How it works:
 - Values come from tokens (`design/tokens/catch.tokens.json`). Numbers on this
   page are there so you can read it without opening the token file. If a
   number here and a token disagree, the token wins and this page is fixed.
-- The Host audit measures every Host screen against these rules:
-  `node tool/ui_capture/audit/run.mjs --app host`. Its thresholds live in one
-  file, `tool/ui_capture/audit/audit_rules.json`. To change a rule, change this
-  page and that file in the same pull request.
+- The audit measures every Host screen against these rules:
+  `node tool/ui_capture/audit/run.mjs --app host`. `--app consumer` measures
+  every guest app screen. Its thresholds live in one file,
+  `tool/ui_capture/audit/audit_rules.json`. To change a rule, change this page
+  and that file in the same pull request.
 - Open breaks are the audit's findings, not a list in this page. Work to do is
   a GitHub Issue.
 
@@ -47,8 +48,13 @@ Check: audit `brandFont`.
   owns the screen frame, the scroll owner and the body recipes.
 - A section does not repeat a title the top bar or the selected tab already
   shows.
+- A guest app screen shows a name, date or place once. The heading names the
+  subject, so a bar title that says the same waits until the heading has
+  scrolled away, and a picture never carries the name again. Rows and cards
+  about other events or people name their own. Host is a tool: its tables and
+  boards may repeat a value on every row.
 
-Check: audit `edge` and `gap`; the scroll-owner lint.
+Check: audit `edge`, `gap` and `repeat`; the scroll-owner lint.
 
 ## R3. Top bar
 
@@ -278,7 +284,7 @@ Check: the raw motion lints; `Hero` and haptics by eye.
 | What | Where |
 |---|---|
 | Raw colors, raw text styles, hand-built controls, gutters, the scroll owner | The lints in `packages/catch_ui_lints`. `node tool/ci/check_flutter_workspace_analysis.mjs` runs them on your code; `docs/testing/catch_ui.md` explains the gates |
-| Every number on this page, on every Host screen | The Host audit and `tool/ui_capture/audit/audit_rules.json` |
+| Every number on this page, on every Host and guest app screen | The UI audit (`--app host`, `--app consumer`) and `tool/ui_capture/audit/audit_rules.json` |
 | What each piece is for and its options | The piece's doc comment and `design/components/guidelines/*.md` |
 | Which screens exist, their layout family and states | `design/screens/registry` and `design/screens/README.md` (adding a route) |
 | Which screens are captured | `tool/ui_capture/capture_coverage` |
