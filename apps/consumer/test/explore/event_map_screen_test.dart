@@ -1,9 +1,11 @@
 import 'dart:typed_data';
+import 'dart:ui' show instantiateImageCodec;
 
 import 'package:catch_consumer_app/explore/event_map_screen.dart';
 import 'package:catch_consumer_app/explore/explore_view_model.dart';
 import 'package:catch_events/domain/external_event.dart';
 import 'package:catch_events/parts/activity_map_pin.dart';
+import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_data.dart';
 import 'package:catch_kernel/location_coordinate.dart';
@@ -330,13 +332,79 @@ void main() {
     final pins = tester
         .widgetList<ActivityMapPin>(find.byType(ActivityMapPin))
         .toList();
-    final restingPin = pins.singleWhere((pin) => !pin.selected);
     final selectedPin = pins.singleWhere((pin) => pin.selected);
 
-    expect(restingPin.size, CatchLayout.activityMapPinRestingSize);
-    expect(selectedPin.size, CatchLayout.activityMapPinSelectedSize);
-    expect(selectedPin.label, 'SOCIAL RUN · 6:45 PM');
-    expect(find.text('SOCIAL RUN · 6:45 PM'), findsOneWidget);
+    // Every pin says what it is, picked or not.
+    expect(pins, hasLength(2));
+    expect(pins.map((pin) => pin.label), everyElement('Social run · Wed'));
+    expect(find.text('Social run · Wed'), findsNWidgets(2));
+    // The picked pin's label sits on its format colour.
+    final accent = catchFormatForActivity(selectedPin.activityKind).accent;
+    final pillColors = [
+      for (final box in tester.widgetList<DecoratedBox>(
+        find.ancestor(
+          of: find.text('Social run · Wed'),
+          matching: find.byType(DecoratedBox),
+        ),
+      ))
+        if (box.decoration case BoxDecoration(
+          color: final color?,
+          borderRadius: _?,
+        ))
+          color,
+    ];
+    expect(pillColors.where((color) => color == accent), hasLength(1));
+    expect(
+      pillColors.where((color) => color == CatchTokens.light.ground),
+      hasLength(1),
+    );
+  });
+
+  testWidgets('fallback pins keep their labels apart and on screen', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(320, 640)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: EventPinsMap(
+          enableNetworkTiles: false,
+          items: [
+            for (var i = 0; i < 6; i += 1)
+              EventMapItem(
+                event: buildEvent(
+                  id: 'row-$i',
+                  startingPointLat: 22.72,
+                  startingPointLng: 75.86,
+                ),
+                status: EventTileStatus.open,
+                pinLabel: 'The harbour amphitheatre steps, gate $i',
+              ),
+          ],
+          initialCenter: const LocationCoordinate(22.72, 75.86),
+          onEventSelected: (_) {},
+        ),
+      ),
+    );
+
+    final rects = [
+      for (final element in find.byType(ActivityMapPin).evaluate())
+        tester.getRect(find.byWidget(element.widget)),
+    ]..sort((a, b) => a.top.compareTo(b.top));
+    for (final (index, rect) in rects.indexed) {
+      expect(rect.left, greaterThanOrEqualTo(0));
+      expect(rect.right, lessThanOrEqualTo(320));
+      expect(
+        rect.height,
+        greaterThanOrEqualTo(CatchPlatformTokens.minimumInteractiveExtent),
+      );
+      if (index > 0) {
+        expect(rect.top, greaterThanOrEqualTo(rects[index - 1].bottom));
+      }
+    }
   });
 
   testWidgets('explicit fixture is neutral and composes the distance ring', (
@@ -386,6 +454,16 @@ void main() {
               infoTitle: 'Saturday social run',
               consumeTapEvents: true,
             ),
+            MapMarker(
+              id: 'labelled-marker',
+              position: const LocationCoordinate(22.73, 75.86),
+              bitmap: MapMarkerBitmap(
+                bytes: Uint8List.fromList(<int>[1, 2, 3, 4]),
+                logicalSize: const Size(100, 38),
+                imagePixelRatio: 2,
+                anchor: const Offset(0.2, 0.5),
+              ),
+            ),
           },
         ),
       ),
@@ -395,7 +473,11 @@ void main() {
     final googleMap = tester.widget<gmaps.GoogleMap>(
       find.byType(gmaps.GoogleMap),
     );
-    final marker = googleMap.markers.single;
+    gmaps.Marker markerFor(String id) =>
+        googleMap.markers.singleWhere((marker) => marker.markerId.value == id);
+    // A bitmap that names its own anchor is placed on it.
+    expect(markerFor('labelled-marker').anchor, const Offset(0.2, 0.5));
+    final marker = markerFor('byte-backed-marker');
     final iconJson = marker.icon.toJson() as List<Object?>;
 
     expect(iconJson.first, 'bytes');
@@ -457,6 +539,84 @@ void main() {
     expect(bitmap.bytes, isNotEmpty);
     expect(bitmap.logicalSize, const Size.square(CatchSpacing.s10));
     expect(bitmap.imagePixelRatio, 2);
+  });
+
+  testWidgets('a labelled pin bitmap hangs its label right of the anchor', (
+    tester,
+  ) async {
+    Future<MapMarkerBitmap> build(
+      String? label, {
+      bool selected = false,
+      double maxLabelWidth = CatchMapMarker.labelMaxWidth,
+    }) => buildMapPinBitmap(
+      format: CatchFormat.games,
+      ground: Colors.white,
+      ink: Colors.black,
+      selected: selected,
+      label: label,
+      maxLabelWidth: maxLabelWidth,
+      pixelRatio: 2,
+      textStyle: const TextStyle(fontSize: 12),
+    );
+    late MapMarkerBitmap dot;
+    late MapMarkerBitmap wide;
+    late MapMarkerBitmap labelled;
+    late MapMarkerBitmap long;
+    late MapMarkerBitmap picked;
+    late Color anchorColor;
+    await tester.runAsync(() async {
+      dot = await build(null);
+      labelled = await build('Trivia · Tue');
+      long = await build('The amphitheatre steps beside the old harbour gate');
+      wide = await build(
+        'The amphitheatre steps beside the old harbour gate',
+        maxLabelWidth: CatchMapMarker.labelMaxWidth * 2,
+      );
+      picked = await build('Trivia · Tue', selected: true);
+
+      // The pixel under the anchor belongs to the dot.
+      final codec = await instantiateImageCodec(labelled.bytes);
+      final image = (await codec.getNextFrame()).image;
+      final pixels = (await image.toByteData())!;
+      final x = (labelled.anchor.dx * image.width).floor();
+      final y = (labelled.anchor.dy * image.height).floor();
+      final at = (y * image.width + x) * 4;
+      anchorColor = Color.fromARGB(
+        pixels.getUint8(at + 3),
+        pixels.getUint8(at),
+        pixels.getUint8(at + 1),
+        pixels.getUint8(at + 2),
+      );
+      image.dispose();
+      codec.dispose();
+    });
+
+    // A bare dot is anchored at its middle; a label only adds to the right.
+    expect(dot.anchor, const Offset(0.5, 0.5));
+    expect(labelled.logicalSize.width, greaterThan(dot.logicalSize.width));
+    expect(
+      labelled.anchor.dx * labelled.logicalSize.width,
+      closeTo(dot.anchor.dx * dot.logicalSize.width, 0.001),
+    );
+    expect(labelled.anchor.dy, 0.5);
+    expect(anchorColor, CatchFormat.games.accent);
+    expect(
+      picked.anchor.dx * picked.logicalSize.width,
+      greaterThan(labelled.anchor.dx * labelled.logicalSize.width),
+    );
+    // A long label is cut at the widest pill.
+    expect(
+      long.logicalSize.width - dot.logicalSize.width,
+      lessThanOrEqualTo(
+        CatchMapMarker.labelGap + CatchMapMarker.labelMaxWidth + 1,
+      ),
+    );
+    // A wider limit moves the cut, not the place.
+    expect(wide.logicalSize.width, greaterThan(long.logicalSize.width));
+    expect(
+      wide.anchor.dx * wide.logicalSize.width,
+      closeTo(dot.anchor.dx * dot.logicalSize.width, 0.001),
+    );
   });
 
   testWidgets('event pin maps expose user dot and distance ring circles', (

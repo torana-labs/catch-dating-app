@@ -80,7 +80,9 @@ enum CatchStackPlacement { start, end }
 /// [collapseBelow] (rows only, medium or expanded) stacks the row into a
 /// column below that size class, read from the nearest [CatchRootScope] (compact
 /// outside a root); a collapsed row drops [equal] and keeps [align] only when
-/// it is center or end. [wrap] flows the children onto new runs with the gap
+/// it is center or end. [minShare] ([equal] rows only) stacks the row the same
+/// way whenever an equal share of the width it is given falls below it, so a
+/// pair of buttons parts on a narrow card or at a large text size. [wrap] flows the children onto new runs with the gap
 /// between runs too.
 ///
 /// [railWidth] (rows only, two children) keeps one child at a fixed rail
@@ -98,6 +100,7 @@ class CatchStack extends StatelessWidget {
     this.justify,
     this.wrap = false,
     this.equal = false,
+    this.minShare,
     this.collapseBelow,
     this.railWidth,
     this.railSide = CatchStackPlacement.end,
@@ -105,6 +108,11 @@ class CatchStack extends StatelessWidget {
   }) : assert(
          collapseBelow != CatchWindowSize.compact,
          'collapseBelow is medium or expanded.',
+       ),
+       assert(
+         minShare == null ||
+             (direction == CatchStackDirection.row && equal && !wrap),
+         'minShare needs an equal row, without wrap.',
        ),
        assert(
          railWidth == null ||
@@ -118,6 +126,7 @@ class CatchStack extends StatelessWidget {
   final CatchStackJustify? justify;
   final bool wrap;
   final bool equal;
+  final double? minShare;
   final CatchWindowSize? collapseBelow;
   final CatchStackSize? railWidth;
   final CatchStackPlacement railSide;
@@ -140,6 +149,32 @@ class CatchStack extends StatelessWidget {
           : null;
     }
     final spacing = gap.resolve(sizeClass);
+    final minShare = this.minShare;
+    if (minShare != null && isEqual) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final share =
+              (constraints.maxWidth - spacing * (children.length - 1)) /
+              children.length;
+          final stacked = share < minShare;
+          return CatchStack(
+            direction: stacked
+                ? CatchStackDirection.column
+                : CatchStackDirection.row,
+            gap: gap,
+            align:
+                stacked &&
+                    align != CatchStackAlign.center &&
+                    align != CatchStackAlign.end
+                ? null
+                : align,
+            justify: justify,
+            equal: !stacked,
+            children: children,
+          );
+        },
+      );
+    }
     final axis = isRow ? Axis.horizontal : Axis.vertical;
 
     final rail = railWidth;

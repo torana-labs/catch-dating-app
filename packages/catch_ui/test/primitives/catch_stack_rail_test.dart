@@ -113,4 +113,40 @@ void main() {
       }
     });
   }
+
+  for (final (width, sideBySide) in [(308.0, true), (306.0, false)]) {
+    testWidgets('an equal row of 150 shares in $width is '
+        '${sideBySide ? 'a row' : 'stacked'}', (tester) async {
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: SizedBox(
+              width: width,
+              child: const CatchRoot(
+                size: CatchWindowSize.compact,
+                child: CatchStack(
+                  direction: CatchStackDirection.row,
+                  gap: CatchStackGap.g8,
+                  equal: true,
+                  minShare: 150,
+                  children: [
+                    SizedBox(key: _page, height: 40),
+                    SizedBox(key: _rail, height: 40),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final first = tester.getRect(find.byKey(_page));
+      final second = tester.getRect(find.byKey(_rail));
+      expect(first.width, sideBySide ? 150 : width);
+      expect(second.width, first.width);
+      expect(first.top == second.top, sideBySide);
+      if (!sideBySide) expect(second.top - first.bottom, 8);
+    });
+  }
 }

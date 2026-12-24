@@ -527,7 +527,7 @@
       "id": "large_pan_scope",
       "kind": "populated",
       "status": "captured",
-      "source": "ExploreMapScreen keeps the distance control in its top bar and renders the active distance ring when the viewer's location is known; tapping either cycles the shared Explore distance filter.",
+      "source": "ExploreMapScreen floats the distance control over the map, above the picked event's card, and renders the active distance ring when the viewer's location is known; tapping either cycles the shared Explore distance filter.",
       "captureIds": [
         "explore_map_distance_ring"
       ],

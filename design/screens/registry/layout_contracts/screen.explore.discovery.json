@@ -17,11 +17,11 @@
       ],
       "file": "apps/consumer/lib/explore/explore_map_screen.dart",
       "symbol": "_ExploreMapScreenState",
-      "family": "pushed-route",
-      "expression": "CatchScreen",
+      "family": "immersive",
+      "expression": "CatchScreen.fullBleed",
       "bodyGeometry": "full-bleed",
-      "topEdge": "safe-area"
+      "topEdge": "body-owned"
     }
   ],
-  "reason": "Explore draws the system CatchScreen frame as its tab root, with the tab-home top bar; the map is a pushed CatchScreen whose tool top bar sits over a full-bleed map."
+  "reason": "Explore draws the system CatchScreen frame as its tab root, with the tab-home top bar; the map is an intentional edge-to-edge surface whose title and controls float over it, and a desktop window sets its tool top bar above the map."
 }

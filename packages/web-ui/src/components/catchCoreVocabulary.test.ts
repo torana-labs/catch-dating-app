@@ -23,7 +23,9 @@ const cssFiles = ["CatchRoot", "CatchGroundProvider", "CatchSurface", "CatchText
 /** Custom properties the core components set for each other; every other variable comes from the sheet. */
 const componentProperties = new Set(["--catch-surface-fill", "--catch-accent", "--catch-accent-ink", "--catch-accent-ink-secondary", "--catch-gutter", "--catch-section-gap",
   // Set inline by CatchText on a display-giant text figure: its length.
-  "--catch-text-giant-chars"]);
+  "--catch-text-giant-chars",
+  // Set inline by CatchStack on an equal row with minShare: the narrowest row that still fits.
+  "--catch-stack-min-row"]);
 
 describe("core library vocabulary", () => {
   it("lists the palette's formats in its order, each with its sheet colours", () => {

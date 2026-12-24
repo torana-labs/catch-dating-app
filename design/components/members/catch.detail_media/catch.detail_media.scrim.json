@@ -2,11 +2,12 @@
   "id": "catch.detail_media.scrim",
   "symbol": "CatchMediaOverlay",
   "file": "packages/catch_ui/lib/src/primitives/catch_media_overlay.dart",
-  "summary": "Pointer-transparent readability gradients for hero, photo-frame and thumbnail recipes; image loading and event data remain with their callers.",
+  "summary": "Pointer-transparent readability gradients for hero, photo-frame, map-chrome and thumbnail recipes; image loading and event data remain with their callers.",
   "states": [
     "detail-hero",
     "photo-frame",
     "hero-tint",
+    "map-chrome",
     "bottom",
     "full",
     "none"

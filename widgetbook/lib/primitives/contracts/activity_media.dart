@@ -397,30 +397,34 @@ Widget catchActivityMapPinContractStates(BuildContext context) {
   return const WidgetbookContractFrame(
     title: 'ActivityMapPin',
     contractId: 'catch.activity_map_pin',
-    states: ['resting', 'selected', 'selected-label', 'custom-size'],
+    states: ['dot', 'resting', 'selected', 'tappable'],
     children: [
       WidgetbookContractStateCard(
-        label: 'resting',
+        label: 'dot',
         child: ActivityMapPin(activityKind: ActivityKind.socialRun),
+      ),
+      WidgetbookContractStateCard(
+        label: 'resting',
+        child: ActivityMapPin(
+          activityKind: ActivityKind.pickleball,
+          label: 'Pickleball · Sat',
+        ),
       ),
       WidgetbookContractStateCard(
         label: 'selected',
         child: ActivityMapPin(
-          activityKind: ActivityKind.pickleball,
-          selected: true,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'selected-label',
-        child: ActivityMapPin(
           activityKind: ActivityKind.dinner,
           selected: true,
-          label: 'Dinner',
+          label: 'Dinner · Fri',
         ),
       ),
       WidgetbookContractStateCard(
-        label: 'custom-size',
-        child: ActivityMapPin(activityKind: ActivityKind.pubQuiz, size: 44),
+        label: 'tappable',
+        child: ActivityMapPin(
+          activityKind: ActivityKind.pubQuiz,
+          label: 'Pub quiz · Tue',
+          onTap: widgetbookNoop,
+        ),
       ),
     ],
   );

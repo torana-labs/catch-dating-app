@@ -10,69 +10,84 @@ import 'package:widgetbook_workspace/support/contract_preview.dart';
   path: '[Core primitives]/Data display',
 )
 Widget catchMapMarkerContractStates(BuildContext context) {
-  final accent = CatchTokens.of(context).primary;
   return WidgetbookContractFrame(
     title: 'CatchMapMarker',
     contractId: 'catch.map_marker',
     states: const [
+      'dot',
       'resting',
       'selected',
-      'selected-label',
-      'custom-size',
+      'long-label',
       'tappable',
       'night',
+      'wide-label',
     ],
     children: [
-      WidgetbookContractStateCard(
+      const WidgetbookContractStateCard(
+        label: 'dot',
+        description: 'A place with no name: the dot in its format colour.',
+        child: CatchMapMarker(format: CatchFormat.run),
+      ),
+      const WidgetbookContractStateCard(
         label: 'resting',
-        description: 'A place on the map at the resting size.',
-        child: CatchMapMarker(accent: accent),
+        description: 'The label sits to the right of the dot, on the ground.',
+        child: CatchMapMarker(
+          format: CatchFormat.courts,
+          label: 'Pickleball · Sat',
+        ),
       ),
-      WidgetbookContractStateCard(
+      const WidgetbookContractStateCard(
         label: 'selected',
-        description: 'The chosen place grows to the selected size.',
-        child: CatchMapMarker(accent: accent, selected: true),
+        description: 'The dot grows and the label takes the format colour.',
+        child: CatchMapMarker(
+          format: CatchFormat.games,
+          selected: true,
+          label: 'Trivia · Tue',
+        ),
       ),
-      WidgetbookContractStateCard(
-        label: 'selected-label',
-        description: 'A chosen place with a label raises a flag in capitals.',
-        child: CatchMapMarker(accent: accent, selected: true, label: 'Dinner'),
-      ),
-      WidgetbookContractStateCard(
-        label: 'custom-size',
-        description: 'A caller can set the glyph size for either state.',
-        child: CatchMapMarker(accent: accent, size: 44),
+      const WidgetbookContractStateCard(
+        label: 'long-label',
+        description: 'A long label ends in an ellipsis.',
+        child: CatchMapMarker(
+          format: CatchFormat.dinner,
+          label: 'The amphitheatre steps beside the harbour',
+        ),
       ),
       WidgetbookContractStateCard(
         label: 'tappable',
         description:
-            'With onTap the flag and the glyph take the tap; the marker draws '
+            'With onTap the dot and the label take the tap; the marker draws '
             'no press state of its own.',
         child: CatchMapMarker(
-          accent: accent,
-          selected: true,
-          label: 'Pub quiz',
+          format: CatchFormat.nightsOut,
+          label: 'Bar crawl · Fri',
           onTap: () {},
         ),
       ),
-      WidgetbookContractStateCard(
+      const WidgetbookContractStateCard(
         label: 'night',
-        description: 'The shadow and the flag follow the night theme.',
+        description: 'The ring and a resting label follow the night ground.',
         child: CatchRoot(
           theme: CatchThemeMode.night,
           child: CatchSurface(
-            block: CatchSurfaceBlock.plain,
+            block: CatchSurfaceBlock.tile,
             padding: CatchSurfacePadding.sm,
-            // Read the glyph color inside the night root, as a caller on a
-            // night map would, so it contrasts with the night ground.
-            child: Builder(
-              builder: (context) => CatchMapMarker(
-                accent: CatchTokens.of(context).primary,
-                selected: true,
-                label: 'Social run',
-              ),
+            child: CatchMapMarker(
+              format: CatchFormat.run,
+              label: 'Social run · Sun',
             ),
           ),
+        ),
+      ),
+      const WidgetbookContractStateCard(
+        label: 'wide-label',
+        description:
+            'A map of one place gives its label a wider limit than the usual '
+            'one.',
+        child: CatchMapMarker(
+          format: CatchFormat.dinner,
+          label: 'The amphitheatre steps beside the harbour',
+          maxLabelWidth: CatchMapMarker.labelMaxWidth * 2,
         ),
       ),
     ],

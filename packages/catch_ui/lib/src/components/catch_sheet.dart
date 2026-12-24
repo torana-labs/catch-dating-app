@@ -81,6 +81,7 @@ class CatchSheet extends StatelessWidget {
        kicker = null,
        tone = CatchSheetTone.standard,
        scrim = true,
+       overMap = false,
        _contained = false,
        _page = false;
 
@@ -107,6 +108,7 @@ class CatchSheet extends StatelessWidget {
        kicker = null,
        tone = CatchSheetTone.standard,
        scrim = true,
+       overMap = false,
        _contained = false,
        _page = false;
 
@@ -135,6 +137,7 @@ class CatchSheet extends StatelessWidget {
        kicker = null,
        tone = CatchSheetTone.standard,
        scrim = true,
+       overMap = false,
        _contained = false,
        _page = false;
 
@@ -144,7 +147,7 @@ class CatchSheet extends StatelessWidget {
   /// [scrim] it dims the screen and docks to the bottom edge with a grabber;
   /// without one it floats 8 px in from the edges and the screen behind stays
   /// usable, as a scan result does. [tone] success fills it green, in day
-  /// colours on any theme.
+  /// colours on any theme. [overMap] is for a sheet floating over a map.
   const CatchSheet.contained({
     super.key,
     required this.child,
@@ -153,6 +156,7 @@ class CatchSheet extends StatelessWidget {
     this.footer,
     this.tone = CatchSheetTone.standard,
     this.scrim = true,
+    this.overMap = false,
   }) : _filterCloseLabel = null,
        _onFilterClose = null,
        _standard = false,
@@ -195,6 +199,7 @@ class CatchSheet extends StatelessWidget {
        kicker = null,
        tone = CatchSheetTone.standard,
        scrim = true,
+       overMap = false,
        _contained = false,
        _page = true;
 
@@ -204,6 +209,11 @@ class CatchSheet extends StatelessWidget {
 
   /// Contained only: dims the screen and docks to the edge.
   final bool scrim;
+
+  /// Contained only: the sheet floats over a map, so at night it takes the
+  /// ground that a map's pins and controls take, not the lifted tile, which
+  /// nearly matches the map's own colour.
+  final bool overMap;
   final bool _contained;
   final bool _page;
 
@@ -459,7 +469,7 @@ class CatchSheet extends StatelessWidget {
         : Theme.of(context).brightness;
     final fill = success
         ? t.formatCourts
-        : ground.isNight
+        : ground.isNight && !overMap
         ? t.tile
         : t.ground;
     final bottomInset = MediaQuery.maybeOf(context)?.viewPadding.bottom ?? 0.0;
@@ -521,7 +531,7 @@ class CatchSheet extends StatelessWidget {
       ),
     );
     final scope = CatchRootScope.maybeOf(context);
-    if (!success && ground.isNight && scope != null) {
+    if (!success && !overMap && ground.isNight && scope != null) {
       panel = CatchRootScope(
         data: CatchRootScopeData(
           theme: scope.theme,

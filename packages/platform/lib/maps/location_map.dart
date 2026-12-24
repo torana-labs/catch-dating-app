@@ -64,7 +64,6 @@ class MapMarker {
     required this.position,
     this.hue = MapMarkerHue.red,
     this.bitmap,
-    this.anchor = const Offset(0.5, 1),
     this.zIndex = 0,
     this.infoTitle,
     this.infoSnippet,
@@ -76,7 +75,6 @@ class MapMarker {
   final LocationCoordinate position;
   final MapMarkerHue hue;
   final MapMarkerBitmap? bitmap;
-  final Offset anchor;
   final int zIndex;
   final String? infoTitle;
   final String? infoSnippet;
@@ -89,10 +87,18 @@ class MapMarkerBitmap {
     required this.bytes,
     required this.logicalSize,
     required this.imagePixelRatio,
+    this.anchor = platformMarkerAnchor,
   });
+
+  /// The foot of the maps SDK's own marker, which stands on its place.
+  static const Offset platformMarkerAnchor = Offset(0.5, 1);
 
   final Uint8List bytes;
   final Size logicalSize;
+
+  /// The point of the picture that sits on the marker's position, as
+  /// fractions of [logicalSize].
+  final Offset anchor;
   final double imagePixelRatio;
 }
 
@@ -315,7 +321,7 @@ gmaps.Marker _googleMarker(MapMarker marker) {
             width: bitmap.logicalSize.width,
             height: bitmap.logicalSize.height,
           ),
-    anchor: marker.anchor,
+    anchor: bitmap?.anchor ?? MapMarkerBitmap.platformMarkerAnchor,
     infoWindow: gmaps.InfoWindow(
       title: marker.infoTitle,
       snippet: marker.infoSnippet,

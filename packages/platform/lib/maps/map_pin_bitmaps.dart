@@ -1,4 +1,5 @@
 import 'package:catch_platform/maps/location_map.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -6,23 +7,26 @@ import 'package:flutter/widgets.dart';
 // catch_ui paints them (CatchMapPinRaster); this adapter hands the bytes to
 // the maps adapter in the shape it takes.
 
-/// A location pin in [activityColor] for a native map marker, with a pill
-/// flag holding [label] above it when [selected].
+/// A `CatchMapMarker` for a native map: a dot in the [format] colour with its
+/// [label] in a pill to the right, at most [maxLabelWidth] wide. The
+/// bitmap's anchor is the dot's centre.
 Future<MapMarkerBitmap> buildMapPinBitmap({
-  required Color activityColor,
-  required Color inkColor,
-  required Color shadowColor,
+  required CatchFormat format,
+  required Color ground,
+  required Color ink,
   required bool selected,
   required String? label,
+  double maxLabelWidth = CatchMapMarker.labelMaxWidth,
   required double pixelRatio,
   required TextStyle textStyle,
 }) async => _bitmap(
   await CatchMapPinRaster.pin(
-    activityColor: activityColor,
-    inkColor: inkColor,
-    shadowColor: shadowColor,
+    format: format,
+    ground: ground,
+    ink: ink,
     selected: selected,
     label: label,
+    maxLabelWidth: maxLabelWidth,
     pixelRatio: pixelRatio,
     textStyle: textStyle,
   ),
@@ -48,5 +52,6 @@ Future<MapMarkerBitmap> buildMapClusterPinBitmap({
 MapMarkerBitmap _bitmap(CatchMapPinRaster raster) => MapMarkerBitmap(
   bytes: raster.bytes,
   logicalSize: raster.logicalSize,
+  anchor: raster.anchor,
   imagePixelRatio: raster.pixelRatio,
 );
