@@ -168,6 +168,12 @@ const PREFERRED = ["index, follow", "index", "active", "published", "open", "pub
 function build(rootSchema, options = {}) {
   const {bind = () => undefined, optional = "none", now = new Date(), branch = 0} = options;
   const timestamp = options.timestamp ?? ((date) => ({_seconds: Math.floor(date.getTime() / 1000), _nanoseconds: 0}));
+  // Whether a stay crosses midnight must not depend on when the sweep runs:
+  // everything ahead starts at the same time of day, 19:00 in India.
+  const DAY = 86400000;
+  const EVENING = 13.5 * 3600000;
+  const evening = Math.ceil((now.getTime() - EVENING) / DAY) * DAY + EVENING;
+  const ahead = (days) => new Date(evening + days * DAY);
   const wants = (name, depth) => optional === "all" ? depth < 5 :
     optional instanceof Set ? depth === 0 && optional.has(name) : false;
 
@@ -175,14 +181,16 @@ function build(rootSchema, options = {}) {
     const {minLength = 0, maxLength = Infinity} = schema;
     const start = /(?:start|begin|from)/iu.test(name);
     const end = /(?:end|until|expire|close|to$|before)/iu.test(name);
-    const moment = new Date(now.getTime() + (end ? 7.125 : start ? 7 : 0) * 86400000);
+    const moment = end ? ahead(7.125) : start ? ahead(7) : now;
     if (schema.format === "date-time") return moment.toISOString();
     if (schema.format === "date") return moment.toISOString().slice(0, 10);
     if (schema.format === "email" || (/email$/iu.test(name) && !schema.pattern)) return "guest@example.com";
     if (schema.format === "uri" || schema.format === "url") return "https://example.com/page";
     if (schema.pattern) {
       const day = now.toISOString();
-      const known = ["https://example.com/page", "https://www.linkedin.com/in/sample-guest", "example.com", "guest@example.com", "+919800000001", day.slice(0, 10), day.slice(0, 7), day, "INR", "IN",
+      // An id made of today's date would point at another record tomorrow.
+      const dates = /Id$/u.test(name) ? [] : [day.slice(0, 10), day.slice(0, 7), day];
+      const known = ["https://example.com/page", "https://www.linkedin.com/in/sample-guest", "example.com", "guest@example.com", "+919800000001", ...dates, "INR", "IN",
         "sweep-value-00000001"].find((text) => new RegExp(schema.pattern, "u").test(text) &&
           text.length >= minLength && text.length <= maxLength);
       return known ?? sampleOf(schema.pattern, minLength);
@@ -196,8 +204,8 @@ function build(rootSchema, options = {}) {
     const low = schema.minimum ?? (schema.exclusiveMinimum !== undefined ? schema.exclusiveMinimum + 1 : undefined);
     const high = schema.maximum ?? (schema.exclusiveMaximum !== undefined ? schema.exclusiveMaximum - 1 : undefined);
     if (/(?:Millis|AtMs)$/u.test(name) && !(high < 1e12)) {
-      return now.getTime() + (/(?:end|expire|until|close)/iu.test(name) ? 7.125 * 86400000 :
-        /start/iu.test(name) ? 7 * 86400000 : 0);
+      return (/(?:end|expire|until|close)/iu.test(name) ? ahead(7.125) :
+        /start/iu.test(name) ? ahead(7) : now).getTime();
     }
     const step = schema.multipleOf ?? 1;
     // Room to spare: a full event or an age band of one refuses everybody.
@@ -212,8 +220,8 @@ function build(rootSchema, options = {}) {
     const bound = bind(name, schema, path);
     if (bound !== undefined && failures({...schema, definitions: rootSchema.definitions}, bound).length === 0) return bound;
     if (schema["x-firestore-type"] === "timestamp" && !(ENDED.test(name) && [schema.type].flat().includes("null"))) {
-      const days = /end|expire|close|until/iu.test(name) ? 7.125 : /start|due/iu.test(name) ? 7 : -1 / 24;
-      return timestamp(new Date(now.getTime() + days * 86400000));
+      return timestamp(/end|expire|close|until/iu.test(name) ? ahead(7.125) : /start|due/iu.test(name) ? ahead(7) :
+        new Date(now.getTime() - 3600000));
     }
     if ("const" in schema) return schema.const;
     if (schema.enum) return PREFERRED.find((value) => schema.enum.includes(value)) ??
