@@ -3,6 +3,8 @@ import * as logger from "firebase-functions/logger";
 import {onRequest} from "firebase-functions/v2/https";
 import {findEarlierOutreachLink, outreachLinkMessage} from
   "../admin/sales/outreachLinks";
+import {broadcastLinkMessage, referralLinkMessage} from
+  "../organizers/inviteLinkMessages";
 import type {OpenRequest} from "../platform/links/classifyOpen";
 import {findLink, recordLinkOpen, type LinkMessageReaders} from
   "../platform/links/siteLinks";
@@ -59,7 +61,8 @@ async function within<T>(work: Promise<T>, limitMs: number): Promise<T> {
   }
 }
 
-const readers: LinkMessageReaders = {salesOutreach: outreachLinkMessage};
+const readers: LinkMessageReaders = {salesOutreach: outreachLinkMessage,
+  broadcast: broadcastLinkMessage, referral: referralLinkMessage};
 
 export interface OpenLinkDeps {
   /** A link without an id only redirects. */

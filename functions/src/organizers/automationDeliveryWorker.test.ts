@@ -279,10 +279,11 @@ test("a recipe with an event destination mints a per-occurrence invite " +
   const link = db.getDoc(`eventInviteLinks/${linkId}`)!;
   assert.equal(link.issuanceChannel, "formAutomation");
   assert.equal(link.source, "formAutomation");
-  assert.equal(link.intendedRecipientContactId, "contact-1");
+  assert.doesNotMatch(JSON.stringify(link), /contact-1/u);
   assert.equal(link.campaignId, null);
   const secret = db.getDoc(`eventInviteLinkSecrets/${linkId}`)!;
   assert.equal(typeof secret.token, "string");
+  assert.equal(secret.intendedRecipientContactId, "contact-1");
   const record = recordOf(db);
   assert.equal(record.intent.whatsapp.inviteLinkId, linkId);
   assert.ok(record.intent.whatsapp.variables.invite_url

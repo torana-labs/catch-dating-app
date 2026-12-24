@@ -40,8 +40,11 @@ import {
 import {requireOrganizerManager} from "../shared/organizerManagerAuthority";
 import {checkRateLimit, RateLimitConfig} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
-import {campaignInviteLinkDocuments, stageEventInviteLink} from
-  "../domain/events/inviteLinkWrites";
+import {campaignInviteLinkRecords} from "../domain/events/inviteLinkWrites";
+import {INVITE_SITE_LINKS_ENABLED, inviteAddress, inviteAddressToken,
+  inviteSiteLinkRequest, stageEventInviteLink} from
+  "../domain/events/inviteLinkStore";
+import {issueLinks, type SiteLink} from "../platform/links/siteLinks";
 import {eventInviteToken} from "../events/inviteLinks";
 import {organizerWhatsappCampaignRoute} from
   "../platform/delivery/communicationRoutes";
@@ -67,7 +70,6 @@ import {
 import {organizerApplicationAccess} from "./organizerApplicationAccess";
 import type {ProgramAudienceRecipient, ReadProgramAudience} from
   "../domain/messaging/programAudience";
-import {BRAND} from "../shared/generated/brand";
 import {organizerContactChannelStateId} from
   "../domain/audience/contactChannelState";
 import {hashCanonical} from "../platform/canonicalHash";
@@ -86,6 +88,8 @@ interface CampaignReadDeps {
 export interface CampaignDeps extends CampaignReadDeps {
   /** Programmes: who a programme selection reaches. */
   readProgramAudience: ReadProgramAudience;
+  /** Overrides INVITE_SITE_LINKS_ENABLED; tests only. */
+  siteLinks?: boolean;
 }
 
 export const campaignPlatformDeps: CampaignReadDeps = {
@@ -543,14 +547,32 @@ export async function approveOrganizerCampaignHandler(
         "Campaign audience changed. Preview it again.",
       );
     }
+    // Programme guests have no contact record for a deletion to follow, so
+    // their invitations keep the plain address.
+    const linkedRows = liveCampaign.eventId && initial.event &&
+      (deps.siteLinks ?? INVITE_SITE_LINKS_ENABLED) ?
+      liveRows.filter((row) =>
+        row.eligibility === "eligible" && !row.programRecipient) : [];
+    const issued = await issueLinks(tx, db, linkedRows.map((row) =>
+      inviteSiteLinkRequest({
+        inviteLinkId: campaignInviteLinkId(data.campaignId, row.contactId),
+        purpose: "broadcast",
+        recipient: {kind: "organizerContact", id: row.contactId},
+        eventId: liveCampaign.eventId!, event: initial.event!,
+        destinationKind: liveCampaign.inviteDestinationKind,
+      })), now.toDate());
+    const siteLinks = new Map<string, SiteLink>(
+      linkedRows.map((row, index) => [row.contactId, issued[index]]));
     for (const row of liveRows) {
       const inviteLinkId =
         liveCampaign.eventId && row.eligibility === "eligible" ?
           campaignInviteLinkId(data.campaignId, row.contactId) :
           null;
+      const siteLink = siteLinks.get(row.contactId) ?? null;
       const variables = campaignVariables(
         liveCampaign,
-        recipientTokens.get(row.contactId) ?? null,
+        inviteAddressToken({siteLink, token: recipientTokens.get(
+          row.contactId)}),
         initial.event,
         initial.template?.variableNames ?? [],
       );
@@ -616,6 +638,7 @@ export async function approveOrganizerCampaignHandler(
           campaign: liveCampaign,
           contactId: row.contactId,
           hostUid: actorUid,
+          siteLink,
           event: initial.event!,
           now,
         });
@@ -1314,17 +1337,13 @@ export function campaignVariables(
   const variables = {...campaign.templateVariables};
   if (campaign.eventId && inviteToken) {
     if (event && templateVariableNames.includes("invite_url")) {
-      variables.invite_url = campaignInviteUrl(inviteToken);
+      variables.invite_url = inviteAddress(inviteToken);
     }
     if (templateVariableNames.includes("invite_token")) {
       variables.invite_token = encodeURIComponent(inviteToken);
     }
   }
   return variables;
-}
-
-function campaignInviteUrl(token: string): string {
-  return `${BRAND.web.origin}/invite/${encodeURIComponent(token)}`;
 }
 
 function campaignInviteLinkId(campaignId: string, contactId: string): string {
@@ -1340,11 +1359,12 @@ function createCampaignInviteLink(params: {
   campaign: OrganizerCampaignDocument;
   contactId: string;
   hostUid: string;
+  siteLink: SiteLink | null;
   event: EventDocument;
   now: FirebaseFirestore.Timestamp;
 }): void {
   stageEventInviteLink(params.tx, params.db, params.inviteLinkId,
-    campaignInviteLinkDocuments({
+    campaignInviteLinkRecords({
       eventId: params.campaign.eventId,
       organizerId: params.event.organizerId,
       hostUid: params.hostUid,
@@ -1352,6 +1372,7 @@ function createCampaignInviteLink(params: {
       inviteToken: params.token,
       contactId: params.contactId,
       campaignId: params.campaignId,
+      siteLink: params.siteLink,
       destinationKind: params.campaign.inviteDestinationKind,
       now: params.now,
     }));

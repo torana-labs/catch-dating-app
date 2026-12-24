@@ -1,5 +1,6 @@
 import * as admin from "firebase-admin";
 import type {DeletionWriter} from "../platform/deletionWriter";
+import {queueInvitationLinkCleanup} from "./accountDeletionLinks";
 
 type Db = FirebaseFirestore.Firestore;
 type StorageBucket = ReturnType<ReturnType<typeof admin.storage>["bucket"]>;
@@ -11,9 +12,9 @@ const OPEN_CAMPAIGN_RECIPIENT_STATES = new Set(["pending"]);
  * Erases the guest's own records that organisers hold (#2468, group 2):
  * waitlist offers, form drafts and uploads, invite touches and share
  * intents are deleted; submitted form responses, applications and their
- * answers, offer invitations, campaign receipts, invite attributions and
- * guest-owned invite links stay with the organiser without the account's
- * uid. Paid admission receipts are kept for payments.
+ * answers, offer invitations, campaign receipts and invite attributions
+ * stay with the organiser without the account's uid. Invitation links have
+ * their own step. Paid admission receipts are kept for payments.
  * @param {object} params Inputs.
  * @param {Db} params.db Firestore.
  * @param {string} params.uid The account being deleted.
@@ -33,7 +34,7 @@ export async function queueOrganizerRecordCleanup(params: {
     db.collection(collection).where(field, "==", uid).get();
   const [offers, recipientGrants, responses, drafts, assets,
     applicationResponses, applications, campaignRecipients, attributions,
-    inviteLinks, touches, shareIntents] = await Promise.all([
+    touches, shareIntents] = await Promise.all([
     byField("eventWaitlistOffers", "uid"),
     byField("organizerEventOfferRecipients", "recipientUid"),
     byField("organizerFormResponses", "respondentUid"),
@@ -43,10 +44,10 @@ export async function queueOrganizerRecordCleanup(params: {
     byField("organizerApplications", "linkedUid"),
     byField("organizerCampaignRecipients", "followerRecipient.uid"),
     byField("eventInviteAttributions", "subjectUid"),
-    byField("eventInviteLinks", "ownerUid"),
     byField("eventInviteTouches", "actorUid"),
     byField("eventShareIntents", "actorUid"),
   ]);
+  await queueInvitationLinkCleanup({db, uid, writer});
   const now = admin.firestore.FieldValue.serverTimestamp();
 
   // An accepted offer is the record of the booking it produced, which
@@ -94,8 +95,6 @@ export async function queueOrganizerRecordCleanup(params: {
     writer.update(doc.ref, patch);
   });
   attributions.forEach((doc) => writer.update(doc.ref, {subjectUid: null}));
-  inviteLinks.forEach((doc) =>
-    writer.update(doc.ref, {ownerUid: null, updatedAt: now}));
   touches.forEach((doc) => writer.delete(doc.ref));
   shareIntents.forEach((doc) => writer.delete(doc.ref));
 }

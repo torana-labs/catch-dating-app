@@ -22,7 +22,7 @@ async function world(channel: "message" | "email" = "message") {
     db.docs.set("salesOutreachQueue/draft-1", {state, sentAt});
   queue("sent", "2026-12-22T11:00:00.000Z");
   const open = (at = "2026-12-22T12:00:00.000Z") => recordLinkOpen(db.firestore, link.linkId, browser,
-    {salesOutreach: outreachLinkMessage}, new Date(at));
+    {salesOutreach: outreachLinkMessage, broadcast: outreachLinkMessage, referral: outreachLinkMessage}, new Date(at));
   const history = () => db.under("trackedLinkEvents").map((row) => [row.sendState, row.kind]);
   return {db, link, queue, open, history};
 }

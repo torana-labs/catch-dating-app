@@ -5,9 +5,9 @@ import {resolve} from "node:path";
 import {test} from "node:test";
 import {contractValidator} from "../../shared/contractTestValidators";
 import {classifyOpen} from "./classifyOpen";
-import {destinationPath, formDestination, hostHomeDestination, type LinkDestination} from "./destinations";
+import {destinationPath, eventDestination, formDestination, hostHomeDestination, type LinkDestination} from "./destinations";
 import {LinkTestDb} from "./linkTestDb";
-import {LINK_DELETION, LINK_URL_LENGTH, MAX_RECORDED_OPENS, findLink, issueLink, linkToken, linksSentTo, newLinkToken,
+import {LINK_DELETION, LINK_URL_LENGTH, MAX_RECORDED_OPENS, findLink, issueLink, issueLinks, linkMessageKey, linkToken, linksSentTo, newLinkToken,
   readLinkOpens, recordLinkOpen, storedSiteLink, summarizeLinkOpens, type LinkMessage} from "./siteLinks";
 
 const token = "Ab3dEf6hIj9k";
@@ -30,7 +30,8 @@ function world() {
       messageKey: change.messageKey ?? "draft-1", recipient: {kind: "salesAccount", id: change.to ?? "org-1"},
       channel: "message"}, change.at ?? minted, change.token ? () => change.token! : undefined));
   const open = (linkId: string, request = browser, at = "2026-12-22T12:00:00.000Z") =>
-    recordLinkOpen(db.firestore, linkId, request, {salesOutreach: async () => state.message},
+    recordLinkOpen(db.firestore, linkId, request, {salesOutreach: async () => state.message,
+      broadcast: async () => state.message, referral: async () => state.message},
       new Date(at), () => `event-${++events}`);
   return {db, state, issue, open, link: (id: string) => db.docs.get(`trackedLinks/${id}`)!,
     history: () => db.under("trackedLinkEvents")};
@@ -219,4 +220,67 @@ test("every kind of recipient a link can name has code that deletes its links", 
     const source = readFileSync(resolve(process.cwd(), "src", file), "utf8");
     assert.match(source, new RegExp(`linksSentTo\\([^)]*kind: "${kind}"`, "u"), `${file} must delete ${kind} links`);
   }
+});
+
+const invitation = (messageKey: string, purpose: "broadcast" | "referral" = "broadcast") => ({
+  destination: eventDestination("event", "event-1"), purpose, messageKey, channel: "message" as const,
+  recipient: {kind: "organizerContact" as const, id: `contact-${messageKey}`}});
+
+test("a broadcast gets every recipient's link in one go, and a retry gets the same ones", async () => {
+  const {db, link} = world();
+  const send = () => db.firestore.runTransaction((tx) =>
+    issueLinks(tx, db.firestore, ["a", "b", "c"].map((key) => invitation(key)), minted));
+  const first = await send();
+  assert.equal(new Set(first.map(({url}) => url)).size, 3);
+  assert.deepEqual(await send(), first);
+  assert.deepEqual(first.map(({linkId}) => (link(linkId).subject as {id: string}).id), ["contact-a", "contact-b", "contact-c"]);
+  // Everyone gets an anonymous destination's one link, even inside one broadcast.
+  const forms = await db.firestore.runTransaction((tx) => issueLinks(tx, db.firestore,
+    ["d", "e"].map((key) => ({...invitation(key), destination: anonymousForm()})), minted));
+  assert.equal(forms[0].url, forms[1].url);
+});
+
+test("only an event page gets the token, after the #", async () => {
+  const {db} = world();
+  await db.firestore.runTransaction((tx) => issueLink(tx, db.firestore, invitation("a"), minted, () => token));
+  assert.equal((await findLink(db.firestore, `/go/${token}`))?.path, `/events/event-1/#i=${token}`);
+  assert.equal(destinationPath({kind: "eventRuntime", id: "run_1"}, token), `/join/run_1/#i=${token}`);
+  assert.equal(destinationPath({kind: "eventInvite", id: "event-1"}, token), `/invite/link/#i=${token}`);
+  assert.equal(destinationPath({kind: "hostHome", id: null}, token), "/host/");
+  assert.equal(destinationPath({kind: "form", id: "form-1"}, token), "/f/form-1/");
+  assert.equal(destinationPath({kind: "event", id: "../x"}, token), null);
+  assert.throws(() => eventDestination("event", "//evil.example"), /page id/u);
+});
+
+test("a token leads back to its message only for the purposes asked for", async () => {
+  const {db, issue} = world();
+  await db.firestore.runTransaction((tx) => issueLink(tx, db.firestore, invitation("a"), minted, () => token));
+  await issue({token: "Sa3dEf6hIj9k"});
+  await issue({destination: anonymousForm(), token: "Fo3dEf6hIj9k"});
+  assert.equal(await linkMessageKey(db.firestore, token, ["broadcast", "referral"]), "a");
+  for (const other of ["Sa3dEf6hIj9k", "Fo3dEf6hIj9k", "Zz3dEf6hIj9k", "nope"]) {
+    assert.equal(await linkMessageKey(db.firestore, other, ["broadcast", "referral"]), null, other);
+  }
+});
+
+test("a shared link keeps no history and only raises its sender's total", async () => {
+  const {db, state, open, link, history} = world();
+  const {linkId} = await db.firestore.runTransaction((tx) =>
+    issueLink(tx, db.firestore, invitation("a", "referral"), minted));
+  db.docs.set("totals/a", {openCount: 4, likelyHumanOpenCount: 2});
+  state.message = {record: true, sendState: "confirmed", sentAt: null, 
+    total: db.firestore.collection("totals").doc("a")};
+  const before = JSON.stringify(link(linkId));
+  assert.equal(await open(linkId), "counted");
+  assert.equal(await open(linkId, instagram), "counted");
+  assert.equal(await open(linkId, preview), "counted");
+  assert.deepEqual(db.docs.get("totals/a"), {openCount: 6, likelyHumanOpenCount: 4});
+  assert.equal(history().length, 0);
+  assert.equal(JSON.stringify(link(linkId)), before, "nothing about an open is kept on the link");
+  const validate = contractValidator("TrackedLinkDocument");
+  assert.equal(validate(stamped(link(linkId))), true, JSON.stringify(validate.errors));
+  assert.equal(validate({...stamped(link(linkId)), recordedOpens: 1}), false);
+  state.message = {...state.message, record: false};
+  assert.equal(await open(linkId), "ignored");
+  assert.deepEqual(db.docs.get("totals/a"), {openCount: 6, likelyHumanOpenCount: 4});
 });

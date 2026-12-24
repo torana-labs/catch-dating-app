@@ -357,9 +357,16 @@
     },
     "eventInviteLinks": {
       "handling": "anonymised",
-      "how": "queueOrganizerRecordCleanup clears ownerUid where the account owns the link and keeps its counters; hostUid is left for the staff-access pass (#2468).",
+      "how": "queueInvitationLinkCleanup clears the owner of a link the account shares, hostUid included, and keeps its counters; an invitation sent to the account is turned off and loses its recipient and opens. A manager's own links keep their hostUid for the staff-access pass (#2468).",
       "handledBy": [
-        "functions/src/safety/accountDeletionOrganizerRecords.ts"
+        "functions/src/safety/accountDeletionLinks.ts"
+      ]
+    },
+    "eventInviteLinkSecrets": {
+      "handling": "anonymised",
+      "how": "queueInvitationLinkCleanup deletes the record of an invitation sent to the account and clears the owner of a link the account shares.",
+      "handledBy": [
+        "functions/src/safety/accountDeletionLinks.ts"
       ]
     },
     "eventInviteTouches": {

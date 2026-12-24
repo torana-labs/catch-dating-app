@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
+import {INVITE_SITE_LINKS_ENABLED} from
+  "../domain/events/inviteLinkStore";
 import {
   attendeeInviteLinkId,
   createAttendeeInviteLinkHandler,
+  recordEventInviteLinkOpenHandler,
   eventInviteToken,
   inviteLinkTokenHash,
   resolveEventInviteLandingHandler,
@@ -193,12 +196,57 @@ test("attendee links default to the external booking destination", async () => {
   assert.match(result.inviteToken, /^v2_/u);
   const stored = firestore.get(`eventInviteLinks/${result.inviteLinkId}`);
   assert.ok(stored, firestore.paths("").join("\n"));
-  assert.equal(stored?.ownerUid, "user-1");
-  assert.equal(stored?.ownerContactId, "contact-1");
+  // Managers can read the row, so whose link it is stays off it.
+  assert.doesNotMatch(JSON.stringify(stored), /user-1|contact-1/u);
+  assert.equal(stored?.hostUid, "organizer-1");
   assert.equal(stored?.issuanceChannel, "runtimeWeb");
   assert.equal(stored?.destinationKind, "externalBooking");
-  assert.ok(firestore.get(`eventInviteLinkSecrets/${result.inviteLinkId}`));
+  const secret = firestore.get(`eventInviteLinkSecrets/${result.inviteLinkId}`);
+  assert.equal(secret?.ownerUid, "user-1");
+  assert.equal(secret?.ownerContactId, "contact-1");
+  assert.equal(secret?.siteLink, undefined, "site links are off");
+  assert.equal(INVITE_SITE_LINKS_ENABLED, false);
+  // Asking again finds the same link through the server-only record.
+  const again = await createAttendeeInviteLinkHandler(authenticatedRequest({
+    eventId: "event-1", label: "Attendee share",
+    linkKind: "attendeeReferrer"}), deps);
+  assert.equal(again.inviteToken, result.inviteToken);
 });
+
+test("an open of a personal link counts where managers can't read it",
+  async () => {
+    for (const [linkKind, counted, untouched] of [
+      ["directRecipient", "eventInviteLinkSecrets", "eventInviteLinks"],
+      ["attendeeReferrer", "eventInviteLinks", "eventInviteLinkSecrets"],
+      ["hostChannel", "eventInviteLinks", "eventInviteLinkSecrets"],
+    ]) {
+      const token = eventInviteToken("invite-1");
+      const now = new FakeTimestamp(Date.parse("2026-08-12T12:00:00.000Z"));
+      const firestore = new FakeFirestore({
+        "eventInviteLinks/invite-1": {contractVersion: 2, eventId: "event-1",
+          organizerId: "organizer-1", linkKind, disabledAt: null,
+          tokenHash: inviteLinkTokenHash(token), openCount: 0},
+        "eventInviteLinkSecrets/invite-1": {token, openCount: 0},
+      });
+      const result = await recordEventInviteLinkOpenHandler(
+        {data: {eventId: "event-1", inviteLinkId: token,
+          sessionId: "session-12345678"}, rawRequest: {}} as
+          CallableRequest<unknown>, {
+          firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
+          checkRateLimit: async () => undefined,
+          timestamp: () => now as unknown as FirebaseFirestore.Timestamp,
+          serverTimestamp: () => "now" as unknown as
+            FirebaseFirestore.FieldValue,
+          increment: (value) => ({increment: value}) as unknown as
+            FirebaseFirestore.FieldValue,
+        });
+      assert.equal(result.accepted, true);
+      assert.notEqual(firestore.get(`${counted}/invite-1`)?.openCount, 0,
+        linkKind);
+      assert.equal(firestore.get(`${untouched}/invite-1`)?.openCount, 0,
+        linkKind);
+    }
+  });
 
 test("invite landing verifies its token and bounds projection", async () => {
   const token = eventInviteToken("invite-1");
