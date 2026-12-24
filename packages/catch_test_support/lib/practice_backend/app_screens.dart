@@ -55,7 +55,8 @@ import 'package:url_launcher/url_launcher.dart' show LaunchMode;
 ///
 /// `CATCH_SCREENS_ONLY` keeps the routes that contain it, and
 /// `CATCH_SCREENS_OUT` names a file that collects what was found, one route
-/// per line, instead of failing.
+/// per line, instead of failing. `CATCH_SCREENS_TEXT=2` draws text at twice its
+/// size, as a reader can ask their phone to.
 void sweepAppScreens({
   required AppRole role,
   required ProviderListenable<GoRouter> router,
@@ -70,6 +71,9 @@ void sweepAppScreens({
   final only = Platform.environment['CATCH_SCREENS_ONLY'];
   final does = (Platform.environment['CATCH_SCREENS_DO'] ?? 'open').split(',');
   final out = Platform.environment['CATCH_SCREENS_OUT'];
+  final textSize = double.parse(
+    Platform.environment['CATCH_SCREENS_TEXT'] ?? '1',
+  );
   final table = jsonDecode(repoFile(topology).readAsStringSync()) as Map;
   final skip = PracticeBackend.emulatorHost == null;
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -119,6 +123,8 @@ void sweepAppScreens({
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(390, 844);
       addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = textSize;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       // Maps are drawn by the phone, not by Flutter.
       final messenger = tester.binding.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(
