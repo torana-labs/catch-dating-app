@@ -1,8 +1,10 @@
-// @vitest-environment-options {"url": "https://joinoutmore.com/"}
 import {brand} from "@catch/brand";
 import {beforeEach, describe, expect, it, vi} from "vitest";
 import {eventInviteToken, openedEventInvite} from "./eventInviteAttribution";
 import {eventInviteCaptureScript} from "./eventInviteCapture";
+
+// Ad tags load only on the production site, so these pages are on it.
+(globalThis as unknown as {jsdom: {reconfigure: (options: {url: string}) => void}}).jsdom.reconfigure({url: `${brand.web.origin}/`});
 
 const token = "Ab3dEf6hIj9k";
 const page = "/events/synthetic-run/";

@@ -135,10 +135,10 @@ test("versioned invite bearer tokens are random and hashable", () => {
   assert.notEqual(inviteLinkTokenHash(first), inviteLinkTokenHash(second));
 });
 
-test("attendee links default to the external booking destination", async () => {
-  const now = new FakeTimestamp(Date.parse("2026-08-12T12:00:00.000Z"));
+/** An attendee of an event whose booking is on another site. */
+function attendeeWorld(): Record<string, FakeData> {
   const attendeeId = eventAttendeeId("event-1", "phone:+919876543210");
-  const firestore = new FakeFirestore({
+  return {
     "events/event-1": {
       organizerId: "organizer-1",
       publicationState: "published",
@@ -171,7 +171,12 @@ test("attendee links default to the external booking destination", async () => {
       organizerId: "organizer-1",
       contactId: "contact-1",
     },
-  });
+  };
+}
+
+test("attendee links default to the external booking destination", async () => {
+  const now = new FakeTimestamp(Date.parse("2026-08-12T12:00:00.000Z"));
+  const firestore = new FakeFirestore(attendeeWorld());
   const deps = {
     firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
     checkRateLimit: async () => undefined,
@@ -249,6 +254,44 @@ test("an open of a personal link counts where managers can't read it",
         linkKind);
     }
   });
+
+test("with site links on, a referral goes out as one and opens where the " +
+  "event is hosted", async () => {
+  const links = new LinkTestDb();
+  Object.entries(attendeeWorld())
+    .forEach(([path, doc]) => links.docs.set(path, doc));
+  const now = new FakeTimestamp(Date.parse("2026-08-12T12:00:00.000Z"));
+  const deps = {
+    firestore: () => links.firestore,
+    checkRateLimit: async () => undefined,
+    timestamp: () => Object.assign(now, {toDate: () =>
+      new Date(now.millis)}) as unknown as FirebaseFirestore.Timestamp,
+    serverTimestamp: () => "now" as unknown as FirebaseFirestore.FieldValue,
+    increment: (value: number) => ({increment: value}) as unknown as
+      FirebaseFirestore.FieldValue,
+    siteLinks: true,
+  };
+  const ask = () => createAttendeeInviteLinkHandler(authenticatedRequest({
+    eventId: "event-1", label: "Attendee share",
+    linkKind: "attendeeReferrer"}), deps);
+  const result = await ask();
+  assert.match(result.inviteToken, /^[A-Za-z0-9]{12}$/u);
+  assert.equal((await ask()).inviteToken, result.inviteToken);
+  const [link, ...others] = links.under("trackedLinks");
+  assert.equal(others.length, 0);
+  assert.equal(link.token, result.inviteToken);
+  assert.equal(link.audience, "shared");
+  assert.equal(link.messageKey, result.inviteLinkId);
+
+  const landing = await resolveEventInviteLandingHandler(
+    request(result.inviteToken), deps);
+  assert.equal(landing.destinationKind, "externalBooking");
+  assert.match(landing.destinationUrl!, /^https:\/\/lu\.ma\/courtyard\?/u);
+  // `/go/` counted this open already.
+  assert.equal(links.docs.get(`eventInviteLinks/${result.inviteLinkId}`)
+    ?.openCount, 0);
+  assert.equal(links.under("eventInviteTouches").length, 0);
+});
 
 test("a site link's token stands for its invitation and isn't counted again",
   async () => {
