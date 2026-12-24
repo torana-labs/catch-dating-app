@@ -368,6 +368,21 @@ bool _onstage(RenderObject ro) {
   return true;
 }
 
+/// Whether [el] keeps its subtree from being painted: offstage, fully
+/// transparent, or a hidden [Visibility] that keeps its size or state.
+bool _hides(Element el) {
+  final w = el.widget;
+  if (w is Visibility) return !w.visible;
+  if (el is! RenderObjectElement) return false;
+  final ro = el.renderObject;
+  return switch (ro) {
+    RenderOffstage() => ro.offstage,
+    RenderOpacity() => ro.opacity == 0,
+    RenderAnimatedOpacityMixin() => ro.opacity.value == 0,
+    _ => false,
+  };
+}
+
 String _hex(Color? c) =>
     c == null ? '' : c.toARGB32().toRadixString(16).padLeft(8, '0');
 
@@ -436,18 +451,22 @@ double? _radius(BorderRadiusGeometry? g) {
 }
 
 /// Every text run, painted box and Catch kit piece in the tree, with rects in
-/// page points. The same shape as the design review's rule probe.
+/// page points. The same shape as the design review's rule probe. A text run
+/// nothing paints carries `hid`.
 void _collect(WidgetTester tester, Map<String, Object?> row) {
   final texts = <Object?>[];
   final boxes = <Object?>[];
   final pieces = <Object?>[];
   final chainIds = <int>[];
   var nextId = 0;
+  var hidden = 0;
 
   void visit(Element el) {
     final w = el.widget;
     final name = w.runtimeType.toString().replaceAll(RegExp(r'<.*>$'), '');
     var pushed = false;
+    final hides = _hides(el);
+    if (hides) hidden++;
     if (name.startsWith('Catch') && !name.startsWith('_')) {
       final ro = el.renderObject;
       final rect = ro == null ? null : _rect(ro);
@@ -501,6 +520,7 @@ void _collect(WidgetTester tester, Map<String, Object?> row) {
               'ls': st.letterSpacing,
               'lines': ro.maxLines,
               't': text.length > 60 ? '${text.substring(0, 60)}…' : text,
+              if (hidden > 0) 'hid': true,
             });
           }
         }
@@ -638,6 +658,7 @@ void _collect(WidgetTester tester, Map<String, Object?> row) {
     }
     el.visitChildren(visit);
     if (pushed) chainIds.removeLast();
+    if (hides) hidden--;
   }
 
   final root = tester.binding.rootElement;

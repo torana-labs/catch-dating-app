@@ -84,6 +84,19 @@ test("a first booking creates a uid-keyed row and links the booking to it",
       false);
   });
 
+test("a guest without a profile name is Guest, never their account id",
+  async () => {
+    const h = fakeDb({});
+    const slot = await readCatchBookingRoster({db: h.db, tx: h.tx,
+      eventId: "e1", uid: "u1", verifiedPhone: async () => null});
+    writeCatchBookingRoster({db: h.db, tx: h.tx, slot, booking: booking(),
+      now});
+    const row = h.docs.get(
+      `eventAttendees/${eventAttendeeId("e1", "uid:u1")}`);
+    assert.equal(row?.displayName, "Guest");
+    assert.equal(row?.searchName, "guest");
+  });
+
 // The event copy the other guests read (#2493): written for a signedUp or
 // attended booking from the guest's full profile, never for any other status.
 test("a live booking writes the guest's event profile for co-guests",
