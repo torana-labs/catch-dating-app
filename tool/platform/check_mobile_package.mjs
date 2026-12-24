@@ -35,15 +35,63 @@ function run(command, args) {
   return result.stdout;
 }
 
-function archiveEntries(artifactPath) {
-  const listing = run("unzip", ["-l", artifactPath]);
+/**
+ * Reads `unzip -v` output: each member's raw length and its compressed size in
+ * the archive. Folder members and the header and total lines are left out.
+ */
+export function parseArchiveListing(listing) {
   const entries = [];
   for (const line of listing.split(/\r?\n/)) {
-    const match = line.match(/^\s*(\d+)\s+\S+\s+\S+\s+(.+)$/u);
+    const match = line.match(
+      /^\s*(\d+)\s+\S+\s+(\d+)\s+\S+\s+\S+\s+\S+\s+[0-9a-f]{8}\s+(.+)$/iu,
+    );
     if (!match) continue;
-    entries.push({path: match[2].trim(), bytes: Number(match[1])});
+    entries.push({
+      path: match[3].trim(),
+      bytes: Number(match[1]),
+      compressedBytes: Number(match[2]),
+    });
   }
   return entries;
+}
+
+function archiveEntries(artifactPath) {
+  return parseArchiveListing(run("unzip", ["-v", artifactPath]));
+}
+
+/**
+ * The largest members and folders of a package, so a build log shows what
+ * fills it. Sizes are ranked by compressed bytes, which are what the archive
+ * budget counts; an expanded directory has none and ranks by raw bytes.
+ * A folder is the first [depth] path segments of a member's directory.
+ */
+export function packageSizeBreakdown({entries, limit = 12, depth = 3}) {
+  const weight = (entry) => entry.compressedBytes ?? entry.bytes ?? 0;
+  const files = entries.filter((entry) => !entry.path.endsWith("/"));
+  const folders = new Map();
+  for (const entry of files) {
+    const segments = entry.path.split("/").slice(0, -1).slice(0, depth);
+    const key = segments.length > 0 ? `${segments.join("/")}/` : "(top level)";
+    const folder = folders.get(key) ?? {path: key, files: 0, bytes: 0, compressedBytes: 0};
+    folder.files += 1;
+    folder.bytes += entry.bytes ?? 0;
+    folder.compressedBytes += weight(entry);
+    folders.set(key, folder);
+  }
+  const largest = (items) =>
+    [...items]
+      .sort((a, b) => weight(b) - weight(a) || a.path.localeCompare(b.path))
+      .slice(0, limit);
+  return {
+    rankedBy: files.some((entry) => entry.compressedBytes !== undefined)
+      ? "compressedBytes" : "bytes",
+    largestFolders: largest(folders.values()),
+    largestFiles: largest(files).map((entry) => ({
+      path: entry.path,
+      bytes: entry.bytes ?? 0,
+      compressedBytes: weight(entry),
+    })),
+  };
 }
 
 function walkDirectory(root) {
@@ -248,7 +296,7 @@ export function inspectArtifact({artifactPath, role, platform, policy}) {
     throw new Error("Mobile artifact bytes changed during package-policy inspection.");
   }
   const report = {
-    schemaVersion: "1.1.0",
+    schemaVersion: "1.2.0",
     role,
     platform,
     artifact: path.basename(artifactPath),
@@ -270,6 +318,7 @@ export function inspectArtifact({artifactPath, role, platform, policy}) {
     uncompressedBytes: entries.reduce((sum, entry) => sum + entry.bytes, 0),
     entryCount: entries.length,
     entries,
+    sizeBreakdown: packageSizeBreakdown({entries}),
     appBinaries,
   };
   return {...report, budgetHeadroom: packageBudgetHeadroom({report, policy}),
@@ -335,6 +384,7 @@ function main() {
             uncompressedBytes: report.uncompressedBytes,
             budgetHeadroom: report.budgetHeadroom,
             entryCount: report.entryCount,
+            sizeBreakdown: report.sizeBreakdown,
             appBinaries: report.appBinaries,
             findings: report.findings,
           },
