@@ -26,7 +26,7 @@ const record = {
     "grievanceOfficer": "Suvrat Garg, Founder"
   },
   "social": {
-    "instagramHandle": "catch_dates"
+    "instagramHandle": "joinoutmore"
   },
   "stores": {
     "consumerAppName": "Outmore",

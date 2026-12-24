@@ -267,7 +267,7 @@ overwritten. Every request records its `origin`.
     (`onMessageNominationListingReady`): live with its link when the listing
     auto-published, otherwise waiting for a check.
 
-  Instagram works the same way through @catch_dates. Staff register an
+  Instagram works the same way through @joinoutmore. Staff register an
   Instagram nominator by username; the registry keys them by it
   (`instagram-<username>`), since usernames are public. `instagramClaimWebhook`
   sends a message with a claim code to claim verification and any other to
@@ -555,7 +555,7 @@ record as production; without it a nomination fails closed with
 instagram.com disallows crawlers, so Supply Intake never fetches it.
 `supply-intake/instagram-discovery.mjs` wraps the page source: an Instagram
 profile URL becomes one call to Meta's Business Discovery API, made as
-@catch_dates (`17841476918450741`). It reads another business or creator
+@joinoutmore (`17841476918450741`). It reads another business or creator
 account's username, name, biography, website and twelve recent captions and
 permalinks, and nothing else. The response becomes a JSON snapshot that the
 `instagram` adapter (`sources/instagram/`) reads. Every other URL goes to the

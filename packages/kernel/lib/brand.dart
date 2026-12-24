@@ -20,7 +20,7 @@ final class Brand {
       '65, Manish Puri, Indore, Madhya Pradesh, India 452018';
   static const operatorGoverningCourts = 'Indore, Madhya Pradesh';
   static const operatorGrievanceOfficer = 'Suvrat Garg, Founder';
-  static const socialInstagramHandle = 'catch_dates';
+  static const socialInstagramHandle = 'joinoutmore';
   static const storesConsumerAppName = 'Outmore';
   static const storesHostAppName = 'Outmore Host';
   static const String? storesConsumerIos = null;

@@ -154,7 +154,7 @@
     {
       "switch": "CATCH_INSTAGRAM_CLAIMS_ENABLED",
       "owner": "Suvrat Garg",
-      "reason": "Instagram claim verification runs only in prod. A Meta app sends webhooks to one callback URL, and @catch_dates is a real account, so its messages go to prod. Dev names no Instagram account, and its webhooks answer 503.",
+      "reason": "Instagram claim verification runs only in prod. A Meta app sends webhooks to one callback URL, and @joinoutmore is a real account, so its messages go to prod. Dev names no Instagram account, and its webhooks answer 503.",
       "ticket": "CAT-256",
       "expires": "2026-12-31"
     }
