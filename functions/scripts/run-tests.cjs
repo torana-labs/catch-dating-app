@@ -15,6 +15,9 @@ const functionsRoot = path.resolve(__dirname, "..");
 const strictTestPatterns = ["src/**/*.emulator.test.ts", "test/**/*.emulator.test.cjs",
   "test/**/*.rules.test.cjs"];
 
+// The emulator answers queries production refuses for want of an index.
+const indexGuard = path.join(functionsRoot, "test/sweep/enforceIndexes.preload.cjs");
+
 function discoverTestFiles(root = functionsRoot) {
   return fs.globSync(["lib/**/*.test.js", "test/**/*.test.cjs", "scripts/**/*.test.cjs"], {cwd: root})
     .filter((file) => !file.endsWith(".rules.test.cjs"))
@@ -140,7 +143,8 @@ async function runStrictFiles(files, {root = functionsRoot, shard = process.env.
   const summaries = new Map();
   const executed = [];
   let failed = false;
-  for await (const event of runTests({files: selected, concurrency: 1, execArgv: []})) {
+  for await (const event of runTests({files: selected, concurrency: 1,
+    execArgv: ["--require", indexGuard]})) {
     const data = event.data;
     if (event.type === "test:pass" || event.type === "test:fail") {
       const skipped = Object.hasOwn(data, "skip") && data.skip !== false;

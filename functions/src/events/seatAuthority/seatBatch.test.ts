@@ -68,9 +68,9 @@ class Store {
     return {tx, plan};
   }
 }
-const hasCode = (code: SeatAuthorityError["code"]) =>
+const hasCode = (code: SeatAuthorityError["refusal"]) =>
   (error: unknown) => error instanceof SeatAuthorityError &&
-    error.code === code;
+    error.refusal === code;
 
 test("last seat transfers atomically with one ledger read and revision",
   async () => {

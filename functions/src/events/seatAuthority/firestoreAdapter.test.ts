@@ -72,7 +72,7 @@ const authority: SeatIdentityAuthority<Subject> = {
 };
 function unavailable(phrase: string) {
   return (error: unknown) => error instanceof SeatAuthorityError &&
-    error.code === "unavailable" && error.message.includes(phrase);
+    error.refusal === "unavailable" && error.message.includes(phrase);
 }
 
 test("reads event, ledger and verified identity before deterministic writes",

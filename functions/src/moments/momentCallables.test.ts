@@ -388,5 +388,5 @@ test("default authority: manager, communications staff; others denied",
     await assert.rejects(
       requireMomentManageAuthority(db as never,
         {kind: "event", eventId: "evt"}, "mgr"),
-      /EventDocument/);
+      {code: "not-found"});
   });

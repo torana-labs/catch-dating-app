@@ -30,7 +30,11 @@ export function operationActionId(
   return "action:" + operationContentHash([runId, workItemId, idempotencyKey]);
 }
 
-/** Reject non-JSON values instead of silently hashing a lossy serialization. */
+/**
+ * Rejects non-JSON values instead of silently hashing a lossy serialization.
+ * A stored time is hashed in the form its contract writes it in, so a record
+ * read from Firestore can be hashed as it is.
+ */
 export function operationContentHash(value: unknown): string {
   return createHash("sha256").update(canonicalJson(value)).digest("hex");
 }
@@ -51,7 +55,22 @@ function canonicalJson(value: unknown): string {
       JSON.stringify(key) + ":" + canonicalJson(object[key])
     ).join(",") + "}";
   }
+  if (isStoredTime(value)) {
+    return canonicalJson({_seconds: value.seconds,
+      _nanoseconds: value.nanoseconds});
+  }
   throw new OperationDomainError(
     "invalid_json_value", "Operation evidence must contain only JSON values"
   );
+}
+
+/** Firestore's own time value, which holds whole seconds and nanoseconds. */
+function isStoredTime(value: unknown):
+  value is {seconds: number; nanoseconds: number} {
+  const time = value as {seconds?: unknown; nanoseconds?: unknown;
+    toMillis?: unknown} | null;
+  return typeof time === "object" && time !== null &&
+    typeof time.toMillis === "function" &&
+    Number.isSafeInteger(time.seconds) &&
+    Number.isSafeInteger(time.nanoseconds);
 }

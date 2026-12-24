@@ -148,10 +148,11 @@ export async function removeOrganizerManagerHandler(
     const callerDeletedRef = db.collection("deletedUsers").doc(callerUid);
     const teamRef = db.collection("organizerTeamMemberships")
       .doc(organizerRelationshipId(data.organizerId, data.uid));
-    const [organizerSnap, callerDeletedSnap] =
+    const [organizerSnap, callerDeletedSnap, teamSnap] =
       await Promise.all([
         tx.get(organizerRef),
         tx.get(callerDeletedRef),
+        tx.get(teamRef),
       ]);
     assertOwner(organizerSnap, callerDeletedSnap, callerUid);
     const organizer = requireDoc<OrganizerDocument>(
@@ -175,10 +176,13 @@ export async function removeOrganizerManagerHandler(
     stageOrganizerAccessGrants(tx, db, {organizerId: data.organizerId,
       before: organizer, after: {...organizer, ...patch},
       grantedBy: callerUid, updatedAt: admin.firestore.Timestamp.now()});
-    tx.set(teamRef, {
-      status: "removed",
-      removedAt: admin.firestore.FieldValue.serverTimestamp(),
-    }, {merge: true});
+    // Managers added before memberships were kept have no record to close.
+    if (teamSnap.exists) {
+      tx.update(teamRef, {
+        status: "removed",
+        removedAt: admin.firestore.FieldValue.serverTimestamp(),
+      });
+    }
   });
   return {removed: true};
 }

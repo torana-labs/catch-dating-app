@@ -134,13 +134,14 @@ export async function unfollowOrganizerHandler(
         followerCount: Math.max(0, (organizer.followerCount ?? 0) - 1),
       });
     }
-    tx.set(followRef, {
-      organizerId,
-      uid,
+    // Someone who never followed has nothing to end, and a new record here
+    // would be a follow without its start.
+    if (!followSnap.exists) return;
+    tx.update(followRef, {
       status: "inactive",
       pushNotificationsEnabled: false,
       unfollowedAt: admin.firestore.FieldValue.serverTimestamp(),
-    }, {merge: true});
+    });
   });
   return {following: false};
 }

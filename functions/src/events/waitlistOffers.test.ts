@@ -353,6 +353,35 @@ test("acceptEventWaitlistOfferHandler unlocks paid checkout", async () => {
   );
 });
 
+test("a late answer is refused, and the offer stays expired", async () => {
+  const h = harness({
+    "users/runner-2": user(),
+    "eventBookings/event-1_runner-2":
+      participation("runner-2", "waitlisted"),
+    "eventWaitlistOffers/event-1_runner-2": offer({
+      uid: "runner-2",
+      status: "active",
+      expiresAt: timestamp(-1),
+    }),
+  });
+
+  await assert.rejects(
+    acceptEventWaitlistOfferHandler(
+      request({eventId: "event-1"}, "runner-2"), h.deps),
+    {code: "failed-precondition"}
+  );
+
+  assert.equal(
+    h.firestore.get("eventWaitlistOffers/event-1_runner-2")?.status,
+    "expired"
+  );
+  assert.equal(
+    h.firestore.get("eventBookings/event-1_runner-2")?.waitlistOfferStatus,
+    "expired"
+  );
+  assert.equal(h.signUps.length, 0);
+});
+
 test("declineEventWaitlistOfferHandler releases an open offer", async () => {
   const h = harness({
     "eventBookings/event-1_runner-2":

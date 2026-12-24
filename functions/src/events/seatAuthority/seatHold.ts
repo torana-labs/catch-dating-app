@@ -58,7 +58,7 @@ const validId = (value: unknown): value is string =>
   typeof value === "string" && ID.test(value);
 const safe = (value: unknown): value is number =>
   Number.isSafeInteger(value) && Number(value) >= 0;
-function fail(code: SeatAuthorityError["code"], message: string): never {
+function fail(code: SeatAuthorityError["refusal"], message: string): never {
   throw new SeatAuthorityError(code, message);
 }
 

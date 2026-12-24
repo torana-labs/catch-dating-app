@@ -7,7 +7,6 @@ import {
   deriveEventSeatPolicy,
   fitsSeatCapacity,
   heldSeatCount,
-  SeatAuthorityError,
 } from "../domain/events/eventSeatPolicy";
 import {requirePublicConfiguredEvent} from "./configuredEvent";
 import {createHash} from "crypto";
@@ -83,7 +82,7 @@ import {resolveInviteAttributionToken} from "./inviteLinks";
 import {eventParticipationId} from "../shared/relationshipDocuments";
 import {FirestoreSeatIdentityAuthority, prepareCatchUidSeatIdentity,
   prepareVerifiedUidAttendeeEnrollment, seatIdentityAliasId,
-  SeatIdentityAuthorityError, seatIdentityValueHash} from
+  seatIdentityValueHash} from
   "./seatIdentityAuthority";
 import {
   applyFirestoreSeat,
@@ -256,25 +255,8 @@ export async function importEventAttendeesHandler(
   return importEventAttendeesForHost({hostUid, payload}, deps);
 }
 
-/** Shared importer for authenticated callable and signed inbound transports.
- * A seat or seat-identity refusal reaches the caller as failed-precondition
- * with its message, not as an internal error. */
+/** Shared importer for authenticated callable and signed inbound transports. */
 export async function importEventAttendeesForHost(
-  ...args: Parameters<typeof importAttendees>
-): ReturnType<typeof importAttendees> {
-  try {
-    return await importAttendees(...args);
-  } catch (error) {
-    if (error instanceof SeatAuthorityError ||
-        error instanceof SeatIdentityAuthorityError) {
-      throw new HttpsError(error.code === "invalid" ? "invalid-argument" :
-        "failed-precondition", error.message);
-    }
-    throw error;
-  }
-}
-
-async function importAttendees(
   params: {
     hostUid: string;
     payload: ImportEventAttendeesCallablePayload;
