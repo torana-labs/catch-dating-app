@@ -1,8 +1,9 @@
 import type {OrganizerCampaignRecipientDocument} from
-  "../shared/generated/firestoreAdminTypes";
-import type {LinkMessageReaders} from "../platform/links/siteLinks";
-import {inviteLinkPeople} from "../domain/events/inviteLinkStore";
-import {organizerCampaignRecipientId} from "./organizerCampaignModel";
+  "../../shared/generated/firestoreAdminTypes";
+import type {LinkMessageReaders} from "../../platform/links/siteLinks";
+import {inviteLinkPeople} from "../events/inviteLinkStore";
+import {organizerCampaignRecipientId} from
+  "../../organizers/organizerCampaignModel";
 
 /**
  * What an event invitation says when its site link is opened. An open is a

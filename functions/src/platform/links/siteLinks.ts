@@ -338,7 +338,7 @@ export interface LinkMessage {
   record: boolean;
   sendState: "confirmed" | "unconfirmed" | "not_sent";
   sentAt: string | null;
-  /** The sender's own running total, raised by each open that isn't automatic. */
+  /** The sender's own total, raised by each open that isn't automatic. */
   total?: FirebaseFirestore.DocumentReference;
 }
 
@@ -353,7 +353,8 @@ export type LinkMessageReaders = Record<LinkPurpose,
 /**
  * Records one open. A personal link keeps the open in its history while the
  * link is live and its sender allows it; an anonymous or shared link only
- * adds one to a total. A database failure throws, and the caller still redirects.
+ * adds one to a total. A database failure throws, and the caller still
+ * redirects.
  */
 export async function recordLinkOpen(db: FirebaseFirestore.Firestore,
   linkId: string, request: OpenRequest, readers: LinkMessageReaders, now: Date,

@@ -32,7 +32,7 @@ function world() {
   const open = (linkId: string, request = browser, at = "2026-12-22T12:00:00.000Z") =>
     recordLinkOpen(db.firestore, linkId, request, {salesOutreach: async () => state.message,
       broadcast: async () => state.message, referral: async () => state.message},
-      new Date(at), () => `event-${++events}`);
+    new Date(at), () => `event-${++events}`);
   return {db, state, issue, open, link: (id: string) => db.docs.get(`trackedLinks/${id}`)!,
     history: () => db.under("trackedLinkEvents")};
 }
@@ -268,7 +268,7 @@ test("a shared link keeps no history and only raises its sender's total", async 
   const {linkId} = await db.firestore.runTransaction((tx) =>
     issueLink(tx, db.firestore, invitation("a", "referral"), minted));
   db.docs.set("totals/a", {openCount: 4, likelyHumanOpenCount: 2});
-  state.message = {record: true, sendState: "confirmed", sentAt: null, 
+  state.message = {record: true, sendState: "confirmed", sentAt: null,
     total: db.firestore.collection("totals").doc("a")};
   const before = JSON.stringify(link(linkId));
   assert.equal(await open(linkId), "counted");

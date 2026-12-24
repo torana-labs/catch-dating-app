@@ -13,6 +13,7 @@ import {rebuildPublicPages} from "./publicPagesEmulator.mjs";
 import {sharedCachePage} from "./deployedSmoke.mjs";
 import {PUBLIC_PAGE_CACHE_CONTROL} from "../../src/app/next/publicPageCache.ts";
 import {prepareStandalone} from "./prepareStandalone.mjs";
+import {eventInviteStorageKey} from "../../src/shared/eventInviteCapture.ts";
 
 if (process.env.FIRESTORE_EMULATOR_HOST !== "127.0.0.1:8765") throw new Error("Isolated emulator required");
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -138,6 +139,14 @@ try {
   for (const route of ["/", "/organizers/next-proof/", "/api/public-catalog", "/sitemap.xml"]) await request(unavailable, route, 503);
   await request(unavailable, "/host/", 200);
   await request(unavailable, "/privacy/", 200);
+  // An invitation leaves the address before any page code can start: ahead of
+  // the public page's data, and of the private shell's bundle.
+  const captured = (body, before) => {
+    const at = body.indexOf(eventInviteStorageKey);
+    assert(at > 0 && at < body.indexOf(before), `The invitation capture must come before ${before}`);
+  };
+  captured((await request(unavailable, "/host/", 200)).body, "__next_f");
+  captured((await request(origins[0], "/invite/private-signed-sentinel/", 200)).body, 'type="module"');
   const unapprovedProduction = await start(3121, true, true);
   // Authored routes make no Firestore read even if this guard regresses.
   await request(unapprovedProduction, "/privacy/", 503);

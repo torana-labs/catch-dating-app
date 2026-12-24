@@ -4,7 +4,7 @@ import {onRequest} from "firebase-functions/v2/https";
 import {findEarlierOutreachLink, outreachLinkMessage} from
   "../admin/sales/outreachLinks";
 import {broadcastLinkMessage, referralLinkMessage} from
-  "../organizers/inviteLinkMessages";
+  "../domain/messaging/inviteLinkMessages";
 import type {OpenRequest} from "../platform/links/classifyOpen";
 import {findLink, recordLinkOpen, type LinkMessageReaders} from
   "../platform/links/siteLinks";

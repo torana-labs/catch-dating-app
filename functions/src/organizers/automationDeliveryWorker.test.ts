@@ -272,7 +272,7 @@ const eventRecipe = () => new FakeFirestore(seedAutomation({
     startTime: ts(NOW_MS + 86_400_000),
     endTime: ts(NOW_MS + 90_000_000),
   },
-  }));
+}));
 
 test("a recipe with an event destination mints a per-occurrence invite " +
   "link with truthful provenance", async () => {

@@ -1,0 +1,26 @@
+{
+  "id": "data:move-invite-link-people",
+  "category": "data",
+  "path": "tool/data/move_invite_link_people.mjs",
+  "command": "node tool/data/move_invite_link_people.mjs --env <dev|prod>",
+  "surface": "remote-write",
+  "guard": "apply-and-prod-flag",
+  "status": "active",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
+  "description": "One-off move of who an event invitation link was made for, and the opens of one sent to one person, from eventInviteLinks into the server-only eventInviteLinkSecrets; dry run by default, and applying needs a backup file.",
+  "checks": [
+    "node --check tool/data/move_invite_link_people.mjs",
+    "node --test tool/data/move_invite_link_people.test.mjs"
+  ],
+  "impactPaths": [
+    "tool/data/move_invite_link_people.test.mjs",
+    "functions/src/domain/events/inviteLinkStore.ts"
+  ],
+  "role": "generator",
+  "runbook": "docs/data_contracts.md"
+}

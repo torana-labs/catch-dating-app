@@ -12,6 +12,10 @@ import {
   queueHostProfileErasure,
   removeOrganizerHostIdentity,
 } from "../../domain/organizers/hostIdentityErasure";
+import {
+  queueInviteOwnerErasure,
+  queueSentInviteErasure,
+} from "../../domain/events/inviteLinkErasure";
 import {appCheckCallableOptions} from "../../shared/callableOptions";
 import {
   accountDeletionPlatformDeps,
@@ -25,6 +29,8 @@ export const accountDeletionContextSteps: AccountDeletionContextSteps = {
   releasePairHold: releaseCrossPathsPairHold,
   endHostMemberships: (uid) => endAccountHostMemberships(uid),
   queueBookingPayments: queueDeletedAccountBookingPayments,
+  queueInviteOwnerErasure,
+  queueSentInviteErasure,
   queueHostProfileErasure,
   removeOrganizerHostIdentity,
   queueAccessApplicationErasure,

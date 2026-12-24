@@ -1,10 +1,10 @@
 /* eslint-disable max-len */
 import assert from "node:assert/strict";
 import test from "node:test";
-import {inviteSiteLinkRequest} from "../domain/events/inviteLinkStore";
-import {LinkTestDb} from "../platform/links/linkTestDb";
-import {issueLink, recordLinkOpen, type LinkMessageReaders} from "../platform/links/siteLinks";
-import {organizerCampaignRecipientId} from "./organizerCampaignModel";
+import {inviteSiteLinkRequest} from "../events/inviteLinkStore";
+import {LinkTestDb} from "../../platform/links/linkTestDb";
+import {issueLink, recordLinkOpen, type LinkMessageReaders} from "../../platform/links/siteLinks";
+import {organizerCampaignRecipientId} from "../../organizers/organizerCampaignModel";
 import {broadcastLinkMessage, referralLinkMessage} from "./inviteLinkMessages";
 
 const readers: LinkMessageReaders = {broadcast: broadcastLinkMessage, referral: referralLinkMessage,

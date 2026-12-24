@@ -1,6 +1,5 @@
 import * as admin from "firebase-admin";
 import type {DeletionWriter} from "../platform/deletionWriter";
-import {queueInvitationLinkCleanup} from "./accountDeletionLinks";
 
 type Db = FirebaseFirestore.Firestore;
 type StorageBucket = ReturnType<ReturnType<typeof admin.storage>["bucket"]>;
@@ -47,7 +46,6 @@ export async function queueOrganizerRecordCleanup(params: {
     byField("eventInviteTouches", "actorUid"),
     byField("eventShareIntents", "actorUid"),
   ]);
-  await queueInvitationLinkCleanup({db, uid, writer});
   const now = admin.firestore.FieldValue.serverTimestamp();
 
   // An accepted offer is the record of the booking it produced, which

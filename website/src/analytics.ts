@@ -5,11 +5,17 @@ import {browserAttribution, catchAttributionKey, catchMeasurementMode, currentCo
 import {adTags, type AdBooking, type AdEventPageFacts, type AdHostLead, type OrganizerAdDestinations} from "./analytics/adTags.ts";
 import {isPrivateEventUpdatePath} from "./analytics/privateRoutes.ts";
 import {startEngagementTracking} from "./analytics/engagement.ts";
+import {eventInviteToken} from "./shared/eventInviteAttribution.ts";
 import type {JoinWaitlistHTTPRequest} from "./shared/contracts/generated/joinWaitlistHttpRequest";
 import {brand} from "@catch/brand";
 
 type ConsentChoice = "accepted" | "analytics" | "essential";
 type FormVariant = "member" | "host";
+
+// A page opened by invitation loads no ad tag, Catch's or an organizer's. The
+// address no longer shows the invitation, so the tags are held here, before
+// anything can start them, for as long as this page is open.
+if (eventInviteToken() !== null) adTags.holdForPrivateSurface();
 
 export const marketingContentVersion = "website_copy_v2" as const;
 

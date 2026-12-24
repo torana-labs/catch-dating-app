@@ -9,7 +9,7 @@ import {EventSmsPreferencePanel} from "../eventMessaging/EventSmsPreferencePanel
 import {eventDetailCopy} from "../../content/events";
 import {usePendingRequestNavigationBlocked} from "../../shared/pendingRequest";
 import {TermsLine} from "../account/TermsLine";
-import {eventInviteTokenFromLocation} from "../../shared/eventInviteAttribution";
+import {eventInviteToken} from "../../shared/eventInviteAttribution";
 import {phoneFieldCopy} from "@content/phoneField";
 import {activePhoneCountry} from "@content/markets";
 
@@ -22,7 +22,7 @@ export function PublicEventRegistration({eventId, inviteToken, mode = "free", al
 function AccountEventRegistration({eventId, inviteToken, mode}: {eventId: string; inviteToken?: string | null; mode: "free" | "paid"}) {
   const account = useWebsiteAccountController({eventId});
   if (!account.ready) return renderAccountForm(account);
-  return mode === "paid" ? <PublicPaidEventRegistration key={account.uid} eventId={eventId} initialDisplayName={account.account?.displayName} inviteToken={inviteToken ?? eventInviteTokenFromLocation()} /> :
+  return mode === "paid" ? <PublicPaidEventRegistration key={account.uid} eventId={eventId} initialDisplayName={account.account?.displayName} inviteToken={inviteToken ?? eventInviteToken()} /> :
     <FreeEventRegistration key={account.uid} eventId={eventId} initialDisplayName={account.account?.displayName} inviteToken={inviteToken} />;
 }
 
