@@ -1,5 +1,5 @@
 import {errorText} from "../../shared/errors/errorText";
-import {type FormEvent, useCallback, useEffect, useMemo, useRef, useState} from "react";
+import {type FormEvent, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState} from "react";
 import {useInfiniteQuery, useMutation} from "@tanstack/react-query";
 import {
   beginOrganizerFormResponse,
@@ -218,6 +218,7 @@ export function usePublicFormController(publicFormId: string) {
     reusePreviewMutation.reset();
     setReuseSelectedIds([]);
   }
+  const dismissReuseForNewSession = useEffectEvent(dismissAnswerReuse);
 
   function openAnswerReuse() {
     if (!canReuseAnswers || pending) return;
@@ -381,7 +382,7 @@ export function usePublicFormController(publicFormId: string) {
     userRef.current = null;
     setAccountUid(null);
     draftStartRequestIdRef.current = null;
-    dismissAnswerReuse();
+    dismissReuseForNewSession();
     formRef.current = null;
     draftRef.current = null;
     answersRef.current = {};
@@ -421,7 +422,7 @@ export function usePublicFormController(publicFormId: string) {
         if (userRef.current?.uid !== user?.uid) {
           authGenerationRef.current++;
           draftStartRequestIdRef.current = null;
-          dismissAnswerReuse();
+          dismissReuseForNewSession();
           startPromiseRef.current = null;
           if (!keepUnverifiedAnswers) {
             consentRef.current = false;
@@ -488,8 +489,8 @@ export function usePublicFormController(publicFormId: string) {
       });
     return () => {
       cancelled = true;
-      authGenerationRef.current++;
-      reuseOperationRef.current++;
+      authGenerationRef.current += 1;
+      reuseOperationRef.current += 1;
       reuseFlightRef.current = null;
       startPromiseRef.current = null;
       verificationRef.current?.clear();

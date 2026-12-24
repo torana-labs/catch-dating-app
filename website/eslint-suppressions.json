@@ -1,9 +1,4 @@
 {
-  "src/features/claims/DemoContinuationWorkspace.tsx": {
-    "react/forbid-elements": {
-      "count": 2
-    }
-  },
   "src/features/eventRuntime/useEventRuntimeController.ts": {
     "react-hooks/exhaustive-deps": {
       "count": 1
@@ -20,16 +15,6 @@
   "src/features/events/useFreeEventRegistrationController.ts": {
     "react-hooks/exhaustive-deps": {
       "count": 1
-    }
-  },
-  "src/features/forms/usePublicFormController.ts": {
-    "react-hooks/exhaustive-deps": {
-      "count": 3
-    }
-  },
-  "src/features/forms/usePublicFormPayment.ts": {
-    "react-hooks/exhaustive-deps": {
-      "count": 2
     }
   }
 }

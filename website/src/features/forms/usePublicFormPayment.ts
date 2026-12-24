@@ -1,7 +1,7 @@
 import {errorText} from "../../shared/errors/errorText";
 import {canPay, hostedPaymentPage, openHostedPaymentPage, openSdkCheckout, sdkCheckoutAction}
   from "../../shared/payments/nextAction";
-import {useCallback, useEffect, useRef, useState} from "react";
+import {useCallback, useEffect, useEffectEvent, useRef, useState} from "react";
 import {useMutation} from "@tanstack/react-query";
 import {findOrganizerFormPayment, getOrganizerFormPayment, prepareOrganizerFormPayment,
   type PublicOrganizerFormPayment, type PublicOrganizerFormPaymentRequest,
@@ -27,7 +27,7 @@ export function usePublicFormPayment(publicFormId: string,
   const storageKey = `catch:form:${publicFormId}:payment`;
   useEffect(() => {
     mountedRef.current = true;
-    return () => {mountedRef.current = false; epochRef.current++; checkoutRef.current?.abort();};
+    return () => {mountedRef.current = false; epochRef.current += 1; checkoutRef.current?.abort();};
   }, []);
   const readPending = useCallback((): PendingPayment | null => {
     try {
@@ -139,6 +139,7 @@ export function usePublicFormPayment(publicFormId: string,
     }).catch((error: unknown) => report(error, epoch));
   };
   const refresh = () => run(async () => {await check();});
+  const refreshWhileWaiting = useEffectEvent(() => {void refresh();});
   const resetMutation = mutation.reset;
   const resetSession = useCallback(() => {
     epochRef.current++;
@@ -188,7 +189,7 @@ export function usePublicFormPayment(publicFormId: string,
     if (!payment || payment.receipt || mutation.isPending ||
         !["creatingOrder", "orderUnknown", "checkoutReady", "failed", "verifying", "captured",
           "refundPending"].includes(payment.status)) return;
-    const timer = window.setTimeout(() => {void refresh();}, 10_000);
+    const timer = window.setTimeout(() => refreshWhileWaiting(), 10_000);
     return () => window.clearTimeout(timer);
   }, [payment, mutation.isPending]);
   return {payment, status, pending: mutation.isPending, prepare, resume,
