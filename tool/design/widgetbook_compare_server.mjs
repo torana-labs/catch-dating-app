@@ -1455,7 +1455,6 @@ function buildCandidates() {
       tags: ["header", "chrome"],
       names: [
         "CatchTopBar",
-        "ChatEventContextHeader",
       ],
     },
     {
