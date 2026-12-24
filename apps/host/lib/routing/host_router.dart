@@ -114,7 +114,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'host_inbox_route.dart';
 part 'host_response_review_routes.dart';
 part 'host_route_extras.dart';
-part 'host_route_organizer.dart';
+part 'host_organizer_route_screen.dart';
 part 'host_router.g.dart';
 part 'host_workspace_destination.dart';
 part 'host_workspace_index_screen.dart';
@@ -146,7 +146,7 @@ Widget hostOrganizerScreenForUri(Uri uri) {
   final editField = uri.queryParameters['editField'];
   if (editField != null) {
     return _hostOrganizerPolicyFields.contains(editField)
-        ? HostRouteOrganizer(
+        ? HostOrganizerRouteScreen(
             organizerId: organizerId,
             builder: (context, organizerId) =>
                 OrganizerEventPolicyScreen(organizerId: organizerId),

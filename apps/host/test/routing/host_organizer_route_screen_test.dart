@@ -31,7 +31,7 @@ void main() {
         ],
         child: MaterialApp(
           theme: AppTheme.light,
-          home: HostRouteOrganizer(
+          home: HostOrganizerRouteScreen(
             organizerId: named,
             builder: (_, organizerId) {
               ids.add(organizerId);

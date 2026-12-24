@@ -198,7 +198,7 @@ void main() {
       ]) {
         final route =
             screen('organizerId=club-1&tab=insights&editField=$field')
-                as HostRouteOrganizer;
+                as HostOrganizerRouteScreen;
         final policy = route.builder(_NoContext(), route.organizerId!);
         expect(policy, isA<OrganizerEventPolicyScreen>(), reason: field);
         expect((policy as OrganizerEventPolicyScreen).organizerId, 'club-1');

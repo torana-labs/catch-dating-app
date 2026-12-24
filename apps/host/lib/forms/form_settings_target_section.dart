@@ -212,7 +212,7 @@ class _HostFormSettingsTargetSectionState
             ),
           // The list below says so itself once it is open.
           if (!_choosing && targets.hasLoadFailure)
-            HostFormTargetLoadFailure(targets: targets),
+            HostFormTargetNotice(targets: targets),
           CatchIndexRow(
             key: const ValueKey<String>('host-form-target-choose-event'),
             title: l10n.hostFormTargetSelectEvent,
@@ -233,8 +233,8 @@ class _HostFormSettingsTargetSectionState
 }
 
 /// The organizer's events did not load, and Try again.
-class HostFormTargetLoadFailure extends StatelessWidget {
-  const HostFormTargetLoadFailure({super.key, required this.targets});
+class HostFormTargetNotice extends StatelessWidget {
+  const HostFormTargetNotice({super.key, required this.targets});
 
   final HostFormTargetController targets;
 
@@ -271,7 +271,7 @@ class HostFormTargetEventList extends StatelessWidget {
       children: [
         if (targets.loading && targets.events.isEmpty)
           const CatchLoadingIndicator(),
-        if (targets.hasLoadFailure) HostFormTargetLoadFailure(targets: targets),
+        if (targets.hasLoadFailure) HostFormTargetNotice(targets: targets),
         if (targets.loaded && targets.events.isEmpty && !targets.hasLoadFailure)
           CatchText(
             l10n.hostFormTargetNoUpcomingEvents,

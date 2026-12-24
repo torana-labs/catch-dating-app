@@ -29,7 +29,7 @@ class HostWorkspaceDestination extends GoRoute {
     super.name,
     GoRouterWidgetBuilder? builder,
 
-    /// For a screen that belongs to one organizer: see [HostRouteOrganizer].
+    /// For a screen that belongs to one organizer: see [HostOrganizerRouteScreen].
     HostOrganizerRouteBuilder? organizerBuilder,
     super.redirect,
     this.parent,
@@ -42,7 +42,7 @@ class HostWorkspaceDestination extends GoRoute {
                  id: hostWorkspaceContentId(name!, path, state.pathParameters),
                  builder: (context) => organizerBuilder == null
                      ? builder!(context, state)
-                     : HostRouteOrganizer(
+                     : HostOrganizerRouteScreen(
                          organizerId: state.uri.queryParameters['organizerId'],
                          builder: (context, organizerId) =>
                              organizerBuilder(context, state, organizerId),

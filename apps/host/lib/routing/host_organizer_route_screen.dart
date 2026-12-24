@@ -12,8 +12,8 @@ typedef HostOrganizerRouteBuilder =
 /// The address names the organizer in its `organizerId` query. A link that
 /// leaves it out, or leaves it empty, opens for the organizer the shell has
 /// selected, so no screen is ever built for the empty id.
-class HostRouteOrganizer extends ConsumerWidget {
-  const HostRouteOrganizer({
+class HostOrganizerRouteScreen extends ConsumerWidget {
+  const HostOrganizerRouteScreen({
     super.key,
     required this.organizerId,
     required this.builder,
