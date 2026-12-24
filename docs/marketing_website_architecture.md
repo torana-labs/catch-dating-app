@@ -869,12 +869,8 @@ framework rewrite. The largest current files are page assembly points:
    global Storybook preview now provides that runtime boundary for every story.
 
    Accessibility runs through the Storybook Vitest addon in Playwright
-   Chromium with axe failures blocking by default. Existing visual findings
-   are exact, reasoned `todo` entries under `WEB-A11Y-001` in
-   `design/website/a11y.todo.json`; the pretypecheck debt scanner rejects new,
-   missing, duplicate, or stale annotations. The CI runner therefore blocks
-   regressions while allowing the legacy set to shrink without silently
-   disabling accessibility analysis.
+   Chromium with axe failures blocking. The pretypecheck scanner
+   (`npm run check:storybook-a11y`) refuses a story that turns the check down.
 
 4. The app shell resolves routes and lifecycle only.
 
