@@ -7,6 +7,7 @@ import {
   countInlineTextStyles,
   countRawChrome,
   evaluate,
+  flutterStateProblems,
   knipUnusedByWorkspace,
   measureAll,
   parseRawColorDebt,
@@ -81,10 +82,35 @@ test("registry measures separate styled, headless and missing React implementati
     headlessControls: ["catch.button"],
     // screen_body misses a Widgetbook state; a headless control never counts as parity.
     t1WithoutCatalogParity: ["catch.screen_body", "catch.button", "catch.banner"],
+    parityProblems: {
+      "catch.screen_body": ["Widgetbook state 'sliver-insets' has no answer on the web"],
+      "catch.button": ["no styled React component"],
+      "catch.banner": ["no styled React component"],
+    },
   });
   assert.deepEqual(registryMeasures(registry, [], {...catalogs, storyExports: () => false}).t1WithoutCatalogParity,
     ["catch.text", "catch.screen_body", "catch.button", "catch.banner"]);
   assert.throws(() => registryMeasures(registry, ["catch.missing"]), /catch\.missing/);
+});
+
+test("a Flutter state the web answers another way needs an answer that exists", () => {
+  const react = (flutterStates) => ({react: {api: "styled", storybook: {
+    status: "ready", story: "x.stories.tsx", exportName: "Contract", states: ["filled"], flutterStates}}});
+  const problems = (flutterStates, widgetbook = ["filled", "pressed", "sheet"]) =>
+    flutterStateProblems(react(flutterStates), widgetbook, {
+      storyExports: (_file, name) => ["Contract", "Sheet"].includes(name),
+      styledIds: new Set(["catch.menu"]),
+    });
+  const reason = {states: ["pressed"], reason: "The browser draws the pressed state itself."};
+  assert.deepEqual(problems([reason, {states: ["sheet"], story: "Sheet"}]), []);
+  assert.deepEqual(problems([{states: ["pressed"], drawnBy: "filled"}, {states: ["sheet"], component: "catch.menu"}]), []);
+  assert.deepEqual(problems([reason]), ["Widgetbook state 'sheet' has no answer on the web"]);
+  assert.deepEqual(problems([reason, {states: ["sheet"], drawnBy: "gone"}]), ["'gone' is not a state of the story"]);
+  assert.deepEqual(problems([reason, {states: ["sheet"], story: "Gone"}]), ["story 'Gone' was not found"]);
+  assert.deepEqual(problems([reason, {states: ["sheet"], component: "catch.gone"}]), ["'catch.gone' has no styled React component"]);
+  // An answer left behind by a renamed or removed Flutter state fails too.
+  assert.deepEqual(problems([reason], ["filled", "pressed"]), []);
+  assert.deepEqual(problems([reason], ["filled"]), ["flutterStates names 'pressed', which Widgetbook does not render"]);
 });
 
 test("gate validation rejects missing owners, non-zero targets and duplicates", () => {

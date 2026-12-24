@@ -79,7 +79,27 @@
         "text-danger",
         "text-disabled",
         "text-custom-color",
-        "text-custom-padding"
+        "text-custom-padding",
+        "trailing-icon"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "pressed",
+            "hovered",
+            "focused",
+            "floating-focused"
+          ],
+          "reason": "The browser moves focus and the pointer, so hover, press and focus are live states a reader triggers, not stills of the story."
+        },
+        {
+          "states": [
+            "large-text",
+            "reduced-motion",
+            "floating-text-scale-reflow"
+          ],
+          "reason": "The reader's browser settings scale the text and stop the motion; the button sets neither."
+        }
       ]
     },
     "notes": "The D20 styled twin with every recipe: the design canvas's pill (radius-button, D26) with a 1.5px stroke; sm 32px (a surface such as the site header may set its own small size), md 40px and lg 48px; primary, secondary, quiet, danger and light. Web additions: href draws a link with the button's look, type sets the native button type, and the default recipe takes a trailing glyph. Pressed, hovered and focused are pointer and keyboard states (the Interaction story presses by pointer and keyboard); large text and reduced motion follow the reader's settings, so the Contract story does not list them. The System story: it takes the system's ghost and accent variants, leadingIcon/trailingIcon (icon roles) and fill, and reads the ground from CatchRoot/CatchSurface: secondary turns white on a tile or format colour. A link button needs no onPressed."

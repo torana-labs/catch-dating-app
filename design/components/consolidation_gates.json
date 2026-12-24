@@ -2,12 +2,10 @@
   "version": 1,
   "updated": "2026-10-25",
   "description": "Done-gates for UI consolidation: every value comes from generated tokens, every shared responsibility is one registry component on every surface, and every screen is a composition of those components. Consolidation is done, and the redesign starts, when every gate is at target. Measured by node tool/design/consolidation_gates.mjs. 'enforcement' names what blocks regressions today.",
+  "priorityT2Rule": "T2 entities a web screen draws. catch.organizer_poster, catch.club_cover and catch.person_polaroid left on 2026-12-25: no web screen draws one on its own (CatchOrganizerCard, CatchHeroImage and CatchAvatar cover those places), and a component nobody renders is dead code. Add an entity back with the first screen that needs it.",
   "priorityT2": [
     "catch.event_card",
     "catch.ticket",
-    "catch.organizer_poster",
-    "catch.club_cover",
-    "catch.person_polaroid",
     "catch.meta_row"
   ],
   "gates": [
@@ -107,7 +105,7 @@
     {
       "id": "library.cross_framework_parity",
       "layer": "library",
-      "title": "T1 contracts whose Widgetbook states their styled Storybook story does not cover",
+      "title": "T1 contracts with a Widgetbook state that has no answer on the web",
       "measure": "t1WithoutCatalogParity",
       "target": 0,
       "baseline": {
@@ -118,7 +116,7 @@
       "issues": [
         1460
       ],
-      "enforcement": "web:shared-ui-adoption enforces tool/web/react_consolidation_baseline.json as a Git-backed ceiling on identities. This is catalog state coverage: ready styled Storybook states must cover the canonical Widgetbook states. Missing identities are ratcheted; screenshot parity remains a separate check."
+      "enforcement": "web:shared-ui-adoption enforces tool/web/react_consolidation_baseline.json as a Git-backed ceiling on identities. Every Widgetbook state needs an answer in the React record: the same state in the ready story, or a react.storybook.flutterStates entry naming the web state, story or component that draws it, or why the web has none. Missing identities are ratcheted; screenshot parity remains a separate check."
     },
     {
       "id": "screens.web_adapters",

@@ -906,7 +906,120 @@
         "pick-list",
         "contained-section",
         "timeline",
-        "columns"
+        "columns",
+        "kicker",
+        "long-copy"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "divided-section",
+            "divided-field-rows",
+            "action-details"
+          ],
+          "drawnBy": "titled"
+        },
+        {
+          "states": [
+            "plain-section"
+          ],
+          "drawnBy": "pick-list"
+        },
+        {
+          "states": [
+            "resting",
+            "contained",
+            "single-field",
+            "contained-field-rows-internal-header",
+            "contained-field-rows-external-header"
+          ],
+          "drawnBy": "contained-section"
+        },
+        {
+          "states": [
+            "system-timeline"
+          ],
+          "drawnBy": "timeline"
+        },
+        {
+          "states": [
+            "system-columns"
+          ],
+          "drawnBy": "columns"
+        },
+        {
+          "states": [
+            "system-kicker"
+          ],
+          "drawnBy": "kicker"
+        },
+        {
+          "states": [
+            "horizontal-embedded",
+            "horizontal-full-bleed",
+            "horizontal-intrinsic",
+            "horizontal-fractional",
+            "horizontal-footer"
+          ],
+          "component": "catch.rail"
+        },
+        {
+          "states": [
+            "hovered",
+            "disabled",
+            "contained-focused",
+            "contained-error",
+            "contained-field-rows-child-active",
+            "contained-field-rows-explicit-focused",
+            "divided-field-rows-full-bleed-keyboard-focus",
+            "mixed-modes"
+          ],
+          "reason": "The web section draws the title and the lines; the rows inside it own hover, focus, error and disabled."
+        },
+        {
+          "states": [
+            "field-list",
+            "contained-field-groups"
+          ],
+          "component": "catch.section_stack"
+        },
+        {
+          "states": [
+            "divided-field-rows-full-bleed",
+            "divided-field-rows-rounded-tile"
+          ],
+          "reason": "The apps run rows to the edge of the phone or inset them; on the web the page gutter sets every row's width."
+        },
+        {
+          "states": [
+            "action-primary",
+            "action-secondary",
+            "status-module"
+          ],
+          "component": "catch.notice"
+        },
+        {
+          "states": [
+            "action-destructive",
+            "action-loading",
+            "action-disabled"
+          ],
+          "component": "catch.button"
+        },
+        {
+          "states": [
+            "collection-controls",
+            "collection-loading-action",
+            "collection-disabled-action"
+          ],
+          "component": "catch.workspace_header"
+        },
+        {
+          "states": [
+            "lead-accent"
+          ],
+          "reason": "The apps color a section's edge for an event's format; no web section takes an accent."
+        }
       ]
     },
     "notes": "Design system v15 Section: a titled group that owns the lines between its rows; a list with a chosen row drops its lines (rule 12); a tile container for settings groups; a journey drawn as joined markers from steps; columns that fold to one on phones. The TimelineRows story: timeline={true} joins the leading markers or times of CatchIndexRow children, as the system Section does; a step list still draws its own rows."
