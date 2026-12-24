@@ -409,6 +409,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const ValueKey('explore-map')), findsOneWidget);
+      expect(find.byType(CatchFloatingAction), findsNothing);
       expect(find.text('This week in Mumbai · 2 events'), findsOneWidget);
       expect(_section(ExploreSectionKind.tonight), findsNothing);
 
@@ -430,9 +431,10 @@ void main() {
 
       expect(find.text('Delhi NCR is launching soon'), findsOneWidget);
       expect(find.byKey(const ValueKey('explore-format-all')), findsNothing);
-      // Nothing to filter yet.
+      // Nothing to filter and nothing to map yet.
       expect(find.byKey(const ValueKey('explore-search')), findsOneWidget);
       expect(_filterButton, findsNothing);
+      expect(find.byKey(const ValueKey('explore-map')), findsNothing);
     });
 
     testWidgets('the Filters button opens the sheet and counts choices', (
@@ -604,6 +606,14 @@ void main() {
         ),
       );
 
+      expect(
+        find.descendant(
+          of: find.byType(CatchTopBar),
+          matching: find.byKey(const ValueKey('explore-map')),
+        ),
+        findsNothing,
+      );
+      expect(find.byType(CatchFloatingAction), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('explore-map')));
       await pumpFeatureUi(tester);
       expect(harness.pushed, contains('map'));

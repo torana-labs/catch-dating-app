@@ -1860,6 +1860,9 @@ Team) draws `CatchViewScreen`:
 
 - One top bar and one view switch stay put; the switch changes the view, never
   the page, so it does not push a route.
+- On a compact window the views also swipe sideways, and the switch follows
+  the swipe. Medium and expanded windows switch at once. A drag from the
+  leading edge stays the page's back swipe.
 - Each view owns its body and keeps its own scroll position when the user
   switches away and back.
 - Each body picks its `CatchPageBody` recipe, which owns the responsive width
@@ -3584,11 +3587,12 @@ same role (`CatchLegacySheet` beside `CatchSheet`, say). A legacy member skips
   owner and is not a Catch UI variant axis.
 - **Slots.** `leading`, `trailing`, `title`, `subtitle`, `kicker`, `meta`,
   `body`, `footer`, `actions`, `media`, `mediaOverlay`, `child`, `children`,
-  `navigation`, `topBar`, `dock`, `overlay`, `header`, `summary`, `next`;
-  builders end in `Builder`; callbacks start with `on`. The last seven are the
-  design system's own slot names for the app frame (2026-11-04): an app
-  shell's `navigation` and `overlay`, a screen's `topBar`, `dock` and
-  `overlay`, navigation's `header`, and a dock's `summary` and `next`.
+  `navigation`, `topBar`, `dock`, `floatingAction`, `overlay`, `header`,
+  `summary`, `next`; builders end in `Builder`; callbacks start with `on`. The
+  last eight are the design system's own slot names for the app frame
+  (2026-11-04; `floatingAction` 2026-12-24): an app shell's `navigation` and
+  `overlay`, a screen's `topBar`, `dock`, `floatingAction` and `overlay`,
+  navigation's `header`, and a dock's `summary` and `next`.
 - **State objects.** `<Surface>State` (provider-free), `<Surface>ViewModel`
   (provider-owned composition), `<Surface>Controller` (mutations/flows), as
   contracted elsewhere in this document.

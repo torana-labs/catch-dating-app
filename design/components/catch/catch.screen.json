@@ -27,7 +27,7 @@
     "CatchRootScreenScaffold",
     "CatchRouteScaffold"
   ],
-  "summary": "One screen's frame, inside a CatchAppShell or alone: the top bar, the body, the dock and an overlay. It owns the scrolled state the top bar reads, lays a bar dock over the end of the body with the page fading out above it, keeps both clear of a floating bottom bar, and places a subject top bar over the hero. App-wide statuses (offline) show as a banner under the top bar. fullBleed draws a map, splash or welcome edge to edge with no top bar, dock or banner.",
+  "summary": "One screen's frame, inside a CatchAppShell or alone: the top bar, the body, the dock, one floating action and an overlay. It owns the scrolled state the top bar reads, lays a bar dock over the end of the body with the page fading out above it, keeps both clear of a floating bottom bar, and places a subject top bar over the hero. App-wide statuses (offline) show as a banner under the top bar. fullBleed draws a map, splash or welcome edge to edge with no top bar, dock or banner.",
   "dart": {
     "symbol": "CatchScreen",
     "file": "packages/catch_ui/lib/src/patterns/catch_screen.dart",
@@ -77,6 +77,14 @@
         "tsType": "ReactNode"
       },
       {
+        "name": "floatingAction",
+        "type": "widget",
+        "required": false,
+        "dartType": "CatchFloatingAction?",
+        "tsType": "ReactNode",
+        "notes": "The page's one floating action: centered above whatever covers the bottom of the page, and away while the keyboard is open. Not on fullBleed."
+      },
+      {
         "name": "overlay",
         "type": "widget",
         "required": false,
@@ -121,6 +129,13 @@
         ]
       },
       {
+        "name": "floatingAction",
+        "kind": "optional-floating-action",
+        "allowedComponents": [
+          "catch.floating_action"
+        ]
+      },
+      {
         "name": "overlay",
         "kind": "optional-overlay"
       }
@@ -155,6 +170,7 @@
     "allowedChildren": [
       "catch.top_bar",
       "catch.bottom_action",
+      "catch.floating_action",
       "catch.screen_body",
       "catch.pane_layout"
     ],

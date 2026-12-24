@@ -2,6 +2,7 @@ import 'package:catch_tokens/src/primitives/catch_icon_size.dart';
 import 'package:catch_tokens/src/primitives/catch_spacing.dart';
 import 'package:catch_tokens/src/primitives/catch_stroke.dart';
 import 'package:catch_tokens/src/semantic/catch_layout.dart';
+import 'package:catch_tokens/src/semantic/catch_platform_tokens.dart';
 
 /// Geometry Catch UI's components compose from the spacing and stroke scales,
 /// named so each component reads one value instead of doing token arithmetic.
@@ -67,6 +68,18 @@ abstract final class CatchComponentLayout {
   /// How far a navigation viewport's divider reaches either side of its seam.
   static const double navigationViewportDividerHalfWidth =
       navigationViewportDividerWidth / 2;
+
+  /// Between a page's floating action and what covers the bottom of the page:
+  /// the shell's bar, the dock or the home indicator.
+  static const double floatingActionGap = CatchSpacing.s4;
+
+  /// Above and below a floating action's glyph and word.
+  static const double floatingActionPadY = CatchSpacing.s2;
+
+  /// The least height of a floating action's content, so the pill is a full
+  /// tap target once [floatingActionPadY] is added above and below.
+  static double get floatingActionContentMinHeight =>
+      CatchPlatformTokens.minimumInteractiveExtent - floatingActionPadY * 2;
 
   /// The end padding of a search field that ends in its filter button. The
   /// field's surface already reserves its emphasis stroke, so the button sits
