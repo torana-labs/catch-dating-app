@@ -12,7 +12,7 @@ import {AlertTriangle, CheckCircle2} from "lucide-react";
 import {Suspense} from "react";
 import {AdminFeedbackProvider} from "../shared/feedback/AdminFeedbackContext";
 import {useAdminOperationPending} from "../shared/pendingOperation";
-import {LoadProblems} from "../shared/query/LoadProblems";
+import {LoadProblems} from "./LoadProblems";
 import {
   AdminWorkspace,
   StatusBanner,
