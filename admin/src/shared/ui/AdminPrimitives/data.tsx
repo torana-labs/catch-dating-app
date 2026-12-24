@@ -5,7 +5,7 @@ import type {
   HTMLAttributes,
   ReactNode,
 } from "react";
-import {CatchBadge, CatchLegacyText} from "@catch/web-ui";
+import {CatchBadge, CatchText} from "@catch/web-ui";
 import {Lock} from "lucide-react";
 
 import {
@@ -95,7 +95,7 @@ export function AdminPanel({
       <header className="panel-header">
         <div className="panel-title">
           {icon}
-          <CatchLegacyText as="h2" variant="titleL">{title}</CatchLegacyText>
+          <CatchText as="h2" variant="title-top-bar">{title}</CatchText>
         </div>
         {action ? <span>{action}</span> : null}
       </header>
@@ -117,7 +117,7 @@ export function Panel({
       <header className="panel-header">
         <div className="panel-title">
           {icon}
-          <CatchLegacyText as="h2" variant="titleL">{title}</CatchLegacyText>
+          <CatchText as="h2" variant="title-top-bar">{title}</CatchText>
         </div>
         <span>{action}</span>
       </header>

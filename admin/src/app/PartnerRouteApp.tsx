@@ -1,5 +1,5 @@
 import {brand} from "@catch/brand";
-import {CatchLegacyText, CatchField} from "@catch/web-ui";
+import {CatchText, CatchField} from "@catch/web-ui";
 import {AlertCircle} from "lucide-react";
 import {lazy, Suspense, useEffect, useRef, useState} from "react";
 import {confirmPhoneSignInCode, requestPhoneSignInCode, resetPhoneSignIn,
@@ -77,8 +77,8 @@ function PartnerSignIn({error: sessionError}: {error: string | null}) {
     }
   };
   return <AdminSignInScreen><AdminSignInPanel>
-    <CatchLegacyText as="h1" variant="headline">{brand.name} referral partners</CatchLegacyText>
-    <CatchLegacyText as="p" variant="supporting">Sign in to nominate organizers and review assigned leads.</CatchLegacyText>
+    <CatchText as="h1" variant="title-top-bar">{brand.name} referral partners</CatchText>
+    <CatchText tone="secondary" as="p" variant="body-small">Sign in to nominate organizers and review assigned leads.</CatchText>
     {(error || sessionError) && <StatusBanner tone="error" icon={<AlertCircle />}>{error ?? sessionError}</StatusBanner>}
     <AdminForm onSubmit={(event) => {event.preventDefault(); submit();}}>
       {codeSent ? <>

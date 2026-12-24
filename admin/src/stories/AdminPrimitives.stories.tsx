@@ -1,9 +1,8 @@
 import {
   CatchBadge,
   CatchField,
-  CatchLegacyText,
+  CatchText,
   CatchStack,
-  CatchGap,
 } from "@catch/web-ui";
 import {useState} from "react";
 import type {Meta, StoryObj} from "@storybook/react-vite";
@@ -531,7 +530,7 @@ export const AdminWorkbenchStackStory: Story = {
         </AdminCard>
       </AdminWorkbenchStack>
       <AdminWorkbenchStack compact>
-        <CatchLegacyText as="p" color="ink2" variant="bodyM">Compact stack item.</CatchLegacyText>
+        <CatchText as="p" tone="secondary" variant="body-small">Compact stack item.</CatchText>
       </AdminWorkbenchStack>
     </AdminWorkspace>
   ),
@@ -582,15 +581,15 @@ export const AdminPanelStory: Story = {
   render: () => (
     <AdminWorkspace>
       <AdminPanel action={<AdminButton>Open</AdminButton>} icon={<ShieldCheck size={18} />} title="Publication guard">
-        <CatchGap size="related">
+        <CatchStack gap={12}>
           <QualityRow icon={<CheckCircle2 size={16} />} tone="success">
             <strong>Route contract</strong>
             <span>Canonical path is reserved.</span>
           </QualityRow>
-        </CatchGap>
+        </CatchStack>
       </AdminPanel>
       <AdminPanel icon={<Sparkles size={18} />} span={2} title="Wide panel">
-        <CatchLegacyText as="p" color="ink2" variant="bodyM">Spans the workbench grid.</CatchLegacyText>
+        <CatchText as="p" tone="secondary" variant="body-small">Spans the workbench grid.</CatchText>
       </AdminPanel>
     </AdminWorkspace>
   ),

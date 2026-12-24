@@ -3,7 +3,7 @@ import {
   CatchAdminCommandStack,
   CatchBadge,
   CatchField,
-  CatchGap,
+  CatchStack,
   CatchTable,
 } from "@catch/web-ui";
 import type {Meta, StoryObj} from "@storybook/react-vite";
@@ -107,11 +107,11 @@ export const AdminEventSupplyDetailStory: Story = {
   render: () => (
     <AdminWorkspace>
       <AdminEventSupplyDetail>
-        <CatchGap size="related">
+        <CatchStack gap={12}>
           <QualityRow icon={<CalendarDays size={16} />} tone="success">
             Event timing is inside the publication window.
           </QualityRow>
-        </CatchGap>
+        </CatchStack>
       </AdminEventSupplyDetail>
     </AdminWorkspace>
   ),
@@ -249,10 +249,10 @@ export const AdminFeatureDropFeatureListStory: Story = {
       <AdminFeatureDropFeatureList>
         <AdminFeatureDropFeatureEditor>
           <strong>Organizer profiles</strong>
-          <CatchGap direction="horizontal" size="inline" wrap>
+          <CatchStack direction="row" gap={8} wrap>
             <CatchBadge recipe="status" tone="success" label="ready" />
             <CatchBadge label="public route" />
-          </CatchGap>
+          </CatchStack>
         </AdminFeatureDropFeatureEditor>
       </AdminFeatureDropFeatureList>
     </AdminWorkspace>
@@ -411,9 +411,9 @@ export const PanelStory: Story = {
         icon={<ShieldCheck size={18} />}
         title="Publication guardrails"
       >
-        <CatchGap size="related">
+        <CatchStack gap={12}>
           <QualityRow icon={<Lock size={16} />}>Claim handoff remains staff reviewed.</QualityRow>
-        </CatchGap>
+        </CatchStack>
       </Panel>
     </AdminWorkspace>
   ),

@@ -1,5 +1,5 @@
 import {brand} from "@catch/brand";
-import {CatchButton, CatchField, CatchGap, CatchMetaRow, CatchLegacyText} from "@catch/web-ui";
+import {CatchButton, CatchField, CatchStack, CatchMetaRow, CatchText} from "@catch/web-ui";
 import {useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
 import type {ReactNode} from "react";
 import {selectChoices} from "../controllers/salesLabels";
@@ -151,20 +151,20 @@ function SalesOutreachCompositionReviewBody({organizerId, evaluatedAt,
 
   const mode = interactionBlocked ? "inactive" : "editable";
   return <>
-    <CatchLegacyText as="p" variant="supporting">This editable composition plan chooses current approved wording. It is
+    <CatchText tone="secondary" as="p" variant="body-small">This editable composition plan chooses current approved wording. It is
       not the final draft, cannot send a message, and does not grant contact
-      authority. The deterministic server draft still needs separate exact-content review.</CatchLegacyText>
-    {eligible === false ? <CatchLegacyText as="p" variant="supporting" role="alert">This host needs a qualified
-      Sales record and clear contact restrictions before drafting. A saved fit policy must also be active.</CatchLegacyText> : null}
-    <CatchGap size="related">
-      <CatchLegacyText as="h3" variant="sectionTitle">Review a first-message composition plan</CatchLegacyText>
+      authority. The deterministic server draft still needs separate exact-content review.</CatchText>
+    {eligible === false ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">This host needs a qualified
+      Sales record and clear contact restrictions before drafting. A saved fit policy must also be active.</CatchText> : null}
+    <CatchStack gap={12}>
+      <CatchText as="h3" variant="title-row">Review a first-message composition plan</CatchText>
       <CatchField recipe="select" title="Reviewed contact" value={contactId} onChanged={(value) => setContactId(value ?? "")} inputMode={mode}
         {...selectChoices([{value: "", label: "Choose contact"},
           ...contacts.map((row) => ({value: row.contactId, label: `${row.displayName} · ${row.relationship.role}`}))])} />
-      <CatchGap size="inline" direction="horizontal" wrap>
+      <CatchStack gap={8} direction="row" wrap>
         {nextContactCursor ? <CatchButton variant="secondary" size="sm" label="More contacts" onPressed={interactionBlocked ? null : () => onNextContacts(nextContactCursor)} /> : null}
         {hasPreviousContacts ? <CatchButton variant="secondary" size="sm" label="Previous contacts" onPressed={interactionBlocked ? null : onPreviousContacts} /> : null}
-      </CatchGap>
+      </CatchStack>
       <CatchField recipe="select" title="Opportunity ready for contact" value={opportunityId} onChanged={(value) => setOpportunityId(value ?? "")} inputMode={mode}
         {...selectChoices([{value: "", label: "Choose opportunity"},
           ...opportunities.map((row) => ({value: row.opportunityId, label: `${label(row.motion)} · ${label(row.stage)}`}))])} />
@@ -178,7 +178,7 @@ function SalesOutreachCompositionReviewBody({organizerId, evaluatedAt,
         {...selectChoices(options("cta"))} />
       <CatchField recipe="select" title="Draft channel" value={channel} onChanged={(value) => setChannel((value ?? "") as typeof channel)} inputMode={mode}
         {...selectChoices([{value: "email", label: "Email draft"}, {value: "message", label: "Message draft"}])} />
-      <CatchLegacyText as="h3" variant="sectionTitle">Composition review</CatchLegacyText>
+      <CatchText as="h3" variant="title-row">Composition review</CatchText>
       <CatchMetaRow columns={2} entries={[
         {label: "Contact", value: selectedContact?.displayName ?? "Not selected"},
         {label: "Opportunity", value: selectedOpportunity ? `${label(selectedOpportunity.motion)} · ${label(selectedOpportunity.stage)}` : "Not selected"},
@@ -188,8 +188,8 @@ function SalesOutreachCompositionReviewBody({organizerId, evaluatedAt,
         {label: "Output", value: "Deterministic private draft · separate exact review · manual copy only", wide: true},
       ]} />
       <CatchButton size="sm" label={submitting ? "Submitting composition plan" : "Review plan and prepare private draft"} onPressed={canSubmit ? () => void submit() : null} />
-    </CatchGap>
-    {notice ? <CatchLegacyText as="p" variant="supporting" role="status">{notice}</CatchLegacyText> : null}
-    {error ? <CatchLegacyText as="p" variant="supporting" role="alert">{error}</CatchLegacyText> : null}
+    </CatchStack>
+    {notice ? <CatchText tone="secondary" as="p" variant="body-small" role="status">{notice}</CatchText> : null}
+    {error ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{error}</CatchText> : null}
   </>;
 }

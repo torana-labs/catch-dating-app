@@ -1,5 +1,12 @@
 import {
-  CatchButton, CatchEmptyState, CatchField, CatchGap, CatchIndexRow, CatchSection, CatchSheet, CatchLegacyText,
+  CatchButton,
+  CatchEmptyState,
+  CatchField,
+  CatchStack,
+  CatchIndexRow,
+  CatchSection,
+  CatchSheet,
+  CatchText,
 } from "@catch/web-ui";
 import {useState} from "react";
 import type {SalesAccountDetail, SalesCustomFieldDefinition} from "../api/salesTypes";
@@ -37,24 +44,24 @@ function ChangeValueSheet({field, host, model, onClose}: {
   return (
     <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={field.label} subtitle={host.organizerSummary.name}
       footer={<CatchButton label="Save" fullWidth onPressed={ready ? () => void save() : null} />}>
-      <CatchGap size="related">
+      <CatchStack gap={12}>
         {field.type === "enum" ? <CatchField recipe="select" title={field.label} value={text} onChanged={(value) => setText(value ?? "")}
           {...helper} {...selectChoices([{value: "", label: "Choose"}, ...(field.enumOptions ?? []).map((option) => ({value: option, label: option}))])} /> :
           field.type === "boolean" ? <CatchField recipe="select" title={field.label} value={text} onChanged={(value) => setText(value ?? "")}
             {...helper} {...selectChoices([{value: "", label: "Unknown"}, {value: "true", label: "Yes"}, {value: "false", label: "No"}])} /> :
             <CatchField recipe="input" title={field.label} value={text} onChanged={setText} {...helper}
               keyboardType={field.type === "number" ? "decimal" : field.type === "date" ? "date" : "text"} />}
-        {!validNumber && text.trim() ? <CatchLegacyText as="p" variant="supporting" role="alert">Enter a valid number.</CatchLegacyText> : null}
+        {!validNumber && text.trim() ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">Enter a valid number.</CatchText> : null}
         {changedElsewhere ? <>
-          <CatchLegacyText as="p" variant="supporting" role="alert">
+          <CatchText tone="secondary" as="p" variant="body-small" role="alert">
             Someone else changed this. It's now: {valueLabel(current?.value)}.
-          </CatchLegacyText>
+          </CatchText>
           <CatchButton label="Use the latest value" variant="secondary" size="sm" onPressed={() => {
             setText(String(current?.value ?? ""));
             setRevision(current?.revision ?? 0);
           }} />
         </> : null}
-      </CatchGap>
+      </CatchStack>
     </CatchSheet>
   );
 }

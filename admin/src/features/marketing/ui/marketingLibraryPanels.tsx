@@ -4,7 +4,7 @@ import {
   CatchAdminCommandStack,
   CatchBadge,
   CatchField,
-  CatchLegacyText,
+  CatchText,
 } from "@catch/web-ui";
 import {
   CheckCircle2,
@@ -449,7 +449,7 @@ function MarketingRecommendations({
           >
             <div>
               <AdminEyebrow>{set.tone} / {set.status}</AdminEyebrow>
-              <CatchLegacyText as="h3" variant="sectionTitle">{set.title}</CatchLegacyText>
+              <CatchText as="h3" variant="title-row">{set.title}</CatchText>
             </div>
           </CardHeader>
           <AdminMarketingHelpText>{set.explanation}</AdminMarketingHelpText>
@@ -607,7 +607,7 @@ function MarketingAppFeatureMediaView({
                   <AdminEyebrow>
                     {capture.audience} / {capture.walkthroughStep}
                   </AdminEyebrow>
-                  <CatchLegacyText as="h3" variant="sectionTitle">{capture.surface}</CatchLegacyText>
+                  <CatchText as="h3" variant="title-row">{capture.surface}</CatchText>
                 </div>
               </CardHeader>
               {previewUrl ? (

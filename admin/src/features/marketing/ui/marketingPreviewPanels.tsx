@@ -23,7 +23,7 @@ import {
   MarketingContentDraftSlide,
   MarketingOpsBridge,
 } from "../../../shared/types/adminTypes";
-import {CatchLegacyText} from "@catch/web-ui";
+import {CatchText} from "@catch/web-ui";
 
 const studioTabs: Array<{id: MarketingStudioTab; label: string}> = [
   {id: "posts", label: "Posts"},
@@ -143,8 +143,8 @@ function MarketingDraftPreview({
               Export design: {brand.name} _ logo text, Archivo token headlines, IBM Plex Mono labels, SF body
             </AdminMarketingPreviewBrandNote>
             <AdminMarketingPreviewCopy>
-              <CatchLegacyText as="h4" variant="titleS">{slide.headline}</CatchLegacyText>
-              <CatchLegacyText as="p" variant="supporting">{slide.body}</CatchLegacyText>
+              <CatchText as="h4" variant="label-action">{slide.headline}</CatchText>
+              <CatchText tone="secondary" as="p" variant="body-small">{slide.body}</CatchText>
             </AdminMarketingPreviewCopy>
           </AdminMarketingPreviewSlide>
         ))}

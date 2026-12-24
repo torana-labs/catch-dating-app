@@ -1,11 +1,11 @@
 import {
   CatchEmptyState,
-  CatchGap,
+  CatchStack,
   CatchMetricSection,
   CatchPaneLayout,
   CatchSection,
   CatchTable,
-  CatchLegacyText,
+  CatchText,
   CatchWorkspaceHeader,
   type CatchMetricData,
   type CatchTableColumn,
@@ -85,9 +85,9 @@ export function CityInterestScreen({controller}: {controller: CityInterestContro
       <>
         {header}
         <CatchPaneLayout
-          main={<CatchLegacyText as="p" color={controller.loadState === "error" ? "danger" : "ink2"} variant="bodyM">
+          main={<CatchText as="p" tone={controller.loadState === "error" ? "danger" : "secondary"} variant="body-small">
             {controller.loadState === "error" ? controller.loadError ?? "Interest by city could not load." : "Loading interest by city"}
-          </CatchLegacyText>}
+          </CatchText>}
           pattern="feed"
         />
       </>
@@ -100,12 +100,12 @@ export function CityInterestScreen({controller}: {controller: CityInterestContro
         main={data.cities.length === 0 ? (
           <CatchEmptyState message="When someone asks to hear when their city opens, it shows here." title="No one is waiting yet" />
         ) : (
-          <CatchGap size="section">
+          <CatchStack gap={28}>
             <CatchMetricSection label="Interest at a glance" metrics={metrics(data.totals)} />
             <CatchSection dividers="none" note={`to ${data.today} (UTC)`} title="By city">
               <CatchTable<CityRow> columns={columns} density="compact" label="Interest by city" rowKey="key" rows={rows(data)} />
             </CatchSection>
-          </CatchGap>
+          </CatchStack>
         )}
         pattern="feed"
       />

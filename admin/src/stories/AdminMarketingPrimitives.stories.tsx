@@ -3,7 +3,7 @@ import {
   CatchBadge,
   CatchField,
   CatchFilePickerButton,
-  CatchGap,
+  CatchStack,
 } from "@catch/web-ui";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {
@@ -709,10 +709,10 @@ export const AdminMarketingLibraryCardStory: Story = {
         eyebrow="Organizer"
         title="Moonmoth Social"
       >
-        <CatchGap direction="horizontal" size="inline" wrap>
+        <CatchStack direction="row" gap={8} wrap>
           <CatchBadge label="claim ready" />
           <CatchBadge recipe="status" tone="success" label="verified" />
-        </CatchGap>
+        </CatchStack>
       </AdminMarketingLibraryCard>
     </AdminWorkspace>
   ),

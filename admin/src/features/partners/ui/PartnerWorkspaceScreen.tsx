@@ -1,5 +1,5 @@
 import {brand} from "@catch/brand";
-import {CatchLegacyText, CatchField} from "@catch/web-ui";
+import {CatchText, CatchField} from "@catch/web-ui";
 import {AlertCircle, CheckCircle2, Handshake} from "lucide-react";
 import {useCallback, useState} from "react";
 import {
@@ -40,14 +40,14 @@ export function PartnerWorkspaceScreen({actorUid, isCurrentSession, onSignOut}: 
     <PageHeader title={`${brand.name} referral partners`}>Introduce an organizer, review the preparation, and keep the next action clear.</PageHeader>
     <AdminButton disabled={operationPending} onClick={onSignOut}>Sign out</AdminButton>
     <AdminButton disabled={operationPending || c.workspace.isFetching} onClick={() => void c.workspace.refetch()}>Refresh partner access</AdminButton>
-    {unresolvedOutreach && <CatchLegacyText as="p" variant="supporting">A preparation action is unconfirmed. Refresh access to reconcile it, or sign out to leave this session. Signing out discards local retry details.</CatchLegacyText>}
+    {unresolvedOutreach && <CatchText tone="secondary" as="p" variant="body-small">A preparation action is unconfirmed. Refresh access to reconcile it, or sign out to leave this session. Signing out discards local retry details.</CatchText>}
     {c.error && <StatusBanner tone="error" icon={<AlertCircle />}>{c.error}</StatusBanner>}
     {c.needsRetry && <AdminButton disabled={pending || c.workspace.isFetching} onClick={() => void c.retry()}>Retry interrupted save</AdminButton>}
     {c.notice && <StatusBanner tone="success" icon={<CheckCircle2 />}>{c.notice}</StatusBanner>}
     {c.workspace.isLoading && <StateRow label="Partner access" value="Checking your workspace…" />}
     {membershipRequired ? <Panel icon={<Handshake />} title="Accept a bounded referral role">
-      <CatchLegacyText as="p" variant="supporting">You can nominate organizers and review leads assigned to you. You are a prospective collaborator.
-        This role does not make you a {brand.name} employee or grant organizer control. Marketing access is granted separately.</CatchLegacyText>
+      <CatchText tone="secondary" as="p" variant="body-small">You can nominate organizers and review leads assigned to you. You are a prospective collaborator.
+        This role does not make you a {brand.name} employee or grant organizer control. Marketing access is granted separately.</CatchText>
       <AdminForm onSubmit={(e) => {e.preventDefault(); void c.save("register", {
         displayName: displayName.trim(), termsVersion: "referral-preview-v1"});}}>
         <CatchField
@@ -62,7 +62,7 @@ export function PartnerWorkspaceScreen({actorUid, isCurrentSession, onSignOut}: 
     </Panel> : c.workspace.error ? <StatusBanner tone="error" icon={<AlertCircle />}>{c.workspace.error.message}</StatusBanner> : null}
     {data && <>
       <Panel icon={<Handshake />} title="Nominate an organizer">
-        <CatchLegacyText as="p" variant="supporting">A nomination is self-reported and requires identity review. It creates no claim or published listing.</CatchLegacyText>
+        <CatchText tone="secondary" as="p" variant="body-small">A nomination is self-reported and requires identity review. It creates no claim or published listing.</CatchText>
         <AdminForm onSubmit={(e) => {e.preventDefault(); void c.save("nominate", {
           name: name.trim(), city: city.trim(), url: url.trim(), relationshipContext: relationship.trim() || null})
           .then((saved) => {if (saved) {setName(""); setCity(""); setUrl(""); setRelationship("");}});}}>
@@ -127,8 +127,8 @@ function LeadReview({lead, pending, save, actorUid, isCurrentSession, membership
   const [reviewAt, setReviewAt] = useState(lead.assignment.reviewAt.slice(0, 16));
   return <>
     {visible && <Panel icon={<Handshake />} title={lead.organizer.name}>
-    <CatchLegacyText as="p" variant="supporting">{lead.organizer.city} · {lead.assignment.status} · claim: {lead.organizer.claimState}</CatchLegacyText>
-    <CatchLegacyText as="p" variant="supporting">Next action: {lead.assignment.nextAction}. Review by {new Date(lead.assignment.reviewAt).toLocaleDateString()}.</CatchLegacyText>
+    <CatchText tone="secondary" as="p" variant="body-small">{lead.organizer.city} · {lead.assignment.status} · claim: {lead.organizer.claimState}</CatchText>
+    <CatchText tone="secondary" as="p" variant="body-small">Next action: {lead.assignment.nextAction}. Review by {new Date(lead.assignment.reviewAt).toLocaleDateString()}.</CatchText>
     {lead.assignment.status === "offered" && <AdminForm onSubmit={(e) => {e.preventDefault(); void save("decide", {
       organizerId: lead.organizer.organizerId, expectedRevision: lead.assignment.revision,
       decision: "accept", channel, relationshipContext: relationship.trim() || null});}}>
@@ -192,7 +192,7 @@ function LeadReview({lead, pending, save, actorUid, isCurrentSession, membership
         keyboardType="datetime"
       />
       <AdminButton type="submit" disabled={pending || !nextAction.trim() || !reviewAt}>Save private next step</AdminButton>
-      <CatchLegacyText as="p" variant="supporting">Saving context or a next step does not send outreach, claim or publish this organizer.</CatchLegacyText>
+      <CatchText tone="secondary" as="p" variant="body-small">Saving context or a next step does not send outreach, claim or publish this organizer.</CatchText>
     </AdminForm>}
     </Panel>}
     {lead.assignment.status === "accepted" && <PartnerOutreachWorkspace actorUid={actorUid}

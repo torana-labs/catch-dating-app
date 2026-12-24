@@ -1,9 +1,9 @@
 import {brand} from "@catch/brand";
 import {
   CatchButton,
-  CatchGap,
+  CatchStack,
   CatchTabBar,
-  CatchLegacyText,
+  CatchText,
   CatchViewport,
   CatchWorkspaceHeader,
   type CatchTabBarItem,
@@ -130,9 +130,9 @@ function FeedbackBanners({error, notice}: {error: string | null; notice: string 
 /** Who is signed in, their job and the environment, with sign-out on live data. */
 function AccountFooter({account}: {account: AdminShellAccount}) {
   return (
-    <CatchGap size="inline">
-      <CatchLegacyText as="p" variant="supportingStrong">{account.userLabel}</CatchLegacyText>
-      <CatchLegacyText as="p" color="ink2" variant="supporting">{account.jobLabel} · {account.environment}</CatchLegacyText>
+    <CatchStack gap={8}>
+      <CatchText as="p" variant="label-action">{account.userLabel}</CatchText>
+      <CatchText as="p" tone="secondary" variant="body-small">{account.jobLabel} · {account.environment}</CatchText>
       {account.onSignOut ? (
         <CatchButton
           label={account.isSigningOut ? "Signing out" : "Sign out"}
@@ -141,6 +141,6 @@ function AccountFooter({account}: {account: AdminShellAccount}) {
           variant="quiet"
         />
       ) : null}
-    </CatchGap>
+    </CatchStack>
   );
 }

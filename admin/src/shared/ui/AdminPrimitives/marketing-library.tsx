@@ -38,7 +38,7 @@ import {AdminLinkButton} from "./actions";
 import {SelectableCardButton} from "./cards";
 import {AdminPanel} from "./data";
 import {AdminEyebrow} from "./shell";
-import {CatchLegacyText} from "@catch/web-ui";
+import {CatchText} from "@catch/web-ui";
 
 export function AdminMarketingHelpText({
   children,
@@ -101,9 +101,9 @@ export function AdminMarketingLibraryCard({
     <article {...props} className={classNames("marketing-library-card", className)}>
       <header>
         <AdminEyebrow as="span">{eyebrow}</AdminEyebrow>
-        <CatchLegacyText as="h3" variant="sectionTitle">{title}</CatchLegacyText>
+        <CatchText as="h3" variant="title-row">{title}</CatchText>
       </header>
-      <CatchLegacyText as="p" variant="supporting">{description}</CatchLegacyText>
+      <CatchText tone="secondary" as="p" variant="body-small">{description}</CatchText>
       {children}
       {action}
     </article>
@@ -164,8 +164,8 @@ export function AdminMarketingMediaCard({
       )}
       <div>
         <AdminEyebrow as="span">{eyebrow}</AdminEyebrow>
-        <CatchLegacyText as="h3" variant="sectionTitle">{title}</CatchLegacyText>
-        <CatchLegacyText as="p" variant="supporting">{description}</CatchLegacyText>
+        <CatchText as="h3" variant="title-row">{title}</CatchText>
+        <CatchText tone="secondary" as="p" variant="body-small">{description}</CatchText>
       </div>
       {children}
     </article>
@@ -208,7 +208,7 @@ export function AdminMarketingNewPostCard({
     >
       <span>{meta}</span>
       <strong>{label}</strong>
-      <CatchLegacyText as="p" variant="supporting">{description}</CatchLegacyText>
+      <CatchText tone="secondary" as="p" variant="body-small">{description}</CatchText>
       <small>{actionLabel}</small>
     </SelectableCardButton>
   );

@@ -4,7 +4,7 @@ import {
   CatchAdminCommandStack,
   CatchBadge,
   CatchField,
-  CatchLegacyText,
+  CatchText,
 } from "@catch/web-ui";
 import {
   CheckCircle2,
@@ -384,10 +384,10 @@ function MarketingDraftComposer({
         <AdminMarketingPostTypeBadge draftType={draftType}>
           {marketingPreviewPanels.draftLabel(draftType)}
         </AdminMarketingPostTypeBadge>
-        <CatchLegacyText as="h3" variant="sectionTitle">{marketingPreviewPanels.draftTitle(draft)}</CatchLegacyText>
-        <CatchLegacyText as="p" variant="supporting">
+        <CatchText as="h3" variant="title-row">{marketingPreviewPanels.draftTitle(draft)}</CatchText>
+        <CatchText tone="secondary" as="p" variant="body-small">
           {draft.format} / {draft.aspectRatio} / manual Instagram export
-        </CatchLegacyText>
+        </CatchText>
       </AdminMarketingComposerHeader>
 
       <AdminMarketingStepStrip>

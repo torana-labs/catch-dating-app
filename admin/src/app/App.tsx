@@ -1,5 +1,5 @@
 import {brand} from "@catch/brand";
-import {CatchField, CatchLegacyText} from "@catch/web-ui";
+import {CatchField, CatchText} from "@catch/web-ui";
 import {
   lazy,
   Suspense,
@@ -416,8 +416,8 @@ function SignInScreen({
     <AdminSignInScreen>
       <AdminSignInPanel>
         <AdminBrandMark size="large">C</AdminBrandMark>
-        <CatchLegacyText as="h1" variant="headline">{brand.adminName}</CatchLegacyText>
-        <CatchLegacyText as="p" variant="supporting">Internal admin access requires Firebase Auth and an admin claim.</CatchLegacyText>
+        <CatchText as="h1" variant="title-top-bar">{brand.adminName}</CatchText>
+        <CatchText tone="secondary" as="p" variant="body-small">Internal admin access requires Firebase Auth and an admin claim.</CatchText>
         {error && (
           <StatusBanner
             icon={<AlertTriangle size={17} strokeWidth={1.9} />}
@@ -504,11 +504,11 @@ function UnauthorizedAdminScreen({
     <AdminSignInScreen>
       <AdminSignInPanel>
         <AdminBrandMark size="large">C</AdminBrandMark>
-        <CatchLegacyText as="h1" variant="headline">Admin claim required</CatchLegacyText>
-        <CatchLegacyText as="p" variant="supporting">
+        <CatchText as="h1" variant="title-top-bar">Admin claim required</CatchText>
+        <CatchText tone="secondary" as="p" variant="body-small">
           {email} is signed in, but this Firebase session does not include a
           {brand.name} admin custom claim.
-        </CatchLegacyText>
+        </CatchText>
         <AdminSignInMeta>
           <Lock size={17} strokeWidth={1.9} />
           <span>Ask an admin owner to assign a role, then refresh claims.</span>

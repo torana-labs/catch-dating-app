@@ -1,4 +1,4 @@
-import {CatchAdminIntakeSourceList, CatchAdminSearchCandidateHeader, CatchBadge, CatchField, CatchGap, CatchLegacyText} from "@catch/web-ui";
+import {CatchAdminIntakeSourceList, CatchAdminSearchCandidateHeader, CatchBadge, CatchField, CatchStack, CatchText} from "@catch/web-ui";
 import {useState} from "react";
 import {Clock3, ExternalLink, FileWarning, FolderSearch} from "lucide-react";
 import type {
@@ -45,11 +45,11 @@ function ExternalEventSupplyDetail({
       <CatchAdminSearchCandidateHeader>
         <div>
           <AdminEyebrow>{event.targetPath}</AdminEyebrow>
-          <CatchLegacyText as="h3" variant="sectionTitle">{event.title}</CatchLegacyText>
+          <CatchText as="h3" variant="title-row">{event.title}</CatchText>
         </div>
         <CatchBadge recipe="status" tone={externalEventNeedsReview(event) ? "neutral" : "success"} label={externalEventNeedsReview(event) ? "review open" : "reviewed"} />
       </CatchAdminSearchCandidateHeader>
-      <CatchGap size="related">
+      <CatchStack gap={12}>
         <StateRow label="Canonical organizer" value={event.canonicalHostId} />
         <StateRow label="Compatibility club" value={event.canonicalHostId} />
         <StateRow label="City" value={event.citySlug} />
@@ -66,13 +66,13 @@ function ExternalEventSupplyDetail({
           value={event.priceDisplayText ?? formatExternalMoney(event)}
         />
         <StateRow label="Publication" value={event.publicationStatus} />
-      </CatchGap>
-      <CatchGap direction="horizontal" size="inline" wrap>
+      </CatchStack>
+      <CatchStack direction="row" gap={8} wrap>
         <CatchBadge label={`import policy ${event.importPolicyAcknowledged ? "ok" : "open"}`} />
         <CatchBadge label={`owner-safe copy ${event.ownerSafeCopyReviewed ? "ok" : "open"}`} />
         <CatchBadge label={`${event.duplicateCandidateCount} duplicate candidates`} />
         <CatchBadge label={event.availability} />
-      </CatchGap>
+      </CatchStack>
       <CatchAdminIntakeSourceList>
         <StateRow label="Platform" value={event.platform} />
         <StateRow label="Source key" value={event.sourceEventKey} />
@@ -165,7 +165,7 @@ function ExternalEventTakedownPanel({
         maxLines={4}
         value={reviewNote}
       />
-      <CatchGap size="related">
+      <CatchStack gap={12}>
         <CheckboxField
           checked={checklist.sourceStatusReviewed}
           label="Official source status reviewed"
@@ -190,7 +190,7 @@ function ExternalEventTakedownPanel({
             downstreamVisibilityReviewed: checked,
           }))}
         />
-      </CatchGap>
+      </CatchStack>
       <AdminButton
         disabled={disabled}
         icon={<FileWarning size={15} strokeWidth={1.9} />}

@@ -2,11 +2,11 @@ import {
   CatchButton,
   CatchDialog,
   CatchField,
-  CatchGap,
+  CatchStack,
   CatchIndexRow,
   CatchMetaRow,
   CatchSection,
-  CatchLegacyText,
+  CatchText,
   type CatchMetaEntry,
   type CatchTopBarProps,
 } from "@catch/web-ui";
@@ -88,7 +88,7 @@ function whoCanJoin(event: AdminEventDetails): string {
 function EventPageEditorForm({editor}: {editor: EventPageEditorController}) {
   const {diffRows, event, form, issues, update} = editor;
   if (!event || !form) {
-    return <CatchLegacyText as="p" color="ink2" variant="bodyM">Loading the event</CatchLegacyText>;
+    return <CatchText as="p" tone="secondary" variant="body-small">Loading the event</CatchText>;
   }
   const facts: CatchMetaEntry[] = [
     {label: "Starts", value: eventWhenLabel(event.startTime)},
@@ -97,9 +97,9 @@ function EventPageEditorForm({editor}: {editor: EventPageEditorController}) {
     {label: "Price", value: eventPriceLabel(event)},
   ];
   return (
-    <CatchGap size="majorSection">
+    <CatchStack gap={32}>
       <CatchSection dividers="none" title="What guests read">
-        <CatchGap size="section">
+        <CatchStack gap={28}>
           <CatchField
             helperText="Guests read this on the event page."
             maxLines={5}
@@ -115,10 +115,10 @@ function EventPageEditorForm({editor}: {editor: EventPageEditorController}) {
             title="Cover photo"
             value={form.photoUrl}
           />
-        </CatchGap>
+        </CatchStack>
       </CatchSection>
       <CatchSection dividers="none" title="Format">
-        <CatchGap size="section">
+        <CatchStack gap={28}>
           <CatchField
             onChanged={(value) => update("activityKind", (value ?? "") as AdminEventActivityKind)}
             recipe="select"
@@ -156,7 +156,7 @@ function EventPageEditorForm({editor}: {editor: EventPageEditorController}) {
               />
             </>
           ) : null}
-        </CatchGap>
+        </CatchStack>
       </CatchSection>
       <CatchSection dividers="none" note="They change these in the host app" title="Set by the organizer">
         <CatchMetaRow entries={facts} />
@@ -174,7 +174,7 @@ function EventPageEditorForm({editor}: {editor: EventPageEditorController}) {
           value={form.reviewNote}
         />
       </CatchSection>
-    </CatchGap>
+    </CatchStack>
   );
 }
 
@@ -184,7 +184,7 @@ function EventPageEditorSide({editor}: {editor: EventPageEditorController}) {
   if (!event) return null;
   const placesLeft = Math.max(0, event.capacityLimit - event.bookedCount);
   return (
-    <CatchGap size="majorSection">
+    <CatchStack gap={32}>
       <CatchSection dividers="none" title="Checks">
         {issues.length === 0 ? (
           <CatchIndexRow title="Ready to save" titleVariant="bodyM" />
@@ -218,7 +218,7 @@ function EventPageEditorSide({editor}: {editor: EventPageEditorController}) {
             {label: "Search", value: "Not listed yet", tone: "warning"},
         ]} />
       </CatchSection>
-    </CatchGap>
+    </CatchStack>
   );
 }
 

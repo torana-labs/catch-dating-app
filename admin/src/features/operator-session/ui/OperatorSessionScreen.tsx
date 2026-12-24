@@ -1,5 +1,5 @@
 import {brand} from "@catch/brand";
-import {CatchLegacyText, CatchField} from "@catch/web-ui";
+import {CatchText, CatchField} from "@catch/web-ui";
 import {useEffect, useRef, useState} from "react";
 import {auth} from "../../../shared/api/firebase";
 import {AdminButton, AdminSignInPanel, AdminSignInScreen} from "../../../shared/ui/AdminPrimitives";
@@ -98,15 +98,15 @@ export function OperatorSessionScreen() {
     } catch {setStatus("Cancellation unconfirmed. Check the helper/session file before restarting.");}
   };
   return <AdminSignInScreen><AdminSignInPanel>
-    <CatchLegacyText as="h1" variant="headline">{brand.name} operator session</CatchLegacyText><CatchLegacyText as="p" variant="supporting">{status}</CatchLegacyText>
-    {initial ? <><CatchLegacyText as="p" variant="supporting">Selected local directory: {initial.home}. Source: {initial.runtime.sourceSha}.</CatchLegacyText>
-      <CatchLegacyText as="p" variant="supporting">Runtime fingerprint: {initial.runtime.executionSha256}.</CatchLegacyText>
+    <CatchText as="h1" variant="title-top-bar">{brand.name} operator session</CatchText><CatchText tone="secondary" as="p" variant="body-small">{status}</CatchText>
+    {initial ? <><CatchText tone="secondary" as="p" variant="body-small">Selected local directory: {initial.home}. Source: {initial.runtime.sourceSha}.</CatchText>
+      <CatchText tone="secondary" as="p" variant="body-small">Runtime fingerprint: {initial.runtime.executionSha256}.</CatchText>
       <CatchField recipe="input" title="Selected profile configuration — never enter tokens, passwords or secret payloads" maxLines={12} value={configuration} onChanged={setConfiguration}
         inputMode={pending || cancelled || consumed ? "inactive" : initial.profile || request ? "readOnly" : "editable"} />
       <AdminButton disabled={pending || cancelled || Boolean(request)} onClick={() => void configure()}>Validate configuration</AdminButton></> : null}
-    {request ? <CatchLegacyText as="p" variant="supporting">Project: {request.projectId}. Google account: {request.actorUid}. Endpoint scope: {request.scopeSha256}.</CatchLegacyText> : null}
+    {request ? <CatchText tone="secondary" as="p" variant="body-small">Project: {request.projectId}. Google account: {request.actorUid}. Endpoint scope: {request.scopeSha256}.</CatchText> : null}
     <AdminButton disabled={!request || pending || consumed || cancelled || !alive.current} onClick={() => void transfer()}>Save my current Google session</AdminButton>
     <AdminButton disabled={!initial || cancelled || !alive.current} onClick={() => void cancel()}>Cancel</AdminButton>
-    <CatchLegacyText as="p" variant="supporting">This creates no plan, approval or Admin grant. Sign in only through {brand.name}’s normal Google UI.</CatchLegacyText>
+    <CatchText tone="secondary" as="p" variant="body-small">This creates no plan, approval or Admin grant. Sign in only through {brand.name}’s normal Google UI.</CatchText>
   </AdminSignInPanel></AdminSignInScreen>;
 }
