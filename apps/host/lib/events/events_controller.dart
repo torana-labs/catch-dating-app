@@ -3,6 +3,7 @@ import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/events/events_state.dart';
 import 'package:catch_host_app/events/presentation/host_events_timeline_controller.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_programmes/data/organizer_program_views_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -38,7 +39,9 @@ class HostEventsRequest {
 /// Events.
 @riverpod
 List<OrganizerProgramListRow> hostEventsPrograms(Ref ref, String organizerId) {
-  final rows = ref.watch(organizerProgramRowsStreamProvider(organizerId)).value;
+  final rows = catchAsyncStateFromAsyncValue(
+    ref.watch(organizerProgramRowsStreamProvider(organizerId)),
+  ).value;
   return List<OrganizerProgramListRow>.unmodifiable([
     // The tab lists one page of programs.
     for (final row in (rows ?? const <OrganizerProgramListRow>[]).take(
@@ -55,25 +58,29 @@ List<OrganizerProgramListRow> hostEventsPrograms(Ref ref, String organizerId) {
 /// returns, so an event published or cancelled there moves to Past.
 @riverpod
 HostEventsState hostEventsController(Ref ref, HostEventsRequest request) {
-  final upcomingValue = ref.watch(
-    watchActiveEventsForOrganizerProvider(
-      ActiveOrganizerEventsQuery(
-        organizerId: request.organizerId,
-        day: request.day,
+  final upcomingValue = catchAsyncStateFromAsyncValue(
+    ref.watch(
+      watchActiveEventsForOrganizerProvider(
+        ActiveOrganizerEventsQuery(
+          organizerId: request.organizerId,
+          day: request.day,
+        ),
       ),
     ),
   );
   final upcoming = upcomingValue.value;
   if (upcoming == null) {
     return switch (upcomingValue) {
-      AsyncValue(:final error?) => HostEventsState(
+      CatchAsyncState(:final error?) => HostEventsState(
         status: HostEventsStatus.error,
         error: error,
       ),
       _ => const HostEventsState.loading(),
     };
   }
-  final session = ref.watch(authenticatedSessionProvider).value;
+  final session = catchAsyncStateFromAsyncValue(
+    ref.watch(authenticatedSessionProvider),
+  ).value;
   final timeline = session == null
       ? null
       : catchAsyncStateFromAsyncValue(

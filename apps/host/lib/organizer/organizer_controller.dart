@@ -169,7 +169,9 @@ OrganizerState organizerTabController(Ref ref, OrganizerTabRequest request) {
   final currency = currencyCodeForCityName(organizer.location);
   final stats = _stats(ref, organizer, currency);
   final bills = isOwner
-      ? ref.watch(hostOrganizerBillsProvider(organizer.id)).value
+      ? catchAsyncStateFromAsyncValue(
+          ref.watch(hostOrganizerBillsProvider(organizer.id)),
+        ).value
       : null;
   return OrganizerState(
     organizer: organizer,
@@ -180,7 +182,9 @@ OrganizerState organizerTabController(Ref ref, OrganizerTabRequest request) {
     statsPending: stats == null,
     billMinor: bills?.firstOrNull?.billMinor,
     billCurrencyCode: currency,
-    accountName: _firstName(ref.watch(watchUserProfileProvider).value),
+    accountName: _firstName(
+      catchAsyncStateFromAsyncValue(ref.watch(watchUserProfileProvider)).value,
+    ),
     helpAvailable: AppConfig.helpUrl != null,
   );
 }
@@ -192,10 +196,14 @@ List<OrganizerStat>? _stats(Ref ref, Organizer organizer, String currency) {
     kind: OrganizerStatKind.followers,
     value: organizer.followerCount,
   );
-  final session = ref.watch(authenticatedSessionProvider).value;
+  final session = catchAsyncStateFromAsyncValue(
+    ref.watch(authenticatedSessionProvider),
+  ).value;
   if (session == null) return null;
   final timezone =
-      ref.watch(hostAnalyticsDeviceTimezoneProvider).value ??
+      catchAsyncStateFromAsyncValue(
+        ref.watch(hostAnalyticsDeviceTimezoneProvider),
+      ).value ??
       marketForCityName(organizer.location).timeZone;
   final report = catchAsyncStateFromAsyncValue(
     ref.watch(

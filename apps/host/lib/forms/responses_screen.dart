@@ -141,14 +141,14 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
     final value = _responses(request);
     _remember(value?.value, request);
     final counts = reviewed
-        ? ref
-              .watch(
-                hostResponseStatusCountsProvider(
-                  organizerId: widget.organizerId,
-                  formId: formId,
-                ),
-              )
-              .value
+        ? catchAsyncStateFromAsyncValue(
+            ref.watch(
+              hostResponseStatusCountsProvider(
+                organizerId: widget.organizerId,
+                formId: formId,
+              ),
+            ),
+          ).value
         : null;
     final page = value?.value;
     final versionId = form?.activeVersionId;

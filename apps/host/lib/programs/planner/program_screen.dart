@@ -21,6 +21,7 @@ import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/routing/route_view.dart';
@@ -108,10 +109,14 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
       // The guest list names only the groups its guests are in, so on its own
       // an empty one does not mean there are none.
       groups:
-          ref.watch(programGuestGroupListProvider(_programId)).value ??
+          catchAsyncStateFromAsyncValue(
+            ref.watch(programGuestGroupListProvider(_programId)),
+          ).value ??
           (page == null || page.groups.isEmpty ? null : page.groups),
       households:
-          ref.watch(programHouseholdListProvider(_programId)).value ??
+          catchAsyncStateFromAsyncValue(
+            ref.watch(programHouseholdListProvider(_programId)),
+          ).value ??
           page?.households ??
           const <ProgramHouseholdRow>[],
       phoneImport:
@@ -441,7 +446,9 @@ class HostProgramScheduleViewBody extends ConsumerWidget {
     final state = ref.watch(hostProgramControllerProvider(programId));
     final program = state.program;
     final days = state.daysToGo(ref.watch(appClockProvider).now());
-    final messages = ref.watch(programPlannedMessagesProvider(programId));
+    final messages = catchAsyncStateFromAsyncValue(
+      ref.watch(programPlannedMessagesProvider(programId)),
+    );
     return HostProgramBody(
       state: state,
       onOpenFunction: (function) => openHostProgramPage(

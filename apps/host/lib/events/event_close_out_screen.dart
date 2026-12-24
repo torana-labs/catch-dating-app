@@ -103,7 +103,7 @@ class _HostEventCloseOutScreenState
                 primary: CatchDockAction(
                   label: l10n.hostEventsCloseOutConfirm,
                   loading: closing,
-                  onPressed: closing
+                  onPressed: closing || !state.closeOutRead.hasData
                       ? null
                       : () => unawaited(_closeOut(state, options)),
                 ),

@@ -454,19 +454,15 @@ BackendErrorMapper _eventBookingErrorMapper({required String fallbackMessage}) {
 // for checkout and confirmation flows.
 @Riverpod(keepAlive: true)
 PaymentRepository paymentRepository(Ref ref) {
-  final auth = ref.watch(authenticatedSessionProvider);
-  final session = !auth.isLoading && !auth.hasError ? auth.asData?.value : null;
+  // Watched, so a new signed-in period gets its own repository.
+  ref.watch(authenticatedSessionProvider);
+  final session = ref.readSession();
   final repo = PaymentRepository(
     ref.watch(firebaseFunctionsProvider),
     razorpayFactory: ref.watch(razorpayCheckoutFactoryProvider),
     externalUrlLauncher: ref.watch(externalUrlLauncherProvider),
-    isSessionCurrent: () {
-      if (!ref.mounted || session == null) return false;
-      final current = ref.read(authenticatedSessionProvider);
-      return !current.isLoading &&
-          !current.hasError &&
-          identical(current.asData?.value, session);
-    },
+    isSessionCurrent: () =>
+        ref.mounted && session != null && identical(ref.readSession(), session),
   );
   ref.onDispose(repo.dispose);
   return repo;

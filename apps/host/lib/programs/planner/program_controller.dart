@@ -1,4 +1,5 @@
 import 'package:catch_host_app/programs/planner/program_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_programmes/data/program_setup_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -10,8 +11,12 @@ part 'program_controller.g.dart';
 /// schedule shows while the guest list is still loading.
 @riverpod
 HostProgramState hostProgramController(Ref ref, String programId) {
-  final detail = ref.watch(organizerProgramDetailProvider(programId));
-  final guests = ref.watch(programGuestListProvider(programId));
+  final detail = catchAsyncStateFromAsyncValue(
+    ref.watch(organizerProgramDetailProvider(programId)),
+  );
+  final guests = catchAsyncStateFromAsyncValue(
+    ref.watch(programGuestListProvider(programId)),
+  );
   final value = detail.value;
   if (value == null) {
     if (detail.error case final error?) {

@@ -1,5 +1,7 @@
 import 'package:catch_host_app/organizer/settings_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -13,11 +15,15 @@ class OrganizerSettingsBody extends StatelessWidget {
     required this.state,
     required this.onAction,
     required this.onMessages,
+    this.onRetry,
   });
 
   final OrganizerSettingsState state;
   final ValueChanged<OrganizerSettingsAction> onAction;
   final ValueChanged<bool> onMessages;
+
+  /// Reads the account and the host profile again.
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +35,13 @@ class OrganizerSettingsBody extends StatelessWidget {
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
+        if (state.accountError case final error?)
+          CatchLocalizedErrorBanner(
+            error,
+            key: const ValueKey<String>('settings-account-error'),
+            context: AppErrorContext.profile,
+            onRetry: onRetry,
+          ),
         if (messagesOn != null)
           CatchSection(
             title: l10n.hostOrganizerSettingsNotifyTitle,
@@ -59,7 +72,7 @@ class OrganizerSettingsBody extends StatelessWidget {
               title: l10n.hostOrganizerSettingsName,
               end: CatchRowEnd.value(state.name),
               density: CatchIndexRowSize.regular,
-              onTap: busy
+              onTap: busy || !state.profileRead
                   ? null
                   : () => onAction(OrganizerSettingsAction.editName),
             ),

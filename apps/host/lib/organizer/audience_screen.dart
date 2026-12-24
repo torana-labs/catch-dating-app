@@ -6,6 +6,8 @@ import 'package:catch_host_app/organizer/audience_state.dart';
 import 'package:catch_host_app/organizer/organizer_controller.dart';
 import 'package:catch_host_app/organizer/organizer_screen.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,8 +36,12 @@ class OrganizerAudienceScreen extends ConsumerWidget {
         onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
     } else {
-      final events = ref.watch(watchEventsForOrganizerProvider(organizer.id));
-      final summary = ref.watch(hostCrmSummaryProvider(organizer.id));
+      final events = catchAsyncStateFromAsyncValue(
+        ref.watch(watchEventsForOrganizerProvider(organizer.id)),
+      );
+      final summary = catchAsyncStateFromAsyncValue(
+        ref.watch(hostCrmSummaryProvider(organizer.id)),
+      );
       final list = events.value;
       body = OrganizerAudienceBody(
         state: OrganizerAudienceState(
@@ -44,8 +50,9 @@ class OrganizerAudienceScreen extends ConsumerWidget {
           upcomingCount: list?.where((event) => !event.isCancelled).length,
           summary: summary.value,
           audienceStatus: switch (summary) {
-            AsyncValue(hasValue: true) => OrganizerAudienceStatus.content,
-            AsyncValue(hasError: true) => OrganizerAudienceStatus.unavailable,
+            CatchAsyncState(hasData: true) => OrganizerAudienceStatus.content,
+            CatchAsyncState(hasError: true) =>
+              OrganizerAudienceStatus.unavailable,
             _ => OrganizerAudienceStatus.loading,
           },
         ),

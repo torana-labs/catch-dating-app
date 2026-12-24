@@ -127,27 +127,20 @@ ProgramPhotoViewsRepository programPhotoViewsRepository(Ref ref) =>
 Stream<List<ProgramFunction>> programPhotoFunctionsStream(
   Ref ref,
   String programId,
-) {
-  final uid = ref.watch(uidProvider).asData?.value;
-  if (uid == null || uid.isEmpty) {
-    return Stream.error(const SignInRequiredException('view the photos'));
-  }
-  return ref
+) => ref.watchSignedIn(
+  'view the photos',
+  (uid) => ref
       .watch(programPhotoViewsRepositoryProvider)
-      .watchFunctions(programId, uid);
-}
+      .watchFunctions(programId, uid),
+);
 
 /// The program's photo records, newest first, live.
 @riverpod
 Stream<List<Map<Object?, Object?>>> programPhotoRowsStream(
   Ref ref,
   String programId,
-) {
-  final uid = ref.watch(uidProvider).asData?.value;
-  if (uid == null || uid.isEmpty) {
-    return Stream.error(const SignInRequiredException('view the photos'));
-  }
-  return ref
-      .watch(programPhotoViewsRepositoryProvider)
-      .watchRows(programId, uid);
-}
+) => ref.watchSignedIn(
+  'view the photos',
+  (uid) =>
+      ref.watch(programPhotoViewsRepositoryProvider).watchRows(programId, uid),
+);

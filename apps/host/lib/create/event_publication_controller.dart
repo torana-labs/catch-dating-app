@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_events/data/event_publication_journal.dart';
 import 'package:catch_events/data/event_publication_repository.dart';
 import 'package:catch_events/data/private_event_setup_repository.dart';
@@ -32,7 +33,7 @@ EventPublicationDependencies eventPublicationDependencies(Ref ref) {
   final functions = ref.watch(firebaseFunctionsProvider);
   return EventPublicationDependencies(
     write: EventPublicationRepository(functions).set,
-    currentUserId: () => ref.read(uidProvider).asData?.value,
+    currentUserId: ref.readSignedInUid,
   );
 }
 

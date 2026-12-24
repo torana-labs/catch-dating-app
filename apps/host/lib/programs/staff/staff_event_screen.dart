@@ -3,7 +3,9 @@ import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/host_event_staff_repository.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -27,7 +29,9 @@ class StaffEventScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final access = ref.watch(hostEventOperatorAccessProvider(eventId));
+    final access = catchAsyncStateFromAsyncValue(
+      ref.watch(hostEventOperatorAccessProvider(eventId)),
+    );
     if (access.value case final value? when value.eventStatus != 'cancelled') {
       return DoorScreen(
         organizerId: value.organizerId,
@@ -37,13 +41,13 @@ class StaffEventScreen extends ConsumerWidget {
     }
     final l10n = context.l10n;
     final Widget body = switch (access) {
-      AsyncValue(hasValue: true) => CatchErrorState(
+      CatchAsyncState(hasData: true) => CatchErrorState(
         title: l10n.hostsEventOperatorCancelledTitle,
         message: l10n.hostsEventOperatorCancelledMessage,
         icon: CatchIcons.eventUnavailable,
         actions: const [CatchErrorBackButton()],
       ),
-      AsyncValue(:final error?) => CatchLocalizedErrorState(
+      CatchAsyncState(:final error?) => CatchLocalizedErrorState(
         error,
         context: AppErrorContext.event,
         // Retry the listeners access is built from, not the composition.

@@ -3,6 +3,9 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_host_app/events/event_guests_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -82,7 +85,12 @@ class HostEventGuestsBody extends StatelessWidget {
         : catchFormatForActivity(event.activityKind);
     final placesLeft = state.placesLeft;
     final firstTime = state.firstTime;
-    final offerAll = list == HostEventGuestList.waitlist
+    final requests =
+        list == HostEventGuestList.asked || list == HostEventGuestList.waitlist
+        ? state.requests
+        : const CatchAsyncState<void>.data(null);
+    final shown = state.listOf(list);
+    final offerAll = list == HostEventGuestList.waitlist && requests.hasData
         ? state.offerAllUids.length
         : 0;
     return CatchPageBody.screen(
@@ -135,7 +143,12 @@ class HostEventGuestsBody extends StatelessWidget {
                     HostEventGuestList.cancelled =>
                       l10n.hostEventsGuestsCancelled,
                   },
-                  count: state.listOf(value).length,
+                  // Asked is not a count until the requests are read.
+                  count:
+                      value == HostEventGuestList.asked &&
+                          !state.requests.hasData
+                      ? null
+                      : state.listOf(value).length,
                 ),
             ],
           ),
@@ -148,10 +161,19 @@ class HostEventGuestsBody extends StatelessWidget {
               fullWidth: true,
               onPressed: offeringAll ? null : onOfferAll,
             ),
+          if (requests.error case final error?)
+            CatchLocalizedErrorBanner(
+              error,
+              key: const ValueKey<String>('host-event-guests-requests-error'),
+              context: AppErrorContext.event,
+              onRetry: onRetry,
+            ),
           CatchSection(
-            empty: l10n.hostEventsGuestsEmpty,
+            empty: requests.hasData ? l10n.hostEventsGuestsEmpty : null,
             children: [
-              for (final guest in state.listOf(list))
+              if (requests.isLoading && shown.isEmpty)
+                const CatchLoadingIndicator(),
+              for (final guest in shown)
                 HostEventGuestRow(
                   key: ValueKey<String>('host-event-guest-${guest.id}'),
                   name: guest.name,

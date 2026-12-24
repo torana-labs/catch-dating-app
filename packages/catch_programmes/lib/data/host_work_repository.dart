@@ -72,10 +72,7 @@ HostWorkRepository hostWorkRepository(Ref ref) => FirebaseHostWorkRepository(
 /// The caller's live assignments, rebuilt whenever the signed-in account
 /// changes so a different OTP session never sees another account's grants.
 @riverpod
-Stream<HostWorkAssignments> hostWorkAssignments(Ref ref) {
-  final uid = ref.watch(uidProvider).asData?.value;
-  if (uid == null || uid.isEmpty) {
-    throw const SignInRequiredException('load work assignments');
-  }
-  return ref.watch(hostWorkRepositoryProvider).watchAssignments(uid);
-}
+Stream<HostWorkAssignments> hostWorkAssignments(Ref ref) => ref.watchSignedIn(
+  'load work assignments',
+  (uid) => ref.watch(hostWorkRepositoryProvider).watchAssignments(uid),
+);

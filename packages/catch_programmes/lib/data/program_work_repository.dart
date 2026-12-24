@@ -496,14 +496,6 @@ ProgramWorkRepository programWorkRepository(Ref ref) {
   );
 }
 
-String _watchWorkAccount(Ref ref) {
-  final accountId = ref.watch(uidProvider).asData?.value;
-  if (accountId == null || accountId.isEmpty) {
-    throw const SignInRequiredException('view program work');
-  }
-  return accountId;
-}
-
 Future<ProgramReadView<T>> _readView<T>(
   Ref ref,
   String accountId,
@@ -543,8 +535,7 @@ Future<ProgramReadView<ProgramWorkAccess>> programWorkEntry(
   Ref ref,
   String programId,
   String? inviteId,
-) async {
-  final accountId = _watchWorkAccount(ref);
+) => ref.readSignedIn('view program work', (accountId) async {
   final resolvedProgramId = inviteId == null || inviteId.isEmpty
       ? programId
       : await ref
@@ -561,7 +552,7 @@ Future<ProgramReadView<ProgramWorkAccess>> programWorkEntry(
     access.nextAccessChangeAt(ref.read(programProjectionClockProvider)()),
   );
   return (value: access, snapshotAt: null, snapshotExpiresAt: null);
-}
+});
 
 /// The arrivals roster, live from `programArrivalViews` (#1339).
 @riverpod
@@ -582,8 +573,7 @@ Future<ProgramTransportPlan> programTransportPlan(
   Ref ref,
   String programId,
   String? pickupPointId,
-) {
-  final accountId = _watchWorkAccount(ref);
+) => ref.readSignedIn('view program work', (accountId) {
   return ref
       .read(programWorkRepositoryProvider)
       .getTransportPlan(
@@ -591,15 +581,14 @@ Future<ProgramTransportPlan> programTransportPlan(
         pickupPointId: pickupPointId,
         snapshotAccountId: accountId,
       );
-}
+});
 
 @riverpod
 Future<ProgramReadView<ProgramTransportPlan>> programTransportPlanView(
   Ref ref,
   String programId,
   String? pickupPointId,
-) async {
-  final accountId = _watchWorkAccount(ref);
+) => ref.readSignedIn('view program work', (accountId) async {
   final result = await _readView(
     ref,
     accountId,
@@ -633,4 +622,4 @@ Future<ProgramReadView<ProgramTransportPlan>> programTransportPlanView(
     ),
   );
   return result;
-}
+});

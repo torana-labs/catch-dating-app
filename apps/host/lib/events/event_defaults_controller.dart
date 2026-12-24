@@ -1,6 +1,8 @@
 import 'package:catch_events/data/manager_event_setup_defaults_view.dart';
 import 'package:catch_events/data/read_models/host_event_setup_default_view_reads.dart';
 import 'package:catch_host_app/events/event_defaults_state.dart';
+import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_defaults_controller.g.dart';
@@ -11,13 +13,13 @@ HostEventDefaultsState hostEventDefaultsController(
   Ref ref,
   String organizerId,
 ) {
-  final viewValue = ref.watch(
-    managerEventSetupDefaultsViewProvider(organizerId),
+  final viewValue = catchAsyncStateFromAsyncValue(
+    ref.watch(managerEventSetupDefaultsViewProvider(organizerId)),
   );
   final view = viewValue.value;
   if (view == null) {
     return switch (viewValue) {
-      AsyncValue(:final error?) => HostEventDefaultsState(
+      CatchAsyncState(:final error?) => HostEventDefaultsState(
         status: HostEventDefaultsStatus.error,
         error: error,
       ),

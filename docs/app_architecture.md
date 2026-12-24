@@ -2170,18 +2170,21 @@ yet" while the plan is still loading.
   through `ref.retryFailedReads`. A healthy read that gets invalidated keeps
   showing its value while it reloads.
 
-#### Phase: no raw composed reads
+#### No raw composed reads
 
 `dart run tool/architecture/check_async_value_reads.dart --check`
 (`audit:async-value-reads`, blocking in Flutter CI) uses analyzer types to
-count these raw reads per file against
-`tool/architecture/async_value_reads_baseline.json`. Counts may only shrink,
-and the phase ends when the baseline lists no file.
-After removing reads, run the tool with `--write`. The tool also reports, but
-does not yet ratchet, raw reads in actions and event handlers, where a value
-read once is often correct. A closure passed to `listen`, `listenManual` or
-`listenSelf`, or as an `on…` argument such as `onPressed`, counts as an
-action even inside `build`. The Host event workspace
+refuse any of these raw reads. A raw read of `ref.watch(...)` is refused
+wherever it sits, a helper included. The tool also counts, but does not refuse,
+raw reads in actions and event handlers, where a value read once is often
+correct. A closure passed to `listen`, `listenManual` or `listenSelf`, or as an
+`on…` argument such as `onPressed`, counts as an action even inside `build`.
+
+A handler that needs a value the screen does not already show waits for it
+(`await ref.read(provider.future)`) inside its mutation. Returning early when it
+is not loaded makes a button that does nothing. A provider that belongs to the
+signed-in account uses `ref.watchSignedIn` or `ref.readSignedIn`, which stay
+loading while sign-in loads. The Host event workspace
 (`apps/host/lib/events/event_workspace_controller.dart`) is the worked example.
 
 ## Error Handling Contract

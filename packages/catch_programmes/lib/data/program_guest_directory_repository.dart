@@ -165,12 +165,9 @@ ProgramGuestDirectoryRepository programGuestDirectoryRepository(Ref ref) =>
 Stream<ProgramGuestListPage> programGuestDirectoryStream(
   Ref ref,
   String programId,
-) {
-  final uid = ref.watch(uidProvider).asData?.value;
-  if (uid == null || uid.isEmpty) {
-    return Stream.error(const SignInRequiredException('view program guests'));
-  }
-  return ref
+) => ref.watchSignedIn(
+  'view program guests',
+  (uid) => ref
       .watch(programGuestDirectoryRepositoryProvider)
-      .watchFirstPage(programId, uid);
-}
+      .watchFirstPage(programId, uid),
+);
