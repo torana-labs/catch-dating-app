@@ -233,7 +233,7 @@ class ProfileSection extends StatelessWidget {
   }
 }
 
-/// "Why you might click": the reasons, then the confidence signals as tags.
+/// "What you have in common": the reasons, then the confidence signals as tags.
 class ProfileCompatibilitySection extends StatelessWidget {
   const ProfileCompatibilitySection({
     super.key,
