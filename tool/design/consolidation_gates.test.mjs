@@ -3,26 +3,15 @@ import fs from "node:fs";
 import test from "node:test";
 import {fromRepo} from "../lib/repo_paths.mjs";
 import {
-  countBareMarkup,
   countInlineTextStyles,
   countRawChrome,
   evaluate,
   flutterStateProblems,
   knipUnusedByWorkspace,
   measureAll,
-  parseRawColorDebt,
   registryMeasures,
-  sumSuppressions,
   validateGates,
 } from "./consolidation_gates.mjs";
-
-test("bare markup counts HTML elements and ignores library components", () => {
-  const source = `export function Card() {
-    return <div><p>Hi</p><a href="/x">x</a><CatchText variant="bodyM">ok</CatchText><Section /></div>;
-  }`;
-  assert.equal(countBareMarkup(source), 3);
-  assert.equal(countBareMarkup("<CatchPageBody><CatchGap size=\"section\" /></CatchPageBody>"), 0);
-});
 
 test("inline text styles count Text with a style and skip text roles", () => {
   assert.equal(countInlineTextStyles("Text(label, style: CatchTextStyles.bodyM(context))"), 1);
@@ -36,12 +25,6 @@ test("raw chrome counts hand-built wrappers, not library or app widgets", () => 
   assert.equal(countRawChrome("MaterialApp(home: CatchSurface(child: CatchButton()))"), 0);
 });
 
-test("suppressions sum every rule count, or one rule's", () => {
-  const suppressions = {"a.css": {"rule-a": {count: 2}, "rule-b": {count: 3}}, "b.css": {"rule-a": {count: 1}}};
-  assert.equal(sumSuppressions(suppressions), 6);
-  assert.equal(sumSuppressions(suppressions, "rule-a"), 3);
-});
-
 test("knip findings count unused exports and files per web workspace", () => {
   assert.deepEqual(knipUnusedByWorkspace({findings: [
     "export website/src/x.ts Foo",
@@ -52,11 +35,6 @@ test("knip findings count unused exports and files per web workspace", () => {
     "export functions/src/q.ts Qux",
     "dependency website/package.json left-pad",
   ]}), {website: 2, admin: 1, "web-ui": 1});
-});
-
-test("raw colour debt reads the exported list and fails closed without it", () => {
-  assert.deepEqual(parseRawColorDebt('export const rawColorDebt = [\n  "src/a.css",\n  "src/b.css",\n];'), ["src/a.css", "src/b.css"]);
-  assert.throws(() => parseRawColorDebt("export default {}"), /rawColorDebt/);
 });
 
 test("registry measures separate styled, headless and missing React implementations", () => {

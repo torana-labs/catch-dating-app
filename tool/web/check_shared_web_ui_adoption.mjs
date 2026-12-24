@@ -11,20 +11,16 @@ import {readAdminComponentRegistry} from "../lib/admin_registries.mjs";
 import {buildReactComponentGraph} from "./lib/react_component_graph.mjs";
 import {buildReactComponentInventory} from "./lib/react_component_inventory.mjs";
 import {graphProbeProblems, inventoryProbeProblems} from "./lib/react_component_inventory_probes.mjs";
-import {checkConsolidationRatchet} from "./lib/react_consolidation_ratchet.mjs";
-import {runConsolidationRatchetProbes} from "./lib/react_consolidation_ratchet.test.mjs";
+import {checkConsolidation} from "./lib/react_consolidation_rule.mjs";
+import {runConsolidationProbes} from "./lib/react_consolidation_rule.test.mjs";
 import {loadComponentRegistry} from "../design/lib/component_registry.mjs";
 
 const inventoryOutput = "build/react_component_inventory.json";
 const args = new Set(process.argv.slice(2));
-const allowed = new Set(["--check", "--self-test", "--json", "--write", "--update-consolidation-baseline"]);
+const allowed = new Set(["--check", "--self-test", "--json", "--write"]);
 const unknown = [...args].filter((arg) => !allowed.has(arg));
 if (unknown.length > 0) {
-  console.error(`Unknown argument(s): ${unknown.join(", ")}. Use --check, --self-test, --json, --write or --update-consolidation-baseline.`);
-  process.exit(64);
-}
-if (args.has("--update-consolidation-baseline") && (args.has("--check") || args.has("--self-test"))) {
-  console.error("Baseline regeneration cannot be combined with --check or --self-test.");
+  console.error(`Unknown argument(s): ${unknown.join(", ")}. Use --check, --self-test, --json or --write.`);
   process.exit(64);
 }
 if (args.has("--self-test")) {
@@ -48,20 +44,10 @@ const findings = [
 ];
 
 // Bare --json supplies the scorecard's read-only inventory. Explicit checks,
-// including --check --json, enforce the baseline without recursive measurement.
-if ((!args.has("--json") || args.has("--check") || args.has("--update-consolidation-baseline")) && findings.length === 0) {
+// including --check --json, enforce the consolidation rule without measuring twice.
+if ((!args.has("--json") || args.has("--check")) && findings.length === 0) {
   try {
-    const ratchet = checkConsolidationRatchet({
-      root: repoRoot, inventory, update: args.has("--update-consolidation-baseline"),
-    });
-    findings.push(...ratchet.findings);
-    if (!args.has("--json") && ratchet.findings.length === 0) {
-      console.log(`React consolidation ratchet passed: ${JSON.stringify(ratchet.counts)}.`);
-      if (ratchet.fixedAllowances > 0) {
-        console.log(`${ratchet.fixedAllowances} recorded allowance(s) are fixed; --update-consolidation-baseline drops them whenever convenient.`);
-      }
-    }
-    if (ratchet.findings.length) findings.push("Remove the new debt; the baseline cannot grow to admit it.");
+    findings.push(...checkConsolidation({root: repoRoot, inventory}));
   } catch (error) {
     findings.push(error.message);
   }
@@ -203,7 +189,7 @@ function readRepoSource(relativePath) {
 }
 
 function runSelfTest() {
-  runConsolidationRatchetProbes();
+  runConsolidationProbes();
   const probeProblems = [...graphProbeProblems(), ...inventoryProbeProblems()];
   if (probeProblems.length > 0) {
     throw new Error(`inventory self-test failed:\n${probeProblems.join("\n")}`);

@@ -26,7 +26,7 @@
       "id": "tokens.web_raw_colour_files",
       "layer": "tokens",
       "title": "Website stylesheets exempt from the raw-colour rules",
-      "measure": "rawColorDebt",
+      "measure": "webTokenRules",
       "target": 0,
       "baseline": {
         "date": "2026-10-23",
@@ -36,13 +36,13 @@
       "issues": [
         1177
       ],
-      "enforcement": "website/scripts/cssTokenDebt.test.mjs keeps rawColorDebt shrink-only."
+      "enforcement": "stylelint refuses a raw colour in any website or Admin stylesheet (packages/web-config/lint/stylelint.mjs); no file is exempt, and web:react-ui-lint refuses a suppression file."
     },
     {
       "id": "tokens.web_raw_values",
       "layer": "tokens",
       "title": "Recorded raw CSS lengths, values and media queries",
-      "measure": "rawValueSuppressions",
+      "measure": "webTokenRules",
       "target": 0,
       "baseline": {
         "date": "2026-10-23",
@@ -52,7 +52,7 @@
       "issues": [
         1177
       ],
-      "enforcement": "stylelint suppressions are shrink-only with a freshness check (packages/web-config/lint/check-stylelint-suppressions.mjs)."
+      "enforcement": "stylelint refuses a raw length, value or media query in any website or Admin stylesheet (packages/web-config/lint/stylelint.mjs); web:react-ui-lint refuses a suppression file."
     },
     {
       "id": "library.t1_web",
@@ -68,7 +68,7 @@
       "issues": [
         1175
       ],
-      "enforcement": "web:shared-ui-adoption enforces tool/web/react_consolidation_baseline.json as a Git-backed ceiling on identities. Existing missing styled T1 contracts are allowed by identity; new missing contracts fail; resolving one passes with no baseline edit."
+      "enforcement": "web:shared-ui-adoption refuses every one by name; there is no list of allowed ones. A planned contract counts once its first code lands."
     },
     {
       "id": "library.priority_t2_web",
@@ -84,7 +84,7 @@
       "issues": [
         1175
       ],
-      "enforcement": "web:shared-ui-adoption enforces tool/web/react_consolidation_baseline.json as a Git-backed ceiling on identities. The approved priority T2 contract set is measured from the canonical registry; new missing styled contracts fail; resolving one passes with no baseline edit."
+      "enforcement": "web:shared-ui-adoption refuses every one by name; there is no list of allowed ones. The approved priority T2 contract set is measured from the canonical registry."
     },
     {
       "id": "library.headless_controls",
@@ -100,7 +100,7 @@
       "issues": [
         1175
       ],
-      "enforcement": "web:shared-ui-adoption enforces tool/web/react_consolidation_baseline.json as a Git-backed ceiling on identities. New headless-control identities fail; contracts that gain styled implementations pass with no baseline edit."
+      "enforcement": "web:shared-ui-adoption refuses every one by name; there is no list of allowed ones."
     },
     {
       "id": "library.cross_framework_parity",
@@ -116,7 +116,7 @@
       "issues": [
         1460
       ],
-      "enforcement": "web:shared-ui-adoption enforces tool/web/react_consolidation_baseline.json as a Git-backed ceiling on identities. Every Widgetbook state needs an answer in the React record: the same state in the ready story, or a react.storybook.flutterStates entry naming the web state, story or component that draws it, or why the web has none. Missing identities are ratcheted; screenshot parity remains a separate check."
+      "enforcement": "web:shared-ui-adoption refuses every one by name; there is no list of allowed ones. Every Widgetbook state needs an answer in the React record: the same state in the ready story, or a react.storybook.flutterStates entry naming the web state, story or component that draws it, or why the web has none. Screenshot parity remains a separate check."
     },
     {
       "id": "screens.web_adapters",
@@ -132,7 +132,7 @@
       "issues": [
         1175
       ],
-      "enforcement": "web:shared-ui-adoption enforces tool/web/react_consolidation_baseline.json as a Git-backed ceiling on identities. Every remaining adapter is tracked by source path and symbol; same-count identity replacement cannot add new debt."
+      "enforcement": "web:shared-ui-adoption refuses every one by name; there is no list of allowed ones. A page renders the library component itself."
     },
     {
       "id": "screens.web_dead_exports",
@@ -167,7 +167,7 @@
         1178,
         1179
       ],
-      "enforcement": "web:shared-ui-adoption enforces tool/web/react_consolidation_baseline.json as a Git-backed ceiling on identities. The canonical inventory tracks remaining t4-move identities by path and symbol. Registered library T4 components use their registry mapping; new move candidates fail; resolving one passes with no baseline edit."
+      "enforcement": "web:shared-ui-adoption refuses every one by name; there is no list of allowed ones. What an app shell mounts for every page (a provider, the page root) counts as shared; a component one feature renders is a registered library T4 component or stays in the feature."
     },
     {
       "id": "screens.web_bare_markup",
@@ -183,7 +183,7 @@
       "issues": [
         1177
       ],
-      "enforcement": "web:react-ui-lint runs the shared ESLint preset, app-local bulk suppressions and exact-source freshness. Production raw-element and drawing-prop counts cannot grow above accepted origin/main. This measure counts react/forbid-elements suppressions; table/image families remain deferred under D17 until their styled components exist."
+      "enforcement": "web:react-ui-lint runs the shared ESLint preset, which refuses every raw element and drawing prop in production source and any suppression file. Table and image families remain outside the rule under D17 until their styled components exist, and so does the server's preview-card image, which next/og draws to a PNG."
     },
     {
       "id": "screens.web_page_css_lines",
@@ -200,7 +200,7 @@
         1178,
         1179
       ],
-      "enforcement": "web:shared-ui-adoption caps each page CSS file at its line count on the merge base, with no recorded budget. New or larger files fail, shorter files pass and lower the cap once merged, and moving debt between files cannot spend another allowance. The scope matches the scorecard and excludes only base.css and catch-language.css."
+      "enforcement": "web:shared-ui-adoption refuses any stylesheet under website/src or admin/src."
     },
     {
       "id": "screens.flutter_inline_text_styles",

@@ -113,6 +113,17 @@ export const Contract: Story = {
   ),
 };
 
+/** A page's own body in a band: the short band, the long page and the organizer page's narrower column. */
+export const PageBands: Story = {
+  render: () => (
+    <CatchRoot theme="day">
+      <CatchSurface block="band" color="courts" padding="compact"><Ground title="Compact" /><Ground title="Its parts keep this gap" /></CatchSurface>
+      <CatchSurface block="band" padding="page"><Ground title="Page" /><Ground title="Its parts keep this gap" /></CatchSurface>
+      <CatchSurface bandWidth="profile" block="band" color="tile" padding="page"><Ground title="Page, profile width" /></CatchSurface>
+    </CatchRoot>
+  ),
+};
+
 /** onPress makes the whole block one button; Enter and Space press it. */
 export const Pressable: Story = {
   render: () => <CatchRoot theme="day"><CatchSurface block="plain" padding="lg"><PressableSurface /></CatchSurface></CatchRoot>,

@@ -1,5 +1,4 @@
 import {
-  CatchGrid,
   CatchIndexRow,
   CatchPhotoTile,
   CatchSection,
@@ -39,10 +38,10 @@ export function OrganizerEventsSection({controller}: {controller: OrganizerPageC
 export function OrganizerPhotosSection({photos}: {photos: OrganizerPageView["photos"]}) {
   return (
     <CatchSection dividers="none" title={headings.photos}>
-      <CatchGrid columns={photos.length < 3 ? 2 : photos.length % 4 === 0 ? 4 : 3} compactColumns={2}>
+      <CatchStack columns={photos.length < 3 ? 2 : photos.length % 4 === 0 ? 4 : 3} compactColumns={2}>
         {photos.map((photo) => <CatchPhotoTile caption={photo.caption} ground="ink" imageAlt={photo.imageAlt} imageUrl={photo.imageUrl}
           key={photo.key} title={photo.title} />)}
-      </CatchGrid>
+      </CatchStack>
     </CatchSection>
   );
 }

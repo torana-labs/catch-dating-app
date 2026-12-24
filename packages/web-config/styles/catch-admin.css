@@ -9,7 +9,7 @@
   color: var(--catch-color-light-ink);
   color-scheme: light;
   font-weight: var(--catch-typography-web-body-weight);
-  line-height: 1.5;
+  line-height: var(--catch-typography-role-body-input-line-height);
 }
 
 body {

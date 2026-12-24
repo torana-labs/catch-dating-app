@@ -14,7 +14,7 @@ import {
   CatchText,
   useCatchPane,
 } from "@catch/web-ui";
-import {useEffect, useRef, type ReactNode} from "react";
+import {useEffect, useId, type ReactNode} from "react";
 import {interpolateContent as fill} from "@content/interpolate";
 import {
   eventOfferCopy as text,
@@ -110,10 +110,10 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
   // Links hold while an offer or payment request is in flight.
   const go = usePendingRequestNavigationBlocked() ? null : noop;
   // A cancellation review opens on the choice that keeps the place.
-  const keep = useRef<HTMLDivElement>(null);
+  const keepId = useId();
   useEffect(() => {
-    if (cancellationReview) keep.current?.querySelector("button")?.focus();
-  }, [cancellationReview]);
+    if (cancellationReview) document.getElementById(keepId)?.querySelector("button")?.focus();
+  }, [cancellationReview, keepId]);
 
   if (phase === "loading") {
     return (
@@ -138,7 +138,7 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
                 onChanged={(value) => controller.setCode(value.replace(/\D/gu, ""))} recipe="input" title={text.codeLabel}
                 value={controller.code} />
             )}
-            {phase === "phone" ? <div id={controller.recaptchaId} /> : null}
+            {phase === "phone" ? <CatchStack id={controller.recaptchaId} /> : null}
             <CatchStack gap={4}>
               <CatchButton fill label={phase === "phone" ? text.send : text.verify}
                 onPressed={phase === "otp" && controller.code.length !== 6 ? null : noop}
@@ -204,10 +204,10 @@ function OfferSteps({controller, card}: {controller: Controller; card: ReactNode
         {cancellationReview ? <>
           <CatchButton fill label={text.confirmCancellation} onPressed={() => void controller.cancelAdmission()}
             status={pending ? "loading" : "idle"} variant="danger" />
-          <div ref={keep}>
+          <CatchStack id={keepId}>
             <CatchButton fill label={text.keepAdmission} onPressed={pending ? null : controller.dismissCancellation}
               variant="secondary" />
-          </div>
+          </CatchStack>
         </> : <>
           {!admission && (!payment || canPay(payment)) ? (
             <CatchButton fill label={takeLabel} onPressed={() => void controller.pay()} status={pending ? "loading" : "idle"} />

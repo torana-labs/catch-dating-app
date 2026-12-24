@@ -1315,9 +1315,10 @@ website/src/
 
    Website and admin share `node tool/run.mjs check web:react-ui-lint`.
    The ESLint preset owns production raw elements and JSX className/style
-   props. App suppressions must equal current source and never exceed accepted
-   main. Table/image families remain deferred under D17. Do not add inline
-   allow markers. Resolve debt, then run ESLint's `--prune-suppressions` CLI.
+   props, and refuses every one: there is no list of allowed ones, and an
+   inline disable or a suppression file fails. Table/image families remain
+   deferred under D17. The one scoped file is the server's preview-card image,
+   which next/og draws to a PNG (`website/eslint.config.mjs`).
 
 11. Keep React component-family enforcement active.
 

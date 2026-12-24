@@ -151,7 +151,7 @@ function RuntimeStage({controller, format}: {controller: EventRuntimeController;
               <CatchField copy={phoneFieldCopy} countryCode={activePhoneCountry} id="event-runtime-phone" inputHint={copy.phonePlaceholder}
                 onChanged={(value) => controller.setPhoneNumber(value)} recipe="phone"
                 title={copy.phoneLabel} value={controller.phoneNumber} />
-              <div id={controller.recaptchaContainerId} />
+              <CatchStack id={controller.recaptchaContainerId} />
               <CatchButton fill label={copy.sendCode} onPressed={noop} status={pending ? "loading" : "idle"} type="submit" />
               <RuntimeStatus status={controller.status} />
             </CatchStack>

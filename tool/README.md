@@ -1087,12 +1087,11 @@ into `build/` when a temporary artifact is useful.
 `web:shared-ui-adoption` reconciles the cross-surface decision tracker with
 website/admin runtime exports and `@catch/web-ui`. Adopted entries must be used
 through both surface adapters. The same gate also preserves the shared focus,
-accessible table/field/button contracts, and package CI path coverage, and it
-caps consolidation debt: only growth fails, so a PR that reduces debt passes
-with no baseline edit. Page CSS caps come from the merge base, so a merged
-reduction lowers them by itself. Identity allowances in
-`tool/web/react_consolidation_baseline.json` are ceilings; the check prints how
-many are fixed, and `--update-consolidation-baseline` drops those when convenient.
+accessible table/field/button contracts, and package CI path coverage. It also
+refuses, by name, a T1 contract without a drawn React component, a headless
+control, an unanswered Widgetbook state, a wrapper around a library component, a
+shared component only one feature renders, and any stylesheet beside a page
+(`tool/web/lib/react_consolidation_rule.mjs`). There is no list of allowed ones.
 
 `web:react-controller-test-targets` requires a unit test that imports each
 feature controller and mutation hook, normally beside it, without turning

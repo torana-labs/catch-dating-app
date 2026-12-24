@@ -56,6 +56,10 @@ for (const component of registry.components ?? []) {
     reactLinks += 1;
     if (!typeScriptExports(file).has(symbol)) {
       failures.push(`${component.id}: react symbol '${symbol}' was not found in ${file}`);
+    } else if (/^CatchLegacy[A-Z]/u.test(symbol)) {
+      // A retired part the library's own components still draw with; web:web-ui-legacy-imports
+      // keeps it out of the entry point, so no app can use it.
+      continue;
     } else if (!barrelExports.has(symbol)) {
       failures.push(`${component.id}: react symbol '${symbol}' is not exported from ${webUiBarrel}`);
     }

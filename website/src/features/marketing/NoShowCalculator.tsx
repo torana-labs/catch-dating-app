@@ -1,16 +1,15 @@
 import {
-  CatchBand,
+  catchBandColor,
+  type CatchBandGround,
   CatchBandHeader,
   CatchBarIndicator,
   CatchField,
-  CatchGrid,
   CatchGroundCard,
   CatchMetricTile,
   CatchRangeInput,
-  CatchSplit,
   CatchStack,
+  CatchSurface,
   CatchText,
-  type CatchBandGround,
 } from "@catch/web-ui";
 import {hostPricingLines} from "@content/pricing";
 import {formatNoShowCount as count, formatNoShowMoney as money, formatNoShowRate as percent, noShowInputLimits} from "./noShowCalculatorModel";
@@ -103,18 +102,18 @@ export function NoShowCalculator({id, ground, labels, kicker, title, lead, pageT
     <CatchGroundCard ground="ink" padding="spacious">
       <CatchStack gap={20}>
         <CatchText as="h3" variant="title-row">{text("resultsTitle")}</CatchText>
-        <CatchGrid columns={2} compactColumns={1} gap="related">
+        <CatchStack columns={2}>
           <CatchMetricTile label={text("emptyPerEvent")} note={text("emptyPerEventNote", values)} value={count(figures.emptyPerEvent)} />
           <CatchMetricTile label={text("emptyPerMonth")} note={text("emptyPerMonthNote", values)} value={count(figures.emptyPerMonth)} />
           <CatchMetricTile label={text("costPerEvent")} note={costNote} value={money(figures.costPerEvent)} />
           <CatchMetricTile label={text("costPerMonth")} note={costNote} value={money(figures.costPerMonth)} />
-        </CatchGrid>
+        </CatchStack>
         <CatchText aria-live="polite" as="p" role="status" variant="body">{text("summary", values)}</CatchText>
         <CatchText as="h3" variant="title-row">{text("whatIfTitle", values)}</CatchText>
-        <CatchGrid columns={2} compactColumns={1} gap="related">
+        <CatchStack columns={2}>
           <CatchMetricTile label={text("whatIfCost")} note={costNote} value={money(figures.targetCostPerMonth)} />
           <CatchMetricTile label={text("whatIfSaved")} note={text("whatIfFewer", values)} value={money(figures.savedPerMonth)} />
-        </CatchGrid>
+        </CatchStack>
         <CatchBarIndicator
           bars={[
             {label: text("today", values), value: figures.emptyPerMonth},
@@ -130,11 +129,11 @@ export function NoShowCalculator({id, ground, labels, kicker, title, lead, pageT
     </CatchGroundCard>
   );
   return (
-    <CatchBand ground={ground} id={id}>
+    <CatchSurface as="section" block="band" color={catchBandColor(ground)} id={id}>
       <CatchStack gap={32}>
         {title ? <CatchBandHeader ground={ground} kicker={kicker} lead={lead} level={pageTitle ? 1 : 2} title={title} /> : null}
-        <CatchSplit align="start" end={resultCard} gap="wide" ratio="even" start={inputCard} />
+        <CatchStack align="start" collapseBelow="expanded" direction="row" equal gap={40}>{inputCard}{resultCard}</CatchStack>
       </CatchStack>
-    </CatchBand>
+    </CatchSurface>
   );
 }

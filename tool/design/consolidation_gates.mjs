@@ -20,16 +20,9 @@ import {loadComponentRegistry} from "./lib/component_registry.mjs";
 const gatesPath = "design/components/consolidation_gates.json";
 const similarityOutput = "build/reports/consolidation_widget_similarity.json";
 
-const bareElementPattern =
-  /<(?:div|span|p|h[1-6]|section|article|header|footer|nav|main|aside|ul|ol|li|button|input|select|textarea|label|a|form|table|img|strong|small)[\s>/]/gu;
 const inlineTextStylePattern = /\bText\((?:(?!\bText\()[\s\S]){0,200}?\bstyle:/gu;
 const rawChromePattern =
   /\b(?:BoxDecoration|DecoratedBox|Container|ClipRRect|Material|InkWell|GestureDetector)\(/gu;
-
-/** Bare HTML elements in React source; library components start with a capital. */
-export function countBareMarkup(source) {
-  return source.match(bareElementPattern)?.length ?? 0;
-}
 
 /** `Text(..., style: ...)` call sites: text styled in place instead of by a text role. */
 export function countInlineTextStyles(source) {
@@ -39,23 +32,6 @@ export function countInlineTextStyles(source) {
 /** Hand-built decoration, clipping and tap targets in Flutter feature code. */
 export function countRawChrome(source) {
   return source.match(rawChromePattern)?.length ?? 0;
-}
-
-/** Stylelint and ESLint bulk suppressions share the {file: {rule: {count}}} shape. */
-export function sumSuppressions(suppressions, onlyRule = null) {
-  let total = 0;
-  for (const rules of Object.values(suppressions)) {
-    for (const [rule, entry] of Object.entries(rules)) {
-      if (onlyRule == null || rule === onlyRule) total += entry.count ?? 0;
-    }
-  }
-  return total;
-}
-
-export function parseRawColorDebt(source) {
-  const list = /export const rawColorDebt = \[([^\]]*)\]/u.exec(source);
-  if (!list) throw new Error("rawColorDebt export not found");
-  return [...list[1].matchAll(/"([^"]+)"/gu)].map((match) => match[1]);
 }
 
 /**
@@ -138,21 +114,9 @@ function sumOver(root, files, count) {
   return files.reduce((total, file) => total + count(fs.readFileSync(path.join(root, file), "utf8")), 0);
 }
 
-const reactSkip = (file) => /\.(?:test|stories)\.tsx$/u.test(file) || file.includes("/generated/");
 const flutterSkip = (file) => /\.(?:g|freezed|mocks)\.dart$/u.test(file) ||
   ["packages/platform/lib/theme/", "packages/catch_test_support/lib/design_fixtures/"].some((prefix) => file.startsWith(prefix)) ||
   /^lib\/firebase_options/u.test(file);
-
-const bareElementRule = "react/forbid-elements";
-
-/** The 7g ESLint rule's recorded suppressions once they exist; a source scan until then. */
-function bareMarkup(root, surface) {
-  const suppressions = path.join(root, surface, "eslint-suppressions.json");
-  if (fs.existsSync(suppressions)) {
-    return sumSuppressions(JSON.parse(fs.readFileSync(suppressions, "utf8")), bareElementRule);
-  }
-  return sumOver(root, listFiles(root, `${surface}/src`, ".tsx", reactSkip), countBareMarkup);
-}
 
 const unusedCodeBaseline = "tool/audit/unused_code_baseline.json";
 const webWorkspaces = {website: "website/", admin: "admin/", "web-ui": "packages/web-ui/"};
@@ -216,11 +180,7 @@ export function measureAll({root = repoRoot, priorityIds = [], similarity = fals
   const cssLines = (files) => sumOver(root, files, (source) => source.split("\n").length - 1);
   const measures = {
     flutterTokenLints: {enforced: true, note: "flutter analyze --fatal-infos fails CI on any catch_ui_lints finding"},
-    rawColorDebt: bySurface({website: parseRawColorDebt(read("website/stylelint.config.mjs")).length}),
-    rawValueSuppressions: bySurface({
-      website: sumSuppressions(JSON.parse(read("website/stylelint-suppressions.json"))),
-      admin: sumSuppressions(JSON.parse(read("admin/stylelint-suppressions.json"))),
-    }),
+    webTokenRules: {enforced: true, note: "stylelint fails CI on any raw value in website or Admin CSS; no suppression file is allowed"},
     t1WithoutStyledReact: {value: registry.t1WithoutStyledReact.length, ids: registry.t1WithoutStyledReact},
     priorityWithoutStyledReact: {value: registry.priorityWithoutStyledReact.length, ids: registry.priorityWithoutStyledReact},
     headlessControls: {value: registry.headlessControls.length, ids: registry.headlessControls},
@@ -230,7 +190,7 @@ export function measureAll({root = repoRoot, priorityIds = [], similarity = fals
       ? {...bySurface(knipUnusedByWorkspace(JSON.parse(read(unusedCodeBaseline)))), source: "knip"}
       : {...inventoryCount("delete"), source: "react-inventory"},
     webSingleUseShared: inventoryCount("t4-move"),
-    webBareMarkup: bySurface({website: bareMarkup(root, "website"), admin: bareMarkup(root, "admin")}),
+    webBareMarkup: {enforced: true, note: "ESLint fails CI on any raw element or drawing prop in website or Admin source; no suppression file is allowed"},
     webPageCssLines: bySurface({
       website: cssLines(listFiles(root, "website/src", ".css")),
       admin: cssLines(listFiles(root, "admin/src", ".css")),

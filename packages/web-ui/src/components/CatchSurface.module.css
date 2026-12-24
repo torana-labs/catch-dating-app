@@ -150,6 +150,37 @@
   padding-block: var(--catch-website-section-compact-pad-top) var(--catch-space-s2);
 }
 
+/* compact and page: a page's own body, with the same space between its parts. */
+.surface[data-block="band"][data-pad="compact"],
+.surface[data-block="band"][data-pad="page"] {
+  gap: var(--catch-space-s8);
+  padding-block: var(--catch-space-s8);
+}
+
+.surface[data-block="band"][data-pad="page"] { padding-bottom: var(--catch-space-s16); }
+
+@container catch-site (width < 600px) {
+  .surface[data-block="band"][data-pad="compact"],
+  .surface[data-block="band"][data-pad="page"] {
+    gap: var(--catch-space-s6);
+    padding-block: var(--catch-space-s6);
+  }
+
+  .surface[data-block="band"][data-pad="page"] { padding-bottom: var(--catch-space-s10); }
+}
+
+/* The organizer page's content width (website.profile.contentMax). */
+.surface[data-block="band"][data-band-width="profile"] {
+  padding-inline: max(
+    var(--catch-website-content-gutter),
+    calc((100% - var(--catch-website-profile-content-max)) / 2)
+  );
+}
+
+@container catch-site (width < 600px) {
+  .surface[data-block="band"][data-band-width="profile"] { padding-inline: var(--catch-website-content-compact-gutter); }
+}
+
 /* The canvas's tint panel is paper (.pg .tint), and its ink panel the ink ground (.pg .ink). */
 .surface[data-block="band"][data-band="tile"] {
   --catch-surface-fill: var(--catch-ground-paper-fill);

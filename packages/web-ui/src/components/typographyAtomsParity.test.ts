@@ -6,7 +6,7 @@ const read = (path: string) => fs.readFileSync(fileURLToPath(new URL(path, impor
 const native = read("../../../catch_ui/lib/src/primitives/catch_kicker_text.dart");
 const metadata = read("../../../catch_ui/lib/src/primitives/catch_metadata_text.dart");
 const styles = read("../../../catch_ui/lib/src/foundations/catch_text_styles.dart");
-const css = read("./CatchKickerText.module.css");
+const css = read("./CatchKickerText.module.css") + read("./CatchMetadataText.module.css");
 const source = read("./CatchKickerText.tsx");
 const tokens = read("../../../web-config/generated/catch-tokens.css");
 const fonts = read("../../../catch_ui/lib/src/foundations/catch_fonts.dart");

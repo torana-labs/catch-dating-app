@@ -44,17 +44,6 @@ timing and stacking order come from the generated tokens; unitless `0`,
 the window-size bounds (`min-width` 600/840/1200/1600px, `max-width` one pixel
 below). `lint/stylelint.test.mjs` seeds a failing probe for every rule family.
 
-Each app records the violations it already has in its own
-`stylelint-suppressions.json`. stylelint fails on any count above the recorded
-one, and `lint/check-stylelint-suppressions.mjs` fails when a recorded count is
-above what remains, so a fix must be recorded and the debt only shrinks:
-
-```sh
-npm --workspace catch-admin run check:css-tokens
-npm --workspace catch-marketing run check:css-tokens
-```
-
-After fixing raw values, record the lower counts from the app directory with
-`npx stylelint "src/**/*.css" --suppress` (the website also lints
-`"app/**/*.css"`). Never run it to absorb a new violation; use the tokens
-instead.
+Every violation fails. Neither app keeps a list of allowed ones, and
+`tool/web/check_react_ui.mjs` refuses an `eslint-suppressions.json` or a
+`stylelint-suppressions.json` beside either app or `packages/web-ui`.
