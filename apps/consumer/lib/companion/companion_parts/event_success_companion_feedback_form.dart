@@ -100,7 +100,8 @@ class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
                   .eventSuccessEventSuccessCompanionFeedbackTitleIWantCatchTo,
               contract: CatchContractConstraints
                   .eventSuccessFeedbackDocumentSafetyConcern,
-              titleMaxLines: 2,
+              // A safety question is never cut, on the smallest phone either.
+              titleMaxLines: 4,
               value: _safetyConcern,
               onChanged: (value) => setState(() => _safetyConcern = value),
             ),
