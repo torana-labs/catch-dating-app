@@ -313,7 +313,7 @@ const baseActionSchemas = {
       fields: strict(
         ["motion", "stage", "ownerUid", "nextStep", "nextStepAt"],
         {
-          motion: shortText,
+          motion: id,
           stage: opportunityStage,
           ownerUid: id,
           nextStep: nullableText(320),

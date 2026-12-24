@@ -22,6 +22,7 @@ import {validateCreateProgramAssetUploadCallablePayload} from
 import {validateProgramAssetUploadCallableResponse} from
   "../shared/generated/validators/programAssetUploadOutput";
 import {privateFileLink, privateUploadForm} from "../platform/privateFileLink";
+import {logHiddenCause} from "../shared/hiddenCause";
 
 // Programme files (guest IDs, hamper photos, function photos, the
 // branding cover) live at programs/{programId}/{folder}/{assetId}.
@@ -222,7 +223,8 @@ export async function requireProgramAsset(params: {
   let metadata: import("@google-cloud/storage").FileMetadata;
   try {
     [metadata] = await file.getMetadata();
-  } catch {
+  } catch (error) {
+    logHiddenCause("finding a file uploaded to a program", error);
     throw new HttpsError("failed-precondition",
       "The upload has not finished.");
   }

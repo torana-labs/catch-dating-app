@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {pathToFileURL} from "node:url";
+import {logger} from "firebase-functions";
 import type {PartnerActor, PartnerDeps} from "../../partners/model";
 import type {SalesPrincipal} from "../sales/types";
 import {fail, hash} from "./model";
@@ -31,7 +32,8 @@ async function packagedOperations(): Promise<PackagedOperations> {
     ]);
     return {createSalesOutreachRunner: adapterModule.createSalesOutreachRunner,
       FileOperationsStore: storeModule.FileOperationsStore};
-  } catch {
+  } catch (error) {
+    logger.error("The outreach runtime didn't load.", {error});
     return fail("failed-precondition",
       "The reviewed outreach runtime is not packaged for this environment.");
   }
@@ -138,6 +140,7 @@ async function runClaimedDraft(deps: Pick<IntelligenceDeps, "now">,
           "resource-exhausted"].includes(error.code)) {
       throw error;
     }
+    logger.error("Sales draft generation stopped.", {jobId: job.jobId, error});
     return fail("failed-precondition",
       "Draft generation stopped before an approved result was saved.");
   } finally {

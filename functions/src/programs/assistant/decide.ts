@@ -54,6 +54,7 @@ import {
   type AssistantSettings,
   type ThreadView,
 } from "./settings";
+import {logHiddenCause} from "../../shared/hiddenCause";
 
 /** Free text needs a minute of the 24-hour window left. */
 const WINDOW_MARGIN_MILLIS = 60_000;
@@ -149,7 +150,8 @@ export async function runModelStep(input: ModelStepInput): Promise<ModelStepResu
   try {
     const provider = await input.runtime.provider();
     result = await provider.complete(body);
-  } catch {
+  } catch (error) {
+    logHiddenCause("asking the assistant’s model", error);
     return fail("providerError", {inputTokens: 0, outputTokens: 0, attempts: 0,
       providerStatus: null, consumedTokens: 0});
   }

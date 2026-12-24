@@ -129,10 +129,30 @@ function recordContracts() {
   const inlined = require("./contractRegistry.cjs").schemas();
   return fs.readdirSync(directory).filter((file) => file.endsWith(".json")).sort().map((file) => {
     const source = JSON.parse(fs.readFileSync(path.join(directory, file), "utf8"));
-    return {file, title: source.title, path: source["x-firestore-path"], idField: source["x-document-id-field"],
-      collection: source["x-firestore-collection"], schema: inlined.get(source.title) ?? source};
+    return contractOf(file, source, inlined.get(source.title) ?? source);
   });
 }
+
+/** What the operations contracts say about the records they own (runs, work items, leases, receipts). */
+function operationContracts() {
+  const directory = path.join(ROOT, "contracts/operations");
+  const read = (file) => JSON.parse(fs.readFileSync(path.join(directory, file), "utf8"));
+  const shared = read("common.schema.json").definitions;
+  const inlined = require("./contractRegistry.cjs").schemas();
+  // The shared file names its own definitions without saying which file they are in.
+  const inline = (node, inShared = false) => {
+    if (Array.isArray(node)) return node.map((entry) => inline(entry, inShared));
+    if (!node || typeof node !== "object") return node;
+    const name = typeof node.$ref === "string" && node.$ref.split(inShared ? "#/definitions/" : "common.schema.json#/definitions/")[1];
+    if (name) return inline(shared[name], true);
+    return Object.fromEntries(Object.entries(node).map(([key, value]) => [key, inline(value, inShared)]));
+  };
+  return fs.readdirSync(directory).filter((file) => file.endsWith(".json")).sort().map((file) => [file, read(file)])
+    .filter(([, source]) => source["x-firestore-path"]).map(([file, source]) => contractOf(file, source, inlined.get(source.title) ?? inline(source)));
+}
+
+const contractOf = (file, source, schema) => ({file, title: source.title, path: source["x-firestore-path"], idField: source["x-document-id-field"],
+  collection: source["x-firestore-collection"], schema});
 
 const bind = (name, schema) => {
   if (schema.type && ![schema.type].flat().includes("string")) return undefined;
@@ -236,4 +256,4 @@ function contractsAt(contracts, documentPath) {
   });
 }
 
-module.exports = {PEOPLE, PHONES, applyFacts, bind, contractsAt, hydrate, idFor, recordContracts, records, written};
+module.exports = {PEOPLE, PHONES, applyFacts, bind, contractsAt, hydrate, idFor, operationContracts, recordContracts, records, written};

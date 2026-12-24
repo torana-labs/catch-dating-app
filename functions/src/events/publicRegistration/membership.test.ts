@@ -43,7 +43,7 @@ test("member exemption needs current proof for both viewer and reservation",
     assert.deepEqual((await h.read())?.registration,
       {guest: "unsupported", member: "bookPaid"});
     await assert.rejects(h.reserve({reviewedQuote: h.reviewedQuote}),
-      /reviewed admission/);
+      /reviews its guests/);
     // Exemptions must read real membership even without a members-only gate.
     assert.equal(await h.store.db().runTransaction((tx) =>
       hasEventCommunityMembership({db: h.store.db(), tx,
@@ -54,7 +54,7 @@ test("member exemption needs current proof for both viewer and reservation",
     assert.ok("payment" in reserved);
     h.member("revoked");
     await assert.rejects(h.reserve({reviewedQuote: h.reviewedQuote,
-      requestId: "public_request2"}), /reviewed admission/);
+      requestId: "public_request2"}), /reviews its guests/);
   });
 
 test("revoked membership before capture completion releases into refund",
@@ -80,5 +80,5 @@ test("member exemption cannot enable partitioned guest inventory", async () => {
   h.event.eventPolicy!.admission.cohortCapacityLimits = {men: 1};
   assert.equal((await h.read())?.registration.member, "unsupported");
   await assert.rejects(h.reserve({reviewedQuote: h.reviewedQuote}),
-    /cohort, membership or Cross Paths/);
+    /chooses its guests/);
 });

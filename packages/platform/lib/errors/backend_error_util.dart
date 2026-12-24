@@ -5,7 +5,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 /// Internal callable identity for exact domain recovery classification. Never
-/// render provider messages as UI copy. Wrapped causes are bounded to eight.
+/// render its message; `refusalReason` says which ones people may read. Wrapped causes are bounded to eight.
 ({String code, String? message})? backendCallableErrorIdentity(Object error) {
   Object? cause = error;
   for (var depth = 0; depth < 8 && cause is AppException; depth++) {

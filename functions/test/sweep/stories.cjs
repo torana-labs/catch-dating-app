@@ -1,0 +1,147 @@
+"use strict";
+
+// Runs the stories in stories/: real work done end to end, where each call's
+// answer feeds the next. The sweep calls Functions one at a time, so many stop
+// at a refusal ("approve the draft first"); a story gets them past it.
+//
+//   node functions/test/sweep/stories.cjs [--file=forms] [--only=part of a title] [--log]
+
+module.exports = {runStories, tellStories};
+
+const fs = require("node:fs");
+const path = require("node:path");
+const {bind} = require("./world.cjs");
+const {build} = require("./contractValues.cjs");
+
+/** Every story, or one file's. */
+function stories(file) {
+  const directory = path.join(__dirname, "stories");
+  const files = file ? [`${file}.cjs`] : fs.readdirSync(directory).filter((name) => name !== "common.cjs").sort();
+  return files.flatMap((name) => Object.entries(require(path.join(directory, name))));
+}
+const LIB = path.resolve(__dirname, "../../lib");
+const DAY_MS = 86400000;
+
+class Stopped extends Error {}
+
+/** Files a story says were uploaded; any other file is still outside. */
+function keepUploads() {
+  const {File} = require("@google-cloud/storage");
+  const uploads = new Map();
+  const answers = {
+    getMetadata: ({contentType, metadata, bytes}) => [{contentType, metadata, size: String(bytes.length), generation: "1"}],
+    download: ({bytes}) => [bytes],
+    exists: () => [true],
+    getSignedUrl: () => ["https://example.com/signed"],
+  };
+  for (const [name, answer] of Object.entries(answers)) {
+    const outside = File.prototype[name];
+    File.prototype[name] = async function kept(...args) {
+      return uploads.has(this.name) ? answer(uploads.get(this.name)) : await outside.apply(this, args);
+    };
+  }
+  return uploads;
+}
+
+/** What one story may do: call as a person, and set the stage. */
+function teller({stage, call, now, uploads}, {title, done, log}) {
+  const {Timestamp} = require("firebase-admin/firestore");
+  const {db, seen} = stage;
+  const paths = new Set();
+  const put = async (at, data) => {
+    paths.add(at);
+    await db.doc(at).set(data);
+  };
+  return {paths, tools: {
+    db, now, put, build, bind,
+    PEOPLE: require("./world.cjs").PEOPLE,
+    lib: (file) => require(path.join(LIB, file)),
+    days: (count) => new Date(now.getTime() + count * DAY_MS).toISOString(),
+    stamp: (date) => Timestamp.fromDate(date),
+    /** What must now be true, and what it means for a person if it is not. */
+    check: (holds, otherwise) => {
+      if (!holds) throw new Stopped(otherwise);
+    },
+    /** Puts a file where an upload would have left it. */
+    upload: (name, file) => uploads.set(name, file),
+    /**
+     * Calls a Function, which must succeed, and returns its answer. With
+     * `outside`, reaching a provider's door counts, as nothing leaves here.
+     */
+    step: async (name, person, payload, {outside = false} = {}) => {
+      const {outcome, invalid, paths: wrote, result} = await call(name, person, payload, {leave: true});
+      for (const entry of wrote) paths.add(entry);
+      const wrong = [...(outcome.kind === "ok" || (outside && outcome.kind === "outside") ? [] : [`${outcome.kind}, ${outcome.why}${outcome.where ? ` (${outcome.where})` : ""}`]),
+        ...invalid.map((why) => `stores a record outside its contract: ${why}`)];
+      if (wrong.length) throw new Stopped(`${name} as ${person}: ${wrong.join("; ")}\n  sent ${JSON.stringify(payload).slice(0, 600)}`);
+      done.add(name);
+      log({title, name, payload, result});
+      return result;
+    },
+    /** Does work no Function offers, remembering what it wrote. */
+    backstage: async (work) => {
+      seen.written.clear();
+      const result = await work();
+      for (const entry of seen.written) paths.add(entry);
+      return result;
+    },
+    /** Takes every practice record of one kind away for this story. */
+    without: async (collection) => {
+      for (const {ref} of (await db.collection(collection).get()).docs) {
+        paths.add(ref.path);
+        await ref.delete();
+      }
+    },
+  }};
+}
+
+/**
+ * Tells stories one after another in an opened world.
+ * @param {boolean} [keep] Leaves the records they made in the world, for whatever comes next.
+ * @return {Promise<{failed: object[], reached: string[]}>} What stopped, and
+ *   every Function that did its work.
+ */
+async function tellStories(opened, {only = null, file = null, keep = false, log = () => {}} = {}) {
+  opened.uploads ??= keepUploads();
+  const done = new Set();
+  const failed = [];
+  const made = new Map();
+  for (const [title, run] of stories(file)) {
+    if (only && !title.includes(only)) continue;
+    const {paths, tools} = teller(opened, {title, done, log});
+    try {
+      await run(tools);
+    } catch (error) {
+      failed.push({title, why: error instanceof Stopped ? error.message : String(error.stack ?? error)});
+    }
+    for (const at of keep ? paths : []) {
+      const snap = opened.world.baseline.has(at) ? null : await opened.stage.db.doc(at).get();
+      if (snap?.exists && !made.has(at)) made.set(at, snap.data());
+    }
+    await opened.world.putBack(paths);
+  }
+  // Only now, so that no story meets what another one left behind.
+  for (const [at, data] of made) await opened.stage.db.doc(at).set(data);
+  await opened.world.adopt(made.keys());
+  return {failed, reached: [...done].sort()};
+}
+
+/** Tells the stories in a practice world of their own. */
+async function runStories(options = {}) {
+  const opened = await require("./sweep.cjs").openWorld({shard: `stories-${options.file ?? "all"}`.toLowerCase(), optional: "all",
+    make: require("../screens/records.cjs").records});
+  return await tellStories(opened, options);
+}
+
+if (require.main === module) {
+  const flag = (name) => process.argv.find((entry) => entry.startsWith(`--${name}`));
+  runStories({only: flag("only")?.split("=")[1] ?? null, file: flag("file")?.split("=")[1] ?? null, ...(flag("log") ? {log: ({title, name, result}) => console.log(`${title}: ${name} ${JSON.stringify(result)?.slice(0, 160)}`)} : {})}).then(({failed, reached}) => {
+    for (const {title, why} of failed) console.error(`✗ ${title}\n  ${why}`);
+    console.log(`${reached.length} Functions did their work; ${failed.length} stories stopped.`);
+    process.exit(failed.length ? 1 : 0);
+  }).catch((error) => {
+    // The world listens for rejections, so an unanswered one would pass in silence.
+    console.error(error);
+    process.exit(1);
+  });
+}

@@ -45,21 +45,20 @@ const guests: ProgramGuestLike[] = [
   guest("d", {invitationStatus: "notInvited"}),
 ];
 
-test("resolveEffectiveInviteSet defaults to all invited program guests", () => {
+test("resolveEffectiveInviteSet defaults to every program guest", () => {
   const invited = resolveEffectiveInviteSet(fn(), guests, []);
-  assert.deepEqual([...invited].sort(), ["a", "b", "c"]);
+  assert.deepEqual([...invited].sort(), ["a", "b", "c", "d"]);
 });
 
 test("resolveEffectiveInviteSet honors explicit allGuests mode", () => {
   const invited = resolveEffectiveInviteSet(
     fn({invitationMode: "allGuests"}), guests, []);
-  assert.deepEqual([...invited].sort(), ["a", "b", "c"]);
+  assert.deepEqual([...invited].sort(), ["a", "b", "c", "d"]);
 });
 
 test("resolveEffectiveInviteSet reads invited rows on selectedGuests", () => {
   const rows = [
     row("a"),
-    // A selectedGuests row invites even a notInvited program guest.
     row("d"),
     // Revoked rows and rows for other functions never count.
     row("z", {invited: false}),

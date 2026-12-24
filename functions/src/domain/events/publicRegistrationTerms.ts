@@ -49,7 +49,7 @@ export function assertPublicRegistrationTerms(
     policy.pricing.basePriceInPaise !== configured.priceInPaise
   ) {
     registrationUnavailable(
-      "This event requires its reviewed admission flow.",
+      "This event reviews its guests, so a place can’t be booked directly.",
     );
   }
   const price = policy.pricing.basePriceInPaise;

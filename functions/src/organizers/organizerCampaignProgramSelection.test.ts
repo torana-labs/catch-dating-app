@@ -618,7 +618,8 @@ test("program audience leaves old unassigned phones excluded", async () => {
     if (path.startsWith("programGuests/")) doc.fieldSelections = {};
   }
   const db = new FakeFirestore(synthetic);
-  await assert.rejects(materialize(db), /noReachableRecipients/);
+  await assert.rejects(materialize(db),
+    {details: {blockers: ["noReachableRecipients"]}});
   assert.equal(recipients(db).length, 0);
 });
 

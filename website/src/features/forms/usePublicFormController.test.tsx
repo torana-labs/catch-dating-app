@@ -66,7 +66,7 @@ describe("usePublicFormController", () => {
   });
 
   it("fails closed with a useful status when the public form cannot load", async () => {
-    getPublicOrganizerForm.mockRejectedValue(new Error("Form unavailable"));
+    getPublicOrganizerForm.mockRejectedValue(new Error("This form is closed."));
     const {result} = renderHook(
       () => usePublicFormController("public-form-1"),
       {wrapper: wrapper()}
@@ -74,7 +74,7 @@ describe("usePublicFormController", () => {
 
     await waitFor(() => expect(result.current.stage).toBe("unavailable"));
     expect(result.current.status).toEqual({
-      message: "Form unavailable",
+      message: "This form is closed.",
       tone: "is-error",
     });
     expect(getPublicOrganizerForm).toHaveBeenCalledWith({
@@ -176,9 +176,9 @@ describe("form consent and authenticated draft ownership", () => {
   });
 
   it("never begins a new draft after an unavailable recovery lookup", async () => {
-    findOrganizerFormPayment.mockRejectedValue(new Error("Payment lookup unavailable"));
+    findOrganizerFormPayment.mockRejectedValue(new Error("We could not look up the payment."));
     const {result} = renderHook(() => usePublicFormController("public-form-1"), {wrapper: wrapper()});
-    await waitFor(() => expect(result.current.status.message).toBe("Payment lookup unavailable"));
+    await waitFor(() => expect(result.current.status.message).toBe("We could not look up the payment."));
     expect(result.current.stage).toBe("unavailable");
     expect(beginOrganizerFormResponse).not.toHaveBeenCalled();
   });

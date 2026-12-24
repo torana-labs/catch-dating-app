@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {FakeFirestore, type FakeData} from "../../shared/testing/fakeFirestore";
 import {eventAttendeeId} from "../../platform/rosterIdentity";
-import {prepareMarkBookingAttended} from "./bookingAttendance";
+import {prepareMarkBookingAttended, setBookingArrival} from
+  "./bookingAttendance";
 
 const bookingPath = "eventBookings/event-1_runner-1";
 
@@ -75,4 +76,44 @@ test("missing signup facts are left alone, not written as undefined",
     assert.equal(attended.genderAtSignup, null);
     assert.equal("cohortAtSignup" in attended, false);
     assert.equal(attended.paymentId, null);
+  });
+
+test("a guest the host already checked in is not counted twice", async () => {
+  const rosterId = eventAttendeeId("event-1", "uid:runner-1");
+  const firestore = seed({attendeeId: rosterId});
+  firestore.put(`eventAttendees/${rosterId}`, {eventId: "event-1",
+    organizerId: "organizer-1", source: "catchBooking", status: "checkedIn",
+    displayName: "Asha Rao", linkedUid: "runner-1"});
+  await markAttended(firestore);
+
+  assert.equal(firestore.get(bookingPath)?.status, "attended");
+  assert.equal(firestore.get("events/event-1")?.checkedInCount, 2);
+});
+
+test("a booking follows its guest's place on the list, both ways",
+  async () => {
+    const firestore = seed({inviteLinkId: "link-1"});
+    const db = firestore.asFirestore();
+    const now = "now" as unknown as FirebaseFirestore.FieldValue;
+    const move = async (arrived: boolean) =>
+      await db.runTransaction(async (tx) => setBookingArrival({tx,
+        bookingSnap: await tx.get(db.collection("eventBookings")
+          .doc("event-1_runner-1")), arrived, now}));
+
+    assert.deepEqual(await move(true),
+      {uid: "runner-1", attended: true, inviteLinkId: "link-1"});
+    assert.equal(firestore.get(bookingPath)?.status, "attended");
+    assert.equal(firestore.get(bookingPath)?.attendedAt, "now");
+    assert.equal(await move(true), null);
+    assert.equal((await move(false))?.attended, false);
+    assert.equal(firestore.get(bookingPath)?.status, "signedUp");
+    assert.equal(firestore.get(bookingPath)?.attendedAt, null);
+
+    const waiting = seed({status: "waitlisted"});
+    const other = waiting.asFirestore();
+    assert.equal(await other.runTransaction(async (tx) =>
+      setBookingArrival({tx, bookingSnap: await tx.get(other
+        .collection("eventBookings").doc("event-1_runner-1")),
+      arrived: true, now})), null);
+    assert.equal(waiting.get(bookingPath)?.status, "waitlisted");
   });

@@ -35,6 +35,7 @@ import type {CatchWhatsappReplyOperationDocument as CatchReplyOperation}
 import {validateAdminSendCatchWhatsappReplyCallablePayload} from
   "../shared/generated/validators/adminSendCatchWhatsappReplyInput";
 import {BRAND} from "../shared/generated/brand";
+import {logHiddenCause} from "../shared/hiddenCause";
 export interface CatchAuthUser {
   disabled: boolean;
   phoneNumber?: string;
@@ -140,7 +141,8 @@ export async function sendCatchWhatsappReply(request: CallableRequest<unknown>,
   let prepared: PreparedCatchReply;
   try {
     prepared = await deps.prepare(config);
-  } catch {
+  } catch (error) {
+    logHiddenCause("preparing the platform WhatsApp sender", error);
     throw new HttpsError("unavailable",
       "Catch sender credentials unavailable.");
   }
@@ -150,7 +152,8 @@ export async function sendCatchWhatsappReply(request: CallableRequest<unknown>,
   try {
     messageId = await prepared.send(input.body, claim.operation.deadlineMillis);
     if (!validProviderId(messageId)) throw new Error("Invalid provider result");
-  } catch {
+  } catch (error) {
+    logHiddenCause("sending a platform WhatsApp reply", error);
     // Even explicit provider errors do not release the consumed inbound claim.
     // This intentionally favors no duplicate over automatic retry/recovery.
     await deps.store.markUnknown(claim.operation).catch(() => undefined);
@@ -160,7 +163,8 @@ export async function sendCatchWhatsappReply(request: CallableRequest<unknown>,
   try {
     const saved = await deps.store.complete(claim.operation, messageId);
     return replyResult(saved, false);
-  } catch {
+  } catch (error) {
+    logHiddenCause("saving a sent platform WhatsApp reply", error);
     await deps.store.markUnknown(claim.operation).catch(() => undefined);
     throw new HttpsError("unavailable",
       "Reply outcome requires reconciliation.");

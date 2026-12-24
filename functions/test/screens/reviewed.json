@@ -12,5 +12,33 @@
       "doing": "opening it",
       "why": "The page lists what stops this message from being approved, and it reads those reasons out."
     }
+  ],
+  "website": [
+    {
+      "page": "/event-update/:linkId/",
+      "what": "getEventMessageWithdrawal refused: not-found",
+      "doing": "opening it",
+      "why": "The page asks whether the link can stop texts, WhatsApp and RCS messages. A link belongs to one of them, and the page shows nothing for the others."
+    },
+    {
+      "page": "/host/first-event/:plan/",
+      "unopened": true,
+      "why": "No first-event plan has been written yet."
+    },
+    {
+      "page": "/stories/:slug/",
+      "unopened": true,
+      "why": "No host story has been written yet."
+    },
+    {
+      "page": "/compare/:slug/",
+      "unopened": true,
+      "why": "No comparison has been written yet."
+    },
+    {
+      "page": "/lp/:campaign/",
+      "unopened": true,
+      "why": "No campaign page has been written yet."
+    }
   ]
 }

@@ -40,6 +40,7 @@ import {
 } from "../shared/notifications";
 import {readConsumerPushToken} from "../shared/consumerPushToken";
 import {updateEventBookingCounters} from "../domain/events/eventDocumentWrites";
+import type {MovedBooking} from "../domain/bookings/bookingAttendance";
 
 export interface MarkEventAttendanceDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -192,6 +193,25 @@ export async function markEventAttendanceHandler(
   const {alreadyAttended, inviteLinkId} = checkIn;
 
   const attended = !alreadyAttended;
+  await followHostAttendance(db, deps, {eventId, event,
+    booking: {uid: userId, attended, inviteLinkId: inviteLinkId ?? null}});
+  return {userId, attended};
+}
+
+/**
+ * What follows whenever a host checks in, or undoes, a guest with a Catch
+ * booking: their invite link's count, the attendance signal, and the cue that
+ * opens their event companion.
+ * @param {FirebaseFirestore.Firestore} db Firestore instance.
+ * @param {MarkEventAttendanceDeps} deps Injectable dependencies.
+ * @param {object} change The event and the booking that changed.
+ */
+export async function followHostAttendance(
+  db: FirebaseFirestore.Firestore,
+  deps: MarkEventAttendanceDeps,
+  change: {eventId: string; event: EventDocument; booking: MovedBooking},
+): Promise<void> {
+  const {eventId, event, booking: {uid, attended, inviteLinkId}} = change;
   await incrementInviteLinkCounterBestEffort({
     db,
     inviteLinkId,
@@ -201,22 +221,14 @@ export async function markEventAttendanceHandler(
   await deps.recordAttendanceSignal(db, {
     eventId,
     organizerId: event.organizerId,
-    uid: userId,
+    uid,
     attended,
-    sourceId: `host_attendance_${eventId}_${userId}_${attended}`,
+    sourceId: `host_attendance_${eventId}_${uid}_${attended}`,
   });
-
   if (attended) {
     await notifyCompanionReadyBestEffort({
-      db,
-      deps,
-      eventId,
-      userId,
-      event,
-    });
+      db, deps, eventId, userId: uid, event});
   }
-
-  return {userId, attended};
 }
 
 /**

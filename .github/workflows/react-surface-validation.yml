@@ -351,20 +351,20 @@ jobs:
         if: ${{ inputs.surface == 'admin' }}
         run: npm --workspace catch-admin run test:storybook:a11y
 
-  # Opens every Admin page in a browser against the real Functions on an
-  # emulator, presses every control and makes every load fail once
+  # Opens every Admin or website page in a browser against the real Functions
+  # on an emulator, presses every control and makes every load fail once
   # (docs/testing/screen_sweep.md). It runs beside the validate job on pull
   # requests and in the CI nightly, and stays out of the merge queue and main
   # pushes, as the visuals below do.
   screens:
-    name: Open every Admin page (${{ matrix.part }} of 4)
-    if: ${{ inputs.surface == 'admin' && !inputs.update_visual_baselines && (github.event_name == 'pull_request' || inputs.visual_report) }}
+    name: Open every page (${{ matrix.part }})
+    if: ${{ !inputs.update_visual_baselines && (github.event_name == 'pull_request' || inputs.visual_report) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4]
+        part: ${{ fromJSON(inputs.surface == 'admin' && '["1/4", "2/4", "3/4", "4/4"]' || '["1/3", "2/3", "3/3"]') }}
 
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -392,7 +392,10 @@ jobs:
       - run: npm ci
       - run: npm --prefix functions ci
       - run: npm --prefix functions run build
-      - run: npm --workspace catch-admin run generate
+      - if: ${{ inputs.surface == 'admin' }}
+        run: npm --workspace catch-admin run generate
+      - if: ${{ inputs.surface == 'marketing' }}
+        run: node functions/test/screens/buildWebsite.cjs
 
       - name: Install the browser
         run: npx playwright install chromium
@@ -419,16 +422,17 @@ jobs:
       - name: Open and use this part's pages
         env:
           PART: ${{ matrix.part }}
+          SWEEP: ${{ inputs.surface == 'admin' && 'admin' || 'website' }}
         run: >-
           firebase emulators:exec --project demo-catch-screens --only firestore
-          "node functions/test/screens/admin.cjs --shard=$PART/4 --shots=build/ci/admin-screens"
+          "node functions/test/screens/$SWEEP.cjs --shard=$PART --shots=build/ci/screens"
 
       - name: Keep pictures of the pages
         if: ${{ failure() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: admin-screens-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.part }}
-          path: build/ci/admin-screens
+          name: ${{ inputs.surface }}-screens-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}
+          path: build/ci/screens
           if-no-files-found: ignore
           retention-days: 7
 

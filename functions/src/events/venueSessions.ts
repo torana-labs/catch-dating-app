@@ -357,7 +357,7 @@ export function assertEventCheckInWindow(
 function requireSigningKey(key: string): void {
   if (key.length < 32) {
     throw new HttpsError(
-      "internal",
+      "unavailable",
       "Live venue check-in is temporarily unavailable."
     );
   }

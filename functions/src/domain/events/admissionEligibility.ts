@@ -26,7 +26,6 @@ export function assertUnpartitionedInventory(event: EventDocument): void {
       event.constraints?.maxMen != null ||
       event.constraints?.maxWomen != null) {
     throw new HttpsError("failed-precondition",
-      "This event requires its cohort, membership or Cross Paths admission " +
-      "flow.");
+      "This event chooses its guests, so a place can’t be booked directly.");
   }
 }

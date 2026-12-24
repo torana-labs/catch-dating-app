@@ -110,7 +110,7 @@ function cleanListing(): Data {
       headline: null,
       summary: "Courtside runs weekly racket sessions with a calorie " +
         "intake-friendly post-game brunch. This profile is built from " +
-        "public sources and hasn’t been confirmed by the organiser yet.",
+        "public sources and hasn’t been confirmed by the organizer yet.",
       sourceSummary: null,
       formats: ["Racket sports"],
       facts: [{label: "Location", value: "Mumbai"}],

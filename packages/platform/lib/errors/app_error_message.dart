@@ -1,6 +1,7 @@
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
+import 'package:catch_platform/errors/refusal_reason.dart';
 import 'package:catch_platform/errors/write_outcome.dart';
 import 'package:catch_platform/firebase/listener_first_value.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -158,6 +159,8 @@ String _localizedExceptionMessage(
       _ => l10n.coreAppErrorMessageVisiblecopyThatImageCouldNot,
     };
   }
+  final reason = refusalReason(exception);
+  if (reason != null) return reason;
   return switch (exception.code) {
     'local-journal-quarantined' => l10n.coreSavedOperationsQuarantined,
     'local-journal-unavailable' => l10n.coreSavedOperationsUnavailable,
@@ -184,6 +187,8 @@ String _localizedExceptionMessage(
     'unauthorized' => l10n.coreAppErrorMessageVisiblecopyYouDoNotHave,
     'already-exists' => l10n.coreAppErrorMessageVisiblecopyThisAlreadyExists,
     'aborted' => l10n.coreAppErrorMessageVisiblecopyTheOperationCouldNot,
+    'failed-precondition' when isRefusal(exception) =>
+      l10n.coreAppErrorMessageCannotFinish,
     'failed-precondition' => l10n.coreAppErrorMessageVisiblecopyThisDataIsStill,
     'operation-not-allowed' =>
       l10n.coreAppErrorMessageVisiblecopyThisSignInMethod,
@@ -232,6 +237,9 @@ String _titleFor(
   AppException? appException,
   AppErrorContext context,
 ) {
+  if (refusalReason(error) != null) {
+    return l10n.coreAppErrorMessageVisiblecopyActionUnavailable;
+  }
   if (_isNetworkError(error, appException)) {
     return l10n.coreAppErrorMessageVisiblecopyConnectionIssue;
   }
@@ -328,6 +336,7 @@ String _contextTitle(AppLocalizations l10n, AppErrorContext context) {
 }
 
 IconData _iconFor(Object error, AppException? appException) {
+  if (refusalReason(error) != null) return CatchIcons.note;
   if (_isNetworkError(error, appException)) return CatchIcons.offline;
   if (_isAuthError(error, appException)) return CatchIcons.locked;
   if (_isPermissionError(error, appException)) return CatchIcons.block;
