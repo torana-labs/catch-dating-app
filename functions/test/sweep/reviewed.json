@@ -53,13 +53,6 @@
       "reason": "Cancelling an event whose organizer's city text is not a known market. The fix ships as its own change; remove this entry once it is on main."
     },
     {
-      "why": "eventInviteLinks must have required property 'eventId'",
-      "only": [
-        "markEventAttendance"
-      ],
-      "reason": "A counter brings a deleted invite link back. The fix is in the tracked links change; remove this entry once it merges."
-    },
-    {
       "why": "users must have required property 'firstName'",
       "only": [
         "requestAccountDeletion"
