@@ -21,6 +21,7 @@ class ProfileSurface extends StatelessWidget {
     super.key,
     required this.profile,
     this.mode = ProfileSurfaceMode.preview,
+    this.headerKey,
     this.scrollController,
     this.scrollPhysics,
     this.onLeadingOverscroll,
@@ -33,6 +34,9 @@ class ProfileSurface extends StatelessWidget {
 
   final PublicProfile profile;
   final ProfileSurfaceMode mode;
+
+  /// See [ProfileBody.headerKey].
+  final Key? headerKey;
   final ScrollController? scrollController;
   final ScrollPhysics? scrollPhysics;
   final ValueChanged<double>? onLeadingOverscroll;
@@ -72,6 +76,7 @@ class ProfileSurface extends StatelessWidget {
       hint: _semanticHint(mode),
       child: ProfileBody(
         data: view,
+        headerKey: headerKey,
         onReact: effectiveOnReact,
         scrollController: scrollController,
         scrollPhysics: scrollPhysics,

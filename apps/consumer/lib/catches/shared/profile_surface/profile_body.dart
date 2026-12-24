@@ -18,6 +18,7 @@ class ProfileBody extends StatelessWidget {
   const ProfileBody({
     super.key,
     required this.data,
+    this.headerKey,
     this.onReact,
     this.scrollController,
     this.scrollPhysics,
@@ -29,6 +30,10 @@ class ProfileBody extends StatelessWidget {
   static const scrollViewKey = ValueKey<String>('profile.surface.scroll');
 
   final ProfileView data;
+
+  /// Marks the photo card, for a screen whose bar names the person once the
+  /// card has scrolled away.
+  final Key? headerKey;
 
   /// Non-null only where reacting is allowed: enables per-section like and
   /// comment.
@@ -65,6 +70,7 @@ class ProfileBody extends StatelessWidget {
           lane: CatchPageBodySize.reading,
           children: [
             ProfileHeader(
+              key: headerKey,
               data: data,
               accent: activity?.accent,
               onReact: onReact,
