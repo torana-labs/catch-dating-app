@@ -21,6 +21,7 @@ import {validateCreateProgramAssetUploadCallablePayload} from
   "../shared/generated/validators/createProgramAssetUploadInput";
 import {validateProgramAssetUploadCallableResponse} from
   "../shared/generated/validators/programAssetUploadOutput";
+import {privateFileLink, privateUploadForm} from "../platform/privateFileLink";
 
 // Programme files (guest IDs, hamper photos, function photos, the
 // branding cover) live at programs/{programId}/{folder}/{assetId}.
@@ -169,8 +170,8 @@ export async function createProgramAssetUploadHandler(
     data.requestId);
   const storagePath = programAssetPath(authority.programId, kind, assetId);
   const expiresAtMillis = deps.now().toMillis() + UPLOAD_MILLIS;
-  const [signed] = await deps.storageBucket().file(storagePath)
-    .generateSignedPostPolicyV4({
+  const signed = await privateUploadForm(
+    deps.storageBucket().file(storagePath), {
       expires: expiresAtMillis,
       fields: {
         "Content-Type": data.contentType,
@@ -256,9 +257,7 @@ export async function signedReadUrl(bucket: ProgramBucket,
   path: string | null | undefined, expiresAtMillis: number):
   Promise<string | null> {
   if (!path) return null;
-  const [url] = await bucket.file(path)
-    .getSignedUrl({action: "read", expires: expiresAtMillis});
-  return url;
+  return privateFileLink(bucket.file(path), expiresAtMillis);
 }
 
 /** Best-effort delete of files a newer write replaced. */
