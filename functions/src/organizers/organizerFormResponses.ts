@@ -119,6 +119,7 @@ import {readParticipantFormProfileProposal} from
   "../domain/profiles/formProfileProposals";
 import {prepareReusableIntakeFields} from
   "../domain/profiles/intakeProfiles";
+import {logHiddenCause} from "../shared/hiddenCause";
 
 type FormDefinition = OrganizerFormVersionDocument["definition"];
 type PublicFormProjection = GetPublicOrganizerFormCallableResponse;
@@ -656,7 +657,8 @@ export async function finalizeOrganizerFormAssetHandler(
   let metadata: import("@google-cloud/storage").FileMetadata;
   try {
     [metadata] = await file.getMetadata();
-  } catch {
+  } catch (error) {
+    logHiddenCause("finding a file uploaded to a form", error);
     throw new HttpsError("failed-precondition", "Upload has not completed.");
   }
   const sizeBytes = Number(metadata.size);

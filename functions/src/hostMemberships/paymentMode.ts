@@ -40,7 +40,8 @@ export type MembershipUnavailableReason =
   | "accountNotConnected";
 
 const hostMessages: Record<MembershipUnavailableReason, string> = {
-  notOffered: `${BRAND.name} hasn't turned on memberships for this club yet.`,
+  notOffered:
+    `${BRAND.name} hasn't turned on memberships for this organizer yet.`,
   termsNotConfigured:
     `Memberships aren't available yet. ${BRAND.name} is finishing your terms.`,
   razorpayNotConnected:

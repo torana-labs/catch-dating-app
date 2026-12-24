@@ -1,3 +1,4 @@
+import {errorText} from "../../shared/errors/errorText";
 import {type FormEvent, useRef, useState} from "react";
 import {homePageCopy as copy} from "@content/homePage";
 import {
@@ -44,7 +45,7 @@ export function useAppNoticeController(city: string, submit = postLaunchNotice, 
       trackMarketingEvent("app_notice_submitted", {already_joined: receipt.alreadyJoined, city, event_id: eventId, new_plans: newPlans});
       trackAcceptedMarketingLead(eventId, "member_waitlist", receipt.alreadyJoined, consent);
     } catch (error) {
-      setStatus({phase: "idle", tone: "is-error", message: error instanceof Error ? error.message : copy.app.notify.failed});
+      setStatus({phase: "idle", tone: "is-error", message: errorText(error, copy.app.notify.failed)});
       trackMarketingEvent("app_notice_submit_error", {city, event_id: eventId});
     } finally {
       inFlight.current = false;

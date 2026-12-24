@@ -17,6 +17,42 @@ import {
 } from "../../events/catchBookingRoster";
 import {updateEventBookingCounters} from "../events/eventDocumentWrites";
 
+/** A booking that moved with its guest's place on the list. */
+export interface MovedBooking {
+  uid: string;
+  attended: boolean;
+  inviteLinkId: string | null;
+}
+
+/**
+ * Keeps a guest's Catch booking in step when their place on the guest list is
+ * checked in, or a check-in is undone. Everything the guest does during and
+ * after an event asks the booking, so a door that marks only the list leaves
+ * them outside. Call after every transaction read; the caller owns the list
+ * and the event's counter.
+ * @param {object} params The booking as read in this transaction (null for a
+ *   guest without one), whether the guest is now here, and the time.
+ * @return {MovedBooking | null} The booking, if it changed.
+ */
+export function setBookingArrival(params: {
+  tx: FirebaseFirestore.Transaction;
+  bookingSnap: FirebaseFirestore.DocumentSnapshot | null;
+  arrived: boolean;
+  now: FirebaseFirestore.Timestamp | FirebaseFirestore.FieldValue;
+}): MovedBooking | null {
+  const {tx, bookingSnap, arrived, now} = params;
+  const booking = bookingSnap?.data() as EventBookingDocument | undefined;
+  if (!bookingSnap || !booking ||
+      booking.status !== (arrived ? "signedUp" : "attended")) return null;
+  tx.update(bookingSnap.ref, {
+    status: arrived ? "attended" : "signedUp",
+    attendedAt: arrived ? now : null,
+    updatedAt: now,
+  });
+  return {uid: booking.uid, attended: arrived,
+    inviteLinkId: booking.inviteLinkId ?? null};
+}
+
 /** Reads done; `apply` stages the attendance writes in the same transaction. */
 export interface PreparedBookingAttendance {
   /**
@@ -54,9 +90,12 @@ export async function prepareMarkBookingAttended(params: {
     apply: ({bookingSnap, organizerId}) => {
       const booking = bookingSnap.data() as
         Partial<EventBookingDocument> | undefined;
-      updateEventBookingCounters(tx, db.collection("events").doc(eventId), {
-        checkedInCount: admin.firestore.FieldValue.increment(1),
-      });
+      // Someone the host already checked in was counted then.
+      if (slot.existing?.status !== "checkedIn") {
+        updateEventBookingCounters(tx, db.collection("events").doc(eventId), {
+          checkedInCount: admin.firestore.FieldValue.increment(1),
+        });
+      }
       const attendance = eventParticipationPatch({
         exists: bookingSnap.exists,
         eventId,

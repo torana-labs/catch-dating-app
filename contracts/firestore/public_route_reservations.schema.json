@@ -123,6 +123,7 @@
         "adminCreateOrganizerDraftFromCandidate",
         "adminApproveOrganizerListing",
         "createOrganizer",
+        "hostPublishOrganizer",
         "clubsToOrganizersMigration"
       ],
       "x-catch-ownership": "server-only"

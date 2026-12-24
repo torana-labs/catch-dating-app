@@ -15,7 +15,7 @@ const EMPTY = new Set(["if", "anyOf", "oneOf"]);
  */
 export function inputProblems(errors: readonly ErrorObject[] | null |
   undefined, most = 5): string {
-  const all = errors ?? [];
+  const all = closestShape(errors ?? []);
   const named = all.filter((error) => !EMPTY.has(error.keyword));
   const problems = new Set((named.length ? named : all).map((error) => {
     const at = error.instancePath.slice(1).replace(/\//gu, ".");
@@ -29,4 +29,30 @@ export function inputProblems(errors: readonly ErrorObject[] | null |
         isBlank(error) ? "can't be empty" : error.message}`;
   }));
   return [...problems].slice(0, most).join("; ");
+}
+
+const CHOICE = /\/(?:anyOf|oneOf)\/(\d+)/gu;
+
+/**
+ * An input may allow several shapes, and Ajv lists what is wrong with each.
+ * Only the shape the input is closest to says anything useful.
+ */
+function closestShape(errors: readonly ErrorObject[]): ErrorObject[] {
+  const choices = new Map<string, Map<string, number>>();
+  const shapesOf = (error: ErrorObject) =>
+    [...error.schemaPath.matchAll(CHOICE)].map((match) => ({
+      choice: error.schemaPath.slice(0, match.index), shape: match[1],
+      // The input isn't this kind of thing at all: the furthest it can be.
+      off: error.schemaPath.slice(match.index + match[0].length) === "/type" ?
+        100 : 1}));
+  for (const error of errors) {
+    for (const {choice, shape, off} of shapesOf(error)) {
+      const counts = choices.get(choice) ?? new Map<string, number>();
+      choices.set(choice, counts.set(shape, (counts.get(shape) ?? 0) + off));
+    }
+  }
+  const closest = new Map([...choices].map(([choice, counts]) => [choice,
+    [...counts].sort(([, a], [, b]) => a - b)[0][0]]));
+  return errors.filter((error) => shapesOf(error).every(({choice, shape}) =>
+    closest.get(choice) === shape));
 }

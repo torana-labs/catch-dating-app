@@ -232,7 +232,8 @@ export async function upsertOrganizerMomentHandler(
   if (violations.length > 0) {
     throw new HttpsError(
       "invalid-argument",
-      `Invalid moment: ${violations.join(", ")}`);
+      "This message can’t be saved as it is. Check its time and wording.",
+      {violations});
   }
   await ref.set(momentToDocument(next, deps.nowMillis(), true));
   return {moment: next};
@@ -340,10 +341,13 @@ async function lifecycleWrite(
     if (result.reason === "invalidDefinition") {
       throw new HttpsError(
         "invalid-argument",
-        `Invalid moment: ${(result.violations ?? []).join(", ")}`);
+        "This message can’t be saved as it is. Check its time and wording.",
+        {violations: result.violations ?? []});
     }
     throw new HttpsError(
-      "failed-precondition", `Cannot transition moment: ${result.reason}`);
+      "failed-precondition",
+      "This message has moved on. Refresh to see where it is now.",
+      {reason: result.reason});
   }
   await ref.set(
     momentToDocument(result.moment, deps.nowMillis(), false),

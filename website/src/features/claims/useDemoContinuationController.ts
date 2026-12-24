@@ -1,3 +1,4 @@
+import {errorText} from "../../shared/errors/errorText";
 import {continuationCopy} from "../../content/salesDemoContinuation";
 import {useMutation, useQuery} from "@tanstack/react-query";
 import {useEffect, useRef, useState} from "react";
@@ -31,7 +32,7 @@ export function useDemoContinuationController(continuationId: string,
     try {
       await api.prepare({continuationId, setupHash: current.setup.setupHash});
     } catch (error) {
-      if (epoch.current === startedEpoch) setNotice(error instanceof Error ? error.message : continuationCopy.refreshBeforeRetry);
+      if (epoch.current === startedEpoch) setNotice(errorText(error, continuationCopy.refreshBeforeRetry));
     } finally {
       // Always reconcile a possibly committed transaction before another mutation.
       if (epoch.current === startedEpoch) await query.refetch();

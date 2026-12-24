@@ -6,8 +6,7 @@
 // household's phone numbers, emails or internal staff notes.
 
 import {groupFunctionsByDay} from "../../programSchedule/programTimeline";
-import {resolveItineraryStatus, type ItineraryEntryStatus, type ProgramRsvpStatus} from
-  "../../programSchedule/guestItinerary";
+import type {ProgramRsvpStatus} from "../../programRsvp/functionInvitation";
 
 export const FACT_PACK_VERSION = "program-assistant-facts-v1";
 
@@ -161,10 +160,15 @@ function formatDate(millis: number | null, timeZone: string): string | null {
     day: "numeric", month: "short"}).format(millis);
 }
 
+type ItineraryEntryStatus = "invited" | "attending" | "declined" | "pending";
+
+/** No answer yet means invited; "maybe" still waits for a firm one. */
+const STATUS_FOR_RSVP: Record<ProgramRsvpStatus, ItineraryEntryStatus> = {
+  attending: "attending", declined: "declined", maybe: "pending", pending: "invited"};
+
 /** Whether [member] is invited to [fn], honouring per-function invitations. */
 function invitedTo(fn: FactFunctionInput, member: FactMemberInput,
   rows: ReadonlyArray<FactFunctionGuestInput>): boolean {
-  if (member.invitationStatus === "notInvited") return false;
   if (fn.invitationMode !== "selectedGuests") return true;
   return rows.some((row) => row.functionId === fn.functionId &&
     row.guestId === member.guestId && row.invited);
@@ -201,7 +205,7 @@ export function buildFactPack(input: FactPackInput): FactPack {
         const row = ownRows.find((entry) => entry.functionId === fn.functionId &&
           entry.guestId === member.guestId);
         return {name: nameOf.get(member.guestId) ?? "Guest",
-          status: resolveItineraryStatus(row?.rsvpStatus ?? member.rsvpStatus),
+          status: STATUS_FOR_RSVP[row?.rsvpStatus ?? member.rsvpStatus],
           partySize: row?.partySize ?? null};
       });
     // A household sees only functions at least one member is invited to;

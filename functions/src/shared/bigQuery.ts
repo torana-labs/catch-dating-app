@@ -1,5 +1,7 @@
+import * as logger from "firebase-functions/logger";
 import {HttpsError} from "firebase-functions/v2/https";
 import {GoogleAuth} from "google-auth-library";
+import {fromOutside} from "./outsideService";
 
 export type BigQueryScalar = string | number | boolean | null;
 
@@ -144,26 +146,28 @@ export class BigQueryRestClient implements BigQueryClient {
     const url =
       "https://bigquery.googleapis.com/bigquery/v2/projects/" +
       `${encodeURIComponent(projectId)}${path}`;
-    const client = await this.auth.getClient();
-    const authHeaders = await client.getRequestHeaders(url);
-    const headers: Record<string, string> = {
-      "content-type": "application/json",
-    };
-    authHeaders.forEach((value, key) => {
-      headers[key] = value;
-    });
-    const response = await fetch(url, {
-      method,
-      headers,
-      ...(body ? {body: JSON.stringify(body)} : {}),
+    const response = await fromOutside("Analytics", async () => {
+      const client = await this.auth.getClient();
+      const headers: Record<string, string> = {
+        "content-type": "application/json",
+      };
+      (await client.getRequestHeaders(url)).forEach((value, key) => {
+        headers[key] = value;
+      });
+      return fetch(url, {
+        method,
+        headers,
+        ...(body ? {body: JSON.stringify(body)} : {}),
+      });
     });
     const json = await response.json().catch(() => ({})) as
       BigQueryQueryResponse & BigQueryInsertResponse;
     if (!response.ok || json.error) {
-      throw new HttpsError(
-        "internal",
-        `BigQuery request failed: ${json.error?.message ?? response.statusText}`
-      );
+      // Its words are about our tables, so they go to us and not the person.
+      logger.error("BigQuery refused a request.", {status: response.status,
+        why: json.error?.message ?? response.statusText});
+      throw new HttpsError("unavailable",
+        "Analytics isn't answering right now. Try again in a few minutes.");
     }
     return json as T;
   }

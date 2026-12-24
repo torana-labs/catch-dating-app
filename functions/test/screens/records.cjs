@@ -43,6 +43,7 @@ const NAMED = {
   hostEventRuntimeViews: ({eventId, organizerId}) => LIVE.runtime(eventId, organizerId),
   hostEventGroupProgressViews: ({eventId, organizerId}) => LIVE.progress(eventId, organizerId),
   hostEventAccountabilityViews: ({eventId, attendeeId}) => `${eventId}_${attendeeId}`,
+  salesContactRelationships: ({relationshipId}) => relationshipId,
   // Everyone else's place in the chat is their own; the guest has joined.
   hostMemberships: (plain, id) => `hm_${createHash("sha256").update(id).digest("hex")}`,
   eventChatMemberships: ({eventId, uid, status}) => status === "joined" &&
@@ -71,8 +72,14 @@ const LIVE = {
 const cover = ({branding}, id) => branding && {branding: {...branding, coverImagePath: `programs/${id}/branding/cover.jpg`}};
 /** How a connected agent is named: longer than a record's id. */
 const CONNECTION_ID = "connection000000000000001";
+/** The page the practice organizer's own contract sample gives it. */
+const PAGE_PATH = "/organizers/indore/sample-organizer/";
 const nights = (startsAt) => ({...startsAt, _seconds: startsAt._seconds + 3 * 86400});
+/** Marks of made-up data keep a record off the public site, where these belong. */
+const REAL = {seedPrefix: undefined, scenario: undefined, demoOps: undefined, demoOpsId: undefined, demoOpsCommand: undefined};
 const FACTS = {
+  events: () => REAL,
+  publicOrganizers: () => ({publicPagePath: PAGE_PATH}),
   hostEventAssistanceSettingViews: (now, {eventId, organizerId, view}) => ({settingId: LIVE.setting(eventId, organizerId),
     groupId: "event:whole", workflowKind: "lateJoin", sourceCoverage: "complete", incompleteSource: null,
     ...(view && {view: {...view, groupId: "event:whole", workflowKind: "lateJoin",
@@ -121,7 +128,8 @@ const FACTS = {
   // One person has one place in an event: the guest's is registered.
   eventAttendees: (now, {linkedUid}) => linkedUid === world.PEOPLE.guest ? {status: "registered"} : {},
   // A claimed organizer in a city that is open.
-  organizers: (now, {claim, ownership}) => ({location: "in-indore", supplyCapabilities: undefined,
+  organizers: (now, {claim, ownership, publicPage}) => ({location: "in-indore", supplyCapabilities: undefined, ...REAL,
+    ...(publicPage && {publicPage: {...publicPage, slug: "sample-organizer"}}),
     claim: {...claim, state: "claimed"},
     ownership: {...ownership, state: "claimed"}}),
   programRoomBlocks: (now, {startsAt}) => ({totalRooms: 40, endsAt: nights(startsAt)}),
@@ -142,7 +150,12 @@ const FACTS = {
     timezone: {...summary.setupDefaults.timezone, value: "Asia/Kolkata"}}}}),
   programDoorJournalViews: () => ({action: "checkIn"}),
   // A host someone may write to.
-  organizerSalesAccounts: () => ({researchStatus: "qualified", suppressionStatus: "clear"}),
+  organizerSalesAccounts: () => ({researchStatus: "qualified", suppressionStatus: "clear",
+    mergedIntoOrganizerId: null, possibleDuplicateOf: null}),
+  // The one kind of deal Admin offers first; drafting takes no free text here.
+  salesOpportunities: () => ({motion: "first_workflow_pilot"}),
+  salesContactRelationships: (now, {organizerId, contactId}) => ({relationshipId:
+    require("../../lib/admin/sales/records.js").salesRelationshipId(organizerId, contactId)}),
   // A first message follows nothing.
   salesOutreachDrafts: (now, {sourceRequest: {priorActivityId: _, ...sourceRequest}}) => ({sourceRequest}),
   // Seven different factors whose weights add up to 100.

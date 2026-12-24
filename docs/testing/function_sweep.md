@@ -33,9 +33,13 @@ A refusal that says why is fine. These are not:
 | A query has no index | Production refuses it. Add the index to `firestore.indexes.json`. |
 | It stores a record outside its contract | Part of a record was saved where none existed, or the contract is wrong. |
 | It takes over 20 seconds | |
+| It crashes when a provider is down or refuses | A bare `fetch` or SDK call. Use `fromOutside`. |
 
-Nothing leaves the machine: network calls stop at the edge and count as
-success, because the Function got as far as its provider.
+Nothing leaves the machine: network calls stop at the edge. That is a provider
+on a bad day, so the Function must say who isn't answering; it is then called
+again with the provider answering "no". A crash in either case fails the check.
+Wrap calls to a service we don't run in `fromOutside`
+(`functions/src/shared/outsideService.ts`).
 
 The index check also runs under every other emulator test
 (`enforceIndexes.preload.cjs`), since the emulator itself never asks for one.
@@ -51,6 +55,19 @@ changing one thing at a time:
 node functions/test/sweep/explore.cjs --only=myFunction --budget=2000 --out=/tmp/found.json
 node functions/test/sweep/saveWaysIn.cjs /tmp/found.json
 ```
+
+## Stories
+
+Some work only makes sense in order: a message can't be approved before it is
+drafted. A story in `functions/test/sweep/stories/` does such work from start to
+finish through the real Functions, each answer feeding the next call, and every
+step has to succeed:
+
+```bash
+node functions/test/sweep/stories.cjs --only="a quote" --log
+```
+
+Prefer a story to an entry under `unreached`.
 
 ## Running it
 
@@ -71,6 +88,7 @@ families. `reviewed.json` holds what a person has judged right, each with its
 reason:
 
 - `strangers`, `signedOut`: Functions that should answer anyone.
+- `inStories`: Functions only a story gets into. The story test checks the list.
 - `unreached`: Functions the practice world can't get into yet, with what stops
   them. The sweep still checks that they refuse properly.
 - `faults`: known answers with their reason, and what removes the entry.

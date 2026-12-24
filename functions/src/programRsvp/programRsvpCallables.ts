@@ -35,7 +35,7 @@ import {
 import {
   validateRecordProgramFunctionRsvpCallablePayload,
 } from "../shared/generated/validators/recordProgramFunctionRsvpInput";
-import {buildConversionPlan} from "./conversionPlan";
+import {buildConversionPlan, rejectionMessages} from "./conversionPlan";
 import {
   planInvitationDiff,
   resolveEffectiveInviteSet,
@@ -370,7 +370,7 @@ export async function recordProgramFunctionRsvpHandler(
     }, {allowUninvited: data.allowUninvited === true});
     if (plan.rejected) {
       throw new HttpsError("failed-precondition",
-        `RSVP rejected: ${plan.rejected.reason}.`);
+        rejectionMessages[plan.rejected.reason], plan.rejected);
     }
     const upsert = plan.functionGuestUpserts[0];
     const rowRef = functionGuests(db).doc(upsert.joinKey);

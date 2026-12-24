@@ -7,6 +7,7 @@ import {appCheckCallableOptionsWithSecrets} from
 import {normalizePayloadStrings} from
   "../shared/callablePayloadNormalization";
 import {requireAuth} from "../shared/auth";
+import {fromOutside} from "../shared/outsideService";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import type {ExploreSearchCallablePayload} from
@@ -84,16 +85,17 @@ export async function searchExploreWithAlgolia(
   deps: Pick<ExploreSearchDeps, "fetchImpl" | "now">
 ): Promise<ExploreSearchCallableResponse> {
   const body = buildAlgoliaExploreSearchBody(payload, deps.now());
-  const response = await deps.fetchImpl(algoliaEndpoint(), {
-    method: "POST",
-    headers: {
-      "accept": "application/json",
-      "content-type": "application/json",
-      "x-algolia-application-id": algoliaAppId.value(),
-      "x-algolia-api-key": algoliaSearchApiKey.value(),
-    },
-    body: JSON.stringify(body),
-  });
+  const response = await fromOutside("Search", () =>
+    deps.fetchImpl(algoliaEndpoint(), {
+      method: "POST",
+      headers: {
+        "accept": "application/json",
+        "content-type": "application/json",
+        "x-algolia-application-id": algoliaAppId.value(),
+        "x-algolia-api-key": algoliaSearchApiKey.value(),
+      },
+      body: JSON.stringify(body),
+    }));
 
   if (!response.ok) {
     throw new HttpsError(

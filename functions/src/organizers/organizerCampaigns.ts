@@ -423,8 +423,10 @@ export async function approveOrganizerCampaignHandler(
     throw new HttpsError(
       "failed-precondition",
       blockers.length > 0 ?
-        `Campaign cannot be approved: ${blockers.join(", ")}.` :
+        "This message can’t be approved yet. Open it to see what is left " +
+          "to fix." :
         "Preview this campaign before approval.",
+      {blockers},
     );
   }
   const now = deps.now();

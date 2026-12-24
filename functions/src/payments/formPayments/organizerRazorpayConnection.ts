@@ -10,6 +10,7 @@ import {requireDoc} from "../../shared/validation";
 import type {RazorpayCredentialVault} from "./razorpayCredentialVault";
 import type {RazorpayFormProvider} from "./razorpayFormProvider";
 import {BRAND} from "../../shared/generated/brand";
+import {logHiddenCause} from "../../shared/hiddenCause";
 
 export interface OrganizerRazorpayConnectionDeps {
   db: FirebaseFirestore.Firestore;
@@ -142,7 +143,8 @@ export class OrganizerRazorpayConnectionService {
         tx.update(stateSnap.ref, {status: "completed", completedAt: now});
       });
       return {connectionId: oauth.connectionId, status: "ready"};
-    } catch {
+    } catch (error) {
+      logHiddenCause("connecting a Razorpay account", error);
       if (savedVersion && !credentialAttached) {
         await this.deps.vault.disable(savedVersion).catch(() => undefined);
       }

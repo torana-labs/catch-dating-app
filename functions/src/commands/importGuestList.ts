@@ -63,6 +63,7 @@ import {
   resolveGuestListTarget,
   type GuestListTarget,
 } from "./guestListTarget";
+import {logHiddenCause} from "../shared/hiddenCause";
 
 // Command guests.import-list (contracts/commands/catalog.json; #2061). One
 // guest importer for every surface: the file is read on the server by the
@@ -776,7 +777,8 @@ function refusal(code: string, message?: string): HttpsError {
 }
 
 /** Session store errors are plain Errors; callers get a typed refusal. */
-async function asHttps<T>(run: () => Promise<T>): Promise<T> {
+export async function asHttps<T>(run: () => Promise<T>,
+  refused = "This guest list can't be imported as it is."): Promise<T> {
   try {
     return await run();
   } catch (error) {
@@ -787,8 +789,8 @@ async function asHttps<T>(run: () => Promise<T>): Promise<T> {
         "This changed since your preview. Review it again.",
         {reason: "changed_since_preview"});
     }
-    throw new HttpsError("failed-precondition",
-      "This guest list can't be imported as it is.",
+    logHiddenCause("importing a list", error);
+    throw new HttpsError("failed-precondition", refused,
       {reason: "intake_refused"});
   }
 }

@@ -19,9 +19,9 @@ function verdict(rows, reviewed) {
       }
     }
     const reaches = Object.values(row.reached).some(({kind}) => kind === "ok" || kind === "outside");
-    if (!reaches && !(row.name in reviewed.unreached)) {
+    if (!reaches && !(row.name in reviewed.unreached) && !reviewed.inStories.includes(row.name)) {
       news.push(`${row.name} never got past a refusal: ${row.reached[row.best].why}. Find a way in with ` +
-        `functions/test/sweep/explore.cjs --only=${row.name}, or add it to "unreached" with the reason`);
+        `functions/test/sweep/explore.cjs --only=${row.name}, tell a story that gets there (stories/), or add it to "unreached" with the reason`);
     }
     if (reaches && row.name in reviewed.unreached) news.push(`${row.name} is reached now: take it out of "unreached"`);
     for (const [person, list] of [["stranger", "strangers"], ["nobody", "signedOut"]]) {
