@@ -83,6 +83,30 @@
       "reason": "Demo tooling reads one synthetic tester's DEMO_MANIFEST_COLLECTION rows."
     },
     {
+      "path": "functions/src/domain/events/inviteLinkErasure.ts",
+      "function": "queueInviteOwnerErasure",
+      "collection": "eventInviteLinks",
+      "reason": "Account deletion must find every invitation link the account shares."
+    },
+    {
+      "path": "functions/src/domain/events/inviteLinkErasure.ts",
+      "function": "queueInviteOwnerErasure",
+      "collection": "eventInviteLinkSecrets",
+      "reason": "Account deletion must find every invitation link the account shares."
+    },
+    {
+      "path": "functions/src/domain/events/inviteLinkErasure.ts",
+      "function": "queueSentInviteErasure",
+      "collection": "eventInviteLinks",
+      "reason": "Account deletion must find every invitation sent to the contact."
+    },
+    {
+      "path": "functions/src/domain/events/inviteLinkErasure.ts",
+      "function": "queueSentInviteErasure",
+      "collection": "eventInviteLinkSecrets",
+      "reason": "Account deletion must find every invitation sent to the contact."
+    },
+    {
       "path": "functions/src/doorJournal/doorView.ts",
       "function": "createProgramWalkInHandler",
       "collection": "programFunctionGuests",
@@ -843,6 +867,18 @@
       "function": "queueSupportRecordCleanup",
       "collection": "messages",
       "reason": "Account deletion and safety retention must find every messages row tied to the account."
+    },
+    {
+      "path": "functions/src/safety/accountDeletionLinks.ts",
+      "function": "queueSiteLinks",
+      "collection": "trackedLinkEvents",
+      "reason": "Account deletion must delete every open under a link, which a deleted link would leave behind."
+    },
+    {
+      "path": "functions/src/safety/accountDeletionLinks.ts",
+      "function": "queueInvitationLinkCleanup",
+      "collection": "organizerContacts",
+      "reason": "Account deletion must find every contact record tied to the account."
     },
     {
       "path": "functions/src/safety/bannedIdentities.ts",
