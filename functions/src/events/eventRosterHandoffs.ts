@@ -2,15 +2,10 @@ import {createHash, createHmac, randomBytes, timingSafeEqual} from "crypto";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import {defineSecret} from "firebase-functions/params";
-import {
-  CallableRequest,
-  HttpsError,
-  onCall,
-  onRequest,
-} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError, onRequest} from
+  "firebase-functions/v2/https";
 
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import type {CreateEventRosterHandoffCallablePayload} from
   "../shared/generated/createEventRosterHandoffCallablePayload";
 import type {CreateEventRosterHandoffCallableResponse} from
@@ -39,6 +34,8 @@ import {
   type HostRosterIntakeManageDeps,
 } from "./hostRosterIntakeApply";
 import {ExternalRosterProvider} from "./rosterAdapters";
+import {eventManagers} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 export const rosterIngestionWebhookSecret = defineSecret(
   "ROSTER_INGESTION_WEBHOOK_SECRET"
@@ -364,10 +361,12 @@ function sha256(value: string): string {
   return createHash("sha256").update(value).digest("hex");
 }
 
-export const createEventRosterHandoff = onCall(
-  appCheckCallableOptions,
-  (request) => createEventRosterHandoffHandler(request)
-);
+export const createEventRosterHandoff = callable({
+  name: "createEventRosterHandoff",
+  policy: eventManagers,
+  input: validateCreateEventRosterHandoffCallablePayload,
+  handler: (request) => createEventRosterHandoffHandler(request),
+});
 
 export const ingestEventRosterWebhook = onRequest(
   {

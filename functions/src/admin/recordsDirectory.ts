@@ -23,9 +23,6 @@ export type OrganizerClaimState = NonNullable<OrganizerDocument["claim"]>[
   "state"];
 export type DirectoryEventStatus = "live" | "full" | "draft" | "needsCheck" |
   "cancelled" | "removed";
-export type ImportPlatform = ExternalEventDocument["externalSource"][
-  "platform"];
-
 export type StaffNames = (uids: string[]) => Promise<Map<string, string>>;
 
 export interface Facet {

@@ -11,12 +11,8 @@ export const PROGRAM_WHATSAPP_REPLY_OPERATIONS =
 export const PROGRAM_WHATSAPP_CANNED_REPLIES = "programWhatsappCannedReplies";
 export const PROGRAM_ASSISTANT_SETTINGS = "programAssistantSettings";
 
-export const dayMillis = 24 * 60 * 60 * 1000;
 /** Meta's customer-service window: free text only until last inbound + 24 h. */
-export const programWhatsappServiceWindowMillis = dayMillis;
-/** The inbox keeps at most this many messages per thread read. */
-export const maxProgramThreadMessages = 200;
-
+export const programWhatsappServiceWindowMillis = 24 * 60 * 60 * 1000;
 export function sha256(value: string): string {
   return createHash("sha256").update(value).digest("hex");
 }

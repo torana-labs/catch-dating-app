@@ -56,7 +56,6 @@ import {
   sourceVersionOf,
 } from "../shared/sourceVersion";
 
-
 export interface AudienceProjectionDeps {
   firestore: () => FirebaseFirestore.Firestore;
   timestamp: () => FirebaseFirestore.Timestamp;
@@ -653,57 +652,6 @@ export async function applyOrganizerAudienceSummaryDelta(
       nowMillis: now.toMillis(),
     });
   });
-}
-
-/** Recomputes one organizer summary from indexed trait aggregations. */
-export async function rebuildOrganizerAudienceSummary(
-  organizerId: string,
-  sourceCoverage: OrganizerAudienceSummaryDocument["sourceCoverage"],
-  deps: Pick<AudienceProjectionDeps, "firestore" | "timestamp"> =
-  audienceProjectionDefaultDeps
-): Promise<OrganizerAudienceSummaryDocument> {
-  const db = deps.firestore();
-  const traits = db.collection("organizerContactTraits")
-    .where("organizerId", "==", organizerId);
-  const [
-    contactCount,
-    pastAttendeeCount,
-    repeatAttendeeCount,
-    linkedAccountCount,
-    importedContactCount,
-    advocateCount,
-    highImpactAdvocateCount,
-    whatsappOptInCount,
-    smsOptInCount,
-  ] = await Promise.all([
-    traits.count().get(),
-    traits.where("attendedEventCount", ">", 0).count().get(),
-    traits.where("attendedEventCount", ">", 1).count().get(),
-    traits.where("linkedAccount", "==", true).count().get(),
-    traits.where("importedEventCount", ">", 0).count().get(),
-    traits.where("segmentIds", "array-contains", "advocate").count().get(),
-    traits.where("referredCheckedIn365DayCount", ">=", 3).count().get(),
-    traits.where("whatsappStatus", "==", "optedIn").count().get(),
-    traits.where("smsStatus", "==", "optedIn").count().get(),
-  ]);
-  const summary: OrganizerAudienceSummaryDocument = {
-    organizerId,
-    contactCount: contactCount.data().count,
-    pastAttendeeCount: pastAttendeeCount.data().count,
-    repeatAttendeeCount: repeatAttendeeCount.data().count,
-    linkedAccountCount: linkedAccountCount.data().count,
-    importedContactCount: importedContactCount.data().count,
-    advocateCount: advocateCount.data().count,
-    highImpactAdvocateCount: highImpactAdvocateCount.data().count,
-    whatsappOptInCount: whatsappOptInCount.data().count,
-    smsOptInCount: smsOptInCount.data().count,
-    sourceCoverage,
-    projectionVersion: organizerAudienceProjectionVersion,
-    computedAt: deps.timestamp(),
-  };
-  await db.collection("organizerAudienceSummaries").doc(organizerId)
-    .set(summary);
-  return summary;
 }
 
 export function audienceSummaryAfterDelta(params: {

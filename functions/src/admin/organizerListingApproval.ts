@@ -1,6 +1,5 @@
 /* eslint-disable max-len */
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
-import {appCheckCallableOptionsWithSecrets} from "../shared/callableOptions";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import type {AdminApproveOrganizerListingCallablePayload} from "../shared/generated/adminApproveOrganizerListingCallablePayload";
 import type {AdminApproveOrganizerListingCallableResponse} from "../shared/generated/adminApproveOrganizerListingCallableResponse";
 import {validateAdminApproveOrganizerListingCallablePayload} from "../shared/generated/validators/adminApproveOrganizerListingInput";
@@ -14,6 +13,8 @@ import {
   openMarket,
   type ListingApprovalDeps,
 } from "../domain/supply/listingApproval";
+import {adminRoles} from "../platform/callables/policies";
+import {callableWithSecrets} from "../platform/callables/callable";
 
 // The Admin endpoint for listing approval. The approval itself, shared with
 // Supply Intake's auto-publishing, is domain/supply/listingApproval.ts.
@@ -57,8 +58,16 @@ export async function adminApproveOrganizerListingHandler(
     ...(data.salesRecords === undefined ? {} : {salesRecords: data.salesRecords})}, data);
 }
 
-export const adminApproveOrganizerListing = onCall(appCheckCallableOptionsWithSecrets([listingSuppressionHmacKey]),
-  (request) => adminApproveOrganizerListingHandler(request));
+export const adminApproveOrganizerListing = callableWithSecrets(
+  [listingSuppressionHmacKey],
+  {},
+  {
+    name: "adminApproveOrganizerListing",
+    policy: adminRoles(listingApprovalRoles),
+    input: validateAdminApproveOrganizerListingCallablePayload,
+    handler: (request) => adminApproveOrganizerListingHandler(request),
+  },
+);
 
 function normalizePayload(value: unknown): unknown {
   if (!value || typeof value !== "object" || Array.isArray(value)) return value;

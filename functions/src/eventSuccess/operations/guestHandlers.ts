@@ -1,7 +1,5 @@
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
-import {appCheckCallableOptions} from "../../shared/callableOptions";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {validateCallableWithAjv} from "../../shared/validation";
 import {operationContentHash} from "../../operations/durableActions";
@@ -14,6 +12,8 @@ import {validateEventAssistanceGuestViewCallableResponse} from
 import {validateSubmitEventAssistanceGuestChoiceCallableResponse} from
   "../../shared/generated/validators/submitEventAssistanceGuestChoiceOutput";
 import {GuestAssistanceStore} from "./guestAssistanceStore";
+import {linkHolder} from "../../platform/callables/policies";
+import {callable} from "../../platform/callables/callable";
 
 export interface GuestHandlerDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -76,11 +76,15 @@ function credentialIdentity(input: {linkId: string; secret: string}): string {
   ]);
 }
 
-export const getEventAssistanceGuestView = onCall(
-  appCheckCallableOptions,
-  (request) => getEventAssistanceGuestViewHandler(request)
-);
-export const submitEventAssistanceGuestChoice = onCall(
-  appCheckCallableOptions,
-  (request) => submitEventAssistanceGuestChoiceHandler(request)
-);
+export const getEventAssistanceGuestView = callable({
+  name: "getEventAssistanceGuestView",
+  policy: linkHolder("event update link"),
+  input: validateGetEventAssistanceGuestViewCallablePayload,
+  handler: (request) => getEventAssistanceGuestViewHandler(request),
+});
+export const submitEventAssistanceGuestChoice = callable({
+  name: "submitEventAssistanceGuestChoice",
+  policy: linkHolder("event update link"),
+  input: validateSubmitEventAssistanceGuestChoiceCallablePayload,
+  handler: (request) => submitEventAssistanceGuestChoiceHandler(request),
+});

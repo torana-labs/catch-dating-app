@@ -1,10 +1,15 @@
 import {getFirestore} from "firebase-admin/firestore";
-import {CallableRequest, onCall} from "firebase-functions/v2/https";
+import {CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {EventAttendanceDispositionStore} from
   "../domain/live/attendanceDispositionStore";
+import {eventManagers} from "../platform/callables/policies";
+import {validateGetEventAttendanceDispositionCallablePayload} from
+  "../shared/generated/validators/getEventAttendanceDispositionInput";
+import {callable} from "../platform/callables/callable";
+import {validateRecordEventNoShowCallablePayload} from
+  "../shared/generated/validators/recordEventNoShowInput";
 
 interface Dependencies {
   db: typeof getFirestore;
@@ -37,7 +42,15 @@ export async function recordEventNoShowHandler(
   return deps.store(db).recordNoShow(uid, request.data);
 }
 
-export const getEventAttendanceDisposition = onCall(appCheckCallableOptions,
-  (request) => getEventAttendanceDispositionHandler(request));
-export const recordEventNoShow = onCall(appCheckCallableOptions,
-  (request) => recordEventNoShowHandler(request));
+export const getEventAttendanceDisposition = callable({
+  name: "getEventAttendanceDisposition",
+  policy: eventManagers,
+  input: validateGetEventAttendanceDispositionCallablePayload,
+  handler: (request) => getEventAttendanceDispositionHandler(request),
+});
+export const recordEventNoShow = callable({
+  name: "recordEventNoShow",
+  policy: eventManagers,
+  input: validateRecordEventNoShowCallablePayload,
+  handler: (request) => recordEventNoShowHandler(request),
+});

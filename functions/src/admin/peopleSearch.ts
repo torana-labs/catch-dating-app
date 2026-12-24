@@ -1,7 +1,6 @@
 /* eslint-disable max-len */
 import * as admin from "firebase-admin";
-import {CallableRequest, onCall} from "firebase-functions/v2/https";
-import {appCheckCallableOptions} from "../shared/callableOptions";
+import {CallableRequest} from "firebase-functions/v2/https";
 import type {AdminSearchPeopleCallablePayload} from "../shared/generated/adminSearchPeopleCallablePayload";
 import type {AdminSearchPeopleCallableResponse} from "../shared/generated/adminSearchPeopleCallableResponse";
 import {validateAdminSearchPeopleCallablePayload} from "../shared/generated/validators/adminSearchPeopleInput";
@@ -11,6 +10,8 @@ import {marketForIdOrAlias} from "../locations/marketConfig";
 import {writeAdminAuditLog} from "../platform/adminAudit";
 import {requireAdminRole} from "../platform/adminAuth";
 import {defineProjections} from "../platform/dispatch/runtime";
+import {adminRoles} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 /**
  * People search for ops: by name, phone or user id. Firestore cannot search
@@ -183,8 +184,12 @@ function normalizePayload(value: unknown): unknown {
   return {...data, query: typeof data.query === "string" ? data.query.trim() : data.query};
 }
 
-export const adminSearchPeople = onCall(appCheckCallableOptions,
-  (request) => adminSearchPeopleHandler(request));
+export const adminSearchPeople = callable({
+  name: "adminSearchPeople",
+  policy: adminRoles(searchRoles),
+  input: validateAdminSearchPeopleCallablePayload,
+  handler: (request) => adminSearchPeopleHandler(request),
+});
 
 /**
  * Dispatcher specs (issue #2451). Each body re-reads its sources, so a

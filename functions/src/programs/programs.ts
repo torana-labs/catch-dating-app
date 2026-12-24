@@ -22,11 +22,9 @@
 import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
 import {FieldPath} from "firebase-admin/firestore";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {logger} from "firebase-functions";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {requireOrganizerManager} from "../shared/organizerManagerAuthority";
@@ -76,6 +74,9 @@ import {
 import {
   validateProgramIdCallablePayload,
 } from "../shared/generated/validators/programIdInput";
+import {organizerManagers, programManagers, programTeam} from
+  "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 interface ProgramDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -754,15 +755,27 @@ function normalizeProgramPayload(value: unknown): unknown {
   return trimmed;
 }
 
-export const createOrganizerProgram = onCall(
-  appCheckCallableOptionsWithLimits(programCallableLimits),
-  (request) => createOrganizerProgramHandler(request)
+export const createOrganizerProgram = callableWithLimits(
+  programCallableLimits,
+  {
+    name: "createOrganizerProgram",
+    policy: organizerManagers,
+    input: validateCreateOrganizerProgramCallablePayload,
+    handler: (request) => createOrganizerProgramHandler(request),
+  },
 );
-export const updateOrganizerProgram = onCall(
-  appCheckCallableOptionsWithLimits(programCallableLimits),
-  (request) => updateOrganizerProgramHandler(request)
+export const updateOrganizerProgram = callableWithLimits(
+  programCallableLimits,
+  {
+    name: "updateOrganizerProgram",
+    policy: programManagers,
+    input: validateUpdateOrganizerProgramCallablePayload,
+    handler: (request) => updateOrganizerProgramHandler(request),
+  },
 );
-export const getOrganizerProgram = onCall(
-  appCheckCallableOptionsWithLimits(programCallableLimits),
-  (request) => getOrganizerProgramHandler(request)
-);
+export const getOrganizerProgram = callableWithLimits(programCallableLimits, {
+  name: "getOrganizerProgram",
+  policy: programTeam,
+  input: validateProgramIdCallablePayload,
+  handler: (request) => getOrganizerProgramHandler(request),
+});

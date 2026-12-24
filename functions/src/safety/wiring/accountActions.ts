@@ -1,4 +1,3 @@
-import {onCall} from "firebase-functions/v2/https";
 import {onSchedule} from "firebase-functions/v2/scheduler";
 import {cancelEventSignUpHandler, safetyCancelSignUpDeps} from
   "../../events/cancelEventSignUp";
@@ -6,7 +5,6 @@ import {leaveEventWaitlistHandler, safetyLeaveWaitlistDeps} from
   "../../events/joinEventWaitlist";
 import {callable, callableWithLimits} from
   "../../platform/callables/callable";
-import {appCheckCallableOptions} from "../../shared/callableOptions";
 import {guestRequest} from "../accountActionBookings";
 import {
   accountActionPlatformDeps,
@@ -24,6 +22,13 @@ import {
 } from "../reporting";
 import {adminDecideSafetyAppealSpec, submitSafetyAppealHandler} from
   "../safetyAppeals";
+import {eventTeam, signedIn} from "../../platform/callables/policies";
+import {validateSubmitSafetyAppealCallablePayload} from
+  "../../shared/generated/validators/submitSafetyAppealInput";
+import {validateReportUserCallablePayload} from
+  "../../shared/generated/validators/reportUserInput";
+import {validateReportGuestCallablePayload} from
+  "../../shared/generated/validators/reportGuestInput";
 
 const accountActionDeps: AccountActionDeps = {
   ...accountActionPlatformDeps,
@@ -55,8 +60,12 @@ export const adminListAccountSafetyActions = callable(
 export const adminDecideSafetyAppeal = callable(
   adminDecideSafetyAppealSpec(accountActionDeps));
 
-export const submitSafetyAppeal = onCall(appCheckCallableOptions,
-  (request) => submitSafetyAppealHandler(request, accountActionDeps));
+export const submitSafetyAppeal = callable({
+  name: "submitSafetyAppeal",
+  policy: signedIn,
+  input: validateSubmitSafetyAppealCallablePayload,
+  handler: (request) => submitSafetyAppealHandler(request, accountActionDeps),
+});
 
 export const expireAccountSafetyActions = onSchedule(
   {schedule: "every 15 minutes", timeZone: "UTC"},
@@ -65,8 +74,16 @@ export const expireAccountSafetyActions = onSchedule(
   }
 );
 
-export const reportUser = onCall(appCheckCallableOptions,
-  (request) => reportUserEndpoint(request, reportingDeps));
+export const reportUser = callable({
+  name: "reportUser",
+  policy: signedIn,
+  input: validateReportUserCallablePayload,
+  handler: (request) => reportUserEndpoint(request, reportingDeps),
+});
 
-export const reportGuest = onCall(appCheckCallableOptions,
-  (request) => reportGuestEndpoint(request, reportingDeps));
+export const reportGuest = callable({
+  name: "reportGuest",
+  policy: eventTeam,
+  input: validateReportGuestCallablePayload,
+  handler: (request) => reportGuestEndpoint(request, reportingDeps),
+});

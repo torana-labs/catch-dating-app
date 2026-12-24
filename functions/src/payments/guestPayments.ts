@@ -25,9 +25,6 @@ export const GUEST_PAYMENT_PURPOSES: readonly GuestPaymentPurpose[] =
  */
 export const ATTESTED_GUEST_PAYMENT_PURPOSE = "attested";
 
-export type AttestedGuestPaymentPurpose =
-  typeof ATTESTED_GUEST_PAYMENT_PURPOSE;
-
 export const ATTESTED_GUEST_PAYMENT_ID_PREFIX = "ap_";
 
 /**
@@ -40,8 +37,3 @@ export const ATTESTED_GUEST_PAYMENT_ID_PREFIX = "ap_";
  * serve event and form checkouts. Guest receipts read it by name.
  */
 export const MEMBERSHIP_GUEST_PAYMENT_PURPOSE = "membership";
-
-export type MembershipGuestPaymentPurpose =
-  typeof MEMBERSHIP_GUEST_PAYMENT_PURPOSE;
-
-export const MEMBERSHIP_GUEST_PAYMENT_ID_PREFIX = "mp_";

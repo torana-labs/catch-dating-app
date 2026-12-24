@@ -1,8 +1,9 @@
 import {bookingPayments} from "../payments/bookingPayments";
-import {onCall, CallableRequest} from "firebase-functions/v2/https";
+import {CallableRequest} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import {appCheckCallableOptions} from "../shared/callableOptions";
-import {requireAdmin} from "../platform/adminAuth";
+import {GENERAL_ADMIN_ROLES, requireAdmin} from "../platform/adminAuth";
+import {callable} from "../platform/callables/callable";
+import {adminRoles} from "../platform/callables/policies";
 import type {AdminRoleClaim} from "../platform/adminAuth";
 import {writeAdminAuditLog} from "../platform/adminAudit";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
@@ -371,9 +372,12 @@ export async function loadRestrictedEventAssistanceOverview(
   return {count, items};
 }
 
-export const adminGetOverview = onCall(appCheckCallableOptions, (request) =>
-  adminGetOverviewHandler(request)
-);
+export const adminGetOverview = callable({
+  name: "adminGetOverview",
+  policy: adminRoles(GENERAL_ADMIN_ROLES),
+  input: validateAdminGetOverviewCallablePayload,
+  handler: (request) => adminGetOverviewHandler(request),
+});
 
 /**
  * Runs a Firestore count aggregation.

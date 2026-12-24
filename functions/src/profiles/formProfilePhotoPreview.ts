@@ -1,7 +1,5 @@
 import * as admin from "firebase-admin";
-import {onCall, HttpsError, type CallableRequest} from
-  "firebase-functions/v2/https";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
+import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {checkRateLimit} from "../shared/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {validateGetParticipantFormPhotoCallablePayload} from
@@ -17,6 +15,8 @@ import {readParticipantFormProfileProposal} from
 import {assertClaimPhotoAsset, normalizeFormPhotoPreview,
   readFormPhotoBytes} from
   "./formProfilePhoto";
+import {recordOwner} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 interface Deps {
   db: () => FirebaseFirestore.Firestore;
@@ -74,7 +74,13 @@ function unavailable() {
   return new HttpsError("not-found", "This private form image is unavailable.");
 }
 
-export const getParticipantFormPhoto = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 60, maxInstances: 10,
-    memory: "512MiB", concurrency: 1}),
-  (request) => getParticipantFormPhotoHandler(request));
+export const getParticipantFormPhoto = callableWithLimits(
+  {timeoutSeconds: 60, maxInstances: 10,
+    memory: "512MiB", concurrency: 1},
+  {
+    name: "getParticipantFormPhoto",
+    policy: recordOwner,
+    input: validateGetParticipantFormPhotoCallablePayload,
+    handler: (request) => getParticipantFormPhotoHandler(request),
+  },
+);

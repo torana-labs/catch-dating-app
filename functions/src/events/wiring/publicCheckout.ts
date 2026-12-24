@@ -1,14 +1,15 @@
-import {onCall} from "firebase-functions/v2/https";
 import {recordPublicCheckoutAdContext} from
   "../../acquisition/adConversionContext";
 import {stripeSecretKey} from "../../payments/stripe";
-import {appCheckCallableOptionsWithSecrets} from
-  "../../shared/callableOptions";
 import {
   managePublicEventCheckoutHandler,
   publicCheckoutDefaults,
   type PublicCheckoutDeps,
 } from "../publicRegistration/callables";
+import {eligibleGuests} from "../../platform/callables/policies";
+import {validateManagePublicEventCheckoutCallablePayload} from
+  "../../shared/generated/validators/managePublicEventCheckoutInput";
+import {callableWithSecrets} from "../../platform/callables/callable";
 
 export const publicCheckoutDeps: PublicCheckoutDeps = {
   ...publicCheckoutDefaults,
@@ -16,12 +17,18 @@ export const publicCheckoutDeps: PublicCheckoutDeps = {
 };
 
 // A checkout runs its saved route, which may be Stripe.
-export const managePublicEventCheckout = onCall(
-  appCheckCallableOptionsWithSecrets([stripeSecretKey], {
+export const managePublicEventCheckout = callableWithSecrets(
+  [stripeSecretKey],
+  {
     timeoutSeconds: 120,
     maxInstances: 10,
     concurrency: 10,
-  }),
-  (request) => managePublicEventCheckoutHandler(request,
-    publicCheckoutDeps),
+  },
+  {
+    name: "managePublicEventCheckout",
+    policy: eligibleGuests,
+    input: validateManagePublicEventCheckoutCallablePayload,
+    handler: (request) => managePublicEventCheckoutHandler(request,
+      publicCheckoutDeps),
+  },
 );

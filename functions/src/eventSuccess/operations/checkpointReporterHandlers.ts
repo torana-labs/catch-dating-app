@@ -1,9 +1,13 @@
 import {getFirestore} from "firebase-admin/firestore";
-import {CallableRequest, onCall} from "firebase-functions/v2/https";
+import {CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../../shared/auth";
-import {appCheckCallableOptions} from "../../shared/callableOptions";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {CheckpointReporterStore} from "./checkpointReporterStore";
+import {eventTeam} from "../../platform/callables/policies";
+import {
+  validateReassignEventAssistanceCheckpointReporterCallablePayload,
+} from "../../shared/generated/validators/reassignEventAssistanceCheckpointReporterInput";
+import {callable} from "../../platform/callables/callable";
 
 interface Dependencies {
   db: typeof getFirestore;
@@ -24,6 +28,10 @@ export async function reassignEventAssistanceCheckpointReporterHandler(
   });
   return deps.store(db).reassign(uid, request.data);
 }
-export const reassignEventAssistanceCheckpointReporter = onCall(
-  appCheckCallableOptions,
-  (request) => reassignEventAssistanceCheckpointReporterHandler(request));
+export const reassignEventAssistanceCheckpointReporter = callable({
+  name: "reassignEventAssistanceCheckpointReporter",
+  policy: eventTeam,
+  input: validateReassignEventAssistanceCheckpointReporterCallablePayload,
+  handler: (request) =>
+    reassignEventAssistanceCheckpointReporterHandler(request),
+});

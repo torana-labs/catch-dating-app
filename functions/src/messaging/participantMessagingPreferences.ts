@@ -1,12 +1,10 @@
 import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
 import {Timestamp} from "firebase-admin/firestore";
-import {HttpsError, onCall, type CallableRequest} from
-  "firebase-functions/v2/https";
+import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {runAssistanceTransaction as transact} from
   "../platform/transactionCallback";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import type {WithdrawParticipantMessagingPermissionCallableResponse as Result}
@@ -27,8 +25,9 @@ import {grantFromReceipt, nextContactPermission,
   readContactPermissionState, writeContactPermissionState} from
   "../domain/profiles/contactPermissions";
 import {BRAND} from "../shared/generated/brand";
+import {signedIn} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
-export type Scope = "catch" | "organizer";
 interface Deps {
   db: () => FirebaseFirestore.Firestore;
   now: () => Timestamp;
@@ -36,7 +35,6 @@ interface Deps {
 }
 const defaults: Deps = {db: () => admin.firestore(), now: () => Timestamp.now(),
   rateLimit: checkRateLimit};
-
 
 async function assertActiveAccount(db: FirebaseFirestore.Firestore,
   tx: FirebaseFirestore.Transaction, uid: string): Promise<void> {
@@ -134,6 +132,13 @@ export async function withdrawParticipantMessagingPermissionHandler(
   });
 }
 
-export const withdrawParticipantMessagingPermission = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 30, maxInstances: 20}),
-  (request) => withdrawParticipantMessagingPermissionHandler(request));
+export const withdrawParticipantMessagingPermission = callableWithLimits(
+  {timeoutSeconds: 30, maxInstances: 20},
+  {
+    name: "withdrawParticipantMessagingPermission",
+    policy: signedIn,
+    input: validateWithdrawParticipantMessagingPermissionCallablePayload,
+    handler: (request) =>
+      withdrawParticipantMessagingPermissionHandler(request),
+  },
+);

@@ -9,7 +9,6 @@ import type {
 
 export const organizerAudienceProjectionVersion = 1;
 export const organizerAudienceDefinitionVersion = 4;
-export const organizerIdentityHashVersion = "hmac-sha256-v1" as const;
 export const organizerPastAttendeeSegmentId = "past_attendee" as const;
 
 export type OrganizerIdentityKind =

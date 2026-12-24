@@ -1,7 +1,5 @@
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
-import {appCheckCallableOptions} from "../shared/callableOptions";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
@@ -31,6 +29,8 @@ import {
 } from "./followerMessages";
 import {stageOrganizerOwnerLinks, stageOrganizerPhotoOrder} from
   "../domain/organizers/organizerPageWrites";
+import {organizerManagers} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 export interface OwnerPageDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -220,7 +220,9 @@ function normalize(raw: unknown): unknown {
   return input;
 }
 
-export const manageOrganizerOwnerPage = onCall(
-  appCheckCallableOptions,
-  (request) => manageOrganizerOwnerPageHandler(request)
-);
+export const manageOrganizerOwnerPage = callable({
+  name: "manageOrganizerOwnerPage",
+  policy: organizerManagers,
+  input: validateManageOrganizerOwnerPageCallablePayload,
+  handler: (request) => manageOrganizerOwnerPageHandler(request),
+});

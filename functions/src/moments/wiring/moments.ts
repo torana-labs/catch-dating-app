@@ -1,21 +1,24 @@
 import {onDocumentWritten} from "firebase-functions/v2/firestore";
-import {onCall} from "firebase-functions/v2/https";
 import {onSchedule} from "firebase-functions/v2/scheduler";
 import {programMomentSends} from "../../domain/programmes/momentSends";
-import {appCheckCallableOptionsWithLimits} from
-  "../../shared/callableOptions";
 import {runOrganizerMomentRequest} from "../momentCallables";
 import {ingestTravelLegWrite, runOrganizerMomentSweep} from
   "../momentSchedule";
 import {buildMomentRunnerDeps} from "../momentWiring";
+import {momentTeam} from "../../platform/callables/policies";
+import {validateRunOrganizerMomentCallablePayload} from
+  "../../shared/generated/validators/runOrganizerMomentInput";
+import {callableWithLimits} from "../../platform/callables/callable";
 
 const momentCallableLimits = {timeoutSeconds: 60, maxInstances: 20};
 
-export const runOrganizerMoment = onCall(
-  appCheckCallableOptionsWithLimits(momentCallableLimits),
-  (request) => runOrganizerMomentRequest(request,
-    () => buildMomentRunnerDeps(programMomentSends))
-);
+export const runOrganizerMoment = callableWithLimits(momentCallableLimits, {
+  name: "runOrganizerMoment",
+  policy: momentTeam,
+  input: validateRunOrganizerMomentCallablePayload,
+  handler: (request) => runOrganizerMomentRequest(request,
+    () => buildMomentRunnerDeps(programMomentSends)),
+});
 
 export const organizerMomentSweep = onSchedule(
   {

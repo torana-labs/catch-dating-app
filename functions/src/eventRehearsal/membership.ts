@@ -18,7 +18,6 @@ import {timestampEvidence} from
   "../eventSuccess/operations/groupProgressSource";
 import {practiceContext, practiceState} from "./assistanceIdentity";
 import {practiceMembershipSource} from "./membershipSource";
-export {practiceMembershipEpisode} from "./membershipSource";
 import type {PracticeCaseAuthority} from "./assistanceCases";
 
 type Reviews = NonNullable<Bootstrap["membershipReviews"]>;

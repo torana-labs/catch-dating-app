@@ -73,32 +73,6 @@ export function isBookingPaymentData(data: unknown): boolean {
     (data as Record<string, unknown>).purpose === BOOKING_PAYMENT_PURPOSE;
 }
 
-export interface BookingPaymentSnapshot {
-  ref: FirebaseFirestore.DocumentReference;
-  id: string;
-  exists: boolean;
-  data(): FirebaseFirestore.DocumentData | undefined;
-}
-
-/**
- * Reads one booking payment; a document of another purpose reads as missing.
- * @param {FirebaseFirestore.Firestore} db Firestore instance.
- * @param {string} paymentId Payment document id.
- * @param {object=} tx Transaction to read through, if any.
- * @return {Promise<BookingPaymentSnapshot>} Snapshot.
- */
-export async function readBookingPayment(
-  db: FirebaseFirestore.Firestore,
-  paymentId: string,
-  tx: Pick<FirebaseFirestore.Transaction, "get"> | null = null
-): Promise<BookingPaymentSnapshot> {
-  const ref = bookingPaymentRef(db, paymentId);
-  const snap = tx ? await tx.get(ref) : await ref.get();
-  const raw = snap.data();
-  const data = isBookingPaymentData(raw) ? raw : undefined;
-  return {ref, id: paymentId, exists: data !== undefined, data: () => data};
-}
-
 /** Whether any booking payment names the event, read in the transaction. */
 export async function eventHasBookingPayments(
   db: FirebaseFirestore.Firestore,

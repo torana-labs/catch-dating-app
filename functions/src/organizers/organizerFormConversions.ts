@@ -1,12 +1,7 @@
 import {createHash} from "crypto";
 import {isDeepStrictEqual} from "node:util";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
-import {
-  appCheckCallableOptionsWithLimits,
-  appCheckCallableOptionsWithSecrets,
-} from "../shared/callableOptions";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {normalizePayloadStrings} from
   "../shared/callablePayloadNormalization";
 import {requireAuth} from "../shared/auth";
@@ -50,6 +45,9 @@ import {formConversionReceiptId} from "./organizerFormAdmissionIdentity";
 import {BRAND} from "../shared/generated/brand";
 import {eventAttendeeId, normalizeRosterPhone} from
   "../platform/rosterIdentity";
+import {organizerManagers} from "../platform/callables/policies";
+import {callableWithLimits, callableWithSecrets} from
+  "../platform/callables/callable";
 
 type ConversionFields =
   PreviewOrganizerFormConversionCallableResponse["fields"];
@@ -809,20 +807,31 @@ function deterministicResultId(prefix: string, ...parts: string[]): string {
   return `${prefix}_${digest}`;
 }
 
-export const previewOrganizerFormConversion = onCall(
-  appCheckCallableOptionsWithLimits({
+export const previewOrganizerFormConversion = callableWithLimits(
+  {
     timeoutSeconds: 60,
     maxInstances: 20,
     concurrency: 20,
-  }),
-  (request) => previewOrganizerFormConversionHandler(request)
+  },
+  {
+    name: "previewOrganizerFormConversion",
+    policy: organizerManagers,
+    input: validatePreviewOrganizerFormConversionCallablePayload,
+    handler: (request) => previewOrganizerFormConversionHandler(request),
+  },
 );
 
-export const convertOrganizerFormResponse = onCall(
-  appCheckCallableOptionsWithSecrets([organizerContactIdentityKey], {
+export const convertOrganizerFormResponse = callableWithSecrets(
+  [organizerContactIdentityKey],
+  {
     timeoutSeconds: 90,
     maxInstances: 20,
     concurrency: 10,
-  }),
-  (request) => convertOrganizerFormResponseHandler(request)
+  },
+  {
+    name: "convertOrganizerFormResponse",
+    policy: organizerManagers,
+    input: validateConvertOrganizerFormResponseCallablePayload,
+    handler: (request) => convertOrganizerFormResponseHandler(request),
+  },
 );

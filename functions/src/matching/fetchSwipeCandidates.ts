@@ -1,5 +1,4 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import type {
   EventDocument,
@@ -17,7 +16,6 @@ import {
   validateFetchSwipeCandidatesCallableResponse,
 } from "../shared/generated/validators/fetchSwipeCandidatesOutput";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {
   fetchCandidatePublicProfiles,
   fetchUidsBlockedWithViewer,
@@ -28,6 +26,8 @@ import {isReciprocallyEligible} from
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {normalizeEventIdPayload} from "../events/eventPayloadNormalization";
 import {isDeckEraDecision} from "./deckEraDecision";
+import {signedIn} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 const swipeWindowDurationMs = 24 * 60 * 60 * 1000;
 const boundedCandidateLimit = 1000;
@@ -215,7 +215,9 @@ function eventParticipationId(eventId: string, uid: string): string {
   return `${eventId}_${uid}`;
 }
 
-export const fetchSwipeCandidates = onCall(
-  appCheckCallableOptions,
-  (request) => fetchSwipeCandidatesHandler(request)
-);
+export const fetchSwipeCandidates = callable({
+  name: "fetchSwipeCandidates",
+  policy: signedIn,
+  input: validateEventIdCallablePayload,
+  handler: (request) => fetchSwipeCandidatesHandler(request),
+});

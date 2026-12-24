@@ -558,6 +558,7 @@ export async function activateFormCustomDomain(
 /**
  * Check current manager, reservation and publication together. This is a
  * read-only transaction; external provider writes still need a fresh check.
+ * @public tool/firebase/form_domain_operator.mjs loads it from lib.
  */
 export async function assertFormCustomDomainBinding(
   db: firestore.Firestore, expected: CustomDomainRecord, actorUid: string,

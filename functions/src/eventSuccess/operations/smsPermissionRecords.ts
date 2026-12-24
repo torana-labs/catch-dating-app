@@ -8,7 +8,6 @@ import {smsEndpointId} from "./smsProtocol";
 import {EVENT_ASSISTANCE_BUDGETS, EVENT_ASSISTANCE_PERMISSIONS} from
   "./messageConsentCollections";
 export type {Permission};
-export {smsEndpointId} from "./smsProtocol";
 
 export const smsCollections = {
   senders: "eventAssistanceSmsSenders",

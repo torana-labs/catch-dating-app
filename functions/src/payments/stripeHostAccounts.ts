@@ -1,15 +1,10 @@
-import {
-  CallableRequest,
-  HttpsError,
-  onCall,
-} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import type {
   OrganizerPaymentConnectionDocument,
   UserProfileDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithSecrets} from "../shared/callableOptions";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {normalizePayloadStrings} from "../shared/callablePayloadNormalization";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
@@ -46,6 +41,8 @@ import {
   type PaymentMode,
   stripeModeFromKey,
 } from "./hostPaymentAccounts";
+import {organizerManagers} from "../platform/callables/policies";
+import {callableWithSecrets} from "../platform/callables/callable";
 
 interface StripeHostAccountDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -299,12 +296,24 @@ function unique(values: string[]): string[] {
   return [...new Set(values)];
 }
 
-export const createStripeHostOnboardingLink = onCall(
-  appCheckCallableOptionsWithSecrets([stripeSecretKey]),
-  (request) => createStripeHostOnboardingLinkHandler(request)
+export const createStripeHostOnboardingLink = callableWithSecrets(
+  [stripeSecretKey],
+  {},
+  {
+    name: "createStripeHostOnboardingLink",
+    policy: organizerManagers,
+    input: validateCreateStripeHostOnboardingLinkCallablePayload,
+    handler: (request) => createStripeHostOnboardingLinkHandler(request),
+  },
 );
 
-export const refreshStripeHostPaymentAccount = onCall(
-  appCheckCallableOptionsWithSecrets([stripeSecretKey]),
-  (request) => refreshStripeHostPaymentAccountHandler(request)
+export const refreshStripeHostPaymentAccount = callableWithSecrets(
+  [stripeSecretKey],
+  {},
+  {
+    name: "refreshStripeHostPaymentAccount",
+    policy: organizerManagers,
+    input: validateRefreshStripeHostPaymentAccountCallablePayload,
+    handler: (request) => refreshStripeHostPaymentAccountHandler(request),
+  },
 );

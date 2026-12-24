@@ -1,7 +1,5 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {requireAdminRole} from "../platform/adminAuth";
 import {setAdminAuditLogInTransaction} from "../platform/adminAudit";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
@@ -14,11 +12,11 @@ import {
 } from
   "../shared/generated/validators/adminDecideAccessApplicationInput";
 import {validateCallableWithAjv} from "../shared/validation";
+import {adminRoles} from "../platform/callables/policies";
+import {callable, checkedByHandler} from "../platform/callables/callable";
 
 const accessReviewRoles = ["admin", "adminOwner", "support"] as const;
 const editableStatuses = ["pending", "waitlisted", "notSelectedYet"];
-
-export type AccessApplicationDecision = "approve" | "deny";
 
 export type AdminDecideAccessApplicationPayload =
   AdminDecideAccessApplicationCallablePayload;
@@ -197,15 +195,19 @@ export async function adminDecideAccessApplicationHandler(
   };
 }
 
-export const adminDecideAccessApplication = onCall(
-  appCheckCallableOptions,
-  (request) => adminDecideAccessApplicationHandler(request)
-);
+export const adminDecideAccessApplication = callable({
+  name: "adminDecideAccessApplication",
+  policy: adminRoles(accessReviewRoles),
+  input: validateAdminDecideAccessApplicationCallablePayload,
+  handler: (request) => adminDecideAccessApplicationHandler(request),
+});
 
-export const adminGetAccessApplicationDetails = onCall(
-  appCheckCallableOptions,
-  (request) => adminGetAccessApplicationDetailsHandler(request)
-);
+export const adminGetAccessApplicationDetails = callable({
+  name: "adminGetAccessApplicationDetails",
+  policy: adminRoles(accessReviewRoles),
+  input: checkedByHandler,
+  handler: (request) => adminGetAccessApplicationDetailsHandler(request),
+});
 
 /**
  * Parses and validates the admin details payload.

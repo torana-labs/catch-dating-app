@@ -1,7 +1,5 @@
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
-import {appCheckCallableOptionsWithLimits} from
-  "../shared/callableOptions";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {validateQueryOrganizerFormResponsesCallablePayload} from
   "../shared/generated/validators/queryOrganizerFormResponsesInput";
 import {validateQueryOrganizerFormResponsesCallableResponse} from
@@ -14,6 +12,8 @@ import {checkRateLimit} from "../shared/rateLimit";
 import {resolveFirestoreResponseIds, runFirestoreResponseQuery} from
   "./firestoreAdapter";
 import type {ResponseQueryPage} from "./firestoreAdapter";
+import {organizerManagers} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 interface QueryCallableDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -123,8 +123,13 @@ export async function resolveOrganizerResponseSelectionHandler(
   return {responseIds, resultHash: data.expectedResultHash};
 }
 
-export const queryOrganizerFormResponses = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 60, maxInstances: 10,
-    concurrency: 4}),
-  (request) => queryOrganizerFormResponsesHandler(request),
+export const queryOrganizerFormResponses = callableWithLimits(
+  {timeoutSeconds: 60, maxInstances: 10,
+    concurrency: 4},
+  {
+    name: "queryOrganizerFormResponses",
+    policy: organizerManagers,
+    input: validateQueryOrganizerFormResponsesCallablePayload,
+    handler: (request) => queryOrganizerFormResponsesHandler(request),
+  },
 );

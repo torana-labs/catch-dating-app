@@ -7,5 +7,3 @@ export const operationCollections = {
   leases: "operationLeases",
 } as const;
 
-export type OperationCollectionName =
-  typeof operationCollections[keyof typeof operationCollections];

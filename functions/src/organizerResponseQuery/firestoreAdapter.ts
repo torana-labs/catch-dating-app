@@ -254,17 +254,6 @@ export async function resolveFirestoreResponseIds(scope: Scope,
     expectedResultHash);
 }
 
-/** Validates export semantics without scanning responses at request time. */
-export async function validateFirestoreResponseExport(scope: Scope,
-  input: unknown, expectedQueryHash: string): Promise<void> {
-  const query = await prepare(scope, input);
-  if (query.hash !== expectedQueryHash) staleResponseQuery();
-  if (query.spec.cursor !== null) {
-    throw new HttpsError("invalid-argument",
-      "Export the complete query with a null page cursor.");
-  }
-}
-
 /** Resolves ordered export rows from the same authorized query snapshot. */
 export async function exportFirestoreResponseQuery(scope: Scope,
   input: unknown, expectedResultHash: string, expectedQueryHash: string) {

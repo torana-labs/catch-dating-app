@@ -182,9 +182,6 @@ export type ApplicabilityRule =
   (typeof workflowDefinitions)[number]["applicability"];
 export type HostSurface =
   (typeof workflowDefinitions)[number]["hostProjection"]["surfaces"][number];
-export type ResolutionBoundary =
-  (typeof workflowDefinitions)[number]["resolutionBoundary"];
-
 export function workflowDefinitionsForSurface(
   surface: HostSurface
 ) {

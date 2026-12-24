@@ -1,6 +1,5 @@
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {assertRevision, nextRevision, requireProgramAccess, requireProgramDuty,
   requireProgramMutable}
   from "../shared/programAuthority";
@@ -17,6 +16,8 @@ import {validateUpsertProgramTravelPartyCallablePayload} from
   "../shared/generated/validators/upsertProgramTravelPartyInput";
 import {requireMutableTravelLeg, validateTravelPartyMembership} from
   "./travelPartyPolicy";
+import {programTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 export async function upsertProgramTravelPartyHandler(
   request: CallableRequest<unknown>,
@@ -108,7 +109,12 @@ export async function upsertProgramTravelPartyHandler(
   });
 }
 
-export const upsertProgramTravelParty = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 60, maxInstances: 20}),
-  (request) => upsertProgramTravelPartyHandler(request)
+export const upsertProgramTravelParty = callableWithLimits(
+  {timeoutSeconds: 60, maxInstances: 20},
+  {
+    name: "upsertProgramTravelParty",
+    policy: programTeam,
+    input: validateUpsertProgramTravelPartyCallablePayload,
+    handler: (request) => upsertProgramTravelPartyHandler(request),
+  },
 );

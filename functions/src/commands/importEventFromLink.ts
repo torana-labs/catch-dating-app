@@ -1,8 +1,7 @@
 /* eslint-disable max-len */
 import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
-import {appCheckCallableOptionsWithSecrets} from "../shared/callableOptions";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {listingSuppressionHmacKey} from "../listingSuppressions/registry";
@@ -31,6 +30,8 @@ import {readTryItWorkspace, stageTryItWorkspace, type WorkspaceLookup} from "./w
 import {aiEventsRequest, importAiEvents, lazyPageAi, sharedPageAiFallback, storageSnapshotReader, storedPageInput,
   type LazyPageAi, type PageAiDeps} from "./aiPage";
 import {BRAND} from "../shared/generated/brand";
+import {signedInWithin} from "../platform/callables/policies";
+import {callableWithSecrets} from "../platform/callables/callable";
 
 // Command event.import-from-link (contracts/commands/catalog.json; #2062 C2).
 // A phone-verified visitor with a try-it workspace sends one public event page
@@ -145,8 +146,16 @@ export async function importEventFromLinkHandler(request: CallableRequest<unknow
     reasons: found.reasons, hash: found.hash, aiRead: found.aiRead, reviewFields: found.reviewFields});
 }
 
-export const importEventFromLink = onCall(appCheckCallableOptionsWithSecrets([listingSuppressionHmacKey],
-  {maxInstances: 10}), (request) => importEventFromLinkHandler(request));
+export const importEventFromLink = callableWithSecrets(
+  [listingSuppressionHmacKey],
+  {maxInstances: 10},
+  {
+    name: "importEventFromLink",
+    policy: signedInWithin("saving to an organizer needs its managers"),
+    input: validateImportEventFromLinkCallablePayload,
+    handler: (request) => importEventFromLinkHandler(request),
+  },
+);
 
 /**
  * Apply: replay a finished apply, recompute the preview, refuse a changed one,

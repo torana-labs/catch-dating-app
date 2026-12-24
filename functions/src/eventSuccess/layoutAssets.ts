@@ -1,9 +1,7 @@
 import {randomBytes} from "crypto";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import type {
   EventDocument,
   EventBookingDocument,
@@ -57,6 +55,9 @@ import {
   resolveSpatialDestinations,
   spatialReassignmentPlanFields,
 } from "./spatialControl";
+import {eventGuestsAndTeam, eventManagers, organizerManagers} from
+  "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 interface EventSuccessLayoutDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -209,20 +210,26 @@ export async function controlEventSuccessSpatialHandler(
   });
 }
 
-export const upsertEventSuccessLayout = onCall(
-  appCheckCallableOptions,
-  (request) => upsertEventSuccessLayoutHandler(request)
-);
+export const upsertEventSuccessLayout = callable({
+  name: "upsertEventSuccessLayout",
+  policy: organizerManagers,
+  input: validateUpsertEventSuccessLayoutCallablePayload,
+  handler: (request) => upsertEventSuccessLayoutHandler(request),
+});
 
-export const getEventSuccessSpatialLayout = onCall(
-  appCheckCallableOptions,
-  (request) => getEventSuccessSpatialLayoutHandler(request)
-);
+export const getEventSuccessSpatialLayout = callable({
+  name: "getEventSuccessSpatialLayout",
+  policy: eventGuestsAndTeam,
+  input: validateGetEventSuccessSpatialLayoutCallablePayload,
+  handler: (request) => getEventSuccessSpatialLayoutHandler(request),
+});
 
-export const controlEventSuccessSpatial = onCall(
-  appCheckCallableOptions,
-  (request) => controlEventSuccessSpatialHandler(request)
-);
+export const controlEventSuccessSpatial = callable({
+  name: "controlEventSuccessSpatial",
+  policy: eventManagers,
+  input: validateEventSuccessSpatialActionCallablePayload,
+  handler: (request) => controlEventSuccessSpatialHandler(request),
+});
 
 async function applySpatialActionTransaction(params: {
   db: FirebaseFirestore.Firestore;

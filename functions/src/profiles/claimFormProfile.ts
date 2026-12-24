@@ -1,8 +1,7 @@
 import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
 import {Timestamp} from "firebase-admin/firestore";
-import {onCall, HttpsError, type CallableRequest} from
-  "firebase-functions/v2/https";
+import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
 import {
   classifyCommandReceipt,
@@ -11,7 +10,6 @@ import {
   writeCommandReceipt,
 } from "../shared/commandReceipts";
 import {checkRateLimit} from "../shared/rateLimit";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {validateClaimParticipantFormProfileCallablePayload} from
   "../shared/generated/validators/claimParticipantFormProfileInput";
@@ -37,6 +35,8 @@ import {personFieldCatalog} from
   "../shared/generated/catalogs/personFieldCatalog";
 import {profilePhotoPolicy} from
   "../shared/generated/catalogs/profilePhotoPolicy";
+import {recordOwner} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 interface ClaimDeps {
   db: () => FirebaseFirestore.Firestore;
@@ -309,6 +309,12 @@ function hash(value: string) {
   return createHash("sha256").update(value).digest("hex");
 }
 
-export const claimParticipantFormProfile = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 120, maxInstances: 20}),
-  (request) => claimParticipantFormProfileHandler(request));
+export const claimParticipantFormProfile = callableWithLimits(
+  {timeoutSeconds: 120, maxInstances: 20},
+  {
+    name: "claimParticipantFormProfile",
+    policy: recordOwner,
+    input: validateClaimParticipantFormProfileCallablePayload,
+    handler: (request) => claimParticipantFormProfileHandler(request),
+  },
+);

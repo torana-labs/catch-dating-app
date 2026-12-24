@@ -1,26 +1,16 @@
 import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
-import {
-  CallableRequest,
-  HttpsError,
-  onCall,
-} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {
   organizerCommunicationPlanCapabilityVersion,
   resolveIndividualCommunicationPlan,
 } from "../domain/audience/organizerCommunicationPlan";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from
-  "../shared/callableOptions";
 import type {
   OrganizerContactChannelStateDocument,
   OrganizerContactDocument,
   OrganizerManualSendTaskDocument,
 } from "../shared/generated/firestoreAdminTypes";
-import type {ListOrganizerManualSendTasksCallablePayload} from
-  "../shared/generated/listOrganizerManualSendTasksCallablePayload";
-import type {ListOrganizerManualSendTasksCallableResponse} from
-  "../shared/generated/listOrganizerManualSendTasksCallableResponse";
 import type {MarkOrganizerManualSendTaskCallablePayload} from
   "../shared/generated/markOrganizerManualSendTaskCallablePayload";
 import type {OpenOrganizerManualSendTaskCallablePayload} from
@@ -35,10 +25,6 @@ import type {ReplanOrganizerManualSendTasksCallableResponse} from
   "../shared/generated/replanOrganizerManualSendTasksCallableResponse";
 import type {ValidateOrganizerManualSendTaskLaunchCallablePayload} from
   "../shared/generated/validateOrganizerManualSendTaskLaunchCallablePayload";
-import {
-  validateListOrganizerManualSendTasksCallablePayload,
-} from
-  "../shared/generated/validators/listOrganizerManualSendTasksInput";
 import {
   validateMarkOrganizerManualSendTaskCallablePayload,
 } from
@@ -67,6 +53,8 @@ import {hashCanonical} from "../platform/canonicalHash";
 import {hashEndpoint} from "../platform/delivery/endpointHash";
 import {organizerContactChannelStateId} from
   "../domain/audience/contactChannelState";
+import {organizerManagers} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 const manualTaskTtlMillis = 30 * 24 * 60 * 60 * 1000;
 
@@ -221,76 +209,6 @@ export async function prepareOrganizerManualSendTaskHandler(
     return task;
   });
   return manualTaskResponse(task, now);
-}
-
-export async function listOrganizerManualSendTasksHandler(
-  request: CallableRequest<unknown>,
-  deps: ManualSendTaskDeps = defaultDeps,
-): Promise<ListOrganizerManualSendTasksCallableResponse> {
-  const actorUid = requireAuth(request);
-  const data = validateCallableWithAjv<
-    ListOrganizerManualSendTasksCallablePayload
-  >(
-    request,
-    validateListOrganizerManualSendTasksCallablePayload,
-    normalizeManualTaskPayload,
-  );
-  const db = deps.firestore();
-  await deps.checkRateLimit(db, actorUid, "listOrganizerManualSendTasks", {
-    maxRequests: 60, windowMs: 60 * 1000,
-  });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
-  const activeOnly = data.activeOnly ?? true;
-  const limit = data.limit ?? 25;
-  const cursor = decodeManualTaskCursor(data.cursor ?? null);
-  if (
-    cursor &&
-    (cursor.organizerId !== data.organizerId ||
-      cursor.activeOnly !== activeOnly)
-  ) {
-    throw new HttpsError("invalid-argument", "Manual task cursor mismatch.");
-  }
-  const now = deps.now();
-  let query: FirebaseFirestore.Query = db.collection("organizerManualSendTasks")
-    .where("organizerId", "==", data.organizerId);
-  query = activeOnly ? query
-    .where("active", "==", true)
-    .where("expiresAt", ">", now)
-    .orderBy("expiresAt", "asc")
-    .orderBy("updatedAt", "desc")
-    .orderBy(admin.firestore.FieldPath.documentId(), "desc") : query
-    .orderBy("updatedAt", "desc")
-    .orderBy(admin.firestore.FieldPath.documentId(), "desc");
-  if (cursor) {
-    query = activeOnly ? query.startAfter(
-      admin.firestore.Timestamp.fromMillis(cursor.expiresAtMillis!),
-      admin.firestore.Timestamp.fromMillis(cursor.updatedAtMillis),
-      cursor.taskId,
-    ) : query.startAfter(
-      admin.firestore.Timestamp.fromMillis(cursor.updatedAtMillis),
-      cursor.taskId,
-    );
-  }
-  const snapshot = await query.limit(limit + 1).get();
-  const visible = snapshot.docs.slice(0, limit);
-  const final = visible.at(-1);
-  return {
-    organizerId: data.organizerId,
-    tasks: visible.map((document) => manualTaskResponse(
-      document.data() as OrganizerManualSendTaskDocument,
-      now,
-    )),
-    nextCursor: snapshot.size > limit && final ? encodeManualTaskCursor({
-      organizerId: data.organizerId,
-      activeOnly,
-      expiresAtMillis: activeOnly ?
-        (final.data() as OrganizerManualSendTaskDocument)
-          .expiresAt.toMillis() : null,
-      updatedAtMillis:
-        (final.data() as OrganizerManualSendTaskDocument).updatedAt.toMillis(),
-      taskId: final.id,
-    }) : null,
-  };
 }
 
 export async function openOrganizerManualSendTaskHandler(
@@ -763,40 +681,6 @@ function manualTaskResponse(
   };
 }
 
-interface ManualTaskCursor {
-  organizerId: string;
-  activeOnly: boolean;
-  expiresAtMillis: number | null;
-  updatedAtMillis: number;
-  taskId: string;
-}
-
-function encodeManualTaskCursor(cursor: ManualTaskCursor): string {
-  return Buffer.from(JSON.stringify(cursor), "utf8").toString("base64url");
-}
-
-function decodeManualTaskCursor(value: string | null):
-  ManualTaskCursor | null {
-  if (!value) return null;
-  try {
-    const decoded = JSON.parse(
-      Buffer.from(value, "base64url").toString("utf8"),
-    ) as ManualTaskCursor;
-    if (
-      typeof decoded.organizerId !== "string" ||
-      typeof decoded.activeOnly !== "boolean" ||
-      (decoded.activeOnly ?
-        !Number.isSafeInteger(decoded.expiresAtMillis) :
-        decoded.expiresAtMillis !== null) ||
-      !Number.isSafeInteger(decoded.updatedAtMillis) ||
-      typeof decoded.taskId !== "string"
-    ) throw new Error("invalid");
-    return decoded;
-  } catch {
-    throw new HttpsError("invalid-argument", "Invalid manual task cursor.");
-  }
-}
-
 function normalizeManualTaskPayload(value: unknown): unknown {
   if (!value || typeof value !== "object" || Array.isArray(value)) return value;
   const result = {...value as Record<string, unknown>};
@@ -817,23 +701,48 @@ const manualTaskCallableLimits = {
   concurrency: 40,
 };
 
-export const prepareOrganizerManualSendTask = onCall(
-  appCheckCallableOptionsWithLimits(manualTaskCallableLimits),
-  (request) => prepareOrganizerManualSendTaskHandler(request),
+export const prepareOrganizerManualSendTask = callableWithLimits(
+  manualTaskCallableLimits,
+  {
+    name: "prepareOrganizerManualSendTask",
+    policy: organizerManagers,
+    input: validatePrepareOrganizerManualSendTaskCallablePayload,
+    handler: (request) => prepareOrganizerManualSendTaskHandler(request),
+  },
 );
-export const openOrganizerManualSendTask = onCall(
-  appCheckCallableOptionsWithLimits(manualTaskCallableLimits),
-  (request) => openOrganizerManualSendTaskHandler(request),
+export const openOrganizerManualSendTask = callableWithLimits(
+  manualTaskCallableLimits,
+  {
+    name: "openOrganizerManualSendTask",
+    policy: organizerManagers,
+    input: validateOpenOrganizerManualSendTaskCallablePayload,
+    handler: (request) => openOrganizerManualSendTaskHandler(request),
+  },
 );
-export const validateOrganizerManualSendTaskLaunch = onCall(
-  appCheckCallableOptionsWithLimits(manualTaskCallableLimits),
-  (request) => validateOrganizerManualSendTaskLaunchHandler(request),
+export const validateOrganizerManualSendTaskLaunch = callableWithLimits(
+  manualTaskCallableLimits,
+  {
+    name: "validateOrganizerManualSendTaskLaunch",
+    policy: organizerManagers,
+    input: validateValidateOrganizerManualSendTaskLaunchCallablePayload,
+    handler: (request) => validateOrganizerManualSendTaskLaunchHandler(request),
+  },
 );
-export const markOrganizerManualSendTask = onCall(
-  appCheckCallableOptionsWithLimits(manualTaskCallableLimits),
-  (request) => markOrganizerManualSendTaskHandler(request),
+export const markOrganizerManualSendTask = callableWithLimits(
+  manualTaskCallableLimits,
+  {
+    name: "markOrganizerManualSendTask",
+    policy: organizerManagers,
+    input: validateMarkOrganizerManualSendTaskCallablePayload,
+    handler: (request) => markOrganizerManualSendTaskHandler(request),
+  },
 );
-export const replanOrganizerManualSendTasks = onCall(
-  appCheckCallableOptionsWithLimits(manualTaskCallableLimits),
-  (request) => replanOrganizerManualSendTasksHandler(request),
+export const replanOrganizerManualSendTasks = callableWithLimits(
+  manualTaskCallableLimits,
+  {
+    name: "replanOrganizerManualSendTasks",
+    policy: organizerManagers,
+    input: validateReplanOrganizerManualSendTasksCallablePayload,
+    handler: (request) => replanOrganizerManualSendTasksHandler(request),
+  },
 );

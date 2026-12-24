@@ -9,11 +9,7 @@ export const pastDueGraceMillis = 3 * 24 * 60 * 60 * 1000;
 /** Razorpay's smallest chargeable amount. */
 const minimumChargeInPaise = 100;
 
-export type MembershipStatus = HostMembershipDocument["status"];
 export type PlanBenefit = HostMembershipPlanDocument["benefits"][number];
-export type MemberPriceOverride =
-  EventMembershipRulesDocument["memberPriceOverrides"][number];
-
 export type MembershipFacts = Pick<HostMembershipDocument,
   "status" | "pause" | "currentPeriodEndMillis" | "trialEndsAtMillis" |
   "planId" | "currency">;
@@ -41,13 +37,6 @@ export function membershipIsEntitled(membership: MembershipFacts,
     return endsAt !== null && nowMillis < endsAt + pastDueGraceMillis;
   }
   }
-}
-
-/** Badges and CRM count paused members as members; expired ones are lapsed. */
-export function membershipIsCurrent(membership: MembershipFacts,
-  nowMillis: number): boolean {
-  return membership.status === "paused" ||
-    membershipIsEntitled(membership, nowMillis);
 }
 
 export function planHasBenefit(plan: Pick<PlanFacts, "benefits">,

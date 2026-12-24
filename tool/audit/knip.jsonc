@@ -49,7 +49,9 @@
         "src/index.ts",
         "src/**/*.test.ts",
         "test/**/*.cjs",
-        "scripts/**/*.{cjs,mjs}"
+        "scripts/**/*.{cjs,mjs}",
+        // Compiled to exercise negative compile-time contracts.
+        "src/eventSuccess/operations/contracts.typecheck.ts"
       ],
       "project": [
         "src/**/*.ts",
@@ -72,13 +74,17 @@
   "ignore": [
     "**/generated/**",
     "design/**",
-    "tool/contracts/generated/**"
+    "tool/contracts/generated/**",
+    // Generated from tool/contracts/business_rules.json, with the app's copy.
+    "functions/src/shared/businessRules.ts"
   ],
   "ignoreIssues": {
     // Loads firebase-admin, google-auth-library and compiled functions/lib
     // modules through createFunctionsRequire(), rooted at functions/.
     "tool/firebase/form_domain_operator.mjs": ["unlisted", "unresolved"],
     "tool/data/migrate_form_domains_to_custom_domains.mjs": ["unlisted", "unresolved"],
+    // The screen walk drives Admin's own Vite and the root Playwright install.
+    "functions/test/screens/*.cjs": ["unlisted"],
     // The Tools lane installs Playwright through its "playwright" setup step.
     "tool/web/check_storybook_visuals.mjs": ["unlisted"],
     // marketing-captures.yml installs the lockfile-pinned Playwright package

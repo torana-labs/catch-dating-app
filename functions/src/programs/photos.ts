@@ -1,7 +1,5 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {validateCallableWithAjv} from "../shared/validation";
 import {hashRequest} from "../shared/programOperationHash";
 import {
@@ -40,6 +38,8 @@ import {validateProgramPhotoCallableResponse} from
   "../shared/generated/validators/programPhotoOutput";
 import {validateProgramPhotoDocument} from
   "../shared/generated/validators/programPhotoDocument";
+import {programTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 // Programme photos (#1582 item 8): function albums in private Storage,
 // shown to the planner's team through short-lived signed URLs.
 
@@ -185,11 +185,15 @@ export async function signProgramPhotoUrlsHandler(
 
 const photoLimits = {timeoutSeconds: 60, maxInstances: 20};
 
-export const upsertProgramPhoto = onCall(
-  appCheckCallableOptionsWithLimits(photoLimits),
-  (request) => upsertProgramPhotoHandler(request),
-);
-export const signProgramPhotoUrls = onCall(
-  appCheckCallableOptionsWithLimits(photoLimits),
-  (request) => signProgramPhotoUrlsHandler(request),
-);
+export const upsertProgramPhoto = callableWithLimits(photoLimits, {
+  name: "upsertProgramPhoto",
+  policy: programTeam,
+  input: validateUpsertProgramPhotoCallablePayload,
+  handler: (request) => upsertProgramPhotoHandler(request),
+});
+export const signProgramPhotoUrls = callableWithLimits(photoLimits, {
+  name: "signProgramPhotoUrls",
+  policy: programTeam,
+  input: validateSignProgramPhotoUrlsCallablePayload,
+  handler: (request) => signProgramPhotoUrlsHandler(request),
+});

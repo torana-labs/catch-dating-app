@@ -1,9 +1,14 @@
 import {getFirestore} from "firebase-admin/firestore";
-import {CallableRequest, onCall} from "firebase-functions/v2/https";
+import {CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../../shared/auth";
-import {appCheckCallableOptions} from "../../shared/callableOptions";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {EventParticipationStore} from "./participationStore";
+import {eventGuestsAndTeam} from "../../platform/callables/policies";
+import {validateGetEventAssistanceParticipationCallablePayload} from
+  "../../shared/generated/validators/getEventAssistanceParticipationInput";
+import {callable} from "../../platform/callables/callable";
+import {validateSetEventAssistanceParticipationCallablePayload} from
+  "../../shared/generated/validators/setEventAssistanceParticipationInput";
 
 interface Dependencies {
   db: typeof getFirestore;
@@ -36,7 +41,15 @@ export async function setEventAssistanceParticipationHandler(
   return deps.store(db).set(uid, request.data);
 }
 
-export const getEventAssistanceParticipation = onCall(appCheckCallableOptions,
-  (request) => getEventAssistanceParticipationHandler(request));
-export const setEventAssistanceParticipation = onCall(appCheckCallableOptions,
-  (request) => setEventAssistanceParticipationHandler(request));
+export const getEventAssistanceParticipation = callable({
+  name: "getEventAssistanceParticipation",
+  policy: eventGuestsAndTeam,
+  input: validateGetEventAssistanceParticipationCallablePayload,
+  handler: (request) => getEventAssistanceParticipationHandler(request),
+});
+export const setEventAssistanceParticipation = callable({
+  name: "setEventAssistanceParticipation",
+  policy: eventGuestsAndTeam,
+  input: validateSetEventAssistanceParticipationCallablePayload,
+  handler: (request) => setEventAssistanceParticipationHandler(request),
+});
