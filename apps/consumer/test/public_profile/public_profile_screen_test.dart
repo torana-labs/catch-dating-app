@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:catch_consumer_app/catches/shared/profile_surface/profile_body.dart';
-import 'package:catch_consumer_app/catches/shared/profile_surface/profile_surface.dart';
-import 'package:catch_consumer_app/public_profile/public_profile_controller.dart';
-import 'package:catch_consumer_app/public_profile/public_profile_screen.dart';
 import 'package:catch_kernel/brand.dart';
+import 'package:catch_pages/profile/profile_surface/profile_body.dart';
+import 'package:catch_pages/profile/profile_surface/profile_surface.dart';
+import 'package:catch_pages/profile/public_profile_controller.dart';
+import 'package:catch_pages/profile/public_profile_screen.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';

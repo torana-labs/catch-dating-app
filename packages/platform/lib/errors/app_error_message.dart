@@ -44,11 +44,21 @@ class AppErrorDescriptor {
   final AppErrorSeverity severity;
 }
 
+final _explained = Expando<bool>('explained errors');
+
+/// Whether a screen has put this very failure into words.
+bool isExplained(Object error) => _explained[error] ?? false;
+
+/// The words for [error]. Every screen that explains a failure gets them here,
+/// which is how the app frame knows which failures nobody explained.
 AppErrorDescriptor appErrorDescriptor(
   Object error, {
   required AppLocalizations l10n,
   AppErrorContext context = AppErrorContext.generic,
 }) {
+  if (error is! String && error is! num && error is! bool && error is! Record) {
+    _explained[error] = true;
+  }
   final appException = appExceptionFor(error);
   return AppErrorDescriptor(
     title: _titleFor(l10n, error, appException, context),
@@ -113,7 +123,16 @@ String _localizedExceptionMessage(
     return l10n.coreAppErrorMessageVisiblecopyPaymentWasCancelled;
   }
   if (exception is PaymentFailedException) {
-    return l10n.coreAppErrorMessageVisiblecopyPaymentFailedPleaseTry;
+    return switch (exception.reason) {
+      PaymentFailureReason.notCompleted =>
+        l10n.coreAppErrorMessageVisiblecopyPaymentFailedPleaseTry,
+      PaymentFailureReason.unconfirmed =>
+        l10n.coreAppErrorMessagePaymentUnconfirmed,
+      PaymentFailureReason.inProgress =>
+        l10n.coreAppErrorMessagePaymentInProgress,
+      PaymentFailureReason.cancellationClosed =>
+        l10n.coreAppErrorMessageCancellationClosed,
+    };
   }
   if (exception is PaymentVerificationFailedException) {
     return l10n.coreAppErrorMessageVisiblecopyPaymentCouldNotBe;
@@ -235,7 +254,16 @@ String _titleFor(
     return l10n.coreAppErrorMessageVisiblecopyPaymentVerificationFailed;
   }
   if (appException is PaymentFailedException) {
-    return l10n.coreAppErrorMessageVisiblecopyPaymentFailed;
+    return switch (appException.reason) {
+      PaymentFailureReason.notCompleted =>
+        l10n.coreAppErrorMessageVisiblecopyPaymentFailed,
+      PaymentFailureReason.unconfirmed =>
+        l10n.coreAppErrorMessagePaymentUnconfirmedTitle,
+      PaymentFailureReason.inProgress =>
+        l10n.coreAppErrorMessagePaymentInProgressTitle,
+      PaymentFailureReason.cancellationClosed =>
+        l10n.coreAppErrorMessageCancellationClosedTitle,
+    };
   }
   if (appException is PaidBookingUnsupportedException ||
       appException is PaidBookingUnavailableException) {
@@ -346,9 +374,14 @@ String _retryLabelFor(
   if (appException is StorageException) {
     return l10n.coreAppErrorMessageVisiblecopyTryUploadAgain;
   }
+  // Only a payment that took no money may be tried again.
+  if (appException is PaymentFailedException &&
+      appException.reason == PaymentFailureReason.notCompleted) {
+    return l10n.coreAppErrorMessageVisiblecopyTryPaymentAgain;
+  }
   if (appException is PaymentFailedException ||
       appException is PaymentVerificationFailedException) {
-    return l10n.coreAppErrorMessageVisiblecopyTryPaymentAgain;
+    return l10n.coreAppErrorMessagePaymentCheckAgain;
   }
   return switch (context) {
     AppErrorContext.chat => l10n.coreAppErrorMessageVisiblecopyReloadMessages,

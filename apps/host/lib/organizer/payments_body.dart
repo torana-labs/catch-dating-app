@@ -172,7 +172,10 @@ class OrganizerPaymentsBody extends StatelessWidget {
             ),
             variant: CatchTextVariant.labelKicker,
           ),
-          if (sales == null) CatchSkeleton.content(child: figures) else figures,
+          if (sales != null)
+            figures
+          else if (!state.salesFailed)
+            CatchSkeleton.content(child: figures),
           CatchStack(
             direction: CatchStackDirection.row,
             children: [

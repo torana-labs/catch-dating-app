@@ -79,7 +79,7 @@ final class HostComposeControllerProvider
 }
 
 String _$hostComposeControllerHash() =>
-    r'6ec1ce52e8781555f42c69b2d97434c1f051a9d9';
+    r'11819068609479916935620049aa081007b34c17';
 
 /// The compose screen, composed from the organizer's events listener and
 /// the chosen event's participations listener.

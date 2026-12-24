@@ -38,13 +38,13 @@ async function openBackend({shard}) {
   const inTurn = (work) => (last = last.then(work, work));
 
   /** @return {Promise<object>} What the Function did, and the HTTP answer for it. */
-  async function answer(name, person, payload) {
+  async function answer(name, person, payload, options) {
     if (!stage.callables[name]) {
       const error = {code: "not-found", message: `No Function is called ${name}.`};
       return {kind: "broken", why: error.message, ...wire({error})};
     }
-    const done = await inTurn(() => call(name, person, payload));
-    return {...done.outcome, code: done.error?.code, ...wire(done)};
+    const done = await inTurn(() => call(name, person, payload, options));
+    return {...done.outcome, code: done.error?.code, wrote: done.paths, ...wire(done)};
   }
 
   /** What Firebase Auth keeps in the browser for someone who has signed in. */

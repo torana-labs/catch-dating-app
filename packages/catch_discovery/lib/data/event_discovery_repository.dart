@@ -8,6 +8,7 @@ import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/cursor_page.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/watch_documents.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -219,22 +220,16 @@ class EventDiscoveryRepository {
     );
   }
 
-  /// The published events behind [query]'s search hits, as one listener so
+  /// The published events behind [query]'s search hits, listened to so
   /// the rows keep their live counts. Hits the search index still holds for
   /// an unpublished or deleted event are left out.
   Stream<List<Event>> watchSearchHitEvents(ExploreSearchEventsQuery query) {
-    if (query.eventIds.isEmpty) return Stream.value(const []);
-    return withBackendErrorStream(
-      () => _eventsRef
-          .where('listing', isEqualTo: 'listed')
-          .where(FieldPath.documentId, whereIn: query.eventIds)
-          .limit(ReadLimitPolicy.multiIdChunk)
-          .snapshots()
-          .map(
-            (snapshot) => List<Event>.unmodifiable(
-              snapshot.docs.map(publishedRichEvent).whereType<Event>(),
-            ),
-          ),
+    return watchDocumentsOneByOne(
+      ids: query.eventIds,
+      collection: _eventsRef,
+      read: (document) => document.data()?['listing'] == 'listed'
+          ? publishedRichEvent(document)
+          : null,
       context: const BackendErrorContext(
         service: BackendService.firestore,
         action: 'watch explore search events',

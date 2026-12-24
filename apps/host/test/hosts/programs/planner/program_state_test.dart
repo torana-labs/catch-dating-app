@@ -1,3 +1,4 @@
+import 'package:catch_host_app/programs/planner/program_setup_state.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -61,6 +62,30 @@ void main() {
     test('days to go count from the first day', () {
       expect(plannerState.daysToGo(plannerNow), 45);
     });
+  });
+
+  test('an airport code is empty or three letters', () {
+    HostProgramSetupDraft draft(String code) =>
+        HostProgramSetupDraft(name: 'Arrivals', code: code);
+    expect(draft('').ready, isTrue);
+    expect(draft('idr').ready, isTrue);
+    expect(draft('ID').ready, isFalse);
+    expect(draft('T3A').ready, isFalse);
+    expect(
+      draft('ID').copyWith(pickupKind: HostProgramPickupKind.railway).ready,
+      isTrue,
+    );
+  });
+
+  test('a page that needs the guests waits for them, or says they failed', () {
+    HostProgramState state({Object? error}) => HostProgramState(
+      status: HostProgramStatus.ready,
+      detail: plannerState.detail,
+      error: error,
+    );
+    expect(plannerState.guestsStatus, HostProgramStatus.ready);
+    expect(state().guestsStatus, HostProgramStatus.loading);
+    expect(state(error: 'offline').guestsStatus, HostProgramStatus.error);
   });
 
   group('HostProgramTravelState', () {

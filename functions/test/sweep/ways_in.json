@@ -6,7 +6,7 @@
 "adminAiFallbackTestCall": {"person":"staff","reaches":"ok","payload":"required only","steps":[]},
 "adminApplySalesImportCompensation": {"person":"staff","reaches":"ok","payload":"required only","steps":[{"make":"salesImportCompensations/da11547b3d26cd12a3ceb03c2867a1d8a70c499f2ded0165661d4290cbc2141b"}]},
 "adminAssignSafetyTriageItem": {"person":"staff","reaches":"ok","payload":"required only","steps":[{"make":"reports/a"}]},
-"adminAssignSalesPartner": {"person":"staff","reaches":"ok","payload":"required only","steps":[{"payload":{"reviewAt":{"$days":7,"as":"iso"}}},{"make":"salesPartnerMemberships/guestSweepPerson00001"},{"make":"salesPartnerAssignments/organizer00000000001"}]},
+"adminAssignSalesPartner": {"person":"staff","reaches":"ok","payload":"required only","steps":[{"payload":{"reviewAt":{"$days":3,"as":"iso"}}},{"make":"salesPartnerMemberships/guestSweepPerson00001"},{"make":"salesPartnerAssignments/organizer00000000001"}]},
 "adminCreateMarketingContentDraft": {"person":"staff","reaches":"ok","payload":"required only","steps":[]},
 "adminCreateSalesAccount": {"person":"staff","reaches":"ok","payload":"required only","steps":[{"payload":{"organizerId":"sales_private"}},{"make":"organizers/sales_private"}]},
 "adminCreateSalesCustomField": {"person":"staff","reaches":"ok","payload":"required only","steps":[{"payload":{"field/fieldId":"sales."}}]},

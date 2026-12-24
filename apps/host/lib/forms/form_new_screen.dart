@@ -3,6 +3,7 @@ import 'package:catch_host_app/forms/form_new_body.dart';
 import 'package:catch_host_app/forms/form_new_state.dart';
 import 'package:catch_host_app/forms/forms_controller.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -64,7 +65,10 @@ class _HostFormNewScreenState extends ConsumerState<HostFormNewScreen> {
           back: CatchTopBarBack(
             label: l10n.hostFormsClose,
             close: true,
-            onPressed: () => context.pop(),
+            onPressed: () => hostWorkspaceBack(
+              context,
+              fallback: Routes.hostFormsLegacyScreen.path,
+            ),
           ),
         ),
         body: body,

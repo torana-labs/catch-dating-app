@@ -170,7 +170,6 @@ class OrganizerPageEditBody extends StatelessWidget {
       },
       initialValue: value,
       minLines: minLines,
-      maxLines: minLines == null ? 1 : null,
       keyboardType: keyboardType,
       prefixText: prefixText,
       inputMode: state.isOwner

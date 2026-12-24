@@ -196,9 +196,10 @@ void main() {
         'ageRange',
         'cancellationPolicyId',
       ]) {
-        final policy = screen(
-          'organizerId=club-1&tab=insights&editField=$field',
-        );
+        final route =
+            screen('organizerId=club-1&tab=insights&editField=$field')
+                as HostOrganizerRouteScreen;
+        final policy = route.builder(_NoContext(), route.organizerId!);
         expect(policy, isA<OrganizerEventPolicyScreen>(), reason: field);
         expect((policy as OrganizerEventPolicyScreen).organizerId, 'club-1');
       }
@@ -287,3 +288,6 @@ void main() {
     });
   });
 }
+
+/// Building a route's screen from its organizer reads nothing from the tree.
+class _NoContext extends Fake implements BuildContext {}

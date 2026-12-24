@@ -1,3 +1,5 @@
+import 'package:catch_platform/firebase/firestore_converters.dart';
+
 Map<Object?, Object?> formDefinitionRequiredMap(Object? value, String label) {
   if (value is Map<Object?, Object?>) return value;
   throw FormatException('Invalid $label.');
@@ -46,25 +48,9 @@ num? formDefinitionNullableNum(Object? value) {
 
 DateTime? formDefinitionNullableWireDateTime(Object? value) {
   if (value == null) return null;
-  final map = formDefinitionDeepStringMap(value);
-  final seconds = map['seconds'];
-  final nanoseconds = map['nanoseconds'];
-  if (seconds is num && nanoseconds is num) {
-    return DateTime.fromMillisecondsSinceEpoch(
-      seconds.toInt() * 1000 + nanoseconds.toInt() ~/ 1000000,
-      isUtc: true,
-    );
-  }
+  final time = nullableDateTimeFromFirestoreValue(value);
+  if (time != null) return time.toUtc();
   throw const FormatException('Expected a nullable form timestamp.');
-}
-
-Map<String, Object?>? formDefinitionWireDateTime(DateTime? value) {
-  if (value == null) return null;
-  final micros = value.toUtc().microsecondsSinceEpoch;
-  return {
-    'seconds': micros ~/ Duration.microsecondsPerSecond,
-    'nanoseconds': (micros % Duration.microsecondsPerSecond) * 1000,
-  };
 }
 
 DateTime formDefinitionDateTimeFromMillis(

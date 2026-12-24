@@ -383,7 +383,7 @@ HostEventReportState hostEventReportController(
     rating: rated.isEmpty
         ? null
         : rated.fold<int>(0, (sum, rating) => sum + rating) / rated.length,
-    ratingCount: rated.length,
+    ratingCount: reviews == null ? null : rated.length,
     stayInTouch: row == null || row.mutualMatchCount <= 0
         ? null
         : row.mutualMatchCount,
@@ -408,7 +408,7 @@ HostEventReportState hostEventReportController(
       for (final attendee in (attendees ?? const []).take(3))
         attendee.displayName,
     ],
-    reviews: List.unmodifiable((reviews ?? const <Review>[]).take(2)),
+    reviews: reviews == null ? null : List.unmodifiable(reviews.take(2)),
     reviewCount: reviews?.length ?? 0,
     nextEvent: next.firstOrNull,
     tonight:

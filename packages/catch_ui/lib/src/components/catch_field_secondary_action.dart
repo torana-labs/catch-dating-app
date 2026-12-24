@@ -9,7 +9,8 @@ sealed class CatchFieldSecondaryAction {
     required String label,
     required List<CatchActionMenuItem<T>> items,
     required ValueChanged<T> onSelected,
-  }) => _CatchFieldMenuAction<T>(label, items, onSelected);
+    bool enabled = true,
+  }) => _CatchFieldMenuAction<T>(label, items, onSelected, enabled);
 
   static CatchFieldSecondaryAction selection<T>({
     required String label,
@@ -42,16 +43,23 @@ sealed class CatchFieldSecondaryAction {
 }
 
 final class _CatchFieldMenuAction<T> extends CatchFieldSecondaryAction {
-  const _CatchFieldMenuAction(this.label, this.items, this.onSelected);
+  const _CatchFieldMenuAction(
+    this.label,
+    this.items,
+    this.onSelected,
+    this.enabled,
+  );
   final String label;
   final List<CatchActionMenuItem<T>> items;
   final ValueChanged<T> onSelected;
+  final bool enabled;
 
   @override
   Widget _build(BuildContext context) => CatchActionMenu<T>(
     tooltip: label,
     items: items,
     onSelected: onSelected,
+    enabled: enabled,
     variant: CatchIconActionVariant.plain,
   );
 }

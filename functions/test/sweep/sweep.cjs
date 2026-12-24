@@ -151,7 +151,7 @@ function outcomeOf(error, noted) {
 }
 
 function makeCaller({seen, callables, db}, world, contracts) {
-  return async function call(name, person, payload, {times = 1, overlay = null, keep = false} = {}) {
+  return async function call(name, person, payload, {times = 1, overlay = null, keep = false, leave = false} = {}) {
     await world.layOver(overlay);
     seen.read.clear();
     seen.empty.length = 0;
@@ -208,7 +208,8 @@ function makeCaller({seen, callables, db}, world, contracts) {
     const empty = [...seen.empty];
     const ownSchemas = [...seen.ownSchemas];
     if (keep) await world.adopt(paths);
-    else await world.putBack(new Set([...paths, ...(overlay?.keys() ?? [])]));
+    // The caller puts these back itself, once nothing needs them.
+    else if (!leave) await world.putBack(new Set([...paths, ...(overlay?.keys() ?? [])]));
     return {read, empty, ownSchemas, outcome, invalid: [...new Set(invalid)], contractsUsed, paths, unchanged, result: answers[0].result, error: answers[0].error};
   };
 }

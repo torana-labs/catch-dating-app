@@ -83,6 +83,11 @@ class _HostedEventMembershipRulesEditorState
         ),
   ];
 
+  bool get _givesEarlyAccess =>
+      widget.rules.plans.any((plan) => plan.grantsEarlyAccess);
+  bool get _givesMembersOnly =>
+      widget.rules.plans.any((plan) => plan.grantsMembersOnlyAccess);
+
   Future<void> _save() => HostEventMembershipRulesController.saveMutation.run(
     ref,
     (tx) => tx
@@ -93,8 +98,11 @@ class _HostedEventMembershipRulesEditorState
         )
         .save(
           overrides: _overrides,
-          earlyAccessHours: int.tryParse(_earlyAccessHours.text.trim()),
-          membersOnly: _membersOnly,
+          // Saving either is refused while no plan gives it.
+          earlyAccessHours: _givesEarlyAccess
+              ? int.tryParse(_earlyAccessHours.text.trim())
+              : null,
+          membersOnly: _givesMembersOnly && _membersOnly,
         ),
   );
 
@@ -140,10 +148,15 @@ class _HostedEventMembershipRulesEditorState
               contract: CatchContractConstraints
                   .manageEventMembershipRulesCallablePayloadEarlyAccessHours,
               controller: _earlyAccessHours,
+              states: _givesEarlyAccess
+                  ? const {}
+                  : const {WidgetState.disabled},
               suffixText: l10n.hostMembershipsEventRulesHoursSuffix,
               keyboardType: TextInputType.number,
               inputFormatters: digits,
-              helperText: opensAt == null
+              helperText: !_givesEarlyAccess
+                  ? l10n.hostMembershipsEventRulesEarlyAccessNoPlan
+                  : opensAt == null
                   ? l10n.hostMembershipsEventRulesEarlyAccessHelper
                   : l10n.hostMembershipsEventRulesGeneralSale(
                       date: EventFormatters.shortDate(opensAt),
@@ -155,11 +168,15 @@ class _HostedEventMembershipRulesEditorState
               copy: catchFieldCopy(l10n),
               key: const ValueKey('membership-rules-members-only'),
               title: l10n.hostMembershipsEventRulesMembersOnly,
-              body: l10n.hostMembershipsEventRulesMembersOnlyBody,
+              body: _givesMembersOnly
+                  ? l10n.hostMembershipsEventRulesMembersOnlyBody
+                  : l10n.hostMembershipsEventRulesMembersOnlyNoPlan,
               contract: CatchContractConstraints
                   .manageEventMembershipRulesCallablePayloadMembersOnly,
-              value: _membersOnly,
-              onChanged: (value) => setState(() => _membersOnly = value),
+              value: _givesMembersOnly && _membersOnly,
+              onChanged: _givesMembersOnly
+                  ? (value) => setState(() => _membersOnly = value)
+                  : null,
             ),
             CatchField.action(
               copy: catchFieldCopy(l10n),

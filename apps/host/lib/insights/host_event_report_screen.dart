@@ -75,11 +75,17 @@ class HostEventReportScreen extends ConsumerWidget {
           .read(externalShareControllerProvider)
           .shareText(
             subject: event.title,
-            text: l10n.hostEventReportShareText(
-              event: event.title,
-              came: state.came ?? 0,
-              newFaces: state.newFaces ?? 0,
-            ),
+            text: switch (state.newFaces) {
+              final newFaces? => l10n.hostEventReportShareText(
+                event: event.title,
+                came: state.came ?? 0,
+                newFaces: newFaces,
+              ),
+              null => l10n.hostEventReportShareCame(
+                event: event.title,
+                came: state.came ?? 0,
+              ),
+            },
             origin: origin,
           );
     }

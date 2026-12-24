@@ -213,9 +213,20 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
     if ((proven ?? false) && mounted) await _save(state);
   }
 
+  /// What [pick] gives, or null once a pick that failed has been said, such as
+  /// photos not being allowed in the phone's settings.
+  Future<T?> _picked<T>(Future<T> pick) async {
+    try {
+      return await pick;
+    } on Object catch (error) {
+      if (mounted) showCatchNoticeError(context, error);
+      return null;
+    }
+  }
+
   Future<void> _changeLogo(Organizer organizer) async {
     final actions = ref.read(hostOrganizerEditControllerProvider);
-    final logo = await actions.pickOrganizerLogo();
+    final logo = await _picked(actions.pickOrganizerLogo());
     if (logo == null || !mounted) return;
     await _runMedia(
       () => actions.updateOrganizerMedia(organizer: organizer, logo: logo),
@@ -225,8 +236,8 @@ class _PageEditScreenState extends ConsumerState<OrganizerPageEditScreen> {
   Future<void> _addPhotos(Organizer organizer) async {
     final actions = ref.read(hostOrganizerEditControllerProvider);
     // provider-graph: ownership-widget-async:_PageEditScreenState._addPhotos:await:hostOrganizerEditControllerProvider.pickOrganizerPhotos watch CAT156 -- Picking photos opens the system picker through the organizer edit controller; the widget only queues the picked images in its local upload list, which is per-photo progress feedback, not business data. Move the queue into a generated owner in the CAT156 migration.
-    final picked = await actions.pickOrganizerPhotos();
-    if (picked.isEmpty || !mounted) return;
+    final picked = await _picked(actions.pickOrganizerPhotos());
+    if (picked == null || picked.isEmpty || !mounted) return;
     setState(() {
       for (final photo in picked) {
         _uploads[photo.id] = (

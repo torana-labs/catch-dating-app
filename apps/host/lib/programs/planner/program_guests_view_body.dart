@@ -18,7 +18,8 @@ class HostProgramGuestsReads {
     this.phoneImportFailure,
   });
 
-  final List<ProgramGuestGroupRow> groups;
+  /// Null until they are read, which is not the same as having none.
+  final List<ProgramGuestGroupRow>? groups;
   final List<ProgramHouseholdRow> households;
   final bool phoneImport;
   final String? phoneImportFailure;

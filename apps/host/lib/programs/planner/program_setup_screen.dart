@@ -93,9 +93,8 @@ class _HostProgramSetupScreenState
     final program = state.program;
     final vendors =
         widget.kind == HostProgramSetupKind.vendor && program != null
-        ? ref.watch(programVendorsStreamProvider(widget.programId)).value ??
-              const []
-        : const <Never>[];
+        ? ref.watch(programVendorsStreamProvider(widget.programId)).value
+        : null;
     final title = switch (widget.kind) {
       HostProgramSetupKind.hotel => l10n.hostProgramSetupHotel,
       HostProgramSetupKind.pickup => l10n.hostProgramSetupPickupTitle,

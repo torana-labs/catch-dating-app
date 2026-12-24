@@ -557,6 +557,10 @@ extension _CatchFieldRendering on _CatchFieldState {
               CatchFieldStatus.saving => widget.copy.savingSemanticLabel,
               CatchFieldStatus.saved => widget.copy.savedSemanticLabel,
             };
+            // Native text entry owns ordinary focus actions. Disclosures
+            // and custom activations retain their separate gesture action.
+            final textEntryOwnsPress =
+                canFocusTextEntry && !widget.readOnly && widget.onTap == null;
             final pointerTarget = Listener(
               behavior: HitTestBehavior.opaque,
               onPointerDown: canInteract ? _handlePointerDown : null,
@@ -565,12 +569,7 @@ extension _CatchFieldRendering on _CatchFieldState {
               onPointerCancel: canInteract ? _handlePointerCancel : null,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                // Native text entry owns ordinary focus actions. Disclosures
-                // and custom activations retain their separate gesture action.
-                excludeFromSemantics:
-                    canFocusTextEntry &&
-                    !widget.readOnly &&
-                    widget.onTap == null,
+                excludeFromSemantics: textEntryOwnsPress,
                 onTap: action,
                 child: tapRegion,
               ),
@@ -682,7 +681,12 @@ extension _CatchFieldRendering on _CatchFieldState {
             configuredRow = Semantics(
               container: true,
               excludeSemantics: isToggle,
-              label: isToggle ? _title : null,
+              // An edit row's words belong to its text entry, so a press of
+              // its own needs the name too.
+              label:
+                  isToggle || _isEdit && action != null && !textEntryOwnsPress
+                  ? _title
+                  : null,
               button: !isToggle && !_isEdit && canInteract,
               enabled: canInteract,
               selected: widget.states.contains(WidgetState.selected)

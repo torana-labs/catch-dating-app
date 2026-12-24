@@ -172,6 +172,7 @@ void main() {
                 Routes.eventProfileSharingScreen,
                 Routes.eventChatParticipantsScreen,
                 Routes.eventParticipantProfileScreen,
+                Routes.publicProfileScreen,
               }.contains(route))
             route.name,
       });
@@ -189,7 +190,7 @@ void main() {
 
     expect((audience.routes.first as GoRoute).path, '/host/audience');
     expect((inbox.routes.first as GoRoute).path, '/host/inbox');
-    expect(destinations(audience), hasLength(37));
+    expect(destinations(audience), hasLength(38));
     expect(
       destinations(inbox).map((route) => route.name),
       unorderedEquals([

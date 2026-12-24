@@ -1,9 +1,10 @@
 /* eslint-disable max-len */
-import {createHash, randomBytes} from "node:crypto";
+import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
 import {appCheckCallableOptionsWithSecrets} from "../shared/callableOptions";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
+import {randomId} from "../shared/randomId";
 import {validateCallableWithAjv} from "../shared/validation";
 import {FORM_PROVIDERS, InvalidDraftLink, matchesHost, parseDraftLink, type DraftLinkClassification} from "../instantDrafts/links";
 import {listingSuppressionHmacKey} from "../listingSuppressions/registry";
@@ -120,7 +121,7 @@ const defaultDeps: ImportFormFromLinkDeps = {
   serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
   timestamp: () => admin.firestore.Timestamp.now(),
   checkRateLimit: defaultCheckRateLimit,
-  publicFormId: () => randomBytes(24).toString("base64url"),
+  publicFormId: () => randomId(24),
   reader: () => guardedFormPageReader({db: () => admin.firestore(), now: () => new Date()}),
   suppression: () => registryLinkSuppression({db: () => admin.firestore(), now: () => new Date()}),
   aiFallback: () => sharedFormAiFallback(),

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:catch_events/domain/page_event.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_organizers/domain/organizer_page.dart';
+import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -136,14 +137,18 @@ void main() {
       'showUntil': showUntil,
     };
     final now = DateTime.utc(2026, 6);
-    final seconds = now.millisecondsSinceEpoch ~/ 1000;
     final page = OrganizerPage.fromPage(
       _record()
         ..['links'] = [
           link('shop'),
           link('chat', pinned: true),
           // As the team's preview sends it, and as Firestore does.
-          link('ended', showUntil: {'_seconds': seconds - 1}),
+          link(
+            'ended',
+            showUntil: firestoreCallableJsonValue(
+              now.subtract(const Duration(seconds: 1)),
+            ),
+          ),
           link(
             'soon',
             showUntil: Timestamp.fromDate(now.add(const Duration(days: 1))),

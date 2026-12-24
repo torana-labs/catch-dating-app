@@ -1,9 +1,9 @@
 import 'package:catch_forms/domain/forms/host_form_analytics.dart';
 import 'package:catch_forms/domain/forms/host_form_editor.dart';
 import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:catch_platform/firebase/scoped_read_models.dart';
 import 'package:catch_platform/streams/combine_latest.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 /// A form's editor and analytics from the trigger-kept views (#2306):
 /// `hostFormEditorViews/{formId}` holds what `getOrganizerFormEditor`
@@ -76,7 +76,7 @@ class HostFormViewReads {
   /// The editor a view holds, with its Firestore timestamps back in the
   /// callable's wire shape.
   static HostFormEditor editorFromView(Map<String, dynamic> view) =>
-      HostFormEditor.fromCallableData(_wire(view));
+      HostFormEditor.fromCallableData(firestoreCallableJsonValue(view));
 
   /// The analytics a version view and its form's funnel view hold, in the
   /// callable's shape: the view's `formVersion` is the callable's `version`,
@@ -89,14 +89,4 @@ class HostFormViewReads {
     'version': version['formVersion'],
     'sources': links?['sources'] ?? const <Object?>[],
   });
-
-  static Object? _wire(Object? value) => switch (value) {
-    Timestamp() => {
-      '_seconds': value.seconds,
-      '_nanoseconds': value.nanoseconds,
-    },
-    Map() => {for (final entry in value.entries) entry.key: _wire(entry.value)},
-    List() => [for (final item in value) _wire(item)],
-    _ => value,
-  };
 }

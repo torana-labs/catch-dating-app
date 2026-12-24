@@ -483,7 +483,9 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
                         variant: CatchButtonVariant.secondary,
                         size: CatchButtonSize.sm,
                         onPressed: () => context.pushNamed(
-                          Routes.dashboardEventDetailScreen.name,
+                          AppConfig.appRole.isHost
+                              ? Routes.hostAppEventDetailScreen.name
+                              : Routes.dashboardEventDetailScreen.name,
                           pathParameters: {
                             'organizerId': access.organizerId,
                             'eventId': access.eventId,

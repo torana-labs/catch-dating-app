@@ -6,8 +6,8 @@ import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
-import 'package:catch_platform/firebase/firestore_chunks.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/watch_documents.dart';
 import 'package:catch_platform/streams/combine_latest.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
@@ -65,9 +65,8 @@ class GuestEventCardsRepository {
 
   /// The guest's event cards for [eventIds], keyed by event id, for history
   /// lists that name the events on their page. Each status row has the
-  /// deterministic id `{eventId}_{uid}`, so this reads only those rows
-  /// (in chunks of [ReadLimitPolicy.multiIdChunk]), never the guest's whole
-  /// history.
+  /// deterministic id `{eventId}_{uid}`, so this reads only those rows,
+  /// never the guest's whole history. An event without a row is left out.
   Stream<Map<String, GuestEventCard>> watchOwnCardsForEvents({
     required String uid,
     required List<String> eventIds,
@@ -75,50 +74,17 @@ class GuestEventCardsRepository {
     final ids = {
       for (final eventId in eventIds)
         guestEventStatusId(eventId: eventId, uid: uid),
-    }.toList()..sort();
-    if (ids.isEmpty) return Stream.value(const {});
-    final chunks = chunkedForWhereIn(
-      ids,
-      ReadLimitPolicy.multiIdChunk,
-    ).toList(growable: false);
-    late final StreamController<Map<String, GuestEventCard>> controller;
-    final subscriptions = <StreamSubscription<List<GuestEventCard>>>[];
-    final byChunk = <int, List<GuestEventCard>>{};
-    controller = StreamController(
-      onListen: () {
-        for (final (index, chunk) in chunks.indexed) {
-          subscriptions.add(
-            _db
-                .collection(_statusesPath)
-                .where('uid', isEqualTo: uid)
-                .where(FieldPath.documentId, whereIn: chunk)
-                .limit(ReadLimitPolicy.multiIdChunk)
-                .snapshots()
-                .map((snap) => _listed(snap.docs.map((doc) => doc.data())))
-                .listen((cards) {
-                  byChunk[index] = cards;
-                  if (byChunk.length < chunks.length) return;
-                  controller.add({
-                    for (final cards in byChunk.values)
-                      for (final card in cards) card.eventId: card,
-                  });
-                }, onError: controller.addError),
-          );
-        }
-      },
-      onCancel: () async {
-        await Future.wait(subscriptions.map((sub) => sub.cancel()));
-        await controller.close();
-      },
-    );
-    return withBackendErrorStream(
-      () => controller.stream,
+    }.toList();
+    return watchDocumentsOneByOne(
+      ids: ids,
+      collection: _db.collection(_statusesPath),
+      read: (document) => document.data(),
       context: const BackendErrorContext(
         service: BackendService.firestore,
         action: 'watch own event cards',
         resource: _statusesPath,
       ),
-    );
+    ).map((rows) => {for (final card in _listed(rows)) card.eventId: card});
   }
 
   /// Events the guest saved, by start: every coming one (from the start of

@@ -97,6 +97,14 @@ class HostProgramState {
       error = null;
 
   final HostProgramStatus status;
+
+  /// [status] for a page that needs the guest list too.
+  HostProgramStatus get guestsStatus =>
+      status != HostProgramStatus.ready || guests != null
+      ? status
+      : error != null
+      ? HostProgramStatus.error
+      : HostProgramStatus.loading;
   final OrganizerProgramDetail? detail;
 
   /// Null while the guest list is still on its way (the schedule shows

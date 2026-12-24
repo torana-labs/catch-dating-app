@@ -1,4 +1,3 @@
-import 'package:catch_events/events.dart';
 import 'package:catch_organizers/data/organizer_callable_responses.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
@@ -10,6 +9,7 @@ import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:catch_platform/firebase/permission_fallback.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/watch_documents.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show
         AddOrganizerManagerCallableRequest,
@@ -191,6 +191,7 @@ class OrganizersRepository {
   }) => watchDocumentsOneByOne(
     ids: organizerIds,
     collection: _publicOrganizersRef,
+    read: (document) => document.data(),
     transform: _appDiscoverableOrganizers,
     context: const BackendErrorContext(
       service: BackendService.firestore,
@@ -209,6 +210,7 @@ class OrganizersRepository {
   }) => watchDocumentsOneByOne(
     ids: organizerIds,
     collection: _publicOrganizersRef,
+    read: (document) => document.data(),
     context: const BackendErrorContext(
       service: BackendService.firestore,
       action: 'watch organizers for messaging by ids',

@@ -1,5 +1,14 @@
+import 'package:catch_l10n/generated/app_localizations_en.dart';
+import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/riverpod_ui/catch_awaited_body.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/failed_reads.dart';
+import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,7 +44,7 @@ void main() {
 
   test('records the keyed read that failed, and only that read', () async {
     final container = ProviderContainer(
-      observers: const [FailedReadRecorder()],
+      observers: [FailedReadRecorder()],
       retry: (_, _) => null,
     );
     addTearDown(container.dispose);
@@ -66,6 +75,88 @@ void main() {
     expect(_sessionBuilds, 1);
   });
 
+  group('failures no screen explains', () {
+    /// Reads something that fails with [failure], and tells [use] what the
+    /// frame hears about it.
+    void reading(
+      Object failure,
+      void Function(
+        ProviderContainer container,
+        List<Object> Function() reported,
+        void Function() mend,
+      )
+      use,
+    ) => fakeAsync((async) {
+      Object? current = failure;
+      final read = StreamProvider<int>(
+        (ref) => switch (current) {
+          final error? => Stream.error(error),
+          null => Stream.value(7),
+        },
+      );
+      final container = ProviderContainer.test(
+        observers: [FailedReadRecorder()],
+        retry: (_, _) => null,
+      )..listen(read, (_, _) {});
+      async.flushMicrotasks();
+      use(container, () {
+        async.elapse(const Duration(seconds: 1));
+        return container.read(unexplainedFailuresProvider);
+      }, () => current = null);
+    });
+
+    test('are reported, and a retry that works clears them', () {
+      final failure = StateError('unavailable');
+      reading(failure, (container, reported, mend) {
+        expect(container.read(unexplainedFailuresProvider), isEmpty);
+        expect(reported(), [failure]);
+        mend();
+        container.read(unexplainedFailuresProvider.notifier).retry();
+        expect(reported(), isEmpty);
+      });
+    });
+
+    test('are not reported once a screen puts them into words', () {
+      final failure = StateError('unavailable');
+      reading(failure, (container, reported, mend) {
+        appErrorMessage(failure, l10n: AppLocalizationsEn());
+        expect(reported(), isEmpty);
+      });
+    });
+
+    test('leave out finding nothing', () {
+      reading(const DocumentNotFoundException('event'), (_, reported, _) {
+        expect(reported(), isEmpty);
+      });
+    });
+  });
+
+  testWidgets(
+    'an awaited body waits, then says a failure or a missing record',
+    (tester) async {
+      Future<void> show(List<AsyncValue<Object?>> reads) => tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            theme: AppTheme.light,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            home: Scaffold(body: CatchAwaitedBody(reads)),
+          ),
+        ),
+      );
+      await show([const AsyncData(1), const AsyncLoading<int>()]);
+      expect(find.byType(CatchLoadingIndicator), findsOneWidget);
+
+      await show([
+        const AsyncLoading<int>(),
+        AsyncError<int>(StateError('unavailable'), StackTrace.empty),
+      ]);
+      expect(find.byType(CatchLocalizedErrorState), findsOneWidget);
+
+      await show([const AsyncData<int?>(null)]);
+      expect(find.byType(CatchLocalizedErrorState), findsOneWidget);
+    },
+  );
+
   test('a failure Expando cannot key has no recorded read', () {
     expect(readsThatFailedWith('permission-denied'), isEmpty);
     expect(readsThatFailedWith(404), isEmpty);
@@ -76,7 +167,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       ProviderScope(
-        observers: const [FailedReadRecorder()],
+        observers: [FailedReadRecorder()],
         retry: (_, _) => null,
         child: MaterialApp(
           home: Consumer(
