@@ -359,13 +359,14 @@ managed in Terraform.
 node tool/firebase/link_log_exclusion.mjs --env dev --sink <name>
 # Saves the sink's settings, makes the change, then checks nothing else moved.
 node tool/firebase/link_log_exclusion.mjs --env dev --sink <name> \
-  --save <new file> --apply
+  --save <new file outside the repo> --apply
 # How many entries the sink's log bucket still got, as a number only.
 node tool/firebase/link_log_exclusion.mjs --env dev --sink <name> --action count
 ```
 
 Prod also needs `--allow-prod` and the owner's explicit approval first.
-`--action remove` puts the entries back.
+`--action remove` puts the entries back. The saved file names the sink, so
+the script refuses to write it inside any Git checkout.
 
 - An exclusion isn't retroactive: entries already kept stay until their
   bucket's retention ends.

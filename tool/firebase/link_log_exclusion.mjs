@@ -28,12 +28,34 @@ const usage = `Usage: node tool/firebase/link_log_exclusion.mjs --env dev|prod -
   [--action add|remove|count]  add (default), remove, or count what the sink's
                                log bucket still holds from the last --minutes
   [--minutes <1-1440>]         for count; default 60
-  [--save <new file>]          where --apply keeps the sink's settings first
+  [--save <new file>]          where --apply keeps the sink's settings first;
+                               a path outside any Git checkout
   [--apply]                    make the change; otherwise only show it
   [--allow-prod]               required with --apply on prod`;
 
 const values = {"--env": "env", "--sink": "sink", "--action": "action",
   "--minutes": "minutes", "--save": "save"};
+
+/**
+ * The saved settings name the sink, so they must never be committed. Follows
+ * symlinks, then looks for a Git checkout in every folder above the file: that
+ * covers this repository, its other worktrees and any other one.
+ */
+export function assertOutsideGit(file) {
+  let folder;
+  try {
+    folder = fs.realpathSync(path.dirname(path.resolve(file)));
+  } catch {
+    throw new Error("The folder for --save doesn't exist.");
+  }
+  for (let above = folder; ; above = path.dirname(above)) {
+    if (fs.existsSync(path.join(above, ".git"))) {
+      throw new Error("--save must be outside any Git checkout, so the " +
+        "sink's settings can't be committed.");
+    }
+    if (above === path.dirname(above)) return;
+  }
+}
 
 export function parseArgs(argv) {
   const args = {action: "add", minutes: 60, apply: false, allowProd: false};
@@ -72,6 +94,7 @@ export function parseArgs(argv) {
   if (args.apply && !args.save) {
     throw new Error("--apply needs --save, to keep the sink's settings first.");
   }
+  if (args.save) assertOutsideGit(args.save);
   assertProdWriteAllowed({env: args.env, apply: args.apply,
     allowProd: args.allowProd, action: "change a log sink in"});
   return args;
@@ -154,7 +177,7 @@ export function run(args, {gcloud, writeNew, log, projectId}) {
     `--project=${projectId}`];
   const undo = `node tool/firebase/link_log_exclusion.mjs --env ${args.env} ` +
     `--sink ${args.sink} --action ${args.action === "add" ? "remove" : "add"}` +
-    ` --save <new file> --apply${args.env === "prod" ? " --allow-prod" : ""}`;
+    ` --save <new file outside the repo> --apply${args.env === "prod" ? " --allow-prod" : ""}`;
   log(`Exclusions now: ${(sink.exclusions ?? []).map((entry) => entry.name)
     .join(", ") || "none"}`);
   log(`${args.action === "add" ? "Adds" : "Removes"} ${EXCLUSION_NAME}: ` +
