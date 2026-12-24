@@ -5,6 +5,7 @@ import 'package:catch_connections/data/cross_paths_repository.dart';
 import 'package:catch_connections/domain/cross_paths_invitation.dart';
 import 'package:catch_connections/domain/cross_paths_pair_hold.dart';
 import 'package:catch_consumer_app/cross_paths/cross_paths_invitation_controller.dart';
+import 'package:catch_consumer_app/cross_paths/cross_paths_invitation_unavailable_state.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
@@ -47,7 +48,7 @@ class CrossPathsInvitationScreen extends ConsumerWidget {
             loading: () => const Center(child: CircularProgressIndicator()),
             // The rules refuse an invitation that is gone or someone else's.
             error: (error, _) => isPermissionDenied(error)
-                ? const _InvitationUnavailable()
+                ? const CrossPathsInvitationUnavailableState()
                 : CatchLocalizedErrorState(
                     error,
                     onRetry: () => ref.invalidate(
@@ -55,24 +56,13 @@ class CrossPathsInvitationScreen extends ConsumerWidget {
                     ),
                   ),
             data: (invitation) => invitation == null
-                ? const _InvitationUnavailable()
+                ? const CrossPathsInvitationUnavailableState()
                 : _InvitationDetail(invitation: invitation),
           ),
         ),
       ),
     );
   }
-}
-
-class _InvitationUnavailable extends StatelessWidget {
-  const _InvitationUnavailable();
-
-  @override
-  Widget build(BuildContext context) => CatchErrorState(
-    title: context.l10n.crossPathsInvitationScreenUnavailableTitle,
-    message: context.l10n.crossPathsInvitationScreenUnavailableBody,
-    actions: const [CatchErrorBackButton()],
-  );
 }
 
 class _InvitationDetail extends ConsumerWidget {
@@ -85,7 +75,7 @@ class _InvitationDetail extends ConsumerWidget {
     final uidAsync = ref.watch(uidProvider);
     final uid = catchAsyncStateFromAsyncValue(uidAsync).value;
     if (uid == null || !invitation.participantIds.contains(uid)) {
-      return const _InvitationUnavailable();
+      return const CrossPathsInvitationUnavailableState();
     }
     final otherUid = invitation.senderUid == uid
         ? invitation.recipientUid
@@ -122,7 +112,7 @@ class _InvitationDetail extends ConsumerWidget {
     final profile = profileState.value;
     final event = eventState.value;
     if (profile == null || event == null) {
-      return const _InvitationUnavailable();
+      return const CrossPathsInvitationUnavailableState();
     }
     return _InvitationDetailBody(
       invitation: invitation,
