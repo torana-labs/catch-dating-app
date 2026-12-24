@@ -15,6 +15,12 @@
   ],
   "website": [
     {
+      "page": "/invite/:inviteToken/",
+      "what": "shows nothing when the load fails",
+      "doing": "failing recordEventInviteLinkOpen",
+      "why": "This call only counts the visit. The guest's invite is the same whether or not it was counted, so nothing is missing."
+    },
+    {
       "page": "/event-update/:linkId/",
       "what": "getEventMessageWithdrawal refused: not-found",
       "doing": "opening it",
