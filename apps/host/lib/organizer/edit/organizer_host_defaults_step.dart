@@ -264,80 +264,69 @@ class _PolicyDefaultsCardState extends State<OrganizerPolicyDefaultsCard> {
         if (cohortCapsEnabled)
           CatchSection.containedFieldRows(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: CatchField.inputActions(
-                      copy: catchFieldCopy(context.l10n),
-                      title: context
-                          .l10n
-                          .hostsOrganizerHostDefaultsStepTitleMaxStraightMen,
-                      contract: CatchContractConstraints
-                          .createOrganizerCallablePayloadHostDefaultsEventPolicyMaxMen,
-                      controller: _maxMenController,
-                      open: _openNumericField == 'maxMen',
-                      onOpenChanged: (open) =>
-                          _setNumericFieldOpen('maxMen', open),
-                      onCancel: () => _cancelNumericField(
-                        'maxMen',
-                        _maxMenController,
-                        _optionalIntText(defaults.maxMen),
-                      ),
-                      onSubmit: () => _submitNumericField(
-                        field: 'maxMen',
-                        validate: () => positiveOptionalValidator(
-                          _maxMenController.text,
-                          context.l10n,
-                        ),
-                        update: (current) => current.copyWith(
-                          maxMen: _parseOptionalInt(_maxMenController),
-                        ),
-                      ),
-                      icon: CatchIcons.male,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      error: _numericErrors['maxMen'],
-                      onChanged: (_) =>
-                          setState(() => _numericErrors['maxMen'] = null),
-                    ),
+              CatchField.inputActions(
+                copy: catchFieldCopy(context.l10n),
+                title: context
+                    .l10n
+                    .hostsOrganizerHostDefaultsStepTitleMaxStraightMen,
+                contract: CatchContractConstraints
+                    .createOrganizerCallablePayloadHostDefaultsEventPolicyMaxMen,
+                controller: _maxMenController,
+                open: _openNumericField == 'maxMen',
+                onOpenChanged: (open) => _setNumericFieldOpen('maxMen', open),
+                onCancel: () => _cancelNumericField(
+                  'maxMen',
+                  _maxMenController,
+                  _optionalIntText(defaults.maxMen),
+                ),
+                onSubmit: () => _submitNumericField(
+                  field: 'maxMen',
+                  validate: () => positiveOptionalValidator(
+                    _maxMenController.text,
+                    context.l10n,
                   ),
-                  gapW12,
-                  Expanded(
-                    child: CatchField.inputActions(
-                      copy: catchFieldCopy(context.l10n),
-                      title: context
-                          .l10n
-                          .hostsOrganizerHostDefaultsStepTitleMaxStraightWomen,
-                      contract: CatchContractConstraints
-                          .createOrganizerCallablePayloadHostDefaultsEventPolicyMaxWomen,
-                      controller: _maxWomenController,
-                      open: _openNumericField == 'maxWomen',
-                      onOpenChanged: (open) =>
-                          _setNumericFieldOpen('maxWomen', open),
-                      onCancel: () => _cancelNumericField(
-                        'maxWomen',
-                        _maxWomenController,
-                        _optionalIntText(defaults.maxWomen),
-                      ),
-                      onSubmit: () => _submitNumericField(
-                        field: 'maxWomen',
-                        validate: () => positiveOptionalValidator(
-                          _maxWomenController.text,
-                          context.l10n,
-                        ),
-                        update: (current) => current.copyWith(
-                          maxWomen: _parseOptionalInt(_maxWomenController),
-                        ),
-                      ),
-                      icon: CatchIcons.female,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      error: _numericErrors['maxWomen'],
-                      onChanged: (_) =>
-                          setState(() => _numericErrors['maxWomen'] = null),
-                    ),
+                  update: (current) => current.copyWith(
+                    maxMen: _parseOptionalInt(_maxMenController),
                   ),
-                ],
+                ),
+                icon: CatchIcons.male,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                error: _numericErrors['maxMen'],
+                onChanged: (_) =>
+                    setState(() => _numericErrors['maxMen'] = null),
+              ),
+              CatchField.inputActions(
+                copy: catchFieldCopy(context.l10n),
+                title: context
+                    .l10n
+                    .hostsOrganizerHostDefaultsStepTitleMaxStraightWomen,
+                contract: CatchContractConstraints
+                    .createOrganizerCallablePayloadHostDefaultsEventPolicyMaxWomen,
+                controller: _maxWomenController,
+                open: _openNumericField == 'maxWomen',
+                onOpenChanged: (open) => _setNumericFieldOpen('maxWomen', open),
+                onCancel: () => _cancelNumericField(
+                  'maxWomen',
+                  _maxWomenController,
+                  _optionalIntText(defaults.maxWomen),
+                ),
+                onSubmit: () => _submitNumericField(
+                  field: 'maxWomen',
+                  validate: () => positiveOptionalValidator(
+                    _maxWomenController.text,
+                    context.l10n,
+                  ),
+                  update: (current) => current.copyWith(
+                    maxWomen: _parseOptionalInt(_maxWomenController),
+                  ),
+                ),
+                icon: CatchIcons.female,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                error: _numericErrors['maxWomen'],
+                onChanged: (_) =>
+                    setState(() => _numericErrors['maxWomen'] = null),
               ),
             ],
           ),

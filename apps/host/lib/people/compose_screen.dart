@@ -91,7 +91,9 @@ class _HostComposeScreenState extends ConsumerState<HostComposeScreen> {
       errorContext: AppErrorContext.event,
     );
     final sending = ref.watch(HostComposeCommands.sendMutation).isPending;
-    final state = organizerId == null
+    final state = organizerId == null && scope.error != null
+        ? HostComposeState(status: HostComposeStatus.error, error: scope.error)
+        : organizerId == null
         ? const HostComposeState.loading()
         : ref.watch(
             hostComposeControllerProvider(
@@ -155,10 +157,10 @@ class _HostComposeScreenState extends ConsumerState<HostComposeScreen> {
             _requestId = null;
           }),
           onRetry: () {
-            if (organizerId != null) {
+            if (state.error case final error?) {
               ref
                   .read(hostComposeReadActionsProvider)
-                  .retryHostComposeReads(organizerId);
+                  .retryHostComposeReads(error);
             }
           },
         ),

@@ -152,7 +152,7 @@ function ContinuationWorkspace({continuationId, api, auth}: {
           </> : null}
           {c.current.setup.status === "prepared" ? <>
             <Line>{continuationCopy.prepared}</Line>
-            <HostAppHandoff {...hostAppHandoffProps(salesDemoFormEditorUrl(c.current.setup.editorPath))} />
+            <HostAppHandoff {...hostAppHandoffProps(salesDemoFormEditorUrl(c.current.setup.editorPath, c.current.setup.organizerId))} />
           </> : null}
           <CatchStack align="start"><CatchButton label={continuationCopy.checkStatus}
             onPressed={c.pending ? null : () => void c.query.refetch()} variant="secondary" /></CatchStack>

@@ -501,13 +501,7 @@ String? _ownLine(Object? headline, {required String name}) =>
 
 /// A record's timestamp: Firestore's own from the published page, its parts
 /// from the team's preview.
-DateTime? _instant(Object? value) => switch (value) {
-  {'_seconds': final int seconds} => DateTime.fromMillisecondsSinceEpoch(
-    seconds * 1000,
-    isUtc: true,
-  ),
-  _ => nullableDateTimeFromFirestoreValue(value),
-};
+DateTime? _instant(Object? value) => nullableDateTimeFromFirestoreValue(value);
 
 List<Map<String, dynamic>> _maps(Object? value) => [
   if (value is List)

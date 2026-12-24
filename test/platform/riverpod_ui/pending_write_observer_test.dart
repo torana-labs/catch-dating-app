@@ -64,4 +64,21 @@ void main() {
       expect(attempts, 1);
     });
   });
+
+  test(
+    'the error of a failed write is known as one; any other is not',
+    () async {
+      final container = ProviderContainer.test(
+        observers: [PendingWriteObserver()],
+      );
+      final refused = StateError('refused');
+      await expectLater(
+        Mutation<void>().run(container, (_) async => throw refused),
+        throwsA(same(refused)),
+      );
+      expect(isFailedWrite(refused), isTrue);
+      expect(isFailedWrite(StateError('refused')), isFalse);
+      expect(isFailedWrite('refused'), isFalse);
+    },
+  );
 }

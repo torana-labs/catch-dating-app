@@ -125,7 +125,10 @@ class StaffHotelDeskBody extends StatelessWidget {
         ),
         CatchSection(
           title: l10n.hostStaffHotelAtDeskTitle,
-          empty: l10n.hostStaffHotelAtDeskEmpty,
+          // Without the room board nobody knows who is waiting.
+          empty: state.checkedIn == null
+              ? null
+              : l10n.hostStaffHotelAtDeskEmpty,
           action: CatchSectionAction(
             label: l10n.hostStaffHotelRooms,
             onPressed: onRooms,

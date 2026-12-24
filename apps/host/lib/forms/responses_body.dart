@@ -4,6 +4,8 @@ import 'package:catch_forms/parts/host_form_labels.dart';
 import 'package:catch_forms/parts/host_form_response_row.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -238,6 +240,13 @@ class _HostResponsesResults extends StatelessWidget {
             ),
           ],
         ),
+      );
+    }
+    if (state.resultsError case final error?) {
+      return CatchLocalizedErrorState(
+        error,
+        context: AppErrorContext.formResponses,
+        mode: CatchErrorStateMode.inline,
       );
     }
     if (state.results.isEmpty) {

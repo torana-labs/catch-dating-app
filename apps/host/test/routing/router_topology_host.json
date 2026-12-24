@@ -95,6 +95,7 @@
     {"name":null,"path":"/host/forms/:formId/analytics","parent":null,"shell":"stateful shell 0, branch 2 > shell 3"},
     {"name":null,"path":"/host/forms/:formId/automations","parent":null,"shell":"stateful shell 0, branch 2 > shell 3"},
     {"name":null,"path":"/host/forms/:formId","parent":null,"shell":"stateful shell 0, branch 2 > shell 3"},
+    {"name":"publicProfileScreen","path":"/profiles/:uid","parent":null,"shell":"stateful shell 0, branch 2 > shell 3"},
     {"name":"hostInboxScreen","path":"/host/inbox","parent":null,"shell":"stateful shell 0, branch 2 > shell 4"},
     {"name":"hostNewMessageScreen","path":"/host/inbox/new","parent":null,"shell":"stateful shell 0, branch 2 > shell 4"},
     {"name":"hostChatScreen","path":"/host/inbox/:matchId","parent":null,"shell":"stateful shell 0, branch 2 > shell 4"},

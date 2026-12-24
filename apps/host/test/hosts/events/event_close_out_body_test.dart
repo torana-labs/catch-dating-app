@@ -110,7 +110,7 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.textContaining('Check the 1 people'), findsOneWidget);
+    expect(find.textContaining('Check the 1 person'), findsOneWidget);
     expect(find.text('Attendance report'), findsOneWidget);
     expect(find.text('Not marked yet'), findsOneWidget);
     expect(find.text('Waitlist or cancelled'), findsOneWidget);

@@ -351,7 +351,7 @@ function DemoSessionView({controller, onSkip}: {controller: Controller; onSkip: 
 function DemoSetupView({controller}: {controller: Controller}) {
   const [confirm, setConfirm] = useState(false);
   const setup = controller.setup;
-  const editorUrl = salesDemoFormEditorUrl(setup?.editorPath ?? null);
+  const editorUrl = salesDemoFormEditorUrl(setup?.editorPath ?? null, setup?.organizerId ?? null);
   const prepared = Boolean(setup && controller.setupFresh && setup.status === "prepared");
   return <><Module title={salesDemoCopy.realSetupHandoff}>
     <Line>{salesDemoCopy.realSetupIsSeparate}</Line>

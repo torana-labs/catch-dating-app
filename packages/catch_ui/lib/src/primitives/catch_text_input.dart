@@ -120,7 +120,8 @@ class CatchTextInput extends StatelessWidget {
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       textCapitalization: textCapitalization,
-      maxLines: maxLines,
+      // A field asked only for its least height grows as it is written in.
+      maxLines: (maxLines ?? 0) < (minLines ?? 0) ? null : maxLines,
       minLines: minLines,
       maxLength: maxLength,
       textAlign: textAlign,

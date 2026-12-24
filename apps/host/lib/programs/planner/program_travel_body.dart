@@ -44,7 +44,7 @@ class HostProgramTravelBody extends StatelessWidget {
     final busiest = state.busiest;
     final needsYou = state.needsYou;
     final groups = state.plan?.groups ?? const <TransportGroupSuggestion>[];
-    final trips = state.trips?.trips ?? const <ProgramTripSummary>[];
+    final trips = state.trips?.trips;
     return CatchPageBody.screen(
       children: [
         CatchStack(
@@ -222,7 +222,9 @@ class HostProgramTravelBody extends StatelessWidget {
               key: const ValueKey<String>('host-programme-trips'),
               icon: CatchIcons.route,
               title: l10n.hostProgramTravelTrips,
-              subtitle: l10n.hostProgramTravelTripsBody(count: trips.length),
+              subtitle: trips == null
+                  ? null
+                  : l10n.hostProgramTravelTripsBody(count: trips.length),
               end: const CatchRowEnd.opens(),
               onTap: () => onLink(HostProgramTravelLink.trips),
             ),

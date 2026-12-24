@@ -1,8 +1,8 @@
-import 'package:catch_consumer_app/catches/shared/profile_surface/profile_surface.dart';
-import 'package:catch_consumer_app/public_profile/public_profile_controller.dart';
-import 'package:catch_consumer_app/public_profile/public_profile_screen_state.dart';
-import 'package:catch_consumer_app/public_profile/public_profile_screen_view_model.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_pages/profile/profile_surface/profile_surface.dart';
+import 'package:catch_pages/profile/public_profile_controller.dart';
+import 'package:catch_pages/profile/public_profile_screen_state.dart';
+import 'package:catch_pages/profile/public_profile_screen_view_model.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';

@@ -171,7 +171,7 @@ class _StaffGuestsScreenState extends ConsumerState<StaffGuestsScreen> {
               context,
               programId: programId,
               households: state.allHouseholds,
-              groups: state.groups,
+              groups: state.groups ?? const <ProgramGuestGroupRow>[],
             ),
           ),
           onEditGroup: (group) => unawaited(

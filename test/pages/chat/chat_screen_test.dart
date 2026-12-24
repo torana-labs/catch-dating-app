@@ -22,6 +22,7 @@ import 'package:catch_pages/chat/chat_thread_lookup_state.dart';
 import 'package:catch_pages/chat/host_chat_screen_state.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/device/external_share.dart';
+import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
@@ -386,6 +387,7 @@ void main() {
       final controller = ChatReadMarkerController(
         conversationId: 'match-1',
         repository: repository,
+        errorLogger: ErrorLogger(shouldReportErrors: false),
       );
 
       expect(controller.markForUid(null), isFalse);
@@ -400,11 +402,29 @@ void main() {
       ]);
     });
 
+    test('logs a failed mark-read instead of throwing', () async {
+      final lines = <String>[];
+      final controller = ChatReadMarkerController(
+        conversationId: 'match-1',
+        repository: _RefusingConversationRepository(),
+        errorLogger: ErrorLogger(
+          shouldReportErrors: false,
+          consoleSink: lines.add,
+        ),
+      );
+
+      expect(controller.markForUid('runner-1'), isTrue);
+      await pumpEventQueue();
+
+      expect(lines.join('\n'), contains('Marking a chat as read failed'));
+    });
+
     test('marks incoming latest messages and disposes with last known uid', () {
       final repository = FakeConversationRepository();
       final controller = ChatReadMarkerController(
         conversationId: 'match-1',
         repository: repository,
+        errorLogger: ErrorLogger(shouldReportErrors: false),
       );
 
       expect(
@@ -1982,4 +2002,12 @@ void main() {
   });
 
   _registerChatScreenSuvbotTests();
+}
+
+class _RefusingConversationRepository extends FakeConversationRepository {
+  @override
+  Future<void> markRead({
+    required String conversationId,
+    required String uid,
+  }) async => throw StateError('refused');
 }

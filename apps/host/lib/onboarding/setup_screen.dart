@@ -14,6 +14,7 @@ import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_context.dart' as app_ops;
 import 'package:catch_platform/errors/error_logger.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -179,6 +180,7 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
         ),
         logError: logger,
       );
+      if (mounted) showCatchNoticeError(context, error);
       return;
     }
     if (!mounted || picked == null) return;

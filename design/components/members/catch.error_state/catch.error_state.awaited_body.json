@@ -1,0 +1,27 @@
+{
+  "id": "catch.error_state.awaited_body",
+  "symbol": "CatchAwaitedBody",
+  "file": "packages/platform/lib/riverpod_ui/catch_awaited_body.dart",
+  "summary": "A screen body standing in for a record the screen cannot do without: loading, the failed read with Retry, or that the record is gone.",
+  "states": [
+    "loading",
+    "failed-with-retry",
+    "record-gone"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.error_state",
+    "parentConceptId": "catch.error_state",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.error_state"
+  },
+  "level": "L4a",
+  "roleNoun": "Body",
+  "naming": {
+    "useCase": "Awaited",
+    "comparedWith": [
+      "catch.error_state"
+    ],
+    "reason": "Takes the reads behind a required record and mounts CatchLocalizedErrorState once one has failed or found nothing, so a missing record never shows endless loading."
+  }
+}

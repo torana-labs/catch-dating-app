@@ -651,6 +651,22 @@
     "x-surface": "shared.connectivity",
     "x-max-chars": 72
   },
+  "sharedIncompleteTitle": "Some of this didn’t load",
+  "@sharedIncompleteTitle": {
+    "description": "Persistent notice title shown when part of the open screen could not be loaded.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "shared.error",
+    "x-max-chars": 32
+  },
+  "sharedIncompleteBody": "Something here may be missing or out of date.",
+  "@sharedIncompleteBody": {
+    "description": "Persistent notice body when part of the open screen could not be loaded.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "shared.error",
+    "x-max-chars": 72
+  },
   "sharedForceUpdateCheckErrorTitle": "Could not verify app version",
   "@sharedForceUpdateCheckErrorTitle": {
     "description": "Blocking startup error title when the app cannot verify the minimum supported version.",
@@ -1057,6 +1073,13 @@
     "x-owner": "product",
     "x-surface": "hosts.today",
     "x-max-chars": 20
+  },
+  "hostTodayNeedsYouFailed": "Some of this did not load.",
+  "@hostTodayNeedsYouFailed": {
+    "description": "Note beside Try again when part of Needs you on Host Today failed to load.",
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.today"
   },
   "hostTodayNeedsYouRetry": "Try again",
   "@hostTodayNeedsYouRetry": {
@@ -1731,7 +1754,7 @@
     "x-surface": "hosts.event_report",
     "x-max-chars": 20
   },
-  "hostEventReportNextPlaces": "Next {day} · {places} places",
+  "hostEventReportNextPlaces": "Next {day} · {places, plural, =1{1 place} other{{places} places}}",
   "@hostEventReportNextPlaces": {
     "description": "Event report spotlight kicker: the organizer's next event and its places.",
     "placeholders": {
@@ -1838,6 +1861,21 @@
     "x-owner": "product",
     "x-surface": "hosts.event_report",
     "x-max-chars": 24
+  },
+  "hostEventReportShareCame": "{event}: {came} came.",
+  "@hostEventReportShareCame": {
+    "description": "Event report shared summary when first-timers aren't known.",
+    "placeholders": {
+      "event": {
+        "type": "String"
+      },
+      "came": {
+        "type": "int"
+      }
+    },
+    "x-audience": "host",
+    "x-owner": "product",
+    "x-surface": "hosts.insights"
   },
   "hostEventReportShareText": "{event}: {came} came, {newFaces} for the first time.",
   "@hostEventReportShareText": {
@@ -2446,7 +2484,7 @@
     "x-owner": "product",
     "x-surface": "core.forms.catch_form_descriptors"
   },
-  "coreCatchFormValidationMinLength": "{field} must be at least {minLength} characters",
+  "coreCatchFormValidationMinLength": "{field} must be at least {minLength, plural, =1{1 character} other{{minLength} characters}}",
   "@coreCatchFormValidationMinLength": {
     "description": "Schema-derived validation message for text shorter than the contract minimum.",
     "placeholders": {
@@ -2461,7 +2499,7 @@
     "x-owner": "product",
     "x-surface": "core.forms.catch_form_descriptors"
   },
-  "coreCatchFormValidationMaxLength": "{field} must be {maxLength} characters or fewer",
+  "coreCatchFormValidationMaxLength": "{field} must be {maxLength, plural, =1{1 character} other{{maxLength} characters}} or fewer",
   "@coreCatchFormValidationMaxLength": {
     "description": "Schema-derived validation message for text longer than the contract maximum.",
     "placeholders": {
@@ -5644,56 +5682,56 @@
   },
   "publicProfilePublicProfileScreenLabelReport": "Report",
   "@publicProfilePublicProfileScreenLabelReport": {
-    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (label).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
   "publicProfilePublicProfileScreenLabelBlock": "Block",
   "@publicProfilePublicProfileScreenLabelBlock": {
-    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (label).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
   "publicProfilePublicProfileScreenTitleProfileUnavailable": "Profile unavailable",
   "@publicProfilePublicProfileScreenTitleProfileUnavailable": {
-    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (title).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
   "publicProfilePublicProfileScreenMessageThisProfileIsNo": "This profile is no longer available on Outmore.",
   "@publicProfilePublicProfileScreenMessageThisProfileIsNo": {
-    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (message).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (message).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
   "publicProfilePublicProfileScreenLabelHarassmentOrAbuse": "Harassment or abuse",
   "@publicProfilePublicProfileScreenLabelHarassmentOrAbuse": {
-    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (label).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
   "publicProfilePublicProfileScreenLabelFakeOrMisleadingProfile": "Fake or misleading profile",
   "@publicProfilePublicProfileScreenLabelFakeOrMisleadingProfile": {
-    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (label).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
   "publicProfilePublicProfileScreenLabelInappropriateContent": "Inappropriate content",
   "@publicProfilePublicProfileScreenLabelInappropriateContent": {
-    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (label).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
   "publicProfilePublicProfileScreenLabelOtherSafetyConcern": "Other safety concern",
   "@publicProfilePublicProfileScreenLabelOtherSafetyConcern": {
-    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (label).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
@@ -6364,35 +6402,35 @@
   },
   "swipesProfileReactionControlsSubtitleSendACommentWith": "Send a comment with your like.",
   "@swipesProfileReactionControlsSubtitleSendACommentWith": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_reaction_controls.dart (subtitle).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (subtitle).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
   },
   "swipesProfileReactionControlsLabelCancel": "Cancel",
   "@swipesProfileReactionControlsLabelCancel": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_reaction_controls.dart (label).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
   },
   "swipesProfileReactionControlsLabelSendLike": "Send like",
   "@swipesProfileReactionControlsLabelSendLike": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_reaction_controls.dart (label).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
   },
   "swipesProfileReactionControlsTitleComment": "Comment",
   "@swipesProfileReactionControlsTitleComment": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_reaction_controls.dart (title).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
   },
   "swipesProfileReactionControlsPlaceholderWriteSomethingSpecific": "Write something specific...",
   "@swipesProfileReactionControlsPlaceholderWriteSomethingSpecific": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_reaction_controls.dart (placeholder).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (placeholder).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_reaction_controls"
@@ -7331,11 +7369,11 @@
     "x-owner": "product",
     "x-surface": "image_uploads.shared.profile_photo_editor_screen"
   },
-  "imageUploadsProfilePhotoEditorScreenTextKeepAtLeastMinimumprofilephotocount": "Keep at least {minimumProfilePhotoCount} photos on your profile.",
+  "imageUploadsProfilePhotoEditorScreenTextKeepAtLeastMinimumprofilephotocount": "Keep at least {minimumProfilePhotoCount, plural, =1{1 photo} other{{minimumProfilePhotoCount} photos}} on your profile.",
   "@imageUploadsProfilePhotoEditorScreenTextKeepAtLeastMinimumprofilephotocount": {
     "description": "Product copy used by apps/consumer/lib/profile/shared/profile_photo_editor_screen.dart (Text).",
     "placeholders": {
-      "minimumProfilePhotoCount": {}
+      "minimumProfilePhotoCount": {"type": "int"}
     },
     "x-audience": "consumer",
     "x-owner": "product",
@@ -7415,7 +7453,7 @@
   },
   "publicProfilePublicProfileScreenTitleReportProfilename": "Report {profileName}",
   "@publicProfilePublicProfileScreenTitleReportProfilename": {
-    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (title).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (title).",
     "placeholders": {
       "profileName": {}
     },
@@ -7503,7 +7541,7 @@
   },
   "swipesCatchProfileViewTextNameAge": "{name}, {age}",
   "@swipesCatchProfileViewTextNameAge": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/catch_profile_view.dart (Text).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/catch_profile_view.dart (Text).",
     "placeholders": {
       "name": {},
       "age": {}
@@ -7514,7 +7552,7 @@
   },
   "swipesProfileReactionControlsTooltipLikeLabel": "Like {label}",
   "@swipesProfileReactionControlsTooltipLikeLabel": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_reaction_controls.dart (tooltip).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (tooltip).",
     "placeholders": {
       "label": {}
     },
@@ -7524,7 +7562,7 @@
   },
   "swipesProfileReactionControlsTooltipCommentOnLabel": "Comment on {label}",
   "@swipesProfileReactionControlsTooltipCommentOnLabel": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_reaction_controls.dart (tooltip).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (tooltip).",
     "placeholders": {
       "label": {}
     },
@@ -7534,7 +7572,7 @@
   },
   "swipesProfileReactionControlsTitleStartWithLabel": "Start with {label}",
   "@swipesProfileReactionControlsTitleStartWithLabel": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_reaction_controls.dart (title).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (title).",
     "placeholders": {
       "label": {}
     },
@@ -7544,7 +7582,7 @@
   },
   "swipesProfileReactionControlsHelpertextLengthMaxswipereactioncommentlengthCharacters": "{length} / {maxSwipeReactionCommentLength} characters",
   "@swipesProfileReactionControlsHelpertextLengthMaxswipereactioncommentlengthCharacters": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_reaction_controls.dart (helperText).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_reaction_controls.dart (helperText).",
     "placeholders": {
       "length": {},
       "maxSwipeReactionCommentLength": {}
@@ -7555,7 +7593,7 @@
   },
   "swipesProfileSurfaceLabelProfileOfNameAge": "Profile of {name}, {age}",
   "@swipesProfileSurfaceLabelProfileOfNameAge": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_surface.dart (label).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_surface.dart (label).",
     "placeholders": {
       "name": {},
       "age": {}
@@ -8254,11 +8292,11 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_shared"
   },
-  "eventSuccessEventSuccessCompanionSharedTextCountPeopleInThe": "{count} people in the room with you",
+  "eventSuccessEventSuccessCompanionSharedTextCountPeopleInThe": "{count, plural, =1{1 person} other{{count} people}} in the room with you",
   "@eventSuccessEventSuccessCompanionSharedTextCountPeopleInThe": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_shared.dart (Text).",
     "placeholders": {
-      "count": {}
+      "count": {"type": "int"}
     },
     "x-audience": "consumer",
     "x-owner": "product",
@@ -9038,11 +9076,11 @@
     "x-owner": "product",
     "x-surface": "hosts.presentation.host_operations.host_organizer"
   },
-  "hostsHostOrganizerLabelRatingReviewcountReviews": "Rating · {reviewCount} reviews",
+  "hostsHostOrganizerLabelRatingReviewcountReviews": "Rating · {reviewCount, plural, =1{1 review} other{{reviewCount} reviews}}",
   "@hostsHostOrganizerLabelRatingReviewcountReviews": {
     "description": "Product copy used by apps/host/lib/presentation/host_operations/host_organizer.dart (label).",
     "placeholders": {
-      "reviewCount": {}
+      "reviewCount": {"type": "int"}
     },
     "x-audience": "host",
     "x-owner": "product",
@@ -9235,10 +9273,10 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionWaitlistBody": "{count} people are waiting for {eventName}.",
+  "hostTodayAttentionWaitlistBody": "{count, plural, =1{1 person is waiting} other{{count} people are waiting}} for {eventName}.",
   "@hostTodayAttentionWaitlistBody": {
     "description": "Body for an ordinary event waitlist task on Host Today.",
-    "placeholders": {"count": {}, "eventName": {}},
+    "placeholders": {"count": {"type": "int"}, "eventName": {}},
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.today"
@@ -9250,10 +9288,10 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionJoinBody": "{count} join requests are waiting for {eventName}.",
+  "hostTodayAttentionJoinBody": "{count, plural, =1{1 join request is waiting} other{{count} join requests are waiting}} for {eventName}.",
   "@hostTodayAttentionJoinBody": {
     "description": "Body for a manual join-request task on Host Today.",
-    "placeholders": {"count": {}, "eventName": {}},
+    "placeholders": {"count": {"type": "int"}, "eventName": {}},
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.today"
@@ -9287,10 +9325,10 @@
     "x-owner": "product",
     "x-surface": "hosts.today"
   },
-  "hostTodayAttentionOfferPaymentBody": "{count} offers for {eventName} are still waiting for payment.",
+  "hostTodayAttentionOfferPaymentBody": "{count, plural, =1{1 offer for {eventName} is} other{{count} offers for {eventName} are}} still waiting for payment.",
   "@hostTodayAttentionOfferPaymentBody": {
     "description": "Body for an unpaid event-offer follow-up task on Host Today.",
-    "placeholders": {"count": {}, "eventName": {}},
+    "placeholders": {"count": {"type": "int"}, "eventName": {}},
     "x-audience": "host",
     "x-owner": "product",
     "x-surface": "hosts.today"
@@ -11007,7 +11045,7 @@
   },
   "swipesProfileViewMapperTitleProfileSignals": "Profile signals",
   "@swipesProfileViewMapperTitleProfileSignals": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (title).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
@@ -11033,14 +11071,14 @@
   },
   "swipesProfileViewMapperTitleDetails": "Details",
   "@swipesProfileViewMapperTitleDetails": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (title).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
   },
   "swipesProfileViewMapperTitleLifestyle": "Lifestyle",
   "@swipesProfileViewMapperTitleLifestyle": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (title).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
@@ -11690,11 +11728,11 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_afterglow"
   },
-  "eventSuccessEventSuccessCompanionAfterglowVisiblecopyMetnewpeoplecountPeopleRememberedWelcome": "{metNewPeopleCount} people remembered, welcome {welcomeRating}/5.",
+  "eventSuccessEventSuccessCompanionAfterglowVisiblecopyMetnewpeoplecountPeopleRememberedWelcome": "{metNewPeopleCount, plural, =1{1 person remembered} other{{metNewPeopleCount} people remembered}}, welcome {welcomeRating}/5.",
   "@eventSuccessEventSuccessCompanionAfterglowVisiblecopyMetnewpeoplecountPeopleRememberedWelcome": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_afterglow.dart (visibleCopy).",
     "placeholders": {
-      "metNewPeopleCount": {},
+      "metNewPeopleCount": {"type": "int"},
       "welcomeRating": {}
     },
     "x-audience": "consumer",
@@ -12585,7 +12623,7 @@
   },
   "publicProfilePublicProfileScreenVisiblecopyNameHasBeenBlocked": "{name} has been blocked.",
   "@publicProfilePublicProfileScreenVisiblecopyNameHasBeenBlocked": {
-    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (visibleCopy).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
     "placeholders": {
       "name": {}
     },
@@ -12595,35 +12633,35 @@
   },
   "publicProfilePublicProfileScreenVisiblecopyReportSubmitted": "Report submitted.",
   "@publicProfilePublicProfileScreenVisiblecopyReportSubmitted": {
-    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (visibleCopy).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
   "publicProfilePublicProfileScreenVisiblecopyHarassmentOrAbuse": "harassment_or_abuse",
   "@publicProfilePublicProfileScreenVisiblecopyHarassmentOrAbuse": {
-    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (visibleCopy).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
   "publicProfilePublicProfileScreenVisiblecopyFakeOrMisleadingProfile": "fake_or_misleading_profile",
   "@publicProfilePublicProfileScreenVisiblecopyFakeOrMisleadingProfile": {
-    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (visibleCopy).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
   "publicProfilePublicProfileScreenVisiblecopyInappropriateContent": "inappropriate_content",
   "@publicProfilePublicProfileScreenVisiblecopyInappropriateContent": {
-    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (visibleCopy).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
   },
   "publicProfilePublicProfileScreenVisiblecopyOther": "other",
   "@publicProfilePublicProfileScreenVisiblecopyOther": {
-    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen.dart (visibleCopy).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen"
@@ -12641,14 +12679,14 @@
   },
   "swipesProfileViewMapperVisiblecopyCompatibility": "compatibility",
   "@swipesProfileViewMapperVisiblecopyCompatibility": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
   },
   "swipesProfileViewMapperVisiblecopyProfilePromptPromptid": "profile-prompt-{promptId}",
   "@swipesProfileViewMapperVisiblecopyProfilePromptPromptid": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
     "placeholders": {
       "promptId": {}
     },
@@ -12658,49 +12696,49 @@
   },
   "swipesProfileViewMapperVisiblecopyDetails": "details",
   "@swipesProfileViewMapperVisiblecopyDetails": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
   },
   "swipesProfileViewMapperVisiblecopyDetails4d7b56": "Details",
   "@swipesProfileViewMapperVisiblecopyDetails4d7b56": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
   },
   "swipesProfileViewMapperVisiblecopyLifestyle": "lifestyle",
   "@swipesProfileViewMapperVisiblecopyLifestyle": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
   },
   "swipesProfileViewMapperVisiblecopyLifestyle900024": "Lifestyle",
   "@swipesProfileViewMapperVisiblecopyLifestyle900024": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
   },
   "swipesProfileViewMapperVisiblecopyHeroPhoto": "hero-photo",
   "@swipesProfileViewMapperVisiblecopyHeroPhoto": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
   },
   "swipesProfileViewMapperVisiblecopyMainPhoto": "Main photo",
   "@swipesProfileViewMapperVisiblecopyMainPhoto": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
   },
   "swipesProfileViewMapperVisiblecopyMainProfilePhoto": "main profile photo",
   "@swipesProfileViewMapperVisiblecopyMainProfilePhoto": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (visibleCopy).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_view_mapper.dart (visibleCopy).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
@@ -13006,7 +13044,7 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.host_parts.event_success_host_live"
   },
-  "eventSuccessControlRoomExclusionAlertBody": "{count, plural, =1 {1 person has} other {{count} people have}} not been assigned to anyone in {minutes} minutes.",
+  "eventSuccessControlRoomExclusionAlertBody": "{count, plural, =1 {1 person has} other {{count} people have}} not been assigned to anyone in {minutes, plural, =1{1 minute} other{{minutes} minutes}}.",
   "@eventSuccessControlRoomExclusionAlertBody": {
     "description": "Aggregate-only live alert for attendees at or above the configured cumulative exclusion threshold.",
     "placeholders": {
@@ -13373,14 +13411,14 @@
   },
   "publicProfilePublicProfileScreenStateTitleProfile": "Profile",
   "@publicProfilePublicProfileScreenStateTitleProfile": {
-    "description": "Product copy used by apps/consumer/lib/public_profile/public_profile_screen_state.dart (title).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/public_profile_screen_state.dart (title).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "public_profile.presentation.public_profile_screen_state"
   },
   "swipesProfileCardContentTextHeightCm": "{height} cm",
   "@swipesProfileCardContentTextHeightCm": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_card_content.dart (text).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_card_content.dart (text).",
     "placeholders": {
       "height": {}
     },
@@ -13390,7 +13428,7 @@
   },
   "swipesProfileCardContentTextOccupationAtCompany": "{occupation} at {company}",
   "@swipesProfileCardContentTextOccupationAtCompany": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_card_content.dart (text).",
+    "description": "Product copy used by packages/catch_pages/lib/profile/profile_surface/profile_card_content.dart (text).",
     "placeholders": {
       "occupation": {},
       "company": {}
@@ -13486,6 +13524,55 @@
   "@coreAppErrorMessageVisiblecopyPaymentWasCancelled": {
     "description": "Product copy used by packages/platform/lib/errors/app_error_message.dart (visibleCopy).",
     "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "core.app_error_message"
+  },
+  "coreAppErrorMessagePaymentUnconfirmedTitle": "We’re still checking your payment",
+  "@coreAppErrorMessagePaymentUnconfirmedTitle": {
+    "description": "Title when a guest may have paid and the app can’t tell yet.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "core.app_error_message"
+  },
+  "coreAppErrorMessagePaymentUnconfirmed": "If you’ve already paid, don’t pay again. Check again in a moment, or open your payment history.",
+  "@coreAppErrorMessagePaymentUnconfirmed": {
+    "description": "Says not to pay twice while a payment is still being checked.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "core.app_error_message"
+  },
+  "coreAppErrorMessagePaymentCheckAgain": "Check again",
+  "@coreAppErrorMessagePaymentCheckAgain": {
+    "description": "Reads the payment again; it never charges anyone.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "core.app_error_message"
+  },
+  "coreAppErrorMessagePaymentInProgressTitle": "Payment in progress",
+  "@coreAppErrorMessagePaymentInProgressTitle": {
+    "description": "Title when another payment on this phone is still open.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "core.app_error_message"
+  },
+  "coreAppErrorMessagePaymentInProgress": "Finish or close the payment you already have open before starting another.",
+  "@coreAppErrorMessagePaymentInProgress": {
+    "description": "Another payment on this phone is still open.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "core.app_error_message"
+  },
+  "coreAppErrorMessageCancellationClosedTitle": "You can’t cancel this here",
+  "@coreAppErrorMessageCancellationClosedTitle": {
+    "description": "Title when a booking can no longer be cancelled in the app.",
+    "x-audience": "consumer",
+    "x-owner": "product",
+    "x-surface": "core.app_error_message"
+  },
+  "coreAppErrorMessageCancellationClosed": "The time to cancel in the app has passed. Ask the organizer for help.",
+  "@coreAppErrorMessageCancellationClosed": {
+    "description": "The server no longer offers a refund for this booking.",
+    "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "core.app_error_message"
   },
@@ -14114,7 +14201,7 @@
   "@organizerPageCountdownToday": {"description": "Organiser page: countdown for an event today.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
   "organizerPageCountdownTomorrow": "tomorrow",
   "@organizerPageCountdownTomorrow": {"description": "Organiser page: countdown for an event tomorrow.", "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
-  "organizerPageCountdownDays": "in {count} days",
+  "organizerPageCountdownDays": "in {count, plural, =1{1 day} other{{count} days}}",
   "@organizerPageCountdownDays": {"description": "Organiser page: countdown for an event under two weeks away.", "placeholders": {"count": {"type": "int"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
   "organizerPageCountdownWeeks": "{count, plural, =1{in {count} week} other{in {count} weeks}}",
   "@organizerPageCountdownWeeks": {"description": "Organiser page: countdown for an event two weeks away or more.", "placeholders": {"count": {"type": "int"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "pages.organizer"},
@@ -14467,7 +14554,7 @@
   "@crossPathsPairInventoryStatusHeldNotBooked": {"description": "Fail-safe status explaining that a pair reservation is not a completed booking.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
   "crossPathsPairInventoryStatusNoLongerHeld": "This pair spot is no longer held",
   "@crossPathsPairInventoryStatusNoLongerHeld": {"description": "Terminal pair hold status.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
-  "crossPathsPairInventoryHoldCountdown": "Complete your booking within {minutes} minutes or this spot returns to the event.",
+  "crossPathsPairInventoryHoldCountdown": "Complete your booking within {minutes, plural, =1{1 minute} other{{minutes} minutes}} or this spot returns to the event.",
   "@crossPathsPairInventoryHoldCountdown": {"description": "Pair hold countdown copy.", "placeholders": {"minutes": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
   "crossPathsPairInventoryHoldEndedBody": "You can return to the event to see the latest availability.",
   "@crossPathsPairInventoryHoldEndedBody": {"description": "Pair hold expiry guidance.", "x-audience": "consumer", "x-owner": "product", "x-surface": "cross_paths.presentation.cross_paths_invitation_screen"},
@@ -14709,7 +14796,7 @@
   "@hostsOperationalRosterUndoCheckIn": {"description": "CTA to undo operational attendee check-in.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_operational_roster_panel"},
   "hostsOperationalRosterIdentityLinked": "OTP linked",
   "@hostsOperationalRosterIdentityLinked": {"description": "Label for an operational attendee linked to an authenticated identity.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_operational_roster_panel"},
-  "hostsOperationalRosterClaimsPending": "{count} runtime approvals",
+  "hostsOperationalRosterClaimsPending": "{count, plural, =1{1 runtime approval} other{{count} runtime approvals}}",
   "@hostsOperationalRosterClaimsPending": {"description": "Count of attendee runtime identity claims awaiting host review.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_operational_roster_panel"},
   "hostsOperationalRosterClaimPhone": "Phone ending {phoneLastFour}",
   "@hostsOperationalRosterClaimPhone": {"description": "Privacy-preserving phone hint for a runtime claim.", "placeholders": {"phoneLastFour": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_operational_roster_panel"},
@@ -14759,7 +14846,7 @@
   "@hostsOperationalRosterFieldStatus": {"description": "Roster mapping field for attendee status.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_roster_import_sheet"},
   "hostsOperationalRosterDoNotImport": "Do not import",
   "@hostsOperationalRosterDoNotImport": {"description": "Roster mapping option that ignores an optional column.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_roster_import_sheet"},
-  "hostsOperationalRosterPreviewCount": "{count} guests ready",
+  "hostsOperationalRosterPreviewCount": "{count, plural, =1{1 guest ready} other{{count} guests ready}}",
   "@hostsOperationalRosterPreviewCount": {"description": "Roster mapping preview row count.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_roster_import_sheet"},
   "hostsOperationalRosterNeedsReviewCount": "{count} need review",
   "@hostsOperationalRosterNeedsReviewCount": {"description": "Roster mapping rows that cannot yet be imported.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_roster_import_sheet"},
@@ -14805,7 +14892,7 @@
   "@hostsOperationalRosterImportSuccess": {"description": "Completed roster import summary.", "placeholders": {"created": {"type": "int"}, "updated": {"type": "int"}, "skipped": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_operational_roster_panel"},
   "hostsOperationalRosterImportPartialTitle": "Some guest rows need attention",
   "@hostsOperationalRosterImportPartialTitle": {"description": "Partial roster import result title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_operational_roster_panel"},
-  "hostsOperationalRosterImportPartialBody": "{created} added, {updated} refreshed, and {count} rows were not imported. Fix those rows in the spreadsheet and import the same file again; Outmore will update existing guests instead of duplicating them.",
+  "hostsOperationalRosterImportPartialBody": "{created} added, {updated} refreshed, and {count, plural, =1{1 row was not imported. Fix that row} other{{count} rows were not imported. Fix those rows}} in the spreadsheet and import the same file again; Outmore will update existing guests instead of duplicating them.",
   "@hostsOperationalRosterImportPartialBody": {"description": "Partial roster import recovery guidance.", "placeholders": {"created": {"type": "int"}, "updated": {"type": "int"}, "count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_operational_roster_panel"},
   "hostsOperationalRosterImportRowError": "Row {row}",
   "@hostsOperationalRosterImportRowError": {"description": "Roster import row error label.", "placeholders": {"row": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_operational_roster_panel"},
@@ -15055,7 +15142,7 @@
   "@hostLiveStepStarts": {"description": "Live console spotlight: when the first step starts.", "placeholders": {"time": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostLiveStepMeter": "Time in this step",
   "@hostLiveStepMeter": {"description": "Live console meter label: time spent in the running step.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
-  "hostLiveFinishedKicker": "All {total} steps done",
+  "hostLiveFinishedKicker": "{total, plural, =1{The one step is done} other{All {total} steps done}}",
   "@hostLiveFinishedKicker": {"description": "Live console spotlight kicker once the plan is complete.", "placeholders": {"total": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostLiveFinishedTitle": "The night is done",
   "@hostLiveFinishedTitle": {"description": "Live console spotlight title once the plan is complete.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
@@ -15075,7 +15162,7 @@
   "@hostLiveFinish": {"description": "Live console primary button on the last step: mark the plan complete.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostLiveStatInRoom": "In the room",
   "@hostLiveStatInRoom": {"description": "Live console stat label: guests checked in.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
-  "hostLiveStatPlaces": "of {count} places",
+  "hostLiveStatPlaces": "of {count, plural, =1{1 place} other{{count} places}}",
   "@hostLiveStatPlaces": {"description": "Live console stat note: the event capacity.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostLiveStatTeams": "Teams",
   "@hostLiveStatTeams": {"description": "Live console stat label: teams or tables tonight.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
@@ -15677,7 +15764,7 @@
   "@hostFormsResponseFailed": {"description": "One answer: a review or conversion failed.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.forms"},
   "eventSuccessLiveControlStandingsRevealLabel": "Standings reveal",
   "@eventSuccessLiveControlStandingsRevealLabel": {"description": "Labels the standings reveal mode in the live event control room.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation.event_success_live_reveal_card"},
-  "eventSuccessLiveControlPointsValue": "{points} pts",
+  "eventSuccessLiveControlPointsValue": "{points, plural, =1{1 pt} other{{points} pts}}",
   "@eventSuccessLiveControlPointsValue": {"description": "Formats a unit score in the published standings.", "placeholders": {"points": {"type": "num"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "event_success.presentation.live_reveal_parts.event_success_live_reveal_widgets"},
   "eventSuccessLiveControlRankValue": "Rank {rank}",
   "@eventSuccessLiveControlRankValue": {"description": "Formats a unit rank in the published standings.", "placeholders": {"rank": {"type": "int"}}, "x-audience": "shared", "x-owner": "product", "x-surface": "event_success.presentation.live_reveal_parts.event_success_live_reveal_widgets"},
@@ -16613,7 +16700,7 @@
   "@hostEventRehearsalQaFaultsBody": {"description": "Internal fault panel guidance.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalRecapTitle": "Practice recap",
   "@hostEventRehearsalRecapTitle": {"description": "Completed rehearsal recap title.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
-  "hostEventRehearsalRecapBody": "{actions} actions recorded · seed {seed} · revision {revision}",
+  "hostEventRehearsalRecapBody": "{actions, plural, =1{1 action} other{{actions} actions}} recorded · seed {seed} · revision {revision}",
   "@hostEventRehearsalRecapBody": {"description": "Rehearsal reproducibility summary.", "placeholders": {"actions": {"type": "int"}, "seed": {"type": "int"}, "revision": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
   "hostEventRehearsalReset": "Reset run",
   "@hostEventRehearsalReset": {"description": "Resets a rehearsal with the same seed.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation"},
@@ -16761,7 +16848,7 @@
   "@hostsRoutePathBuilderPoint": {"description": "Indexed route point map label.", "placeholders": {"index": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_path_builder_screen"},
   "hostsRoutePathBuilderEmpty": "Tap the map to add the first route point.",
   "@hostsRoutePathBuilderEmpty": {"description": "Empty route builder guidance.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_path_builder_screen"},
-  "hostsRoutePathBuilderCount": "{count} route points · tap the map to keep drawing",
+  "hostsRoutePathBuilderCount": "{count, plural, =1{1 route point} other{{count} route points}} · tap the map to keep drawing",
   "@hostsRoutePathBuilderCount": {"description": "Route builder point count guidance.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_path_builder_screen"},
   "hostsRoutePathBuilderUndo": "Undo point",
   "@hostsRoutePathBuilderUndo": {"description": "Undo the latest route point.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_path_builder_screen"},
@@ -16773,7 +16860,7 @@
   "@hostsRouteEventPlanPathTitle": {"description": "Route path field title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
   "hostsRouteEventPlanPathEmpty": "Draw the attendee-facing path on the map.",
   "@hostsRouteEventPlanPathEmpty": {"description": "Empty route path guidance.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
-  "hostsRouteEventPlanPathSummary": "{count} mapped points · about {distance} km",
+  "hostsRouteEventPlanPathSummary": "{count, plural, =1{1 mapped point} other{{count} mapped points}} · about {distance} km",
   "@hostsRouteEventPlanPathSummary": {"description": "Mapped route point count and the drawn route's length in kilometres, one decimal.", "placeholders": {"count": {"type": "int"}, "distance": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
   "hostsRouteEventPlanPathAction": "Edit map",
   "@hostsRouteEventPlanPathAction": {"description": "Open route builder action.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management.widgets.route_event_plan_editor"},
@@ -16835,7 +16922,7 @@
   "@hostEventLiveLocationFailed": {"description": "Host live position generic error.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.widgets.host_event_live_location_control"},
   "hostEventRehearsalMovementTitle": "Movement simulation",
   "@hostEventRehearsalMovementTitle": {"description": "Rehearsal movement snapshot title.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation.widgets.event_rehearsal_setup_section"},
-  "hostEventRehearsalMovementSummary": "{itineraryCount} itinerary steps · {routePointCount} route points · {positionCount} synthetic live positions",
+  "hostEventRehearsalMovementSummary": "{itineraryCount, plural, =1{1 itinerary step} other{{itineraryCount} itinerary steps}} · {routePointCount, plural, =1{1 route point} other{{routePointCount} route points}} · {positionCount, plural, =1{1 synthetic live position} other{{positionCount} synthetic live positions}}",
   "@hostEventRehearsalMovementSummary": {"description": "Rehearsal movement snapshot summary.", "placeholders": {"itineraryCount": {"type": "int"}, "routePointCount": {"type": "int"}, "positionCount": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation.widgets.event_rehearsal_setup_section"},
   "hostInboxSelectConversationTitle": "Select a conversation",
   "@hostInboxSelectConversationTitle": {"description": "Expanded messaging workspace empty-detail title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.inbox"},
@@ -17626,7 +17713,7 @@
   "@hostAudienceAutomationPaused": {"description": "Paused", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.customers"},
   "hostAudienceAutomationShortcuts": "Quick setup",
   "@hostAudienceAutomationShortcuts": {"description": "Quick setup", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.customers"},
-  "hostAudienceAutomationDelay": "After {minutes} minutes",
+  "hostAudienceAutomationDelay": "After {minutes, plural, =1{1 minute} other{{minutes} minutes}}",
   "@hostAudienceAutomationDelay": {"description": "After {minutes} minutes", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.customers", "placeholders": {"minutes": {"type": "int"}}},
   "hostAudienceAutomationWhen": "When",
   "@hostAudienceAutomationWhen": {"description": "When", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.customers"},
@@ -17710,7 +17797,7 @@
   "@hostEventRehearsalStaffReadOnly": {"description": "Practice staff configuration copy.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation.widgets.event_rehearsal_staff_section"},
   "hostEventRehearsalStaffEndOfEvent": "End of event",
   "@hostEventRehearsalStaffEndOfEvent": {"description": "Practice staff configuration copy.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation.widgets.event_rehearsal_staff_section"},
-  "hostEventRehearsalStaffMinutes": "In {minutes} minutes",
+  "hostEventRehearsalStaffMinutes": "In {minutes, plural, =1{1 minute} other{{minutes} minutes}}",
   "@hostEventRehearsalStaffMinutes": {"description": "Practice staff configuration copy.", "x-audience": "host", "x-owner": "product", "x-surface": "event_rehearsal.presentation.widgets.event_rehearsal_staff_section", "placeholders": {"minutes": {"type": "int"}}},
   "eventAssistanceDutyLead": "Group lead",
   "@eventAssistanceDutyLead": {"description": "Group duty label or responsibilities.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation.event_assistance_group_staff_copy"},
@@ -17894,7 +17981,7 @@
   "@eventAssistanceDepartureRecordRoster": {"description": "Host departure and checkpoint controls shared by live events and rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceDepartureRosterBody": "Select only people you saw leave with this group. Their current check-in and group are checked before saving.",
   "@eventAssistanceDepartureRosterBody": {"description": "Host departure and checkpoint controls shared by live events and rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceDepartureSelected": "{count} people selected",
+  "eventAssistanceDepartureSelected": "{count, plural, =1{1 person selected} other{{count} people selected}}",
   "@eventAssistanceDepartureSelected": {"description": "Host departure and checkpoint controls shared by live events and rehearsal.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceDepartureSearch": "Find a guest",
   "@eventAssistanceDepartureSearch": {"description": "Host departure and checkpoint controls shared by live events and rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
@@ -17958,7 +18045,7 @@
   "@eventAssistanceCheckpointDeparture": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "placeholders": {"number": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceCheckpointBody": "Select guests you have seen at this checkpoint. Other guests stay unconfirmed. Event check-in is unchanged.",
   "@eventAssistanceCheckpointBody": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceCheckpointSelected": "{count} of {total} guests observed",
+  "eventAssistanceCheckpointSelected": "{count} of {total, plural, =1{1 guest observed} other{{total} guests observed}}",
   "@eventAssistanceCheckpointSelected": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceCheckpointUnknownGuest": "Guest record unavailable",
   "@eventAssistanceCheckpointUnknownGuest": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
@@ -18020,11 +18107,11 @@
   "@eventAssistanceHistoryEarlierSetup": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceHistoryDepartureAt": "Departure {number} · {date}, {time}",
   "@eventAssistanceHistoryDepartureAt": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "placeholders": {"number": {"type": "int"}, "date": {"type": "String"}, "time": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceHistoryRosterSize": "{count} guests recorded as leaving",
+  "eventAssistanceHistoryRosterSize": "{count, plural, =1{1 guest recorded} other{{count} guests recorded}} as leaving",
   "@eventAssistanceHistoryRosterSize": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceHistoryNoReport": "Checkpoint report not yet recorded",
   "@eventAssistanceHistoryNoReport": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
-  "eventAssistanceHistoryObserved": "Last report: {count} of {total} guests observed",
+  "eventAssistanceHistoryObserved": "Last report: {count} of {total, plural, =1{1 guest observed} other{{total} guests observed}}",
   "@eventAssistanceHistoryObserved": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
   "eventAssistanceHistoryNoCheckpoint": "No checkpoint report for this destination",
   "@eventAssistanceHistoryNoCheckpoint": {"description": "Host checkpoint observation and historical departure controls shared with rehearsal.", "x-audience": "host", "x-owner": "product", "x-surface": "event_success.presentation"},
@@ -20515,7 +20602,7 @@
     "x-owner": "product",
     "x-surface": "event_rehearsal.presentation"
   },
-  "hostRehearsalCopiedGuests": "{count} attendees from this event",
+  "hostRehearsalCopiedGuests": "{count, plural, =1{1 attendee} other{{count} attendees}} from this event",
   "@hostRehearsalCopiedGuests": {
     "description": "Dress rehearsal entry and optional configuration: CopiedGuests.",
     "x-audience": "host",
@@ -20555,7 +20642,7 @@
     "x-owner": "product",
     "x-surface": "rehearsal entry"
   },
-  "hostRehearsalRosterLimit": "This event has {count} attendees. Rehearsals support 2–50 guests. Choose simulated guests to practise this event.",
+  "hostRehearsalRosterLimit": "This event has {count, plural, =1{1 attendee} other{{count} attendees}}. Rehearsals support 2–50 guests. Choose simulated guests to practise this event.",
   "@hostRehearsalRosterLimit": {
     "description": "Dress rehearsal entry and optional configuration: RosterLimit.",
     "x-audience": "host",
@@ -20665,7 +20752,7 @@
     "x-owner": "product",
     "x-surface": "event_rehearsal.presentation"
   },
-  "hostRehearsalSourceDetails": "{date} · {time}\n{venue} · {count} attendees",
+  "hostRehearsalSourceDetails": "{date} · {time}\n{venue} · {count, plural, =1{1 attendee} other{{count} attendees}}",
   "@hostRehearsalSourceDetails": {
     "description": "Dress rehearsal entry and optional configuration: SourceDetails.",
     "x-audience": "host",
@@ -22366,7 +22453,7 @@
   "@programsRoomsMarkedArrived": {"description": "Program operations copy: programsRoomsMarkedArrived.", "x-audience": "host", "x-owner": "product", "x-surface": "programs.presentation.program_hotel_rooms_screen", "placeholders": {"time": {"type": "String"}}},
   "programsRoomsBlockWindow": "{checkIn} \u2192 {checkOut}",
   "@programsRoomsBlockWindow": {"description": "Program operations copy: programsRoomsBlockWindow.", "x-audience": "host", "x-owner": "product", "x-surface": "programs.presentation.program_hotel_rooms_screen", "placeholders": {"checkIn": {"type": "String"}, "checkOut": {"type": "String"}}},
-  "programsRoomsBlockHeld": "Held for {count} groups",
+  "programsRoomsBlockHeld": "Held for {count, plural, =1{1 group} other{{count} groups}}",
   "@programsRoomsBlockHeld": {"description": "Program operations copy: programsRoomsBlockHeld.", "x-audience": "host", "x-owner": "product", "x-surface": "programs.presentation.program_hotel_rooms_screen", "placeholders": {"count": {"type": "int"}}},
   "programsRoomsBlockCapacity": "{remaining} of {total} left",
   "@programsRoomsBlockCapacity": {"description": "Program operations copy: programsRoomsBlockCapacity.", "x-audience": "host", "x-owner": "product", "x-surface": "programs.presentation.program_hotel_rooms_screen", "placeholders": {"remaining": {"type": "int"}, "total": {"type": "int"}}},
@@ -22398,7 +22485,7 @@
   "@programsRoomsStatusCheckedOut": {"description": "Program operations copy: programsRoomsStatusCheckedOut.", "x-audience": "host", "x-owner": "product", "x-surface": "programs.presentation.program_hotel_rooms_screen"},
   "programsRoomsStatusCancelled": "Cancelled",
   "@programsRoomsStatusCancelled": {"description": "Program operations copy: programsRoomsStatusCancelled.", "x-audience": "host", "x-owner": "product", "x-surface": "programs.presentation.program_hotel_rooms_screen"},
-  "hostResponseFilterSelectionLimit": "Choose up to {count} options per question.",
+  "hostResponseFilterSelectionLimit": "Choose up to {count, plural, =1{1 option} other{{count} options}} per question.",
   "@hostResponseFilterSelectionLimit": {"description": "Shown only when a response filter selection exceeds the API limit.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation"},
   "eventMatchingTitle": "Use form answers for event matching",
   "@eventMatchingTitle": {"description": "Participant choice heading for separate event-local answer use.", "x-audience": "consumer", "x-owner": "product", "x-surface": "event_success.presentation"},
@@ -22602,7 +22689,7 @@
   "@hostsEventPreferenceProviderHint": {"description": "Prevents event preference settings from implying active payment capability.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management"},
   "hostsEventPreferenceInvalidValue": "Enter a valid value for this setting.",
   "@hostsEventPreferenceInvalidValue": {"description": "Invalid event-local setting value.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.event_management"},
-  "hostEventOfferChooseForRecipients": "Choose an event for {count} people",
+  "hostEventOfferChooseForRecipients": "Choose an event for {count, plural, =1{1 person} other{{count} people}}",
   "@hostEventOfferChooseForRecipients": {"description": "Host response event chooser or offer preparation.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms", "x-max-chars": 80, "placeholders": {"count": {"type": "int"}}},
   "hostEventOfferLoadingEvents": "Loading events…",
   "@hostEventOfferLoadingEvents": {"description": "Host response event chooser or offer preparation.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.forms", "x-max-chars": 80},
@@ -22720,7 +22807,7 @@
   "@programsGuestsGroupDimension": {"description": "Program workspace copy: programsGuestsGroupDimension.", "x-audience": "host", "x-owner": "product", "x-surface": "programs.presentation.program_workspace"},
   "programsGuestsGroupDimensionHint": "side, lineage, relation, company…",
   "@programsGuestsGroupDimensionHint": {"description": "Program workspace copy: programsGuestsGroupDimensionHint.", "x-audience": "host", "x-owner": "product", "x-surface": "programs.presentation.program_workspace"},
-  "programsGuestsGroupMembers": "{count} members",
+  "programsGuestsGroupMembers": "{count, plural, =1{1 member} other{{count} members}}",
   "@programsGuestsGroupMembers": {"description": "Program workspace copy: programsGuestsGroupMembers.", "x-audience": "host", "x-owner": "product", "x-surface": "programs.presentation.program_workspace", "placeholders": {"count": {"type": "int"}}},
   "programsGuestsGroupDelete": "Delete",
   "@programsGuestsGroupDelete": {"description": "Program workspace copy: programsGuestsGroupDelete.", "x-audience": "host", "x-owner": "product", "x-surface": "programs.presentation.program_workspace"},
@@ -23580,7 +23667,7 @@
   "@hostMembershipsPricingHintLow": {"description": "Pricing hint: plan is below what regulars spend.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.memberships"},
   "hostMembershipsPricingHintHealthy": "This looks sustainable",
   "@hostMembershipsPricingHintHealthy": {"description": "Pricing hint: plan is in line with regular spend.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.memberships"},
-  "hostMembershipsPricingHintBody": "Compared with a regular coming {events} times a month at your typical ticket price, after the member discount.",
+  "hostMembershipsPricingHintBody": "Compared with a regular coming {events, plural, =1{1 time} other{{events} times}} a month at your typical ticket price, after the member discount.",
   "@hostMembershipsPricingHintBody": {"description": "Explains the pricing hint assumption.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.memberships", "placeholders": {"events": {"type": "int"}}},
   "hostMembershipsPublishPlan": "Put on sale",
   "@hostMembershipsPublishPlan": {"description": "Publish a draft plan.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.memberships"},
@@ -23608,6 +23695,10 @@
   "@hostMembershipsEventRulesMembersOnly": {"description": "Members-only toggle.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.hosted_event_membership_rules_section"},
   "hostMembershipsEventRulesMembersOnlyBody": "Only members of plans with members-only access can book.",
   "@hostMembershipsEventRulesMembersOnlyBody": {"description": "Explains members-only.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.hosted_event_membership_rules_section"},
+  "hostMembershipsEventRulesEarlyAccessNoPlan": "Add early access to a plan first.",
+  "@hostMembershipsEventRulesEarlyAccessNoPlan": {"description": "Why early access cannot be set for this event.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.hosted_event_membership_rules_section"},
+  "hostMembershipsEventRulesMembersOnlyNoPlan": "Add members-only access to a plan first.",
+  "@hostMembershipsEventRulesMembersOnlyNoPlan": {"description": "Why the event cannot be limited to members.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.hosted_event_membership_rules_section"},
   "hostMembershipsEventRulesSave": "Save membership rules",
   "@hostMembershipsEventRulesSave": {"description": "Save event membership rules.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.presentation.hosted_event_membership_rules_section"},
   "hostMembershipsRosterMembers": "Members",
@@ -23800,7 +23891,7 @@
   "@hostEventsDraftStatus": {"description": "Draft row status.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
   "hostEventsProgramDates": "{from} to {to}",
   "@hostEventsProgramDates": {"description": "Program tile dates, first day to last.", "placeholders": {"from": {}, "to": {}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
-  "hostEventsProgramFunctions": "{count} functions",
+  "hostEventsProgramFunctions": "{count, plural, =1{1 function} other{{count} functions}}",
   "@hostEventsProgramFunctions": {"description": "Program tile: how many functions it holds.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
   "hostEventsTitle": "Events",
   "@hostEventsTitle": {"description": "Events tab title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
@@ -23880,7 +23971,7 @@
   "@hostEventsReadyPlanSet": {"description": "Checklist: the plan has steps.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
   "hostEventsReadyPlanMissing": "No plan yet",
   "@hostEventsReadyPlanMissing": {"description": "Checklist: the plan has no steps yet.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
-  "hostEventsReadyPlanSteps": "{count} steps, from doors at {time}",
+  "hostEventsReadyPlanSteps": "{count, plural, =1{1 step} other{{count} steps}}, from doors at {time}",
   "@hostEventsReadyPlanSteps": {"description": "Checklist subtitle: plan steps and the start.", "placeholders": {"count": {"type": "int"}, "time": {}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
   "hostEventsReadyPlanMissingBody": "Choose a format and its steps",
   "@hostEventsReadyPlanMissingBody": {"description": "Checklist subtitle when there is no plan.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
@@ -23904,7 +23995,7 @@
   "@hostEventsLinkPlan": {"description": "Workspace link: the plan.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
   "hostEventsLinkPlanBody": "Format, run of show, teams and tables",
   "@hostEventsLinkPlanBody": {"description": "Workspace link subtitle for the plan.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
-  "hostEventsSteps": "{count} steps",
+  "hostEventsSteps": "{count, plural, =1{1 step} other{{count} steps}}",
   "@hostEventsSteps": {"description": "Workspace link value: plan steps.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
   "hostEventsLinkPublish": "Who can see and book",
   "@hostEventsLinkPublish": {"description": "Workspace link and screen title: publication.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
@@ -24034,7 +24125,7 @@
   "@hostEventsCloseOutCameCount": {"description": "Close-out headline: guests checked in.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
   "hostEventsCloseOutOfBooked": "of {count} booked",
   "@hostEventsCloseOutOfBooked": {"description": "Close-out headline: guests booked.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
-  "hostEventsCloseOutWhy": "Check the {count} people nobody checked in. It decides the report and who can review.",
+  "hostEventsCloseOutWhy": "Check the {count, plural, =1{1 person} other{{count} people}} nobody checked in. It decides the report and who can review.",
   "@hostEventsCloseOutWhy": {"description": "Close-out explanation with people left to check.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
   "hostEventsCloseOutAllDone": "Everyone who booked is accounted for.",
   "@hostEventsCloseOutAllDone": {"description": "Close-out explanation when nobody is left to check.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
@@ -24278,8 +24369,8 @@
   "@hostPeopleShowMore": {"description": "Loads the next page of people.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleMessage": "Message",
   "@hostPeopleMessage": {"description": "Button that opens a message or conversation.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
-  "hostPeopleSearch": "Search {count} people",
-  "@hostPeopleSearch": {"description": "Search placeholder with the directory size.", "placeholders": {"count": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
+  "hostPeopleSearch": "{total, plural, =1{Search 1 person} other{Search {count} people}}",
+  "@hostPeopleSearch": {"description": "Search placeholder with the directory size.", "placeholders": {"total": {"type": "int"}, "count": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleSearchPlain": "Search people",
   "@hostPeopleSearchPlain": {"description": "Search placeholder.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleSearchLabel": "Search people",
@@ -24310,7 +24401,7 @@
   "@hostPeopleAddTagSave": {"description": "Saves a tag on a person.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleTagField": "Tag",
   "@hostPeopleTagField": {"description": "Tag field label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
-  "hostPeopleTagLimit": "{count} tags is the most one person can have.",
+  "hostPeopleTagLimit": "{count, plural, =1{1 tag is} other{{count} tags is}} the most one person can have.",
   "@hostPeopleTagLimit": {"description": "Notice when a person already has the most tags.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeoplePersonSince": "Coming since {month}",
   "@hostPeoplePersonSince": {"description": "Person line: the month of their first night.", "placeholders": {"month": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
@@ -24510,7 +24601,7 @@
   "@hostPeopleGroupTimes": {"description": "Stepper value: how many times.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleGroupInTheLast": "In the last",
   "@hostPeopleGroupInTheLast": {"description": "Saved group rule: last seen within.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
-  "hostPeopleGroupDays": "{count} days",
+  "hostPeopleGroupDays": "{count, plural, =1{1 day} other{{count} days}}",
   "@hostPeopleGroupDays": {"description": "Saved group rule value: days.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
   "hostPeopleGroupHandPicked": "Picked by hand",
   "@hostPeopleGroupHandPicked": {"description": "Saved group that is a hand-picked list.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.people"},
@@ -24736,7 +24827,7 @@
   "@hostStaffTimeRange": {"description": "Staff time range: start to end.", "placeholders": {"start": {"type": "String"}, "end": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
   "hostStaffFunctionCounts": "{checkedIn} of {expected} in",
   "@hostStaffFunctionCounts": {"description": "Function row: checked in out of expected.", "placeholders": {"checkedIn": {"type": "int"}, "expected": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
-  "hostStaffDispatchCarTitle": "{vehicle} · {seats} seats",
+  "hostStaffDispatchCarTitle": "{vehicle} · {seats, plural, =1{1 seat} other{{seats} seats}}",
   "@hostStaffDispatchCarTitle": {"description": "Dispatch car title: vehicle and its seats.", "placeholders": {"vehicle": {"type": "String"}, "seats": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
   "hostStaffDispatchTo": "To {destination}",
   "@hostStaffDispatchTo": {"description": "Dispatch car: where it goes.", "placeholders": {"destination": {"type": "String"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes.staff"},
@@ -25202,7 +25293,7 @@
   "@hostProgramGuestCount": {"description": "Household size.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramGuestsTitle": "{count, plural, =1{1 household} other{{count} households}}",
   "@hostProgramGuestsTitle": {"description": "Guests page title: households.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
-  "hostProgramGuestsSummary": "{guests} guests · {replied} replied for everyone · {waiting} still to reply",
+  "hostProgramGuestsSummary": "{guests, plural, =1{1 guest} other{{guests} guests}} · {replied} replied for everyone · {waiting} still to reply",
   "@hostProgramGuestsSummary": {"description": "Guests page line under the title.", "placeholders": {"guests": {"type": "int"}, "replied": {"type": "int"}, "waiting": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramGuestsImport": "Import a list",
   "@hostProgramGuestsImport": {"description": "Guests button that opens the guest list import.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
@@ -25220,7 +25311,7 @@
   "@hostProgramGuestsColumnHousehold": {"description": "Guests table column: household.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramGuestsColumnGroups": "Side and groups",
   "@hostProgramGuestsColumnGroups": {"description": "Guests table column: side and groups.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
-  "hostProgramGuestsShowing": "Showing {shown} of {total} households",
+  "hostProgramGuestsShowing": "Showing {shown} of {total, plural, =1{1 household} other{{total} households}}",
   "@hostProgramGuestsShowing": {"description": "Guests table footer count.", "placeholders": {"shown": {"type": "int"}, "total": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramShareFamily": "Share with the family",
   "@hostProgramShareFamily": {"description": "Guests desktop top bar button that opens the counts-only view.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
@@ -25316,6 +25407,8 @@
   "@hostProgramSetupWhere": {"description": "Pickup point field: its name.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramSetupCode": "Airport code",
   "@hostProgramSetupCode": {"description": "Pickup point field: IATA code.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
+  "hostProgramSetupCodeInvalid": "Use three letters, like IDR.",
+  "@hostProgramSetupCodeInvalid": {"description": "Pickup point error: the airport code isn't three letters.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramSetupTerminal": "Terminal",
   "@hostProgramSetupTerminal": {"description": "Pickup point field: terminal.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramSetupGreeters": "Where greeters stand",
@@ -25758,7 +25851,7 @@
   "@hostProgramImportPick": {"description": "Import file row action before a file.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramImportChange": "Change",
   "@hostProgramImportChange": {"description": "Import file row action after a file.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
-  "hostProgramImportFound": "{guests} guests in {households} households",
+  "hostProgramImportFound": "{guests, plural, =1{1 guest} other{{guests} guests}} in {households, plural, =1{1 household} other{{households} households}}",
   "@hostProgramImportFound": {"description": "Import page title after the check.", "placeholders": {"guests": {"type": "int"}, "households": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramImportColumns": "What each column is",
   "@hostProgramImportColumns": {"description": "Import section: column mapping.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
@@ -25786,7 +25879,7 @@
   "@hostProgramImportBack": {"description": "Import dock button after adding.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramImportDone": "Guest list added",
   "@hostProgramImportDone": {"description": "Import notice title after commit.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
-  "hostProgramImportDoneBody": "{created} new guests, {updated} updated.",
+  "hostProgramImportDoneBody": "{created, plural, =1{1 new guest} other{{created} new guests}}, {updated} updated.",
   "@hostProgramImportDoneBody": {"description": "Import notice body after commit.", "placeholders": {"created": {"type": "int"}, "updated": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramImportDetach": "Detach from party",
   "@hostProgramImportDetach": {"description": "Button under a guest list check row blocked by the journey's travel party.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
@@ -25840,7 +25933,7 @@
   "@hostFormatsManyNames": {"description": "Several first names joined.", "placeholders": {"first": {"type": "String"}, "second": {"type": "String"}, "count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostFormatsPeopleCount": "{count, plural, =1{1 person} other{{count} people}}",
   "@hostFormatsPeopleCount": {"description": "How many sit at a new table.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
-  "hostFormatsCourtsKicker": "{players} players · {courts, plural, =1{1 court} other{{courts} courts}}",
+  "hostFormatsCourtsKicker": "{players, plural, =1{1 player} other{{players} players}} · {courts, plural, =1{1 court} other{{courts} courts}}",
   "@hostFormatsCourtsKicker": {"description": "Court board top bar kicker.", "placeholders": {"players": {"type": "int"}, "courts": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostFormatsCourtsSetUp": "Set up",
   "@hostFormatsCourtsSetUp": {"description": "Court board action: open the court setup.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
@@ -25930,9 +26023,9 @@
   "@hostFormatsShorterGames": {"description": "Stepper decrease label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostFormatsLongerGames": "Longer games",
   "@hostFormatsLongerGames": {"description": "Stepper increase label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
-  "hostFormatsCourtsSplit": "{players} players on {courts, plural, =1{1 court} other{{courts} courts}}: {playing} play, {out} sit out each round. Sitting out is shared evenly, so nobody sits out twice before everyone has once.",
+  "hostFormatsCourtsSplit": "{players, plural, =1{1 player on} other{{players} players on}} {courts, plural, =1{1 court} other{{courts} courts}}: {playing} play, {out} sit out each round. Sitting out is shared evenly, so nobody sits out twice before everyone has once.",
   "@hostFormatsCourtsSplit": {"description": "Court setup notice: who plays and who sits out.", "placeholders": {"players": {"type": "int"}, "courts": {"type": "int"}, "playing": {"type": "int"}, "out": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
-  "hostFormatsCourtsEveryonePlays": "{players} players on {courts, plural, =1{1 court} other{{courts} courts}}: everyone plays every round.",
+  "hostFormatsCourtsEveryonePlays": "{players, plural, =1{1 player on} other{{players} players on}} {courts, plural, =1{1 court} other{{courts} courts}}: everyone plays every round.",
   "@hostFormatsCourtsEveryonePlays": {"description": "Court setup notice when nobody sits out.", "placeholders": {"players": {"type": "int"}, "courts": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostFormatsCourtsFairTime": "About {minutes} min on court each{bench, plural, =0{} other{ · {bench} on the bench per round}}",
   "@hostFormatsCourtsFairTime": {"description": "Court setup estimate: average court time and bench size.", "placeholders": {"minutes": {"type": "int"}, "bench": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
@@ -26714,7 +26807,7 @@
   "@hostProgramBillHeading": {"description": "Reconcile heading.", "placeholders": {"vendor": {}, "invoice": {}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramBillReceived": "Received {date}",
   "@hostProgramBillReceived": {"description": "Reconcile: when the bill came in.", "placeholders": {"date": {}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
-  "hostProgramBillCounts": "{billed} trips billed, {recorded} recorded",
+  "hostProgramBillCounts": "{billed, plural, =1{1 trip billed} other{{billed} trips billed}}, {recorded} recorded",
   "@hostProgramBillCounts": {"description": "Reconcile: trip counts.", "placeholders": {"billed": {"type": "int"}, "recorded": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramBillTable": "Bill lines against recorded trips",
   "@hostProgramBillTable": {"description": "Reconcile table label.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
@@ -26978,7 +27071,7 @@
   "@hostProgramInboxHandBack": {"description": "Guest thread button: the assistant answers again.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramInboxMarkHandled": "Mark handled",
   "@hostProgramInboxMarkHandled": {"description": "Guest thread button: nothing more to do.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
-  "hostProgramInboxRepliesFor": "Replies for the family · {count} guests",
+  "hostProgramInboxRepliesFor": "Replies for the family · {count, plural, =1{1 guest} other{{count} guests}}",
   "@hostProgramInboxRepliesFor": {"description": "Guest thread household contact subtitle.", "placeholders": {"count": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
   "hostProgramInboxUnknownName": "Unknown number",
   "@hostProgramInboxUnknownName": {"description": "Guest thread title for a number on no household.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.programmes"},
@@ -27244,7 +27337,7 @@
   "@hostFormatsRunStep": {"description": "Run console tag: the active run-of-show step.", "placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostFormatsRunNow": "Now",
   "@hostFormatsRunNow": {"description": "Run console spotlight kicker.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
-  "hostFormatsRunBack": "{back} of {total} runners back",
+  "hostFormatsRunBack": "{back} of {total, plural, =1{1 runner back} other{{total} runners back}}",
   "@hostFormatsRunBack": {"description": "Run console spotlight progress label.", "placeholders": {"back": {"type": "int"}, "total": {"type": "int"}}, "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},
   "hostFormatsRunPods": "Pace pods",
   "@hostFormatsRunPods": {"description": "Run console section title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.live"},

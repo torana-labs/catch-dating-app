@@ -90,6 +90,7 @@ class OrganizerPaymentsState {
     this.trial,
     this.plan = HostPlanStatus.ticketing,
     this.sales,
+    this.salesFailed = false,
     this.refunds,
     this.refundsError,
     this.confirmingRefundId,
@@ -136,6 +137,9 @@ class OrganizerPaymentsState {
 
   /// This month's own sales so far; null while read or unreadable.
   final HostSalesSummary? sales;
+
+  /// The sales could not be read, so the screen shows none.
+  final bool salesFailed;
 
   /// The refunds the organizer owes guests and makes by hand, where the
   /// payment's provider has no refund API; oldest due first, null while

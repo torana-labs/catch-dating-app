@@ -128,32 +128,33 @@ class HostEventReportBody extends StatelessWidget {
             HostEventCoachSection(brief: coach)
           else if (state.coachWithheld case final withheld?)
             HostEventCoachSection(withheld: withheld),
-          CatchSection(
-            title: l10n.hostEventReportReviewsTitle,
-            action: state.reviewCount > state.reviews.length
-                ? CatchSectionAction(
-                    label: l10n.hostEventReportAllReviews(
-                      count: state.reviewCount,
+          if (state.reviews case final reviews?)
+            CatchSection(
+              title: l10n.hostEventReportReviewsTitle,
+              action: state.reviewCount > reviews.length
+                  ? CatchSectionAction(
+                      label: l10n.hostEventReportAllReviews(
+                        count: state.reviewCount,
+                      ),
+                      onPressed: onAllReviews,
+                    )
+                  : null,
+              empty: l10n.hostEventReportReviewsEmpty,
+              children: [
+                for (final review in reviews)
+                  HostEventReviewRow(
+                    key: ValueKey<String>(
+                      'host-event-report-review-${review.id}',
                     ),
-                    onPressed: onAllReviews,
-                  )
-                : null,
-            empty: l10n.hostEventReportReviewsEmpty,
-            children: [
-              for (final review in state.reviews)
-                HostEventReviewRow(
-                  key: ValueKey<String>(
-                    'host-event-report-review-${review.id}',
+                    name: review.reviewerName,
+                    rating: review.rating,
+                    comment: review.comment,
+                    anonymous: review.isAnonymous,
+                    bookedOnCatch: review.source == 'catchEvent',
+                    onTap: onReview == null ? null : () => onReview!(review),
                   ),
-                  name: review.reviewerName,
-                  rating: review.rating,
-                  comment: review.comment,
-                  anonymous: review.isAnonymous,
-                  bookedOnCatch: review.source == 'catchEvent',
-                  onTap: onReview == null ? null : () => onReview!(review),
-                ),
-            ],
-          ),
+              ],
+            ),
           ?photos,
           if (next != null && came != null && came > 0)
             CatchSurface(
@@ -242,7 +243,7 @@ class _HostEventReportStats extends StatelessWidget {
     final state = this.state;
     final walkIns = state?.walkIns;
     final payments = state?.payments;
-    final ratingCount = state?.ratingCount ?? 0;
+    final ratingCount = state?.ratingCount;
     Widget row(List<Widget> children) => CatchStack(
       direction: CatchStackDirection.row,
       equal: true,
@@ -286,7 +287,7 @@ class _HostEventReportStats extends StatelessWidget {
             label: l10n.hostEventReportRating,
             value: state?.rating,
             figure: HostAnalyticsFigure.rating,
-            note: state == null
+            note: ratingCount == null
                 ? null
                 : ratingCount > 0
                 ? l10n.hostEventReportRatedBy(count: ratingCount)

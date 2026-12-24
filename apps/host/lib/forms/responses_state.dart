@@ -81,6 +81,7 @@ class HostResponsesState {
     this.loadMoreError,
     this.results = const <HostFormQuestionAggregate>[],
     this.resultsPending = false,
+    this.resultsError,
     this.oldestFirst = false,
     this.canFilter = false,
     this.filterCount = 0,
@@ -109,6 +110,9 @@ class HostResponsesState {
   /// Per-question results of the published version.
   final List<HostFormQuestionAggregate> results;
   final bool resultsPending;
+
+  /// Why the results could not be read.
+  final Object? resultsError;
 
   final bool oldestFirst;
 

@@ -28,16 +28,25 @@ class HostWorkspaceDestination extends GoRoute {
     required super.path,
     super.name,
     GoRouterWidgetBuilder? builder,
+
+    /// For a screen that belongs to one organizer: see [HostRouteOrganizer].
+    HostOrganizerRouteBuilder? organizerBuilder,
     super.redirect,
     this.parent,
     this.contextualParent,
     this.audienceView,
   }) : super(
-         builder: builder == null
+         builder: builder == null && organizerBuilder == null
              ? null
              : (context, state) => HostWorkspaceRouteBody(
                  id: hostWorkspaceContentId(name!, path, state.pathParameters),
-                 builder: (context) => builder(context, state),
+                 builder: (context) => organizerBuilder == null
+                     ? builder!(context, state)
+                     : HostRouteOrganizer(
+                         organizerId: state.uri.queryParameters['organizerId'],
+                         builder: (context, organizerId) =>
+                             organizerBuilder(context, state, organizerId),
+                       ),
                ),
        );
   final HostWorkspaceRoot root;

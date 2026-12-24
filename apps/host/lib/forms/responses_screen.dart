@@ -119,13 +119,14 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
     final actor = catchAsyncStateFromAsyncValue(ref.watch(uidProvider));
     final uid = actor.isSettledData ? actor.value : null;
     final formId = widget.formId;
-    final editor = formId == null
+    final editorRead = formId == null
         ? null
         : catchAsyncStateFromAsyncValue(
             ref.watch(
               hostFormEditorControllerProvider(widget.organizerId, formId),
             ),
-          ).value;
+          );
+    final editor = editorRead?.value;
     final form = editor?.editor.form;
     final reviewed =
         formId != null && form?.purpose == HostFormPurpose.application;
@@ -184,6 +185,9 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
           versionId != null &&
           results?.value == null &&
           results?.error == null,
+      resultsError: results?.value != null
+          ? null
+          : results?.error ?? (editor == null ? editorRead?.error : null),
     );
     final topBar = CatchTopBar(
       variant: CatchTopBarVariant.tool,
@@ -236,14 +240,20 @@ class _HostResponsesScreenState extends ConsumerState<HostResponsesScreen> {
       );
     }
     final Widget responses;
-    final error = value?.error;
+    // A form's answers wait for the form, so its failure is theirs.
+    final formError = waitingForForm ? editorRead?.error : null;
+    final error = value?.error ?? formError;
     if (error != null && page == null) {
       responses = CatchLocalizedErrorState(
         error,
         context: AppErrorContext.formResponses,
-        onRetry: () => ref
-            .read(hostFormResponsesControllerProvider(request!).notifier)
-            .retry(),
+        onRetry: () => request == null
+            ? ref.invalidate(
+                hostFormEditorControllerProvider(widget.organizerId, formId!),
+              )
+            : ref
+                  .read(hostFormResponsesControllerProvider(request).notifier)
+                  .retry(),
       );
     } else if (_queryOpen &&
         formId != null &&

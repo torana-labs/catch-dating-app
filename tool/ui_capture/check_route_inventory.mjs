@@ -25,6 +25,14 @@ export const routeInventoryOutputPath = "build/generated/route_inventory.json";
 const inventoryPath = fromRepo(routeInventoryOutputPath);
 const productionDartRoots = ["lib", ...pagesPackageRoots(fromRepo()), "packages/platform/lib", ...contextPackageRoots(fromRepo()),
   "apps/consumer/lib", "apps/host/lib"];
+/** Shared code that only ever runs for a guest: messaging a host, paying, a match. */
+const guestOnlyLinks = {
+  "packages/catch_pages/lib/event/event_detail_dock.dart": ["paymentConfirmationScreen", "dashboardScreen"],
+  "packages/catch_pages/lib/event/event_detail_screen.dart": ["eventSuccessCompanionScreen"],
+  "packages/catch_pages/lib/event/event_detail_screen_actions.dart": ["chatScreen"],
+  "packages/catch_pages/lib/inbox/match_celebration_controller.dart": ["chatScreen"],
+  "packages/catch_pages/lib/organizer/organizer_detail_screen.dart": ["chatScreen"],
+};
 const args = process.argv.slice(2);
 const command = args[0] ?? "--help";
 const isCliEntrypoint =
@@ -72,6 +80,8 @@ function checkInventory() {
   } catch (error) {
     fail([error.message]);
   }
+  const links = linksToMissingPages();
+  if (links.length > 0) fail(links);
   console.log(`UI capture route inventory derives cleanly (${inventory.routes.length} routes).`);
 }
 
@@ -183,6 +193,38 @@ function extractImperativePageRouteInventory(repoRoot = fromRepo("."), routerFil
   return entries.sort((a, b) =>
     a.sourcePath.localeCompare(b.sourcePath) || a.ordinal - b.ordinal
   );
+}
+
+/**
+ * Links that name a page the app they run in does not mount: GoRouter throws
+ * on the press. App code may name only its own app's pages; shared pages may
+ * name only pages both apps mount, unless the lines around it choose by app.
+ */
+export function linksToMissingPages({
+  mounted = Object.fromEntries(canonicalRouterFiles.map((file) => [
+    file.split("/").slice(0, 3).join("/"), mountedPages(fs.readFileSync(fromRepo(file), "utf8"))])),
+  sources = productionDartRoots.map((root) => fromRepo(root)).filter((root) => fs.existsSync(root))
+    .flatMap(dartFilesUnder).map((file) => ({path: relativeToRepo(file), source: fs.readFileSync(file, "utf8")})),
+  reviewed = guestOnlyLinks,
+} = {}) {
+  const found = [];
+  for (const {path: file, source} of sources) {
+    const own = Object.keys(mounted).find((root) => file.startsWith(`${root}/`));
+    const pages = own ? [mounted[own]] : Object.values(mounted);
+    const lines = source.split("\n");
+    for (const match of source.matchAll(/\bRoutes\.(\w+)\.name\b/g)) {
+      const page = match[1];
+      if (pages.every((set) => set.has(page)) || reviewed[file]?.includes(page)) continue;
+      const line = lineNumberAt(source, match.index);
+      if (!own && /isHost|Target\./.test(lines.slice(Math.max(0, line - 5), line).join("\n"))) continue;
+      found.push(`${file}:${line} opens Routes.${page}, which ${own ?? "one of the apps"} does not mount.`);
+    }
+  }
+  return found;
+}
+
+function mountedPages(source) {
+  return new Set([...source.matchAll(/\bname:\s*Routes\.(\w+)\.name\b/g)].map((match) => match[1]));
 }
 
 export function extractImperativePageRoutesFromSource(source, sourcePath) {
@@ -658,7 +700,11 @@ export function extractRuntimeRouteEntries(routeGraphText, enumRoutes) {
     const builderExpression = extractTopLevelNamedArgumentExpression(
       block.body,
       "builder"
-    );
+    ) ||
+      extractTopLevelNamedArgumentExpression(
+        block.body,
+        "organizerBuilder"
+      );
     const pageBuilderExpression = extractTopLevelNamedArgumentExpression(
       block.body,
       "pageBuilder"

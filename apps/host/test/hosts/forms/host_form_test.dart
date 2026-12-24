@@ -209,6 +209,11 @@ void main() {
 
         expect(updated.appearancePreset, HostFormAppearancePreset.activity);
         expect(updated.opensAt, opensAt);
+        // The names Functions send and accept, so a saved time is not refused.
+        expect((updated.toJson()['availability']! as Map)['opensAt'], {
+          '_seconds': opensAt.millisecondsSinceEpoch ~/ 1000,
+          '_nanoseconds': 0,
+        });
         expect(updated.responseLimit, 120);
         expect(updated.logicRules.single.action, HostFormLogicAction.finish);
         expect(

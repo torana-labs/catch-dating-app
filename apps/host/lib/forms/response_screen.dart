@@ -13,6 +13,7 @@ import 'package:catch_host_app/forms/response_body.dart';
 import 'package:catch_host_app/forms/response_state.dart';
 import 'package:catch_host_app/forms/responses_state.dart';
 import 'package:catch_host_app/people/widgets/people_text_sheet.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_links.dart';
@@ -455,7 +456,16 @@ class _HostResponseScreenState extends ConsumerState<HostResponseScreen> {
   ) async {
     switch (primary) {
       case HostResponsePrimary.continueOffer:
-        context.pop();
+        hostWorkspaceBack(
+          context,
+          fallback: context.namedLocation(
+            Routes.hostResponseOfferScreen.name,
+            pathParameters: {
+              'responseId': detail.response!.response.responseId,
+            },
+            queryParameters: {'organizerId': widget.organizerId},
+          ),
+        );
       case HostResponsePrimary.addToPeople:
         await _addToPeople(detail.response!);
       case HostResponsePrimary.offer:

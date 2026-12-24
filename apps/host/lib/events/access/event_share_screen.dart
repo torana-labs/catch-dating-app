@@ -12,6 +12,7 @@ import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_awaited_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -50,7 +51,8 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final request = widget.request;
-    final event = ref.watch(watchEventProvider(request.eventId)).value;
+    final read = ref.watch(watchEventProvider(request.eventId));
+    final event = read.value;
     final inviteOnly = event?.effectiveEventPolicy.usesInviteOnly ?? false;
     final inviteCode = inviteOnly
         ? ref
@@ -91,7 +93,7 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
           title: l10n.hostEventsLinkShare,
         ),
         body: event == null
-            ? const CatchPageBody.screen(child: CatchLoadingIndicator())
+            ? CatchAwaitedBody([read], errorContext: AppErrorContext.event)
             : HostEventShareBody(
                 link: link,
                 inviteOnly: inviteOnly,

@@ -210,6 +210,9 @@ class _HostFormSettingsTargetSectionState
               body: l10n.hostFormTargetUnavailable,
               tone: CatchNoticeTone.warning,
             ),
+          // The list below says so itself once it is open.
+          if (!_choosing && targets.hasLoadFailure)
+            HostFormTargetLoadFailure(targets: targets),
           CatchIndexRow(
             key: const ValueKey<String>('host-form-target-choose-event'),
             title: l10n.hostFormTargetSelectEvent,
@@ -227,6 +230,23 @@ class _HostFormSettingsTargetSectionState
       ],
     );
   }
+}
+
+/// The organizer's events did not load, and Try again.
+class HostFormTargetLoadFailure extends StatelessWidget {
+  const HostFormTargetLoadFailure({super.key, required this.targets});
+
+  final HostFormTargetController targets;
+
+  @override
+  Widget build(BuildContext context) => CatchNotice.inline(
+    body: context.l10n.hostFormTargetLoadFailed,
+    tone: CatchNoticeTone.danger,
+    action: CatchNoticeAction(
+      label: context.l10n.sharedActionTryAgain,
+      onPressed: targets.canLoadMore ? targets.loadMore : targets.refresh,
+    ),
+  );
 }
 
 /// The organizer's upcoming events to bind the form to, a page at a time,
@@ -251,17 +271,7 @@ class HostFormTargetEventList extends StatelessWidget {
       children: [
         if (targets.loading && targets.events.isEmpty)
           const CatchLoadingIndicator(),
-        if (targets.hasLoadFailure)
-          CatchNotice.inline(
-            body: l10n.hostFormTargetLoadFailed,
-            tone: CatchNoticeTone.danger,
-            action: CatchNoticeAction(
-              label: l10n.sharedActionTryAgain,
-              onPressed: targets.canLoadMore
-                  ? targets.loadMore
-                  : targets.refresh,
-            ),
-          ),
+        if (targets.hasLoadFailure) HostFormTargetLoadFailure(targets: targets),
         if (targets.loaded && targets.events.isEmpty && !targets.hasLoadFailure)
           CatchText(
             l10n.hostFormTargetNoUpcomingEvents,

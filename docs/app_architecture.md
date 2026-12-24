@@ -4875,7 +4875,7 @@ Reference files:
 - `packages/catch_ui/lib/src/components/catch_poster.dart`
 - `packages/catch_ui/lib/src/components/catch_polaroid.dart`
 - `apps/consumer/lib/explore/widgets/organizer_card.dart`
-- `apps/consumer/lib/catches/shared/profile_surface/profile_body.dart`
+- `packages/catch_pages/lib/profile/profile_surface/profile_body.dart`
 - `design/components/catch.components.json`
 - `widgetbook/lib/organizers/catalog/poster.dart`
 - `widgetbook/lib/catches/catalog/profile_media.dart`

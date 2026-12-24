@@ -125,14 +125,17 @@ class CatchRating extends StatelessWidget {
           CatchTooltip(
             message: optionHintBuilder?.call(i + 1) ?? '',
             child: Semantics(
-              button: true,
+              // The press surface names itself; two buttons here would leave
+              // the one a person can press without a name.
+              button: enabled ? null : true,
               enabled: enabled,
-              label: labelFor(i + 1),
+              label: enabled ? null : labelFor(i + 1),
               selected: filled == i + 1,
               child: CatchSurface(
                 key: optionKeyBuilder?.call(i + 1),
                 block: CatchSurfaceBlock.plain,
                 onPress: enabled ? () => change(i + 1) : null,
+                semanticLabel: labelFor(i + 1),
                 child: Padding(
                   padding: CatchInsets.inlineHorizontalTight,
                   child: CustomPaint(

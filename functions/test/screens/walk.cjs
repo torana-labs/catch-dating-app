@@ -85,8 +85,10 @@ const inPage = {
 };
 /* eslint-enable no-undef */
 
+// A date someone would type is always three weeks away.
+const ahead = new Date(Date.now() + 21 * 86400000).toISOString().slice(0, 10);
 const SAMPLES = {
-  byType: {"date": "2027-01-15", "datetime-local": "2027-01-15T18:00", "time": "18:00", "month": "2027-01", "number": "5",
+  byType: {"date": ahead, "datetime-local": `${ahead}T18:00`, "time": "18:00", "month": ahead.slice(0, 7), "number": "5",
     "email": "sample@example.com", "url": "https://example.com/sample", "tel": "+919800000009"},
   byLabel: [["user id|\\buid\\b", "hostSweepPerson000001"], ["email", "sample@example.com"], ["\\burl\\b|link|website", "https://example.com/sample"],
     ["phone|number|whatsapp", "+919800000009"], ["organizer id|organizer$", "organizer00000000001"]],

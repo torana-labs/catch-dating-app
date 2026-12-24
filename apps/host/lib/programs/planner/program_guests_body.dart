@@ -23,7 +23,7 @@ class HostProgramGuestsBody extends StatelessWidget {
     this.onPhoneImport,
     this.phoneImportFailure,
     this.onRetryPhoneImport,
-    this.groups = const <ProgramGuestGroupRow>[],
+    this.groups,
     this.onAddGuest,
     this.onEditGuest,
     this.onEditGroup,
@@ -48,7 +48,7 @@ class HostProgramGuestsBody extends StatelessWidget {
   final VoidCallback? onRetryPhoneImport;
 
   /// Every guest group, empty ones included.
-  final List<ProgramGuestGroupRow> groups;
+  final List<ProgramGuestGroupRow>? groups;
 
   /// Opens Add a guest; null hides it.
   final VoidCallback? onAddGuest;
@@ -62,15 +62,8 @@ class HostProgramGuestsBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (state.status != HostProgramStatus.ready || state.guests == null) {
-      return HostProgramStateBody(
-        status: state.status == HostProgramStatus.ready && state.error != null
-            ? HostProgramStatus.error
-            : state.status == HostProgramStatus.ready
-            ? HostProgramStatus.loading
-            : state.status,
-        onRetry: onRetry,
-      );
+    if (state.guestsStatus != HostProgramStatus.ready) {
+      return HostProgramStateBody(status: state.guestsStatus, onRetry: onRetry);
     }
     final households = state.households;
     final shown = state.filtered(filter);

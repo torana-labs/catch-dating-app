@@ -149,7 +149,7 @@ ProviderContainer createCatchAppContainer({
   overrides: overrides,
   observers: [
     _asyncErrorLogger(),
-    const FailedReadRecorder(),
+    FailedReadRecorder(),
     PendingWriteObserver(),
   ],
   retry: catchProviderRetry,
@@ -428,7 +428,8 @@ void _registerErrorHandlers(ErrorLogger errorLogger) {
 
   // Errors from the underlying platform / Dart isolate
   PlatformDispatcher.instance.onError = (error, stack) {
-    errorLogger.logError(error, stack, fatal: true);
+    // A write's button rarely waits for it, so a refused one ends up here.
+    errorLogger.logError(error, stack, fatal: !isFailedWrite(error));
     return true;
   };
 

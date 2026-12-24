@@ -1,7 +1,7 @@
 // architecture: provider-free
-import 'package:catch_consumer_app/catches/shared/profile_surface/profile_reaction_action.dart';
-import 'package:catch_consumer_app/catches/shared/profile_surface/profile_view.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_pages/profile/profile_surface/profile_reaction_action.dart';
+import 'package:catch_pages/profile/profile_surface/profile_view.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';

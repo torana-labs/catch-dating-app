@@ -42,6 +42,9 @@ class HostSalesBody extends StatelessWidget {
     final monthName = DateFormat.yMMMM(locale).format(state.month.firstDay);
     final fieldCopy = catchFieldCopy(l10n);
     final summary = state.summary;
+    // A part that failed is left out: the notice says why, and a placeholder
+    // would look like it is still on its way.
+    final failed = state.error != null;
     final page = state.page;
     String money(int minor) =>
         hostSalesMoney(locale, state.currencyCode, minor);
@@ -105,14 +108,19 @@ class HostSalesBody extends StatelessWidget {
                   : l10n.hostSalesNetKicker,
               variant: CatchTextVariant.labelKicker,
             ),
-            if (summary == null) CatchSkeleton.content(child: net) else net,
+            if (summary != null)
+              net
+            else if (!failed)
+              CatchSkeleton.content(child: net),
           ],
         ),
       ],
     );
 
     // What the net is made of: sales, refunds and the provider's fees.
-    final breakdown = summary == null
+    final breakdown = summary == null && failed
+        ? null
+        : summary == null
         ? CatchSection.containedLoadingRows(
             layouts: [
               for (var index = 0; index < 4; index++)
@@ -174,22 +182,24 @@ class HostSalesBody extends StatelessWidget {
           ),
       ],
     );
-    final history = CatchSection.content(
-      title: l10n.hostSalesChartTitle,
-      child: CatchStack(
-        children: [
-          if (state.history.any((item) => item == null))
-            CatchSkeleton.content(child: chart)
-          else
-            chart,
-          CatchText(
-            l10n.hostSalesChartNote,
-            variant: CatchTextVariant.bodyMeta,
-            tone: CatchTextTone.secondary,
-          ),
-        ],
-      ),
-    );
+    final history = failed && state.history.any((item) => item == null)
+        ? null
+        : CatchSection.content(
+            title: l10n.hostSalesChartTitle,
+            child: CatchStack(
+              children: [
+                if (state.history.any((item) => item == null))
+                  CatchSkeleton.content(child: chart)
+                else
+                  chart,
+                CatchText(
+                  l10n.hostSalesChartNote,
+                  variant: CatchTextVariant.bodyMeta,
+                  tone: CatchTextTone.secondary,
+                ),
+              ],
+            ),
+          );
 
     // The month's payments, newest first, with refunds on their own.
     final refunds = state.filter == HostSalesFilter.refunds;
@@ -218,7 +228,7 @@ class HostSalesBody extends StatelessWidget {
             ],
           ),
         ),
-        if (page == null)
+        if (page == null && !failed)
           CatchSection.containedLoadingRows(
             layouts: [
               for (var index = 0; index < 3; index++)
@@ -228,7 +238,7 @@ class HostSalesBody extends StatelessWidget {
                 ),
             ],
           )
-        else if (page.sales.isEmpty)
+        else if (page != null && page.sales.isEmpty)
           CatchText(
             refunds
                 ? l10n.hostSalesRefundsEmpty(month: monthName)
@@ -237,7 +247,7 @@ class HostSalesBody extends StatelessWidget {
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           )
-        else
+        else if (page != null)
           CatchSection.containedRows(
             key: const ValueKey<String>('host-sales-payments'),
             children: [
@@ -277,8 +287,8 @@ class HostSalesBody extends StatelessWidget {
               onPressed: () => onAction(HostSalesAction.retry),
             ),
           ),
-        breakdown,
-        history,
+        ?breakdown,
+        ?history,
         payments,
       ],
     );

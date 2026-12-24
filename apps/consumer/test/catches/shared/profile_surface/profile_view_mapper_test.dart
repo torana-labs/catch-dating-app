@@ -1,7 +1,7 @@
-import 'package:catch_consumer_app/catches/shared/profile_surface/profile_card_content.dart';
-import 'package:catch_consumer_app/catches/shared/profile_surface/profile_view.dart';
-import 'package:catch_consumer_app/catches/shared/profile_surface/profile_view_mapper.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
+import 'package:catch_pages/profile/profile_surface/profile_card_content.dart';
+import 'package:catch_pages/profile/profile_surface/profile_view.dart';
+import 'package:catch_pages/profile/profile_surface/profile_view_mapper.dart';
 import 'package:catch_profiles/domain/profile_insights.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_profiles/domain/user_profile.dart';

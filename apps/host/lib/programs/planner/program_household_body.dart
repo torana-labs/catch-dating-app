@@ -41,13 +41,8 @@ class HostProgramHouseholdBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (state.status != HostProgramStatus.ready || state.guests == null) {
-      return HostProgramStateBody(
-        status: state.status == HostProgramStatus.ready
-            ? HostProgramStatus.loading
-            : state.status,
-        onRetry: onRetry,
-      );
+    if (state.guestsStatus != HostProgramStatus.ready) {
+      return HostProgramStateBody(status: state.guestsStatus, onRetry: onRetry);
     }
     final household = state.household(householdId);
     if (household == null) {

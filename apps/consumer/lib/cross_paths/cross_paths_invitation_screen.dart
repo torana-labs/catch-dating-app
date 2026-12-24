@@ -11,6 +11,7 @@ import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/firebase/permission_fallback.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -44,27 +45,34 @@ class CrossPathsInvitationScreen extends ConsumerWidget {
         body: CatchPageBody.screen(
           child: invitationAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => CatchLocalizedErrorState(
-              error,
-              context: AppErrorContext.explore,
-              onRetry: () => ref.invalidate(
-                watchCrossPathsInvitationProvider(invitationId),
-              ),
-            ),
+            // The rules refuse an invitation that is gone or someone else's.
+            error: (error, _) => isPermissionDenied(error)
+                ? const _InvitationUnavailable()
+                : CatchLocalizedErrorState(
+                    error,
+                    onRetry: () => ref.invalidate(
+                      watchCrossPathsInvitationProvider(invitationId),
+                    ),
+                  ),
             data: (invitation) => invitation == null
-                ? CatchErrorState(
-                    title:
-                        context.l10n.crossPathsInvitationScreenUnavailableTitle,
-                    message:
-                        context.l10n.crossPathsInvitationScreenUnavailableBody,
-                    actions: const [CatchErrorBackButton()],
-                  )
+                ? const _InvitationUnavailable()
                 : _InvitationDetail(invitation: invitation),
           ),
         ),
       ),
     );
   }
+}
+
+class _InvitationUnavailable extends StatelessWidget {
+  const _InvitationUnavailable();
+
+  @override
+  Widget build(BuildContext context) => CatchErrorState(
+    title: context.l10n.crossPathsInvitationScreenUnavailableTitle,
+    message: context.l10n.crossPathsInvitationScreenUnavailableBody,
+    actions: const [CatchErrorBackButton()],
+  );
 }
 
 class _InvitationDetail extends ConsumerWidget {
@@ -77,11 +85,7 @@ class _InvitationDetail extends ConsumerWidget {
     final uidAsync = ref.watch(uidProvider);
     final uid = catchAsyncStateFromAsyncValue(uidAsync).value;
     if (uid == null || !invitation.participantIds.contains(uid)) {
-      return CatchErrorState(
-        title: context.l10n.crossPathsInvitationScreenUnavailableTitle,
-        message: context.l10n.crossPathsInvitationScreenUnavailableBody,
-        actions: const [CatchErrorBackButton()],
-      );
+      return const _InvitationUnavailable();
     }
     final otherUid = invitation.senderUid == uid
         ? invitation.recipientUid
@@ -104,7 +108,6 @@ class _InvitationDetail extends ConsumerWidget {
         pairHoldState.hasError) {
       return CatchLocalizedErrorState(
         profileState.error ?? eventState.error ?? pairHoldState.error!,
-        context: AppErrorContext.explore,
         onRetry: () {
           ref.invalidate(watchPublicProfileProvider(otherUid));
           ref.invalidate(watchEventProvider(invitation.eventId));
@@ -119,11 +122,7 @@ class _InvitationDetail extends ConsumerWidget {
     final profile = profileState.value;
     final event = eventState.value;
     if (profile == null || event == null) {
-      return CatchErrorState(
-        title: context.l10n.crossPathsInvitationScreenUnavailableTitle,
-        message: context.l10n.crossPathsInvitationScreenUnavailableBody,
-        actions: const [CatchErrorBackButton()],
-      );
+      return const _InvitationUnavailable();
     }
     return _InvitationDetailBody(
       invitation: invitation,
