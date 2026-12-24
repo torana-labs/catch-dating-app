@@ -23,6 +23,7 @@ class HostEventShareBody extends StatelessWidget {
     required this.onCopy,
     required this.onShare,
     this.linkError,
+    this.codeMissing = false,
     this.inviteLinks,
     this.inviteLinksError,
     this.onRetry,
@@ -39,6 +40,9 @@ class HostEventShareBody extends StatelessWidget {
 
   /// Why the private link could not be read; [link] is null then.
   final Object? linkError;
+
+  /// The event has no invite code, so there is no private link to make.
+  final bool codeMissing;
 
   /// The night is invite-only: the link is its private link, and named
   /// invite links show.
@@ -89,6 +93,12 @@ class HostEventShareBody extends StatelessWidget {
                   key: const ValueKey<String>('host-event-share-link-error'),
                   context: AppErrorContext.event,
                   onRetry: onRetry,
+                )
+              else if (codeMissing)
+                CatchText(
+                  l10n.hostEventsShareCodeMissing,
+                  key: const ValueKey<String>('host-event-share-code-missing'),
+                  tone: CatchTextTone.secondary,
                 )
               else if (link == null)
                 const CatchLoadingIndicator()

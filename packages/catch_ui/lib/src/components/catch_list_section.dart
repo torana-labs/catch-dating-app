@@ -154,15 +154,14 @@ class CatchListSection extends StatelessWidget {
               maxLines: largeText ? null : 1,
             )
           : null;
-      final Widget titleLine = trailing == null
-          ? heading
-          : largeText
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              spacing: CatchSpacing.s1,
-              children: [heading, trailing],
-            )
+      Widget under(Widget part) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        spacing: CatchSpacing.s1,
+        children: [heading, part],
+      );
+      final Widget? beside = trailing == null
+          ? null
           : CatchOverhangStack(
               direction: Axis.horizontal,
               crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -172,6 +171,36 @@ class CatchListSection extends StatelessWidget {
                 Expanded(child: heading),
                 trailing,
               ],
+            );
+      final Widget titleLine = trailing == null || beside == null
+          ? heading
+          : largeText
+          ? under(trailing)
+          : note == null || action != null
+          ? beside
+          // A long note drops under the title before it squeezes it.
+          : LayoutBuilder(
+              builder: (context, constraints) =>
+                  CatchText.lineWidth(
+                            context,
+                            title,
+                            CatchTextVariant.sectionTitle,
+                          ) +
+                          CatchSpacing.s3 +
+                          CatchText.lineWidth(
+                            context,
+                            note,
+                            CatchTextVariant.labelKicker,
+                          ) <=
+                      constraints.maxWidth
+                  ? beside
+                  : under(
+                      CatchText(
+                        note,
+                        variant: CatchTextVariant.labelKicker,
+                        tone: CatchTextTone.secondary,
+                      ),
+                    ),
             );
       header = kicker == null
           ? titleLine

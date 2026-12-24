@@ -599,14 +599,16 @@ class _OrganizerMomentEditScreenState
 
   Future<void> _pickSchedule() async {
     final now = DateTime.now();
-    final date = await showDatePicker(
+    final date = await showCatchDatePicker(
+      copy: catchDatePickerCopy(context.l10n),
       context: context,
       initialDate: _scheduledAt ?? now.add(const Duration(hours: 1)),
       firstDate: now.subtract(const Duration(days: 365)),
       lastDate: now.add(const Duration(days: 3650)),
     );
     if (!mounted || date == null) return;
-    final time = await showTimePicker(
+    final time = await showCatchTimePicker(
+      copy: catchTimePickerCopy(context.l10n),
       context: context,
       initialTime: TimeOfDay.fromDateTime(_scheduledAt ?? now),
     );

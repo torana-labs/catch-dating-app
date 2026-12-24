@@ -102,6 +102,7 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
             : HostEventShareBody(
                 link: link,
                 linkError: access?.error,
+                codeMissing: (access?.isSettledData ?? false) && link == null,
                 inviteOnly: inviteOnly,
                 onCopy: () => unawaited(_copy(link)),
                 onShare: () => unawaited(_share(event, link)),

@@ -27,6 +27,7 @@ class CatchRowEndLayout extends MultiChildRenderObjectWidget {
     this.alignEndToTop = false,
     this.singleLineWidth,
     this.endSlack = 0,
+    this.endShare = 0.5,
   }) : hasLead = leading != null,
        hasEnd = trailing != null,
        hasFooter = footer != null,
@@ -59,6 +60,9 @@ class CatchRowEndLayout extends MultiChildRenderObjectWidget {
   /// The clear part of the end's tap target above and below its paint. A
   /// target with slack may run into the row's [padding].
   final double endSlack;
+
+  /// The share of the row beside the lead an end may take before it drops.
+  final double endShare;
 
   @override
   RenderCatchRowEndLayout createRenderObject(BuildContext context) =>
@@ -102,7 +106,8 @@ class RenderCatchRowEndLayout extends RenderBox
         old.centerLead != value.centerLead ||
         old.alignEndToTop != value.alignEndToTop ||
         old.singleLineWidth != value.singleLineWidth ||
-        old.endSlack != value.endSlack) {
+        old.endSlack != value.endSlack ||
+        old.endShare != value.endShare) {
       markNeedsLayout();
     }
   }
@@ -147,7 +152,7 @@ class RenderCatchRowEndLayout extends RenderBox
     final oneLine = _spec.singleLineWidth;
     _endIsBelow =
         end != null &&
-        endSize.width > available / 2 &&
+        endSize.width > available * _spec.endShare &&
         (oneLine == null || oneLine + _spec.endGap + endSize.width > available);
     final beside = end != null && !_endIsBelow;
     final textWidth = beside

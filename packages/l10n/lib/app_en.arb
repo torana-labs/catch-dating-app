@@ -27457,6 +27457,8 @@
   "@hostEventsShareNamedTitle": {"description": "Share screen: named invite links section title.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
   "hostEventsShareNamedNote": "Make one for each place you share the night, to see who came from where.",
   "@hostEventsShareNamedNote": {"description": "Share screen: why named invite links exist.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
+  "hostEventsShareCodeMissing": "This event has no invite code yet. Add one in Edit event to get its private link.",
+  "@hostEventsShareCodeMissing": {"description": "Share screen: an invite-only event without an invite code.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
   "hostEventsShareNamedEmpty": "No invite links yet.",
   "@hostEventsShareNamedEmpty": {"description": "Share screen: no named invite links.", "x-audience": "host", "x-owner": "product", "x-surface": "hosts.events"},
   "hostEventsShareNamedOff": "Turned off",

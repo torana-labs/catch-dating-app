@@ -71,6 +71,7 @@ abstract final class CatchTheme {
       // this size once the phone's text is made larger.
       datePickerTheme: DatePickerThemeData(
         headerHeadlineStyle: textTheme.headlineMedium,
+        toggleButtonTextStyle: textTheme.labelMedium,
       ),
 
       filledButtonTheme: FilledButtonThemeData(

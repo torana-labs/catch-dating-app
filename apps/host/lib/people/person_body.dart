@@ -162,7 +162,11 @@ class HostPersonBody extends StatelessWidget {
           align: CatchStackAlign.start,
           children: [
             CatchAvatar.system(size: CatchAvatarSize.xxl, name: state.name),
-            CatchText(state.name, variant: CatchTextVariant.pageTitle),
+            CatchText(
+              state.name,
+              variant: CatchTextVariant.pageTitle,
+              fitWords: true,
+            ),
             CatchText(
               line,
               variant: CatchTextVariant.bodySmall,

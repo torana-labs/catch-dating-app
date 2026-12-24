@@ -71,6 +71,69 @@ void main() {
     );
   });
 
+  testWidgets('four figures too narrow for one line become two of two', (
+    tester,
+  ) async {
+    const figures = ['Households', 'Vendors', 'People', 'Trips'];
+    final row = CatchStack(
+      direction: CatchStackDirection.row,
+      equal: true,
+      minShare: 96,
+      children: [for (final figure in figures) CatchText(figure)],
+    );
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+
+    await _pump(tester, row, scale: 1);
+    expect(top('Households'), top('Vendors'));
+    expect(top('People'), top('Trips'));
+    expect(top('People'), greaterThan(top('Vendors')));
+
+    await _pump(tester, row, scale: 1, width: 700);
+    expect(top('Households'), top('Trips'));
+  });
+
+  testWidgets('a badge drops under a name it would cut', (tester) async {
+    const name = 'Extraordinarily Longname';
+    final person = Builder(
+      builder: (context) => const CatchField.read(
+        content: CatchPersonLayout(
+          name: name,
+          badges: [
+            CatchRowBadge(label: 'Expired', tone: CatchBadgeTone.warning),
+          ],
+        ),
+      ),
+    );
+    await _pump(tester, person, scale: 1, width: 260);
+    expect(_cutsAWord(tester, name), isFalse);
+    expect(
+      tester.getTopLeft(find.text('Expired')).dy,
+      greaterThan(tester.getTopLeft(find.text(name)).dy + 10),
+    );
+  });
+
+  testWidgets('a section note that would squeeze its title drops under it', (
+    tester,
+  ) async {
+    final section = CatchSection(
+      title: 'Languages',
+      note: 'Guests can write in any of these languages',
+      children: const [Text('row')],
+    );
+    double gap() =>
+        tester
+            .getTopLeft(find.text('Guests can write in any of these languages'))
+            .dy -
+        tester.getBottomLeft(find.text('Languages')).dy;
+
+    await _pump(tester, section, scale: 1);
+    expect(gap(), greaterThanOrEqualTo(0));
+    expect(_cutsAWord(tester, 'Languages'), isFalse);
+
+    await _pump(tester, section, scale: 1, width: 700);
+    expect(gap(), lessThan(0));
+  });
+
   testWidgets('a button beside a wide one drops under it at large text', (
     tester,
   ) async {

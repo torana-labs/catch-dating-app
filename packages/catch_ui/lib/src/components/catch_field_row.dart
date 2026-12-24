@@ -70,7 +70,7 @@ class CatchFieldRow extends StatelessWidget {
                 ? rowConstraints.maxWidth / 2
                 : double.infinity;
             final trailing = this.trailing;
-            // At large text a trailing part that would take half the row drops
+            // At large text a trailing part that would take a quarter of the row drops
             // under the body, as it does in a list row.
             if (trailing != null &&
                 rowConstraints.hasBoundedWidth &&
@@ -81,6 +81,7 @@ class CatchFieldRow extends StatelessWidget {
                 endGap: trailingGap,
                 stackGap: CatchSpacing.s1,
                 footerGap: 0,
+                endShare: 0.25,
                 alignEndToTop: crossAxisAlignment == CrossAxisAlignment.start,
                 leading: leading == null
                     ? null

@@ -83,9 +83,9 @@ enum CatchStackPlacement { start, end }
 /// [collapseBelow] (rows only, medium or expanded) stacks the row into a
 /// column below that size class, read from the nearest [CatchRootScope] (compact
 /// outside a root); a collapsed row drops [equal] and keeps [align] only when
-/// it is center or end. [minShare] ([equal] rows only) stacks the row the same
-/// way whenever an equal share of the width it is given falls below it, so a
-/// pair of buttons parts on a narrow card or at a large text size. [wrap] flows the children onto new runs with the gap
+/// it is center or end. [minShare] ([equal] rows only) breaks the row into
+/// full lines whenever an equal share of the width it is given falls below it:
+/// four figures become two lines of two, and a pair of buttons parts. [wrap] flows the children onto new runs with the gap
 /// between runs too.
 ///
 /// [railWidth] (rows only, two children) keeps one child at a fixed rail
@@ -159,33 +159,6 @@ class CatchStack extends StatelessWidget {
           : null;
     }
     final spacing = gap.resolve(sizeClass);
-    final minShare = this.minShare;
-    if (minShare != null && isEqual) {
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          final share =
-              (constraints.maxWidth - spacing * (children.length - 1)) /
-              children.length;
-          final stacked = share < minShare;
-          return CatchStack(
-            direction: stacked
-                ? CatchStackDirection.column
-                : CatchStackDirection.row,
-            gap: gap,
-            align:
-                stacked &&
-                    align != CatchStackAlign.center &&
-                    align != CatchStackAlign.end
-                ? null
-                : align,
-            justify: justify,
-            equal: !stacked,
-            grid: grid && !stacked,
-            children: children,
-          );
-        },
-      );
-    }
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final largeText =
         sizeClass == CatchWindowSize.compact && textScale >= _largeText;
@@ -194,6 +167,47 @@ class CatchStack extends StatelessWidget {
         gap: gap,
         align: CatchStackAlign.stretch,
         children: children,
+      );
+    }
+    final minShare = this.minShare;
+    if (minShare != null && isEqual) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final fitting =
+              (constraints.maxWidth + spacing) ~/ (minShare + spacing);
+          // The most to a line that leaves every line full.
+          final perLine = [
+            for (var count = children.length; count > 1; count -= 1)
+              if (count <= fitting && children.length % count == 0) count,
+          ].firstOrNull;
+          if (perLine == null) {
+            final collapsed =
+                align == CatchStackAlign.center || align == CatchStackAlign.end;
+            return CatchStack(
+              gap: gap,
+              align: collapsed ? align : null,
+              children: children,
+            );
+          }
+          final lines = [
+            for (var start = 0; start < children.length; start += perLine)
+              CatchStack(
+                direction: CatchStackDirection.row,
+                gap: gap,
+                align: align,
+                equal: true,
+                grid: grid,
+                children: children.sublist(start, start + perLine),
+              ),
+          ];
+          return lines.length == 1
+              ? lines.single
+              : CatchStack(
+                  gap: gap,
+                  align: CatchStackAlign.stretch,
+                  children: lines,
+                );
+        },
       );
     }
     final axis = isRow ? Axis.horizontal : Axis.vertical;

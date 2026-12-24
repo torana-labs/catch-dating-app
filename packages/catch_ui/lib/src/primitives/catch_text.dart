@@ -33,6 +33,30 @@ class CatchText extends StatelessWidget {
          'The trailing icon is read with the text; label the icon instead.',
        );
 
+  /// How wide [text] is on one line in [variant].
+  static double lineWidth(
+    BuildContext context,
+    String text,
+    CatchTextVariant variant,
+  ) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: DefaultTextStyle.of(context).style.merge(
+          variant.style(
+            CatchRootScope.sizeClassOf(context),
+            register: CatchRootScope.registerOf(context),
+          ),
+        ),
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final width = painter.width.ceilToDouble();
+    painter.dispose();
+    return width;
+  }
+
   final String data;
   final CatchTextVariant variant;
   final CatchTextTone tone;
@@ -103,25 +127,25 @@ class CatchText extends StatelessWidget {
     if (!fitWords || size == null || scaler.scale(size) <= size) return text();
     return LayoutBuilder(
       builder: (context, constraints) {
-        final painter = TextPainter(
-          text: TextSpan(
-            text: data,
-            style: DefaultTextStyle.of(context).style.merge(style),
-          ),
-          textDirection: Directionality.of(context),
-          textScaler: scaler,
-        )..layout();
-        final word = painter.minIntrinsicWidth;
+        final merged = DefaultTextStyle.of(context).style.merge(style);
+        final painter = TextPainter(textDirection: Directionality.of(context));
+        // Never below the size it has without enlarged text. Letter spacing
+        // does not scale, so one step can fall just short.
+        var scale = scaler.scale(size) / size;
+        for (var step = 0; step < 4 && scale > 1; step += 1) {
+          painter
+            ..text = TextSpan(text: data, style: merged)
+            ..textScaler = TextScaler.linear(scale)
+            ..layout();
+          final word = painter.minIntrinsicWidth;
+          if (word <= constraints.maxWidth) break;
+          scale = math.max(1, scale * constraints.maxWidth / word * 0.99);
+        }
         painter.dispose();
-        if (word <= constraints.maxWidth) return text();
-        // Never below the size it has without enlarged text.
         return text(
-          scaler: TextScaler.linear(
-            math.max(
-              1,
-              scaler.scale(size) / size * constraints.maxWidth / word,
-            ),
-          ),
+          scaler: scale == scaler.scale(size) / size
+              ? null
+              : TextScaler.linear(scale),
         );
       },
     );
