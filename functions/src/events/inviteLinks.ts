@@ -103,6 +103,8 @@ const defaultDeps: EventInviteLinkDeps = {
   increment: (value) => admin.firestore.FieldValue.increment(value),
 };
 
+/** The gRPC status an update of a missing document fails with. */
+const FIRESTORE_NOT_FOUND = 5;
 const inviteTouchRetentionMillis = 30 * 24 * 60 * 60 * 1000;
 const shareIntentRetentionMillis = 90 * 24 * 60 * 60 * 1000;
 
@@ -902,11 +904,13 @@ export async function incrementInviteLinkCounterBestEffort(params: {
   const inviteLinkId = stringOrNull(params.inviteLinkId);
   if (!inviteLinkId) return;
   try {
-    await params.db.collection("eventInviteLinks").doc(inviteLinkId).set({
+    await params.db.collection("eventInviteLinks").doc(inviteLinkId).update({
       [params.field]: admin.firestore.FieldValue.increment(params.delta ?? 1),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    }, {merge: true});
+    });
   } catch (error) {
+    // The link was deleted with its event, so there is nothing to count on.
+    if ((error as {code?: unknown}).code === FIRESTORE_NOT_FOUND) return;
     logger.error("Failed to update invite link counter", {
       inviteLinkId,
       field: params.field,

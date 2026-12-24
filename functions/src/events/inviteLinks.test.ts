@@ -9,6 +9,7 @@ import {
   recordEventInviteLinkOpenHandler,
   resolveInviteAttributionToken,
   eventInviteToken,
+  incrementInviteLinkCounterBestEffort,
   inviteLinkTokenHash,
   resolveEventInviteLandingHandler,
 } from "./inviteLinks";
@@ -44,6 +45,12 @@ class FakeDocRef {
   }
   async get() {
     return new FakeSnapshot(this, this.firestore.get(this.path));
+  }
+  async update(data: FakeData) {
+    if (!this.firestore.get(this.path)) {
+      throw Object.assign(new Error("No document to update"), {code: 5});
+    }
+    this.firestore.set(this.path, data, {merge: true});
   }
 }
 
@@ -424,3 +431,18 @@ test("invite landing verifies its token and bounds projection", async () => {
       error instanceof HttpsError && error.code === "not-found"
   );
 });
+
+test("counting on a link that was deleted doesn't bring back part of it",
+  async () => {
+    const firestore = new FakeFirestore({
+      "eventInviteLinks/kept": {eventId: "event-1", checkedInCount: 0}});
+    const count = (inviteLinkId: string) =>
+      incrementInviteLinkCounterBestEffort({
+        db: firestore as unknown as FirebaseFirestore.Firestore,
+        inviteLinkId, field: "checkedInCount"});
+    await count("kept");
+    await count("deleted");
+    assert.notEqual(firestore.get("eventInviteLinks/kept")?.checkedInCount, 0);
+    assert.deepEqual(firestore.paths("eventInviteLinks/"),
+      ["eventInviteLinks/kept"]);
+  });
