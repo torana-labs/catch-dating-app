@@ -46,13 +46,6 @@
   },
   "faults": [
     {
-      "why": "Event discovery projection requires a club market id",
-      "only": [
-        "cancelEvent"
-      ],
-      "reason": "Cancelling an event whose organizer's city text is not a known market. The fix ships as its own change; remove this entry once it is on main."
-    },
-    {
       "why": "eventInviteLinks must have required property 'eventId'",
       "only": [
         "markEventAttendance"
@@ -127,7 +120,6 @@
     "beginOrganizerFormResponse": "Stops at: not-found: We couldn't find that. It may have been removed.",
     "bookWalkthrough": "Stops at: failed-precondition: That time is no longer offered. Pick another.",
     "cancelCrossPathsInvitationOrPlan": "Stops at: failed-precondition: This Cross Paths plan is no longer available.",
-    "cancelEvent": "Stops at: permission-denied: Only organizer owners and managers can manage events.",
     "changeEventAssistanceRoute": "Stops at: invalid-argument: Invalid route command.",
     "changeEventCrawlStop": "Stops at: not-found: That stop is not on tonight's route.",
     "checkInEventRuntime": "Stops at: failed-precondition: This is not a valid live Host QR. Scan the current code on the Host screen.",

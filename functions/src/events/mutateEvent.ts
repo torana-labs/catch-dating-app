@@ -774,6 +774,7 @@ export async function cancelEventHandler(
       ...eventDiscoveryProjection({
         event: {...event, status: "cancelled" as const},
         organizerLocation: organizer.location,
+        organizerLocationMarketId: organizer.locationMarketId,
       }),
     });
     releaseOrganizerScheduleInTransaction(tx, db, {

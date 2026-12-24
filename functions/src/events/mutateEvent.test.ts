@@ -1808,6 +1808,20 @@ test("updateEventHandler advances immutable plan change revisions",
     assert.equal(source?.createdBy, "host-1");
   });
 
+test("cancelling goes by the organizer's market, not how its place is written",
+  async () => {
+    const h = harness({
+      "organizers/club-1": organizer({location: "A quiet corner of town"}),
+      "events/event-1": event(),
+    });
+    assert.deepEqual(await cancelEventHandler(
+      request("host-1", {eventId: "event-1"}), h.deps), {cancelled: true});
+    const cancelled = h.firestore.get("events/event-1");
+    assert.equal(cancelled?.status, "cancelled");
+    assert.equal(cancelled?.eventMarketId ?? cancelled?.discoveryMarketId,
+      "in-mh-mumbai");
+  });
+
 test("cancelEventHandler marks the event cancelled and notifies participants",
   async () => {
     const h = harness({
