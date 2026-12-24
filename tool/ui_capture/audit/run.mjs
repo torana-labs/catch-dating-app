@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Host UI audit: renders every capture in the Host catalog with the measuring
+// UI audit: renders every capture in one app's catalog with the measuring
 // probe, scores the measurements against audit_rules.json, and writes
 // report.json and a static index.html under build/ui_audit/<app>/<run-id>/.
 // Report only: it exits 0 unless --strict is passed.
@@ -15,7 +15,7 @@ import {renderHtml} from "./lib/html.mjs";
 import {buildReport} from "./lib/report.mjs";
 import {defaultRulesPath, loadRules} from "./lib/rules.mjs";
 
-const HELP = `Usage: node tool/ui_capture/audit/run.mjs --app host [options]
+const HELP = `Usage: node tool/ui_capture/audit/run.mjs --app <host|consumer> [options]
 
 Renders every capture in the app's catalog at 390x812 and 320x568 (wide
 entries at their own device size), measures each full page, scores it against
@@ -24,7 +24,8 @@ index.html, and per screen and width the measurement JSON, the text-fit
 findings and a PNG.
 
 Options:
-  --app <app>             App whose catalog to audit. Only host today.
+  --app <app>             App whose catalog to audit: host (default) or consumer,
+                          the guest app.
   --ids <ids>             Comma-separated capture ids to limit the run.
   --text-scale <scale>    Text scale for every render, e.g. 1.3. Default 1.0.
   --phones <sizes>        Phone sizes. Default 390x812,320x568 (first counts first).
@@ -244,6 +245,7 @@ export async function main(argv = process.argv.slice(2)) {
     rules,
     rulesInfo: {path: path.relative(repoRoot, path.resolve(repoRoot, opts.rules)), sha256, version: rules.version},
     app: opts.app,
+    appName: APPS[opts.app].name,
     runId: path.basename(runDir),
     options: {ids: renderOptions.ids ?? null, phonesArg: renderOptions.phones ?? opts.phones, flutterStatus},
     coverage: null,
