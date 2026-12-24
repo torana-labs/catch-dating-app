@@ -4,7 +4,7 @@ const inviteSessionKey = "catch:event-invite-session:v1";
 
 declare global {
   interface Window {
-    /** Set by `eventInviteCaptureScript`, for a browser that refuses storage. */
+    /** The invitation this page was opened with, set by `eventInviteCaptureScript`. */
     catchEventInvite?: {path: string; token: string};
   }
 }

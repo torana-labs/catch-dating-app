@@ -12,7 +12,8 @@ export const eventInviteStorageKey = "catch:event-invite:v1";
  * before that and on links the Host app shares. This takes it out of the
  * address before analytics, an ad tag or error reporting can read the
  * address, and keeps it for the page it opened. Copying the address then
- * shares the page, not somebody's own invitation.
+ * shares the page, not somebody's own invitation. After a reload it finds the
+ * kept one, so `window.catchEventInvite` always says how this page was opened.
  *
  * Plain browser JavaScript, because it runs before any bundle.
  */
@@ -38,5 +39,12 @@ export const eventInviteCaptureScript = `(function () {
     } catch (error) { /* Without storage the invitation lasts until the page is reloaded. */ }
   }
   capture();
+  if (!window.catchEventInvite) {
+    try {
+      var here = window.location.pathname.replace(/\\/+$/, "");
+      var kept = window.sessionStorage.getItem(key + ":" + here);
+      if (kept) window.catchEventInvite = {path: here, token: kept};
+    } catch (error) { /* Nothing was kept. */ }
+  }
   window.addEventListener("hashchange", capture);
 })();`;
