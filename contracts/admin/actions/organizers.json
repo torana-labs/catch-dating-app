@@ -26,6 +26,12 @@
       "example": {
         "view": "all",
         "limit": 50
+      },
+      "context": "organizers",
+      "agent": {
+        "permission": "records.read",
+        "rule": "look",
+        "title": "List the organizer directory"
       }
     },
     {
@@ -46,6 +52,12 @@
       "summary": "Load one canonical organizer profile and publication state.",
       "example": {
         "organizerId": "example-organizer"
+      },
+      "context": "organizers",
+      "agent": {
+        "permission": "records.read",
+        "rule": "look",
+        "title": "Open one organizer"
       }
     },
     {
@@ -66,6 +78,12 @@
       "summary": "List bounded canonical organizer profiles.",
       "example": {
         "limit": 25
+      },
+      "context": "organizers",
+      "agent": {
+        "permission": "records.read",
+        "rule": "look",
+        "title": "List organizers"
       }
     },
     {
@@ -88,6 +106,11 @@
       "summary": "Read one organizer's overview: facts, Sales owner, terms, payments, journey from nomination to claim and upcoming events.",
       "example": {
         "organizerId": "organizer-id"
+      },
+      "context": "organizers",
+      "agent": {
+        "permission": "records.read",
+        "rule": "look"
       }
     },
     {
@@ -118,6 +141,24 @@
           "ownerContactVerified": true
         },
         "reviewNote": "Fixture noindex decision."
+      },
+      "context": "organizers",
+      "agent": {
+        "permission": "records.edit",
+        "rule": "ask",
+        "summary": "Prepare letting search engines list an organizer page, or stopping them.",
+        "before": {
+          "action": "organizers.get",
+          "input": {
+            "organizerId": "$organizerId"
+          }
+        },
+        "needs": [
+          "organizerId",
+          "indexStatus",
+          "checklist",
+          "reviewNote"
+        ]
       }
     },
     {
@@ -144,6 +185,23 @@
           "description": "Fixture description"
         },
         "reviewNote": "Fixture update; do not apply."
+      },
+      "context": "organizers",
+      "agent": {
+        "permission": "records.edit",
+        "rule": "ask",
+        "summary": "Prepare a correction to one organizer.",
+        "before": {
+          "action": "organizers.get",
+          "input": {
+            "organizerId": "$organizerId"
+          }
+        },
+        "needs": [
+          "organizerId",
+          "fields",
+          "reviewNote"
+        ]
       }
     }
   ]

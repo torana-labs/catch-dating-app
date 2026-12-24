@@ -1,6 +1,6 @@
 import {createHash} from "node:crypto";
 import {FieldPath} from "firebase-admin/firestore";
-import {normalizeRosterPhone} from "../../events/eventAttendees";
+import {normalizeRosterPhone} from "../../platform/rosterIdentity";
 import {hashedEmail, hashedPhone} from "../adConversions/hostConversions";
 
 /**

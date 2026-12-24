@@ -17,7 +17,7 @@ export interface PublicMemberQuoteTerms {
 /**
  * Paid-membership terms for the website's paid checkout. Gates apply here
  * too; an included (free) member price is refused because paid checkout
- * collects at least ₹1, so the member books in the Catch app instead.
+ * always collects something, so the member books in the Catch app instead.
  */
 export async function publicHostMembershipQuoteTerms(params: {
   db: FirebaseFirestore.Firestore; tx: FirebaseFirestore.Transaction;

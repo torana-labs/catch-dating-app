@@ -2,13 +2,10 @@ import * as admin from "firebase-admin";
 import {Timestamp} from "firebase-admin/firestore";
 import {
   HttpsError,
-  onCall,
   type CallableRequest,
 } from "firebase-functions/v2/https";
 import {eventAgeEligibility} from "./eventProfileRequirements";
-import {requirePublicConfiguredEvent} from "../events/configuredEvent";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {isAccountReadyUserProfile} from "../shared/profileReadiness";
@@ -28,7 +25,7 @@ import type {
   EventDocument,
 } from "../shared/generated/firestoreAdminTypes";
 
-interface AccountDeps {
+export interface AccountDeps {
   db: () => FirebaseFirestore.Firestore;
   now: () => Date;
   loadUser: (uid: string) => Promise<{
@@ -37,8 +34,11 @@ interface AccountDeps {
     phoneNumber?: string;
   }>;
   rateLimit: typeof checkRateLimit;
+  /** Events: the published event, or a rejection. */
+  requirePublicEvent: (event: EventDocument) => EventDocument;
 }
-const defaults: AccountDeps = {
+export const websiteAccountPlatformDeps:
+Omit<AccountDeps, "requirePublicEvent"> = {
   db: () => admin.firestore(),
   now: () => new Date(),
   loadUser: (uid) => admin.auth().getUser(uid),
@@ -48,7 +48,7 @@ const defaults: AccountDeps = {
 /** Same Firebase UID and users document as the apps; no social opt-in. */
 export async function manageWebsiteAccountHandler(
   request: CallableRequest<unknown>,
-  deps: AccountDeps = defaults
+  deps: AccountDeps
 ): Promise<Account> {
   const uid = requireAuth(request);
   const data = validateCallableWithAjv(
@@ -91,7 +91,7 @@ export async function manageWebsiteAccountHandler(
       throw new HttpsError("not-found", "Event not found.");
     }
     const event = eventSnapshot ?
-      requirePublicConfiguredEvent(eventSnapshot.data() as EventDocument) :
+      deps.requirePublicEvent(eventSnapshot.data() as EventDocument) :
       null;
     const phone = authUser.phoneNumber ?? null;
     let profile = current;
@@ -186,8 +186,3 @@ export function accountBirthDate(value: string, today: Date): Date {
   }
   return birthday;
 }
-
-export const manageWebsiteAccount = onCall(
-  appCheckCallableOptions,
-  (request) => manageWebsiteAccountHandler(request)
-);

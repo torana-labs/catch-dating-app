@@ -43,6 +43,13 @@ export function formatMinorAmount(amountMinor: number, currency: string,
   return `${amountMinor < 0 ? "−" : ""}${currencySymbol(currency)}${value}`;
 }
 
+/** A large home amount in the home market's own short words: "₹1.5L", "₹2Cr". */
+export function formatCompactHomeAmount(amountMinor: number): string {
+  const major = Math.abs(amountMinor) / 10 ** currencyExponent(homeCurrency);
+  return `${amountMinor < 0 ? "−" : ""}${currencySymbol(homeCurrency)}` +
+    new Intl.NumberFormat(locale(homeCurrency), {notation: "compact", maximumFractionDigits: 1}).format(major);
+}
+
 /** An amount in the home currency, as organizer bills and the platform's books read. */
 export function formatHomeAmount(amountMinor: number, options: {whole?: boolean} = {}): string {
   return formatMinorAmount(amountMinor, homeCurrency, options);

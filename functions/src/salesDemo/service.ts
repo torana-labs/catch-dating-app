@@ -2,6 +2,7 @@ import {PARTNER_TERMS_VERSION, hash as partnerHash} from "../partners/model";
 import {partnerDemoPreviewMaterial, proposalWording,
   type PartnerDemoReviewGrant,
   type PartnerDemoPreviewProposal} from "./partnerReview";
+import {salesError} from "../admin/sales/errors";
 import {assertSalesMaterialPrivacyOpen} from "../admin/sales/privacyBoundary";
 import {assertSalesPrivacyOpen, assertSalesPrivacyOpenRead} from
   "../admin/salesPrivacy/model";
@@ -232,7 +233,9 @@ async function currentCapability(deps: DemoDeps,
       gate.revision.length < 3 ||
       typeof gate.evidenceRevision !== "string" ||
       gate.evidenceRevision.length < 3) {
-    return fail("failed-precondition", "Current demo capability unavailable.");
+    throw salesError("failed-precondition", "demos_not_open",
+      "Demos aren't open yet.", "Tell the person you work for. Outreach " +
+      "doesn't need a demo.");
   }
   return gate;
 }

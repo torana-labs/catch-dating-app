@@ -1,8 +1,3 @@
-import * as admin from "firebase-admin";
-import type {Firestore} from "firebase-admin/firestore";
-import type {IntakePageSource} from "../operations/supplyIntake/runtime";
-import {pageFetchEnabled, withPageSource} from "../domain/supply/pageRead";
-
 /** What a Luma claim check saw on the listing's public calendar page. */
 export interface LumaClaimPageReading {
   /** fetched, or why the page was not captured. */
@@ -31,30 +26,35 @@ export function lumaClaimMarker(code: string): string {
 
 let emulatorReader: FakeLumaClaimPageReader | null = null;
 
+/** The guarded page fetching a live reader uses, under its policy. */
+export interface ClaimPageAccess {
+  enabled: () => Promise<boolean>;
+  withPages: (read: (source: ClaimPageSource) =>
+    Promise<LumaClaimPageReading>) => Promise<LumaClaimPageReading>;
+}
+
+/** Captures one page, or says why it was not captured. */
+export interface ClaimPageSource {
+  capture(input: {runKey: string; url: string}): Promise<{
+    snapshot: unknown;
+    receipt: {outcome: string; finalUrl: string | null};
+  }>;
+}
+
 /**
  * Live reads in deployed Functions. The emulator never fetches: it reads
  * CATCH_LUMA_FAKE_PAGES, a JSON map of calendar URL to page text.
  */
-export function defaultLumaClaimPageReader(): LumaClaimPageReader {
+export function lumaClaimPageReader(access: ClaimPageAccess):
+  LumaClaimPageReader {
   if (process.env.FUNCTIONS_EMULATOR === "true") {
     emulatorReader ??= new FakeLumaClaimPageReader(
       stringMap(process.env.CATCH_LUMA_FAKE_PAGES));
     return emulatorReader;
   }
-  return guardedLumaClaimPageReader({db: () => admin.firestore(),
-    now: () => new Date()});
-}
-
-/** Live reads through the shared guarded page reader (commands/pageRead.ts). */
-export function guardedLumaClaimPageReader(deps: {
-  db: () => Firestore;
-  now: () => Date;
-}): LumaClaimPageReader {
   return {
-    enabled: pageFetchEnabled,
-    // The shared allowance: a claim check is staff-facing verification, not
-    // the website's instant-draft tool.
-    read: (input) => withPageSource(deps, "shared",
+    enabled: access.enabled,
+    read: (input) => access.withPages(
       (source) => readLumaClaimMarker(source, input)),
   };
 }
@@ -82,7 +82,7 @@ export class FakeLumaClaimPageReader implements LumaClaimPageReader {
 }
 
 export async function readLumaClaimMarker(
-  source: IntakePageSource,
+  source: ClaimPageSource,
   {url, marker, runKey}: {url: string; marker: string; runKey: string}
 ): Promise<LumaClaimPageReading> {
   const {snapshot, receipt} = await source.capture({runKey, url});

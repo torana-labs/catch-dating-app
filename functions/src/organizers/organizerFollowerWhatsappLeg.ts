@@ -14,19 +14,18 @@ import {contactPermissionRef, readContactPermission} from
 import {WHATSAPP_ENDPOINT_STOPS, whatsappStopId} from
   "../shared/organizerWhatsappStops";
 import {organizerRelationshipId} from "../shared/relationshipDocuments";
-import {
-  emptyCampaignAudienceCounts,
-  hashCanonical,
-} from "./organizerCampaignModel";
+import {emptyCampaignAudienceCounts} from "./organizerCampaignModel";
 import {hashEndpoint} from "../platform/delivery/endpointHash";
 import {
   effectiveFollowerWhatsappStatus,
   followerUpdateTemplateReady,
   followerUpdateTemplateText,
-  followerWhatsappTermsVersion,
   organizerFollowerUpdateTemplateName,
   sha256,
 } from "./organizerFollowerWhatsapp";
+import {followerWhatsappTermsVersion} from
+  "../domain/organizers/followerWhatsappConsent";
+import {hashCanonical} from "../platform/canonicalHash";
 
 /**
  * The WhatsApp leg of a follower update. It never sends anything itself:

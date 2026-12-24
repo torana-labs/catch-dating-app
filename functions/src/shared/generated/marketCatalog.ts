@@ -73,6 +73,14 @@ export const marketCatalogCurrencies: ReadonlyArray<{code: string; symbol: strin
   }
 ];
 
+/** How each country writes numbers, by the currency it uses. */
+export const marketCatalogCurrencyLocales: Readonly<Record<string, string>> = {
+  "INR": "en-IN",
+  "NPR": "en-NP",
+  "AUD": "en-AU",
+  "USD": "en-US"
+};
+
 export const canonicalMarketRecords: CanonicalMarket[] = [
   {
     "marketId": "in-mh-mumbai",

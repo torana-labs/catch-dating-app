@@ -5,11 +5,7 @@ import {currencyFor} from "../locations/marketConfig";
 import {BOOKING_PAYMENT_PURPOSE, bookingPaymentRef} from "./bookingPayments";
 import {hasEventCommunityMembership} from
   "../memberships/communityMembershipAuthority";
-import {
-  CallableRequest,
-  HttpsError,
-  onCall,
-} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import type {
   EventDocument,
@@ -24,7 +20,6 @@ import {requirePublicConfiguredEvent} from "../events/configuredEvent";
 import {requireAuth} from "../shared/auth";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {eventParticipationId} from "../shared/relationshipDocuments";
-import {appCheckCallableOptionsWithSecrets} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {organizerOwnerUserId} from "../shared/organizerHosts";
 import {
@@ -40,8 +35,7 @@ import {
   rosterWithReservedWaitlistOffers,
 } from "../events/eventPolicy";
 import {resolveInviteAttribution} from "../events/inviteLinks";
-import {requireActiveCrossPathsPairHold} from
-  "../crossPaths/pairHoldValidation";
+import type {RequireActivePairHold} from "../domain/bookings/pairPlan";
 import type {
   CreateStripeCheckoutSessionCallablePayload,
 } from "../shared/generated/createStripeCheckoutSessionCallablePayload";
@@ -68,7 +62,7 @@ import {
   readHostMembershipContext,
 } from "../hostMemberships/entitlementReader";
 
-interface CreateStripeCheckoutSessionDeps {
+export interface CreateStripeCheckoutSessionDeps {
   firestore: () => FirebaseFirestore.Firestore;
   stripe: () => StripeClient;
   serverTimestamp: () => unknown;
@@ -77,9 +71,12 @@ interface CreateStripeCheckoutSessionDeps {
   nowMillis?: () => number;
   /** Test or live, from the configured Stripe key. */
   stripeMode?: () => PaymentMode;
+  /** Connections: the hold a pair booking uses. */
+  requirePairHold: RequireActivePairHold;
 }
 
-const defaultDeps: CreateStripeCheckoutSessionDeps = {
+export const stripeCheckoutBookingDeps:
+Omit<CreateStripeCheckoutSessionDeps, "requirePairHold"> = {
   firestore: () => admin.firestore(),
   stripe: createStripeClient,
   stripeMode: () => stripeModeFromKey(stripeSecretKey.value()),
@@ -91,7 +88,7 @@ const defaultDeps: CreateStripeCheckoutSessionDeps = {
 
 export async function createStripeCheckoutSessionHandler(
   request: CallableRequest<unknown>,
-  deps: CreateStripeCheckoutSessionDeps = defaultDeps
+  deps: CreateStripeCheckoutSessionDeps
 ) {
   const uid = requireAuth(request);
   const payload = validateCallableWithAjv<
@@ -205,7 +202,7 @@ export async function createStripeCheckoutSessionHandler(
     inviteCode,
   });
   const pairHold = crossPathsPairHoldId ?
-    await requireActiveCrossPathsPairHold({
+    await deps.requirePairHold({
       db,
       holdId: crossPathsPairHoldId,
       eventId,
@@ -416,8 +413,3 @@ function normalizeStripeCheckoutPayload(data: unknown): unknown {
     ],
   });
 }
-
-export const createStripeCheckoutSession = onCall(
-  appCheckCallableOptionsWithSecrets([stripeSecretKey]),
-  (request) => createStripeCheckoutSessionHandler(request)
-);

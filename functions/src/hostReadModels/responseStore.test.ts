@@ -12,6 +12,7 @@ import {genericFormApplicationId} from
 import {reconcileResponseSummary, reconcileApplicationSummary,
   backfillResponseSummaries, activateResponseSummaries} from "./responseStore";
 import {responseSummaryId} from "../domain/forms/responseSummaryIds";
+import {prepareResponseSummaryRedaction} from "./responseSummaryRedaction";
 const now = Timestamp.fromMillis(1000);
 const source = {kind: "native", providerId: null, externalFormId: null,
   externalResponseId: null, importReceiptId: null};
@@ -67,6 +68,7 @@ test("withdrawal redacts PII atomically; replay stays redacted",
     await withdrawOrganizerFormResponseHandler({auth: {uid: "user", token: {}},
       data: {responseId: "response", requestId: "withdraw-summary-test",
         withdrawalToken: null}} as CallableRequest<unknown>, {
+      prepareSummaryRedaction: prepareResponseSummaryRedaction,
       firestore: () => db.asFirestore(), checkRateLimit: async () => undefined,
       timestamp: () => Timestamp.fromMillis(2000),
       storageBucket: (): never => {

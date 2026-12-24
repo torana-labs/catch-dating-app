@@ -12,8 +12,20 @@ test("public details are found by their column, whatever the sheet calls it",
       "City": "Mumbai", "IG link": "https://instagram.com/lantern.walks/",
       "Website": "lantern.example.com"})), {name: "Lantern Walks",
       city: "Mumbai", instagramHandle: "lantern.walks",
-      website: normalized("lantern.example.com")});
+      website: normalized("lantern.example.com"), score: null});
   });
+
+test("a cell with several handles, a mail site or a score reads right", () => {
+  const found = publicFactsFromCells(cells({
+    "contact_instagram": "@lantern.walks; @lantern.other",
+    "contact_website": "https://gmail.com; https://lantern.example.com",
+    "fit_score": "8", "evidence_url": "https://news.example.org/a"}));
+  assert.deepEqual([found.instagramHandle, found.website, found.score],
+    ["lantern.walks", normalized("lantern.example.com"), 8]);
+  assert.equal(publicFactsFromCells(cells({
+    "evidence_url": "https://news.example.org/a"})).website, null,
+  "a source is not the host's own site");
+});
 
 /** However the shared normalizer writes a website. */
 function normalized(value: string): string | null {
@@ -24,9 +36,11 @@ test("a person's name, email and phone are never read as the host's", () => {
   assert.deepEqual(publicFactsFromCells(cells({"Contact name": "Example Person",
     "Email": "person@example.test", "Phone": "+91 98765 43210",
     "Organizer": "+91 98765 43210", "Notes": "Call them"})),
-  {name: null, city: null, instagramHandle: null, website: null});
+  {name: null, city: null, instagramHandle: null, website: null,
+    score: null});
   assert.deepEqual(publicFactsFromCells(null),
-    {name: null, city: null, instagramHandle: null, website: null});
+    {name: null, city: null, instagramHandle: null, website: null,
+      score: null});
 });
 
 test("text that holds an address is private, and dates and prices aren't",

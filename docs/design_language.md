@@ -684,9 +684,10 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   dynamic mutually-exclusive filters use `CatchSelectionMenu.control` so
   options do not disappear beyond the viewport. Selectable chips express
   independent binary or multi-select values, not scalar scope or lifecycle
-  rails. A query that searches the whole active view belongs to that screen's
-  top bar through expanding `CatchTopBarSearch`, while a permanently visible
-  `CatchSearchField.expanded` is reserved for a search-first browse toolbar.
+  rails. A list's search is one fixed `CatchSearchField`, the list's first
+  row, and its filters open from the Filter button inside that field. On a
+  wide window Explore still puts the same field in its top bar through
+  `CatchTopBarSearch`.
   Feature-local pill groups do not substitute for peer-view tabs.
   Destination buttons use `CatchNavigationButton`: bottom shared-indicator and
   side-rail layouts are named recipes. Pointer previews never change committed

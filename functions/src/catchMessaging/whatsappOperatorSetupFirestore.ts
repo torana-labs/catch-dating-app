@@ -2,7 +2,6 @@ import {validateCatchWhatsappOperatorSetupOperationDocument} from
   "../shared/generated/validators/catchWhatsappOperatorSetupOperationDocument";
 import {validateCatchWhatsappOperatorSetupAuditDocument} from
   "../shared/generated/validators/catchWhatsappOperatorSetupAuditDocument";
-import {Timestamp} from "firebase-admin/firestore";
 import {createAdminAuditLogInTransaction} from "../platform/adminAudit";
 import type {Firestore, Transaction} from "firebase-admin/firestore";
 import {authorizeCatchAppCapability, denyCatchAppAuthority,
@@ -131,6 +130,10 @@ export function operatorBoundAuthorityStore(store: CatchAppAuthorityStore,
   }(store.db, store.deps);
 }
 
+/** Admin's write of the operator's role, staged in the setup transaction. */
+export type AssignOperatorRole = (tx: Transaction, db: Firestore,
+  params: {uid: string; existing: boolean; atMillis: number}) => void;
+
 /** Concrete journal/CAS adapter. All transactions are single-attempt; an
  * unknown commit is reconciled from the durable phase, never blindly retried.
  * Fresh Auth observations have the same documented out-of-band race as the
@@ -138,7 +141,8 @@ export function operatorBoundAuthorityStore(store: CatchAppAuthorityStore,
 export class FirestoreOperatorSetupJournal implements OperatorSetupJournal {
   constructor(readonly db: Firestore, readonly store: CatchAppAuthorityStore,
     readonly sources: OperatorSetupSources,
-    readonly actorIdToken: () => Promise<string>) {}
+    readonly actorIdToken: () => Promise<string>,
+    readonly assignRole: AssignOperatorRole) {}
   private identity(plan: OperatorSetupPlan) {
     validateSetupPlan(plan);
     if (this.store.db !== this.db || this.db.databaseId !== "(default)" ||
@@ -259,16 +263,8 @@ export class FirestoreOperatorSetupJournal implements OperatorSetupJournal {
       if (!isConsolidatedOperator(plan.scope)) {
         tx.create(recipientRef, {...seed(plan.scope.recipientUid)});
       }
-      if (isConsolidatedOperator(plan.scope)) {
-        tx.update(assignmentRef, {roles: ["admin", "adminOwner"],
-          updatedAt: Timestamp.fromMillis(at),
-          updatedByUid: plan.scope.actorUid});
-      } else {
-        tx.create(assignmentRef, {targetUid: plan.scope.actorUid, email: null,
-          displayName: null, disabled: false, roles: ["adminOwner"],
-          status: "active", updatedAt: Timestamp.fromMillis(at),
-          updatedByUid: plan.scope.actorUid});
-      }
+      this.assignRole(tx, this.db, {uid: plan.scope.actorUid,
+        existing: isConsolidatedOperator(plan.scope), atMillis: at});
       createAdminAuditLogInTransaction(tx, this.db,
         {uid: plan.scope.actorUid, roles: ["adminOwner"]}, {
           action: "catchWhatsappOperatorBootstrap",

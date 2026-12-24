@@ -6,11 +6,13 @@ import {momentFromDocument, momentToDocument} from "./momentDocuments";
 import type {MomentDefinition} from "./momentModel";
 import {runMomentSweep, type MomentRunnerDeps} from "./momentRunner";
 import {buildMomentRunnerDeps} from "./momentWiring";
+import {programMomentSends} from "../domain/programmes/momentSends";
 
 const NOW = 1_700_000_000_000;
 
 function deps(db: FakeFirestore) {
   return {
+    programActivityJournals: programMomentSends.journals,
     firestore: () => db as never,
     nowMillis: () => NOW,
     timestampFromMillis: (millis: number) => millis,
@@ -32,6 +34,7 @@ function activeEvent(startMillis: number) {
 
 function runnerDeps(db: FakeFirestore): MomentRunnerDeps {
   return {
+    programActivityJournals: programMomentSends.journals,
     firestore: () => db as never,
     nowMillis: () => NOW,
     quietEndMillis: () => null,
@@ -232,7 +235,7 @@ const QUIET_END = Date.UTC(2026, 10, 24, 2, 30); // 08:00 local
 function dawnRunner(db: FakeFirestore, pushed: string[]) {
   // Real quiet hours, local time and daily cap from the wiring; only the
   // push leg is captured.
-  return buildMomentRunnerDeps({
+  return buildMomentRunnerDeps(programMomentSends, {
     firestore: () => db as never,
     nowMillis: () => DAWN_DUE,
     sendPushToUid: async (params) => {

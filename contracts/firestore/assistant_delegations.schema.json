@@ -43,7 +43,7 @@
     },
     "allowedActions": {
       "type": "array",
-      "minItems": 1,
+      "minItems": 0,
       "maxItems": 40,
       "uniqueItems": true,
       "items": {
@@ -78,9 +78,11 @@
           "leads.list",
           "leads.complete",
           "drafting.drafts",
-          "outreach.propose"
+          "outreach.propose",
+          "hosts.settleDuplicate"
         ]
-      }
+      },
+      "description": "The Sales actions. Empty when the assistant works only in other areas of Admin."
     },
     "organizerIds": {
       "type": "array",
@@ -142,8 +144,22 @@
       "format": "date-time"
     },
     "hostScope": {
-      "const": "all",
-      "description": "Set when the Owner approved every Sales host; organizerIds is then empty. Absent on a delegation that names its hosts, and on older queue delegations, which name none and keep the access they had."
+      "enum": [
+        "all",
+        "assigned"
+      ],
+      "description": "all: the Owner approved every Sales host. assigned: the Sales hosts assigned to actorUid at the time of each call. organizerIds is then empty. Absent on a delegation that names its hosts, and on older queue delegations, which name none and keep the access they had."
+    },
+    "adminPermissions": {
+      "type": "array",
+      "maxItems": 60,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "maxLength": 64,
+        "pattern": "^[a-z]+\\.[a-z]+$"
+      },
+      "description": "Permissions in the rest of Admin (contracts/admin/actions), each re-checked against actorUid's roles on every call. Absent on a delegation that covers Sales only."
     }
   },
   "x-firestore-collection": "assistantDelegations",

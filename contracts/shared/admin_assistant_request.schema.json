@@ -1,0 +1,105 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/shared/admin_assistant_request.schema.json",
+  "title": "AdminAssistantRequestShared",
+  "description": "What a staff member sees of something their connected assistant asked them to approve.",
+  "definitions": {
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "approvalId",
+        "organizerId",
+        "agentName",
+        "commandId",
+        "status",
+        "previewHash",
+        "summary",
+        "requestedAt",
+        "approveBy",
+        "permission",
+        "guiPath",
+        "rows"
+      ],
+      "properties": {
+        "approvalId": {
+          "type": "string",
+          "pattern": "^ap_[A-Za-z0-9_-]{24}$"
+        },
+        "organizerId": {
+          "type": "null",
+          "description": "A staff member's assistant acts across organizers."
+        },
+        "agentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "commandId": {
+          "type": "string",
+          "pattern": "^[a-z][A-Za-z0-9._:-]{0,119}$"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "approving",
+            "approved",
+            "declined",
+            "expired"
+          ]
+        },
+        "previewHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "Names the preview shown. Send it back with the answer."
+        },
+        "summary": {
+          "$ref": "../shared/command_envelope.schema.json#/definitions/summary"
+        },
+        "requestedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 40
+        },
+        "approveBy": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 40
+        },
+        "permission": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "The permission that lets the assistant ask, as the consent screen names it."
+        },
+        "guiPath": {
+          "type": "string",
+          "pattern": "^/",
+          "maxLength": 200,
+          "description": "Where the same change is made by hand."
+        },
+        "rows": {
+          "type": "array",
+          "maxItems": 200,
+          "description": "Every field the action would be sent.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "value"
+            ],
+            "properties": {
+              "label": {
+                "type": "string",
+                "maxLength": 400
+              },
+              "value": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

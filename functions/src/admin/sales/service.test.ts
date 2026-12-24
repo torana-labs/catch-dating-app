@@ -86,6 +86,10 @@ class FakeQuery {
             if (op === "array-contains") {
               return Array.isArray(actual) && actual.includes(value);
             }
+            if (op === "array-contains-any") {
+              return Array.isArray(actual) &&
+                actual.some((item) => (value as unknown[]).includes(item));
+            }
             return actual === value;
           }),
       )

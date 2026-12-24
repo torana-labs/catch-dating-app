@@ -493,12 +493,11 @@ Rules, checked by `node tool/architecture/check_functions_contexts.mjs`:
    never imports another surface (`surfaceImportsSurface`). Code two clients
    need belongs in a domain context or platform.
 3. A domain context imports only contexts declared before it
-   (`contextOrder`). Today's folders still mix contexts, so the map lists
-   each existing import against the order in `knownContextOrderImports`
-   (file and target, printed by `--list-context-order`). Any other such
-   import fails, and so does a listed one that no longer happens
-   (`staleKnownViolation`), so the list only shrinks. Issue #1350's file
-   splits empty it.
+   (`contextOrder`). `knownContextOrderImports` in the map (file and target,
+   printed by `--list-context-order`) is empty since 24 December 2026, so
+   every import against the order fails. Move the code to its owner, pass the
+   dependency in from a wiring module, or call the owner's function; do not
+   list the import.
 4. A collection is written only from the `writerContext` its entry in
    `tool/contracts/firestore_contract/collections/<id>.json` names: a domain context, a
    surface for its own read models, `platform`, or `shared` for a deliberate
@@ -506,10 +505,9 @@ Rules, checked by `node tool/architecture/check_functions_contexts.mjs`:
    `sharedWriterReason`). Other contexts call the owner's functions inside
    their own transaction (`foreignWrite`, `writerContext`). The write
    detector reads the syntax tree and follows references it can see, so it
-   is a lower bound. Existing cross-context writes are listed one by one in
-   `knownCrossContextWrites` (file and collection, printed by
-   `--list-foreign-writes`), with the same rule: an unlisted write fails, and
-   a listed one that no longer happens must be removed.
+   is a lower bound. `knownCrossContextWrites` (file and collection, printed
+   by `--list-foreign-writes`) is empty too, so every cross-context write
+   fails.
 5. Every module is placed, and every placement still places a file
    (`unplaced`, `stalePlacement`).
 6. A source collection served by a dispatcher (issue #2451) has one
@@ -525,6 +523,25 @@ Rules, checked by `node tool/architecture/check_functions_contexts.mjs`:
    (`dispatchRegistryImported`), and `--check` fails on a stale registry.
    Only convergent work registers: a projection re-reads its source, and an
    effect names the `commandReceipts` command it dedupes with by event id.
+7. When a handler needs a step from a context declared after its own, or from
+   a surface, it takes that step as a required dependency, and a wiring module
+   passes the real one. `functions/src/<area>/wiring/<name>.ts` (the map's
+   `wiringModules` pattern) holds the deployed endpoint and the dependency
+   objects it hands over, and may import any context or surface. Only an area
+   entry, a dispatch registry or another wiring module imports it
+   (`wiringImported`). It holds imports and constants only: no decision, loop,
+   error handling, collection name or transaction, and no function longer than
+   one call (`wiringLogic`), so rules stay in the contexts, where checks 3 and
+   4 see them. Test files import wiring to run a handler with its deployed
+   steps; shared test support takes them as parameters.
+
+To write another context's collection, call a function that context owns and
+hand it the transaction. When the write depends on a read, the owner's
+`prepare...` function reads and returns the step that stages the write, so the
+caller still does all its reads first and everything commits together; when it
+does not, a `stage...` function stages it. For example, a public registration
+starts the guest's onboarding draft with `prepareOnboardingDraft`
+(`functions/src/domain/profiles/onboardingDrafts.ts`).
 
 Until the scripted move, the map's `legacy` list places today's folders; the
 longest path wins, and a path that does not end in `/` places one file, so a
@@ -4074,7 +4091,7 @@ policy stay in setup and diagnostic surfaces. Route-specific controllers retain
 mutation ownership.
 
 `resolveIndividualCommunicationPlan`
-(`functions/src/communications/organizerCommunicationPlan.ts`) is the
+(`functions/src/domain/audience/organizerCommunicationPlan.ts`) is the
 server-authoritative planner above the route catalog. Manual send tasks, event
 offers and saved audiences call it on the server; the standalone
 `resolveOrganizerCommunicationPlan` callable retired in December 2026 (#2243). Its inputs are organizer, contact or audience reference,
@@ -4629,7 +4646,7 @@ markers and rejects known stale snippets from prior reference shapes.
 
 Reference files:
 
-- `functions/src/communications/organizerCommunicationPlan.ts`
+- `functions/src/domain/audience/organizerCommunicationPlan.ts`
 - `functions/src/organizers/organizerManualSendTasks.ts`
 - `packages/catch_audience/lib/domain/crm/host_communication_plan.dart`
 - `packages/catch_audience/lib/data/crm/host_communication_repository.dart`

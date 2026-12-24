@@ -1,7 +1,9 @@
 import {randomBytes} from "node:crypto";
-import type {EventSeatPaymentState, EventPaymentLedger,
-  EventPaymentAdmissionReader, EventPaymentSettlement} from
-  "./eventPaymentState";
+import type {
+  EventPaymentAdmissionReader,
+  EventPaymentLedger,
+  EventSeatPaymentState,
+} from "./eventPaymentState";
 import {validateEventAttendeeDocument} from
   "../../shared/generated/validators/eventAttendeeDocument";
 import {validateEventSuccessPlanDocument} from
@@ -9,6 +11,7 @@ import {validateEventSuccessPlanDocument} from
 import {paymentRoutingSnapshotsMatch} from "../paymentRouting";
 import {holdsSettlement, type HeldSettlement} from "../providerPort";
 import {eventPaymentProviderFor} from "./eventPaymentRuntime";
+import type {EventPaymentSettlement} from "../checkout/checkoutProcessor";
 
 type Settlement = EventPaymentSettlement;
 export type EventSettlementBinding = {

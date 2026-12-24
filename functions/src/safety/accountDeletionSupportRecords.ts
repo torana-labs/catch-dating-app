@@ -1,5 +1,6 @@
 import {Timestamp} from "firebase-admin/firestore";
-import type {DeletionWriter} from "./accountDeletion";
+import type {DeletionWriter} from "../platform/deletionWriter";
+import type {AccountDeletionContextSteps} from "./accountDeletion";
 import {supportExpiresAtMillis} from "../shared/supportRetention";
 
 type Db = FirebaseFirestore.Firestore;
@@ -21,15 +22,18 @@ export const DELETED_ACCOUNT_UID = "deleted-account";
  * @param {Db} params.db Firestore.
  * @param {string} params.uid The account being deleted.
  * @param {DeletionWriter} params.writer Deletion writes.
+ * @param {object} params.contextSteps Steps of later contexts and surfaces.
  * @param {number} [params.nowMillis] Clock.
  */
 export async function queueSupportRecordCleanup(params: {
   db: Db;
   uid: string;
   writer: DeletionWriter;
+  contextSteps: Pick<AccountDeletionContextSteps,
+    "queueTryItWorkspaceErasure" | "queueAccessApplicationErasure">;
   nowMillis?: number;
 }): Promise<void> {
-  const {db, uid, writer, nowMillis = Date.now()} = params;
+  const {db, uid, writer, contextSteps, nowMillis = Date.now()} = params;
   const byField = (collection: string, field: string) =>
     db.collection(collection).where(field, "==", uid).get();
   const [conversations, deliveries, dispatches, nominators, workItems,
@@ -45,10 +49,8 @@ export async function queueSupportRecordCleanup(params: {
     byField("adminInboxItems", "nominatorUid"),
   ]);
 
-  writer.delete(db.collection("tryItWorkspaces").doc(uid));
-  // Each review decision is already in adminAuditLogs, which keeps the
-  // staff outcome without the applicant's answers.
-  writer.delete(db.collection("accessApplications").doc(uid));
+  contextSteps.queueTryItWorkspaceErasure(db, uid, writer);
+  contextSteps.queueAccessApplicationErasure(db, uid, writer);
   // A closed conversation expires 180 days after the deletion at the
   // earliest (supportRetention.ts), with its messages; an open one is
   // stamped when it closes.

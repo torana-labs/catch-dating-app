@@ -84,6 +84,9 @@ export const marketCatalogDefaultCurrencyCode = ${JSON.stringify(defaultCountry.
 /** Every currency Catch prices or formats in, with its decimal places. */
 export const marketCatalogCurrencies: ReadonlyArray<{code: string; symbol: string; minorUnitExponent: number}> = ${JSON.stringify(currencyRecordsFromCatalog(catalog), null, 2)};
 
+/** How each country writes numbers, by the currency it uses. */
+export const marketCatalogCurrencyLocales: Readonly<Record<string, string>> = ${JSON.stringify(Object.fromEntries(catalog.countries.map((country) => [country.currencyCode, country.locale])), null, 2)};
+
 export const canonicalMarketRecords: CanonicalMarket[] = ${JSON.stringify(records, null, 2)};
 `;
 }

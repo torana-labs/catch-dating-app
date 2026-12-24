@@ -5,8 +5,9 @@ import type {AdminListAgentAppsCallableResponse} from
   "../../shared/generated/adminListAgentAppsCallableResponse";
 import type {AdminSetAgentAppBlockCallableResponse} from
   "../../shared/generated/adminSetAgentAppBlockCallableResponse";
-import {AGENT_APP_BLOCKS, agentAppKeys, appName, blockRef} from "./appBlocks";
-import {AGENT_OAUTH_DOOR} from "./door";
+import {
+  AGENT_APP_BLOCKS, AGENT_DOOR_COLLECTIONS, agentAppKeys, appName, blockRef,
+} from "../../platform/agentAccess/appBlocks";
 
 // The Admin Owner's view of the apps organizers connected (Settings →
 // Assistants): how many use each one, and stopping one for everybody. It
@@ -28,7 +29,7 @@ const blockOf = (data: FirebaseFirestore.DocumentData | undefined):
 export async function listAgentApps(deps: OAuthDeps):
   Promise<AgentAppList> {
   const {db} = deps;
-  const {collections} = AGENT_OAUTH_DOOR;
+  const collections = AGENT_DOOR_COLLECTIONS;
   // One refresh token that still works is one connection (connections.ts).
   const [tokens, blocks] = await Promise.all([
     db.collection(collections.grants).where("kind", "==", "refresh")
@@ -97,7 +98,7 @@ export async function setAgentAppBlock(deps: OAuthDeps, ownerUid: string,
     }
     const at = Timestamp.fromDate(deps.now());
     const after = input.blocked ? {schemaVersion: 1,
-      classification: AGENT_OAUTH_DOOR.classification, blockId: ref.id,
+      classification: "organizer_private", blockId: ref.id,
       appKey: input.appKey, reason, blockedBy: ownerUid, blockedAt: at} : null;
     if (after) tx.create(ref, after);
     else tx.delete(ref);

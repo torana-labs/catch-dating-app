@@ -1,4 +1,4 @@
-import type {DeletionWriter} from "./accountDeletion";
+import type {DeletionWriter} from "../platform/deletionWriter";
 
 type Db = FirebaseFirestore.Firestore;
 type Snapshot = FirebaseFirestore.QueryDocumentSnapshot;

@@ -11,7 +11,8 @@ import type {OrganizerDocument} from
   "../../shared/generated/firestoreAdminTypes";
 import {isOrganizerOwner} from "../../shared/organizerHosts";
 import {requireOrganizerManager} from "../../shared/organizerManagerAuthority";
-import {agentAppBlocked} from "./appBlocks";
+import {AGENT_DOOR_COLLECTIONS, agentAppBlocked} from
+  "../../platform/agentAccess/appBlocks";
 
 // The organizer agent door's OAuth settings and consent (README.md). The
 // OAuth 2.1 server is shared with every agent door (platform/agentAccess).
@@ -19,8 +20,7 @@ import {agentAppBlocked} from "./appBlocks";
 // and to the scopes that member ticked, which come from the command catalog.
 
 export const AGENT_OAUTH_DOOR: OAuthDoor = {
-  collections: {clients: "agentOAuthClients", requests: "agentOAuthRequests",
-    grants: "agentOAuthGrants", budgets: "agentDoorBudgets"},
+  collections: AGENT_DOOR_COLLECTIONS,
   classification: "organizer_private",
   scopes: AGENT_SCOPES.map((scope) => scope.id),
   resourceName: BRAND.name,

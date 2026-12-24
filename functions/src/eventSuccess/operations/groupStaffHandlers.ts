@@ -6,7 +6,7 @@ import {appCheckCallableOptions} from "../../shared/callableOptions";
 import {checkRateLimit, RateLimitConfig} from "../../shared/rateLimit";
 import {eventStaffDisplayName, resolveStaffAuthUser} from
   "../../events/eventStaff";
-import {normalizeRosterPhone} from "../../events/eventAttendees";
+import {normalizeRosterPhone} from "../../platform/rosterIdentity";
 import {validateGetEventAssistanceGroupStaffCallablePayload} from
   "../../shared/generated/validators/getEventAssistanceGroupStaffInput";
 import {validateSetEventAssistanceGroupStaffCallablePayload} from

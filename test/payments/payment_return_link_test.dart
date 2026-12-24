@@ -37,12 +37,14 @@ Map<String, Object?> _payment({
   String paymentId = _paymentId,
   String eventId = _eventId,
   bool hostedPage = true,
+  String? provider,
 }) => {
   'paymentId': paymentId,
   'status': status,
   'amountPaise': 10000,
   'currency': 'NPR',
   'mode': 'test',
+  'provider': ?provider,
   'refundedAmountPaise': 0,
   'expiresAtMillis': _farFuture,
   'checkout': null,
@@ -287,6 +289,19 @@ void main() {
       expect(statusReads, hasLength(1));
       expect(data.status, PaymentStatus.pending);
       expect(data.provider, 'khalti');
+    });
+
+    test('a payment with no page left still names its provider', () async {
+      for (final (provider, expected) in [
+        ('esewa', 'esewa'),
+        // An older server does not say, and the app does not guess.
+        (null, ''),
+      ]) {
+        reply = (_) => _response(
+          payment: _payment(status: 'expired', provider: provider),
+        );
+        expect((await openLink()).provider, expected);
+      }
     });
 
     testWidgets('a confirming payment is read again until it admits', (

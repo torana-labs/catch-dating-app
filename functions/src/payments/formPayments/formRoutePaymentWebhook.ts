@@ -12,13 +12,13 @@ import {assertPaymentRouteSnapshot} from "../paymentRouting";
 import {RazorpayPaymentProvider} from "./razorpayPaymentProvider";
 import {loadFormPlatformProfile, routedFormPaymentProcessor} from
   "./formPaymentRoutingRuntime";
-import {InvalidFormPaymentWebhook, parseVerifiedFormWebhook,
-  processFormPaymentWebhook} from "./formPaymentWebhook";
+import {processFormPaymentWebhook} from "./formPaymentWebhook";
 import {formPaymentRuntime} from "./formPaymentRuntime";
 import type {FormPaymentProcessor} from "./formPaymentProcessor";
 
 import {processVerifiedEventPaymentOrder} from
   "../eventCheckout/eventPaymentWebhookDispatch";
+import {InvalidPaymentWebhook} from "../invalidPaymentWebhook";
 
 /** The public URL must name the current configured profile version. */
 export function formRouteWebhookConfigurationVersion(version: string,
@@ -53,8 +53,9 @@ export async function recordFormRoutePaymentWebhook(input: {
   rawBody: Buffer; signature: string | undefined;
   providerEventId: string | undefined;
 }, deps: RouteWebhookDeps): Promise<string> {
-  const event = parseVerifiedFormWebhook(input.rawBody, input.signature,
-    deps.profile.webhookSecret, deps.profile.platformAccountId);
+  const event = deps.provider.parseWebhook({rawBody: input.rawBody,
+    signature: input.signature, secret: deps.profile.webhookSecret,
+    accountId: deps.profile.platformAccountId});
   const digest = createHash("sha256").update(deps.configurationVersion)
     .update("\0").update(input.rawBody).digest("hex");
   const receiptId = `fpwh_${digest}`;
@@ -164,5 +165,5 @@ export async function processRecordedFormPaymentWebhook(receiptId: string,
 }
 
 function invalid(): never {
-  throw new InvalidFormPaymentWebhook("Invalid platform form payment webhook.");
+  throw new InvalidPaymentWebhook("Invalid platform form payment webhook.");
 }

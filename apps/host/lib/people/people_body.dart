@@ -59,11 +59,7 @@ class HostPeopleBody extends StatelessWidget {
               : l10n.hostPeopleSearch(count: numbers.format(total)),
           semanticLabel: l10n.hostPeopleSearchLabel,
           onChanged: onSearch,
-          filterLabel: l10n.hostMessagesFilter,
           filterCount: filtersOn,
-          filterSemanticLabel: filtersOn == 0
-              ? null
-              : l10n.hostMessagesFilterOn(count: filtersOn),
           onFilter: onFilters,
         ),
         if ((duplicates, onOpenDuplicates) case (

@@ -4,29 +4,35 @@ import {createHash} from "crypto";
 import * as admin from "firebase-admin";
 import {HttpsError} from "firebase-functions/v2/https";
 import {eventBroadcastDeliveryKey} from "../shared/eventBroadcasts";
-import {deriveEventSeatPolicy} from
-  "../events/seatAuthority/firestoreAdapter";
+import {deriveEventSeatPolicy} from "../domain/events/eventSeatPolicy";
 import {seatIdentityAliasId, seatIdentityValueHash,
   seatVerifiedPhoneProofId} from "../events/seatIdentityAuthority";
 import {deleteAccountEventParticipations} from "./accountDeletionSeats";
 import {communityMembershipRows} from
   "../memberships/communityMembershipFixture";
 import {
-  DELETED_USER_PROFILE_KEYS,
-  deletedUserProfileTombstone,
   requestAccountDeletionHandler,
   storagePathFromDownloadUrl,
 } from "./accountDeletion";
-import {createAccountDeletionHarness as createHarness, deleteRunnerOne,
+import {createAccountDeletionHarness as createHarness, deleteRunnerOneWith,
   type FakeDocumentData} from "./accountDeletionTestHarness";
 import {withEventSeatLedgers} from
   "../events/seatAuthority/eventSeatLedgerTestSupport";
+import {accountDeletionContextSteps} from "./wiring/accountDeletion";
+import {
+  DELETED_USER_PROFILE_KEYS,
+  deletedUserProfileTombstone,
+} from "../domain/profiles/accountErasure";
+
+const deleteRunnerOne = (seed: Record<string, FakeDocumentData>) =>
+  deleteRunnerOneWith(seed, accountDeletionContextSteps);
 
 /** The harness with every seeded event's seat ledger. */
 function createAccountDeletionHarness(
-  params: Parameters<typeof createHarness>[0]
+  params: Omit<Parameters<typeof createHarness>[0], "contextSteps">
 ) {
-  return createHarness({...params, seedSupport: withEventSeatLedgers});
+  return createHarness({...params, seedSupport: withEventSeatLedgers,
+    contextSteps: accountDeletionContextSteps});
 }
 
 test(

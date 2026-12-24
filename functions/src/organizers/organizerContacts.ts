@@ -104,7 +104,8 @@ import {requireOrganizerManager} from
   "../shared/organizerManagerAuthority";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
-import {organizerContactChannelStateId} from "./organizerCampaignModel";
+import {organizerContactChannelStateId} from
+  "../domain/audience/contactChannelState";
 import {
   organizerIdentityEvidenceId,
   organizerIdentityHash,

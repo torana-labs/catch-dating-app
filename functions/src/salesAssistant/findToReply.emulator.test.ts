@@ -346,10 +346,11 @@ test("an assistant with no named organizer goes from finding a host to its reply
     // The Owner narrows it to other hosts: the same token stops here.
     const live = (await db.collection("assistantDelegations")
       .where("revoked", "==", false).get()).docs[0];
-    await changeAssistantAccess(oauthDeps(door), owner.uid, {
-      clientId: live.data().clientId, delegationId: live.id,
-      access: {permissions: ["records", "draft"],
-        organizerIds: ["another-host"]}});
+    await changeAssistantAccess(oauthDeps(door),
+      {uid: owner.uid, roles: ["adminOwner"]}, {
+        clientId: live.data().clientId, delegationId: live.id,
+        access: {permissions: ["records", "draft"],
+          organizerIds: ["another-host"]}});
     assert.equal((await bot.names()).includes("hosts_add"), false);
     await bot.refused("hosts_get", {organizerId});
     await bot.refused("drafting_catalog", {organizerId});

@@ -24,6 +24,8 @@ import {
 } from "../platform/callables/callable";
 import {adminRoles} from "../platform/callables/policies";
 import type {AdminContext} from "../platform/adminAuth";
+import {stageExternalEventTakedown} from
+  "../domain/supply/externalEventTakedown";
 
 const takedownRoles = ["admin", "adminOwner", "support"] as const;
 
@@ -142,19 +144,6 @@ async function adminTakedownExternalEventWork(
     const outcome = data.executionMode === "apply" ?
       "removed" :
       "would_remove";
-    if (data.executionMode === "apply") {
-      tx.update(eventRef, {
-        publicationStatus: "removed",
-        status: "cancelled",
-        updatedAt: timestamp,
-        takedown: {
-          removedAt: timestamp,
-          removedByUid: adminContext.uid,
-          reason: data.reviewNote,
-          receiptId,
-        },
-      });
-    }
     const receipt: ExternalEventPublicationReceiptDocument = {
       schemaVersion: 1,
       receiptId,
@@ -171,7 +160,7 @@ async function adminTakedownExternalEventWork(
       actorUid: adminContext.uid,
       createdAt: timestamp as never,
     };
-    tx.create(receiptRef, receipt);
+    stageExternalEventTakedown(tx, db, {receipt, timestamp});
     setAdminAuditLogInTransaction(tx, db, adminContext, {
       action: "adminTakedownExternalEvent",
       targetPath,

@@ -6,7 +6,7 @@ import type {
   OrganizerContactTagVocabularyDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import {organizerContactChannelStateId} from
-  "../organizers/organizerCampaignModel";
+  "../domain/audience/contactChannelState";
 import {projectContactSummary} from "./contactSummary";
 
 type Directory = HostDirectorySummaryDocument;

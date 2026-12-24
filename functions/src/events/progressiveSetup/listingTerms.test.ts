@@ -3,8 +3,8 @@ import test from "node:test";
 import {HttpsError} from "firebase-functions/v2/https";
 import {Store} from "../../organizerFormAdmission/admissionTestFixture";
 import type {EventDocument} from "../../shared/generated/firestoreAdminTypes";
-import {deriveEventSeatPolicy} from "../seatAuthority/firestoreAdapter";
-import {newEventSeatLedger} from "../seatAuthority/eventSeatLedgers";
+import {deriveEventSeatPolicy} from "../../domain/events/eventSeatPolicy";
+import {newEventSeatLedger} from "../../domain/events/eventSeatLedgers";
 import {eventListingTermsPatch, listingTermsCurrency,
   preparePrivateListingTerms, privateListingInviteCode} from "./listingTerms";
 import type {PrivateAdmissionTerms} from "./listingTerms";

@@ -28,6 +28,8 @@ import {
   commandRequestHash,
   writeCommandReceipt,
 } from "../shared/commandReceipts";
+import {stageEventSetupPreferences} from
+  "../domain/events/eventSetupPreferences";
 
 export type ConfigureEventOfferPreferencesCommand =
   ConfigureEventOfferPreferencesCallablePayload;
@@ -195,7 +197,7 @@ export async function configureEventOfferPreferences(params:
         candidate,
         existingOffersKeepOriginalTerms: true};
     }
-    tx.set(preferencesRef, {organizerId: command.organizerId,
+    stageEventSetupPreferences(tx, db, {organizerId: command.organizerId,
       eventId: command.eventId, revision: revision + 1, preferences,
       paymentTerms, updatedByUid: actorUid, updatedAt: deps.serverTimestamp()});
     writeCommandReceipt(tx, receiptRef, {command: receiptCommand,

@@ -66,8 +66,8 @@ import {
   rosterFromEvent,
   rosterWithReservedWaitlistOffersInTransaction,
 } from "./eventPolicy";
-import {heldSeatCount} from "./seatAuthority/seatAuthority";
-import {requireEventSeatLedger} from "./seatAuthority/eventSeatLedgers";
+import {heldSeatCount} from "../domain/events/eventSeatPolicy";
+import {requireEventSeatLedger} from "../domain/events/eventSeatLedgers";
 import {signUpUserForEvent} from "./signUpUserForEvent";
 import {validateCallableWithAjv, requireDoc} from "../shared/validation";
 import {readEventWithCohortCounts} from

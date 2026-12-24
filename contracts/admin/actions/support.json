@@ -30,6 +30,11 @@
         "email": "guest@example.com",
         "source": "support",
         "note": "Support request"
+      },
+      "context": "messaging",
+      "agent": {
+        "rule": "people",
+        "why": "It works by phone number or email, which agents never handle."
       }
     },
     {
@@ -52,6 +57,11 @@
       "summary": "Open one support conversation with its messages and links.",
       "example": {
         "conversationId": "whatsapp-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "context": "messaging",
+      "agent": {
+        "permission": "support.conversations",
+        "rule": "look"
       }
     },
     {
@@ -76,6 +86,11 @@
         "view": "open",
         "audience": null,
         "limit": 50
+      },
+      "context": "messaging",
+      "agent": {
+        "permission": "support.conversations",
+        "rule": "look"
       }
     },
     {
@@ -103,6 +118,60 @@
         "ownerUid": "example-ops",
         "status": "open",
         "links": []
+      },
+      "context": "messaging",
+      "agent": {
+        "by": "status",
+        "operations": {
+          "open": {
+            "permission": "support.conversations",
+            "rule": "do",
+            "summary": "Assign an open conversation and set its links. A closed one opens again.",
+            "needs": [
+              "conversationId",
+              "links"
+            ],
+            "may": [
+              "ownerUid"
+            ]
+          },
+          "waitingOnThem": {
+            "permission": "support.conversations",
+            "rule": "ask",
+            "summary": "Prepare marking a conversation as waiting on the person.",
+            "before": {
+              "action": "support.conversations.get",
+              "input": {
+                "conversationId": "$conversationId"
+              }
+            },
+            "needs": [
+              "conversationId",
+              "links"
+            ],
+            "may": [
+              "ownerUid"
+            ]
+          },
+          "closed": {
+            "permission": "support.conversations",
+            "rule": "ask",
+            "summary": "Prepare closing a conversation. Closed conversations are deleted after 180 days.",
+            "before": {
+              "action": "support.conversations.get",
+              "input": {
+                "conversationId": "$conversationId"
+              }
+            },
+            "needs": [
+              "conversationId",
+              "links"
+            ],
+            "may": [
+              "ownerUid"
+            ]
+          }
+        }
       }
     },
     {
@@ -133,6 +202,31 @@
         "direction": "note",
         "text": "Checked the payment; confirming the booking.",
         "savedReplyId": null
+      },
+      "context": "messaging",
+      "agent": {
+        "by": "direction",
+        "operations": {
+          "note": {
+            "permission": "support.conversations",
+            "rule": "do",
+            "summary": "Add an internal note to a conversation. Nobody outside staff sees it.",
+            "needs": [
+              "conversationId",
+              "channel",
+              "text"
+            ],
+            "may": []
+          },
+          "inbound": {
+            "rule": "people",
+            "why": "It counts as something a person wrote, so staff record it themselves."
+          },
+          "outbound": {
+            "rule": "people",
+            "why": "It counts as something a person wrote, so staff record it themselves."
+          }
+        }
       }
     },
     {
@@ -153,7 +247,12 @@
       "requestSchema": "contracts/callables/admin_list_support_saved_replies_payload.schema.json",
       "responseSchema": "contracts/callable_responses/admin_list_support_saved_replies_response.schema.json",
       "summary": "List saved replies.",
-      "example": {}
+      "example": {},
+      "context": "messaging",
+      "agent": {
+        "permission": "support.conversations",
+        "rule": "look"
+      }
     },
     {
       "actionId": "support.replies.upsert",
@@ -180,6 +279,17 @@
         "title": "Refund timing",
         "body": "Refunds reach your account in 5 to 7 working days.",
         "active": true
+      },
+      "context": "messaging",
+      "agent": {
+        "permission": "support.conversations",
+        "rule": "ask",
+        "summary": "Prepare adding or changing a saved reply. Staff send these to people.",
+        "before": {
+          "action": "support.replies.list",
+          "input": {},
+          "find": "$replyId"
+        }
       }
     }
   ]

@@ -52,8 +52,8 @@ export {
   getPublicOrganizerForm,
   saveOrganizerFormResponseDraft,
   submitOrganizerFormResponse,
-  withdrawOrganizerFormResponse,
 } from "./organizerFormResponses";
+export {withdrawOrganizerFormResponse} from "./wiring/formResponses";
 export {
   getOrganizerFormResponseDetail,
   listOrganizerFormResponses,
@@ -70,12 +70,14 @@ export {
 } from "./organizerFormConversions";
 export {
   createOrganizerFormAutomation,
+  setOrganizerFormAutomationState,
+} from "./organizerFormAutomations";
+export {
   onOrganizerFormResponseAutomated,
   onOrganizerApplicationAutomated,
   onOrganizerAttendanceAutomated,
   retryOrganizerAutomations,
-  setOrganizerFormAutomationState,
-} from "./organizerFormAutomations";
+} from "./wiring/formAutomations";
 export {
   mergeOrganizerContacts,
   unmergeOrganizerContacts,
@@ -85,9 +87,9 @@ export {
 } from "./organizerContactMergeReview";
 export {
   archiveOrganizerSavedAudience,
-  previewOrganizerSavedAudience,
   upsertOrganizerSavedAudience,
 } from "./organizerSavedAudiences";
+export {previewOrganizerSavedAudience} from "./wiring/savedAudiences";
 export {
   markOrganizerManualSendTask,
   openOrganizerManualSendTask,
@@ -96,16 +98,18 @@ export {
   validateOrganizerManualSendTaskLaunch,
 } from "./organizerManualSendTasks";
 export {
-  approveOrganizerCampaign,
   cancelOrganizerCampaign,
   getOrganizerCampaignReport,
+} from "./organizerCampaigns";
+export {
+  approveOrganizerCampaign,
   previewOrganizerCampaign,
   upsertOrganizerCampaign,
-} from "./organizerCampaigns";
+} from "./wiring/campaigns";
 export {
   dispatchOrganizerCampaign,
   dispatchScheduledOrganizerCampaigns,
-} from "./organizerCampaignDispatcher";
+} from "./wiring/campaignDispatch";
 export {sendOrganizerWhatsappReply} from
   "./organizerWhatsappThreads";
 export {
@@ -121,27 +125,27 @@ export {
   listOrganizerLumaEvents,
   syncOrganizerProviderEvent,
 } from "./organizerProviderSetup";
-export {
-  onOrganizerMessagingWebhookEventCreated,
-  organizerWhatsappWebhook,
-} from "./organizerWhatsappWebhook";
+export {organizerWhatsappWebhook} from "./organizerWhatsappWebhook";
+export {onOrganizerMessagingWebhookEventCreated} from
+  "./wiring/whatsappWebhook";
+export {onHostMembershipAudienceProjected} from
+  "./organizerAudienceProjection";
 export {
   onEventAttendeeAudienceProjected,
-  onHostMembershipAudienceProjected,
   onContactPermissionAudienceProjected,
-} from "./organizerAudienceProjection";
+} from "./wiring/audienceProjection";
 export {
   adminDecideOrganizerClaim,
   requestOrganizerClaim,
-} from "./organizerClaims";
+} from "./wiring/claims";
 export {findClaimableOrganizers} from "./phoneLeads/find";
 export {onSalesRelationshipPhoneLeads} from "./phoneLeads/sync";
 export {
   confirmOrganizerClaimVerification,
   getOrganizerClaimVerificationOptions,
   startOrganizerClaimVerification,
-} from "./organizerClaimVerification";
-export {instagramClaimWebhook} from "./instagramClaimWebhook";
+} from "./wiring/claimVerification";
+export {instagramClaimWebhook} from "./wiring/instagramClaimWebhook";
 export {refreshInstagramAccessToken} from
   "./instagramAccessTokenRefresh";
 export {

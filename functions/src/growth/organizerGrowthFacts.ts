@@ -275,6 +275,26 @@ export function newGrowthFacts(organizerId: string, marketId: string | null,
     firstEventId: null, createdAt: now, updatedAt: now};
 }
 
+/** Stages the facts of an organizer published from a Supply listing. */
+export function stageListingGrowthFacts(tx: FirebaseFirestore.Transaction,
+  db: FirebaseFirestore.Firestore, params: {organizerId: string;
+    marketId: string; listing: ListingChannelInput; now: Timestamp}): void {
+  const {organizerId, marketId, listing, now} = params;
+  tx.create(db.collection(growthFactsCollection).doc(organizerId),
+    newGrowthFacts(organizerId, marketId, listingChannel(listing), now));
+}
+
+/** Reads an unused workspace's facts; the returned step stages the delete. */
+export async function prepareGrowthFactsRemoval(
+  tx: FirebaseFirestore.Transaction, db: FirebaseFirestore.Firestore,
+  organizerId: string): Promise<() => void> {
+  const ref = db.collection(growthFactsCollection).doc(organizerId);
+  const snap = await tx.get(ref);
+  return () => {
+    if (snap.exists) tx.delete(ref);
+  };
+}
+
 /**
  * Creates the facts document for an organizer created outside a Supply
  * Intake listing, inside the caller's transaction, with its channel decided

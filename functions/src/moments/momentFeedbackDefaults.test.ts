@@ -8,6 +8,7 @@ import {
 import {momentFromDocument} from "./momentDocuments";
 import {runMomentSweep} from "./momentRunner";
 import {buildMomentRunnerDeps} from "./momentWiring";
+import {programMomentSends} from "../domain/programmes/momentSends";
 
 // Times are Asia/Kolkata (UTC+5:30), where default quiet hours are
 // 21:00-08:00 local.
@@ -52,7 +53,7 @@ function sweepAt(db: FakeFirestore, nowMillis: number) {
   const pushed: Push[] = [];
   // Real quiet hours, local time, cap and copy; only the push leg is
   // captured.
-  const deps = buildMomentRunnerDeps({
+  const deps = buildMomentRunnerDeps(programMomentSends, {
     firestore: () => db as never,
     nowMillis: () => nowMillis,
     sendPushToUid: async (params) => {

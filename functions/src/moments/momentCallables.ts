@@ -76,7 +76,6 @@ import {
   runManualMoment,
   type MomentRunnerDeps,
 } from "./momentRunner";
-import {buildMomentRunnerDeps} from "./momentWiring";
 import {momentToWire} from "./momentWire";
 
 /**
@@ -523,8 +522,9 @@ async function actionHandler(
   return {moment: momentToWire(result.moment)};
 }
 
-async function runHandler(
+export async function runOrganizerMomentRequest(
   request: CallableRequest<unknown>,
+  runner: () => MomentRunnerDeps,
 ): Promise<RunOrganizerMomentCallableResponse> {
   const actorUid = requireAuth(request);
   const data = validateCallableWithAjv<RunOrganizerMomentCallablePayload>(
@@ -533,7 +533,7 @@ async function runHandler(
   await checkRateLimit(deps.firestore(), actorUid, "runOrganizerMoment", {
     maxRequests: 30, windowMs: 60 * 1000,
   });
-  return runOrganizerMomentHandler(deps, buildMomentRunnerDeps(), {
+  return runOrganizerMomentHandler(deps, runner(), {
     actorUid,
     scope: scopeFromWire(data.scope),
     momentId: data.momentId,
@@ -559,8 +559,4 @@ export const resumeOrganizerMoment = onCall(
   appCheckCallableOptionsWithLimits(momentCallableLimits),
   (request) => actionHandler(request, resumeOrganizerMomentHandler,
     "resumeOrganizerMoment", {maxRequests: 60, windowMs: 60 * 1000})
-);
-export const runOrganizerMoment = onCall(
-  appCheckCallableOptionsWithLimits(momentCallableLimits),
-  (request) => runHandler(request)
 );

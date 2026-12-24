@@ -13,6 +13,7 @@ import {
   strangerPhone,
   whatsappSeed,
 } from "./testFixtures";
+import {programWhatsappSteps} from "../../domain/programmes/whatsappSteps";
 
 const validateThread = contractValidator("ProgramWhatsappThreadDocument");
 const validateMessage = contractValidator("ProgramWhatsappMessageDocument");
@@ -105,7 +106,8 @@ test("the webhook processor routes a guest before the CRM path", async () => {
       contactId: "contact-1", endpointHash: guestHash},
   });
   await processOrganizerMessagingWebhookEvent({db: asDb(db),
-    eventId: "evt-1", event: inboundEvent({}), now});
+    eventId: "evt-1", event: inboundEvent({}), now,
+    programs: programWhatsappSteps});
   assert.ok(db.getDoc("programWhatsappThreads/program-1_household-1"));
   assert.equal(db.getDoc("organizerMessagingWebhookEvents/evt-1")!
     .processingStatus, "processed");

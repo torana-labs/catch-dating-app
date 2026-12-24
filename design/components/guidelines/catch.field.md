@@ -36,7 +36,6 @@ Rest, focus (2 px ink ring), filled, error (coral ring and message), disabled.
 - `CatchField.select`
 `catch.search_field`:
 - `CatchSearchField`
-- `CatchSearchField.expanded`
 - `CatchSearchField.expanding`
 <!-- generated:flutter:end -->
 

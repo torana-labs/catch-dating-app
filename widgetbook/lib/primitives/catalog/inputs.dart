@@ -128,7 +128,6 @@ Widget catchControlShellCatalogStates(BuildContext context) {
   Widget shell({
     required String label,
     CatchControlSurfaceSize size = CatchControlSurfaceSize.md,
-    CatchControlSurfaceVariant shape = CatchControlSurfaceVariant.rounded,
     CatchControlSurfaceTone tone = CatchControlSurfaceTone.surface,
     bool enabled = true,
     bool hasError = false,
@@ -144,7 +143,6 @@ Widget catchControlShellCatalogStates(BuildContext context) {
             : CatchControlSurfaceStatus.resting,
 
         size: size,
-        variant: shape,
         tone: tone,
         enabled: enabled,
 
@@ -161,14 +159,13 @@ Widget catchControlShellCatalogStates(BuildContext context) {
     catalogId: 'core.widgets.catch_control_shell',
     children: [
       WidgetbookCatalogStateCard(
-        label: 'size / shape / tone / error / disabled',
+        label: 'size / tone / error / disabled',
         child: WidgetbookContractWrap(
           children: [
             shell(label: 'Regular field'),
             shell(
-              label: 'Compact pill',
+              label: 'Compact raised',
               size: CatchControlSurfaceSize.compact,
-              shape: CatchControlSurfaceVariant.pill,
               tone: CatchControlSurfaceTone.raised,
             ),
             shell(label: 'Focused', focused: true),

@@ -26,8 +26,8 @@ import {parseProgramDeliveryRecord, type DeliveryAttempt,
   type ProgramDeliveryFacts, type ProviderBinding} from "./programDelivery";
 import type {PreparedProgramChannel, ProgramDeliveryOutbox,
   ProgramChannelDispatchResult} from "./programDeliveryWorker";
+import type {ProgramFcmSender} from "../domain/messaging/programMomentSends";
 
-export type ProgramFcmSender = (message: Message) => Promise<string>;
 type Descriptor = NonNullable<MessageIntent["activity"]>;
 const FACT_WINDOW_MS = 120_000;
 

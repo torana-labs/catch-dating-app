@@ -4,8 +4,8 @@
   "rulesMatch": "/eventSeatLedgers/{privateDocument=**}",
   "typescriptInterface": "EventSeatLedgerDocument",
   "rulesTestFile": "functions/test/rules/server_only_collections.rules.test.cjs",
-  "owner": "Seat authority (functions/src/events/seatAuthority, seatIdentityAuthority)",
-  "writerContext": "bookings",
+  "owner": "Seat ledgers (functions/src/domain/events/eventSeatLedgers.ts), applied by the seat authority",
+  "writerContext": "events",
   "read": "server only",
   "write": "server only"
 }

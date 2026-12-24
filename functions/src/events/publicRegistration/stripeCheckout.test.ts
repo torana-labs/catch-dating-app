@@ -160,6 +160,7 @@ test("a destination checkout takes Catch's fee at source and pays the " +
 
   const pending = (await h.project()).payment!;
   assert.deepEqual(pending.nextAction, {type: "redirect", url: pageUrl});
+  assert.equal(pending.provider, "stripe");
 
   // Coming back from Stripe proves nothing: an unpaid lookup admits no one.
   await (await h.processor()).reconcile();

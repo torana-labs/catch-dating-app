@@ -6,6 +6,7 @@ const test = require("node:test");
 const {pathToFileURL} = require("node:url");
 const {requestOrganizerClaimHandler, adminDecideOrganizerClaimHandler} =
   require("../lib/organizers/organizerClaims");
+const {prepareClaimSalesTransition} = require("../lib/domain/sales/claimTransition");
 const {createPublicOrganizerReviewHandler, createEventReviewHandler} =
   require("../lib/reviews/mutateReview");
 const {enforceAppCheckForRuntime} = require("../lib/shared/callableOptions");
@@ -68,7 +69,7 @@ function harness(data) {
   return {docs, rates, deps: {firestore: () => db,
     serverTimestamp: () => ({_seconds: 1788803200, _nanoseconds: 0}),
     checkRateLimit: async (_db, uid, action) => rates.push({uid, action}),
-    checkIpRateLimit: () => true}};
+    checkIpRateLimit: () => true, prepareSalesStep: prepareClaimSalesTransition}};
 }
 function request(data, uid = "synthetic-user", token = {}) {
   return {data, auth: uid ? {uid, token} : undefined,

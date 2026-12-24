@@ -4,7 +4,7 @@ import {test} from "node:test";
 import {AGENT_SCOPES} from "../../shared/generated/agentCommandTools";
 import type {AccessGrant} from "../../platform/agentAccess/oauth";
 import {requireLiveMember} from "./access";
-import {agentAppKeys} from "./appBlocks";
+import {agentAppKeys} from "../../platform/agentAccess/appBlocks";
 import {decideAgentApproval, listAgentApprovals} from "./approvals";
 import {disconnectAgent, listAgentConnections, updateAgentConnection} from "./connections";
 import {readAgentConnection} from "./door";

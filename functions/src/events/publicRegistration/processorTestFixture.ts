@@ -12,7 +12,8 @@ import {
 import {assertCurrentPublicGuest} from "./authority";
 import {reservePublicPayment} from "./reservation";
 import {projectPublicPayment} from "./projection";
-import {publicCheckoutDefaults} from "./callables";
+import {publicCheckoutDefaults, type PublicCheckoutDeps} from
+  "./callables";
 
 /**
  * A public checkout on a fake provider with Razorpay's abilities.
@@ -158,8 +159,9 @@ export async function processorFixture(
       },
     });
   };
-  const deps: typeof publicCheckoutDefaults = {
+  const deps: PublicCheckoutDeps = {
     ...publicCheckoutDefaults,
+    adContext: async () => undefined,
     db: () => db,
     now: () => time,
     rateLimit: async () => undefined,

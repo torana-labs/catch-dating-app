@@ -6,11 +6,12 @@ import {
   type SuppressionCheck,
   type SuppressionReader,
 } from "../../listingSuppressions/registry";
-import {foundingPlacesOpen} from "./foundingOffer";
+import {serverVersion} from "../../platform/agentAccess/mcp";
+import {foundingPlacesByCity, foundingPlacesOpen} from "./foundingOffer";
 import {draftTrackedLink, linkMatches, trackedOutreachMessage} from
   "./outreachLinks";
 import {PRIVACY_RESTRICTIONS} from "../salesPrivacy/model";
-import {evaluateQualification} from "./qualificationPolicy";
+import {evaluateQualification, evidenceRules} from "./qualificationPolicy";
 import {salesError} from "./errors";
 import {outreachWording, sameHandle} from "./outreachApprovals";
 import {salesRelationshipId} from "./records";
@@ -373,7 +374,8 @@ async function assessCandidates(tx: FirebaseFirestore.Transaction,
         !await foundingPlacesOpen(tx, db, organizer.data(), now)) {
       candidate.held = "founding_places_gone";
     } else if (!await hasCurrentDraftContact(db, entry.organizerId,
-      entry.contactId, now, tx)) {
+      entry.contactId, now, tx,
+      entry.draftChannel === "message" ? handle : null)) {
       candidate.held = "contact_not_reviewed";
     }
     if (candidate.held) continue;
@@ -666,6 +668,11 @@ export async function saveOutreachTemplates(
     throw new HttpsError("invalid-argument",
       "Only a capability template can name an offer.");
   }
+  if (input.templates.some((template) =>
+    /[{}]/u.test(template.text.replaceAll(CITY, "")))) {
+    throw new HttpsError("invalid-argument",
+      `A template can only fill in ${CITY}. Remove the other braces.`);
+  }
   const ref = db.collection(OUTREACH_TEMPLATES.collection)
     .doc(OUTREACH_TEMPLATES.id);
   const snap = await tx.get(ref);
@@ -679,6 +686,21 @@ export async function saveOutreachTemplates(
   tx.set(ref, {schemaVersion: 1, classification: "sales_private", templates,
     revision: revision + 1, updatedAt: now, updatedBy: principal.uid});
   return {templates, revision: revision + 1, updatedAt: now};
+}
+
+/** Where a template names the host's own city. */
+const CITY = "{city}";
+
+/**
+ * A template's words for one host, or null when it names a city and the host
+ * has none. Every check that a clause repeats its template compares these.
+ */
+export function templateWords(words: string,
+  organizer: Record<string, unknown> | undefined): string | null {
+  if (!words.includes(CITY)) return words;
+  const city = typeof organizer?.cityName === "string" ?
+    organizer.cityName.trim() : "";
+  return city ? words.replaceAll(CITY, city) : null;
 }
 
 /** The template library as stored, or none. */
@@ -810,8 +832,9 @@ export async function outreachStatus(db: FirebaseFirestore.Firestore,
           channel: entry.lease?.channel ?? null,
           leasedAt: entry.lease?.leasedAt ?? null};
       }))};
-  // Which qualification policy is active, never its rules: enough to tell
-  // whether one is set and which revision a save replaces.
+  // Which qualification policy is active: enough to tell whether one is set
+  // and which revision a save replaces. Whoever prepares messages also reads
+  // what evidence it asks for (evidenceRules).
   const rawQualification = (await db.collection("salesSettings")
     .doc("qualificationPolicy").get()).data();
   const qualification = rawQualification ? {
@@ -829,8 +852,19 @@ export async function outreachStatus(db: FirebaseFirestore.Firestore,
     OUTREACH_TEMPLATES.collection).doc(OUTREACH_TEMPLATES.id).get()).data());
   const templates = library ?
     {revision: library.revision, items: library.templates} : null;
+  const prepares = !principal.clientId || !!principal.allowedActions
+    ?.some((action) => ["outreach.propose", "evidence.propose"]
+      .includes(action));
   const shared = {waiting, leased, inHand, drafts,
-    unconfirmed: unconfirmedMessages, qualification, templates};
+    unconfirmed: unconfirmedMessages, qualification, templates,
+    evidenceRules: prepares ? evidenceRules(rawQualification) : null,
+    foundingPlaces: await foundingPlacesByCity(db, now),
+    // Cloud Run names each deploy, so a report can say which one answered.
+    server: {version: serverVersion()},
+    ...(principal.clientId ? {connection: {clientId: principal.clientId,
+      actions: principal.allowedActions ?? [],
+      hosts: principal.allHosts ? "all" : principal.organizerIds ?? []}} :
+      {})};
   if (!policy) {
     return {policy: null, quota: null, ...shared, sendable: 0, blockers: [],
       next: nextStep("policy_not_set")};

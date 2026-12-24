@@ -74,6 +74,7 @@ extension OrganizerPaymentCheckout on PaymentRepository {
     amountInPaise: session.payment.amountPaise,
     currency: session.payment.currency,
     eventId: session.eventId,
+    provider: session.payment.provider ?? '',
   );
 
   /// Follows the payment's `nextAction`: Razorpay's secure checkout for the
@@ -303,11 +304,7 @@ extension OrganizerPaymentCheckout on PaymentRepository {
       }
       if (!_ownsAttempt(attempt)) return;
       if (current.admitted) {
-        _completeOrganizerAttempt(
-          attempt,
-          current.payment ?? payment,
-          provider: page.provider,
-        );
+        _completeOrganizerAttempt(attempt, current.payment ?? payment);
         return;
       }
       final status = current.payment?.status;
@@ -393,7 +390,9 @@ extension OrganizerPaymentCheckout on PaymentRepository {
     if (payment == null) {
       throw const PaymentFailedException('This payment is not available.');
     }
-    if (payment.nextAction case final HostedPaymentPageAction page
+    if (payment.provider case final named?) {
+      provider = named;
+    } else if (payment.nextAction case final HostedPaymentPageAction page
         when provider.isEmpty) {
       provider = page.provider;
     }
@@ -497,7 +496,6 @@ extension OrganizerPaymentCheckout on PaymentRepository {
     _PaymentAttempt attempt,
     OrganizerCheckoutPayment payment, {
     String? orderId,
-    String provider = 'razorpay',
   }) {
     _releaseAttempt(attempt);
     attempt.result.complete(
@@ -507,7 +505,7 @@ extension OrganizerPaymentCheckout on PaymentRepository {
         amountInPaise: payment.amountPaise,
         currency: payment.currency,
         eventId: attempt.eventId,
-        provider: provider,
+        provider: attempt.provider,
       ),
     );
   }

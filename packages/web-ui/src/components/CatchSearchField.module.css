@@ -30,7 +30,7 @@
 .search .trigger {
   box-sizing: border-box;
   border: var(--catch-stroke-hairline) solid var(--catch-search-resting-border);
-  border-radius: var(--catch-radius-pill);
+  border-radius: var(--catch-radius-interactive-tile);
   background: var(--catch-theme-surface);
 }
 

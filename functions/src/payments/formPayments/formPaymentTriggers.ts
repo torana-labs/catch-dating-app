@@ -7,8 +7,7 @@ import {onSchedule} from "firebase-functions/v2/scheduler";
 import * as logger from "firebase-functions/logger";
 import type {Response} from "express";
 import {formPaymentRuntime} from "./formPaymentRuntime";
-import {InvalidFormPaymentWebhook,
-  recordFormPaymentWebhook} from "./formPaymentWebhook";
+import {recordFormPaymentWebhook} from "./formPaymentWebhook";
 import {routedFormPaymentProcessor} from "./formPaymentRoutingRuntime";
 import {stripeSecretKey} from "../stripe";
 import type {FormPaymentProcessor} from "./formPaymentProcessor";
@@ -17,6 +16,7 @@ import {formRouteWebhookRuntime, formRouteWebhookConfigurationVersion,
   "./formRoutePaymentWebhook";
 import {expireFormPaymentReservation} from "./formPaymentSubmission";
 import {BRAND} from "../../shared/generated/brand";
+import {InvalidPaymentWebhook} from "../invalidPaymentWebhook";
 
 export async function organizerFormPaymentOauthCallbackHandler(
   request: Request, response: Response,
@@ -80,7 +80,7 @@ export async function organizerFormPaymentWebhookHandler(
     // provider verification and fulfillment even when this request ends.
     response.status(200).send("Recorded.");
   } catch (error) {
-    if (error instanceof InvalidFormPaymentWebhook) {
+    if (error instanceof InvalidPaymentWebhook) {
       response.status(400).send("Invalid webhook."); return;
     }
     logger.warn("Form payment webhook persistence unavailable");

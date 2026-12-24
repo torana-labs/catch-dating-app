@@ -5,7 +5,7 @@ import type {CallableRequest} from "firebase-functions/v2/https";
 import {createFormPaymentFixture} from
   "../payments/formPayments/formPaymentTestStore";
 import {readParticipantFormProfileProposal} from
-  "../organizers/organizerFormProfileProposals";
+  "../domain/profiles/formProfileProposals";
 import {claimParticipantFormProfileHandler as claim} from "./claimFormProfile";
 import {reconcileParticipantFormProfileView,
   reconcileParticipantIntakeProfileView, responseWriteChangesReview} from

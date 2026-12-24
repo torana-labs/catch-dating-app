@@ -5,7 +5,7 @@
   "typescriptInterface": "OrganizerWhatsappReplyOperationDocument",
   "rulesTestFile": "functions/test/rules/organizers.rules.test.cjs",
   "owner": "sendOrganizerWhatsappReply callable",
-  "writerContext": "organizers",
+  "writerContext": "messaging",
   "read": "server only",
   "write": "server only"
 }

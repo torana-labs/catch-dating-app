@@ -9,7 +9,7 @@ import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {formMessagingTerms} from "./organizerFormMessagingConsent";
 import {grantFromReceipt, nextContactPermission,
   readContactPermissionState, writeContactPermissionState} from
-  "../messaging/contactPermissions";
+  "../domain/profiles/contactPermissions";
 import {
   contactPermissionReceiptRef,
   type ContactGrant,

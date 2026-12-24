@@ -1,4 +1,5 @@
-import {adminRolesFromToken} from "../platform/adminAuth";
+import {adminRolesFromToken, type AdminRoleClaim} from
+  "../platform/adminAuth";
 import {createAdminAuditLogInTransaction} from "../platform/adminAudit";
 import {BRAND} from "../shared/generated/brand";
 import {
@@ -7,16 +8,19 @@ import {
   type OAuthDeps, type OAuthDoor,
 } from "../platform/agentAccess/oauth";
 import {
-  accessPermissions, accessScope, approvalDelegation, assistantAuthUid,
-  assistantClientId, liveDelegation, namedOrganizers, prepareDelegation,
-  type AccessPermission, type AccessRequest,
+  accessPermissions, accessScope, adminPermissionsOf, approvalDelegation,
+  assistantAuthUid, assistantClientId, hostsOf, latestDelegation,
+  namedOrganizers, prepareDelegation, requestDelegationId,
+  unrevokedDelegations, type AccessPermission, type AccessRequest,
 } from "./access";
 
-// The Sales door's OAuth settings (see mcp.ts and README.md). The OAuth 2.1
+// The Admin door's OAuth settings (see mcp.ts and README.md). The OAuth 2.1
 // server itself is shared by every agent door (platform/agentAccess). Here
-// an approval binds the connection to one assistant client account: a new
-// one it creates with the access the Admin Owner ticks at Settings →
-// Assistants, or one that already exists. The tokens never carry admin
+// an approval binds the connection to one assistant client account, which
+// acts for the staff member who connected it: a new one, with the access
+// they tick at Settings → Assistants, or one of theirs that already exists.
+// Only the Admin Owner's approval gives access; anyone else asks for it
+// first (admin/agentDoor/connect.ts). The tokens never carry admin
 // authority: each MCP call still resolves the client's live delegation and
 // runs the same checks as the HTTP API.
 
@@ -25,6 +29,8 @@ export {OAuthError, allowedRedirectUri}
 export type {OAuthDeps} from "../platform/agentAccess/oauth";
 
 export const MCP_SCOPE = "sales.assistant";
+/** The most assistant accounts a page reads. */
+export const CLIENT_LIMIT = 50;
 
 export const OAUTH_COLLECTIONS = {
   clients: "assistantOAuthClients",
@@ -49,7 +55,7 @@ export const SALES_OAUTH_DOOR: OAuthDoor = {
   collections: {...OAUTH_COLLECTIONS, budgets: "assistantGatewayBudgets"},
   classification: "sales_private",
   scopes: [MCP_SCOPE],
-  resourceName: "Sales assistant",
+  resourceName: `${BRAND.name} Admin`,
   defaultOrigin: BRAND.web.adminOrigin,
   allowedHosts: () => defaultAllowedHosts(),
   consentPath: "/settings/assistants",
@@ -70,59 +76,171 @@ export interface ConnectionRequestView {
   expiresAt: string;
   assistants: Array<{clientId: string; displayName: string;
     delegation: {allowedActions: string[]; permissions: AccessPermission[];
-      organizers: number | "queue" | "all";
+      adminPermissions: string[];
+      organizers: number | "queue" | "all" | "assigned";
       namedOrganizers: Array<{organizerId: string; name: string | null}>;
       expiresAt: string} | null}>;
 }
 
-/** What the Owner sees before approving: the client and the assistants. */
+/** A staff member, as the Admin callable saw them. */
+export interface StaffCaller {
+  uid: string;
+  roles: readonly AdminRoleClaim[];
+}
+
+export const isOwner = ({roles}: StaffCaller): boolean =>
+  roles.includes("adminOwner");
+
+/**
+ * What a staff member sees before answering: the client, and the assistants
+ * they could use it as. Those act for them; the Owner may also give access
+ * again to one whose access was taken away.
+ */
 export async function readConnectionRequest(deps: OAuthDeps,
-  requestId: string): Promise<ConnectionRequestView> {
+  caller: StaffCaller, requestId: string): Promise<ConnectionRequestView> {
   const pending = await readPendingConnection(deps, SALES_OAUTH_DOOR,
     requestId);
   const clients = (await deps.db.collection("assistantClients")
-    .where("active", "==", true).limit(20).get()).docs;
+    .where("active", "==", true).limit(CLIENT_LIMIT).get()).docs;
   const assistants = await Promise.all(clients.map(async (doc) => {
-    const live = (await liveDelegation(deps.db, doc.id, deps.now()))?.data;
+    const last = (await latestDelegation(deps.db, doc.id))?.data;
+    if (last ? last.actorUid !== caller.uid : !isOwner(caller)) return [];
+    const live = last && Date.parse(String(last.expiresAt)) >
+      deps.now().getTime() ? last : undefined;
     const named = await namedOrganizers(deps.db, live);
-    return {clientId: doc.id, displayName: doc.id,
+    const hosts = hostsOf(live);
+    return [{clientId: doc.id, displayName: doc.id,
       delegation: live ? {
         allowedActions: (live.allowedActions as string[]) ?? [],
         permissions: accessPermissions((live.allowedActions as string[]) ??
           []).permissions,
-        organizers: live.hostScope === "all" ? "all" as const :
-          named.length ? named.length : "queue" as const,
+        adminPermissions: adminPermissionsOf(live),
+        organizers: hosts === "named" ? named.length : hosts,
         namedOrganizers: named,
-        expiresAt: String(live.expiresAt)} : null};
+        expiresAt: String(live.expiresAt)} : null}];
   }));
   return {requestId, clientName: pending.clientName,
     redirectHost: pending.redirectHost, expiresAt: pending.expiresAt,
-    assistants};
+    assistants: assistants.flat()};
 }
 
 export interface ConnectionDecisionDeps extends OAuthDeps {
   getUser(uid: string): Promise<{
     disabled: boolean; customClaims?: Record<string, unknown>;
+    displayName?: string; email?: string;
   }>;
   /** Creates the account if it is missing: no password, email or phone. */
   ensureAccount(uid: string, displayName: string): Promise<void>;
 }
 
-/** Access goes from a current Owner to an account with no Admin role. */
+/**
+ * Access comes from a current Owner, to an account with no Admin role, and
+ * acts for someone who works in Admin now. Returns that person's roles.
+ */
 export async function assertAccessParties(
-  deps: Pick<ConnectionDecisionDeps, "getUser">, ownerUid: string,
-  authUid: string): Promise<void> {
-  const [owner, account] = await Promise.all([deps.getUser(ownerUid),
-    deps.getUser(authUid)]);
+  deps: Pick<ConnectionDecisionDeps, "getUser">, parties: {ownerUid: string;
+    actorUid: string; authUid: string}): Promise<AdminRoleClaim[]> {
+  const [owner, actor, account] = await Promise.all([
+    deps.getUser(parties.ownerUid), deps.getUser(parties.actorUid),
+    deps.getUser(parties.authUid)]);
   if (owner.disabled || owner.customClaims?.adminOwner !== true) {
     throw new OAuthError(403, "access_denied",
       "Current admin owner required.");
   }
-  if (account.disabled ||
+  if (account.disabled || parties.authUid === parties.actorUid ||
       adminRolesFromToken(account.customClaims).length > 0) {
     throw new OAuthError(409, "invalid_request",
       "An assistant must be a separate account with no Admin role.");
   }
+  const roles = adminRolesFromToken(actor.customClaims);
+  if (actor.disabled || !roles.length) {
+    throw new OAuthError(409, "invalid_request",
+      "The person this assistant acts for no longer works in Admin.");
+  }
+  return roles;
+}
+
+export const accessChanged = () => new OAuthError(409, "invalid_request",
+  "This assistant's access has changed. Reload and try again.");
+
+export interface AccessGrant {
+  ownerUid: string;
+  /** The staff member it acts for. */
+  actorUid: string;
+  clientId: string;
+  /** Whether the account is created with its access. */
+  isNew: boolean;
+  access: AccessRequest;
+  /** The access the person saw: null for none, undefined not to check. */
+  replaces?: string | null;
+  delegationId: string;
+  auditAction: string;
+  requestId: string;
+}
+
+/**
+ * Reads what giving an assistant its access depends on, and returns the
+ * writes: the account if it is new, its delegation in place of any earlier
+ * one, and the audit entry. Call the returned function after every read.
+ */
+export async function prepareAccess(tx: FirebaseFirestore.Transaction,
+  deps: ConnectionDecisionDeps, grant: AccessGrant):
+  Promise<() => {expiresAt: string}> {
+  const {ownerUid, actorUid, clientId, isNew, delegationId} = grant;
+  const ref = deps.db.collection("assistantClients").doc(clientId);
+  const [clientDoc, open] = await Promise.all([tx.get(ref),
+    tx.get(unrevokedDelegations(deps.db, clientId))]);
+  const client = clientDoc.data();
+  if (isNew ? client !== undefined : client?.active !== true) {
+    throw new OAuthError(409, "invalid_request",
+      "Choose an active assistant account.");
+  }
+  // An assistant acts for one person: connect another one for another.
+  if (open.docs.some((doc) => doc.data().actorUid !== actorUid)) {
+    throw new OAuthError(409, "invalid_request",
+      "This assistant acts for someone else.");
+  }
+  const seen = open.docs.find((doc) => doc.id === grant.replaces)?.data();
+  if (grant.replaces === null ? open.docs.length > 0 :
+    grant.replaces !== undefined && !seen) throw accessChanged();
+  const authUid = client ? String(client.authUid) :
+    assistantAuthUid(clientId);
+  const roles = await assertAccessParties(deps,
+    {ownerUid, actorUid, authUid});
+  const scope = accessScope(grant.access, roles);
+  if ("problem" in scope) {
+    throw new OAuthError(400, "invalid_request", scope.problem);
+  }
+  const now = deps.now();
+  const at = now.toISOString();
+  const delegation = approvalDelegation({...scope, delegationId, actorUid,
+    clientId, now});
+  const issue = await prepareDelegation(tx, deps.db, ownerUid, at,
+    delegation);
+  return () => {
+    if (!client) {
+      tx.create(ref, {schemaVersion: 1, classification: "sales_private",
+        clientId, authUid, active: true, revision: 1,
+        createdAt: at, updatedAt: at, updatedByUid: ownerUid});
+    }
+    issue();
+    createAdminAuditLogInTransaction(tx, deps.db,
+      {uid: ownerUid, roles: ["adminOwner"]}, {
+        action: grant.auditAction, targetPath: ref.path,
+        requestId: grant.requestId,
+        before: {accountExisted: client !== undefined, ...(seen ? {
+          delegationId: grant.replaces, allowedActions: seen.allowedActions,
+          adminPermissions: adminPermissionsOf(seen),
+          hostScope: seen.hostScope ?? "named",
+          organizers: (seen.organizerIds as string[]).length} : {})},
+        after: {delegationId, actorUid,
+          allowedActions: scope.allowedActions,
+          adminPermissions: scope.adminPermissions,
+          hostScope: scope.hostScope, organizers: scope.organizerIds.length,
+          expiresAt: delegation.expiresAt, source: "salesAssistant"},
+      }, {docId: `assistant_${delegationId}`});
+    return {expiresAt: delegation.expiresAt};
+  };
 }
 
 export interface ConnectionDecision {
@@ -135,27 +253,32 @@ export interface ConnectionDecision {
 }
 
 /**
- * The Owner's answer. Approval binds the connection to one assistant
- * account. Without a clientId it creates the account; with access it issues
- * the account's delegation, replacing any earlier one. The account, its
- * access, the audit entry and the approval commit together. A denial returns
- * access_denied. Either way the request closes.
+ * The staff member's answer. Approval binds the connection to one assistant
+ * that acts for them. Without a clientId it creates the account; with access
+ * it issues the account's delegation, replacing any earlier one, which only
+ * the Owner may. The account, its access, the audit entry and the approval
+ * commit together. A denial returns access_denied. Either way the request
+ * closes.
  */
 export async function decideConnectionRequest(deps: ConnectionDecisionDeps,
-  ownerUid: string, input: ConnectionDecision):
+  caller: StaffCaller, input: ConnectionDecision):
   Promise<{redirectUrl: string}> {
   const {requestId, decision, access} = input;
+  const {uid} = caller;
   if (decision === "deny") {
-    return decideConnection(deps, SALES_OAUTH_DOOR, ownerUid,
+    return decideConnection(deps, SALES_OAUTH_DOOR, uid,
       {requestId, decision});
   }
-  const scope = access ? accessScope(access) : null;
-  if (!input.clientId && !scope) {
+  if (!input.clientId && !access) {
     throw new OAuthError(400, "invalid_request",
       "Choose what this assistant may do.");
   }
-  if (scope && "problem" in scope) {
-    throw new OAuthError(400, "invalid_request", scope.problem);
+  if (access) {
+    // Refused before an account is made for it.
+    const scope = accessScope(access, caller.roles);
+    if ("problem" in scope) {
+      throw new OAuthError(400, "invalid_request", scope.problem);
+    }
   }
   let clientId = input.clientId;
   if (!clientId) {
@@ -167,47 +290,31 @@ export async function decideConnectionRequest(deps: ConnectionDecisionDeps,
     await deps.ensureAccount(assistantAuthUid(clientId), pending.clientName);
   }
   const boundId = clientId;
-  return decideConnection(deps, SALES_OAUTH_DOOR, ownerUid, {requestId,
+  return decideConnection(deps, SALES_OAUTH_DOOR, uid, {requestId,
     decision, subject: async (tx) => {
-      const ref = deps.db.collection("assistantClients").doc(boundId);
-      const client = (await tx.get(ref)).data();
-      if (input.clientId ? client?.active !== true : client !== undefined) {
+      if (access) {
+        const issue = await prepareAccess(tx, deps, {ownerUid: uid,
+          actorUid: uid, clientId: boundId, isNew: !input.clientId, access,
+          delegationId: requestDelegationId(requestId), requestId,
+          auditAction: "assistant.connections.approve"});
+        // Reads end here.
+        issue();
+        return {clientId: boundId};
+      }
+      const [client, open] = await Promise.all([
+        tx.get(deps.db.collection("assistantClients").doc(boundId)),
+        tx.get(unrevokedDelegations(deps.db, boundId))]);
+      const others = open.docs.some((doc) => doc.data().actorUid !== uid);
+      if (client.data()?.active !== true || others ||
+          (open.empty && !isOwner(caller))) {
         throw new OAuthError(409, "invalid_request",
           "Choose an active assistant account.");
       }
-      if (!scope) return {clientId: boundId};
-      const authUid = client ? String(client.authUid) :
-        assistantAuthUid(boundId);
-      await assertAccessParties(deps, ownerUid, authUid);
-      const now = deps.now();
-      const at = now.toISOString();
-      const delegation = approvalDelegation({requestId, ownerUid,
-        clientId: boundId, ...scope, now});
-      const issue = await prepareDelegation(tx, deps.db, ownerUid, at,
-        delegation);
-      // Reads end here.
-      if (!client) {
-        tx.create(ref, {schemaVersion: 1, classification: "sales_private",
-          clientId: boundId, authUid, active: true, revision: 1,
-          createdAt: at, updatedAt: at, updatedByUid: ownerUid});
-      }
-      issue();
-      createAdminAuditLogInTransaction(tx, deps.db,
-        {uid: ownerUid, roles: ["adminOwner"]}, {
-          action: "assistant.connections.approve",
-          targetPath: ref.path, requestId,
-          before: {accountExisted: client !== undefined},
-          after: {delegationId: delegation.delegationId,
-            allowedActions: delegation.allowedActions,
-            hostScope: scope.hostScope,
-            organizers: delegation.organizerIds.length,
-            expiresAt: delegation.expiresAt, source: "salesAssistant"},
-        }, {docId: `assistant_${delegation.delegationId}`});
       return {clientId: boundId};
     }});
 }
 
-/** Serves the Sales door's metadata and OAuth endpoints. */
+/** Serves the door's metadata and OAuth endpoints. */
 export function handleOAuth(req: DoorRequest, res: DoorResponse,
   deps: OAuthDeps): Promise<boolean> {
   return handleDoorOAuth(req, res, deps, SALES_OAUTH_DOOR);

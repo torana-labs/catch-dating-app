@@ -11,7 +11,8 @@ import {organizerPermissionSeed} from
 import {whatsappStopId} from "../shared/organizerWhatsappStops";
 import {organizerRelationshipId} from "../shared/relationshipDocuments";
 import {hashEndpoint} from "../platform/delivery/endpointHash";
-import {followerWhatsappGrant} from "./organizerFollowerWhatsapp";
+import {followerWhatsappGrant} from
+  "../domain/organizers/followerWhatsappConsent";
 import {
   findFollowerWhatsappSender,
   followerRecipientSuppression,

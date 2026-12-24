@@ -668,6 +668,7 @@
     "SendCrossPathsInvitationCallableResponse",
     "SendEventBroadcastCallablePayload",
     "SendEventChatMessageCallablePayload",
+    "SendEventOfferPaymentRequestCallablePayload",
     "SendOrganizerWhatsappReplyCallablePayload",
     "SendOrganizerWhatsappTestCallablePayload",
     "SetCrossPathsEventConsentCallablePayload",
@@ -816,7 +817,10 @@
     "DisconnectAgentCallablePayload",
     "UpdateAgentConnectionCallablePayload",
     "AdminListAgentAppsCallablePayload",
-    "AdminSetAgentAppBlockCallablePayload"
+    "AdminSetAgentAppBlockCallablePayload",
+    "AdminListAssistantRequestsCallablePayload",
+    "AdminListAssistantActivityCallablePayload",
+    "AdminDecideAssistantRequestCallablePayload"
   ],
   "types": [
     "ActOnEventChatMessageCallableResponse",
@@ -1013,6 +1017,7 @@
     "SaveOrganizerFormResponseDraftCallableResponse",
     "SendEventBroadcastCallableResponse",
     "SendEventChatMessageCallableResponse",
+    "SendEventOfferPaymentRequestCallableResponse",
     "SendOrganizerWhatsappReplyCallableResponse",
     "SetEventAssignmentFeatureConsentCallableResponse",
     "SetEventAttendeeAttendanceCallableResponse",

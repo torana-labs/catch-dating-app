@@ -1,8 +1,5 @@
-import {bookingPayments} from "../payments/bookingPayments";
-import {onCall, CallableRequest} from
-  "firebase-functions/v2/https";
+import type {CallableRequest} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {requireAuth} from "../shared/auth";
 import {eventBroadcastDeliveryKey} from "../shared/eventBroadcasts";
@@ -10,10 +7,9 @@ import type {
   ProfilePhoto,
   OrganizerContactIdentityLinkDocument,
 } from "../shared/generated/firestoreAdminTypes";
-import {releaseCrossPathsPairHold} from "../crossPaths/pairHolds";
-import {deleteAccountEventParticipations} from "./accountDeletionSeats";
-import {endAccountHostMemberships} from
-  "../hostMemberships/accountDeletion";
+import type {DeletionWriter} from "../platform/deletionWriter";
+import {queueDeletedUserTombstone, queueProfileErasure} from
+  "../domain/profiles/accountErasure";
 import {safetyRetainUntil} from "./safetyPolicy";
 import {retainSafetyRecordsForDeletedAccount} from "./safetyRetention";
 import {queueEventDataCleanup} from "./accountDeletionEventData";
@@ -22,15 +18,64 @@ import {queueSupportRecordCleanup} from "./accountDeletionSupportRecords";
 
 type StorageBucket = ReturnType<ReturnType<typeof admin.storage>["bucket"]>;
 
-interface AccountDeletionDeps {
+type QueueErasure = (
+  db: FirebaseFirestore.Firestore,
+  uid: string,
+  writer: DeletionWriter
+) => void;
+
+/**
+ * Deletion steps owned by contexts declared after safety, which safety may
+ * not import. wiring/accountDeletion.ts passes the deployed ones.
+ */
+export interface AccountDeletionContextSteps {
+  /** Bookings: releases the account's seats, event by event. */
+  deleteEventParticipations: (params: {
+    db: FirebaseFirestore.Firestore;
+    uid: string;
+    now: FirebaseFirestore.FieldValue;
+    nowMillis: number;
+  }) => Promise<void>;
+  /** Connections: releases one pair reservation. */
+  releasePairHold: (params: {
+    db: FirebaseFirestore.Firestore;
+    holdId: string;
+    reason: "safety_state_changed";
+  }) => Promise<unknown>;
+  /** Payments: stops billing for the account's paid memberships. */
+  endHostMemberships: (uid: string) => Promise<unknown>;
+  /** Payments: marks the account's booking payments. */
+  queueBookingPayments: (
+    db: FirebaseFirestore.Firestore,
+    uid: string,
+    now: FirebaseFirestore.FieldValue,
+    writer: DeletionWriter
+  ) => Promise<void>;
+  /** Organizers: deletes the account's Host profile. */
+  queueHostProfileErasure: QueueErasure;
+  /** Organizers: takes the account off every organizer's Host list. */
+  removeOrganizerHostIdentity: (
+    db: FirebaseFirestore.Firestore,
+    uid: string
+  ) => Promise<void>;
+  /** Admin: deletes the launch access application. */
+  queueAccessApplicationErasure: QueueErasure;
+  /** Website: deletes the try-it workspace pointer. */
+  queueTryItWorkspaceErasure: QueueErasure;
+}
+
+export interface AccountDeletionDeps {
   auth: () => admin.auth.Auth;
   firestore: () => FirebaseFirestore.Firestore;
   storageBucket: () => StorageBucket;
   serverTimestamp: () => FirebaseFirestore.FieldValue;
   checkRateLimit?: typeof defaultCheckRateLimit;
+  contextSteps: AccountDeletionContextSteps;
 }
 
-const defaultDeps: AccountDeletionDeps = {
+/** Everything but the steps owned by later contexts. */
+export const accountDeletionPlatformDeps:
+Omit<AccountDeletionDeps, "contextSteps"> = {
   auth: () => admin.auth(),
   firestore: () => admin.firestore(),
   storageBucket: () => admin.storage().bucket(),
@@ -46,7 +91,7 @@ const defaultDeps: AccountDeletionDeps = {
  */
 export async function requestAccountDeletionHandler(
   request: CallableRequest<null>,
-  deps: AccountDeletionDeps = defaultDeps
+  deps: AccountDeletionDeps
 ): Promise<{deleted: boolean}> {
   const uid = requireAuth(request);
   const db = deps.firestore();
@@ -94,11 +139,10 @@ export async function requestAccountDeletionHandler(
   // Writes that must land after the main ones, e.g. a standings rename whose
   // trigger re-projects game histories from the cleaned assignments.
   const afterCommit = new BatchQueue(db);
-  writer.delete(db.collection("hostProfiles").doc(uid));
-  writer.delete(db.collection("publicProfiles").doc(uid));
+  deps.contextSteps.queueHostProfileErasure(db, uid, writer);
+  queueProfileErasure(db, uid, writer);
   writer.delete(db.collection("guestProfiles").doc(uid));
   writer.delete(db.collection("crossPathsShowcaseEligibility").doc(uid));
-  writer.delete(db.collection("onboarding_drafts").doc(uid));
 
   await queueRelationshipCleanup({
     db,
@@ -107,13 +151,12 @@ export async function requestAccountDeletionHandler(
     writer,
     afterCommit,
     bucket: deps.storageBucket(),
+    contextSteps: deps.contextSteps,
   });
-  await removeOrganizerHostIdentity(db, uid);
+  await deps.contextSteps.removeOrganizerHostIdentity(db, uid);
   await retainSafetyRecordsForDeletedAccount(db, uid, Date.now());
 
-  // Replacement write: every field not in the tombstone is gone, including
-  // any field added to the profile later.
-  writer.set(db.collection("users").doc(uid), deletedUserProfileTombstone(now));
+  queueDeletedUserTombstone(db, uid, now, writer);
 
   await writer.commit();
   await afterCommit.commit();
@@ -129,78 +172,6 @@ export async function requestAccountDeletionHandler(
   await deleteAuthUserIfPresent(deps.auth(), uid);
 
   return {deleted: true};
-}
-
-/**
- * The fixed shape of `users/{uid}` after account deletion. Readers need only
- * `deleted`/`deletedAt` (every server gate and audience builder), a
- * non-personal display name for staff inboxes and the people index, and the
- * three fields the app's profile model requires (`name`, `phoneNumber`,
- * `profileComplete`) so a listener that fires before sign-out still parses.
- */
-export const DELETED_USER_PROFILE_KEYS = [
-  "deleted",
-  "deletedAt",
-  "name",
-  "displayName",
-  "phoneNumber",
-  "profileComplete",
-] as const;
-
-/**
- * Builds the account-deletion tombstone for `users/{uid}`.
- * @param {FirebaseFirestore.FieldValue} now Server timestamp sentinel.
- * @return {Record<string, unknown>} The full replacement document.
- */
-export function deletedUserProfileTombstone(
-  now: FirebaseFirestore.FieldValue
-): Record<(typeof DELETED_USER_PROFILE_KEYS)[number], unknown> {
-  return {
-    deleted: true,
-    deletedAt: now,
-    name: "Deleted user",
-    displayName: "Deleted user",
-    phoneNumber: "",
-    profileComplete: false,
-  };
-}
-
-/** Removes personal Host projections and preserves shared business records. */
-async function removeOrganizerHostIdentity(
-  db: FirebaseFirestore.Firestore,
-  uid: string
-) {
-  const organizers = db.collection("organizers");
-  const groups = await Promise.all([
-    organizers.where("hostUserIds", "array-contains", uid).get(),
-    organizers.where("ownerUserId", "==", uid).get(),
-    organizers.where("hostUserId", "==", uid).get(),
-  ]);
-  const refs = new Map(groups.flatMap((group) =>
-    group.docs.map((doc) => [doc.id, doc.ref] as const)));
-  for (const ref of refs.values()) {
-    // Re-read within the transaction so a teammate's concurrent edit survives.
-    await db.runTransaction(async (tx) => {
-      const snap = await tx.get(ref);
-      if (!snap.exists) return;
-      const data = snap.data()!;
-      const patch: FirebaseFirestore.UpdateData<
-        FirebaseFirestore.DocumentData
-      > = {
-        hostUserIds: (data.hostUserIds ?? []).filter(
-          (id: string) => id !== uid),
-        hostProfiles: (data.hostProfiles ?? []).filter(
-          (profile: {uid: string}) => profile.uid !== uid),
-      };
-      if (data.ownerUserId === uid) patch.ownerUserId = null;
-      if (data.hostUserId === uid) {
-        patch.hostUserId = null;
-        patch.hostName = null;
-        patch.hostAvatarUrl = null;
-      }
-      tx.update(ref, patch);
-    });
-  }
 }
 
 /**
@@ -236,16 +207,18 @@ async function queueRelationshipCleanup(params: {
   writer: BatchQueue;
   afterCommit: BatchQueue;
   bucket: StorageBucket;
+  contextSteps: AccountDeletionContextSteps;
 }) {
-  const {db, uid, now, writer, afterCommit, bucket} = params;
+  const {db, uid, now, writer, afterCommit, bucket, contextSteps} = params;
   // Release pair holds while their persisted UID identity proof is current.
-  await queueCrossPathsPairHoldCleanup(db, uid, writer);
+  await queueCrossPathsPairHoldCleanup(db, uid, writer,
+    contextSteps.releasePairHold);
   // The seat ledger, participation and linked attendee identity update
   // share one transaction, including attendee-only imported seats.
-  await deleteAccountEventParticipations({db, uid, now,
+  await contextSteps.deleteEventParticipations({db, uid, now,
     nowMillis: Date.now()});
   // Paid memberships stop billing before their records are erased below.
-  await endAccountHostMemberships(uid).catch(() => undefined);
+  await contextSteps.endHostMemberships(uid).catch(() => undefined);
   await Promise.all([
     queueOrganizerFollowCleanup(db, uid, writer),
     queueOrganizerAudienceIdentityCleanup(db, uid, now, writer),
@@ -257,13 +230,14 @@ async function queueRelationshipCleanup(params: {
     queueSwipeCleanup(db, uid, writer),
     queueMatchCleanup(db, uid, now, writer),
     queueReviewCleanup(db, uid, now, writer),
-    queuePaymentCleanup(db, uid, now, writer),
+    contextSteps.queueBookingPayments(db, uid, now, writer),
     queueNotificationCleanup(db, uid, writer),
     queueEventBroadcastCleanup(db, uid, writer),
     queueContactPermissionCleanup(db, uid, writer),
     queueOrganizerRecordCleanup({db, uid, writer, bucket,
       nowMillis: Date.now()}),
-    queueSupportRecordCleanup({db, uid, writer}),
+    queueSupportRecordCleanup({db, uid, writer,
+      contextSteps: params.contextSteps}),
     queueAccessCleanup(db, uid, writer),
     queueHostAnalyticsSnapshotCleanup(db, uid, writer),
     queueParticipantPrivateStateCleanup(db, uid, writer),
@@ -372,13 +346,14 @@ async function queueAccessCleanup(
 async function queueCrossPathsPairHoldCleanup(
   db: FirebaseFirestore.Firestore,
   uid: string,
-  writer: BatchQueue
+  writer: BatchQueue,
+  releasePairHold: AccountDeletionContextSteps["releasePairHold"]
 ) {
   const holds = await db.collection("crossPathsPairHolds")
     .where("participantIds", "array-contains", uid)
     .get();
   for (const doc of holds.docs) {
-    await releaseCrossPathsPairHold({
+    await releasePairHold({
       db,
       holdId: doc.id,
       reason: "safety_state_changed",
@@ -422,7 +397,6 @@ async function queueParticipantPrivateStateCleanup(
       .where("uid", "==", uid).get();
     records.forEach((doc) => writer.delete(doc.ref));
   }
-  writer.delete(db.collection("participantIntakeProfiles").doc(uid));
   const messages = await db.collection("eventChatMessages")
     .where("uid", "==", uid).get();
   messages.forEach((doc) => writer.update(doc.ref, {
@@ -635,24 +609,6 @@ async function queueReviewCleanup(
 }
 
 /**
- * Keeps payment records but removes them from active user-facing ownership.
- */
-async function queuePaymentCleanup(
-  db: FirebaseFirestore.Firestore,
-  uid: string,
-  now: FirebaseFirestore.FieldValue,
-  writer: BatchQueue
-) {
-  const payments = await bookingPayments(db)
-    .where("userId", "==", uid)
-    .get();
-  payments.forEach((doc) => writer.set(doc.ref, {
-    userDeleted: true,
-    userDeletedAt: now,
-  }, {merge: true}));
-}
-
-/**
  * Deletes the user's notification timeline items.
  */
 async function queueNotificationCleanup(
@@ -790,20 +746,6 @@ async function queueReportCleanup(
   });
 }
 
-/** The writes the deletion steps queue; BatchQueue implements it. */
-export interface DeletionWriter {
-  set(
-    ref: FirebaseFirestore.DocumentReference,
-    data: FirebaseFirestore.DocumentData,
-    options?: FirebaseFirestore.SetOptions
-  ): void;
-  update(
-    ref: FirebaseFirestore.DocumentReference,
-    data: FirebaseFirestore.UpdateData<FirebaseFirestore.DocumentData>
-  ): void;
-  delete(ref: FirebaseFirestore.DocumentReference): void;
-}
-
 /**
  * Small write-batch queue that chunks account deletion work under Firestore's
  * 500-write batch limit.
@@ -938,9 +880,3 @@ export function storagePathFromDownloadUrl(url: string): string | null {
     return null;
   }
 }
-
-export const requestAccountDeletion = onCall(appCheckCallableOptions, (
-  request
-) =>
-  requestAccountDeletionHandler(request as CallableRequest<null>)
-);

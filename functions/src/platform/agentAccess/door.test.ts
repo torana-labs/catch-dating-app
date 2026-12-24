@@ -65,11 +65,13 @@ function fixture() {
   const calls: Array<{name: string; subject: Data}> = [];
   const mcpDoor: McpDoor = {
     oauth: DOOR,
-    serverInfo: {name: "example", title: "Example", version: "1.0.0"},
+    serverInfo: {name: "example", title: "Example"},
     instructions: "Example tools.",
     describeError: (error) => error instanceof Error &&
       error.message.startsWith("refused:") ? error.message :
       "Unavailable.",
+    refusalCode: (error) => error instanceof Error &&
+      error.message.startsWith("refused:") ? "refused" : null,
     open: (grant, current) => ({
       listTools: async () => String(grant.subject.scope).split(" ")
         .map((scope) => ({name: scope.replace(/\W/gu, "_"), title: scope,
@@ -185,7 +187,7 @@ test("an approval binds the door's own subject, and tokens carry it to MCP", asy
   const init = await mcp(f, tokens.access_token, {jsonrpc: "2.0", id: 1,
     method: "initialize"});
   assert.deepEqual((init.body as {result: Data}).result.serverInfo,
-    f.mcpDoor.serverInfo);
+    {...f.mcpDoor.serverInfo, version: "local"});
   const listed = await mcp(f, tokens.access_token, {jsonrpc: "2.0", id: 2,
     method: "tools/list"});
   assert.deepEqual((listed.body as {result: {tools: Array<{name: string}>}})
@@ -220,6 +222,59 @@ test("an approval binds the door's own subject, and tokens carry it to MCP", asy
   const after = await mcp(f, next.access_token, {jsonrpc: "2.0", id: 7,
     method: "ping"});
   assert.equal(after.status, 401);
+});
+
+test("a 2026-07-28 client is answered in its version, and an unknown one is told which we have", async () => {
+  const f = fixture();
+  const {clientId, location} = await connect(f);
+  const {redirectUrl} = await decideConnection(f.deps, DOOR, "member-uid", {
+    requestId: location.searchParams.get("connect") as string, decision: "approve",
+    subject: async () => ({memberUid: "member-uid", organizerId: "organizer-one", scope: "events:read"})});
+  const token = (await authServer(f, "POST", "/oauth/token", {body: {
+    grant_type: "authorization_code", code_verifier: VERIFIER, redirect_uri: REDIRECT, client_id: clientId,
+    code: new URL(redirectUrl).searchParams.get("code")}})).body as {access_token: string};
+  const VERSION = "2026-07-28";
+  const send = async (method: string, params: Data = {}, headers: Record<string, string> = {}) => {
+    const request = call("POST", "/mcp", {
+      body: {jsonrpc: "2.0", id: 9, method, params: {...params,
+        _meta: {"io.modelcontextprotocol/protocolVersion": VERSION}}},
+      headers: {"authorization": `Bearer ${token.access_token}`,
+        "mcp-protocol-version": VERSION, "mcp-method": method,
+        ...(params.name ? {"mcp-name": String(params.name)} : {}), ...headers}});
+    await handleMcp(request.req, request.res, f.deps, f.mcpDoor);
+    return {status: request.reply.status, ...(request.reply.body as
+      {id: number; result: Data; error: {code: number; data?: Data}})};
+  };
+  const _meta = {"io.modelcontextprotocol/serverInfo": {...f.mcpDoor.serverInfo, version: "local"}};
+  const uncached = {ttlMs: 0, cacheScope: "private"};
+  const supported = [VERSION, "2025-11-25", "2025-06-18", "2025-03-26"];
+  const found = await send("server/discover");
+  assert.deepEqual([found.status, found.result], [200, {resultType: "complete", supportedVersions: supported,
+    capabilities: {tools: {listChanged: false}}, instructions: "Example tools.", ...uncached, _meta}]);
+  const {tools, ...listed} = (await send("tools/list")).result;
+  assert.deepEqual([(tools as unknown[]).length, listed], [1, {resultType: "complete", ...uncached, _meta}]);
+  const encoded = `=?base64?${Buffer.from("events_read").toString("base64")}?=`;
+  for (const headers of [{}, {"mcp-name": encoded}] as Array<Record<string, string>>) {
+    const ran = await send("tools/call", {name: "events_read", arguments: {}}, headers);
+    assert.deepEqual([ran.result.resultType, ran.result.structuredContent], ["complete", {events: 2}]);
+  }
+  assert.equal((await send("tools/call", {name: "refuse"})).result.isError, true);
+  // That version has no handshake and no ping.
+  for (const method of ["initialize", "ping", "resources/list"]) {
+    const gone = await send(method);
+    assert.deepEqual([gone.status, gone.error.code], [404, -32601], method);
+  }
+  // A header that disagrees with the body runs nothing.
+  const ran = f.calls.length;
+  for (const headers of [{"mcp-method": "tools/list"}, {"mcp-name": "refuse"},
+    {"mcp-protocol-version": "2025-11-25"}] as Array<Record<string, string>>) {
+    const refused = await send("tools/call", {name: "events_read", arguments: {}}, headers);
+    assert.deepEqual([refused.status, refused.error.code, refused.id], [400, -32020, 9]);
+  }
+  assert.equal(f.calls.length, ran);
+  const later = await send("tools/list", {}, {"mcp-protocol-version": "2099-01-01"});
+  assert.deepEqual([later.status, later.id, later.error.code, later.error.data],
+    [400, 9, -32022, {supported, requested: "2099-01-01"}]);
 });
 
 test("revoking a long-lived connection reaches its live tokens, however many used ones it left", async () => {

@@ -1,6 +1,6 @@
-import {SeatLedger} from "../seatAuthority/seatAuthority";
-import {deriveEventSeatPolicy} from "../seatAuthority/firestoreAdapter";
-import {requireEventSeatLedger} from "../seatAuthority/eventSeatLedgers";
+import {deriveEventSeatPolicy, SeatLedger} from
+  "../../domain/events/eventSeatPolicy";
+import {requireEventSeatLedger} from "../../domain/events/eventSeatLedgers";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {EventDocument} from
   "../../shared/generated/firestoreAdminTypes";

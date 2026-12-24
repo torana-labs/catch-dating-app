@@ -8,9 +8,9 @@
   "collections": {
     "accessApplications": {
       "handling": "deleted",
-      "how": "queueSupportRecordCleanup deletes accessApplications/{uid}; each staff review decision is already in adminAuditLogs (#2468).",
+      "how": "queueAccessApplicationErasure deletes accessApplications/{uid}; each staff review decision is already in adminAuditLogs (#2468).",
       "handledBy": [
-        "functions/src/safety/accountDeletionSupportRecords.ts"
+        "functions/src/admin/accessApplicationErasure.ts"
       ]
     },
     "accessGrants": {
@@ -86,11 +86,11 @@
     },
     "agentApprovals": {
       "handling": "kept",
-      "reason": "Something an agent asked the member to approve: their uid, their organizer, the organizer's own message text and a guest count, with no guest's data. It can't be approved after 24 hours or once the account is deleted, and it expires by Firestore TTL after 30 days."
+      "reason": "Something an agent asked a member or a staff member to approve: their uid, the organizer, and what the action would be sent. An organizer's holds its own message text and a guest count, with no guest's data. A staff request may name the record or person an Admin action is about, by id. It can't be approved after 24 hours or once the account is deleted, and it expires by Firestore TTL after 30 days."
     },
     "agentDoorActivity": {
       "handling": "kept",
-      "reason": "The organizer's record of what a connected agent did: the member's uid, the tool's name and counts, with no profile data and no input or answer. It is the organizer's security log and expires by Firestore TTL after a year."
+      "reason": "The record of what a connected agent did for an organizer or for staff: the member's uid, the tool's name and counts, with no profile data and no input or answer. It is a security log and expires by Firestore TTL after a year."
     },
     "agentOAuthGrants": {
       "handling": "kept",
@@ -668,7 +668,10 @@
     },
     "hostProfiles": {
       "handling": "deleted",
-      "how": "Deleted at the start of account deletion, with the avatar file."
+      "how": "Deleted at the start of account deletion, with the avatar file.",
+      "handledBy": [
+        "functions/src/domain/organizers/hostIdentityErasure.ts"
+      ]
     },
     "hostRosterIntakeSessions": {
       "handling": "kept",
@@ -704,7 +707,10 @@
     },
     "onboarding_drafts": {
       "handling": "deleted",
-      "how": "Deleted at the start of account deletion."
+      "how": "Deleted at the start of account deletion.",
+      "handledBy": [
+        "functions/src/domain/profiles/accountErasure.ts"
+      ]
     },
     "operationWorkItems": {
       "handling": "anonymised",
@@ -998,7 +1004,10 @@
     },
     "organizers": {
       "handling": "anonymised",
-      "how": "removeOrganizerHostIdentity removes the account from hostUserIds and hostProfiles and clears ownerUserId and hostUserId (with host name and avatar) where they name it."
+      "how": "removeOrganizerHostIdentity removes the account from hostUserIds and hostProfiles and clears ownerUserId and hostUserId (with host name and avatar) where they name it.",
+      "handledBy": [
+        "functions/src/domain/organizers/hostIdentityErasure.ts"
+      ]
     },
     "participantFormProfileProposals": {
       "handling": "deleted",
@@ -1014,7 +1023,10 @@
     },
     "participantIntakeProfiles": {
       "handling": "deleted",
-      "how": "queueParticipantPrivateStateCleanup deletes participantIntakeProfiles/{uid}."
+      "how": "queueProfileErasure deletes participantIntakeProfiles/{uid}.",
+      "handledBy": [
+        "functions/src/domain/profiles/accountErasure.ts"
+      ]
     },
     "participantOrganizerCards": {
       "handling": "deleted",
@@ -1148,7 +1160,10 @@
     },
     "publicProfiles": {
       "handling": "deleted",
-      "how": "Deleted at the start of account deletion."
+      "how": "Deleted at the start of account deletion.",
+      "handledBy": [
+        "functions/src/domain/profiles/accountErasure.ts"
+      ]
     },
     "publicRouteReservations": {
       "handling": "kept",
@@ -1356,14 +1371,17 @@
     },
     "tryItWorkspaces": {
       "handling": "deleted",
-      "how": "queueSupportRecordCleanup deletes tryItWorkspaces/{uid}. The private workspace organizer itself is left to the host-access pass, as removeOrganizerHostIdentity leaves other organizers (#2468).",
+      "how": "queueTryItWorkspaceErasure deletes tryItWorkspaces/{uid}. The private workspace organizer itself is left to the host-access pass, as removeOrganizerHostIdentity leaves other organizers (#2468).",
       "handledBy": [
-        "functions/src/safety/accountDeletionSupportRecords.ts"
+        "functions/src/commands/tryItWorkspaceErasure.ts"
       ]
     },
     "users": {
       "handling": "anonymised",
-      "how": "Replaced by the fixed six-key tombstone (deleted, deletedAt, name and displayName 'Deleted user', empty phoneNumber, profileComplete false); see DELETED_USER_PROFILE_KEYS."
+      "how": "Replaced by the fixed six-key tombstone (deleted, deletedAt, name and displayName 'Deleted user', empty phoneNumber, profileComplete false); see DELETED_USER_PROFILE_KEYS.",
+      "handledBy": [
+        "functions/src/domain/profiles/accountErasure.ts"
+      ]
     },
     "walkthroughAvailability": {
       "handling": "kept",

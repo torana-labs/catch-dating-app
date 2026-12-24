@@ -1,7 +1,7 @@
 # Sales assistant HTTPS boundary
 
-`http.ts` exports the versioned HTTP adapter wired directly to
-`functions/src/admin/sales/service.ts` and registered in the Functions index.
+`http.ts` answers the versioned HTTP adapter and the MCP endpoint, on
+`functions/src/admin/sales/service.ts`; `wiring/http.ts` deploys it.
 Private collection rules and schema ownership are integrated in source.
 Deployment and a real vendor connection require separate runtime acceptance.
 
@@ -51,6 +51,10 @@ payment state, merge identities, lift a hold, or export a contact list.
 
 ## Which hosts a delegation covers
 
+`hostScope: "assigned"` covers the hosts assigned to the Sales person the
+assistant acts for, read on every call. It allows only what Sales staff may do
+themselves (`admin/sales/staffAccess.ts`).
+
 `hostScope: "all"` covers every Sales host, the ones added later included; it
 is what an approval gives unless the Owner names hosts. With
 `hostScope: "named"`, `organizerIds` lists at most 30 hosts, and the actions
@@ -86,6 +90,11 @@ unexpected failure is passed on beyond a generic code.
   Dismissing a lead, or picking between possible matches, stays with a person.
 - `hosts.get` also takes `organizerIds`, up to ten, and answers for each. Its
   `imported` part is what the latest import said about the host.
+- `hosts.settleDuplicate` with `decision: "flag"` says two hosts look like one
+  organizer. An employee then merges them, undoes a merge or records that they
+  differ, on the host's page in Admin (`admin/sales/duplicates.ts`). A merged
+  host is archived and points at the kept one: nothing moves, and the kept
+  host's message history covers both.
 - `hosts.update` changes a host's summary and next action only.
   `contacts.list` and `contacts.upsert` read and add people by name and role;
   an assistant can neither read nor write their endpoints.
@@ -127,7 +136,13 @@ sent a message to before it.
 `outreach.status` says how many messages can go out now (`sendable`), why the
 rest can't (`blockers`: reason, count and remedy), how many drafts wait or came
 back, what this client has in hand, with the words while it may still send
-them, and the one thing to do next (`next`).
+them, and the one thing to do next (`next`). It also gives the evidence each
+host needs, with the exact labels (`evidenceRules`), the founding places left in
+each open city, and the running version.
+
+Someone marked do not contact stays that way on every host that lists the same
+address, checked again when a message is handed out. An assistant learns only
+that the person can't be written to.
 
 An approval binds the exact text, the channel and the recipient. When any of
 them changes before the message is handed out, the queue holds it and it needs
@@ -154,7 +169,11 @@ that holds any role.
 the person, the organizer's public handle, an opening line and the Owner's
 templates for the rest (`admin/salesIntelligence/outreachProposals.ts`). It
 answers `waiting`, or `not_ready` with every problem and its remedy, and then
-saves nothing. The Owner decides once, in Admin at Sales → Messages; approving
+saves nothing. A refusal over evidence names the rule that wasn't met. When the
+saved Instagram handle is wrong, `instagram` gives the right one and
+`correctsInstagram` names the wrong one; approving the message saves it. An opening line that repeats a template
+comes back as a warning. A template may hold `{city}`, filled in with the host's
+own city. The Owner decides once, in Admin at Sales → Messages; approving
 runs every ordinary check in order and queues the message. An assistant can't
 approve, and one connected before this action existed waits for the Owner's
 approval of it, like any action added to a permission later. The calls below are
@@ -202,6 +221,11 @@ namespaced by client, as for drafting.
 
 ## MCP door
 
+Sales is one area of the Admin agent door
+([admin/agentDoor](../admin/agentDoor/README.md)), which owns who may connect
+an assistant and the tools for the rest of Admin. Both lists come from one
+address and one token. An assistant with no Sales access sees no Sales tools.
+
 The same delegated actions are MCP tools at `<Admin origin>/mcp` (Streamable
 HTTP, JSON responses, no server stream). The Admin site's Hosting rewrites send
 `/mcp`, `/oauth/*` and the OAuth discovery documents under `/.well-known/` to
@@ -213,7 +237,7 @@ only the Sales door's settings, its tools and what an approval binds.
 
 A client connects with OAuth 2.1: it registers itself
 (`POST /oauth/register`, public clients only), sends the browser to
-`/oauth/authorize` with PKCE S256, and the Admin Owner answers at
+`/oauth/authorize` with PKCE S256, and a staff member answers at
 Settings → Assistants (`adminGetAssistantConnection`,
 `adminDecideAssistantConnection`). The code (two minutes, single use) is exchanged at
 `/oauth/token` for a one-hour access token and a 30-day refresh token that
@@ -226,20 +250,21 @@ all three are server-only and expire by TTL.
 ### Connect an assistant
 
 1. In the assistant app, add `<Admin origin>/mcp` as a custom connector. The
-   app opens Settings → Assistants in Admin; sign in as an Admin Owner. The
+   app opens Settings → Assistants in Admin; sign in to Admin. The
    request lasts ten minutes, so start again from the app if it expired.
-2. Tick what the assistant may do (`access.ts` maps each to its actions):
-   send approved messages, draft messages, prepare demos, or read and update
-   Sales records. All of it covers every Sales host; "Limit to some" names at
-   most 30 instead.
-3. Approve. One transaction creates the assistant account, its 90-day
+2. Tick what the assistant may do. In Sales (`access.ts` maps each to its
+   actions): send approved messages, draft messages, prepare demos, or read
+   and update Sales records. All of it covers every Sales host; "Limit to
+   some" names at most 30 instead. A Sales person's assistant gets records
+   only, on the hosts assigned to them.
+3. Approve, or ask the Owner if you aren't one. One transaction creates the assistant account, its 90-day
    delegation, the audit entry and the connection. The account behind it has
    no password, email or phone, so nobody can sign in to it.
 4. In the app, ask for the outreach status. `outreach_status` answers with
    today's limit and how many messages wait; before an outreach policy is
    saved it says there is none, and `outreach_next` hands out nothing.
 
-Choosing an existing account instead keeps the access it has, unless the Owner
+Choosing an existing assistant instead keeps the access it has, unless the Owner
 presses **Change its access** and gives it another.
 
 Settings → Assistants lists every assistant with access (`connections.ts`):

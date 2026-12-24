@@ -2,19 +2,19 @@
 import Ajv from "ajv";
 import addFormats from "ajv-formats";
 import {createAdminAuditLogInTransaction} from "../../platform/adminAudit";
-import {normalizeInstagram} from "../sales/contactEndpoints";
+import {normalizeInstagram, personKeys} from "../sales/contactEndpoints";
 import {salesError} from "../sales/errors";
 import {foundingPlacesOpen} from "../sales/foundingOffer";
 import {hostHolds} from "../sales/hostDirectory";
-import {OUTREACH_TEMPLATES, readTemplates, type OutreachSuppressionCheck} from "../sales/outreach";
+import {OUTREACH_TEMPLATES, readTemplates, templateWords, type OutreachSuppressionCheck} from "../sales/outreach";
 import {sameHandle} from "../sales/outreachApprovals";
 import {draftTrackedLink} from "../sales/outreachLinks";
 import {assertSalesMaterialPrivacyOpen, filterSalesPrivacyRows} from "../sales/privacyBoundary";
-import {evaluateQualification, matchingHold, readQualificationPolicy} from "../sales/qualificationPolicy";
+import {matchingHold, readQualificationPolicy, unmetRule} from "../sales/qualificationPolicy";
 import {salesRelationshipId, type EvidenceInput} from "../sales/records";
 import {assertValid} from "../sales/schemas";
 import {readMessageHistory} from "../sales/sentMessages";
-import {hasCurrentDraftContact} from "../sales/suppression";
+import {hasCurrentDraftContact, personSaidNo} from "../sales/suppression";
 import type {SalesAccount, SalesMutationAction, SalesOpportunity, SalesPrincipal} from "../sales/types";
 import {currentClauseEvidence, fail, hash, id, object, requestId, text} from "./model";
 import {OUTREACH_PROPOSAL_SCHEMA} from "./outreachProposalSchema";
@@ -56,6 +56,8 @@ export interface OutreachProposalInput {
   organizerId: string;
   requestId: string;
   instagram?: string;
+  /** The saved handle that `instagram` replaces, named so it's deliberate. */
+  correctsInstagram?: string;
   person?: {contactId?: string; name?: string; role?: string; sourceUrl?: string};
   evidence: ProposedEvidence[];
   message: {
@@ -71,6 +73,8 @@ export interface OutreachProposalInput {
 
 interface ProposalContent {
   handle: string | null;
+  /** The saved handle the Owner is asked to replace with `handle`. */
+  correctsHandle?: string | null;
   person: {contactId: string | null; name: string | null; role: string | null;
     sourceUrl: string | null};
   evidence: ProposedEvidence[];
@@ -140,11 +144,32 @@ const profileUrl = (handle: string) => `https://www.instagram.com/${handle}/`;
 const samePerson = (left: unknown, right: string) =>
   String(left).trim().toLowerCase() === right.trim().toLowerCase();
 
+const REPEAT_WORDS = 6;
+/** The longest run of words, six or more, that both texts hold. */
+function repeatedWords(left: string, right: string): string | null {
+  const split = (value: string) => value.match(/[\p{L}\p{N}'’]+/gu) ?? [];
+  const words = split(left);
+  const other = ` ${split(right).join(" ").toLowerCase()} `;
+  let longest = "";
+  for (let start = 0; start + REPEAT_WORDS <= words.length; start++) {
+    for (let end = start + REPEAT_WORDS; end <= words.length; end++) {
+      const run = words.slice(start, end).join(" ");
+      if (!other.includes(` ${run.toLowerCase()} `)) break;
+      if (run.length > longest.length) longest = run;
+    }
+  }
+  return longest || null;
+}
+
 interface Assessment {
   problems: ProposalProblem[];
+  /** Worth knowing; none of these stops the message. */
+  warnings: ProposalProblem[];
   organizer: Record<string, unknown>;
   account: SalesAccount | undefined;
   handle: string | null;
+  /** The saved handle this message asks to replace. */
+  replaces: string | null;
   words: string | null;
   person: {contactId: string | null; name: string; role: string; reviewed: boolean};
   evidenceById: Map<string, FirebaseFirestore.DocumentData>;
@@ -199,18 +224,21 @@ async function assess(tx: FirebaseFirestore.Transaction, deps: Pick<ProposalDeps
   // Where the message goes.
   const saved = typeof organizer.instagramHandle === "string" && organizer.instagramHandle ?
     organizer.instagramHandle : null;
-  const handle = saved ?? content.handle;
+  const corrects = !!saved && !!content.handle && !!content.correctsHandle &&
+    sameHandle(saved, content.correctsHandle);
+  const handle = corrects ? content.handle : saved ?? content.handle;
   if (!handle) {
     add("no_public_handle", "No Instagram handle is on record.",
       "Send the organizer's own public handle in instagram.");
-  } else if (saved && content.handle && !sameHandle(saved, content.handle)) {
-    add("handle_differs", "This host already has another Instagram handle.",
-      "Leave instagram out to use the one on record, or ask an employee to correct it.");
-  } else if (!saved) {
+  } else if (saved && content.handle && !corrects && !sameHandle(saved, content.handle)) {
+    add("handle_differs", `This host's handle on record is ${saved}, not ${content.handle}.`,
+      `Leave instagram out to use ${saved}. If it's wrong, send correctsInstagram "${saved}" too, and the Owner ` +
+      "decides on the change with the message.");
+  } else if (!saved || corrects) {
     const claim = (organizer.claim as Record<string, unknown> | undefined)?.state;
     if (claim === "claimed") {
       add("host_is_claimed", "This organizer runs its own page, so only they or an employee set its handle.",
-        "Ask an employee to add the handle.");
+        "Ask an employee to set the handle.");
     }
     const others = await tx.get(db.collection("organizers")
       .where("instagramHandle", "in", [handle, `@${handle}`]).limit(2));
@@ -220,11 +248,15 @@ async function assess(tx: FirebaseFirestore.Transaction, deps: Pick<ProposalDeps
     }
   }
   if (deps.suppression) {
-    const listed = await deps.suppression(tx as unknown as Parameters<OutreachSuppressionCheck>[0], db,
-      {name: String(organizer.name ?? account.name), instagramHandle: handle});
-    if (listed.state === "suppressed") {
+    // A correction is checked under both handles, so it can't step around the list.
+    const states: string[] = [];
+    for (const instagramHandle of corrects ? [handle, saved] : [handle]) {
+      states.push((await deps.suppression(tx as unknown as Parameters<OutreachSuppressionCheck>[0], db,
+        {name: String(organizer.name ?? account.name), instagramHandle})).state);
+    }
+    if (states.includes("suppressed")) {
       add("do_not_contact", "This organizer is on the do-not-contact list.", "Don't contact them.");
-    } else if (listed.state !== "clear") {
+    } else if (states.some((state) => state !== "clear")) {
       add("do_not_contact_check_unavailable", "The do-not-contact list couldn't be checked.",
         "Try again in a few minutes, with the same requestId.");
     }
@@ -253,6 +285,12 @@ async function assess(tx: FirebaseFirestore.Transaction, deps: Pick<ProposalDeps
   if (match && ["held", "suppressed"].includes(String(match.row.contactabilityStatus))) {
     add("person_on_hold", "This person is on hold or marked do not contact.",
       "Name someone else, or ask an employee.");
+  }
+  const endpoints = match?.row.endpoints ?? [];
+  if (!problems.some(({code}) => code === "person_on_hold") && await personSaidNo(db, [...new Set([...personKeys(match ? String(match.row.contactId) : null, endpoints, handle),
+    ...(corrects ? personKeys(null, [], saved) : [])])], tx)) {
+    add("person_do_not_contact", "The person this message goes to asked not to be contacted, here or at another host.",
+      "Don't write to them.");
   }
   const person = match ? {contactId: String(match.row.contactId), name: match.name,
     role: String(match.row.role), reviewed: reviewedPeople.includes(String(match.row.contactId))} :
@@ -299,17 +337,12 @@ async function assess(tx: FirebaseFirestore.Transaction, deps: Pick<ProposalDeps
   if (!policySnap.exists) {
     add("no_qualification_policy", "No qualification rules are set.", "The Owner sets them in Admin, at Settings → Sales.");
   } else if (rows.length <= MAX_EVIDENCE) {
-    const policy = readQualificationPolicy(policySnap.data());
     if (matchingHold(policySnap.data(), organizerId, rows, now)) {
       add("evidence_puts_on_hold", "This evidence puts the host on hold under the Owner's rules.",
         "Send it with evidence.propose instead. An employee decides what to do.");
     }
-    const verdict = evaluateQualification(policySnap.data(), organizerId, rows, now);
-    if (!verdict.qualified) {
-      const kind = policy.rules.find((rule) => rule.ruleId === verdict.failedRuleId)?.claimKey ?? "other";
-      add("not_enough_evidence", `The evidence doesn't qualify this host yet: it needs more, or stronger, ${kind} evidence.`,
-        `Add current ${kind} evidence from another public source.`);
-    }
+    const unmet = unmetRule(policySnap.data(), organizerId, rows, now);
+    if (unmet) add("not_enough_evidence", unmet.message, unmet.remedy);
   }
 
   if (fitPolicySnap.exists && fitPolicySnap.data()?.status !== "active") {
@@ -333,12 +366,24 @@ async function assess(tx: FirebaseFirestore.Transaction, deps: Pick<ProposalDeps
       !await foundingPlacesOpen(tx, db, organizer, now)) {
     add("no_founding_places", "This market has no founding places left.", "Use a template without the founding offer.");
   }
-  return {problems, organizer, account, handle, person, evidenceById,
-    words: capability && cta ? messageOf([content.observation, capability.text, cta.text]) : null};
+  const [pitch, close] = [capability, cta].map((row) => row ? templateWords(row.text, organizer) : null);
+  if ((capability && pitch === null) || (cta && close === null)) {
+    add("template_needs_city", "This template names the host's city, and this host has none on record.",
+      "Use a template without {city}, or ask an employee to set the host's city.");
+  }
+  const repeated = pitch ? repeatedWords(content.observation, pitch) : null;
+  return {problems, organizer, account, handle, replaces: corrects ? saved : null, person, evidenceById,
+    warnings: repeated ? [problem("repeats_template", `Your opening line and the template both say "${repeated}".`,
+      "The Owner sees both. Send it again with an opening line only about them.")] : [],
+    words: pitch && close ? messageOf([content.observation, pitch, close]) : null};
 }
 
 function contentFrom(input: OutreachProposalInput): ProposalContent {
   const handle = input.instagram ? normalizeInstagram(input.instagram) : null;
+  if (input.correctsInstagram && !handle) {
+    throw salesError("invalid-argument", "correction_needs_handle", "correctsInstagram says which handle is wrong, not the right one.",
+      "Send the right handle in instagram.");
+  }
   if (input.instagram && !handle) {
     throw salesError("invalid-argument", "endpoint_not_recognized", "That isn't an Instagram handle we can use.",
       "Send the handle, or a link to the organizer's profile.");
@@ -349,6 +394,8 @@ function contentFrom(input: OutreachProposalInput): ProposalContent {
   }
   const {person = {}, message} = input;
   return {handle,
+    // As it is saved, not normalized: a handle that never was one is what gets corrected.
+    ...(input.correctsInstagram ? {correctsHandle: input.correctsInstagram.trim().replace(/^@/u, "").toLowerCase()} : {}),
     person: {contactId: person.contactId ?? null, name: person.name?.trim() || null,
       role: person.role?.trim() || null, sourceUrl: person.sourceUrl ?? null},
     evidence: input.evidence, observation: text(message.observation),
@@ -380,7 +427,7 @@ export async function proposeOutreach(deps: ProposalDeps, principal: SalesPrinci
       if (existing.materialHash !== materialHash) {
         return fail("already-exists", "Request ID belongs to different material.");
       }
-      return waitingAnswer(existing);
+      return waitingAnswer(existing, []);
     }
     const [waiting, found] = await Promise.all([
       tx.get(collection.where("organizerId", "==", organizerId).where("status", "in", WAITING).limit(20)),
@@ -390,7 +437,8 @@ export async function proposeOutreach(deps: ProposalDeps, principal: SalesPrinci
         "Read drafting.drafts to see how it ends."));
     }
     if (found.problems.length || !found.words) {
-      return {status: "not_ready", proposalId: null, text: found.words, problems: found.problems};
+      return {status: "not_ready", proposalId: null, text: found.words, problems: found.problems,
+        warnings: found.warnings};
     }
     await deps.authorize(tx);
     const now = deps.now().toISOString();
@@ -406,12 +454,12 @@ export async function proposeOutreach(deps: ProposalDeps, principal: SalesPrinci
     createAdminAuditLogInTransaction(tx, db, principal, {action: "outreach.propose", targetPath: ref.path,
       requestId: request, after: {organizerId, contentHash: proposal.contentHash,
         ...(principal.delegationId ? {delegationId: principal.delegationId} : {})}});
-    return waitingAnswer(proposal);
+    return waitingAnswer(proposal, found.warnings);
   });
 }
 
-const waitingAnswer = (proposal: OutreachProposal) => ({status: "waiting", proposalId: proposal.proposalId,
-  text: proposal.text, problems: [],
+const waitingAnswer = (proposal: OutreachProposal, warnings: ProposalProblem[]) => ({
+  status: "waiting", proposalId: proposal.proposalId, text: proposal.text, problems: [], warnings,
   next: "The Owner reads it in Admin, at Sales → Messages. drafting.drafts shows what they decided."});
 
 /** What became of the proposals, for whoever prepared them. */
@@ -460,6 +508,7 @@ async function proposalCard(deps: Pick<ProposalReviewDeps, "db" | "now" | "suppr
     organizerName: String(found.organizer.name ?? proposal.organizerId),
     city: typeof found.organizer.cityName === "string" ? found.organizer.cityName : null,
     recipient: found.handle, addsHandle: !found.organizer.instagramHandle && !!found.handle,
+    replacesHandle: found.replaces,
     person: {name: found.person.name, role: found.person.role, isNew: !found.person.contactId},
     observation: content.observation, text: proposal.text, contentHash: proposal.contentHash,
     evidence: [
@@ -582,7 +631,7 @@ async function runApproval(deps: ProposalReviewDeps, principal: SalesPrincipal, 
     const {evidence} = await act("evidence.add", {...row, organizerId, requestId: request(`evidence-${index}`)});
     evidenceIds.push(String((evidence as {evidenceId: string}).evidenceId));
   }
-  if (!found.organizer.instagramHandle && content.handle) {
+  if ((!found.organizer.instagramHandle || found.replaces) && content.handle) {
     await deps.saveHandle(organizerId, content.handle, "Public handle checked with the first message.");
   }
 
@@ -659,8 +708,9 @@ async function approveWording(deps: ProposalReviewDeps, principal: SalesPrincipa
   const {content, organizerId, proposalId} = proposal;
   const library = readTemplates((await db.collection(OUTREACH_TEMPLATES.collection)
     .doc(OUTREACH_TEMPLATES.id).get()).data());
+  const organizer = (await db.collection("organizers").doc(organizerId).get()).data();
   const templateText = (templateId: string) =>
-    library?.templates.find((row) => row.templateId === templateId)?.text ?? "";
+    templateWords(library?.templates.find((row) => row.templateId === templateId)?.text ?? "", organizer) ?? "";
   const until = content.evidence.flatMap((row) => row.validThrough ? [Date.parse(row.validThrough)] : []);
   const validUntil = new Date(Math.min(deps.now().getTime() + CLAUSE_DAYS * DAY_MS, ...until)).toISOString();
   const parts = [

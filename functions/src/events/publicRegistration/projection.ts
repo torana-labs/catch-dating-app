@@ -1,7 +1,7 @@
 import {checkoutNextAction, hostedCheckoutNextAction, paysOnHostedPage,
-  type PaymentNextAction} from "../../payments/checkout/nextAction";
-import type {LoadRecipientAuth} from
-  "../../organizerEventOfferRecipients/recipientGrant";
+  type PaymentNextAction, routedProvider} from
+  "../../payments/checkout/nextAction";
+import type {LoadRecipientAuth} from "../../platform/recipientAuth";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {PublicEventPaymentDocument as Payment} from
   "../../shared/generated/firestoreAdminTypes";
@@ -197,6 +197,7 @@ function paymentProjection(
     ...(memberPlaceCount === 1 ? {memberPlaceCount, guestUnitAmountPaise} :
       {}),
     currency: p.currency,
+    provider: routedProvider(p.routing),
     mode: p.routing.selection.mode,
     refundedAmountPaise: p.refundedAmountPaise,
     cancellationReason: p.cancellation?.reason ?? null,

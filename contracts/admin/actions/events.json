@@ -26,6 +26,13 @@
       "example": {
         "view": "upcoming",
         "limit": 50
+      },
+      "context": "events",
+      "agent": {
+        "permission": "records.read",
+        "rule": "look",
+        "title": "List events, ours and imported",
+        "summary": "List our own and imported events as one table with a source, exact view totals and chip counts."
       }
     },
     {
@@ -46,6 +53,12 @@
       "summary": "Load one canonical event profile and publication state.",
       "example": {
         "eventId": "example-event"
+      },
+      "context": "events",
+      "agent": {
+        "permission": "records.read",
+        "rule": "look",
+        "title": "Open one event"
       }
     },
     {
@@ -67,6 +80,12 @@
       "example": {
         "timeWindow": "upcoming",
         "limit": 25
+      },
+      "context": "events",
+      "agent": {
+        "permission": "records.read",
+        "rule": "look",
+        "title": "List events"
       }
     },
     {
@@ -93,6 +112,23 @@
           "description": "Fixture description"
         },
         "reviewNote": "Fixture update; do not apply."
+      },
+      "context": "events",
+      "agent": {
+        "permission": "records.edit",
+        "rule": "ask",
+        "summary": "Prepare a correction to one event.",
+        "before": {
+          "action": "events.get",
+          "input": {
+            "eventId": "$eventId"
+          }
+        },
+        "needs": [
+          "eventId",
+          "fields",
+          "reviewNote"
+        ]
       }
     }
   ]

@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 import {adminCallableNames, readAdminCallableSources} from
   "../../tool/admin/callable_inventory.mjs";
+import fs from "node:fs";
 import {createRequire} from "node:module";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
+import {adminAgentFindings} from
+  "../../packages/command-client/src/admin-agent-tools.mjs";
 import {loadAdminActionCatalog} from "../src/admin/action-catalog.mjs";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -145,6 +148,13 @@ export async function checkAdminActionCatalog({
       });
     }
   }
+  try {
+    findings.push(...adminAgentFindings({catalog: resolvedCatalog, repoRoot,
+      permissions: readJson("contracts/admin/agent_permissions.json"),
+      contexts: contextIds()}));
+  } catch (error) {
+    return failure("agent-rules-unreadable", error);
+  }
   return {
     schemaVersion: 1,
     policyId: "admin-action-catalog-parity-v1",
@@ -158,6 +168,17 @@ export async function checkAdminActionCatalog({
       strictRequests: strictRequests.length,
     },
   };
+}
+
+function readJson(file) {
+  return JSON.parse(fs.readFileSync(path.join(repoRoot, file), "utf8"));
+}
+
+/** The app's contexts, and the ones only Functions has. */
+function contextIds() {
+  return new Set(["context_map.json", "functions_context_map.json"]
+    .flatMap((file) => readJson(`tool/architecture/${file}`).contexts)
+    .map((context) => typeof context === "string" ? context : context.id));
 }
 
 function callableNames(source) {
@@ -198,6 +219,13 @@ function compareSets(findings, id, expected, actual, context = {}) {
 }
 
 function failure(id, error) {
+  try {
+    findings.push(...adminAgentFindings({catalog: resolvedCatalog, repoRoot,
+      permissions: readJson("contracts/admin/agent_permissions.json"),
+      contexts: contextIds()}));
+  } catch (error) {
+    return failure("agent-rules-unreadable", error);
+  }
   return {
     schemaVersion: 1,
     policyId: "admin-action-catalog-parity-v1",

@@ -28,6 +28,7 @@ _EventAttendee _$EventAttendeeFromJson(
   revenueSource: $enumDecodeNullable(
     _$EventAttendeeRevenueSourceEnumMap,
     json['revenueSource'],
+    unknownValue: JsonKey.nullForUndefinedEnumValue,
   ),
   revenueAllocation: $enumDecodeNullable(
     _$EventAttendeeRevenueAllocationEnumMap,
@@ -157,6 +158,7 @@ const _$EventAttendeeRevenueSourceEnumMap = {
   EventAttendeeRevenueSource.hostImport: 'hostImport',
   EventAttendeeRevenueSource.hostEstimate: 'hostEstimate',
   EventAttendeeRevenueSource.providerOrder: 'providerOrder',
+  EventAttendeeRevenueSource.hostAttested: 'hostAttested',
 };
 
 const _$EventAttendeeRevenueAllocationEnumMap = {

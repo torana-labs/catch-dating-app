@@ -15,6 +15,7 @@ import {
 } from "../shared/testing/contactPermissionFixtures";
 import {validateManageWebsiteAccountCallablePayload} from
   "../shared/generated/validators/manageWebsiteAccountInput";
+import {websiteAccountDeps} from "./wiring/websiteAccount";
 
 const validateResponse =
   contractValidator<ManageWebsiteAccountCallableResponse>(
@@ -78,6 +79,7 @@ function fixture() {
     "whatsapp:marketing": optedInGrant("+919800000002"),
   }));
   const deps = {
+    ...websiteAccountDeps,
     db: () => store as unknown as FirebaseFirestore.Firestore,
     now: () => today,
     loadUser: async () => ({uid: "guest", disabled: false}),

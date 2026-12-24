@@ -1,7 +1,6 @@
 import type {PublicEventPaymentDocument as Payment} from
   "../../shared/generated/firestoreAdminTypes";
-import type {LoadRecipientAuth} from
-  "../../organizerEventOfferRecipients/recipientGrant";
+import type {LoadRecipientAuth} from "../../platform/recipientAuth";
 import {
   EventPaymentProcessor,
   type EventPaymentProcessorDeps,

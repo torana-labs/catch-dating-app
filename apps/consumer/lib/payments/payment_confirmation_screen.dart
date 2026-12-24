@@ -14,6 +14,7 @@ import 'package:catch_pages/event/event_share_card.dart';
 import 'package:catch_payments/data/payment_history_repository.dart';
 import 'package:catch_payments/domain/payment.dart';
 import 'package:catch_payments/domain/payment_confirmation_data.dart';
+import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -279,10 +280,10 @@ class PaymentPendingCheckoutBody extends StatelessWidget {
   }
 }
 
-String _providerLabel(String provider) {
-  if (provider.isEmpty) return 'Checkout';
-  return provider[0].toUpperCase() + provider.substring(1);
-}
+/// The provider's brand name from the payments catalog, or a neutral word
+/// when the app does not know the provider.
+String _providerLabel(String provider) =>
+    CatalogPaymentProvider.values.asNameMap()[provider]?.label ?? 'Checkout';
 
 class PaymentConfirmedBody extends ConsumerWidget {
   const PaymentConfirmedBody({

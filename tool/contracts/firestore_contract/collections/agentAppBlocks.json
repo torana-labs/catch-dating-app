@@ -6,7 +6,7 @@
   "dartModel": null,
   "rulesTestFile": "functions/test/agentDoor.rules.test.cjs",
   "owner": "functions/src/commands/agentDoor/staffApps.ts",
-  "writerContext": "website",
+  "writerContext": "admin",
   "read": "server only; no client reads it",
   "write": "server only",
   "exportedFunctions": [
@@ -25,7 +25,7 @@
       "agentDoor",
       "adminListAgentApps",
       "adminSetAgentAppBlock",
-      "functions/src/commands/agentDoor/appBlocks.ts",
+      "functions/src/platform/agentAccess/appBlocks.ts",
       "functions/src/commands/agentDoor/staffApps.ts"
     ]
   }

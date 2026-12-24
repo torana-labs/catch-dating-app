@@ -9,18 +9,15 @@ import type {ImportEventAttendeesCallablePayload} from
   "../shared/generated/importEventAttendeesCallablePayload";
 import {
   attendanceReceiptId,
-  eventAttendeeId,
   importEventAttendeesForHost,
-  publicRegistrationPermissionReceipts,
-  registrationContactPermission,
-  normalizeRosterPhone,
-  onboardingDraftSeed,
   prepareImportRows,
+  publicRegistrationPermissionReceipts,
   publicRegistrationStatus,
   registerPublicEventHandler,
+  registrationContactPermission,
   setEventAttendeeAttendanceHandler,
 } from "./eventAttendees";
-import {deriveEventSeatPolicy} from "./seatAuthority/firestoreAdapter";
+import {deriveEventSeatPolicy} from "../domain/events/eventSeatPolicy";
 import {commandReceiptId} from "../shared/commandReceipts";
 import {organizerCommunicationPreferenceId} from
   "../shared/organizerCommunicationPreferences";
@@ -28,6 +25,9 @@ import {seatIdentityAliasId, seatIdentityValueHash} from
   "./seatIdentityAuthority";
 import {withEventSeatLedgers} from "./seatAuthority/eventSeatLedgerTestSupport";
 import {BRAND} from "../shared/generated/brand";
+import {eventAttendeeId, normalizeRosterPhone} from
+  "../platform/rosterIdentity";
+import {onboardingDraftSeed} from "../domain/profiles/onboardingDrafts";
 
 type FakeData = Record<string, unknown>;
 

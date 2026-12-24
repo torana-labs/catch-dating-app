@@ -5,7 +5,8 @@ import {FakeFirestore} from "../operations/testFirestore";
 import {contractValidator} from "../shared/contractTestValidators";
 import {schemaErrorMessages} from "../shared/generated/schemaValidationRuntime";
 import {TRY_IT_WORKSPACES, type StoredTryItWorkspace} from "./workspace";
-import {ORGANIZER_SCOPED, deleteTryItDrafts, isTryItDraft, isTryItFormDraft} from "./workspaceDisposal";
+import {ORGANIZER_SCOPED, deleteTryItDrafts, isTryItDraft} from "./workspaceDisposal";
+import {isTryItFormDraft} from "../domain/forms/tryItForms";
 import {expireDueTryItWorkspaces} from "./workspaceExpiry";
 
 // Every name and number below is fictional.

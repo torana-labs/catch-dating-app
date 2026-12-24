@@ -7,6 +7,7 @@ import {createFormPaymentFixture} from "./formPaymentTestStore";
 import {organizerFormPaymentOauthCallbackHandler,
   organizerFormPaymentWebhookHandler} from "./formPaymentTriggers";
 import type {formPaymentRuntime} from "./formPaymentRuntime";
+import {parseRazorpayWebhook} from "./razorpayWebhookEvents";
 
 function response() {
   const state = {status: 0, body: "", headers: {} as Record<string, string>};
@@ -43,6 +44,7 @@ test("HTTP acknowledgement requires a durable verified webhook receipt",
         signature : "event_one"} as unknown as Request;
     const runtime = (async () => ({db: h.db,
       vault: {access: async () => ({webhookSecret: secret})},
+      provider: {parseWebhook: parseRazorpayWebhook},
     })) as unknown as typeof formPaymentRuntime;
     const first = response();
     h.store.failNextCommit = true;

@@ -6,7 +6,7 @@ import {
   readCatchBookingRoster,
   writeCatchBookingRoster,
 } from "./catchBookingRoster";
-import {eventAttendeeId} from "./eventAttendees";
+import {eventAttendeeId} from "../platform/rosterIdentity";
 
 type Row = Record<string, unknown>;
 

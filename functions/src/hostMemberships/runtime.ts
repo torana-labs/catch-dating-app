@@ -9,7 +9,8 @@ import {collectionRoutingDefaults} from
   "../payments/collectionRouting";
 import type {RazorpayPlatformPaymentConfig} from
   "../payments/razorpayPlatformPaymentConfig";
-import {formPaymentRuntime} from "../payments/formPayments/formPaymentRuntime";
+import {formPaymentPlatform} from
+  "../payments/formPayments/formPaymentPlatform";
 import {readReadyRouteAccount} from
   "../payments/formPayments/razorpayRouteFormAuthority";
 import type {HostMembershipBillingProvider} from "./billingProvider";
@@ -107,7 +108,7 @@ export const defaultHostMembershipRuntime: HostMembershipRuntime = {
   merchantProvider: async (binding) => {
     // The same partner runtime, credential vault and refresh lease that
     // ticketing and form fees use for this organizer's connection.
-    const oauth = await formPaymentRuntime();
+    const oauth = await formPaymentPlatform();
     if (oauth.mode !== binding.mode) membershipsUnavailable();
     const credential = await oauth.credentials.access(binding);
     return new RazorpaySubscriptionProvider({

@@ -2,6 +2,7 @@ import {RazorpayPaymentProvider, providerId, assertToken, assertHttps,
   tokenValue, invalidInput, invalidResponse} from
   "./razorpayPaymentProvider";
 import {PaymentProviderError} from "../providerPort";
+import {formWebhookEvents} from "./razorpayWebhookEvents";
 export {isCapturedProviderPayment} from "./razorpayPaymentProvider";
 
 export interface RazorpayPartnerConfig {
@@ -18,11 +19,6 @@ export interface RazorpayMerchantToken {
   expiresAt: number;
   accountId: string;
 }
-
-export const formWebhookEvents = [
-  "payment.authorized", "payment.captured", "payment.failed",
-  "refund.created", "refund.failed", "refund.processed",
-] as const;
 
 /** Merchant OAuth adapter. It never uses Catch's event payment credentials. */
 export class RazorpayFormProvider extends RazorpayPaymentProvider {

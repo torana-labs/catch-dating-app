@@ -5,7 +5,7 @@
   "typescriptInterface": "OrganizerContactChannelStateDocument",
   "rulesTestFile": "functions/test/rules/server_only_collections.rules.test.cjs",
   "owner": "campaign delivery and unsubscribe webhooks",
-  "writerContext": "organizers",
+  "writerContext": "audience",
   "read": "server only",
   "write": "server only"
 }

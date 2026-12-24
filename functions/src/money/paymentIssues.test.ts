@@ -10,8 +10,8 @@ import {
   checkoutIssue,
   nativeIssue,
   overCapWithholdingIssue,
-  resolutionId,
 } from "./paymentIssues";
+import {resolutionId} from "../domain/payments/issueResolutions";
 
 const now = 10 * 86_400_000;
 const at = (ms: number) => Timestamp.fromMillis(ms);

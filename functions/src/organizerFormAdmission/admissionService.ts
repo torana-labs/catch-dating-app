@@ -4,8 +4,8 @@ import {assertUnpartitionedAdmission} from
   "../domain/events/admissionEligibility";
 import {newFormAttendee} from "./admissionRoster";
 import {assertAccountMayBook} from "../safety/accountStanding";
-import {fitsSeatCapacity, heldSeatCount} from
-  "../events/seatAuthority/seatAuthority";
+import {deriveEventSeatPolicy, fitsSeatCapacity, heldSeatCount} from
+  "../domain/events/eventSeatPolicy";
 import {createHash} from "node:crypto";
 import {rosterWithReservedWaitlistOffersInTransaction} from
   "../events/eventPolicy";
@@ -46,12 +46,11 @@ import {organizerContactOriginId} from
   "../shared/organizerContactOrigins";
 import {eventParticipationId} from "../shared/relationshipDocuments";
 import {eventAttendeeId, normalizeRosterPhone} from
-  "../events/eventAttendees";
+  "../platform/rosterIdentity";
 import {prepareCrmOriginSeatIdentity,
   FirestoreSeatIdentityAuthority, seatIdentityAliasId,
   seatIdentityValueHash} from "../events/seatIdentityAuthority";
 import {applyFirestoreSeat, assertCurrentReadySeatSnapshot,
-  deriveEventSeatPolicy,
   FirestoreSeatTransaction, prepareFirestoreSeat} from
   "../events/seatAuthority/firestoreAdapter";
 import {formConversionReceiptId} from
@@ -171,7 +170,10 @@ function catchAttendee(eventId: string, organizerId: string, uid: string,
 /**
  * Revenue fact asserted by an offer's attested manual payment, when one is
  * present. The fact lands on the operational attendee so the rebuildable
- * contact-event edge projects it into customer revenue history.
+ * contact-event edge projects it into customer revenue history. An amount
+ * without a source means the organizer attested it: installed Host apps
+ * cannot read an attendee whose source is "hostAttested", and one such row
+ * fails the event's whole guest list.
  */
 function attestedRevenueFields(offer: EventOffer):
   Pick<EventAttendeeDocument, "revenueAmountMinor" | "revenueCurrency" |
@@ -187,7 +189,7 @@ function attestedRevenueFields(offer: EventOffer):
   }
   return {revenueAmountMinor: amount,
     revenueCurrency: manual.attestedCurrency,
-    revenueSource: "hostAttested", revenueAllocation: "perAttendee",
+    revenueSource: null, revenueAllocation: "perAttendee",
     revenueOrderReference: null, revenueOrderAmountMinor: null};
 }
 
@@ -511,7 +513,8 @@ async function executeAdmission(
       responseId: payload.responseId,
       verifiedOfferRecipient: recipient ? {grantId: params.recipientGrantId!,
         uid: actorUid, now: admin.firestore.Timestamp.fromMillis(now),
-        loadCurrentAuthUser: params.loadCurrentAuthUser} : undefined,
+        loadCurrentAuthUser: params.loadCurrentAuthUser,
+        readRecipient: readVerifiedOfferRecipient} : undefined,
       verifiedRespondent: !recipient && verifiedPhone &&
         response.respondentUid ?
         {uid: response.respondentUid, currentAuthPhoneNumber: verifiedPhone,

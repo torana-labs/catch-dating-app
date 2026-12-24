@@ -26,7 +26,12 @@
         "days": 14,
         "includeCancelled": false
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "sales",
+      "agent": {
+        "permission": "sales.walkthroughs",
+        "rule": "look"
+      }
     },
     {
       "actionId": "walkthroughs.set-availability",
@@ -63,7 +68,20 @@
         },
         "note": "Fixture calendar; do not apply to production."
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "sales",
+      "agent": {
+        "permission": "sales.walkthroughs",
+        "rule": "ask",
+        "summary": "Prepare a new walkthrough calendar. Read it first and send the revision you read.",
+        "before": {
+          "record": "walkthroughAvailability",
+          "id": "default",
+          "show": [
+            "timeZone"
+          ]
+        }
+      }
     },
     {
       "actionId": "walkthroughs.update-booking",
@@ -88,7 +106,32 @@
         "action": "confirm",
         "note": "Fixture confirmation; do not apply to production."
       },
-      "controlPlane": true
+      "controlPlane": true,
+      "context": "sales",
+      "agent": {
+        "operations": {
+          "confirm": {
+            "permission": "sales.walkthroughs",
+            "rule": "ask",
+            "summary": "Prepare recording that a walkthrough was confirmed.",
+            "before": {
+              "action": "walkthroughs.list-bookings",
+              "input": {},
+              "find": "$bookingId"
+            }
+          },
+          "cancel": {
+            "permission": "sales.walkthroughs",
+            "rule": "ask",
+            "summary": "Prepare canceling a walkthrough.",
+            "before": {
+              "action": "walkthroughs.list-bookings",
+              "input": {},
+              "find": "$bookingId"
+            }
+          }
+        }
+      }
     }
   ]
 }

@@ -53,6 +53,7 @@ export async function agentToolsSource({repoRoot = defaultRepoRoot} = {}) {
     .map((command) => ({
       name: toolNameFor(command.commandId),
       commandId: command.commandId,
+      title: titleOf(command.commandId, command),
       callable: command.callable,
       effect: command.effect,
       scope: command.scope,
@@ -65,6 +66,7 @@ export async function agentToolsSource({repoRoot = defaultRepoRoot} = {}) {
     .map(async (read) => ({
       name: toolNameFor(read.readId),
       readId: read.readId,
+      title: titleOf(read.readId, read),
       scope: read.scope,
       alsoNeeds: read.alsoNeeds ?? [],
       summary: read.summary,
@@ -90,6 +92,8 @@ export async function agentToolsSource({repoRoot = defaultRepoRoot} = {}) {
     "export interface AgentCommandTool {",
     "  name: string;",
     "  commandId: string;",
+    "  /** What a person reads in their AI app's list of tools. */",
+    "  title: string;",
     "  callable: string;",
     "  effect: string;",
     "  scope: string;",
@@ -103,6 +107,8 @@ export async function agentToolsSource({repoRoot = defaultRepoRoot} = {}) {
     "export interface AgentReadTool {",
     "  name: string;",
     "  readId: string;",
+    "  /** What a person reads in their AI app's list of tools. */",
+    "  title: string;",
     "  scope: string;",
     "  /** Other scopes the grant must hold too. */",
     "  alsoNeeds: string[];",
@@ -117,6 +123,14 @@ export async function agentToolsSource({repoRoot = defaultRepoRoot} = {}) {
     `export const AGENT_READ_TOOLS: readonly AgentReadTool[] = ${JSON.stringify(reads, null, 2)};`,
     "",
   ].join("\n");
+}
+
+/** What a person reads as the tool's name; an id would tell them nothing. */
+function titleOf(id, {agentTitle}) {
+  if (!agentTitle || agentTitle.length > 60) {
+    throw new Error(`${id} needs an agentTitle of 60 letters or fewer.`);
+  }
+  return agentTitle;
 }
 
 /** A read's own input schema, which has no references to resolve. */

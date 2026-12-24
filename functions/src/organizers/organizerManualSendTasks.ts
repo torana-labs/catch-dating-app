@@ -8,7 +8,7 @@ import {
 import {
   organizerCommunicationPlanCapabilityVersion,
   resolveIndividualCommunicationPlan,
-} from "../communications/organizerCommunicationPlan";
+} from "../domain/audience/organizerCommunicationPlan";
 import {requireAuth} from "../shared/auth";
 import {appCheckCallableOptionsWithLimits} from
   "../shared/callableOptions";
@@ -63,11 +63,10 @@ import {requireOrganizerManager} from
   "../shared/organizerManagerAuthority";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
-import {
-  hashCanonical,
-  organizerContactChannelStateId,
-} from "./organizerCampaignModel";
+import {hashCanonical} from "../platform/canonicalHash";
 import {hashEndpoint} from "../platform/delivery/endpointHash";
+import {organizerContactChannelStateId} from
+  "../domain/audience/contactChannelState";
 
 const manualTaskTtlMillis = 30 * 24 * 60 * 60 * 1000;
 

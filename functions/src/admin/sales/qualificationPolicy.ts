@@ -291,6 +291,93 @@ export function policySignals(rawPolicy: unknown): PolicySignal[] {
   return [...signals.values()];
 }
 
+const SOURCE_WORDS: Record<string, string> = {first_party: "first_party",
+  public_web: "public_web", human_note: "a note from an employee",
+  import_artifact: "an import"};
+const either = (values: readonly string[]) => values.join(" or ");
+
+/** One rule in the words an assistant sends evidence with. */
+function ruleWords(rule: Rule): string {
+  return `${rule.minimumCount} ${rule.claimKey} ${
+    rule.minimumCount === 1 ? "item" : "items"}` + [
+    rule.signalIds ? `, signalId ${either(rule.signalIds)}` : "",
+    `, sourceType ${either(rule.sourceTypes.map((type) =>
+      SOURCE_WORDS[type] ?? type))}`,
+    `, confidence ${either(rule.confidence)}`,
+    rule.observedOnly ? ", seen on the page, not inferred" : "",
+    rule.maxAgeDays === null ? "" :
+      `, observedAt in the last ${rule.maxAgeDays} days`,
+    rule.distinctSignalIds ? ", each with a different signalId" : "",
+    rule.distinctSourceRoots ? ", each from a different website" : "",
+  ].join("") + ".";
+}
+
+export interface EvidenceRules {
+  /** Every one of these, or the host doesn't qualify. */
+  needs: Array<Omit<Rule, "ruleId"> & {inWords: string}>;
+  /** Evidence with one of these labels puts the host on hold. */
+  putsOnHold: Array<{claimKey: string; signalIds: string[]}>;
+}
+
+/** What evidence has to show, for whoever collects it. */
+export function evidenceRules(rawPolicy: unknown): EvidenceRules | null {
+  if (!validate(rawPolicy)) return null;
+  const policy = rawPolicy as unknown as QualificationPolicy;
+  return {needs: policy.rules.map((rule) => ({
+    claimKey: rule.claimKey, signalIds: rule.signalIds,
+    sourceTypes: rule.sourceTypes, confidence: rule.confidence,
+    minimumCount: rule.minimumCount, distinctSignalIds: rule.distinctSignalIds,
+    distinctSourceRoots: rule.distinctSourceRoots, maxAgeDays: rule.maxAgeDays,
+    observedOnly: rule.observedOnly, inWords: ruleWords(rule)})),
+  putsOnHold: (policy.holds ?? []).map(({claimKey, signalIds}) =>
+    ({claimKey, signalIds}))};
+}
+
+/**
+ * Which part of the first unmet rule the evidence misses, and what would meet
+ * it. Each test narrows what is left, so the first one that leaves too few
+ * is the reason.
+ */
+export function unmetRule(rawPolicy: unknown, organizerId: string,
+  rows: FirebaseFirestore.DocumentData[], now: string):
+  {message: string; remedy: string} | null {
+  const {failedRuleId} = evaluateQualification(rawPolicy, organizerId, rows,
+    now);
+  const rule = readQualificationPolicy(rawPolicy).rules
+    .find(({ruleId}) => ruleId === failedRuleId);
+  if (!rule) return null;
+  const nowMs = Date.parse(now);
+  const kind = rule.claimKey;
+  let left = currentEvidence(organizerId, rows, nowMs);
+  const tests: Array<[(row: FirebaseFirestore.DocumentData) => boolean,
+    string]> = [
+      [(row) => row.claimKey === kind, `there is no current ${kind} evidence`],
+      [(row) => rule.signalIds?.includes(String(row.signalId)) ?? true,
+        `the ${kind} evidence doesn't have a signalId this rule counts`],
+      [(row) => rule.sourceTypes.includes(row.sourceType),
+        `the ${kind} evidence has a sourceType this rule doesn't count`],
+      [(row) => rule.confidence.includes(row.confidence),
+        `the ${kind} evidence isn't confident enough`],
+      [(row) => !rule.observedOnly || row.basis !== "inferred",
+        `the ${kind} evidence is inferred, not seen`],
+      [(row) => rule.maxAgeDays === null ||
+      nowMs - Date.parse(row.observedAt) <= rule.maxAgeDays * 86_400_000,
+      `the ${kind} evidence is too old`],
+    ];
+  const remedy = `Send ${ruleWords(rule)}`;
+  for (const [test, reason] of tests) {
+    left = left.filter(test);
+    if (left.length < rule.minimumCount) {
+      return {remedy, message: "The evidence doesn't qualify this host yet: " +
+        `${left.length ? `only ${left.length} of the ${rule.minimumCount} ` +
+          "items it needs count" : reason}.`};
+    }
+  }
+  return {remedy, message: "The evidence doesn't qualify this host yet: the " +
+    `${kind} items repeat the same ${rule.distinctSourceRoots ? "website" :
+      "signalId"}.`};
+}
+
 /** The first hold that current evidence meets, or null. */
 export function matchingHold(rawPolicy: unknown, organizerId: string,
   rows: FirebaseFirestore.DocumentData[], now: string):

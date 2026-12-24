@@ -1,5 +1,5 @@
 import {useMutation, useQuery} from "@tanstack/react-query";
-import {useCallback} from "react";
+import {useCallback, useState} from "react";
 import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 import {
   type AssistantAccess, decideAssistantConnection, getAssistantConnection,
@@ -7,7 +7,8 @@ import {
 
 /**
  * Settings → Assistants: the pending connection an MCP client opened, and the
- * Owner's answer. Answering sends the browser back to the client.
+ * person's answer. Answering sends the browser back to the client, unless the
+ * access they chose now waits for the Owner.
  */
 export function useAssistantConnectionController({requestId, onError, redirect}: {
   requestId: string | null;
@@ -22,6 +23,7 @@ export function useAssistantConnectionController({requestId, onError, redirect}:
     queryFn: () => getAssistantConnection(requestId as string),
     retry: false,
   });
+  const [askedOwner, setAskedOwner] = useState(false);
   const decide = useMutation({mutationFn: decideAssistantConnection});
   const answer = useCallback(async (decision: "approve" | "deny", choice: {clientId?: string; access?: AssistantAccess} = {}) => {
     if (!requestId) return;
@@ -29,15 +31,16 @@ export function useAssistantConnectionController({requestId, onError, redirect}:
     if (!token) return;
     onError(null);
     try {
-      const {redirectUrl} = await decide.mutateAsync({requestId, decision, ...choice});
-      redirect(redirectUrl);
+      const answered = await decide.mutateAsync({requestId, decision, ...choice});
+      if (answered.redirectUrl) redirect(answered.redirectUrl);
+      else setAskedOwner(answered.askedOwner);
     } catch (error) {
       onError(error instanceof Error ? error.message : "The answer could not be saved.");
     } finally {
       endOperation(token);
     }
   }, [beginOperation, decide, endOperation, onError, redirect, requestId]);
-  return {request, answer, isSaving: decide.isPending};
+  return {request, answer, askedOwner, isSaving: decide.isPending};
 }
 
 export type AssistantConnectionController = ReturnType<typeof useAssistantConnectionController>;

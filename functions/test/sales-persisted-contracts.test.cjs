@@ -234,7 +234,7 @@ test("new proposal actions remain inside persisted receipt and delegation contra
   assert.ok(schema.properties.allowedActions.items.enum.includes("evidence.propose"));
   assert.ok(!schema.properties.allowedActions.items.enum.includes("evidence.add"));
   assert.ok(!schema.properties.allowedActions.items.enum.includes("evidence.reviewProposal"));
-  assert.equal(schema.properties.hostScope.const, "all");
+  assert.deepEqual(schema.properties.hostScope.enum, ["all", "assigned"]);
   assert.deepEqual(schema.properties.allowedActions.items.enum.filter((action) =>
     /review|approve|suppress|contactability|export|import|merge|policy/iu.test(action)), []);
 });

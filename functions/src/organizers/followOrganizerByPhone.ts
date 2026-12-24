@@ -20,12 +20,12 @@ import {
   organizerRelationshipId,
 } from "../shared/relationshipDocuments";
 import {nextContactPermission, readContactPermissionState,
-  writeContactPermissionState} from "../messaging/contactPermissions";
+  writeContactPermissionState} from "../domain/profiles/contactPermissions";
 import {
   followByPhonePermissionReceipt,
   followerWhatsappGrant,
   followerWhatsappTermsVersion,
-} from "./organizerFollowerWhatsapp";
+} from "../domain/organizers/followerWhatsappConsent";
 
 type Receipt = ContactPermissionReceipt;
 

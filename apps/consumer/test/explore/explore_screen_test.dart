@@ -134,6 +134,12 @@ class _Harness {
   Uri? openedUri;
 }
 
+/// The Filter button inside the search field.
+final _filterButton = find.descendant(
+  of: find.byKey(const ValueKey('explore-search')),
+  matching: find.byType(CatchSearchFilterButton),
+);
+
 Future<_Harness> _pumpExplore(
   WidgetTester tester, {
   AsyncValue<ExploreFeedViewModel> feed = const AsyncData(
@@ -309,11 +315,9 @@ void main() {
         ),
         findsOneWidget,
       );
-      // The Filters entry point sits in the top bar.
-      expect(
-        find.byKey(const ValueKey('explore-filter-button')),
-        findsOneWidget,
-      );
+      // Filter sits in the search field, not in the top bar.
+      expect(_filterButton, findsOneWidget);
+      expect(find.byKey(const ValueKey('explore-filter-button')), findsNothing);
     });
 
     testWidgets('Tonight says so when nothing is on', (tester) async {
@@ -392,6 +396,19 @@ void main() {
       );
 
       expect(find.byKey(const ValueKey('explore-search')), findsNothing);
+      // The top bar holds the search, the filter icon and Map.
+      expect(
+        find.descendant(
+          of: find.byType(CatchTopBar),
+          matching: find.byType(CatchSearchField),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('explore-filter-button')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('explore-map')), findsOneWidget);
       expect(find.text('This week in Mumbai · 2 events'), findsOneWidget);
       expect(_section(ExploreSectionKind.tonight), findsNothing);
 
@@ -413,6 +430,9 @@ void main() {
 
       expect(find.text('Delhi NCR is launching soon'), findsOneWidget);
       expect(find.byKey(const ValueKey('explore-format-all')), findsNothing);
+      // Nothing to filter yet.
+      expect(find.byKey(const ValueKey('explore-search')), findsOneWidget);
+      expect(_filterButton, findsNothing);
     });
 
     testWidgets('the Filters button opens the sheet and counts choices', (
@@ -420,7 +440,7 @@ void main() {
     ) async {
       await _pumpExplore(tester, uid: 'viewer-1');
 
-      await tester.tap(find.byKey(const ValueKey('explore-filter-button')));
+      await tester.tap(_filterButton);
       await pumpFeatureUi(tester);
       expect(find.byType(ExploreFilterSheet), findsOneWidget);
       expect(
@@ -437,10 +457,7 @@ void main() {
       await pumpFeatureUi(tester);
 
       expect(
-        find.descendant(
-          of: find.byKey(const ValueKey('explore-filter-button')),
-          matching: find.text('1'),
-        ),
+        find.descendant(of: _filterButton, matching: find.text('1')),
         findsOneWidget,
       );
       expect(
@@ -452,7 +469,7 @@ void main() {
     testWidgets('signed-out viewers never see following-only', (tester) async {
       await _pumpExplore(tester);
 
-      await tester.tap(find.byKey(const ValueKey('explore-filter-button')));
+      await tester.tap(_filterButton);
       await pumpFeatureUi(tester);
       expect(find.byType(ExploreFilterSheet), findsOneWidget);
       expect(find.byKey(const ValueKey('explore-filter-joined')), findsNothing);
@@ -590,6 +607,38 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('explore-map')));
       await pumpFeatureUi(tester);
       expect(harness.pushed, contains('map'));
+    });
+
+    testWidgets('there is no map button when no event has a place on it', (
+      tester,
+    ) async {
+      final organizer = buildOrganizer(id: 'club-unmapped');
+      await _pumpExplore(
+        tester,
+        feed: AsyncData(
+          ExploreFeedViewModel(
+            items: [
+              ExploreEventItem(
+                event: event_test
+                    .buildEvent(
+                      id: 'unmapped',
+                      organizerId: organizer.id,
+                      startTime: DateTime(2026, 7, 1, 20),
+                    )
+                    .copyWith(
+                      meetingLocation: null,
+                      startingPointLat: null,
+                      startingPointLng: null,
+                    ),
+                organizer: organizer,
+                status: EventTileStatus.open,
+              ),
+            ],
+          ),
+        ),
+      );
+
+      expect(find.byKey(const ValueKey('explore-map')), findsNothing);
     });
 
     testWidgets('organisers list three, then show the rest in place', (

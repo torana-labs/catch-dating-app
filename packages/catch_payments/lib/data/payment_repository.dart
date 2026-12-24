@@ -362,7 +362,7 @@ Future<void> nextAppReturn() {
 // Mutable lifecycle belongs to one reserved operation; receipt fields are
 // captured from its immutable event id and server order, never shared globals.
 final class _PaymentAttempt {
-  _PaymentAttempt(this.eventId, {this.paymentId, this.provider = 'razorpay'});
+  _PaymentAttempt(this.eventId, {this.paymentId, required this.provider});
   final String eventId;
 
   /// The ledger payment an organizer attempt pays, so a payment return link

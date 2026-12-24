@@ -9,7 +9,7 @@
     "keeps atomic form admission ownership and payment receipts server-only"
   ],
   "owner": "atomic organizer form admission service",
-  "writerContext": "payments",
+  "writerContext": "forms",
   "read": "server only; current manager receipt projection",
   "write": "server only; immutable source marker and receipt in one transaction",
   "exportedFunctions": []

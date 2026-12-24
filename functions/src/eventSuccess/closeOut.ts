@@ -20,7 +20,6 @@ import {validateCallableWithAjv} from "../shared/validation";
 import {
   MOMENTS_COLLECTION,
   momentFromDocument,
-  momentToDocument,
 } from "../moments/momentDocuments";
 import {
   armMoment,
@@ -30,7 +29,8 @@ import {
   type LifecycleResult,
   type MomentDefinition,
 } from "../moments/momentModel";
-import {stepAsideEventFeedbackPrompt} from "../moments/momentDefaults";
+import {saveMoment, stepAsideEventFeedbackPrompt} from
+  "../moments/momentDefaults";
 import {DEFAULT_SCOPE_TIMEZONE} from "../moments/momentPlanning";
 import {replanMoment} from "../moments/momentRunner";
 import {closeOutThankYouMomentId} from "../moments/momentTemplates";
@@ -293,8 +293,7 @@ async function applyThankYouMoment(
   if (validateMomentDefinition(next).length > 0) {
     throw new HttpsError("internal", "Thank-you message is invalid.");
   }
-  await ref.set(momentToDocument(next, now, current === null),
-    {merge: true});
+  await saveMoment(db, next, now, current === null);
   try {
     await deps.replan?.(db, next, now);
   } catch (error) {

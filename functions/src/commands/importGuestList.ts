@@ -645,8 +645,9 @@ function summaryLines(params: {
         `${guests(imported?.updatedCount ?? 0)} updated.`;
   const lines = [params.readAs, ...params.extra];
   if (counts.needsReview + counts.identityConflict > 0) {
-    lines.push(`${guests(counts.needsReview + counts.identityConflict)} ` +
-      "need a look first: fix them in the file, or leave them out.");
+    const unclear = counts.needsReview + counts.identityConflict;
+    lines.push(`${guests(unclear)} ${unclear === 1 ? "needs" : "need"} a ` +
+      "look first: fix them in the file, or leave them out.");
   }
   const known = new Set(params.suggestions.filter((suggestion) =>
     suggestion.kind === "merge" && suggestion.contactId)

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import * as admin from "firebase-admin";
-import {requestAccountDeletionHandler} from "./accountDeletion";
+import {requestAccountDeletionHandler, type AccountDeletionContextSteps} from
+  "./accountDeletion";
 
 // The in-memory Firestore, Auth and Storage that account deletion tests run
 // requestAccountDeletionHandler against. Batch writes are recorded, not
@@ -38,6 +39,8 @@ interface UpdateWrite {
 export function createAccountDeletionHarness(params: {
   seed: Record<string, FakeDocumentData>;
   now: unknown;
+  /** The later contexts' steps; tests pass the deployed ones. */
+  contextSteps: AccountDeletionContextSteps;
   beforeTransaction?: () => void;
   /** Rows to add to the seed first, such as every event's seat ledger. */
   seedSupport?: (seed: Record<string, FakeDocumentData>) =>
@@ -236,6 +239,7 @@ export function createAccountDeletionHarness(params: {
       firestore: () => firestore,
       storageBucket: () => storageBucket,
       serverTimestamp: () => params.now as FirebaseFirestore.FieldValue,
+      contextSteps: params.contextSteps,
     },
     setWrites,
     updateWrites,
@@ -265,12 +269,16 @@ function fieldAt(data: FakeDocumentData | undefined, field: string): unknown {
 /**
  * Deletes runner-1 against the seed and returns the harness.
  * @param {Record<string, FakeDocumentData>} seed Documents by path.
+ * @param {AccountDeletionContextSteps} contextSteps Later contexts' steps.
  * @return {Promise<ReturnType<typeof createAccountDeletionHarness>>} Harness.
  */
-export async function deleteRunnerOne(seed: Record<string, FakeDocumentData>) {
+export async function deleteRunnerOneWith(
+  seed: Record<string, FakeDocumentData>,
+  contextSteps: AccountDeletionContextSteps) {
   const harness = createAccountDeletionHarness({
     seed: {"users/runner-1": {name: "Asha"}, ...seed},
     now: {kind: "serverTimestamp"},
+    contextSteps,
   });
   await requestAccountDeletionHandler({auth: {uid: "runner-1"}} as
     Parameters<typeof requestAccountDeletionHandler>[0], harness.deps);

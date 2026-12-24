@@ -17,6 +17,7 @@ import {
 } from "./organizerClaimVerification";
 import type {InstagramClaimMessageDeps} from "./organizerClaimVerification";
 import {BRAND} from "../shared/generated/brand";
+import {prepareClaimSalesTransition} from "../domain/sales/claimTransition";
 
 type Data = Record<string, unknown>;
 
@@ -111,6 +112,7 @@ function fixture(options: {enabled?: boolean; lumaEnabled?: boolean} = {}) {
   const codes = ["482173", "551209", "730611", "118834"];
   let codeIndex = 0;
   const deps: InstagramClaimMessageDeps = {
+    prepareSalesStep: prepareClaimSalesTransition,
     firestore: () => db,
     serverTimestamp: () => ({kind: "serverTimestamp"}) as unknown as
       FirebaseFirestore.FieldValue,

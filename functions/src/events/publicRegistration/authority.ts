@@ -3,15 +3,14 @@ import {readCommunityMembership} from
 import * as admin from "firebase-admin";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {EventDocument} from "../../shared/generated/firestoreAdminTypes";
-import type {LoadRecipientAuth} from
-  "../../organizerEventOfferRecipients/recipientGrant";
+import type {LoadRecipientAuth} from "../../platform/recipientAuth";
 import {
   isEventOrganizerManager,
   eventOrganizerRef,
   requireEventOrganizer,
 } from "../../shared/eventOrganizers";
 import {requireDoc} from "../../shared/validation";
-import {normalizeRosterPhone} from "../eventAttendees";
+import {normalizeRosterPhone} from "../../platform/rosterIdentity";
 import {readEventWithCohortCounts} from
   "../../domain/events/eventCohortCounts";
 

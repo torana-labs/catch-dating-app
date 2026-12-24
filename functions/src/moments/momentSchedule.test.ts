@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test, {mock} from "node:test";
-import {ingestTravelFacts, programTravelLegMoments, travelLegChangeEvents}
-  from "./momentSchedule";
+import {ingestTravelFacts, travelLegChangeEvents} from "./momentSchedule";
+import {programTravelLegMoments} from "./wiring/moments";
 import * as runner from "./momentRunner";
 import * as wiring from "./momentWiring";
 import type {TravelLegEvent} from "./momentConditions";

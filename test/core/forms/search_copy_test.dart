@@ -8,11 +8,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 String _clearTooltip(String placeholder) => 'Effacer $placeholder';
+String _filterCountLabel(int count) => 'Filtrer, $count';
 
 const _copy = CatchSearchFieldCopy(
   searchLabel: 'Rechercher',
   clearTooltip: _clearTooltip,
   closeSearchLabel: 'Fermer la recherche',
+  filterLabel: 'Filtrer',
+  filterCountLabel: _filterCountLabel,
 );
 
 Widget _app(Widget child) => MaterialApp(

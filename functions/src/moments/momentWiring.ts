@@ -33,15 +33,14 @@ import type {
 import type {ResolvedRecipient} from "./momentDocuments";
 import type {ConsentFacts, QuietHours} from "./momentPolicy";
 import type {MomentRunnerDeps} from "./momentRunner";
-import {deliverProgramActivity} from "../programs/programActivityDelivery";
-import type {ProgramFcmSender} from "../programs/programActivityChannel";
-import {deliverProgramReminder} from "../programs/programReminderDelivery";
+import type {ProgramFcmSender, ProgramMomentSends} from
+  "../domain/messaging/programMomentSends";
 import {deliverAutomationMessage} from
   "../organizers/automationMomentDelivery";
 import {contactPermissionRef, contactPermissionStatus,
   readContactPermission} from "../shared/contactPermissions";
 import {organizerContactChannelStateId} from
-  "../organizers/organizerCampaignModel";
+  "../domain/audience/contactChannelState";
 
 /**
  * Production seams for the moment runner. The runner decides who/whether;
@@ -77,6 +76,7 @@ const PREFERENCE_KEYS: ReadonlySet<string> = new Set([
 ]);
 
 export function buildMomentRunnerDeps(
+  programs: ProgramMomentSends,
   overrides?: Partial<MomentRunnerDeps> & {
     sendNotification?: typeof sendFcmNotification;
     sendProgramFcm?: ProgramFcmSender;
@@ -115,18 +115,19 @@ export function buildMomentRunnerDeps(
     quietHoursFor: (scope) => loadQuietHours(firestore(), scope),
     dailyCapFor: (scope) => loadDailyCap(firestore(), scope),
     pushCopyFor: (moment) => pushCopy(firestore(), moment),
-    deliverProgramReminder: (params) => deliverProgramReminder({
+    deliverProgramReminder: (params) => programs.deliverReminder({
       db: firestore(),
       provider: provider(),
       credentials: tokenStore,
       now: () => Date.now(),
       ...params,
     }),
-    deliverProgramActivity: (params) => deliverProgramActivity({
+    deliverProgramActivity: (params) => programs.deliverActivity({
       db: firestore(), now: overrides?.nowMillis ?? Date.now,
       send: overrides?.sendProgramFcm ??
         ((message) => admin.messaging().send(message)), ...params,
     }),
+    programActivityJournals: programs.journals,
     deliverAutomationMessage: (params) => deliverAutomationMessage({
       db: firestore(),
       provider: provider(),

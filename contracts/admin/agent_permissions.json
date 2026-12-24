@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "description": "What a staff member can let their agent do in Admin (functions/src/admin/agentDoor/README.md). Each action in actions/*.json names one of these permissions and a rule: look answers at once; do saves a private staff record at once; ask waits for a person to approve the exact change in Admin; people is never offered to an agent, and says why. A permission never widens a role: every call checks the action's roles against the staff member's roles at that moment. sensitive starts unticked. roles, when given, narrows who may grant the permission further than the actions do.",
+  "areas": [
+    {"id": "sales", "title": "Sales", "permissions": [
+      {"id": "sales.nominate", "title": "Nominate organizers", "description": "Suggest an organizer for a listing, follow your own nominations, and check a listed organizer for new events.", "sensitive": false},
+      {"id": "sales.walkthroughs", "title": "Walkthroughs", "description": "See walkthrough bookings and prepare changes to them for you to approve.", "sensitive": false},
+      {"id": "sales.pipeline", "title": "Sales reports, quotes and imports", "description": "See the funnel, fit list, quotes, imports and partner offers, revise drafts, and prepare imports and offers for you to approve.", "sensitive": false}
+    ]},
+    {"id": "money", "title": "Money", "permissions": [
+      {"id": "money.reports", "title": "Finance reports", "description": "See each month's revenue, costs, ledger, terms, credits and payment settings.", "sensitive": true},
+      {"id": "money.bills", "title": "Organizer bills", "description": "See organizers' bills, and prepare sending, reminders, payments and write-offs for you to approve.", "sensitive": true},
+      {"id": "money.refunds", "title": "Refunds and payment problems", "description": "See payment problems, and prepare refunds and fixes for you to approve.", "sensitive": true},
+      {"id": "money.settings", "title": "Terms, credits and costs", "description": "Prepare changes to commercial terms, founding places, credits, costs and payment settings for you to approve.", "sensitive": true}
+    ]},
+    {"id": "listings", "title": "Listings", "permissions": [
+      {"id": "listings.review", "title": "Review listings", "description": "See listings, imported events, claims and takedown requests that wait for review, and recommend an answer.", "sensitive": false},
+      {"id": "listings.decide", "title": "Prepare listing decisions", "description": "Prepare publishing, claim and takedown decisions for you to approve.", "sensitive": false}
+    ]},
+    {"id": "support", "title": "Inbox and support", "permissions": [
+      {"id": "support.inbox", "title": "Admin inbox", "description": "See the Admin inbox, assign and snooze items, and prepare closing them for you to approve.", "sensitive": false},
+      {"id": "support.conversations", "title": "Support conversations", "description": "Read support conversations, assign them and add internal notes. Prepare replies, saved replies and closing a conversation for you to approve. This agent will receive what people wrote.", "sensitive": true}
+    ]},
+    {"id": "records", "title": "Organizers and events", "permissions": [
+      {"id": "records.read", "title": "See organizers and events", "description": "Search and open organizer and event records.", "sensitive": false},
+      {"id": "records.edit", "title": "Prepare corrections", "description": "Prepare corrections to organizer and event records for you to approve.", "sensitive": false}
+    ]},
+    {"id": "safety", "title": "Safety", "permissions": [
+      {"id": "safety.cases", "title": "Read safety reports", "description": "Read safety reports and account actions. Reports name guests and describe incidents, and this agent will receive them. It never decides a case.", "sensitive": true, "roles": ["adminOwner", "safetyReviewer"]}
+    ]},
+    {"id": "people", "title": "People", "permissions": [
+      {"id": "people.search", "title": "Look up people", "description": "Search people and open launch applications and activity reports. Phone numbers and emails are left out.", "sensitive": true},
+      {"id": "people.decide", "title": "Prepare decisions about people", "description": "Prepare launch application decisions for you to approve.", "sensitive": true}
+    ]},
+    {"id": "growth", "title": "Growth", "permissions": [
+      {"id": "growth.reports", "title": "Growth reports", "description": "See cohorts, channels, ad spend, the marketplace and interest by city, as totals.", "sensitive": false}
+    ]},
+    {"id": "marketing", "title": "Marketing", "permissions": [
+      {"id": "marketing.content", "title": "Content plan", "description": "See the content plan, write drafts, and prepare review decisions for you to approve. Nothing is posted.", "sensitive": false}
+    ]},
+    {"id": "settings", "title": "Settings", "permissions": [
+      {"id": "settings.read", "title": "See settings", "description": "See staff roles, connected agents, and the discovery and safety rules.", "sensitive": false},
+      {"id": "settings.discovery", "title": "Prepare discovery changes", "description": "Prepare changes to the discovery rules for you to approve.", "sensitive": false}
+    ]}
+  ]
+}

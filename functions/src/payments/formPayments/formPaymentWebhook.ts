@@ -7,26 +7,24 @@ import type {OrganizerPaymentConnectionDocument as Connection,
   OrganizerFormPaymentWebhookDocument as Receipt} from
   "../../shared/generated/firestoreAdminTypes";
 import {requireDoc} from "../../shared/validation";
-import {verifyRazorpayWebhookSignature} from "../razorpay";
-import {formWebhookEvents, type RazorpayFormProvider} from
-  "./razorpayFormProvider";
+import type {WebhookProvider} from "../providerPort";
 import type {RazorpayCredentialVault} from "./razorpayCredentialVault";
 import type {FormPaymentProcessor} from "./formPaymentProcessor";
 import type {FormPaymentCredentials} from "./formPaymentCredentials";
 
 import {processVerifiedEventPaymentOrder} from
   "../eventCheckout/eventPaymentWebhookDispatch";
+import {InvalidPaymentWebhook} from "../invalidPaymentWebhook";
 
 interface WebhookDeps {
   db: FirebaseFirestore.Firestore;
   vault: Pick<RazorpayCredentialVault, "access">;
-  provider: Pick<RazorpayFormProvider, "fetchPayment" | "fetchCheckout">;
+  provider: Pick<WebhookProvider,
+    "parseWebhook" | "fetchPayment" | "fetchCheckout">;
   processor: Pick<FormPaymentProcessor, "reconcile">;
   credentials?: Pick<FormPaymentCredentials, "access">;
   now?: () => number;
 }
-
-export class InvalidFormPaymentWebhook extends Error {}
 
 /** Accepts exact signed bytes, then stores a minimal retryable receipt. */
 export async function recordFormPaymentWebhook(input: {
@@ -46,8 +44,9 @@ export async function recordFormPaymentWebhook(input: {
     connectionId: input.connectionId, organizerId: connection.organizerId,
     accountId: connection.accountId, mode: connection.mode,
   });
-  const event = parseVerifiedFormWebhook(input.rawBody, input.signature,
-    credential.webhookSecret, connection.accountId);
+  const event = deps.provider.parseWebhook({rawBody: input.rawBody,
+    signature: input.signature, secret: credential.webhookSecret,
+    accountId: connection.accountId});
   // Header ids are useful for provider support, but the signed body is the
   // deduplication authority. Changing an unsigned header cannot create work.
   const digest = createHash("sha256").update(input.connectionId)
@@ -153,49 +152,6 @@ export async function processFormPaymentWebhook(receiptId: string,
   });
 }
 
-export function parseVerifiedFormWebhook(rawBody: Buffer,
-  signature: string | undefined, secret: string, accountId: string): {
-  event: string; supported: boolean; orderId: string | null;
-  paymentId: string | null;
-} {
-  if (rawBody.length > 64 * 1024 ||
-      !verifyRazorpayWebhookSignature(rawBody, signature, secret)) invalid();
-  let body: unknown;
-  try {
-    body = JSON.parse(rawBody.toString("utf8"));
-  } catch {
-    invalid();
-  }
-  if (!record(body) || body.entity !== "event" ||
-    body.account_id !== accountId ||
-      typeof body.event !== "string" ||
-      !/^[a-z_.]{1,80}$/u.test(body.event)) invalid();
-  const supported = (formWebhookEvents as readonly string[])
-    .includes(body.event);
-  if (!supported) {
-    return {event: body.event, supported, orderId: null,
-      paymentId: null};
-  }
-  if (!record(body.payload)) invalid();
-  const wrapper = body.payload[body.event.startsWith("refund.") ?
-    "refund" : "payment"];
-  if (!record(wrapper) || !record(wrapper.entity)) invalid();
-  const entity = wrapper.entity;
-  const refund = body.event.startsWith("refund.");
-  const paymentId = refund ? entity.payment_id : entity.id;
-  const orderId = refund ? null : entity.order_id;
-  if (entity.entity !== (refund ? "refund" : "payment") ||
-      typeof paymentId !== "string" || !/^pay_[A-Za-z0-9]+$/u.test(paymentId) ||
-      !refund && orderId !== null && (typeof orderId !== "string" ||
-        !/^order_[A-Za-z0-9]+$/u.test(orderId))) invalid();
-  return {event: body.event, supported: refund || orderId !== null, paymentId,
-    orderId: typeof orderId === "string" ? orderId : null};
-}
-
-function record(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === "object" && !Array.isArray(value);
-}
-
 function invalid(): never {
-  throw new InvalidFormPaymentWebhook("Invalid form payment webhook.");
+  throw new InvalidPaymentWebhook("Invalid form payment webhook.");
 }

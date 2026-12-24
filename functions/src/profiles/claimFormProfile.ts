@@ -30,7 +30,7 @@ import type {UserProfileDocument as User, ProfilePhoto,
   ParticipantOrganizerCardDocument as Card} from
   "../shared/generated/firestoreAdminTypes";
 import {readParticipantFormProfileProposal} from
-  "../organizers/organizerFormProfileProposals";
+  "../domain/profiles/formProfileProposals";
 import {copyFormProfilePhoto, removeDeletedClaimPhoto, assertClaimPhotoAsset}
   from "./formProfilePhoto";
 import {personFieldCatalog} from

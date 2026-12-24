@@ -5,7 +5,7 @@
   "typescriptInterface": "OrganizerFormAutomationRunDocument",
   "rulesTestFile": "functions/test/rules/host_form_operation_reads.rules.test.cjs",
   "owner": "organizer form automation executor",
-  "writerContext": "organizers",
+  "writerContext": "messaging",
   "read": "server only",
   "write": "server only"
 }

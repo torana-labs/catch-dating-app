@@ -26,6 +26,11 @@
       "example": {
         "query": "Arjun",
         "limit": 25
+      },
+      "context": "safety",
+      "agent": {
+        "permission": "people.search",
+        "rule": "look"
       }
     },
     {
@@ -46,6 +51,15 @@
         "userId": "example-user",
         "rangePreset": "30d",
         "granularity": "day"
+      },
+      "context": "insights",
+      "agent": {
+        "permission": "people.search",
+        "rule": "look",
+        "title": "See one person's activity report",
+        "needs": [
+          "userId"
+        ]
       }
     },
     {
@@ -71,6 +85,11 @@
       "example": {
         "actionId": "example-action-id",
         "note": "Lifted after review."
+      },
+      "context": "safety",
+      "agent": {
+        "rule": "people",
+        "why": "A person decides what happens to somebody's account or report."
       }
     },
     {
@@ -95,6 +114,11 @@
         "view": "active",
         "uid": null,
         "limit": 50
+      },
+      "context": "safety",
+      "agent": {
+        "permission": "safety.cases",
+        "rule": "look"
       }
     },
     {
@@ -127,6 +151,11 @@
         "notifyReporter": true,
         "appealable": true,
         "note": "Two harassing messages in a group chat."
+      },
+      "context": "safety",
+      "agent": {
+        "rule": "people",
+        "why": "A person decides what happens to somebody's account or report."
       }
     },
     {
@@ -155,6 +184,11 @@
         "reduceTo": null,
         "messageToUser": "We looked again and the restriction stays.",
         "note": "Messages clearly break the rule."
+      },
+      "context": "safety",
+      "agent": {
+        "rule": "people",
+        "why": "A person decides what happens to somebody's account or report."
       }
     },
     {
@@ -179,6 +213,11 @@
         "targetPath": "reports/example-report",
         "assigneeUid": "example-reviewer",
         "note": "Assign for bounded CLI workflow validation."
+      },
+      "context": "safety",
+      "agent": {
+        "rule": "people",
+        "why": "Agents only read safety reports; a person decides who handles one."
       }
     },
     {
@@ -203,6 +242,11 @@
         "targetPath": "reports/example-report",
         "decision": "review",
         "note": "Reviewed in the CLI workflow fixture."
+      },
+      "context": "safety",
+      "agent": {
+        "rule": "people",
+        "why": "A person decides what happens to somebody's account or report."
       }
     },
     {
@@ -224,6 +268,12 @@
       "summary": "Load one normalized safety-triage item and its bounded evidence.",
       "example": {
         "targetPath": "reports/example-report"
+      },
+      "context": "safety",
+      "agent": {
+        "permission": "safety.cases",
+        "rule": "look",
+        "title": "Open one safety report"
       }
     },
     {
@@ -244,7 +294,13 @@
       "requestSchema": "contracts/callables/admin_get_safety_settings_payload.schema.json",
       "responseSchema": "contracts/callable_responses/admin_get_safety_settings_response.schema.json",
       "summary": "Read the report reasons, safety rules, deadlines and who may take each step.",
-      "example": {}
+      "example": {},
+      "context": "safety",
+      "agent": {
+        "permission": "settings.read",
+        "rule": "look",
+        "title": "See the safety settings"
+      }
     },
     {
       "actionId": "safety.settings.update",
@@ -276,6 +332,11 @@
         "restrictOnSevereReport": true,
         "organizerBlockLists": true,
         "organizerReports": true
+      },
+      "context": "safety",
+      "agent": {
+        "rule": "people",
+        "why": "A person decides what happens to somebody's account or report."
       }
     }
   ]

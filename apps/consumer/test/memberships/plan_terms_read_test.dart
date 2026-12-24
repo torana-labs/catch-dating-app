@@ -252,12 +252,26 @@ void main() {
           '(${terms == null ? 'market terms' : 'plan terms'})', (tester) async {
         await _pumpPlanSheet(tester, terms: terms, currency: 'INR');
         expect(find.text('Join for ₹499/mo'), findsOneWidget);
-        expect(find.text(_l10n.membershipsJoinMandateNote), findsOneWidget);
+        expect(
+          find.text(
+            _l10n.membershipsJoinMandateNote(
+              provider: CatalogPaymentProvider.razorpay.label,
+            ),
+          ),
+          findsOneWidget,
+        );
         expect(find.text(_l10n.membershipsJoinPrepaidNote), findsNothing);
 
         await _startJoin(tester);
         expect(find.text('Finish on Razorpay'), findsOneWidget);
-        expect(find.text(_l10n.membershipsJoinPendingBody), findsOneWidget);
+        expect(
+          find.text(
+            _l10n.membershipsJoinPendingBody(
+              provider: CatalogPaymentProvider.razorpay.label,
+            ),
+          ),
+          findsOneWidget,
+        );
         expect(find.text('Open Razorpay again'), findsOneWidget);
         expect(find.text('I’ve approved it · check status'), findsOneWidget);
         expect(find.textContaining('Khalti'), findsNothing);

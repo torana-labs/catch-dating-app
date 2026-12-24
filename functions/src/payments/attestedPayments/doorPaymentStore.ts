@@ -94,7 +94,8 @@ export async function prepareDoorPaymentIn(params: {
   if (stored !== null) {
     if (stored.organizerId !== organizerId || !sameEntry(stored, entry)) {
       throw new HttpsError("failed-precondition",
-        "This payment was already recorded with different details.");
+        "This payment was already recorded with different details.",
+        {reason: "recordedDifferently"});
     }
     return {payment: stored, apply: () => undefined, result: {paymentId,
       alreadyRecorded: true, referenceLooksRight: stored.rail === null ||

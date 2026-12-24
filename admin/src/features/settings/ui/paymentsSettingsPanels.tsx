@@ -61,6 +61,8 @@ export interface PaymentsOverviewProps {
   lastMonthLabel: string;
   onEdit: (edit: PaymentsEdit, organizerId?: string) => void;
   onExport: () => void;
+  /** The founding places section, drawn under the platform terms. */
+  foundingPlaces?: ReactNode;
 }
 
 const dateTime = new Intl.DateTimeFormat("en-IN", {day: "numeric", month: "short", timeZone: "Asia/Kolkata"});
@@ -113,7 +115,7 @@ export function renderPaymentsOverview(props: PaymentsOverviewProps) {
   return <PaymentsOverview {...props} />;
 }
 
-function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, onEdit, onExport}: PaymentsOverviewProps) {
+function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, onEdit, onExport, foundingPlaces}: PaymentsOverviewProps) {
   const [confirmingGst, setConfirmingGst] = useState<boolean | null>(null);
   const listing = terms.listing;
   const platform = listing?.platform ?? null;
@@ -135,7 +137,8 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
         <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Free trial" value={<Value>{value("trialDays")}</Value>} />
         <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Tools only, no ticketing" value={<Value>{platform ? `${value("toolsOnlyFee")} a cycle` : "Not set"}</Value>} />
       </CatchSection>
-      <CatchSection container="tile" note="who takes each kind of payment, and whether it is real money" title="Who collects what">
+      {foundingPlaces}
+      <CatchSection container="tile" title="Who collects what">
         <CatchField
           helperText="A market's own policy replaces the default for organizers in that country."
           itemLabelBuilder={scopeLabel}
@@ -165,8 +168,8 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
       </CatchSection>
       {credit ? (
         <CatchSection container="tile" note="decided 1 Nov" title="Partner credit">
-          <Row action={change(() => onEdit("credit"))} title="Credit" value={<Value>{`${percentOf(credit.rateBasisPoints)} of what the organizer pays ${brand.name}`}</Value>} />
-          <Row action={change(() => onEdit("credit"))} title="For" value={<Value>{`${credit.months} months from their first paid bill`}</Value>} />
+          <Row action={change(() => onEdit("credit"))} title="Credit" subtitle={`${percentOf(credit.rateBasisPoints)} of what the organizer pays ${brand.name}`} />
+          <Row action={change(() => onEdit("credit"))} title="For" subtitle={`${credit.months} months from their first paid bill`} />
           <Row
             action={change(() => onEdit("credit"))}
             subtitle={`The first nomination; it lapses if the organizer has not claimed within ${credit.lapseDays} days`}

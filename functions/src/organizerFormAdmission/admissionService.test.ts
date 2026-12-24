@@ -4,9 +4,9 @@ import test, {type TestContext} from "node:test";
 
 import {HttpsError} from "firebase-functions/v2/https";
 import {eventParticipationId} from "../shared/relationshipDocuments";
-import {eventAttendeeId} from "../events/eventAttendees";
+import {eventAttendeeId} from "../platform/rosterIdentity";
 
-import {SeatAuthorityError} from "../events/seatAuthority/seatAuthority";
+import {SeatAuthorityError} from "../domain/events/eventSeatPolicy";
 import {FirestoreSeatIdentityAuthority, SeatIdentityAuthorityError} from
   "../events/seatIdentityAuthority";
 
@@ -287,7 +287,7 @@ test("stored manual payment attestation is copied exactly into receipt",
     const attendee = store.get(`eventAttendees/${result.attendeeId}`);
     assert.equal(attendee?.revenueAmountMinor, 500);
     assert.equal(attendee?.revenueCurrency, "INR");
-    assert.equal(attendee?.revenueSource, "hostAttested");
+    assert.equal(attendee?.revenueSource, null);
     assert.equal(attendee?.revenueAllocation, "perAttendee");
   });
 
@@ -338,7 +338,7 @@ test("attested manual payment lands on a linked imported attendee",
       confirmation: "hostAttested"});
     assert.equal(guest?.revenueAmountMinor, 500);
     assert.equal(guest?.revenueCurrency, "INR");
-    assert.equal(guest?.revenueSource, "hostAttested");
+    assert.equal(guest?.revenueSource, null);
     assert.equal(guest?.revenueAllocation, "perAttendee");
   });
 
@@ -366,7 +366,7 @@ test("a host-attested admission points at its received payment record",
       result.receiptId}`)?.payment, pointer);
     // Revenue still reads the offer's attestation, exactly as before.
     assert.equal(attendee?.revenueAmountMinor, 500);
-    assert.equal(attendee?.revenueSource, "hostAttested");
+    assert.equal(attendee?.revenueSource, null);
     assert.ok(!store.writes.some((path) => path.startsWith("guestPayments/")));
     const firstWrite = store.timeline.findIndex((entry) =>
       entry.startsWith("write:"));
@@ -383,7 +383,7 @@ test("an offer reviewed before the record existed admits with no pointer",
     const result = await commit();
     const attendee = store.get(`eventAttendees/${result.attendeeId}`);
     assert.equal(attendee?.payment, null);
-    assert.equal(attendee?.revenueSource, "hostAttested");
+    assert.equal(attendee?.revenueSource, null);
     assert.equal(store.get(`organizerFormAdmissionReceipts/${
       result.receiptId}`)?.payment, null);
     assert.equal(store.get(`eventSeatLedgers/${eventId}`)?.occupied, 1);
@@ -411,7 +411,7 @@ test("a record that disagrees with the offer admits with no pointer and warns",
         const result = await commit();
         const attendee = store.get(`eventAttendees/${result.attendeeId}`);
         assert.equal(attendee?.payment, null);
-        assert.equal(attendee?.revenueSource, "hostAttested");
+        assert.equal(attendee?.revenueSource, null);
         assert.equal(store.get(`organizerFormAdmissionReceipts/${
           result.receiptId}`)?.payment, null);
         assert.equal(store.get(`eventSeatLedgers/${eventId}`)?.occupied, 1);

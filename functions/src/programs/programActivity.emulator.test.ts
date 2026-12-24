@@ -20,6 +20,7 @@ import {deliverProgramActivity, programActivityIntent,
 import {prepareProgramActivityChannel} from "./programActivityChannel";
 import {ACTIVITY_NOW, ACTIVITY_WINDOW, activityRequest} from
   "./programActivityFixture";
+import {programMomentSends} from "../domain/programmes/momentSends";
 
 function latch() {
   let release!: () => void;
@@ -107,7 +108,7 @@ async function fixture() {
     messages.push(message);
     return `projects/synthetic/messages/${messages.length}`;
   };
-  const deps = buildMomentRunnerDeps({firestore: () => db,
+  const deps = buildMomentRunnerDeps(programMomentSends, {firestore: () => db,
     nowMillis: () => clock.now, sendProgramFcm: send,
     pushCopyFor: async () => request.copy});
   const messageId = programDeliveryMessageId(programActivityIntent(request));
@@ -205,12 +206,13 @@ test("Firestore unknown receipt repairs after journal failure without resend",
   {skip: !process.env.FIRESTORE_EMULATOR_HOST, timeout: 30_000}, async () => {
     const h = await fixture();
     try {
-      const sender = buildMomentRunnerDeps({firestore: () => h.db,
-        nowMillis: () => h.clock.now, pushCopyFor: h.deps.pushCopyFor,
-        sendProgramFcm: async (message) => {
-          h.messages.push(message);
-          throw new Error("synthetic unknown provider outcome");
-        }});
+      const sender = buildMomentRunnerDeps(programMomentSends,
+        {firestore: () => h.db,
+          nowMillis: () => h.clock.now, pushCopyFor: h.deps.pushCopyFor,
+          sendProgramFcm: async (message) => {
+            h.messages.push(message);
+            throw new Error("synthetic unknown provider outcome");
+          }});
       h.controls.failJournal = true;
       await assert.rejects(dispatchMomentRun(sender, h.request.run.runId),
         /synthetic journal interruption/);
@@ -244,12 +246,13 @@ test("Firestore terminalization cannot strand accepted journal evidence",
         early.release(); await terminal.promise;
         return ACTIVITY_NOW + ACTIVITY_WINDOW + 1;
       }};
-      const sender = buildMomentRunnerDeps({firestore: () => h.db,
-        nowMillis: () => h.clock.now, pushCopyFor: h.deps.pushCopyFor,
-        sendProgramFcm: async (message) => {
-          h.messages.push(message); entered.release(); await provider.promise;
-          return "projects/synthetic/messages/accepted";
-        }});
+      const sender = buildMomentRunnerDeps(programMomentSends,
+        {firestore: () => h.db,
+          nowMillis: () => h.clock.now, pushCopyFor: h.deps.pushCopyFor,
+          sendProgramFcm: async (message) => {
+            h.messages.push(message); entered.release(); await provider.promise;
+            return "projects/synthetic/messages/accepted";
+          }});
       const b = dispatchMomentRun(competing, h.request.run.runId);
       await early.promise;
       const a = dispatchMomentRun(sender, h.request.run.runId);
@@ -321,12 +324,13 @@ test("Firestore keeps an in-flight unknown journal repairable beyond expiry",
     const entered = latch();
     const provider = latch();
     try {
-      const sender = buildMomentRunnerDeps({firestore: () => h.db,
-        nowMillis: () => h.clock.now, pushCopyFor: h.deps.pushCopyFor,
-        sendProgramFcm: async (message) => {
-          h.messages.push(message); entered.release(); await provider.promise;
-          return "projects/synthetic/messages/late-accepted";
-        }});
+      const sender = buildMomentRunnerDeps(programMomentSends,
+        {firestore: () => h.db,
+          nowMillis: () => h.clock.now, pushCopyFor: h.deps.pushCopyFor,
+          sendProgramFcm: async (message) => {
+            h.messages.push(message); entered.release(); await provider.promise;
+            return "projects/synthetic/messages/late-accepted";
+          }});
       const a = dispatchMomentRun(sender, h.request.run.runId)
         .then(() => null, (error: Error) => error);
       await entered.promise;

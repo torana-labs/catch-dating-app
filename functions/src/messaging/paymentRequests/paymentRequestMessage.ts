@@ -5,9 +5,12 @@ import type {EventOffer} from "../../organizerEventOffers/eventOfferDomain";
 import {parseStoredEventOffer} from
   "../../organizerEventOffers/eventOfferFirestoreRepository";
 import {organizerContactChannelStateId} from
-  "../../organizers/organizerCampaignModel";
+  "../../domain/audience/contactChannelState";
 import {hashEndpoint} from "../../platform/delivery/endpointHash";
 import {organizerPaymentLink} from "../../platform/paymentLink";
+import {
+  contactPermissionRef, contactPermissionStatus, readContactPermission,
+} from "../../shared/contactPermissions";
 import {timestampMillis} from "../../shared/dates";
 import type {
   EventDocument, OrganizerContactChannelStateDocument,
@@ -212,14 +215,27 @@ export const paymentRequestMessage: MessageTypeDefinition = {
     if (contact.linkedUid && (await tx.get(db.collection("deletedUsers")
       .doc(contact.linkedUid))).exists) return stop("accountDeleted");
     const phone = contact.phoneE164 ?? null;
-    const stopped = phone !== null && (await tx.get(
-      db.collection("organizerWhatsappEndpointStops")
-        .doc(whatsappStopId(offer.organizerId, hashEndpoint(phone))))).exists;
+    const sender = {kind: "organizer" as const,
+      organizerId: offer.organizerId};
+    const [stopSnap, permissionSnap] = await Promise.all([
+      phone ? tx.get(db.collection("organizerWhatsappEndpointStops")
+        .doc(whatsappStopId(offer.organizerId, hashEndpoint(phone)))) : null,
+      contact.linkedUid ? tx.get(contactPermissionRef(db, contact.linkedUid,
+        sender)) : null,
+    ]);
+    const permission = readContactPermission(permissionSnap?.data(), sender);
     const channel = channelSnap.data() as
       OrganizerContactChannelStateDocument | undefined;
-    const optedOut = stopped || contact.whatsappStatus === "optedOut" ||
+    // The host's own share honors the same choices (handoffPresentation).
+    const optedOut = stopSnap?.exists === true ||
+      contact.whatsappStatus === "optedOut" ||
+      (permissionSnap?.exists === true && permission === null) ||
+      contactPermissionStatus(permission, "whatsapp:eventOperations",
+        phone) === "optedOut" ||
       channel?.adminSuppressed === true ||
-      (channel?.suppressionStatus ?? "none") !== "none";
+      (channel?.suppressionStatus ?? "none") !== "none" ||
+      (phone !== null && channel?.endpointHash !== undefined &&
+        channel.endpointHash !== hashEndpoint(phone));
     const organizerName = organizerSnap.data()?.name;
     return {
       kind: "ready",

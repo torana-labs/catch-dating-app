@@ -8,7 +8,7 @@
   "x-firestore-collection": "contactPermissions",
   "x-firestore-path": "users/{uid}/contactPermissions/{senderKey}",
   "x-document-id-field": "senderKey",
-  "x-owner": "messaging contact permission writers (functions/src/messaging/contactPermissions.ts and eventContactPermissions.ts), called by every consent writer",
+  "x-owner": "profiles contact permission writers (functions/src/domain/profiles/contactPermissions.ts and eventContactPermissions.ts), called by every consent writer",
   "required": ["senderKind", "senderId", "grants", "granted", "updatedAt"],
   "properties": {
     "senderKind": {

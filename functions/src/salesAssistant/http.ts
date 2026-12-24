@@ -1,23 +1,23 @@
 import * as admin from "firebase-admin";
-import {onRequest} from "firebase-functions/v2/https";
-import {listingSuppressionHmacKey} from "../listingSuppressions/registry";
+import type {Request, Response} from "express";
 import {assistantDeps} from "./dispatch";
 import {createSalesAssistantGateway} from "./gateway";
-import {handleMcp} from "./mcp";
+import {handleMcp, type AdminTools} from "./mcp";
 import {handleOAuth} from "./oauth";
 
+type Deps = ReturnType<typeof assistantDeps>;
+
+/** Admin's other areas, which this context can't import. */
+export type StaffTools = (deps: Pick<Deps, "db" | "now" | "getUser">) =>
+  AdminTools;
+
 /**
- * The Sales assistant door: the versioned HTTP API (/v1), and, through the
- * Admin site's Hosting rewrites, the MCP endpoint (/mcp) with its OAuth
- * server (/oauth, /.well-known). Deploy after server-only Firestore rules
- * and client onboarding review.
+ * The Admin agent door: through the Admin site's Hosting rewrites, the MCP
+ * endpoint (/mcp) with its OAuth server (/oauth, /.well-known), and Sales'
+ * versioned HTTP API (/v1). wiring/http.ts deploys it as salesAssistant.
  */
-export const salesAssistant = onRequest({
-  region: "asia-south1", invoker: "public", cors: false,
-  maxInstances: 10, timeoutSeconds: 30,
-  // hosts.add and the outreach queue check the do-not-list.
-  secrets: [listingSuppressionHmacKey],
-}, async (req, res) => {
+export async function serveAssistants(req: Request, res: Response,
+  staffTools: StaffTools): Promise<void> {
   const deps = assistantDeps({
     db: admin.firestore(),
     verifyIdToken: (token) => admin.auth().verifyIdToken(token, true),
@@ -25,6 +25,8 @@ export const salesAssistant = onRequest({
     now: () => new Date(),
   });
   if (await handleOAuth(req, res, {db: deps.db, now: deps.now})) return;
-  if (await handleMcp(req, res, deps)) return;
+  if (await handleMcp(req, res, {...deps, adminTools: staffTools(deps)})) {
+    return;
+  }
   await createSalesAssistantGateway(deps)(req, res);
-});
+}

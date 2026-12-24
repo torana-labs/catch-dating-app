@@ -24,6 +24,7 @@ class StaffDoorBody extends StatelessWidget {
     required this.onUndo,
     required this.onNoShow,
     required this.onRetry,
+    this.onWalkInPayment,
     this.notices,
   });
 
@@ -41,6 +42,9 @@ class StaffDoorBody extends StatelessWidget {
   final ValueChanged<ProgramDoorGuest> onUndo;
   final ValueChanged<ProgramDoorGuest> onNoShow;
   final VoidCallback onRetry;
+
+  /// Records what a walk-in paid; null until the currency is known.
+  final ValueChanged<ProgramDoorGuest>? onWalkInPayment;
   final Widget? notices;
 
   @override
@@ -156,6 +160,9 @@ class StaffDoorBody extends StatelessWidget {
                         onCheckIn: () => onCheckIn(guest, party),
                         onUndo: () => onUndo(guest),
                         onNoShow: () => onNoShow(guest),
+                        onPayment: guest.invited || onWalkInPayment == null
+                            ? null
+                            : () => onWalkInPayment!(guest),
                       )
                     : null,
               ),
@@ -190,7 +197,8 @@ class StaffDoorBody extends StatelessWidget {
 }
 
 /// The selected guest: how many arrived with Check in N, or Undo once they
-/// are in, and Did not come for a guest still expected.
+/// are in, Did not come for a guest still expected, and Record payment for a
+/// walk-in.
 class _StaffDoorSelected extends StatelessWidget {
   const _StaffDoorSelected({
     required this.guest,
@@ -199,6 +207,7 @@ class _StaffDoorSelected extends StatelessWidget {
     required this.onCheckIn,
     required this.onUndo,
     required this.onNoShow,
+    required this.onPayment,
   });
 
   final ProgramDoorGuest guest;
@@ -207,18 +216,35 @@ class _StaffDoorSelected extends StatelessWidget {
   final VoidCallback onCheckIn;
   final VoidCallback onUndo;
   final VoidCallback onNoShow;
+  final VoidCallback? onPayment;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final payment = onPayment == null
+        ? null
+        : CatchButton(
+            key: const ValueKey<String>('staff-door-payment'),
+            label: l10n.doorPaymentSave,
+            variant: CatchButtonVariant.secondary,
+            size: CatchButtonSize.md,
+            fullWidth: true,
+            onPressed: onPayment,
+          );
     if (guest.isCheckedIn) {
-      return CatchButton(
-        key: const ValueKey<String>('staff-door-undo'),
-        label: l10n.hostStaffDoorUndo,
-        variant: CatchButtonVariant.secondary,
-        size: CatchButtonSize.md,
-        fullWidth: true,
-        onPressed: onUndo,
+      return CatchStack(
+        gap: CatchStackGap.g8,
+        children: [
+          ?payment,
+          CatchButton(
+            key: const ValueKey<String>('staff-door-undo'),
+            label: l10n.hostStaffDoorUndoCheckIn,
+            variant: CatchButtonVariant.secondary,
+            size: CatchButtonSize.md,
+            fullWidth: true,
+            onPressed: onUndo,
+          ),
+        ],
       );
     }
     final expected = guest.partySize ?? 1;
@@ -249,6 +275,7 @@ class _StaffDoorSelected extends StatelessWidget {
             ),
           ],
         ),
+        ?payment,
         if (guest.attendanceStatus == ProgramFunctionAttendanceStatus.expected)
           CatchButton(
             label: l10n.hostStaffDoorMarkNoShow,

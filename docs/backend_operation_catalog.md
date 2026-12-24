@@ -919,7 +919,7 @@ collections by owner decision (12 Nov 2026).
 | `hostProfiles/{uid}` | Host profile owner writes and organizer team/create seed paths | Public readable professional host identity; dating/profile fields are not stored here. |
 | `organizerTeamMemberships/{organizerId_uid}` | Organizer team callables | Scoped reads; direct client writes denied. |
 | `organizerFollows/{organizerId_uid}` | Organizer follow callables and account deletion | Owner-scoped reads; direct client writes denied. |
-| `users/{uid}/contactPermissions/{senderKey}` | Every consent decision (registration, follow by phone, form submission and promotion, inbound STOP, withdrawal) through `functions/src/messaging/contactPermissions.ts`; account deletion | The guest gets and lists their own; organisers never read it directly and receive aggregate reachability counts and audiences from the server. Send gates allow only an effective grant for the exact number. |
+| `users/{uid}/contactPermissions/{senderKey}` | Every consent decision (registration, follow by phone, form submission and promotion, inbound STOP, withdrawal) through `functions/src/domain/profiles/contactPermissions.ts`; account deletion | The guest gets and lists their own; organisers never read it directly and receive aggregate reachability counts and audiences from the server. Send gates allow only an effective grant for the exact number. |
 | `contactPermissionReceipts/{receiptId}` | The same consent writers, in the decision's transaction; account deletion | Server-only append-only decision history; no client or organiser reads it. |
 | `organizerContactOrigins/{originId}` | Approved contact creators, contact merge/unmerge, account-deletion actor redaction | Server-only provenance; source identity is stable while current contact identity follows receipt-backed merge state. |
 | `organizerContacts`, `organizerContactNotes`, `organizerContactTagVocabularies`, `organizerContactIdentityLinks`, `organizerContactIdentityClaims`, `organizerContactMergeReviewDecisions`, `organizerContactEventEdges`, `organizerContactTraits` | Organizer audience, merge review, and invite-attribution projections plus manager-only CRM callables | Server-only; raw contact, organizer-authored memory, identity evidence, review decisions and traits never have direct client collection access. |
@@ -1163,7 +1163,9 @@ live authorization sources, pricing, credentials and activation remain separate.
 identity and short-lived employee delegation. Every operation revalidates the
 client, employee, delegation and budget; there is no direct database credential
 handoff. Evidence suggestions enter an employee review queue. Connecting a
-particular assistant vendor is separate from deploying this endpoint.
+particular assistant vendor is separate from deploying this endpoint. The same
+function serves the MCP door for all of Admin
+([owner doc](../functions/src/admin/agentDoor/README.md)).
 
 `salesDemo/callables.ts` owns preview, explicit verified-contact start, synthetic
 steps, owner blueprint/invitation management and bounded expiration cleanup.
@@ -1194,7 +1196,7 @@ response, payment or messaging authority.
 projection. `adminPreviewSalesImportCompensation` and
 `adminApplySalesImportCompensation` own read-only owner review and exact-hash
 application of one proven import correction. Each action is registered in the
-Admin action catalog; no assistant delegation exposes these controls.
+Admin action catalog, whose agent rule says what an assistant may do with it.
 
 
 ### Private Sales history, report and privacy operations
@@ -1209,8 +1211,8 @@ Admin action catalog; no assistant delegation exposes these controls.
 | `adminApplySalesPrivacyBatch`, `adminGetSalesPrivacyCase` | Current Owner including receipt replay/post-read checks; atomic reviewed batches of at most 20 records, dependency-first order, saved cursor and receipts. Product ownership is untouched; `completeDeletion` remains false. |
 
 The new operations use strict request/response contracts and appear in the
-Admin action catalog as control-plane operations; they are not delegated
-third-party assistant actions. App Check and bounded rate limits apply to
+Admin action catalog as control-plane operations. Reviewing a policy or plan,
+restricting an organizer and applying a batch are for people only. App Check and bounded rate limits apply to
 callables. The Admin host Activity pane shows source history, Pipeline shows
 company totals, and Owner privacy controls are reachable both from a host and
 through a canonical-name lookup in Settings after a Sales companion is removed.

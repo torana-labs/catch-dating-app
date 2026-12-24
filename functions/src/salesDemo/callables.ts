@@ -20,7 +20,7 @@ import {appCheckCallableOptionsWithLimits,
   appCheckCallableOptionsWithSecrets} from "../shared/callableOptions";
 import {Identity} from "./model";
 
-const demoGrantKey = defineSecret("SALES_DEMO_GRANT_KEY");
+export const demoGrantKey = defineSecret("SALES_DEMO_GRANT_KEY");
 function deps(): DemoDeps {
   return {db: admin.firestore(), now: () => new Date(),
     getUser: (uid) => admin.auth().getUser(uid),

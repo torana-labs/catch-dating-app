@@ -1,9 +1,7 @@
 /* eslint-disable max-len */
 import {Timestamp, type Firestore} from "firebase-admin/firestore";
 import {logger} from "firebase-functions";
-import {resolveWhatsappNominator, type NominatorAuthority, type NominatorDeps} from "../operations/supplyIntake/nominators";
-import {queueMessageNominations, type MessageNominationDeps} from "../operations/supplyIntake/messageNominations";
-import type {ParsedNominationMessage} from "../operations/supplyIntake/runtime";
+import type {MessageNominator, NominationSteps, ParsedNominations} from "../domain/messaging/nominations";
 import {validateCatchWhatsappClarificationDocument} from "../shared/generated/validators/catchWhatsappClarificationDocument";
 import type {CatchAutoReplyKind, CatchAutoReplyOutcome, CatchAutoReplyRequest} from "./autoReply";
 import {classifyCatchInbound, type CatchInboundIntent} from "./inboundIntent";
@@ -25,10 +23,10 @@ const LINK_IN_BIO_HOSTS = ["linktr.ee", "beacons.ai"];
 
 export type CatchRouteOutcome = CatchInboundIntent["kind"] | "ignored";
 
-export interface CatchInboundRouterDeps extends Pick<NominatorDeps, "getUser">, MessageNominationDeps {
+export interface CatchInboundRouterDeps {
   db: Firestore;
   now: () => Date;
-  parse: (text: string) => Promise<ParsedNominationMessage>;
+  nominations: NominationSteps;
   reply: (request: CatchAutoReplyRequest) => Promise<CatchAutoReplyOutcome>;
 }
 
@@ -43,9 +41,9 @@ export async function routeCatchWhatsappInbound(deps: CatchInboundRouterDeps, re
   const clarificationRef = deps.db.collection(CATCH_CLARIFICATIONS).doc(endpointHash);
   const [pending, nominator] = await Promise.all([
     openClarification(clarificationRef, now),
-    deps.db.runTransaction((tx) => resolveWhatsappNominator(tx, deps.db, deps, endpointHash, now)),
+    deps.nominations.resolveNominator(endpointHash, now),
   ]);
-  const parsed = await deps.parse(receipt.text);
+  const parsed = await deps.nominations.parse(receipt.text);
   const intent = classifyCatchInbound({text: receipt.text, isNominator: nominator !== null,
     nominationCount: parsed.nominations.length, notes: parsed.nominations.map((nomination) => nomination.notes),
     awaitingClarification: pending !== null});
@@ -64,12 +62,12 @@ export async function routeCatchWhatsappInbound(deps: CatchInboundRouterDeps, re
       return intent.kind;
     }
     const source = readCatchReceipt((await deps.db.collection(CATCH_RECEIPTS).doc(pending.sourceEventId).get()).data());
-    const sourceParsed = await deps.parse(source.text ?? "");
+    const sourceParsed = await deps.nominations.parse(source.text ?? "");
     await nominate(deps, reply, nominator, source.eventId, source.receivedAtMillis, sourceParsed);
     return intent.kind;
   }
   case "nomination":
-    await nominate(deps, reply, nominator as NominatorAuthority, receipt.eventId, receipt.receivedAtMillis, parsed);
+    await nominate(deps, reply, nominator as MessageNominator, receipt.eventId, receipt.receivedAtMillis, parsed);
     return intent.kind;
   case "nomination_without_links":
     await reply("nomination_without_links", replyCopy.nominationWithoutLinks);
@@ -93,12 +91,12 @@ export async function routeCatchWhatsappInbound(deps: CatchInboundRouterDeps, re
 
 async function nominate(deps: CatchInboundRouterDeps,
   reply: (kind: CatchAutoReplyKind, body: string) => Promise<CatchAutoReplyOutcome>,
-  nominator: NominatorAuthority, messageKey: string, receivedAtMillis: number, parsed: ParsedNominationMessage) {
+  nominator: MessageNominator, messageKey: string, receivedAtMillis: number, parsed: ParsedNominations) {
   if (parsed.nominations.length === 0) {
     await reply("nomination_without_links", replyCopy.nominationWithoutLinks);
     return;
   }
-  const queued = await queueMessageNominations(deps, {messageKey, receivedAtMillis, nominator, parsed});
+  const queued = await deps.nominations.queue({messageKey, receivedAtMillis, nominator, parsed});
   if (queued.outcome === "rate_limited") {
     await reply("nomination_rate_limited", replyCopy.rateLimited);
     return;

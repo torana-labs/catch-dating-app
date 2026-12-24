@@ -3,6 +3,8 @@ import {invalidateFitQueueInTransaction} from "../salesFitQueue/service";
 import {createHash} from "node:crypto";
 import {HttpsError} from "firebase-functions/v2/https";
 import type {SalesAccount, SalesPrincipal} from "./types";
+import {personKeys} from "./contactEndpoints";
+import {salesError} from "./errors";
 import {salesRelationshipId} from "./records";
 
 export interface AccountSuppressionInput {
@@ -38,6 +40,15 @@ function currentContactEvidence(
     Number.isFinite(observed) && observed <= at && validThrough > at;
 }
 
+/** Whether this person is marked do not contact, at this host or another. */
+export async function personSaidNo(db: FirebaseFirestore.Firestore,
+  keys: string[], tx?: FirebaseFirestore.Transaction): Promise<boolean> {
+  if (!keys.length) return false;
+  const query = db.collection("salesContactRelationships")
+    .where("doNotContactKeys", "array-contains-any", keys).limit(1);
+  return (tx ? await tx.get(query) : await query.get()).size > 0;
+}
+
 /** Contact review is reconsidered at use time, not just when it was saved. */
 export async function hasCurrentDraftContact(
   db: FirebaseFirestore.Firestore,
@@ -45,6 +56,8 @@ export async function hasCurrentDraftContact(
   contactId: string,
   now: string,
   tx?: FirebaseFirestore.Transaction,
+  /** The public account the message goes to, when it is known. */
+  recipientHandle: string | null = null,
 ): Promise<boolean> {
   const relationshipRef = db.collection("salesContactRelationships")
     .doc(salesRelationshipId(organizerId, contactId));
@@ -58,7 +71,9 @@ export async function hasCurrentDraftContact(
       typeof relationship.draftReviewEvidenceId !== "string") return false;
   const evidence = await read(db.collection("salesEvidence")
     .doc(relationship.draftReviewEvidenceId));
-  return currentContactEvidence(evidence.data(), organizerId, contactId, now);
+  return currentContactEvidence(evidence.data(), organizerId, contactId,
+    now) && !await personSaidNo(db, personKeys(contactId,
+    relationship.endpoints, recipientHandle), tx);
 }
 
 function decisionId(principal: SalesPrincipal, requestId: string): string {
@@ -149,6 +164,14 @@ export async function setContactability(
     );
   }
   if (input.status === "draft_reviewed") {
+    const saidNo = await tx.get(db.collection("salesContactRelationships")
+      .where("doNotContactKeys", "array-contains-any",
+        personKeys(input.contactId, current.endpoints)).limit(2));
+    if (saidNo.docs.some((doc) => doc.id !== id)) {
+      throw salesError("failed-precondition", "person_do_not_contact",
+        "This person asked not to be contacted, at another host.",
+        "Don't write to them. An employee can change it at that host.");
+    }
     if (!input.evidenceId) {
       throw new HttpsError(
         "failed-precondition",
@@ -166,8 +189,13 @@ export async function setContactability(
       );
     }
   }
+  const rest = {...current};
+  delete rest.doNotContactKeys;
   const next = {
-    ...current,
+    ...rest,
+    // A person's no holds at every host, so it is kept where others look.
+    ...(input.status === "suppressed" ? {doNotContactKeys:
+      personKeys(input.contactId, current.endpoints)} : {}),
     contactabilityStatus: input.status,
     contactabilityReason: input.reason,
     contactabilityAt: now,
@@ -202,6 +230,7 @@ export async function setContactability(
   );
   const safe: Record<string, unknown> = {...next};
   delete safe.endpoints;
+  delete safe.doNotContactKeys;
   return {
     relationship: principal.readEndpoints === false ? safe : next,
     decision,

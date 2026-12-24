@@ -21,10 +21,11 @@ import {
   type ContactPermissionReceipt,
   type ContactSender,
 } from "../shared/contactPermissions";
-import {guestPermissionSummary} from "./guestMessagingPermissionStore";
+import {guestPermissionSummary} from
+  "../domain/profiles/guestMessagingPermissionStore";
 import {grantFromReceipt, nextContactPermission,
   readContactPermissionState, writeContactPermissionState} from
-  "./contactPermissions";
+  "../domain/profiles/contactPermissions";
 import {BRAND} from "../shared/generated/brand";
 
 export type Scope = "catch" | "organizer";

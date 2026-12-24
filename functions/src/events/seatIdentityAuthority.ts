@@ -1,7 +1,8 @@
 import {createHash} from "crypto";
-import {normalizeRosterPhone} from "./eventAttendees";
-import {readVerifiedOfferRecipient, type LoadRecipientAuth} from
-  "../organizerEventOfferRecipients/recipientGrant";
+import {advanceEventSeatLedgerRevision} from
+  "../domain/events/eventSeatLedgers";
+import {normalizeRosterPhone} from "../platform/rosterIdentity";
+import {type LoadRecipientAuth} from "../platform/recipientAuth";
 
 /** Structural adapter compatibility until the seat core is integrated. */
 export class SeatIdentityAuthorityError extends Error {
@@ -53,6 +54,23 @@ export interface CanonicalSeatIdentity {
   key: string;
   revision: number;
 }
+
+/**
+ * Rereads a claimed offer invitation in this transaction. Forms owns the
+ * grant, so its callers pass `readVerifiedOfferRecipient`.
+ */
+export type ReadVerifiedOfferRecipient = (params: {
+  db: FirebaseFirestore.Firestore;
+  tx: FirebaseFirestore.Transaction;
+  grantId: string;
+  uid: string;
+  nowMillis: number;
+  loadCurrentAuthUser?: LoadRecipientAuth;
+}) => Promise<{
+  grant: {organizerId: string; eventId: string; originId: string;
+    responseId: string; contactId: string};
+  source: {phoneE164: string};
+}>;
 
 function fail(message: string): never {
   throw new SeatIdentityAuthorityError("unavailable", message);
@@ -326,7 +344,8 @@ export async function prepareCrmOriginSeatIdentity(params: {
   verifiedRespondent?: {uid: string; currentAuthPhoneNumber: string;
     now: FirebaseFirestore.Timestamp};
   verifiedOfferRecipient?: {grantId: string; uid: string;
-    now: FirebaseFirestore.Timestamp; loadCurrentAuthUser?: LoadRecipientAuth};
+    now: FirebaseFirestore.Timestamp; loadCurrentAuthUser?: LoadRecipientAuth;
+    readRecipient: ReadVerifiedOfferRecipient};
 }): Promise<{identity: CanonicalSeatIdentity; seatAlreadyOccupied: boolean;
   sourceAttendeeId: string | null; resultingLedgerRevision: number;
   apply: () => void}> {
@@ -403,7 +422,7 @@ export async function prepareCrmOriginSeatIdentity(params: {
   let verified = params.verifiedRespondent;
   if (params.verifiedOfferRecipient) {
     const recipient = params.verifiedOfferRecipient;
-    const {grant, source} = await readVerifiedOfferRecipient({db, tx,
+    const {grant, source} = await recipient.readRecipient({db, tx,
       grantId: recipient.grantId, uid: recipient.uid,
       nowMillis: recipient.now.toMillis(),
       loadCurrentAuthUser: recipient.loadCurrentAuthUser});
@@ -803,7 +822,9 @@ async function prepareVerifiedUidAttendeeEnrollmentInternal(params: Parameters<
         phoneE164: normalized.value,
         migrationRevision: ledger.migrationRevision, state: "current"});
       tx.update(attendeeRef, {linkedUid: uid, linkedAt: now, updatedAt: now});
-      if (seatActive) tx.update(ledgerRef, {revision: ledger.revision + 1});
+      if (seatActive) {
+        advanceEventSeatLedgerRevision(tx, db, eventId, ledger.revision);
+      }
     }};
 }
 

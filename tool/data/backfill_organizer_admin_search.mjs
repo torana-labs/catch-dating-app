@@ -136,11 +136,11 @@ export function pickOrganizerAdminSearchComparable(adminSearch) {
 
 function loadOrganizerAdminSearchProjectionBuilder() {
   try {
-    return requireFromFunctions("./lib/admin/organizerAdminSearch.js")
+    return requireFromFunctions("./lib/domain/organizers/organizerAdminSearch.js")
       .buildOrganizerAdminSearchProjection;
   } catch (error) {
     throw new Error(
-      "Could not load functions/lib/admin/organizerAdminSearch.js. " +
+      "Could not load functions/lib/domain/organizers/organizerAdminSearch.js. " +
       "Run `npm --prefix functions run build` before this repair tool. " +
       `Original error: ${error.message}`
     );

@@ -15,10 +15,11 @@
           "oldest-first",
           "by-kind",
           "data-sources",
-          "stats"
+          "stats",
+          "assistant-requests"
         ]
       },
-      "notes": "Needs you: every overview queue item waiting on a person in one list, oldest first, beside counts by kind and data-source freshness, in the quiet register on CatchWorkspaceHeader and CatchPaneLayout feed. Rows open the role-checked owning area. It replaces the Overview action digest."
+      "notes": "Needs you: every overview queue item waiting on a person in one list, oldest first, beside counts by kind and data-source freshness, in the quiet register on CatchWorkspaceHeader and CatchPaneLayout feed. Rows open the role-checked owning area. What the person's own assistants ask them comes first and opens in Requests. It replaces the Overview action digest."
     },
     {
       "id": "route_now_live_controller",

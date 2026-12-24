@@ -8,7 +8,6 @@ import {providerFeesUpdate} from "../formPayments/razorpayPaymentProvider";
 import {type CheckoutProvider, PaymentProviderError, type ProviderPayment} from
   "../providerPort";
 import {decideFormPaymentObservation} from "../formPayments/formPaymentState";
-import type {EventPaymentSettlement} from "../eventCheckout/eventPaymentState";
 
 /**
  * The financial fields every guest checkout ledger shares, whatever it pays
@@ -486,4 +485,17 @@ export function pendingRefund(payment: CheckoutLedgerState,
     providerRefundId: null, state: "pending",
     reason: payment.cancellation ? "cancellation" : "unfulfilled",
     startedAtMillis: now, settledAtMillis: null, recordedByUid: null}];
+}
+
+export interface EventPaymentSettlement {
+  state: "waiting" | "releasePending" | "released" | "settled" | "blocked" |
+    "reviewRequired" | "reversed";
+  transferId: string | null;
+  nextAttemptAtMillis: number;
+  leaseUntilMillis: number;
+  leaseId: string | null;
+  authorizedAtMillis: number | null;
+  completedAtMillis: number | null;
+  releasedAtMillis: number | null;
+  settledAtMillis: number | null;
 }

@@ -63,7 +63,7 @@ reason and writes the admin audit log.
 
 An agent registers itself again for each connection, so a block can't name a
 registration. It names where the app sends people back to: its website's host,
-or its own address scheme (`appBlocks.ts`). An app that runs on the person's
+or its own address scheme (`platform/agentAccess/appBlocks.ts`). An app that runs on the person's
 computer has neither and is known only by the name it gives itself, which it
 could change, so that block is easy to get around.
 
