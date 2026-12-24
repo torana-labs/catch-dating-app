@@ -79,6 +79,17 @@ service cloud.firestore {
       return blockerUid + '__' + blockedUid;
     }
 
+    // Nobody has written this row yet, and its id says it would be the
+    // caller's own. Such a row reads as missing rather than denied, so a
+    // screen can say "not booked" or "not saved". Someone else's row stays
+    // denied either way, so asking tells nothing about them.
+    function isOwnMissingRow(id) {
+      let parts = id.split('_');
+      return isAuthed() && resource == null
+        && parts.size() >= 2
+        && parts[parts.size() - 1] == request.auth.uid;
+    }
+
     function eventBookingDocId(eventId, uid) {
       return eventId + '_' + uid;
     }
@@ -1632,6 +1643,7 @@ service cloud.firestore {
     }
 
     match /organizerFollows/{followId} {
+      allow get: if isOwnMissingRow(followId);
       allow read: if isAuthed() && resource.data.uid == request.auth.uid;
       allow write: if false;
     }
@@ -1853,6 +1865,7 @@ service cloud.firestore {
     // own claim. A current manager gets their view; someone whose claim is
     // still being checked gets or lists their waiting views.
     match /hostOrganizerJourneyViews/{viewId} {
+      allow get: if isOwnMissingRow(viewId);
       allow get: if isAuthed() && !isDeletedUser(request.auth.uid)
         && resource.data.uid == request.auth.uid
         && (resource.data.waitingClaim == true
@@ -2671,6 +2684,7 @@ service cloud.firestore {
     // The grantee gets their own grant. The organizer's current managers list
     // an event's grants for the staff panel; the query names the organizer.
     match /eventStaffGrants/{grantId} {
+      allow get: if isOwnMissingRow(grantId);
       allow get: if isAuthed()
         && resource.data.uid == request.auth.uid
         && grantId == eventStaffGrantDocId(resource.data.eventId, request.auth.uid);
@@ -2832,6 +2846,7 @@ service cloud.firestore {
     }
 
     match /programAccessViews/{accessId} {
+      allow get: if isOwnMissingRow(accessId);
       allow get: if isAuthed() && !isDeletedUser(request.auth.uid)
         && accessId == programStaffGrantDocId(resource.data.programId, request.auth.uid)
         && resource.data.uid == request.auth.uid;
@@ -3119,6 +3134,7 @@ service cloud.firestore {
     // A guest's one Catch booking (named eventParticipations until Nov 2026).
     // Server callables own every write.
     match /eventBookings/{bookingId} {
+      allow get: if isOwnMissingRow(bookingId);
       allow read: if isAuthed()
         && (
           resource.data.uid == request.auth.uid
@@ -3250,6 +3266,9 @@ service cloud.firestore {
     }
 
     match /savedEvents/{savedEventId} {
+      // This id starts with the uid. A row not saved yet reads as missing.
+      allow get: if isAuthed() && resource == null
+        && savedEventId.split('_')[0] == request.auth.uid;
       allow read: if isAuthed() && resource.data.uid == request.auth.uid;
       allow create: if isAuthed()
         && request.resource.data.keys().hasOnly(['uid', 'eventId', 'savedAt'])
@@ -3373,6 +3392,9 @@ service cloud.firestore {
     }
 
     match /eventPrivateAccess/{eventId} {
+      // An event with no private access reads as missing to its managers.
+      allow get: if isAuthed() && resource == null
+        && isOrganizerHostForEvent(eventId);
       allow read: if isAuthed()
         && resource.data.eventId == eventId
         && isOrganizerHostForEvent(eventId);
@@ -3766,6 +3788,7 @@ service cloud.firestore {
     }
 
     match /eventSuccessFeedback/{feedbackId} {
+      allow get: if isOwnMissingRow(feedbackId);
       allow read: if isAuthed()
         && resource.data.uid == request.auth.uid;
       allow create, update: if isAuthed()
@@ -3795,6 +3818,7 @@ service cloud.firestore {
     }
 
     match /eventSuccessPreferences/{preferenceId} {
+      allow get: if isOwnMissingRow(preferenceId);
       allow read: if isAuthed()
         && (
           resource.data.uid == request.auth.uid
@@ -3806,6 +3830,7 @@ service cloud.firestore {
     }
 
     match /eventSuccessCompatibilityResponses/{responseId} {
+      allow get: if isOwnMissingRow(responseId);
       allow get: if isAuthed()
         && resource.data.keys().hasAll(['eventId', 'uid'])
         && resource.data.eventId is string
@@ -3828,6 +3853,7 @@ service cloud.firestore {
     }
 
     match /eventSuccessWingmanRequests/{requestId} {
+      allow get: if isOwnMissingRow(requestId);
       allow get: if isAuthed()
         && resource.data.keys().hasAll([
           'eventId', 'requesterUid', 'status', 'hostVisibleConsent'
@@ -3854,6 +3880,7 @@ service cloud.firestore {
     }
 
     match /eventSuccessArrivalMissions/{missionId} {
+      allow get: if isOwnMissingRow(missionId);
       allow get: if isAuthed()
         && resource.data.keys().hasAll(['eventId', 'observerUid'])
         && resource.data.eventId is string
@@ -3871,6 +3898,7 @@ service cloud.firestore {
     }
 
     match /eventSuccessAssignments/{assignmentId} {
+      allow get: if isOwnMissingRow(assignmentId);
       allow get: if isAuthed()
         && resource.data.eventId is string
         && resource.data.moduleId is string
@@ -3922,6 +3950,7 @@ service cloud.firestore {
     }
 
     match /eventSuccessLateArrivals/{resolutionId} {
+      allow get: if isOwnMissingRow(resolutionId);
       allow get: if isAuthed()
         && resource.data.eventId is string
         && resource.data.uid is string
@@ -3954,6 +3983,10 @@ service cloud.firestore {
     }
 
     match /eventSuccessStandings/{eventId} {
+      // Standings not worked out yet read as missing to the people there.
+      allow get: if isAuthed() && resource == null
+        && (isOrganizerHostForEvent(eventId)
+          || hasEventSuccessParticipantAccess(eventId, request.auth.uid));
       allow get: if isAuthed()
         && resource.data.eventId == eventId
         && (
