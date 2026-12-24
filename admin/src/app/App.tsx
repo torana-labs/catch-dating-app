@@ -124,7 +124,7 @@ function AdminRouteApp() {
     useState<PhoneSignInStage>("phone");
   const session = useAdminSession(mode);
   const {error, notice, setError, setNotice} = useSessionFeedback(session);
-  const {user, roles: adminRoles, resolved: rolesResolved} = session;
+  const {user, roles: adminRoles, resolved: rolesResolved, clearSession, refreshClaims} = session;
   // Sample data previews another job's navigation with ?as=sales or ?as=ops.
   const [jobSearch] = useState(location.search);
   const job = adminJobFor(adminRoles, mode, jobSearch);
@@ -183,7 +183,7 @@ function AdminRouteApp() {
     if (!canResolveNavigation) return;
     if (routeNav === currentNav && !route.redirect) return;
     // An old address goes where its redirect names, when the person may open that area.
-    navigate(route.redirect && routeNav === currentNav ? route.redirect : adminPathForNav(currentNav), {replace: true});
+    void navigate(route.redirect && routeNav === currentNav ? route.redirect : adminPathForNav(currentNav), {replace: true});
   }, [canResolveNavigation, currentNav, navigate, route.redirect, routeNav]);
 
   const handleRequestPhoneCode = useCallback(async () => {
@@ -261,7 +261,7 @@ function AdminRouteApp() {
   const handleSignOut = useCallback(async () => {
     setAuthError(null);
     setIsAuthActionPending(true);
-    void session.clearSession();
+    void clearSession();
     try {
       await signOutAdmin();
       setPhoneCode("");
@@ -278,12 +278,12 @@ function AdminRouteApp() {
     } finally {
       setIsAuthActionPending(false);
     }
-  }, [session.clearSession, setError, setNotice]);
+  }, [clearSession, setError, setNotice]);
 
   const handleRefreshAdminClaims = useCallback(async () => {
     setAuthError(null);
-    await session.refreshClaims();
-  }, [session.refreshClaims]);
+    await refreshClaims();
+  }, [refreshClaims]);
 
   const pageTitle = (routeNav === currentNav ? route.title : undefined) ?? adminSections[currentNav].title;
 

@@ -102,7 +102,7 @@ export function useEventPublishingController({
   const takedownExternalMutation = useMutation({
     mutationFn: takedownExternalEventProfile,
   });
-  const externalRows = externalListQuery.data?.rows ?? [];
+  const externalRows = useMemo(() => externalListQuery.data?.rows ?? [], [externalListQuery.data]);
   const externalListGeneratedAt = externalListQuery.data?.generatedAt ?? null;
 
   const refreshExternalList = useCallback(async () => {

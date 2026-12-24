@@ -5,7 +5,7 @@
 // crash, a query with no index, or a stored record that breaks its contract
 // is not. See docs/testing/function_sweep.md.
 
-module.exports = {exploreAll, sweep};
+module.exports = {exploreAll, openWorld, sweep};
 
 const crypto = require("node:crypto");
 const fs = require("node:fs");
@@ -75,9 +75,9 @@ const {build, failures} = require("./contractValues.cjs");
 const {explore, follow, guess, recordAt} = require("./explore.cjs");
 
 /** Writes the practice world and returns how to put any part of it back. */
-async function seedWorld(db, {now, optional}) {
+async function seedWorld(db, {now, optional, make = records}) {
   const {Timestamp} = require("firebase-admin/firestore");
-  const {built, refused} = records({now, optional, timestamp: (seconds, nanos) => new Timestamp(seconds, nanos)});
+  const {built, refused} = make({now, optional, timestamp: (seconds, nanos) => new Timestamp(seconds, nanos)});
   const baseline = new Map(built.map((record) => [record.path, record.data]));
   const plain = new Map(built.map((record) => [record.path, record.plain]));
   const old = await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${
@@ -109,7 +109,15 @@ async function seedWorld(db, {now, optional}) {
     }
     await batch.commit();
   };
-  return {baseline, plain, refused, putBack, layOver};
+  /** Makes what a call wrote part of the world from now on. */
+  const adopt = async (paths) => {
+    for (const documentPath of paths) {
+      const snap = await db.doc(documentPath).get();
+      if (snap.exists) baseline.set(documentPath, snap.data());
+      else baseline.delete(documentPath);
+    }
+  };
+  return {baseline, plain, refused, putBack, adopt, layOver};
 }
 
 function requestFrom(person, data) {
@@ -143,7 +151,7 @@ function outcomeOf(error, noted) {
 }
 
 function makeCaller({seen, callables, db}, world, contracts) {
-  return async function call(name, person, payload, {times = 1, overlay = null} = {}) {
+  return async function call(name, person, payload, {times = 1, overlay = null, keep = false} = {}) {
     await world.layOver(overlay);
     seen.read.clear();
     seen.empty.length = 0;
@@ -199,8 +207,9 @@ function makeCaller({seen, callables, db}, world, contracts) {
     const read = new Map(seen.read);
     const empty = [...seen.empty];
     const ownSchemas = [...seen.ownSchemas];
-    await world.putBack(new Set([...paths, ...(overlay?.keys() ?? [])]));
-    return {read, empty, ownSchemas, outcome, invalid: [...new Set(invalid)], contractsUsed, paths, unchanged, result: answers[0].result};
+    if (keep) await world.adopt(paths);
+    else await world.putBack(new Set([...paths, ...(overlay?.keys() ?? [])]));
+    return {read, empty, ownSchemas, outcome, invalid: [...new Set(invalid)], contractsUsed, paths, unchanged, result: answers[0].result, error: answers[0].error};
   };
 }
 
@@ -237,11 +246,11 @@ const WAYS_IN = path.join(__dirname, "ways_in.json");
 const readWaysIn = () => fs.existsSync(WAYS_IN) ? JSON.parse(fs.readFileSync(WAYS_IN, "utf8")).functions : {};
 
 /** A stage with the practice world on it, ready to call any Function. */
-async function openWorld({shard, optional}) {
+async function openWorld({shard, optional, make}) {
   const now = new Date();
   const stage = openStage({project: `demo-catch-sweep-${optional}-${shard}`});
   const contracts = recordContracts();
-  const world = await seedWorld(stage.db, {now, optional});
+  const world = await seedWorld(stage.db, {now, optional, make});
   const call = makeCaller(stage, world, contracts);
   const schemas = require("./contractRegistry.cjs").schemas();
   const directory = path.join(FUNCTIONS, "../contracts/callables");

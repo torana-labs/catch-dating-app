@@ -290,3 +290,12 @@ it("does not carry citation sharing selection onto changed source content", asyn
   await waitFor(() => expect(api.reviewClause).toHaveBeenCalledOnce());
   expect(vi.mocked(api.reviewClause).mock.calls[0][0]).not.toHaveProperty("partnerCitations");
 });
+
+it("says nothing is missing before the policy and wording have been read", async () => {
+  const {api, view} = fixture();
+  vi.mocked(api.catalog).mockReturnValue(new Promise(() => {}));
+  view(true);
+  expect(await screen.findByText("Loading the private fit policy…")).toBeTruthy();
+  expect(screen.getByText("Loading reviewed wording…")).toBeTruthy();
+  expect(screen.queryByText(/No private fit policy|No reviewed wording|needs a qualified/u)).toBeNull();
+});

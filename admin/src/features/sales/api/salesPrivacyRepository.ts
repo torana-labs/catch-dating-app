@@ -1,4 +1,4 @@
-import {httpsCallable} from "firebase/functions";
+import {httpsCallable} from "../../../shared/api/httpsCallable";
 import {loadAdminCallableValidators} from
   "../../../generated/validators/adminCallableValidators";
 import {dataMode} from "../../../shared/api/dataMode";

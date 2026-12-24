@@ -65,7 +65,7 @@ import {SalesHostHistoryWorkspace} from "./SalesHostHistoryWorkspace";
 export type SalesHostsModel = Pick<SalesHostsController,
   "query" | "setQuery" | "rows" | "hasNextPage" | "hasPreviousPage" | "nextPage" | "previousPage" | "tab" | "setTab" |
   "contacts" | "logActivity" | "addNextStep" | "completeNextStep" | "saveDeal" | "saveHost" | "addPerson" | "savePerson" | "canEditResearch" | "isSaving" |
-  "evidence" | "evidenceSignals" | "evidenceFailed" | "retryEvidence" | "hasMoreEvidence" | "moreEvidence" | "addEvidence" | "suggestions" | "suggestionsFailed" |
+  "evidence" | "evidenceSignals" | "evidenceLoading" | "evidenceFailed" | "retryEvidence" | "hasMoreEvidence" | "moreEvidence" | "addEvidence" | "suggestions" | "suggestionsFailed" |
   "retrySuggestions" | "hasMoreSuggestions" | "moreSuggestions" | "reviewSuggestion" | "setHold" | "settleDuplicate" |
   "contactsFailed" | "retryContacts" | "hasMoreContacts" | "moreContacts" | "reviewContact" | "importedRoutes" |
   "isLoading" | "isFailed" | "isSearching" | "retry" | "offset" | "hostFailed" | "retryHost" |
@@ -493,7 +493,7 @@ function HostResearch({model}: {model: SalesHostsModel}) {
       <CatchSection title="Evidence" count={model.evidence.length} dividers="none" action={{label: "Add", onPressed: () => setAdding(true)}}
         empty={model.evidenceFailed ?
           <CatchEmptyState title="Evidence could not be loaded" actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryEvidence} />} /> :
-          <CatchEmptyState title="No evidence yet" />}>
+          model.evidenceLoading ? <CatchEmptyState title="Loading evidence…" announce="polite" /> : <CatchEmptyState title="No evidence yet" />}>
         {model.evidence.map((item) => <CatchIndexRow key={item.evidenceId} title={item.normalizedValue ?? item.excerpt ?? item.sourceRef} titleVariant="bodyM"
           subtitle={[evidenceClaimLabels[item.claimKey], contactName(item.contactId), item.sourceRef, date(item.observedAt),
             `${evidenceConfidenceLabels[item.confidence]} confidence`].filter(Boolean).join(" · ")} />)}

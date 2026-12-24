@@ -1,0 +1,16 @@
+{
+  "admin": [
+    {
+      "page": "/safety/a",
+      "what": "shows nothing when the load fails",
+      "doing": "failing adminGetOverview",
+      "why": "The open cases load ahead of time for the Cases tab. These pages show no cases, so nothing on them is missing."
+    },
+    {
+      "page": "/sales/messages/:salesDraftId",
+      "what": "says: ",
+      "doing": "opening it",
+      "why": "The page lists what stops this message from being approved, and it reads those reasons out."
+    }
+  ]
+}

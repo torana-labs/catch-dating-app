@@ -12,6 +12,7 @@ import {AlertTriangle, CheckCircle2} from "lucide-react";
 import {Suspense} from "react";
 import {AdminFeedbackProvider} from "../shared/feedback/AdminFeedbackContext";
 import {useAdminOperationPending} from "../shared/pendingOperation";
+import {LoadProblems} from "./LoadProblems";
 import {
   AdminWorkspace,
   StatusBanner,
@@ -64,7 +65,7 @@ export function AdminShellFrame({
     pinned,
   }));
   const go = (nav: AdminNavId) => {
-    if (!operationPending) context.navigate(adminPathForNav(nav));
+    if (!operationPending) void context.navigate(adminPathForNav(nav));
   };
   const area = adminAreas[currentNav];
   const screen = (
@@ -111,6 +112,7 @@ export function AdminShellFrame({
 function FeedbackBanners({error, notice}: {error: string | null; notice: string | null}) {
   return (
     <>
+      <LoadProblems />
       {error ? (
         <StatusBanner icon={<AlertTriangle size={17} strokeWidth={1.9} />} tone="error">
           {error}

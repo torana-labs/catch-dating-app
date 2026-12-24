@@ -67,6 +67,7 @@ function sensible(name) {
   if (/locale$/iu.test(name)) return "en-IN";
   if (/dateOfBirth|birthDate/iu.test(name)) return "1996-05-04";
   if (/^termsVersion$/u.test(name)) return "2026-01-01";
+  if (/^(?:canonicalPath|pagePath|submittedFromPath)$/u.test(name)) return "/organizers/in/indore/sample-organizer/";
   if (/^fileName$/u.test(name)) return "sample.csv";
   if (/^contentType$|^mimeType$/u.test(name)) return "image/jpeg";
   return undefined;

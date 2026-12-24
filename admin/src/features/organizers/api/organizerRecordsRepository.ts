@@ -2,7 +2,7 @@ import {
   getOrganizerOverview,
   listOrganizerDirectory,
 } from "../../../shared/api/adminApi";
-import {httpsCallable} from "firebase/functions";
+import {httpsCallable} from "../../../shared/api/httpsCallable";
 import {dataMode} from "../../../shared/api/dataMode";
 import {functions} from "../../../shared/api/firebaseFunctions";
 import type {AdminRefreshOrganizerEventsCallablePayload} from

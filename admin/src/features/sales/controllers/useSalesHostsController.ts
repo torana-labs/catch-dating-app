@@ -209,6 +209,7 @@ export function useSalesHostsController({ownerUid, selectedOrganizerId, uid, onE
     savePerson: (contact: SalesContact, input: PersonInput) => run(() => savingPerson.mutateAsync({...input, organizerId,
       contactId: contact.contactId, requestId: crypto.randomUUID(), expectedRevision: contact.relationship.revision}), "Saved."),
     evidence: evidence.data?.pages.flatMap((page) => page.rows) ?? [],
+    evidenceLoading: evidence.isLoading,
     evidenceFailed: evidence.isError,
     /** The labels the active qualification policy looks for on evidence. */
     evidenceSignals: evidence.data?.pages[0]?.signals ?? [],
@@ -233,7 +234,7 @@ export function useSalesHostsController({ownerUid, selectedOrganizerId, uid, onE
       run(() => settling.mutateAsync({organizerId, otherOrganizerId, expectedRevision, decision, reason, requestId: crypto.randomUUID()}),
         decision === "merge" ? "Merged." : decision === "undo" ? "Merge undone. Both hosts are separate again." : "Kept as separate hosts."),
     privateFields: privateFields.data?.rows ?? [],
-    privateFieldsLoading: privateFields.isPending,
+    privateFieldsLoading: privateFields.isLoading,
     privateFieldsFailed: privateFields.isError,
     retryPrivateFields: () => void privateFields.refetch(),
     /** Saves against the revision the person opened; a newer one comes back as an error to reload. */

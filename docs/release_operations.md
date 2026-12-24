@@ -1358,9 +1358,12 @@ intentionally retired.
 `createOrganizerFormAssetIntent` runs as `catch-form-upload@` using Firebase's
 project-relative service-account shorthand. Provision this account separately
 in dev and prod before deploying the function. `getOrganizerFormResponseDetail` runs as the separate `catch-form-review@`
-identity to sign private photo viewing links. Other functions retain their
-existing identities. Never fix form signing by granting the shared Compute
-runtime identity permission to sign as itself.
+identity to sign private photo viewing links. Other functions keep the shared Compute
+runtime identity, which cannot sign as itself and must never be allowed to. For
+a private file link or upload form they ask `catch-form-review@` or
+`catch-form-upload@` to sign, through
+`functions/src/platform/privateFileLink.ts`. A test refuses any other way of
+making one.
 
 The dedicated account has `roles/datastore.user` to validate draft/version
 records and transactionally record upload intents/rate limits; Firestore IAM
@@ -1378,7 +1381,8 @@ bucket-scoped, not folder-scoped: existing buckets use fine-grained ACLs, so thi
 repair does not enable uniform bucket access or change their existing policies.
 
 Custom role `catchFormUploadSigner` contains only `iam.serviceAccounts.signBlob`
-and is bound on each dedicated account only to itself. Signing can also produce tokens
+and is bound on each dedicated account to itself and to the shared Compute
+runtime identity, and to nothing else. Signing can also produce tokens
 as that same narrowly privileged account. The existing `github-actions-deploy`
 identity gets `roles/iam.serviceAccountUser` on this account for deployment.
 Custom role `catchFormUploadIamInspector` gives that deploy identity only
@@ -1407,7 +1411,7 @@ Default mode reads metadata and prints exact missing grants. Apply mode adds
 only those grants and verifies the result; unexpected extra roles or delegation
 fail closed without removal. Provisioning requires explicit IAM authorization.
 The existing environment-readiness gate checks this identity before deploying
-`createOrganizerFormAssetIntent` and `getOrganizerFormResponseDetail`
+any function that makes a private link or upload form
 (including full Functions deployments), so a
 missing account, signing grant, bucket access, database access, deployment
 attachment permission, or unreadable policy blocks deployment. Provisioning

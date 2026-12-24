@@ -56,6 +56,16 @@ module.exports = [
     },
   },
   {
+    // A promise nobody waits for hides its failure, and one tested in an "if"
+    // is always true. Tests are left out: their runners await for them.
+    files: ["src/**/*.ts"],
+    ignores: ["src/**/*.test.ts"],
+    rules: {
+      "@typescript-eslint/no-floating-promises": "error",
+      "@typescript-eslint/no-misused-promises": ["error", {checksVoidReturn: false}],
+    },
+  },
+  {
     // Replay receipts have one document shape and one TTL policy, owned by
     // src/shared/commandReceipts.ts (docs/data_contracts.md, "Command
     // receipts"). Production code reads and writes them only through its

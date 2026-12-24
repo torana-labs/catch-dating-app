@@ -5,7 +5,7 @@ import {SalesTodayScreen, type SalesTodayModel} from "./SalesTodayScreen";
 afterEach(cleanup);
 
 const draw = (messages: SalesTodayModel["messages"]) => render(<SalesTodayScreen selectedTaskId={null} onSelect={vi.fn()} model={{
-  scope: "week", setScope: vi.fn(), kind: null, setKind: vi.fn(), rows: [], counts: {due: 0, week: 0, later: 0, kinds: {}},
+  loadState: "ready", scope: "week", setScope: vi.fn(), kind: null, setKind: vi.fn(), rows: [], counts: {due: 0, week: 0, later: 0, kinds: {}},
   selected: null, nextTask: null, position: null, account: null, names: new Map(), messages} as unknown as SalesTodayModel} />);
 const approval = (id: string) => ({draftId: `draft-${id}`, organizerName: `Club ${id}`, sendText: `Hello ${id}.\nMore.`});
 const waiting = {approvals: ["a", "b", "c", "d"].map(approval), waiting: 9, moreWaiting: false} as unknown as NonNullable<SalesTodayModel["messages"]>["approvals"];

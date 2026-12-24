@@ -464,7 +464,8 @@
       ],
       "requiredWhen": {
         "anyDeployTarget": [
-          "functions:createOrganizerFormAssetIntent"
+          "functions:createOrganizerFormAssetIntent",
+          "functions:createProgramAssetUpload"
         ]
       },
       "acceptedStates": [
@@ -473,6 +474,7 @@
       "owner": "host-forms",
       "sourcePaths": [
         "functions/src/organizers/organizerFormResponses.ts",
+        "functions/src/platform/privateFileLink.ts",
         "tool/firebase/form_upload_identity.mjs"
       ],
       "purpose": "upload"
@@ -486,7 +488,18 @@
       ],
       "requiredWhen": {
         "anyDeployTarget": [
-          "functions:getOrganizerFormResponseDetail"
+          "functions:agentDoor",
+          "functions:decideProgramGuestId",
+          "functions:getOrganizerFormResponseDetail",
+          "functions:getProgramGuestIdStatus",
+          "functions:getProgramHamperWebView",
+          "functions:getProgramHotelHandover",
+          "functions:listEventHostPhotos",
+          "functions:addEventHostPhoto",
+          "functions:listProgramIdTracker",
+          "functions:requestOrganizerFormExport",
+          "functions:signProgramPhotoUrls",
+          "functions:submitProgramGuestId"
         ]
       },
       "acceptedStates": [
@@ -495,6 +508,7 @@
       "owner": "host-forms",
       "sourcePaths": [
         "functions/src/organizers/organizerFormOperations.ts",
+        "functions/src/platform/privateFileLink.ts",
         "tool/firebase/form_upload_identity.mjs"
       ],
       "purpose": "review"

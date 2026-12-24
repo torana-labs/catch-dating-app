@@ -323,6 +323,7 @@ export function useSafetyTriageController({
     isDetailLoading: selectedTargetPath ?
       detailQuery.isPending || detailQuery.isFetching :
       false,
+    loadFailed: queueQuery.isError,
     isLoading: !selectedTargetPath &&
       (queueQuery.isPending || queueQuery.isFetching),
     metrics,

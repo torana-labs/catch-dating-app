@@ -1,4 +1,4 @@
-import {httpsCallable} from "firebase/functions";
+import {httpsCallable} from "../../../../shared/api/httpsCallable";
 import type {AdminListSupplyNominatorsCallableResponse} from
   "../../../../generated/contracts/adminListSupplyNominatorsCallableResponse";
 import type {AdminSetSupplyNominatorCallablePayload} from
