@@ -7,10 +7,12 @@ import {
   attendeeInviteLinkId,
   createAttendeeInviteLinkHandler,
   recordEventInviteLinkOpenHandler,
+  resolveInviteAttributionToken,
   eventInviteToken,
   inviteLinkTokenHash,
   resolveEventInviteLandingHandler,
 } from "./inviteLinks";
+import {LinkTestDb} from "../platform/links/linkTestDb";
 import {eventAttendeeId} from "../platform/rosterIdentity";
 
 type FakeData = Record<string, unknown>;
@@ -246,6 +248,47 @@ test("an open of a personal link counts where managers can't read it",
       assert.equal(firestore.get(`${untouched}/invite-1`)?.openCount, 0,
         linkKind);
     }
+  });
+
+test("a site link's token stands for its invitation and isn't counted again",
+  async () => {
+    const token = eventInviteToken("invite-1");
+    const siteToken = "Ab3dEf6hIj9k";
+    const seed = {
+      "eventInviteLinks/invite-1": {contractVersion: 2, eventId: "event-1",
+        organizerId: "organizer-1", linkKind: "attendeeReferrer",
+        source: "share", disabledAt: null, openCount: 0,
+        tokenHash: inviteLinkTokenHash(token)},
+      "eventInviteLinkSecrets/invite-1": {token, ownerUid: "user-1"},
+      "trackedLinks/link-1": {token: siteToken, audience: "shared",
+        purpose: "referral", messageKey: "invite-1"},
+    };
+    const links = new LinkTestDb();
+    Object.entries(seed).forEach(([path, doc]) => links.docs.set(path, doc));
+    const db = links.firestore;
+    const attribution = await resolveInviteAttributionToken({db,
+      eventId: "event-1", inviteToken: siteToken});
+    assert.equal(attribution?.inviteLinkId, "invite-1");
+    assert.deepEqual(attribution, await resolveInviteAttributionToken({db,
+      eventId: "event-1", inviteToken: token}));
+    assert.equal(await resolveInviteAttributionToken({db,
+      eventId: "event-2", inviteToken: siteToken}), null);
+    assert.equal(await resolveInviteAttributionToken({db,
+      eventId: "event-1", inviteToken: "Zz3dEf6hIj9k"}), null);
+    const opened = await recordEventInviteLinkOpenHandler(
+      {data: {eventId: "event-1", inviteLinkId: siteToken}, rawRequest: {}} as
+        CallableRequest<unknown>, {
+        firestore: () => db,
+        checkRateLimit: async () => undefined,
+        timestamp: () => new FakeTimestamp(0) as unknown as
+          FirebaseFirestore.Timestamp,
+        serverTimestamp: () => "now" as unknown as FirebaseFirestore.FieldValue,
+        increment: (value) => ({increment: value}) as unknown as
+          FirebaseFirestore.FieldValue,
+      });
+    assert.equal(opened.accepted, true);
+    assert.equal(links.docs.get("eventInviteLinks/invite-1")?.openCount, 0);
+    assert.equal(links.under("eventInviteTouches").length, 0);
   });
 
 test("invite landing verifies its token and bounds projection", async () => {

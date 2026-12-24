@@ -71,6 +71,7 @@ export function createAccountDeletionHarness(params: {
       },
       collectionPath,
       docId,
+      collection: (name: string) => queryFor(`${path}/${name}`),
       data: () => seed[path],
       get: async () => ({
         id: docId,

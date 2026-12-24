@@ -187,7 +187,7 @@ function worker(db: FakeFirestore, provider: unknown,
 
 async function handoff(db: FakeFirestore,
   event = automationEvent(),
-  overrides: Record<string, unknown> = {}) {
+  overrides: Record<string, unknown> = {}, siteLinks = false) {
   const result = await handoffAutomationMessage({
     db: db as unknown as Firestore,
     automationRunId: RUN_ID,
@@ -196,6 +196,7 @@ async function handoff(db: FakeFirestore,
     rule: {...rule(), ...overrides} as OrganizerFormAutomationRuleDocument,
     action: action(),
     nowMillis: () => NOW_MS,
+    siteLinks,
   });
   assert.equal(result.kind, "delegated");
   return result;
@@ -241,39 +242,41 @@ test("handoff mints the companion moment, run, and durable intent " +
   assert.equal(record.intent.whatsapp.connectionId, "conn-1");
 });
 
+const eventRecipe = () => new FakeFirestore(seedAutomation({
+  "organizerCampaigns/recipe-1": {
+    organizerId: "org-1",
+    name: "Welcome recipe",
+    status: "previewed",
+    connectionId: "conn-1",
+    templateId: "tpl-1",
+    eventId: "ev-1",
+    templateVariables: {},
+    scheduledAt: null,
+    savedAudienceId: null,
+    inviteDestinationKind: "event",
+    revision: 1,
+    createdAt: NOW,
+    updatedAt: NOW,
+  },
+  "organizerMessageTemplates/tpl-1": {
+    organizerId: "org-1",
+    connectionId: "conn-1",
+    status: "APPROVED",
+    variableNames: ["invite_url"],
+    parameterBindings: [],
+    contentHash: null,
+  },
+  "events/ev-1": {
+    organizerId: "org-1",
+    status: "active",
+    startTime: ts(NOW_MS + 86_400_000),
+    endTime: ts(NOW_MS + 90_000_000),
+  },
+  }));
+
 test("a recipe with an event destination mints a per-occurrence invite " +
   "link with truthful provenance", async () => {
-  const db = new FakeFirestore(seedAutomation({
-    "organizerCampaigns/recipe-1": {
-      organizerId: "org-1",
-      name: "Welcome recipe",
-      status: "previewed",
-      connectionId: "conn-1",
-      templateId: "tpl-1",
-      eventId: "ev-1",
-      templateVariables: {},
-      scheduledAt: null,
-      savedAudienceId: null,
-      inviteDestinationKind: "event",
-      revision: 1,
-      createdAt: NOW,
-      updatedAt: NOW,
-    },
-    "organizerMessageTemplates/tpl-1": {
-      organizerId: "org-1",
-      connectionId: "conn-1",
-      status: "APPROVED",
-      variableNames: ["invite_url"],
-      parameterBindings: [],
-      contentHash: null,
-    },
-    "events/ev-1": {
-      organizerId: "org-1",
-      status: "active",
-      startTime: ts(NOW_MS + 86_400_000),
-      endTime: ts(NOW_MS + 90_000_000),
-    },
-  }));
+  const db = eventRecipe();
   const result = await handoff(db);
   const linkId = automationInviteLinkId(RUN_ID, "welcome", "contact-1");
   const link = db.getDoc(`eventInviteLinks/${linkId}`)!;
@@ -296,6 +299,29 @@ test("a recipe with an event destination mints a per-occurrence invite " +
     secret.token);
 },
 );
+
+test("with site links on, the message carries one and a retry repeats it",
+  async () => {
+    const db = eventRecipe();
+    await handoff(db, undefined, undefined, true);
+    const [[path, link]] = [...db.docs.entries()]
+      .filter(([key]) => key.startsWith("trackedLinks/"));
+    const linkId = automationInviteLinkId(RUN_ID, "welcome", "contact-1");
+    assert.deepEqual(link.subject,
+      {kind: "organizerContact", id: "contact-1"});
+    assert.equal(link.messageKey, linkId);
+    const url = `${BRAND.web.origin}/go/${link.token}`;
+    assert.equal(recordOf(db).intent.whatsapp.variables.invite_url, url);
+    const secret = db.getDoc(`eventInviteLinkSecrets/${linkId}`)!;
+    assert.deepEqual(secret.siteLink, {linkId: path.split("/")[1], url,
+      expiresAt: link.expiresAt});
+    // The invitation's own token stays valid beside it.
+    assert.match(secret.token as string, /^v2_/u);
+    await handoff(db, undefined, undefined, true);
+    assert.equal([...db.docs.keys()]
+      .filter((key) => key.startsWith("trackedLinks/")).length, 1);
+    assert.equal(recordOf(db).intent.whatsapp.variables.invite_url, url);
+  });
 
 test("a retried handoff converges on the same run and message ids",
   async () => {
