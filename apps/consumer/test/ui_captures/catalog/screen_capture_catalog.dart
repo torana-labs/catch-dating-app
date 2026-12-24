@@ -9838,12 +9838,12 @@ final _profileFixture = ProfileView(
     SwipeReactionTargetType.heroPhoto,
     'Main photo',
   ),
-  kicker: 'Was at - Sundowner 5K',
+  kicker: 'Was at · Sundowner 5K',
   kickerActivity: ActivityKind.socialRun,
   metaLine: 'Designer - Bandra',
   sections: <ProfileSectionData>[
     ProfileCompatibilitySectionData(
-      title: 'Why you might click',
+      title: 'What you have in common',
       reasons: const <String>[
         'You both run at dawn around Bandra',
         'Two mutual clubs',
@@ -9853,7 +9853,7 @@ final _profileFixture = ProfileView(
       reaction: _target(
         'compatibility',
         SwipeReactionTargetType.compatibility,
-        'Why you might click',
+        'What you have in common',
       ),
     ),
     ProfilePromptSectionData(

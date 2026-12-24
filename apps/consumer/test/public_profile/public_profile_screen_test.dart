@@ -48,7 +48,8 @@ void main() {
 
       expect(find.byType(PublicProfileBody), findsOneWidget);
       expect(find.byType(ProfileSurfaceSkeleton), findsNothing);
-      expect(find.text('Riya'), findsWidgets);
+      // The photo card names the person; the bar above it does not.
+      expect(find.textContaining('Riya'), findsOneWidget);
     },
   );
 

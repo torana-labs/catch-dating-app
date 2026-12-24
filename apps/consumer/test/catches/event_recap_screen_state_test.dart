@@ -35,13 +35,13 @@ void main() {
       );
     });
 
-    test('names the organiser in the kicker and the rating note', () {
+    test('names the event and the organizer in the kicker alone', () {
       final ready = _ready(organizerName: 'Lantern Lane Social');
 
       expect(ready.kicker, 'Tuesday Trivia Night · Lantern Lane Social');
       expect(
         ready.rating.privacyNote,
-        'Only Lantern Lane Social sees this, as part of a summary.',
+        'Only the organizer sees this, as part of a summary.',
       );
       expect(ready.rating.rating, 0);
       expect(ready.organizerName, 'Lantern Lane Social');
@@ -51,10 +51,6 @@ void main() {
       final ready = _ready();
 
       expect(ready.kicker, 'Tuesday Trivia Night');
-      expect(
-        ready.rating.privacyNote,
-        'Only the organizer sees this, as part of a summary.',
-      );
       expect(ready.following, isNull);
     });
 
@@ -71,10 +67,7 @@ void main() {
       expect(ready.people.rows.first.subtitle, 'Your team · Harbour Lights');
       expect(ready.people.rows[1].subtitle, 'Mumbai · 29');
       expect(ready.people.rows[1].body, 'Product designer');
-      expect(
-        ready.people.countNote,
-        '3 people from Tuesday Trivia Night, by your filters',
-      );
+      expect(ready.people.countNote, '3 people, by your filters');
     });
 
     test('marks people picked on this screen', () {
@@ -98,7 +91,6 @@ void main() {
     test('shows the group chat with its closing date', () {
       final ready = _ready(chat: _chat(closesAt: DateTime(2026, 11, 18, 12)));
 
-      expect(ready.chat?.title, 'Tuesday Trivia Night');
       expect(ready.chat?.subtitle, contains('then read-only'));
     });
 

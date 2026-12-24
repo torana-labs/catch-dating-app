@@ -11092,12 +11092,24 @@
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
   },
-  "swipesProfileViewMapperTitleWhyYouMightClick": "Why you might click",
-  "@swipesProfileViewMapperTitleWhyYouMightClick": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (title).",
+  "swipesProfileViewMapperTitleInCommon": "What you have in common",
+  "@swipesProfileViewMapperTitleInCommon": {
+    "description": "Profile section title over what the reader and this person share, such as a language.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
+  },
+  "profileWasAtEvent": "Was at · {eventTitle}",
+  "@profileWasAtEvent": {
+    "description": "Line over a person's name on their profile: the event both people went to.",
+    "placeholders": {
+      "eventTitle": {
+        "type": "String"
+      }
+    },
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface"
   },
   "swipesProfileViewMapperTitleDetails": "Details",
   "@swipesProfileViewMapperTitleDetails": {
@@ -27217,12 +27229,10 @@
   "@afterEventTitle": {"description": "After-event screen title, asking how the event went.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventRatingLabel": "Rate the event, from one to five stars",
   "@afterEventRatingLabel": {"description": "Accessibility label for the private star rating.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
-  "afterEventRatingPrivacy": "Only {organizer} sees this, as part of a summary.",
-  "@afterEventRatingPrivacy": {"description": "Under the private rating: who sees it.", "placeholders": {"organizer": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
-  "afterEventRatingPrivacyFallback": "Only the organizer sees this, as part of a summary.",
-  "@afterEventRatingPrivacyFallback": {"description": "Under the private rating when the organiser's name hasn't loaded.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
+  "afterEventRatingPrivacy": "Only the organizer sees this, as part of a summary.",
+  "@afterEventRatingPrivacy": {"description": "Under the private rating: who sees it. The organizer is named at the top of the page.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventChatTitle": "Group chat",
-  "@afterEventChatTitle": {"description": "Section title for the event's group chat.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
+  "@afterEventChatTitle": {"description": "After-event row opening the event's group chat. The event is named at the top of the page.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventChatOpenUntil": "Open until {date}, then read-only",
   "@afterEventChatOpenUntil": {"description": "Group chat row subtitle: when the host closes it.", "placeholders": {"date": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventStayInTouchTitle": "Stay in touch",
@@ -27231,8 +27241,8 @@
   "@afterEventStayInTouchBody": {"description": "How picks work, under Stay in touch.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventFilters": "Filters",
   "@afterEventFilters": {"description": "Section action opening the people filters.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
-  "afterEventPeopleCount": "{count, plural, =1{1 person from {eventTitle}, by your filters} other{{count} people from {eventTitle}, by your filters}}",
-  "@afterEventPeopleCount": {"description": "How many people are listed to pick from.", "placeholders": {"count": {"type": "int"}, "eventTitle": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
+  "afterEventPeopleCount": "{count, plural, =1{1 person, by your filters} other{{count} people, by your filters}}",
+  "@afterEventPeopleCount": {"description": "How many people are listed to pick from.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventPicksOpenUntil": "Picks open until {time}",
   "@afterEventPicksOpenUntil": {"description": "When picking closes, 24 hours after the event.", "placeholders": {"time": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventPicksClosed": "Picks have closed",
@@ -27265,10 +27275,8 @@
   "@afterEventNeedsProfileBody": {"description": "Stay in touch, when picks need a profile: body.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventNeedsProfileAction": "Finish your profile",
   "@afterEventNeedsProfileAction": {"description": "Stay in touch, when picks need a profile: action.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
-  "afterEventPhotosTitle": "Photos from {organizer}",
-  "@afterEventPhotosTitle": {"description": "After-event section title over the photos the host shared with guests who checked in.", "placeholders": {"organizer": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
-  "afterEventPhotosTitleNoOrganizer": "Photos from the host",
-  "@afterEventPhotosTitleNoOrganizer": {"description": "After-event section title over the host's photos when the organizer's name is unknown.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
+  "afterEventPhotosTitle": "Photos from the host",
+  "@afterEventPhotosTitle": {"description": "After-event section title over the photos the host shared with guests who checked in.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventPhotosNote": "Shared with everyone who came.",
   "@afterEventPhotosNote": {"description": "After-event photos section note: who else sees the host's photos.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventPhotoLabel": "Photo {index} of {count}. Opens full screen.",
