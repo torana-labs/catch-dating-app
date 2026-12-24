@@ -91,7 +91,7 @@ function validId(value: unknown): value is string {
 function nonnegative(value: unknown): value is number {
   return Number.isSafeInteger(value) && Number(value) >= 0;
 }
-function fail(code: SeatAuthorityError["code"], message: string): never {
+function fail(code: SeatAuthorityError["refusal"], message: string): never {
   throw new SeatAuthorityError(code, message);
 }
 function hash(value: unknown): string {

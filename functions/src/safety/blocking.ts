@@ -23,6 +23,7 @@ import type {UnblockUserCallablePayload} from
 import {normalizePayloadStrings, normalizeSingleIdPayload} from
   "../shared/callablePayloadNormalization";
 import {validateCallableWithAjv} from "../shared/validation";
+import {safetySource} from "./safetySource";
 
 const BLOCKS_COLLECTION = "blocks";
 const MATCHES_COLLECTION = "matches";
@@ -164,7 +165,7 @@ export async function blockUserHandler(
       blockerUserId,
       blockedUserId: data.targetUserId,
       createdAt: deps.serverTimestamp(),
-      source: data.source ?? "profile",
+      source: safetySource(data.source),
       ...(data.reasonCode && {reasonCode: data.reasonCode}),
     });
 

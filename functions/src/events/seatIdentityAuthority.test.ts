@@ -109,7 +109,7 @@ class FakeStore {
 
 function unavailable(error: unknown) {
   return error instanceof SeatIdentityAuthorityError &&
-    error.code === "unavailable";
+    error.refusal === "unavailable";
 }
 
 test("reviewed import and verified UID converge on one seat", async () => {

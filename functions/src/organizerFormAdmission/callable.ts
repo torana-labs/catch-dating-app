@@ -49,7 +49,8 @@ export async function commitOrganizerFormAdmissionHandler(
       const codes = {invalid: "invalid-argument", denied: "permission-denied",
         stale: "failed-precondition", conflict: "failed-precondition",
         unavailable: "failed-precondition"} as const;
-      throw new HttpsError(codes[error.code], error.message,
+      const kind = "refusal" in error ? error.refusal : error.code;
+      throw new HttpsError(codes[kind], error.message,
         {reason: "admission_review_required"});
     }
     throw error;

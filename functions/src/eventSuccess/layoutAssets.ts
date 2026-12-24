@@ -68,7 +68,8 @@ interface EventSuccessLayoutDeps {
 const defaultDeps: EventSuccessLayoutDeps = {
   firestore: () => admin.firestore(),
   now: () => admin.firestore.Timestamp.now(),
-  randomLayoutId: () => randomBytes(12).toString("base64url"),
+  // Hex, because a saved id may not start with a dash or underscore.
+  randomLayoutId: () => randomBytes(12).toString("hex"),
   checkRateLimit: defaultCheckRateLimit,
 };
 

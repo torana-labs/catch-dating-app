@@ -30,7 +30,8 @@ interface OrganizerEventVenueDeps {
 const defaultDeps: OrganizerEventVenueDeps = {
   firestore: () => admin.firestore(),
   now: () => admin.firestore.Timestamp.now(),
-  randomVenueId: () => randomBytes(12).toString("base64url"),
+  // Hex, because a saved id may not start with a dash or underscore.
+  randomVenueId: () => randomBytes(12).toString("hex"),
   checkRateLimit: defaultCheckRateLimit,
 };
 

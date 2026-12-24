@@ -44,11 +44,12 @@ export async function previewOrganizerFormAdmissionHandler(
         error instanceof SeatAuthorityError ||
         error instanceof SeatIdentityAuthorityError ||
         error instanceof OfferDomainError) {
-      if (error.code === "denied" || error.code === "invalid") {
-        throw new HttpsError(error.code === "denied" ?
+      const kind = "refusal" in error ? error.refusal : error.code;
+      if (kind === "denied" || kind === "invalid") {
+        throw new HttpsError(kind === "denied" ?
           "permission-denied" : "invalid-argument", error.message);
       }
-      blocker = {code: error.code, message: error.message};
+      blocker = {code: kind, message: error.message};
     } else if (error instanceof HttpsError &&
         error.code === "failed-precondition") {
       blocker = {code: "unavailable", message: error.message};

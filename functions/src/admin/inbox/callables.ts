@@ -1,4 +1,5 @@
 /* eslint-disable max-len */
+import {randomBytes} from "crypto";
 import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import type {AdminListInboxItemsCallablePayload} from "../../shared/generated/adminListInboxItemsCallablePayload";
@@ -295,7 +296,8 @@ async function adminUpdateInboxItemWork(
       title = "Back in the inbox";
       break;
     }
-    const stepId = `staff-${now.getTime()}-${data.action}`;
+    // Two people can act in the same millisecond; each step keeps its own id.
+    const stepId = `staff-${now.getTime()}-${data.action}-${randomBytes(4).toString("hex")}`;
     tx.create(db.collection(INBOX_JOURNEY_COLLECTION).doc(journeyStepDocId(before.itemId, stepId)),
       journeyStepDocument(before.itemId, {stepId, occurredAt: nowIso, title,
         detail: data.action === "snooze" ? `Until ${next.snoozedUntil}${data.note ? ` · ${data.note}` : ""}` : data.note,
