@@ -54,13 +54,11 @@ class _CatchFloatingActionState extends State<CatchFloatingAction> {
         onFocusChange: (focused) => setState(() => _focused = focused),
         padding: const EdgeInsets.symmetric(
           horizontal: CatchSpacing.s5,
-          vertical: CatchSpacing.s2,
+          vertical: CatchComponentLayout.floatingActionPadY,
         ),
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            minHeight:
-                CatchPlatformTokens.minimumInteractiveExtent -
-                CatchSpacing.s2 * 2,
+            minHeight: CatchComponentLayout.floatingActionContentMinHeight,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

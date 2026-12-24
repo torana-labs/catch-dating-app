@@ -541,7 +541,10 @@ class _DockLayout extends MultiChildLayoutDelegate {
       final action = layoutChild(
         _DockSlot.floatingAction,
         BoxConstraints(
-          maxWidth: math.max(0, size.width - CatchSpacing.screenPx * 2),
+          maxWidth: math.max(
+            0,
+            size.width - CatchLayout.pageBodyHorizontalGutters,
+          ),
           maxHeight: size.height,
         ),
       );
