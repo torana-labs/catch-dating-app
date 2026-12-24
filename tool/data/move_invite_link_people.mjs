@@ -20,9 +20,13 @@ import {withRunRecord} from "./lib/run_record.mjs";
  * - The people move to the server-only record and leave the row, along with a
  *   referral link's copy of its owner in hostUid.
  * - A link sent to one person moves its opens too, and its row shows none.
- * - A person whose account or contact is gone isn't carried over, and an
- *   invitation sent to a contact who is gone stops working. Account deletion
- *   does the same now; it didn't when these links were made.
+ * - An owner who deleted their account isn't carried over. A guest without a
+ *   user document is kept: people can join an event on the website without one.
+ * - An invitation whose contact no longer exists stops working. A merged
+ *   contact still exists, marked deleted, and its invitation keeps working.
+ *
+ * An invitation sent to someone who has since deleted their account can't be
+ * told apart: deletion only unlinked their contact. It moves like any other.
  *
  * Run it only after the Functions that read the server-only record are live.
  * Every total an organizer sees for a shared link stays as it is. Dry run by
@@ -165,15 +169,19 @@ async function moveLink(tx, db, id, fieldValue) {
   return true;
 }
 
-/** Whether the people a row names have deleted their account or been deleted as a contact. */
+/**
+ * Whether the owner a row names deleted their account, and whether the contact
+ * it was sent to no longer exists. Not a contact's `deletedAt`, which a merge
+ * sets, and not a missing user document, which a website guest never had.
+ */
 async function peopleGone(db, row, read) {
   const [owner, recipient] = await Promise.all([
-    row.ownerUid ? read(db.doc(`users/${row.ownerUid}`)) : null,
+    row.ownerUid ? read(db.doc(`deletedUsers/${row.ownerUid}`)) : null,
     row.intendedRecipientContactId ? read(db.doc(`organizerContacts/${row.intendedRecipientContactId}`)) : null,
   ]);
   return {
-    owner: owner !== null && (!owner.exists || owner.data().deleted === true),
-    recipient: recipient !== null && (!recipient.exists || Boolean(recipient.data().deletedAt)),
+    owner: owner !== null && owner.exists,
+    recipient: recipient !== null && !recipient.exists,
   };
 }
 

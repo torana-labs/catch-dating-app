@@ -15,6 +15,40 @@ async function queueSiteLinks(query: FirebaseFirestore.Query,
 }
 
 /**
+ * The account's contact records, and the ones merged with them either way
+ * round: an invitation keeps the id of the contact it was sent to, and a
+ * merge doesn't have to link both. A contact linked to someone else stays
+ * out.
+ * @param {Db} db Firestore.
+ * @param {string} uid The account being deleted.
+ * @return {Promise<string[]>} Contact ids.
+ */
+async function accountContactIds(db: Db, uid: string): Promise<string[]> {
+  const contacts = db.collection("organizerContacts");
+  const found = new Set<string>();
+  let next: FirebaseFirestore.DocumentSnapshot[] =
+    (await contacts.where("linkedUid", "==", uid).get()).docs;
+  while (next.length > 0) {
+    const added = next.filter((contact) => {
+      const known = found.has(contact.id);
+      found.add(contact.id);
+      return !known;
+    });
+    const merged = await Promise.all(added.map(async (contact) => {
+      const into = contact.data()?.mergedIntoContactId;
+      const [sources, survivor] = await Promise.all([
+        contacts.where("mergedIntoContactId", "==", contact.id).get(),
+        typeof into === "string" ? contacts.doc(into).get() : null,
+      ]);
+      return [...sources.docs, ...(survivor?.exists ? [survivor] : [])];
+    }));
+    next = merged.flat().filter((contact) =>
+      (contact.data()?.linkedUid ?? uid) === uid);
+  }
+  return [...found];
+}
+
+/**
  * Takes a deleted account out of event invitation links and the site links
  * that carried them, both as someone who shared one and as someone sent one.
  * @param {object} params Inputs.
@@ -33,11 +67,9 @@ export async function queueInvitationLinkCleanup(params: {
   const {db, uid, writer, contextSteps} = params;
   await contextSteps.queueInviteOwnerErasure(db, uid, writer);
   await queueSiteLinks(linksSentTo(db, {kind: "appUser", id: uid}), writer);
-  const contacts = await db.collection("organizerContacts")
-    .where("linkedUid", "==", uid).get();
-  for (const contact of contacts.docs) {
-    await contextSteps.queueSentInviteErasure(db, contact.id, writer);
-    await queueSiteLinks(linksSentTo(db,
-      {kind: "organizerContact", id: contact.id}), writer);
+  for (const id of await accountContactIds(db, uid)) {
+    await contextSteps.queueSentInviteErasure(db, id, writer);
+    await queueSiteLinks(linksSentTo(db, {kind: "organizerContact", id}),
+      writer);
   }
 }

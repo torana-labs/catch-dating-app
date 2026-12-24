@@ -50,6 +50,32 @@ test("deletion ends the invitations sent to the account, wherever they keep its 
   assert.ok(!harness.deletedPublicDocs.includes("eventInviteLinkSecrets/other"));
 });
 
+test("deletion follows the account's contacts through merges, and stops at someone else's", async () => {
+  const sentTo = (contactId: string) => ({
+    [`eventInviteLinks/to-${contactId}`]: {linkKind: "directRecipient", openCount: 0, disabledAt: null},
+    [`eventInviteLinkSecrets/to-${contactId}`]: {intendedRecipientContactId: contactId, token: contactId},
+    [`trackedLinks/to-${contactId}`]: {subject: {kind: "organizerContact", id: contactId}},
+    [`trackedLinks/to-${contactId}/trackedLinkEvents/open-1`]: {type: "opened"},
+  });
+  const harness = await deleteRunnerOneWith({
+    // first → second → linked → survivor, and only one of them says who it is.
+    "organizerContacts/first": {organizerId: "org-1", linkedUid: null, mergedIntoContactId: "second"},
+    "organizerContacts/second": {organizerId: "org-1", linkedUid: null, mergedIntoContactId: "linked"},
+    "organizerContacts/linked": {organizerId: "org-1", linkedUid: "runner-1", mergedIntoContactId: "survivor"},
+    "organizerContacts/survivor": {organizerId: "org-1", linkedUid: null, mergedIntoContactId: null},
+    // Linked to someone else, so not this account's even though it was merged.
+    "organizerContacts/other": {organizerId: "org-1", linkedUid: "runner-2", mergedIntoContactId: "survivor"},
+    "organizerContacts/stranger": {organizerId: "org-1", linkedUid: null, mergedIntoContactId: null},
+    ...sentTo("first"), ...sentTo("second"), ...sentTo("linked"), ...sentTo("survivor"),
+    ...sentTo("other"), ...sentTo("stranger"),
+  }, accountDeletionContextSteps);
+  const gone = harness.deletedPublicDocs.filter((path) => /^(eventInviteLinkSecrets|trackedLinks)\//u.test(path)).sort();
+  assert.deepEqual(gone, ["first", "second", "linked", "survivor"].flatMap((id) => [`eventInviteLinkSecrets/to-${id}`,
+    `trackedLinks/to-${id}`, `trackedLinks/to-${id}/trackedLinkEvents/open-1`]).sort());
+  assert.deepEqual(updatesOf(harness, "eventInviteLinks/to-other"), []);
+  assert.deepEqual(updatesOf(harness, "eventInviteLinks/to-stranger"), []);
+});
+
 test("deletion removes the account's site links with their opens", async () => {
   const harness = await deleteRunnerOneWith({
     "organizerContacts/contact-1": {organizerId: "org-1", linkedUid: "runner-1"},

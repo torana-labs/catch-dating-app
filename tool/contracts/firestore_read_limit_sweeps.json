@@ -876,9 +876,10 @@
     },
     {
       "path": "functions/src/safety/accountDeletionLinks.ts",
-      "function": "queueInvitationLinkCleanup",
+      "function": "accountContactIds",
       "collection": "organizerContacts",
-      "reason": "Account deletion must find every contact record tied to the account."
+      "count": 2,
+      "reason": "Account deletion must find every contact record tied to the account, merged ones included."
     },
     {
       "path": "functions/src/safety/bannedIdentities.ts",

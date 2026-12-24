@@ -51,7 +51,7 @@ function fakeAdmin(initial, {beforeCommit = () => undefined} = {}) {
 const base = {organizerId: "org-1", hostUid: "host-1", disabledAt: null, openCount: 0, likelyHumanOpenCount: 0};
 const world = () => ({
   "users/guest-1": {displayName: "Guest"},
-  "users/guest-gone": {deleted: true},
+  "deletedUsers/guest-gone": {status: "completed"},
   "organizerContacts/contact-1": {organizerId: "org-1", deletedAt: null},
   "eventInviteLinks/channel": {...base, linkKind: "hostChannel", openCount: 9, ownerUid: null, intendedRecipientContactId: null},
   "eventInviteLinkSecrets/channel": {token: "t0"},
@@ -121,6 +121,25 @@ test("moves the people off the row managers read, and keeps every shared total",
     {ownerUid: "guest-1", ownerContactId: null, hostUid: "guest-1", openCount: 7, likelyHumanOpenCount: 6, disabledAt: null});
   assert.doesNotMatch(saved, /"t[0-4]"/u);
   assert.equal(fs.statSync(file).mode & 0o777, 0o600);
+});
+
+test("keeps a website guest's own link and a merged contact's invitation working", async () => {
+  const admin = fakeAdmin({
+    // This guest joined on the website, so there is no users/web-guest.
+    "eventInviteLinks/web": {...base, linkKind: "attendeeReferrer", hostUid: "web-guest", ownerUid: "web-guest", ownerContactId: "contact-2"},
+    "eventInviteLinkSecrets/web": {token: "t1"},
+    "organizerContacts/merged": {organizerId: "org-1", deletedAt: "a while ago", identityState: "merged", mergedIntoContactId: "contact-2"},
+    "eventInviteLinks/sent": {...base, linkKind: "directRecipient", intendedRecipientContactId: "merged", openCount: 2},
+    "eventInviteLinkSecrets/sent": {token: "t2"},
+  });
+  const plan = await main(["--emulator", "--json", "--apply", "--backup-file", backupFile()], {admin, ...run});
+  assert.deepEqual([plan.summary.peopleGone, plan.summary.invitationsEnded], [0, 0]);
+  const {docs} = admin.db;
+  assert.deepEqual([docs.get("eventInviteLinkSecrets/web").ownerUid, docs.get("eventInviteLinkSecrets/web").ownerContactId],
+    ["web-guest", "contact-2"]);
+  assert.equal(docs.get("eventInviteLinkSecrets/sent").intendedRecipientContactId, "merged");
+  assert.equal(docs.get("eventInviteLinkSecrets/sent").openCount, 2);
+  assert.equal(docs.get("eventInviteLinks/sent").disabledAt, null);
 });
 
 test("a second run finds nothing, and an open during the first isn't lost", async () => {
