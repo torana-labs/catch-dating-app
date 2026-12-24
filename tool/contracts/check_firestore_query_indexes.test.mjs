@@ -92,6 +92,18 @@ test("known-bad unnecessary single-field composite index is detected", () => {
   );
 });
 
+test("a sort that turns ids the other way needs its own index", () => {
+  assert.deepEqual(validateConfiguredIndexes({
+    indexes: [{
+      collectionGroup: "salesInboundIntents",
+      fields: [
+        {fieldPath: "createdAt", order: "DESCENDING"},
+        {fieldPath: "__name__", order: "ASCENDING"},
+      ],
+    }],
+  }), []);
+});
+
 test("single-field vector indexes are not classified as built-in indexes", () => {
   const errors = validateConfiguredIndexes({
     indexes: [{
