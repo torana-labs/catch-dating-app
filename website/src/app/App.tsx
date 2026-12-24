@@ -86,6 +86,7 @@ const recoveryModules = import.meta.glob<Record<string, unknown>>([
   "../features/host/HostPage.tsx",
   "../features/weddings/WeddingsPage.tsx",
   "../features/weddings/WeddingsApplicationPage.tsx",
+  "../features/linkUnavailable/LinkUnavailablePage.tsx",
   "../features/notFound/NotFoundPage.tsx",
   "../features/legal/LegalPage.tsx",
   "../features/listingRequests/ListingRequestPage.tsx",
@@ -212,6 +213,9 @@ const WeddingsPage = route(async () => ({
 const WeddingsApplicationPage = route(async () => ({
   default: (await import("../features/weddings/WeddingsApplicationPage")).WeddingsApplicationPage,
 }), "../features/weddings/WeddingsApplicationPage", "WeddingsApplicationPage");
+const LinkUnavailablePage = route(async () => ({
+  default: (await import("../features/linkUnavailable/LinkUnavailablePage")).LinkUnavailablePage,
+}), "../features/linkUnavailable/LinkUnavailablePage", "LinkUnavailablePage");
 const NotFoundPage = route(async () => ({
   default: (await import("../features/notFound/NotFoundPage")).NotFoundPage,
 }), "../features/notFound/NotFoundPage", "NotFoundPage");
@@ -464,6 +468,7 @@ function CanonicalMarketingRouteShell() {
           <Route path={marketingRoutePaths.listing_policy} element={<ListingPolicyPage policy="listingPolicy" />} />
           <Route path={marketingRoutePaths.takedown_policy} element={<ListingPolicyPage policy="takedownPolicy" />} />
           <Route path={marketingRoutePaths.app_memberships} element={<AppMembershipsPage />} />
+          <Route path={marketingRoutePaths.link_unavailable} element={<LinkUnavailablePage />} />
           <Route
             path={marketingRoutePaths.privacy}
             element={(
@@ -531,7 +536,7 @@ function CanonicalMarketingRouteShell() {
        page === "event_invite" ||
        page === "household_rsvp" || page === "programme_link" || page === "account" ||
        page === "host_billing" || page === "host_agents" || page === "event_review" || page === "agent_connect" || page === "walkthrough_manage" ||
-       page === "public_form" ?
+       page === "public_form" || page === "link_unavailable" ?
         null : <MarketingConsentBanner />}
     </PageShell>
   );

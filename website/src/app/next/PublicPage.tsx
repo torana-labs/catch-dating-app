@@ -36,6 +36,7 @@ const ListingRequest = dynamic(() => import("../../features/listingRequests/List
 const ListingPolicy = dynamic(() => import("../../features/listingRequests/ListingPolicyPage").then(m => m.ListingPolicyPage));
 const Legal = dynamic(() => import("../../features/legal/LegalPage").then(m => m.LegalPage));
 const AppMemberships = dynamic(() => import("../../features/appMemberships/AppMembershipsPage").then(m => m.AppMembershipsPage));
+const LinkUnavailable = dynamic(() => import("../../features/linkUnavailable/LinkUnavailablePage").then(m => m.LinkUnavailablePage));
 const Missing = dynamic(() => import("../../features/notFound/NotFoundPage").then(m => m.NotFoundPage));
 
 /**
@@ -93,8 +94,10 @@ export function PublicPage({page, readAt, contact, home, discovery}: {
       path === "/listings/notice-and-takedown" ? <ListingPolicy policy="takedownPolicy" /> : <ListingRequest />;
   } else if (page === "app_memberships") {
     content = <AppMemberships />;
+  } else if (page === "link_unavailable") {
+    content = <LinkUnavailable />;
   } else if (isLegalPageKey(page)) {
     content = <Legal page={publishedLegalContent.pages[page]} effectiveDate={publishedLegalContent.effectiveDate} contact={contact} />;
   } else content = <Missing />;
-  return <PageShell>{structured !== null && <script type="application/ld+json" dangerouslySetInnerHTML={{__html: publicJsonLd(structured)}} />}{content}<MarketingConsentBanner serverRendered /></PageShell>;
+  return <PageShell>{structured !== null && <script type="application/ld+json" dangerouslySetInnerHTML={{__html: publicJsonLd(structured)}} />}{content}{page === "link_unavailable" ? null : <MarketingConsentBanner serverRendered />}</PageShell>;
 }
