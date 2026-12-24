@@ -115,22 +115,6 @@ export async function readBillingPlan(db: Db, organizerId: string):
 }
 
 /**
- * Whether tools-only applies to a cycle starting at this instant.
- * @param {Plan|undefined} plan Stored plan.
- * @param {number} cycleStartMillis The cycle's start.
- * @return {boolean} Tools-only applies.
- */
-export function toolsOnlyApplies(plan: Plan | undefined,
-  cycleStartMillis: number): boolean {
-  if (!plan || plan.plan !== "toolsOnly" || plan.status !== "active") {
-    return false;
-  }
-  return (plan.startsAtMillis === null ||
-      cycleStartMillis >= plan.startsAtMillis) &&
-    (plan.endsAtMillis === null || cycleStartMillis < plan.endsAtMillis);
-}
-
-/**
  * When the next billing cycle starts: the first cycle after the trial while
  * the trial runs, else the cycle after the one under way. Null while the
  * trial has not started, so the first cycle is unknown.

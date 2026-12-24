@@ -90,14 +90,6 @@ export function recommendProviders(countryIsoCode: string,
 
 export type TransferRail = keyof typeof paymentsCatalog.transferRails;
 
-/**
- * How money reaches an organizer. providerCheckout is confirmed by the
- * provider through Catch; the others are confirmed by the organizer
- * (host-attested).
- */
-export type CollectionMethod =
-  "providerCheckout" | "paymentLink" | "localTransfer" | "cash";
-
 const railIds = Object.keys(paymentsCatalog.transferRails) as TransferRail[];
 
 /** The local bank-transfer rails a country has, in catalog order. */

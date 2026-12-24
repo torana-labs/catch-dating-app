@@ -17,10 +17,6 @@ import type {
   OrganizerContactDocument,
   OrganizerManualSendTaskDocument,
 } from "../shared/generated/firestoreAdminTypes";
-import type {ListOrganizerManualSendTasksCallablePayload} from
-  "../shared/generated/listOrganizerManualSendTasksCallablePayload";
-import type {ListOrganizerManualSendTasksCallableResponse} from
-  "../shared/generated/listOrganizerManualSendTasksCallableResponse";
 import type {MarkOrganizerManualSendTaskCallablePayload} from
   "../shared/generated/markOrganizerManualSendTaskCallablePayload";
 import type {OpenOrganizerManualSendTaskCallablePayload} from
@@ -35,10 +31,6 @@ import type {ReplanOrganizerManualSendTasksCallableResponse} from
   "../shared/generated/replanOrganizerManualSendTasksCallableResponse";
 import type {ValidateOrganizerManualSendTaskLaunchCallablePayload} from
   "../shared/generated/validateOrganizerManualSendTaskLaunchCallablePayload";
-import {
-  validateListOrganizerManualSendTasksCallablePayload,
-} from
-  "../shared/generated/validators/listOrganizerManualSendTasksInput";
 import {
   validateMarkOrganizerManualSendTaskCallablePayload,
 } from
@@ -221,76 +213,6 @@ export async function prepareOrganizerManualSendTaskHandler(
     return task;
   });
   return manualTaskResponse(task, now);
-}
-
-export async function listOrganizerManualSendTasksHandler(
-  request: CallableRequest<unknown>,
-  deps: ManualSendTaskDeps = defaultDeps,
-): Promise<ListOrganizerManualSendTasksCallableResponse> {
-  const actorUid = requireAuth(request);
-  const data = validateCallableWithAjv<
-    ListOrganizerManualSendTasksCallablePayload
-  >(
-    request,
-    validateListOrganizerManualSendTasksCallablePayload,
-    normalizeManualTaskPayload,
-  );
-  const db = deps.firestore();
-  await deps.checkRateLimit(db, actorUid, "listOrganizerManualSendTasks", {
-    maxRequests: 60, windowMs: 60 * 1000,
-  });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
-  const activeOnly = data.activeOnly ?? true;
-  const limit = data.limit ?? 25;
-  const cursor = decodeManualTaskCursor(data.cursor ?? null);
-  if (
-    cursor &&
-    (cursor.organizerId !== data.organizerId ||
-      cursor.activeOnly !== activeOnly)
-  ) {
-    throw new HttpsError("invalid-argument", "Manual task cursor mismatch.");
-  }
-  const now = deps.now();
-  let query: FirebaseFirestore.Query = db.collection("organizerManualSendTasks")
-    .where("organizerId", "==", data.organizerId);
-  query = activeOnly ? query
-    .where("active", "==", true)
-    .where("expiresAt", ">", now)
-    .orderBy("expiresAt", "asc")
-    .orderBy("updatedAt", "desc")
-    .orderBy(admin.firestore.FieldPath.documentId(), "desc") : query
-    .orderBy("updatedAt", "desc")
-    .orderBy(admin.firestore.FieldPath.documentId(), "desc");
-  if (cursor) {
-    query = activeOnly ? query.startAfter(
-      admin.firestore.Timestamp.fromMillis(cursor.expiresAtMillis!),
-      admin.firestore.Timestamp.fromMillis(cursor.updatedAtMillis),
-      cursor.taskId,
-    ) : query.startAfter(
-      admin.firestore.Timestamp.fromMillis(cursor.updatedAtMillis),
-      cursor.taskId,
-    );
-  }
-  const snapshot = await query.limit(limit + 1).get();
-  const visible = snapshot.docs.slice(0, limit);
-  const final = visible.at(-1);
-  return {
-    organizerId: data.organizerId,
-    tasks: visible.map((document) => manualTaskResponse(
-      document.data() as OrganizerManualSendTaskDocument,
-      now,
-    )),
-    nextCursor: snapshot.size > limit && final ? encodeManualTaskCursor({
-      organizerId: data.organizerId,
-      activeOnly,
-      expiresAtMillis: activeOnly ?
-        (final.data() as OrganizerManualSendTaskDocument)
-          .expiresAt.toMillis() : null,
-      updatedAtMillis:
-        (final.data() as OrganizerManualSendTaskDocument).updatedAt.toMillis(),
-      taskId: final.id,
-    }) : null,
-  };
 }
 
 export async function openOrganizerManualSendTaskHandler(
@@ -761,40 +683,6 @@ function manualTaskResponse(
     openedAtMillis: task.openedAt?.toMillis() ?? null,
     expiresAtMillis: task.expiresAt.toMillis(),
   };
-}
-
-interface ManualTaskCursor {
-  organizerId: string;
-  activeOnly: boolean;
-  expiresAtMillis: number | null;
-  updatedAtMillis: number;
-  taskId: string;
-}
-
-function encodeManualTaskCursor(cursor: ManualTaskCursor): string {
-  return Buffer.from(JSON.stringify(cursor), "utf8").toString("base64url");
-}
-
-function decodeManualTaskCursor(value: string | null):
-  ManualTaskCursor | null {
-  if (!value) return null;
-  try {
-    const decoded = JSON.parse(
-      Buffer.from(value, "base64url").toString("utf8"),
-    ) as ManualTaskCursor;
-    if (
-      typeof decoded.organizerId !== "string" ||
-      typeof decoded.activeOnly !== "boolean" ||
-      (decoded.activeOnly ?
-        !Number.isSafeInteger(decoded.expiresAtMillis) :
-        decoded.expiresAtMillis !== null) ||
-      !Number.isSafeInteger(decoded.updatedAtMillis) ||
-      typeof decoded.taskId !== "string"
-    ) throw new Error("invalid");
-    return decoded;
-  } catch {
-    throw new HttpsError("invalid-argument", "Invalid manual task cursor.");
-  }
 }
 
 function normalizeManualTaskPayload(value: unknown): unknown {

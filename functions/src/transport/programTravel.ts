@@ -192,5 +192,4 @@ export const upsertProgramTravelLeg = onCall(
   appCheckCallableOptionsWithLimits(travelCallableLimits),
   (request) => upsertProgramTravelLegHandler(request)
 );
-export {upsertProgramTravelParty, upsertProgramTravelPartyHandler}
-  from "./programTravelParties";
+export {upsertProgramTravelParty} from "./programTravelParties";

@@ -13,13 +13,12 @@ import {validateAutomationDeliveryAttempt} from
   "../shared/generated/validators/automationDeliveryAttempt";
 import {operationContentHash} from "../operations/durableActions";
 import type {
-  DeliveryCoreFacts, DeliveryDispatchCandidate,
+  DeliveryDispatchCandidate,
   DeliverySourceAdapter,
 } from "../delivery/deliveryCore";
 import {evaluateDelivery} from "../delivery/deliveryCore";
 
 export type {DeliveryAttempt, MessageRecord};
-export type AutomationDeliveryFacts = DeliveryCoreFacts<ProviderBinding>;
 export type ProviderBinding = DeliveryAttempt["binding"];
 export type LiveAttempt = DeliveryAttempt; // live is the only attempt mode
 

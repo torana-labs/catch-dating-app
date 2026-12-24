@@ -108,7 +108,6 @@ import {readEventWithCohortCounts} from
 export {
   crossPathsEventPlanId,
   crossPathsInvitationId,
-  crossPathsPairHoldId,
 } from "./identifiers";
 
 const minimumInvitationLeadMillis = 6 * 60 * 60 * 1000;

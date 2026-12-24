@@ -96,16 +96,6 @@ export function eventWaitlistOfferId(eventId: string, uid: string): string {
 }
 
 /**
- * Builds the deterministic saved-event document id.
- * @param {string} uid User id.
- * @param {string} eventId Event id.
- * @return {string} Saved-event document id.
- */
-export function savedEventId(uid: string, eventId: string): string {
-  return `${uid}_${eventId}`;
-}
-
-/**
  * Reads event participation edges by status inside a transaction.
  * @param {FirebaseFirestore.Transaction} tx Transaction.
  * @param {FirebaseFirestore.Firestore} db Firestore instance.

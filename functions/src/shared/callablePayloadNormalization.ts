@@ -21,26 +21,6 @@ export function normalizePayloadStrings(
 }
 
 /**
- * Trims selected strings on a nested object field.
- * @param {unknown} data Raw callable payload.
- * @param {string} field Nested object field.
- * @param {object} options Fields to normalize.
- * @return {unknown} Normalized payload.
- */
-export function normalizeNestedPayloadStrings(
-  data: unknown,
-  field: string,
-  options: StringNormalizationOptions
-): unknown {
-  if (!isRecord(data)) return data;
-  const result: PayloadRecord = {...data};
-  if (isRecord(result[field])) {
-    result[field] = normalizeRecordStrings(result[field], options);
-  }
-  return result;
-}
-
-/**
  * Normalizes a payload that carries only one required id field.
  * @param {string} field Field name to trim.
  * @return {function(unknown): unknown} Normalizer.

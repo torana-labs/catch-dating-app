@@ -25,8 +25,6 @@ import type {
   OrganizerFormResponseDocument,
   OrganizerFormVersionDocument,
 } from "../shared/generated/firestoreAdminTypes";
-import type {ListOrganizerFormAutomationRunsCallablePayload} from
-  "../shared/generated/listOrganizerFormAutomationRunsCallablePayload";
 import type {ListOrganizerFormAutomationRunsCallableResponse} from
   "../shared/generated/listOrganizerFormAutomationRunsCallableResponse";
 import type {SetOrganizerFormAutomationStateCallablePayload} from
@@ -37,10 +35,6 @@ import {
   validateCreateOrganizerFormAutomationCallablePayload,
 } from
   "../shared/generated/validators/createOrganizerFormAutomationInput";
-import {
-  validateListOrganizerFormAutomationRunsCallablePayload,
-} from
-  "../shared/generated/validators/listOrganizerFormAutomationRunsInput";
 import {
   validateSetOrganizerFormAutomationStateCallablePayload,
 } from
@@ -121,15 +115,6 @@ const automationActionKinds: readonly AutomationActionKind[] = [
   "signedWebhook",
   "campaignHandoff",
 ];
-
-interface RunCursor {
-  version: 1;
-  organizerId: string;
-  formId: string | null;
-  ruleId: string | null;
-  createdAtMillis: number;
-  runId: string;
-}
 
 /** Creates or replaces a revisioned rule and never returns webhook secrets. */
 export async function createOrganizerFormAutomationHandler(
@@ -518,85 +503,6 @@ function enabledActionKinds(
 ): Set<AutomationActionKind> {
   if (!rule?.enabled) return new Set();
   return new Set(rule.actions.map((action) => action.kind));
-}
-
-/** Lists bounded rule definitions and execution history. */
-export async function listOrganizerFormAutomationRunsHandler(
-  request: CallableRequest<unknown>,
-  deps: AutomationDeps = automationPlatformDeps,
-): Promise<ListOrganizerFormAutomationRunsCallableResponse> {
-  const actorUid = requireAuth(request);
-  const data =
-    validateCallableWithAjv<ListOrganizerFormAutomationRunsCallablePayload>(
-      request,
-      validateListOrganizerFormAutomationRunsCallablePayload,
-      (value) =>
-        normalizePayloadStrings(value, {
-          stringFields: ["organizerId"],
-          nullableStringFields: ["formId", "ruleId", "cursor"],
-        }),
-    );
-  const db = deps.firestore();
-  await deps.checkRateLimit(db, actorUid, "listOrganizerFormAutomationRuns", {
-    maxRequests: 60, windowMs: 60 * 1000,
-  });
-  await requireOrganizerManager({
-    db,
-    organizerId: data.organizerId,
-    actorUid,
-  });
-  const cursor = decodeRunCursor(data.cursor, data);
-  let runQuery: FirebaseFirestore.Query = db
-    .collection("organizerFormAutomationRuns")
-    .where("organizerId", "==", data.organizerId)
-    .orderBy("createdAt", "desc")
-    .orderBy(admin.firestore.FieldPath.documentId(), "desc")
-    .limit(data.limit + 1);
-  if (data.formId) runQuery = runQuery.where("formId", "==", data.formId);
-  if (data.ruleId) runQuery = runQuery.where("ruleId", "==", data.ruleId);
-  if (cursor) {
-    runQuery = runQuery.startAfter(
-      admin.firestore.Timestamp.fromMillis(cursor.createdAtMillis),
-      cursor.runId,
-    );
-  }
-  let ruleQuery = db
-    .collection("organizerFormAutomationRules")
-    .where("organizerId", "==", data.organizerId);
-  if (data.formId) ruleQuery = ruleQuery.where("formId", "==", data.formId);
-  const [rules, runs] = await Promise.all([
-    ruleQuery.limit(101).get(),
-    runQuery.get(),
-  ]);
-  if (rules.size > 100) {
-    throw new HttpsError("resource-exhausted", "Automation limit exceeded.");
-  }
-  const page = runs.docs.slice(0, data.limit);
-  const last = page.at(-1);
-  return {
-    rules: rules.docs.map((doc) =>
-      ruleProjection(
-        doc.id,
-        doc.data() as OrganizerFormAutomationRuleDocument,
-      ),
-    ),
-    runs: page.map((doc) =>
-      runProjection(doc.id, doc.data() as OrganizerFormAutomationRunDocument),
-    ),
-    nextCursor:
-      runs.size > data.limit && last ?
-        encodeRunCursor({
-          version: 1,
-          organizerId: data.organizerId,
-          formId: data.formId,
-          ruleId: data.ruleId,
-          createdAtMillis: (
-              last.data().createdAt as FirebaseFirestore.Timestamp
-          ).toMillis(),
-          runId: last.id,
-        }) :
-        null,
-  };
 }
 
 /** Dispatches only a new lifecycle edge, then reloads its current authority. */
@@ -1607,35 +1513,6 @@ function revisionConflict(): HttpsError {
 function errorCode(error: unknown): string {
   if (error instanceof HttpsError) return error.code.replaceAll("-", "_");
   return "action_failed";
-}
-
-function encodeRunCursor(cursor: RunCursor): string {
-  return Buffer.from(JSON.stringify(cursor)).toString("base64url");
-}
-
-function decodeRunCursor(
-  value: string | null,
-  expected: Pick<RunCursor, "organizerId" | "formId" | "ruleId">,
-): RunCursor | null {
-  if (!value) return null;
-  try {
-    const parsed = JSON.parse(
-      Buffer.from(value, "base64url").toString(),
-    ) as RunCursor;
-    if (
-      parsed.version !== 1 ||
-      parsed.organizerId !== expected.organizerId ||
-      parsed.formId !== expected.formId ||
-      parsed.ruleId !== expected.ruleId ||
-      !Number.isInteger(parsed.createdAtMillis) ||
-      !parsed.runId
-    ) {
-      throw new Error("invalid cursor");
-    }
-    return parsed;
-  } catch {
-    throw new HttpsError("invalid-argument", "Automation cursor is invalid.");
-  }
 }
 
 function deterministicId(prefix: string, ...parts: string[]): string {

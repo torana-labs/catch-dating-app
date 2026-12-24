@@ -94,9 +94,6 @@ const defaultDeps: ReviewMutationDeps = {
   checkIpRateLimit,
 };
 
-export type PublicOrganizerReview =
-  CreatePublicOrganizerReviewCallableResponse["review"];
-
 export async function createEventReviewHandler(
   request: CallableRequest<unknown>,
   deps: ReviewMutationDeps = defaultDeps

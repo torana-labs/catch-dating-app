@@ -29,10 +29,6 @@ import type {GetOrganizerFormEditorCallablePayload} from
   "../shared/generated/getOrganizerFormEditorCallablePayload";
 import type {GetOrganizerFormEditorCallableResponse} from
   "../shared/generated/getOrganizerFormEditorCallableResponse";
-import type {ListOrganizerFormTemplatesCallablePayload} from
-  "../shared/generated/listOrganizerFormTemplatesCallablePayload";
-import type {ListOrganizerFormTemplatesCallableResponse} from
-  "../shared/generated/listOrganizerFormTemplatesCallableResponse";
 import type {PublishOrganizerFormCallablePayload} from
   "../shared/generated/publishOrganizerFormCallablePayload";
 import type {PublishOrganizerFormCallableResponse} from
@@ -71,10 +67,6 @@ import {
 import {
   validateGetOrganizerFormEditorCallablePayload,
 } from "../shared/generated/validators/getOrganizerFormEditorInput";
-import {
-  validateListOrganizerFormTemplatesCallablePayload,
-} from
-  "../shared/generated/validators/listOrganizerFormTemplatesInput";
 import {
   validatePublishOrganizerFormCallablePayload,
 } from "../shared/generated/validators/publishOrganizerFormInput";
@@ -913,43 +905,6 @@ export async function deleteOrganizerFormDraftHandler(
     tx.delete(formRef);
   });
   return {organizerId: data.organizerId, formId: data.formId, deleted: true};
-}
-
-/** Returns the source-controlled gallery without exposing draft storage. */
-export async function listOrganizerFormTemplatesHandler(
-  request: CallableRequest<unknown>,
-  deps: OrganizerFormsDeps = defaultDeps
-): Promise<ListOrganizerFormTemplatesCallableResponse> {
-  const actorUid = requireAuth(request);
-  const data = validateCallableWithAjv<
-    ListOrganizerFormTemplatesCallablePayload
-  >(
-    request,
-    validateListOrganizerFormTemplatesCallablePayload,
-    (value) => normalizePayloadStrings(value, {
-      stringFields: ["organizerId"],
-    })
-  );
-  const db = deps.firestore();
-  checkInstanceRateLimit(actorUid, "listOrganizerFormTemplates", {
-    maxRequests: 60, windowMs: 60 * 1000,
-  });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
-  return {
-    templates: formTemplates.map((template) => ({
-      templateId: template.id,
-      version: template.version,
-      title: template.title,
-      description: template.description,
-      purpose: template.purpose,
-      identityPolicy: template.identityPolicy,
-      sectionCount: template.sections.length,
-      questionCount: template.sections.reduce(
-        (sum, section) => sum + section.questions.length,
-        0
-      ),
-    })),
-  };
 }
 
 /** Semantic form validation shared by preview, save feedback, and publish. */
@@ -1807,4 +1762,3 @@ export const deleteOrganizerFormDraft = onCall(
   appCheckCallableOptionsWithLimits(organizerFormCallableLimits),
   (request) => deleteOrganizerFormDraftHandler(request)
 );
-

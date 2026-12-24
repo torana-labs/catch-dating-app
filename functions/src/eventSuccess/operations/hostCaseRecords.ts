@@ -17,7 +17,6 @@ import {invalidSource} from "./groupProgressSource";
 import {sameMessageContext} from "./messagingPolicy";
 
 export type HostCase = Extract<Case, {owner: "eventLead"}>;
-export type ManagedHostCase = Extract<HostCase, {handling: unknown}>;
 export type HostCaseView = CaseResponse["view"];
 
 /** Validate persisted identity before projecting or accepting a command. */
@@ -91,7 +90,6 @@ export function projectHostCase(value: HostCase, event: DocumentSnapshot,
     resolution: null, canChange: true} : {...current, status: "resolved",
     resolution: modern.handling.resolution, canChange: false};
 }
-
 
 /** A manager snapshot; the server rechecks access for every assignment. */
 export interface CaseManagerOptions {

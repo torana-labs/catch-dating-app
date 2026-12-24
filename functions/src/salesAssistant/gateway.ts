@@ -79,13 +79,6 @@ export interface AssistantGatewayDeps {
   now(): Date;
 }
 
-export const firebaseAssistantGatewayDeps = {
-  db: () => admin.firestore(),
-  verifyIdToken: (token: string) => admin.auth().verifyIdToken(token, true),
-  getUser: (uid: string) => admin.auth().getUser(uid),
-  now: () => new Date(),
-};
-
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new GatewayError(400, "Expected an object payload.");

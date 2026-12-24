@@ -28,7 +28,6 @@ import {grantFromReceipt, nextContactPermission,
   "../domain/profiles/contactPermissions";
 import {BRAND} from "../shared/generated/brand";
 
-export type Scope = "catch" | "organizer";
 interface Deps {
   db: () => FirebaseFirestore.Firestore;
   now: () => Timestamp;
@@ -36,7 +35,6 @@ interface Deps {
 }
 const defaults: Deps = {db: () => admin.firestore(), now: () => Timestamp.now(),
   rateLimit: checkRateLimit};
-
 
 async function assertActiveAccount(db: FirebaseFirestore.Firestore,
   tx: FirebaseFirestore.Transaction, uid: string): Promise<void> {

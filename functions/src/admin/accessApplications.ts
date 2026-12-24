@@ -18,8 +18,6 @@ import {validateCallableWithAjv} from "../shared/validation";
 const accessReviewRoles = ["admin", "adminOwner", "support"] as const;
 const editableStatuses = ["pending", "waitlisted", "notSelectedYet"];
 
-export type AccessApplicationDecision = "approve" | "deny";
-
 export type AdminDecideAccessApplicationPayload =
   AdminDecideAccessApplicationCallablePayload;
 

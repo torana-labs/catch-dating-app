@@ -223,18 +223,6 @@ export function normalizeProfilePhotos(
 }
 
 /**
- * Normalizes user-supplied photo URL arrays into public-safe URI strings.
- * @param {string[] | undefined} urls Stored full-size or thumbnail URLs.
- * @return {string[]} Trimmed valid URI strings.
- */
-export function normalizePhotoUrls(urls: string[] | undefined): string[] {
-  return (urls ?? [])
-    .map((url) => url.trim())
-    .filter((url) => isPublicPhotoUri(url))
-    .slice(0, maxProfilePhotos);
-}
-
-/**
  * Checks whether an unknown value has the minimum shape of a stored
  * ProfilePhoto object.
  * @param {unknown} value Candidate value.

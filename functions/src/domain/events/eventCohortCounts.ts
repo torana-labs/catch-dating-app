@@ -24,8 +24,6 @@ export const eventCohortCountFields = [
   "crossPathsPairHeldCohortCounts",
 ] as const;
 
-export type EventCohortCountField = typeof eventCohortCountFields[number];
-
 type Db = FirebaseFirestore.Firestore;
 type Tx = FirebaseFirestore.Transaction;
 
