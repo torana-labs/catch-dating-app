@@ -132,7 +132,7 @@ export function NoShowCalculator({id, ground, labels, kicker, title, lead, pageT
     <CatchSurface as="section" block="band" color={catchBandColor(ground)} id={id}>
       <CatchStack gap={32}>
         {title ? <CatchBandHeader ground={ground} kicker={kicker} lead={lead} level={pageTitle ? 1 : 2} title={title} /> : null}
-        <CatchStack align="start" collapseBelow="expanded" direction="row" equal gap={40}>{inputCard}{resultCard}</CatchStack>
+        <CatchStack align="start" collapseBelow="expanded" direction="row" equal gap={48}>{inputCard}{resultCard}</CatchStack>
       </CatchStack>
     </CatchSurface>
   );
