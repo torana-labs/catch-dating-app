@@ -5,7 +5,7 @@
   "command": "node tool/web/check_react_ui.mjs --check",
   "surface": "local-read",
   "status": "active",
-  "description": "Enforces the shared ESLint preset (library components, React hooks, promises, exhaustive switches) on both sites and the shared component library, and refuses an ESLint or stylelint suppression file on any of them.",
+  "description": "Enforces the shared ESLint preset (library components, React hooks, promises, exhaustive switches) on both sites and the shared component library, and refuses an ESLint or stylelint suppression file on any of them, except the website's last ESLint list, which may only shrink.",
   "ciRequirements": {
     "repositoryView": "full",
     "setup": [
@@ -16,6 +16,7 @@
   "impactPaths": [
     "packages/web-config/lint/**",
     "website/eslint.config.mjs",
+    "website/eslint-suppressions.json",
     "admin/eslint.config.mjs",
     "website/src/**",
     "admin/src/**",
@@ -39,9 +40,10 @@
         "package.json",
         "website/package.json",
         "admin/package.json",
-        "packages/web-config/lint/**"
+        "packages/web-config/lint/**",
+        "website/eslint-suppressions.json"
       ],
-      "instruction": "React production UI composes library components instead of raw markup or className/style overrides. The shared ESLint preset refuses every violation: no app keeps a list of allowed ones, inline disables are off, and a suppression file fails the check. Table/image families wait for their styled components (D17). Story/test control and class-name ownership guards remain in the preset. Run node tool/run.mjs check web:react-ui-lint before handoff."
+      "instruction": "React production UI composes library components instead of raw markup or className/style overrides. The shared ESLint preset refuses every violation: inline disables are off, and a suppression file fails the check. The one exception is website/eslint-suppressions.json, whose counts must match source and may only fall. Table/image families wait for their styled components (D17). Story/test control and class-name ownership guards remain in the preset. Run node tool/run.mjs check web:react-ui-lint before handoff."
     }
   ],
   "alsoEnforces": [

@@ -981,7 +981,7 @@
             "field-list",
             "contained-field-groups"
           ],
-          "component": "catch.section_stack"
+          "component": "catch.stack"
         },
         {
           "states": [

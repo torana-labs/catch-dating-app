@@ -23,8 +23,9 @@ const all = ["src/**/*.{js,jsx,ts,tsx}"];
 
 /**
  * Every rule here is refused outright: inline disables are off, and
- * tool/web/check_react_ui.mjs refuses an eslint-suppressions.json. A file a
- * rule cannot fit is scoped in its app's eslint.config.mjs, with the reason.
+ * tool/web/check_react_ui.mjs refuses an eslint-suppressions.json, except the
+ * website's last one, which may only shrink. A file a rule cannot fit is
+ * scoped in its app's eslint.config.mjs, with the reason.
  *
  * Mistakes the compiler accepts and a reader misses: a hook that runs only
  * sometimes, an effect or callback that keeps an old value, a promise nobody

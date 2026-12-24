@@ -2,9 +2,12 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import fs from "node:fs";
 import os from "node:os";
+import {execFileSync} from "node:child_process";
+import {pathToFileURL} from "node:url";
 import test from "node:test";
 import {ESLint} from "eslint";
 import preset, {correctness} from "./eslint.mjs";
+import {checkSuppressions, compareSuppressions, violationCounts} from "./check-eslint-suppressions.mjs";
 import {suppressionFiles} from "../../../tool/web/check_react_ui.mjs";
 
 const cwd = path.resolve(import.meta.dirname, "../../..");
@@ -73,6 +76,11 @@ test("a surface that records allowed violations fails", () => {
     fs.writeFileSync(path.join(root, "eslint-suppressions.json"), "{}");
     fs.writeFileSync(path.join(root, "stylelint-suppressions.json"), "{}");
     assert.deepEqual(suppressionFiles(root), ["eslint-suppressions.json", "stylelint-suppressions.json"]);
+    // The website keeps the last ESLint list while it holds something; an empty one must be deleted.
+    assert.deepEqual(suppressionFiles(root, "website"), ["eslint-suppressions.json", "stylelint-suppressions.json"]);
+    fs.writeFileSync(path.join(root, "eslint-suppressions.json"), JSON.stringify({"src/a.tsx": {"react/forbid-elements": {count: 1}}}));
+    assert.deepEqual(suppressionFiles(root, "website"), ["stylelint-suppressions.json"]);
+    assert.deepEqual(suppressionFiles(root, "admin"), ["eslint-suppressions.json", "stylelint-suppressions.json"]);
   } finally {
     fs.rmSync(root, {recursive: true, force: true});
   }
@@ -83,4 +91,58 @@ test("only the server's preview card may draw raw elements on the website", asyn
   const forbids = async (file) => (await website.calculateConfigForFile(file)).rules["react/forbid-elements"][0];
   assert.equal(await forbids("src/server/generatedPreviewCardImage.tsx"), 0);
   for (const file of ["src/server/other.tsx", "src/features/home/HomePage.tsx"]) assert.equal(await forbids(file), 2, file);
+});
+
+test("a rule main does not have yet may record what it finds, and no other rule may grow", () => {
+  const found = {"src/probe.tsx": {"new/rule": {count: 2}, "react/forbid-elements": {count: 1}}};
+  const isNew = (rule) => rule === "new/rule";
+  assert.deepEqual(compareSuppressions(found, found, {}, isNew).map((problem) => /new\/rule/u.test(problem)), [false]);
+  assert.equal(compareSuppressions(found, found, {}).length, 2);
+});
+
+test("actual lint results reject new debt, resolved stale counts and committed growth", async () => {
+  const accepted = violationCounts(await lint("export const View = () => <p>Hello</p>;"), cwd);
+  assert.deepEqual(compareSuppressions(accepted, accepted, accepted), []);
+  const more = violationCounts(await lint("export const View = () => <div><p>Hello</p></div>;"), cwd);
+  assert.ok(compareSuppressions(accepted, more, accepted).some((p) => p.includes("2 remain")));
+  const less = violationCounts(await lint("export const View = () => <CatchText variant='bodyM'>Hello</CatchText>;"), cwd);
+  assert.ok(compareSuppressions(accepted, less, accepted).some((p) => p.includes("0 remain")));
+  assert.ok(compareSuppressions(more, more, accepted).some((p) => p.includes("grew above accepted")));
+  const moved = violationCounts(await lint("export const View = () => <p>Hello</p>;", "src/another.tsx"), cwd);
+  assert.ok(compareSuppressions(moved, moved, accepted).some((p) => p.includes("grew above accepted 0")));
+});
+
+test("parse errors cannot disappear into a suppression baseline", async () => {
+  const results = await lint("export const Broken = () => <div>;");
+  assert.throws(() => violationCounts(results, cwd), /Parsing error/);
+});
+
+test("freshness reads accepted Git counts and rejects a source-matching baseline increase", async () => {
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "catch-eslint-ratchet-"));
+  try {
+    const app = path.join(fixture, "website");
+    fs.mkdirSync(path.join(app, "src"), {recursive: true});
+    fs.writeFileSync(path.join(app, "eslint.config.mjs"),
+      `import preset from ${JSON.stringify(pathToFileURL(path.join(import.meta.dirname, "eslint.mjs")).href)};\n` +
+      `export default [...preset, ${JSON.stringify(untyped)}];\n`);
+    const source = path.join(app, "src/probe.tsx");
+    const baseline = path.join(app, "eslint-suppressions.json");
+    const accepted = {"src/probe.tsx": {"react/forbid-elements": {count: 1}}};
+    fs.writeFileSync(source, "export const View = () => <p>Hello</p>;");
+    fs.writeFileSync(baseline, JSON.stringify(accepted));
+    const git = (...args) => execFileSync("git", args, {cwd: fixture, stdio: "ignore"});
+    git("init", "-q");
+    git("add", "website/eslint-suppressions.json");
+    git("-c", "user.name=Lint fixture", "-c", "user.email=lint@example.test", "commit", "-qm", "Seed accepted fixture");
+    assert.deepEqual(await checkSuppressions(app, "HEAD"), []);
+    fs.writeFileSync(source, "export const View = () => <div><p>Hello</p></div>;");
+    assert.ok((await checkSuppressions(app, "HEAD")).some((p) => p.includes("2 remain")));
+    fs.writeFileSync(baseline, JSON.stringify({"src/probe.tsx": {"react/forbid-elements": {count: 2}}}));
+    assert.ok((await checkSuppressions(app, "HEAD")).some((p) => p.includes("grew above accepted 1")));
+    fs.writeFileSync(source, "export const View = () => <CatchText variant='bodyM'>Hello</CatchText>;");
+    fs.writeFileSync(baseline, JSON.stringify(accepted));
+    assert.ok((await checkSuppressions(app, "HEAD")).some((p) => p.includes("0 remain")));
+  } finally {
+    fs.rmSync(fixture, {recursive: true, force: true});
+  }
 });

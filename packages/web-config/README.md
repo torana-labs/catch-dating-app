@@ -44,6 +44,10 @@ timing and stacking order come from the generated tokens; unitless `0`,
 the window-size bounds (`min-width` 600/840/1200/1600px, `max-width` one pixel
 below). `lint/stylelint.test.mjs` seeds a failing probe for every rule family.
 
-Every violation fails. Neither app keeps a list of allowed ones, and
-`tool/web/check_react_ui.mjs` refuses an `eslint-suppressions.json` or a
-`stylelint-suppressions.json` beside either app or `packages/web-ui`.
+Every violation fails, and `tool/web/check_react_ui.mjs` refuses an
+`eslint-suppressions.json` or a `stylelint-suppressions.json` beside either app
+or `packages/web-ui`. The one exception is `website/eslint-suppressions.json`:
+it holds what files in other open pull requests still need, its counts must
+match the source and may only fall (`lint/check-eslint-suppressions.mjs`), and
+it is deleted when it is empty. After a fix, run
+`npx eslint "src/**/*.{js,jsx,ts,tsx}" --prune-suppressions` in `website/`.

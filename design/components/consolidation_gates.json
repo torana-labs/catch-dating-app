@@ -183,7 +183,7 @@
       "issues": [
         1177
       ],
-      "enforcement": "web:react-ui-lint runs the shared ESLint preset, which refuses every raw element and drawing prop in production source and any suppression file. Table and image families remain outside the rule under D17 until their styled components exist, and so does the server's preview-card image, which next/og draws to a PNG."
+      "enforcement": "web:react-ui-lint runs the shared ESLint preset, which refuses every raw element and drawing prop in Admin and shared source and any suppression file there. The website keeps one shrink-only list, website/eslint-suppressions.json, which this measure counts, until the open pull requests that hold its last files merge. Table and image families remain outside the rule under D17 until their styled components exist, and so does the server's preview-card image, which next/og draws to a PNG."
     },
     {
       "id": "screens.web_page_css_lines",
