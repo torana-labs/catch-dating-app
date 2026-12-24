@@ -54,7 +54,7 @@ test("every deployed callable declares a policy under its own name", () => {
   const declared = declaredCallables();
   const names = callables();
   assert.deepEqual(names.filter((name) => !declared.has(name)), []);
-  for (const name of names) assert.match(declared.get(name).policy.name, /^\w+(\(.+\))?$/u, name);
+  for (const name of names) assert.match(declared.get(name).policy.name, /^\w+(\(.+\))?( or \w+\(.+\))?$/u, name);
 });
 
 test("only the isolated demo suite may go without App Check", () => {

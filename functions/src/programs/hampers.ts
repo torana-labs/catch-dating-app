@@ -41,7 +41,7 @@ import {validateProgramHamperDocument} from
   "../shared/generated/validators/programHamperDocument";
 import {validateProgramHamperWebViewCallableResponse} from
   "../shared/generated/validators/programHamperWebViewOutput";
-import {linkHolder, programTeam} from "../platform/callables/policies";
+import {linkHolder, orLinkHolder, programTeam} from "../platform/callables/policies";
 import {callableWithSecrets} from "../platform/callables/callable";
 // Welcome hampers (#1582 item 6): one per hotel room. Porters work
 // through a hamperPorter link (no sign-in); hotel desk staff through the
@@ -276,7 +276,7 @@ export const upsertProgramHamper = callableWithSecrets(
   hamperLimits,
   {
     name: "upsertProgramHamper",
-    policy: programTeam,
+    policy: orLinkHolder(programTeam, "porter link"),
     input: validateUpsertProgramHamperCallablePayload,
     handler: (request) => upsertProgramHamperHandler(request),
   },

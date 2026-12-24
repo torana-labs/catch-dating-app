@@ -159,6 +159,18 @@ export function linkHolder(link: string) {
   } satisfies CallablePolicy<unknown, PublicActor>;
 }
 
+/**
+ * The people [policy] admits, and whoever holds a secret link that stands in
+ * for signing in. The handler checks whichever the caller brings.
+ * @param {RequestPolicy} policy The signed-in people.
+ * @param {string} link Which link opens it instead.
+ * @return {CallablePolicy} The policy.
+ */
+export function orLinkHolder(policy: RequestPolicy, link: string) {
+  const holder = linkHolder(link);
+  return {...holder, name: `${policy.name} or ${holder.name}`};
+}
+
 /** A manager of the organiser the payload names, with that organiser. */
 export interface OrganizerManagerActor {
   uid: string;

@@ -19,6 +19,7 @@ import {
   linkHolder,
   organizerManager,
   organizerManagers,
+  orLinkHolder,
   publicCallable,
   salesTeam,
   signedIn,
@@ -143,13 +144,16 @@ test("a handler spec keeps link pages open and staff pages shut", async () => {
   const seen: unknown[] = [];
   await runCallable(handled(linkHolder("household link"), seen), request(null));
   assert.equal(seen.length, 1);
+  await runCallable(handled(orLinkHolder(organizerManagers, "porter link"),
+    seen), request(null));
+  assert.equal(seen.length, 2);
   await assert.rejects(runCallable(handled(salesTeam, seen),
     request({uid: "u1"})), code("permission-denied"));
   await runCallable(handled(salesTeam, seen),
     request({uid: "u1", token: {salesStaff: true}}));
   // The Owner's current role is read by the handler, not taken from the token.
   await runCallable(handled(adminOwner, seen), request({uid: "u1"}));
-  assert.equal(seen.length, 3);
+  assert.equal(seen.length, 4);
 });
 
 test("policies say in words who they admit", () => {
@@ -157,6 +161,8 @@ test("policies say in words who they admit", () => {
   assert.equal(confirmedPeople("the couple").name, "confirmed(the couple)");
   assert.equal(signedInWithin("own numbers").name, "signedIn(own numbers)");
   assert.equal(linkHolder("driver link").name, "linkHolder(driver link)");
+  assert.equal(orLinkHolder(organizerManagers, "porter link").name,
+    "organizerManagers or linkHolder(porter link)");
 });
 
 test("every callable built is listed with its policy", () => {
