@@ -311,8 +311,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 .toList(),
           );
     final profileAction = chatState.profileNavigationEnabled
-        ? CatchTopBarAction(
-            label: l10n.chatsProfileAction,
+        ? CatchIconAction.toolbar(
+            key: const ValueKey<String>('chat-profile'),
+            tooltip: l10n.chatsProfileAction,
+            icon: CatchIcons.person,
             onPressed: () => _openOtherProfile(chatState),
           )
         : null;
@@ -331,16 +333,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 direction: CatchStackDirection.row,
                 gap: CatchStackGap.g8,
                 align: CatchStackAlign.center,
-                children: [
-                  if (profileAction != null)
-                    CatchButton(
-                      label: profileAction.label,
-                      variant: CatchButtonVariant.secondary,
-                      size: CatchButtonSize.sm,
-                      onPressed: profileAction.onPressed,
-                    ),
-                  ?menu,
-                ],
+                children: [?profileAction, ?menu],
               ),
             ),
           ),
@@ -425,8 +418,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           title: chatState.name,
           kicker: kicker,
           back: const CatchTopBarBack(),
-          action: profileAction,
-          actions: [?menu],
+          actions: [?profileAction, ?menu],
         ),
         body: body,
       ),

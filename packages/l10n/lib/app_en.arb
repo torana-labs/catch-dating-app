@@ -27655,6 +27655,68 @@
   "@dashboardPlansNextMonth": {"description": "Your plans month view: button that shows the month after.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation"},
   "chatsProfileAction": "Profile",
   "@chatsProfileAction": {"description": "Chat thread top bar: opens the other person's profile.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.chat"},
+  "chatContextMet": "{activity, select, socialRun{You both ran} running{You both ran} walking{You both walked} pickleball{Both played pickleball} padel{Both played padel} tennis{Both played tennis} badminton{Both played badminton} cycling{You both rode} spinClass{Met at spin class} yoga{Met through yoga} strengthTraining{Met through strength} pubQuiz{Met at pub quiz} barCrawl{Met on bar crawl} dinner{Met at dinner} singlesMixer{Met at a mixer} other{You met at an event}}",
+  "@chatContextMet": {
+    "description": "First line of a one-to-one chat and the shared chat picture: how the two people know each other. The event itself is named in the top bar.",
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      }
+    },
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "chats.presentation.chat"
+  },
+  "chatContextQuestion": "Event question",
+  "@chatContextQuestion": {
+    "description": "First line of a chat a guest opened with an event's host.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "chats.presentation.chat"
+  },
+  "chatContextPlan": "Event plan",
+  "@chatContextPlan": {
+    "description": "First line of a chat between two people planning to go to the same event.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "chats.presentation.chat"
+  },
+  "chatContextOnDate": "{context} · {date}",
+  "@chatContextOnDate": {
+    "description": "First line of a one-to-one chat: how the two people know each other, then the event's date.",
+    "placeholders": {
+      "context": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    },
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "chats.presentation.chat"
+  },
+  "chatEmptyAskHost": "Ask anything about the event.",
+  "@chatEmptyAskHost": {
+    "description": "Empty chat a guest opened with an event's host.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "chats.presentation.chat"
+  },
+  "chatEmptyReplyGuest": "Reply about the event.",
+  "@chatEmptyReplyGuest": {
+    "description": "Empty chat with a guest who has a question, as the host sees it.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "chats.presentation.chat"
+  },
+  "chatEmptyPlan": "Make a plan for the event.",
+  "@chatEmptyPlan": {
+    "description": "Empty chat between two people planning to go to the same event.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "chats.presentation.chat"
+  },
   "chatsViewPeople": "People",
   "@chatsViewPeople": {"description": "Chats tab: switcher view listing one-to-one conversations with people the guest met at events.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox"},
   "chatsViewGroups": "Groups",

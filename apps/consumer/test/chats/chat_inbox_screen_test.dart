@@ -721,7 +721,7 @@ void main() {
     await pumpFeatureUi(tester);
 
     expect(find.byType(ChatScreen), findsOneWidget);
-    expect(find.text('Say hi to Taylor!'), findsOneWidget);
+    expect(find.text('Say hi'), findsOneWidget);
     expect(conversationRepository.markReadCalls, [('match-1', 'runner-1')]);
   });
 

@@ -3,18 +3,17 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/chat_message.dart';
 import 'package:catch_pages/chat/chat_conversation_context.dart';
 import 'package:catch_pages/chat/widgets/chat_event_context_copy.dart';
-import 'package:catch_pages/chat/widgets/chat_event_context_header.dart';
 import 'package:catch_pages/chat/widgets/message_bubble.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// A one-to-one conversation, oldest first: where the two people met, then
-/// each day's messages under its date. An empty chat says how they know each
-/// other. The screen loads the messages; [ChatMessageSkeleton] and
-/// [ChatMessageErrorState] stand in until they arrive.
+/// A one-to-one conversation, oldest first: a line on how the two people know
+/// each other, then each day's messages under its date. The screen loads the
+/// messages; [ChatMessageSkeleton] and [ChatMessageErrorState] stand in until
+/// they arrive.
 ///
-/// [showEventContext] puts the event the chat came from at the top.
+/// [showEventContext] draws that first line. The top bar names the event.
 /// Public for Widgetbook.
 class ChatMessageList extends StatelessWidget {
   const ChatMessageList({
@@ -42,9 +41,15 @@ class ChatMessageList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final header = showEventContext
-        ? ChatEventContextHeader(
-            event: event,
-            conversationContext: conversationContext,
+        ? CatchChatBubble(
+            key: const ValueKey<String>('chat-event-context'),
+            text: chatContextLineFor(
+              l10n,
+              event,
+              conversationContext: conversationContext,
+              firstDay: messages.firstOrNull?.sentAt,
+            ),
+            variant: CatchChatBubbleVariant.system,
           )
         : null;
     if (messages.isEmpty) {
@@ -57,11 +62,7 @@ class ChatMessageList extends StatelessWidget {
               CatchEmptyState(
                 icon: CatchIcons.chat,
                 title: l10n.chatsChatMessageListTitleSayHi,
-                message: chatEmptyThreadMessageFor(
-                  event: event,
-                  otherName: otherName,
-                  conversationContext: conversationContext,
-                ),
+                message: chatEmptyThreadMessageFor(l10n, conversationContext),
               ),
             ],
           ),
