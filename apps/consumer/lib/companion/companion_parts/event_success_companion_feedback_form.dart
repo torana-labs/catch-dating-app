@@ -100,7 +100,8 @@ class _EventSuccessFeedbackFormState extends State<EventSuccessFeedbackForm> {
                   .eventSuccessEventSuccessCompanionFeedbackTitleIWantCatchTo,
               contract: CatchContractConstraints
                   .eventSuccessFeedbackDocumentSafetyConcern,
-              titleMaxLines: 2,
+              // A safety question is never cut, on the smallest phone either.
+              titleMaxLines: 4,
               value: _safetyConcern,
               onChanged: (value) => setState(() => _safetyConcern = value),
             ),
@@ -180,6 +181,7 @@ bool _isStrongRotationSignal(String compatibility) =>
     compatibility == 'mutual_interest' ||
     compatibility == 'questionnaire_match';
 
+/// One question of the form: its label over the five stars.
 class RatingRow extends StatelessWidget {
   const RatingRow({
     super.key,
@@ -195,22 +197,19 @@ class RatingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CatchStack(
-      direction: CatchStackDirection.row,
-      align: CatchStackAlign.center,
+      gap: CatchStackGap.g4,
       children: [
-        Expanded(child: CatchText(label, variant: CatchTextVariant.titleRow)),
-        for (var i = 1; i <= 5; i++)
-          CatchIconAction.icon(
-            icon: CatchIcons.rating,
-            variant: CatchIconActionVariant.plain,
-            active: i <= value,
-            tooltip: context.l10n
-                .eventSuccessEventSuccessCompanionFeedbackTooltipLabelI(
-                  label: label,
-                  i: i,
-                ),
-            onPressed: () => onChanged(i),
-          ),
+        CatchText(label, variant: CatchTextVariant.titleRow),
+        CatchRating.input(
+          value: value,
+          onChanged: onChanged,
+          optionLabelBuilder: (stars) => context.l10n
+              .eventSuccessEventSuccessCompanionFeedbackTooltipLabelI(
+                label: label,
+                i: stars,
+              ),
+          alignment: MainAxisAlignment.start,
+        ),
       ],
     );
   }

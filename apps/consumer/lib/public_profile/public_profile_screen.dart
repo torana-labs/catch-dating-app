@@ -15,7 +15,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class PublicProfileScreen extends ConsumerWidget {
+class PublicProfileScreen extends ConsumerStatefulWidget {
   const PublicProfileScreen({
     super.key,
     required this.uid,
@@ -28,13 +28,38 @@ class PublicProfileScreen extends ConsumerWidget {
   final String? sharedRunTitle;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PublicProfileScreen> createState() =>
+      _PublicProfileScreenState();
+}
+
+class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
+  final _headerKey = GlobalKey();
+  final _bodyKey = GlobalKey();
+
+  /// Whether the photo card, which names the person, has scrolled away.
+  bool _headerPassed = false;
+
+  bool _onScroll(ScrollNotification notification) {
+    final header = _headerKey.currentContext?.findRenderObject();
+    final body = _bodyKey.currentContext?.findRenderObject();
+    if (header is! RenderBox || body is! RenderBox) return false;
+    final bottom = header.localToGlobal(
+      Offset(0, header.size.height),
+      ancestor: body,
+    );
+    final passed = bottom.dy <= 0;
+    if (passed != _headerPassed) setState(() => _headerPassed = passed);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final screenState = ref.watch(
       publicProfileScreenStateProvider(
         PublicProfileScreenStateArgs(
-          uid: uid,
-          initialProfile: initialProfile,
-          sharedRunTitle: sharedRunTitle,
+          uid: widget.uid,
+          initialProfile: widget.initialProfile,
+          sharedRunTitle: widget.sharedRunTitle,
         ),
       ),
     );
@@ -124,7 +149,10 @@ class PublicProfileScreen extends ConsumerWidget {
       child: CatchScreen.fixed(
         topBar: CatchTopBar(
           variant: CatchTopBarVariant.tool,
-          title: screenState.title(context.l10n),
+          // Beside the card the bar would only say the name again.
+          title:
+              screenState.title(context.l10n) ??
+              (_headerPassed ? profile?.name : null),
           back: const CatchTopBarBack(),
           action: screenState.showSafetyActions
               ? CatchTopBarAction(
@@ -144,13 +172,20 @@ class PublicProfileScreen extends ConsumerWidget {
               ),
           ],
         ),
-        body: PublicProfileScreenBody(
-          state: screenState,
-          onRetry:
-              screenState.retryIntent == PublicProfileRetryIntent.reloadProfile
-              ? () =>
-                    ref.invalidate(watchPublicProfileProvider(screenState.uid))
-              : null,
+        body: NotificationListener<ScrollNotification>(
+          key: _bodyKey,
+          onNotification: _onScroll,
+          child: PublicProfileScreenBody(
+            state: screenState,
+            headerKey: _headerKey,
+            onRetry:
+                screenState.retryIntent ==
+                    PublicProfileRetryIntent.reloadProfile
+                ? () => ref.invalidate(
+                    watchPublicProfileProvider(screenState.uid),
+                  )
+                : null,
+          ),
         ),
       ),
     );
@@ -158,9 +193,15 @@ class PublicProfileScreen extends ConsumerWidget {
 }
 
 class PublicProfileScreenBody extends StatelessWidget {
-  const PublicProfileScreenBody({super.key, required this.state, this.onRetry});
+  const PublicProfileScreenBody({
+    super.key,
+    required this.state,
+    this.headerKey,
+    this.onRetry,
+  });
 
   final PublicProfileScreenState state;
+  final Key? headerKey;
   final VoidCallback? onRetry;
 
   @override
@@ -191,6 +232,7 @@ class PublicProfileScreenBody extends StatelessWidget {
       case PublicProfileRouteStatus.ready:
         return PublicProfileBody(
           profile: state.profile!,
+          headerKey: headerKey,
           viewerProfile: state.viewerProfileForSurface,
           sharedRunTitle: state.sharedRunTitle,
         );
@@ -202,11 +244,13 @@ class PublicProfileBody extends StatelessWidget {
   const PublicProfileBody({
     super.key,
     required this.profile,
+    this.headerKey,
     this.viewerProfile,
     this.sharedRunTitle,
   });
 
   final PublicProfile profile;
+  final Key? headerKey;
   final UserProfile? viewerProfile;
   final String? sharedRunTitle;
 
@@ -215,6 +259,7 @@ class PublicProfileBody extends StatelessWidget {
     return ProfileSurface(
       profile: profile,
       mode: ProfileSurfaceMode.publicProfile,
+      headerKey: headerKey,
       viewerProfile: viewerProfile?.uid == profile.uid ? null : viewerProfile,
       sharedRunTitle: sharedRunTitle,
     );

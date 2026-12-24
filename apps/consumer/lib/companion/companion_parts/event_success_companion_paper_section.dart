@@ -27,12 +27,6 @@ class CompanionPaperScaffold extends StatelessWidget {
     return CompanionScaffold(
       key: const ValueKey('eventSuccessCompanionPaper'),
       format: catchFormatForActivity(event.activityKind),
-      title: event.title,
-      kicker: context.l10n
-          .eventSuccessEventSuccessCompanionSharedTextTitleLocationname29e462(
-            title: plan.playbook.title,
-            locationName: event.locationName,
-          ),
       dock: showSelfCheckIn
           ? CatchDock.custom(
               child: CompanionSelfCheckInSection(
@@ -46,7 +40,7 @@ class CompanionPaperScaffold extends StatelessWidget {
         lane: CatchPageBodySize.reading,
         children: [
           CompanionPaperNavigationRow(plan: plan),
-          CompanionPaperTicket(event: event, plan: plan),
+          CompanionPaperTicket(event: event),
           CompanionExpectationSection(
             event: event,
             plan: plan,
@@ -61,8 +55,8 @@ class CompanionPaperScaffold extends StatelessWidget {
   }
 }
 
-/// Where the evening stands: the companion's name, the step count and the
-/// run of show as a segmented meter.
+/// Where the event stands: the run of show as a segmented meter and the step
+/// count beside it. The bar above names the companion.
 class CompanionPaperNavigationRow extends StatelessWidget {
   const CompanionPaperNavigationRow({super.key, required this.plan});
 
@@ -78,31 +72,21 @@ class CompanionPaperNavigationRow extends StatelessWidget {
           totalSteps: totalSteps,
         );
     return CatchStack(
-      gap: CatchStackGap.g8,
+      direction: CatchStackDirection.row,
+      align: CatchStackAlign.center,
       children: [
-        CatchStack(
-          direction: CatchStackDirection.row,
-          justify: CatchStackJustify.between,
-          children: [
-            CatchText(
-              context
-                  .l10n
-                  .eventSuccessEventSuccessCompanionSharedTextEventCompanion,
-              variant: CatchTextVariant.labelKicker,
-              tone: CatchTextTone.secondary,
-            ),
-            CatchText(
-              stepLabel,
-              variant: CatchTextVariant.labelKicker,
-              tone: CatchTextTone.secondary,
-              numeric: true,
-            ),
-          ],
+        Expanded(
+          child: CompanionPaperProgressIndicator(
+            active: activeStep,
+            total: totalSteps,
+            label: stepLabel,
+          ),
         ),
-        CompanionPaperProgressIndicator(
-          active: activeStep,
-          total: totalSteps,
-          label: stepLabel,
+        CatchText(
+          stepLabel,
+          variant: CatchTextVariant.labelKicker,
+          tone: CatchTextTone.secondary,
+          numeric: true,
         ),
       ],
     );
@@ -137,14 +121,9 @@ class CompanionPaperProgressIndicator extends StatelessWidget {
 /// The guest's ticket: the event in its colour, the facts, the admit-one
 /// code and, once the server signs it, the code to show at the door.
 class CompanionPaperTicket extends StatelessWidget {
-  const CompanionPaperTicket({
-    super.key,
-    required this.event,
-    required this.plan,
-  });
+  const CompanionPaperTicket({super.key, required this.event});
 
   final Event event;
-  final EventSuccessPlan plan;
 
   @override
   Widget build(BuildContext context) {
@@ -155,7 +134,7 @@ class CompanionPaperTicket extends StatelessWidget {
       child: CatchStack(
         gap: CatchStackGap.g16,
         children: [
-          CompanionPaperTicketHeader(event: event, plan: plan),
+          CompanionPaperTicketHeader(event: event),
           CatchStack(
             direction: CatchStackDirection.row,
             equal: true,
@@ -232,16 +211,12 @@ class CompanionPaperTicket extends StatelessWidget {
   }
 }
 
-/// The ticket's head: "Your ticket today", then the event.
+/// The ticket's head: "Your ticket today", then the event. The ticket is the
+/// screen's heading, so the bar above it does not name the event.
 class CompanionPaperTicketHeader extends StatelessWidget {
-  const CompanionPaperTicketHeader({
-    super.key,
-    required this.event,
-    required this.plan,
-  });
+  const CompanionPaperTicketHeader({super.key, required this.event});
 
   final Event event;
-  final EventSuccessPlan plan;
 
   @override
   Widget build(BuildContext context) {
@@ -258,15 +233,6 @@ class CompanionPaperTicketHeader extends StatelessWidget {
           event.title,
           variant: CatchTextVariant.displayLg,
           maxLines: 2,
-        ),
-        CatchText(
-          context.l10n
-              .eventSuccessEventSuccessCompanionSharedTextTitleLocationname(
-                title: plan.playbook.title,
-                locationName: event.locationName,
-              ),
-          variant: CatchTextVariant.bodySmall,
-          maxLines: 1,
         ),
       ],
     );

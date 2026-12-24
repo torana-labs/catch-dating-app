@@ -63,7 +63,7 @@ class ChatShareCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cardMessages = _visibleShareMessages(messages);
-    final stamp = chatContextStampFor(event);
+    final stamp = chatContextStampFor(context.l10n, event);
     // The card keeps the share image's shape: the header at the top, the
     // attribution at the foot and the bubbles between.
     return AspectRatio(
@@ -109,7 +109,7 @@ class ChatShareCard extends StatelessWidget {
                 ],
               ),
             ),
-            CatchAttributionRow(brandLabel: Brand.name, trailing: stamp),
+            const CatchAttributionRow(brandLabel: Brand.name),
           ],
         ),
       ),

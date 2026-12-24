@@ -44,7 +44,7 @@ void main() {
 
       expect(state.status, PublicProfileRouteStatus.ready);
       expect(state.profile, same(initialProfile));
-      expect(state.title(AppLocalizationsEn()), 'Riya');
+      expect(state.title(AppLocalizationsEn()), isNull);
       expect(state.isInitialProfileFallback, isTrue);
       expect(state.viewerProfileForSurface, same(viewer));
       expect(state.sharedRunTitle, 'Sundowner 5K');

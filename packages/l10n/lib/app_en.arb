@@ -7616,23 +7616,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_afterglow"
   },
-  "eventSuccessEventSuccessCompanionAfterglowTextYourNightAtTitle": "Your night at {title}",
-  "@eventSuccessEventSuccessCompanionAfterglowTextYourNightAtTitle": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_afterglow.dart (Text).",
-    "placeholders": {
-      "title": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_afterglow"
-  },
-  "eventSuccessEventSuccessCompanionAfterglowTextASmallRecapFor": "A small recap for you, not a public share card.",
-  "@eventSuccessEventSuccessCompanionAfterglowTextASmallRecapFor": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_afterglow.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_afterglow"
-  },
   "eventSuccessEventSuccessCompanionAfterglowLabelYouShowedUp": "You showed up",
   "@eventSuccessEventSuccessCompanionAfterglowLabelYouShowedUp": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_afterglow.dart (label).",
@@ -7664,13 +7647,6 @@
   "eventSuccessEventSuccessCompanionAfterglowLabelYourReadSaved": "Your read saved",
   "@eventSuccessEventSuccessCompanionAfterglowLabelYourReadSaved": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_afterglow.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_afterglow"
-  },
-  "eventSuccessEventSuccessCompanionAfterglowTextOnlyYouSeeThis": "Only you see this recap. Hosts get aggregate coaching, never your private notes or individual opener choices.",
-  "@eventSuccessEventSuccessCompanionAfterglowTextOnlyYouSeeThis": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_afterglow.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_afterglow"
@@ -7790,9 +7766,9 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_feedback"
   },
-  "eventSuccessEventSuccessCompanionFeedbackTitlePrivateNoteToCatch": "Private note to Outmore",
+  "eventSuccessEventSuccessCompanionFeedbackTitlePrivateNoteToCatch": "Note to Outmore",
   "@eventSuccessEventSuccessCompanionFeedbackTitlePrivateNoteToCatch": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_feedback.dart (title).",
+    "description": "Label of the optional private note on the feedback form after an event.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_feedback"
@@ -7971,27 +7947,6 @@
       "timeRange": {},
       "peerName": {}
     },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
-  },
-  "eventSuccessEventSuccessCompanionLiveCardsLabelLiveCue": "Live cue",
-  "@eventSuccessEventSuccessCompanionLiveCardsLabelLiveCue": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (label).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
-  },
-  "eventSuccessEventSuccessCompanionLiveCardsTextEventIsLive": "Event is live",
-  "@eventSuccessEventSuccessCompanionLiveCardsTextEventIsLive": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
-  },
-  "eventSuccessEventSuccessCompanionLiveCardsTextFollowTheHostFor": "Follow the host for the next event moment.",
-  "@eventSuccessEventSuccessCompanionLiveCardsTextFollowTheHostFor": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_live_cards.dart (Text).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_live_cards"
@@ -8208,13 +8163,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_questionnaire"
   },
-  "eventSuccessEventSuccessCompanionSharedTextEventCompanion": "Event companion",
-  "@eventSuccessEventSuccessCompanionSharedTextEventCompanion": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_shared.dart (Text).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_shared"
-  },
   "eventSuccessEventSuccessCompanionSharedTextPadleftTotalsteps": "{padLeft} / {totalSteps}",
   "@eventSuccessEventSuccessCompanionSharedTextPadleftTotalsteps": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_shared.dart (Text).",
@@ -8254,23 +8202,26 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_shared"
   },
-  "eventSuccessEventSuccessCompanionSharedTextTitleLocationname": "{title} - {locationName}",
-  "@eventSuccessEventSuccessCompanionSharedTextTitleLocationname": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_shared.dart (Text).",
-    "placeholders": {
-      "title": {},
-      "locationName": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_shared"
-  },
   "eventSuccessEventSuccessCompanionSharedLabelWhatToExpect": "What to expect",
   "@eventSuccessEventSuccessCompanionSharedLabelWhatToExpect": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_shared.dart (label).",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_shared"
+  },
+  "eventCompanionCheckInOnArrival": "Check in when you arrive.",
+  "@eventCompanionCheckInOnArrival": {
+    "description": "First line of What to expect on the guest's ticket. The ticket above it already names the place.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "event_success.companion"
+  },
+  "eventCompanionBeforeCheckIn": "When check-in opens, this screen turns into your live guide.",
+  "@eventCompanionBeforeCheckIn": {
+    "description": "Body of the live screen before check-in opens. The bar above it already names the place.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "event_success.companion"
   },
   "eventSuccessEventSuccessCompanionSharedLabelIMHereCheck": "I''m here - check me in",
   "@eventSuccessEventSuccessCompanionSharedLabelIMHereCheck": {
@@ -8282,17 +8233,6 @@
   "eventSuccessEventSuccessCompanionSharedMessageBack": "Back",
   "@eventSuccessEventSuccessCompanionSharedMessageBack": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_shared.dart (message).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_shared"
-  },
-  "eventSuccessEventSuccessCompanionSharedTextTitleLocationname29e462": "{title} · {locationName}",
-  "@eventSuccessEventSuccessCompanionSharedTextTitleLocationname29e462": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_shared.dart (Text).",
-    "placeholders": {
-      "title": {},
-      "locationName": {}
-    },
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_shared"
@@ -10423,16 +10363,6 @@
     "x-owner": "product",
     "x-surface": "core.widgets.event_activity_visuals"
   },
-  "eventSuccessEventSuccessCompanionScreenStateBodyWhenCheckInOpens": "When check-in opens, this screen turns into the live guide for {locationName}.",
-  "@eventSuccessEventSuccessCompanionScreenStateBodyWhenCheckInOpens": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (body).",
-    "placeholders": {
-      "locationName": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_screen_state"
-  },
   "eventSuccessEventSuccessCompanionScreenStateBodyOneTapTellsThe": "One tap tells the host you are in the room and ready for the live flow.",
   "@eventSuccessEventSuccessCompanionScreenStateBodyOneTapTellsThe": {
     "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (body).",
@@ -10933,16 +10863,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.companion_parts.event_success_companion_shared"
   },
-  "eventSuccessEventSuccessCompanionSharedLabelCheckInWhenYou": "Check in when you reach {locationName}.",
-  "@eventSuccessEventSuccessCompanionSharedLabelCheckInWhenYou": {
-    "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_shared.dart (label).",
-    "placeholders": {
-      "locationName": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.companion_parts.event_success_companion_shared"
-  },
   "eventSuccessEventSuccessCompanionSharedLabelASmallStarterGroup": "A small starter group will form when arrivals open.",
   "@eventSuccessEventSuccessCompanionSharedLabelASmallStarterGroup": {
     "description": "Product copy used by apps/consumer/lib/companion/companion_parts/event_success_companion_shared.dart (label).",
@@ -11092,12 +11012,24 @@
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
   },
-  "swipesProfileViewMapperTitleWhyYouMightClick": "Why you might click",
-  "@swipesProfileViewMapperTitleWhyYouMightClick": {
-    "description": "Product copy used by apps/consumer/lib/catches/shared/profile_surface/profile_view_mapper.dart (title).",
+  "swipesProfileViewMapperTitleInCommon": "What you have in common",
+  "@swipesProfileViewMapperTitleInCommon": {
+    "description": "Profile section title over what the reader and this person share, such as a language.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "swipes.shared.profile_surface.profile_view_mapper"
+  },
+  "profileWasAtEvent": "Was at · {eventTitle}",
+  "@profileWasAtEvent": {
+    "description": "Line over a person's name on their profile: the event both people went to.",
+    "placeholders": {
+      "eventTitle": {
+        "type": "String"
+      }
+    },
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "swipes.shared.profile_surface"
   },
   "swipesProfileViewMapperTitleDetails": "Details",
   "@swipesProfileViewMapperTitleDetails": {
@@ -11944,13 +11876,6 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_companion_body_screen"
   },
-  "eventSuccessEventSuccessCompanionBodyScreenVisiblecopyLiveStep": "live-step",
-  "@eventSuccessEventSuccessCompanionBodyScreenVisiblecopyLiveStep": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_companion_body_screen.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "event_success.presentation.event_success_companion_body_screen"
-  },
   "eventSuccessEventSuccessCompanionBodyScreenVisiblecopyMicroPod": "micro-pod",
   "@eventSuccessEventSuccessCompanionBodyScreenVisiblecopyMicroPod": {
     "description": "Product copy used by apps/consumer/lib/companion/event_success_companion_body_screen.dart (visibleCopy).",
@@ -12231,9 +12156,9 @@
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_companion_screen_state"
   },
-  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyThisRecapIsPrivate": "This recap is private to you. Hosts only see safe aggregate coaching.",
+  "eventSuccessEventSuccessCompanionScreenStateVisiblecopyThisRecapIsPrivate": "Only you see this recap. Hosts get aggregate coaching, never your private notes or individual opener choices.",
   "@eventSuccessEventSuccessCompanionScreenStateVisiblecopyThisRecapIsPrivate": {
-    "description": "Product copy used by apps/consumer/lib/companion/event_success_moment_presentation_state.dart (visibleCopy).",
+    "description": "Privacy line under the heading of the guest's own recap after an event.",
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "event_success.presentation.event_success_companion_screen_state"
@@ -27217,12 +27142,10 @@
   "@afterEventTitle": {"description": "After-event screen title, asking how the event went.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventRatingLabel": "Rate the event, from one to five stars",
   "@afterEventRatingLabel": {"description": "Accessibility label for the private star rating.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
-  "afterEventRatingPrivacy": "Only {organizer} sees this, as part of a summary.",
-  "@afterEventRatingPrivacy": {"description": "Under the private rating: who sees it.", "placeholders": {"organizer": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
-  "afterEventRatingPrivacyFallback": "Only the organizer sees this, as part of a summary.",
-  "@afterEventRatingPrivacyFallback": {"description": "Under the private rating when the organiser's name hasn't loaded.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
+  "afterEventRatingPrivacy": "Only the organizer sees this, as part of a summary.",
+  "@afterEventRatingPrivacy": {"description": "Under the private rating: who sees it. The organizer is named at the top of the page.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventChatTitle": "Group chat",
-  "@afterEventChatTitle": {"description": "Section title for the event's group chat.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
+  "@afterEventChatTitle": {"description": "After-event row opening the event's group chat. The event is named at the top of the page.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventChatOpenUntil": "Open until {date}, then read-only",
   "@afterEventChatOpenUntil": {"description": "Group chat row subtitle: when the host closes it.", "placeholders": {"date": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventStayInTouchTitle": "Stay in touch",
@@ -27231,8 +27154,8 @@
   "@afterEventStayInTouchBody": {"description": "How picks work, under Stay in touch.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventFilters": "Filters",
   "@afterEventFilters": {"description": "Section action opening the people filters.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
-  "afterEventPeopleCount": "{count, plural, =1{1 person from {eventTitle}, by your filters} other{{count} people from {eventTitle}, by your filters}}",
-  "@afterEventPeopleCount": {"description": "How many people are listed to pick from.", "placeholders": {"count": {"type": "int"}, "eventTitle": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
+  "afterEventPeopleCount": "{count, plural, =1{1 person, by your filters} other{{count} people, by your filters}}",
+  "@afterEventPeopleCount": {"description": "How many people are listed to pick from.", "placeholders": {"count": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventPicksOpenUntil": "Picks open until {time}",
   "@afterEventPicksOpenUntil": {"description": "When picking closes, 24 hours after the event.", "placeholders": {"time": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventPicksClosed": "Picks have closed",
@@ -27265,10 +27188,8 @@
   "@afterEventNeedsProfileBody": {"description": "Stay in touch, when picks need a profile: body.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventNeedsProfileAction": "Finish your profile",
   "@afterEventNeedsProfileAction": {"description": "Stay in touch, when picks need a profile: action.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
-  "afterEventPhotosTitle": "Photos from {organizer}",
-  "@afterEventPhotosTitle": {"description": "After-event section title over the photos the host shared with guests who checked in.", "placeholders": {"organizer": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
-  "afterEventPhotosTitleNoOrganizer": "Photos from the host",
-  "@afterEventPhotosTitleNoOrganizer": {"description": "After-event section title over the host's photos when the organizer's name is unknown.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
+  "afterEventPhotosTitle": "Photos from the host",
+  "@afterEventPhotosTitle": {"description": "After-event section title over the photos the host shared with guests who checked in.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventPhotosNote": "Shared with everyone who came.",
   "@afterEventPhotosNote": {"description": "After-event photos section note: who else sees the host's photos.", "x-audience": "consumer", "x-owner": "product", "x-surface": "swipes.presentation.event_recap_screen"},
   "afterEventPhotoLabel": "Photo {index} of {count}. Opens full screen.",
@@ -27655,6 +27576,68 @@
   "@dashboardPlansNextMonth": {"description": "Your plans month view: button that shows the month after.", "x-audience": "consumer", "x-owner": "product", "x-surface": "dashboard.presentation"},
   "chatsProfileAction": "Profile",
   "@chatsProfileAction": {"description": "Chat thread top bar: opens the other person's profile.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.chat"},
+  "chatContextMet": "{activity, select, socialRun{You both ran} running{You both ran} walking{You both walked} pickleball{Both played pickleball} padel{Both played padel} tennis{Both played tennis} badminton{Both played badminton} cycling{You both rode} spinClass{Met at spin class} yoga{Met through yoga} strengthTraining{Met through strength} pubQuiz{Met at pub quiz} barCrawl{Met on bar crawl} dinner{Met at dinner} singlesMixer{Met at a mixer} other{You met at an event}}",
+  "@chatContextMet": {
+    "description": "First line of a one-to-one chat and the shared chat picture: how the two people know each other. The event itself is named in the top bar.",
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      }
+    },
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "chats.presentation.chat"
+  },
+  "chatContextQuestion": "Event question",
+  "@chatContextQuestion": {
+    "description": "First line of a chat a guest opened with an event's host.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "chats.presentation.chat"
+  },
+  "chatContextPlan": "Event plan",
+  "@chatContextPlan": {
+    "description": "First line of a chat between two people planning to go to the same event.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "chats.presentation.chat"
+  },
+  "chatContextOnDate": "{context} · {date}",
+  "@chatContextOnDate": {
+    "description": "First line of a one-to-one chat: how the two people know each other, then the event's date.",
+    "placeholders": {
+      "context": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    },
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "chats.presentation.chat"
+  },
+  "chatEmptyAskHost": "Ask anything about the event.",
+  "@chatEmptyAskHost": {
+    "description": "Empty chat a guest opened with an event's host.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "chats.presentation.chat"
+  },
+  "chatEmptyReplyGuest": "Reply about the event.",
+  "@chatEmptyReplyGuest": {
+    "description": "Empty chat with a guest who has a question, as the host sees it.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "chats.presentation.chat"
+  },
+  "chatEmptyPlan": "Make a plan for the event.",
+  "@chatEmptyPlan": {
+    "description": "Empty chat between two people planning to go to the same event.",
+    "x-audience": "shared",
+    "x-owner": "product",
+    "x-surface": "chats.presentation.chat"
+  },
   "chatsViewPeople": "People",
   "@chatsViewPeople": {"description": "Chats tab: switcher view listing one-to-one conversations with people the guest met at events.", "x-audience": "consumer", "x-owner": "product", "x-surface": "chats.presentation.inbox"},
   "chatsViewGroups": "Groups",

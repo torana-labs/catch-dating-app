@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_consumer_app/catches/shared/profile_surface/profile_body.dart';
 import 'package:catch_consumer_app/catches/shared/profile_surface/profile_surface.dart';
 import 'package:catch_consumer_app/public_profile/public_profile_controller.dart';
 import 'package:catch_consumer_app/public_profile/public_profile_screen.dart';
@@ -48,9 +49,45 @@ void main() {
 
       expect(find.byType(PublicProfileBody), findsOneWidget);
       expect(find.byType(ProfileSurfaceSkeleton), findsNothing);
-      expect(find.text('Riya'), findsWidgets);
+      // The photo card names the person; the bar above it does not.
+      expect(find.textContaining('Riya'), findsOneWidget);
     },
   );
+
+  testWidgets('the bar names the person only once their card is out of view', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 700);
+    addTearDown(tester.view.reset);
+    await _pumpPublicProfile(
+      tester,
+      targetStream: const Stream.empty(),
+      initialProfile: buildPublicProfile(
+        name: 'Riya',
+        bio: 'A long run, then a longer breakfast. ' * 40,
+      ),
+    );
+    await tester.pump();
+    final barName = find.descendant(
+      of: find.byType(CatchTopBar),
+      matching: find.text('Riya'),
+    );
+    expect(barName, findsNothing);
+
+    final scroll = find.byKey(ProfileBody.scrollViewKey);
+    await tester.drag(scroll, const Offset(0, -40));
+    await tester.pump();
+    expect(barName, findsNothing);
+
+    await tester.drag(scroll, const Offset(0, -1200));
+    await tester.pump();
+    expect(barName, findsOneWidget);
+
+    await tester.drag(scroll, const Offset(0, 2000));
+    await tester.pump();
+    expect(barName, findsNothing);
+  });
 
   testWidgets(
     'PublicProfileScreen shows branded empty state when unavailable',

@@ -20,7 +20,6 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_formats/domain/event_success_compatibility_response.dart';
-import 'package:catch_formats/domain/event_success_models.dart';
 import 'package:catch_formats/domain/event_success_playbooks.dart';
 import 'package:catch_formats/domain/event_success_structure.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
@@ -104,7 +103,7 @@ class CompanionScaffold extends StatelessWidget {
     super.key,
     required this.body,
     this.title,
-    this.kicker,
+    this.place,
     this.dock,
     this.format,
     this.fixed = false,
@@ -118,9 +117,12 @@ class CompanionScaffold extends StatelessWidget {
   /// The event's format colour, for the spotlight and meters.
   final CatchFormat? format;
 
-  /// The event's title; null names the companion itself.
+  /// The event's title; null names the companion itself, for a body whose own
+  /// heading is the event.
   final String? title;
-  final String? kicker;
+
+  /// Where the event is, under its title.
+  final String? place;
   final CatchDock? dock;
 
   @override
@@ -133,7 +135,7 @@ class CompanionScaffold extends StatelessWidget {
           context
               .l10n
               .eventSuccessEventSuccessCompanionScreenTitleEventCompanion,
-      kicker: kicker,
+      status: place,
       back: canPop
           ? CatchTopBarBack(
               label: context

@@ -21,6 +21,7 @@ class ProfileSurface extends StatelessWidget {
     super.key,
     required this.profile,
     this.mode = ProfileSurfaceMode.preview,
+    this.headerKey,
     this.scrollController,
     this.scrollPhysics,
     this.onLeadingOverscroll,
@@ -33,6 +34,9 @@ class ProfileSurface extends StatelessWidget {
 
   final PublicProfile profile;
   final ProfileSurfaceMode mode;
+
+  /// See [ProfileBody.headerKey].
+  final Key? headerKey;
   final ScrollController? scrollController;
   final ScrollPhysics? scrollPhysics;
   final ValueChanged<double>? onLeadingOverscroll;
@@ -59,7 +63,7 @@ class ProfileSurface extends StatelessWidget {
       l10n: context.l10n,
       name: profile.name,
       age: profile.age,
-      kicker: _kicker(sharedRunTitle),
+      kicker: _kicker(context.l10n, sharedRunTitle),
       kickerActivity: ActivityKind.socialRun,
       metaLine: _metaLine(profile),
     );
@@ -72,6 +76,7 @@ class ProfileSurface extends StatelessWidget {
       hint: _semanticHint(mode),
       child: ProfileBody(
         data: view,
+        headerKey: headerKey,
         onReact: effectiveOnReact,
         scrollController: scrollController,
         scrollPhysics: scrollPhysics,
@@ -127,10 +132,10 @@ class ProfileSurfaceSkeleton extends StatelessWidget {
   }
 }
 
-String? _kicker(String? sharedRunTitle) {
+String? _kicker(AppLocalizations l10n, String? sharedRunTitle) {
   final title = sharedRunTitle?.trim();
   if (title == null || title.isEmpty) return null;
-  return 'Was at · $title';
+  return l10n.profileWasAtEvent(eventTitle: title);
 }
 
 String? _metaLine(PublicProfile profile) {
