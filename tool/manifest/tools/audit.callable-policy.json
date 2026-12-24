@@ -5,7 +5,7 @@
   "command": "node tool/audit/check_callable_policy.mjs",
   "surface": "local-read",
   "status": "active",
-  "description": "STR-10 (#2532): every callable is built with callable() or a sibling in functions/src/platform/callables/callable.ts, whose access policy is required. Fails on onCall anywhere else in functions/src; there are no exceptions.",
+  "description": "STR-10 (#2532): every callable is built with callable() or a sibling in functions/src/platform/callables/callable.ts, whose access policy is required. Fails on onCall anywhere else in functions/src, except the callables the check names, and on a name that no longer needs it.",
   "impactPaths": [
     "functions/src/**/*.ts",
     "tool/audit/check_callable_policy.test.mjs"

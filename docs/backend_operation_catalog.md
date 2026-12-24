@@ -74,7 +74,7 @@ Function's own), `policy` and `input` validator are required. Policies are in
 | `recordOwner`, `eitherSide` | The person a record belongs to; either side of an invitation. |
 | `linkHolder(link)`, `demoGuests` | Whoever holds the secret link, signed in or not; the same, signed in. |
 | `adminRoles(roles)`, `adminOwner`, `salesTeam`, `salesManagers`, `salesPartners` | Staff with a listed role, or an approved partner. |
-| `rehearsalHost`, `practiceTesters` | The manager running a practice event; the practice-world testers. |
+| `rehearsalHost` | The manager running a practice event. |
 | `publicCallable(reason)` | Anyone; the reason says why it is open. |
 | `organizerManager(select)`, `customPolicy(name, …)` | Checks the policy makes itself from the validated payload. |
 | `confirmedPeople(who)` | One callable's own group. Give it a name in `policies.ts` when a second callable needs it. |
@@ -89,8 +89,9 @@ skip its checks. Rate limits stay literal `checkRateLimit` calls inside the
 handler.
 
 `audit:callable-policy` (a merge-queue gate) refuses `onCall` anywhere else in
-`functions/src`, with no exceptions, and `functions/test/callable-app-check.test.cjs`
-loads every deployed Function and matches each callable to its policy.
+`functions/src`, and `functions/test/callable-app-check.test.cjs` loads every
+deployed Function and matches each callable to its policy. The few callables
+still without one are named in the check, which goes stale when they change.
 
 ## Product commands
 

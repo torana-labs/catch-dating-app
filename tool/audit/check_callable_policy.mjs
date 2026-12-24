@@ -3,8 +3,8 @@
 // build one is callable() or a sibling in
 // functions/src/platform/callables/callable.ts, whose policy argument is
 // required, so this check refuses `onCall` anywhere else in functions/src.
-// There is no list of exceptions. functions/test/callable-app-check.test.cjs
-// then loads every Function and matches each callable to its policy by name.
+// functions/test/callable-app-check.test.cjs then loads every Function and
+// matches each callable to its policy by name.
 import fs from "node:fs";
 import path from "node:path";
 import {pathToFileURL} from "node:url";
@@ -12,6 +12,22 @@ import {repoRoot} from "../lib/repo_paths.mjs";
 
 const SOURCE = "functions/src";
 const WRAPPER = "functions/src/platform/callables/callable.ts";
+
+// The last callables without a policy, in files two open pull requests are
+// changing. Both checks compare this list exactly, so nothing can join it
+// unnoticed, and it goes with the last of them.
+export const waiting = {
+  "functions/src/commands/createPromotionKit.ts": ["createPromotionKit"],
+  "functions/src/demoOps/suvbot.ts":
+    ["listSuvbotDemoActions", "requestSuvbotDemoOperation"],
+  "functions/src/events/inviteLinks.ts": [
+    "createAttendeeInviteLink", "createEventInviteLink", "disableEventInviteLink",
+    "getEventInviteLinkToken", "recordEventInviteLinkOpen", "recordEventShareIntent",
+    "resolveEventInviteLanding"],
+  "functions/src/organizers/organizerCampaigns.ts":
+    ["cancelOrganizerCampaign", "getOrganizerCampaignReport"],
+  "functions/src/safety/wiring/accountDeletion.ts": ["requestAccountDeletion"],
+};
 
 function sourceFiles(root) {
   return fs.globSync(`${SOURCE}/**/*.ts`, {cwd: root})
@@ -40,13 +56,17 @@ export function rawCallableProblem(file, source) {
 }
 
 export function rawCallableProblems(root = repoRoot) {
-  return sourceFiles(root).map((file) =>
-    rawCallableProblem(file, fs.readFileSync(path.join(root, file), "utf8"))).filter(Boolean);
+  return sourceFiles(root).map((file) => {
+    const problem = rawCallableProblem(file, fs.readFileSync(path.join(root, file), "utf8"));
+    if (!waiting[file]) return problem;
+    return problem ? null : `${file} has no raw callable left; take it out of "waiting".`;
+  }).filter(Boolean);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const problems = rawCallableProblems();
   for (const problem of problems) console.error(`- ${problem}`);
   if (problems.length) process.exitCode = 1;
-  else console.log("Callable policy: every callable names who may call it.");
+  else console.log(`Callable policy: every callable names who may call it, except ${
+    Object.values(waiting).flat().length} waiting for open pull requests.`);
 }

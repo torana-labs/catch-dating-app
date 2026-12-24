@@ -112,8 +112,6 @@ export const momentTeam = confirmedByHandler("momentTeam");
 export const demoGuests = confirmedByHandler("demoGuests");
 /** An approved sales partner. */
 export const salesPartners = confirmedByHandler("salesPartners");
-/** An account on the practice-world testers' list. */
-export const practiceTesters = confirmedByHandler("practiceTesters");
 
 /**
  * A Catch admin holding one of [roles] (`requireAdminRole`).
