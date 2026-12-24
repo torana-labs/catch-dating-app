@@ -346,6 +346,34 @@ $0.35 a month each.
 The plan guard refuses a plan that disables or deletes an alert policy or the
 uptime check.
 
+## Link redirect request log
+
+The public link redirect (`/go/**`) keeps no IP address or browser with an
+open, but Cloud Run's own request log would: each entry holds the full link,
+the IP address and the browser. `tool/firebase/link_log_exclusion.mjs` leaves
+those entries out of one log sink, named when it runs. Log sinks aren't
+managed in Terraform.
+
+```sh
+# Shows the change, the gcloud command and how to undo it. Changes nothing.
+node tool/firebase/link_log_exclusion.mjs --env dev --sink <name>
+# Saves the sink's settings, makes the change, then checks nothing else moved.
+node tool/firebase/link_log_exclusion.mjs --env dev --sink <name> \
+  --save <new file outside the repo> --apply
+# How many entries the sink's log bucket still got, as a number only.
+node tool/firebase/link_log_exclusion.mjs --env dev --sink <name> --action count
+```
+
+Prod also needs `--allow-prod` and the owner's explicit approval first.
+`--action remove` puts the entries back. The saved file names the sink, so
+the script refuses to write it inside any Git checkout.
+
+- An exclusion isn't retroactive: entries already kept stay until their
+  bucket's retention ends.
+- What the redirect logs itself still arrives, so a failed lookup or an open it
+  couldn't record still raises the Functions errors alert. A crash that logs
+  nothing would show only in Cloud Run's request-count metric.
+
 ## Takedown preservation bucket
 
 `infra/firebase/takedown_preservation.tf` creates
