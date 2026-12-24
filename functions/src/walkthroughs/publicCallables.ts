@@ -203,9 +203,14 @@ export async function bookWalkthroughHandler(request: CallableRequest<unknown>,
   return bookingResponse(outcome.created, false);
 }
 
+// The booking page picks its words by the refusal's reason, so the policy asks
+// for the phone itself instead of only for a sign-in.
+const confirmedPhone = {...withPhone(signedIn),
+  authorizeRequest: (request: CallableRequest<unknown>) => ({uid: verifiedPhone(request, undefined).uid})};
+
 export const bookWalkthrough = callableWithLimits({maxInstances: 5}, {
   name: "bookWalkthrough",
-  policy: withPhone(signedIn),
+  policy: confirmedPhone,
   input: checkedByHandler,
   handler: (request) => bookWalkthroughHandler(request),
 });
