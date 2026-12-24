@@ -19,7 +19,7 @@ void _registerCatchPrimitivesControlsTests() {
               title: 'Full name',
               metadata: 'Short text · Required',
               leading: SizedBox(
-                key: ValueKey('sortable-handle'),
+                key: const ValueKey('sortable-handle'),
                 child: Icon(CatchIcons.dragHandle),
               ),
               onTap: () {},

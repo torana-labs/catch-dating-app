@@ -182,13 +182,13 @@ void main() {
       try {
         await tester.pumpWidget(
           _wrap(
-            const CatchNavigationButton<String>.rail(
+            CatchNavigationButton<String>.rail(
               item: CatchTabBarItem(
                 id: 'account',
                 icon: CatchIcons.person,
                 label: 'Account',
-                iconWidget: Text('inactive glyph'),
-                activeIconWidget: Text('active glyph'),
+                iconWidget: const Text('inactive glyph'),
+                activeIconWidget: const Text('active glyph'),
               ),
               selected: true,
               expanded: true,

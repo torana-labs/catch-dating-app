@@ -1,7 +1,6 @@
 import 'package:catch_test_support/app_shell/app_shell_test_harness.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Icons;
 
 Future<void> enterOrganizerText(
   String label,

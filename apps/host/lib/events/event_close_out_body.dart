@@ -82,9 +82,11 @@ class HostEventCloseOutBody extends StatelessWidget {
                     l10n.hostEventsCloseOutCameCount(count: state.came),
                     variant: CatchTextVariant.displayTitle,
                   ),
-                  CatchText(
-                    l10n.hostEventsCloseOutOfBooked(count: state.booked),
-                    tone: CatchTextTone.secondary,
+                  Flexible(
+                    child: CatchText(
+                      l10n.hostEventsCloseOutOfBooked(count: state.booked),
+                      tone: CatchTextTone.secondary,
+                    ),
                   ),
                 ],
               ),

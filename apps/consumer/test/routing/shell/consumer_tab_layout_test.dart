@@ -140,14 +140,14 @@ void main() {
       MaterialApp(
         theme: AppTheme.light.copyWith(platform: TargetPlatform.iOS),
         home: MediaQuery(
-          data: MediaQueryData(
+          data: const MediaQueryData(
             size: Size(393, 852),
             padding: EdgeInsets.only(bottom: 34),
             viewPadding: EdgeInsets.only(bottom: 34),
             textScaler: TextScaler.linear(1.6),
           ),
           child: Scaffold(
-            body: SizedBox.expand(),
+            body: const SizedBox.expand(),
             bottomNavigationBar: CatchTabBar<int>(
               active: 1,
               items: [
