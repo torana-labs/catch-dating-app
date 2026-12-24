@@ -237,16 +237,26 @@ const header = "// GENERATED FILE. Run: npm --workspace catch-admin run generate
 function renderValidation() {
   return header +
 `import type {ErrorObject} from "ajv";\n\n` +
+`/** People read this message, so it names the field and not the contract; detail is for error reports. */\n` +
+`function messageFor(direction: "request" | "response", instancePath: string, first?: ErrorObject) {\n` +
+`  if (direction === "response") return "Admin couldn't read the answer. Try again, or reload the page.";\n` +
+`  const missing = first?.keyword === "required" ? String(first.params.missingProperty) : null;\n` +
+`  const field = missing ?? instancePath.split("/").filter((part) => part && !/^\\d+$/u.test(part)).at(-1);\n` +
+`  if (!field) return "Something in this form isn't filled in correctly.";\n` +
+`  const words = field.replace(/([a-z\\d])([A-Z])/gu, "$1 $2").toLowerCase();\n` +
+`  return missing ? \`Fill in the \${words}.\` : \`Check the \${words}: it isn't in a form we can save.\`;\n` +
+`}\n\n` +
 `export class AdminCallableValidationError extends Error {\n` +
+`  readonly detail: string;\n\n` +
 `  constructor(\n` +
 `    readonly callable: string,\n` +
 `    readonly direction: "request" | "response",\n` +
 `    readonly instancePath: string,\n` +
 `    readonly validationErrors: ErrorObject[]\n` +
 `  ) {\n` +
-`    const first = validationErrors[0];\n` +
-`    super(\`Invalid \${direction} for \${callable} at \${instancePath}: \${first?.message ?? "schema validation failed"}\`);\n` +
+`    super(messageFor(direction, instancePath, validationErrors[0]));\n` +
 `    this.name = "AdminCallableValidationError";\n` +
+`    this.detail = \`\${callable} \${direction} at \${instancePath}: \${validationErrors[0]?.message ?? "schema validation failed"}\`;\n` +
 `  }\n` +
 `}\n\n` +
 `export type AdminCallableValidators = {\n` +

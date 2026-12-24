@@ -155,6 +155,7 @@ function RecipeChip(props: Exclude<CatchChipProps, CatchChipSystemProps>) {
     case "choice": action = props.onPressed ?? undefined; break;
     case "activity": action = props.onTap; break;
     case "removable": action = props.onRemove; break;
+    case "tag": break;
   }
   const checkedChoice = props.recipe === "choice";
   const leading = props.recipe === "choice"

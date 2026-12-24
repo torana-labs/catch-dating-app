@@ -1,5 +1,5 @@
 import {brand} from "@catch/brand";
-import {httpsCallable} from "firebase/functions";
+import {httpsCallable} from "../../../shared/api/httpsCallable";
 import type {AdminListInboxItemsCallablePayload} from
   "../../../generated/contracts/adminListInboxItemsCallablePayload";
 import type {AdminListInboxItemsCallableResponse} from

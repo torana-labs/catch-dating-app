@@ -1,5 +1,5 @@
 import {brand} from "@catch/brand";
-import {httpsCallable as firebaseHttpsCallable} from "firebase/functions";
+import {httpsCallable as callFunction} from "./httpsCallable";
 import type {AdminListSupportConversationsCallablePayload} from
   "../../generated/contracts/adminListSupportConversationsCallablePayload";
 import type {AdminListSupportConversationsCallableResponse} from
@@ -266,7 +266,7 @@ function httpsCallable<RequestData, ResponseData>(
   functionsInstance: typeof functions,
   name: string
 ) {
-  const callable = firebaseHttpsCallable<RequestData, ResponseData>(
+  const callable = callFunction<RequestData, ResponseData>(
     functionsInstance,
     name
   );
@@ -2183,7 +2183,7 @@ export async function getOrganizerEntitlement(
   // This callable is scoped to organizer managers rather than admin roles, so
   // it stays outside the generated admin validator registry and uses the bare
   // Firebase callable.
-  const callable = firebaseHttpsCallable<
+  const callable = callFunction<
     GetOrganizerEntitlementCallablePayload,
     OrganizerEntitlementCallableResponse
   >(functions, "getOrganizerEntitlement");

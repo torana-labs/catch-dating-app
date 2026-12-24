@@ -12,7 +12,8 @@ type SubmitResult = unknown | null;
 export interface SalesOutreachCompositionReviewProps {
   organizerId: string;
   evaluatedAt: string;
-  eligible: boolean;
+  /** Null while the host's record is still being read. */
+  eligible: boolean | null;
   blocked: boolean;
   contacts: SalesContact[];
   opportunities: SalesOpportunity[];
@@ -153,7 +154,7 @@ function SalesOutreachCompositionReviewBody({organizerId, evaluatedAt,
     <CatchLegacyText as="p" variant="supporting">This editable composition plan chooses current approved wording. It is
       not the final draft, cannot send a message, and does not grant contact
       authority. The deterministic server draft still needs separate exact-content review.</CatchLegacyText>
-    {!eligible ? <CatchLegacyText as="p" variant="supporting" role="alert">This host needs a qualified
+    {eligible === false ? <CatchLegacyText as="p" variant="supporting" role="alert">This host needs a qualified
       Sales record and clear contact restrictions before drafting. A saved fit policy must also be active.</CatchLegacyText> : null}
     <CatchGap size="related">
       <CatchLegacyText as="h3" variant="sectionTitle">Review a first-message composition plan</CatchLegacyText>

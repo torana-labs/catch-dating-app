@@ -94,8 +94,13 @@ export function TeamSettingsWorkspace({
         open={team.selectedUid !== null}
         recipe="standard"
         subtitle={person?.email ?? team.selectedUid ?? undefined}
-        title={person ? `${name}'s job` : "Loading"}
+        title={person ? `${name}'s job` : team.personFailed ? "This person couldn't be opened" : "Loading"}
       >
+        {team.personFailed ? (
+          <CatchLegacyText as="p" color="ink2" variant="bodyM">
+            Check the user id and try again.
+          </CatchLegacyText>
+        ) : null}
         <CatchGap size="section">
           <CatchGap size="related">
             {TEAM_JOBS.map((job) => (

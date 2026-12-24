@@ -162,6 +162,7 @@ export const EventPageRouteStory: Story = {
 function sampleOrganizerEditor(organizer: AdminOrganizerDetails): OrganizerPageEditorController {
   return {
     organizer,
+    loadFailed: false,
     form: {...formFromOrganizerProfile(organizer), headline: "Run first, then the party"},
     setForm: noop,
     diffRows: [{field: "Headline", before: "empty", after: "Run first, then the party"}],

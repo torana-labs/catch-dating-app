@@ -15,9 +15,11 @@
     "@tanstack/react-query": "^5.108.7"
   },
   "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "8.76.0",
     "@typescript-eslint/parser": "8.76.0",
     "eslint": "9.39.5",
     "eslint-plugin-react": "7.37.5",
+    "eslint-plugin-react-hooks": "7.1.1",
     "postcss": "8.5.35",
     "stylelint": "17.16.0"
   },

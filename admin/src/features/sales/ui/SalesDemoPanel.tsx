@@ -276,7 +276,9 @@ function OwnerDemoPanel({organizerId, organizerName, currentUserUid, api}: {
         <CatchSection title="Invitations" dividers="none"
           {...(controller.invitationList.isError ? {empty: <CatchEmptyState title="Invitations could not be loaded"
             actions={<CatchButton {...small} label="Try again" onPressed={() => void controller.invitationList.refetch()} />} />} : {})}
-          {...(controller.invitationList.isPending ? {note: "Loading invitations…"} : {})}>
+          {...(controller.invitationList.isLoading ? {note: "Loading invitations…"} :
+            controller.invitationList.isError || controller.invitationList.data?.rows.length ? {} :
+              {note: selected ? "Nobody has been invited to try this example." : "Save this example to invite someone to try it."})}>
           {controller.invitationList.data?.rows.map((item) => <CatchIndexRow key={item.invitationId} titleVariant="bodyM"
             title={item.revoked ? "Revoked invitation" : "Active invitation"}
             subtitle={`Expires ${new Date(item.expiresAt).toLocaleString()} · ${item.sessionCount}/${item.sessionCap} sessions`}
@@ -466,8 +468,9 @@ function SalesDemoPartnerSharePanel(props: {actorUid: string; organizerId: strin
   onLoadWording: (wording: DemoReviewWording) => void; api?: SalesDemoPartnerReviewApi}) {
   const c = useSalesDemoPartnerReviewController(props); const operationPending = useAdminOperationPending();
   const [reviewKey, setReviewKey] = useState<string | null>(null); const [expires, setExpires] = useState("");
-  useEffect(() => {props.onPendingChange(c.busy || !!c.ticket);}, [c.busy, c.ticket, props.onPendingChange]);
-  useEffect(() => () => {props.onPendingChange(false);}, [props.onPendingChange]);
+  const {onPendingChange} = props;
+  useEffect(() => {onPendingChange(c.busy || !!c.ticket);}, [c.busy, c.ticket, onPendingChange]);
+  useEffect(() => () => {onPendingChange(false);}, [onPendingChange]);
   const value = c.data;
   const key = value ? `${value.blueprintId}:${value.blueprintRevision}:${value.previewHash}:${value.partnerUid}:${value.assignmentRevision}:${value.sharingRevision}` : null;
   const expiry = Date.parse(`${expires}:00.000Z`);

@@ -198,7 +198,7 @@ export async function syncOrganizerWhatsappTemplatesHandler(
   });
   const now = deps.now();
   const writer = db.bulkWriter();
-  for (const template of templates) {
+  const saves = templates.map((template) =>
     writer.set(db.collection("organizerMessageTemplates").doc(
       organizerMessageTemplateId(
         connectionId, template.providerTemplateId, template.language
@@ -208,9 +208,9 @@ export async function syncOrganizerWhatsappTemplatesHandler(
       connectionId,
       template,
       now,
-    }));
-  }
-  await writer.close();
+    })));
+  // Closing resolves even when a save failed, so wait for the saves too.
+  await Promise.all([...saves, writer.close()]);
   await db.collection("organizerSenderConnections").doc(connectionId).update({
     templateSyncStatus: "current",
     updatedAt: now,

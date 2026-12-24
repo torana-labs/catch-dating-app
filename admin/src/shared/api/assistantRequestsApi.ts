@@ -1,4 +1,4 @@
-import {httpsCallable} from "firebase/functions";
+import {httpsCallable} from "./httpsCallable";
 import type {AdminDecideAssistantRequestCallablePayload} from
   "../../generated/contracts/adminDecideAssistantRequestCallablePayload";
 import type {AdminDecideAssistantRequestCallableResponse} from

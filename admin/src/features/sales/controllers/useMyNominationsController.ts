@@ -27,12 +27,14 @@ export function useMyNominationsController({selectedItemId}: {selectedItemId: st
     totals: page.data?.totals ?? null,
     isLoading: page.isLoading,
     error: page.error,
+    retry: () => void page.refetch(),
     hasNextPage: Boolean(page.data?.nextCursor),
     hasPreviousPage: cursors.length > 1,
     nextPage: () => { const next = page.data?.nextCursor; if (next) setCursors((stack) => [...stack, next]); },
     previousPage: () => setCursors((stack) => stack.length > 1 ? stack.slice(0, -1) : stack),
     detail: detail.data ?? null,
     detailError: detail.isError,
+    retryDetail: () => void detail.refetch(),
   };
 }
 

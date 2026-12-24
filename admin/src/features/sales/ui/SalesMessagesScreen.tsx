@@ -31,8 +31,8 @@ export function SalesMessagesScreen({approvals, proposals, outreach, view, onVie
   }
   const {selected} = approvals;
   const proposal = proposals?.selected;
-  // With new hosts waiting, an empty list of other messages says nothing useful.
-  const showApprovals = !proposals?.rows.length || approvals.rows.length > 0 || approvals.approvals.isError;
+  // An empty list of other messages says something only when no new hosts are waiting, and that is known.
+  const showApprovals = !proposals || proposals.proposals.data?.proposals.length === 0 || approvals.rows.length > 0 || approvals.approvals.isError;
   return (
     <CatchPaneLayout pattern="queue" detailOpen={selectedDraftId !== null}
       main={<>

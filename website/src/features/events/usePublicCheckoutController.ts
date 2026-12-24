@@ -104,6 +104,9 @@ export function usePublicCheckoutController(
   const [nameLocked, setNameLocked] = useState(false);
   // Places on this booking (1 to 4) and a name for each guest after the booker.
   const [places, setPlacesState] = useState(1);
+  // What `load` asks a fresh quote for, without loading again on every change.
+  const chosenPlaces = useRef(places);
+  useEffect(() => {chosenPlaces.current = places;}, [places]);
   const [guestNames, setGuestNames] = useState<string[]>([]);
   // The places left, once a notEnoughPlaces refusal has said so.
   const [placesLeft, setPlacesLeft] = useState<number | null>(null);
@@ -250,7 +253,7 @@ export function usePublicCheckoutController(
           const savedPlaces = clampPlaces(
             Number(parsed?.reviewedQuote?.placeCount ?? 1),
           );
-          const requested = parsed ? savedPlaces : reviewCurrentTerms ? 1 : places;
+          const requested = parsed ? savedPlaces : reviewCurrentTerms ? 1 : chosenPlaces.current;
           const result = apply(
             await managePublicEventCheckout(quoteCommand(eventId, requested)),
             epoch,

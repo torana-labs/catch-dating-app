@@ -1,4 +1,4 @@
-import {httpsCallable} from "firebase/functions";
+import {httpsCallable} from "../../../shared/api/httpsCallable";
 import {functions} from "../../../shared/api/firebaseFunctions";
 import {parsePartnerOutreachResponse} from "./partnerOutreachResponse";
 import type {PartnerOutreachApi, PartnerPreparation, PartnerDraft, PartnerReview,
