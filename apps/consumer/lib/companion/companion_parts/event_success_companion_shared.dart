@@ -41,9 +41,7 @@ List<_PaperExpectationItem> _paperExpectationItems({
     _PaperExpectationItem(
       icon: showSelfCheckIn ? CatchIcons.location : CatchIcons.people,
       label: showSelfCheckIn
-          ? l10n.eventSuccessEventSuccessCompanionSharedLabelCheckInWhenYou(
-              locationName: event.locationName,
-            )
+          ? l10n.eventCompanionCheckInOnArrival
           : l10n.eventSuccessEventSuccessCompanionSharedLabelASmallStarterGroup,
     ),
     if (plan.hasModule(EventSuccessModuleCatalog.guidedRotations.id))

@@ -50,10 +50,7 @@ class EventSuccessMomentPresentation {
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyBeforeArrival,
         headline: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyYourEventGuideIs,
-        body: l10n
-            .eventSuccessEventSuccessCompanionScreenStateBodyWhenCheckInOpens(
-              locationName: event.locationName,
-            ),
+        body: l10n.eventCompanionBeforeCheckIn,
         privacyLine: l10n
             .eventSuccessEventSuccessCompanionScreenStateVisiblecopyPreEventDetailsStay,
         icon: CatchIcons.eventConfirmed,
@@ -223,7 +220,6 @@ class EventSuccessMomentPresentation {
             ? l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopyLiveNow
             : l10n.eventSuccessEventSuccessCompanionScreenStateVisiblecopyBooked,
         headline: _heroOrientationLine(
-          event: event,
           attended: attended,
           showSelfCheckIn: showSelfCheckIn,
           eventEnded: eventEnded,
@@ -281,7 +277,6 @@ EventSuccessLiveEffectKind _revealHeroEffect(EventSuccessPlan plan) {
 }
 
 String _heroOrientationLine({
-  required Event event,
   required bool attended,
   required bool showSelfCheckIn,
   required bool eventEnded,
@@ -293,7 +288,7 @@ String _heroOrientationLine({
     return 'You\'re in. Watch this screen for prompts and partner reveals.';
   }
   if (showSelfCheckIn) {
-    return 'Glad you\'re coming. Check in when you arrive at ${event.locationName}.';
+    return 'Glad you\'re coming. Check in when you arrive.';
   }
   return 'Glad you\'re coming. We\'ll guide you here once check-in opens.';
 }

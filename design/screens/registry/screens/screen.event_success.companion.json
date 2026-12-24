@@ -897,8 +897,8 @@
           "SocialPrompt"
         ],
         "flutter": {
-          "file": "apps/consumer/lib/companion/companion_parts/event_success_companion_live_card.dart",
-          "symbol": "LiveStepContextCard"
+          "file": "apps/consumer/lib/companion/companion_parts/event_success_companion_stage_card.dart",
+          "symbol": "StageConversationCueCard"
         },
         "currentOwner": "EventSuccessCompanionScreen",
         "targetOwner": "registered live-context section family fed by runtime moment data",

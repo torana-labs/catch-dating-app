@@ -2156,7 +2156,6 @@ function buildCandidates() {
         "LiveAttendanceSummaryCard",
         "LiveCheckInSummaryStrip",
         "CompanionArrivalProgressIndicator",
-        "LiveStepContextCard",
         "EventSuccessStepActionRow",
       ],
     },

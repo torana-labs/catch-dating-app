@@ -39,11 +39,7 @@ class CompanionStageScaffold extends StatelessWidget {
       fixed: true,
       format: catchFormatForActivity(event.activityKind),
       title: event.title,
-      kicker: context.l10n
-          .eventSuccessEventSuccessCompanionSharedTextTitleLocationname29e462(
-            title: plan.playbook.title,
-            locationName: event.locationName,
-          ),
+      place: event.locationName,
       body: Stack(
         children: [
           // Renders nothing outside the reveal moment.
