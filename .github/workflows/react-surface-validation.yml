@@ -419,13 +419,21 @@ jobs:
           fi
           echo "$prefix/bin" >> "$GITHUB_PATH"
 
-      - name: Open and use this part's pages
+      - name: Open and use this part's Admin pages
+        if: ${{ inputs.surface == 'admin' }}
         env:
           PART: ${{ matrix.part }}
-          SWEEP: ${{ inputs.surface == 'admin' && 'admin' || 'website' }}
         run: >-
           firebase emulators:exec --project demo-catch-screens --only firestore
-          "node functions/test/screens/$SWEEP.cjs --shard=$PART --shots=build/ci/screens"
+          "node functions/test/screens/admin.cjs --shard=$PART --shots=build/ci/screens"
+
+      - name: Open and use this part's website pages
+        if: ${{ inputs.surface == 'marketing' }}
+        env:
+          PART: ${{ matrix.part }}
+        run: >-
+          firebase emulators:exec --project demo-catch-screens --only firestore
+          "node functions/test/screens/website.cjs --shard=$PART --shots=build/ci/screens"
 
       - name: Keep pictures of the pages
         if: ${{ failure() }}

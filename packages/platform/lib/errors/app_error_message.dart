@@ -159,9 +159,9 @@ String _localizedExceptionMessage(
       _ => l10n.coreAppErrorMessageVisiblecopyThatImageCouldNot,
     };
   }
-  final reason = refusalReason(exception);
-  if (reason != null) return reason;
-  return switch (exception.code) {
+  // A code the app names has a sentence written for that exact case. Only a
+  // general code gives way to the reason the server gave.
+  final own = switch (exception.code) {
     'local-journal-quarantined' => l10n.coreSavedOperationsQuarantined,
     'local-journal-unavailable' => l10n.coreSavedOperationsUnavailable,
     'program-operation-needs-review' ||
@@ -181,15 +181,6 @@ String _localizedExceptionMessage(
     'timeout' => l10n.coreAppErrorMessageVisiblecopyTheRequestTimedOut,
     listenerNothingSavedCode => l10n.coreAppErrorMessageListenerNothingSaved,
     writeOutcomeUnknownCode => l10n.coreWriteOutcomeUnknown,
-    'too-many-requests' =>
-      l10n.coreAppErrorMessageVisiblecopyTooManyAttemptsPlease,
-    'permission-denied' ||
-    'unauthorized' => l10n.coreAppErrorMessageVisiblecopyYouDoNotHave,
-    'already-exists' => l10n.coreAppErrorMessageVisiblecopyThisAlreadyExists,
-    'aborted' => l10n.coreAppErrorMessageVisiblecopyTheOperationCouldNot,
-    'failed-precondition' when isRefusal(exception) =>
-      l10n.coreAppErrorMessageCannotFinish,
-    'failed-precondition' => l10n.coreAppErrorMessageVisiblecopyThisDataIsStill,
     'operation-not-allowed' =>
       l10n.coreAppErrorMessageVisiblecopyThisSignInMethod,
     'user-disabled' => l10n.coreAppErrorMessageVisiblecopyThisAccountHasBeen,
@@ -227,8 +218,24 @@ String _localizedExceptionMessage(
       l10n.coreAppErrorMessageVisiblecopyProfileChangedWhileSaving,
     'validation-failed' =>
       l10n.coreAppErrorMessageVisiblecopyCheckTheHighlightedDetails,
-    _ => l10n.coreAppErrorMessageVisiblecopySomethingWentWrongPlease,
+    _ => null,
   };
+  if (own != null) return own;
+  return refusalReason(exception) ??
+      switch (exception.code) {
+        'too-many-requests' =>
+          l10n.coreAppErrorMessageVisiblecopyTooManyAttemptsPlease,
+        'permission-denied' ||
+        'unauthorized' => l10n.coreAppErrorMessageVisiblecopyYouDoNotHave,
+        'already-exists' =>
+          l10n.coreAppErrorMessageVisiblecopyThisAlreadyExists,
+        'aborted' => l10n.coreAppErrorMessageVisiblecopyTheOperationCouldNot,
+        'failed-precondition' when isRefusal(exception) =>
+          l10n.coreAppErrorMessageCannotFinish,
+        'failed-precondition' =>
+          l10n.coreAppErrorMessageVisiblecopyThisDataIsStill,
+        _ => l10n.coreAppErrorMessageVisiblecopySomethingWentWrongPlease,
+      };
 }
 
 String _titleFor(
