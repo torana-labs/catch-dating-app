@@ -1,8 +1,6 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import type {
   EventDocument,
   EventCrossPathsConsentDocument,
@@ -26,6 +24,8 @@ import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {normalizeEventIdPayload} from
   "../events/eventPayloadNormalization";
 import {crossPathsPilotEventEnabled} from "./pilotPolicy";
+import {signedIn} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 export const currentCrossPathsTermsVersion = 1;
 
@@ -201,7 +201,9 @@ export async function setCrossPathsEventConsentHandler(
   return response;
 }
 
-export const setCrossPathsEventConsent = onCall(
-  appCheckCallableOptions,
-  (request) => setCrossPathsEventConsentHandler(request)
-);
+export const setCrossPathsEventConsent = callable({
+  name: "setCrossPathsEventConsent",
+  policy: signedIn,
+  input: validateSetCrossPathsEventConsentCallablePayload,
+  handler: (request) => setCrossPathsEventConsentHandler(request),
+});

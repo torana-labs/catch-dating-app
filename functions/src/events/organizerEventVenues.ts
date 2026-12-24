@@ -1,9 +1,7 @@
 import {randomBytes} from "crypto";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import type {
   OrganizerDocument,
   OrganizerEventVenueDocument,
@@ -19,6 +17,8 @@ import {
 import {isOrganizerManager} from "../shared/organizerHosts";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
+import {organizerManagers} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 interface OrganizerEventVenueDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -181,7 +181,9 @@ function trimToNull(value: string | null | undefined): string | null {
   return normalized ? normalized : null;
 }
 
-export const upsertOrganizerEventVenue = onCall(
-  appCheckCallableOptions,
-  (request) => upsertOrganizerEventVenueHandler(request)
-);
+export const upsertOrganizerEventVenue = callable({
+  name: "upsertOrganizerEventVenue",
+  policy: organizerManagers,
+  input: validateUpsertOrganizerEventVenueCallablePayload,
+  handler: (request) => upsertOrganizerEventVenueHandler(request),
+});

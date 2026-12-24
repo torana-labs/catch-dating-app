@@ -1,8 +1,6 @@
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {requireEventOperatorPermission} from
   "../shared/eventOperatorAuthority";
 import type {
@@ -23,6 +21,8 @@ import {
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {requireScheduledEvent} from "./configuredEvent";
+import {eventTeam} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 interface EventLivePositionDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -149,7 +149,9 @@ export async function publishEventLivePositionHandler(
   };
 }
 
-export const publishEventLivePosition = onCall(
-  appCheckCallableOptions,
-  (request) => publishEventLivePositionHandler(request)
-);
+export const publishEventLivePosition = callable({
+  name: "publishEventLivePosition",
+  policy: eventTeam,
+  input: validatePublishEventLivePositionCallablePayload,
+  handler: (request) => publishEventLivePositionHandler(request),
+});

@@ -1,8 +1,6 @@
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {hashRequest} from "../shared/programOperationHash";
@@ -20,6 +18,8 @@ import type {ProgramAlertCallableResponse} from
   "../shared/generated/programAlertCallableResponse";
 import {validateResolveProgramAlertCallablePayload} from
   "../shared/generated/validators/resolveProgramAlertInput";
+import {programTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 export const PROGRAM_ALERTS_COLLECTION = "programAlerts";
 
@@ -171,7 +171,9 @@ export async function resolveProgramAlertHandler(
 
 const liveBoardLimits = {timeoutSeconds: 60, maxInstances: 20};
 
-export const resolveProgramAlert = onCall(
-  appCheckCallableOptionsWithLimits(liveBoardLimits),
-  (request) => resolveProgramAlertHandler(request),
-);
+export const resolveProgramAlert = callableWithLimits(liveBoardLimits, {
+  name: "resolveProgramAlert",
+  policy: programTeam,
+  input: validateResolveProgramAlertCallablePayload,
+  handler: (request) => resolveProgramAlertHandler(request),
+});

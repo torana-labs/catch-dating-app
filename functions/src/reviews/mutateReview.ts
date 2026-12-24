@@ -1,7 +1,5 @@
-import {onCall, CallableRequest, HttpsError} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {requireAuth} from "../shared/auth";
 import {moderateText} from "../moderation/textFilter";
 import type {
@@ -57,6 +55,9 @@ import {isOrganizerManager, organizerHostProfiles} from
   "../shared/organizerHosts";
 import {assertPublicOrganizerPageEligible} from
   "../shared/publicOrganizerPage";
+import {eventGuests, organizerManagers, publicCallable, recordOwner} from
+  "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 /**
  * Moderation status for a freshly written review. If the comment or the
@@ -596,27 +597,37 @@ function requesterIp(request: CallableRequest<unknown>): string {
   return rawRequest?.ip ?? forwardedIp?.split(",")[0]?.trim() ?? "unknown";
 }
 
-export const createEventReview = onCall(
-  appCheckCallableOptions,
-  (request) => createEventReviewHandler(request)
-);
+export const createEventReview = callable({
+  name: "createEventReview",
+  policy: eventGuests,
+  input: validateCreateEventReviewCallablePayload,
+  handler: (request) => createEventReviewHandler(request),
+});
 
-export const createPublicOrganizerReview = onCall(
-  appCheckCallableOptions,
-  (request) => createPublicOrganizerReviewHandler(request)
-);
+export const createPublicOrganizerReview = callable({
+  name: "createPublicOrganizerReview",
+  policy: publicCallable("anyone can review an organizer's public page"),
+  input: validateCreatePublicOrganizerReviewCallablePayload,
+  handler: (request) => createPublicOrganizerReviewHandler(request),
+});
 
-export const updateEventReview = onCall(
-  appCheckCallableOptions,
-  (request) => updateEventReviewHandler(request)
-);
+export const updateEventReview = callable({
+  name: "updateEventReview",
+  policy: recordOwner,
+  input: validateUpdateEventReviewCallablePayload,
+  handler: (request) => updateEventReviewHandler(request),
+});
 
-export const deleteEventReview = onCall(
-  appCheckCallableOptions,
-  (request) => deleteEventReviewHandler(request)
-);
+export const deleteEventReview = callable({
+  name: "deleteEventReview",
+  policy: recordOwner,
+  input: validateDeleteEventReviewCallablePayload,
+  handler: (request) => deleteEventReviewHandler(request),
+});
 
-export const setReviewResponse = onCall(
-  appCheckCallableOptions,
-  (request) => setReviewResponseHandler(request)
-);
+export const setReviewResponse = callable({
+  name: "setReviewResponse",
+  policy: organizerManagers,
+  input: validateSetReviewResponseCallablePayload,
+  handler: (request) => setReviewResponseHandler(request),
+});

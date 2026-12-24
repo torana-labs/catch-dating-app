@@ -1,6 +1,5 @@
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {assertRevision, nextRevision, requireProgramAccess, requireProgramDuty,
   requireProgramMutable}
   from "../shared/programAuthority";
@@ -17,6 +16,8 @@ import {validateDetachProgramTravelLegCallablePayload} from
   "../shared/generated/validators/detachProgramTravelLegInput";
 import {requireMutableTravelLeg, validateTravelPartyMembership} from
   "./travelPartyPolicy";
+import {programTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 /**
  * Removes one journey from its ride-together party, fenced by the journey's
@@ -99,7 +100,12 @@ export async function detachProgramTravelLegHandler(
   });
 }
 
-export const detachProgramTravelLeg = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 60, maxInstances: 20}),
-  (request) => detachProgramTravelLegHandler(request)
+export const detachProgramTravelLeg = callableWithLimits(
+  {timeoutSeconds: 60, maxInstances: 20},
+  {
+    name: "detachProgramTravelLeg",
+    policy: programTeam,
+    input: validateDetachProgramTravelLegCallablePayload,
+    handler: (request) => detachProgramTravelLegHandler(request),
+  },
 );

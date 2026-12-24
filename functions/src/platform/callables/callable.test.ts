@@ -3,13 +3,26 @@ import test from "node:test";
 import type {ValidateFunction} from "ajv";
 import type {CallableRequest} from "firebase-functions/v2/https";
 import {FakeFirestore} from "../../shared/testing/fakeFirestore";
-import {runCallable, type CallableSpec} from "./callable";
 import {
+  callable,
+  type CallableSpec,
+  declaredCallables,
+  type HandlerSpec,
+  noPayload,
+  runCallable,
+} from "./callable";
+import {
+  adminOwner,
   adminRoles,
+  confirmedPeople,
   customPolicy,
+  linkHolder,
   organizerManager,
+  organizerManagers,
   publicCallable,
+  salesTeam,
   signedIn,
+  signedInWithin,
 } from "./policies";
 
 type Payload = {organizerId: string};
@@ -105,4 +118,50 @@ test("customPolicy states sign-in and decides with the payload", async () => {
   await runCallable(spec(policy, seen), request({uid: "u1"}));
   assert.deepEqual((seen[0] as {actor: unknown}).actor, {uid: "u1", ok: true});
   assert.equal(policy.name, "custom(matching guest secret)");
+});
+
+const handled = (policy: HandlerSpec<unknown>["policy"], seen: unknown[]):
+  HandlerSpec<string> => ({name: "testHandler", policy, input: noPayload,
+  handler: async ({auth, data}) => {
+    seen.push({uid: auth?.uid ?? null, data});
+    return "done";
+  }});
+
+test("a handler spec asks for sign-in, then hands over the raw request",
+  async () => {
+    const seen: unknown[] = [];
+    await assert.rejects(runCallable(handled(organizerManagers, seen),
+      request(null, 42)), code("unauthenticated"));
+    assert.deepEqual(seen, [], "the handler never ran");
+    // The handler applies its own validator, so nothing is checked twice.
+    assert.equal(await runCallable(handled(organizerManagers, seen),
+      request({uid: "u1"}, 42)), "done");
+    assert.deepEqual(seen, [{uid: "u1", data: 42}]);
+  });
+
+test("a handler spec keeps link pages open and staff pages shut", async () => {
+  const seen: unknown[] = [];
+  await runCallable(handled(linkHolder("household link"), seen), request(null));
+  assert.equal(seen.length, 1);
+  await assert.rejects(runCallable(handled(salesTeam, seen),
+    request({uid: "u1"})), code("permission-denied"));
+  await runCallable(handled(salesTeam, seen),
+    request({uid: "u1", token: {salesStaff: true}}));
+  // The Owner's current role is read by the handler, not taken from the token.
+  await runCallable(handled(adminOwner, seen), request({uid: "u1"}));
+  assert.equal(seen.length, 3);
+});
+
+test("policies say in words who they admit", () => {
+  assert.equal(salesTeam.name, "salesTeam");
+  assert.equal(confirmedPeople("the couple").name, "confirmed(the couple)");
+  assert.equal(signedInWithin("own numbers").name, "signedIn(own numbers)");
+  assert.equal(linkHolder("driver link").name, "linkHolder(driver link)");
+});
+
+test("every callable built is listed with its policy", () => {
+  callable({name: "listedTestCallable", policy: organizerManagers,
+    input: noPayload, handler: async () => "done"});
+  assert.equal(declaredCallables().get("listedTestCallable")?.policy.name,
+    "organizerManagers");
 });

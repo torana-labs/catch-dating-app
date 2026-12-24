@@ -1,9 +1,7 @@
 import * as admin from "firebase-admin";
 import {createHash} from "node:crypto";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {
@@ -27,6 +25,8 @@ import {
   "../shared/generated/validators/createProgramWalkInInput";
 import {journalIdFor} from "./journalPlan";
 import {requireDoorAuthority} from "./recordProgramDoorJournal";
+import {programTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 const WALK_IN_ID_PREFIX = "walkin_";
 
@@ -217,8 +217,12 @@ export async function createProgramWalkInHandler(
   });
 }
 
-export const createProgramWalkIn = onCall(
-  appCheckCallableOptionsWithLimits(
-    {timeoutSeconds: 60, maxInstances: 20}),
-  (request) => createProgramWalkInHandler(request)
+export const createProgramWalkIn = callableWithLimits(
+  {timeoutSeconds: 60, maxInstances: 20},
+  {
+    name: "createProgramWalkIn",
+    policy: programTeam,
+    input: validateCreateProgramWalkInCallablePayload,
+    handler: (request) => createProgramWalkInHandler(request),
+  },
 );

@@ -1,11 +1,6 @@
-import {
-  HttpsError,
-  onCall,
-  type CallableRequest,
-} from "firebase-functions/v2/https";
+import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {hasBlockingRelationshipInTransaction} from "../safety/blocking";
 import {requireVerifiedParticipant} from "../profiles/claimFormProfile";
 import {readParticipantFormProfileProposal} from
@@ -53,6 +48,8 @@ import {
   hostHiddenEventProfileCoreIds,
   readEventProfilePhoto,
 } from "./eventChatProfileProjection";
+import {eventGuestsAndTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 type Selection = NonNullable<Share["selection"]>;
 type Access = Awaited<ReturnType<typeof readEventChatAccess>>;
@@ -499,20 +496,35 @@ function isUnavailable(error: unknown): boolean {
     ["permission-denied", "not-found"].includes(error.code)
   );
 }
-export const getEventChatProfileSharing = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 30, maxInstances: 20}),
-  (request) => getEventChatProfileSharingHandler(request),
+export const getEventChatProfileSharing = callableWithLimits(
+  {timeoutSeconds: 30, maxInstances: 20},
+  {
+    name: "getEventChatProfileSharing",
+    policy: eventGuestsAndTeam,
+    input: validateGetEventChatProfileSharingCallablePayload,
+    handler: (request) => getEventChatProfileSharingHandler(request),
+  },
 );
-export const updateEventChatProfileSharing = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 30, maxInstances: 20}),
-  (request) => updateEventChatProfileSharingHandler(request),
+export const updateEventChatProfileSharing = callableWithLimits(
+  {timeoutSeconds: 30, maxInstances: 20},
+  {
+    name: "updateEventChatProfileSharing",
+    policy: eventGuestsAndTeam,
+    input: validateUpdateEventChatProfileSharingCallablePayload,
+    handler: (request) => updateEventChatProfileSharingHandler(request),
+  },
 );
-export const getEventChatProfile = onCall(
-  appCheckCallableOptionsWithLimits({
+export const getEventChatProfile = callableWithLimits(
+  {
     timeoutSeconds: 60,
     maxInstances: 10,
     memory: "512MiB",
     concurrency: 1,
-  }),
-  (request) => getEventChatProfileHandler(request),
+  },
+  {
+    name: "getEventChatProfile",
+    policy: eventGuestsAndTeam,
+    input: validateGetEventChatProfileCallablePayload,
+    handler: (request) => getEventChatProfileHandler(request),
+  },
 );

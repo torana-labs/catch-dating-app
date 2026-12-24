@@ -1,8 +1,7 @@
 import {assertTravelLegRevision} from "./travelLegRevision";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {validateCallableWithAjv} from "../shared/validation";
 import {hashRequest} from "../shared/programOperationHash";
 import {defaultProgramDataDeps} from "../shared/programDataDeps";
@@ -19,6 +18,8 @@ import type {ProgramMutationCallableResponse} from
   "../shared/generated/programMutationCallableResponse";
 import {validateSetProgramTravelReadinessCallablePayload} from
   "../shared/generated/validators/setProgramTravelReadinessInput";
+import {programTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 const receiptRetentionMillis = 7 * 24 * 60 * 60 * 1000;
 
@@ -199,7 +200,12 @@ function normalizePayload(value: unknown): unknown {
   return input;
 }
 
-export const setProgramTravelReadiness = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 60, maxInstances: 40}),
-  (request) => setProgramTravelReadinessHandler(request)
+export const setProgramTravelReadiness = callableWithLimits(
+  {timeoutSeconds: 60, maxInstances: 40},
+  {
+    name: "setProgramTravelReadiness",
+    policy: programTeam,
+    input: validateSetProgramTravelReadinessCallablePayload,
+    handler: (request) => setProgramTravelReadinessHandler(request),
+  },
 );

@@ -1,7 +1,4 @@
-import {onCall} from "firebase-functions/v2/https";
 import {readProgramAudience} from "../../domain/programmes/campaignAudience";
-import {appCheckCallableOptionsWithLimits} from
-  "../../shared/callableOptions";
 import {
   approveOrganizerCampaignHandler,
   type CampaignDeps,
@@ -9,6 +6,12 @@ import {
   previewOrganizerCampaignHandler,
   upsertOrganizerCampaignHandler,
 } from "../organizerCampaigns";
+import {organizerManagers} from "../../platform/callables/policies";
+import {validateUpsertOrganizerCampaignCallablePayload} from
+  "../../shared/generated/validators/upsertOrganizerCampaignInput";
+import {callableWithLimits} from "../../platform/callables/callable";
+import {validateOrganizerCampaignActionCallablePayload} from
+  "../../shared/generated/validators/organizerCampaignActionInput";
 
 const campaignCallableLimits = {
   timeoutSeconds: 60,
@@ -21,15 +24,32 @@ export const campaignDeps: CampaignDeps = {
   readProgramAudience,
 };
 
-export const upsertOrganizerCampaign = onCall(
-  appCheckCallableOptionsWithLimits(campaignCallableLimits),
-  (request) => upsertOrganizerCampaignHandler(request, campaignDeps),
+export const upsertOrganizerCampaign = callableWithLimits(
+  campaignCallableLimits,
+  {
+    name: "upsertOrganizerCampaign",
+    policy: organizerManagers,
+    input: validateUpsertOrganizerCampaignCallablePayload,
+    handler: (request) => upsertOrganizerCampaignHandler(request, campaignDeps),
+  },
 );
-export const previewOrganizerCampaign = onCall(
-  appCheckCallableOptionsWithLimits(campaignCallableLimits),
-  (request) => previewOrganizerCampaignHandler(request, campaignDeps),
+export const previewOrganizerCampaign = callableWithLimits(
+  campaignCallableLimits,
+  {
+    name: "previewOrganizerCampaign",
+    policy: organizerManagers,
+    input: validateOrganizerCampaignActionCallablePayload,
+    handler: (request) =>
+      previewOrganizerCampaignHandler(request, campaignDeps),
+  },
 );
-export const approveOrganizerCampaign = onCall(
-  appCheckCallableOptionsWithLimits(campaignCallableLimits),
-  (request) => approveOrganizerCampaignHandler(request, campaignDeps),
+export const approveOrganizerCampaign = callableWithLimits(
+  campaignCallableLimits,
+  {
+    name: "approveOrganizerCampaign",
+    policy: organizerManagers,
+    input: validateOrganizerCampaignActionCallablePayload,
+    handler: (request) =>
+      approveOrganizerCampaignHandler(request, campaignDeps),
+  },
 );

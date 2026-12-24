@@ -1,8 +1,7 @@
 import {stageCommunityMembershipFact} from "./guestBookingFacts";
 import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
-import {onCall, HttpsError, CallableRequest} from "firebase-functions/v2/https";
-import {appCheckCallableOptions} from "../shared/callableOptions";
+import {HttpsError, CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
 import {requireOrganizerManager} from "../shared/organizerManagerAuthority";
 import {checkRateLimit} from "../shared/rateLimit";
@@ -28,6 +27,8 @@ import {readApprovedCommunityApplication} from
   "./communityApplicationAuthority";
 import {applicationReviewRateLimit} from
   "../organizers/applicationReviewRateLimit";
+import {organizerManagers} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 interface Dependencies {
   firestore: () => FirebaseFirestore.Firestore;
@@ -197,7 +198,9 @@ export async function decideOrganizerCommunityMembershipHandler(
   });
 }
 
-export const decideOrganizerCommunityMembership = onCall(
-  appCheckCallableOptions,
-  (request) => decideOrganizerCommunityMembershipHandler(request)
-);
+export const decideOrganizerCommunityMembership = callable({
+  name: "decideOrganizerCommunityMembership",
+  policy: organizerManagers,
+  input: validateDecideOrganizerCommunityMembershipCallablePayload,
+  handler: (request) => decideOrganizerCommunityMembershipHandler(request),
+});

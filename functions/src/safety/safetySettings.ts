@@ -1,10 +1,8 @@
 import * as admin from "firebase-admin";
 import {Timestamp} from "firebase-admin/firestore";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAdminRole} from "../platform/adminAuth";
 import {setAdminAuditLogInTransaction} from "../platform/adminAudit";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import type {SafetySettingsDocument} from
@@ -172,8 +170,12 @@ async function adminUpdateSafetySettingsWork(
   });
 }
 
-export const adminGetSafetySettings = onCall(appCheckCallableOptions,
-  (request) => adminGetSafetySettingsHandler(request));
+export const adminGetSafetySettings = callable({
+  name: "adminGetSafetySettings",
+  policy: adminRoles(SAFETY_OPS_ROLES),
+  input: validateAdminGetSafetySettingsCallablePayload,
+  handler: (request) => adminGetSafetySettingsHandler(request),
+});
 
 export const adminUpdateSafetySettings = callable(
   adminUpdateSafetySettingsSpec());

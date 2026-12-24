@@ -11,8 +11,7 @@ import {requireReadyFormPaymentConnection,
   requireReadyFormKhaltiCollection, requireReadyFormStripeCollection} from
   "../payments/formPayments/formPaymentConnectionPolicy";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import type {CreateOrganizerFormCallablePayload} from
   "../shared/generated/createOrganizerFormCallablePayload";
 import type {CreateOrganizerFormCallableResponse} from
@@ -82,8 +81,6 @@ import {
 } from
   "../shared/generated/validators/validateOrganizerFormDraftInput";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from
-  "../shared/callableOptions";
 import {normalizePayloadStrings} from
   "../shared/callablePayloadNormalization";
 import {requireOrganizerManager} from
@@ -93,6 +90,8 @@ import {checkInstanceRateLimit} from "../shared/instanceRateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {randomId} from "../shared/randomId";
 import {BRAND} from "../shared/generated/brand";
+import {organizerManagers} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 type FormDefinition = OrganizerFormDraftDocument["definition"];
 type WireDefinition = UpdateOrganizerFormDraftCallablePayload["definition"];
@@ -1725,40 +1724,75 @@ const organizerFormCallableLimits = {
   maxInstances: 20,
 };
 
-export const createOrganizerForm = onCall(
-  appCheckCallableOptionsWithLimits(organizerFormCallableLimits),
-  (request) => createOrganizerFormHandler(request)
+export const createOrganizerForm = callableWithLimits(
+  organizerFormCallableLimits,
+  {
+    name: "createOrganizerForm",
+    policy: organizerManagers,
+    input: validateCreateOrganizerFormCallablePayload,
+    handler: (request) => createOrganizerFormHandler(request),
+  },
 );
 
-export const updateOrganizerFormDraft = onCall(
-  appCheckCallableOptionsWithLimits(organizerFormCallableLimits),
-  (request) => updateOrganizerFormDraftHandler(request)
+export const updateOrganizerFormDraft = callableWithLimits(
+  organizerFormCallableLimits,
+  {
+    name: "updateOrganizerFormDraft",
+    policy: organizerManagers,
+    input: validateUpdateOrganizerFormDraftCallablePayload,
+    handler: (request) => updateOrganizerFormDraftHandler(request),
+  },
 );
 
-export const validateOrganizerFormDraft = onCall(
-  appCheckCallableOptionsWithLimits(organizerFormCallableLimits),
-  (request) => validateOrganizerFormDraftHandler(request)
+export const validateOrganizerFormDraft = callableWithLimits(
+  organizerFormCallableLimits,
+  {
+    name: "validateOrganizerFormDraft",
+    policy: organizerManagers,
+    input: validateValidateOrganizerFormDraftCallablePayload,
+    handler: (request) => validateOrganizerFormDraftHandler(request),
+  },
 );
 
-export const publishOrganizerForm = onCall(
-  appCheckCallableOptionsWithLimits({
+export const publishOrganizerForm = callableWithLimits(
+  {
     ...organizerFormCallableLimits,
     memory: "512MiB",
-  }),
-  (request) => publishOrganizerFormHandler(request)
+  },
+  {
+    name: "publishOrganizerForm",
+    policy: organizerManagers,
+    input: validatePublishOrganizerFormCallablePayload,
+    handler: (request) => publishOrganizerFormHandler(request),
+  },
 );
 
-export const setOrganizerFormLifecycle = onCall(
-  appCheckCallableOptionsWithLimits(organizerFormCallableLimits),
-  (request) => setOrganizerFormLifecycleHandler(request)
+export const setOrganizerFormLifecycle = callableWithLimits(
+  organizerFormCallableLimits,
+  {
+    name: "setOrganizerFormLifecycle",
+    policy: organizerManagers,
+    input: validateSetOrganizerFormLifecycleCallablePayload,
+    handler: (request) => setOrganizerFormLifecycleHandler(request),
+  },
 );
 
-export const duplicateOrganizerForm = onCall(
-  appCheckCallableOptionsWithLimits(organizerFormCallableLimits),
-  (request) => duplicateOrganizerFormHandler(request)
+export const duplicateOrganizerForm = callableWithLimits(
+  organizerFormCallableLimits,
+  {
+    name: "duplicateOrganizerForm",
+    policy: organizerManagers,
+    input: validateDuplicateOrganizerFormCallablePayload,
+    handler: (request) => duplicateOrganizerFormHandler(request),
+  },
 );
 
-export const deleteOrganizerFormDraft = onCall(
-  appCheckCallableOptionsWithLimits(organizerFormCallableLimits),
-  (request) => deleteOrganizerFormDraftHandler(request)
+export const deleteOrganizerFormDraft = callableWithLimits(
+  organizerFormCallableLimits,
+  {
+    name: "deleteOrganizerFormDraft",
+    policy: organizerManagers,
+    input: validateDeleteOrganizerFormDraftCallablePayload,
+    handler: (request) => deleteOrganizerFormDraftHandler(request),
+  },
 );

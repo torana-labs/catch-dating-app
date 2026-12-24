@@ -1,7 +1,6 @@
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {requireAuth} from "../shared/auth";
 import type {OrganizerDocument} from "../shared/generated/firestoreAdminTypes";
 import type {UpdateOrganizerCallablePayload} from
@@ -29,6 +28,8 @@ import {
 } from "../shared/mediaStorageLifecycle";
 import {hostOrganizerWomenLed, hostWomenLedRole} from
   "../domain/events/womenLed";
+import {organizerManagers} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 interface OrganizerLifecycleDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -352,7 +353,9 @@ function thumbnailOrUrl(photo: unknown): string | null {
   return typeof url === "string" && url.trim().length > 0 ? url : null;
 }
 
-export const updateOrganizer = onCall(
-  appCheckCallableOptions,
-  (request) => updateOrganizerHandler(request)
-);
+export const updateOrganizer = callable({
+  name: "updateOrganizer",
+  policy: organizerManagers,
+  input: validateUpdateOrganizerCallablePayload,
+  handler: (request) => updateOrganizerHandler(request),
+});

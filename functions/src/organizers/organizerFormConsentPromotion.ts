@@ -1,9 +1,7 @@
 import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
-import {HttpsError, onCall, type CallableRequest} from
-  "firebase-functions/v2/https";
+import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {formMessagingTerms} from "./organizerFormMessagingConsent";
@@ -23,6 +21,8 @@ import {validatePromoteFormCommunicationIntentCallablePayload} from
   "../shared/generated/validators/promoteFormCommunicationIntentInput";
 import type {PromoteFormCommunicationIntentCallableResponse as Result} from
   "../shared/generated/promoteFormCommunicationIntentCallableResponse";
+import {recordOwner} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 interface Deps {
   db: () => FirebaseFirestore.Firestore;
@@ -196,6 +196,12 @@ function unavailable(): HttpsError {
   return new HttpsError("permission-denied",
     "This form communication choice is unavailable.");
 }
-export const promoteFormCommunicationIntent = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 30, maxInstances: 20}),
-  (request) => promoteFormCommunicationIntentHandler(request));
+export const promoteFormCommunicationIntent = callableWithLimits(
+  {timeoutSeconds: 30, maxInstances: 20},
+  {
+    name: "promoteFormCommunicationIntent",
+    policy: recordOwner,
+    input: validatePromoteFormCommunicationIntentCallablePayload,
+    handler: (request) => promoteFormCommunicationIntentHandler(request),
+  },
+);

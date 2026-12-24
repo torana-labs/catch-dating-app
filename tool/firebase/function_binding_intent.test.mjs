@@ -322,17 +322,16 @@ test("export discovery reads a source root's entry point without executing it", 
 
 test("reviewed endpoint wrappers, storage overload and imported selectors resolve", (t) => {
   const root = fixture(t, {
-    "index.ts": `export {selected} from './admin/sales/callables';
-      export {partner} from './partners/callables';
+    "index.ts": `export {selected, partner} from './sales';
       export {image, document} from './events';`,
-    "admin/sales/callables.ts": `${imports}
-      const read = (opts) => request(opts, () => {});
-      export const selected = read({serviceAccount:'sales-reader@test-project.iam.gserviceaccount.com',secrets:['SALES_SECRET']});`,
-    "partners/callables.ts": `${imports}
-      function callable(action, employee, validator, service, maxRequests) {
+    "platform/callables/callable.ts": `${imports}
+      export const callableWithLimits = (opts, spec) => request(opts, () => {});
+      export function callable(spec) {
         return request({maxInstances:5}, () => {});
-      }
-      export const partner = callable('review', false, null, null, 20);`,
+      }`,
+    "sales.ts": `import {callable, callableWithLimits} from './platform/callables/callable';
+      export const selected = callableWithLimits({serviceAccount:'sales-reader@test-project.iam.gserviceaccount.com',secrets:['SALES_SECRET']}, {name:'selected'});
+      export const partner = callable({name:'partner'});`,
     "events.ts": `import {onObjectFinalized} from 'firebase-functions/v2/storage';
       import {onDocumentCreated} from 'firebase-functions/v2/firestore';
       import {selector} from './selector';
@@ -349,8 +348,9 @@ test("reviewed endpoint wrappers, storage overload and imported selectors resolv
   for (const body of ["{const copy = opts; return request(copy,()=>{});}",
     "process.env.CHANGED ? request(opts,()=>{}) : request({},()=>{})",
     "request({...opts,serviceAccount:process.env.IDENTITY},()=>{})"]) {
-    fs.writeFileSync(path.join(root, 'functions/src/admin/sales/callables.ts'),
-      `${imports} const read=(opts)=>${body}; export const selected=read({});`);
+    fs.writeFileSync(path.join(root, 'functions/src/platform/callables/callable.ts'),
+      `${imports} export const callableWithLimits=(opts, spec)=>${body};
+      export const callable=callableWithLimits;`);
     assert.throws(() => collect(root), unresolved);
   }
 });

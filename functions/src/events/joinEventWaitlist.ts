@@ -1,8 +1,7 @@
 import {eventAgeEligibility} from "../profiles/eventProfileRequirements";
 import {hasEventCommunityMembership} from
   "../memberships/communityMembershipAuthority";
-import {onCall, HttpsError, CallableRequest} from
-  "firebase-functions/v2/https";
+import {HttpsError, CallableRequest} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import type {
   EventDocument,
@@ -11,7 +10,6 @@ import type {
 import {requireAuth} from "../shared/auth";
 import {assertNoBlockingRelationshipInTransaction} from "../safety/blocking";
 import {assertAccountMayBook} from "../safety/accountStanding";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import type {
   EventIdCallablePayload,
 } from "../shared/generated/eventIdCallablePayload";
@@ -62,6 +60,8 @@ import {
 import {updateEventBookingCounters} from "../domain/events/eventDocumentWrites";
 import {readEventWithCohortCounts} from
   "../domain/events/eventCohortCounts";
+import {eligibleGuests, recordOwner} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 interface WaitlistDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -283,8 +283,12 @@ export function assertEventTakesWaitlist(policy: {admission: {
   }
 }
 
-export const joinEventWaitlist = onCall(appCheckCallableOptions,
-  (request) => joinEventWaitlistHandler(request));
+export const joinEventWaitlist = callable({
+  name: "joinEventWaitlist",
+  policy: eligibleGuests,
+  input: validateEventIdCallablePayload,
+  handler: (request) => joinEventWaitlistHandler(request),
+});
 
 /**
  * Removes the caller from an event waitlist through the same callable boundary
@@ -384,5 +388,9 @@ export async function leaveEventWaitlistHandler(
   return {waitlisted: false};
 }
 
-export const leaveEventWaitlist = onCall(appCheckCallableOptions,
-  (request) => leaveEventWaitlistHandler(request));
+export const leaveEventWaitlist = callable({
+  name: "leaveEventWaitlist",
+  policy: recordOwner,
+  input: validateEventIdCallablePayload,
+  handler: (request) => leaveEventWaitlistHandler(request),
+});

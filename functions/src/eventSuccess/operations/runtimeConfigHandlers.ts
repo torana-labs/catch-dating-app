@@ -1,9 +1,14 @@
 import {getFirestore} from "firebase-admin/firestore";
-import {CallableRequest, onCall} from "firebase-functions/v2/https";
+import {CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../../shared/auth";
-import {appCheckCallableOptions} from "../../shared/callableOptions";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {EventAssistanceRuntimeConfigStore} from "./runtimeConfigStore";
+import {eventManagers} from "../../platform/callables/policies";
+import {validateGetEventAssistanceRuntimeConfigCallablePayload} from
+  "../../shared/generated/validators/getEventAssistanceRuntimeConfigInput";
+import {callable} from "../../platform/callables/callable";
+import {validateSetEventAssistanceRuntimeConfigCallablePayload} from
+  "../../shared/generated/validators/setEventAssistanceRuntimeConfigInput";
 
 interface Dependencies {
   db: typeof getFirestore;
@@ -36,7 +41,15 @@ export async function setEventAssistanceRuntimeConfigHandler(
   return deps.store(db).set(uid, request.data);
 }
 
-export const getEventAssistanceRuntimeConfig = onCall(appCheckCallableOptions,
-  (request) => getEventAssistanceRuntimeConfigHandler(request));
-export const setEventAssistanceRuntimeConfig = onCall(appCheckCallableOptions,
-  (request) => setEventAssistanceRuntimeConfigHandler(request));
+export const getEventAssistanceRuntimeConfig = callable({
+  name: "getEventAssistanceRuntimeConfig",
+  policy: eventManagers,
+  input: validateGetEventAssistanceRuntimeConfigCallablePayload,
+  handler: (request) => getEventAssistanceRuntimeConfigHandler(request),
+});
+export const setEventAssistanceRuntimeConfig = callable({
+  name: "setEventAssistanceRuntimeConfig",
+  policy: eventManagers,
+  input: validateSetEventAssistanceRuntimeConfigCallablePayload,
+  handler: (request) => setEventAssistanceRuntimeConfigHandler(request),
+});

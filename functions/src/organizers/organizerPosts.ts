@@ -1,6 +1,5 @@
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {requireAuth} from "../shared/auth";
 import type {
   EventDocument,
@@ -33,6 +32,8 @@ import {
   followerWhatsappCampaignId,
   initialFollowerWhatsappLeg,
 } from "./organizerFollowerWhatsappLeg";
+import {organizerManagers} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 export {buildOrganizerFollowerDelivery} from "./organizerPostDelivery";
 
@@ -295,7 +296,9 @@ function requireMatchingReplay(
   }
 }
 
-export const createOrganizerPost = onCall(
-  appCheckCallableOptions,
-  (request) => createOrganizerPostHandler(request)
-);
+export const createOrganizerPost = callable({
+  name: "createOrganizerPost",
+  policy: organizerManagers,
+  input: validateCreateOrganizerPostCallablePayload,
+  handler: (request) => createOrganizerPostHandler(request),
+});

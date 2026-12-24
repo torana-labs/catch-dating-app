@@ -1,17 +1,11 @@
 import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
-import {
-  CallableRequest,
-  HttpsError,
-  onCall,
-} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {
   organizerCommunicationPlanCapabilityVersion,
   resolveIndividualCommunicationPlan,
 } from "../domain/audience/organizerCommunicationPlan";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from
-  "../shared/callableOptions";
 import type {
   OrganizerContactChannelStateDocument,
   OrganizerContactDocument,
@@ -59,6 +53,8 @@ import {hashCanonical} from "../platform/canonicalHash";
 import {hashEndpoint} from "../platform/delivery/endpointHash";
 import {organizerContactChannelStateId} from
   "../domain/audience/contactChannelState";
+import {organizerManagers} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 const manualTaskTtlMillis = 30 * 24 * 60 * 60 * 1000;
 
@@ -705,23 +701,48 @@ const manualTaskCallableLimits = {
   concurrency: 40,
 };
 
-export const prepareOrganizerManualSendTask = onCall(
-  appCheckCallableOptionsWithLimits(manualTaskCallableLimits),
-  (request) => prepareOrganizerManualSendTaskHandler(request),
+export const prepareOrganizerManualSendTask = callableWithLimits(
+  manualTaskCallableLimits,
+  {
+    name: "prepareOrganizerManualSendTask",
+    policy: organizerManagers,
+    input: validatePrepareOrganizerManualSendTaskCallablePayload,
+    handler: (request) => prepareOrganizerManualSendTaskHandler(request),
+  },
 );
-export const openOrganizerManualSendTask = onCall(
-  appCheckCallableOptionsWithLimits(manualTaskCallableLimits),
-  (request) => openOrganizerManualSendTaskHandler(request),
+export const openOrganizerManualSendTask = callableWithLimits(
+  manualTaskCallableLimits,
+  {
+    name: "openOrganizerManualSendTask",
+    policy: organizerManagers,
+    input: validateOpenOrganizerManualSendTaskCallablePayload,
+    handler: (request) => openOrganizerManualSendTaskHandler(request),
+  },
 );
-export const validateOrganizerManualSendTaskLaunch = onCall(
-  appCheckCallableOptionsWithLimits(manualTaskCallableLimits),
-  (request) => validateOrganizerManualSendTaskLaunchHandler(request),
+export const validateOrganizerManualSendTaskLaunch = callableWithLimits(
+  manualTaskCallableLimits,
+  {
+    name: "validateOrganizerManualSendTaskLaunch",
+    policy: organizerManagers,
+    input: validateValidateOrganizerManualSendTaskLaunchCallablePayload,
+    handler: (request) => validateOrganizerManualSendTaskLaunchHandler(request),
+  },
 );
-export const markOrganizerManualSendTask = onCall(
-  appCheckCallableOptionsWithLimits(manualTaskCallableLimits),
-  (request) => markOrganizerManualSendTaskHandler(request),
+export const markOrganizerManualSendTask = callableWithLimits(
+  manualTaskCallableLimits,
+  {
+    name: "markOrganizerManualSendTask",
+    policy: organizerManagers,
+    input: validateMarkOrganizerManualSendTaskCallablePayload,
+    handler: (request) => markOrganizerManualSendTaskHandler(request),
+  },
 );
-export const replanOrganizerManualSendTasks = onCall(
-  appCheckCallableOptionsWithLimits(manualTaskCallableLimits),
-  (request) => replanOrganizerManualSendTasksHandler(request),
+export const replanOrganizerManualSendTasks = callableWithLimits(
+  manualTaskCallableLimits,
+  {
+    name: "replanOrganizerManualSendTasks",
+    policy: organizerManagers,
+    input: validateReplanOrganizerManualSendTasksCallablePayload,
+    handler: (request) => replanOrganizerManualSendTasksHandler(request),
+  },
 );

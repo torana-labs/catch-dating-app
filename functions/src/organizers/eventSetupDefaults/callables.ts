@@ -1,7 +1,6 @@
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../shared/auth";
-import {appCheckCallableOptions} from "../../shared/callableOptions";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {validateCallableWithAjv} from "../../shared/validation";
 import {validateUpdateOrganizerEventSetupDefaultsCallablePayload} from
@@ -11,6 +10,8 @@ import {validateUpdateOrganizerEventSetupDefaultsCallableResponse} from
 import {appManagerEventSetupDefaults} from "./appDefaultsView";
 import {eventSetupDefaultsDependencies} from "./dependencies";
 import {updateManagerEventSetupDefaults} from "./service";
+import {organizerManagers} from "../../platform/callables/policies";
+import {callable} from "../../platform/callables/callable";
 
 export interface DefaultsCallableDependencies {
   firestore: () => FirebaseFirestore.Firestore;
@@ -43,5 +44,9 @@ export async function updateOrganizerEventSetupDefaultsHandler(
   return result;
 }
 
-export const updateOrganizerEventSetupDefaults = onCall(appCheckCallableOptions,
-  (request) => updateOrganizerEventSetupDefaultsHandler(request));
+export const updateOrganizerEventSetupDefaults = callable({
+  name: "updateOrganizerEventSetupDefaults",
+  policy: organizerManagers,
+  input: validateUpdateOrganizerEventSetupDefaultsCallablePayload,
+  handler: (request) => updateOrganizerEventSetupDefaultsHandler(request),
+});

@@ -1,8 +1,7 @@
 /* eslint-disable max-len */
 import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
-import {appCheckCallableOptionsWithSecrets} from "../shared/callableOptions";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {randomId} from "../shared/randomId";
 import {validateCallableWithAjv} from "../shared/validation";
@@ -35,6 +34,8 @@ import {readTryItWorkspace, stageTryItWorkspace, type WorkspaceLookup} from "./w
 import {linksSuppressed, registryLinkSuppression, spendTryItReadBudget, withPageSource, type LinkSuppressionCheck,
   type TryItReadBudget} from "../domain/supply/pageRead";
 import {BRAND} from "../shared/generated/brand";
+import {signedInWithin} from "../platform/callables/policies";
+import {callableWithSecrets} from "../platform/callables/callable";
 
 // Command form.import-from-link (contracts/commands/catalog.json; #2062 C8).
 // A phone-verified visitor with a try-it workspace sends one public Google
@@ -205,8 +206,16 @@ export async function importFormFromLinkHandler(request: CallableRequest<unknown
   return respond(ctx, "previewed", {organizerId, found});
 }
 
-export const importFormFromLink = onCall(appCheckCallableOptionsWithSecrets([listingSuppressionHmacKey]),
-  (request) => importFormFromLinkHandler(request));
+export const importFormFromLink = callableWithSecrets(
+  [listingSuppressionHmacKey],
+  {},
+  {
+    name: "importFormFromLink",
+    policy: signedInWithin("saving to an organizer needs its managers"),
+    input: validateImportFormFromLinkCallablePayload,
+    handler: (request) => importFormFromLinkHandler(request),
+  },
+);
 
 /**
  * Apply: replay a finished apply, read the form again, refuse a changed one,

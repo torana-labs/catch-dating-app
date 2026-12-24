@@ -12,10 +12,8 @@
 ) */
 import * as admin from "firebase-admin";
 import {randomUUID} from "node:crypto";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {
@@ -64,6 +62,8 @@ import {
 import {
   validateRevokeProgramStaffInviteCallablePayload,
 } from "../shared/generated/validators/revokeProgramStaffInviteInput";
+import {programManagers, recordOwner} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 interface ProgramStaffInviteDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -429,15 +429,27 @@ function scopeFingerprint(
       assignment.hotelIds, assignment.functionIds ?? []])).sort());
 }
 
-export const inviteProgramStaff = onCall(
-  appCheckCallableOptionsWithLimits(inviteCallableLimits),
-  (request) => inviteProgramStaffHandler(request)
+export const inviteProgramStaff = callableWithLimits(inviteCallableLimits, {
+  name: "inviteProgramStaff",
+  policy: programManagers,
+  input: validateInviteProgramStaffCallablePayload,
+  handler: (request) => inviteProgramStaffHandler(request),
+});
+export const claimProgramStaffInvite = callableWithLimits(
+  inviteCallableLimits,
+  {
+    name: "claimProgramStaffInvite",
+    policy: recordOwner,
+    input: validateClaimProgramStaffInviteCallablePayload,
+    handler: (request) => claimProgramStaffInviteHandler(request),
+  },
 );
-export const claimProgramStaffInvite = onCall(
-  appCheckCallableOptionsWithLimits(inviteCallableLimits),
-  (request) => claimProgramStaffInviteHandler(request)
-);
-export const revokeProgramStaffInvite = onCall(
-  appCheckCallableOptionsWithLimits(inviteCallableLimits),
-  (request) => revokeProgramStaffInviteHandler(request)
+export const revokeProgramStaffInvite = callableWithLimits(
+  inviteCallableLimits,
+  {
+    name: "revokeProgramStaffInvite",
+    policy: programManagers,
+    input: validateRevokeProgramStaffInviteCallablePayload,
+    handler: (request) => revokeProgramStaffInviteHandler(request),
+  },
 );

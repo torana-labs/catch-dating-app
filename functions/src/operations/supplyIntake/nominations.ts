@@ -1,8 +1,7 @@
 /* eslint-disable max-len */
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {onDocumentCreated} from "firebase-functions/v2/firestore";
-import {appCheckCallableOptionsWithSecrets} from "../../shared/callableOptions";
 import {listingSuppressionHmacKey} from "../../listingSuppressions/registry";
 import type {AdminNominateOrganizerCallablePayload} from "../../shared/generated/adminNominateOrganizerCallablePayload";
 import {validateAdminNominateOrganizerCallablePayload} from "../../shared/generated/validators/adminNominateOrganizerInput";
@@ -18,6 +17,8 @@ import {
   requestFromSalesInboundIntent,
   supplyIntakeRequestId,
 } from "./requests";
+import {adminRoles} from "../../platform/callables/policies";
+import {callableWithSecrets} from "../../platform/callables/callable";
 
 const nominatorRoles = ["admin", "adminOwner", "salesStaff"] as const;
 
@@ -113,8 +114,16 @@ function normalizePayload(value: unknown): unknown {
   };
 }
 
-export const adminNominateOrganizer = onCall(appCheckCallableOptionsWithSecrets([listingSuppressionHmacKey]),
-  (request) => adminNominateOrganizerHandler(request));
+export const adminNominateOrganizer = callableWithSecrets(
+  [listingSuppressionHmacKey],
+  {},
+  {
+    name: "adminNominateOrganizer",
+    policy: adminRoles(nominatorRoles),
+    input: validateAdminNominateOrganizerCallablePayload,
+    handler: (request) => adminNominateOrganizerHandler(request),
+  },
+);
 
 /**
  * Website host applications and partner nominations already arrive as

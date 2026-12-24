@@ -1,6 +1,6 @@
 /* eslint-disable max-len */
 import * as admin from "firebase-admin";
-import {CallableRequest, onCall} from "firebase-functions/v2/https";
+import {CallableRequest} from "firebase-functions/v2/https";
 import {requirePhoneVerifiedCaller} from "../../commands/envelope";
 import {
   checkListingSuppression,
@@ -8,7 +8,6 @@ import {
   plainReader,
   suppressionModule,
 } from "../../listingSuppressions/registry";
-import {appCheckCallableOptionsWithSecrets} from "../../shared/callableOptions";
 import type {OrganizerDocument} from "../../shared/generated/firestoreAdminTypes";
 import {checkRateLimit as defaultCheckRateLimit} from "../../shared/rateLimit";
 import {assertCanBeClaimed, organizerClaimRequestId} from "../organizerClaimApproval";
@@ -19,6 +18,9 @@ import {
   type ShadowProfilePolicy,
 } from "./policy";
 import {ORGANIZER_PHONE_LEADS, enabledEntries, phoneLeadId} from "./store";
+import {signedIn} from "../../platform/callables/policies";
+import {callableWithSecrets, noPayload} from
+  "../../platform/callables/callable";
 
 // findClaimableOrganizers: the "Is this you?" read for Catch Host sign-up.
 // The phone comes only from the caller's verified Firebase token, never from
@@ -155,9 +157,15 @@ export async function findClaimableOrganizersHandler(
   return {enabled: true, candidates};
 }
 
-export const findClaimableOrganizers = onCall(
-  appCheckCallableOptionsWithSecrets([listingSuppressionHmacKey]),
-  (request) => findClaimableOrganizersHandler(request)
+export const findClaimableOrganizers = callableWithSecrets(
+  [listingSuppressionHmacKey],
+  {},
+  {
+    name: "findClaimableOrganizers",
+    policy: signedIn,
+    input: noPayload,
+    handler: (request) => findClaimableOrganizersHandler(request),
+  },
 );
 
 /**

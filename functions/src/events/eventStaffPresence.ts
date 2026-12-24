@@ -1,8 +1,6 @@
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {requireEventOperatorPermission} from
   "../shared/eventOperatorAuthority";
 import {eventOrganizerRef, requireEventOrganizer} from
@@ -24,6 +22,8 @@ import {validateHeartbeatEventStaffPresenceCallableResponse} from
 import {organizerHostProfiles} from "../shared/organizerHosts";
 import {checkRateLimit} from "../shared/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
+import {eventTeam} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 export const eventStaffPresenceCollection = "eventStaffPresence";
 
@@ -125,7 +125,9 @@ function normalizePayload(value: unknown): unknown {
   return input;
 }
 
-export const heartbeatEventStaffPresence = onCall(
-  appCheckCallableOptions,
-  (request) => heartbeatEventStaffPresenceHandler(request)
-);
+export const heartbeatEventStaffPresence = callable({
+  name: "heartbeatEventStaffPresence",
+  policy: eventTeam,
+  input: validateHeartbeatEventStaffPresenceCallablePayload,
+  handler: (request) => heartbeatEventStaffPresenceHandler(request),
+});

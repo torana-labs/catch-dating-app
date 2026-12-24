@@ -1,10 +1,9 @@
 /* eslint-disable max-len */
 import * as admin from "firebase-admin";
 import {isDeepStrictEqual} from "node:util";
-import {CallableRequest, onCall} from "firebase-functions/v2/https";
+import {CallableRequest} from "firebase-functions/v2/https";
 import {setAdminAuditLogInTransaction} from "../platform/adminAudit";
 import {requireAdminRole} from "../platform/adminAuth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import type {WalkthroughAvailabilityDocument, WalkthroughBookingDocument} from "../shared/generated/firestoreAdminTypes";
 import {
@@ -41,6 +40,9 @@ import {
   holdRef,
   isConfirmed,
 } from "./store";
+import {adminRoles} from "../platform/callables/policies";
+import {callableWithLimits, checkedByHandler} from
+  "../platform/callables/callable";
 
 // Staff side of walkthrough booking, for adminOwner and admin. These are
 // control-plane actions (contracts/admin/actions/walkthroughs.json) until an
@@ -108,8 +110,15 @@ export async function adminSetWalkthroughAvailabilityHandler(request: CallableRe
   return {availability: availabilityView(saved.doc)!, nextSlots, changed: saved.changed};
 }
 
-export const adminSetWalkthroughAvailability = onCall(appCheckCallableOptionsWithLimits({maxInstances: 2}),
-  (request) => adminSetWalkthroughAvailabilityHandler(request));
+export const adminSetWalkthroughAvailability = callableWithLimits(
+  {maxInstances: 2},
+  {
+    name: "adminSetWalkthroughAvailability",
+    policy: adminRoles(walkthroughAdminRoles),
+    input: checkedByHandler,
+    handler: (request) => adminSetWalkthroughAvailabilityHandler(request),
+  },
+);
 
 /**
  * The saved calendar (null while none is saved), the calendar in use and
@@ -152,8 +161,15 @@ export async function adminListWalkthroughBookingsHandler(request: CallableReque
   };
 }
 
-export const adminListWalkthroughBookings = onCall(appCheckCallableOptionsWithLimits({maxInstances: 2}),
-  (request) => adminListWalkthroughBookingsHandler(request));
+export const adminListWalkthroughBookings = callableWithLimits(
+  {maxInstances: 2},
+  {
+    name: "adminListWalkthroughBookings",
+    policy: adminRoles(walkthroughAdminRoles),
+    input: checkedByHandler,
+    handler: (request) => adminListWalkthroughBookingsHandler(request),
+  },
+);
 
 /**
  * confirm records that a person confirmed the booking's current slot on
@@ -199,5 +215,12 @@ export async function adminUpdateWalkthroughBookingHandler(request: CallableRequ
   });
 }
 
-export const adminUpdateWalkthroughBooking = onCall(appCheckCallableOptionsWithLimits({maxInstances: 2}),
-  (request) => adminUpdateWalkthroughBookingHandler(request));
+export const adminUpdateWalkthroughBooking = callableWithLimits(
+  {maxInstances: 2},
+  {
+    name: "adminUpdateWalkthroughBooking",
+    policy: adminRoles(walkthroughAdminRoles),
+    input: checkedByHandler,
+    handler: (request) => adminUpdateWalkthroughBookingHandler(request),
+  },
+);

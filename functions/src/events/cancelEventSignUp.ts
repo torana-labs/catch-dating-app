@@ -3,7 +3,7 @@ import {isBookingReadyUserProfile} from "../shared/profileReadiness";
 import {eventAgeEligibility} from "../profiles/eventProfileRequirements";
 import {hasEventCommunityMembership} from
   "../memberships/communityMembershipAuthority";
-import {onCall, HttpsError, CallableRequest} from "firebase-functions/v2/https";
+import {HttpsError, CallableRequest} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import type {
@@ -20,9 +20,6 @@ import {
   validateEventIdCallablePayload,
 } from "../shared/generated/validators/eventIdInput";
 import {validateCallableWithAjv, requireDoc} from "../shared/validation";
-import {
-  appCheckCallableOptionsWithSecrets,
-} from "../shared/callableOptions";
 import {
   razorpayKeySecret,
 } from "../payments/razorpay";
@@ -87,6 +84,8 @@ import {NativeCancellationRefundProvider} from
 import {updateEventBookingCounters} from "../domain/events/eventDocumentWrites";
 import {readEventWithCohortCounts} from
   "../domain/events/eventCohortCounts";
+import {recordOwner} from "../platform/callables/policies";
+import {callableWithSecrets} from "../platform/callables/callable";
 
 interface PromotionPush {
   token: string;
@@ -680,7 +679,13 @@ async function cancellationRefundPreflight(input: {
     ...(authorization ? {authorization} : {})};
 }
 
-export const cancelEventSignUp = onCall(
-  appCheckCallableOptionsWithSecrets([razorpayKeySecret, stripeSecretKey]),
-  async (request) => cancelEventSignUpHandler(request)
+export const cancelEventSignUp = callableWithSecrets(
+  [razorpayKeySecret, stripeSecretKey],
+  {},
+  {
+    name: "cancelEventSignUp",
+    policy: recordOwner,
+    input: validateEventIdCallablePayload,
+    handler: async (request) => cancelEventSignUpHandler(request),
+  },
 );

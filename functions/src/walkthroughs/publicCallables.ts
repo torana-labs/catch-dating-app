@@ -1,8 +1,7 @@
 /* eslint-disable max-len */
 import * as admin from "firebase-admin";
 import {logger} from "firebase-functions";
-import {CallableRequest, onCall} from "firebase-functions/v2/https";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
+import {CallableRequest} from "firebase-functions/v2/https";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import type {WalkthroughBookingDocument} from "../shared/generated/firestoreAdminTypes";
 import {
@@ -50,6 +49,10 @@ import {
   releaseHoldIfOwned,
   writeHold,
 } from "./store";
+import {linkHolder, publicCallable, signedInWithin} from
+  "../platform/callables/policies";
+import {callableWithLimits, checkedByHandler} from
+  "../platform/callables/callable";
 
 // The website's walkthrough booking (Start / Walkthrough page):
 //
@@ -112,8 +115,13 @@ export async function getWalkthroughSlotsHandler(request: CallableRequest<unknow
   };
 }
 
-export const getWalkthroughSlots = onCall(appCheckCallableOptionsWithLimits({maxInstances: 10}),
-  (request) => getWalkthroughSlotsHandler(request));
+export const getWalkthroughSlots = callableWithLimits({maxInstances: 10}, {
+  name: "getWalkthroughSlots",
+  policy: publicCallable(
+    "prospective hosts see open times before they sign in"),
+  input: checkedByHandler,
+  handler: (request) => getWalkthroughSlotsHandler(request),
+});
 
 /**
  * Books one open slot for the caller's verified WhatsApp number. Limits: per
@@ -195,8 +203,12 @@ export async function bookWalkthroughHandler(request: CallableRequest<unknown>,
   return bookingResponse(outcome.created, false);
 }
 
-export const bookWalkthrough = onCall(appCheckCallableOptionsWithLimits({maxInstances: 5}),
-  (request) => bookWalkthroughHandler(request));
+export const bookWalkthrough = callableWithLimits({maxInstances: 5}, {
+  name: "bookWalkthrough",
+  policy: signedInWithin("a phone number confirmed with a code"),
+  input: checkedByHandler,
+  handler: (request) => bookWalkthroughHandler(request),
+});
 
 /** A retry of the same request finds its booking; the same request id with other answers is refused. */
 function replay(booking: WalkthroughBookingDocument, data: BookWalkthroughPayload): BookWalkthroughResponse {
@@ -284,5 +296,9 @@ export async function manageWalkthroughBookingHandler(request: CallableRequest<u
   return result;
 }
 
-export const manageWalkthroughBooking = onCall(appCheckCallableOptionsWithLimits({maxInstances: 5}),
-  (request) => manageWalkthroughBookingHandler(request));
+export const manageWalkthroughBooking = callableWithLimits({maxInstances: 5}, {
+  name: "manageWalkthroughBooking",
+  policy: linkHolder("walkthrough booking link"),
+  input: checkedByHandler,
+  handler: (request) => manageWalkthroughBookingHandler(request),
+});

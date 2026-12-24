@@ -1,8 +1,7 @@
 /* eslint-disable max-len */
 import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
-import {appCheckCallableOptionsWithSecrets} from "../shared/callableOptions";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {listingSuppressionHmacKey} from "../listingSuppressions/registry";
@@ -32,6 +31,8 @@ import {aiOrganizerRequest, importAiOrganizer, lazyPageAi, sharedPageAiFallback,
 import {BRAND} from "../shared/generated/brand";
 import {stageOrganizerDetails} from "../domain/organizers/organizerPageWrites";
 import {stageTryItImportApplied} from "../domain/supply/tryItImports";
+import {signedIn} from "../platform/callables/policies";
+import {callableWithSecrets} from "../platform/callables/callable";
 
 // Command organizer.import-from-link (contracts/commands/catalog.json; #2060).
 // A phone-verified visitor with a try-it workspace sends one public link. The
@@ -151,8 +152,16 @@ export async function importOrganizerFromLinkHandler(request: CallableRequest<un
     reasons: match ? ["possible_existing_listing"] : [], hash, ...review});
 }
 
-export const importOrganizerFromLink = onCall(appCheckCallableOptionsWithSecrets([listingSuppressionHmacKey],
-  {maxInstances: 10}), (request) => importOrganizerFromLinkHandler(request));
+export const importOrganizerFromLink = callableWithSecrets(
+  [listingSuppressionHmacKey],
+  {maxInstances: 10},
+  {
+    name: "importOrganizerFromLink",
+    policy: signedIn,
+    input: validateImportOrganizerFromLinkCallablePayload,
+    handler: (request) => importOrganizerFromLinkHandler(request),
+  },
+);
 
 /** Apply: recompute the preview in a transaction, refuse a changed one, write the reviewed fields. */
 async function apply(db: FirebaseFirestore.Firestore, deps: ImportOrganizerFromLinkDeps, ctx: Context,

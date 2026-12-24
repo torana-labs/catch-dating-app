@@ -1,10 +1,9 @@
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {SeatAuthorityError} from "../domain/events/eventSeatPolicy";
 import {SeatIdentityAuthorityError} from "../events/seatIdentityAuthority";
 import {OfferDomainError} from "../organizerEventOffers/eventOfferDomain";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import type {PreviewOrganizerFormAdmissionCallableResponse} from
@@ -15,6 +14,8 @@ import {validatePreviewOrganizerFormAdmissionCallableResponse} from
   "../shared/generated/validators/previewOrganizerFormAdmissionOutput";
 import {AdmissionPolicyError} from "./admissionPolicy";
 import {previewOrganizerFormAdmission as preview} from "./admissionService";
+import {organizerManagers} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 export interface FormAdmissionPreviewDependencies {
   firestore: () => FirebaseFirestore.Firestore;
@@ -67,5 +68,9 @@ export async function previewOrganizerFormAdmissionHandler(
   return result;
 }
 
-export const previewOrganizerFormAdmission = onCall(appCheckCallableOptions,
-  (request) => previewOrganizerFormAdmissionHandler(request));
+export const previewOrganizerFormAdmission = callable({
+  name: "previewOrganizerFormAdmission",
+  policy: organizerManagers,
+  input: validatePreviewOrganizerFormAdmissionCallablePayload,
+  handler: (request) => previewOrganizerFormAdmissionHandler(request),
+});

@@ -2,8 +2,7 @@ import {GUEST_PAYMENTS} from "../../payments/guestPayments";
 import {isRazorpayConnection} from "./razorpayConnections";
 import * as admin from "firebase-admin";
 import {stripeSecretKey} from "../stripe";
-import {onCall, HttpsError, type CallableRequest} from
-  "firebase-functions/v2/https";
+import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import type {PrepareOrganizerFormPaymentCallablePayload} from
   "../../shared/generated/prepareOrganizerFormPaymentCallablePayload";
 import type {GetOrganizerFormPaymentCallablePayload} from
@@ -33,8 +32,6 @@ import type {OrganizerFormResponseDraftDocument as Draft,
 import {requireAuth} from "../../shared/auth";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {requireOrganizerManager} from "../../shared/organizerManagerAuthority";
-import {appCheckCallableOptionsWithLimits,
-  appCheckCallableOptionsWithSecrets} from "../../shared/callableOptions";
 import {requireDoc, validateCallableWithAjv} from "../../shared/validation";
 import {reserveFormPayment} from "./formPaymentSubmission";
 import {formPaymentsConfigured} from "./formPaymentPlatform";
@@ -44,6 +41,10 @@ import {formPaymentId} from "./formPaymentIdentity";
 import {prepareFormPaymentRouting, formPaymentExecutionFor,
   formPaymentCollectionSetup} from
   "./formPaymentRoutingRuntime";
+import {organizerManagers, recordOwner} from
+  "../../platform/callables/policies";
+import {callableWithLimits, callableWithSecrets} from
+  "../../platform/callables/callable";
 
 interface HandlerDeps {
   db: () => FirebaseFirestore.Firestore;
@@ -250,15 +251,38 @@ function invalidAction(): never {
 
 const limits = {timeoutSeconds: 120, maxInstances: 20};
 // Preparing and reading a payment run its saved route, which may be Stripe.
-export const prepareOrganizerFormPayment = onCall(
-  appCheckCallableOptionsWithSecrets([stripeSecretKey], limits),
-  (request) => prepareOrganizerFormPaymentHandler(request));
-export const getOrganizerFormPayment = onCall(
-  appCheckCallableOptionsWithSecrets([stripeSecretKey], limits),
-  (request) => getOrganizerFormPaymentHandler(request));
-export const findOrganizerFormPayment = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 30, maxInstances: 20}),
-  (request) => findOrganizerFormPaymentHandler(request));
-export const manageOrganizerFormPaymentConnection = onCall(
-  appCheckCallableOptionsWithLimits(limits),
-  (request) => manageOrganizerFormPaymentConnectionHandler(request));
+export const prepareOrganizerFormPayment = callableWithSecrets(
+  [stripeSecretKey],
+  limits,
+  {
+    name: "prepareOrganizerFormPayment",
+    policy: recordOwner,
+    input: validatePrepareOrganizerFormPaymentCallablePayload,
+    handler: (request) => prepareOrganizerFormPaymentHandler(request),
+  },
+);
+export const getOrganizerFormPayment = callableWithSecrets(
+  [stripeSecretKey],
+  limits,
+  {
+    name: "getOrganizerFormPayment",
+    policy: recordOwner,
+    input: validateGetOrganizerFormPaymentCallablePayload,
+    handler: (request) => getOrganizerFormPaymentHandler(request),
+  },
+);
+export const findOrganizerFormPayment = callableWithLimits(
+  {timeoutSeconds: 30, maxInstances: 20},
+  {
+    name: "findOrganizerFormPayment",
+    policy: recordOwner,
+    input: validateFindOrganizerFormPaymentCallablePayload,
+    handler: (request) => findOrganizerFormPaymentHandler(request),
+  },
+);
+export const manageOrganizerFormPaymentConnection = callableWithLimits(limits, {
+  name: "manageOrganizerFormPaymentConnection",
+  policy: organizerManagers,
+  input: validateManageOrganizerFormPaymentConnectionCallablePayload,
+  handler: (request) => manageOrganizerFormPaymentConnectionHandler(request),
+});

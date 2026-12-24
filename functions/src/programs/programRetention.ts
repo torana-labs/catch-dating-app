@@ -5,12 +5,10 @@
 import {randomUUID} from "node:crypto";
 import * as admin from "firebase-admin";
 import {FieldPath} from "firebase-admin/firestore";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {onSchedule} from "firebase-functions/v2/scheduler";
 import {logger} from "firebase-functions";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {staffTimestampMillis} from "../shared/eventOperatorAuthority";
@@ -49,6 +47,8 @@ import {
 import {
   validateUnarchiveProgramCallablePayload,
 } from "../shared/generated/validators/unarchiveProgramInput";
+import {programManagers} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 /** Approved policy (owner, 23 Nov 2026): archive grants a 60-day grace
  *  window before the identity scrub runs; unarchive is only possible inside
@@ -655,13 +655,23 @@ export async function anonymizeDuePrograms(
   return summary;
 }
 
-export const archiveProgram = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 60, maxInstances: 20}),
-  (request) => archiveProgramHandler(request)
+export const archiveProgram = callableWithLimits(
+  {timeoutSeconds: 60, maxInstances: 20},
+  {
+    name: "archiveProgram",
+    policy: programManagers,
+    input: validateArchiveProgramCallablePayload,
+    handler: (request) => archiveProgramHandler(request),
+  },
 );
-export const unarchiveProgram = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 60, maxInstances: 20}),
-  (request) => unarchiveProgramHandler(request)
+export const unarchiveProgram = callableWithLimits(
+  {timeoutSeconds: 60, maxInstances: 20},
+  {
+    name: "unarchiveProgram",
+    policy: programManagers,
+    input: validateUnarchiveProgramCallablePayload,
+    handler: (request) => unarchiveProgramHandler(request),
+  },
 );
 export const anonymizeDueProgramsSweep = onSchedule(
   {

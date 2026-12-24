@@ -1,7 +1,5 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {requireAdminRole} from "../platform/adminAuth";
 import {
@@ -36,6 +34,8 @@ import {
   safetyNoticeRef,
 } from "../safety/accountStanding";
 import {SAFETY_DEADLINES} from "../safety/safetyPolicy";
+import {adminRoles} from "../platform/callables/policies";
+import {callable, checkedByHandler} from "../platform/callables/callable";
 
 const safetyDetailRoles = [
   "admin",
@@ -386,20 +386,26 @@ export async function adminAssignSafetyTriageItemHandler(
   };
 }
 
-export const adminGetSafetyTriageDetails = onCall(
-  appCheckCallableOptions,
-  (request) => adminGetSafetyTriageDetailsHandler(request)
-);
+export const adminGetSafetyTriageDetails = callable({
+  name: "adminGetSafetyTriageDetails",
+  policy: adminRoles(safetyDetailRoles),
+  input: checkedByHandler,
+  handler: (request) => adminGetSafetyTriageDetailsHandler(request),
+});
 
-export const adminDecideSafetyTriageItem = onCall(
-  appCheckCallableOptions,
-  (request) => adminDecideSafetyTriageItemHandler(request)
-);
+export const adminDecideSafetyTriageItem = callable({
+  name: "adminDecideSafetyTriageItem",
+  policy: adminRoles(safetyDecisionRoles),
+  input: validateAdminDecideSafetyTriageItemCallablePayload,
+  handler: (request) => adminDecideSafetyTriageItemHandler(request),
+});
 
-export const adminAssignSafetyTriageItem = onCall(
-  appCheckCallableOptions,
-  (request) => adminAssignSafetyTriageItemHandler(request)
-);
+export const adminAssignSafetyTriageItem = callable({
+  name: "adminAssignSafetyTriageItem",
+  policy: adminRoles(safetyDecisionRoles),
+  input: validateAdminAssignSafetyTriageItemCallablePayload,
+  handler: (request) => adminAssignSafetyTriageItemHandler(request),
+});
 
 /**
  * Normalizes the detail payload.
@@ -1254,7 +1260,6 @@ function reportDeadlineFor(
   return {dueAt: resolveDueAt, policy:
     `Resolve within ${SAFETY_DEADLINES.resolveDays} days.`};
 }
-
 
 function slaState(
   dueAt: string | null,

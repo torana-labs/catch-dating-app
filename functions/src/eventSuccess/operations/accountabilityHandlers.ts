@@ -1,9 +1,12 @@
 import {getFirestore} from "firebase-admin/firestore";
-import {CallableRequest, onCall} from "firebase-functions/v2/https";
+import {CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../../shared/auth";
-import {appCheckCallableOptions} from "../../shared/callableOptions";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {EventAccountabilityStore} from "./accountabilityStore";
+import {eventTeam} from "../../platform/callables/policies";
+import {validateResolveEventAssistanceAccountabilityCallablePayload} from
+  "../../shared/generated/validators/resolveEventAssistanceAccountabilityInput";
+import {callable} from "../../platform/callables/callable";
 
 interface Dependencies {
   db: typeof getFirestore;
@@ -25,6 +28,9 @@ export async function resolveEventAssistanceAccountabilityHandler(
   return deps.store(db).resolve(uid, request.data);
 }
 
-export const resolveEventAssistanceAccountability = onCall(
-  appCheckCallableOptions,
-  (request) => resolveEventAssistanceAccountabilityHandler(request));
+export const resolveEventAssistanceAccountability = callable({
+  name: "resolveEventAssistanceAccountability",
+  policy: eventTeam,
+  input: validateResolveEventAssistanceAccountabilityCallablePayload,
+  handler: (request) => resolveEventAssistanceAccountabilityHandler(request),
+});

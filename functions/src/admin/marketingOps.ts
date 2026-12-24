@@ -1,8 +1,6 @@
 import crypto from "node:crypto";
-import {onCall, CallableRequest, HttpsError} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {requireAdminRole} from "../platform/adminAuth";
 import {setAdminAuditLogInTransaction} from "../platform/adminAudit";
@@ -24,6 +22,8 @@ import {
   "../shared/generated/validators/adminRecordMarketingReviewDecisionInput";
 import {validateCallableWithAjv} from "../shared/validation";
 import {BRAND} from "../shared/generated/brand";
+import {adminRoles} from "../platform/callables/policies";
+import {callable, noPayload} from "../platform/callables/callable";
 
 const marketingOpsRoles = ["admin", "adminOwner", "support"] as const;
 const decisionCollection = "marketingReviewDecisions";
@@ -1017,17 +1017,23 @@ function emptyMarketingOpsBridge(now: Date): Record<string, unknown> {
   };
 }
 
-export const adminGetMarketingOpsDashboard = onCall(
-  appCheckCallableOptions,
-  (request) => adminGetMarketingOpsDashboardHandler(request)
-);
+export const adminGetMarketingOpsDashboard = callable({
+  name: "adminGetMarketingOpsDashboard",
+  policy: adminRoles(marketingOpsRoles),
+  input: noPayload,
+  handler: (request) => adminGetMarketingOpsDashboardHandler(request),
+});
 
-export const adminRecordMarketingReviewDecision = onCall(
-  appCheckCallableOptions,
-  (request) => adminRecordMarketingReviewDecisionHandler(request)
-);
+export const adminRecordMarketingReviewDecision = callable({
+  name: "adminRecordMarketingReviewDecision",
+  policy: adminRoles(marketingOpsRoles),
+  input: validateAdminRecordMarketingReviewDecisionCallablePayload,
+  handler: (request) => adminRecordMarketingReviewDecisionHandler(request),
+});
 
-export const adminCreateMarketingContentDraft = onCall(
-  appCheckCallableOptions,
-  (request) => adminCreateMarketingContentDraftHandler(request)
-);
+export const adminCreateMarketingContentDraft = callable({
+  name: "adminCreateMarketingContentDraft",
+  policy: adminRoles(marketingOpsRoles),
+  input: validateAdminCreateMarketingContentDraftCallablePayload,
+  handler: (request) => adminCreateMarketingContentDraftHandler(request),
+});

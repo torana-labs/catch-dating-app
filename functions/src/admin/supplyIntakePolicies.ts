@@ -2,8 +2,7 @@
 import path from "node:path";
 import {pathToFileURL} from "node:url";
 import * as admin from "firebase-admin";
-import {CallableRequest, onCall} from "firebase-functions/v2/https";
-import {appCheckCallableOptions} from "../shared/callableOptions";
+import {CallableRequest} from "firebase-functions/v2/https";
 import type {AdminListSupplyIntakePoliciesCallableResponse} from "../shared/generated/adminListSupplyIntakePoliciesCallableResponse";
 import {validateAdminListSupplyIntakePoliciesCallablePayload} from "../shared/generated/validators/adminListSupplyIntakePoliciesInput";
 import {validateCallableWithAjv} from "../shared/validation";
@@ -11,6 +10,8 @@ import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {requireAdminRole} from "../platform/adminAuth";
 import {decisionIdForPolicyGap} from "./organizerPolicyGap";
 import {BRAND} from "../shared/generated/brand";
+import {adminRoles} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 // The Supply Intake capabilities that stay off until the owner records a
 // decision, what each would let Catch do, and where it is switched on. A
@@ -126,8 +127,12 @@ export async function adminListSupplyIntakePoliciesHandler(
   return {policies};
 }
 
-export const adminListSupplyIntakePolicies = onCall(appCheckCallableOptions,
-  (request) => adminListSupplyIntakePoliciesHandler(request));
+export const adminListSupplyIntakePolicies = callable({
+  name: "adminListSupplyIntakePolicies",
+  policy: adminRoles(reviewRoles),
+  input: validateAdminListSupplyIntakePoliciesCallablePayload,
+  handler: (request) => adminListSupplyIntakePoliciesHandler(request),
+});
 
 async function loadConfigs(): Promise<PolicyConfig[]> {
   const root = path.resolve(__dirname, "..", "operations", "src", "workflows", "supply-intake");

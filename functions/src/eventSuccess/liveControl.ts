@@ -1,5 +1,4 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import type {
@@ -18,7 +17,6 @@ import {
 } from
   "../shared/generated/validators/publishEventSuccessRotationRoundInput";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {
   eventOrganizerRef,
   isEventOrganizerManager,
@@ -46,6 +44,8 @@ import {validateAssignmentFeatureRules} from
   "./assignmentFeatureScoring";
 import type {AssignmentFeatureRule, EventAssignmentFeatureSnapshot} from
   "./assignmentFeatureScoring";
+import {eventManagers} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 const GUIDED_ROTATIONS_MODULE_ID = "guided_rotations";
 
@@ -487,10 +487,12 @@ export async function controlEventSuccessLiveHandler(
   return result;
 }
 
-export const controlEventSuccessLive = onCall(
-  appCheckCallableOptions,
-  (request) => controlEventSuccessLiveHandler(request)
-);
+export const controlEventSuccessLive = callable({
+  name: "controlEventSuccessLive",
+  policy: eventManagers,
+  input: validateEventSuccessLiveActionCallablePayload,
+  handler: (request) => controlEventSuccessLiveHandler(request),
+});
 
 /** Publishes exactly one already-computed rotation round atomically. */
 export async function publishEventSuccessRotationRoundHandler(
@@ -657,10 +659,12 @@ export async function publishEventSuccessRotationRoundHandler(
   });
 }
 
-export const publishEventSuccessRotationRound = onCall(
-  appCheckCallableOptions,
-  (request) => publishEventSuccessRotationRoundHandler(request)
-);
+export const publishEventSuccessRotationRound = callable({
+  name: "publishEventSuccessRotationRound",
+  policy: eventManagers,
+  input: validatePublishEventSuccessRotationRoundCallablePayload,
+  handler: (request) => publishEventSuccessRotationRoundHandler(request),
+});
 
 /** Loads the event and requires the caller to manage its organizer. */
 export async function requireEventManager(

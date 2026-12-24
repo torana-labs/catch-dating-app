@@ -1,15 +1,12 @@
 import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
 import {
   type EventBookingCountersPatch,
   updateEventBookingCounters,
   updateEventProviderOrigin,
 } from "../domain/events/eventDocumentWrites";
-import {appCheckCallableOptionsWithLimits} from
-  "../shared/callableOptions";
 import type {ConnectOrganizerLumaProviderCallablePayload} from
   "../shared/generated/connectOrganizerLumaProviderCallablePayload";
 import type {DisconnectOrganizerProviderCallablePayload} from
@@ -62,6 +59,8 @@ import {
   LumaProviderError,
   OrganizerProviderCredentialStore,
 } from "./organizerLumaProvider";
+import {organizerManagers} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 interface OrganizerProviderSetupDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -1018,19 +1017,39 @@ const providerCallableLimits = {
   maxInstances: 10,
   concurrency: 10,
 };
-export const connectOrganizerLumaProvider = onCall(
-  appCheckCallableOptionsWithLimits(providerCallableLimits),
-  (request) => connectOrganizerLumaProviderHandler(request),
+export const connectOrganizerLumaProvider = callableWithLimits(
+  providerCallableLimits,
+  {
+    name: "connectOrganizerLumaProvider",
+    policy: organizerManagers,
+    input: validateConnectOrganizerLumaProviderCallablePayload,
+    handler: (request) => connectOrganizerLumaProviderHandler(request),
+  },
 );
-export const listOrganizerLumaEvents = onCall(
-  appCheckCallableOptionsWithLimits(providerCallableLimits),
-  (request) => listOrganizerLumaEventsHandler(request),
+export const listOrganizerLumaEvents = callableWithLimits(
+  providerCallableLimits,
+  {
+    name: "listOrganizerLumaEvents",
+    policy: organizerManagers,
+    input: validateListOrganizerLumaEventsCallablePayload,
+    handler: (request) => listOrganizerLumaEventsHandler(request),
+  },
 );
-export const syncOrganizerProviderEvent = onCall(
-  appCheckCallableOptionsWithLimits(providerCallableLimits),
-  (request) => syncOrganizerProviderEventHandler(request),
+export const syncOrganizerProviderEvent = callableWithLimits(
+  providerCallableLimits,
+  {
+    name: "syncOrganizerProviderEvent",
+    policy: organizerManagers,
+    input: validateSyncOrganizerProviderEventCallablePayload,
+    handler: (request) => syncOrganizerProviderEventHandler(request),
+  },
 );
-export const disconnectOrganizerProvider = onCall(
-  appCheckCallableOptionsWithLimits(providerCallableLimits),
-  (request) => disconnectOrganizerProviderHandler(request),
+export const disconnectOrganizerProvider = callableWithLimits(
+  providerCallableLimits,
+  {
+    name: "disconnectOrganizerProvider",
+    policy: organizerManagers,
+    input: validateDisconnectOrganizerProviderCallablePayload,
+    handler: (request) => disconnectOrganizerProviderHandler(request),
+  },
 );

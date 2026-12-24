@@ -1,12 +1,7 @@
 import {addExistingOrganizerContactTag} from "./organizerContacts";
 import {createHash, randomUUID} from "crypto";
 import * as admin from "firebase-admin";
-import {
-  CallableRequest,
-  HttpsError,
-  onCall,
-} from "firebase-functions/v2/https";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {normalizePayloadStrings} from "../shared/callablePayloadNormalization";
 import {requireAuth} from "../shared/auth";
 import {createActivityForActiveUserIfAbsent} from "../shared/notifications";
@@ -64,6 +59,8 @@ import {
   syncAutomationCompanionMoments,
 } from "./organizerAutomationHandoff";
 import {withdrawApplication} from "../domain/forms/applicationWithdrawal";
+import {organizerManagers} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 type RuleProjection = CreateOrganizerFormAutomationCallableResponse;
 type AutomationAction =
@@ -1523,22 +1520,32 @@ function deterministicId(prefix: string, ...parts: string[]): string {
   return `${prefix}_${digest}`;
 }
 
-export const createOrganizerFormAutomation = onCall(
-  appCheckCallableOptionsWithLimits({
+export const createOrganizerFormAutomation = callableWithLimits(
+  {
     timeoutSeconds: 90,
     maxInstances: 20,
     concurrency: 10,
-  }),
-  (request) => createOrganizerFormAutomationHandler(request),
+  },
+  {
+    name: "createOrganizerFormAutomation",
+    policy: organizerManagers,
+    input: validateCreateOrganizerFormAutomationCallablePayload,
+    handler: (request) => createOrganizerFormAutomationHandler(request),
+  },
 );
 
-export const setOrganizerFormAutomationState = onCall(
-  appCheckCallableOptionsWithLimits({
+export const setOrganizerFormAutomationState = callableWithLimits(
+  {
     timeoutSeconds: 60,
     maxInstances: 20,
     concurrency: 20,
-  }),
-  (request) => setOrganizerFormAutomationStateHandler(request),
+  },
+  {
+    name: "setOrganizerFormAutomationState",
+    policy: organizerManagers,
+    input: validateSetOrganizerFormAutomationStateCallablePayload,
+    handler: (request) => setOrganizerFormAutomationStateHandler(request),
+  },
 );
 
 /** A submitted or withdrawn response updates the queue and runs its rules. */

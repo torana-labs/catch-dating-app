@@ -1,7 +1,6 @@
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
-import {onCall, HttpsError, type CallableRequest} from
-  "firebase-functions/v2/https";
+import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {effectiveCommercialTerms, readCommercialTerms} from
   "../commercialTerms/resolver";
 import type {CommercialTerms} from "../commercialTerms/terms";
@@ -9,7 +8,6 @@ import {growthFactsCollection} from "../growth/organizerGrowthFacts";
 import {createRazorpayClient, razorpayKeySecret} from "../payments/razorpay";
 import {razorpayRuntimeProject} from "../payments/razorpayOrderOwnership";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithSecrets} from "../shared/callableOptions";
 import {isOrganizerOwner} from "../shared/organizerHosts";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
@@ -41,6 +39,8 @@ import {
 import {trialAnchorsFromFacts, trialWindow} from "./hostTrial";
 import {readMoneySettings} from "./moneySettings";
 import {BRAND} from "../shared/generated/brand";
+import {organizerOwner} from "../platform/callables/policies";
+import {callableWithSecrets} from "../platform/callables/callable";
 
 /**
  * The tools-only plan (#1126): a host is billed for tools-only OR ticketing in
@@ -406,6 +406,13 @@ export async function markToolsOnlyPaidFromLink(
   return result === "activated";
 }
 
-export const manageOrganizerBillingPlan = onCall(
-  appCheckCallableOptionsWithSecrets([razorpayKeySecret]),
-  (request) => manageOrganizerBillingPlanHandler(request));
+export const manageOrganizerBillingPlan = callableWithSecrets(
+  [razorpayKeySecret],
+  {},
+  {
+    name: "manageOrganizerBillingPlan",
+    policy: organizerOwner,
+    input: validateManageOrganizerBillingPlanCallablePayload,
+    handler: (request) => manageOrganizerBillingPlanHandler(request),
+  },
+);

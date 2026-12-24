@@ -3,9 +3,8 @@ import {validatePreviewEventOfferPreferencesCallableResponse} from
 import {issueOfferRecipientInvitation} from
   "../organizerEventOfferRecipients/recipientGrant";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {checkRateLimit, RateLimitConfig} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {validatePreviewEventOffersCallablePayload} from
@@ -40,7 +39,8 @@ import {validateConfigureEventOfferPreferencesCallablePayload} from
 import {validateConfigureEventOfferPreferencesCallableResponse} from
   "../shared/generated/validators/configureEventOfferPreferencesOutput";
 import {BRAND} from "../shared/generated/brand";
-
+import {eventManagers} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 export interface OfferCallableDependencies {
   firestore: () => FirebaseFirestore.Firestore;
@@ -128,12 +128,24 @@ export async function mutateEventOfferHandler(
     validate: validateEventOfferMutationCallableResponse});
 }
 
-export const previewEventOffers = onCall(appCheckCallableOptions,
-  (request) => previewEventOffersHandler(request));
-export const commitEventOffers = onCall(appCheckCallableOptions,
-  (request) => commitEventOffersHandler(request));
-export const mutateEventOffer = onCall(appCheckCallableOptions,
-  (request) => mutateEventOfferHandler(request));
+export const previewEventOffers = callable({
+  name: "previewEventOffers",
+  policy: eventManagers,
+  input: validatePreviewEventOffersCallablePayload,
+  handler: (request) => previewEventOffersHandler(request),
+});
+export const commitEventOffers = callable({
+  name: "commitEventOffers",
+  policy: eventManagers,
+  input: validateCommitEventOffersCallablePayload,
+  handler: (request) => commitEventOffersHandler(request),
+});
+export const mutateEventOffer = callable({
+  name: "mutateEventOffer",
+  policy: eventManagers,
+  input: validateMutateEventOfferCallablePayload,
+  handler: (request) => mutateEventOfferHandler(request),
+});
 
 /** Prepares editable text only; never sends or records delivery. */
 export async function prepareEventOfferHandoffHandler(
@@ -148,8 +160,12 @@ export async function prepareEventOfferHandoffHandler(
       issueInvitation: deps.issueInvitation}),
     validate: validateEventOfferHandoffCallableResponse});
 }
-export const prepareEventOfferHandoff = onCall(appCheckCallableOptions,
-  (request) => prepareEventOfferHandoffHandler(request));
+export const prepareEventOfferHandoff = callable({
+  name: "prepareEventOfferHandoff",
+  policy: eventManagers,
+  input: validatePrepareEventOfferHandoffCallablePayload,
+  handler: (request) => prepareEventOfferHandoffHandler(request),
+});
 
 /** Changes future offer defaults; issued offer snapshots remain immutable. */
 export async function configureEventOfferPreferencesHandler(
@@ -172,8 +188,12 @@ export async function configureEventOfferPreferencesHandler(
   }
   return result;
 }
-export const configureEventOfferPreferences = onCall(appCheckCallableOptions,
-  (request) => configureEventOfferPreferencesHandler(request));
+export const configureEventOfferPreferences = callable({
+  name: "configureEventOfferPreferences",
+  policy: eventManagers,
+  input: validateConfigureEventOfferPreferencesCallablePayload,
+  handler: (request) => configureEventOfferPreferencesHandler(request),
+});
 
 /** Read-only review uses exactly the same resolver and fences as saving. */
 export async function previewEventOfferPreferencesHandler(
@@ -195,5 +215,9 @@ export async function previewEventOfferPreferencesHandler(
   }
   return result;
 }
-export const previewEventOfferPreferences = onCall(appCheckCallableOptions,
-  (request) => previewEventOfferPreferencesHandler(request));
+export const previewEventOfferPreferences = callable({
+  name: "previewEventOfferPreferences",
+  policy: eventManagers,
+  input: validateConfigureEventOfferPreferencesCallablePayload,
+  handler: (request) => previewEventOfferPreferencesHandler(request),
+});

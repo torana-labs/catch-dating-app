@@ -1,6 +1,4 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
-import {appCheckCallableOptionsWithSecrets} from "../shared/callableOptions";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {validateCallableWithAjv} from "../shared/validation";
 import {hashRequest} from "../shared/programOperationHash";
 import {
@@ -43,6 +41,8 @@ import {validateProgramHamperDocument} from
   "../shared/generated/validators/programHamperDocument";
 import {validateProgramHamperWebViewCallableResponse} from
   "../shared/generated/validators/programHamperWebViewOutput";
+import {linkHolder, programTeam} from "../platform/callables/policies";
+import {callableWithSecrets} from "../platform/callables/callable";
 // Welcome hampers (#1582 item 6): one per hotel room. Porters work
 // through a hamperPorter link (no sign-in); hotel desk staff through the
 // app. Rooms come from the programme's live stays at the hotel.
@@ -271,11 +271,23 @@ export async function getProgramHamperWebViewHandler(
 
 const hamperLimits = {timeoutSeconds: 60, maxInstances: 20};
 
-export const upsertProgramHamper = onCall(
-  appCheckCallableOptionsWithSecrets([householdRsvpSecret], hamperLimits),
-  (request) => upsertProgramHamperHandler(request),
+export const upsertProgramHamper = callableWithSecrets(
+  [householdRsvpSecret],
+  hamperLimits,
+  {
+    name: "upsertProgramHamper",
+    policy: programTeam,
+    input: validateUpsertProgramHamperCallablePayload,
+    handler: (request) => upsertProgramHamperHandler(request),
+  },
 );
-export const getProgramHamperWebView = onCall(
-  appCheckCallableOptionsWithSecrets([householdRsvpSecret], hamperLimits),
-  (request) => getProgramHamperWebViewHandler(request),
+export const getProgramHamperWebView = callableWithSecrets(
+  [householdRsvpSecret],
+  hamperLimits,
+  {
+    name: "getProgramHamperWebView",
+    policy: linkHolder("hotel link"),
+    input: validateGetProgramHamperWebViewCallablePayload,
+    handler: (request) => getProgramHamperWebViewHandler(request),
+  },
 );

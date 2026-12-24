@@ -5,10 +5,9 @@
   "command": "node tool/audit/check_callable_policy.mjs",
   "surface": "local-read",
   "status": "active",
-  "description": "STR-10 (#2532): every callable is built with callable() from functions/src/platform/callables/callable.ts, whose authorisation policy is required. Fails on a raw onCall export (or a local onCall wrapper's export) not named in tool/audit/callable_policy_baseline.json, and on a listed name that is converted or gone, so the list of unconverted callables only shrinks.",
+  "description": "STR-10 (#2532): every callable is built with callable() or a sibling in functions/src/platform/callables/callable.ts, whose access policy is required. Fails on onCall anywhere else in functions/src; there are no exceptions.",
   "impactPaths": [
     "functions/src/**/*.ts",
-    "tool/audit/callable_policy_baseline.json",
     "tool/audit/check_callable_policy.test.mjs"
   ],
   "ciRequirements": {
@@ -26,11 +25,11 @@
   "rules": [
     {
       "id": "CALLABLE-POLICY-001",
-      "title": "Callables state their authorisation policy through callable()",
+      "title": "Callables state who may call them through callable()",
       "appliesTo": [
         "functions/src/**/*.ts"
       ],
-      "instruction": "Build a new callable with callable(options, {name, policy, input, handle}) from functions/src/platform/callables/callable.ts and a policy from policies.ts. Never add a raw onCall. When converting one, remove its name from tool/audit/callable_policy_baseline.json."
+      "instruction": "Build a callable with callable({name, policy, input, handle}) or its handler form from functions/src/platform/callables/callable.ts, and a policy from policies.ts. Never use onCall elsewhere."
     }
   ],
   "queueGate": "always"
