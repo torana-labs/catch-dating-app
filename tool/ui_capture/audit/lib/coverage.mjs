@@ -15,9 +15,10 @@ import {
   extractRuntimeRouteGraph,
 } from "../../check_route_inventory.mjs";
 
-/** App id to its router file and catalog half. */
+/** App id (its folder under apps/) to its name, router file and catalog half. */
 export const APPS = {
-  host: {router: "apps/host/lib/routing/host_router.dart", catalog: "host"},
+  host: {name: "Host", router: "apps/host/lib/routing/host_router.dart", catalog: "host"},
+  consumer: {name: "Guest app", router: "apps/consumer/lib/routing/consumer_router.dart", catalog: "guest"},
 };
 
 /**

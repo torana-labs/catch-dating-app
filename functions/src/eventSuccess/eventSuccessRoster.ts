@@ -97,7 +97,7 @@ export async function loadEventSuccessRoster(
       gender,
       interestedInGenders: interests,
       displayName: profile.displayName || profile.name ||
-        publicProfile?.name || edge.uid,
+        publicProfile?.name || "Guest",
       arrivalGroup: null,
       cohortAtSignup: bookingCohorts.get(edge.uid) ??
         cohortFor(gender, interests),

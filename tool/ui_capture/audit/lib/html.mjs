@@ -11,7 +11,7 @@ const escapeHtml = s => String(s).replace(/[&<>"]/gu, c => ({"&": "&amp;", "<": 
 
 /** The report page for `report`. `baselineImages` maps a screen to its earlier PNGs. */
 export function renderHtml(report, {baselineImages = {}} = {}) {
-  const title = `${report.app === "host" ? "Host" : report.app} UI audit · ${report.runId}`;
+  const title = `${report.appName ?? report.app} UI audit · ${report.runId}`;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -151,7 +151,7 @@ let openIndex = -1;
 const byId = new Map(R.screens.map(s => [s.id, s]));
 const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
 
-document.getElementById("title").textContent = (R.app === "host" ? "Host" : R.app) + " UI audit";
+document.getElementById("title").textContent = (R.appName || R.app) + " UI audit";
 document.getElementById("lead").textContent = "Run " + R.runId + ", " + new Date(R.createdAt).toLocaleString() + ". Every capture in the catalog rendered with the measuring probe, light theme, text scale " + R.options.textScale + ", phones at " + (R.options.phones || []).map(p => p[0] + "×" + p[1]).join(" and ") + ", wide entries at their own size" + (R.options.fullPage ? ", full page" : "") + ". Rules file " + R.rules.path + " (version " + R.rules.version + ", " + R.rules.sha256.slice(0, 10) + ").";
 
 function stats() {
@@ -164,7 +164,7 @@ function stats() {
   add(t.screensWithFitProblems, "screens have text that does not fit, or overflow");
   add(R.kitWide.length, "kit-wide findings, each listed once");
   add(t.clean + " of " + t.screens, "screens have no problem of their own");
-  if (c) add(c.uncapturedScreens, "Host routes with no capture (not counting redirects and aliases)");
+  if (c) add(c.uncapturedScreens, (R.appName || R.app) + " routes with no capture (not counting redirects and aliases)");
   if (R.baseline) {
     const d = R.baseline.points.after - R.baseline.points.before;
     add((d > 0 ? "+" : "") + d, "points since run " + R.baseline.baseRunId + " (" + R.baseline.points.before + " to " + R.baseline.points.after + ")");
@@ -396,7 +396,7 @@ function renderCoverage() {
   const c = R.coverage;
   if (!c) { sec.append(el("p", {class: "lead", text: "Coverage was not computed for this run."})); return; }
   const t = c.totals;
-  sec.append(el("p", {class: "lead", text: "The Host router mounts " + t.routes + " routes. " + t.captured + " have at least one capture in either catalog half; " + t.covered + " redirect to, or draw the same screen as, a captured route; " + t.uncaptured + " have none (" + t.uncapturedScreens + " of them are screens, not redirects or aliases). Of the captured routes, " + t.missingEmpty + " have no empty state capture, " + t.missingError + " no error state and " + t.missingLoading + " no loading state; " + t.allStates + " have all three. A state capture is recognized by its id: " + Object.entries(c.statePatterns).map(([k, v]) => k + " /" + v + "/").join(", ") + "."}));
+  sec.append(el("p", {class: "lead", text: "The " + (R.appName || R.app) + " router mounts " + t.routes + " routes. " + t.captured + " have at least one capture in either catalog half; " + t.covered + " redirect to, or draw the same screen as, a captured route; " + t.uncaptured + " have none (" + t.uncapturedScreens + " of them are screens, not redirects or aliases). Of the captured routes, " + t.missingEmpty + " have no empty state capture, " + t.missingError + " no error state and " + t.missingLoading + " no loading state; " + t.allStates + " have all three. A state capture is recognized by its id: " + Object.entries(c.statePatterns).map(([k, v]) => k + " /" + v + "/").join(", ") + "."}));
   const cols = el("div", {class: "cols"});
   const un = c.routes.filter(r => !r.captures.length && !r.coveredBy);
   cols.append(el("div", {}, el("h3", {text: "Routes with no capture (" + un.length + ")"}), table(["Route", "Path", "Policy"], un.map(r => [el("code", {text: r.id}), r.path, r.policy + (r.redirect ? ", redirect" : "") + (r.canonicalRouteId ? " to " + r.canonicalRouteId : "")]))));
@@ -404,7 +404,7 @@ function renderCoverage() {
   cols.append(el("div", {}, el("h3", {text: "Routes another route's captures cover (" + covered.length + ")"}), table(["Route", "Path", "Captured as"], covered.map(r => [el("code", {text: r.id}), r.path + (r.redirect ? ", redirect" : ""), el("code", {text: r.coveredBy})]))));
   const cap = c.routes.filter(r => r.captures.length);
   const yes = list => list.length ? String(list.length) : "no";
-  cols.append(el("div", {}, el("h3", {text: "States per captured route (" + cap.length + ")"}), table(["Route", "Captures", "Empty", "Error", "Loading"], cap.map(r => [el("code", {text: r.id}), r.captures.length + (r.otherCatalog.length ? " (" + r.otherCatalog.length + " in the guest half)" : ""), yes(r.states.empty), yes(r.states.error), yes(r.states.loading)]), [1, 2, 3, 4])));
+  cols.append(el("div", {}, el("h3", {text: "States per captured route (" + cap.length + ")"}), table(["Route", "Captures", "Empty", "Error", "Loading"], cap.map(r => [el("code", {text: r.id}), r.captures.length + (r.otherCatalog.length ? " (" + r.otherCatalog.length + " in the other half)" : ""), yes(r.states.empty), yes(r.states.error), yes(r.states.loading)]), [1, 2, 3, 4])));
   sec.append(cols);
 }
 

@@ -147,7 +147,7 @@ function catchAttendee(eventId: string, organizerId: string, uid: string,
   participation: EventBookingDocument,
   profile: PublicProfileDocument | undefined,
   now: FirebaseFirestore.Timestamp): EventAttendeeDocument {
-  const displayName = profile?.name?.trim() || uid;
+  const displayName = profile?.name?.trim() || "Guest";
   const checkedIn = participation.status === "attended";
   return {eventId, organizerId,
     displayName, searchName: displayName.toLocaleLowerCase("en"),

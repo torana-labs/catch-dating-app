@@ -53,6 +53,13 @@ export function screenIssues(findings, pageWidth, rules) {
       case "listInTile":
         add(`A list of ${xs[0].value} rows sits inside a tile (starting “${(xs[0].label ?? "").split(" | ")[0]}”).`);
         break;
+      case "repeat":
+        for (const x of xs) {
+          add(x.kind === "record" ?
+            `“${x.label}” is on the screen twice, with the same name and date.` :
+            `“${x.label}” is shown ${x.value} times; a ${x.kind === "date" ? "date" : "name or place"} is shown once.`, x.rects);
+        }
+        break;
       case "outline":
         add(`${xs.length} outlined ${plural(xs.length, "box", "boxes")} (${[...new Set(xs.map(x => x.piece))].join(", ")}) ${plural(xs.length, "is", "are")} not a control.`);
         break;

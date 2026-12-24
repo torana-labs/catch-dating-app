@@ -152,7 +152,8 @@ test("the CLI parses its options and refuses bad ones", () => {
   const o = parseCli(["--app", "host", "--ids", "a, b", "--text-scale", "1.3", "--baseline", "previous", "--strict"]);
   assert.deepEqual([o.app, o.ids, o.textScale, o.baseline, o.strict, o.fullPage], ["host", ["a", "b"], 1.3, "previous", true, true]);
   assert.equal(parseCli(["--no-full-page"]).fullPage, false);
-  assert.throws(() => parseCli(["--app", "guest"]), /--app must be one of host/u);
+  assert.deepEqual([parseCli(["--app", "consumer"]).app, parseCli(["--app", "consumer"]).out], ["consumer", path.join("build", "ui_audit", "consumer")]);
+  assert.throws(() => parseCli(["--app", "guest"]), /--app must be one of host, consumer/u);
   assert.throws(() => parseCli(["--text-scale", "big"]), /positive number/u);
   assert.throws(() => parseCli(["--phones", "390"]), /--phones/u);
   assert.throws(() => parseCli(["--unknown"]));
