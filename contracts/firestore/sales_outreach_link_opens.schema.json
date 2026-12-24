@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/sales_outreach_link_opens.schema.json",
   "title": "SalesOutreachLinkOpenDocument",
-  "description": "One recorded open of a tracked outreach link. Holds no IP address, user agent string or cookie; deleted by Firestore TTL on expiresAt.",
+  "description": "One recorded open of a tracked outreach link. Holds no IP address, user agent string or cookie; deleted by Firestore TTL on expiresAt. Retired: nothing writes or reads it now; TTL deletes any that remain.",
   "x-firestore-collection": "outreachLinkOpens",
   "x-firestore-path": "salesOutreachLinks/{linkId}/outreachLinkOpens/{openId}",
   "x-owner": "private Sales outreach links",

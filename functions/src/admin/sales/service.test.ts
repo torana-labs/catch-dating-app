@@ -15,6 +15,7 @@ import type {SalesServiceDeps} from "./service";
 import type {SalesPrincipal} from "./types";
 import {dailyNewThreadCap, localDate, QUEUE_WIDE_ACTIONS,
   queueEntryForApprovedDraft} from "./outreach";
+import {personalLinkId} from "../../platform/links/siteLinks";
 import {salesErrorDetails} from "./errors";
 import {outreachWordingHash} from "./outreachApprovals";
 import {salesRelationshipId} from "./records";
@@ -1608,7 +1609,10 @@ test("next hands out the text to send, link included, and holds a changed link",
   async () => {
     const {db, deps} = outreachFixture();
     const url = "https://example.test/go/Ab3dEf6hIj9k";
-    const trackedLink = {linkId: "a".repeat(64), url};
+    const linkId = personalLinkId("salesOutreach", "draft-1");
+    const trackedLink = {linkId, url};
+    db.docs.set(`trackedLinks/${linkId}`, {audience: "personal",
+      token: "Ab3dEf6hIj9k", expiresAt: "2027-04-19T00:00:00.000Z"});
     db.docs.set("salesOutreachDrafts/draft-1", {
       ...db.docs.get("salesOutreachDrafts/draft-1"),
       trackedLink: {...trackedLink, expiresAt: "2027-04-19T00:00:00.000Z"}});
@@ -1632,7 +1636,102 @@ test("next hands out the text to send, link included, and holds a changed link",
     // A draft recorded before links carries none and still goes out.
     assert.deepEqual([items[1].draftId, items[1].text, items[1].link],
       ["draft-3", "Hello, club 3.", null]);
+
+    // The receipt keeps the link's id, never its address. While the link's
+    // record is kept, reading or repeating the request gives the link again.
+    const receipts = () => JSON.stringify([...db.docs.entries()].filter(
+      ([key]) => key.startsWith("salesActionReceipts/")));
+    assert.equal(receipts().includes("Ab3dEf6hIj9k"), false);
+    const again = async () => [
+      (await executeSalesAction(employee, "outreach.next",
+        {requestId: "req-next-0001", limit: 5}, deps)).items as Doc[],
+      ((await executeSalesRead(employee, "receipts.get",
+        {requestId: "req-next-0001"}, deps)).receipt as Doc).items as Doc[]];
+    for (const kept of await again()) {
+      assert.match(String(kept[0].link), /\/go\/Ab3dEf6hIj9k$/u);
+      assert.equal(kept[0].text, `Hello, club 1.\n\n${kept[0].link}`);
+      assert.equal("linkId" in kept[0], false);
+      assert.deepEqual(kept[1], items[1]);
+    }
+    db.docs.delete(`trackedLinks/${linkId}`);
+    for (const kept of await again()) {
+      assert.deepEqual([kept[0].text, kept[0].link, kept[0].linkDeleted],
+        [null, null, true], "nothing to send without its link");
+      assert.deepEqual(kept[1], items[1]);
+    }
+
+    // Status shows the link only to whoever holds the message.
+    const status = await executeSalesRead(employee, "outreach.status", {},
+      deps);
+    const other = await executeSalesRead({uid: "admin-2", roles: ["admin"]},
+      "outreach.status", {}, deps);
+    assert.equal(JSON.stringify(other).includes("Ab3dEf6hIj9k"), false);
+    // Its holder can pick the message up again, unless it may no longer send.
+    assert.equal((status.inHand as Doc[])[0].link, url);
+    const drafter = await executeSalesRead({...employee,
+      allowedActions: ["outreach.status"]}, "outreach.status", {}, deps);
+    assert.deepEqual((drafter.inHand as Doc[]).map((row) =>
+      [row.draftId, row.leaseExpired, row.text]),
+    [["draft-1", true, undefined], ["draft-3", true, undefined]]);
+    assert.equal(JSON.stringify(drafter).includes("Ab3dEf6hIj9k"), false);
+    const confirmed = await executeSalesAction(employee, "outreach.confirm",
+      {requestId: "req-confirm-1", organizerId: "org-1", draftId: "draft-1",
+        outcome: "sent", occurredAt: "2026-12-21T04:59:00.000Z"}, deps);
+    assert.equal(JSON.stringify(confirmed).includes("Ab3dEf6hIj9k"), false);
+    // Sent, its activity logged and its deal moved: only the draft and its
+    // queue entry hold the address.
+    assert.deepEqual([...db.docs.entries()].filter(([, doc]) =>
+      JSON.stringify(doc).includes("Ab3dEf6hIj9k")).map(([key]) => key).sort(),
+    ["salesOutreachDrafts/draft-1", "salesOutreachQueue/draft-1"]);
   });
+
+test("a held message shows only to its holder, while the lease lasts",
+  async () => {
+    const {db, deps} = outreachFixture(1);
+    const url = "https://example.test/go/Ab3dEf6hIj9k";
+    const trackedLink = {linkId: personalLinkId("salesOutreach", "draft-1"),
+      url};
+    for (const path of ["salesOutreachDrafts/draft-1",
+      "salesOutreachQueue/draft-1"]) {
+      db.docs.set(path, {...db.docs.get(path), trackedLink: {...trackedLink,
+        expiresAt: "2027-04-19T00:00:00.000Z"}});
+    }
+    await executeSalesAction(owner, "outreach.policy.save",
+      {requestId: "req-policy-01", expectedRevision: 0, policy}, deps);
+    const {items} = await executeSalesAction(employee, "outreach.next",
+      {requestId: "req-next-0001", limit: 1}, deps);
+    const until = Date.parse(String((items as Doc[])[0].leaseExpiresAt));
+    const inHand = async (principal: SalesPrincipal, at: number) =>
+      (await executeSalesRead(principal, "outreach.status", {},
+        {...deps, now: () => new Date(at)})).inHand as Doc[];
+    const shown = (rows: Doc[]) => rows.map((row) =>
+      [row.draftId, row.text, row.link, row.leaseExpired]);
+
+    assert.deepEqual(shown(await inHand(employee, until - 1000)),
+      [["draft-1", `Hello, club 1.\n\n${url}`, url, false]]);
+    // Access removed mid-lease, then the lease ended: still to be reported,
+    // with nothing left to send.
+    const report = [["draft-1", undefined, undefined, true]];
+    assert.deepEqual(shown(await inHand({...employee,
+      allowedActions: ["outreach.status"]}, until - 1000)), report);
+    assert.deepEqual(shown(await inHand(employee, until + 1000)), report);
+    // Held by someone else.
+    assert.deepEqual(await inHand({uid: "admin-2", roles: ["admin"]},
+      until - 1000), []);
+  });
+
+test("a receipt with a link needs the permission to send", async () => {
+  const {deps} = outreachFixture();
+  await executeSalesAction(owner, "outreach.policy.save",
+    {requestId: "req-policy-01", expectedRevision: 0, policy}, deps);
+  await executeSalesAction(employee, "outreach.next",
+    {requestId: "req-next-0001", limit: 5}, deps);
+  const read = (allowedActions: string[]) => executeSalesRead(
+    {...employee, allowedActions}, "receipts.get",
+    {requestId: "req-next-0001"}, deps);
+  await assert.rejects(read(["receipts.get"]), /outside delegation/u);
+  assert.ok((await read(["receipts.get", "outreach.next"])).receipt);
+});
 
 test("next leases up to the cap of new conversations, one per organizer",
   async () => {

@@ -1,0 +1,103 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/tracked_link_events.schema.json",
+  "title": "TrackedLinkEventDocument",
+  "description": "One entry in a personal link's history. An open is someone opening the link, never proof of who. Holds no IP address, user agent string or cookie; deleted by Firestore TTL on expiresAt.",
+  "x-firestore-collection": "trackedLinkEvents",
+  "x-firestore-path": "trackedLinks/{linkId}/trackedLinkEvents/{eventId}",
+  "x-owner": "site links",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "type",
+    "linkId",
+    "purpose",
+    "channel",
+    "occurredAt",
+    "kind",
+    "reason",
+    "client",
+    "sendState",
+    "secondsSinceSend",
+    "expiresAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "type": {
+      "enum": [
+        "opened"
+      ]
+    },
+    "linkId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "purpose": {
+      "enum": [
+        "salesOutreach"
+      ],
+      "description": "Which message the link was made for."
+    },
+    "channel": {
+      "enum": [
+        "message",
+        "email"
+      ]
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "kind": {
+      "enum": [
+        "person_likely",
+        "automated",
+        "unknown"
+      ]
+    },
+    "reason": {
+      "enum": [
+        "browser",
+        "head_request",
+        "prefetch",
+        "no_user_agent",
+        "preview_fetcher",
+        "link_scanner",
+        "too_soon_after_send",
+        "send_time_unknown"
+      ]
+    },
+    "client": {
+      "enum": [
+        "instagram_in_app",
+        "facebook_in_app",
+        "browser",
+        "preview_fetcher",
+        "link_scanner",
+        "unknown"
+      ]
+    },
+    "sendState": {
+      "enum": [
+        "confirmed",
+        "unconfirmed",
+        "not_sent"
+      ],
+      "description": "What the sender's record said when the link was opened. Unconfirmed includes a message copied by hand that no one has marked as sent."
+    },
+    "secondsSinceSend": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "expiresAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp",
+      "x-firestore-ttl": true
+    }
+  }
+}

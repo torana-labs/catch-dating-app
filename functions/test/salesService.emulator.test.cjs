@@ -392,6 +392,20 @@ test("reviewed source history and privacy cleanup use real atomic receipts", asy
   const privacyDeps = {db, now: deps.now, authorizeOwner: async () => {
     if (!allowed) throw new Error("Owner revoked");
   }};
+  const {issueLink} = require("../lib/platform/links/siteLinks");
+  const {formDestination, hostHomeDestination} = require("../lib/platform/links/destinations");
+  const link = (messageKey, id, destination = hostHomeDestination()) => db.runTransaction((tx) =>
+    issueLink(tx, db, {destination, purpose: "salesOutreach", messageKey, channel: "message",
+      recipient: {kind: "salesAccount", id}}, deps.now()));
+  const mine = await link("privacy-draft-a", organizerId);
+  const kept = [await link("privacy-draft-b", "privacy-another-host"), await link("privacy-draft-c", organizerId,
+    formDestination("privacy-form", {definition: {identityPolicy: "anonymous"}}))];
+  const opens = (linkId) => db.collection(`trackedLinks/${linkId}/trackedLinkEvents`);
+  const expiresAt = admin.firestore.Timestamp.fromDate(new Date("2027-03-01T00:00:00.000Z"));
+  for (const {linkId} of [mine, kept[0]]) {
+    await opens(linkId).doc("open-1").set({type: "opened", linkId, expiresAt});
+    await opens(linkId).doc("open-2").set({type: "opened", linkId, expiresAt});
+  }
   await phase("policy review", () => privacy.reviewSalesPrivacyPolicy(privacyDeps, owner, {
     requestId: "privacy-policy-001", expectedRevision: 0,
     sourceReference: "synthetic:reviewed-policy", sourceHash: "d".repeat(64),
@@ -421,6 +435,11 @@ test("reviewed source history and privacy cleanup use real atomic receipts", asy
   }
   assert.equal((await db.collection("salesImportHistoryRecords")
     .where("organizerId", "==", organizerId).get()).size, 0);
+  // This host's link goes with its opens; another host's and a shared form's stay.
+  const trackedLinks = await db.collection("trackedLinks").get();
+  assert.deepEqual(trackedLinks.docs.map((doc) => doc.id).sort(), kept.map(({linkId}) => linkId).sort());
+  assert.equal((await opens(mine.linkId).get()).size, 0);
+  assert.equal((await opens(kept[0].linkId).get()).size, 2);
   assert.equal((await db.doc(`organizerSalesAccounts/${organizerId}`).get()).exists, false);
   assert.deepEqual((await db.doc(`organizers/${organizerId}`).get()).data(), canonical);
   assert.ok((await db.doc(`salesPrivacyRestrictions/${organizerId}`).get()).exists);

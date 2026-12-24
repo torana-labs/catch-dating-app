@@ -37,6 +37,8 @@ const privatePaths = [
   "salesIntelligenceReceipts/synthetic-private",
   "salesIntelligenceScoreSnapshots/synthetic-private",
   "salesOutreachDrafts/synthetic-private",
+  "trackedLinks/synthetic-private",
+  "trackedLinks/synthetic-private/trackedLinkEvents/event-one",
   "salesOutreachLinks/synthetic-private",
   "salesOutreachLinks/synthetic-private/outreachLinkOpens/open-one",
 

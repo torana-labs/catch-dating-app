@@ -1,0 +1,20 @@
+{
+  "id": "trackedLinkEvents",
+  "path": "trackedLinks/{linkId}/trackedLinkEvents/{eventId}",
+  "rulesMatch": "/trackedLinks/{privateDocument=**}",
+  "typescriptInterface": "TrackedLinkEventDocument",
+  "rulesTestFile": "functions/test/salesPrivate.rules.test.cjs",
+  "owner": "site links",
+  "writerContext": "platform",
+  "read": "server only",
+  "write": "server only",
+  "exportedFunctions": [
+    "openLink"
+  ],
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "Replaces outreachLinkOpens. Each entry has its own deletion time, so Firestore TTL can remove it alone; a list on the link could not expire entry by entry. It sits under its link, so the link's private rules govern it.",
+    "readers": [
+      "functions/src/platform/links/siteLinks.ts"
+    ]
+  }
+}

@@ -258,8 +258,8 @@ export const EMPTY_REMEDIES = {
   awaiting_approval: "Drafts are waiting for approval in Admin, at Sales → " +
     "Messages.",
   drafts_rejected: "Read why with drafting.drafts, then draft again.",
-  nothing_drafted: "Find a host with hosts.search, add what is missing, " +
-    "and draft a message with drafting.generate.",
+  nothing_drafted: "Find a host with hosts.search and prepare its first " +
+    "message with outreach.propose. It says what is missing.",
 } as const;
 
 const liveLease = (entry: OutreachQueueEntry, now: string) =>
@@ -740,6 +740,9 @@ async function messagesInHand(db: FirebaseFirestore.Firestore,
   const own = handedOut.filter((entry) =>
     entry.lease?.holderUid === principal.uid &&
     (entry.lease.holderClientId ?? null) === (principal.clientId ?? null));
+  // Status also comes with the permission to draft. Whoever may no longer send
+  // gets no message to send, nor its link.
+  const maySend = principal.allowedActions?.includes("outreach.next") ?? true;
   const items = await Promise.all(own.map(async (entry) => {
     const [draft, organizer, relationship] = await Promise.all([
       db.collection("salesOutreachDrafts").doc(entry.draftId).get(),
@@ -754,7 +757,8 @@ async function messagesInHand(db: FirebaseFirestore.Firestore,
       organizerId: entry.organizerId, organizerName: name,
       channel: lease.channel, leasedAt: lease.leasedAt,
       leaseExpiresAt: lease.expiresAt};
-    if (!liveLease(entry, now) || !approvalHolds(entry, draft.data())) {
+    if (!maySend || !liveLease(entry, now) ||
+        !approvalHolds(entry, draft.data())) {
       return {...reportable, leaseExpired: true};
     }
     const recipient = lease.channel === "instagram_dm" ?

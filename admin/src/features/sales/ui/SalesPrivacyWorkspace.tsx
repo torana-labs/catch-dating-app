@@ -19,6 +19,7 @@ function blockerLabel(code: string): string {
     unattributed_record: "A record has no reliable host identity",
     scan_overflow: "The bounded scan could not finish",
     inventory_overflow: "More records than one plan can safely review",
+    link_opens_remaining: "Some link opens need another plan after this one",
   };
   return known[code] ?? "A source needs separate identity or retention review";
 }

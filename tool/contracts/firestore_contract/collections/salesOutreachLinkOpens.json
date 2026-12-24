@@ -9,7 +9,7 @@
   "read": "server only",
   "write": "server only",
   "exportedFunctions": [
-    "openOutreachLink"
+    "openLink"
   ],
   "newCollectionRationale": {
     "whyNotAnExistingCollection": "Each open is its own short-lived record with its own deletion time, so Firestore TTL can remove it; a list on the link document could not expire entry by entry and would grow with every hit. It sits under its link, so the link's private rules govern it.",

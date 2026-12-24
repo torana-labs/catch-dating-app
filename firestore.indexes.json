@@ -8803,6 +8803,18 @@
   ],
   "fieldOverrides": [
     {
+      "collectionGroup": "trackedLinkEvents",
+      "fieldPath": "expiresAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
+      "collectionGroup": "trackedLinks",
+      "fieldPath": "deleteAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
       "collectionGroup": "outreachLinkOpens",
       "fieldPath": "expiresAt",
       "ttl": true,

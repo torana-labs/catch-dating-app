@@ -2,8 +2,10 @@
 import {OUTREACH_QUEUE, OUTREACH_TEMPLATES, queueEntryForApprovedDraft,
   readTemplates, templateWords} from "../sales/outreach";
 import {foundingPlacesOpen} from "../sales/foundingOffer";
-import {TRACKED_LINKS_ENABLED, draftTrackedLink, linkMatches, mintOutreachLink,
-  outreachLinkNotice, readOutreachLinkOpens, trackedOutreachMessage} from "../sales/outreachLinks";
+import {TRACKED_LINKS_ENABLED, draftTrackedLink, issueOutreachLink, linkMatches,
+  messageForReceipt, messageFromReceipt, outreachLinkNotice,
+  trackedOutreachMessage} from "../sales/outreachLinks";
+import {readLinkOpens} from "../../platform/links/siteLinks";
 import {salesError} from "../sales/errors";
 import {outreachWording, outreachWordingHash, sameHandle} from
   "../sales/outreachApprovals";
@@ -411,7 +413,7 @@ export async function listOutreachDrafts(deps: IntelligenceDeps,
   const links = await Promise.all(rows.map(async (row) => {
     const link = draftTrackedLink(row);
     return {link: link?.url ?? null, linkNotice: row.linkNotice ?? null,
-      linkOpens: link ? await readOutreachLinkOpens(deps.db, link.linkId) : null};
+      linkOpens: link ? await readLinkOpens(deps.db, link.linkId) : null};
   }));
   await deps.authorize(principal, false);
   await assertSalesStaffAccount(deps.db, principal, organizerId);
@@ -1031,16 +1033,15 @@ async function persistOperationsDraft(tx: FirebaseFirestore.Transaction,
   if (prior.exists) {
     return fail("already-exists", "Draft identity already exists.");
   }
-  // The link is minted with the draft and stored beside its text, so the
+  // The link is issued with the draft and stored beside its text, so the
   // reviewer approves both; the text itself must stay the approved clauses.
   // Partner drafts keep their own copy flow and get no tracked link yet.
   const linkNotice = trackedLinks && !participantScope ?
     outreachLinkNotice(draft.text) : null;
   const trackedLink = trackedLinks && !participantScope && !linkNotice ?
-    mintOutreachLink(tx, db, {
+    await issueOutreachLink(tx, db, {
       draftId: draft.draftId, organizerId: sourceRequest.organizerId,
-      opportunityId: sourceRequest.opportunityId, channel: sourceRequest.channel,
-    }, now) : null;
+      channel: sourceRequest.channel}, now) : null;
   const stored = {schemaVersion: 1, classification: "sales_private",
     draftId: draft.draftId, organizerId: sourceRequest.organizerId,
     contactId: sourceRequest.contactId,
@@ -1357,7 +1358,7 @@ export async function copyOutreachDraft(deps: IntelligenceDeps,
   const request = requestId(input.requestId);
   const draftId = id(input.draftId);
   const expectedContentHash = text(input.expectedContentHash, 64);
-  return mutate(deps, principal, "draft.copy", request,
+  const copied = await messageFromReceipt(deps.db, await mutate(deps, principal, "draft.copy", request,
     {draftId, expectedContentHash}, false, async (tx, now) => {
       const {stored, wording} = await requireCurrentDraft(deps, principal, tx, draftId);
       const queued = (await tx.get(deps.db.collection(OUTREACH_QUEUE).doc(draftId))).data();
@@ -1372,15 +1373,18 @@ export async function copyOutreachDraft(deps: IntelligenceDeps,
           (link && link.url !== queued?.trackedLink?.url)) {
         return fail("failed-precondition", "The draft's link changed since approval.");
       }
-      return {draftId, subject: wording.subject,
+      return messageForReceipt({draftId, subject: wording.subject,
         text: trackedOutreachMessage(wording.text, link),
         approvedText: wording.text,
         link: link?.url ?? null,
         exactContentHash: expectedContentHash,
-        copiedAt: now, sendAuthority: false, providerConfirmed: false};
+        copiedAt: now, sendAuthority: false, providerConfirmed: false});
     }, async (tx) => {
       await requireCurrentDraft(deps, principal, tx, draftId);
-    });
+    }));
+  // Only a copy repeated long after the first can find its link deleted.
+  return copied.text === null ? fail("failed-precondition",
+    "This message's link has expired. Prepare a new draft.") : copied;
 }
 
 export async function getOutreachDraft(deps: IntelligenceDeps,
