@@ -28,7 +28,7 @@ import {
 } from "./envelope";
 import {currentTryItDraft} from "./guestListTarget";
 import {readTryItWorkspace, stageTryItWorkspace, type WorkspaceLookup} from "./workspace";
-import {signedInWithin} from "../platform/callables/policies";
+import {signedInWithin, withPhone} from "../platform/callables/policies";
 import {callable} from "../platform/callables/callable";
 
 // Command night.plan (contracts/commands/catalog.json; #2062 C4). A
@@ -107,7 +107,7 @@ export async function planNightHandler(request: CallableRequest<unknown>,
 
 export const planNight = callable({
   name: "planNight",
-  policy: signedInWithin("saving to an organizer needs its managers"),
+  policy: withPhone(signedInWithin("saving to an organizer needs its managers")),
   input: validatePlanNightCallablePayload,
   handler: (request) => planNightHandler(request),
 });

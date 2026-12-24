@@ -15,7 +15,7 @@ import {readParticipantFormProfileProposal} from
 import {assertClaimPhotoAsset, normalizeFormPhotoPreview,
   readFormPhotoBytes} from
   "./formProfilePhoto";
-import {recordOwner} from "../platform/callables/policies";
+import {recordOwner, withPhone} from "../platform/callables/policies";
 import {callableWithLimits} from "../platform/callables/callable";
 
 interface Deps {
@@ -79,7 +79,7 @@ export const getParticipantFormPhoto = callableWithLimits(
     memory: "512MiB", concurrency: 1},
   {
     name: "getParticipantFormPhoto",
-    policy: recordOwner,
+    policy: withPhone(recordOwner),
     input: validateGetParticipantFormPhotoCallablePayload,
     handler: (request) => getParticipantFormPhotoHandler(request),
   },

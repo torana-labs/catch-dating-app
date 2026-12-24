@@ -31,5 +31,8 @@ test("a reviewed stranger is excused, until the policy says so itself", () => {
 
 test("a policy name the table doesn't know fails", () => {
   assert.equal(admits("someNewGroup"), null);
+  assert.ok(admits("linkHolder(form draft or response link)").includes("nobody"));
+  assert.deepEqual(admits("eventManagers, phone confirmed"), ["host", "owner"]);
+  assert.ok(!admits("signedIn(their own, or an organizer's)").includes("nobody"));
   assert.match(verdict([row("someNewGroup", "guest")], reviewed)[0], /doesn't know/u);
 });

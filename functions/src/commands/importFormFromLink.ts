@@ -34,7 +34,7 @@ import {readTryItWorkspace, stageTryItWorkspace, type WorkspaceLookup} from "./w
 import {linksSuppressed, registryLinkSuppression, spendTryItReadBudget, withPageSource, type LinkSuppressionCheck,
   type TryItReadBudget} from "../domain/supply/pageRead";
 import {BRAND} from "../shared/generated/brand";
-import {signedInWithin} from "../platform/callables/policies";
+import {signedInWithin, withPhone} from "../platform/callables/policies";
 import {callableWithSecrets} from "../platform/callables/callable";
 
 // Command form.import-from-link (contracts/commands/catalog.json; #2062 C8).
@@ -211,7 +211,7 @@ export const importFormFromLink = callableWithSecrets(
   {},
   {
     name: "importFormFromLink",
-    policy: signedInWithin("saving to an organizer needs its managers"),
+    policy: withPhone(signedInWithin("saving to an organizer needs its managers")),
     input: validateImportFormFromLinkCallablePayload,
     handler: (request) => importFormFromLinkHandler(request),
   },

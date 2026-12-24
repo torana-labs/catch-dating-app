@@ -53,7 +53,7 @@ import {localDateTime} from "./importEventFromLink";
 import {readTryItWorkspace, type WorkspaceLookup} from "./workspace";
 import {BRAND} from "../shared/generated/brand";
 import {asHttps} from "./importGuestList";
-import {signedInWithin} from "../platform/callables/policies";
+import {signedInWithin, withPhone} from "../platform/callables/policies";
 import {callable} from "../platform/callables/callable";
 
 // Command sales.import-past (contracts/commands/catalog.json; #2062 C7). A
@@ -171,7 +171,7 @@ export async function importPastSalesHandler(request: CallableRequest<unknown>,
 
 export const importPastSales = callable({
   name: "importPastSales",
-  policy: signedInWithin("saving to an organizer needs its managers"),
+  policy: withPhone(signedInWithin("saving to an organizer needs its managers")),
   input: validateImportPastSalesCallablePayload,
   handler: (request) => importPastSalesHandler(request),
 });

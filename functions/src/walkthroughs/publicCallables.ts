@@ -49,8 +49,8 @@ import {
   releaseHoldIfOwned,
   writeHold,
 } from "./store";
-import {linkHolder, publicCallable, signedInWithin} from
-  "../platform/callables/policies";
+import {linkHolder, publicCallable, signedIn, withPhone}
+  from "../platform/callables/policies";
 import {callableWithLimits, checkedByHandler} from
   "../platform/callables/callable";
 
@@ -205,7 +205,7 @@ export async function bookWalkthroughHandler(request: CallableRequest<unknown>,
 
 export const bookWalkthrough = callableWithLimits({maxInstances: 5}, {
   name: "bookWalkthrough",
-  policy: signedInWithin("a phone number confirmed with a code"),
+  policy: withPhone(signedIn),
   input: checkedByHandler,
   handler: (request) => bookWalkthroughHandler(request),
 });

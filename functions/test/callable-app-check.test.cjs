@@ -55,7 +55,7 @@ test("every deployed callable declares a policy under its own name", async () =>
   const declared = declaredCallables();
   const names = callables();
   assert.deepEqual(names.filter((name) => !declared.has(name)), Object.values(waiting).flat().sort());
-  for (const name of names.filter((each) => declared.has(each))) assert.match(declared.get(name).policy.name, /^\w+(\(.+\))?( or \w+\(.+\))?$/u, name);
+  for (const name of names.filter((each) => declared.has(each))) assert.match(declared.get(name).policy.name, /^\w+(\(.+\))?( or \w+\(.+\))?(, phone confirmed)?$/u, name);
 });
 
 test("only the isolated demo suite may go without App Check", () => {

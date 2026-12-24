@@ -21,7 +21,7 @@ import {validatePromoteFormCommunicationIntentCallablePayload} from
   "../shared/generated/validators/promoteFormCommunicationIntentInput";
 import type {PromoteFormCommunicationIntentCallableResponse as Result} from
   "../shared/generated/promoteFormCommunicationIntentCallableResponse";
-import {recordOwner} from "../platform/callables/policies";
+import {recordOwner, withPhone} from "../platform/callables/policies";
 import {callableWithLimits} from "../platform/callables/callable";
 
 interface Deps {
@@ -200,7 +200,7 @@ export const promoteFormCommunicationIntent = callableWithLimits(
   {timeoutSeconds: 30, maxInstances: 20},
   {
     name: "promoteFormCommunicationIntent",
-    policy: recordOwner,
+    policy: withPhone(recordOwner),
     input: validatePromoteFormCommunicationIntentCallablePayload,
     handler: (request) => promoteFormCommunicationIntentHandler(request),
   },

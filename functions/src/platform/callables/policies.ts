@@ -82,6 +82,16 @@ export function signedInWithin(limit: string) {
   return confirmedByHandler(`signedIn(${limit})`);
 }
 
+/**
+ * The people [policy] admits, once they have confirmed a phone number with a
+ * code. The handler checks the phone and says how to confirm it.
+ * @param {RequestPolicy} policy The people.
+ * @return {CallablePolicy} The policy.
+ */
+export function withPhone<P extends RequestPolicy>(policy: P) {
+  return {...policy, name: `${policy.name}, phone confirmed`};
+}
+
 /** An owner or manager of the organizer. */
 export const organizerManagers = confirmedByHandler("organizerManagers");
 /** The organizer's owner alone. */

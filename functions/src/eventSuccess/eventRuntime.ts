@@ -106,13 +106,12 @@ import {readRuntimeDataRequestProjection, reconcileRuntimeDataRequest} from
   "./operations/runtimeRequiredDataStore";
 import {eventAttendeeId, normalizeRosterPhone} from
   "../platform/rosterIdentity";
-import {eventGuests, eventTeam, publicCallable} from
-  "../platform/callables/policies";
+import {eventGuests, eventTeam, publicCallable, withPhone}
+  from "../platform/callables/policies";
 import {callable, callableWithSecrets} from "../platform/callables/callable";
 export {
   completedRuntimeFieldIds,
   optionalRuntimeFieldIds,
-  preEventRuntimeFieldId,
   requiredRuntimeFieldIds,
 } from "./runtimeProfile";
 
@@ -1316,14 +1315,14 @@ export const getEventRuntimeBootstrap = callable({
 
 export const claimEventRuntimeAccess = callable({
   name: "claimEventRuntimeAccess",
-  policy: eventGuests,
+  policy: withPhone(eventGuests),
   input: validateClaimEventRuntimeAccessCallablePayload,
   handler: (request) => claimEventRuntimeAccessHandler(request),
 });
 
 export const submitEventRuntimeProfile = callable({
   name: "submitEventRuntimeProfile",
-  policy: eventGuests,
+  policy: withPhone(eventGuests),
   input: validateSubmitEventRuntimeProfileCallablePayload,
   handler: (request) => submitEventRuntimeProfileHandler(request),
 });

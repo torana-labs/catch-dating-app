@@ -5,8 +5,7 @@ import {
 } from "../payments/attestedPayments/doorPaymentStore";
 import {callable, type CallableSpec} from
   "../platform/callables/callable";
-import {type SignedInActor, signedIn} from
-  "../platform/callables/policies";
+import {eventTeam, type SignedInActor} from "../platform/callables/policies";
 import {requireEventOperatorPermission} from
   "../shared/eventOperatorAuthority";
 import {eventOrganizerId, eventOrganizerRef, requireEventOrganizer} from
@@ -50,7 +49,7 @@ export function eventDoorPaymentSpec(
   RecordDoorPaymentCallableResponse> {
   return {
     name: "recordEventDoorPayment",
-    policy: signedIn,
+    policy: eventTeam,
     input: validateRecordEventDoorPaymentCallablePayload,
     handle: async ({data, actor}) => {
       const db = deps.firestore();

@@ -30,7 +30,7 @@ import {
   type WorkspaceLookup,
 } from "./workspace";
 import {BRAND} from "../shared/generated/brand";
-import {signedIn} from "../platform/callables/policies";
+import {signedIn, withPhone} from "../platform/callables/policies";
 import {callableWithSecrets} from "../platform/callables/callable";
 
 // Command workspace.ensure (contracts/commands/catalog.json). The website's
@@ -129,7 +129,7 @@ export const ensureTryItWorkspace = callableWithSecrets(
   {},
   {
     name: "ensureTryItWorkspace",
-    policy: signedIn,
+    policy: withPhone(signedIn),
     input: validateEnsureTryItWorkspaceCallablePayload,
     handler: (request) => ensureTryItWorkspaceHandler(request),
   },

@@ -30,7 +30,7 @@ import {readTryItWorkspace, stageTryItWorkspace, type WorkspaceLookup} from "./w
 import {aiEventsRequest, importAiEvents, lazyPageAi, sharedPageAiFallback, storageSnapshotReader, storedPageInput,
   type LazyPageAi, type PageAiDeps} from "./aiPage";
 import {BRAND} from "../shared/generated/brand";
-import {signedInWithin} from "../platform/callables/policies";
+import {signedInWithin, withPhone} from "../platform/callables/policies";
 import {callableWithSecrets} from "../platform/callables/callable";
 
 // Command event.import-from-link (contracts/commands/catalog.json; #2062 C2).
@@ -151,7 +151,7 @@ export const importEventFromLink = callableWithSecrets(
   {maxInstances: 10},
   {
     name: "importEventFromLink",
-    policy: signedInWithin("saving to an organizer needs its managers"),
+    policy: withPhone(signedInWithin("saving to an organizer needs its managers")),
     input: validateImportEventFromLinkCallablePayload,
     handler: (request) => importEventFromLinkHandler(request),
   },

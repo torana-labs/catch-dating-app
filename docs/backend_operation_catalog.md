@@ -67,6 +67,7 @@ Function's own), `policy` and `input` validator are required. Policies are in
 | Policy | Admits |
 |---|---|
 | `signedIn`, `signedInWithin(limit)` | Any signed-in account, for its own things or within a limit the handler sets. |
+| `withPhone(policy)` | The people that policy admits, once their phone number is confirmed with a code. |
 | `organizerManagers`, `organizerOwner` | An owner or manager of the organizer; the owner alone. |
 | `eventManagers`, `eventTeam` | Managers of the organizer that runs the event; also its staff with a duty that covers the action. |
 | `programManagers`, `programTeam`, `momentTeam` | The same for a program, and for either kind's scheduled messages. |

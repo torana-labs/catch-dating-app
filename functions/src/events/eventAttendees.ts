@@ -99,7 +99,8 @@ import {prepareOnboardingDraft} from
   "../domain/profiles/onboardingDrafts";
 import {type MovedBooking, setBookingArrival} from
   "../domain/bookings/bookingAttendance";
-import {eligibleGuests, eventManagers} from "../platform/callables/policies";
+import {eligibleGuests, eventManagers, withPhone}
+  from "../platform/callables/policies";
 import {callable} from "../platform/callables/callable";
 
 type ImportRow = ImportEventAttendeesCallablePayload["rows"][number];
@@ -1491,7 +1492,7 @@ export const importEventAttendees = callable({
 
 export const registerPublicEvent = callable({
   name: "registerPublicEvent",
-  policy: eligibleGuests,
+  policy: withPhone(eligibleGuests),
   input: validateRegisterPublicEventCallablePayload,
   handler: (request) => registerPublicEventHandler(request),
 });

@@ -31,7 +31,7 @@ import {aiOrganizerRequest, importAiOrganizer, lazyPageAi, sharedPageAiFallback,
 import {BRAND} from "../shared/generated/brand";
 import {stageOrganizerDetails} from "../domain/organizers/organizerPageWrites";
 import {stageTryItImportApplied} from "../domain/supply/tryItImports";
-import {signedIn} from "../platform/callables/policies";
+import {signedIn, withPhone} from "../platform/callables/policies";
 import {callableWithSecrets} from "../platform/callables/callable";
 
 // Command organizer.import-from-link (contracts/commands/catalog.json; #2060).
@@ -157,7 +157,7 @@ export const importOrganizerFromLink = callableWithSecrets(
   {maxInstances: 10},
   {
     name: "importOrganizerFromLink",
-    policy: signedIn,
+    policy: withPhone(signedIn),
     input: validateImportOrganizerFromLinkCallablePayload,
     handler: (request) => importOrganizerFromLinkHandler(request),
   },

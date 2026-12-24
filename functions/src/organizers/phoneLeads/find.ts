@@ -18,7 +18,7 @@ import {
   type ShadowProfilePolicy,
 } from "./policy";
 import {ORGANIZER_PHONE_LEADS, enabledEntries, phoneLeadId} from "./store";
-import {signedIn} from "../../platform/callables/policies";
+import {signedIn, withPhone} from "../../platform/callables/policies";
 import {callableWithSecrets, noPayload} from
   "../../platform/callables/callable";
 
@@ -162,7 +162,7 @@ export const findClaimableOrganizers = callableWithSecrets(
   {},
   {
     name: "findClaimableOrganizers",
-    policy: signedIn,
+    policy: withPhone(signedIn),
     input: noPayload,
     handler: (request) => findClaimableOrganizersHandler(request),
   },

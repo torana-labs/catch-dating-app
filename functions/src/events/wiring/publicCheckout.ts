@@ -6,7 +6,7 @@ import {
   publicCheckoutDefaults,
   type PublicCheckoutDeps,
 } from "../publicRegistration/callables";
-import {eligibleGuests} from "../../platform/callables/policies";
+import {eligibleGuests, withPhone} from "../../platform/callables/policies";
 import {validateManagePublicEventCheckoutCallablePayload} from
   "../../shared/generated/validators/managePublicEventCheckoutInput";
 import {callableWithSecrets} from "../../platform/callables/callable";
@@ -26,7 +26,7 @@ export const managePublicEventCheckout = callableWithSecrets(
   },
   {
     name: "managePublicEventCheckout",
-    policy: eligibleGuests,
+    policy: withPhone(eligibleGuests),
     input: validateManagePublicEventCheckoutCallablePayload,
     handler: (request) => managePublicEventCheckoutHandler(request,
       publicCheckoutDeps),

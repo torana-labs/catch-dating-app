@@ -62,7 +62,8 @@ import {
 import {
   validateRevokeProgramStaffInviteCallablePayload,
 } from "../shared/generated/validators/revokeProgramStaffInviteInput";
-import {programManagers, recordOwner} from "../platform/callables/policies";
+import {programManagers, recordOwner, withPhone}
+  from "../platform/callables/policies";
 import {callableWithLimits} from "../platform/callables/callable";
 
 interface ProgramStaffInviteDeps {
@@ -439,7 +440,7 @@ export const claimProgramStaffInvite = callableWithLimits(
   inviteCallableLimits,
   {
     name: "claimProgramStaffInvite",
-    policy: recordOwner,
+    policy: withPhone(recordOwner),
     input: validateClaimProgramStaffInviteCallablePayload,
     handler: (request) => claimProgramStaffInviteHandler(request),
   },

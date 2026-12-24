@@ -35,7 +35,7 @@ import {personFieldCatalog} from
   "../shared/generated/catalogs/personFieldCatalog";
 import {profilePhotoPolicy} from
   "../shared/generated/catalogs/profilePhotoPolicy";
-import {recordOwner} from "../platform/callables/policies";
+import {recordOwner, withPhone} from "../platform/callables/policies";
 import {callableWithLimits} from "../platform/callables/callable";
 
 interface ClaimDeps {
@@ -313,7 +313,7 @@ export const claimParticipantFormProfile = callableWithLimits(
   {timeoutSeconds: 120, maxInstances: 20},
   {
     name: "claimParticipantFormProfile",
-    policy: recordOwner,
+    policy: withPhone(recordOwner),
     input: validateClaimParticipantFormProfileCallablePayload,
     handler: (request) => claimParticipantFormProfileHandler(request),
   },

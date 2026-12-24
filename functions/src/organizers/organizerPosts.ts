@@ -35,7 +35,6 @@ import {
 import {organizerManagers} from "../platform/callables/policies";
 import {callable} from "../platform/callables/callable";
 
-export {buildOrganizerFollowerDelivery} from "./organizerPostDelivery";
 
 const weeklyQuota = 3;
 const quotaWindowMs = 7 * 24 * 60 * 60 * 1000;

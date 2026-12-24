@@ -24,7 +24,7 @@ import {
   followerWhatsappGrant,
   followerWhatsappTermsVersion,
 } from "../domain/organizers/followerWhatsappConsent";
-import {signedInWithin} from "../platform/callables/policies";
+import {signedIn, withPhone} from "../platform/callables/policies";
 import {callable} from "../platform/callables/callable";
 
 type Receipt = ContactPermissionReceipt;
@@ -163,7 +163,7 @@ function normalize(raw: unknown): unknown {
 
 export const followOrganizerByPhone = callable({
   name: "followOrganizerByPhone",
-  policy: signedInWithin("a phone number confirmed with a code"),
+  policy: withPhone(signedIn),
   input: validateFollowOrganizerByPhoneCallablePayload,
   handler: (request) => followOrganizerByPhoneHandler(request),
 });

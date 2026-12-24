@@ -85,6 +85,7 @@ export const selfCheckInAttendance = callableWithSecrets(
     name: "selfCheckInAttendance",
     policy: eventGuests,
     input: validateSelfCheckInAttendanceCallablePayload,
-    handler: (request) => selfCheckInAttendanceHandler(request, selfCheckInDeps),
+    handler: (request) =>
+      selfCheckInAttendanceHandler(request, selfCheckInDeps),
   },
 );

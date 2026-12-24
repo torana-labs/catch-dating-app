@@ -63,7 +63,7 @@ import {
   type GuestListTarget,
 } from "./guestListTarget";
 import {logHiddenCause} from "../shared/hiddenCause";
-import {signedInWithin} from "../platform/callables/policies";
+import {signedInWithin, withPhone} from "../platform/callables/policies";
 import {callable} from "../platform/callables/callable";
 
 // Command guests.import-list (contracts/commands/catalog.json; #2061). One
@@ -491,7 +491,8 @@ function describeReviewSession(params: {
 
 export const importGuestList = callable({
   name: "importGuestList",
-  policy: signedInWithin("saving to an organizer needs its managers"),
+  policy: withPhone(
+    signedInWithin("saving to an organizer needs its managers")),
   input: validateImportGuestListCallablePayload,
   handler: (request) => importGuestListHandler(request),
 });

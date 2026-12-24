@@ -6,8 +6,7 @@ import {formMessagingOffer, formMessagingChoices,
   prepareFormCommunicationIntent, normalizeFormMessagingDecision,
   prepareFormMessagingGrants} from
   "./organizerFormMessagingConsent";
-import {createHash, randomBytes} from "crypto";
-import {organizerFormEmbedAssets} from "./organizerFormEmbed";
+import {createHash} from "crypto";
 import {prepareFormProfileProposal} from "./organizerFormProfileProposals";
 import {requireFreeFormSubmission} from "./organizerFormCapabilities";
 import * as admin from "firebase-admin";
@@ -24,10 +23,6 @@ import type {CreateOrganizerFormShareLinkCallablePayload} from
   "../shared/generated/createOrganizerFormShareLinkCallablePayload";
 import type {CreateOrganizerFormShareLinkCallableResponse} from
   "../shared/generated/createOrganizerFormShareLinkCallableResponse";
-import type {GetOrganizerFormShareAssetsCallablePayload} from
-  "../shared/generated/getOrganizerFormShareAssetsCallablePayload";
-import type {GetOrganizerFormShareAssetsCallableResponse} from
-  "../shared/generated/getOrganizerFormShareAssetsCallableResponse";
 import type {GetPublicOrganizerFormCallablePayload} from
   "../shared/generated/getPublicOrganizerFormCallablePayload";
 import type {GetPublicOrganizerFormCallableResponse} from
@@ -72,10 +67,6 @@ import {
 } from
   "../shared/generated/validators/createOrganizerFormShareLinkInput";
 import {
-  validateGetOrganizerFormShareAssetsCallablePayload,
-} from
-  "../shared/generated/validators/getOrganizerFormShareAssetsInput";
-import {
   validateGetPublicOrganizerFormCallablePayload,
 } from "../shared/generated/validators/getPublicOrganizerFormInput";
 import {
@@ -100,7 +91,6 @@ import {requireAuth} from "../shared/auth";
 import {requireOrganizerManager} from
   "../shared/organizerManagerAuthority";
 import {checkRateLimit} from "../shared/rateLimit";
-import {checkInstanceRateLimit} from "../shared/instanceRateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {answersForSubmission, reachableFormSections}
   from "./organizerFormLogic";
@@ -1069,39 +1059,6 @@ export async function createOrganizerFormShareLinkHandler(
     source: data.source,
     sourceToken,
     url: publicFormUrl(form.publicFormId, sourceToken),
-  };
-}
-
-/** Returns the canonical URL and a CSP-safe hosted iframe snippet. */
-export async function getOrganizerFormShareAssetsHandler(
-  request: CallableRequest<unknown>,
-  deps: OrganizerFormResponseDeps = formResponsePlatformDeps
-): Promise<GetOrganizerFormShareAssetsCallableResponse> {
-  const actorUid = requireAuth(request);
-  const data = validateCallableWithAjv<
-    GetOrganizerFormShareAssetsCallablePayload
-  >(
-    request,
-    validateGetOrganizerFormShareAssetsCallablePayload,
-    (value) => normalizePayloadStrings(value, {
-      stringFields: ["organizerId", "formId"],
-    })
-  );
-  const db = deps.firestore();
-  checkInstanceRateLimit(actorUid, "getOrganizerFormShareAssets", {
-    maxRequests: 60, windowMs: 60 * 1000,
-  });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
-  const formSnap = await db.collection("organizerForms").doc(data.formId).get();
-  const form = requireOwnedPublishedForm(formSnap, data.organizerId);
-  const canonicalUrl = publicFormUrl(form.publicFormId, null);
-  const {embedUrl, embedSnippet} = organizerFormEmbedAssets(
-    canonicalUrl, form.title, randomBytes(12).toString("base64url")
-  );
-  return {
-    canonicalUrl,
-    embedUrl,
-    embedSnippet,
   };
 }
 

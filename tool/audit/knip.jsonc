@@ -83,6 +83,8 @@
     // modules through createFunctionsRequire(), rooted at functions/.
     "tool/firebase/form_domain_operator.mjs": ["unlisted", "unresolved"],
     "tool/data/migrate_form_domains_to_custom_domains.mjs": ["unlisted", "unresolved"],
+    // Waits for the last callable policies (issue #2532): assertSuvbotWrite has no caller.
+    "functions/src/demoOps/suvbot.ts": ["exports"],
     // The screen walk drives Admin's own Vite and the root Playwright install.
     "functions/test/screens/*.cjs": ["unlisted"],
     // The Tools lane installs Playwright through its "playwright" setup step.

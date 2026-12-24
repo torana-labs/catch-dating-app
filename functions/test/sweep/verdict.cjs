@@ -24,8 +24,8 @@ const ADMITS = {
 
 /** The people a policy's name says it admits; null for a name not listed. */
 function admits(policy) {
-  const [people, link] = policy.split(" or ");
-  return ADMITS[(link ?? people).replace(/\(.*$/su, "")] ?? null;
+  if (/ or linkHolder\(.*\)$/su.test(policy)) return EVERYONE;
+  return ADMITS[policy.replace(/(\(|, phone confirmed$).*$/su, "")] ?? null;
 }
 
 /** Whether a reviewed entry covers this fault of this Function. */
