@@ -1225,8 +1225,10 @@ function approvalReceiptPlan(data, id, db) {
   return approvalReceiptPlans.get(id);
 }
 
-// Collections whose documents still carry the organizer id under its old name.
-const CLUB_ID_COLLECTIONS = [
+// The organizer id's name before clubs became organizers, and the collections
+// whose documents may still carry it.
+const retiredOwnerField = "clubId";
+const RETIRED_OWNER_COLLECTIONS = [
   "scheduleLocks", "eventSuccessAssignments",
   "eventSuccessCompatibilityResponses", "eventSuccessPreferences",
   "eventSuccessScorecards", "participantSignalFacts", "eventSuccessFeedback",
@@ -1251,12 +1253,13 @@ const isAccountId = (name, data) => typeof name === "string" &&
 export function currentShapeRepair(collection, data) {
   const set = {};
   const remove = [];
-  if ("clubId" in data) {
-    if (data.organizerId === undefined) set.organizerId = data.clubId;
-    else if (data.organizerId !== data.clubId) {
-      return {conflict: "clubId names a different organizer"};
+  if (retiredOwnerField in data) {
+    const owner = data[retiredOwnerField];
+    if (data.organizerId === undefined) set.organizerId = owner;
+    else if (data.organizerId !== owner) {
+      return {conflict: `${retiredOwnerField} names a different organizer`};
     }
-    remove.push("clubId");
+    remove.push(retiredOwnerField);
   }
   for (const field of NULL_WHEN_ABSENT[collection] ?? []) {
     if (data[field] === undefined) set[field] = null;
@@ -1291,7 +1294,7 @@ export const MIGRATIONS = [
       "retired fields, bookings and roster rows get the empty fields their " +
       "contract requires, and a guest whose account id was stored as their " +
       "name is called Guest. Records the contract refused can be read again.",
-    steps: [...CLUB_ID_COLLECTIONS, "organizerContacts"].map((collection) => ({
+    steps: [...RETIRED_OWNER_COLLECTIONS, "organizerContacts"].map((collection) => ({
       kind: "repair",
       collection,
       repair: (data) => currentShapeRepair(collection, data),

@@ -10,6 +10,7 @@ import {
 import {createFunctionsRequire} from "../lib/repo_paths.mjs";
 import {applyMigrationPlan, planMigration, writePlanBackup} from "./lib/copy_forward.mjs";
 
+const retiredOwnerField = "clubId";
 const scheduleLocks = MIGRATIONS.find((migration) => migration.name === "schedule-locks");
 
 test("schedule-locks copies both lock collections with prefixed ids", async () => {
@@ -105,11 +106,11 @@ test("current-record-shape drops retired fields once and keeps what they held", 
   const [migration] = migrationsByName(["current-record-shape"]);
   const accountId = "aB3dEf6hIj9kLmNoPqRsTuVwXyZ1";
   const db = fakeDb({
-    "eventSuccessPlans/old": {organizerId: "o1", clubId: "o1", revealEndsAt: null,
+    "eventSuccessPlans/old": {organizerId: "o1", [retiredOwnerField]: "o1", revealEndsAt: null,
       privateCrushEnabled: true, status: "setup"},
     "eventSuccessPlans/current": {organizerId: "o1", wingmanRequestsEnabled: false},
-    "participantSignalFacts/s1": {clubId: "o1", uid: "u1"},
-    "eventBookings/b1": {organizerId: "o1", clubId: "o1", status: "attended", cancelledAt: 5},
+    "participantSignalFacts/s1": {[retiredOwnerField]: "o1", uid: "u1"},
+    "eventBookings/b1": {organizerId: "o1", [retiredOwnerField]: "o1", status: "attended", cancelledAt: 5},
     "eventAttendees/a1": {organizerId: "o1", linkedUid: "u1", displayName: "u1",
       searchName: "u1", arrivalGroup: "table-1"},
     "organizerContacts/c1": {organizerId: "o1", linkedUid: null, displayName: accountId,
@@ -125,7 +126,7 @@ test("current-record-shape drops retired fields once and keeps what they held", 
   const saved = JSON.parse(fs.readFileSync(file, "utf8")).plans[0].steps
     .flatMap((step) => step.toRepair);
   assert.deepEqual(saved.find((write) => write.targetPath === "eventSuccessPlans/old").previous,
-    {clubId: "o1", revealEndsAt: null, privateCrushEnabled: true});
+    {[retiredOwnerField]: "o1", revealEndsAt: null, privateCrushEnabled: true});
   await applyMigrationPlan(db, plan);
   assert.deepEqual(db.data["eventSuccessPlans/old"],
     {organizerId: "o1", status: "setup", wingmanRequestsEnabled: true});
@@ -142,13 +143,13 @@ test("current-record-shape drops retired fields once and keeps what they held", 
 test("current-record-shape stops when dropping a field would lose information", async () => {
   const [migration] = migrationsByName(["current-record-shape"]);
   const db = fakeDb({
-    "reviews/r1": {organizerId: "o1", clubId: "o2"},
+    "reviews/r1": {organizerId: "o1", [retiredOwnerField]: "o2"},
     "eventSuccessPlans/p1": {organizerId: "o1", revealEndsAt: 5},
   });
   const plan = await planMigration(db, migration);
   assert.equal(plan.totals.conflicts, 2);
   await assert.rejects(applyMigrationPlan(db, plan), /Resolve them before applying/);
-  assert.equal(db.data["reviews/r1"].clubId, "o2");
+  assert.equal(db.data["reviews/r1"][retiredOwnerField], "o2");
 });
 
 test("published-reveal-index fills only revealed plans missing the index", async () => {

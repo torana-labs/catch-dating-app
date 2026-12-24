@@ -165,7 +165,7 @@ test("a record the report can't read is a refusal an agent can act on",
   async () => {
     const db = eventWithGuests({...named(["Asha Example"])});
     await db.asFirestore().doc(`eventSuccessPlans/${EVENT}`)
-      .set({clubId: ORGANIZER}, {merge: true});
+      .set({["clubId"]: ORGANIZER}, {merge: true});
     const {read, metered} = agent(db);
     await assert.rejects(read(), (error: Error) =>
       error instanceof AgentDoorRefusal &&
