@@ -53,6 +53,7 @@
     "eslint": "^9.39.5",
     "eslint-config-google": "^0.14.0",
     "eslint-plugin-import": "^2.32.0",
+    "express": "^5.2.1",
     "json-schema-to-typescript": "^15.0.4",
     "typescript": "^6.0.3"
   },
