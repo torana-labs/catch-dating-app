@@ -159,7 +159,8 @@ export function SafetyScreen({
       {shown.length === 0 ? (
         <CatchLegacyText as="p" color="ink2" variant="bodyM">
           {triage.isLoading || access.isLoading ? "Loading cases" :
-            "Nothing is waiting."}
+            triage.loadFailed || access.loadFailed ?
+              "Safety cases couldn't be loaded." : "Nothing is waiting."}
         </CatchLegacyText>
       ) : (
         <CatchTable
@@ -189,6 +190,7 @@ export function SafetyScreen({
       {actionRows.length === 0 ? (
         <CatchLegacyText as="p" color="ink2" variant="bodyM">
           {actions.loadState === "loading" ? "Loading account actions" :
+            actions.loadState === "error" ? "Account actions couldn't be loaded." :
             view === "appeals" ? "No appeals are waiting." :
               "No account actions are in force."}
         </CatchLegacyText>

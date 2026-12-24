@@ -26,6 +26,7 @@ export interface AccessReviewController {
   generatedAt: string | null;
   isDetailLoading: boolean;
   isLoading: boolean;
+  loadFailed: boolean;
   pendingTotal: number;
   query: string;
   rows: AdminQueueItem[];
@@ -228,6 +229,7 @@ export function useAccessReviewController({
     form,
     generatedAt: listQuery.data?.generatedAt ?? null,
     isLoading: listQuery.isPending || listQuery.isFetching,
+    loadFailed: listQuery.isError,
     isDetailLoading: Boolean(selectedApplicationUid) &&
       (detailQuery.isPending || detailQuery.isFetching),
     pendingTotal: listQuery.data?.pendingTotal ?? rows.length,

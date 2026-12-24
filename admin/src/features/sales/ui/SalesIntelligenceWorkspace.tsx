@@ -406,7 +406,8 @@ function DraftPanel({c, organizerId}: {c: Controller; organizerId: string}) {
         meta={row.linkOpens ? `Tracked link: ${salesLinkOpensText(row.linkOpens)}` : row.link === null ? "No tracked link" : undefined}
         trailing={<CatchButton {...small} label="Open draft" onPressed={locked ? null : () => {
           c.setSelectedDraftId(row.draftId); setCopyStatus("");
-        }} />} />) : <CatchEmptyState title="No drafts have been prepared for this host." />}
+        }} />} />) : c.drafts.isError ? null : c.drafts.isPending ? <CatchEmptyState title="Loading saved drafts…" announce="polite" /> :
+        <CatchEmptyState title="No drafts have been prepared for this host." />}
       {c.draft.isError ? <QueryProblem message="This draft is no longer current." retry={() => void c.draft.refetch()} /> : null}
       {selected ? <>
         <CatchLegacyText as="h3" variant="sectionTitle">Review exact draft</CatchLegacyText>

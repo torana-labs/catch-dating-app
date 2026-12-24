@@ -32,6 +32,15 @@ export default [
     rules: productionRules,
   },
   {
+    // Firebase sends an empty field as null, which the Functions refuse.
+    files: ["src/**/*.{js,jsx,ts,tsx}"],
+    ignores: [...examples, "src/shared/api/httpsCallable.ts"],
+    rules: {"no-restricted-imports": ["error", {paths: [{
+      name: "firebase/functions", importNames: ["httpsCallable"],
+      message: "Use the surface's own caller, which leaves out empty fields.",
+    }]}]},
+  },
+  {
     // Keep the old story/test control and class-name guards without adding
     // demonstration-only text/layout nodes to the production markup measure.
     files: examples,

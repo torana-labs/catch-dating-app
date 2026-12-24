@@ -1,4 +1,4 @@
-import {httpsCallable} from "firebase/functions";
+import {httpsCallable} from "../../../../shared/api/httpsCallable";
 import type {AdminAiFallbackTestCallCallableResponse} from
   "../../../../generated/contracts/adminAiFallbackTestCallCallableResponse";
 import {dataMode} from "../../../../shared/api/dataMode";

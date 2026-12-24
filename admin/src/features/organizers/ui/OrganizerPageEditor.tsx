@@ -283,7 +283,7 @@ function OrganizerPageEditorForm({editor}: {editor: OrganizerPageEditorControlle
             errorText={errorOf("organizer-public-page-slug")}
             helperText={form.canonicalPath}
             onChanged={(value) => setForm(updateOrganizerSlug(form, value))}
-            pattern="[a-z0-9-]+"
+            pattern="[a-z0-9\-]+"
             recipe="input"
             title="Page address"
             value={form.publicPageSlug}

@@ -27,6 +27,7 @@ const storyTeamMembers = [
 ];
 
 const storyTeam: TeamController = {
+  personFailed: false,
   members: storyTeamMembers, selected: storyTeamMembers[1], selectedUid: "ops-1", job: "sales",
   note: "Moving to sales from Monday.", loadState: "ready", isSaving: false, validationIssue: null,
   setJob: () => undefined, setNote: () => undefined, save: async () => true,

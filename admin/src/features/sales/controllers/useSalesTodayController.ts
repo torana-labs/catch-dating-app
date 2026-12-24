@@ -72,7 +72,9 @@ export function useSalesTodayController({ownerUid, onError, onNotice, selectedTa
   }, [beginOperation, endOperation, nextTask, onError, onNotice, onSelect, queryClient]);
 
   return {
-    scope, setScope, kind, setKind, tasks, rows, counts, selected, account, nextTask,
+    scope, setScope, kind, setKind, tasks, rows, counts,
+    loadState: tasks.isPending ? "loading" as const : tasks.isError ? "error" as const : "ready" as const,
+    selected, account, nextTask,
     position: index >= 0 ? {index: index + 1, of: rows.length} : null,
     /** Records what happened on the host and completes the task. */
     logAndComplete: (task: SalesTask, note: string) => finish(async () => {

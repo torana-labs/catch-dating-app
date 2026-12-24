@@ -64,7 +64,7 @@ describe("Sales callable wire payloads", () => {
       factualValidity: "verified", tone: "approved", channelReadiness: "manual_copy_only", recipient: "example.host"} as const;
     // A response the contract doesn't know is refused, after the request went out as written.
     responseData = {};
-    await expect(reviewSalesApproval(decision)).rejects.toThrow(/Invalid response/u);
+    await expect(reviewSalesApproval(decision)).rejects.toThrow(/couldn't read the answer/u);
     expect(sentData()).toEqual(decision);
   });
   it("preserves explicit null values used to clear account fields", async () => {

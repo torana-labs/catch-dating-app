@@ -12,6 +12,7 @@ import {AlertTriangle, CheckCircle2} from "lucide-react";
 import {Suspense} from "react";
 import {AdminFeedbackProvider} from "../shared/feedback/AdminFeedbackContext";
 import {useAdminOperationPending} from "../shared/pendingOperation";
+import {LoadProblems} from "../shared/query/LoadProblems";
 import {
   AdminWorkspace,
   StatusBanner,
@@ -111,6 +112,7 @@ export function AdminShellFrame({
 function FeedbackBanners({error, notice}: {error: string | null; notice: string | null}) {
   return (
     <>
+      <LoadProblems />
       {error ? (
         <StatusBanner icon={<AlertTriangle size={17} strokeWidth={1.9} />} tone="error">
           {error}

@@ -145,7 +145,7 @@ export const SalesTodayStory: Story = {
   beforeEach: pinClock,
   parameters: {catchComponent: {id: "route_sales_today", states: ["due-first", "kind-chips", "inspector", "log-dock"]}},
   render: () => (
-    <SalesTodayScreen selectedTaskId="t1" onSelect={noop} model={{scope: "week", setScope: noop, kind: null, setKind: noop, rows: tasks,
+    <SalesTodayScreen selectedTaskId="t1" onSelect={noop} model={{loadState: "ready", scope: "week", setScope: noop, kind: null, setKind: noop, rows: tasks,
       counts: {due: 3, week: 5, later: 0, kinds: {reply: 1, follow_up: 2, review: 1, pilot: 1}}, selected: tasks[0]!, nextTask: tasks[1]!,
       position: {index: 1, of: 5}, logAndComplete: done, snooze: done, complete: done, isSaving: false, account: harbor, names, messages}} />
   ),
@@ -165,7 +165,7 @@ const hostsModel = {query: "", setQuery: noop, validSearch: true, researchStatus
   evidence: [{evidenceId: "e1", organizerId: "harbor", contactId: null, claimKey: "identity" as const, signalId: null, sourceType: "public_web" as const,
     sourceRef: "instagram.com/quaysidesupper", observedAt: "2026-10-30T09:00:00.000Z", validThrough: null, confidence: "high" as const,
     normalizedValue: "Runs board games and quiz nights in Bandra", excerpt: null}],
-  evidenceSignals: [], evidenceFailed: false, retryEvidence: noop, hasMoreEvidence: false, moreEvidence: noop, addEvidence: async () => true,
+  evidenceSignals: [], evidenceLoading: false, evidenceFailed: false, retryEvidence: noop, hasMoreEvidence: false, moreEvidence: noop, addEvidence: async () => true,
   suggestions: [{proposalId: "p1", organizerId: "harbor", revision: 1, status: "pending" as const, createdAt: "2026-10-30T09:00:00.000Z", clientId: "assistant", reviewReason: null,
     evidence: {organizerId: "harbor", claimKey: "recurrence" as const, sourceType: "public_web" as const, sourceRef: "quaysidesupper.example/events",
       observedAt: "2026-10-29T09:00:00.000Z", confidence: "medium" as const, normalizedValue: "About four events a month"}}],

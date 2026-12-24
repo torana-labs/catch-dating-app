@@ -18,7 +18,7 @@ import {dueLabel, researchLabels, stageLabel, taskKindLabels, todayKinds, todayS
 import type {SalesTodayController} from "../controllers/useSalesTodayController";
 
 export type SalesTodayModel = Pick<SalesTodayController,
-  "scope" | "setScope" | "kind" | "setKind" | "rows" | "counts" | "selected" | "nextTask" | "position" |
+  "scope" | "setScope" | "kind" | "setKind" | "rows" | "counts" | "loadState" | "selected" | "nextTask" | "position" |
   "logAndComplete" | "snooze" | "complete" | "isSaving"> & {account: SalesAccountDetail | null; names: ReadonlyMap<string, string>;
     /** The messages waiting on this person; null for a sales associate, who doesn't approve them. */
     messages: {approvals: {approvals: ReadonlyArray<{draftId: string; organizerName: string}>; waiting: number} | null; approvalsFailed: boolean; retryApprovals: () => void;
@@ -135,7 +135,9 @@ export function SalesTodayScreen({model, selectedTaskId, onSelect}: {
         {model.messages ? <MessagesToday {...model.messages} /> : null}
         {rows.length ? <CatchTable columns={columns} rows={rows} label="Today" rowKey="key" selectedKey={selectedTaskId}
           onRowPressed={(row) => { setNote(""); onSelect(row.key); }} density="compact" /> :
-          <CatchEmptyState title="Nothing due" message="Every task in this view is done." kind="done" />}
+          model.loadState === "loading" ? <CatchEmptyState title="Loading tasks…" announce="polite" /> :
+            model.loadState === "error" ? <CatchEmptyState title="Tasks couldn't be loaded" /> :
+              <CatchEmptyState title="Nothing due" message="Every task in this view is done." kind="done" />}
       </>}
       detail={model.selected && selectedTaskId ? inspector(model, model.selected, note, setNote, () => onSelect(null)) :
         <CatchEmptyState title="Pick a task" message="Its host and what happened so far open here." />}

@@ -31,7 +31,7 @@ const model = (overrides: Partial<SalesHostsModel> = {}): SalesHostsModel => ({q
   hostFailed: false, retryHost: vi.fn(), savePerson: vi.fn(), tab: "overview", setTab: noop, logActivity: vi.fn(), addNextStep: vi.fn(),
   completeNextStep: vi.fn(), saveDeal: vi.fn(), saveHost: vi.fn(), addPerson: vi.fn(), setHold: vi.fn().mockResolvedValue(true), settleDuplicate: vi.fn().mockResolvedValue(true), uid: "dev", host: host(1),
   contacts: [], contactsFailed: false, retryContacts: vi.fn(), hasMoreContacts: false, moreContacts: vi.fn(), importedRoutes: [],
-  reviewContact: vi.fn().mockResolvedValue(true), evidence: [], evidenceSignals: [], evidenceFailed: false,
+  reviewContact: vi.fn().mockResolvedValue(true), evidence: [], evidenceSignals: [], evidenceLoading: false, evidenceFailed: false,
   retryEvidence: vi.fn(), hasMoreEvidence: false, moreEvidence: vi.fn(), addEvidence: vi.fn().mockResolvedValue(true), suggestions: [proposal()], suggestionsFailed: false, retrySuggestions: vi.fn(),
   privateFields: [], privateFieldsLoading: false, privateFieldsFailed: false, retryPrivateFields: vi.fn(), saveCustomValue: vi.fn().mockResolvedValue(true),
   hasMoreSuggestions: false, moreSuggestions: vi.fn(), reviewSuggestion: vi.fn().mockResolvedValue(true), canEditResearch: true, isAdminOwner: true, commercial: null, renderPartnerAccess: null, isSaving: false, ...overrides});

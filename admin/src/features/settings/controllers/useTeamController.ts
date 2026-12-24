@@ -21,6 +21,7 @@ export interface TeamController {
   job: TeamJob;
   note: string;
   loadState: "loading" | "error" | "ready";
+  personFailed: boolean;
   isSaving: boolean;
   validationIssue: string | null;
   setJob: (job: TeamJob) => void;
@@ -115,6 +116,7 @@ export function useTeamController({
     selectedUid,
     job,
     note,
+    personFailed: person.isError,
     loadState: list.isPending ? "loading" : list.isError ? "error" :
       "ready",
     isSaving: saveMutation.isPending,

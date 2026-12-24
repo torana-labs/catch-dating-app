@@ -1,6 +1,6 @@
 import Ajv from "ajv";
 import addFormats from "ajv-formats";
-import {httpsCallable} from "firebase/functions";
+import {httpsCallable} from "../../../shared/api/httpsCallable";
 import {functions} from "../../../shared/api/firebaseFunctions";
 import listSchema from "../../../../../contracts/callable_responses/get_sales_partner_demo_reviews_response.schema.json";
 import proposalSchema from "../../../../../contracts/callable_responses/propose_sales_partner_demo_wording_response.schema.json";

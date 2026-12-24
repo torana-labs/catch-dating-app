@@ -209,6 +209,7 @@ export function useSalesHostsController({ownerUid, selectedOrganizerId, uid, onE
     savePerson: (contact: SalesContact, input: PersonInput) => run(() => savingPerson.mutateAsync({...input, organizerId,
       contactId: contact.contactId, requestId: crypto.randomUUID(), expectedRevision: contact.relationship.revision}), "Saved."),
     evidence: evidence.data?.pages.flatMap((page) => page.rows) ?? [],
+    evidenceLoading: evidence.isPending,
     evidenceFailed: evidence.isError,
     /** The labels the active qualification policy looks for on evidence. */
     evidenceSignals: evidence.data?.pages[0]?.signals ?? [],
