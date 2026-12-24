@@ -25,6 +25,7 @@ import {
 
 export interface OrganizerPageEditorController {
   organizer: AdminOrganizerDetails | null;
+  loadFailed: boolean;
   form: OrganizerPublishingFormState | null;
   setForm: (form: OrganizerPublishingFormState) => void;
   diffRows: OrganizerDiffRow[];
@@ -159,6 +160,7 @@ export function useOrganizerPageEditorController(
   const isBusy = saveMutation.isPending || publishMutation.isPending;
   return {
     organizer,
+    loadFailed: detail.isError && !organizer,
     form,
     setForm,
     diffRows,

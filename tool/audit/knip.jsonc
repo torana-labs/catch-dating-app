@@ -42,7 +42,7 @@
         "src/content/interpolate.typecheck.ts"
       ]
     },
-    "packages/web-ui": {},
+    "packages/web-ui": {"entry": ["eslint.config.mjs"]},
     "packages/web-config": {},
     "functions": {
       "entry": [

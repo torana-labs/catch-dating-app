@@ -10,7 +10,7 @@ const render: AdminAreaRender = ({navigate, route, setError, setMarketingDirty, 
     composerStep={route.composerStep}
     onComposerStepChange={(step) => {
       const draftId = route.params.draftId ?? null;
-      if (draftId) navigate(`/marketing/drafts/${encodeURIComponent(draftId)}/${step}`);
+      if (draftId) void navigate(`/marketing/drafts/${encodeURIComponent(draftId)}/${step}`);
     }}
     onDraftOpen={(draftId, step) => navigate(`/marketing/drafts/${encodeURIComponent(draftId)}/${step}`)}
     onError={setError}

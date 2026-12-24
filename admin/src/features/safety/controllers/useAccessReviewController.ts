@@ -78,7 +78,7 @@ export function useAccessReviewController({
     queryKey: adminQueryKeys.access.applications(),
     queryFn: listAccessApplications,
   });
-  const rows = listQuery.data?.rows ?? [];
+  const rows = useMemo(() => listQuery.data?.rows ?? [], [listQuery.data]);
 
   const filteredRows = useMemo(
     () => filterAccessRows(rows, query),

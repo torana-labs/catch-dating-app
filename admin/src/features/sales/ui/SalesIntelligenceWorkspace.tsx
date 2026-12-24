@@ -156,7 +156,8 @@ function PolicyPanel({c}: {c: Controller}) {
       <CatchLegacyText as="p" variant="supporting">An Admin owner sets the seven reviewed factors, evidence kinds and
         thresholds. No weights or host strategy are supplied by this page.</CatchLegacyText>
       {existing ? <CatchMetaRow entries={[{label: "Current policy", value: `${label(existing.status)} · revision ${existing.revision}`}]} /> :
-        <CatchLegacyText as="p" variant="supporting">No private fit policy has been saved yet.</CatchLegacyText>}
+        <CatchLegacyText as="p" variant="supporting">{c.catalog.isSuccess ? "No private fit policy has been saved yet." :
+          c.catalog.isError ? "The private fit policy could not be loaded." : "Loading the private fit policy…"}</CatchLegacyText>}
       {stale ? <CatchLegacyText as="p" variant="supporting" role="alert">This policy changed since it was opened.
         Refresh and compare before saving.</CatchLegacyText> : null}
       {!editing ? <CatchButton {...small} label={existing ? "Review policy settings" : "Set up private fit policy"} onPressed={locked ? null : () => setEditing(true)} /> : null}
@@ -327,7 +328,8 @@ function WordingPanel({c, isAdminOwner}: {c: Controller; isAdminOwner: boolean})
                 [selectionKey]: checked ? [...(current[selectionKey] ?? []), citation.sourceHash] :
                   (current[selectionKey] ?? []).filter((value) => value !== citation.sourceHash)}))} />) : null}
         </CatchGap>;
-      }) : <CatchEmptyState title="No reviewed wording is available for this host." />}
+      }) : <CatchEmptyState title={c.catalog.isSuccess ? "No reviewed wording is available for this host." :
+        c.catalog.isError ? "Reviewed wording could not be loaded." : "Loading reviewed wording…"} />}
       {isAdminOwner ? <>
         <CatchLegacyText as="h3" variant="sectionTitle">Prepare an exact sentence for review</CatchLegacyText>
         <CatchField recipe="select" title="Sentence purpose" value={kind} onChanged={(value) => setKind((value ?? "") as typeof kind)}
@@ -353,11 +355,12 @@ function DraftPanel({c, organizerId}: {c: Controller; organizerId: string}) {
   const [copyStatus, setCopyStatus] = useState("");
   const account = c.account.data?.account;
   const now = c.catalog.data?.evaluatedAt ?? new Date().toISOString();
-  const eligible = account?.researchStatus === "qualified" &&
+  // Null until both answers are in: nothing is wrong with the host yet.
+  const eligible = !c.account.data || !c.catalog.data ? null : account?.researchStatus === "qualified" &&
     account.suppressionStatus !== "held" &&
     account.suppressionStatus !== "suppressed" &&
     // A fit policy is optional; one that isn't active still stops drafting.
-    Boolean(c.catalog.data) && (!c.catalog.data?.policy || c.catalog.data.policy.status === "active");
+    (!c.catalog.data.policy || c.catalog.data.policy.status === "active");
   const selected = c.draft.data;
   const sent = c.drafts.data?.rows.find((row) => row.draftId === selected?.draftId);
   const link = sent?.linkOpens ? salesLinkOpensText(sent.linkOpens) : salesLinkText(sent?.link, sent?.linkNotice);
@@ -383,7 +386,7 @@ function DraftPanel({c, organizerId}: {c: Controller; organizerId: string}) {
       {c.account.isError ? <QueryProblem message="Host details could not load." retry={() => void c.account.refetch()} /> : null}
       {c.contacts.isError ? <QueryProblem message="Contacts could not load." retry={() => void c.contacts.refetch()} /> : null}
       {salesOutreachCompositionReview({organizerId, evaluatedAt: now,
-        eligible: Boolean(eligible), blocked: locked,
+        eligible, blocked: locked,
         contacts: c.contacts.data?.rows ?? [],
         opportunities: c.account.data?.opportunities ?? [],
         clauses: c.catalog.data?.clauses ?? [],

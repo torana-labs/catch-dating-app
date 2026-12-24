@@ -65,6 +65,7 @@ export function CatchChoiceInput<T>(props: CatchChoiceInputProps<T>) {
     parent?.addEventListener("submit", validate, true);
     return () => parent?.removeEventListener("submit", validate, true);
   }, [props.recipe]);
+  const segmentedVariant = props.recipe === "segmented" ? props.variant : undefined;
   useEffect(() => {
     const container = rail.current;
     const target = container?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
@@ -78,12 +79,13 @@ export function CatchChoiceInput<T>(props: CatchChoiceInputProps<T>) {
     const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(reveal);
     observer?.observe(container); observer?.observe(target);
     return () => observer?.disconnect();
-  }, [selectedIndex, props.recipe === "segmented" ? props.variant : undefined]);
+  }, [selectedIndex, segmentedVariant]);
 
   // A scrolling rail must stay reachable by keyboard (axe
   // scrollable-region-focusable). Its options are the tab stops while any is
   // enabled; when none is, the rail itself takes focus so the hidden options
   // can still be scrolled into view and read.
+  const segmentCount = props.recipe === "segmented" ? props.options.length : 0;
   useEffect(() => {
     const container = rail.current;
     if (!container) return;
@@ -92,7 +94,7 @@ export function CatchChoiceInput<T>(props: CatchChoiceInputProps<T>) {
     const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measure);
     observer?.observe(container);
     return () => observer?.disconnect();
-  }, [props.recipe, props.recipe === "segmented" ? props.options.length : 0]);
+  }, [props.recipe, segmentCount]);
 
   function navigate(event: KeyboardEvent<HTMLDivElement>) {
     if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;

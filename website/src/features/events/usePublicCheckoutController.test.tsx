@@ -138,6 +138,18 @@ it("re-quotes for the party and sends a trimmed name for each guest", async () =
     guestNames: ["Riya Shah", "Arjun"], reviewedQuote: partyQuote(3)}));
   expect(result.current.admission).toEqual({...admission, placeCount: 3});
 });
+it("keeps the party and its names when the price is loaded again", async () => {
+  api.call.mockImplementation(async (input) => input.action === "find" ? response() :
+    {...response(), quote: input.placeCount ? partyQuote(input.placeCount) : quote});
+  const {result} = renderHook(() => usePublicCheckoutController("event1", null), {wrapper});
+  await waitFor(() => expect(result.current.quote).toEqual(quote));
+  await act(async () => {await result.current.changePlaces(3);});
+  act(() => result.current.setGuestName(0, "Riya"));
+  await act(async () => {await result.current.load();});
+  expect(result.current.places).toBe(3);
+  expect(result.current.guestNames).toEqual(["Riya", ""]);
+  expect(result.current.quote).toEqual(partyQuote(3));
+});
 it("refuses a party larger than the places left and lets the guest choose fewer", async () => {
   api.call.mockImplementation(async (input) => input.action === "find" ? response() :
     input.action === "quote" ? {...response(), quote: input.placeCount ? partyQuote(input.placeCount) : quote} :

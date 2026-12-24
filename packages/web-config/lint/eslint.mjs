@@ -1,5 +1,7 @@
 import parser from "@typescript-eslint/parser";
+import typescript from "@typescript-eslint/eslint-plugin";
 import react from "eslint-plugin-react";
+import reactHooks from "eslint-plugin-react-hooks";
 
 // D17: table and image families wait for their styled library components.
 // This matches the production-source scope of the consolidation scorecard.
@@ -18,22 +20,58 @@ const productionRules = {
 };
 const examples = ["src/**/*.test.{js,jsx,ts,tsx}", "src/**/*.stories.{js,jsx,ts,tsx}"];
 
-export default [
+const all = ["src/**/*.{js,jsx,ts,tsx}"];
+
+/**
+ * Mistakes the compiler accepts and a reader misses: a hook that runs only
+ * sometimes, an effect or callback that keeps an old value, a promise nobody
+ * waits for, a new status no switch handles. Every React surface uses these.
+ */
+export const correctness = [
   {ignores: ["src/**/generated/**"]},
   {linterOptions: {noInlineConfig: true, reportUnusedDisableDirectives: "error"}},
   {
-    files: ["src/**/*.{js,jsx,ts,tsx}"],
+    files: all,
     languageOptions: {parser, parserOptions: {ecmaFeatures: {jsx: true}}},
+  },
+  {
+    files: all,
+    ignores: examples,
+    plugins: {"react-hooks": reactHooks},
+    rules: {
+      "react-hooks/rules-of-hooks": "error",
+      "react-hooks/exhaustive-deps": "error",
+      "react-hooks/immutability": "error",
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: examples,
+    plugins: {"@typescript-eslint": typescript},
+    languageOptions: {parser, parserOptions: {projectService: true}},
+    rules: {
+      "@typescript-eslint/await-thenable": "error",
+      "@typescript-eslint/no-floating-promises": "error",
+      "@typescript-eslint/no-misused-promises": ["error", {checksVoidReturn: false}],
+      "@typescript-eslint/switch-exhaustiveness-check": ["error", {considerDefaultExhaustiveForUnions: true}],
+    },
+  },
+];
+
+export default [
+  ...correctness,
+  {
+    files: all,
     plugins: {react},
   },
   {
-    files: ["src/**/*.{js,jsx,ts,tsx}"],
+    files: all,
     ignores: examples,
     rules: productionRules,
   },
   {
     // Firebase sends an empty field as null, which the Functions refuse.
-    files: ["src/**/*.{js,jsx,ts,tsx}"],
+    files: all,
     ignores: [...examples, "src/shared/api/httpsCallable.ts"],
     rules: {"no-restricted-imports": ["error", {paths: [{
       name: "firebase/functions", importNames: ["httpsCallable"],

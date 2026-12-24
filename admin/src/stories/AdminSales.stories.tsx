@@ -242,7 +242,7 @@ export const MyNominationsStory: Story = {
   render: () => (
     <MyNominationsScreen onNominate={noop} onSelect={noop} selectedItemId="supply-saffron-table" model={{filter: "all", setFilter: noop,
       rows: sampleNominations, totals: {all: 3, published: 1, waiting: 1, stuck: 1}, hasNextPage: false, hasPreviousPage: false,
-      nextPage: noop, previousPage: noop, detailError: false,
+      nextPage: noop, previousPage: noop, isLoading: false, error: null, retry: noop, detailError: false, retryDetail: noop,
       detail: {item: {itemId: "supply-saffron-table", type: "stuck", sourceKind: "supplyIntakeRequest", sourceId: "sunday",
         sourcePath: "supplyIntakeRequests/sunday", title: "Saffron Table", subtitle: null, cameFrom: "You on WhatsApp", nominatorUid: "riya",
         city: "mumbai", state: {code: "needs_person", label: "Stuck: Instagram asked to sign in", tone: "danger"}, status: "waiting",

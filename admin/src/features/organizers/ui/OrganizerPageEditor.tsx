@@ -181,16 +181,18 @@ function PictureRow({title, value, onChange}: {title: string; value: string; onC
 
 /** The form: who they are, how to reach them, where the page shows, and why it changed. */
 function OrganizerPageEditorForm({editor}: {editor: OrganizerPageEditorController}): ReactNode {
-  const {diffRows, form, setForm, organizer, issues} = editor;
+  const {diffRows, form, setForm, organizer, issues, loadFailed} = editor;
+  // Admin has no CatchRoot, so collapseBelow would always read compact; the
+  // page's measured viewport says whether two fields fit side by side.
+  const pairDirection = useCatchViewport().sizeClass === "compact" ? "column" : "row";
   if (!form || !organizer) {
-    return <CatchLegacyText as="p" color="ink2" variant="bodyM">Loading the organizer</CatchLegacyText>;
+    return <CatchLegacyText as="p" color={loadFailed ? "danger" : "ink2"} variant="bodyM">
+      {loadFailed ? "This page couldn't be loaded." : "Loading the organizer"}
+    </CatchLegacyText>;
   }
   const update = <K extends keyof OrganizerPublishingFormState>(key: K, value: OrganizerPublishingFormState[K]) =>
     setForm({...form, [key]: value});
   const errorOf = (targetId: string) => issues.find((issue) => issue.targetId === targetId)?.detail;
-  // Admin has no CatchRoot, so collapseBelow would always read compact; the
-  // page's measured viewport says whether two fields fit side by side.
-  const pairDirection = useCatchViewport().sizeClass === "compact" ? "column" : "row";
   return (
     <CatchGap size="majorSection">
       <CatchSection dividers="none" title="Who they are">

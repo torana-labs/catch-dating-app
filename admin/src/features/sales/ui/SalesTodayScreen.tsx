@@ -59,9 +59,9 @@ function inspector(model: SalesTodayModel, task: SalesTask, note: string, setNot
       <CatchMetaRow columns={2} entries={[
         {label: "Task", value: task.title, wide: true},
         {label: "Due", value: due.text, ...(due.tone ? {tone: due.tone} : {})},
-        {label: "Stage", value: deal ? stageLabel(deal.stage) : "No deal yet"},
+        {label: "Stage", value: deal ? stageLabel(deal.stage) : account ? "No deal yet" : "…"},
         {label: "Research", value: research?.text ?? "…", ...(research?.tone ? {tone: research.tone} : {})},
-        {label: "City", value: account?.organizerSummary.city ?? "Not set"},
+        {label: "City", value: account ? account.organizerSummary.city ?? "Not set" : "…"},
         ...(account?.account.summary ? [{label: "Summary", value: account.account.summary, wide: true}] : []),
       ]} />
       <CatchSection title="How it got here" timeline={steps} dividers="none" />

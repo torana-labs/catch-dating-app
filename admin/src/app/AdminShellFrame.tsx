@@ -65,7 +65,7 @@ export function AdminShellFrame({
     pinned,
   }));
   const go = (nav: AdminNavId) => {
-    if (!operationPending) context.navigate(adminPathForNav(nav));
+    if (!operationPending) void context.navigate(adminPathForNav(nav));
   };
   const area = adminAreas[currentNav];
   const screen = (

@@ -15,6 +15,7 @@ const organizer = sampleOrganizerDetails.moonmoth!;
 function editor(overrides: Partial<OrganizerPageEditorController> = {}): OrganizerPageEditorController {
   return {
     organizer,
+    loadFailed: false,
     form: formFromOrganizerProfile(organizer),
     setForm: vi.fn(),
     diffRows: [],
