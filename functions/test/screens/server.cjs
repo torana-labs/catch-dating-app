@@ -101,7 +101,8 @@ async function openServer({shard, person}) {
       const door = doors[request.url.slice(1)];
       body = door ? await door(who, rest) : {error: {code: "not-found", message: `Nothing answers ${request.url}.`}};
     } catch (error) {
-      body = {error: {code: "internal", message: String(error?.stack ?? error)}};
+      console.error(error);
+      body = {error: {code: "internal", message: `The practice backend crashed on ${request.url}. Its own output says why.`}};
     }
     response.writeHead(200, {"content-type": "application/json"});
     response.end(JSON.stringify(body));
