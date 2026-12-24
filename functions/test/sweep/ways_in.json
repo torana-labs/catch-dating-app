@@ -360,7 +360,7 @@
 "upsertProgramStay": {"person":"owner","reaches":"ok","payload":"required only","steps":[{"record":"programStays/stay0000000000000001","set":{"guestId":"programStays"}}]},
 "upsertProgramTravelLeg": {"person":"owner","reaches":"ok","payload":"everything","steps":[{"make":"programHotels/destinationHot000001"}]},
 "upsertProgramTravelParty": {"person":"owner","reaches":"outside","payload":"required only","steps":[]},
-"upsertProgramWhatsappCannedReply": {"person":"owner","reaches":"ok","payload":"required only","steps":[{"make":"programWhatsappCannedReplies/program0000000000001_2026-12-24"}]},
+"upsertProgramWhatsappCannedReply": {"person":"owner","reaches":"ok","payload":"required only","steps":[{"make":"programWhatsappCannedReplies/program0000000000001_sweep-value-00000001"}]},
 "upsertTransportVendor": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "validateOrganizerFormDraft": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
 "withdrawEventSuccessWingmanRequest": {"person":"owner","reaches":"ok","payload":"required only","steps":[]},
