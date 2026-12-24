@@ -83,7 +83,8 @@ const TOOL_DESCRIPTIONS: Record<string, string> = {
   "contacts.upsert": "Add a person to a host, or correct their role, " +
     "without any address. An employee adds and reviews how to reach them.",
   "leads.list": "List imported leads that wait for missing details, with " +
-    "their public details and what each still needs.",
+    "their public details and what each still needs. A page keeps an " +
+    "import together, so it can hold more leads than limit.",
   "leads.complete": "Add the missing city, Instagram handle or website to " +
     "a waiting lead. It then becomes a host, or joins the one it matches.",
   "tasks.list": "List Sales tasks across hosts, soonest due first. Use " +

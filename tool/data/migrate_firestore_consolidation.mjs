@@ -103,7 +103,8 @@ function printSummary(summary) {
       `conflicts ${step.conflicts.length}, skipped ${step.skipped}`
     );
     for (const conflict of step.conflicts) {
-      console.log(`    conflict: ${conflict.sourcePath} -> ${conflict.targetPath}`);
+      console.log(`    conflict: ${conflict.sourcePath} -> ${conflict.targetPath}` +
+        (conflict.reason ? `: ${conflict.reason}` : ""));
     }
     for (const [reason, count] of Object.entries(step.skippedReasons ?? {})) {
       console.log(`    skipped ${count}: ${reason}`);
@@ -118,7 +119,9 @@ function printHelp() {
   console.log(`Usage: node tool/data/migrate_firestore_consolidation.mjs --migration <name[,name]|all> [options]
 
 Copies documents from retired collections into their replacements. Never
-deletes or updates a source document and never overwrites a target.
+deletes or updates a source document and never overwrites a target. Only a
+repair migration (current-record-shape) changes stored fields; its backup file
+keeps every previous value.
 
 Options:
   --migration <names>       Registered migration names, comma-separated, or all.
