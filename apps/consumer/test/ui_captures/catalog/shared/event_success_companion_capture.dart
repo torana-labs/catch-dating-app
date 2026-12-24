@@ -2,6 +2,8 @@
 // that import this file depend on it.
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_bookings/data/event_ticket_code_repository.dart';
+import 'package:catch_bookings/domain/event_check_in_qr_payload.dart';
 import 'package:catch_bookings/domain/event_participation.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_screen.dart';
 import 'package:catch_consumer_app/companion/event_success_live_effects_controller.dart';
@@ -37,6 +39,11 @@ List<Object> eventSuccessCompanionProviderOverrides() => [
   ),
   eventSuccessLiveEffectsControllerProvider.overrideWith(
     (ref) => NoopEventSuccessLiveEffectsController(),
+  ),
+  eventTicketCodeProvider.overrideWith(
+    (ref, eventId) => Future.value(
+      EventTicketQrPayload(eventId: eventId, ticketCode: 'TK-0001-AA'),
+    ),
   ),
 ];
 

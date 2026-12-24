@@ -1,4 +1,5 @@
 import {createHash} from "crypto";
+import {HttpsError} from "firebase-functions/v2/https";
 
 /**
  * One event's place inventory: its capacity and policy, from the event, and
@@ -23,10 +24,15 @@ export interface SeatLedger {
   state: "ready" | "unreconciled" | "revoked";
 }
 
-export class SeatAuthorityError extends Error {
-  constructor(readonly code: "invalid" | "conflict" | "unavailable",
+/**
+ * A refused place. It is an HttpsError so that every caller, including one
+ * that never thought about places, answers a refusal and not a crash.
+ */
+export class SeatAuthorityError extends HttpsError {
+  constructor(readonly refusal: "invalid" | "conflict" | "unavailable",
     message: string) {
-    super(message);
+    super(refusal === "invalid" ? "invalid-argument" : "failed-precondition",
+      message);
   }
 }
 

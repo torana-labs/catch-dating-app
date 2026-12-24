@@ -60,8 +60,11 @@ class PublicProfileScreenState {
   final String? sharedRunTitle;
   final bool isInitialProfileFallback;
 
-  String title(AppLocalizations l10n) =>
-      profile?.name ?? l10n.publicProfilePublicProfileScreenStateTitleProfile;
+  /// The bar's title until a profile loads. A profile's photo card names the
+  /// person, and the bar takes the name over once the card scrolls away.
+  String? title(AppLocalizations l10n) => profile == null
+      ? l10n.publicProfilePublicProfileScreenStateTitleProfile
+      : null;
   bool get isSubmitting => mutationMode != PublicProfileMutationMode.idle;
   bool get showSafetyActions => profile != null;
   bool get enableSafetyActions => showSafetyActions && !isSubmitting;

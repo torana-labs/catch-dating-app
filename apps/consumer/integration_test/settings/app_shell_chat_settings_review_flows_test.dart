@@ -61,7 +61,7 @@ void main() {
     await tester.tap(find.text('Taylor'));
     await pumpAppShellFrames(tester);
 
-    expect(find.text('Say hi to Taylor!'), findsOneWidget);
+    expect(find.text('Say hi'), findsOneWidget);
     expect(
       conversationRepository.markReadCalls,
       contains(('match-1', user.uid)),

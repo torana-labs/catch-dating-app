@@ -94,10 +94,6 @@
         "symbol": "CatchTopBar"
       },
       {
-        "file": "packages/catch_pages/lib/chat/widgets/chat_event_context_header.dart",
-        "symbol": "ChatEventContextHeader"
-      },
-      {
         "file": "packages/catch_pages/lib/chat/widgets/chat_message_list.dart",
         "symbol": "ChatMessageList"
       },
@@ -334,7 +330,7 @@
       "id": "event_context_ready",
       "kind": "populated",
       "status": "tested",
-      "source": "ChatEventContextHeader renders latest shared event context when watchEventProvider resolves the match latestEventId.",
+      "source": "The top bar names the latest shared event and the first line of ChatMessageList says how the two people know each other, with the event date.",
       "tests": [
         "test/pages/chat/chat_screen_test.dart"
       ],
@@ -347,7 +343,7 @@
       "id": "event_context_fallback",
       "kind": "populated",
       "status": "captured",
-      "source": "ChatEventContextHeader renders its neutral matched-through-Catch fallback when event context is null or unavailable.",
+      "source": "The first line of ChatMessageList drops the date and the bar has no context line when the event is null or unavailable.",
       "nextAction": "Decide whether host inquiries need attendee-query-specific fallback copy.",
       "previewIds": [
         "ChatScreen/Host chat states"
@@ -698,34 +694,6 @@
           "long_name"
         ],
         "migration": "Keep shared top bar router/provider-free. HostChatScreenState drives name/avatar/action availability plus disabled pending actions, while the screen handles profile navigation and typed menu action dispatch.",
-        "previewIds": [
-          "ChatScreen/Host chat states"
-        ]
-      },
-      {
-        "id": "section.host.chat_event_context",
-        "name": "Host chat event context header",
-        "status": "implemented_local",
-        "layer": "section",
-        "claudeComponents": [
-          "HostChatEventContextHeader"
-        ],
-        "flutter": {
-          "file": "packages/catch_pages/lib/chat/widgets/chat_event_context_header.dart",
-          "symbol": "ChatEventContextHeader"
-        },
-        "currentOwner": "ChatScreen",
-        "targetOwner": "provider-free event context section",
-        "dependencies": [
-          "catch.surface"
-        ],
-        "states": [
-          "event_ready",
-          "event_loading_fallback",
-          "event_missing",
-          "long_event_title"
-        ],
-        "migration": "Move latest event selection and missing/deleted event copy into adapter state and add host-specific context captures.",
         "previewIds": [
           "ChatScreen/Host chat states"
         ]

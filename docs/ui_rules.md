@@ -210,6 +210,10 @@ findings on row second lines; the row kinds by eye.
   search in the top bar keeps the filter icon beside it.
 - A list gets a search field when it can outgrow two screens. The field is the
   list's first row.
+- **One floating action.** A page has at most one: an ink pill with a glyph and
+  a word, in the screen frame's `floatingAction` slot. The frame centers it
+  above the tab bar, the dock or the home indicator, and the last row scrolls
+  clear of it.
 - A choice that reveals more fields has a short label naming the decision,
   and says what it does in its support text. A validation error opens
   whatever hides the field it belongs to: a collapsed group or another step.
@@ -223,9 +227,9 @@ findings on row second lines; the row kinds by eye.
   tap area.
 
 Check: audit `btnH`, `chipH`, `corner`, `primary2`, `primaryScreen`; the
-hand-built control lints; peer views by
-`packages/catch_ui/test/catch_view_screen_test.dart`; where search and Filter
-go, by eye.
+hand-built control lints; the type of the frame's `floatingAction` slot; peer
+views by `packages/catch_ui/test/catch_view_screen_test.dart`; where search and
+Filter go, by eye.
 
 ## R8. Badges
 

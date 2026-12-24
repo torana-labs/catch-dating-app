@@ -316,16 +316,8 @@ class _EventSuccessCompanionScreenState
         ),
       );
     }
-    if (attendeeMoment.showLiveStepContext) {
-      addMomentContent(
-        LiveStepContextCard(step: attendeeMoment.activeStep),
-        momentKey: screenState.transitionKey(
-          context
-              .l10n
-              .eventSuccessEventSuccessCompanionBodyScreenVisiblecopyLiveStep,
-        ),
-      );
-    }
+    // A live step has no card: the spotlight already carries its stage, title
+    // and what the guest does.
     // `showPodAssignment` and `showRotationSchedule` are mutually exclusive
     // with `showLiveReveal` at runtime (different `EventSuccessAttendeeMoment`
     // kinds), so we render the non-reveal cards here directly and let the

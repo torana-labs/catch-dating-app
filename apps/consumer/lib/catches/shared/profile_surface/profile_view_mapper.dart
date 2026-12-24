@@ -22,22 +22,33 @@ ProfileView profileViewFromCardContent(
 }) {
   final sections = <ProfileSectionData>[];
 
-  // 1 · Compatibility / match signals.
+  // 1 · What the two people share. The kicker over the name already says which
+  // event they were both at, so the signals and reasons leave it out.
+  final eventNamed = kicker != null;
   final confidence = content.insights.confidenceSignals
+      .where(
+        (signal) =>
+            !eventNamed || signal.kind != ProfileConfidenceSignalKind.sharedRun,
+      )
       .map((signal) => signal.label)
       .toList();
   // A shared relationship goal is never shown: no dating words on any
-  // surface.
+  // surface. Easy openers are a signal, not something in common.
   final reasons = content.insights.compatibilityReasons
       .where(
-        (reason) => reason.kind != CompatibilityReasonKind.relationshipGoal,
+        (reason) => switch (reason.kind) {
+          CompatibilityReasonKind.relationshipGoal ||
+          CompatibilityReasonKind.easyOpener => false,
+          CompatibilityReasonKind.sharedRun => !eventNamed,
+          CompatibilityReasonKind.language => true,
+        },
       )
       .map((reason) => reason.label)
       .toList();
   if (confidence.isNotEmpty || reasons.isNotEmpty) {
     final title = reasons.isEmpty
         ? l10n.swipesProfileViewMapperTitleProfileSignals
-        : l10n.swipesProfileViewMapperTitleWhyYouMightClick;
+        : l10n.swipesProfileViewMapperTitleInCommon;
     sections.add(
       ProfileCompatibilitySectionData(
         title: title,

@@ -972,6 +972,9 @@ export async function withdrawOrganizerFormResponseHandler(
       "OrganizerFormResponseDocument"
     );
     requireResponseAuthority(current, request, data.withdrawalToken);
+    // An answer outlives its form, and a guest may still take it back.
+    const formRef = db.collection("organizerForms").doc(current.formId);
+    const formExists = (await tx.get(formRef)).exists;
     // Redaction commits with authority, including idempotent withdrawal.
     const now = deps.timestamp();
     redactSummary({organizerId: current.organizerId,
@@ -983,10 +986,12 @@ export async function withdrawOrganizerFormResponseHandler(
       withdrawnAt: now,
     };
     tx.set(responseRef, withdrawn);
-    tx.update(db.collection("organizerForms").doc(current.formId), {
-      submittedResponseCount: admin.firestore.FieldValue.increment(-1),
-      updatedAt: now,
-    });
+    if (formExists) {
+      tx.update(formRef, {
+        submittedResponseCount: admin.firestore.FieldValue.increment(-1),
+        updatedAt: now,
+      });
+    }
     return withdrawn;
   });
   return {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {Firestore} from "firebase-admin/firestore";
+import {Firestore, Timestamp} from "firebase-admin/firestore";
 import {OperationConflictError} from "./errors";
 import {FirestoreOperationsRepository} from "./firestoreRepository";
 import {operationCollections} from "./collections";
@@ -289,6 +289,13 @@ test("invalid run and item states cannot advance", async () => {
     assert.equal(await repository.getActionReceipt(
       action.receipt.actionId), null);
   }
+});
+
+test("a record read from Firestore hashes like its written form", () => {
+  assert.equal(
+    operationContentHash({updatedAt: new Timestamp(1_800_000_000, 5)}),
+    operationContentHash({
+      updatedAt: {_seconds: 1_800_000_000, _nanoseconds: 5}}));
 });
 
 test("canonical evidence is stable and scoped ids do not alias", () => {

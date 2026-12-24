@@ -150,20 +150,6 @@ Widget eventSuccessStrictCompanionOthersInRoomText(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: "LiveStepContextCard",
-  type: LiveStepContextCard,
-  path:
-      "[P1 product surfaces]/Event Success strict coverage/Companion folded states",
-)
-Widget eventSuccessStrictLiveStepContextCard(BuildContext context) {
-  return eventSuccessStrictPreview(
-    context,
-    surface: EventSuccessStrictSurface.companion,
-    componentName: "LiveStepContextCard",
-  );
-}
-
-@widgetbook.UseCase(
   name: "MicroPodCard",
   type: MicroPodCard,
   path:

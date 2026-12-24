@@ -81,6 +81,21 @@ void main() {
         name: 'Maya',
         age: 29,
       );
+      final common = view.sections[0] as ProfileCompatibilitySectionData;
+      expect(common.title, 'What you have in common');
+      expect(common.reasons, ['You met at Thursday 5K']);
+
+      // With the event over the name, the section does not say it again.
+      final named = profileViewFromCardContent(
+        content,
+        l10n: _l10n,
+        name: 'Maya',
+        age: 29,
+        kicker: 'Was at · Thursday 5K',
+      );
+      final signals = named.sections[0] as ProfileCompatibilitySectionData;
+      expect(signals.reasons, isEmpty);
+      expect(signals.confidence, ['Verified photos']);
 
       expect(view.heroReaction?.label, 'Main photo');
       expect(view.sections[0], isA<ProfileCompatibilitySectionData>());

@@ -180,30 +180,6 @@ class RotationScheduleCard extends StatelessWidget {
   }
 }
 
-class LiveStepContextCard extends StatelessWidget {
-  const LiveStepContextCard({super.key, required this.step});
-
-  final EventRunOfShowStep? step;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final activeStep = step;
-    return CompanionStageSurface.card(
-      icon: CatchIcons.locationOnOutlined,
-      kicker:
-          activeStep?.stage.label ??
-          l10n.eventSuccessEventSuccessCompanionLiveCardsLabelLiveCue,
-      title: activeStep == null
-          ? l10n.eventSuccessEventSuccessCompanionLiveCardsTextEventIsLive
-          : activeStep.title,
-      body:
-          activeStep?.attendeeExperience ??
-          l10n.eventSuccessEventSuccessCompanionLiveCardsTextFollowTheHostFor,
-    );
-  }
-}
-
 /// Informational preview of what the host will guide the attendee through
 /// once check-in opens. Opt-out controls live on the at-event cards instead.
 class PreCheckInPlanningCard extends StatelessWidget {

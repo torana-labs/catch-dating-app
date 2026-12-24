@@ -1,4 +1,5 @@
 import {Timestamp} from "firebase-admin/firestore";
+import {spend} from "../../platform/agentAccess/budget";
 import {AGENT_OAUTH_DOOR} from "./door";
 import type {AgentReadMeter} from "./readKit";
 import {AgentDoorRefusal, AgentRateRefusal} from "./refusal";
@@ -20,7 +21,7 @@ interface LimitDeps {
   now(): Date;
 }
 
-type Kind = "call" | "people" | "export";
+type Kind = "call" | "people" | "export" | "alert";
 
 /** The UTC day a daily limit counts in, such as 20261223. */
 const dayOf = (now: Date) => now.toISOString().slice(0, 10).replace(/-/gu, "");
@@ -32,29 +33,24 @@ function budgetRef(deps: LimitDeps, kind: Kind, familyId: string, now: Date) {
     .doc(`${kind}_${familyId}_${window}`);
 }
 
-/** Adds to one counter, or refuses when that would pass its limit. */
+/** Adds to one counter, or answers null when that would pass its limit. */
 async function charge(deps: LimitDeps, kind: Kind, familyId: string,
-  amount: number, limit: number, refusal: AgentDoorRefusal):
-  Promise<{before: number; after: number}> {
+  amount: number, limit: number): Promise<number | null> {
   const now = deps.now();
   const ref = budgetRef(deps, kind, familyId, now);
-  return deps.db.runTransaction(async (tx) => {
-    const before = Number((await tx.get(ref)).data()?.count ?? 0);
-    const after = before + amount;
-    if (after > limit) throw refusal;
-    tx.set(ref, {schemaVersion: 1,
-      classification: AGENT_OAUTH_DOOR.classification, budgetId: ref.id,
-      windowKind: kind === "call" ? "minute" : "day", count: after,
-      expiresAt: Timestamp.fromMillis(now.getTime() +
-        (kind === "call" ? 120_000 : 2 * DAY_MS))});
-    return {before, after};
-  });
+  const counts = await spend([{ref, amount, limit, record: {schemaVersion: 1,
+    classification: AGENT_OAUTH_DOOR.classification, budgetId: ref.id,
+    windowKind: kind === "call" ? "minute" : "day",
+    expiresAt: Timestamp.fromMillis(now.getTime() +
+      (kind === "call" ? 120_000 : 2 * DAY_MS))}}]);
+  return counts?.[0] ?? null;
 }
 
 export async function chargeCall(deps: LimitDeps, familyId: string):
   Promise<void> {
-  await charge(deps, "call", familyId, 1, CALLS_PER_MINUTE,
-    new AgentRateRefusal("Too many calls. Try again in a minute."));
+  if (await charge(deps, "call", familyId, 1, CALLS_PER_MINUTE) === null) {
+    throw new AgentRateRefusal("Too many calls. Try again in a minute.");
+  }
 }
 
 /** People and files one connection has used today, for its owner to see. */
@@ -78,21 +74,30 @@ export function readMeter(deps: LimitDeps, params: {familyId: string;
   return {used, meter: {
     people: async (count) => {
       if (count < 1) return;
-      const {before, after} = await charge(deps, "people", params.familyId,
-        count, PEOPLE_PER_DAY, new AgentDoorRefusal(
+      const today = await charge(deps, "people", params.familyId, count,
+        PEOPLE_PER_DAY);
+      if (today === null) {
+        throw new AgentDoorRefusal(
           `This agent has read ${PEOPLE_PER_DAY} people today, the daily ` +
-          "limit. people_export gives everyone in one file."));
+          "limit. people_export gives everyone in one file.");
+      }
       used.people += count;
       const contacts = Number((await deps.db
         .collection("organizerAudienceSummaries").doc(params.organizerId)
         .get()).data()?.contactCount ?? 0);
       const usual = Math.max(contacts, UNUSUAL_FLOOR);
-      if (before <= usual && after > usual) await params.unusual(after);
+      // Its own counter of one, so reads that arrive together warn once.
+      if (today > usual &&
+          await charge(deps, "alert", params.familyId, 1, 1) !== null) {
+        await params.unusual(today);
+      }
     },
     exportFile: async () => {
-      await charge(deps, "export", params.familyId, 1, EXPORTS_PER_DAY,
-        new AgentDoorRefusal(`This agent has made ${EXPORTS_PER_DAY} ` +
-          "export files today, the daily limit. Try again tomorrow."));
+      if (await charge(deps, "export", params.familyId, 1,
+        EXPORTS_PER_DAY) === null) {
+        throw new AgentDoorRefusal(`This agent has made ${EXPORTS_PER_DAY} ` +
+          "export files today, the daily limit. Try again tomorrow.");
+      }
       used.files += 1;
     },
   }};

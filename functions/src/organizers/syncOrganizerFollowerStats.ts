@@ -19,16 +19,17 @@ export async function refreshOrganizerFollowerStats(
 ): Promise<void> {
   const db = deps.firestore();
   const organizerRef = db.collection("organizers").doc(organizerId);
-  const organizerSnap = await organizerRef.get();
-  if (!organizerSnap.exists) return;
-
-  const followsSnap = await db
-    .collection("organizerFollows")
-    .where("organizerId", "==", organizerId)
-    .where("status", "==", "active")
-    .get();
-  const followerCount = followsSnap.docs.length;
-  await organizerRef.set({followerCount}, {merge: true});
+  // One transaction, so an organizer deleted meanwhile is never brought back
+  // as a record holding only a count.
+  await db.runTransaction(async (tx) => {
+    const organizerSnap = await tx.get(organizerRef);
+    if (!organizerSnap.exists) return;
+    const followsSnap = await tx.get(db
+      .collection("organizerFollows")
+      .where("organizerId", "==", organizerId)
+      .where("status", "==", "active"));
+    tx.update(organizerRef, {followerCount: followsSnap.docs.length});
+  });
 }
 
 /** Recomputes organizer follower counts affected by a follow-edge write. */

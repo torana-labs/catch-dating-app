@@ -5,12 +5,12 @@
         "publicProfileScreen"
       ],
       "file": "apps/consumer/lib/public_profile/public_profile_screen.dart",
-      "symbol": "PublicProfileScreen",
+      "symbol": "_PublicProfileScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
       "bodyGeometry": "mixed",
       "topEdge": "route-chrome"
     }
   ],
-  "reason": "The Person view is a pushed route drawn as a CatchScreen: a tool top bar with Report and Block, and the shared profile body in the reading lane."
+  "reason": "The Person view is a pushed route drawn as a CatchScreen: a tool top bar with Report and Block, and the shared profile body in the reading lane. The State draws it, because the bar takes the person's name over once their photo card scrolls away."
 }

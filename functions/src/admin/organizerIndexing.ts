@@ -114,14 +114,18 @@ async function adminSetOrganizerIndexStatusWork(
     }
     const before = requireDoc<OrganizerDocument>(organizerSnap,
       "OrganizerDocument");
+    if (!before.publicPage) {
+      throw new HttpsError("failed-precondition",
+        "This organizer has no public page yet.");
+    }
     if (data.indexStatus !== "noindex") {
       assertOrganizerPublicContent(before, "Publishing this organizer");
       await reserveOrganizerCanonicalRoute(tx, db, {
         organizerId: data.organizerId,
-        canonicalPath: before.publicPage?.canonicalPath ?? "",
-        slug: before.publicPage?.slug,
-        citySlug: before.publicPage?.citySlug,
-        previousCanonicalPath: before.publicPage?.canonicalPath ?? null,
+        canonicalPath: before.publicPage.canonicalPath ?? "",
+        slug: before.publicPage.slug,
+        citySlug: before.publicPage.citySlug,
+        previousCanonicalPath: before.publicPage.canonicalPath ?? null,
         adminUid: adminContext.uid,
         source: "adminSetOrganizerIndexStatus",
         serverTimestamp: () => timestamp,

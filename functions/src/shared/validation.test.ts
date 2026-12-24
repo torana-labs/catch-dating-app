@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import Ajv from "ajv";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
-import {validateCallableWithAjv} from "./validation";
+import {requireDoc, validateCallableWithAjv} from "./validation";
 
 test("validateCallableWithAjv names root additional properties", () => {
   const validator = new Ajv({allErrors: true}).compile({
@@ -28,4 +28,15 @@ test("validateCallableWithAjv names root additional properties", () => {
       return true;
     }
   );
+});
+
+test("a missing record is an answer in plain words, not a fault", () => {
+  const snap = {data: () => undefined, ref: {path: "events/gone"}} as unknown as
+    FirebaseFirestore.DocumentSnapshot;
+  assert.throws(() => requireDoc(snap, "EventDocument"), (error) => {
+    assert(error instanceof HttpsError);
+    assert.equal(error.code, "not-found");
+    assert.doesNotMatch(error.message, /EventDocument|events\//u);
+    return true;
+  });
 });

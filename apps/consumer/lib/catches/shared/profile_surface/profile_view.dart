@@ -58,7 +58,7 @@ sealed class ProfileSectionData {
   final ProfileReactionTarget? reaction;
 }
 
-/// "Why you might click" — compatibility reasons + confidence signals.
+/// "What you have in common" — compatibility reasons + confidence signals.
 class ProfileCompatibilitySectionData extends ProfileSectionData {
   const ProfileCompatibilitySectionData({
     required this.title,

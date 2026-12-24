@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/agent_door_budgets.schema.json",
   "title": "AgentDoorBudgetDocument",
-  "description": "Transactional counters for the organizer agent door: agent registrations per minute, tool calls per connection per minute, and people read and export files made per connection per day.",
+  "description": "Counters for the organizer agent door: agent registrations per minute, tool calls per connection per minute, people read and export files made per connection per day, and whether the owner was warned about unusual reading that day.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -24,7 +24,7 @@
       "type": "string",
       "minLength": 30,
       "maxLength": 90,
-      "pattern": "^(?:(?:[a-f0-9]{40}|call_[A-Za-z0-9_-]{22,64})_m_[0-9]+|(?:people|export)_[A-Za-z0-9_-]{22,64}_d_[0-9]{8})$"
+      "pattern": "^(?:(?:[a-f0-9]{40}|call_[A-Za-z0-9_-]{22,64})_m_[0-9]+|(?:people|export|alert)_[A-Za-z0-9_-]{22,64}_d_[0-9]{8})$"
     },
     "windowKind": {
       "enum": [

@@ -45,6 +45,10 @@ test("restrictions exclude records; held hosts retain service commitments", () =
   assert.equal(result.openObligations, 1);
   assert.equal(result.overdueObligations, 1);
 });
+test("a start is any date and time, kept the way records store theirs", () => {
+  assert.deepEqual(validateInput({since: "2026-07-01T05:30:00+05:30"}, now), {since: "2026-07-01T00:00:00.000Z"});
+  assert.deepEqual(validateInput({since: "2026-07-01T00:00:00Z"}, now), {since: "2026-07-01T00:00:00.000Z"});
+});
 test("missing steps differ from overdue, and malformed or unbounded dates fail", () => {
   const result = summarizeFunnel({since}, now, accounts,
     [row("one", {opportunityId: "one", organizerId: "a", stage: "new_enquiry"})], [], []);

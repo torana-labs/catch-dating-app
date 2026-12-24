@@ -107,6 +107,12 @@ export async function updateOrganizerHandler(
     }
     const patch = organizerPatch(data.fields, actorUid, timestamp);
     Object.assign(patch, publicationIdentityPatch);
+    if (data.fields.publicListingEnabled === false && !organizer.publicPage) {
+      // Nothing to hide: part of a page would be saved in its place.
+      for (const key of Object.keys(patch)) {
+        if (key.startsWith("publicPage.")) delete patch[key];
+      }
+    }
     if (data.fields.womenLed !== undefined) {
       const womenLed = hostOrganizerWomenLed(organizer.womenLed,
         data.fields.womenLed, {uid: actorUid,

@@ -27,6 +27,9 @@ supplies its own settings and decides what an approval means.
   one run at most once.
 - `activity.ts` records every call: which connection, which action and how it
   ended, never what was sent.
+- `budget.ts` counts what a connection uses against its limits. Agents send
+  many calls at once, so it adds first and reads back; a transaction there
+  made calls that arrive together fail.
 - `appBlocks.ts` recognizes an app across its registrations, so staff can stop
   one everywhere.
 

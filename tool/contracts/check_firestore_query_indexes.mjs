@@ -86,7 +86,13 @@ export function validateConfiguredIndexes(indexConfig) {
     const hasVectorField = userFields.some(
       (field) => field.vectorConfig != null
     );
-    if (userFields.length === 1 && !hasVectorField) {
+    // The built-in index sorts ids the same way as its field. A sort that
+    // turns ids the other way is refused in production without its own index.
+    const id = fields.find((field) => field.fieldPath === "__name__");
+    const turned = id != null && userFields.length === 1 &&
+      (id.mode ?? id.order) !== (userFields[0].mode ?? userFields[0].order ??
+        "ASCENDING");
+    if (userFields.length === 1 && !hasVectorField && !turned) {
       errors.push(
         "firestore.indexes.json: unnecessary composite index " +
           canonicalIndex(

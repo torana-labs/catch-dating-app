@@ -66,7 +66,8 @@ void _registerEventSuccessCompanionProfilesTests() {
       expect(find.text(event.title), findsOneWidget);
       expect(find.text('Social prompt'), findsNothing);
       expect(find.text('Your recap'), findsOneWidget);
-      expect(find.textContaining('not a public share card'), findsOneWidget);
+      // Who can see the recap is said once, under its heading.
+      expect(find.textContaining('Only you see this recap'), findsOneWidget);
       expect(find.text('Suggested first-message openers'), findsOneWidget);
       final copyOpener = findTooltipIn<StageCueCard>(
         'compare routes',

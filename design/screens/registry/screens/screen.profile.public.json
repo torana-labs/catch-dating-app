@@ -9,7 +9,7 @@
     "role": "compact",
     "expression": "CatchTopBar",
     "owner": "PublicProfileScreen",
-    "reason": "A tool top bar: back, the person's name, Report as the text action and Block as an icon action."
+    "reason": "A tool top bar: back, the person's name once their photo card has scrolled away, Report as the text action and Block as an icon action."
   },
   "statePolicy": {
     "requiredStates": [

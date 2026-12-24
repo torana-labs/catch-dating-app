@@ -88,7 +88,7 @@ use it today. **Partial** means part of it exists or it is unreachable.
 | Team / table reveal | Partial | `MicroPodCard`, `GroupRotationSlotRow`, `reveal/…attendee_reveal_surface.dart` | No seat neighbours |
 | Doubles companion | Missing | `RotationSlotRow` shows one `peerUid`; `sitOutSlots` unread | Partner, opponents, court, bench |
 | Passive step when phones are off | Built | `EventSuccessRuntime.phoneAway`, `event_success_moment_presentation_state.dart` | — |
-| Crawl stop card | Partial | generic `LiveStepContextCard` | No "Stop N of M" card |
+| Crawl stop card | Partial | the live step in the companion spotlight | No "Stop N of M" card |
 | Skip on every prompt | Partial | First hello has Skip | `StagePromptCard`, `StageConversationCueCard` have none |
 | After | Built | `companion_parts/event_success_companion_afterglow_card.dart` | — |
 

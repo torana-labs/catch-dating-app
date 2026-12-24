@@ -1,84 +1,60 @@
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_kernel/activity_taxonomy.dart';
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/chat/chat_conversation_context.dart';
+import 'package:catch_platform/time/time_formatters.dart';
 
-const chatContextFallbackStamp = 'You met at an event';
-
+/// How the two people in a one-to-one chat know each other: "You both ran",
+/// "Event question".
 String chatContextStampFor(
+  AppLocalizations l10n,
   Event? event, {
   ChatConversationContext conversationContext = ChatConversationContext.match,
+}) => switch (conversationContext) {
+  ChatConversationContext.match => l10n.chatContextMet(
+    activity: event?.activityKind.name ?? 'other',
+  ),
+  ChatConversationContext.crossPathsEventPlan => l10n.chatContextPlan,
+  ChatConversationContext.contactedHost ||
+  ChatConversationContext.attendeeInquiry => l10n.chatContextQuestion,
+};
+
+/// The first line of a one-to-one chat: how the two people know each other,
+/// then the event's date. The top bar names the event, so this never does.
+///
+/// [firstDay] is the day of the first message. When the event was that day
+/// the date is left out, because the day line right below already shows it.
+String chatContextLineFor(
+  AppLocalizations l10n,
+  Event? event, {
+  ChatConversationContext conversationContext = ChatConversationContext.match,
+  DateTime? firstDay,
 }) {
-  if (conversationContext != ChatConversationContext.match) {
-    return conversationContext == ChatConversationContext.crossPathsEventPlan
-        ? 'Event plan'
-        : 'Event question';
+  final stamp = chatContextStampFor(
+    l10n,
+    event,
+    conversationContext: conversationContext,
+  );
+  if (event == null) return stamp;
+  final date = AppTimeFormatters.weekdayDayMonth(event.startTime);
+  if (firstDay != null && date == AppTimeFormatters.weekdayDayMonth(firstDay)) {
+    return stamp;
   }
-  if (event == null) return chatContextFallbackStamp;
-  return chatContextStampForActivity(event.activityKind);
+  return l10n.chatContextOnDate(context: stamp, date: date);
 }
 
-String chatContextStampForActivity(ActivityKind kind) {
-  return switch (kind) {
-    ActivityKind.socialRun || ActivityKind.running => 'You both ran',
-    ActivityKind.walking => 'You both walked',
-    ActivityKind.pickleball => 'Both played pickleball',
-    ActivityKind.padel => 'Both played padel',
-    ActivityKind.tennis => 'Both played tennis',
-    ActivityKind.badminton => 'Both played badminton',
-    ActivityKind.cycling => 'You both rode',
-    ActivityKind.spinClass => 'Met at spin class',
-    ActivityKind.yoga => 'Met through yoga',
-    ActivityKind.strengthTraining => 'Met through strength',
-    ActivityKind.pubQuiz => 'Met at pub quiz',
-    ActivityKind.barCrawl => 'Met on bar crawl',
-    ActivityKind.dinner => 'Met at dinner',
-    ActivityKind.singlesMixer => 'Met at a mixer',
-    ActivityKind.openActivity => 'Met at an event',
-  };
-}
+/// What to write in a chat nobody has written in yet. A match needs no more
+/// than "Say hi".
+String? chatEmptyThreadMessageFor(
+  AppLocalizations l10n,
+  ChatConversationContext conversationContext,
+) => switch (conversationContext) {
+  ChatConversationContext.contactedHost => l10n.chatEmptyAskHost,
+  ChatConversationContext.attendeeInquiry => l10n.chatEmptyReplyGuest,
+  ChatConversationContext.crossPathsEventPlan => l10n.chatEmptyPlan,
+  ChatConversationContext.match => null,
+};
 
 String chatShareCardTitleFor(Event? event) {
   if (event == null) return 'After the event';
   return 'After ${event.eventFormat.eventTitleLabel.toLowerCase()}';
-}
-
-String chatEmptyThreadMessageFor({
-  required Event? event,
-  required String otherName,
-  ChatConversationContext conversationContext = ChatConversationContext.match,
-}) {
-  final eventName = event?.title ?? 'the event';
-  switch (conversationContext) {
-    case ChatConversationContext.contactedHost:
-      return 'Ask $otherName about $eventName.';
-    case ChatConversationContext.attendeeInquiry:
-      return 'Reply to $otherName about $eventName.';
-    case ChatConversationContext.crossPathsEventPlan:
-      return 'Make a plan with $otherName for $eventName.';
-    case ChatConversationContext.match:
-      break;
-  }
-  if (event == null) return 'Say hi to $otherName!';
-  return '${_emptyThreadContextLead(event)}. Say hi to $otherName!';
-}
-
-String _emptyThreadContextLead(Event event) {
-  final title = event.title;
-  return switch (event.activityKind) {
-    ActivityKind.socialRun || ActivityKind.running => 'You both ran $title',
-    ActivityKind.walking => 'You both walked $title',
-    ActivityKind.pickleball => 'You both played pickleball at $title',
-    ActivityKind.padel => 'You both played padel at $title',
-    ActivityKind.tennis => 'You both played tennis at $title',
-    ActivityKind.badminton => 'You both played badminton at $title',
-    ActivityKind.cycling => 'You both rode $title',
-    ActivityKind.spinClass ||
-    ActivityKind.yoga ||
-    ActivityKind.strengthTraining ||
-    ActivityKind.pubQuiz ||
-    ActivityKind.barCrawl ||
-    ActivityKind.dinner ||
-    ActivityKind.singlesMixer ||
-    ActivityKind.openActivity => 'You both met at $title',
-  };
 }

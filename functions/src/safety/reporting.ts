@@ -20,6 +20,7 @@ import type {EventDocument, ReportDocument} from
   "../shared/generated/firestoreAdminTypes";
 import {normalizePayloadStrings} from "../shared/callablePayloadNormalization";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
+import {safetySource} from "./safetySource";
 import {requireOrganizerManager} from "../shared/organizerManagerAuthority";
 import {requireEventOperatorPermission} from
   "../shared/eventOperatorAuthority";
@@ -187,13 +188,11 @@ export async function reportUserHandler(
     throw new HttpsError("invalid-argument", "targetUserId is invalid.");
   }
 
-  const source = normalizeReportText(data.source, 64) ?? "profile";
   await fileSafetyReport(deps, {
     reporterUserId,
     reporterRole: "guest",
     targetUserId: data.targetUserId,
-    source: (["profile", "chat", "match", "support"].includes(source) ?
-      source : "profile") as ReportDocument["source"],
+    source: safetySource(data.source),
     reasonCode: normalizeReportText(data.reasonCode, 64),
     contextId: normalizeReportText(data.contextId, 128),
     notes: normalizeReportText(data.notes, 1000),

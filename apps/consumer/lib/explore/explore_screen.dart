@@ -43,8 +43,9 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// It watches the feed and organiser compositions, builds [ExploreState] and
 /// turns the body's callbacks into navigation. On compact and medium windows
-/// the search sits in the body with the Filter button inside it; on expanded
-/// windows both are in the top bar. The map opens from the top bar.
+/// the search sits in the body with the Filter button inside it, and the map
+/// opens from the floating Map button; on expanded windows all three are in
+/// the top bar.
 class ExploreScreen extends ConsumerStatefulWidget {
   const ExploreScreen({super.key, this.now});
 
@@ -200,12 +201,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                     )
                   : null,
               // No Map button when no event on screen has a place on the map.
-              button: canOpenMap
+              button: expanded && canOpenMap
                   ? CatchTopBarButton(
                       key: const ValueKey<String>('explore-map'),
                       label: l10n.exploreMap,
                       icon: CatchIcons.map,
-                      compact: CatchTopBarButtonMode.icon,
                       onPressed: openMap,
                     )
                   : null,
@@ -222,6 +222,14 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
               ],
             ),
             body: body,
+            floatingAction: expanded || !canOpenMap
+                ? null
+                : CatchFloatingAction(
+                    key: const ValueKey<String>('explore-map'),
+                    label: l10n.exploreMap,
+                    icon: CatchIcons.map,
+                    onPressed: openMap,
+                  ),
           );
         },
       ),

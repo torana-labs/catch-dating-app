@@ -97,9 +97,7 @@ class EventRecapRatingState {
 }
 
 class EventRecapChatState {
-  const EventRecapChatState({required this.title, required this.subtitle});
-
-  final String title;
+  const EventRecapChatState({required this.subtitle});
 
   /// When it closes, or that the host hasn't opened it yet.
   final String subtitle;
@@ -125,7 +123,7 @@ class EventRecapPeopleState {
   /// "Picks are open until 9:30 PM", or that they've closed.
   final String windowNote;
 
-  /// "6 people from Tuesday Trivia Night, by your filters".
+  /// "6 people, by your filters".
   final String? countNote;
 
   /// The 24-hour window after the event is open.
@@ -268,9 +266,7 @@ EventRecapScreenState _readyState({
         : event.title,
     rating: EventRecapRatingState(
       rating: inputs.pendingRating ?? feedback?.welcomeRating ?? 0,
-      privacyNote: hasOrganizerName
-          ? l10n.afterEventRatingPrivacy(organizer: organizerName)
-          : l10n.afterEventRatingPrivacyFallback,
+      privacyNote: l10n.afterEventRatingPrivacy,
       enabled: inputs.currentUser != null,
       existingFeedback: feedback,
     ),
@@ -307,7 +303,7 @@ EventRecapChatState? _chatState(
   } else {
     subtitle = l10n.eventChatEntryBody;
   }
-  return EventRecapChatState(title: access.title, subtitle: subtitle);
+  return EventRecapChatState(subtitle: subtitle);
 }
 
 EventRecapPeopleState _peopleState({
@@ -387,10 +383,7 @@ EventRecapPeopleState _peopleState({
     rows: List.unmodifiable(ordered),
     attendeeIds: List.unmodifiable(attendeeIds),
     windowNote: windowNote,
-    countNote: l10n.afterEventPeopleCount(
-      count: attendeeIds.length,
-      eventTitle: event.title,
-    ),
+    countNote: l10n.afterEventPeopleCount(count: attendeeIds.length),
     canPick: canPick,
     error: roster.error,
   );

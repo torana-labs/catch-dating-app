@@ -1175,7 +1175,8 @@ void main() {
 
       await pumpFeatureUi(tester);
       expect(find.text('Taylor'), findsOneWidget);
-      expect(find.text('Say hi to Taylor!'), findsOneWidget);
+      expect(find.text('Say hi'), findsOneWidget);
+      expect(find.text('You met at an event'), findsOneWidget);
     });
 
     testWidgets('empty match thread grounds the prompt in the shared event', (
@@ -1211,10 +1212,10 @@ void main() {
 
       await pumpFeatureUi(tester);
 
-      expect(
-        find.text('You both ran ${event.title}. Say hi to Taylor!'),
-        findsOneWidget,
-      );
+      // The bar names the event and the person; the thread repeats neither.
+      expect(find.textContaining(event.title), findsOneWidget);
+      expect(find.textContaining('Taylor'), findsOneWidget);
+      expect(find.textContaining('You both ran · '), findsOneWidget);
     });
 
     testWidgets('seeds an initial draft for deterministic route captures', (

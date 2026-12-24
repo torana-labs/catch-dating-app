@@ -73,9 +73,9 @@ class Store {
   }
 }
 
-function isError(code: SeatAuthorityError["code"], phrase: string) {
+function isError(code: SeatAuthorityError["refusal"], phrase: string) {
   return (error: unknown) => error instanceof SeatAuthorityError &&
-    error.code === code && error.message.includes(phrase);
+    error.refusal === code && error.message.includes(phrase);
 }
 
 test("last seat is granted once across racing Host and Catch", async () => {

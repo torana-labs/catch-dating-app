@@ -327,6 +327,11 @@
                 "required": [
                   "outreach"
                 ]
+              },
+              {
+                "required": [
+                  "templates"
+                ]
               }
             ]
           }
@@ -382,6 +387,11 @@
                 "required": [
                   "holds"
                 ]
+              },
+              {
+                "required": [
+                  "templates"
+                ]
               }
             ]
           }
@@ -423,6 +433,63 @@
               {
                 "required": [
                   "normalizedLabels"
+                ]
+              },
+              {
+                "required": [
+                  "holds"
+                ]
+              },
+              {
+                "required": [
+                  "templates"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "templates",
+            "revision",
+            "updatedAt",
+            "updatedBy"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "status"
+                ]
+              },
+              {
+                "required": [
+                  "policyId"
+                ]
+              },
+              {
+                "required": [
+                  "version"
+                ]
+              },
+              {
+                "required": [
+                  "policyHash"
+                ]
+              },
+              {
+                "required": [
+                  "rules"
+                ]
+              },
+              {
+                "required": [
+                  "normalizedLabels"
+                ]
+              },
+              {
+                "required": [
+                  "outreach"
                 ]
               },
               {

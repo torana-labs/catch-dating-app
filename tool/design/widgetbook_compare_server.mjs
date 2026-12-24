@@ -1455,7 +1455,6 @@ function buildCandidates() {
       tags: ["header", "chrome"],
       names: [
         "CatchTopBar",
-        "ChatEventContextHeader",
       ],
     },
     {
@@ -2156,7 +2155,6 @@ function buildCandidates() {
         "LiveAttendanceSummaryCard",
         "LiveCheckInSummaryStrip",
         "CompanionArrivalProgressIndicator",
-        "LiveStepContextCard",
         "EventSuccessStepActionRow",
       ],
     },
