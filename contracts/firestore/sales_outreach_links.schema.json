@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/sales_outreach_links.schema.json",
   "title": "SalesOutreachLinkDocument",
-  "description": "Private tracked outreach link, minted with one outreach draft. The document id is a hash of the link's random token, so the collection never holds a working link. An open is someone opening the link we sent, never proof the organizer did; only opens of an approved draft whose account is not suppressed are recorded.",
+  "description": "Private tracked outreach link, minted with one outreach draft. The document id is a hash of the link's random token, so the collection never holds a working link. An open is someone opening the link we sent, never proof the organizer did; only opens of an approved draft whose account is not suppressed are recorded. Retired: nothing writes it now. Kept so an address already sent still leads to the host page; remove once production holds none.",
   "x-firestore-collection": "salesOutreachLinks",
   "x-firestore-path": "salesOutreachLinks/{linkId}",
   "x-document-id-field": "linkId",

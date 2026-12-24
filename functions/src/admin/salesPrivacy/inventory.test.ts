@@ -15,8 +15,18 @@ function memory(rows: InventoryRow[]): InventoryPort {
     scanChild: async (parent, child) => [...data.values()].filter((row) =>
       row.path.startsWith(`${parent}/${child}/`) &&
       row.path.split("/").length === 4),
+    scanSentLinks: async (organizerId) => [...data.values()].filter((row) =>
+      row.path.startsWith("trackedLinks/") && row.path.split("/").length === 2 &&
+      (row.data.subject as {id?: string} | undefined)?.id === organizerId),
   };
 }
+const sentLink = (id: string, organizerId: string, opens: number): InventoryRow[] => [
+  {path: `trackedLinks/${id}`, data: {audience: "personal", linkId: id,
+    subject: {kind: "salesAccount", id: organizerId}, recordedOpens: opens}},
+  ...Array.from({length: opens}, (_, index) => ({
+    path: `trackedLinks/${id}/trackedLinkEvents/open-${index}`,
+    data: {type: "opened", linkId: id}})),
+];
 const privateRow = (path: string, data: Record<string, unknown>): InventoryRow =>
   ({path, data: {schemaVersion: 1, classification: "sales_private", ...data}});
 
@@ -184,4 +194,46 @@ test("Host activation cleanup selects only the requested organiser", async () =>
     ["hostOrganizerActivations/org-a", "delete"],
     ["hostPilotEventReviews/event-a", "delete"],
   ]);
+});
+
+test("a host's links go with every open, and no one else's or anonymous links do", async () => {
+  const result = await inventorySalesOrganizer(memory([
+    ...sentLink("link-a", "org-a", 2), ...sentLink("link-b", "org-b", 1),
+    {path: "trackedLinks/shared", data: {audience: "anonymous", linkId: "shared", openCount: 4}},
+    privateRow("salesOutreachLinks/old-a", {organizerId: "org-a"}),
+    privateRow("salesOutreachLinks/old-a/outreachLinkOpens/open-0", {organizerId: "org-a"}),
+    privateRow("salesOutreachLinks/old-b", {organizerId: "org-b"}),
+  ]), "org-a");
+  // Opens first: a deleted link would leave them behind with no owner.
+  assert.deepEqual(result.items.map((item) => [item.path, item.disposition]), [
+    ["salesOutreachLinks/old-a/outreachLinkOpens/open-0", "delete"],
+    ["trackedLinks/link-a/trackedLinkEvents/open-0", "delete"],
+    ["trackedLinks/link-a/trackedLinkEvents/open-1", "delete"],
+    ["salesOutreachLinks/old-a", "delete"],
+    ["trackedLinks/link-a", "delete"],
+  ]);
+});
+
+test("more opens than one plan holds wait for the next, and their link waits with them", async () => {
+  const rows = [privateRow("organizerSalesAccounts/org-a", {organizerId: "org-a"}),
+    ...["one", "two", "three"].flatMap((id) => sentLink(id, "org-a", 100))];
+  const seen = new Set<string>();
+  const plans: number[] = [];
+  let left = rows;
+  while (left.length > 0) {
+    const result = await inventorySalesOrganizer(memory(left), "org-a");
+    assert.equal(result.overflow, false);
+    assert.ok(result.items.length > 0 && result.items.length <= 240);
+    const now = new Set(result.items.map((item) => item.path));
+    left = left.filter((row) => !now.has(row.path));
+    for (const path of now) seen.add(path);
+    // Whatever is left can still be found through its link.
+    for (const row of left) {
+      assert.ok(left.some((link) => link.path === row.path.split("/").slice(0, 2).join("/")));
+    }
+    assert.equal(result.blockers.some((item) => item.code === "link_opens_remaining"), left.length > 0);
+    plans.push(now.size);
+  }
+  assert.equal(seen.size, rows.length);
+  assert.deepEqual(plans, [240, 64]);
 });

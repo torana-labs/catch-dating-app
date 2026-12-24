@@ -1,0 +1,391 @@
+import {createHash, randomBytes} from "node:crypto";
+import {Timestamp} from "firebase-admin/firestore";
+import {BRAND} from "../../shared/generated/brand";
+import {destinationPath, type LinkDestination, type StoredDestination} from
+  "./destinations";
+import {classifyOpen, type LinkChannel, type OpenRequest} from
+  "./classifyOpen";
+
+/**
+ * The one place a link to our site gets made for a message. A link is
+ * `<site>/go/<token>`: twelve characters, no name, id or date.
+ *
+ * The destination decides what a link may record. A personal link belongs to
+ * one message to one recipient and keeps a history of its opens. An
+ * anonymous destination has a single standing link that everyone shares,
+ * whoever sends it, and it keeps totals only: no recipient, sender, message
+ * or time, so nothing can be joined back to a person.
+ *
+ * An open is evidence that someone opened the link, never proof of who. A
+ * link never signs anyone in and never says whose it is.
+ *
+ * Stored, server only: `trackedLinks/{linkId}` and, for personal links,
+ * `trackedLinks/{linkId}/trackedLinkEvents/{eventId}`. They hold no IP
+ * address, user agent string or cookie; what the platform's request logs
+ * keep is a separate matter.
+ */
+
+const LINKS = "trackedLinks";
+const LINK_EVENTS = "trackedLinkEvents";
+const LINK_PATH_PREFIX = "/go/";
+/** Personal links stop recording opens after this many days. */
+const LINK_LIFETIME_DAYS = 120;
+/** Each recorded open is deleted this many days after it happened. */
+const EVENT_RETENTION_DAYS = 180;
+/** An anonymous link is kept at least this long after its last use. */
+const STANDING_LINK_DAYS = 400;
+/** Opens past this count per personal link are not recorded. */
+export const MAX_RECORDED_OPENS = 100;
+
+const TOKEN_LENGTH = 12;
+const TOKEN_ALPHABET =
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+const TOKEN_PATTERN = /^[A-Za-z0-9]{12}$/u;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Which message a personal link was made for. */
+export type LinkPurpose = "salesOutreach";
+
+/** Who a personal link was sent to, by the id of the record we hold. */
+export interface LinkSubject {
+  kind: "salesAccount";
+  id: string;
+}
+
+/**
+ * What deletes the links sent to each kind of recipient when that recipient's
+ * data is deleted: a file under functions/src that calls linksSentTo. It is a
+ * complete record, so a new kind doesn't compile until it has one, and
+ * siteLinks.test.ts checks the file.
+ */
+export const LINK_DELETION: Record<LinkSubject["kind"], string> = {
+  salesAccount: "admin/salesPrivacy/inventory.ts",
+};
+
+declare const issuedHere: unique symbol;
+
+/** A link this module issued; message code can't make one from a string. */
+export interface SiteLink {
+  linkId: string;
+  url: string;
+  /** Null for an anonymous link, which doesn't stop counting. */
+  expiresAt: string | null;
+  readonly [issuedHere]: true;
+}
+
+export interface LinkRequest {
+  destination: LinkDestination;
+  purpose: LinkPurpose;
+  /**
+   * The sender's own id for this message to this recipient. The same key
+   * always returns the same link, so a retry sends the same words.
+   */
+  messageKey: string;
+  recipient: LinkSubject;
+  channel: LinkChannel;
+}
+
+/** A personal link as stored. */
+export interface PersonalLink {
+  schemaVersion: 1;
+  audience: "personal";
+  linkId: string;
+  token: string;
+  destination: StoredDestination;
+  purpose: LinkPurpose;
+  messageKey: string;
+  subject: LinkSubject;
+  channel: LinkChannel;
+  createdAt: string;
+  expiresAt: string;
+  deleteAt: Timestamp;
+  recordedOpens: number;
+}
+
+interface AnonymousLink {
+  schemaVersion: 1;
+  audience: "anonymous";
+  linkId: string;
+  token: string;
+  destination: StoredDestination;
+  deleteAt: Timestamp;
+  openCount: number;
+  automaticCount: number;
+}
+
+type StoredLink = PersonalLink | AnonymousLink;
+
+function sha256(...parts: string[]): string {
+  return createHash("sha256").update(JSON.stringify(parts)).digest("hex");
+}
+
+/** Twelve unbiased characters from 62, about 71 bits. */
+export function newLinkToken(
+  bytes: (size: number) => Buffer = randomBytes): string {
+  let token = "";
+  while (token.length < TOKEN_LENGTH) {
+    for (const byte of bytes(TOKEN_LENGTH * 2)) {
+      // 248 = 62 * 4: dropping larger bytes keeps every character equally
+      // likely.
+      if (byte < 248 && token.length < TOKEN_LENGTH) {
+        token += TOKEN_ALPHABET[byte % 62];
+      }
+    }
+  }
+  return token;
+}
+
+/** The token in a request path, or null for anything else. */
+export function linkToken(path: unknown): string | null {
+  if (typeof path !== "string" || !path.startsWith(LINK_PATH_PREFIX)) {
+    return null;
+  }
+  const token = path.slice(LINK_PATH_PREFIX.length).replace(/\/$/u, "");
+  return TOKEN_PATTERN.test(token) ? token : null;
+}
+
+/** The id a personal link has, whether or not it was ever issued. */
+export function personalLinkId(purpose: LinkPurpose, messageKey: string):
+  string {
+  return sha256("personal-link", purpose, messageKey);
+}
+
+function siteLink(linkId: string, token: string,
+  expiresAt: string | null): SiteLink {
+  return {linkId, url: `${BRAND.web.origin}${LINK_PATH_PREFIX}${token}`,
+    expiresAt} as SiteLink;
+}
+
+/** The longest text a link adds, for senders with a length limit. */
+export const LINK_URL_LENGTH =
+  `${BRAND.web.origin}${LINK_PATH_PREFIX}`.length + TOKEN_LENGTH;
+
+/** A link a sender stored on its own record, or null for anything else. */
+export function storedSiteLink(value: unknown): SiteLink | null {
+  const link = value as Partial<SiteLink> | null | undefined;
+  return link && typeof link.url === "string" &&
+    typeof link.linkId === "string" &&
+    (typeof link.expiresAt === "string" || link.expiresAt === null) ?
+    {linkId: link.linkId, url: link.url,
+      expiresAt: link.expiresAt} as SiteLink : null;
+}
+
+/** The first of the month at least STANDING_LINK_DAYS ahead. */
+function standingDeleteAt(now: Date): Timestamp {
+  const at = new Date(now.getTime() + STANDING_LINK_DAYS * DAY_MS);
+  // A whole month, so the date can't tell when a link was last used.
+  return Timestamp.fromMillis(
+    Date.UTC(at.getUTCFullYear(), at.getUTCMonth() + 1, 1));
+}
+
+/**
+ * Returns the link for one message to one recipient, creating it in the
+ * caller's transaction the first time. It reads before it writes, so call it
+ * before the transaction's own writes.
+ */
+export async function issueLink(tx: FirebaseFirestore.Transaction,
+  db: FirebaseFirestore.Firestore, request: LinkRequest, now: Date,
+  newToken: () => string = newLinkToken): Promise<SiteLink> {
+  const {kind, id, anonymous} = request.destination;
+  // Everyone gets an anonymous destination's one link, so sending it to a
+  // single person doesn't make it theirs.
+  const linkId = anonymous ? sha256("anonymous-link", kind, id ?? "") :
+    personalLinkId(request.purpose, request.messageKey);
+  const ref = db.collection(LINKS).doc(linkId);
+  const existing = (await tx.get(ref)).data() as StoredLink | undefined;
+  if (existing) {
+    if (existing.audience !== (anonymous ? "anonymous" : "personal") ||
+        existing.destination.kind !== kind || existing.destination.id !== id) {
+      throw new Error("This message already has a link to somewhere else.");
+    }
+    if (existing.audience === "anonymous") {
+      const deleteAt = standingDeleteAt(now);
+      if (existing.deleteAt.toMillis() < deleteAt.toMillis()) {
+        tx.update(ref, {deleteAt});
+      }
+      return siteLink(linkId, existing.token, null);
+    }
+    return siteLink(linkId, existing.token, existing.expiresAt);
+  }
+  const base = {schemaVersion: 1 as const, linkId, token: newToken(),
+    destination: {kind, id}};
+  if (anonymous) {
+    const link: AnonymousLink = {...base, audience: "anonymous",
+      deleteAt: standingDeleteAt(now), openCount: 0, automaticCount: 0};
+    tx.create(ref, link);
+    return siteLink(linkId, link.token, null);
+  }
+  const expiresMs = now.getTime() + LINK_LIFETIME_DAYS * DAY_MS;
+  const link: PersonalLink = {...base, audience: "personal",
+    purpose: request.purpose, messageKey: request.messageKey,
+    subject: request.recipient, channel: request.channel,
+    createdAt: now.toISOString(), expiresAt: new Date(expiresMs).toISOString(),
+    // The record goes no later than the last open it could have recorded.
+    deleteAt: Timestamp.fromMillis(expiresMs + EVENT_RETENTION_DAYS * DAY_MS),
+    recordedOpens: 0};
+  tx.create(ref, link);
+  return siteLink(linkId, link.token, link.expiresAt);
+}
+
+/**
+ * An issued link by its id, or null once its record is deleted. A record that
+ * mentions a link keeps this id instead of the address, so it can't outlive
+ * the link.
+ */
+export async function issuedLink(db: FirebaseFirestore.Firestore,
+  linkId: string): Promise<SiteLink | null> {
+  const link = (await db.collection(LINKS).doc(linkId).get()).data() as
+    StoredLink | undefined;
+  return link ? siteLink(linkId, link.token,
+    link.audience === "personal" ? link.expiresAt : null) : null;
+}
+
+/**
+ * Every link sent to one recipient, for deleting them. Each link's opens are
+ * in its `trackedLinkEvents`; delete those first, because a deleted document
+ * leaves its subcollections behind. Anonymous links name no one, so none is
+ * ever found here.
+ */
+export function linksSentTo(db: FirebaseFirestore.Firestore,
+  recipient: LinkSubject): FirebaseFirestore.Query {
+  return db.collection(LINKS).where("subject.kind", "==", recipient.kind)
+    .where("subject.id", "==", recipient.id);
+}
+
+/** A link someone followed: where it goes, and what recording needs. */
+export interface FollowedLink {
+  linkId: string;
+  path: string;
+}
+
+/** Finds the link in a request path, or null if there isn't one. */
+export async function findLink(db: FirebaseFirestore.Firestore,
+  requestPath: unknown): Promise<FollowedLink | null> {
+  const token = linkToken(requestPath);
+  if (!token) return null;
+  const found = await db.collection(LINKS).where("token", "==", token)
+    .limit(1).get();
+  const doc = found.docs[0];
+  const path = doc ? destinationPath(doc.data().destination) : null;
+  return doc && path ? {linkId: doc.id, path} : null;
+}
+
+/**
+ * What the sender's records say about the message a link went out in, read
+ * at the moment of the open. "unconfirmed" includes a message copied by hand
+ * that no one has marked as sent.
+ */
+export interface LinkMessage {
+  /** False when opens of this message must not be kept. */
+  record: boolean;
+  sendState: "confirmed" | "unconfirmed" | "not_sent";
+  sentAt: string | null;
+}
+
+/**
+ * Each purpose's reader. It is a complete record, so a new purpose doesn't
+ * compile until its sender says when an open may be kept.
+ */
+export type LinkMessageReaders = Record<LinkPurpose,
+  (tx: FirebaseFirestore.Transaction, db: FirebaseFirestore.Firestore,
+    link: PersonalLink) => Promise<LinkMessage>>;
+
+/**
+ * Records one open. A personal link keeps the open in its history while the
+ * link is live and its sender allows it; an anonymous link only adds one to a
+ * total. A database failure throws, and the caller still redirects.
+ */
+export async function recordLinkOpen(db: FirebaseFirestore.Firestore,
+  linkId: string, request: OpenRequest, readers: LinkMessageReaders, now: Date,
+  newEventId: () => string = () => randomBytes(10).toString("hex"),
+): Promise<"recorded" | "counted" | "capped" | "ignored"> {
+  const ref = db.collection(LINKS).doc(linkId);
+  return db.runTransaction(async (tx) => {
+    const link = (await tx.get(ref)).data() as StoredLink | undefined;
+    if (link?.audience === "anonymous") {
+      const automatic =
+        classifyOpen(request, "message", null).kind === "automated";
+      const deleteAt = standingDeleteAt(now);
+      tx.update(ref, {
+        ...(automatic ? {automaticCount: link.automaticCount + 1} :
+          {openCount: link.openCount + 1}),
+        ...(link.deleteAt.toMillis() < deleteAt.toMillis() ? {deleteAt} : {}),
+      });
+      return "counted";
+    }
+    const read = link && Object.hasOwn(readers, link.purpose) ?
+      readers[link.purpose] : null;
+    if (!link || !read || Date.parse(link.expiresAt) <= now.getTime()) {
+      return "ignored";
+    }
+    const message = await read(tx, db, link);
+    if (!message.record) return "ignored";
+    if (link.recordedOpens >= MAX_RECORDED_OPENS) return "capped";
+    const sinceSend = message.sentAt === null ? null :
+      Math.floor((now.getTime() - Date.parse(message.sentAt)) / 1000);
+    // Only the cap's counter lives on the link; times live on the events.
+    tx.update(ref, {recordedOpens: link.recordedOpens + 1});
+    tx.create(ref.collection(LINK_EVENTS).doc(newEventId()), {
+      schemaVersion: 1, type: "opened", linkId, purpose: link.purpose,
+      channel: link.channel, occurredAt: now.toISOString(),
+      ...classifyOpen(request, link.channel, sinceSend),
+      sendState: message.sendState,
+      secondsSinceSend: sinceSend !== null && sinceSend >= 0 ?
+        sinceSend : null,
+      expiresAt: Timestamp.fromMillis(
+        now.getTime() + EVENT_RETENTION_DAYS * DAY_MS),
+    });
+    return "recorded";
+  });
+}
+
+/** A personal link's opens, summed. Never proof of who opened it. */
+export interface LinkOpenSummary {
+  /** Opens after the confirmed send that look like a person's. */
+  person: number;
+  /** Previews, scanners and prefetches, before or after the send. */
+  automatic: number;
+  /** Opens after the confirmed send that can't be told apart. */
+  unclear: number;
+  /** Other opens from before anyone marked the message sent. */
+  beforeSent: number;
+  lastPersonAt: string | null;
+  /** The link reached its limit, so later opens were not recorded. */
+  capped: boolean;
+}
+
+/**
+ * Sums recorded opens. An open counts as a person's only after a confirmed
+ * send and only when nothing marks it as automatic; opens of a message marked
+ * not sent are left out.
+ */
+export function summarizeLinkOpens(
+  events: FirebaseFirestore.DocumentData[]): LinkOpenSummary {
+  const summary: LinkOpenSummary = {person: 0, automatic: 0, unclear: 0,
+    beforeSent: 0, lastPersonAt: null, capped: false};
+  const opens = events.filter((event) => event.type === "opened");
+  summary.capped = opens.length >= MAX_RECORDED_OPENS;
+  for (const open of opens) {
+    if (open.sendState === "not_sent") continue;
+    if (open.kind === "automated") summary.automatic++;
+    else if (open.sendState !== "confirmed") summary.beforeSent++;
+    else if (open.kind !== "person_likely") summary.unclear++;
+    else {
+      summary.person++;
+      if (summary.lastPersonAt === null ||
+          open.occurredAt > summary.lastPersonAt) {
+        summary.lastPersonAt = open.occurredAt;
+      }
+    }
+  }
+  return summary;
+}
+
+/** Reads and sums the opens of one personal link. */
+export async function readLinkOpens(db: FirebaseFirestore.Firestore,
+  linkId: string): Promise<LinkOpenSummary> {
+  const events = await db.collection(LINKS).doc(linkId)
+    .collection(LINK_EVENTS).where("type", "==", "opened")
+    .limit(MAX_RECORDED_OPENS).get();
+  return summarizeLinkOpens(events.docs.map((doc) => doc.data()));
+}

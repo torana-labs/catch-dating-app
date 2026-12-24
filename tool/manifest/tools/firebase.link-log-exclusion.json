@@ -1,0 +1,25 @@
+{
+  "id": "firebase:link-log-exclusion",
+  "category": "firebase",
+  "path": "tool/firebase/link_log_exclusion.mjs",
+  "command": "node tool/firebase/link_log_exclusion.mjs --help",
+  "surface": "remote-write",
+  "guard": "apply-and-prod-flag",
+  "checkSafety": "local-readonly",
+  "status": "active",
+  "description": "Leaves the public link redirect's request log out of one named log sink, puts it back, or counts what is still kept. Shows the change unless --apply is given.",
+  "checks": [
+    "node --check tool/firebase/link_log_exclusion.mjs",
+    "node --test tool/firebase/link_log_exclusion.test.mjs"
+  ],
+  "impactPaths": [
+    "tool/firebase/link_log_exclusion.test.mjs"
+  ],
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
+  "runbook": "docs/infrastructure_as_code.md#link-redirect-request-log"
+}

@@ -74,6 +74,7 @@ import {QUEUE_WIDE_ACTIONS,
   type OutreachSuppressionCheck,
   type OutreachTemplatesInput,
 } from "./outreach";
+import {messageForReceipt, messageFromReceipt} from "./outreachLinks";
 import {
   setAccountSuppression,
   setContactability,
@@ -331,7 +332,7 @@ export async function executeSalesAction(
       }
       authorize(principal, action, existing.organizerId);
       assertReceiptScope(principal, existing);
-      return existing.result as Record<string, unknown>;
+      return fromReceipt(db, existing);
     }
     let result: Record<string, unknown>;
     switch (action) {
@@ -523,7 +524,9 @@ export async function executeSalesAction(
       clientAuthUid: principal.clientAuthUid ?? null,
       delegationId: principal.delegationId ?? null,
       createdAt: timestamp,
-      result: response,
+      result: action === "outreach.next" ? {...response,
+        items: (result.items as Record<string, unknown>[])
+          .map(messageForReceipt)} : response,
     } satisfies SalesActionReceipt);
     createAdminAuditLogInTransaction(tx, db, principal, {
       action,
@@ -707,7 +710,7 @@ export async function executeSalesRead(
     if (receipt.action === "imports.history.apply") {
       await assertHistoryAccountsOpen(db, receipt.result);
     }
-    response = {receipt: receipt.result};
+    response = {receipt: await fromReceipt(db, receipt)};
     break;
   }
   default:
@@ -870,7 +873,8 @@ async function upsertTask(
     if (!contactId) {
       throw new HttpsError(
         "failed-precondition",
-        "Outbound task needs a reviewed contact relationship.",
+        "This task needs the person to contact: send the contactId of a " +
+          "reviewed contact on this host.",
       );
     }
     if (!await hasCurrentDraftContact(db, input.organizerId,
@@ -1780,6 +1784,15 @@ function assertFieldScope(principal: SalesPrincipal, fieldId: string): void {
   if (principal.clientId && !principal.fieldIds?.includes(fieldId)) {
     throw new HttpsError("permission-denied", "Field is outside delegation.");
   }
+}
+
+/** What the action returned, its messages with their links again. */
+async function fromReceipt(db: FirebaseFirestore.Firestore,
+  receipt: SalesActionReceipt): Promise<Record<string, unknown>> {
+  const result = receipt.result as Record<string, unknown>;
+  return receipt.action === "outreach.next" && Array.isArray(result.items) ?
+    {...result, items: await Promise.all(result.items.map((item) =>
+      messageFromReceipt(db, item)))} : result;
 }
 
 function assertReceiptScope(

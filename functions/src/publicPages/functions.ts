@@ -7,3 +7,5 @@ export {
   reconcilePublicPages,
   refreshPublicPageFollowers,
 } from "./triggers";
+
+export {openLink} from "./openLink";
