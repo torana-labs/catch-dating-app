@@ -39,7 +39,7 @@ void main() {
     ),
     'field repeat': (activate) => CatchStepperRepeatButton(
       key: _controlKey,
-      icon: Icons.add,
+      icon: CatchIcons.add,
       semanticLabel: 'Go',
       enabled: activate != null,
       onStep: () => activate?.call(),
@@ -72,11 +72,11 @@ void main() {
       size: 20,
       tooltip: 'Go',
       onPressed: activate,
-      child: const Icon(Icons.add),
+      child: Icon(CatchIcons.add),
     ),
     'top-bar icon': (activate) => CatchIconAction.toolbar(
       key: _controlKey,
-      icon: Icons.add,
+      icon: CatchIcons.add,
       tooltip: 'Go',
       onPressed: activate,
     ),
@@ -419,13 +419,13 @@ void main() {
               size: 20,
               tooltip: 'Left',
               onPressed: () => left++,
-              child: const Icon(Icons.chevron_left),
+              child: Icon(CatchIcons.back),
             ),
             CatchIconAction(
               size: 20,
               tooltip: 'Right',
               onPressed: () => right++,
-              child: const Icon(Icons.chevron_right),
+              child: Icon(CatchIcons.disclosure),
             ),
           ],
         ),
@@ -488,7 +488,7 @@ void main() {
                     actions: [
                       for (var i = 0; i < 3; i++)
                         CatchIconAction.toolbar(
-                          icon: Icons.add,
+                          icon: CatchIcons.add,
                           tooltip: 'Action $i',
                           onPressed: () {},
                         ),
@@ -642,7 +642,7 @@ void main() {
         size: 20,
         tooltip: 'Open',
         onPressed: () {},
-        child: const Icon(Icons.add),
+        child: Icon(CatchIcons.add),
       ),
     );
     Color? fill() => tester

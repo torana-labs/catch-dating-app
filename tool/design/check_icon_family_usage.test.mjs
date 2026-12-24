@@ -4,8 +4,6 @@ import test from "node:test";
 
 import {compare, countByKind, scanDart, scanFiles, scanReact} from "./check_icon_family_usage.mjs";
 
-const legacy = new Set(["chatBubbleOutlineRounded"]);
-
 test("the repository is within its recorded icon-family counts", () => {
   const result = spawnSync(process.execPath, ["tool/design/check_icon_family_usage.mjs", "--check"], {
     cwd: process.cwd(),
@@ -22,14 +20,9 @@ test("Dart references to Material, Cupertino and Phosphor glyphs are counted", (
     "final c = PhosphorIconsRegular.house;",
     "final d = CatchIcons.close;",
     "// Icons.add in a comment is not a reference.",
-  ].join("\n"), legacy);
+  ].join("\n"));
   assert.deepEqual(findings.map((finding) => finding.kind),
     ["dartFamilyImport", "materialGlyph", "cupertinoGlyph", "phosphorGlyph"]);
-});
-
-test("pre-Lucide CatchIcons names count until call sites use roles", () => {
-  const findings = scanDart("Icon(CatchIcons.chatBubbleOutlineRounded); Icon(CatchIcons.chat);", legacy);
-  assert.deepEqual(findings.map((finding) => finding.text), ["CatchIcons.chatBubbleOutlineRounded"]);
 });
 
 test("each glyph imported from an icon-family package is counted in React", () => {
@@ -53,8 +46,9 @@ test("the icon layer itself and files outside the scanned roots are exempt", () 
     {path: "packages/web-ui/src/icons/catchIconGlyphs.generated.ts", text: "import {X} from \"lucide-react\";"},
     {path: "functions/src/index.ts", text: "import {X} from \"lucide-react\";"},
     {path: "lib/feature/widget.dart", text: "Icons.close"},
+    {path: "test/tool/a_rule_test.dart", text: "Icons.close"},
     {path: "admin/src/features/a.tsx", text: "import {X} from \"lucide-react\";"},
-  ], legacy);
+  ]);
   assert.deepEqual(findings.map((finding) => finding.file), ["lib/feature/widget.dart", "admin/src/features/a.tsx"]);
 });
 
@@ -64,6 +58,9 @@ test("a count may only fall, and a fall must be recorded", () => {
 
   const grown = compare(counts, {...counts, materialGlyph: 1});
   assert.deepEqual(grown.grown, ["materialGlyph: 2 (recorded 1)"]);
+
+  const unlisted = compare(counts, {reactFamilyImport: 1});
+  assert.deepEqual(unlisted.grown, ["materialGlyph: 2 (recorded 0)"], "a kind with no record is refused");
 
   const fallen = compare(counts, {...counts, reactFamilyImport: 4});
   assert.deepEqual(fallen.fallen, ["reactFamilyImport: 1 (recorded 4)"]);

@@ -26,7 +26,7 @@ void main() {
                   label: 'Continue',
                   variant: variant,
                   onPressed: _noop,
-                  leading: const Icon(Icons.check),
+                  leading: Icon(CatchIcons.check),
                 ),
               const CatchButton(
                 label: 'Continue',
@@ -34,32 +34,32 @@ void main() {
                 mode: CatchButtonMode.rounded,
                 fullWidth: true,
               ),
-              const CatchButton.selection(
+              CatchButton.selection(
                 label: 'A long current selection',
                 onPressed: _noop,
-                leading: Icon(Icons.place),
+                leading: Icon(CatchIcons.location),
               ),
-              const CatchButton.command(
+              CatchButton.command(
                 label: 'Sort',
                 onPressed: _noop,
-                leading: Icon(Icons.sort),
+                leading: Icon(CatchIcons.sort),
               ),
-              const CatchButton.command(
+              CatchButton.command(
                 label: 'Filter',
                 onPressed: _noop,
-                trailing: Icon(Icons.tune),
+                trailing: Icon(CatchIcons.filters),
               ),
               CatchButton.floating(label: 'Map', onPressed: _noop),
               CatchButton.floating(
                 label: 'Map',
-                icon: Icons.map,
+                icon: CatchIcons.map,
                 count: 24,
                 onPressed: _noop,
               ),
               CatchButton.floating(
                 label: 'Map',
                 value: 'Nearby places',
-                icon: Icons.map,
+                icon: CatchIcons.map,
                 count: 123,
                 onPressed: _noop,
               ),

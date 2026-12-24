@@ -201,19 +201,15 @@ class FakeChatSafetyActionRunner implements ChatSafetyActionRunner {
   final blockCalls = <String>[];
 
   @override
-  Future<void> reportUser({required String targetUserId}) async {
+  Future<bool> reportUser({required String targetUserId}) async {
     reportCalls.add(targetUserId);
-    if (failReports) {
-      throw StateError('report failed');
-    }
+    return !failReports;
   }
 
   @override
-  Future<void> blockUser({required String targetUserId}) async {
+  Future<bool> blockUser({required String targetUserId}) async {
     blockCalls.add(targetUserId);
-    if (failBlocks) {
-      throw StateError('block failed');
-    }
+    return !failBlocks;
   }
 }
 

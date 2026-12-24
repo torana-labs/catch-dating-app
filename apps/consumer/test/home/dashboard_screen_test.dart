@@ -19,7 +19,7 @@ import 'package:catch_messaging/data/activity_notification_repository.dart';
 import 'package:catch_messaging/domain/activity_notification.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
-import 'package:catch_pages/check_in/event_check_in_qr_scanner.dart';
+import 'package:catch_pages/check_in/event_check_in_qr_viewport.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';

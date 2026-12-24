@@ -139,7 +139,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light.copyWith(platform: TargetPlatform.iOS),
-        home: const MediaQuery(
+        home: MediaQuery(
           data: MediaQueryData(
             size: Size(393, 852),
             padding: EdgeInsets.only(bottom: 34),
@@ -153,16 +153,24 @@ void main() {
               items: [
                 CatchTabBarItem(
                   id: 0,
-                  icon: Icons.confirmation_num,
+                  icon: CatchIcons.ticket,
                   label: 'Events',
                 ),
-                CatchTabBarItem(id: 1, icon: Icons.people, label: 'Customers'),
+                CatchTabBarItem(
+                  id: 1,
+                  icon: CatchIcons.people,
+                  label: 'Customers',
+                ),
                 CatchTabBarItem(
                   id: 2,
-                  icon: Icons.chat_bubble,
+                  icon: CatchIcons.conversations,
                   label: 'Messaging',
                 ),
-                CatchTabBarItem(id: 3, icon: Icons.person, label: 'Organizer'),
+                CatchTabBarItem(
+                  id: 3,
+                  icon: CatchIcons.person,
+                  label: 'Organizer',
+                ),
               ],
             ),
           ),
@@ -247,25 +255,16 @@ void main() {
             items: [
               AppShellNavigationItem(
                 destination: AppShellNavigationDestination.hostEvents,
-                materialIcon: CatchIcons.ticket,
-                materialSelectedIcon: CatchIcons.ticket,
-                cupertinoIcon: CatchIcons.ticket,
-                cupertinoSelectedIcon: CatchIcons.ticket,
+                icon: CatchIcons.ticket,
               ),
               AppShellNavigationItem(
                 destination: AppShellNavigationDestination.hostInbox,
-                materialIcon: CatchIcons.chat,
-                materialSelectedIcon: CatchIcons.chat,
-                cupertinoIcon: CupertinoIcons.chat_bubble_2,
-                cupertinoSelectedIcon: CupertinoIcons.chat_bubble_2_fill,
+                icon: CatchIcons.chat,
                 showsUnreadBadge: true,
               ),
               AppShellNavigationItem(
                 destination: AppShellNavigationDestination.hostOrganizer,
-                materialIcon: CatchIcons.organizer,
-                materialSelectedIcon: CatchIcons.organizer,
-                cupertinoIcon: CatchIcons.organizer,
-                cupertinoSelectedIcon: CatchIcons.organizer,
+                icon: CatchIcons.organizer,
               ),
             ],
             onChanged: (index) => tappedIndex = index,

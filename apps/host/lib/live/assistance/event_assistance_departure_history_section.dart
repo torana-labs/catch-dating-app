@@ -56,7 +56,7 @@ class EventAssistanceDepartureHistorySection extends StatelessWidget {
             for (final row in items)
               CatchIndexRow(
                 key: ValueKey('checkpoint.history.${row.revision}'),
-                icon: CatchIcons.group,
+                icon: CatchIcons.people,
                 title: row.title ?? l10n.eventAssistanceHistoryEarlierSetup,
                 subtitle: l10n.eventAssistanceHistoryRosterSize(
                   count: row.rosterSize,

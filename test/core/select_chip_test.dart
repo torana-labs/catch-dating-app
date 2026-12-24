@@ -10,9 +10,7 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   testWidgets('CatchChip.tag renders passive compact metadata', (tester) async {
     await tester.pumpWidget(
-      _wrap(
-        const CatchChip.tag(label: 'Easy', leading: Icon(Icons.bolt_rounded)),
-      ),
+      _wrap(CatchChip.tag(label: 'Easy', leading: Icon(CatchIcons.instant))),
     );
 
     final chip = _chip('Easy');

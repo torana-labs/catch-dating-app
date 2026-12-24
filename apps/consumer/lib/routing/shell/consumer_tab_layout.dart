@@ -163,15 +163,11 @@ List<CatchTabBarItem<int>> consumerAppShellTabBarItems(
   required int unreadCount,
 }) {
   final l10n = context.l10n;
-  final cupertino = prefersCupertinoControls();
   return [
     for (final (fallbackIndex, item) in items.indexed)
       CatchTabBarItem(
         id: item.branchIndex ?? fallbackIndex,
-        icon: cupertino ? item.cupertinoIcon : item.materialIcon,
-        activeIcon: cupertino
-            ? item.cupertinoSelectedIcon
-            : item.materialSelectedIcon,
+        icon: item.icon,
         iconWidget: item.iconBuilder?.call(context),
         activeIconWidget:
             item.selectedIconBuilder?.call(context) ??
@@ -215,34 +211,22 @@ List<AppShellNavigationItem> consumerAppShellNavigationItems() => [
   AppShellNavigationItem(
     destination: AppShellNavigationDestination.consumerHome,
     branchIndex: appShellHomeTabIndex,
-    materialIcon: CatchIcons.home,
-    materialSelectedIcon: CatchIcons.home,
-    cupertinoIcon: CupertinoIcons.house,
-    cupertinoSelectedIcon: CupertinoIcons.house_fill,
+    icon: CatchIcons.home,
   ),
   AppShellNavigationItem(
     destination: AppShellNavigationDestination.consumerExplore,
     branchIndex: appShellOrganizersTabIndex,
-    materialIcon: CatchIcons.explore,
-    materialSelectedIcon: CatchIcons.explore,
-    cupertinoIcon: CupertinoIcons.person_2,
-    cupertinoSelectedIcon: CupertinoIcons.person_2_fill,
+    icon: CatchIcons.explore,
   ),
   AppShellNavigationItem(
     destination: AppShellNavigationDestination.consumerChats,
     branchIndex: appShellChatsTabIndex,
-    materialIcon: CatchIcons.chat,
-    materialSelectedIcon: CatchIcons.chat,
-    cupertinoIcon: CupertinoIcons.chat_bubble_2,
-    cupertinoSelectedIcon: CupertinoIcons.chat_bubble_2_fill,
+    icon: CatchIcons.chat,
     showsUnreadBadge: true,
   ),
   AppShellNavigationItem(
     destination: AppShellNavigationDestination.consumerProfile,
     branchIndex: appShellProfileTabIndex,
-    materialIcon: CatchIcons.person,
-    materialSelectedIcon: CatchIcons.person,
-    cupertinoIcon: CupertinoIcons.person,
-    cupertinoSelectedIcon: CupertinoIcons.person_fill,
+    icon: CatchIcons.person,
   ),
 ];

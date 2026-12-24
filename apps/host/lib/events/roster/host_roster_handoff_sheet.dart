@@ -18,7 +18,7 @@ class HostRosterHandoffSheet extends StatelessWidget {
     return CatchSheet.standard(
       title: context.l10n.hostsOperationalRosterForwardTitle,
       subtitle: context.l10n.hostsOperationalRosterForwardSubtitle,
-      glyph: CatchIcons.alternateEmailOutlined,
+      glyph: CatchIcons.handle,
       footer: CatchButton.sheet(
         role: CatchButtonEmphasis.dismiss,
         label: context.l10n.hostsOperationalRosterForwardDone,
@@ -43,7 +43,7 @@ class HostRosterHandoffSheet extends StatelessWidget {
                 body:
                     emailAlias ??
                     context.l10n.hostsOperationalRosterForwardNotAvailable,
-                icon: CatchIcons.emailOutlined,
+                icon: CatchIcons.email,
                 actions: emailAlias == null
                     ? null
                     : CatchButton(
@@ -62,7 +62,7 @@ class HostRosterHandoffSheet extends StatelessWidget {
                         whatsappNumber: whatsappNumber,
                         whatsappMessage: whatsappMessage,
                       ),
-                icon: CatchIcons.sendRounded,
+                icon: CatchIcons.send,
                 actions: whatsappNumber == null || whatsappMessage == null
                     ? null
                     : CatchButton(

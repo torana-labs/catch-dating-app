@@ -49,7 +49,7 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
         key: const ValueKey<String>('host_event_staff_access_field'),
         title: context.l10n.hostsEventStaffTitle,
         body: context.l10n.hostsEventStaffSubtitle,
-        icon: CatchIcons.adminPanelSettingsOutlined,
+        icon: CatchIcons.admin,
         contractExemption:
             'Disclosure and mutation surface for server-owned temporary event '
             'access; the field itself does not persist a scalar value.',
@@ -65,7 +65,7 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
               children: [
                 CatchButton(
                   label: context.l10n.hostsEventStaffAdd,
-                  leading: CatchIcon(CatchIcons.personAddAlt1Outlined),
+                  leading: CatchIcon(CatchIcons.addPerson),
                   variant: CatchButtonVariant.secondary,
                   onPressed: _mutationPending
                       ? null
@@ -73,7 +73,7 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
                 ),
                 CatchButton(
                   label: context.l10n.hostsEventStaffCopyLink,
-                  leading: CatchIcon(CatchIcons.linkRounded),
+                  leading: CatchIcon(CatchIcons.link),
                   variant: CatchButtonVariant.quiet,
                   onPressed: () => unawaited(_copyLink()),
                 ),
@@ -93,7 +93,7 @@ class _HostEventStaffSectionState extends ConsumerState<HostEventStaffSection> {
                   if (list.members.isEmpty) {
                     return CatchEmptyState(
                       variant: CatchEmptyStateVariant.inline,
-                      icon: CatchIcons.groupsOutlined,
+                      icon: CatchIcons.people,
                       title: context.l10n.hostsEventStaffEmptyTitle,
                       message: context.l10n.hostsEventStaffEmptyMessage,
                     );

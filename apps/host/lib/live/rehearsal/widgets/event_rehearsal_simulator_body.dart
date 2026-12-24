@@ -61,7 +61,7 @@ class _EventRehearsalSimulatorBodyState
               body: canSimulate
                   ? context.l10n.hostEventRehearsalSimulationBody
                   : context.l10n.hostEventRehearsalSimulationUnavailable,
-              icon: CatchIcons.scienceOutlined,
+              icon: CatchIcons.labs,
               contractExemption:
                   'Synthetic behaviors are callable-owned rehearsal commands.',
               disclosureMode: CatchFieldMode.localExpanded,
@@ -134,7 +134,7 @@ class _EventRehearsalSimulatorBodyState
                     child: CatchField.action(
                       copy: catchFieldCopy(context.l10n),
                       title: context.l10n.hostEventRehearsalApplyIssue,
-                      icon: CatchIcons.playArrowRounded,
+                      icon: CatchIcons.play,
                       onTap: canEdit && selectedActorId != null
                           ? () => widget.onBehavior(selectedActorId, _behavior)
                           : null,
@@ -154,7 +154,7 @@ class _EventRehearsalSimulatorBodyState
                 copy: catchFieldCopy(context.l10n),
                 title: context.l10n.hostEventRehearsalQaFaultsTitle,
                 body: context.l10n.hostEventRehearsalQaFaultsBody,
-                icon: CatchIcons.scienceOutlined,
+                icon: CatchIcons.labs,
                 contractExemption:
                     'Internal-only fault state is callable-owned and isolated.',
                 child: CatchMenu<EventRehearsalFault>.anchored(
@@ -213,7 +213,7 @@ class EventRehearsalRosterSection extends StatelessWidget {
           context.l10n,
           rehearsal.session.scenario,
         ),
-        icon: CatchIcons.groupsOutlined,
+        icon: CatchIcons.people,
       ),
       for (final actor in rehearsal.actors)
         CatchFieldLanes.single(
@@ -262,7 +262,7 @@ class EventRehearsalRecapSection extends StatelessWidget {
           seed: rehearsal.session.seed,
           revision: rehearsal.session.runtimeRevision,
         ),
-        icon: CatchIcons.factCheckOutlined,
+        icon: CatchIcons.review,
         contractExemption:
             'Recap and deterministic reproduction are rehearsal projections.',
         disclosureMode:

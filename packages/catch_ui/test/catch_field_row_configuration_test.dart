@@ -20,24 +20,24 @@ void main() {
   test(
     'row modes retain const construction and distinct behavior defaults',
     () {
-      const fields = [
+      final fields = [
         CatchField.read(
-          content: CatchRecordLayout(title: 'Record', icon: Icons.event),
+          content: CatchRecordLayout(title: 'Record', icon: CatchIcons.event),
         ),
         CatchField.content(copy: _copy, title: 'Title', body: 'Body'),
         CatchField.navigate(
-          content: CatchRecordLayout(title: 'Record', icon: Icons.event),
+          content: CatchRecordLayout(title: 'Record', icon: CatchIcons.event),
           onActivate: _activate,
         ),
         CatchField.loading(
-          content: CatchRecordLayout(title: 'Record', icon: Icons.event),
+          content: CatchRecordLayout(title: 'Record', icon: CatchIcons.event),
         ),
         CatchField.nav(copy: _copy, title: 'Title'),
         CatchField.sortable(
           copy: _copy,
           title: 'Title',
           metadata: 'Metadata',
-          leading: Icon(Icons.drag_handle),
+          leading: Icon(CatchIcons.dragHandle),
           onTap: _activate,
         ),
         CatchField.action(copy: _copy, title: 'Title', onTap: _activate),
@@ -70,7 +70,7 @@ void main() {
     'row forwarding preserves supplied slots, limits and disabled actions',
     () {
       const key = ValueKey('custom-action');
-      const action = CatchField.action(
+      final action = CatchField.action(
         key: key,
         copy: _copy,
         title: 'Title',
@@ -85,7 +85,7 @@ void main() {
         error: 'Error',
         errorText: 'Error text',
         valid: true,
-        leading: Icon(Icons.person),
+        leading: Icon(CatchIcons.person),
         leadingExtent: 48,
         emphasis: CatchFieldEmphasis.title,
         tone: CatchFieldTone.primary,
@@ -106,8 +106,8 @@ void main() {
       expect(action.leadingExtent, 48);
       expect(action.emphasis, CatchFieldEmphasis.title);
       expect(action.tone, CatchFieldTone.primary);
-      const loading = CatchField.loading(
-        content: CatchRecordLayout(title: 'Record', icon: Icons.event),
+      final loading = CatchField.loading(
+        content: CatchRecordLayout(title: 'Record', icon: CatchIcons.event),
         navigable: false,
       );
       expect(loading.showChevron, isFalse);

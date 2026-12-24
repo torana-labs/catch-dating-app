@@ -232,16 +232,12 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
       _wrap(
         CatchTabBar<String>(
           active: 'chats',
-          items: const [
-            CatchTabBarItem(
-              id: 'home',
-              icon: Icons.home_outlined,
-              label: 'Home',
-            ),
+          items: [
+            CatchTabBarItem(id: 'home', icon: CatchIcons.home, label: 'Home'),
             CatchTabBarItem(
               id: 'chats',
-              icon: Icons.chat_bubble_outline,
-              activeIcon: Icons.chat_bubble,
+              icon: CatchIcons.chat,
+              activeIcon: CatchIcons.conversations,
               label: 'Chats',
               badgeCount: 104,
             ),
@@ -252,8 +248,8 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
     );
 
     expect(find.byType(CatchNavigationButton<String>), findsNWidgets(2));
-    expect(find.byIcon(Icons.home_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.chat_bubble), findsOneWidget);
+    expect(find.byIcon(CatchIcons.home), findsOneWidget);
+    expect(find.byIcon(CatchIcons.conversations), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Chats'), findsOneWidget);
     expect(find.text('99+'), findsOneWidget);
@@ -273,15 +269,23 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
         StatefulBuilder(
           builder: (context, setState) => CatchTabBar<String>(
             active: active,
-            items: const [
-              CatchTabBarItem(id: 'home', icon: Icons.home, label: 'Home'),
+            items: [
+              CatchTabBarItem(id: 'home', icon: CatchIcons.home, label: 'Home'),
               CatchTabBarItem(
                 id: 'explore',
-                icon: Icons.explore,
+                icon: CatchIcons.explore,
                 label: 'Explore',
               ),
-              CatchTabBarItem(id: 'chats', icon: Icons.chat, label: 'Chats'),
-              CatchTabBarItem(id: 'profile', icon: Icons.person, label: 'You'),
+              CatchTabBarItem(
+                id: 'chats',
+                icon: CatchIcons.chat,
+                label: 'Chats',
+              ),
+              CatchTabBarItem(
+                id: 'profile',
+                icon: CatchIcons.person,
+                label: 'You',
+              ),
             ],
             onChanged: (next) => setState(() => active = next),
           ),
@@ -315,7 +319,7 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
     final iconRect = tester.getRect(
       find.descendant(
         of: find.byKey(const ValueKey<Object>('catch_tab_bar.pill.explore')),
-        matching: find.byIcon(Icons.explore),
+        matching: find.byIcon(CatchIcons.explore),
       ),
     );
     final labelRect = tester.getRect(find.text('Explore'));

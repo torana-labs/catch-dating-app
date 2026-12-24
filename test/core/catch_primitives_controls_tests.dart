@@ -18,9 +18,9 @@ void _registerCatchPrimitivesControlsTests() {
               copy: catchFieldCopy(AppLocalizationsEn()),
               title: 'Full name',
               metadata: 'Short text · Required',
-              leading: const SizedBox(
+              leading: SizedBox(
                 key: ValueKey('sortable-handle'),
-                child: Icon(Icons.drag_indicator_rounded),
+                child: Icon(CatchIcons.dragHandle),
               ),
               onTap: () {},
             ),
@@ -47,7 +47,7 @@ void _registerCatchPrimitivesControlsTests() {
       tester.getTopLeft(metadata).dy,
       greaterThan(tester.getBottomLeft(title).dy),
     );
-    final chevron = find.byIcon(CatchIcons.chevronRightRounded);
+    final chevron = find.byIcon(CatchIcons.disclosure);
     expect(chevron, findsOneWidget);
     expect(
       tester.getCenter(find.byKey(const ValueKey('sortable-handle'))).dy,
@@ -376,7 +376,7 @@ void _registerCatchPrimitivesControlsTests() {
             ),
             CatchIconAction.icon(
               key: const ValueKey('active-icon-button'),
-              icon: CatchIcons.favoriteRounded,
+              icon: CatchIcons.like,
               active: true,
               accent: CatchTokens.editorialLight.danger,
               onPressed: () {},
@@ -413,7 +413,7 @@ void _registerCatchPrimitivesControlsTests() {
     final activeIconTheme = tester.widget<IconTheme>(
       find
           .ancestor(
-            of: find.byIcon(CatchIcons.favoriteRounded),
+            of: find.byIcon(CatchIcons.like),
             matching: find.byType(IconTheme),
           )
           .first,
@@ -494,10 +494,8 @@ void _registerCatchPrimitivesControlsTests() {
     'compact-control constructors reject invalid count and label states',
     () {
       expect(
-        () => CatchIconAction.counted(
-          icon: CatchIcons.notificationsRounded,
-          count: -1,
-        ),
+        () =>
+            CatchIconAction.counted(icon: CatchIcons.notifications, count: -1),
         throwsAssertionError,
       );
       expect(
@@ -524,20 +522,20 @@ void _registerCatchPrimitivesControlsTests() {
             children: [
               CatchIconAction.counted(
                 key: const ValueKey('zero-count-icon-button'),
-                icon: CatchIcons.notificationsNoneRounded,
+                icon: CatchIcons.notifications,
                 count: 0,
                 tooltip: 'Notifications',
                 onPressed: () => taps++,
               ),
               CatchIconAction.counted(
                 key: const ValueKey('counted-icon-button'),
-                icon: CatchIcons.tuneRounded,
+                icon: CatchIcons.filters,
                 count: 3,
                 tooltip: 'Filters, 3 active',
                 onPressed: () => taps++,
               ),
               CatchIconAction.counted(
-                icon: CatchIcons.notificationsRounded,
+                icon: CatchIcons.notifications,
                 count: 124,
                 tooltip: 'Notifications, 124 unread',
                 onPressed: () {},
@@ -583,7 +581,7 @@ void _registerCatchPrimitivesControlsTests() {
       _wrap(
         CatchButton.floating(
           key: const ValueKey('labelled-count-pill'),
-          icon: CatchIcons.tuneRounded,
+          icon: CatchIcons.filters,
           label: 'Filters',
           count: 3,
           semanticsLabel: 'Filters, 3 active',

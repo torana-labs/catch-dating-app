@@ -11,17 +11,6 @@ Future<void> enterOrganizerText(
   await tester.enterText(find.widgetWithText(CatchField, label), text);
 }
 
-Future<void> selectOrganizerCity(WidgetTester tester, String label) async {
-  tester.binding.focusManager.primaryFocus?.unfocus();
-  await tester.pump();
-  final cityDropdownIcon = find.byIcon(Icons.expand_more_rounded);
-  await tester.ensureVisible(cityDropdownIcon);
-  await tester.tap(cityDropdownIcon);
-  await pumpAppShellFrames(tester);
-  await tester.tap(find.text(label).hitTestable());
-  await pumpAppShellFrames(tester);
-}
-
 Future<void> tapCatchButton(WidgetTester tester, String label) async {
   tester.binding.focusManager.primaryFocus?.unfocus();
   await tester.pump();
