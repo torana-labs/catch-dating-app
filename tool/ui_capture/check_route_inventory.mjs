@@ -700,11 +700,7 @@ export function extractRuntimeRouteEntries(routeGraphText, enumRoutes) {
     const builderExpression = extractTopLevelNamedArgumentExpression(
       block.body,
       "builder"
-    ) ||
-      extractTopLevelNamedArgumentExpression(
-        block.body,
-        "organizerBuilder"
-      );
+    );
     const pageBuilderExpression = extractTopLevelNamedArgumentExpression(
       block.body,
       "pageBuilder"
@@ -850,6 +846,8 @@ function switchRenderExpression({
 export function routePresentationTarget(expression) {
   let normalized = normalizeExpression(expression);
   if (!normalized) return null;
+  // The wrapper waits for the organizer; the screen is what it wraps.
+  normalized = normalized.replace(/^hostOrganizerBuilder\s*\(\s*/u, "");
 
   const arrowMatch = normalized.match(/^\([^)]*\)\s*=>\s*/u);
   if (arrowMatch) {

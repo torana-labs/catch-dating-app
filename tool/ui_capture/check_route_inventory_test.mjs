@@ -388,7 +388,7 @@ test("typed Host destinations retain canonical wiring and ancestor metadata in i
 
 test("a Host page that waits for its organizer still counts as built", () => {
   const source = `return GoRouter(routes: [HostWorkspaceDestination(path: Routes.offer.path, name: Routes.offer.name,
-    organizerBuilder: (context, state, organizerId) => HostOfferScreen(organizerId: organizerId))]);`;
+    builder: hostOrganizerBuilder((context, state, organizerId) => HostOfferScreen(organizerId: organizerId)))]);`;
   const graph = extractRuntimeRouteGraph(source, extractGoRouterConfigurationBlock(source));
   const [route] = extractRuntimeRouteEntries(graph.text, [{id: "offer", path: "/offer"}]);
   assert.equal(route.presentationTarget, "HostOfferScreen");

@@ -7,6 +7,13 @@ typedef HostOrganizerRouteBuilder =
       String organizerId,
     );
 
+/// A route's builder for a screen that belongs to one organizer.
+GoRouterWidgetBuilder hostOrganizerBuilder(HostOrganizerRouteBuilder builder) =>
+    (context, state) => HostOrganizerRouteScreen(
+      organizerId: state.uri.queryParameters['organizerId'],
+      builder: (context, organizerId) => builder(context, state, organizerId),
+    );
+
 /// Builds a screen that belongs to one organizer.
 ///
 /// The address names the organizer in its `organizerId` query. A link that

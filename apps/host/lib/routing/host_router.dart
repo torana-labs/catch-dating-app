@@ -432,10 +432,12 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     audienceView: HostAudienceView.responses,
     path: Routes.hostResponseOfferScreen.path,
     name: Routes.hostResponseOfferScreen.name,
-    organizerBuilder: (context, state, organizerId) => HostOfferScreen(
-      organizerId: organizerId,
-      responseId: state.pathParameters['responseId']!,
-      recipientLabel: state.uri.queryParameters['recipientLabel'],
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) => HostOfferScreen(
+        organizerId: organizerId,
+        responseId: state.pathParameters['responseId']!,
+        recipientLabel: state.uri.queryParameters['recipientLabel'],
+      ),
     ),
   ),
   HostWorkspaceDestination(
@@ -447,10 +449,12 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     audienceView: HostAudienceView.responses,
     path: Routes.hostResponseOfferReviewScreen.path,
     name: Routes.hostResponseOfferReviewScreen.name,
-    organizerBuilder: (context, state, organizerId) => HostResponseScreen(
-      organizerId: organizerId,
-      responseId: state.pathParameters['responseId']!,
-      returnToOffer: true,
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) => HostResponseScreen(
+        organizerId: organizerId,
+        responseId: state.pathParameters['responseId']!,
+        returnToOffer: true,
+      ),
     ),
   ),
   HostWorkspaceDestination(
@@ -459,19 +463,21 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     audienceView: HostAudienceView.responses,
     path: Routes.hostResponseOfferPreferencesScreen.path,
     name: Routes.hostResponseOfferPreferencesScreen.name,
-    organizerBuilder: (context, state, organizerId) => HostOfferSettingsScreen(
-      organizerId: organizerId,
-      eventId: state.pathParameters['eventId']!,
-      onBack: () => hostWorkspaceBack(
-        context,
-        fallback: state.uri
-            .replace(
-              path: Routes.hostResponseOfferScreen.path.replaceAll(
-                ':responseId',
-                Uri.encodeComponent(state.pathParameters['responseId']!),
-              ),
-            )
-            .toString(),
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) => HostOfferSettingsScreen(
+        organizerId: organizerId,
+        eventId: state.pathParameters['eventId']!,
+        onBack: () => hostWorkspaceBack(
+          context,
+          fallback: state.uri
+              .replace(
+                path: Routes.hostResponseOfferScreen.path.replaceAll(
+                  ':responseId',
+                  Uri.encodeComponent(state.pathParameters['responseId']!),
+                ),
+              )
+              .toString(),
+        ),
       ),
     ),
   ),
@@ -481,19 +487,21 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     audienceView: HostAudienceView.forms,
     path: Routes.hostResponseQueryOfferPreferencesScreen.path,
     name: Routes.hostResponseQueryOfferPreferencesScreen.name,
-    organizerBuilder: (context, state, organizerId) => HostOfferSettingsScreen(
-      organizerId: organizerId,
-      eventId: state.pathParameters['eventId']!,
-      onBack: () => hostWorkspaceBack(
-        context,
-        fallback: state.uri
-            .replace(
-              path: Routes.hostResponseQueryOfferScreen.path.replaceAll(
-                ':formId',
-                Uri.encodeComponent(state.pathParameters['formId']!),
-              ),
-            )
-            .toString(),
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) => HostOfferSettingsScreen(
+        organizerId: organizerId,
+        eventId: state.pathParameters['eventId']!,
+        onBack: () => hostWorkspaceBack(
+          context,
+          fallback: state.uri
+              .replace(
+                path: Routes.hostResponseQueryOfferScreen.path.replaceAll(
+                  ':formId',
+                  Uri.encodeComponent(state.pathParameters['formId']!),
+                ),
+              )
+              .toString(),
+        ),
       ),
     ),
   ),
@@ -503,10 +511,12 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     audienceView: HostAudienceView.forms,
     path: Routes.hostResponseQueryOfferScreen.path,
     name: Routes.hostResponseQueryOfferScreen.name,
-    organizerBuilder: (context, state, organizerId) => HostOfferScreen.query(
-      organizerId: organizerId,
-      formId: state.pathParameters['formId']!,
-      query: routeExtraOf<HostResponseQueryController>(state),
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) => HostOfferScreen.query(
+        organizerId: organizerId,
+        formId: state.pathParameters['formId']!,
+        query: routeExtraOf<HostResponseQueryController>(state),
+      ),
     ),
   ),
 
@@ -751,57 +761,73 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     root: HostWorkspaceRoot.organizer,
     path: Routes.hostOrganizerEventDefaultsScreen.path,
     name: Routes.hostOrganizerEventDefaultsScreen.name,
-    organizerBuilder: (context, state, organizerId) =>
-        HostEventDefaultsScreen(organizerId: organizerId),
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) =>
+          HostEventDefaultsScreen(organizerId: organizerId),
+    ),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.organizer,
     path: Routes.hostOrganizerLiveGuideScreen.path,
     name: Routes.hostOrganizerLiveGuideScreen.name,
-    organizerBuilder: (context, state, organizerId) =>
-        OrganizerLiveGuideScreen(organizerId: organizerId),
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) =>
+          OrganizerLiveGuideScreen(organizerId: organizerId),
+    ),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.organizer,
     path: Routes.hostOrganizerTeamScreen.path,
     name: Routes.hostOrganizerTeamScreen.name,
-    organizerBuilder: (context, state, organizerId) =>
-        OrganizerTeamScreen(organizerId: organizerId),
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) =>
+          OrganizerTeamScreen(organizerId: organizerId),
+    ),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.organizer,
     path: Routes.hostOrganizerPaymentsScreen.path,
     name: Routes.hostOrganizerPaymentsScreen.name,
-    organizerBuilder: (context, state, organizerId) =>
-        OrganizerPaymentsScreen(organizerId: organizerId),
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) =>
+          OrganizerPaymentsScreen(organizerId: organizerId),
+    ),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.organizer,
     path: Routes.hostOrganizerSalesScreen.path,
     name: Routes.hostOrganizerSalesScreen.name,
-    organizerBuilder: (context, state, organizerId) =>
-        HostSalesScreen(organizerId: organizerId),
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) =>
+          HostSalesScreen(organizerId: organizerId),
+    ),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.organizer,
     path: Routes.hostOrganizerAudienceScreen.path,
     name: Routes.hostOrganizerAudienceScreen.name,
-    organizerBuilder: (context, state, organizerId) =>
-        OrganizerAudienceScreen(organizerId: organizerId),
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) =>
+          OrganizerAudienceScreen(organizerId: organizerId),
+    ),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.organizer,
     path: Routes.hostOrganizerEventPolicyScreen.path,
     name: Routes.hostOrganizerEventPolicyScreen.name,
-    organizerBuilder: (context, state, organizerId) =>
-        OrganizerEventPolicyScreen(organizerId: organizerId),
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) =>
+          OrganizerEventPolicyScreen(organizerId: organizerId),
+    ),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.organizer,
     path: Routes.hostOrganizerMembershipsScreen.path,
     name: Routes.hostOrganizerMembershipsScreen.name,
-    organizerBuilder: (context, state, organizerId) =>
-        OrganizerMembershipsScreen(organizerId: organizerId),
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) =>
+          OrganizerMembershipsScreen(organizerId: organizerId),
+    ),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.organizer,
@@ -961,37 +987,44 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
         : null,
     path: Routes.hostApplicationDetailScreen.path,
     name: Routes.hostApplicationDetailScreen.name,
-    organizerBuilder: (context, state, organizerId) =>
-        HostResponseScreen.application(
-          organizerId: organizerId,
-          applicationId: state.pathParameters['applicationId']!,
-          queue: routeExtraOf<HostResponsesQueue>(state),
-        ),
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) => HostResponseScreen.application(
+        organizerId: organizerId,
+        applicationId: state.pathParameters['applicationId']!,
+        queue: routeExtraOf<HostResponsesQueue>(state),
+      ),
+    ),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.people,
     audienceView: HostAudienceView.people,
     path: Routes.hostAddCustomerScreen.path,
     name: Routes.hostAddCustomerScreen.name,
-    organizerBuilder: (context, state, organizerId) =>
-        HostAddPersonScreen(organizerId: organizerId),
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) =>
+          HostAddPersonScreen(organizerId: organizerId),
+    ),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.people,
     audienceView: HostAudienceView.audiences,
     path: Routes.hostCreateSavedAudienceScreen.path,
     name: Routes.hostCreateSavedAudienceScreen.name,
-    organizerBuilder: (context, state, organizerId) =>
-        HostSavedGroupScreen(organizerId: organizerId),
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) =>
+          HostSavedGroupScreen(organizerId: organizerId),
+    ),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.people,
     audienceView: HostAudienceView.audiences,
     path: Routes.hostSavedAudienceDetailScreen.path,
     name: Routes.hostSavedAudienceDetailScreen.name,
-    organizerBuilder: (context, state, organizerId) => HostSavedGroupScreen(
-      organizerId: organizerId,
-      audienceId: state.pathParameters['audienceId'],
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) => HostSavedGroupScreen(
+        organizerId: organizerId,
+        audienceId: state.pathParameters['audienceId'],
+      ),
     ),
   ),
   HostWorkspaceDestination(
@@ -999,8 +1032,10 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     audienceView: HostAudienceView.forms,
     path: Routes.hostFormTemplatesScreen.path,
     name: Routes.hostFormTemplatesScreen.name,
-    organizerBuilder: (context, state, organizerId) =>
-        HostFormNewScreen(organizerId: organizerId),
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) =>
+          HostFormNewScreen(organizerId: organizerId),
+    ),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.people,
@@ -1011,10 +1046,12 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
         : null,
     path: Routes.hostFormResponseDetailScreen.path,
     name: Routes.hostFormResponseDetailScreen.name,
-    organizerBuilder: (context, state, organizerId) => HostResponseScreen(
-      organizerId: organizerId,
-      responseId: state.pathParameters['responseId']!,
-      queue: routeExtraOf<HostResponsesQueue>(state),
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) => HostResponseScreen(
+        organizerId: organizerId,
+        responseId: state.pathParameters['responseId']!,
+        queue: routeExtraOf<HostResponsesQueue>(state),
+      ),
     ),
   ),
   HostWorkspaceDestination(
@@ -1023,9 +1060,11 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     audienceView: HostAudienceView.forms,
     path: Routes.hostFormPreviewScreen.path,
     name: Routes.hostFormPreviewScreen.name,
-    organizerBuilder: (context, state, organizerId) => HostFormPreviewScreen(
-      organizerId: organizerId,
-      formId: state.pathParameters['formId']!,
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) => HostFormPreviewScreen(
+        organizerId: organizerId,
+        formId: state.pathParameters['formId']!,
+      ),
     ),
   ),
   HostWorkspaceDestination(
@@ -1034,9 +1073,11 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     audienceView: HostAudienceView.forms,
     path: Routes.hostFormShareScreen.path,
     name: Routes.hostFormShareScreen.name,
-    organizerBuilder: (context, state, organizerId) => HostFormShareScreen(
-      organizerId: organizerId,
-      formId: state.pathParameters['formId']!,
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) => HostFormShareScreen(
+        organizerId: organizerId,
+        formId: state.pathParameters['formId']!,
+      ),
     ),
   ),
   HostWorkspaceDestination(
@@ -1045,10 +1086,12 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     audienceView: HostAudienceView.forms,
     path: Routes.hostFormAnalyticsScreen.path,
     name: Routes.hostFormAnalyticsScreen.name,
-    organizerBuilder: (context, state, organizerId) => HostResponsesScreen(
-      organizerId: organizerId,
-      formId: state.pathParameters['formId']!,
-      initialView: HostResponsesView.results,
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) => HostResponsesScreen(
+        organizerId: organizerId,
+        formId: state.pathParameters['formId']!,
+        initialView: HostResponsesView.results,
+      ),
     ),
   ),
   HostWorkspaceDestination(
@@ -1056,8 +1099,10 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     audienceView: HostAudienceView.people,
     path: Routes.hostAudienceAutomationsScreen.path,
     name: Routes.hostAudienceAutomationsScreen.name,
-    organizerBuilder: (context, state, organizerId) =>
-        HostAutomationsScreen(organizerId: organizerId),
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) =>
+          HostAutomationsScreen(organizerId: organizerId),
+    ),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.people,
@@ -1065,21 +1110,24 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     audienceView: HostAudienceView.forms,
     path: Routes.hostFormAutomationsScreen.path,
     name: Routes.hostFormAutomationsScreen.name,
-    organizerBuilder: (context, state, organizerId) =>
-        HostFormAutomationsScreen(
-          organizerId: organizerId,
-          formId: state.pathParameters['formId']!,
-        ),
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) => HostFormAutomationsScreen(
+        organizerId: organizerId,
+        formId: state.pathParameters['formId']!,
+      ),
+    ),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.people,
     audienceView: HostAudienceView.forms,
     path: Routes.hostFormBuilderScreen.path,
     name: Routes.hostFormBuilderScreen.name,
-    organizerBuilder: (context, state, organizerId) => hostFormScreenForUri(
-      state.uri,
-      organizerId: organizerId,
-      formId: state.pathParameters['formId']!,
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) => hostFormScreenForUri(
+        state.uri,
+        organizerId: organizerId,
+        formId: state.pathParameters['formId']!,
+      ),
     ),
   ),
   HostWorkspaceDestination(
@@ -1087,8 +1135,10 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
     audienceView: HostAudienceView.people,
     path: Routes.hostPeopleDuplicatesScreen.path,
     name: Routes.hostPeopleDuplicatesScreen.name,
-    organizerBuilder: (context, state, organizerId) =>
-        HostPeopleDuplicatesScreen(organizerId: organizerId),
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) =>
+          HostPeopleDuplicatesScreen(organizerId: organizerId),
+    ),
   ),
   HostWorkspaceDestination(
     root: HostWorkspaceRoot.people,
@@ -1099,9 +1149,11 @@ List<HostWorkspaceDestination> _hostWorkspaceDestinationRoutes() => [
         : null,
     path: Routes.hostCustomerDetailScreen.path,
     name: Routes.hostCustomerDetailScreen.name,
-    organizerBuilder: (context, state, organizerId) => HostPersonScreen(
-      organizerId: organizerId,
-      contactId: state.pathParameters['contactId']!,
+    builder: hostOrganizerBuilder(
+      (context, state, organizerId) => HostPersonScreen(
+        organizerId: organizerId,
+        contactId: state.pathParameters['contactId']!,
+      ),
     ),
   ),
   HostWorkspaceDestination(
