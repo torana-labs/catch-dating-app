@@ -84,7 +84,7 @@ async function requireShareableOffer(db: Firestore, uid: string,
       !shareOnlyBlockers.has(blocker));
     if (blockers.length > 0) {
       throw new HttpsError("failed-precondition",
-        "This offer cannot be requested now.",
+        "This offer can’t be sent from here. Share its link yourself.",
         {reason: "offer_request_blocked", blockers});
     }
   } catch (error) {
@@ -128,7 +128,7 @@ export const sendEventOfferPaymentRequestSpec = (
         now, account: deps.account});
       if (resolved.kind === "stop") {
         throw new HttpsError("failed-precondition",
-          "This offer cannot be requested now.",
+          "This offer can’t be sent from here. Share its link yourself.",
           {reason: "offer_request_blocked", blockers: [resolved.reason]});
       }
       const {content, recipient} = resolved;

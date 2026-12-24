@@ -262,7 +262,7 @@ test("owner source failures propagate and corrupt saved requests are rejected",
     await h.put(s.path, {...saved,
       checkpointRequest: {...h.request, dueAt: h.clock.now - 1}});
     await assert.rejects(s.view(),
-      /Event operating information is unavailable/);
+      /details are out of date here/);
   });
 
 test("Firestore concurrent departure requests preserve one immutable owner", {

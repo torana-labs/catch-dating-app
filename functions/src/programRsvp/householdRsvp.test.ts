@@ -457,6 +457,24 @@ test("view echoes submitted travel and the program hotels", async () => {
   assert.equal(g2.travel.length, 0);
 });
 
+test("a household link closes when its program is archived", async () => {
+  const db = new FakeFirestore(seed());
+  db.updateDoc("organizerPrograms/program-1", {status: "archived"});
+  const closed = {code: "not-found", message: /no longer open/};
+  await assert.rejects(getProgramHouseholdRsvpViewHandler(
+    request({token: token()}, "anonymous"), deps(db)), closed);
+  await assert.rejects(submitProgramHouseholdRsvpHandler(request({
+    token: token(),
+    responses: [{guestId: "g-1", functionId: "fn-sangeet",
+      rsvpStatus: "attending"}],
+    messagingConsent: false,
+  }, "anonymous"), deps(db)), closed);
+  const feed = icsResponse();
+  await programHouseholdItineraryIcsHandler(
+    icsRequest({token: token()}, "10.0.0.9"), feed.res, deps(db));
+  assert.equal(feed.state.status, 404);
+});
+
 test("bad, expired and foreign tokens never open a view", async () => {
   const db = new FakeFirestore(seed());
   const bad = getProgramHouseholdRsvpViewHandler(

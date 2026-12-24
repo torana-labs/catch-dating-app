@@ -39,6 +39,8 @@ import {validateDeleteEventHostPhotoCallableResponse} from
 import {validateEventHostPhotoDocument} from
   "../shared/generated/validators/eventHostPhotoDocument";
 import {privateFileLink} from "../platform/privateFileLink";
+import {logHiddenCause} from "../shared/hiddenCause";
+import {fromOutside} from "../shared/outsideService";
 
 // Host photos for checked-in guests. The host team stages one original per
 // photo at events/{eventId}/hostPhotoUploads/{photoId}/original.{ext} (the
@@ -127,7 +129,8 @@ export async function reencodeHostPhoto(source: Buffer):
         {fit: "inside", withoutEnlargement: true})
       .jpeg({quality: 76, mozjpeg: true})
       .toBuffer();
-  } catch {
+  } catch (error) {
+    logHiddenCause("reading a photo a host uploaded", error);
     throw new HttpsError("invalid-argument",
       "This photo could not be read. Choose another photo.");
   }
@@ -417,8 +420,8 @@ export async function deleteEventHostPhotoHandler(
   const paths = removed ?
     [removed.displayStoragePath, removed.thumbnailStoragePath] :
     Object.values(hostPhotoPaths(data.eventId, data.photoId));
-  await Promise.all(paths.map((path) =>
-    bucket.file(path).delete({ignoreNotFound: true})));
+  await fromOutside("File storage", () => Promise.all(paths.map((path) =>
+    bucket.file(path).delete({ignoreNotFound: true}))));
   return requireValid(validateDeleteEventHostPhotoCallableResponse, {
     eventId: data.eventId, photoId: data.photoId, deleted: removed !== null,
   }, "deleted host photo");

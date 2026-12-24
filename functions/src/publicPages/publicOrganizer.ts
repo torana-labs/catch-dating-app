@@ -43,9 +43,9 @@ export function sourcedSummary(
   name: string, category: string, city: string
 ): string {
   const kind = category.charAt(0).toLowerCase() + category.slice(1);
-  const article = /^[aeiou]/iu.test(kind) ? "an" : "a";
-  return `${name} is ${article} ${kind} in ${city}. This profile is built ` +
-    "from public sources and hasn’t been confirmed by the organiser yet.";
+  // Some labels name one ("Supper club") and some the kind ("Run clubs").
+  return `${name} is listed under ${kind} in ${city}. This profile is built ` +
+    "from public sources and hasn’t been confirmed by the organizer yet.";
 }
 
 /** The serializer only accepts the closed public DTO, never a document. */

@@ -115,6 +115,26 @@ test("creates a Razorpay Route linked account without persisting KYC data",
     }
   });
 
+test("a host is told which detail Razorpay won't take", async () => {
+  const firestore = new FakeFirestore({"organizers/club-1": organizerDoc()});
+  const setUp = (thrown: unknown) => createRazorpayHostPaymentAccountHandler(
+    request(validPayload()), {
+      firestore: () => firestore as unknown as FirebaseFirestore.Firestore,
+      razorpay: () => ({accounts: {create: async () => {
+        throw thrown;
+      }}}) as never,
+      serverTimestamp: () => "server-now",
+      mode: () => "test",
+      checkRateLimit: async () => undefined,
+    });
+  await assert.rejects(setUp({statusCode: 400,
+    error: {code: "BAD_REQUEST_ERROR", description: "Invalid business PAN."}}),
+  {code: "failed-precondition",
+    message: "Razorpay didn't accept this: Invalid business PAN."});
+  await assert.rejects(setUp(new TypeError("no response")),
+    {code: "unavailable"});
+});
+
 test("retries continue the checkpointed Route account and product",
   async () => {
     const firestore = new FakeFirestore({
@@ -176,7 +196,7 @@ test("retries continue the checkpointed Route account and product",
 
     await assert.rejects(
       createRazorpayHostPaymentAccountHandler(request(validPayload()), deps),
-      /temporary settlement update failure/
+      {code: "unavailable"}
     );
     assert.equal(
       (firestore.data[

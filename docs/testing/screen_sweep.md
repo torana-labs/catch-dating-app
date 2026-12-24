@@ -9,8 +9,8 @@ status: active
 Part of the testing guide: [TESTS.md](../../TESTS.md). Its backend half is the
 [Function sweep](function_sweep.md).
 
-The sweep opens every page of Admin in a real browser and uses it the way a
-person would. The page is the built app. The answers come from the real,
+The sweep opens every page of Admin and of the website in a real browser and
+uses it the way a person would. The page is the built app. The answers come from the real,
 compiled Functions over the Function sweep's practice world on an emulator, so
 a page and its backend are tested together. A new route is swept the day it is
 added.
@@ -37,6 +37,12 @@ These fail the check:
 | A link that goes nowhere, a control something covers | |
 | `undefined`, `NaN` or `Invalid Date` on the page | |
 
+The website is the production build with its own server. Its public pages are
+built from the practice records, and its links (an RSVP, an offer, a rehearsal,
+a demo) come from the sweep's [stories](function_sweep.md), told first. Where a
+page reads the database itself, it reads the practice records under
+`firestore.rules`.
+
 A Function refusing what a person typed is fine. Every call is undone when it
 ends, so pressing Delete or Send is safe, and nothing leaves the machine.
 
@@ -49,15 +55,23 @@ emulator and set `FIRESTORE_EMULATOR_HOST`. One area takes under a minute:
 node functions/test/screens/admin.cjs --only=/safety --shots=/tmp/shots
 ```
 
+The website needs its own build, for a practice project that exists nowhere:
+
+```bash
+node functions/test/screens/buildWebsite.cjs
+node functions/test/screens/website.cjs --only=/organizers --shots=/tmp/shots
+```
+
 `--press=off` or `--fail=off` skips that half, and `--out=report.json` keeps
-everything it saw. CI runs all of Admin in four parts beside the other Admin
-checks.
+everything it saw, and `--log` says how long each website page took. CI runs
+Admin in four parts and the website in three, beside their other checks.
 
 ## When it fails
 
 Fix the page, then look for the same mistake elsewhere. If the practice world
 is what's wrong, correct it in `functions/test/screens/records.cjs`. A new kind
-of detail page needs a sample id in `SAMPLE_IDS`.
+of Admin detail page needs a sample id in `SAMPLE_IDS`; a new kind of website
+page needs an address in `samplesFrom`, or in `LINKS` if a call hands it out.
 
 `functions/test/screens/reviewed.json` holds what a person has judged right,
 each with its reason. It is not a way to make a failure go away.

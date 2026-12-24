@@ -37,6 +37,7 @@ import {
   guestIdentity,
   readGuestSourceFacts,
 } from "./operations/guestRecords";
+import {logHiddenCause} from "../shared/hiddenCause";
 
 /** Help stays open to guests for a while after the event's end. */
 const helpAfterEndMillis = 2 * 60 * 60 * 1000;
@@ -147,7 +148,8 @@ export async function requestEventRuntimeHostHelpHandler(
     let source: GuestSourceFacts;
     try {
       source = await deps.sourceFacts(db, tx, context, attendeeId);
-    } catch {
+    } catch (error) {
+      logHiddenCause("reading the event behind a help request", error);
       throw new HttpsError("failed-precondition",
         "This event cannot take help requests right now.");
     }

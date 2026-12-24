@@ -801,7 +801,8 @@ export async function injectEventRehearsalBehaviorHandler(
       }
       const actorSnap = reads[3] as FirebaseFirestore.DocumentSnapshot;
       if (!actorSnap?.exists) {
-        throw new HttpsError("not-found", "Synthetic actor not found.");
+        throw new HttpsError("not-found",
+          "This practice guest is no longer here.");
       }
       const actor = requireDoc<EventRehearsalActorDocument>(
         actorSnap,
@@ -886,7 +887,8 @@ export async function controlEventRehearsalSpatialHandler(
       );
     }
     if (!actorSnap.exists) {
-      throw new HttpsError("not-found", "Synthetic actor not found.");
+      throw new HttpsError("not-found",
+        "This practice guest is no longer here.");
     }
     const actor = requireDoc<EventRehearsalActorDocument>(
       actorSnap,

@@ -241,7 +241,7 @@ test("an accepted offer stands in for review, not for membership",
         policyHash: policy.policyHash,
       });
       if (state === null) {
-        await assert.rejects(h.quote(), /reviewed admission flow/u);
+        await assert.rejects(h.quote(), /reviews its guests/u);
         continue;
       }
       const prepared = await h.prepare();
