@@ -258,30 +258,6 @@
   },
   "surfaceComparisons": [
     {
-      "entry": "admin:shared_admin_marketing_library_card",
-      "reason": "Composes CatchText title and description with library-card content and actions; it does not implement the text-role atom."
-    },
-    {
-      "entry": "admin:shared_admin_marketing_media_card",
-      "reason": "Composes CatchText title and description with media or fallback content and actions; it does not implement the text-role atom."
-    },
-    {
-      "entry": "admin:shared_admin_marketing_new_post_card",
-      "reason": "Composes CatchText title inside an actionable post-creation card with an accent and supporting content; it does not implement the text-role atom."
-    },
-    {
-      "entry": "admin:shared_admin_panel",
-      "reason": "Composes CatchText headings inside a framed panel with content and optional actions; it does not implement the text-role atom."
-    },
-    {
-      "entry": "admin:shared_page_header",
-      "reason": "Page title header with eyebrow, copy and actions; no step navigation or progress. Composes CatchText title and supporting copy with an eyebrow and optional page actions; it does not implement the text-role atom. Retires with the PR 4 shell, which replaces it with CatchWorkspaceHeader."
-    },
-    {
-      "entry": "website:shared_app_capture_image",
-      "reason": "Shows one framed marketing capture from the capture pipeline at its exact framed pixel size, with a device-sized width, tilt and bleed. It is not a general remote image: no fallback, loading hook or decode sizing (catch.network_image), no hero assembly or readability overlay (catch.detail_media), and never graded, because captures must keep their rendered pixels (catch.graded_image). It composes catch.text for its caption rather than implementing text."
-    },
-    {
       "entry": "website:shared_article_body",
       "reason": "A website guide or article body (the kit's article): headline, meta, a contents list of its sections with the one being read marked, paragraphs, lists and tips, with an aside. It sets text with catch.text and list marks with catch.marker in a catch.surface, and draws its contents links itself; it is a long-form reading layout, not any of those parts."
     },

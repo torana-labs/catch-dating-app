@@ -20,7 +20,6 @@ export default defineArea({
   path: "/growth",
   title: "Growth",
   icon: "trend",
-  frame: "redrawn",
   roles: owner,
   navigation: {
     owner: {order: 100, section: "Insights"},

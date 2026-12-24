@@ -25,8 +25,8 @@ function blockerLabel(code: string): string {
 }
 function Blockers({rows}: {rows: PrivacyBlocker[]}) {
   const grouped = [...new Set(rows.map((row) => blockerLabel(row.code)))];
-  return grouped.length ? <ul>{grouped.map((label) =>
-    <li key={label}>{label}</li>)}</ul> : <CatchText tone="secondary" as="p" variant="body-small">No unresolved sources in this inventory.</CatchText>;
+  return grouped.length ? <CatchStack gap={8} role="list">{grouped.map((label) =>
+    <CatchText as="p" key={label} role="listitem" variant="body-small">{label}</CatchText>)}</CatchStack> : <CatchText tone="secondary" as="p" variant="body-small">No unresolved sources in this inventory.</CatchText>;
 }
 
 /** An owner may mount this for a selected host or as a Settings lookup. */

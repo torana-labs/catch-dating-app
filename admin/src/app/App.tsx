@@ -1,5 +1,14 @@
 import {brand} from "@catch/brand";
-import {CatchField, CatchText} from "@catch/web-ui";
+import {
+  CatchAdminEntryLayout,
+  CatchButton,
+  CatchField,
+  CatchForm,
+  CatchIcon,
+  CatchNotice,
+  CatchStack,
+  CatchText,
+} from "@catch/web-ui";
 import {
   lazy,
   Suspense,
@@ -16,18 +25,7 @@ import {
   useLocation,
   useNavigate,
 } from "react-router";
-import {AlertTriangle, Lock} from "lucide-react";
 import {AdminRouteError} from "./AdminRouteError";
-import {
-  AdminBrandMark,
-  AdminButton,
-  AdminForm,
-  AdminSignInActions,
-  AdminSignInMeta,
-  AdminSignInPanel,
-  AdminSignInScreen,
-  StatusBanner,
-} from "../shared/ui/AdminPrimitives";
 import {AdminPageLoadingState} from "./AdminLoadingState";
 import {
   confirmPhoneSignInCode,
@@ -52,6 +50,7 @@ import {dataMode} from "../shared/api/dataMode";
 import type {AdminRoleClaim} from "../shared/types/adminTypes";
 import {AdminPendingOperationProvider} from "../shared/pendingOperation";
 import {adminPhoneFieldCopy} from "../shared/ui/phoneFieldCopy";
+import {submitForm} from "../shared/ui/submitForm";
 
 const AdminShellFrame = lazy(() => import("./AdminShellFrame").then((m) => ({default: m.AdminShellFrame})));
 const PartnerRouteApp = lazy(() => import("./PartnerRouteApp").then((m) => ({default: m.PartnerRouteApp})));
@@ -363,7 +362,6 @@ function AdminRouteApp() {
           headerNote={mode === "sample" ? "Sample data" : `Live · ${adminEnvironment}`}
           navigation={visibleNavigation}
           notice={notice}
-          pageTitle={pageTitle}
         />
       </Suspense>
     </AdminQueryProvider>
@@ -413,23 +411,19 @@ function SignInScreen({
   };
 
   return (
-    <AdminSignInScreen>
-      <AdminSignInPanel>
-        <AdminBrandMark size="large">C</AdminBrandMark>
-        <CatchText as="h1" variant="title-top-bar">{brand.adminName}</CatchText>
-        <CatchText tone="secondary" as="p" variant="body-small">Internal admin access requires Firebase Auth and an admin claim.</CatchText>
-        {error && (
-          <StatusBanner
-            icon={<AlertTriangle size={17} strokeWidth={1.9} />}
-            tone="error"
-          >
-            {error}
-          </StatusBanner>
-        )}
-        <AdminButton disabled={isSigningIn} onClick={onGoogleSignIn}>
-          Sign in with Google
-        </AdminButton>
-        <AdminForm onSubmit={handlePhoneSubmit}>
+    <CatchAdminEntryLayout>
+      <CatchText as="h1" variant="title-top-bar">{brand.adminName}</CatchText>
+      <CatchText tone="secondary" as="p" variant="body-small">Internal admin access requires Firebase Auth and an admin claim.</CatchText>
+      {error ? <CatchNotice body={error} recipe="inline" tone="danger" /> : null}
+      <CatchButton
+        fill
+        label="Sign in with Google"
+        onPressed={isSigningIn ? null : onGoogleSignIn}
+        size="md"
+        variant="secondary"
+      />
+      <CatchForm onSubmit={handlePhoneSubmit}>
+        <CatchStack gap={16}>
           {phoneSignInStage === "phone" ? (
             <CatchField
               recipe="phone"
@@ -444,9 +438,9 @@ function SignInScreen({
             />
           ) : (
             <>
-              <AdminSignInMeta>
+              <CatchText as="p" tone="secondary" variant="body-small">
                 Verification code sent to {phoneNumber}.
-              </AdminSignInMeta>
+              </CatchText>
               <CatchField
                 recipe="input"
                 autoComplete="one-time-code"
@@ -461,29 +455,28 @@ function SignInScreen({
               />
             </>
           )}
-          <AdminSignInActions>
-            <AdminButton
-              disabled={isSigningIn}
-              type="submit"
-              variant="primary"
-            >
-              {phoneSignInStage === "phone" ?
-                (isSigningIn ? "Sending code" : "Send verification code") :
-                (isSigningIn ? "Verifying" : "Verify and sign in")}
-            </AdminButton>
-            {phoneSignInStage === "code" ? (
-              <AdminButton
-                disabled={isSigningIn}
-                onClick={onResetPhoneSignIn}
-              >
-                Use another phone
-              </AdminButton>
-            ) : null}
-          </AdminSignInActions>
-        </AdminForm>
-        <div id="admin-phone-recaptcha" />
-      </AdminSignInPanel>
-    </AdminSignInScreen>
+          <CatchButton
+            fill
+            label={phoneSignInStage === "phone" ?
+              (isSigningIn ? "Sending code" : "Send verification code") :
+              (isSigningIn ? "Verifying" : "Verify and sign in")}
+            onPressed={isSigningIn ? null : submitForm}
+            size="md"
+            type="submit"
+          />
+          {phoneSignInStage === "code" ? (
+            <CatchButton
+              fill
+              label="Use another phone"
+              onPressed={isSigningIn ? null : onResetPhoneSignIn}
+              size="md"
+              variant="secondary"
+            />
+          ) : null}
+        </CatchStack>
+      </CatchForm>
+      <CatchStack id="admin-phone-recaptcha" />
+    </CatchAdminEntryLayout>
   );
 }
 
@@ -501,39 +494,28 @@ function UnauthorizedAdminScreen({
   onSignOut: () => void;
 }) {
   return (
-    <AdminSignInScreen>
-      <AdminSignInPanel>
-        <AdminBrandMark size="large">C</AdminBrandMark>
-        <CatchText as="h1" variant="title-top-bar">Admin claim required</CatchText>
-        <CatchText tone="secondary" as="p" variant="body-small">
-          {email} is signed in, but this Firebase session does not include a
-          {brand.name} admin custom claim.
-        </CatchText>
-        <AdminSignInMeta>
-          <Lock size={17} strokeWidth={1.9} />
-          <span>Ask an admin owner to assign a role, then refresh claims.</span>
-        </AdminSignInMeta>
-        {error && (
-          <StatusBanner
-            icon={<AlertTriangle size={17} strokeWidth={1.9} />}
-            tone="error"
-          >
-            {error}
-          </StatusBanner>
-        )}
-        <AdminSignInActions>
-          <AdminButton
-            disabled={isPending}
-            onClick={onRefreshClaims}
-            variant="primary"
-          >
-            {isPending ? "Refreshing" : "Refresh claims"}
-          </AdminButton>
-          <AdminButton disabled={isPending} onClick={onSignOut}>
-            Sign out
-          </AdminButton>
-        </AdminSignInActions>
-      </AdminSignInPanel>
-    </AdminSignInScreen>
+    <CatchAdminEntryLayout>
+      <CatchText as="h1" variant="title-top-bar">Admin claim required</CatchText>
+      <CatchText tone="secondary" as="p" variant="body-small">
+        {email} is signed in, but this Firebase session does not include
+        the {brand.name} admin claim.
+      </CatchText>
+      <CatchNotice
+        body="Ask an admin owner to assign a role, then refresh claims."
+        icon={<CatchIcon name="locked" size={20} />}
+        recipe="inline"
+        tone="neutral"
+      />
+      {error ? <CatchNotice body={error} recipe="inline" tone="danger" /> : null}
+      <CatchStack gap={12}>
+        <CatchButton
+          fill
+          label={isPending ? "Refreshing" : "Refresh claims"}
+          onPressed={isPending ? null : onRefreshClaims}
+          size="md"
+        />
+        <CatchButton fill label="Sign out" onPressed={isPending ? null : onSignOut} size="md" variant="secondary" />
+      </CatchStack>
+    </CatchAdminEntryLayout>
   );
 }

@@ -1,5 +1,5 @@
 import type {Preview} from "@storybook/react-vite";
-import "../src/styles.css";
+import "@catch/web-config/styles/catch-admin.css";
 
 const preview: Preview = {
   parameters: {

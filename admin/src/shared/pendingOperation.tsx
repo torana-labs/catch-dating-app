@@ -1,6 +1,5 @@
 import {
   createContext,
-  type MouseEvent as ReactMouseEvent,
   type ReactNode,
   useCallback,
   useContext,
@@ -90,15 +89,4 @@ export function useAdminPendingOperationGuard() {
 
 export function useAdminOperationPending() {
   return useContext(AdminPendingOperationContext)?.operationPending ?? false;
-}
-
-export function blockPendingAnchorClick(
-  event: ReactMouseEvent<HTMLElement>,
-  operationPending: boolean
-) {
-  if (!operationPending) return;
-  const target = event.target;
-  if (!(target instanceof Element) || !target.closest("a")) return;
-  event.preventDefault();
-  event.stopPropagation();
 }

@@ -19,7 +19,7 @@ import type {
   AdminEventInteractionModel,
   AdminEventPace,
 } from "../../../shared/types/adminTypes";
-import {selectOptions} from "../../../shared/ui/AdminPrimitives";
+import {selectOptions} from "../../../shared/ui/selectOptions";
 import {eventPriceLabel} from "../controllers/eventRecordLabels";
 import {
   eventActivityKindOptions,

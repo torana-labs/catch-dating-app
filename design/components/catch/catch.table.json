@@ -41,10 +41,7 @@
         "quiet-register"
       ]
     },
-    "notes": "Design system v15 Table: rows as plain data with title, badge, marker, text-with-tone and number cells; a checkbox column with a bulk bar; the row open beside the table; a sort arrow; compact density; list rows on phones. The quiet register keeps cells to one line. Replaces the headless DataTableControl record; admin's DataTable adapters move to it as their screens are redrawn.",
-    "additionalSymbols": [
-      "DataTableControl"
-    ]
+    "notes": "Design system v15 Table: rows as plain data with title, badge, marker, text-with-tone and number cells; a checkbox column with a bulk bar; the row open beside the table; a sort arrow; compact density; list rows on phones. The quiet register keeps cells to one line."
   },
   "design": {
     "figma": {

@@ -10,7 +10,6 @@ export default defineArea({
   path: "/sales/messages",
   title: "Messages",
   icon: "partner",
-  frame: "redrawn",
   roles: ["admin", "adminOwner"],
   navigation: {},
   routeDefaults: {salesMessagesView: "approve"},

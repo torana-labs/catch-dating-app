@@ -44,12 +44,7 @@
         "long-copy"
       ]
     },
-    "notes": "The styled choice group, as in Flutter: the choice, described, form and segmented recipes share cardinality and callbacks. ToggleGroupControl, ToggleButtonControl and SelectControl are its headless parts, which the admin segmented-control adapter renders, with the native select on narrow screens.",
-    "additionalSymbols": [
-      "SelectControl",
-      "ToggleButtonControl",
-      "ToggleGroupControl"
-    ]
+    "notes": "The styled choice group, as in Flutter: the choice, described, form and segmented recipes share cardinality and callbacks."
   },
   "design": {
     "figma": {

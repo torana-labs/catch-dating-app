@@ -1,0 +1,25 @@
+.metadata {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  text-align: inherit;
+  text-transform: none;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--catch-typography-brand-mono-label-family), monospace;
+  font-size: var(--catch-typography-brand-mono-label-size);
+  font-weight: var(--catch-typography-brand-mono-label-weight);
+  line-height: var(--catch-typography-brand-mono-label-line-height);
+  letter-spacing: var(--catch-typography-brand-mono-label-tracking);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.metadata[data-uppercase] {
+  font-family: var(--catch-typography-brand-mono-caps-label-family), monospace;
+  font-size: var(--catch-typography-brand-mono-caps-label-size);
+  font-weight: var(--catch-typography-brand-mono-caps-label-weight);
+  line-height: var(--catch-typography-brand-mono-caps-label-line-height);
+  letter-spacing: var(--catch-typography-brand-mono-caps-label-tracking);
+}

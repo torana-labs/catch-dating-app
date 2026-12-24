@@ -121,15 +121,11 @@ function validateRequiredSourceContracts(readSource = readRepoSource) {
       includes: ["--catch-focus-ring-color", ":focus-visible"],
     },
     {
-      path: "packages/web-ui/src/components/SelectControl.tsx",
-      includes: ["aria-invalid"],
+      path: "packages/web-ui/src/components/CatchTable.tsx",
+      includes: ["role=\"region\"", "aria-label"],
     },
     {
-      path: "packages/web-ui/src/components/DataTableControl.tsx",
-      includes: ["role=\"region\"", "ariaLabel"],
-    },
-    {
-      path: "packages/web-ui/src/components/ButtonControl.tsx",
+      path: "packages/web-ui/src/components/CatchButton.tsx",
       includes: ["aria-busy"],
     },
     {

@@ -1,24 +1,15 @@
 import {brand} from "@catch/brand";
-import {CatchText, CatchField} from "@catch/web-ui";
-import {AlertCircle} from "lucide-react";
+import {CatchAdminEntryLayout, CatchButton, CatchField, CatchForm, CatchNotice, CatchStack, CatchText} from "@catch/web-ui";
 import {lazy, Suspense, useEffect, useRef, useState} from "react";
 import {confirmPhoneSignInCode, requestPhoneSignInCode, resetPhoneSignIn,
   signInWithGoogleAdmin, signOutAdmin} from "../shared/api/firebase";
 import {useAdminSession} from "./useAdminSession";
 import {AdminQueryProvider} from "../shared/query/queryClient";
 import {AdminPendingOperationProvider} from "../shared/pendingOperation";
-import {
-  AdminButton,
-  AdminForm,
-  AdminSignInActions,
-  AdminSignInMeta,
-  AdminSignInPanel,
-  AdminSignInScreen,
-  StatusBanner,
-} from "../shared/ui/AdminPrimitives";
 import {AdminPageLoadingState} from "./AdminLoadingState";
 import {catchPhoneE164} from "@catch/web-ui/phone";
 import {adminPhoneFieldCopy} from "../shared/ui/phoneFieldCopy";
+import {submitForm} from "../shared/ui/submitForm";
 const PartnerWorkspaceScreen = lazy(() => import("../features/partners/ui/PartnerWorkspaceScreen")
   .then((m) => ({default: m.PartnerWorkspaceScreen})));
 
@@ -76,48 +67,52 @@ function PartnerSignIn({error: sessionError}: {error: string | null}) {
       });
     }
   };
-  return <AdminSignInScreen><AdminSignInPanel>
+  return <CatchAdminEntryLayout>
     <CatchText as="h1" variant="title-top-bar">{brand.name} referral partners</CatchText>
     <CatchText tone="secondary" as="p" variant="body-small">Sign in to nominate organizers and review assigned leads.</CatchText>
-    {(error || sessionError) && <StatusBanner tone="error" icon={<AlertCircle />}>{error ?? sessionError}</StatusBanner>}
-    <AdminForm onSubmit={(event) => {event.preventDefault(); submit();}}>
-      {codeSent ? <>
-        <AdminSignInMeta>Verification code sent to {phone}.</AdminSignInMeta>
-        <CatchField
-          recipe="input"
-          title="Verification code"
-          name="verification-code"
-          autoComplete="one-time-code"
-          maxLength={6}
-          value={code}
-          onChanged={setCode}
+    {error ?? sessionError ? <CatchNotice body={error ?? sessionError ?? ""} recipe="inline" tone="danger" /> : null}
+    <CatchForm onSubmit={(event) => {event.preventDefault(); submit();}}>
+      <CatchStack gap={16}>
+        {codeSent ? <>
+          <CatchText as="p" tone="secondary" variant="body-small">Verification code sent to {phone}.</CatchText>
+          <CatchField
+            recipe="input"
+            title="Verification code"
+            name="verification-code"
+            autoComplete="one-time-code"
+            maxLength={6}
+            value={code}
+            onChanged={setCode}
+            inputMode={pending ? "inactive" : "editable"}
+            keyboardType="number"
+          />
+        </> : <CatchField
+          recipe="phone"
+          copy={adminPhoneFieldCopy}
+          countryCode="IN"
+          title="Phone number"
+          name="phone"
+          inputHint="90000 00000"
+          value={phone}
+          onChanged={setPhone}
           inputMode={pending ? "inactive" : "editable"}
-          keyboardType="number"
-        />
-      </> : <CatchField
-        recipe="phone"
-        copy={adminPhoneFieldCopy}
-        countryCode="IN"
-        title="Phone number"
-        name="phone"
-        inputHint="90000 00000"
-        value={phone}
-        onChanged={setPhone}
-        inputMode={pending ? "inactive" : "editable"}
-      />}
-      <AdminSignInActions>
-        <AdminButton type="submit" variant="primary" disabled={pending}>
-          {codeSent ? (pending ? "Verifying" : "Verify and sign in") :
+        />}
+        <CatchButton
+          fill
+          label={codeSent ? (pending ? "Verifying" : "Verify and sign in") :
             (pending ? "Sending code" : "Send verification code")}
-        </AdminButton>
-        {codeSent && <AdminButton disabled={pending} onClick={() => {
+          onPressed={pending ? null : submitForm}
+          size="md"
+          type="submit"
+        />
+        {codeSent && <CatchButton fill label="Use another phone" onPressed={pending ? null : () => {
           resetPhoneSignIn(); setCode(""); setCodeSent(false); setError(null);
-        }}>Use another phone</AdminButton>}
-      </AdminSignInActions>
-    </AdminForm>
-    <AdminButton disabled={pending} onClick={() => {
+        }} size="md" variant="secondary" />}
+      </CatchStack>
+    </CatchForm>
+    <CatchButton fill label="Sign in with Google" onPressed={pending ? null : () => {
       setCode(""); setCodeSent(false); void run(signInWithGoogleAdmin);
-    }}>Sign in with Google</AdminButton>
-    <div id="admin-phone-recaptcha" />
-  </AdminSignInPanel></AdminSignInScreen>;
+    }} size="md" variant="secondary" />
+    <CatchStack id="admin-phone-recaptcha" />
+  </CatchAdminEntryLayout>;
 }

@@ -22,7 +22,6 @@
     "EyebrowText",
     "OverlineText",
     "SectionLabel",
-    "UiLabel",
     "Kicker"
   ],
   "summary": "Public text-role atom family for uppercase kicker labels and single-line mono metadata labels.",
@@ -34,20 +33,26 @@
     ]
   },
   "react": {
-    "symbol": "UiLabel",
-    "file": "packages/web-ui/src/primitives.tsx",
-    "api": "headless-control",
+    "symbol": "CatchKickerText",
+    "file": "packages/web-ui/src/components/CatchKickerText.tsx",
+    "api": "styled",
+    "additionalSymbols": [
+      "CatchMetadataText"
+    ],
     "storybook": {
       "status": "ready",
-      "story": "packages/web-ui/src/primitives.stories.tsx",
-      "exportName": "Label",
+      "story": "packages/web-ui/src/components/CatchKickerText.stories.tsx",
+      "exportName": "Contract",
       "states": [
-        "span",
-        "div",
-        "surface-class"
+        "kicker-md",
+        "kicker-lg",
+        "kicker-field-section",
+        "tinted",
+        "truncated",
+        "mono-label"
       ]
     },
-    "notes": "Structural label element adopted by both React surfaces; each surface owns its visual class contract."
+    "notes": "Flutter's uppercase kicker and its one-line metadata label on the web, with the same three sizes, theme colors and line limits."
   },
   "design": {
     "figma": {
@@ -156,7 +161,7 @@
     "notes": [
       "Use these widgets for repeated text-role atoms; keep raw text-style definitions centralized in CatchTextStyles.",
       "Do not create feature-local typography wrappers for kicker or mono metadata labels.",
-      "Website UiLabel, AdminEyebrow and web-ui UiLabel retain their non-interactive eyebrow/metadata role. Their former catch.ui_label mapping moved here when the unused Flutter structural heading was retired; web rendering is unchanged."
+      "CatchKickerText and CatchMetadataText keep the non-interactive eyebrow and metadata role on both frameworks."
     ]
   },
   "governance": {

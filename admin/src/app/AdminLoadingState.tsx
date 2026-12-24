@@ -1,6 +1,4 @@
-import {CatchLoadingIndicator} from "@catch/web-ui";
-import type {ReactNode} from "react";
-import {AdminSignInScreen, EmptyState} from "../shared/ui/AdminPrimitives";
+import {CatchAdminEntryLayout, CatchLoadingIndicator, CatchStack, CatchText} from "@catch/web-ui";
 
 /**
  * The whole page while there is no shell to show yet: restoring the session,
@@ -9,24 +7,18 @@ import {AdminSignInScreen, EmptyState} from "../shared/ui/AdminPrimitives";
  */
 export function AdminPageLoadingState({label}: {label: string}) {
   return (
-    <AdminSignInScreen aria-busy="true">
+    <CatchAdminEntryLayout busy>
       <CatchLoadingIndicator label={label} />
-    </AdminSignInScreen>
+    </CatchAdminEntryLayout>
   );
 }
 
 /** An area's loading state inside the shell. */
-export function AdminFeatureLoadingState({
-  label,
-}: {
-  label: ReactNode;
-}) {
+export function AdminFeatureLoadingState({label}: {label: string}) {
   return (
-    <EmptyState
-      variant="marketing"
-      icon={<CatchLoadingIndicator recipe="inline" size={18} />}
-    >
-      {label}...
-    </EmptyState>
+    <CatchStack align="center" direction="row" gap={8}>
+      <CatchLoadingIndicator recipe="inline" size={18} />
+      <CatchText tone="secondary" variant="body-small">{label}...</CatchText>
+    </CatchStack>
   );
 }

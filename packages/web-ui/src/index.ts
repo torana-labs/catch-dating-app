@@ -1,19 +1,8 @@
 export {CatchAccordion} from "./components/CatchAccordion";
 export type {CatchAccordionEntry, CatchAccordionItem, CatchAccordionProps, CatchAccordionSize} from "./components/CatchAccordion";
 // Admin T4 components (D18), registered in design/admin/components.json.
-export {CatchAdminCommandRow, CatchAdminCommandStack} from "./components/CatchAdminCommandStack";
-export type {CatchAdminCommandRowProps, CatchAdminCommandStackProps} from "./components/CatchAdminCommandStack";
-export {CatchAdminIntakeDecisionActions, CatchAdminIntakeDecisionState} from "./components/CatchAdminIntakeDecision";
-export type {
-  CatchAdminIntakeDecisionActionsProps,
-  CatchAdminIntakeDecisionStateProps,
-} from "./components/CatchAdminIntakeDecision";
-export {CatchAdminIntakeSectionTitle} from "./components/CatchAdminIntakeSectionTitle";
-export type {CatchAdminIntakeSectionTitleProps} from "./components/CatchAdminIntakeSectionTitle";
-export {CatchAdminIntakeSourceList} from "./components/CatchAdminIntakeSourceList";
-export type {CatchAdminIntakeSourceListProps} from "./components/CatchAdminIntakeSourceList";
-export {CatchAdminSearchCandidateHeader} from "./components/CatchAdminSearchCandidateHeader";
-export type {CatchAdminSearchCandidateHeaderProps} from "./components/CatchAdminSearchCandidateHeader";
+export {CatchAdminEntryLayout} from "./components/CatchAdminEntryLayout";
+export type {CatchAdminEntryLayoutProps} from "./components/CatchAdminEntryLayout";
 export {CatchAppCaptureImage} from "./components/CatchAppCaptureImage";
 export type {CatchAppCaptureImageDevice, CatchAppCaptureImageProps} from "./components/CatchAppCaptureImage";
 export {CatchAccountButton} from "./components/CatchAccountButton";
@@ -220,8 +209,6 @@ export type {
 } from "./components/CatchCodeInput";
 export {CatchDateTile} from "./components/CatchDateTile";
 export type {CatchDateTileProps} from "./components/CatchDateTile";
-export {ButtonControl} from "./components/ButtonControl";
-export type {ButtonControlProps} from "./components/ButtonControl";
 export {CatchDock} from "./components/CatchDock";
 export type {
   CatchDockPaneAction,
@@ -239,6 +226,9 @@ export type {
   CatchBarIndicatorDefaultProps,
   CatchBarIndicatorProps,
 } from "./components/CatchBarIndicator";
+export {CatchControlSurface} from "./components/CatchControlSurface";
+export {CatchKickerText} from "./components/CatchKickerText";
+export {CatchMetadataText} from "./components/CatchMetadataText";
 export {CatchDialog} from "./components/CatchDialog";
 export type {CatchDialogAction, CatchDialogConfirmationProps, CatchDialogContentProps, CatchDialogProps} from "./components/CatchDialog";
 export {CatchBadge} from "./components/CatchBadge";
@@ -260,8 +250,6 @@ export type {
 export {CatchBreadcrumbRow} from "./components/CatchBreadcrumbRow";
 export type {CatchBreadcrumbRowLink, CatchBreadcrumbRowProps} from "./components/CatchBreadcrumbRow";
 export {CatchEmptyState} from "./components/CatchEmptyState";
-export {EmptyStateControl} from "./components/EmptyStateControl";
-export type {EmptyStateAnnouncement, EmptyStateControlProps} from "./components/EmptyStateControl";
 export type {
   CatchEmptyStateAnnouncement,
   CatchEmptyStateKind,
@@ -488,8 +476,6 @@ export type {
   CatchWorkspaceHeaderViews,
 } from "./components/CatchWorkspaceHeader";
 export {CatchTable} from "./components/CatchTable";
-export {DataTableControl} from "./components/DataTableControl";
-export type {DataTableControlProps} from "./components/DataTableControl";
 export type {
   CatchTableBulkAction,
   CatchTableCellMarker,
@@ -568,14 +554,6 @@ export type {
   CatchTextVariant,
   CatchThemeMode,
 } from "./components/catchCoreVocabulary";
-export {UiLabel, classNames} from "./primitives";
-export type {UiLabelProps} from "./primitives";
-export {SelectControl} from "./components/SelectControl";
-export type {SelectControlProps} from "./components/SelectControl";
-export {ToggleButtonControl} from "./components/ToggleButtonControl";
-export type {ToggleButtonControlProps} from "./components/ToggleButtonControl";
-export {ToggleGroupControl} from "./components/ToggleGroupControl";
-export type {ToggleGroupControlProps} from "./components/ToggleGroupControl";
 export {LottieAnimationControl} from "./motion";
 export type {LottieAnimationControlProps} from "./motion";
 // The components the website boards pull (redesign P4): the system's Marker,

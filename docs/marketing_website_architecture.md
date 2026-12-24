@@ -1496,8 +1496,8 @@ unchanged. Legal/help bodies and actual 404 policy remain authoritative.
 
 Marketing and admin already use React 19, TypeScript 6, Vite, TanStack Query,
 Firebase, generated Catch tokens and `@catch/web-ui`. Their step rails now consume
-the same `ButtonControl` non-submitting/disabled semantics, retaining surface
-callbacks/classes and selected `aria-current="step"`. Existing package controls
+the same `CatchButton` non-submitting/disabled semantics, retaining surface
+callbacks and selected `aria-current="step"`. Existing package controls
 own fields, toggles, tables, badges and empty states. Marketing `<dl>` facts,
 admin operational summaries, pending-operation leases and domain validation
 remain surface-owned because their contracts differ. No privileged admin imports

@@ -293,10 +293,6 @@
   },
   "surfaceComparisons": [
     {
-      "entry": "admin:shared_admin_workbench_stack",
-      "reason": "Admin workbench column, not the system Stack: a one-column CSS grid at the admin micro14 gap, which is off CatchStack's gap scale. It pulls AdminPanel span-2 and span-3 children back to one column and can align itself to the start of its parent grid; its compact flag adds a class with no style. It belongs to AdminPrimitives and is redrawn with them in P4/P5. The system Stack is a one-axis token-gap flow with direction, align, justify and collapse."
-    },
-    {
       "entry": "website:shared_band_header",
       "reason": "The opening of a website band: an optional kicker, a page-title headline as an h1 or h2 and an optional lead, stacked or with the lead across from the headline, in the inks of the band's ground. It lays its parts out with catch.stack and sets them with catch.text; it is neither a general stack nor a text style, and it draws no box. Its name shares the header role noun with catch.step_header and catch.workspace_header, but it heads a marketing band: no step position, back action, filters or workspace views."
     },

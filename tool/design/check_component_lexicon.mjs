@@ -111,8 +111,7 @@ for (const [surface, relativePath] of Object.entries(surfaceRegistries)) {
 // to distinct contracts on every stack. Both surfaces render the library
 // CatchBadge directly, so no surface adapter may claim catch.badge.
 const semanticDistinctions = [
-  ["webui", "UiLabel", "catch.typography"],
-  ["admin", "AdminEyebrow", "catch.typography"],
+  ["webui", "CatchKickerText", "catch.typography"],
   ["webui", "CatchBadge", "catch.badge"],
 ];
 for (const [surface, symbol, expected] of semanticDistinctions) {

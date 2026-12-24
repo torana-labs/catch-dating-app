@@ -1,6 +1,7 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import type {CSSProperties} from "react";
-import {CatchKickerText, CatchMetadataText} from "./CatchKickerText";
+import {CatchKickerText} from "./CatchKickerText";
+import {CatchMetadataText} from "./CatchMetadataText";
 import {CatchGap} from "./CatchGap";
 import {CatchPageBody} from "./CatchPageBody";
 const meta = {title: "Web UI/CatchKickerText", component: CatchKickerText, args: {label: "Tonight · 8:50 pm"}} satisfies Meta<typeof CatchKickerText>;

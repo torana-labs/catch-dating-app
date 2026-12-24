@@ -143,7 +143,7 @@ describe("useEventPublishingController", () => {
     await screen.findByRole("button", {name: "Remove external event"});
     let refresh!: Promise<void>;
     act(() => { refresh = client.invalidateQueries({queryKey: ["admin", "events"]}); });
-    await screen.findByText("Loading external event");
+    await screen.findByRole("progressbar", {name: "Loading external event"});
     expect(screen.queryByRole("button", {name: "Remove external event"})).toBeNull();
     await act(async () => {
       failure.reject(new Error("Detail connection failed."));
@@ -153,9 +153,9 @@ describe("useEventPublishingController", () => {
     expect(screen.queryByText("External event unavailable")).toBeNull();
     expect(screen.queryByText("This record was not found", {exact: false})).toBeNull();
     expect(screen.queryByRole("button", {name: "Remove external event"})).toBeNull();
-    expect(screen.queryByLabelText(`External event supply detail for ${row.title}`)).toBeNull();
+    expect(screen.queryByText(row.title)).toBeNull();
     fireEvent.click(screen.getByRole("button", {name: "Retry"}));
-    await screen.findByText("Loading external event");
+    await screen.findByRole("progressbar", {name: "Loading external event"});
     expect(screen.queryByRole("button", {name: "Remove external event"})).toBeNull();
     await act(async () => retry.resolve({generatedAt: "2026-10-17T00:00:00.000Z", rows: [row]}));
     await screen.findByRole("button", {name: "Remove external event"});
@@ -333,7 +333,7 @@ describe("useEventPublishingController", () => {
     expect((screen.getByRole("button", {name: "Remove external event"}) as HTMLButtonElement).disabled).toBe(false);
     let pending!: Promise<void>;
     act(() => { pending = client.invalidateQueries({queryKey: ["admin", "events"]}); });
-    await screen.findByText("Loading external event");
+    await screen.findByRole("progressbar", {name: "Loading external event"});
     expect(screen.queryByRole("button", {name: "Remove external event"})).toBeNull();
     await act(async () => {
       refresh.reject(new Error("Connection interrupted."));
@@ -356,7 +356,7 @@ describe("useEventPublishingController", () => {
     fireEvent.change(screen.getByLabelText("Takedown review note"), {target: {value: "Only for the previous event."}});
     checks.forEach((label) => fireEvent.click(screen.getByLabelText(label)));
     rerender(<Inventory selectedId={nextRow.eventId} />);
-    await screen.findByLabelText(`External event supply detail for ${nextRow.title}`);
+    await screen.findByText(nextRow.title);
     expect((screen.getByLabelText("Takedown review note") as HTMLTextAreaElement).value).toBe("");
     checks.forEach((label) => expect((screen.getByLabelText(label) as HTMLInputElement).checked).toBe(false));
     expect(repository.takedownExternalEventProfile).not.toHaveBeenCalled();

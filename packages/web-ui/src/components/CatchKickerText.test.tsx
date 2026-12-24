@@ -1,6 +1,7 @@
 import {cleanup, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, expectTypeOf, it} from "vitest";
-import {CatchKickerText, CatchMetadataText, type CatchMetadataTextProps} from "./CatchKickerText";
+import {CatchKickerText} from "./CatchKickerText";
+import {CatchMetadataText, type CatchMetadataTextProps} from "./CatchMetadataText";
 afterEach(cleanup);
 describe("CatchKickerText", () => {
   it("uppercases Unicode text without dropping the supplied content", () => {

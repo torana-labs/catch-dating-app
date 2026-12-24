@@ -1,53 +1,24 @@
 import {brand} from "@catch/brand";
-import {CatchBadge, CatchField, CatchText, CatchFilePickerButton} from "@catch/web-ui";
+import {
+  CatchAppCaptureImage,
+  CatchButton,
+  CatchEmptyState,
+  CatchField,
+  CatchFilePickerButton,
+  CatchIconAction,
+  CatchIndexRow,
+  CatchNotice,
+  CatchRail,
+  CatchSection,
+  CatchStack,
+  CatchSurface,
+  CatchText,
+  CatchIcon,
+} from "@catch/web-ui";
 import {useCallback, useEffect, useState} from "react";
-import {
-  CheckCircle2,
-  Download,
-  FileWarning,
-  ImagePlus,
-  Megaphone,
-  Settings2,
-  Sparkles,
-  Trash2,
-} from "lucide-react";
-import {
-  AdminButton,
-  AdminCard,
-  AdminCardList,
-  AdminEyebrow,
-  AdminFeatureDropCaptureThumb,
-  AdminFeatureDropControlGrid,
-  AdminFeatureDropFeatureEditor,
-  AdminFeatureDropFeatureList,
-  AdminFeatureDropPreviewCard,
-  AdminFeatureDropPreviewGrid,
-  AdminFeatureDropWideField,
-  AdminIconButton,
-  AdminMarketingAuditList,
-  AdminMarketingAuditRow,
-  AdminMarketingExportStatus,
-  AdminMarketingHelpText,
-  AdminMarketingImageControls,
-  AdminMarketingImageEditor,
-  AdminMarketingImageEditorHeader,
-  AdminMarketingImageEmpty,
-  AdminMarketingImageMetaFields,
-  AdminMarketingImageReviewRow,
-  AdminMarketingImageSourceNote,
-  AdminMarketingImageThumb,
-  AdminMarketingPreviewToolbar,
-  AdminMarketingSlideEditor,
-  AdminMarketingSlideList,
-  AdminMarketingStackedSections,
-  AdminPanel,
-  CardHeader,
-  DecisionFooter,
-  EmptyState,
-  QualityRow,
-  selectOptions,
-} from "../../../shared/ui/AdminPrimitives";
+import {selectOptions} from "../../../shared/ui/selectOptions";
 import {appScreenshotPreviewUrl, appScreenshotRawPreviewUrl} from "../assets/marketingAppScreenshotAssets";
+import {readImageFileAsDataUrl} from "../renderers/marketingDraftRenderer";
 import {
   exportFeatureDropPngSlides,
   marketingFeatureDropDefaults,
@@ -58,53 +29,28 @@ import {
   type MarketingFeatureDropConfig,
   type MarketingFeatureDropRegister,
 } from "../renderers/marketingFeatureDropRenderer";
-import {type DecisionHandler} from "../../../shared/controllers/marketingReviewDecisionHelpers";
-import {type MarketingStudioTab, type MarketingTypeFilter} from "../controllers/useMarketingOpsController";
-import {
+import type {
   AdminRecordMarketingReviewDecisionResponse,
   MarketingAppScreenshotCapture,
-  MarketingContentDraft,
   MarketingContentDraftSlideImage,
-  MarketingContentDraftSlide,
   MarketingOpsBridge,
 } from "../../../shared/types/adminTypes";
-import {marketingPreviewPanels} from "./marketingPreviewPanels";
 
-const studioTabs: Array<{id: MarketingStudioTab; label: string}> = [
-  {id: "posts", label: "Posts"},
-  {id: "events", label: "Events"},
-  {id: "media", label: "Media"},
-  {id: "activity", label: "Activity"},
-];
+const featureDropFrames = 6;
 
-const typeFilters: Array<{id: MarketingTypeFilter; label: string}> = [
-  {id: "all", label: "All"},
-  {id: "event_highlights", label: "Event highlights"},
-  {id: "feature_explainer", label: "Feature explainers"},
-];
-
-function MarketingFeatureDropView({
-  appCaptures,
-}: {
-  appCaptures: MarketingAppScreenshotCapture[];
-}) {
-  const [config, setConfig] = useState<MarketingFeatureDropConfig>(() =>
-    marketingFeatureDropDefaults("members")
-  );
+function MarketingFeatureDropView({appCaptures}: {appCaptures: MarketingAppScreenshotCapture[]}) {
+  const [config, setConfig] = useState<MarketingFeatureDropConfig>(() => marketingFeatureDropDefaults("members"));
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const [isRendering, setIsRendering] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [renderError, setRenderError] = useState<string | null>(null);
-  const [exportMessage, setExportMessage] = useState<string | null>(null);
-  const [exportError, setExportError] = useState<string | null>(null);
+  const [exportResult, setExportResult] = useState<{message: string; failed: boolean} | null>(null);
 
-  const resolveFeatureImage = useCallback<FeatureDropImageResolver>((
-    feature,
-    currentConfig
-  ) => {
-    const capture = appCaptures.find((item) => item.id === feature.captureId);
-    return appScreenshotRawPreviewUrl(capture, currentConfig.register);
-  }, [appCaptures]);
+  const resolveFeatureImage = useCallback<FeatureDropImageResolver>((feature, currentConfig) =>
+    appScreenshotRawPreviewUrl(
+      appCaptures.find((item) => item.id === feature.captureId),
+      currentConfig.register
+    ), [appCaptures]);
 
   useEffect(() => {
     let cancelled = false;
@@ -115,13 +61,7 @@ function MarketingFeatureDropView({
         if (!cancelled) setPreviewUrls(urls);
       })
       .catch((error) => {
-        if (!cancelled) {
-          setRenderError(
-            error instanceof Error ?
-              error.message :
-              "Unable to render feature drop preview."
-          );
-        }
+        if (!cancelled) setRenderError(messageFrom(error, "Unable to render feature drop preview."));
       })
       .finally(() => {
         if (!cancelled) setIsRendering(false);
@@ -131,395 +71,175 @@ function MarketingFeatureDropView({
     };
   }, [config, resolveFeatureImage]);
 
-  const updateConfig = useCallback((
-    patch: Partial<MarketingFeatureDropConfig>
-  ) => {
+  const updateConfig = (patch: Partial<MarketingFeatureDropConfig>) =>
     setConfig((current) => ({...current, ...patch}));
-  }, []);
-
-  const updateAudience = useCallback((audience: MarketingFeatureDropAudience) => {
-    setConfig((current) => {
-      const next = marketingFeatureDropDefaults(audience);
-      return {
-        ...next,
-        register: current.register,
-        showWordmark: current.showWordmark,
-        monthLabel: current.monthLabel,
-        coverMeta: current.coverMeta,
-      };
-    });
-  }, []);
-
-  const updateFeature = useCallback((
+  const updateAudience = (audience: MarketingFeatureDropAudience) =>
+    setConfig((current) => ({
+      ...marketingFeatureDropDefaults(audience),
+      register: current.register,
+      showWordmark: current.showWordmark,
+      monthLabel: current.monthLabel,
+      coverMeta: current.coverMeta,
+    }));
+  const updateFeature = (
     featureId: string,
     patch: Partial<MarketingFeatureDropConfig["features"][number]>
-  ) => {
-    setConfig((current) => ({
-      ...current,
-      features: current.features.map((feature) =>
-        feature.id === featureId ? {...feature, ...patch} : feature
-      ),
-    }));
-  }, []);
-
-  const exportSlides = useCallback(async () => {
+  ) => setConfig((current) => ({
+    ...current,
+    features: current.features.map((feature) => feature.id === featureId ? {...feature, ...patch} : feature),
+  }));
+  const exportSlides = async () => {
     setIsExporting(true);
-    setExportMessage(null);
-    setExportError(null);
+    setExportResult(null);
     try {
       const count = await exportFeatureDropPngSlides(config, resolveFeatureImage);
-      setExportMessage(`Downloaded ${count} feature-drop PNG slides.`);
+      setExportResult({message: `Downloaded ${count} feature-drop PNG slides.`, failed: false});
     } catch (error) {
-      setExportError(
-        error instanceof Error ?
-          error.message :
-          "Unable to export feature-drop slides."
-      );
+      setExportResult({message: messageFrom(error, "Unable to export feature-drop slides."), failed: true});
     } finally {
       setIsExporting(false);
     }
-  }, [config, resolveFeatureImage]);
+  };
 
-  const selectedCaptureIds = new Set(config.features.map((feature) =>
-    feature.captureId
-  ));
-
+  const captureSlots = new Set(config.features.map((feature) => feature.captureId)).size;
   return (
-    <AdminMarketingStackedSections>
-      <AdminPanel
-        span={2}
-        icon={<Sparkles size={18} strokeWidth={1.9} />}
-        title="Feature drop renderer"
-        action="1080x1350 / 6 frames"
-      >
-        <AdminMarketingHelpText>
-          This renderer follows the design-system feature-drop template: 4:5
-          Instagram frames, {brand.name} wordmark, Archivo headline system, IBM Plex
-          Mono labels, activity pigment as the only chroma, and approved app
-          screenshots inside the template phone shell.
-        </AdminMarketingHelpText>
-        <QualityRow icon={<CheckCircle2 size={16} strokeWidth={1.9} />}>
-          <strong>Uses existing capture automation</strong>
-          <span>
-            Phone imagery resolves from the app media bridge and prefers raw
-            402x874 screenshots before falling back to synced website assets.
-          </span>
-        </QualityRow>
-      </AdminPanel>
-      <AdminPanel
-        span={2}
-        icon={<Settings2 size={18} strokeWidth={1.9} />}
-        title="Template controls"
-        action={`${config.audience} / ${config.register} / ${config.accent}`}
-      >
-        <AdminFeatureDropControlGrid>
-          <CatchField
-            recipe="select"
-            title="Audience"
-            onChanged={(value) => updateAudience((value ?? "") as MarketingFeatureDropAudience)}
-            {...selectOptions([
-              {label: "Members", value: "members"},
-              {label: "Hosts", value: "hosts"},
-            ])}
-            value={config.audience}
+    <>
+      <CatchSection dividers="none" note="1080x1350 / 6 frames" title="Feature drop renderer">
+        <CatchStack gap={16}>
+          <CatchText as="p" tone="secondary" variant="body-small">
+            This renderer follows the design-system feature-drop template: 4:5
+            Instagram frames, {brand.name} wordmark, Archivo headline system, IBM Plex
+            Mono labels, activity pigment as the only chroma, and approved app
+            screenshots inside the template phone shell.
+          </CatchText>
+          <CatchNotice
+            body="Phone imagery resolves from the app media bridge and prefers raw 402x874 screenshots before falling back to synced website assets."
+            recipe="inline"
+            title="Uses existing capture automation"
+            tone="neutral"
           />
-          <CatchField
-            recipe="select"
-            title="Register"
-            onChanged={(value) => updateConfig({register: (value ?? "") as MarketingFeatureDropRegister})}
-            {...selectOptions([
-              {label: "Dark", value: "dark"},
-              {label: "Light", value: "light"},
-              {label: "System", value: "system"},
-            ])}
-            value={config.register}
-          />
-          <CatchField
-            recipe="select"
-            title="Accent"
-            onChanged={(value) => updateConfig({accent: (value ?? "") as MarketingFeatureDropAccent})}
-            {...selectOptions([
-              {label: "Run", value: "run"},
-              {label: "Padel", value: "padel"},
-              {label: "Yoga", value: "yoga"},
-              {label: "Cycling", value: "cycling"},
-              {label: "Dinner", value: "dinner"},
-            ])}
-            value={config.accent}
-          />
-          <CatchField
-            recipe="select"
-            title="Wordmark"
-            onChanged={(value) => updateConfig({showWordmark: (value ?? "") === "shown"})}
-            {...selectOptions([
-              {label: "Shown", value: "shown"},
-              {label: "Hidden", value: "hidden"},
-            ])}
-            value={config.showWordmark ? "shown" : "hidden"}
-          />
-          <CatchField
-            recipe="input"
-            title="Cover meta"
-            value={config.coverMeta}
-            onChanged={(value) => updateConfig({coverMeta: value})}
-          />
-          <CatchField
-            recipe="input"
-            title="Month label"
-            value={config.monthLabel}
-            onChanged={(value) => updateConfig({monthLabel: value})}
-          />
-          <CatchField
-            recipe="input"
-            title="Cover headline"
-            value={config.coverHeadline}
-            onChanged={(value) => updateConfig({coverHeadline: value})}
-          />
-          <CatchField
-            recipe="input"
-            title="Outro line"
-            value={config.outroLine}
-            onChanged={(value) => updateConfig({outroLine: value})}
-          />
-          <AdminFeatureDropWideField>
+        </CatchStack>
+      </CatchSection>
+      <CatchSection dividers="none" note={`${config.audience} / ${config.register} / ${config.accent}`} title="Template controls">
+        <CatchStack gap={16}>
+          <CatchRail itemWidth={220} label="Template controls" wrap="always">
             <CatchField
-              recipe="input"
-              title="Cover body"
-              maxLines={2}
-              value={config.coverBody}
-              onChanged={(value) => updateConfig({coverBody: value})}
+              onChanged={(value) => updateAudience((value ?? "") as MarketingFeatureDropAudience)}
+              recipe="select"
+              title="Audience"
+              value={config.audience}
+              {...selectOptions([{label: "Members", value: "members"}, {label: "Hosts", value: "hosts"}])}
             />
-          </AdminFeatureDropWideField>
-        </AdminFeatureDropControlGrid>
-      </AdminPanel>
-      <AdminPanel
-        span={2}
-        icon={<ImagePlus size={18} strokeWidth={1.9} />}
-        title="Feature slides"
-        action={`${selectedCaptureIds.size} capture slots`}
-      >
-        {appCaptures.length === 0 ? (
-          <EmptyState
-            compact variant="marketing"
-            icon={<FileWarning size={16} strokeWidth={1.9} />}
-          >
-            No app capture slots are available in the marketing bridge.
-          </EmptyState>
-        ) : null}
-        <AdminFeatureDropFeatureList>
-          {config.features.map((feature, index) => {
-            const selectedCapture = appCaptures.find((capture) =>
-              capture.id === feature.captureId
-            );
-            const previewUrl = selectedCapture ?
-              appScreenshotPreviewUrl(selectedCapture) :
-              null;
-            return (
-              <AdminFeatureDropFeatureEditor key={feature.id}>
-                <AdminMarketingImageEditorHeader>
-                  <div>
-                    <strong>Slide {index + 2}</strong>
-                    <span>{feature.id.replaceAll("-", " ")}</span>
-                  </div>
-                  {previewUrl ? (
-                    <AdminFeatureDropCaptureThumb
-                      alt={selectedCapture?.alt ?? ""}
-                      src={previewUrl}
-                    />
-                  ) : null}
-                </AdminMarketingImageEditorHeader>
+            <CatchField
+              onChanged={(value) => updateConfig({register: (value ?? "") as MarketingFeatureDropRegister})}
+              recipe="select"
+              title="Register"
+              value={config.register}
+              {...selectOptions([
+                {label: "Dark", value: "dark"},
+                {label: "Light", value: "light"},
+                {label: "System", value: "system"},
+              ])}
+            />
+            <CatchField
+              onChanged={(value) => updateConfig({accent: (value ?? "") as MarketingFeatureDropAccent})}
+              recipe="select"
+              title="Accent"
+              value={config.accent}
+              {...selectOptions([
+                {label: "Run", value: "run"},
+                {label: "Padel", value: "padel"},
+                {label: "Yoga", value: "yoga"},
+                {label: "Cycling", value: "cycling"},
+                {label: "Dinner", value: "dinner"},
+              ])}
+            />
+            <CatchField
+              onChanged={(value) => updateConfig({showWordmark: value === "shown"})}
+              recipe="select"
+              title="Wordmark"
+              value={config.showWordmark ? "shown" : "hidden"}
+              {...selectOptions([{label: "Shown", value: "shown"}, {label: "Hidden", value: "hidden"}])}
+            />
+            <CatchField onChanged={(value) => updateConfig({coverMeta: value})} recipe="input" title="Cover meta" value={config.coverMeta} />
+            <CatchField onChanged={(value) => updateConfig({monthLabel: value})} recipe="input" title="Month label" value={config.monthLabel} />
+            <CatchField onChanged={(value) => updateConfig({coverHeadline: value})} recipe="input" title="Cover headline" value={config.coverHeadline} />
+            <CatchField onChanged={(value) => updateConfig({outroLine: value})} recipe="input" title="Outro line" value={config.outroLine} />
+          </CatchRail>
+          <CatchField
+            maxLines={2}
+            onChanged={(value) => updateConfig({coverBody: value})}
+            recipe="input"
+            title="Cover body"
+            value={config.coverBody}
+          />
+        </CatchStack>
+      </CatchSection>
+      <CatchSection dividers="none" note={`${captureSlots} capture slots`} title="Feature slides">
+        <CatchStack gap={16}>
+          {appCaptures.length === 0 ? (
+            <CatchEmptyState title="No app capture slots are available in the marketing bridge." variant="inline" />
+          ) : null}
+          <CatchRail itemWidth={280} label="Feature slides" wrap="always">
+            {config.features.map((feature, index) => (
+              <CatchSurface as="article" key={feature.id}>
+                <CatchText as="h3" variant="label-action">Slide {index + 2} · {feature.id.replaceAll("-", " ")}</CatchText>
+                <CatchField onChanged={(value) => updateFeature(feature.id, {title: value})} recipe="input" title="Title" value={feature.title} />
                 <CatchField
-                  recipe="input"
-                  title="Title"
-                  value={feature.title}
-                  onChanged={(value) => updateFeature(feature.id, {title: value})}
-                />
-                <CatchField
+                  maxLines={4}
+                  onChanged={(value) => updateFeature(feature.id, {body: value})}
                   recipe="input"
                   title="Body"
-                  maxLines={4}
                   value={feature.body}
-                  onChanged={(value) => updateFeature(feature.id, {body: value})}
                 />
                 <CatchField
+                  onChanged={(value) => updateFeature(feature.id, {captureId: value ?? ""})}
                   recipe="select"
                   title="App capture"
-                  onChanged={(value) => updateFeature(feature.id, {captureId: (value ?? "")})}
+                  value={feature.captureId}
                   {...selectOptions(appCaptures.map((capture) => ({
                     label: `${capture.audience} / ${capture.surface}`,
                     value: capture.id,
                   })))}
-                  value={feature.captureId}
                 />
-              </AdminFeatureDropFeatureEditor>
-            );
-          })}
-        </AdminFeatureDropFeatureList>
-      </AdminPanel>
-      <AdminPanel
-        span={2}
-        icon={<Megaphone size={18} strokeWidth={1.9} />}
-        title="Template preview"
-        action={isRendering ? "Rendering" : "Ready"}
-      >
-        <AdminMarketingPreviewToolbar>
-          <div>
-            <strong>Feature-drop carousel</strong>
-            <span>Six export frames generated from the current editable copy.</span>
-          </div>
-          <AdminButton
-            disabled={isExporting || previewUrls.length !== 6}
-            icon={<Download size={15} strokeWidth={1.9} />}
-            onClick={() => void exportSlides()}
-          >
-            {isExporting ? "Exporting" : "Download PNG slides"}
-          </AdminButton>
-        </AdminMarketingPreviewToolbar>
-        {renderError ? (
-          <AdminMarketingExportStatus tone="error">{renderError}</AdminMarketingExportStatus>
-        ) : null}
-        {exportError ? (
-          <AdminMarketingExportStatus tone="error">{exportError}</AdminMarketingExportStatus>
-        ) : null}
-        {exportMessage ? (
-          <AdminMarketingExportStatus>{exportMessage}</AdminMarketingExportStatus>
-        ) : null}
-        <AdminFeatureDropPreviewGrid>
-          {previewUrls.map((url, index) => (
-            <AdminFeatureDropPreviewCard key={url}>
-              <img
+              </CatchSurface>
+            ))}
+          </CatchRail>
+        </CatchStack>
+      </CatchSection>
+      <CatchSection dividers="none" note={isRendering ? "Rendering" : "Ready"} title="Template preview">
+        <CatchStack gap={16}>
+          <CatchStack direction="row" gap={12} justify="between" wrap>
+            <CatchText as="p" tone="secondary" variant="body-small">
+              Six export frames generated from the current editable copy.
+            </CatchText>
+            <CatchButton
+              label={isExporting ? "Exporting" : "Download PNG slides"}
+              leadingIcon="download"
+              onPressed={isExporting || previewUrls.length !== featureDropFrames ? null : () => void exportSlides()}
+              size="sm"
+              variant="secondary"
+            />
+          </CatchStack>
+          {renderError ? <CatchNotice body={renderError} recipe="inline" tone="danger" /> : null}
+          {exportResult ? (
+            <CatchNotice body={exportResult.message} recipe="inline" tone={exportResult.failed ? "danger" : "success"} />
+          ) : null}
+          <CatchRail itemWidth={220} label="Template preview" wrap="always">
+            {previewUrls.map((url, index) => (
+              <CatchAppCaptureImage
                 alt={`Feature drop slide ${index + 1}`}
+                caption={`${String(index + 1).padStart(2, "0")} / ${index === 0 ? "Cover" : index === featureDropFrames - 1 ? "Outro" : "Feature"}`}
+                height={1350}
+                key={url}
                 src={url}
+                width={1080}
               />
-              <figcaption>
-                {String(index + 1).padStart(2, "0")} / {index === 0 ? "Cover" : index === 5 ? "Outro" : "Feature"}
-              </figcaption>
-            </AdminFeatureDropPreviewCard>
-          ))}
-        </AdminFeatureDropPreviewGrid>
-      </AdminPanel>
-    </AdminMarketingStackedSections>
-  );
-}
-
-function MarketingDrafts({
-  appCaptures,
-  drafts,
-  inFlight,
-  localDecisions,
-  notes,
-  onDecision,
-  onDraftChange,
-  onNoteChange,
-  onSlideChange,
-}: {
-  appCaptures: MarketingAppScreenshotCapture[];
-  drafts: MarketingContentDraft[];
-  inFlight: Record<string, boolean>;
-  localDecisions: Record<string, AdminRecordMarketingReviewDecisionResponse>;
-  notes: Record<string, string>;
-  onDecision: DecisionHandler;
-  onDraftChange: (draftId: string, patch: Partial<MarketingContentDraft>) => void;
-  onNoteChange: (key: string, value: string) => void;
-  onSlideChange: (
-    draftId: string,
-    slideId: string,
-    patch: Partial<MarketingContentDraftSlide>
-  ) => void;
-}) {
-  return (
-    <AdminMarketingStackedSections>
-      <AdminPanel
-        icon={<Megaphone size={18} strokeWidth={1.9} />}
-        title="Preview and export"
-        action="Manual Instagram upload"
-      >
-        <AdminMarketingHelpText>
-          This preview shows the carousel copy and slide order. PNG export
-          creates individual 4:5 image files for manual Instagram upload. It is
-          not an auto-posting integration.
-        </AdminMarketingHelpText>
-      </AdminPanel>
-      <AdminCardList>
-      {drafts.map((draft) => {
-        const key = `content_draft:${draft.id}`;
-        const eventSlideCount = draft.slides.filter((slide) =>
-          slide.role === "event"
-        ).length;
-        return (
-          <AdminCard key={draft.id} span={2}>
-            <CardHeader action={<CatchBadge label={draft.aspectRatio} />}>
-              <div>
-                <AdminEyebrow>{draft.format} / {draft.tone}</AdminEyebrow>
-                <CatchText as="h3" variant="title-row">{draft.id}</CatchText>
-              </div>
-            </CardHeader>
-            <QualityRow icon={<CheckCircle2 size={16} strokeWidth={1.9} />}>
-              <strong>PNG export available</strong>
-              <span>
-                Downloads one 1080x1350 PNG per slide using the current
-                editable draft copy and existing {brand.name} web tokens.
-              </span>
-            </QualityRow>
-            <marketingPreviewPanels.MarketingDraftPreview draft={draft} />
-            <AdminMarketingSlideList>
-              {draft.slides.map((slide) => (
-                <AdminMarketingSlideEditor key={slide.id}>
-                  <AdminEyebrow>{slide.role}</AdminEyebrow>
-                  <CatchField
-                    recipe="input"
-                    title="Headline"
-                    value={slide.headline}
-                    onChanged={(value) =>
-                      onSlideChange(draft.id, slide.id, {headline: value})}
-                  />
-                  <CatchField
-                    recipe="input"
-                    title="Body"
-                    maxLines={2}
-                    value={slide.body}
-                    onChanged={(value) =>
-                      onSlideChange(draft.id, slide.id, {body: value})}
-                  />
-                  <MarketingSlideImageEditor
-                    appCaptures={appCaptures}
-                    image={slide.image ?? null}
-                    slideId={slide.id}
-                    onChange={(image) =>
-                      onSlideChange(draft.id, slide.id, {image})}
-                  />
-                </AdminMarketingSlideEditor>
-              ))}
-            </AdminMarketingSlideList>
-            <CatchField
-              recipe="input"
-              title="Caption"
-              maxLines={8}
-              value={draft.caption}
-              onChanged={(value) => onDraftChange(draft.id, {caption: value})}
-            />
-            <DecisionFooter
-              defaultNote={`Content draft ${draft.id} reviewed for export.`}
-              edits={draft as unknown as Record<string, unknown>}
-              inFlight={inFlight[key]}
-              localDecision={localDecisions[key]}
-              note={notes[key] ?? ""}
-              targetId={draft.id}
-              targetType="content_draft"
-              onDecision={onDecision}
-              onNoteChange={(value) => onNoteChange(key, value)}
-              showExportReady
-              approvalDisabledReason={
-                eventSlideCount === 0 ?
-                  "This draft has no sourced event slides yet." :
-                  undefined
-              }
-            />
-          </AdminCard>
-        );
-      })}
-      </AdminCardList>
-    </AdminMarketingStackedSections>
+            ))}
+          </CatchRail>
+        </CatchStack>
+      </CatchSection>
+    </>
   );
 }
 
@@ -534,32 +254,26 @@ function MarketingSlideImageEditor({
   slideId: string;
   onChange: (image: MarketingContentDraftSlideImage | null) => void;
 }) {
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const selectedCapture = image?.sourceType === "app_capture" && image.captureId ?
     appCaptures.find((capture) => capture.id === image.captureId) ?? null :
     null;
-  const previewUrl = selectedCapture ?
-    appScreenshotPreviewUrl(selectedCapture) :
-    image?.url ?? null;
+  const previewUrl = selectedCapture ? appScreenshotPreviewUrl(selectedCapture) : image?.url ?? null;
 
-  const updateImage = useCallback((
-    patch: Partial<MarketingContentDraftSlideImage>
-  ) => {
-    onChange({
-      sourceType: image?.sourceType ?? "url",
-      url: image?.url ?? "",
-      fit: image?.fit ?? "cover",
-      altText: image?.altText ?? "",
-      credit: image?.credit ?? "",
-      fileName: image?.fileName ?? null,
-      captureId: image?.captureId ?? null,
-      sourcePath: image?.sourcePath ?? null,
-      websitePath: image?.websitePath ?? null,
-      webPath: image?.webPath ?? null,
-      ...patch,
-    });
-  }, [image, onChange]);
-
-  const selectAppCapture = useCallback((captureId: string) => {
+  const updateImage = (patch: Partial<MarketingContentDraftSlideImage>) => onChange({
+    sourceType: image?.sourceType ?? "url",
+    url: image?.url ?? "",
+    fit: image?.fit ?? "cover",
+    altText: image?.altText ?? "",
+    credit: image?.credit ?? "",
+    fileName: image?.fileName ?? null,
+    captureId: image?.captureId ?? null,
+    sourcePath: image?.sourcePath ?? null,
+    websitePath: image?.websitePath ?? null,
+    webPath: image?.webPath ?? null,
+    ...patch,
+  });
+  const selectAppCapture = (captureId: string) => {
     if (!captureId) {
       onChange(null);
       return;
@@ -578,121 +292,109 @@ function MarketingSlideImageEditor({
       credit: `${brand.name} deterministic app screenshot pipeline`,
       fit: "contain",
     });
-  }, [appCaptures, onChange]);
-
-  const handleUpload = useCallback(async (file: File | null) => {
+  };
+  const handleUpload = async (file: File | null) => {
     if (!file) return;
-    const dataUrl = await marketingPreviewPanels.readImageFileAsDataUrl(file);
-    onChange({
-      sourceType: "upload",
-      url: dataUrl,
-      fileName: file.name,
-      altText: image?.altText ?? "",
-      credit: image?.credit ?? "",
-      fit: image?.fit ?? "cover",
-    });
-  }, [image, onChange]);
+    setUploadError(null);
+    try {
+      const dataUrl = await readImageFileAsDataUrl(file);
+      onChange({
+        sourceType: "upload",
+        url: dataUrl,
+        fileName: file.name,
+        altText: image?.altText ?? "",
+        credit: image?.credit ?? "",
+        fit: image?.fit ?? "cover",
+      });
+    } catch (error) {
+      setUploadError(messageFrom(error, "Unable to read the image file."));
+    }
+  };
 
   return (
-    <AdminMarketingImageEditor>
-      <AdminMarketingImageEditorHeader>
-        <div>
-          <strong>Slide image</strong>
-          <span>Use approved app screenshot slots when the post references product UI. Uploads and URLs are for sourced non-app imagery.</span>
-        </div>
+    <CatchStack gap={16}>
+      <CatchStack direction="row" gap={12} justify="between">
+        <CatchText as="p" tone="secondary" variant="body-small">
+          Use approved app screenshot slots when the post references product UI. Uploads and URLs are for sourced
+          non-app imagery.
+        </CatchText>
         {image?.url ? (
-          <AdminIconButton
-            label="Remove slide image"
-            onClick={() => onChange(null)}
-          >
-            <Trash2 size={15} strokeWidth={1.9} />
-          </AdminIconButton>
+          <CatchIconAction icon="delete" label="Remove slide image" onPressed={() => onChange(null)} />
         ) : null}
-      </AdminMarketingImageEditorHeader>
-      <AdminMarketingImageControls>
-        <CatchField
-          recipe="select"
-          title="App screenshot"
-          onChanged={(value) => selectAppCapture(value ?? "")}
-          {...selectOptions([
-            {label: "No app screenshot", value: ""},
-            ...appCaptures.map((capture) => ({
-              label: `${capture.walkthroughStep} / ${capture.surface}`,
-              value: capture.id,
-            })),
-          ])}
-          value={selectedCapture?.id ?? ""}
-        />
+      </CatchStack>
+      <CatchField
+        onChanged={(value) => selectAppCapture(value ?? "")}
+        recipe="select"
+        title="App screenshot"
+        value={selectedCapture?.id ?? ""}
+        {...selectOptions([
+          {label: "No app screenshot", value: ""},
+          ...appCaptures.map((capture) => ({
+            label: `${capture.walkthroughStep} / ${capture.surface}`,
+            value: capture.id,
+          })),
+        ])}
+      />
+      <CatchStack direction="row">
         <CatchFilePickerButton
           accept="image/*"
           label="Choose image"
-          leading={<ImagePlus size={15} strokeWidth={1.9} />}
+          leading={<CatchIcon name="addPhoto" size={16} />}
           onChanged={(file) => void handleUpload(file)}
           semanticsLabel={`Choose image for ${slideId}`}
         />
-        <CatchField
-          recipe="input"
-          title="Image URL"
-          value={image?.sourceType === "url" ? image.url : ""}
-          onChanged={(value) =>
-            value.trim() ?
-              updateImage({
-                sourceType: "url",
-                url: value.trim(),
-                captureId: null,
-                sourcePath: null,
-                websitePath: null,
-                webPath: null,
-                fileName: null,
-              }) :
-              onChange(null)}
-        />
-        <CatchField
-          recipe="select"
-          title="Fit"
-          onChanged={(value) => updateImage({fit: (value ?? "") as "cover" | "contain"})}
-          {...selectOptions([
-            {label: "Cover crop", value: "cover"},
-            {label: "Contain", value: "contain"},
-          ])}
-          value={image?.fit ?? "cover"}
-        />
-      </AdminMarketingImageControls>
+      </CatchStack>
+      {uploadError ? <CatchNotice body={uploadError} recipe="inline" tone="danger" /> : null}
+      <CatchField
+        onChanged={(value) =>
+          value.trim() ?
+            updateImage({
+              sourceType: "url",
+              url: value.trim(),
+              captureId: null,
+              sourcePath: null,
+              websitePath: null,
+              webPath: null,
+              fileName: null,
+            }) :
+            onChange(null)}
+        recipe="input"
+        title="Image URL"
+        value={image?.sourceType === "url" ? image.url : ""}
+      />
+      <CatchField
+        onChanged={(value) => updateImage({fit: (value ?? "") as "cover" | "contain"})}
+        recipe="select"
+        title="Fit"
+        value={image?.fit ?? "cover"}
+        {...selectOptions([{label: "Cover crop", value: "cover"}, {label: "Contain", value: "contain"}])}
+      />
       {previewUrl ? (
-        <AdminMarketingImageReviewRow>
-          <AdminMarketingImageThumb
+        <>
+          <CatchAppCaptureImage
             alt={image?.altText || "Selected slide image"}
+            height={1350}
+            size="sm"
             src={previewUrl}
+            width={1080}
           />
-          <AdminMarketingImageMetaFields>
-            <CatchField
-              recipe="input"
-              title="Alt text"
-              value={image?.altText ?? ""}
-              onChanged={(value) => updateImage({altText: value})}
-            />
-            <CatchField
-              recipe="input"
-              title="Credit / rights note"
-              value={image?.credit ?? ""}
-              onChanged={(value) => updateImage({credit: value})}
-            />
-            <AdminMarketingImageSourceNote>
-              {image?.sourceType === "app_capture" ?
-                `App screenshot slot: ${image.captureId ?? "unknown"}` :
-                image?.sourceType === "upload" ?
-                `Uploaded file: ${image.fileName ?? "local image"}` :
+          <CatchField onChanged={(value) => updateImage({altText: value})} recipe="input" title="Alt text" value={image?.altText ?? ""} />
+          <CatchField
+            onChanged={(value) => updateImage({credit: value})}
+            recipe="input"
+            title="Credit / rights note"
+            value={image?.credit ?? ""}
+          />
+          <CatchText as="p" tone="secondary" variant="body-meta">
+            {image?.sourceType === "app_capture" ? `App screenshot slot: ${image.captureId ?? "unknown"}` :
+              image?.sourceType === "upload" ? `Uploaded file: ${image.fileName ?? "local image"}` :
                 "External image URL"}
-            </AdminMarketingImageSourceNote>
-          </AdminMarketingImageMetaFields>
-        </AdminMarketingImageReviewRow>
+          </CatchText>
+        </>
       ) : (
-        <AdminMarketingImageEmpty>
-          <ImagePlus size={15} strokeWidth={1.9} />
-          <span>No image attached to this slide.</span>
-        </AdminMarketingImageEmpty>
+        <CatchText as="p" tone="secondary" variant="body-meta">No image attached to this slide.</CatchText>
       )}
-    </AdminMarketingImageEditor>
+    </CatchStack>
   );
 }
 
@@ -705,35 +407,40 @@ function MarketingAudit({
 }) {
   const local = Object.values(localDecisions);
   return (
-    <AdminCardList>
-      <AdminPanel
-        icon={<CheckCircle2 size={18} strokeWidth={1.9} />}
-        title="Review receipts"
-        action={`${bridge.auditTrail.length + local.length} shown`}
-      >
-        <AdminMarketingAuditList>
-          {bridge.auditTrail.map((item) => (
-            <AdminMarketingAuditRow key={`${item.targetType}-${item.targetId}`}>
-              <strong>{item.targetType}: {item.targetId}</strong>
-              <span>{String(item.decision)} by {item.reviewer ?? "unknown"}</span>
-              {item.note ? <CatchText tone="secondary" as="p" variant="body-small">{item.note}</CatchText> : null}
-            </AdminMarketingAuditRow>
-          ))}
-          {local.map((item) => (
-            <AdminMarketingAuditRow key={item.decisionPath}>
-              <strong>{item.targetType}: {item.targetId}</strong>
-              <span>{item.decisionStatus} receipt recorded at {item.decisionPath}</span>
-            </AdminMarketingAuditRow>
-          ))}
-        </AdminMarketingAuditList>
-      </AdminPanel>
-    </AdminCardList>
+    <CatchSection
+      count={bridge.auditTrail.length + local.length}
+      empty={<CatchEmptyState title="No review has been recorded yet." variant="inline" />}
+      title="Review receipts"
+    >
+      {bridge.auditTrail.map((item) => (
+        <CatchIndexRow
+          body={item.note || undefined}
+          density="regular"
+          key={`${item.targetType}-${item.targetId}`}
+          subtitle={`${String(item.decision)} by ${item.reviewer ?? "unknown"}`}
+          title={`${item.targetType}: ${item.targetId}`}
+          wrap
+        />
+      ))}
+      {local.map((item) => (
+        <CatchIndexRow
+          density="regular"
+          key={item.decisionPath}
+          subtitle={`${item.decisionStatus} receipt recorded at ${item.decisionPath}`}
+          title={`${item.targetType}: ${item.targetId}`}
+          wrap
+        />
+      ))}
+    </CatchSection>
   );
+}
+
+function messageFrom(error: unknown, fallback: string): string {
+  return error instanceof Error ? error.message : fallback;
 }
 
 export const marketingWorkflowPanels = {
   MarketingFeatureDropView,
-  MarketingDrafts,
   MarketingSlideImageEditor,
   MarketingAudit,
 };

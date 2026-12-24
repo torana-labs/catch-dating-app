@@ -23,7 +23,7 @@ import type {
   OrganizerType,
   OrganizerVerificationStatus,
 } from "../../../shared/types/adminTypes";
-import {selectOptions} from "../../../shared/ui/AdminPrimitives";
+import {selectOptions} from "../../../shared/ui/selectOptions";
 import {
   emptyOrganizerOwnerLinkDraft,
   maxOrganizerOwnerLinks,

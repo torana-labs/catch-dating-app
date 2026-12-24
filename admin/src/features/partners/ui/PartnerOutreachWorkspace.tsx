@@ -1,16 +1,9 @@
-import {CatchText, CatchField} from "@catch/web-ui";
-import {AlertCircle, ClipboardList} from "lucide-react";
-import {useEffect, useState} from "react";
 import {
-  AdminButton,
-  AdminForm,
-  CheckboxField,
-  EmptyState,
-  Panel,
-  selectOptions,
-  StateRow,
-  StatusBanner,
-} from "../../../shared/ui/AdminPrimitives";
+  CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchForm, CatchMetaRow, CatchNotice, CatchSection, CatchStack, CatchText,
+} from "@catch/web-ui";
+import {useEffect, useState} from "react";
+import {selectOptions} from "../../../shared/ui/selectOptions";
+import {submitForm} from "../../../shared/ui/submitForm";
 import {useAdminOperationPending} from "../../../shared/pendingOperation";
 import {usePartnerOutreachController} from "../controllers/usePartnerOutreachController";
 import type {PartnerOutreachApi} from "../api/partnerOutreachTypes";
@@ -51,19 +44,21 @@ function OutreachBody(props: Parameters<typeof PartnerOutreachWorkspace>[0]) {
     ids("observation").length <= 12 && ids("capability").length <= 12 &&
     ids("reference").length <= 8 && ids("cta").length <= 8;
   if (props.parentAccessCurrent === false) return null;
-  return <Panel icon={<ClipboardList />} title="Private preparation and manual outreach">
-    {c.error && <StatusBanner tone="error" icon={<AlertCircle />}>{c.error}</StatusBanner>}
+  return <CatchSection dividers="none" title="Private preparation and manual outreach"><CatchStack gap={12}>
+    {c.error && <CatchNotice body={c.error} recipe="inline" tone="danger" />}
     {c.notice && <CatchText tone="secondary" as="p" variant="body-small" role="status">{c.notice}</CatchText>}
-    <AdminButton disabled={pending} onClick={() => void c.refresh()}>Refresh preparation and access</AdminButton>
-    {c.ticket && <AdminButton disabled={pending || !prepared} onClick={() => void c.retry()}>Retry unchanged outreach action</AdminButton>}
-    {!prepared ? <EmptyState>Current preparation is unavailable. Refresh this lead to check access and source freshness.</EmptyState> : <>
-      <StateRow label="Research status" value={prepared.researchStatus.replaceAll("_", " ")} />
+    <CatchStack direction="row" gap={8} wrap>
+      <CatchButton label="Refresh preparation and access" onPressed={pending ? null : () => void c.refresh()} size="sm" variant="secondary" />
+      {c.ticket && <CatchButton label="Retry unchanged outreach action" onPressed={pending || !prepared ? null : () => void c.retry()} size="sm" variant="secondary" />}
+    </CatchStack>
+    {!prepared ? <CatchEmptyState title="Current preparation is unavailable. Refresh this lead to check access and source freshness." variant="inline" /> : <>
+      <CatchMetaRow columns={1} entries={[{label: "Research status", value: prepared.researchStatus.replaceAll("_", " ")}]} />
       <CatchText tone="secondary" as="p" variant="body-small">Choose reviewed wording and confirm its facts before using it. Source details appear only when separately approved for partner sharing.</CatchText>
-      <AdminForm onSubmit={(event) => {event.preventDefault(); if (!canGenerate) return;
+      <CatchForm onSubmit={(event) => {event.preventDefault(); if (!canGenerate) return;
         void c.generate({organizerId: props.organizerId, contactId, opportunityId,
           observationIds: ids("observation"), capabilityIds: ids("capability"),
           referenceIds: ids("reference"), ctaIds: ids("cta"), channel, purpose: "first_message"});
-      }}>
+      }}><CatchStack gap={12}>
         <CatchField
           recipe="select"
           title="Current contact"
@@ -82,17 +77,22 @@ function OutreachBody(props: Parameters<typeof PartnerOutreachWorkspace>[0]) {
           {...selectOptions([{value: "", label: "Choose an opportunity"}, ...prepared.opportunities.map((row) =>
             ({value: row.opportunityId, label: `${row.motion} · ${row.stage.replaceAll("_", " ")}`}))])}
         />
-        {prepared.clauses.map((row) => <div key={`${row.clauseId}:${row.revision}`}>
-          <CheckboxField label={`${row.kind}: ${row.text}`} checked={chosen[row.clauseId] === row.revision}
-            disabled={blocked} onChange={(checked) => setChosen((old) => ({...old, [row.clauseId]: checked ? row.revision : 0}))} />
-          {row.evidence.map((source) => <div key={source.evidenceId}>
-            <StateRow label="Approved source" value={source.sourceRef} />
-            <StateRow label="Observed" value={`${new Date(source.observedAt).toLocaleDateString()} · ${source.confidence} confidence`} />
+        {prepared.clauses.map((row) => <CatchStack gap={8} key={`${row.clauseId}:${row.revision}`}>
+          <CatchCheckboxInput
+            label={`${row.kind}: ${row.text}`}
+            onChanged={blocked ? null : (checked) => setChosen((old) => ({...old, [row.clauseId]: checked ? row.revision : 0}))}
+            value={chosen[row.clauseId] === row.revision}
+          />
+          {row.evidence.map((source) => <CatchStack gap={8} key={source.evidenceId}>
+            <CatchMetaRow entries={[
+              {label: "Approved source", value: source.sourceRef},
+              {label: "Observed", value: `${new Date(source.observedAt).toLocaleDateString()} · ${source.confidence} confidence`},
+            ]} />
             {source.excerpt && <CatchText tone="secondary" as="p" variant="body-small">{source.excerpt}</CatchText>}
-          </div>)}
-        </div>)}
-        <AdminButton type="submit" variant="primary" disabled={blocked || !canGenerate}>Prepare draft from selected wording</AdminButton>
-      </AdminForm>
+          </CatchStack>)}
+        </CatchStack>)}
+        <CatchStack direction="row"><CatchButton label="Prepare draft from selected wording" onPressed={blocked || !canGenerate ? null : submitForm} type="submit" size="sm" /></CatchStack>
+      </CatchStack></CatchForm>
       {draft && <>
         {draft.draft.subject && <CatchField
           recipe="input"
@@ -111,20 +111,20 @@ function OutreachBody(props: Parameters<typeof PartnerOutreachWorkspace>[0]) {
         />
         <CatchText tone="secondary" as="p" variant="body-small">Select different approved wording to prepare another draft.</CatchText>
         {draft.status === "pending_review" && <>
-          <CheckboxField label="I verified these facts, the tone and my established contact channel."
-            checked={reviewedHash === reviewKey} disabled={blocked}
-            onChange={(checked) => setReviewedHash(checked ? reviewKey : null)} />
-          <AdminButton disabled={blocked || reviewedHash !== reviewKey} onClick={() => void c.review()}>Confirm exact composition review</AdminButton>
+          <CatchCheckboxInput label="I verified these facts, the tone and my established contact channel."
+            onChanged={blocked ? null : (checked) => setReviewedHash(checked ? reviewKey : null)}
+            value={reviewedHash === reviewKey} />
+          <CatchStack direction="row"><CatchButton label="Confirm exact composition review" onPressed={blocked || reviewedHash !== reviewKey ? null : () => void c.review()} size="sm" variant="secondary" /></CatchStack>
         </>}
         {draft.status === "approved" && <>
-          <AdminButton disabled={blocked} onClick={() => void c.copy()}>Prepare exact wording for manual copy</AdminButton>
+          <CatchStack direction="row"><CatchButton label="Prepare exact wording for manual copy" onPressed={blocked ? null : () => void c.copy()} size="sm" variant="secondary" /></CatchStack>
           <CatchText tone="secondary" as="p" variant="body-small">Copy the reviewed text above into your established contact channel and send it yourself.</CatchText>
-          <AdminForm onSubmit={(event) => {event.preventDefault();
+          <CatchForm onSubmit={(event) => {event.preventDefault();
             if (sentHash !== reviewKey || !/^\d{4}-\d\d-\d\dT\d\d:\d\d$/u.test(occurredAt)) return;
             const date = new Date(`${occurredAt}:00.000Z`);
             if (!Number.isFinite(date.getTime()) || !["email", "whatsapp", "other"].includes(props.channel ?? "")) return;
             void c.record(props.channel as "email" | "whatsapp" | "other", date.toISOString());
-          }}>
+          }}><CatchStack gap={12}>
             <CatchField
               recipe="input"
               title="When you manually sent it (UTC)"
@@ -133,13 +133,13 @@ function OutreachBody(props: Parameters<typeof PartnerOutreachWorkspace>[0]) {
               inputMode={blocked ? "inactive" : "editable"}
               keyboardType="datetime"
             />
-            <CheckboxField label="I manually sent this exact reviewed draft."
-              checked={sentHash === reviewKey} disabled={blocked}
-              onChange={(checked) => setSentHash(checked ? reviewKey : null)} />
-            <AdminButton type="submit" disabled={blocked || sentHash !== reviewKey || !occurredAt}>Record my manual-send attestation</AdminButton>
-          </AdminForm>
+            <CatchCheckboxInput label="I manually sent this exact reviewed draft."
+              onChanged={blocked ? null : (checked) => setSentHash(checked ? reviewKey : null)}
+              value={sentHash === reviewKey} />
+            <CatchStack direction="row"><CatchButton label="Record my manual-send attestation" onPressed={blocked || sentHash !== reviewKey || !occurredAt ? null : submitForm} type="submit" size="sm" variant="secondary" /></CatchStack>
+          </CatchStack></CatchForm>
         </>}
       </>}
     </>}
-  </Panel>;
+  </CatchStack></CatchSection>;
 }

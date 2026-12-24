@@ -59,13 +59,12 @@ test("one registry assigns identity and the retired web-ui registry stays delete
 test("structural labels remain distinct from status badges on every stack", () => {
   const registry = loadComponentRegistry();
   const byId = new Map(registry.components.map((component) => [component.id, component]));
-  assert.equal(byId.get("catch.typography")?.react?.symbol, "UiLabel");
+  assert.equal(byId.get("catch.typography")?.react?.symbol, "CatchKickerText");
   assert.equal(byId.get("catch.badge")?.react?.symbol, "CatchBadge");
   const adapters = (path) => new Map(readDesignRegistry(path).components
     .filter((entry) => entry.componentId).map((entry) => [entry.exportName, entry.componentId]));
   const website = adapters("design/website/components.json");
   const admin = adapters("design/admin/components.json");
-  assert.equal(admin.get("AdminEyebrow"), "catch.typography");
   assert.equal([...website.values(), ...admin.values()].includes("catch.badge"), false);
 });
 

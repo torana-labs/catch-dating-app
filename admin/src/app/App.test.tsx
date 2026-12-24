@@ -34,8 +34,7 @@ vi.mock("../shared/api/firebase", () => ({
 
 vi.mock("../features/marketing/ui/MarketingOpsScreen", async () => {
   const {useState} = await import("react");
-  const {AdminButton} = await import("../shared/ui/AdminPrimitives");
-  const {CatchField} = await import("@catch/web-ui");
+  const {CatchButton, CatchField} = await import("@catch/web-ui");
   return {
     MarketingOpsScreen: ({
       onTabChange,
@@ -56,7 +55,7 @@ vi.mock("../features/marketing/ui/MarketingOpsScreen", async () => {
               onUnsavedChangesChange(true);
             }}
           />
-          <AdminButton onClick={() => onTabChange("posts")}>Posts within Marketing</AdminButton>
+          <CatchButton label="Posts within Marketing" onPressed={() => onTabChange("posts")} />
         </section>
       );
     },

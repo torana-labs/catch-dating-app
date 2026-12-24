@@ -1,7 +1,4 @@
-import {CatchText, CatchField} from "@catch/web-ui";
-import {MessageCircle} from "lucide-react";
-import {AdminButton, CheckboxField, Panel} from
-  "../../../shared/ui/AdminPrimitives";
+import {CatchButton, CatchCheckboxInput, CatchField, CatchSection, CatchStack, CatchText} from "@catch/web-ui";
 import {useAdminOperationPending} from "../../../shared/pendingOperation";
 import {useCatchWhatsappTrialController} from
   "../controllers/useCatchWhatsappTrialController";
@@ -18,7 +15,7 @@ export function CatchWhatsappTrialWorkspace({scope, enabled: override, api}: {
   const locked = controller.busy || operationPending;
   const canEdit = enabled && !locked && !controller.terminal &&
     Boolean(controller.inbound) && !controller.expired;
-  return <Panel title="WhatsApp support" icon={<MessageCircle size={18} />}>
+  return <CatchSection dividers="none" title="WhatsApp support"><CatchStack gap={12}>
     {!enabled ? <CatchText tone="secondary" as="p" variant="body-small">WhatsApp support is currently unavailable.</CatchText> : <>
       <CatchText tone="secondary" as="p" variant="body-small">Review one approved support request, then confirm the exact reply.</CatchText>
       <CatchField
@@ -30,11 +27,15 @@ export function CatchWhatsappTrialWorkspace({scope, enabled: override, api}: {
         inputMode={locked || controller.terminal ? "inactive" : "editable"}
         autoComplete="off"
       />
-      <AdminButton onClick={() => void controller.review()}
-        disabled={locked || controller.terminal ||
-          !/^cwhe_[a-f0-9]{64}$/u.test(controller.eventId)}>
-        Review request
-      </AdminButton>
+      <CatchStack direction="row">
+        <CatchButton
+          label="Review request"
+          onPressed={locked || controller.terminal || !/^cwhe_[a-f0-9]{64}$/u.test(controller.eventId) ?
+            null : () => void controller.review()}
+          size="sm"
+          variant="secondary"
+        />
+      </CatchStack>
       {controller.inbound ? <>
         <CatchField
           recipe="input"
@@ -55,14 +56,18 @@ export function CatchWhatsappTrialWorkspace({scope, enabled: override, api}: {
           maxLength={4096}
           inputMode={!canEdit ? "inactive" : "editable"}
         />
-        <CheckboxField
+        <CatchCheckboxInput
           label="This message requests support, and I approve the exact reply shown."
-          checked={controller.phase === "confirmed"}
-          onChange={controller.confirm} disabled={!canEdit} />
-        <AdminButton variant="primary" onClick={() => void controller.send()}
-          disabled={!canEdit || controller.phase !== "confirmed"}>
-          Send this reply once
-        </AdminButton>
+          onChanged={canEdit ? controller.confirm : null}
+          value={controller.phase === "confirmed"}
+        />
+        <CatchStack direction="row">
+          <CatchButton
+            label="Send this reply once"
+            onPressed={!canEdit || controller.phase !== "confirmed" ? null : () => void controller.send()}
+            size="sm"
+          />
+        </CatchStack>
       </> : null}
       {controller.expired ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">The reply window has expired.</CatchText> : null}
       {controller.phase === "unknown" ? <CatchText tone="secondary" as="p" variant="body-small" role="status">
@@ -73,5 +78,5 @@ export function CatchWhatsappTrialWorkspace({scope, enabled: override, api}: {
       </CatchText> : null}
     </>}
     {controller.error ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{controller.error}</CatchText> : null}
-  </Panel>;
+  </CatchStack></CatchSection>;
 }
