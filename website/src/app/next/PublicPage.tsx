@@ -15,7 +15,6 @@ import {buildPublicEventDetailRecords, getEventDetailForPath} from "../../featur
 import {useEventPage} from "../../features/events/eventPageContext";
 import {eventBreadcrumbJsonLd, eventBreadcrumbs} from "../../features/events/eventBreadcrumbs";
 import {publishedLegalContent} from "../../content/legal";
-import type {PublicContact} from "../../content/publicContact";
 import {MarketingConsentBanner} from "../../features/marketing/MarketingConsentBanner";
 import {marketingCaptures} from "../marketingCaptures";
 import {claimRouteStateForLocation} from "../../features/claims/claimRouting";
@@ -43,8 +42,8 @@ const Missing = dynamic(() => import("../../features/notFound/NotFoundPage").the
  * new-to-the-city page the server matched and read the city for (`home`);
  * it renders whatever the page key says.
  */
-export function PublicPage({page, readAt, contact, home, discovery}: {
-  page: PageKey; readAt: number; contact?: PublicContact; home?: HomeCatalog; discovery?: DiscoveryRoute;
+export function PublicPage({page, readAt, home, discovery}: {
+  page: PageKey; readAt: number; home?: HomeCatalog; discovery?: DiscoveryRoute;
 }) {
   const location = useLocation();
   const {listings, readAt: currentReadAt, organizerPage, directory = []} = usePublicHostListings();
@@ -94,7 +93,7 @@ export function PublicPage({page, readAt, contact, home, discovery}: {
   } else if (page === "app_memberships") {
     content = <AppMemberships />;
   } else if (isLegalPageKey(page)) {
-    content = <Legal page={publishedLegalContent.pages[page]} effectiveDate={publishedLegalContent.effectiveDate} contact={contact} />;
+    content = <Legal page={publishedLegalContent.pages[page]} effectiveDate={publishedLegalContent.effectiveDate} />;
   } else content = <Missing />;
   return <PageShell>{structured !== null && <script type="application/ld+json" dangerouslySetInnerHTML={{__html: publicJsonLd(structured)}} />}{content}<MarketingConsentBanner serverRendered /></PageShell>;
 }

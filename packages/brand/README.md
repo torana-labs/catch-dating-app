@@ -125,11 +125,16 @@ run them too.
 
 ## Guard
 
-`check_brand_literals.mjs` fails when the domain, Instagram handle or support
+`check_brand_literals.mjs` fails when the domain, Instagram handle or a support
 email or phone from the record appears anywhere in tracked files outside this
 package, its generated copies and the managed surfaces, or when the display
 name appears in website copy (`website/src/content/**`). The patterns come from
 `brand.json`, so after a rebrand the guard protects the new values.
+
+It also fails on a personal inbox (`gmail.com` and similar) outside tests, on
+the previous Instagram handle, and on the previous name in website copy,
+TestFlight notes and the action and command summaries that assistants read.
+Published support addresses must be on `web.domain`.
 
 `literal_allowlist.json` lists the files not yet migrated and the exact number
 of matching lines each keeps. It may only shrink: a new file or a higher count

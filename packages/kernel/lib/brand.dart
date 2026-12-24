@@ -12,6 +12,8 @@ final class Brand {
   static const webAppOrigin = 'https://app.joinoutmore.com';
   static const webAdminOrigin = 'https://admin.joinoutmore.com';
   static const supportEmail = 'support@joinoutmore.com';
+  static const supportBillingEmail = 'billing@joinoutmore.com';
+  static const supportPrivacyEmail = 'privacy@joinoutmore.com';
   static const supportPhone = '+919893191829';
   static const supportPhoneDisplay = '+91 98931 91829';
   static const supportWhatsapp = '+919893191829';

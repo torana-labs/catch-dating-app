@@ -15,6 +15,7 @@
       "eyebrow": "Legal",
       "title": "Privacy policy",
       "summary": "How {{brand.name}} collects, uses, shares, protects, and responds to requests about personal data.",
+      "contactEmail": "{{brand.support.privacyEmail}}",
       "effectiveDate": "21 November 2026",
       "sections": [
         {
@@ -65,7 +66,7 @@
             "Site analytics. With your analytics choice on our website, Google Analytics and Microsoft Clarity record how our pages are used: the pages you visit, what you click, how far you scroll and how long you spend on each part of a page. Clarity also keeps replays and heatmaps of visits, with anything you type into forms hidden. Both use a random identifier stored in cookies; Google's last up to 30 days and Clarity's up to a year. Microsoft processes Clarity data under its own privacy statement.",
           "Advertising partners. We advertise {{brand.name}} on Google (Google Ads and Google Analytics) and Meta (Facebook and Instagram) and measure which ads work. With your marketing choice on our website, their tags record the pages and booking steps you reach. When you book an event, send us a host enquiry, create an account, or set up as a host, we may send Google and Meta a record of that action (its type, value, event category, an event reference and the ad-click identifiers saved with it) together with your phone number, email address, first name and city in hashed form. Hashing scrambles each value one way before it leaves us, but it is not anonymous: Google and Meta compare it with their own account data to link the action to an ad you saw. We may also share hashed contact lists of people who booked or host on {{brand.name}}, so they can find people with similar interests and avoid showing our ads to existing customers.",
             "Organiser pages may run the organiser's own Meta and Google tags if you accept marketing cookies.",
-            "We never share your gender, age, photos, prompts, messages, your picks or who picked you, your gender and age preferences or other profile preferences, or Cross Paths activity with advertisers. You can withdraw your website marketing choice at any time through Privacy choices, and you can ask us to stop sending your data to advertising partners by writing to {{brand.support.email}}. We then stop sending new records and remove you from the lists we share within seven days. Records already received by Google or Meta are handled under their own privacy policies.",
+            "We never share your gender, age, photos, prompts, messages, your picks or who picked you, your gender and age preferences or other profile preferences, or Cross Paths activity with advertisers. You can withdraw your website marketing choice at any time through Privacy choices, and you can ask us to stop sending your data to advertising partners by writing to {{brand.support.privacyEmail}}. We then stop sending new records and remove you from the lists we share within seven days. Records already received by Google or Meta are handled under their own privacy policies.",
             "External event and ticket links lead to third parties whose policies apply. Non-essential website analytics and marketing tags load only after you accept them. Essential storage may support security, consent, saved organizers, the city you chose, forms, and site operation."
           ]
         },
@@ -87,7 +88,7 @@
           "heading": "Your choices and rights",
           "paragraphs": [
             "Subject to applicable law, you may request information about our processing, access or a summary of your data, correction, erasure, consent withdrawal, nomination where provided by law, or grievance redressal. You may also request that we correct, claim, or remove an organizer or event listing. We may verify identity and ask for information needed to locate the record.",
-            "Send requests to {{brand.support.email}}. We aim to answer privacy grievances within 90 days and consumer-service complaints within one month where those timelines apply."
+            "Send requests to {{brand.support.privacyEmail}}. We aim to answer privacy grievances within 90 days and consumer-service complaints within one month where those timelines apply."
           ]
         },
         {
@@ -100,7 +101,7 @@
         {
           "heading": "Contact and grievance officer",
           "paragraphs": [
-            "Operator: {{brand.operator.legalName}}. Grievance officer: {{brand.operator.grievanceOfficer}}. Email: {{brand.support.email}}. Address: {{brand.operator.postalAddress}}."
+            "Operator: {{brand.operator.legalName}}. Grievance officer: {{brand.operator.grievanceOfficer}}. Email: {{brand.support.privacyEmail}}. Address: {{brand.operator.postalAddress}}."
           ]
         }
       ]
@@ -110,6 +111,7 @@
       "eyebrow": "Legal",
       "title": "Terms of use",
       "summary": "The rules for using {{brand.name}}, its organizer directory, event pages, accounts, and related services.",
+      "contactEmail": "{{brand.support.email}}",
       "effectiveDate": "12 November 2026",
       "sections": [
         {
@@ -210,6 +212,7 @@
       "eyebrow": "Support",
       "title": "Help and safety",
       "summary": "Request {{brand.name}} or {{brand.stores.hostAppName}} account deletion, or get privacy, listing, event, safety, and website help.",
+      "contactEmail": "{{brand.support.email}}",
       "effectiveDate": "26 October 2026",
       "sections": [
         {
@@ -287,6 +290,7 @@
       "eyebrow": "Account",
       "title": "Delete your account",
       "summary": "Delete your {{brand.name}} or {{brand.stores.hostAppName}} account and associated data in the app, or request deletion by email without installing the app.",
+      "contactEmail": "{{brand.support.privacyEmail}}",
       "effectiveDate": "17 November 2026",
       "sections": [
         {
@@ -306,7 +310,7 @@
         {
           "heading": "Request deletion without the app",
           "paragraphs": [
-            "You can request deletion of your account and associated data without installing, reinstalling, or signing in to either app. Email {{brand.support.email}} with the subject Account deletion and the phone number or email address associated with your account. Use this route too if you created your account on {{brand.web.domain}}, which has no Delete account control.",
+            "You can request deletion of your account and associated data without installing, reinstalling, or signing in to either app. Email {{brand.support.privacyEmail}} with the subject Account deletion and the phone number or email address associated with your account. Use this route too if you created your account on {{brand.web.domain}}, which has no Delete account control.",
             "We will verify that the account belongs to you before deleting it. Never send your password, a one-time sign-in code, payment details, or government identifiers."
           ]
         },
@@ -349,7 +353,7 @@
         {
           "heading": "Questions and grievances",
           "paragraphs": [
-            "Email {{brand.support.email}} about deletion, the records and retention that apply to your account, or a request we have not resolved. Operator: {{brand.operator.legalName}}. Grievance officer: {{brand.operator.grievanceOfficer}}. Address: {{brand.operator.postalAddress}}."
+            "Email {{brand.support.privacyEmail}} about deletion, the records and retention that apply to your account, or a request we have not resolved. Operator: {{brand.operator.legalName}}. Grievance officer: {{brand.operator.grievanceOfficer}}. Address: {{brand.operator.postalAddress}}."
           ],
           "links": [
             {
@@ -369,6 +373,7 @@
       "eyebrow": "Legal",
       "title": "Refund and cancellation policy",
       "summary": "When you can cancel a paid ticket for an event on {{brand.name}}, how much is refunded, and how refunds reach you.",
+      "contactEmail": "{{brand.support.billingEmail}}",
       "effectiveDate": "26 October 2026",
       "sections": [
         {
@@ -399,7 +404,7 @@
           "heading": "How to cancel",
           "paragraphs": [
             "Cancel from your booking page. Before you confirm, it shows whether you will get a refund and how much. Cancelling releases your place and cannot be undone. Online cancellation closes when the event starts.",
-            "If something goes wrong while you are cancelling, contact us straight away at {{brand.support.email}} with the event name and the phone number or email you booked with."
+            "If something goes wrong while you are cancelling, contact us straight away at {{brand.support.billingEmail}} with the event name and the phone number or email you booked with."
           ]
         },
         {
@@ -424,7 +429,7 @@
         {
           "heading": "Questions and disputes",
           "paragraphs": [
-            "If your refund has not arrived after 7 business days, or you think the wrong amount was refunded, email {{brand.support.email}} with the event name, the phone number or email you booked with, and the date you paid. You can also contact the event's organiser."
+            "If your refund has not arrived after 7 business days, or you think the wrong amount was refunded, email {{brand.support.billingEmail}} with the event name, the phone number or email you booked with, and the date you paid. You can also contact the event's organiser."
           ],
           "links": [
             {
@@ -440,6 +445,7 @@
       "eyebrow": "Support",
       "title": "Contact us",
       "summary": "How to reach {{brand.operator.legalName}}, the operator of {{brand.name}}, by email, phone, WhatsApp, or post.",
+      "contactEmail": "{{brand.support.email}}",
       "effectiveDate": "26 October 2026",
       "sections": [
         {

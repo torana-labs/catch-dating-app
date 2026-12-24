@@ -255,7 +255,7 @@ export const AGENT_COMMAND_TOOLS: readonly AgentCommandTool[] = [
             "amountMinor",
             "currency"
           ],
-          "description": "The ticket price for guests the file gives no amount for, recorded as the host's estimate (as Catch Host's import sheet does).",
+          "description": "The ticket price for guests the file gives no amount for, recorded as the host's estimate (as the host app's import sheet does).",
           "properties": {
             "amountMinor": {
               "type": "integer",

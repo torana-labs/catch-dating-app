@@ -10,6 +10,8 @@
   },
   "support": {
     "email": "help@lumen.example",
+    "billingEmail": "billing@lumen.example",
+    "privacyEmail": "privacy@lumen.example",
     "phone": null,
     "phoneDisplay": null,
     "whatsapp": null

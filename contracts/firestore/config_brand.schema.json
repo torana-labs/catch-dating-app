@@ -67,6 +67,8 @@
       "additionalProperties": false,
       "required": [
         "email",
+        "billingEmail",
+        "privacyEmail",
         "phone",
         "phoneDisplay",
         "whatsapp"
@@ -74,7 +76,15 @@
       "properties": {
         "email": {
           "$ref": "#/definitions/email",
-          "description": "Published support and grievance address. config/publicContact may override it at run time on the website."
+          "description": "Published support and grievance address. Must be on web.domain."
+        },
+        "billingEmail": {
+          "$ref": "#/definitions/email",
+          "description": "Published address for refund questions. Must be on web.domain."
+        },
+        "privacyEmail": {
+          "$ref": "#/definitions/email",
+          "description": "Published address for privacy and account deletion requests. Must be on web.domain."
         },
         "phone": {
           "$ref": "#/definitions/optionalPhone",

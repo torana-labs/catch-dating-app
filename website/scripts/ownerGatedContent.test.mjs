@@ -30,7 +30,7 @@ test("confirmed legal, help, and contact contracts are publication-ready", () =>
     assert.ok(page.summary.trim());
     assert.ok(page.sections.length >= 6);
     const pageCopy = page.sections.flatMap((section) => section.paragraphs).join("\n");
-    assert.ok(pageCopy.includes(brand.support.email), `${page.path} must publish the contact address`);
+    assert.ok(pageCopy.includes(page.contactEmail), `${page.path} must publish the contact address`);
     assert.ok(!pageCopy.includes(`suvrat@${brand.web.domain}`), `${page.path} must not publish the inactive address`);
     for (const section of page.sections) {
       assert.ok(section.heading.trim());

@@ -345,7 +345,7 @@ export async function runSuvbotDemoOperationForUser({
       senderId: SUVBOT_UID,
       text: [
         "I could not finish that.",
-        "Try again in a minute, or send this chat to Suvrat.",
+        "Try again in a minute, or send this chat to the team.",
       ].join(" "),
       deps,
     });
