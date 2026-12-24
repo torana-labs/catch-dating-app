@@ -1225,7 +1225,78 @@ function approvalReceiptPlan(data, id, db) {
   return approvalReceiptPlans.get(id);
 }
 
+// Collections whose documents still carry the organizer id under its old name.
+const CLUB_ID_COLLECTIONS = [
+  "scheduleLocks", "eventSuccessAssignments",
+  "eventSuccessCompatibilityResponses", "eventSuccessPreferences",
+  "eventSuccessScorecards", "participantSignalFacts", "eventSuccessFeedback",
+  "eventSuccessPlans", "eventSuccessWingmanRequests", "eventBookings",
+  "eventRehearsals", "eventAttendees", "eventRosterHandoffs",
+  "eventPrivateAccess", "reviews",
+];
+
+// Fields the current contract requires, null when nothing was recorded.
+const NULL_WHEN_ABSENT = {
+  eventBookings: ["waitlistedAt", "cancelledAt", "deletedAt", "paymentId"],
+  eventAttendees: ["arrivalGroup"],
+};
+
+const ACCOUNT_ID = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z0-9]{28}$/;
+
+/** Is this stored name really an account id? */
+const isAccountId = (name, data) => typeof name === "string" &&
+  (name === data.linkedUid || ACCOUNT_ID.test(name));
+
+/** One document in an older shape, as the current contract stores it. */
+export function currentShapeRepair(collection, data) {
+  const set = {};
+  const remove = [];
+  if ("clubId" in data) {
+    if (data.organizerId === undefined) set.organizerId = data.clubId;
+    else if (data.organizerId !== data.clubId) {
+      return {conflict: "clubId names a different organizer"};
+    }
+    remove.push("clubId");
+  }
+  for (const field of NULL_WHEN_ABSENT[collection] ?? []) {
+    if (data[field] === undefined) set[field] = null;
+  }
+  if (collection === "eventSuccessPlans") {
+    if ("revealEndsAt" in data) {
+      if (data.revealEndsAt !== null) return {conflict: "revealEndsAt holds a time"};
+      remove.push("revealEndsAt");
+    }
+    if ("privateCrushEnabled" in data) {
+      if (data.wingmanRequestsEnabled === undefined) {
+        set.wingmanRequestsEnabled = data.privateCrushEnabled;
+      }
+      remove.push("privateCrushEnabled");
+    }
+  }
+  if (collection === "eventSuccessScorecards") remove.push("repeatSignupCount");
+  if (["eventAttendees", "organizerContacts"].includes(collection) &&
+      isAccountId(data.displayName, data)) {
+    set.displayName = "Guest";
+    set.searchName = "guest";
+  }
+  return {set, remove};
+}
+
 export const MIGRATIONS = [
+  {
+    name: "current-record-shape",
+    description:
+      "Records written before clubs became organizers drop clubId (kept as " +
+      "organizerId), event-night plans and scorecards drop their other " +
+      "retired fields, bookings and roster rows get the empty fields their " +
+      "contract requires, and a guest whose account id was stored as their " +
+      "name is called Guest. Records the contract refused can be read again.",
+    steps: [...CLUB_ID_COLLECTIONS, "organizerContacts"].map((collection) => ({
+      kind: "repair",
+      collection,
+      repair: (data) => currentShapeRepair(collection, data),
+    })),
+  },
   {
     name: "event-schema-fill",
     description:
@@ -1436,7 +1507,7 @@ export const MIGRATIONS = [
           const {projection, admin} = functionsRoster();
           const profile = (await db.collection("publicProfiles").doc(data.uid).get()).data();
           const name = typeof profile?.name === "string" && profile.name.trim() ?
-            profile.name.trim() : data.uid;
+            profile.name.trim() : "Guest";
           return projection.catchBookingAttendeeDocument({source: data,
             sourceExists: true, existing: undefined, organizerId: data.organizerId,
             displayName: name, now: admin.firestore.Timestamp.now()});

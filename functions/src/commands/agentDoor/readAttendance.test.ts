@@ -161,6 +161,19 @@ test("refusals: another organizer's event, bad input, too many guests",
     assert.deepEqual(metered, []);
   });
 
+test("a record the report can't read is a refusal an agent can act on",
+  async () => {
+    const db = eventWithGuests({...named(["Asha Example"])});
+    await db.asFirestore().doc(`eventSuccessPlans/${EVENT}`)
+      .set({clubId: ORGANIZER}, {merge: true});
+    const {read, metered} = agent(db);
+    await assert.rejects(read(), (error: Error) =>
+      error instanceof AgentDoorRefusal &&
+      /support which event it is/.test(error.message) &&
+      !/Refresh the event setup/.test(error.message));
+    assert.deepEqual(metered, []);
+  });
+
 test("past the daily limit nothing is returned", async () => {
   const {read, metered} = agent(eventWithGuests(named(
     ["Asha Example", "Ravi Sample"])), 1);

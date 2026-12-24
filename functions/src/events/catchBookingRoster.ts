@@ -141,7 +141,7 @@ export function writeCatchBookingRoster(params: {
       sourceExists: true, existing: slot.existing,
       organizerId: booking.organizerId,
       displayName: slot.displayName ?? slot.existing?.displayName ??
-        booking.uid,
+        "Guest",
       now}), {merge: true});
   }
   if (slot.linkedAttendeeId !== slot.attendeeRef.id) {
