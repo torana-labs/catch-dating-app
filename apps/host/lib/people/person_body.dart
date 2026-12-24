@@ -134,6 +134,7 @@ class HostPersonBody extends StatelessWidget {
                     CatchText(
                       state.name,
                       variant: CatchTextVariant.displaySection,
+                      fitWords: true,
                     ),
                     CatchText(
                       line,

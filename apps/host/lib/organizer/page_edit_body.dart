@@ -254,6 +254,7 @@ class OrganizerPageEditBody extends StatelessWidget {
                 direction: CatchStackDirection.row,
                 gap: CatchStackGap.g8,
                 equal: true,
+                grid: true,
                 children: [
                   ...tiles.skip(start).take(3),
                   for (var gap = tiles.length - start; gap < 3; gap += 1)

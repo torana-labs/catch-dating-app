@@ -452,7 +452,7 @@ class CatchIndexRow extends StatelessWidget {
             value,
             tone: CatchTextTone.secondary,
             numeric: true,
-            maxLines: 1,
+            maxLines: largeText ? null : 1,
           )
         : endText.isEmpty
         ? null
@@ -524,7 +524,8 @@ class CatchIndexRow extends StatelessWidget {
         child: end.control,
       );
     } else {
-      side = end == null ? null : valueStack;
+      // At large text a value drops under a title it would squeeze.
+      side = end == null && !largeText ? null : valueStack;
     }
     // What keeps the row's far edge whatever happens to the text.
     final edge = <Widget>[

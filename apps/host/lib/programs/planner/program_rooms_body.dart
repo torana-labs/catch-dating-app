@@ -340,6 +340,7 @@ class _HostProgramRoomBlock extends StatelessWidget {
         CatchStack(
           direction: CatchStackDirection.row,
           equal: true,
+          grid: true,
           gap: CatchStackGap.g8,
           children: [
             for (var index = start; index < start + _perRow; index++)

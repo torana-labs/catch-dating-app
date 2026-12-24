@@ -76,7 +76,10 @@ enum CatchStackPlacement { start, end }
 
 /// Lays children out in a column or a row with a token gap.
 ///
-/// [equal] (rows only) gives the children equal shares of the width.
+/// [equal] (rows only) gives the children equal shares of the width; on a
+/// phone at large text it becomes a column, so no share cuts a word in half.
+/// [grid] ([equal] rows only) marks one line of a grid, such as photos or the
+/// badges under a header: it stays a row so it lines up with the other lines.
 /// [collapseBelow] (rows only, medium or expanded) stacks the row into a
 /// column below that size class, read from the nearest [CatchRootScope] (compact
 /// outside a root); a collapsed row drops [equal] and keeps [align] only when
@@ -89,7 +92,8 @@ enum CatchStackPlacement { start, end }
 /// width, the child on [railSide] (the end by default), while the other takes
 /// the rest; pair it with [collapseBelow] so the two stack on a phone, where
 /// they keep their order. A railed row top-aligns its children unless [align]
-/// says otherwise; a [CatchStackSize.fit] rail centres them. Framework `Column` and `Row` stay legal for arrangement;
+/// says otherwise; a [CatchStackSize.fit] rail centres them, and
+/// drops onto its own line on a phone at large text. Framework `Column` and `Row` stay legal for arrangement;
 /// this is what a body uses when it wants a token gap.
 class CatchStack extends StatelessWidget {
   const CatchStack({
@@ -100,6 +104,7 @@ class CatchStack extends StatelessWidget {
     this.justify,
     this.wrap = false,
     this.equal = false,
+    this.grid = false,
     this.minShare,
     this.collapseBelow,
     this.railWidth,
@@ -120,12 +125,17 @@ class CatchStack extends StatelessWidget {
          'A rail is a row, without wrap or equal.',
        );
 
+  /// From this text size on a phone, an equal share cuts words such as
+  /// "Waitlist" and "Directions" in half.
+  static const double _largeText = 1.6;
+
   final CatchStackDirection direction;
   final CatchStackGap gap;
   final CatchStackAlign? align;
   final CatchStackJustify? justify;
   final bool wrap;
   final bool equal;
+  final bool grid;
   final double? minShare;
   final CatchWindowSize? collapseBelow;
   final CatchStackSize? railWidth;
@@ -170,14 +180,32 @@ class CatchStack extends StatelessWidget {
                 : align,
             justify: justify,
             equal: !stacked,
+            grid: grid && !stacked,
             children: children,
           );
         },
       );
     }
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final largeText =
+        sizeClass == CatchWindowSize.compact && textScale >= _largeText;
+    if (isEqual && !grid && largeText) {
+      return CatchStack(
+        gap: gap,
+        align: CatchStackAlign.stretch,
+        children: children,
+      );
+    }
     final axis = isRow ? Axis.horizontal : Axis.vertical;
 
     final rail = railWidth;
+    if (rail == CatchStackSize.fit && isRow && largeText) {
+      return CatchStack(
+        gap: gap,
+        align: CatchStackAlign.stretch,
+        children: children,
+      );
+    }
     if (rail != null && isRow) {
       assert(children.length == 2, 'A rail row has two children.');
       final railFirst = railSide == CatchStackPlacement.start;

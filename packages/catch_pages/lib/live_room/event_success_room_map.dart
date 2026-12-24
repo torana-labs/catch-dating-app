@@ -329,6 +329,7 @@ class _EventSuccessRoomMapState extends State<EventSuccessRoomMap> {
                   CatchStack(
                     direction: CatchStackDirection.row,
                     equal: true,
+                    grid: true,
                     gap: CatchStackGap.g8,
                     children: [
                       for (var index = start; index < start + columns; index++)

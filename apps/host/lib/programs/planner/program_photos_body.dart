@@ -79,6 +79,7 @@ class HostProgramPhotosBody extends StatelessWidget {
           CatchStack(
             direction: CatchStackDirection.row,
             equal: true,
+            grid: true,
             children: [
               tiles[index],
               if (index + 1 < tiles.length)
@@ -101,6 +102,7 @@ class HostProgramPhotosBody extends StatelessWidget {
                 direction: CatchStackDirection.row,
                 gap: CatchStackGap.g8,
                 equal: true,
+                grid: true,
                 children: [
                   for (final photo in photos.photos.skip(index).take(3))
                     CatchNetworkImage(

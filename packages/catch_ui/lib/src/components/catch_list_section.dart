@@ -151,12 +151,12 @@ class CatchListSection extends StatelessWidget {
               note,
               variant: CatchTextVariant.labelKicker,
               tone: CatchTextTone.secondary,
-              maxLines: 1,
+              maxLines: largeText ? null : 1,
             )
           : null;
       final Widget titleLine = trailing == null
           ? heading
-          : largeText && action != null
+          : largeText
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,

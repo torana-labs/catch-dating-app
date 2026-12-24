@@ -95,6 +95,7 @@ class ProgramNoHouseholdSection extends StatelessWidget {
             footer: CatchStack(
               direction: CatchStackDirection.row,
               equal: true,
+              grid: true,
               gap: CatchStackGap.g4,
               children: [
                 for (final function in state.functions)

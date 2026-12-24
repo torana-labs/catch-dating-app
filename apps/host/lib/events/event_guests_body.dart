@@ -190,14 +190,13 @@ class HostEventGuestsBody extends StatelessWidget {
           CatchStack(
             direction: CatchStackDirection.row,
             gap: CatchStackGap.g8,
+            railWidth: CatchStackSize.fit,
             children: [
-              Expanded(
-                child: CatchButton(
-                  label: l10n.hostEventsGuestsMessageAll(count: state.booked),
-                  leading: CatchIcon(CatchIcons.chat),
-                  fullWidth: true,
-                  onPressed: state.booked == 0 ? null : onMessageAll,
-                ),
+              CatchButton(
+                label: l10n.hostEventsGuestsMessageAll(count: state.booked),
+                leading: CatchIcon(CatchIcons.chat),
+                fullWidth: true,
+                onPressed: state.booked == 0 ? null : onMessageAll,
               ),
               CatchButton(
                 label: l10n.hostEventsGuestsDownload,

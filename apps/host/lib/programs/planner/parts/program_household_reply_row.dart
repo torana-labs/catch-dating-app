@@ -30,6 +30,7 @@ class ProgramHouseholdReplyRow extends StatelessWidget {
           : CatchStack(
               direction: CatchStackDirection.row,
               equal: true,
+              grid: true,
               gap: CatchStackGap.g4,
               children: [
                 for (final cell in household.cells)
@@ -51,6 +52,7 @@ class ProgramGridHeader extends StatelessWidget {
   Widget build(BuildContext context) => CatchStack(
     direction: CatchStackDirection.row,
     equal: true,
+    grid: true,
     gap: CatchStackGap.g4,
     children: [
       for (final name in names)

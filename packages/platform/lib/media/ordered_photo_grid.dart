@@ -79,6 +79,7 @@ class OrderedPhotoGrid extends StatelessWidget {
                 direction: CatchStackDirection.row,
                 gap: gap,
                 equal: true,
+                grid: true,
                 children: [
                   for (final tile in row)
                     AspectRatio(
