@@ -1,5 +1,5 @@
 import {useMutation} from "@tanstack/react-query";
-import {useEffect, useId, useMemo, useRef, useState} from "react";
+import {useEffect, useEffectEvent, useId, useMemo, useRef, useState} from "react";
 import {accountCopy} from "../../content/account";
 import {organizerPageCopy} from "../../content/organizerPage";
 import {trackMarketingEvent} from "../../analytics";
@@ -163,8 +163,9 @@ export function useOrganizerPageController({backends = organizerPageBackends, li
       if (current.current.uid === identity.uid && current.current.id === identity.id) setFollowError(accountCopy.followFailed);
     } finally {followBusy.current = false;}
   }
+  const followAsAsked = useEffectEvent(() => {void changeAccountFollow(true);});
   useEffect(() => {
-    if (accountFollowRequested && account.ready) void changeAccountFollow(true);
+    if (accountFollowRequested && account.ready) followAsAsked();
   }, [accountFollowRequested, account.ready]);
 
   // A signed-out visitor follows with just a phone number; a signed-in one

@@ -2,6 +2,7 @@ import {canPay, hostedPaymentPage, openHostedPaymentPage, openSdkCheckout, sdkCh
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useId,
   useRef,
   useState,
@@ -182,6 +183,8 @@ export function usePublicCheckoutController(
     },
     [eventId],
   );
+  // The page's name for this person may arrive after the listener starts.
+  const restoreName = useEffectEvent(() => setName(initialDisplayName));
   useEffect(() => {
     scope.current.mounted = true;
     scope.current.initialized = false;
@@ -203,7 +206,7 @@ export function usePublicCheckoutController(
       setAdmission(null);
       setCancellationReview(null);
       setPreviousPayment(null);
-      setName(initialDisplayName);
+      restoreName();
       setNameLocked(false);
       setPlacesState(1);
       setGuestNames([]);
@@ -215,8 +218,11 @@ export function usePublicCheckoutController(
     });
     return () => {
       stop();
-      scope.current.mounted = false;
-      scope.current.epoch++;
+      scope.current = {
+        ...scope.current,
+        mounted: false,
+        epoch: scope.current.epoch + 1,
+      };
       busy.current = false;
       challenge.current?.clear();
       checkout.current?.abort();
