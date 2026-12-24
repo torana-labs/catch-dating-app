@@ -1,3 +1,4 @@
+import {errorText} from "../../shared/errors/errorText";
 import {type FormEvent, useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {useInfiniteQuery, useMutation} from "@tanstack/react-query";
 import {
@@ -1168,8 +1169,7 @@ function sectionForFirstError(
 }
 
 function publicFormError(error: unknown) {
-  if (error instanceof Error && error.message.trim()) return error.message;
-  return publicFormsCopy.genericError;
+  return errorText(error, publicFormsCopy.genericError);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

@@ -1300,15 +1300,13 @@ notification sending or deployment is implied by this implementation status.
 The adjacent wedding plan, schedule, Moments and entitlement work can reuse
 these boundaries without adding another identity, outbox or permission model:
 
-- **Function membership is authoritative.** The schedule module's
-  `guestItinerary.ts` and `functionHeadcount.ts` currently accept a program-wide
-  invitation/RSVP plus optional RSVP overrides. That shape cannot express a
-  guest invited to the reception but excluded from another function. Before
-  wiring them into private itineraries, counts or outreach, introduce the owned
-  `programFunctionGuests` relation with explicit invitation, RSVP and attendance
-  facts. A missing relation must not grant access through program-wide RSVP.
-  Retire the current editable guest-level RSVP as an independent write source
-  when migrating; choose a documented derived rollup or remove it.
+- **Function membership is authoritative.** `programFunctionGuests` holds
+  who is invited to a function by name, their RSVP and their attendance. A
+  function open to all guests needs no rows: every guest of the program is
+  invited to it. `functionInvitation.ts` in `functions/src/programRsvp` is the
+  one place that answers "is this guest invited to this function?"; itineraries,
+  counts and outreach ask it. A guest left out of a function by name must not
+  see it through a program-wide RSVP.
 - **Moments consume persisted facts.** `getProgramTransportPlan` is a
   recomputed suggestion, whereas Moments' `transportPlanDeparture` anchor
   expects a stable ID, departure time and revision. Supply an explicitly accepted

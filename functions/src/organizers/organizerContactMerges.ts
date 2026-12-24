@@ -124,7 +124,8 @@ export async function mergeOrganizerContactsHandler(
     if (survivor.linkedUid && source.linkedUid &&
         survivor.linkedUid !== source.linkedUid) {
       throw new HttpsError("failed-precondition",
-        "Distinct verified accounts require identity reconciliation.");
+        "These are two different people with their own accounts, so they " +
+          "can’t be merged.");
     }
     if (conflicts.length > 0 && !data.confirmConflicts) {
       throw new HttpsError("failed-precondition",
@@ -139,14 +140,16 @@ export async function mergeOrganizerContactsHandler(
           origin.currentContactId !== data.sourceContactId ||
           origin.originContactId !== data.sourceContactId) {
         throw new HttpsError("failed-precondition",
-          "Contact origin provenance needs reconciliation.");
+          "This contact’s history doesn’t add up, so it can’t be merged. " +
+            "Contact support.");
       }
     }
     for (const origin of survivorOrigins) {
       if (origin.organizerId !== data.organizerId ||
           origin.currentContactId !== data.survivorContactId) {
         throw new HttpsError("failed-precondition",
-          "Survivor origin provenance needs reconciliation.");
+          "This contact’s history doesn’t add up, so it can’t be merged. " +
+            "Contact support.");
       }
     }
     const seats = await prepareContactMergeSeats({db, tx,
@@ -182,7 +185,9 @@ export async function mergeOrganizerContactsHandler(
     }
     for (const document of edgeSnap.docs) {
       if (document.data().organizerId !== data.organizerId) {
-        throw new HttpsError("failed-precondition", "Foreign edge in merge.");
+        throw new HttpsError("failed-precondition",
+          "This contact’s history doesn’t add up, so it can’t be merged. " +
+            "Contact support.");
       }
       tx.update(document.ref, {contactId: data.survivorContactId,
         updatedAt: now});

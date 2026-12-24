@@ -801,7 +801,7 @@ export function signSuggestionToken(payload: SuggestionTokenPayload): string {
   const key = crossPathsSuggestionSigningKey.value();
   if (key.length < 32) {
     throw new HttpsError(
-      "internal",
+      "unavailable",
       "Cross Paths suggestions are temporarily unavailable."
     );
   }

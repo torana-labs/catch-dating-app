@@ -2,6 +2,7 @@ import * as crypto from "crypto";
 import {HttpsError} from "firebase-functions/v2/https";
 import {defineSecret} from "firebase-functions/params";
 import {brandWebUrl} from "../shared/generated/brand";
+import {fromOutside} from "../shared/outsideService";
 
 export const stripeSecretKey = defineSecret("STRIPE_SECRET_KEY");
 export const stripeWebhookSecret = defineSecret("STRIPE_WEBHOOK_SECRET");
@@ -338,7 +339,7 @@ class StripeRestClient implements StripeClient {
     path: string,
     body?: Record<string, unknown>
   ): Promise<unknown> {
-    const response = await fetch(`${stripeApiBaseUrl}${path}`, {
+    const response = await askStripe(path, {
       method,
       headers: {
         "Authorization": `Bearer ${this.secretKey}`,
@@ -355,7 +356,7 @@ class StripeRestClient implements StripeClient {
     path: string,
     body: URLSearchParams
   ): Promise<unknown> {
-    const response = await fetch(`${stripeApiBaseUrl}${path}`, {
+    const response = await askStripe(path, {
       method,
       headers: {
         "Authorization": `Bearer ${this.secretKey}`,
@@ -368,9 +369,14 @@ class StripeRestClient implements StripeClient {
   }
 }
 
+const askStripe = (path: string, init: RequestInit) =>
+  fromOutside("Stripe", () => fetch(`${stripeApiBaseUrl}${path}`, init));
+
 async function parseStripeResponse(response: Response): Promise<unknown> {
   const text = await response.text();
-  const body = text.length === 0 ? null : JSON.parse(text);
+  // An outage answers with a web page, not JSON.
+  const body = await fromOutside("Stripe", async () =>
+    text.length === 0 ? null : JSON.parse(text) as unknown);
   if (response.ok) return body;
 
   const message = stripeErrorMessage(body) ?? "Stripe request failed.";

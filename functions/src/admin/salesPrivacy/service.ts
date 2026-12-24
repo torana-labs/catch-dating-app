@@ -2,7 +2,7 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import {invalidateFitQueueInTransaction} from "../salesFitQueue/service";
 import type {SalesPrincipal} from "../sales/types";
-import {firestoreInventoryPort, inventorySalesOrganizer, isLinkPath,
+import {firestoreInventoryPort, inventorySalesOrganizer, isPlanPath,
   type SalesPrivacyInventory, type InventoryItem} from "./inventory";
 import {MAX_BATCH_ITEMS, PRIVACY_BATCH_RECEIPTS, PRIVACY_PLANS,
   PRIVACY_POLICIES, PRIVACY_RESTRICTIONS, privacyHash, privacyId,
@@ -146,7 +146,7 @@ function planFrom(raw: FirebaseFirestore.DocumentData | undefined,
   if (raw.items.some((item: unknown) => {
     const entry = item as Partial<InventoryItem>;
     return !entry || typeof entry.path !== "string" ||
-      !allowedPlanPath(entry.path) || typeof entry.contentHash !== "string" ||
+      !isPlanPath(entry.path) || typeof entry.contentHash !== "string" ||
       !/^[a-f0-9]{64}$/u.test(entry.contentHash) ||
       !["delete", "retain_finance", "retain_audit"].includes(
         String(entry.disposition));
@@ -317,31 +317,6 @@ export async function reviewSalesPrivacyPlan(deps: PrivacyDeps,
   });
 }
 
-function allowedPlanPath(path: string): boolean {
-  const parts = path.split("/");
-  const direct = new Set(["organizerSalesAccounts", "salesContacts",
-    "salesTasks", "salesOpportunities", "salesActivities", "salesEvidence",
-    "salesEvidenceProposals", "salesInboundIntents",
-    "salesContactRelationships", "salesSuppressionDecisions",
-    "salesImportRows", "salesImportCompensations",
-    "salesImportHistoryRows", "salesImportHistoryRecords",
-    "salesIntelligenceAssessments", "salesIntelligenceClauses",
-    "salesIntelligenceScoreSnapshots", "salesOutreachDrafts", "salesOutreachQueue", "salesOutreachProposals", "salesProviderAttempts", "salesPilotPlans",
-    "salesQuotes", "salesQuoteVersions", "salesCommercialDecisions",
-    "salesOpportunityStageHistory", "salesDemoBlueprints", "salesDemoSetups",
-    "salesFitQueueEntries", "salesHostSettlementAttestations",
-    "salesHostSettlementEvidenceUses", "salesHostSettlementIdentities",
-    "salesImportJobs", "salesOutreachJobs", "salesActionReceipts",
-    "salesIntelligenceReceipts",
-    "salesDemoInvitations", "salesDemoSessions",
-    "adminAuditLogs", "adminActionExecutions"]);
-  return isLinkPath(path) ||
-    parts.length === 2 && direct.has(parts[0]) && Boolean(parts[1]) ||
-    parts.length === 4 && Boolean(parts[1]) && Boolean(parts[3]) &&
-      (parts[0] === "organizerSalesAccounts" && parts[2] === "customValues" ||
-       parts[0] === "salesImportJobs" && parts[2] === "rows");
-}
-
 export async function applySalesPrivacyBatch(deps: PrivacyDeps,
   principal: SalesPrincipal, raw: unknown) {
   const input = object(raw);
@@ -384,7 +359,7 @@ export async function applySalesPrivacyBatch(deps: PrivacyDeps,
     }
     const batch = plan.items.slice(plan.cursor, plan.cursor + MAX_BATCH_ITEMS);
     const reads = await Promise.all(batch.map((item) => {
-      if (!allowedPlanPath(item.path)) {
+      if (!isPlanPath(item.path)) {
         throw new HttpsError(
           "failed-precondition", "Privacy plan contains an unsafe path.");
       }

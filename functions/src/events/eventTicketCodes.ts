@@ -33,6 +33,7 @@ import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {GuestLinkKeyStore} from
   "../platform/guestLinkKeyStore";
 import type {GuestLinkSigningKeys} from "../platform/guestLinkSigningKeys";
+import {logHiddenCause} from "../shared/hiddenCause";
 
 /**
  * Guest ticket codes. A code is stateless: it names one attendee row of one
@@ -222,7 +223,8 @@ async function signingKeysOrUnavailable(
 ): Promise<GuestLinkSigningKeys> {
   try {
     return await deps.signingKeys();
-  } catch {
+  } catch (error) {
+    logHiddenCause("loading the ticket signing keys", error);
     // Key bytes and provider errors never reach the caller.
     throw new HttpsError("unavailable",
       "Ticket codes are not available right now.",

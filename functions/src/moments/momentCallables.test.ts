@@ -140,7 +140,7 @@ test("invalid axis combination is rejected at upsert", async () => {
       payload: {...validPayload, initiation: {kind: "manual"},
         sense: "individual"},
     }),
-    /manualRequiresAudienceSense/);
+    {details: {violations: ["manualRequiresAudienceSense"]}});
 });
 
 test("travelTimeLead is rejected on non-functionGuests audiences",
@@ -186,7 +186,7 @@ test("arm records approval once; re-arm is rejected", async () => {
       actorUid: "mgr", scope: programScope,
       momentId: created.moment.momentId,
     }),
-    /notArmable/);
+    {details: {reason: "notArmable"}});
 });
 
 test("calendar offsets round-trip through upsert and wire", async () => {

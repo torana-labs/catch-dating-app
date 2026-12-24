@@ -37,6 +37,8 @@ function install(seen) {
     const {hostname} = new URL(typeof input === "string" ? input : input.url ?? String(input));
     if (LOCAL.has(hostname)) return realFetch(input, init);
     seen.outside.push(hostname);
+    // Set while the sweep asks the other question: what if they answer, and say no?
+    if (process.env.SWEEP_OUTSIDE === "refuse") return Response.json({error: {message: "Refused.", code: 100}}, {status: 400});
     throw new OutsideWorldError(hostname);
   };
 
@@ -83,7 +85,10 @@ function install(seen) {
   };
 
   const {getAuth} = require("firebase-admin/auth");
+  // An account made during a call exists from then on, and may do nothing.
+  const made = new Map();
   const record = (uid) => {
+    if (made.has(uid)) return made.get(uid);
     const role = Object.keys(PEOPLE).find((name) => PEOPLE[name] === uid);
     if (!role) throw Object.assign(new Error("No account has this id."), {code: "auth/user-not-found"});
     return {uid, phoneNumber: PHONES[role], email: `${role}@example.com`, emailVerified: true, disabled: false,
@@ -106,7 +111,11 @@ function install(seen) {
       return {users, notFound: ids.filter((id) => id.uid && !users.some((user) => user.uid === id.uid))};
     },
     listUsers: async () => ({users: Object.values(PEOPLE).map(record)}),
-    createUser: async ({uid}) => ({uid: uid ?? "new-account-sweep-000001"}),
+    createUser: async ({uid = "new-account-sweep-000001", ...rest}) => {
+      const account = {emailVerified: false, disabled: false, customClaims: {}, providerData: [], metadata: {}, ...rest, uid};
+      made.set(uid, account);
+      return account;
+    },
     createCustomToken: async () => "sample-custom-token",
     verifyIdToken: async () => { throw Object.assign(new Error("Not a token."), {code: "auth/argument-error"}); },
   };
