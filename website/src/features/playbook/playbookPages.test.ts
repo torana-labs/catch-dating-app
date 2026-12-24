@@ -398,6 +398,26 @@ describe("playbook page indexes", () => {
     }
   });
 
+  it("states on /host/is-it-right-for-you/ only facts the product's own sources hold, and stays out of search until the owner approves it", async () => {
+    const page = (await loadPlaybookPage(resolvePlaybookPage("/host/is-it-right-for-you/")!))!;
+    expect(pendingPlaybookBindings(page)).toEqual([]);
+    expect(page.meta.noindex).toBe(true);
+    const text = JSON.stringify(page);
+    const {rate, cap, trialDays, foundingTrialDays, referralTrialDays} = hostPricingFacts;
+    expect(new Set(text.match(/₹[\d,]+/gu))).toEqual(new Set([cap]));
+    expect(new Set(text.match(/\d+(?:\.\d+)?%/gu))).toEqual(new Set([rate]));
+    expect(text).toContain(`${trialDays} days from your first event, not from sign-up. ${foundingTrialDays} days for founding hosts, ${referralTrialDays} if another host referred you`);
+    const repo = (file: string) => JSON.parse(fs.readFileSync(path.join(websiteRoot, "..", file), "utf8"));
+    // The cities named are exactly those where a host can set up.
+    const {cities} = repo("contracts/catalogs/markets.json") as {cities: {label: string; surfaces: {hostCreatable: boolean}}[]};
+    const open = cities.filter((city) => city.surfaces.hostCreatable).map((city) => city.label);
+    expect(text).toContain(`"text":"${new Intl.ListFormat("en", {type: "conjunction"}).format(open)}"`);
+    const places = repo("contracts/callables/create_event_payload.schema.json").properties.capacityLimit.maximum as number;
+    expect(text).toContain(`Up to ${places.toLocaleString("en")}`);
+    // Once the guest app ships, the line that says it hasn't must go.
+    expect(text.includes("guest app isn’t out yet")).toBe(!guestAppLive);
+  });
+
   it("binds the cards section to the market's cities, and holds back the sources with no adapter yet", async () => {
     const about = (await loadPlaybookPage(resolvePlaybookPage("/about/")!))!;
     expect(about.sections.some((section) => section.type === "cards" && section.source.kind === "cities")).toBe(true);

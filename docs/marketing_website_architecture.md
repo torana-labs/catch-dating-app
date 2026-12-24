@@ -228,7 +228,7 @@ shells keep their existing composition and authority.
 The redesign's pages (`design/source_packs/website-playbook`) are content,
 not code. Every path from the sitemap board is registered now as a
 `contentFamily` route in `design/website/routes.json`, matching
-`website/src/features/playbook/playbookRoutes.ts`: 40 single pages and 5
+`website/src/features/playbook/playbookRoutes.ts`: 41 single pages and 5
 families (`/host/first-event/:plan/`, `/stories/:slug/`, `/compare/:slug/`,
 `/playbooks/:slug/` and `/lp/:campaign/`). The sitemap board's two city
 families are discovery pages instead (below). A route renders only once its
@@ -315,6 +315,14 @@ that uses a section or option no kit component draws yet
   All are indexed (owner, 19 Nov 2026). A page may be on a family route
   (`familyRouteIds` in the validation context); actions still name a family
   page by its content key.
+- **Is it right for you.** `/host/is-it-right-for-you/` (`host_fit`) states the
+  fee, trial, GST, cities, limits, who the product suits and who it does not,
+  in plain sentences for hosts and the AI assistants they ask. Each fact must
+  hold in the code: `playbookPages.test.ts` checks its fee and trial against
+  `content/pricing.ts`, its cities and event size against the contracts, and
+  its guest app line against the store links. GST, Razorpay and the messaging
+  lines have no such check, so update them and the table's `checked` date by
+  hand. It is noindex until the owner approves it.
 - **Shelved pages.** A page that is written but must not be served yet sits
   in its section's shelf (`shelvedResourcesPlaybookPages` in
   `content/playbook/pages/resources/index.ts`) instead of its index. No

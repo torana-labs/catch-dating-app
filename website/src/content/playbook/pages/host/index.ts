@@ -1,7 +1,7 @@
 import type {PlaybookPageIndex} from "../../playbookContract.ts";
 
 /**
- * Organiser types under /host/<segment>/, and the host's ways in under /host/ (start, walkthrough, first event and its plans, switch) with /programmes/.
+ * Organiser types under /host/<segment>/, and the host's ways in under /host/ (start, walkthrough, first event and its plans, switch, is it right for you) with /programmes/.
  *
  * This section's page index: one entry per page, keyed by its content key
  * (the route id, or for a family page the route id and its parameters joined
@@ -29,5 +29,6 @@ export const hostPlaybookPages: PlaybookPageIndex = {
   host_start: {file: "start.json", load: () => import("./start.json")},
   host_first_event: {file: "first-event.json", load: () => import("./first-event.json")},
   host_switch: {file: "switch.json", load: () => import("./switch.json")},
+  host_fit: {file: "fit.json", load: () => import("./fit.json")},
   programmes: {file: "programmes.json", load: () => import("./programmes.json")},
 };

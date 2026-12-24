@@ -4,6 +4,7 @@ import {CatchCardGrid, CatchRoot} from "@catch/web-ui";
 import {applyBrand} from "@content/brand";
 import runClubs from "@content/playbook/pages/host/run-clubs.json";
 import firstEvent from "@content/playbook/pages/host/first-event.json";
+import fit from "@content/playbook/pages/host/fit.json";
 import programmes from "@content/playbook/pages/host/programmes.json";
 import start from "@content/playbook/pages/host/start.json";
 import switchPage from "@content/playbook/pages/host/switch.json";
@@ -56,6 +57,7 @@ const aboutPage = applyBrand(validatedPlaybookPage(about));
 const startPage = applyBrand(validatedPlaybookPage(start));
 const firstEventPage = applyBrand(validatedPlaybookPage(firstEvent));
 const switchPlaybookPage = applyBrand(validatedPlaybookPage(switchPage));
+const fitPage = applyBrand(validatedPlaybookPage(fit));
 const programmesPage = applyBrand(validatedPlaybookPage(programmes));
 // The product pages v2 as visitors get them: their live bands only (show-when-live).
 const howItWorksPage = livePlaybookPage(applyBrand(validatedPlaybookPage(howItWorks)));
@@ -208,6 +210,23 @@ export const Switch390: Story = {
   name: "/host/switch/ · 390",
   parameters: {catchComponent: {id: "route_playbook_page", routeIds: ["host_switch"], states: ["switch"]}},
   render: () => <PlaybookAt page={switchPlaybookPage} width={390} />,
+};
+
+/** The plain facts a host, or the AI assistant they ask, needs before choosing. */
+export const Fit: Story = {
+  name: "/host/is-it-right-for-you/ · 1280",
+  parameters: {
+    catchRoute: {id: "host_fit", path: "/host/is-it-right-for-you/", reviewStates: ["page"], stateCoverage: {storybook: [], manual: ["page"]}},
+    catchComponent: {id: "route_playbook_page", routeIds: ["host_fit"], states: ["fit"]},
+  },
+  render: () => <PlaybookAt page={fitPage} width={1280} />,
+};
+
+/** On a phone, every band stacks. */
+export const Fit390: Story = {
+  name: "/host/is-it-right-for-you/ · 390",
+  parameters: {catchComponent: {id: "route_playbook_page", routeIds: ["host_fit"], states: ["fit"]}},
+  render: () => <PlaybookAt page={fitPage} width={390} />,
 };
 
 /** The PlaybookProgrammes board, priced per programme after a walkthrough. */

@@ -71,6 +71,7 @@ export const playbookFixedRoutes = [
   {id: "host_demo", group: "resources", path: "/host/demo/"},
   {id: "host_first_event", group: "host", path: "/host/first-event/"},
   {id: "host_switch", group: "host", path: "/host/switch/"},
+  {id: "host_fit", group: "host", path: "/host/is-it-right-for-you/"},
   {id: "programmes", group: "host", path: "/programmes/"},
   {id: "refer", group: "resources", path: "/refer/"},
 

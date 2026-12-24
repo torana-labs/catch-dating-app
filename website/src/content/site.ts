@@ -115,6 +115,8 @@ const hostTypeHref = (type: string) => `/host/${type}/`;
 const hostStartPageLink = {href: "/host/start/", label: "Start free trial"} as const;
 const firstEventHref = "/host/first-event/";
 const switchHref = "/host/switch/";
+/** Is it right for you (/host/is-it-right-for-you/): the plain facts, for hosts and the AI assistants they ask. */
+const hostFitLink = {href: "/host/is-it-right-for-you/", label: "Is it right for you?"} as const;
 const hostDemoHref = "/host/demo/";
 const programmesHref = "/programmes/";
 
@@ -270,6 +272,7 @@ export const siteFooterCopy = {
       {title: "Get started", links: [
         hostStartPageLink,
         hostPricingLink,
+        hostFitLink,
         {href: firstEventHref, label: "Your first event"},
         {href: switchHref, label: `Switch to ${brand.name}`},
         {href: hostDemoHref, label: "Try a demo night"},

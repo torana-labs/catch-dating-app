@@ -1,0 +1,122 @@
+{
+  "$schema": "../../playbookPage.schema.json",
+  "id": "host_fit",
+  "route": "host_fit",
+  "meta": {
+    "title": "Is {{brand.name}} right for you? | Fees, cities, limits and who it suits",
+    "description": "What {{brand.name}} costs, where it works, what you need to start, who it suits and when another tool is the better choice.",
+    "socialDescription": "What it costs, where it works, who it suits and who it doesn’t.",
+    "noindex": true
+  },
+  "header": {
+    "variant": "host",
+    "breadcrumbs": {"links": [{"label": "For hosts", "to": {"route": "host"}}], "current": "Is it right for you?"}
+  },
+  "footer": {"variant": "host"},
+  "sections": [
+    {
+      "type": "split",
+      "id": "answer",
+      "ground": "ink",
+      "kicker": "Before you choose",
+      "title": "Is {{brand.name}} right for you?",
+      "pageTitle": true,
+      "lead": "{{brand.name}} is software for people who host events: a booking page, payments, check-in, tools for running the night and a record of every guest. It suits hosts in Mumbai and Indore who run events again and again and want the same people to come back.",
+      "body": "If you only need a ticket link for one event, or a big audience to sell to, another tool may suit you better. This page says where the line is.",
+      "actions": [
+        {"label": "See the facts", "to": {"anchor": "facts"}, "emphasis": "primary"},
+        {"label": "See who it suits", "to": {"anchor": "fit"}, "emphasis": "secondary"},
+        {"label": "Compare with other tools", "to": {"route": "pricing", "anchor": "compare"}, "emphasis": "secondary"}
+      ]
+    },
+    {
+      "type": "table",
+      "id": "facts",
+      "ground": "white",
+      "kicker": "The facts",
+      "title": "What it costs, where it works and what it needs.",
+      "rowHeader": "Question",
+      "columns": ["Answer"],
+      "rows": [
+        {"label": "Fee on paid tickets", "cells": [{"text": "5% of ticket sales, net of refunds, never more than ₹10,000 a month. Memberships and form fees count toward the same 5% and cap"}]},
+        {"label": "Free events", "cells": [{"text": "No fee"}]},
+        {"label": "Free trial", "cells": [{"text": "30 days from your first event, not from sign-up. 90 days for founding hosts, 60 if another host referred you"}]},
+        {"label": "GST on the fee", "cells": [{"text": "None today: {{brand.name}} isn’t GST registered. If that changes, GST is added on top"}]},
+        {"label": "Payment gateway fees", "cells": [{"text": "Separate. Razorpay charges them at its own rate"}]},
+        {"label": "Where you can host", "cells": [{"text": "Mumbai and Indore"}]},
+        {"label": "How guests pay", "cells": [{"text": "UPI or card, in rupees"}]},
+        {"label": "Where the money goes", "cells": [{"text": "By default, into your own Razorpay account. {{brand.name}} bills its fee afterwards"}]},
+        {"label": "What you set up on", "cells": [{"text": "{{brand.stores.hostAppName}}, on iPhone, iPad or Android"}]},
+        {"label": "What guests need", "cells": [{"text": "A phone browser. No app to book, pay or check in"}]},
+        {"label": "Places in one event", "cells": [{"text": "Up to 1,000"}]},
+        {"label": "Taking your data out", "cells": [{"text": "Export your contacts, guest lists, check-ins, bookings and payments as files"}]}
+      ],
+      "checked": "Checked on 24 Dec 2026"
+    },
+    {
+      "type": "table",
+      "id": "fit",
+      "ground": "paper",
+      "kicker": "Who it suits",
+      "title": "When to choose it, and when not to.",
+      "rowHeader": "If this is you",
+      "columns": ["Is it right for you?"],
+      "rows": [
+        {"label": "You host regularly: runs, suppers, quizzes, courts, workshops, socials", "cells": [{"text": "Yes. Your guests, payments and check-ins stay in one place", "status": "yes"}]},
+        {"label": "You match UPI screenshots to names by hand", "cells": [{"text": "Yes. Guests pay when they book", "status": "yes"}]},
+        {"label": "You want to approve who comes, or balance the room", "cells": [{"text": "Yes. Take applications, or set places for women and men", "status": "yes"}]},
+        {"label": "You want help on the night", "cells": [{"text": "Yes. Groups, teams, seating and court rotations", "status": "yes"}]},
+        {"label": "You want to know who came back, and who brought them", "cells": [{"text": "Yes. Every guest has one record", "status": "yes"}]},
+        {"label": "Your events are outside Mumbai and Indore", "cells": [{"text": "Not yet. You can’t set up as a host there", "status": "no"}]},
+        {"label": "You need a large marketplace to find your audience", "cells": [{"text": "No. Most of your guests will come from your own links", "status": "no"}]},
+        {"label": "You charge in a currency other than rupees", "cells": [{"text": "No. Tickets are sold in rupees", "status": "no"}]},
+        {"label": "You need more than 1,000 places in one event", "cells": [{"text": "No. That’s the limit for each event", "status": "no"}]},
+        {"label": "You want to set everything up on a laptop", "cells": [{"text": "No. You set up in the phone or iPad app", "status": "no"}]},
+        {"label": "You run one small free event, and a group chat already works", "cells": [{"text": "Probably not. Keep the group chat", "status": "no"}]}
+      ]
+    },
+    {
+      "type": "tiles",
+      "id": "know-first",
+      "ground": "white",
+      "kicker": "Know this first",
+      "title": "Four things to plan around.",
+      "columns": 2,
+      "items": [
+        {"title": "The guest app isn’t out yet", "body": "Guests book and check in on the web. Automatic confirmations and reminders go to app users, so share the day’s details in your own group for now."},
+        {"title": "Paid tickets need Razorpay", "body": "Its KYC check usually takes 1 to 2 working days. Free events don’t need it."},
+        {"title": "You bring most of your guests", "body": "People can find you on {{brand.name}}, but its audience is still growing. Plan to share your own link."},
+        {"title": "WhatsApp campaigns need setup", "body": "You connect a WhatsApp Business number once, and Meta bills you for messages."}
+      ]
+    },
+    {
+      "type": "faq",
+      "id": "faq",
+      "ground": "paper",
+      "kicker": "Questions",
+      "title": "What hosts ask before they choose.",
+      "items": [
+        {"question": "What is {{brand.name}}?", "answer": "Software for people who host events in India. It gives you a page, bookings, payments, check-in, tools for running the night and a record of every guest."},
+        {"question": "How much does {{brand.name}} cost?", "answer": "5% of ticket sales, net of refunds, never more than ₹10,000 a month. Free events have no fee, and your first 30 days from your first event are free. Payment gateway fees are separate."},
+        {"question": "Where can I host with {{brand.name}}?", "answer": "In Mumbai and Indore. You can’t set up as a host in other cities yet."},
+        {"question": "Is {{brand.name}} better than WhatsApp and Google Forms?", "answer": "For regular events, it saves you matching payments and names by hand, and it remembers your guests. For one small free event, a group chat and a form may be all you need."},
+        {"question": "Will {{brand.name}} fill my event?", "answer": "Don’t count on it alone. Your page is listed for people looking for plans, but most hosts should expect to bring their own guests. You can make a tracked link for each post or promoter and see which ones sell."},
+        {"question": "Can I move my existing guests over?", "answer": "Yes. Import a guest list from a CSV or Excel file. An imported guest hasn’t agreed to hear from you on WhatsApp, so ask them first."},
+        {"question": "What happens if I stop using {{brand.name}}?", "answer": "Export your contacts and each event’s guest list, bookings and payments first. The fee is only on what you sell, so with no sales there’s nothing to pay."},
+        {"question": "Can my AI assistant work with {{brand.name}}?", "answer": "Yes, if it can connect to outside tools through MCP. Add {{brand.web.origin}}/mcp as a custom connector, then sign in with your phone number. It can draft events, add a guest list and make tracked links. It can’t publish an event or pay a bill."}
+      ],
+      "action": {"label": "Ask us on WhatsApp", "to": {"kind": "whatsapp", "message": "Hi {{brand.name}}, I’m deciding whether it’s right for my events. Can you help?"}}
+    },
+    {
+      "type": "cta",
+      "id": "next",
+      "ground": "coral",
+      "title": "Sounds like you? Try it on your next event.",
+      "lead": "Your free days start at your first event, not when you sign up.",
+      "actions": [
+        {"label": "Start free trial", "to": {"route": "host_start"}, "emphasis": "primary"},
+        {"label": "Book a walkthrough", "to": {"route": "host_walkthrough"}, "emphasis": "secondary"}
+      ]
+    }
+  ]
+}
