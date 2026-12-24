@@ -1,3 +1,4 @@
+import {FieldValue} from "firebase-admin/firestore";
 /* eslint-disable max-len */
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
@@ -142,4 +143,16 @@ export function assistant(door: TestDoor, token: string) {
   const names = async () => ((await rpc("tools/list")).tools as
     Array<{name: string}>).map((entry) => entry.name);
   return {tool, refused, names, answers};
+}
+
+/** A merging write as Firestore applies it, with increments resolved. */
+export function merged(stored: Record<string, unknown> | undefined,
+  patch: Record<string, unknown>): Record<string, unknown> {
+  const next = {...stored};
+  for (const [key, value] of Object.entries(patch)) {
+    next[key] = value instanceof FieldValue ?
+      Number(next[key] ?? 0) + (value as unknown as {operand: number}).operand :
+      value;
+  }
+  return next;
 }

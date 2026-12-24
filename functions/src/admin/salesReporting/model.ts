@@ -12,11 +12,11 @@ export function validateInput(value: unknown, now: string): FunnelInput {
   const input = value as FunnelInput;
   if (!input || typeof input !== "object" || Array.isArray(input) ||
       Object.keys(input).length !== 1 || !Number.isFinite(ms(input.since)) ||
-      new Date(ms(input.since)).toISOString() !== input.since ||
       ms(input.since) > ms(now) || ms(now) - ms(input.since) > 90 * 86400000) {
     throw new HttpsError("invalid-argument", "Choose a reporting start within the last 90 days.");
   }
-  return input;
+  // Stored times are compared as text, so any other spelling becomes theirs.
+  return {since: new Date(ms(input.since)).toISOString()};
 }
 
 /** The hosts a report counts: current, unarchived, unrestricted Sales accounts. */

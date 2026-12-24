@@ -5,6 +5,7 @@ import type {Request, Response} from "express";
 import {HttpsError} from "firebase-functions/v2/https";
 import {salesError} from "../admin/sales/errors";
 import {executeSalesRead} from "../admin/sales/service";
+import {merged} from "./assistantDoorTestSupport";
 import {AssistantGatewayDeps, createSalesAssistantGateway} from "./gateway";
 
 const NOW = new Date("2026-09-28T10:00:00.000Z");
@@ -27,8 +28,10 @@ class MemoryDb {
         path, id,
         get: async () => ({exists: this.docs.has(path),
           data: () => this.docs.get(path)}),
-        set: async (value: Record<string, unknown>) => {
-          this.docs.set(path, value);
+        set: async (value: Record<string, unknown>,
+          options?: {merge?: boolean}) => {
+          this.docs.set(path, options?.merge ?
+            merged(this.docs.get(path), value) : value);
         },
         create: async (value: Record<string, unknown>) => {
           if (this.docs.has(path)) throw new Error("duplicate");
