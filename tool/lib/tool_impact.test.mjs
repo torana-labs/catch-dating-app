@@ -70,7 +70,7 @@ test("Admin pending inputs select the registered scanner without a full Tools fa
     "admin/src/shared/query/queryKeys.ts",
   ];
   const expectedIds = [...productionManifest.ciImpact.mandatoryCheckIds, scanner.id,
-    "design:icon-family-usage", "web:react-ui-lint", "web:web-ui-legacy-imports"].sort();
+    "design:icon-family-usage", "firebase:feature-states", "web:react-ui-lint", "web:web-ui-legacy-imports"].sort();
   const cases = [...inputs.map((file) => [file]), cat50Paths,
     [...cat50Paths, "tool/docs/check_doc_metadata.mjs"]];
   for (const changedPaths of cases) {
@@ -287,7 +287,7 @@ const consumedInputs = new Map([
 const operationsSource = productionManifest.tools.find((tool) => tool.id === "operations:cli")
   .impactPaths.find((pattern) => pattern.endsWith("/**"));
 consumedInputs.set(operationsSource.replace("**", "example.mjs"), ["operations:admin-action-catalog",
-  "operations:admin-cli", "operations:cli", "operations:workflow-manifest"]);
+  "operations:admin-cli", "operations:cli", "operations:workflow-manifest", "firebase:feature-states"]);
 
 test("formerly unmapped inputs select every check that reads them without full fanout", () => {
   const added = new Set([...consumedInputs.values()].flat());

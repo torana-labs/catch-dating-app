@@ -84,7 +84,9 @@ HostEventsState hostEventsController(Ref ref, HostEventsRequest request) {
   final timeline = session == null
       ? null
       : catchAsyncStateFromAsyncValue(
-          ref.watch(_timelineProvider(request, session)),
+          ref.watch(
+            hostEventsTimelineControllerProvider(_timeline(request, session)),
+          ),
         );
   final history = timeline?.value;
   // The first page of history and the pages after it load and fail apart: a
@@ -117,15 +119,13 @@ HostEventsState hostEventsController(Ref ref, HostEventsRequest request) {
   );
 }
 
-HostEventsTimelineControllerProvider _timelineProvider(
+HostEventsTimelineRequest _timeline(
   HostEventsRequest request,
   AuthenticatedSession session,
-) => hostEventsTimelineControllerProvider(
-  HostEventsTimelineRequest(
-    organizerId: request.organizerId,
-    sessionBoundary: request.day,
-    session: session,
-  ),
+) => HostEventsTimelineRequest(
+  organizerId: request.organizerId,
+  sessionBoundary: request.day,
+  session: session,
 );
 
 /// The commands that start this screen's reads again or read further.
@@ -152,7 +152,11 @@ class HostEventsReadActions {
     ).value;
     if (session == null) return;
     await _ref
-        .read(_timelineProvider(request, session).notifier)
+        .read(
+          hostEventsTimelineControllerProvider(
+            _timeline(request, session),
+          ).notifier,
+        )
         .loadMorePast();
   }
 
