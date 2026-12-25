@@ -23,6 +23,24 @@ export const followerWhatsappRouteId = organizerFollowerWhatsappRoute.id;
 export const organizerFollowerUpdateTemplateName = "organizer_follower_update";
 
 /**
+ * What each organiser submits for approval on their own WhatsApp Business
+ * account (runbook, not code: Catch only syncs it). Meta classes updates
+ * that announce new plans as marketing. The single named body variable
+ * carries the organiser's text after the outbound content policy; any
+ * variable name works as long as the template has exactly one.
+ * @public The runbook (docs/release_operations.md) names it as the spec.
+ */
+export const organizerFollowerUpdateTemplateSpec = {
+  name: organizerFollowerUpdateTemplateName,
+  category: "MARKETING",
+  language: "en",
+  parameterFormat: "NAMED",
+  body: "New from us:\n\n{{update_text}}\n\nReply STOP to stop these updates.",
+  exampleUpdateText:
+    "Sunday 7am run from Cubbon Park is open. Book on our page.",
+} as const;
+
+/**
  * The purpose gate, over the follower's contact permission for this
  * organizer. A withdrawal (settings, STOP) wins; a STOP recorded on the
  * endpoint at or after the grant also wins; the grant counts only while it

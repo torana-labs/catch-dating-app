@@ -17,6 +17,9 @@ import {
 
 export type ProgramThread = ProgramWhatsappThreadDocument;
 export type ProgramMessage = ProgramWhatsappMessageDocument;
+type ProgramEscalationReason =
+  NonNullable<ProgramThread["escalationReason"]>;
+
 /** Where one inbound message lands: a household thread or an unknown one. */
 export interface ProgramThreadTarget {
   threadId: string;
@@ -148,5 +151,42 @@ export async function persistProgramInboundMessage(params: {
     tx.set(threadRef, requireValidThread(thread));
     tx.create(messageRef, requireValidMessage(message));
     return messageId;
+  });
+}
+
+/**
+ * Lane W2's hook into a thread: record the guest's language, pass the
+ * thread to the planner ("Passed to you": state needsYou plus a reason) or
+ * mark it answered. Never changes who handles it; the planner owns that.
+ * @public Built, not switched on: the assistant passes threads on through
+ * markThreadNeedsYou, so nothing records the guest's language yet.
+ */
+export async function annotateProgramWhatsappThread(params: {
+  db: FirebaseFirestore.Firestore;
+  programId: string;
+  threadId: string;
+  language?: ProgramThread["language"];
+  escalationReason?: ProgramEscalationReason | null;
+  state?: ProgramThread["state"];
+  nowMillis: number;
+}): Promise<ProgramThread> {
+  const ref = params.db.collection(PROGRAM_WHATSAPP_THREADS)
+    .doc(params.threadId);
+  return params.db.runTransaction(async (tx) => {
+    const thread = readThread(await tx.get(ref), params.programId);
+    if (!thread) throw new Error("Programme WhatsApp thread not found");
+    const next: ProgramThread = {
+      ...thread,
+      ...(params.language !== undefined ? {language: params.language} : {}),
+      ...(params.escalationReason !== undefined ? {
+        escalationReason: params.escalationReason,
+        ...(params.escalationReason !== null ? {state: "needsYou"} : {}),
+      } : {}),
+      ...(params.state !== undefined ? {state: params.state} : {}),
+      updatedAtMillis: params.nowMillis,
+      revision: thread.revision + 1,
+    };
+    tx.set(ref, requireValidThread(next));
+    return next;
   });
 }

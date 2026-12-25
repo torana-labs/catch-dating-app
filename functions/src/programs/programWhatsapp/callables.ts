@@ -1,3 +1,12 @@
+/* firestore-index: programWhatsappThreads (
+  programId:ASCENDING,
+  lastMessageAtMillis:DESCENDING
+) */
+/* firestore-index: programWhatsappMessages (
+  programId:ASCENDING,
+  threadId:ASCENDING,
+  createdAtMillis:DESCENDING
+) */
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../shared/auth";
 import {validateCallableWithAjv} from "../../shared/validation";

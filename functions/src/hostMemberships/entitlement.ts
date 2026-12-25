@@ -39,6 +39,17 @@ export function membershipIsEntitled(membership: MembershipFacts,
   }
 }
 
+/**
+ * Badges and CRM count paused members as members; expired ones are lapsed.
+ * @public Built, not switched on: the CRM asks membershipIsEntitled, so a
+ * member who paused their own plan is in neither member segment.
+ */
+export function membershipIsCurrent(membership: MembershipFacts,
+  nowMillis: number): boolean {
+  return membership.status === "paused" ||
+    membershipIsEntitled(membership, nowMillis);
+}
+
 export function planHasBenefit(plan: Pick<PlanFacts, "benefits">,
   type: PlanBenefit["type"]): boolean {
   return plan.benefits.some((benefit) => benefit.type === type);
