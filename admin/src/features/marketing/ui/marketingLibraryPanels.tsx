@@ -1,6 +1,5 @@
 import {
   CatchAppCaptureImage,
-  CatchBadge,
   CatchButton,
   CatchEmptyState,
   CatchField,
@@ -15,7 +14,7 @@ import {
   CatchSurface,
   CatchText,
 } from "@catch/web-ui";
-import {publishabilityLabel, type DecisionHandler} from "../../../shared/controllers/marketingReviewDecisionHelpers";
+import type {DecisionHandler} from "../../../shared/controllers/marketingReviewDecisionHelpers";
 import {useAdminOperationPending} from "../../../shared/pendingOperation";
 import type {
   AdminRecordMarketingReviewDecisionResponse,
@@ -25,8 +24,9 @@ import type {
   MarketingRecommendationItem,
   MarketingRecommendationSet,
 } from "../../../shared/types/adminTypes";
+import {displayAdminCode} from "../../../shared/ui/adminPresentation";
 import {appScreenshotPreviewUrl} from "../assets/marketingAppScreenshotAssets";
-import {guideNextAction, plainWords, verifiedEventCandidates} from "../controllers/marketingDraftHelpers";
+import {guideNextAction, isLeftOut, plainWords, verifiedEventCandidates} from "../controllers/marketingDraftHelpers";
 import {marketingPreviewPanels} from "./marketingPreviewPanels";
 import {marketingReviewPanels} from "./marketingReviewPanels";
 import {marketingWorkflowPanels} from "./marketingWorkflowPanels";
@@ -44,28 +44,27 @@ function MarketingEventLibrary({bridge, ...actions}: {bridge: MarketingOpsBridge
   const events = verifiedEventCandidates(bridge.eventCandidates);
   return (
     <>
-      <CatchSection dividers="none" note={`${events.length} usable`} title="Verified event pool">
+      <CatchSection dividers="none" note="Next 7 days" title="Public events">
         <CatchStack gap={16}>
           <CatchText as="p" tone="secondary" variant="body-small">
-            Marketing can curate approved event lead records here. Crawl setup,
-            source inbox triage, event editing, canonical imports, and
-            verification actions stay in Intake, Events, and Organizers.
+            Every event here already has a public page. To change one, open it
+            in Events.
           </CatchText>
-          <CatchSection empty={<CatchEmptyState title="No verified events are currently available." variant="inline" />}>
+          <CatchSection empty={<CatchEmptyState title="No public events in the next 7 days." variant="inline" />}>
             {events.map((event) => (
               <CatchIndexRow
                 body={event.publicDescription}
                 density="regular"
                 key={event.id}
                 meta={[event.venue, event.neighborhood, event.startDate, event.price].filter(Boolean).join(" · ")}
-                subtitle={`${event.category} · ${plainWords(event.reviewState)}`}
+                subtitle={[displayAdminCode(event.category), plainWords(event.reviewState), ...event.warnings].join(" · ")}
                 title={event.title}
                 trailing={event.sourceUrl ? (
                   <CatchButton
                     href={event.sourceUrl}
-                    label="Source"
+                    label="Page"
                     newTab
-                    semanticsLabel={`Source for ${event.title}`}
+                    semanticsLabel={`Page for ${event.title}`}
                     size="sm"
                     trailingIcon="openExternal"
                     variant="secondary"
@@ -77,13 +76,11 @@ function MarketingEventLibrary({bridge, ...actions}: {bridge: MarketingOpsBridge
           </CatchSection>
         </CatchStack>
       </CatchSection>
-      <CatchSection dividers="none" note="Choose one direction" title="Shortlist variants">
+      <CatchSection dividers="none" note="One per city" title="Choose what to post">
         <CatchStack gap={28}>
           <CatchText as="p" tone="secondary" variant="body-small">
-            These are alternate editorial treatments built from the same reviewed
-            candidate pool. Singles-friendly is the default for third-party
-            events. Singles-social should stay blocked unless the source
-            explicitly says the event is for singles, dating, or mixers.
+            Approve the events that are fine to post, and change their words if
+            you need to. A new post uses the approved ones.
           </CatchText>
           {bridge.recommendationSets.map((set) => <RecommendationSet key={set.id} set={set} {...actions} />)}
         </CatchStack>
@@ -105,20 +102,10 @@ function RecommendationSet({
   return (
     <CatchSection
       dividers="none"
-      kicker={`${set.tone} / ${set.status}`}
-      note={`${set.items.length} picks`}
+      note={`${set.items.length} ${set.items.length === 1 ? "event" : "events"}`}
       title={set.title}
     >
       <CatchStack gap={16}>
-        <CatchText as="p" tone="secondary" variant="body-small">{set.explanation}</CatchText>
-        {set.status.startsWith("blocked") ? (
-          <CatchNotice
-            body="No sourced candidates currently match this tone."
-            recipe="inline"
-            title="Variant blocked"
-            tone="warning"
-          />
-        ) : null}
         {set.items.map((item) => {
           const key = `recommendation_item:${item.id}`;
           return (
@@ -130,13 +117,6 @@ function RecommendationSet({
             >
               <CatchSurface>
                 <CatchField
-                  keyboardType="number"
-                  onChanged={(value) => onItemChange(set.id, item.id, {rank: Number(value) || item.rank})}
-                  recipe="input"
-                  title="Rank"
-                  value={String(item.rank)}
-                />
-                <CatchField
                   onChanged={(value) => onItemChange(set.id, item.id, {title: value})}
                   recipe="input"
                   title="Title"
@@ -146,11 +126,11 @@ function RecommendationSet({
                   maxLines={2}
                   onChanged={(value) => onItemChange(set.id, item.id, {inclusionReason: value})}
                   recipe="input"
-                  title="Inclusion reason"
+                  title="Line under the title"
                   value={item.inclusionReason}
                 />
                 <marketingReviewPanels.DecisionFooter
-                  defaultNote={`Recommendation ${item.title} reviewed for ${set.tone}.`}
+                  defaultNote={`${item.title} reviewed for ${set.title}.`}
                   edits={item as unknown as Record<string, unknown>}
                   inFlight={inFlight[key]}
                   localDecision={localDecisions[key]}
@@ -181,17 +161,16 @@ function MarketingMediaLibrary({media}: {media: MarketingAppFeatureMedia | null}
   }
   return (
     <>
-      <CatchSection dividers="none" note={plainWords(media.status)} title="Media library">
+      <CatchSection dividers="none" title="Media library">
         <CatchStack gap={16}>
           <CatchText as="p" tone="secondary" variant="body-small">
-            App screenshot inventory for feature explainers. These assets come
-            from the deterministic app media pipeline.
+            App screenshots you can put in a post.
           </CatchText>
           <CatchMetricSection
             label="App screenshots"
             metrics={[
-              {label: "Active", value: `${media.summary.activeCaptures}/${media.summary.totalCaptures}`},
-              {label: "Member", value: String(media.summary.memberCaptures)},
+              {label: "All", value: String(media.summary.totalCaptures)},
+              {label: "Guest", value: String(media.summary.memberCaptures)},
               {label: "Host", value: String(media.summary.hostCaptures)},
             ]}
             recipe="inline"
@@ -232,10 +211,6 @@ function CaptureCard({capture}: {capture: MarketingAppFeatureMedia["captures"][n
       <CatchText tone="secondary" variant="body-meta">{capture.audience} / {capture.walkthroughStep}</CatchText>
       <CatchText as="h3" variant="label-action">{capture.surface}</CatchText>
       <CatchText as="p" tone="secondary" variant="body-small">{capture.caption}</CatchText>
-      <CatchStack direction="row" gap={8} wrap>
-        <CatchBadge label={capture.status} />
-        <CatchBadge label={plainWords(capture.assetState)} />
-      </CatchStack>
     </CatchSurface>
   );
 }
@@ -247,36 +222,51 @@ function MarketingNewPost({
 }: {
   bridge: MarketingOpsBridge;
   inFlight: Record<string, boolean>;
-  onCreateDraft: (draftType: MarketingContentDraftType) => Promise<void>;
+  onCreateDraft: (draftType: MarketingContentDraftType, setId?: string) => Promise<void>;
 }) {
   const operationPending = useAdminOperationPending();
-  const createAction = (draftType: MarketingContentDraftType) => ({
-    label: "Create draft",
-    onPressed: operationPending || inFlight[`create:${draftType}`] ? undefined : () => void onCreateDraft(draftType),
+  const createAction = (draftType: MarketingContentDraftType, setId?: string) => ({
+    label: "Create post",
+    onPressed: operationPending || inFlight[`create:${draftType}`] ? undefined : () => void onCreateDraft(draftType, setId),
     variant: "primary" as const,
   });
   return (
     <CatchSection>
-      <CatchIndexRow
-        action={createAction("event_highlights")}
-        body={`${bridge.summary.approvedCandidates} approved marketing event leads can seed the first draft.`}
-        density="roomy"
-        icon="date"
-        subtitle="Weekly verified event carousel"
-        title="Event highlights"
-        wrap
-      />
+      {bridge.recommendationSets.length === 0 ? (
+        <CatchIndexRow
+          body="No public events in the next 7 days."
+          density="roomy"
+          icon="date"
+          title="Events this week"
+          wrap
+        />
+      ) : bridge.recommendationSets.map((set) => {
+        const usable = set.items.filter((item) => !isLeftOut(item));
+        const approved = usable.filter((item) => item.reviewState === "approved").length;
+        return (
+          <CatchIndexRow
+            action={usable.length > 0 ? createAction("event_highlights", set.id) : undefined}
+            body={approved > 0 ? `Uses the ${approved} approved.` : "Uses the first three until you approve some."}
+            density="roomy"
+            icon="date"
+            key={set.id}
+            subtitle={`${usable.length} ${usable.length === 1 ? "event" : "events"}`}
+            title={set.title}
+            wrap
+          />
+        );
+      })}
       <CatchIndexRow
         action={createAction("feature_explainer")}
-        body={`${bridge.appFeatureMedia?.summary.activeCaptures ?? 0} active app screenshots available.`}
+        body={`${bridge.appFeatureMedia?.summary.activeCaptures ?? 0} app screenshots to choose from.`}
         density="roomy"
         icon="photo"
-        subtitle="Product screenshot carousel"
-        title="Feature explainer"
+        subtitle="Three screenshots with a line each"
+        title="What the app does"
         wrap
       />
       <CatchIndexRow
-        body="Needs organizer profile copy, rights policy, and claim-state routing."
+        body="One organizer and what they run. Not built yet."
         density="roomy"
         icon="people"
         title="Organizer spotlight"
@@ -284,7 +274,7 @@ function MarketingNewPost({
         wrap
       />
       <CatchIndexRow
-        body="Needs a canonical hosted event detail contract before creation."
+        body="One event in detail. Not built yet."
         density="roomy"
         icon="announce"
         title="Event spotlight"
@@ -295,72 +285,40 @@ function MarketingNewPost({
   );
 }
 
-/**
- * A one-page guide to the week: what Marketing produces, where the week stands,
- * what to do next, the current shortlist and a preview of the draft.
- *
- * Off: built, but no Marketing view shows it yet. It is kept so it can be
- * switched on; don't delete it as unused.
- */
-function MarketingGuide({bridge}: {bridge: MarketingOpsBridge}) {
+/** Where this week's post stands, what to do next, the events picked for it and how it looks. */
+function MarketingWeek({bridge}: {bridge: MarketingOpsBridge}) {
   const {summary} = bridge;
-  const draft = bridge.contentDrafts.find(({tone}) => tone === "singles-friendly") ?? bridge.contentDrafts[0];
-  const shortlist = bridge.recommendationSets.find(({tone}) => tone === "singles-friendly") ??
-    bridge.recommendationSets[0];
-  const picks = shortlist?.items ?? [];
+  const draft = bridge.contentDrafts.at(-1);
   return (
     <>
-      <CatchSection dividers="none" note="Manual export" title="What this produces">
-        <CatchMetaRow
-          columns={1}
-          entries={[
-            {label: "Deliverable", value: summary.deliverable ?? "Manual content packet; no auto-posting."},
-            {
-              label: "Posting",
-              value: "Instagram is manual upload for now. This tool prepares copy, slide text, and a reviewable layout preview.",
-            },
-            {
-              label: "Image files",
-              value: "Preview and export can download 1080x1350 PNG slides for manual Instagram upload. Posting still stays manual.",
-            },
-          ]}
-        />
-      </CatchSection>
-      <CatchSection dividers="none" note={plainWords(summary.status)} title="Current state">
+      <CatchSection dividers="none" note="Next 7 days" title="Where the week stands">
         <CatchStack gap={16}>
           <CatchMetaRow
             entries={[
-              {label: "Source results", value: String(summary.sourceResults)},
-              {label: "Reviewable candidates", value: String(summary.reviewableCandidates ?? 0)},
-              {label: "Needs source", value: String(summary.sourceMissingCandidates ?? 0)},
-              {label: "Dedupe groups", value: String(summary.duplicateGroups ?? 0)},
-              {label: "Shortlists", value: String(summary.recommendationSets)},
-              {label: "Export-ready", value: String(summary.exportReadyDrafts)},
+              {label: "Public events", value: String(summary.eventCandidates)},
+              {label: "To review", value: String(summary.reviewableCandidates ?? 0)},
+              {label: "Approved", value: String(summary.approvedCandidates)},
+              {label: "Posts", value: String(summary.contentDrafts)},
+              {label: "Ready to export", value: String(summary.exportReadyDrafts)},
             ]}
           />
           <CatchNotice body={guideNextAction(bridge)} recipe="inline" title="Next action" tone="warning" />
         </CatchStack>
       </CatchSection>
-      <CatchSection note={shortlist?.tone} title="What is being shortlisted">
-        <CatchText as="p" tone="secondary" variant="body-small">
-          Candidates are reviewed marketing event leads, not canonical Firestore
-          event documents. The same candidate may be reused in multiple tone
-          variants, but it should appear only once in the candidate queue after
-          dedupe.
-        </CatchText>
-        {picks.length === 0 ? (
-          <CatchEmptyState title="No sourced events are eligible for this shortlist yet." variant="inline" />
-        ) : picks.map((item) => (
-          <CatchIndexRow
-            density="compact"
-            key={item.id}
-            subtitle={`${item.neighborhood} / ${publishabilityLabel(item.publishability)}`}
-            title={`${item.rank}. ${item.title}`}
-          />
-        ))}
-      </CatchSection>
+      {bridge.recommendationSets.map((set) => (
+        <CatchSection key={set.id} title={set.title}>
+          {set.items.filter((item) => !isLeftOut(item)).map((item) => (
+            <CatchIndexRow
+              density="compact"
+              key={item.id}
+              subtitle={[plainWords(item.reviewState), ...item.warnings].join(" · ")}
+              title={item.title}
+            />
+          ))}
+        </CatchSection>
+      ))}
       {draft ? (
-        <CatchSection dividers="none" note={draft.aspectRatio} title="Post preview">
+        <CatchSection dividers="none" note="Export the slides, then upload them to Instagram by hand" title="Latest post">
           <marketingPreviewPanels.MarketingDraftPreview draft={draft} />
         </CatchSection>
       ) : null}
@@ -370,7 +328,7 @@ function MarketingGuide({bridge}: {bridge: MarketingOpsBridge}) {
 
 export const marketingLibraryPanels = {
   MarketingEventLibrary,
-  MarketingGuide,
   MarketingMediaLibrary,
   MarketingNewPost,
+  MarketingWeek,
 };

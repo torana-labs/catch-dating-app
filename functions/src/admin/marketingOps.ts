@@ -22,6 +22,17 @@ import {
   "../shared/generated/validators/adminRecordMarketingReviewDecisionInput";
 import {validateCallableWithAjv} from "../shared/validation";
 import {BRAND} from "../shared/generated/brand";
+import {timestampIso} from "../shared/dates";
+import {
+  buildMarketingWeek,
+  leftOut,
+  marketingWeekDays,
+  type MarketingDecision,
+  type MarketingWeek,
+  pickIdOf,
+  readMarketingWeekPages,
+  reviewedDraft,
+} from "./marketingWeek";
 import {adminRoles} from "../platform/callables/policies";
 import {callable, noPayload} from "../platform/callables/callable";
 
@@ -105,10 +116,49 @@ interface AdminGetMarketingOpsDashboardResponse {
   bridge: Record<string, unknown>;
 }
 
+type Target = [MarketingOpsTargetType, string];
+
+/** What is stored: the posts and who made them. The week is read live. */
+interface StoredPosts {
+  contentDrafts: Record<string, unknown>[];
+  auditTrail: Record<string, unknown>[];
+}
+
+function storedPosts(document: unknown): StoredPosts {
+  const bridge = plainRecord(plainRecord(document)?.bridge) ?? {};
+  return {
+    contentDrafts: recordArray(bridge.contentDrafts),
+    auditTrail: recordArray(bridge.auditTrail),
+  };
+}
+
+/** Every review recorded about these targets, by `type:id`. */
+async function readDecisions(
+  db: FirebaseFirestore.Firestore, targets: readonly Target[]
+): Promise<Map<string, MarketingDecision>> {
+  const found = new Map<string, MarketingDecision>();
+  if (targets.length === 0) return found;
+  const snapshots = await db.getAll(...targets.map(([type, id]) =>
+    db.collection(decisionCollection)
+      .doc(decisionIdForMarketingTarget(type, id))));
+  snapshots.forEach((snapshot, index) => {
+    const data = snapshot.data();
+    const target = targets[index];
+    if (!data || !target) return;
+    found.set(target.join(":"), {
+      decision: String(data.decision),
+      note: stringValue(data.note),
+      reviewer: String(data.reviewedByUid ?? ""),
+      reviewedAt: timestampIso(data.reviewedAt),
+      edits: plainRecord(data.edits) ?? {},
+    });
+  });
+  return found;
+}
+
 /**
- * Returns the latest Firestore-published marketing ops dashboard. Missing
- * operational state returns an explicit empty dashboard; production never
- * falls back to a repository snapshot.
+ * Returns the coming week for Marketing: the public events of the next seven
+ * days, the posts made so far, and every review recorded about either.
  * @param {CallableRequest<unknown>} request Callable request.
  * @param {MarketingOpsDeps} deps Injectable dependencies.
  * @return {Promise<AdminGetMarketingOpsDashboardResponse>} Dashboard bridge.
@@ -126,16 +176,22 @@ export async function adminGetMarketingOpsDashboardHandler(
     {maxRequests: 30, windowMs: 60 * 1000}
   );
 
-  const snap = await db
-    .collection("marketingOpsDashboards")
-    .doc("current")
-    .get();
-  const data = snap.exists ? snap.data() ?? {} : {};
-  const bridge = data.bridge;
-  if (bridge && typeof bridge === "object" && !Array.isArray(bridge)) {
-    return {bridge: bridge as Record<string, unknown>};
-  }
-  return {bridge: emptyMarketingOpsBridge(deps.now?.() ?? new Date())};
+  const now = deps.now?.() ?? new Date();
+  const [snap, pages] = await Promise.all([
+    db.collection("marketingOpsDashboards").doc("current").get(),
+    readMarketingWeekPages(db, now),
+  ]);
+  const posts = storedPosts(snap.data());
+  const decisions = await readDecisions(db, [
+    ...pages.flatMap((page): Target[] => [
+      ["event_candidate", page.eventId],
+      ["recommendation_item", pickIdOf(page.eventId)],
+    ]),
+    ...posts.contentDrafts.map((draft): Target =>
+      ["content_draft", String(draft.id)]),
+  ]);
+  return {bridge: marketingBridge(
+    buildMarketingWeek(pages, decisions, now), posts, decisions, now)};
 }
 
 /**
@@ -253,22 +309,40 @@ export async function adminCreateMarketingContentDraftHandler(
   const timestamp = deps.serverTimestamp();
   let createdDraft: Record<string, unknown> | null = null;
   let nextBridge: Record<string, unknown> | null = null;
+  const pages = await readMarketingWeekPages(db, now);
+  const seen = await dashboardRef.get();
+  const decisions = await readDecisions(db, [
+    ...pages.flatMap((page): Target[] => [
+      ["event_candidate", page.eventId],
+      ["recommendation_item", pickIdOf(page.eventId)],
+    ]),
+    ...storedPosts(seen.data()).contentDrafts.map((draft): Target =>
+      ["content_draft", String(draft.id)]),
+  ]);
+  const week = buildMarketingWeek(pages, decisions, now);
 
   await db.runTransaction(async (tx) => {
     const beforeSnap = await tx.get(dashboardRef);
     const before = beforeSnap.exists ? beforeSnap.data() ?? {} : {};
-    const bridge = bridgeFromDashboard(before, now);
+    const posts = storedPosts(before);
+    const bridge = marketingBridge(week, posts, decisions, now);
     const draft = buildMarketingContentDraft(bridge, data, createdAt);
-    const updatedBridge = appendDraftToBridge(
-      bridge,
-      draft,
-      adminContext.uid,
-      data.draftType,
-      createdAt
-    );
+    const nextPosts = {
+      contentDrafts: [...posts.contentDrafts, draft],
+      auditTrail: [...posts.auditTrail, {
+        targetType: "content_draft",
+        targetId: draft.id,
+        decision: "new",
+        note: `Created ${data.draftType.replace("_", " ")} draft.`,
+        reviewer: adminContext.uid,
+        reviewedAt: createdAt,
+        edits: {draftType: data.draftType},
+      }],
+    };
+    const updatedBridge = marketingBridge(week, nextPosts, decisions, now);
 
     tx.set(dashboardRef, {
-      bridge: sanitizeForFirestore(updatedBridge),
+      bridge: sanitizeForFirestore(nextPosts),
       updatedAt: timestamp,
     }, {merge: true});
     setAdminAuditLogInTransaction(tx, db, adminContext, {
@@ -493,23 +567,6 @@ function sanitizeForFirestore(
 }
 
 /**
- * Extracts the bridge record from a dashboard document.
- * @param {Record<string, unknown>} dashboard Dashboard document.
- * @param {Date} now Stable timestamp for generated empty state.
- * @return {Record<string, unknown>} Marketing bridge.
- */
-function bridgeFromDashboard(
-  dashboard: Record<string, unknown>,
-  now: Date
-): Record<string, unknown> {
-  const bridge = dashboard.bridge;
-  if (bridge && typeof bridge === "object" && !Array.isArray(bridge)) {
-    return structuredClone(bridge) as Record<string, unknown>;
-  }
-  return emptyMarketingOpsBridge(now);
-}
-
-/**
  * Builds an editable draft from current bridge data.
  * @param {Record<string, unknown>} bridge Marketing bridge.
  * @param {AdminCreateMarketingContentDraftPayload} data Payload.
@@ -577,7 +634,7 @@ function buildMarketingContentDraft(
       ...base,
       recommendationSetId: "app-feature-media",
       caption: featureDraftCaption(),
-      slides: buildFeatureDraftSlides(bridge),
+      slides: buildFeatureDraftSlides(),
     };
   }
   const recommendationSet = selectRecommendationSet(
@@ -587,50 +644,8 @@ function buildMarketingContentDraft(
   return {
     ...base,
     recommendationSetId: stringValue(recommendationSet?.id) ?? "manual",
-    caption: eventDraftCaption(bridge, recommendationSet),
+    caption: eventDraftCaption(recommendationSet),
     slides: buildEventDraftSlides(bridge, recommendationSet),
-  };
-}
-
-/**
- * Appends a draft and updates bridge summary/audit fields.
- * @param {Record<string, unknown>} bridge Marketing bridge.
- * @param {Record<string, unknown>} draft Draft to append.
- * @param {string} actorUid Admin actor uid.
- * @param {MarketingDraftType} draftType Draft type.
- * @param {string} createdAt Creation timestamp.
- * @return {Record<string, unknown>} Updated bridge.
- */
-function appendDraftToBridge(
-  bridge: Record<string, unknown>,
-  draft: Record<string, unknown>,
-  actorUid: string,
-  draftType: MarketingDraftType,
-  createdAt: string
-): Record<string, unknown> {
-  const contentDrafts = [...recordArray(bridge.contentDrafts), draft];
-  const summary = plainRecord(bridge.summary) ?? {};
-  return {
-    ...bridge,
-    generatedAt: stringValue(bridge.generatedAt) ?? createdAt,
-    summary: {
-      ...summary,
-      contentDrafts: contentDrafts.length,
-      exportReadyDrafts: contentDrafts.filter(isExportReadyDraft).length,
-    },
-    contentDrafts,
-    auditTrail: [
-      ...recordArray(bridge.auditTrail),
-      {
-        targetType: "content_draft",
-        targetId: draft.id,
-        decision: "new",
-        note: `Created ${draftType.replace("_", " ")} draft.`,
-        reviewer: actorUid,
-        reviewedAt: createdAt,
-        edits: {draftType},
-      },
-    ],
   };
 }
 
@@ -684,6 +699,20 @@ function selectRecommendationSet(
 }
 
 /**
+ * The events a new post opens with: every approved one, or the first three
+ * when nothing is approved yet. A carousel holds ten slides, cover and
+ * closing slide included.
+ * @param {Record<string, unknown> | null} set Shortlist.
+ * @return {Record<string, unknown>[]} Its items.
+ */
+function postedItems(
+  set: Record<string, unknown> | null): Record<string, unknown>[] {
+  const items = recordArray(set?.items).filter((item) => !leftOut(item));
+  const approved = items.filter((item) => item.reviewState === "approved");
+  return approved.length > 0 ? approved.slice(0, 8) : items.slice(0, 3);
+}
+
+/**
  * Builds event-highlight carousel slides from recommendation items.
  * @param {Record<string, unknown>} bridge Marketing bridge.
  * @param {Record<string, unknown> | null} set Recommendation set.
@@ -699,14 +728,13 @@ function buildEventDraftSlides(
       event,
     ])
   );
-  const items = recordArray(set?.items).slice(0, 3);
+  const items = postedItems(set);
   const slides: Record<string, unknown>[] = [
     {
       id: "cover",
       role: "cover",
-      headline: stringValue(set?.title) ?? "Plans worth leaving the app for.",
-      body: "Source-backed events for the week, checked for public use " +
-        "before export.",
+      headline: stringValue(set?.title) ?? "Plans for this week",
+      body: `Picked from what is on ${BRAND.name}.`,
       image: null,
     },
   ];
@@ -726,79 +754,42 @@ function buildEventDraftSlides(
   slides.push({
     id: "cta",
     role: "cta",
-    headline: "Know a plan we should review?",
-    body: `Send it through organizer intake. ${BRAND.name} only promotes ` +
-      "sourced events after human review.",
+    headline: "Hosting something?",
+    body: `List it at ${BRAND.web.domain}.`,
     image: null,
   });
   return slides;
 }
 
 /**
- * Builds feature-explainer carousel slides from app media captures.
- * @param {Record<string, unknown>} bridge Marketing bridge.
+ * A feature post starts with three empty frames; staff pair each with a
+ * screenshot from the media library, which Admin already holds.
  * @return {Record<string, unknown>[]} Slides.
  */
-function buildFeatureDraftSlides(
-  bridge: Record<string, unknown>
-): Record<string, unknown>[] {
-  const media = plainRecord(bridge.appFeatureMedia);
-  const captures = recordArray(media?.captures)
-    .filter((capture) => stringValue(capture.status) !== "paused")
-    .slice(0, 4);
-  const slides: Record<string, unknown>[] = [
+function buildFeatureDraftSlides(): Record<string, unknown>[] {
+  return [
     {
       id: "cover",
       role: "cover",
-      headline: `Four things that make a night with ${BRAND.name} different.`,
-      body: `A short tour of what makes ${BRAND.name} different, built from ` +
-        "approved app screenshots.",
+      headline: `What you can do with ${BRAND.name}`,
+      body: "",
+      image: null,
+    },
+    ...[1, 2, 3].map((position) => ({
+      id: `feature-${position}`,
+      role: "feature",
+      headline: `Feature ${position}`,
+      body: "",
+      image: null,
+    })),
+    {
+      id: "cta",
+      role: "cta",
+      headline: `Try ${BRAND.name}`,
+      body: BRAND.web.domain,
       image: null,
     },
   ];
-  captures.forEach((capture, index) => {
-    slides.push({
-      id: `feature-${index + 1}`,
-      role: "feature",
-      headline: stringValue(capture.walkthroughStep) ??
-        stringValue(capture.surface) ??
-        `Feature ${index + 1}`,
-      body: stringValue(capture.caption) ??
-        "Approved product screenshot for a feature explainer draft.",
-      image: captureImage(capture),
-    });
-  });
-  slides.push({
-    id: "cta",
-    role: "cta",
-    headline: `Update ${BRAND.name} to try it.`,
-    body: "Feature explainers use approved product screenshots and reviewed " +
-      "copy before export.",
-    image: null,
-  });
-  return slides;
-}
-
-/**
- * Creates a feature slide image payload from a capture.
- * @param {Record<string, unknown>} capture App screenshot capture.
- * @return {Record<string, unknown>} Slide image.
- */
-function captureImage(
-  capture: Record<string, unknown>
-): Record<string, unknown> {
-  return {
-    sourceType: "app_capture",
-    url: stringValue(capture.webPath) ?? "",
-    captureId: stringValue(capture.id) ?? null,
-    sourcePath: stringValue(capture.sourcePath) ?? null,
-    websitePath: stringValue(capture.websitePath) ?? null,
-    webPath: stringValue(capture.webPath) ?? null,
-    fileName: `${stringValue(capture.id) ?? "app-capture"}.png`,
-    altText: stringValue(capture.alt) ?? "",
-    credit: `${BRAND.name} deterministic app screenshot pipeline`,
-    fit: "contain",
-  };
 }
 
 /**
@@ -819,33 +810,25 @@ function eventSlideBody(
     stringValue(event?.price),
   ].filter(Boolean).join(" / ");
   const reason = stringValue(item.inclusionReason) ??
-    stringValue(event?.whySinglesFriendly) ??
     stringValue(event?.publicDescription) ??
-    "Source-backed pick for this week.";
-  return details ? `${details}\n${reason}` : reason;
+    "";
+  return [details, reason].filter(Boolean).join("\n");
 }
 
 /**
  * Builds event draft caption copy.
- * @param {Record<string, unknown>} bridge Marketing bridge.
  * @param {Record<string, unknown> | null} set Recommendation set.
  * @return {string} Caption.
  */
-function eventDraftCaption(
-  bridge: Record<string, unknown>,
-  set: Record<string, unknown> | null
-): string {
-  const city = stringFromPath(bridge, "city.label") ?? "Mumbai";
-  const items = recordArray(set?.items)
-    .slice(0, 3)
+function eventDraftCaption(set: Record<string, unknown> | null): string {
+  const items = postedItems(set)
     .map((item, index) => `${index + 1}. ${stringValue(item.title)}`)
     .filter(Boolean);
   return [
-    `${city} plans this week, checked before public use.`,
+    `${stringValue(set?.title) ?? "Plans this week"}:`,
     ...items,
     "",
-    `${BRAND.name} is not the host for third-party events unless explicitly ` +
-      "stated.",
+    `Each one is run by its own organizer. Details at ${BRAND.web.domain}.`,
   ].join("\n");
 }
 
@@ -855,8 +838,8 @@ function eventDraftCaption(
  */
 function featureDraftCaption(): string {
   return [
-    `A quick product tour from approved ${BRAND.name} screenshots.`,
-    "Review copy and screenshot rights before marking export ready.",
+    `A quick look at ${BRAND.name}.`,
+    `More at ${BRAND.web.domain}.`,
   ].join("\n");
 }
 
@@ -953,51 +936,67 @@ function plainRecord(value: unknown): Record<string, unknown> | undefined {
 }
 
 /**
- * Builds an empty disabled dashboard for live projects without synced data.
- * @param {Date} now Stable timestamp for generated empty state.
- * @return {Record<string, unknown>} Empty bridge.
+ * The Marketing screen's data: the live week, the posts, and their reviews.
+ * @param {MarketingWeek} week The live week.
+ * @param {StoredPosts} posts Stored posts.
+ * @param {Map<string, MarketingDecision>} decisions Reviews by `type:id`.
+ * @param {Date} now Clock.
+ * @return {Record<string, unknown>} The bridge Admin reads.
  */
-function emptyMarketingOpsBridge(now: Date): Record<string, unknown> {
+function marketingBridge(
+  week: MarketingWeek, posts: StoredPosts,
+  decisions: ReadonlyMap<string, MarketingDecision>, now: Date
+): Record<string, unknown> {
   const generatedAt = now.toISOString();
+  const {weekStart, weekEnd, events, sets} = week;
+  const city = sets[0];
+  const cityId = stringValue(city?.cityId) ?? "mumbai";
+  const contentDrafts = posts.contentDrafts.map((draft) =>
+    reviewedDraft(draft, decisions.get(`content_draft:${String(draft.id)}`)));
+  const inState = (state: string) =>
+    events.filter((event) => event.reviewState === state).length;
   return {
     schemaVersion: 1,
     program: "catch-event-guide-marketing-ops",
     generatedAt,
     city: {
-      id: "mumbai",
-      label: "Mumbai",
+      id: cityId,
+      label: stringValue(city?.cityLabel) ?? "Mumbai",
       timezone: "Asia/Kolkata",
-      aliases: ["bombay"],
     },
-    weekStart: generatedAt.slice(0, 10),
-    weekEnd: generatedAt.slice(0, 10),
+    weekStart,
+    weekEnd,
     timezone: "Asia/Kolkata",
     summary: {
-      status: "not_synced",
+      status: events.length > 0 ? "ready" : "no_events",
       sourceProfiles: 0,
       queryTemplates: 0,
       sourceResults: 0,
       sourceResultsNeedingReview: 0,
-      eventCandidates: 0,
-      approvedCandidates: 0,
-      candidatesNeedingReview: 0,
-      recommendationSets: 0,
-      contentDrafts: 0,
-      exportReadyDrafts: 0,
+      eventCandidates: events.length,
+      reviewableCandidates: inState("new") + inState("needs_changes"),
+      sourceMissingCandidates: 0,
+      approvedCandidates: inState("approved"),
+      candidatesNeedingReview: inState("new") + inState("needs_changes"),
+      duplicateGroups: week.duplicateGroups,
+      recommendationSets: sets.length,
+      contentDrafts: contentDrafts.length,
+      exportReadyDrafts: contentDrafts.filter(isExportReadyDraft).length,
     },
     guardrails: [
-      "Sync a generated marketing ops bridge before live review.",
-      "No publishing happens from this empty dashboard.",
+      "Every event here is already public on the website.",
+      "Posting is by hand, after a person approves the post.",
     ],
     sourceProfiles: [],
     queryTemplates: [],
     runPlan: {
-      id: "not-synced",
-      cityId: "mumbai",
-      weekStart: generatedAt.slice(0, 10),
-      status: "not_synced",
+      id: `week-${weekStart}`,
+      cityId,
+      weekStart,
+      status: "ready",
       generatedAt,
-      schedule: {cadence: "weekly", publishDay: "Monday", lookaheadDays: 7},
+      schedule: {cadence: "weekly", publishDay: "Monday",
+        lookaheadDays: marketingWeekDays},
       budgets: {maxQueries: 0, maxSourceResults: 0, maxCandidatePool: 0},
       automationPolicy: {
         searchProvider: "not_configured",
@@ -1009,10 +1008,10 @@ function emptyMarketingOpsBridge(now: Date): Record<string, unknown> {
       sourceProfileIds: [],
     },
     sourceResults: [],
-    eventCandidates: [],
-    recommendationSets: [],
-    contentDrafts: [],
-    auditTrail: [],
+    eventCandidates: events,
+    recommendationSets: sets,
+    contentDrafts,
+    auditTrail: posts.auditTrail,
     commands: {},
   };
 }

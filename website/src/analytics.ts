@@ -527,7 +527,7 @@ function googleAnalyticsProjection(eventName: string, p: Record<string, unknown>
       const city = slugOrNull(p.city);
       if (!format || !when) return null;
       return {format, when, view: p.view === "organisers" ? "organisers" : "plans",
-        has_query: p.has_query === true ? "yes" : "no", ...(city ? {city} : {})};
+        has_query: p.has_query === true ? "yes" : "no", has_results: p.has_results === false ? "no" : "yes", ...(city ? {city} : {})};
     }
     case "scroll_depth":
       return [25, 50, 75, 90].includes(p.percent_scrolled as number) ? {percent_scrolled: p.percent_scrolled as number} : null;

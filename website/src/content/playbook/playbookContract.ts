@@ -255,6 +255,9 @@ const sectionSpec = {
       kicker: copy(),
       ground,
       link: tileLink,
+      /** Hides the tile until its feature is built; the note says why. */
+      status: featureStatus,
+      statusNote: copy(),
     }), 1, 12)}, {...sectionStatus, ...bandOptional, pageTitle: bool(), columns: int([2, 3, 4, 6]), align: oneOfValues(["start", "center"] as const), actions: actions(), foot: copy()}),
     split: obj({...base("split"), ...band}, {
       ...sectionStatus,
@@ -710,7 +713,7 @@ export function livePlaybookPage(page: PlaybookPageDocument): PlaybookPageDocume
     if (section.type === "hero" && section.aside && !liveAction(section.aside)) delete next.aside;
     if (section.type === "faq" && section.action && !liveAction(section.action)) delete next.action;
     if (section.type === "story" && section.link && !liveAction(section.link)) delete next.link;
-    if (section.type === "tiles") next.items = section.items.map((item) => item.link && !playbookIsLive(item.link) ? without(item, "link") : item);
+    if (section.type === "tiles") next.items = section.items.filter(playbookIsLive).map((item) => item.link && !playbookIsLive(item.link) ? without(item, "link") : item);
     if (section.type === "split" && section.groups) {
       next.groups = section.groups.map((group) => {
         const links = group.links?.filter(playbookIsLive);

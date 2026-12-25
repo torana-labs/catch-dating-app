@@ -10,6 +10,7 @@ import {rememberOfferPayment, rememberOfferGrant, type OfferCredential} from "./
 import {assertOfferResponse, type OfferGrant, type OfferPayment} from "./offerCheckoutModel";
 import {catchPhoneE164} from "@catch/web-ui/phone";
 import {activePhoneCountry} from "@content/markets";
+import {useGuardedRequest} from "../../shared/pendingRequest";
 import {brand} from "../../content/brand";
 
 type Phase = "loading" | "phone" | "otp" | "ready" | "unavailable";
@@ -52,6 +53,7 @@ export function useOfferCheckoutController(credential: OfferCredential | null) {
       credential.paymentId ? {action: "status", paymentId: credential.paymentId, callback: null} :
         {action: "find", grantId: credential.grantId!}));
   }, [credential]);
+  const guarded = useGuardedRequest();
   const command = manageEventOfferCheckout;
 
   useEffect(() => {
@@ -149,8 +151,8 @@ export function useOfferCheckoutController(credential: OfferCredential | null) {
     if (!user || !cancellationReview || payment?.paymentId !== cancellationReview.paymentId) return;
     const epoch = scope.current.epoch;
     try {
-      const latest = apply(await command({action: "cancelAdmission", paymentId: cancellationReview.paymentId,
-        expectedRefundAmountPaise: cancellationReview.refundAmountPaise}), epoch, cancellationReview.paymentId);
+      const latest = apply(await guarded(() => command({action: "cancelAdmission", paymentId: cancellationReview.paymentId,
+        expectedRefundAmountPaise: cancellationReview.refundAmountPaise})), epoch, cancellationReview.paymentId);
       if (current(epoch) && latest) setCancellationReview(null);
     } catch {
       if (current(epoch)) {
@@ -166,9 +168,9 @@ export function useOfferCheckoutController(credential: OfferCredential | null) {
     try {
       if (grant?.freeAdmission) {
         requestId.current ??= crypto.randomUUID();
-        const result = assertOfferResponse(await command({action: "acceptFree",
-          grantId: grant.grantId, requestId: requestId.current,
-          ...grant.freeAdmission}));
+        const result = assertOfferResponse(await guarded(() => command({action: "acceptFree",
+          grantId: grant.grantId, requestId: requestId.current!,
+          ...grant.freeAdmission!})));
         if (!result.admission || result.admission.eventId !== grant.eventId) {
           throw new Error("Missing admission result");
         }
@@ -178,8 +180,8 @@ export function useOfferCheckoutController(credential: OfferCredential | null) {
       let ready = payment;
       if (!ready) {
         requestId.current ??= crypto.randomUUID();
-        ready = apply(await command({action: "prepare", grantId: grant!.grantId,
-          requestId: requestId.current, cancellationPolicy: grant!.cancellationPolicy}), epoch);
+        ready = apply(await guarded(() => command({action: "prepare", grantId: grant!.grantId,
+          requestId: requestId.current!, cancellationPolicy: grant!.cancellationPolicy})), epoch);
       } else {
         ready = apply(await command({action: "status", paymentId: ready.paymentId, callback: null}), epoch, ready.paymentId);
       }
@@ -195,7 +197,7 @@ export function useOfferCheckoutController(credential: OfferCredential | null) {
       abortCheckout.current = controller;
       const callback = await openSdkCheckout(sdk, ready.checkout, brand.name, controller.signal);
       if (!current(epoch)) return;
-      apply(await command({action: "status", paymentId: ready.paymentId, callback}), epoch, ready.paymentId);
+      apply(await guarded(() => command({action: "status", paymentId: ready.paymentId, callback})), epoch, ready.paymentId);
     } catch {
       if (current(epoch)) setStatus({message: eventOfferCopy.checkoutError, tone: "is-error"});
     }

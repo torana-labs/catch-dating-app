@@ -94,4 +94,15 @@ describe("homepage catalog", () => {
       vi.useRealTimers();
     }
   });
+
+  it("leaves out the events of an organizer who has not joined, as a built city does", async () => {
+    const waiting: HostListing = {...mumbaiListing, id: "not-joined", name: "Sample Suppers", path: "/organizers/sample-suppers/",
+      authority: {...mumbaiListing.authority, claimState: "unclaimed"},
+      catchEvents: mumbaiListing.catchEvents!.map((event) => ({...event, id: `waiting-${event.id}`}))};
+    assemblePublicCatalog.mockResolvedValue({listings: [mumbaiListing, waiting], readAt});
+    const {plans} = await assembleHomeCatalog(reader({}), "mumbai", readAt);
+    expect(plans.plans.map((plan) => plan.eventId)).toEqual(["one", "two", "three", "four"]);
+    expect(plans.planCount).toBe(4);
+    expect(plans.formatCounts.run).toBe(4);
+  });
 });

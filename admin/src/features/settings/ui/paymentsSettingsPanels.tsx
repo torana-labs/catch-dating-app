@@ -15,6 +15,7 @@ import {useState, type ReactNode} from "react";
 import type {MoneySettings} from "../api/paymentSettingsRepository";
 import {
   parseTermsField,
+  revisionChanges,
   termsFields,
   termsSummaryRows,
   type TermsField,
@@ -110,6 +111,37 @@ function homeAmount(minor: number): string {
   return formatHomeAmount(minor, {whole: true});
 }
 
+const recentRevisions = 3;
+
+/** What changed in the platform terms, newest first: when, why, and which terms. */
+function TermsHistory({listing}: {listing: NonNullable<CommercialTermsController["listing"]>}) {
+  const [showAll, setShowAll] = useState(false);
+  const {history, historyComplete} = listing;
+  if (history.length === 0) return null;
+  const shown = showAll ? history : history.slice(0, recentRevisions);
+  return (
+    <CatchSection
+      container="tile"
+      note={historyComplete ? undefined : `The latest ${history.length}`}
+      title="Changes to the terms"
+    >
+      {shown.map((entry, index) => {
+        const previous = history[index + 1];
+        const changed = previous ? revisionChanges("platform", previous.terms, entry.terms) : [];
+        return (
+          <Row
+            key={entry.revision}
+            subtitle={previous ? changed.join(", ") || "Nothing changed" : entry.revision === 1 ? "First saved" : undefined}
+            title={entry.reason}
+            value={<Value tone="secondary">{`${entry.revision} · ${dateTime.format(entry.createdAtMillis)}`}</Value>}
+          />
+        );
+      })}
+      {history.length > recentRevisions ? change(() => setShowAll(!showAll), showAll ? "Show fewer" : `Show all ${history.length}`) : null}
+    </CatchSection>
+  );
+}
+
 /** Settings → Payments as drawn: terms, who collects, partner credit, tax and invoices, own terms. */
 export function renderPaymentsOverview(props: PaymentsOverviewProps) {
   return <PaymentsOverview {...props} />;
@@ -137,6 +169,7 @@ function PaymentsOverview({terms, routing, money, isExporting, lastMonthLabel, o
         <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Free trial" value={<Value>{value("trialDays")}</Value>} />
         <Row action={change(canEditTerms ? () => onEdit("terms") : null)} title="Tools only, no ticketing" value={<Value>{platform ? `${value("toolsOnlyFee")} a cycle` : "Not set"}</Value>} />
       </CatchSection>
+      {listing ? <TermsHistory listing={listing} /> : null}
       {foundingPlaces}
       <CatchSection container="tile" title="Who collects what">
         <CatchField

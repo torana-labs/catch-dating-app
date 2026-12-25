@@ -75,6 +75,18 @@ test("feature APIs reject fixtures, snapshots, arbitrary JSON, and other schema 
   assert.equal(scanAdminImportBoundaries(files.root).length, rejected.length);
 });
 
+test("only the named module may read a list kept once in the repository", (t) => {
+  const files = fixture(t);
+  const list = files.write("tool/firebase/feature_states.json", "{}\n");
+  const reader = files.write("admin/src/features/system/api/featureStates.ts");
+  fs.writeFileSync(reader, importing(importPath(reader, list)));
+  assert.deepEqual(scanAdminImportBoundaries(files.root), []);
+
+  const other = files.write("admin/src/features/sales/api/featureStates.ts");
+  fs.writeFileSync(other, importing(importPath(other, list)));
+  assert.equal(scanAdminImportBoundaries(files.root).length, 1);
+});
+
 test("a schema-shaped symlink cannot escape a canonical contract directory", (t) => {
   const files = fixture(t);
   const source = files.write("admin/src/features/partners/api/response.ts");

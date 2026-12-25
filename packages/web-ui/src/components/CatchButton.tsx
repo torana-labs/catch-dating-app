@@ -1,9 +1,10 @@
 "use client";
 
-import type {CSSProperties, MouseEvent, ReactNode} from "react";
+import {useId, type CSSProperties, type MouseEvent, type ReactNode} from "react";
 import type {CatchIconName} from "../icons/catchIconRoles";
 import {useCatch} from "./catchRootContext";
 import {CatchIcon} from "./CatchIcon";
+import {newTabNote} from "./newTabNote";
 import styles from "./CatchButton.module.css";
 
 /**
@@ -138,6 +139,7 @@ export function CatchButton(props: CatchButtonProps) {
     props.status === "loading";
   const interactive = props.recipe === undefined || props.recipe === "default" ? props.isInteractive !== false : true;
   const {ground} = useCatch();
+  const newTabNoteId = useId();
   const action = props.onPressed ?? undefined;
   // A link button needs no handler; null still disables it.
   const enabled = interactive && !loading && (action !== undefined || (props.onPressed === undefined && props.href !== undefined));
@@ -237,6 +239,7 @@ export function CatchButton(props: CatchButtonProps) {
     return (
       <a
         {...shared}
+        aria-describedby={props.newTab ? newTabNoteId : undefined}
         aria-disabled={!enabled || undefined}
         href={enabled ? props.href : undefined}
         onClick={onClick}
@@ -244,6 +247,7 @@ export function CatchButton(props: CatchButtonProps) {
         target={props.newTab ? "_blank" : undefined}
       >
         {content}
+        {props.newTab ? <span hidden id={newTabNoteId}>{newTabNote}</span> : null}
       </a>
     );
   }
