@@ -1339,23 +1339,13 @@ remediation table above.
    the website now draws only from `@catch/web-ui`, with neutral site chrome in
    `website/src/shared/site/**` and domain adapters in their feature folders.
 
-10. Controller seams are missing for complex flows.
+10. Controller seams were missing for complex flows.
 
-    No external state manager is needed at this point. The right next step is
-    feature-owned hooks/controllers, matching the admin direction:
-
-    - `useOrganizerDirectoryController`
-    - `useClaimFlowController`
-    - `useListingClaimController`
-    - `useListingReviewsController`
-    - `useHostApplicationController`
-    - `useWaitlistFormController`
-    - `organizerAnalyticsService`
-    - `savedOrganizerStorage`
-
-    These should own URL parsing, validation decisions, mutation orchestration,
-    analytics side effects, and local persistence. UI components should render
-    controller state and dispatch explicit actions.
+    Closed. Each flow with state of its own has a hook in its feature folder,
+    such as `useClaimFlowController` and `useOrganizerPageController`. It owns
+    URL parsing, validation, mutations, analytics and local persistence;
+    components render its state and dispatch explicit actions. No external
+    state manager is needed.
 
 11. Search and listing selectors are fine at 3 listings but need scalable
     selectors before the directory grows.
