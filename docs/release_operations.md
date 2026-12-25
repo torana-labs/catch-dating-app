@@ -126,6 +126,26 @@ Manager resource-name metadata; it never requests a secret version or payload.
 Authentication, authorization, tooling, and malformed-metadata failures fail
 closed.
 
+### What is on and what is off
+
+`tool/firebase/feature_states.json` is the one list of every feature that can be
+on or off: what people get, its state, why it isn't on, what happens next, who
+that waits on and when to look again. Run
+`node tool/firebase/feature_states.mjs` to read it.
+
+- **States:** `on`, `test`, `off` (waiting on something), `unfinished` (built,
+  but the last step is missing) and `parked` (off for now, on purpose).
+- **On every change** `--check` refuses a feature switch, a never-released
+  Function, a hard-coded off value or a backend action no screen calls that the
+  list doesn't explain, and an entry the code no longer matches.
+- **Every day** `feature-states.yml` compares the list with production and
+  keeps one issue open while anything disagrees or a review date has passed.
+
+Change the entry in the same pull request that switches the feature. A feature
+that was built and never switched on is not dead code: it gets an entry here,
+not a deletion. The repository is public, so keep entries free of strategy,
+prices and names.
+
 ### Dormant scheduled Functions
 
 Catch's bounded deployment policy in

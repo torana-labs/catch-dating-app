@@ -1,0 +1,740 @@
+{
+  "version": 1,
+  "purpose": "Every feature that can be on or off, in one place. Edit this file in the same change that switches something on, switches it off or leaves its last step unbuilt. feature_states.mjs checks it against the code on every change and against production after every backend release.",
+  "notFeatures": {
+    "CATCH_HELP_URL": "A page address.",
+    "CATCH_TERMS_URL": "A page address.",
+    "CATCH_PRIVACY_POLICY_URL": "A page address.",
+    "CATCH_INSTAGRAM_GRAPH_VERSION": "A provider version.",
+    "CATCH_WHATSAPP_REPLY_GRAPH_VERSION": "A provider version.",
+    "META_WHATSAPP_GRAPH_VERSION": "A provider version.",
+    "EMIT_OBSERVABILITY_SMOKE_EVENT": "A test event for developers.",
+    "ENABLE_OBSERVABILITY_COLLECTION": "Error collection outside production.",
+    "VITE_ADMIN_DATA_MODE": "Sample or live data in Admin.",
+    "WEBSITE_AUTO_ROLLBACK": "A release safeguard."
+  },
+  "features": [
+    {
+      "id": "whatsapp-replies",
+      "title": "Outmore answers WhatsApp messages",
+      "for": "everyone",
+      "state": "on",
+      "gates": [
+        "param:CATCH_WHATSAPP_REPLIES_ENABLED",
+        "param:CATCH_WHATSAPP_RECEIPT_CONSUMERS_ENABLED",
+        "param:CATCH_WHATSAPP_ATOMIC_STOP_INGRESS_READY"
+      ]
+    },
+    {
+      "id": "host-lead-welcome",
+      "title": "A new host lead gets a welcome message",
+      "for": "hosts",
+      "state": "on",
+      "gates": [
+        "param:CATCH_WHATSAPP_HOST_LEAD_WELCOME_ENABLED",
+        "param:CATCH_WHATSAPP_HOST_LEAD_WELCOME_META_ENABLED",
+        "param:CATCH_WHATSAPP_HOST_APP_LINK_ENABLED"
+      ]
+    },
+    {
+      "id": "walkthrough-booked-message",
+      "title": "A booked walkthrough is confirmed on WhatsApp",
+      "for": "hosts",
+      "state": "on",
+      "gates": [
+        "param:CATCH_WHATSAPP_WALKTHROUGH_BOOKED_ENABLED"
+      ]
+    },
+    {
+      "id": "nominations-by-message",
+      "title": "People suggest an organizer by message",
+      "for": "guests",
+      "state": "on",
+      "gates": [
+        "param:SUPPLY_MESSAGE_NOMINATIONS_ENABLED"
+      ]
+    },
+    {
+      "id": "instagram-claims",
+      "title": "An organizer proves a page is theirs through Instagram",
+      "for": "hosts",
+      "state": "on",
+      "gates": [
+        "param:CATCH_INSTAGRAM_CLAIMS_ENABLED"
+      ]
+    },
+    {
+      "id": "organizer-whatsapp-number",
+      "title": "An organizer sends from their own WhatsApp number",
+      "for": "hosts",
+      "state": "on",
+      "gates": [
+        "param:META_WHATSAPP_ENABLED"
+      ],
+      "note": "No organizer has connected a number yet (issue 1652)."
+    },
+    {
+      "id": "host-ad-audience",
+      "title": "Host ads leave out existing hosts",
+      "for": "staff",
+      "state": "on",
+      "gates": [
+        "param:AD_AUDIENCES_MODE"
+      ]
+    },
+    {
+      "id": "ad-spend-import",
+      "title": "Daily ad spend shows in Finance",
+      "for": "staff",
+      "state": "on",
+      "gates": [
+        "param:AD_SPEND_IMPORT_MODE"
+      ]
+    },
+    {
+      "id": "push",
+      "title": "Phone notifications",
+      "for": "everyone",
+      "state": "on",
+      "gates": [
+        "param:ENABLE_PUSH_MESSAGING"
+      ]
+    },
+    {
+      "id": "guest-receipts-email",
+      "title": "A guest gets an email receipt for a payment or refund",
+      "for": "guests",
+      "state": "on",
+      "gates": [
+        "param:GUEST_RECEIPT_EMAIL_ENABLED"
+      ]
+    },
+    {
+      "id": "ai-link-reading",
+      "title": "AI reads a link or file the importer cannot",
+      "for": "hosts",
+      "state": "on",
+      "gates": [
+        "constant:functions/src/commands/aiFallback/policy.ts#enabled",
+        "param:ANTHROPIC_ORGANIZATION_ID"
+      ]
+    },
+    {
+      "id": "scheduled-campaigns",
+      "title": "A scheduled message goes out at its time",
+      "for": "hosts",
+      "state": "on",
+      "gates": [
+        "function:dispatchScheduledOrganizerCampaigns"
+      ]
+    },
+    {
+      "id": "follower-update-recovery",
+      "title": "An interrupted follower update finishes sending",
+      "for": "hosts",
+      "state": "on",
+      "gates": [
+        "function:dispatchPendingOrganizerFollowerUpdates"
+      ]
+    },
+    {
+      "id": "practice-event-cleanup",
+      "title": "Practice events are deleted after 24 hours",
+      "for": "hosts",
+      "state": "on",
+      "gates": [
+        "function:expireEventRehearsals"
+      ]
+    },
+    {
+      "id": "ad-conversions",
+      "title": "Real sign-ups count toward Meta and Google ads",
+      "for": "staff",
+      "state": "test",
+      "why": "Runs in test mode.",
+      "next": "Check the test results, then set the mode to live.",
+      "waitingOn": "engineering",
+      "review": "2027-01-08",
+      "gates": [
+        "param:AD_CONVERSIONS_MODE"
+      ]
+    },
+    {
+      "id": "tracked-links",
+      "title": "Outreach links show who opened them",
+      "for": "staff",
+      "state": "off",
+      "why": "Links stay off until the owner approves.",
+      "next": "The owner says yes, then the constant flips.",
+      "waitingOn": "owner",
+      "review": "2027-01-15",
+      "gates": [
+        "constant:functions/src/admin/sales/outreachLinks.ts#TRACKED_LINKS_ENABLED"
+      ]
+    },
+    {
+      "id": "host-usage-measurement",
+      "title": "Staff see how hosts use the Host app",
+      "for": "staff",
+      "state": "off",
+      "why": "Off in code, even for hosts who agreed.",
+      "next": "Check the privacy wording, then ask the owner.",
+      "waitingOn": "engineering",
+      "review": "2027-01-15",
+      "gates": [
+        "constant:packages/platform/lib/analytics/app_analytics.dart#hostProductMeasurementEnabled"
+      ]
+    },
+    {
+      "id": "program-assistant",
+      "title": "An assistant answers wedding guests on WhatsApp",
+      "for": "planners",
+      "state": "off",
+      "why": "Needs an organizer with a connected number.",
+      "next": "Switch on with the first connected organizer.",
+      "waitingOn": "organizer",
+      "review": "2027-02-01",
+      "gates": [
+        "param:PROGRAM_ASSISTANT_ENABLED"
+      ]
+    },
+    {
+      "id": "guest-receipts-whatsapp",
+      "title": "A guest gets a receipt on WhatsApp",
+      "for": "guests",
+      "state": "off",
+      "why": "Meta has not approved the templates.",
+      "next": "Submit the templates.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "issue": 2958,
+      "gates": [
+        "param:GUEST_RECEIPT_WHATSAPP_ENABLED"
+      ]
+    },
+    {
+      "id": "payment-requests",
+      "title": "A host asks a guest to pay for an offer",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "No Host screen, and the wording needs approval.",
+      "next": "Build the screen, approve the wording, then switch on.",
+      "waitingOn": "engineering",
+      "review": "2027-01-31",
+      "issue": 2986,
+      "gates": [
+        "param:PAYMENT_REQUEST_EMAIL_ENABLED",
+        "param:PAYMENT_REQUEST_WHATSAPP_ENABLED",
+        "callable:sendEventOfferPaymentRequest"
+      ]
+    },
+    {
+      "id": "prepaid-memberships",
+      "title": "Guests buy a prepaid membership and are reminded to renew",
+      "for": "guests",
+      "state": "off",
+      "why": "The renewal screen must reach guests first.",
+      "next": "After the next guest app release: open sales, then reminders, then expiry.",
+      "waitingOn": "engineering",
+      "review": "2027-01-31",
+      "issue": 2717,
+      "gates": [
+        "constant:functions/src/hostMemberships/prepaidSales.ts#open",
+        "param:HOST_MEMBERSHIP_PREPAID_EXPIRY_ENABLED",
+        "param:HOST_MEMBERSHIP_RENEWAL_REMINDER_EMAIL_ENABLED",
+        "param:HOST_MEMBERSHIP_RENEWAL_REMINDER_WHATSAPP_ENABLED"
+      ]
+    },
+    {
+      "id": "event-day-text-help",
+      "title": "Guests get event-day help by text message",
+      "for": "guests",
+      "state": "off",
+      "why": "Needs a provider account, a sender and a budget.",
+      "next": "The owner chooses the provider.",
+      "waitingOn": "provider",
+      "review": "2027-02-28",
+      "issue": 1060,
+      "gates": [
+        "function:eventAssistanceSmsDeliveryWebhook",
+        "function:onAssistanceEventChanged",
+        "function:onAssistancePlanChangeChanged",
+        "function:onAssistanceRosterChanged",
+        "function:onAssistanceStaffChanged",
+        "function:onAssistanceCheckpointChanged",
+        "function:onAssistanceRuntimeChanged",
+        "function:onAssistanceGuestChanged",
+        "function:onAssistanceSettingChanged",
+        "function:onAssistanceRuntimeConfigChanged",
+        "function:onAssistanceProgressChanged",
+        "function:onAssistanceMembershipChanged",
+        "function:onAssistanceMessageChanged",
+        "function:onAssistanceSmsSenderChanged",
+        "function:onAssistanceWhatsappSenderChanged",
+        "function:onAssistanceWhatsappPolicyChanged",
+        "function:onAssistanceWhatsappTemplateChanged",
+        "function:onAssistanceWhatsappStopChanged",
+        "function:onAssistanceWhatsappSuppressionChanged",
+        "function:onAssistanceWorkChanged",
+        "function:evaluateDueEventAssistanceWork",
+        "param:EVENT_ASSISTANCE_RCS_ENABLED",
+        "param:EVENT_ASSISTANCE_RCS_WEBHOOK_ENABLED",
+        "param:EVENT_ASSISTANCE_SMS_REPORTS_ENABLED"
+      ]
+    },
+    {
+      "id": "cross-paths",
+      "title": "Guests who keep crossing paths can be introduced",
+      "for": "guests",
+      "state": "off",
+      "why": "The approval step was removed and has to come back.",
+      "next": "Restore approval, agree who approves and the wording, then pilot at two or three events.",
+      "waitingOn": "engineering",
+      "review": "2027-01-31",
+      "issue": 198,
+      "gates": [
+        "function:expireCrossPathsInvitations",
+        "function:expireCrossPathsPairHolds"
+      ]
+    },
+    {
+      "id": "flight-tracking",
+      "title": "Planners see live flights and changes",
+      "for": "planners",
+      "state": "off",
+      "why": "Needs a flight-data provider account.",
+      "next": "The owner chooses the provider; the alerts then need their last step.",
+      "waitingOn": "provider",
+      "review": "2027-02-28",
+      "gates": [
+        "param:FLIGHT_PROVIDER_POLICY"
+      ]
+    },
+    {
+      "id": "organizer-ad-tags",
+      "title": "An organizer uses their own Meta Pixel and Google Analytics",
+      "for": "hosts",
+      "state": "off",
+      "why": "Needs test accounts at Meta and Google.",
+      "next": "The owner creates both test accounts.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "issue": 2063,
+      "gates": [],
+      "code": "website/src/features"
+    },
+    {
+      "id": "admin-whatsapp-support-trial",
+      "title": "A trial WhatsApp support screen in Admin",
+      "for": "staff",
+      "state": "off",
+      "why": "Replies already work in the main Support inbox.",
+      "next": "Confirm nothing is missing, then retire it or switch it on.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [
+        "remote-config:catch_whatsapp_support_enabled"
+      ]
+    },
+    {
+      "id": "admin-marketing-menu",
+      "title": "The Marketing area is in the Admin menu",
+      "for": "staff",
+      "state": "off",
+      "why": "It works, but no menu lists it.",
+      "next": "Add the menu entry after the Admin cleanup merges.",
+      "waitingOn": "engineering",
+      "review": "2027-01-08",
+      "gates": [],
+      "code": "admin/src/app/areas/marketing-ops.ts"
+    },
+    {
+      "id": "google-form-import-website",
+      "title": "A visitor copies a Google Form from its link",
+      "for": "hosts",
+      "state": "off",
+      "why": "Needs one check with a real public form.",
+      "next": "The owner tries one form.",
+      "waitingOn": "owner",
+      "review": "2027-01-15",
+      "gates": [],
+      "code": "website/src/features/tryIt/tryItModel.ts"
+    },
+    {
+      "id": "try-it-band",
+      "title": "How it works shows the free tools",
+      "for": "hosts",
+      "state": "off",
+      "why": "The tools went live, but their section stayed hidden.",
+      "next": "Show it with the live tools after the website cleanup merges.",
+      "waitingOn": "engineering",
+      "review": "2027-01-08",
+      "gates": [],
+      "code": "website/src/content/playbook/pages/product/how-it-works.json"
+    },
+    {
+      "id": "celebration-sounds",
+      "title": "Sounds at reveals and celebrations",
+      "for": "guests",
+      "state": "off",
+      "why": "There are no sound files.",
+      "next": "Choose the sounds and add them.",
+      "waitingOn": "owner",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "packages/catch_pages/lib/celebration/celebration_effects_controller.dart"
+    },
+    {
+      "id": "person-actions",
+      "title": "Edit a note, log a call, remove a person or change their details",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The server side exists, but no screen uses it.",
+      "next": "Add the actions to the person page.",
+      "waitingOn": "engineering",
+      "review": "2027-01-31",
+      "issue": 2243,
+      "gates": [],
+      "code": "apps/host/lib/people/host_customers_controller.dart"
+    },
+    {
+      "id": "saved-venues",
+      "title": "Save a venue and reuse it",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The server side exists, but no screen uses it.",
+      "next": "Add a picker when creating an event.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "apps/host/lib/presentation/event_management/create/create_event_controller.dart"
+    },
+    {
+      "id": "photo-retry",
+      "title": "Retry only the event photos that failed",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The server side exists, but no screen uses it.",
+      "next": "Add a retry button.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "apps/host/lib/create/create_event_photo_recovery_controller.dart"
+    },
+    {
+      "id": "wedding-setup-forms",
+      "title": "Set up rooms, households, guest travel and saved replies",
+      "for": "planners",
+      "state": "unfinished",
+      "why": "The server side exists, but no screen uses it.",
+      "next": "Add the forms.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "issue": 2243,
+      "gates": [
+        "callable:upsertProgramTravelParty"
+      ],
+      "code": "packages/catch_programmes/lib/data/program_setup_repository.dart"
+    },
+    {
+      "id": "wedding-shortcuts",
+      "title": "Starter schedule, ready-made messages and schedule warnings",
+      "for": "planners",
+      "state": "unfinished",
+      "why": "The server side exists, but no screen uses it.",
+      "next": "Add them to the wedding screens.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "functions/src/programs/weddingPreset.ts"
+    },
+    {
+      "id": "event-chat-alerts",
+      "title": "Alerts for new event chat messages",
+      "for": "guests",
+      "state": "unfinished",
+      "why": "The alert is written but not connected to phone notifications.",
+      "next": "Connect phone notifications, with limits for large chats.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "functions/src/chats/eventChatNotificationPolicy.ts"
+    },
+    {
+      "id": "organizer-web-address",
+      "title": "An organizer page on its own web address",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The server side exists, but no screen uses it.",
+      "next": "Add a Host screen, an approval step and a provider connection.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "issue": 1110,
+      "gates": [],
+      "code": "functions/src/customDomains/functions.ts"
+    },
+    {
+      "id": "event-day-status",
+      "title": "Mark a guest on a break or gone, and give staff duties by group",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The server side exists, but no screen uses it.",
+      "next": "Add the Host screens.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "issue": 2243,
+      "gates": [
+        "callable:getEventAssistanceHostGuests",
+        "callable:getEventAssistanceParticipation",
+        "callable:setEventAssistanceParticipation",
+        "callable:getEventAssistanceGroupStaff",
+        "callable:setEventAssistanceGroupStaff"
+      ]
+    },
+    {
+      "id": "payment-method-suggestions",
+      "title": "Payment methods suggested by country, with a transfer QR code",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The server side exists, but no screen uses it.",
+      "next": "Add them to payment setup and checkout.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "issue": 2986,
+      "gates": [],
+      "code": "functions/src/platform/paymentsCatalog.ts"
+    },
+    {
+      "id": "profile-tips",
+      "title": "Tips for improving a profile",
+      "for": "guests",
+      "state": "unfinished",
+      "why": "The server side exists, but no screen uses it.",
+      "next": "Show them on the You screen.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "apps/consumer/lib/profile/profile_quality_copy.dart"
+    },
+    {
+      "id": "statement-memberships",
+      "title": "Memberships on host statements",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The server side exists, but no screen uses it.",
+      "next": "Add the line to the statement.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "functions/src/hostMemberships/charges.ts"
+    },
+    {
+      "id": "host-lead-deadline",
+      "title": "A reply deadline for host leads",
+      "for": "staff",
+      "state": "unfinished",
+      "why": "The server side exists, but no screen uses it.",
+      "next": "Show overdue leads in Admin.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "functions/src/acquisition/responseCalendar.ts"
+    },
+    {
+      "id": "public-page-video-notes",
+      "title": "Video and organizer notes on public pages",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The website parts exist, but hosts have nowhere to add them.",
+      "next": "Decide on video hosting, then add a place to enter them.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "packages/web-ui/src/components/CatchVideoEmbed.tsx"
+    },
+    {
+      "id": "admin-walkthroughs",
+      "title": "Staff see and confirm booked walkthroughs in Admin",
+      "for": "staff",
+      "state": "unfinished",
+      "why": "Only connected assistants can do this today.",
+      "next": "Add the list to Sales.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [
+        "callable:adminSetWalkthroughAvailability",
+        "callable:adminListWalkthroughBookings",
+        "callable:adminUpdateWalkthroughBooking"
+      ]
+    },
+    {
+      "id": "event-update-draft",
+      "title": "A host previews an event update before it is sent",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The server side exists, but no screen uses it.",
+      "next": "Use it in the event message sheet, or retire it.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [
+        "callable:prepareEventUpdate"
+      ]
+    },
+    {
+      "id": "weekly-digest",
+      "title": "A weekly digest for guests",
+      "for": "guests",
+      "state": "unfinished",
+      "why": "A setting was shown for a digest nobody sends, so it is hidden.",
+      "next": "Write and send a digest, then show the setting again.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "packages/catch_profiles/lib/domain/user_profile.dart"
+    },
+    {
+      "id": "show-on-map",
+      "title": "A guest can appear on a map",
+      "for": "guests",
+      "state": "unfinished",
+      "why": "A setting was shown for a map that does not exist, so it is hidden.",
+      "next": "Build the map, then show the setting again.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "packages/catch_profiles/lib/domain/user_profile.dart"
+    },
+    {
+      "id": "practice-controls",
+      "title": "Move seats and practise guest list changes in practice mode",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The server side exists, but no screen uses it.",
+      "next": "Add the controls.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "apps/host/lib/live/rehearsal/event_rehearsal_controller.dart"
+    },
+    {
+      "id": "hand-sent-tasks",
+      "title": "Create a task for a message a host sends by hand",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The server side exists, but no screen uses it.",
+      "next": "Add a create button in Sends.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "apps/host/lib/people/host_audience_controller.dart"
+    },
+    {
+      "id": "wedding-restore-cancel",
+      "title": "Restore an archived wedding and cancel a staff invite",
+      "for": "planners",
+      "state": "unfinished",
+      "why": "The server side exists, but no screen uses it.",
+      "next": "Add the two buttons.",
+      "waitingOn": "engineering",
+      "review": "2027-01-31",
+      "gates": [],
+      "code": "apps/host/lib/programs/programs/presentation/program_workspace_controller.dart"
+    },
+    {
+      "id": "host-stories",
+      "title": "Real host stories on the website",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "There are no approved stories yet.",
+      "next": "Collect three stories with written consent.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "website/src/content/playbook"
+    },
+    {
+      "id": "listing-policies",
+      "title": "Listing and takedown policies on the website",
+      "for": "guests",
+      "state": "off",
+      "why": "A lawyer has not reviewed the drafts.",
+      "next": "Get the review, then publish.",
+      "waitingOn": "legal",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "website/src/content"
+    },
+    {
+      "id": "guest-list-by-message",
+      "title": "A host sends a guest list by email or WhatsApp",
+      "for": "hosts",
+      "state": "off",
+      "why": "Needs an incoming address or number from a provider.",
+      "next": "The owner chooses the provider.",
+      "waitingOn": "provider",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "functions/src/guestImport"
+    },
+    {
+      "id": "plan-limits",
+      "title": "Limits on guests, staff and messages by plan",
+      "for": "hosts",
+      "state": "parked",
+      "why": "They would restrict hosts before launch, and the limits are not decided.",
+      "next": "Look again at the review date.",
+      "waitingOn": "nobody",
+      "review": "2027-03-31",
+      "gates": [],
+      "code": "functions/src/money"
+    },
+    {
+      "id": "location-check-in",
+      "title": "Check a guest is at the venue at check-in",
+      "for": "guests",
+      "state": "parked",
+      "why": "The QR code already does this without asking for location.",
+      "next": "Look again at the review date.",
+      "waitingOn": "nobody",
+      "review": "2027-03-31",
+      "gates": [],
+      "code": "packages/catch_bookings/lib/data/event_check_in_location_service.dart"
+    },
+    {
+      "id": "health-activity",
+      "title": "Weekly activity from health data",
+      "for": "guests",
+      "state": "parked",
+      "why": "Dropped from version 1; it needs a sensitive permission.",
+      "next": "Look again at the review date.",
+      "waitingOn": "nobody",
+      "review": "2027-03-31",
+      "gates": [],
+      "code": "packages/catch_bookings"
+    },
+    {
+      "id": "admin-spotlights",
+      "title": "Organizer and event spotlight posts",
+      "for": "staff",
+      "state": "parked",
+      "why": "They need photo rights and copy approval first.",
+      "next": "Look again at the review date.",
+      "waitingOn": "nobody",
+      "review": "2027-03-31",
+      "gates": [],
+      "code": "admin/src/features/marketing"
+    },
+    {
+      "id": "app-hampers",
+      "title": "Wedding hampers in the Host app",
+      "for": "planners",
+      "state": "parked",
+      "why": "Planners already have them on the website.",
+      "next": "Look again at the review date.",
+      "waitingOn": "nobody",
+      "review": "2027-03-31",
+      "gates": [],
+      "code": "packages/catch_programmes/lib/data/program_hampers_repository.dart"
+    }
+  ]
+}
