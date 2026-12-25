@@ -119,6 +119,7 @@ export interface StaffAlertOptions {
 type GuestRsvp =
   Extract<MomentAudience, {kind: "functionGuests"}>["rsvp"];
 
+/** Reminds guests before a function starts. @feature wedding-shortcuts */
 export function functionStartReminder(
   fn: FunctionTemplateInput,
   opts: FunctionGuestMessageOptions,
@@ -154,6 +155,7 @@ export function functionStartReminder(
   };
 }
 
+/** Tells guests what to wear to a function. @feature wedding-shortcuts */
 export function dressReminder(
   fn: FunctionTemplateInput,
   opts: FunctionGuestMessageOptions,
@@ -189,6 +191,7 @@ export function dressReminder(
   };
 }
 
+/** Tells a travel party its transport is leaving. @feature wedding-shortcuts */
 export function transportReadyNotice(
   departure: DepartureTemplateInput,
   opts: TransportReadyOptions,
@@ -232,6 +235,7 @@ export function transportReadyNotice(
   };
 }
 
+/** Asks guests who have not replied to do so. @feature wedding-shortcuts */
 export function rsvpDeadlineChase(
   program: ProgramTemplateInput,
   opts: RsvpChaseOptions,
@@ -265,6 +269,7 @@ export function rsvpDeadlineChase(
   };
 }
 
+/** Alerts check-in staff to a late arrival. @feature wedding-shortcuts */
 export function lateArrivalGateAlert(
   fn: FunctionTemplateInput,
   opts: StaffAlertOptions = {},
@@ -303,6 +308,7 @@ export function lateArrivalGateAlert(
   };
 }
 
+/** Alerts dispatchers to a disrupted flight. @feature wedding-shortcuts */
 export function flightDisruptionAlert(
   leg: LegTemplateInput,
   opts: StaffAlertOptions = {},

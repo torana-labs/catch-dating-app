@@ -73,7 +73,7 @@ export function callablesWithoutClient({clientSources, exports, functionSources}
 export function keptForFeatures(sources) {
   const kept = {};
   for (const [file, text] of Object.entries(sources)) {
-    for (const [, id] of text.matchAll(/@feature ([a-z][a-z0-9-]+)/gu)) kept[id] ??= file;
+    for (const [, id] of text.matchAll(/@feature\b[ \t]*([\w-]*)/gu)) kept[id || "(no id)"] ??= file;
   }
   return kept;
 }

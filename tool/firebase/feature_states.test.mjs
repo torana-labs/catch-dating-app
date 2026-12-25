@@ -55,8 +55,8 @@ test("hard-coded off values are found where they are declared", () => {
 });
 
 test("code kept for a feature names one the list still has waiting", () => {
-  assert.deepEqual(keptForFeatures({"a.dart": "/// @feature pay\n", "b.ts": "/** Kept: @feature tips */ /* @feature pay */"}),
-    {pay: "a.dart", tips: "b.ts"});
+  assert.deepEqual(keptForFeatures({"a.dart": "/// @feature pay\n", "b.ts": "/** Kept: @feature tips */ /* @feature pay */",
+    "c.ts": "// @feature"}), {pay: "a.dart", tips: "b.ts", "(no id)": "c.ts"});
   assert.match(problems({keptFor: {tips: "b.ts"}}), /tips: b\.ts keeps unused code for it; add it/u);
   assert.match(problems({keptFor: {receipts: "a.ts"}}), /receipts: it is on, so a\.ts no longer needs/u);
 });

@@ -15,7 +15,6 @@ import {fromRepo, repoRoot} from "../lib/repo_paths.mjs";
 // they reach is unused, and "shipped" findings have no baseline to hide in.
 // Each CI lane checks the workspaces it owns with --workspace.
 export const configPath = fromRepo("tool/audit/knip.jsonc");
-const featureListPath = fromRepo("tool/firebase/feature_states.json");
 export const defaultBaselinePath = fromRepo("tool/audit/unused_code_baseline.json");
 export const workspaces = Object.freeze(["admin", "website", "packages/web-ui", "packages/web-config", "functions", "."]);
 
@@ -61,21 +60,18 @@ export function shippedFindings(report, {read, scripts = []}) {
 }
 
 /**
- * `@feature <id>` marks code that waits for a switch; the list must say so.
+ * `@feature <id>` marks code that waits for a switch;
+ * tool/firebase/feature_states.mjs checks that the on/off list has it.
  * `@public <path>` names the tool that loads it; that file must still name it.
  * `@internal <why>` keeps a door only tests use, so it says what they need it for.
  */
-export function noteProblems(files, {read, features, exists}) {
+export function noteProblems(files, {read, exists}) {
   const loaders = files.flatMap((file) => [...read(file).matchAll(/@public[ \t]+([\w./-]+\/[\w.-]+\.\w+)/gu)]
     .filter(([, loader]) => !exists(loader) || !read(loader).includes(path.basename(file).replace(/\.\w+$/u, "")))
     .map(([, loader]) => `${file}: @public names ${loader}, which ${exists(loader) ? "no longer loads it" : "does not exist"}`));
   const unexplained = files.filter((file) => /@internal(?!\s+(?:\S+\s+){2}\S)/u.test(read(file)))
     .map((file) => `${file}: @internal must say why its tests need it`);
-  return loaders.concat(unexplained, files.flatMap((file) => [...read(file).matchAll(/@feature\b[ \t]*([\w-]*)/gu)].flatMap(([, id]) => {
-    const state = features.get(id);
-    if (state === undefined) return [`${file}: @feature ${id || "(no id)"} is not in tool/firebase/feature_states.json`];
-    return state === "on" ? [`${file}: "${id}" is on, so remove @feature and use the code or delete it`] : [];
-  })));
+  return loaders.concat(unexplained);
 }
 
 /** Findings new since the baseline, and baseline entries now fixed, within scope. */
@@ -158,10 +154,9 @@ export function main(argv = process.argv.slice(2), {baselinePath = defaultBaseli
     console.log(`Removed ${fixed.length} fixed findings from the baseline.`);
     return 0;
   }
-  const features = new Map(JSON.parse(fs.readFileSync(featureListPath, "utf8")).features.map(({id, state}) => [id, state]));
   const shipped = [...shippedFindings(knip(scope, {shipped: true}), {...files, scripts: scripts()})
     .filter((key) => scope.includes(workspaceOf(key.split(" ")[1]))),
-  ...noteProblems(noted(scope), {...files, features})];
+  ...noteProblems(noted(scope), files)];
   if (shipped.length) {
     console.error(`Only tests or stories use this code (Knip, without them):\n${shipped.join("\n")}\n` +
       "Read it for anything worth keeping, then remove it, or say why it stays: see the top of tool/audit/knip.jsonc.");

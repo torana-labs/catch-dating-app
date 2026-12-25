@@ -19,10 +19,10 @@ import {organizerProgramViewsCollection} from "./organizerProgramViews";
 
 /**
  * The planner's list counts on organizerProgramViews: guests, guests who
- * replied and inbound journeys, with the semantics loadProgramOverviewCounts
- * gives listOrganizerPrograms. Triggers on programGuests and
- * programTravelLegs move them by the delta of each write; a full recount
- * sets them when a view is created, every night, and from the backfill.
+ * replied and inbound journeys that aren't a no-show. Triggers on
+ * programGuests and programTravelLegs move them by the delta of each write; a
+ * full recount sets them when a view is created, every night, and from the
+ * backfill.
  *
  * Each source has a fence, the read time of the recount that last set its
  * counts. A trigger whose write time (a Firestore trigger's event time is

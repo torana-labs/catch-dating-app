@@ -4,6 +4,7 @@ import * as admin from "firebase-admin";
 import {now} from "../shared/testing/programFixtures";
 import {FakeFirestore, type FakeData} from
   "../shared/testing/programFirestore";
+import {mapEventRoleToDuty} from "../shared/eventOperatorAuthority";
 import {
   hostAssignmentViewId,
   reconcileEventAssignmentView,
@@ -137,3 +138,46 @@ test("an event grant maps its role; a team membership is a row while active",
     await reconcileTeamAssignmentView(db as never, "org-1_manager-1");
     assert.equal(row(db, "manager-1", "team", "org-1"), undefined);
   });
+
+for (const [what, patch] of Object.entries({
+  "from someone outside the organizer": {createdBy: "organizer-only"},
+  "for another organizer's program": {organizerId: "foreign"},
+  "with a revocation time": {revokedAt: now},
+  "with someone who revoked it": {revokedBy: "manager-1"},
+  "approved for someone who isn't an owner": {programAuthorization: {
+    ownerUid: "foreign", approvedByUid: "manager-1",
+    approvedAtMillis: NOW - 1, authorizedUntilMillis: LATER}},
+  "whose duty has no end": {
+    duties: [{duty: "airportGreeter", pickupPointIds: [], hotelIds: []}]},
+} as Record<string, FakeData>)) {
+  test(`a grant ${what} opens no work`, async () => {
+    const db = new FakeFirestore(seed());
+    db.setDoc("programStaffGrants/program-1__staff-1",
+      programGrant("staff-1", patch));
+    await reconcileProgramAssignmentView(db as never, "staff-1", "program-1",
+      NOW);
+    const view = row(db, "staff-1", "program", "program-1")!;
+    assert.equal(view.status, "inactive");
+    assert.deepEqual(view.duties, []);
+  });
+}
+
+test("a grant stored under another id, or a role we don't know, opens no work",
+  async () => {
+    const db = new FakeFirestore(seed());
+    db.deleteDoc("programStaffGrants/program-1__staff-1");
+    db.setDoc("programStaffGrants/foreign-key", programGrant("staff-1"));
+    await reconcileProgramAssignmentView(db as never, "staff-1", "program-1",
+      NOW);
+    assert.equal(row(db, "staff-1", "program", "program-1"), undefined);
+    db.updateDoc("eventStaffGrants/event-1__staff-1", {role: "unknownRole"});
+    await reconcileEventAssignmentView(db as never, "event-1__staff-1");
+    assert.equal(row(db, "staff-1", "event", "event-1")!.status, "inactive");
+  });
+
+test("event roles map to a duty, and a role we don't know to none", () => {
+  assert.equal(mapEventRoleToDuty("checkInOperator"), "functionCheckIn");
+  assert.equal(mapEventRoleToDuty("eventOperator"), "eventLead");
+  assert.equal(mapEventRoleToDuty("organizerManager"), null);
+  assert.equal(mapEventRoleToDuty(""), null);
+});

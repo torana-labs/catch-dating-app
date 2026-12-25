@@ -102,19 +102,15 @@ test("a whole file stays only with a reason at its top", () => {
 
 test("a kept note must be true", () => {
   const texts = {
-    "a.ts": "/** @feature plan-limits */", "b.ts": "/** @feature gone */", "c.ts": "/** @feature live */",
     "d.ts": "/** @public tool/x.mjs loads it. */", "e.ts": "/** @public tool/gone.mjs loads it. */",
     "f.ts": "/** @internal */", "g.ts": "/** @internal Its tests call the deployed path. */", "tool/x.mjs": "import './other.js'",
   };
   const problems = noteProblems(Object.keys(texts).filter((file) => file.endsWith(".ts")), {
     read: (file) => texts[file], exists: (file) => file in texts,
-    features: new Map([["plan-limits", "parked"], ["live", "on"]]),
   });
   assert.deepEqual(problems, [
     "d.ts: @public names tool/x.mjs, which no longer loads it",
     "e.ts: @public names tool/gone.mjs, which does not exist",
     "f.ts: @internal must say why its tests need it",
-    "b.ts: @feature gone is not in tool/firebase/feature_states.json",
-    "c.ts: \"live\" is on, so remove @feature and use the code or delete it",
   ]);
 });

@@ -335,21 +335,6 @@ export async function reconcileProgramAccessView(
   });
 }
 
-/**
- * The accounts one programme write can change views for: the owner and, when
- * the creator or organizer changed or the programme appeared or vanished,
- * every staff grant.
- * @param {FirebaseFirestore.DocumentData|undefined} before Old programme.
- * @param {FirebaseFirestore.DocumentData|undefined} after New programme.
- * @return {boolean} Whether staff views need rewriting too.
- */
-export function programWriteChangesStaffViews(
-  before: FirebaseFirestore.DocumentData | undefined,
-  after: FirebaseFirestore.DocumentData | undefined): boolean {
-  return !before || !after || before.createdBy !== after.createdBy ||
-    before.organizerId !== after.organizerId;
-}
-
 interface ProgramAccessSources {
   program: OrganizerProgramDocument | undefined;
   grant: ProgramStaffGrantDocument | undefined;

@@ -61,7 +61,9 @@ class LivePagedQuery<T, R> implements LivePager<R> {
   @override
   Stream<LivePages<R>> get pages => _controller.stream;
 
-  /// How many page listeners are open, for tests.
+  /// How many page listeners are open.
+  ///
+  /// @internal Tests count them to see that pages close.
   int get openPageCount => _pages.length;
 
   @override
