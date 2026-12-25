@@ -12,14 +12,12 @@ import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
-import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/firebase/permission_fallback.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
-import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -494,20 +492,10 @@ class _PairHoldPanelState extends ConsumerState<_PairHoldPanel> {
   Future<void> _completeBooking() async {
     setState(() => _booking = true);
     try {
-      // Waits for the profile: a tap must book or say why it could not.
-      final profile = await ref.read(watchUserProfileProvider.future);
-      if (!mounted) return;
-      if (profile == null) {
-        throw const SignInRequiredException('finish this booking');
-      }
       // provider-graph: ownership-widget-async:_PairHoldPanelState._completeBooking:await:crossPathsInvitationControllerProvider.completePairBooking watch CAT156 -- Existing bounded review signal at _PairHoldPanelState._completeBooking (await:crossPathsInvitationControllerProvider.completePairBooking). The method combines local completion publication with an awaited provider seam or declared Future callback. Its mutated fields/caller contract need focused classification: navigation, form/media/animation feedback may be mechanical, while loaded data, authorization, server pending/error or retry identity need a generated owner. This watch disposition does not certify compliance or declare a confirmed violation; inspect the exact responsibility before its CAT156 migration.
       await ref
           .read(crossPathsInvitationControllerProvider.notifier)
-          .completePairBooking(
-            hold: widget.hold,
-            event: widget.event,
-            user: profile,
-          );
+          .completePairBooking(hold: widget.hold, event: widget.event);
       if (mounted) {
         showCatchNotice(
           context,

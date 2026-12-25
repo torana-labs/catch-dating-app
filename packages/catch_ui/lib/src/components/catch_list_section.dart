@@ -151,14 +151,13 @@ class CatchListSection extends StatelessWidget {
               note,
               variant: CatchTextVariant.labelKicker,
               tone: CatchTextTone.secondary,
-              maxLines: largeText ? null : 1,
             )
           : null;
-      Widget under(Widget part) => Column(
+      final under = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         spacing: CatchSpacing.s1,
-        children: [heading, part],
+        children: [heading, ?trailing],
       );
       final Widget? beside = trailing == null
           ? null
@@ -175,7 +174,7 @@ class CatchListSection extends StatelessWidget {
       final Widget titleLine = trailing == null || beside == null
           ? heading
           : largeText
-          ? under(trailing)
+          ? under
           : note == null || action != null
           ? beside
           // A long note drops under the title before it squeezes it.
@@ -194,13 +193,7 @@ class CatchListSection extends StatelessWidget {
                           ) <=
                       constraints.maxWidth
                   ? beside
-                  : under(
-                      CatchText(
-                        note,
-                        variant: CatchTextVariant.labelKicker,
-                        tone: CatchTextTone.secondary,
-                      ),
-                    ),
+                  : under,
             );
       header = kicker == null
           ? titleLine

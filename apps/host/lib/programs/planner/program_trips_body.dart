@@ -166,7 +166,23 @@ class HostProgramTripsBody extends StatelessWidget {
         // a row.
         if (CatchRootScope.sizeClassOf(context) == CatchWindowSize.compact)
           CatchSection(
-            children: [for (final trip in shown) _tripRow(l10n, trip)],
+            children: [
+              for (final trip in shown)
+                CatchIndexRow(
+                  key: ValueKey<String>('host-programme-trip-${trip.tripId}'),
+                  title: trip.vendorName ?? l10n.hostProgramTripsNoVendor,
+                  subtitle: [
+                    AppTimeFormatters.time(trip.departedAt),
+                    trip.destinationLabel,
+                    l10n.hostProgramGuestCount(count: trip.passengerCount),
+                  ].join(' · '),
+                  meta: trip.plateDisplay,
+                  end: CatchRowEnd.valueBadge(
+                    programTripRowBadge(l10n, trip, now),
+                  ),
+                  onTap: () => onOpenTrip(trip),
+                ),
+            ],
           )
         else
           CatchSurface(
@@ -230,24 +246,6 @@ class HostProgramTripsBody extends StatelessWidget {
       ],
     );
   }
-
-  CatchIndexRow _tripRow(AppLocalizations l10n, ProgramTripSummary trip) {
-    final badge = programTripBadge(l10n, trip, now);
-    return CatchIndexRow(
-      key: ValueKey<String>('host-programme-trip-${trip.tripId}'),
-      title: trip.vendorName ?? l10n.hostProgramTripsNoVendor,
-      subtitle: [
-        AppTimeFormatters.time(trip.departedAt),
-        trip.destinationLabel,
-        l10n.hostProgramGuestCount(count: trip.passengerCount),
-      ].join(' · '),
-      meta: trip.plateDisplay,
-      end: CatchRowEnd.valueBadge(
-        CatchIndexRowBadge(label: badge.label, tone: badge.tone),
-      ),
-      onTap: () => onOpenTrip(trip),
-    );
-  }
 }
 
 /// A trip's state as a badge: On the road, Arrived, Late, Voided or
@@ -276,3 +274,13 @@ CatchBadge programTripBadge(
     tone: CatchBadgeTone.info,
   ),
 };
+
+/// [programTripBadge] as a row draws it.
+CatchIndexRowBadge programTripRowBadge(
+  AppLocalizations l10n,
+  ProgramTripSummary trip,
+  DateTime now,
+) {
+  final badge = programTripBadge(l10n, trip, now);
+  return CatchIndexRowBadge(label: badge.label, tone: badge.tone);
+}

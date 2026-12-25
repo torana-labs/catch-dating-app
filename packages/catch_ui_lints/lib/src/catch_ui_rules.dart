@@ -1250,13 +1250,10 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
     if (isFeaturePresentationPath && _isMediaQuerySizeRead(node)) {
       _reportAtNode(node, CatchUiLayoutRules.noShellLocalMeasurement);
     }
-    final picker = _catchPickers[node.methodName.name];
-    if (picker != null && !_isCatchUiLibraryPath) {
-      _reportAtNode(
-        node,
-        CatchUiLayoutRules.noRawMaterialControl,
-        arguments: [picker],
-      );
+    if (_catchPickers[node.methodName.name] case final picker?
+        when !_isCatchUiLibraryPath) {
+      const code = CatchUiLayoutRules.noRawMaterialControl;
+      _reportAtNode(node, code, arguments: [picker]);
     }
   }
 

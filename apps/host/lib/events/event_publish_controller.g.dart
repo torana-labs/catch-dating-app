@@ -84,7 +84,7 @@ final class HostEventPublishControllerProvider
 }
 
 String _$hostEventPublishControllerHash() =>
-    r'ac811ed8ecb42227c0796089f2da2fcb88d12297';
+    r'8012d11079828862679004d7b212be9757f88d2e';
 
 /// The publication screen, read through the event's setup view listener:
 /// its name, whether it is published and listed, whether it can be, its

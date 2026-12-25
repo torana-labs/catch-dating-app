@@ -524,7 +524,6 @@ class CatchIndexRow extends StatelessWidget {
         child: end.control,
       );
     } else {
-      // At large text a value drops under a title it would squeeze.
       side = end == null && !largeText ? null : valueStack;
     }
     // What keeps the row's far edge whatever happens to the text.

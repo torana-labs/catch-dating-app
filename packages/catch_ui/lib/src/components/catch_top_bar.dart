@@ -556,39 +556,45 @@ class CatchTopBar extends StatelessWidget {
       );
     }
 
-    Widget rowOf(List<Widget> trailing, {bool titled = true}) => ConstrainedBox(
-      constraints: BoxConstraints(
-        minHeight: wide
-            ? CatchTopBarTokens.wideRowHeight
-            : CatchTopBarTokens.compactRowMinHeight,
-      ),
-      child: Row(
-        children: [
-          if (leading != null) ...[
-            leading,
-            const SizedBox(width: CatchTopBarTokens.leadingGap),
-          ],
-          Expanded(
-            child: AnimatedOpacity(
-              opacity: overMedia ? 0 : 1,
-              duration: CatchMotion.quick,
-              child: titled
-                  ? ExcludeSemantics(excluding: overMedia, child: titles)
-                  : const SizedBox.shrink(),
-            ),
+    // Every way with the title, then the narrowest without it.
+    final rows = [
+      for (final (trailing, titled) in [
+        for (final trailing in trailingRows) (trailing, true),
+        (trailingRows.last, false),
+      ])
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: wide
+                ? CatchTopBarTokens.wideRowHeight
+                : CatchTopBarTokens.compactRowMinHeight,
           ),
-          if (trailing.isNotEmpty) ...[
-            const SizedBox(width: CatchTopBarTokens.trailingGap),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: CatchTopBarTokens.trailingItemGap,
-              children: trailing,
-            ),
-          ],
-        ],
-      ),
-    );
-    final rows = [for (final trailing in trailingRows) rowOf(trailing)];
+          child: Row(
+            children: [
+              if (leading != null) ...[
+                leading,
+                const SizedBox(width: CatchTopBarTokens.leadingGap),
+              ],
+              Expanded(
+                child: AnimatedOpacity(
+                  opacity: overMedia ? 0 : 1,
+                  duration: CatchMotion.quick,
+                  child: titled
+                      ? ExcludeSemantics(excluding: overMedia, child: titles)
+                      : const SizedBox.shrink(),
+                ),
+              ),
+              if (trailing.isNotEmpty) ...[
+                const SizedBox(width: CatchTopBarTokens.trailingGap),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: CatchTopBarTokens.trailingItemGap,
+                  children: trailing,
+                ),
+              ],
+            ],
+          ),
+        ),
+    ];
     double extentOf(
       ({CatchTopBarButton? glyph, List<CatchTopBarButton> labels, bool wrap})
       fit,
@@ -603,8 +609,8 @@ class CatchTopBar extends StatelessWidget {
       ],
     );
     // The first way that leaves the title whole, else the narrowest.
-    final row = title == null || rows.length == 1
-        ? rows.single
+    final row = title == null || trailingRows.length == 1
+        ? rows.first
         : LayoutBuilder(
             builder: (_, constraints) {
               final titleWidth = textWidth(title, CatchTextVariant.titleTopBar);
@@ -620,13 +626,13 @@ class CatchTopBar extends StatelessWidget {
                   .reduce(math.max);
               if (!titleWraps ||
                   extentOf(fits.last, word) <= constraints.maxWidth) {
-                return rows.last;
+                return rows[trailingRows.length - 1];
               }
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  rowOf(trailingRows.last, titled: false),
+                  rows.last,
                   Padding(
                     padding: EdgeInsetsDirectional.only(start: leadingInset),
                     child: titles,

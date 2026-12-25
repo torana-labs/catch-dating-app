@@ -114,7 +114,7 @@ final class ProgramCreateProvider
   }
 }
 
-String _$programCreateHash() => r'f5590080fa1db7146008dbc1b9e36a8cc6083692';
+String _$programCreateHash() => r'0ef1826528abc8babd6bc1889c65b29a4bd6ffce';
 
 /// The program create transaction for one account and organizer: the
 /// draft, its validation, the request id and the journal that recovers a

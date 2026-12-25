@@ -213,7 +213,7 @@ final class DoorControllerProvider
   }
 }
 
-String _$doorControllerHash() => r'754c0d6f5114f5987c11ea290191b1da93580207';
+String _$doorControllerHash() => r'cb3c3d5f080d24eb13c4ab8b7687f02fca4eed59';
 
 /// The door for one event, composed from its listeners: the attendees
 /// (who is booked and who is in), the participations (who is waiting or

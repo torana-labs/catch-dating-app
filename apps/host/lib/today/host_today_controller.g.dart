@@ -186,7 +186,7 @@ final class HostTodayControllerProvider
 }
 
 String _$hostTodayControllerHash() =>
-    r'9ef7fc394db3e89e91eb08b3d363c5b267b2183f';
+    r'e285bb948e2c35f3bde69b11d48df90a3f936e6d';
 
 /// Today, composed from its read owners: the organizer's events, the
 /// attention queue, everyone waiting across the coming events
