@@ -1,5 +1,8 @@
 import 'package:catch_events/data/event_callable_adapters.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -13,5 +16,46 @@ void main() {
       updateEventCallableRequestFromEvent(buildEvent(id: 'legacy')).toJson(),
       isNot(contains('expectedSetupRevision')),
     );
+  });
+
+  group('photos', () {
+    final photo = UploadedPhoto.fromUpload(
+      url: 'https://example.test/a.jpg',
+      storagePath: 'events/event-1/media/a/original.jpg',
+      position: 0,
+      now: DateTime(2026),
+    );
+    Map<String, Object?> fields(Event event) =>
+        updateEventCallableRequestFromEvent(event).toJson()['fields']!
+            as Map<String, Object?>;
+
+    test('go out with times a Function call can carry', () {
+      final sent = fields(
+        buildEvent().copyWith(eventPhotos: [photo], photoUrl: photo.url),
+      )['eventPhotos']!;
+      final json = (sent as List).single as Map;
+      expect(json['url'], photo.url);
+      expect(json['createdAt'], isNot(isA<Timestamp>()));
+      expect(json['createdAt'], contains('_seconds'));
+      expect(json['updatedAt'], contains('_seconds'));
+    });
+
+    test('taking the last one off sends an empty list', () {
+      final sent = fields(
+        buildEvent().copyWith(eventPhotos: const [], photoUrl: null),
+      );
+      expect(sent['eventPhotos'], isEmpty);
+      expect(sent, containsPair('photoUrl', null));
+    });
+
+    test('a cover without a photo list is left alone', () {
+      final sent = fields(
+        buildEvent().copyWith(
+          eventPhotos: const [],
+          photoUrl: 'https://example.test/cover.jpg',
+        ),
+      );
+      expect(sent, isNot(contains('eventPhotos')));
+    });
   });
 }

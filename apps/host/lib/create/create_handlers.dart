@@ -44,6 +44,10 @@ class CreateHandlers {
     this.onBookingLink,
     this.onIncluded,
     this.onAccessibility,
+    this.onPhoto,
+    this.onRetryPhotos,
+    this.onSavedPlaces,
+    this.onSavePlace,
   });
 
   /// Back a step, or close on the first.
@@ -92,4 +96,16 @@ class CreateHandlers {
   /// basics.
   final ValueChanged<String>? onIncluded;
   final ValueChanged<String>? onAccessibility;
+
+  /// The options of the photo at this address; null leaves photos untappable.
+  final ValueChanged<String>? onPhoto;
+
+  /// Sends the photos, or the photo change, that did not go through.
+  final VoidCallback? onRetryPhotos;
+
+  /// Choose from the organizer's saved places; null hides the row.
+  final VoidCallback? onSavedPlaces;
+
+  /// Keep the picked place for next time.
+  final VoidCallback? onSavePlace;
 }

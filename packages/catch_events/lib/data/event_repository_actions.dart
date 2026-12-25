@@ -1,43 +1,5 @@
 part of 'event_repository.dart';
 
-/// Exact UTF-8 wire admission before an attachment can have an unknown outcome.
-Map<String, Object?> boundedEventPhotoAttachmentPayload({
-  required Event event,
-  required String requestId,
-  required String expectedMediaHash,
-}) {
-  final fields = <String, Object?>{
-    'photoUrl': event.eventPhotos.first.url,
-    'eventPhotos': [
-      for (final photo in event.eventPhotos)
-        {
-          ...photo.toJson(),
-          'createdAt': firestoreCallableJsonValue(photo.createdAt),
-          'updatedAt': firestoreCallableJsonValue(photo.updatedAt),
-        },
-    ],
-  };
-  final mediaRecovery = <String, Object?>{
-    'organizerId': event.organizerId,
-    'requestId': requestId,
-    'expectedMediaHash': expectedMediaHash,
-  };
-  final payload = UpdateEventCallableRequest(
-    eventId: event.id,
-    mediaRecovery: mediaRecovery,
-    fields: fields,
-  ).toJson();
-  // Match updateEventMediaRecovery's byte admission, including UTF-8 strings.
-  if (utf8.encode(jsonEncode([mediaRecovery, fields])).length > 64 * 1024) {
-    throw const ValidationException(
-      'These photos exceed the saved-event photo request limit. '
-      'Select fewer photos and retry on this event.',
-      code: 'event-photo-request-too-large',
-    );
-  }
-  return payload;
-}
-
 mixin EventRepositoryActions {
   FirebaseFunctions get _functions;
 
@@ -60,35 +22,6 @@ mixin EventRepositoryActions {
     context: const BackendErrorContext(
       service: BackendService.functions,
       action: 'update event',
-      resource: _collectionPath,
-    ),
-  );
-
-  /// Media-only recovery for an already committed legacy create. Request ID
-  /// and reviewed media identity survive ambiguous responses unchanged.
-  Future<Map<Object?, Object?>> attachEventPhotos({
-    required Event event,
-    required String requestId,
-    required String expectedMediaHash,
-  }) => withBackendErrorContext(
-    () async {
-      final payload = boundedEventPhotoAttachmentPayload(
-        event: event,
-        requestId: requestId,
-        expectedMediaHash: expectedMediaHash,
-      );
-      final result = await _functions
-          .httpsCallable('updateEvent')
-          .call<Object?>(payload);
-      final data = result.data;
-      if (data is! Map || data['updated'] != true || data['receipt'] is! Map) {
-        throw const FormatException('Invalid event photo attachment response');
-      }
-      return Map<Object?, Object?>.from(data['receipt'] as Map);
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'attach saved event photos',
       resource: _collectionPath,
     ),
   );

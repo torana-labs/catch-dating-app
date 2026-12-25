@@ -29,6 +29,8 @@ class CreateBasicsScreen extends StatelessWidget {
     onDistance: handlers.onDistance,
     onPace: handlers.onPace,
     onAddPhoto: handlers.onAddPhoto,
+    onPhoto: handlers.onPhoto,
+    onRetryPhotos: handlers.onRetryPhotos,
     onIncluded: handlers.onIncluded,
     onAccessibility: handlers.onAccessibility,
   );

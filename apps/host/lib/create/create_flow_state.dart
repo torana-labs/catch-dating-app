@@ -2,6 +2,7 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_host_app/create/create_event_prefill.dart';
+import 'package:catch_host_app/create/create_saved_places.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_payments/domain/host_organizer_billing_status.dart';
@@ -155,6 +156,10 @@ class CreateFlowState {
     this.uploadingPhotos = false,
     this.canAddPhotos = false,
     this.photoUrls = const <String>[],
+    this.photosNotAdded = 0,
+    this.photoChangeUnsaved = false,
+    this.hasSavedPlaces = false,
+    this.placeSave,
     this.problems = const <CreateProblem>{},
     this.stillToSet = const <String>[],
     this.published = false,
@@ -181,9 +186,23 @@ class CreateFlowState {
   final bool savingDraft;
   final bool uploadingPhotos;
 
-  /// Photos can be added once the event exists and the details read is in.
+  /// Photos can be added, moved and removed once the event exists and the
+  /// details read is in.
   final bool canAddPhotos;
   final List<String> photoUrls;
+
+  /// Photos the host picked that failed and wait for a retry.
+  final int photosNotAdded;
+
+  /// Moving or removing a photo got no answer and waits for a retry.
+  final bool photoChangeUnsaved;
+
+  /// The organizer has saved places to choose from.
+  final bool hasSavedPlaces;
+
+  /// Where keeping the picked place for next time stands; null offers
+  /// nothing.
+  final CreatePlaceSave? placeSave;
 
   /// What the current step still needs, shown on its fields.
   final Set<CreateProblem> problems;
@@ -244,6 +263,10 @@ class CreateFlowState {
     bool? uploadingPhotos,
     bool? canAddPhotos,
     List<String>? photoUrls,
+    int? photosNotAdded,
+    bool? photoChangeUnsaved,
+    bool? hasSavedPlaces,
+    CreatePlaceSave? placeSave,
     Set<CreateProblem>? problems,
     List<String>? stillToSet,
     bool? published,
@@ -267,6 +290,10 @@ class CreateFlowState {
     uploadingPhotos: uploadingPhotos ?? this.uploadingPhotos,
     canAddPhotos: canAddPhotos ?? this.canAddPhotos,
     photoUrls: photoUrls ?? this.photoUrls,
+    photosNotAdded: photosNotAdded ?? this.photosNotAdded,
+    photoChangeUnsaved: photoChangeUnsaved ?? this.photoChangeUnsaved,
+    hasSavedPlaces: hasSavedPlaces ?? this.hasSavedPlaces,
+    placeSave: placeSave ?? this.placeSave,
     problems: problems ?? this.problems,
     stillToSet: stillToSet ?? this.stillToSet,
     published: published ?? this.published,

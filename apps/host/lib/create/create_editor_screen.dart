@@ -73,7 +73,9 @@ class CreateEditorScreen extends StatelessWidget {
             status: state.working
                 ? CatchButtonStatus.loading
                 : CatchButtonStatus.idle,
-            onPressed: state.canChange ? edit.onSave : null,
+            onPressed: state.canChange && !state.uploadingPhotos
+                ? edit.onSave
+                : null,
           ),
         ),
         body: CatchPageBody(

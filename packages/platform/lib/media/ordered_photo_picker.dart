@@ -15,12 +15,16 @@ class OrderedPhotoTile extends StatelessWidget {
     required this.index,
     required this.showCoverBadge,
     this.onRetry,
+    this.onPress,
   });
 
   final OrderedPhotoPreview photo;
   final int index;
   final bool showCoverBadge;
   final VoidCallback? onRetry;
+
+  /// Opens the photo's options: the whole tile is then one button.
+  final VoidCallback? onPress;
 
   @override
   Widget build(BuildContext context) {
@@ -43,17 +47,26 @@ class OrderedPhotoTile extends StatelessWidget {
           );
     final retryLabel = context.l10n.coreOrderedPhotoPickerActionRetry;
 
+    final photoLabel = context.l10n.coreOrderedPhotoPickerLabelPhotoValue1(
+      value1: index + 1,
+    );
+    final onPress = this.onPress;
+
     return Semantics(
       image: true,
-      label: context.l10n.coreOrderedPhotoPickerLabelPhotoValue1(
-        value1: index + 1,
-      ),
+      // A tile that opens options is a button that names the photo itself.
+      label: onPress == null ? photoLabel : null,
       child: Tooltip(
         message: context.l10n.coreOrderedPhotoPickerMessagePhotoValue1(
           value1: index + 1,
         ),
         excludeFromSemantics: true,
         child: CatchMediaTile(
+          onPress: onPress,
+          semanticLabel: onPress == null
+              ? null
+              : '$photoLabel. '
+                    '${context.l10n.coreOrderedPhotoPickerActionPhotoOptions}',
           children: [
             if (photo.bytes != null)
               CatchNetworkImage.memory(MemoryImage(photo.bytes!))

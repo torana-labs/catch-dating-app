@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:catch_events/data/event_callable_adapters.dart';
 import 'package:catch_events/data/event_callable_responses.dart';
@@ -31,8 +30,7 @@ import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.
         RecordEventInviteLinkOpenCallableRequest,
         RecordEventShareIntentCallableRequest,
         SendEventBroadcastCallableRequest,
-        SelfCheckInAttendanceCallableRequest,
-        UpdateEventCallableRequest;
+        SelfCheckInAttendanceCallableRequest;
 import 'package:catch_platform/streams/combine_latest.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';

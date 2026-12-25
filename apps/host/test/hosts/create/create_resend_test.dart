@@ -12,12 +12,14 @@ import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/event_publication_controller.dart';
 import 'package:catch_host_app/create/private_event_details_controller.dart';
 import 'package:catch_host_app/create/private_event_preferences_controller.dart';
+import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../event_controller_test_support.dart';
@@ -211,9 +213,20 @@ void main() {
                   server.receipt(server.run('details', request.requestId)),
               [events],
             ),
-            pickAndUploadPhotos: (_, _) async {
-              if (photoFailures-- > 0) throw StateError('upload failed');
-              return const [];
+            pickPhotos: (_) async => [XFile('photo.jpg')],
+            uploadPhotos: (_, photos) async {
+              if (photoFailures-- <= 0) {
+                return (
+                  uploaded: const <UploadedPhoto>[],
+                  failed: const <XFile>[],
+                  error: null,
+                );
+              }
+              return (
+                uploaded: const <UploadedPhoto>[],
+                failed: photos,
+                error: StateError('upload failed'),
+              );
             },
           ),
         ),
@@ -355,7 +368,9 @@ void main() {
     await flushTestEventQueue();
     photoFailures = 1;
     await app.flow.addPhotos();
-    expect(app.state().error, isA<StateError>());
+    // The line under the photos says it, with Retry; a banner would repeat it.
+    expect(app.state().photosNotAdded, 1);
+    expect(app.state().error, isNull);
 
     await press(app.flow);
     expect(app.state().step, CreateStep.when);

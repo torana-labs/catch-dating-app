@@ -7,33 +7,50 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'saved_venue_controller.g.dart';
 
-/// Saves the place of an event as one of the organizer's venues, so the next
-/// event can start from it.
-///
-/// @feature saved-venues
+/// Keeps the places an organizer uses again: saves the place of an event, so
+/// the next event can start from it, and takes one off the list.
 @riverpod
 class SavedVenueController extends _$SavedVenueController {
   static final saveMutation = Mutation<OrganizerEventVenue>();
+  static final archiveMutation = Mutation<OrganizerEventVenue>();
+
+  /// The longest label the server takes; a place's own name can be longer.
+  static const _maxLabelLength = 120;
 
   @override
   void build() {}
 
-  /// A new venue, or a change to [venueId]. The venue takes the place's name.
+  /// A new venue named after the place.
   Future<OrganizerEventVenue> save({
     required String organizerId,
     required EventMeetingLocation meetingLocation,
-    String? venueId,
-    int? defaultEventCapacity,
   }) async {
     requireSignedInUid(ref, action: 'save a reusable event venue');
+    final name = meetingLocation.name.trim();
     return ref
         .read(organizerEventVenueRepositoryProvider)
         .upsert(
           organizerId: organizerId,
-          venueId: venueId,
-          label: meetingLocation.name,
+          label: name.length > _maxLabelLength
+              ? name.substring(0, _maxLabelLength).trimRight()
+              : name,
           meetingLocation: meetingLocation.toJson(),
-          defaultEventCapacity: defaultEventCapacity,
+        );
+  }
+
+  /// Takes [venue] off the list. The server keeps it, archived, with
+  /// everything else as it was.
+  Future<OrganizerEventVenue> archive(OrganizerEventVenue venue) async {
+    requireSignedInUid(ref, action: 'remove a reusable event venue');
+    return ref
+        .read(organizerEventVenueRepositoryProvider)
+        .upsert(
+          organizerId: venue.organizerId,
+          venueId: venue.venueId,
+          label: venue.label,
+          meetingLocation: venue.meetingLocation.toJson(),
+          defaultEventCapacity: venue.defaultEventCapacity,
+          status: OrganizerEventVenueStatus.archived,
         );
   }
 }

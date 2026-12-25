@@ -9,9 +9,11 @@ import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/event_meeting_location.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
 import 'package:catch_host_app/create/private_event_details_controller.dart';
+import 'package:catch_host_app/create/private_event_media_service.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'private_event_details_test_support.dart';
@@ -22,14 +24,15 @@ void main() {
   test(
     'photo upload locks duplicate edits and retries the exact attachment',
     () async {
-      final upload = Completer<List<UploadedPhoto>>();
+      final upload = Completer<EventPhotoUploads>();
       final sent = <PrivateEventDetailsUpdateRequest>[];
       var picks = 0;
       final controller = _detailsController(
-        pickAndUploadPhotos: (_) {
+        pickPhotos: () async {
           picks++;
-          return upload.future;
+          return [XFile('photo.jpg')];
         },
+        uploadPhotos: (_) => upload.future,
         writeDetails: (request) async {
           sent.add(request);
           throw StateError('Response lost');
@@ -42,13 +45,17 @@ void main() {
       expect(controller.canEdit, isFalse);
       await controller.addPhotos();
       expect(picks, 1);
-      upload.complete([
-        UploadedPhoto.fromUpload(
-          url: 'https://example.com/photo.jpg',
-          storagePath: 'events/event-1/media/p1/original.jpg',
-          position: 0,
-        ),
-      ]);
+      upload.complete((
+        uploaded: [
+          UploadedPhoto.fromUpload(
+            url: 'https://example.com/photo.jpg',
+            storagePath: 'events/event-1/media/p1/original.jpg',
+            position: 0,
+          ),
+        ],
+        failed: const <XFile>[],
+        error: null,
+      ));
       await saving;
       expect(controller.pending?.details.eventPhotos, hasLength(1));
       expect(controller.canEdit, isFalse);
@@ -577,7 +584,8 @@ const _terms = PrivateEventDetailsPatch(
 TestPrivateEventDetailsController _detailsController({
   String? Function()? currentUserId,
   WritePrivateEventDetails? writeDetails,
-  Future<List<UploadedPhoto>> Function(int)? pickAndUploadPhotos,
+  Future<List<XFile>> Function()? pickPhotos,
+  Future<EventPhotoUploads> Function(List<XFile>)? uploadPhotos,
 }) {
   final hash = List.filled(64, 'a').join();
   return createDetailsController(
@@ -585,7 +593,8 @@ TestPrivateEventDetailsController _detailsController({
     organizerId: 'club-1',
     eventId: 'event-1',
     currentUserId: currentUserId,
-    pickAndUploadPhotos: pickAndUploadPhotos,
+    pickPhotos: pickPhotos,
+    uploadPhotos: uploadPhotos,
     write: writeDetails ?? (_) async => throw StateError('No details write'),
     readEvent: ({required organizerId, required eventId}) async =>
         const PrivateEventBasicSummary(

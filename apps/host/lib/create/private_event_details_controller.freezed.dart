@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PrivateEventDetailsState {
 
- PrivateEventBasicSummary? get event; ManagerEventSetupDefaults? get defaults; PrivateEventDetailsUpdateRequest? get pending; Object? get error; bool get loading; bool get saving; bool get uploading; bool get actorAvailable; bool get photoUploadAvailable;
+ PrivateEventBasicSummary? get event; ManagerEventSetupDefaults? get defaults; PrivateEventDetailsUpdateRequest? get pending; Object? get error; bool get loading; bool get saving; bool get uploading; bool get actorAvailable; bool get photoUploadAvailable;/// Picked photos that failed and wait for a retry.
+ int get photosWaiting;
 /// Create a copy of PrivateEventDetailsState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +28,20 @@ $PrivateEventDetailsStateCopyWith<PrivateEventDetailsState> get copyWith => _$Pr
 @override
 bool operator ==(Object other) {
   final _this = this as PrivateEventDetailsState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PrivateEventDetailsState&&(identical(other.event, _this.event) || other.event == _this.event)&&(identical(other.defaults, _this.defaults) || other.defaults == _this.defaults)&&(identical(other.pending, _this.pending) || other.pending == _this.pending)&&const DeepCollectionEquality().equals(other.error, _this.error)&&(identical(other.loading, _this.loading) || other.loading == _this.loading)&&(identical(other.saving, _this.saving) || other.saving == _this.saving)&&(identical(other.uploading, _this.uploading) || other.uploading == _this.uploading)&&(identical(other.actorAvailable, _this.actorAvailable) || other.actorAvailable == _this.actorAvailable)&&(identical(other.photoUploadAvailable, _this.photoUploadAvailable) || other.photoUploadAvailable == _this.photoUploadAvailable));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PrivateEventDetailsState&&(identical(other.event, _this.event) || other.event == _this.event)&&(identical(other.defaults, _this.defaults) || other.defaults == _this.defaults)&&(identical(other.pending, _this.pending) || other.pending == _this.pending)&&const DeepCollectionEquality().equals(other.error, _this.error)&&(identical(other.loading, _this.loading) || other.loading == _this.loading)&&(identical(other.saving, _this.saving) || other.saving == _this.saving)&&(identical(other.uploading, _this.uploading) || other.uploading == _this.uploading)&&(identical(other.actorAvailable, _this.actorAvailable) || other.actorAvailable == _this.actorAvailable)&&(identical(other.photoUploadAvailable, _this.photoUploadAvailable) || other.photoUploadAvailable == _this.photoUploadAvailable)&&(identical(other.photosWaiting, _this.photosWaiting) || other.photosWaiting == _this.photosWaiting));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PrivateEventDetailsState;
-  return Object.hash(runtimeType,_this.event,_this.defaults,_this.pending,const DeepCollectionEquality().hash(_this.error),_this.loading,_this.saving,_this.uploading,_this.actorAvailable,_this.photoUploadAvailable);
+  return Object.hash(runtimeType,_this.event,_this.defaults,_this.pending,const DeepCollectionEquality().hash(_this.error),_this.loading,_this.saving,_this.uploading,_this.actorAvailable,_this.photoUploadAvailable,_this.photosWaiting);
 }
 
 @override
 String toString() {
   final _this = this as PrivateEventDetailsState;
-  return 'PrivateEventDetailsState(event: ${_this.event}, defaults: ${_this.defaults}, pending: ${_this.pending}, error: ${_this.error}, loading: ${_this.loading}, saving: ${_this.saving}, uploading: ${_this.uploading}, actorAvailable: ${_this.actorAvailable}, photoUploadAvailable: ${_this.photoUploadAvailable})';
+  return 'PrivateEventDetailsState(event: ${_this.event}, defaults: ${_this.defaults}, pending: ${_this.pending}, error: ${_this.error}, loading: ${_this.loading}, saving: ${_this.saving}, uploading: ${_this.uploading}, actorAvailable: ${_this.actorAvailable}, photoUploadAvailable: ${_this.photoUploadAvailable}, photosWaiting: ${_this.photosWaiting})';
 }
 
 
@@ -51,7 +52,7 @@ abstract mixin class $PrivateEventDetailsStateCopyWith<$Res>  {
   factory $PrivateEventDetailsStateCopyWith(PrivateEventDetailsState value, $Res Function(PrivateEventDetailsState) _then) = _$PrivateEventDetailsStateCopyWithImpl;
 @useResult
 $Res call({
- PrivateEventBasicSummary? event, ManagerEventSetupDefaults? defaults, PrivateEventDetailsUpdateRequest? pending, Object? error, bool loading, bool saving, bool uploading, bool actorAvailable, bool photoUploadAvailable
+ PrivateEventBasicSummary? event, ManagerEventSetupDefaults? defaults, PrivateEventDetailsUpdateRequest? pending, Object? error, bool loading, bool saving, bool uploading, bool actorAvailable, bool photoUploadAvailable, int photosWaiting
 });
 
 
@@ -68,7 +69,7 @@ class _$PrivateEventDetailsStateCopyWithImpl<$Res>
 
 /// Create a copy of PrivateEventDetailsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? event = freezed,Object? defaults = freezed,Object? pending = freezed,Object? error = freezed,Object? loading = null,Object? saving = null,Object? uploading = null,Object? actorAvailable = null,Object? photoUploadAvailable = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? event = freezed,Object? defaults = freezed,Object? pending = freezed,Object? error = freezed,Object? loading = null,Object? saving = null,Object? uploading = null,Object? actorAvailable = null,Object? photoUploadAvailable = null,Object? photosWaiting = null,}) {
   return _then(PrivateEventDetailsState(
 event: freezed == event ? _self.event : event // ignore: cast_nullable_to_non_nullable
 as PrivateEventBasicSummary?,defaults: freezed == defaults ? _self.defaults : defaults // ignore: cast_nullable_to_non_nullable
@@ -78,7 +79,8 @@ as bool,saving: null == saving ? _self.saving : saving // ignore: cast_nullable_
 as bool,uploading: null == uploading ? _self.uploading : uploading // ignore: cast_nullable_to_non_nullable
 as bool,actorAvailable: null == actorAvailable ? _self.actorAvailable : actorAvailable // ignore: cast_nullable_to_non_nullable
 as bool,photoUploadAvailable: null == photoUploadAvailable ? _self.photoUploadAvailable : photoUploadAvailable // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,photosWaiting: null == photosWaiting ? _self.photosWaiting : photosWaiting // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 
@@ -163,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PrivateEventBasicSummary? event,  ManagerEventSetupDefaults? defaults,  PrivateEventDetailsUpdateRequest? pending,  Object? error,  bool loading,  bool saving,  bool uploading,  bool actorAvailable,  bool photoUploadAvailable)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PrivateEventBasicSummary? event,  ManagerEventSetupDefaults? defaults,  PrivateEventDetailsUpdateRequest? pending,  Object? error,  bool loading,  bool saving,  bool uploading,  bool actorAvailable,  bool photoUploadAvailable,  int photosWaiting)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PrivateEventDetailsState() when $default != null:
-return $default(_that.event,_that.defaults,_that.pending,_that.error,_that.loading,_that.saving,_that.uploading,_that.actorAvailable,_that.photoUploadAvailable);case _:
+return $default(_that.event,_that.defaults,_that.pending,_that.error,_that.loading,_that.saving,_that.uploading,_that.actorAvailable,_that.photoUploadAvailable,_that.photosWaiting);case _:
   return orElse();
 
 }
@@ -184,10 +186,10 @@ return $default(_that.event,_that.defaults,_that.pending,_that.error,_that.loadi
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PrivateEventBasicSummary? event,  ManagerEventSetupDefaults? defaults,  PrivateEventDetailsUpdateRequest? pending,  Object? error,  bool loading,  bool saving,  bool uploading,  bool actorAvailable,  bool photoUploadAvailable)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PrivateEventBasicSummary? event,  ManagerEventSetupDefaults? defaults,  PrivateEventDetailsUpdateRequest? pending,  Object? error,  bool loading,  bool saving,  bool uploading,  bool actorAvailable,  bool photoUploadAvailable,  int photosWaiting)  $default,) {final _that = this;
 switch (_that) {
 case _PrivateEventDetailsState():
-return $default(_that.event,_that.defaults,_that.pending,_that.error,_that.loading,_that.saving,_that.uploading,_that.actorAvailable,_that.photoUploadAvailable);case _:
+return $default(_that.event,_that.defaults,_that.pending,_that.error,_that.loading,_that.saving,_that.uploading,_that.actorAvailable,_that.photoUploadAvailable,_that.photosWaiting);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -204,10 +206,10 @@ return $default(_that.event,_that.defaults,_that.pending,_that.error,_that.loadi
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PrivateEventBasicSummary? event,  ManagerEventSetupDefaults? defaults,  PrivateEventDetailsUpdateRequest? pending,  Object? error,  bool loading,  bool saving,  bool uploading,  bool actorAvailable,  bool photoUploadAvailable)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PrivateEventBasicSummary? event,  ManagerEventSetupDefaults? defaults,  PrivateEventDetailsUpdateRequest? pending,  Object? error,  bool loading,  bool saving,  bool uploading,  bool actorAvailable,  bool photoUploadAvailable,  int photosWaiting)?  $default,) {final _that = this;
 switch (_that) {
 case _PrivateEventDetailsState() when $default != null:
-return $default(_that.event,_that.defaults,_that.pending,_that.error,_that.loading,_that.saving,_that.uploading,_that.actorAvailable,_that.photoUploadAvailable);case _:
+return $default(_that.event,_that.defaults,_that.pending,_that.error,_that.loading,_that.saving,_that.uploading,_that.actorAvailable,_that.photoUploadAvailable,_that.photosWaiting);case _:
   return null;
 
 }
@@ -219,7 +221,7 @@ return $default(_that.event,_that.defaults,_that.pending,_that.error,_that.loadi
 
 
 class _PrivateEventDetailsState extends PrivateEventDetailsState {
-  const _PrivateEventDetailsState({this.event, this.defaults, this.pending, this.error, this.loading = false, this.saving = false, this.uploading = false, this.actorAvailable = true, this.photoUploadAvailable = false}): super._();
+  const _PrivateEventDetailsState({this.event, this.defaults, this.pending, this.error, this.loading = false, this.saving = false, this.uploading = false, this.actorAvailable = true, this.photoUploadAvailable = false, this.photosWaiting = 0}): super._();
   
 
 @override final  PrivateEventBasicSummary? event;
@@ -231,6 +233,8 @@ class _PrivateEventDetailsState extends PrivateEventDetailsState {
 @override@JsonKey() final  bool uploading;
 @override@JsonKey() final  bool actorAvailable;
 @override@JsonKey() final  bool photoUploadAvailable;
+/// Picked photos that failed and wait for a retry.
+@override@JsonKey() final  int photosWaiting;
 
 /// Create a copy of PrivateEventDetailsState
 /// with the given fields replaced by the non-null parameter values.
@@ -242,18 +246,18 @@ _$PrivateEventDetailsStateCopyWith<_PrivateEventDetailsState> get copyWith => __
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PrivateEventDetailsState&&(identical(other.event, event) || other.event == event)&&(identical(other.defaults, defaults) || other.defaults == defaults)&&(identical(other.pending, pending) || other.pending == pending)&&const DeepCollectionEquality().equals(other.error, error)&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.saving, saving) || other.saving == saving)&&(identical(other.uploading, uploading) || other.uploading == uploading)&&(identical(other.actorAvailable, actorAvailable) || other.actorAvailable == actorAvailable)&&(identical(other.photoUploadAvailable, photoUploadAvailable) || other.photoUploadAvailable == photoUploadAvailable));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PrivateEventDetailsState&&(identical(other.event, event) || other.event == event)&&(identical(other.defaults, defaults) || other.defaults == defaults)&&(identical(other.pending, pending) || other.pending == pending)&&const DeepCollectionEquality().equals(other.error, error)&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.saving, saving) || other.saving == saving)&&(identical(other.uploading, uploading) || other.uploading == uploading)&&(identical(other.actorAvailable, actorAvailable) || other.actorAvailable == actorAvailable)&&(identical(other.photoUploadAvailable, photoUploadAvailable) || other.photoUploadAvailable == photoUploadAvailable)&&(identical(other.photosWaiting, photosWaiting) || other.photosWaiting == photosWaiting));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,event,defaults,pending,const DeepCollectionEquality().hash(error),loading,saving,uploading,actorAvailable,photoUploadAvailable);
+    return Object.hash(runtimeType,event,defaults,pending,const DeepCollectionEquality().hash(error),loading,saving,uploading,actorAvailable,photoUploadAvailable,photosWaiting);
 }
 
 @override
 String toString() {
-    return 'PrivateEventDetailsState(event: $event, defaults: $defaults, pending: $pending, error: $error, loading: $loading, saving: $saving, uploading: $uploading, actorAvailable: $actorAvailable, photoUploadAvailable: $photoUploadAvailable)';
+    return 'PrivateEventDetailsState(event: $event, defaults: $defaults, pending: $pending, error: $error, loading: $loading, saving: $saving, uploading: $uploading, actorAvailable: $actorAvailable, photoUploadAvailable: $photoUploadAvailable, photosWaiting: $photosWaiting)';
 }
 
 
@@ -264,7 +268,7 @@ abstract mixin class _$PrivateEventDetailsStateCopyWith<$Res> implements $Privat
   factory _$PrivateEventDetailsStateCopyWith(_PrivateEventDetailsState value, $Res Function(_PrivateEventDetailsState) _then) = __$PrivateEventDetailsStateCopyWithImpl;
 @override @useResult
 $Res call({
- PrivateEventBasicSummary? event, ManagerEventSetupDefaults? defaults, PrivateEventDetailsUpdateRequest? pending, Object? error, bool loading, bool saving, bool uploading, bool actorAvailable, bool photoUploadAvailable
+ PrivateEventBasicSummary? event, ManagerEventSetupDefaults? defaults, PrivateEventDetailsUpdateRequest? pending, Object? error, bool loading, bool saving, bool uploading, bool actorAvailable, bool photoUploadAvailable, int photosWaiting
 });
 
 
@@ -281,7 +285,7 @@ class __$PrivateEventDetailsStateCopyWithImpl<$Res>
 
 /// Create a copy of PrivateEventDetailsState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? event = freezed,Object? defaults = freezed,Object? pending = freezed,Object? error = freezed,Object? loading = null,Object? saving = null,Object? uploading = null,Object? actorAvailable = null,Object? photoUploadAvailable = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? event = freezed,Object? defaults = freezed,Object? pending = freezed,Object? error = freezed,Object? loading = null,Object? saving = null,Object? uploading = null,Object? actorAvailable = null,Object? photoUploadAvailable = null,Object? photosWaiting = null,}) {
   return _then(_PrivateEventDetailsState(
 event: freezed == event ? _self.event : event // ignore: cast_nullable_to_non_nullable
 as PrivateEventBasicSummary?,defaults: freezed == defaults ? _self.defaults : defaults // ignore: cast_nullable_to_non_nullable
@@ -291,7 +295,8 @@ as bool,saving: null == saving ? _self.saving : saving // ignore: cast_nullable_
 as bool,uploading: null == uploading ? _self.uploading : uploading // ignore: cast_nullable_to_non_nullable
 as bool,actorAvailable: null == actorAvailable ? _self.actorAvailable : actorAvailable // ignore: cast_nullable_to_non_nullable
 as bool,photoUploadAvailable: null == photoUploadAvailable ? _self.photoUploadAvailable : photoUploadAvailable // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,photosWaiting: null == photosWaiting ? _self.photosWaiting : photosWaiting // ignore: cast_nullable_to_non_nullable
+as int,
   ));
 }
 

@@ -119,8 +119,6 @@ import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
-import 'package:catch_platform/persistence/command_journal_provider.dart';
-import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
@@ -1100,12 +1098,6 @@ List<Object> _hostCreateEventProviderOverrides({
       HostFixtureEventDraftRepository(drafts: drafts),
     ),
     eventRepositoryProvider.overrideWith((ref) => FakeEventRepository()),
-    // Saved-event photo recovery restores before the wizard renders; captures
-    // start from an empty in-memory journal instead of device storage.
-    commandJournalStorageProvider.overrideWith((ref) {
-      final storage = MemoryCommandJournalStorage();
-      return () async => storage;
-    }),
   ];
 }
 

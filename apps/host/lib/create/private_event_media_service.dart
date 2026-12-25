@@ -2,11 +2,12 @@ import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'private_event_media_service.g.dart';
 
-// The details controller retains this service while its scope is active.
+// The controller that uses this service retains it while photos upload.
 @riverpod
 PrivateEventMediaService privateEventMediaService(Ref ref) {
   return PrivateEventMediaService(
@@ -15,6 +16,9 @@ PrivateEventMediaService privateEventMediaService(Ref ref) {
   );
 }
 
+/// Picks and uploads an event's photos, for the create flow and for editing.
+/// It never deletes an upload: a photo the event did not take yet is kept for
+/// a retry.
 class PrivateEventMediaService {
   const PrivateEventMediaService({
     required this.images,
@@ -23,48 +27,97 @@ class PrivateEventMediaService {
   final ImageUploadRepository images;
   final String? Function() currentUserId;
 
-  Future<List<UploadedPhoto>> pickAndUpload({
-    required String userId,
-    required String eventId,
-    required int position,
-  }) async {
-    void requireActor() {
-      if (currentUserId() != userId) {
-        throw const SignInRequiredException('upload event photos');
-      }
+  void _requireActor(String userId) {
+    if (currentUserId() != userId) {
+      throw const SignInRequiredException('upload event photos');
     }
+  }
 
-    requireActor();
-    final picked = await images.pickImages(
+  Future<List<XFile>> pick({required String userId}) {
+    _requireActor(userId);
+    return images.pickImages(
       purpose: ImageUploadPurpose.eventPhoto,
       imageQuality: 82,
     );
-    final photos = <UploadedPhoto>[];
-    try {
-      for (final image in picked) {
-        requireActor();
+  }
+
+  /// Uploads [photos] one after another. One that fails does not stop the
+  /// rest; only signing out does.
+  Future<EventPhotoUploads> upload({
+    required String userId,
+    required String eventId,
+    required List<XFile> photos,
+  }) async {
+    final uploaded = <UploadedPhoto>[];
+    final failed = <XFile>[];
+    Object? error;
+    for (final (index, photo) in photos.indexed) {
+      _requireActor(userId);
+      try {
         final upload = await images.uploadEventPhotoWithMetadata(
           eventId: eventId,
-          position: position + photos.length,
-          image: image,
+          position: index,
+          image: photo,
         );
-        photos.add(
+        uploaded.add(
           UploadedPhoto.fromUpload(
             url: upload.url,
             storagePath: upload.storagePath,
-            position: position + photos.length,
+            position: index,
           ),
         );
+      } on Object catch (cause) {
+        failed.add(photo);
+        error ??= cause;
       }
-      requireActor();
-      return photos;
-    } catch (_) {
-      // No attachment command has been sent by this service yet. Only these
-      // newly uploaded objects are safe to clean up after a partial upload.
-      for (final photo in photos) {
-        await images.deleteByPath(photo.storagePath);
-      }
-      rethrow;
     }
+    _requireActor(userId);
+    return (uploaded: uploaded, failed: failed, error: error);
+  }
+}
+
+/// What came of uploading some photos: the ones that made it, the ones to
+/// try again, and why the first of those failed.
+typedef EventPhotoUploads = ({
+  List<UploadedPhoto> uploaded,
+  List<XFile> failed,
+  Object? error,
+});
+
+/// The photos a host picked that are not on the event yet: some still to
+/// upload, some uploaded but not yet accepted by the event. A retry sends only
+/// what is here, and never uploads a photo twice.
+///
+/// It lives in memory, so photos that failed are picked again after the app
+/// restarts.
+class EventPhotoQueue {
+  List<XFile> _toUpload = const [];
+  List<UploadedPhoto> _uploaded = const [];
+
+  List<XFile> get toUpload => _toUpload;
+  List<UploadedPhoto> get uploaded => _uploaded;
+  int get length => _toUpload.length + _uploaded.length;
+  bool get isEmpty => length == 0;
+
+  void add(List<XFile> picked) => _toUpload = [..._toUpload, ...picked];
+
+  /// Takes the result of uploading [toUpload].
+  void settle(EventPhotoUploads result) {
+    _toUpload = result.failed;
+    _uploaded = [..._uploaded, ...result.uploaded];
+  }
+
+  /// Lets go of the uploaded photos the event now has.
+  void onEvent(Iterable<UploadedPhoto> photos) {
+    final urls = {for (final photo in photos) photo.url};
+    _uploaded = [
+      for (final photo in _uploaded)
+        if (!urls.contains(photo.url)) photo,
+    ];
+  }
+
+  void clear() {
+    _toUpload = const [];
+    _uploaded = const [];
   }
 }

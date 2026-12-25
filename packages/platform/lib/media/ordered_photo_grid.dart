@@ -20,6 +20,7 @@ class OrderedPhotoGrid extends StatelessWidget {
     this.contract,
     this.maxPhotos,
     this.showAdd = true,
+    this.onPhoto,
   });
 
   final List<OrderedPhotoPreview> photos;
@@ -38,9 +39,13 @@ class OrderedPhotoGrid extends StatelessWidget {
   /// False leaves the add card out, for photos that cannot change here.
   final bool showAdd;
 
+  /// Opens a photo's options; null leaves the photos untappable.
+  final ValueChanged<OrderedPhotoPreview>? onPhoto;
+
   @override
   Widget build(BuildContext context) {
     final limit = maxPhotos;
+    final onPhoto = this.onPhoto;
     final tiles = <Widget>[
       for (final (index, photo) in photos.indexed)
         OrderedPhotoTile(
@@ -48,6 +53,7 @@ class OrderedPhotoGrid extends StatelessWidget {
           photo: photo,
           index: index,
           showCoverBadge: index == 0,
+          onPress: onPhoto == null ? null : () => onPhoto(photo),
         ),
       if (showAdd && (limit == null || photos.length < limit))
         CatchChoiceTile(

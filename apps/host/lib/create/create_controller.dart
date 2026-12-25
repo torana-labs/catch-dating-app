@@ -17,6 +17,7 @@ import 'package:catch_host_app/create/create_policy_fields.dart';
 import 'package:catch_host_app/create/create_policy_values.dart';
 import 'package:catch_host_app/create/create_saved_event.dart';
 import 'package:catch_host_app/create/edit_event_values.dart';
+import 'package:catch_host_app/create/event_photos.dart';
 import 'package:catch_host_app/create/event_publication_controller.dart';
 import 'package:catch_host_app/create/private_event_details_controller.dart';
 import 'package:catch_host_app/create/private_event_draft_restore.dart';
@@ -25,6 +26,7 @@ import 'package:catch_host_app/forms/offer_settings_state.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/errors/app_error_context.dart' as app_ops;
 import 'package:catch_platform/errors/error_logger.dart';
+import 'package:catch_platform/errors/refusal_reason.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -634,18 +636,31 @@ class CreateController extends _$CreateController with CreatePolicyFields {
     unawaited(_deleteDraft());
   }
 
-  Future<void> addPhotos() async {
+  Future<void> addPhotos() => _photos((details) => details.addPhotos());
+
+  Future<void> retryPhotos() => _photos((details) => details.retryPhotos());
+
+  Future<void> changePhoto(String url, EventPhotoAction action) =>
+      _photos((details) => details.changePhoto(url, action));
+
+  /// Photos go to the event as the host changes them, not with Next. What
+  /// can be sent now is the details controller's to say.
+  Future<void> _photos(
+    Future<void> Function(PrivateEventDetailsController) send,
+  ) async {
     final eventId = state.eventId;
-    if (eventId == null || !state.canAddPhotos) return;
+    if (eventId == null) return;
     state = state.copyWith(clearError: true);
     final scope = _scope(eventId);
-    await ref
-        .read(privateEventDetailsControllerProvider(scope).notifier)
-        .addPhotos();
+    await send(ref.read(privateEventDetailsControllerProvider(scope).notifier));
     if (!ref.mounted) return;
-    state = state.copyWith(
-      error: ref.read(privateEventDetailsControllerProvider(scope)).error,
-    );
+    final details = ref.read(privateEventDetailsControllerProvider(scope));
+    // The line under the photos says what is missing and offers Retry. Only a
+    // reason from the server adds to it.
+    final error = details.error;
+    final said = details.photosNotAdded > 0 || details.photoChangeUnsaved;
+    if (error == null || (said && refusalReason(error) == null)) return;
+    state = state.copyWith(error: error);
   }
 
   // ---- the setup views ----
@@ -710,6 +725,8 @@ class CreateController extends _$CreateController with CreatePolicyFields {
       loadingSaved: _detailsLoading || !_savedPolicyRead,
       canAddPhotos: details.canAddPhotos,
       uploadingPhotos: details.uploading,
+      photosNotAdded: details.photosNotAdded,
+      photoChangeUnsaved: details.photoChangeUnsaved,
       photoUrls: [
         for (final photo in event?.eventDetails.eventPhotos ?? const <Never>[])
           photo.url,

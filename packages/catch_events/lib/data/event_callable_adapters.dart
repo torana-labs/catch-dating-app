@@ -1,6 +1,7 @@
 import 'package:catch_events/data/generated/create_event_callable_request.g.dart'
     show CreateEventPrivateAccess;
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show UpdateEventCallableRequest;
 
@@ -27,8 +28,13 @@ UpdateEventCallableRequest updateEventCallableRequestFromEvent(
     'locationDetails': meetingLocation.notes,
     'itinerary': event.itinerary.map((entry) => entry.toJson()).toList(),
     'photoUrl': event.photoUrl,
-    if (event.eventPhotos.isNotEmpty)
-      'eventPhotos': event.eventPhotos.map((photo) => photo.toJson()).toList(),
+    // An event with a cover and no photo list keeps its cover; otherwise an
+    // empty list takes the last photo off.
+    if (event.eventPhotos.isNotEmpty || event.photoUrl == null)
+      'eventPhotos': [
+        for (final photo in event.eventPhotos)
+          firestoreCallableJsonValue(photo.toJson()),
+      ],
     'distanceKm': event.distanceKm,
     'pace': event.pace.name,
     'description': event.description,

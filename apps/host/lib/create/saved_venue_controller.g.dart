@@ -8,24 +8,18 @@ part of 'saved_venue_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Saves the place of an event as one of the organizer's venues, so the next
-/// event can start from it.
-///
-/// @feature saved-venues
+/// Keeps the places an organizer uses again: saves the place of an event, so
+/// the next event can start from it, and takes one off the list.
 
 @ProviderFor(SavedVenueController)
 final savedVenueControllerProvider = SavedVenueControllerProvider._();
 
-/// Saves the place of an event as one of the organizer's venues, so the next
-/// event can start from it.
-///
-/// @feature saved-venues
+/// Keeps the places an organizer uses again: saves the place of an event, so
+/// the next event can start from it, and takes one off the list.
 final class SavedVenueControllerProvider
     extends $NotifierProvider<SavedVenueController, void> {
-  /// Saves the place of an event as one of the organizer's venues, so the next
-  /// event can start from it.
-  ///
-  /// @feature saved-venues
+  /// Keeps the places an organizer uses again: saves the place of an event, so
+  /// the next event can start from it, and takes one off the list.
   SavedVenueControllerProvider._()
     : super(
         from: null,
@@ -54,12 +48,10 @@ final class SavedVenueControllerProvider
 }
 
 String _$savedVenueControllerHash() =>
-    r'0741a817298bf95574d99179a369fb4bb88f3bde';
+    r'2d22399c18a754d9f16cf51871dbabc3578cc283';
 
-/// Saves the place of an event as one of the organizer's venues, so the next
-/// event can start from it.
-///
-/// @feature saved-venues
+/// Keeps the places an organizer uses again: saves the place of an event, so
+/// the next event can start from it, and takes one off the list.
 
 abstract class _$SavedVenueController extends $Notifier<void> {
   void build();

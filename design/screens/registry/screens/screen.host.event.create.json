@@ -266,14 +266,14 @@
       "id": "event_photos",
       "kind": "populated",
       "status": "tested",
-      "source": "CreateController uploads event photos once the event exists, and the photo row shows each upload and what was added.",
-      "nextAction": "Photos cannot be removed, reordered or made the cover here yet; add those controls, then capture them.",
+      "source": "CreateController adds photos once the event exists. Tapping one makes it the cover, moves it or takes it off, and a line under the photos retries what did not go through.",
+      "nextAction": "Capture the photo options sheet and the retry line.",
       "previewIds": [
         "CreateRouteScreen/Route and wizard states"
       ],
       "tests": [
         "apps/host/test/hosts/create/create_photos_and_times_test.dart",
-        "apps/host/test/hosts/host_create_event_photo_recovery_test.dart"
+        "apps/host/test/hosts/create/event_photos_test.dart"
       ]
     },
     {
