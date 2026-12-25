@@ -97,7 +97,10 @@ export function deriveEventSuccessUnitProximity(
   );
 }
 
-/** Derives the shared normalized grid-cell rectangles used by both runtimes. */
+/**
+ * Derives the shared normalized grid-cell rectangles used by both runtimes.
+ * @internal The parity test compares it with the app.
+ */
 export function normalizeEventSuccessLayoutUnits(
   units: EventSuccessLayoutUnit[]
 ): NormalizedEventSuccessLayoutUnit[] {

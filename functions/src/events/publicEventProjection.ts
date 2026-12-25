@@ -47,11 +47,15 @@ export const PUBLIC_EVENT_FIELDS = [
  * listing is always written so the list rule can require it, synthetic folds
  * the demo markers into one flag, and eventOrigin and runtimeAccess lose
  * their provider evidence and join id.
+ * @internal A test checks every public field is copied or listed here.
  */
 export const PUBLIC_EVENT_DERIVED_FIELDS =
   ["listing", "synthetic", "eventOrigin", "runtimeAccess"] as const;
 
-/** events fields that never reach the public copy. */
+/**
+ * events fields that never reach the public copy.
+ * @internal A test checks none of these reach a public event.
+ */
 export const PRIVATE_EVENT_FIELDS = [
   "sourceVenueId", "genderCounts", "cohortCounts", "waitlistedCohortCounts",
   "crossPathsPairHeldCount", "crossPathsPairConfirmedCount",

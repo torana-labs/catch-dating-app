@@ -148,7 +148,10 @@ export function adminSetSupplyNominatorSpec(deps: NominatorDeps = defaultDeps):
   };
 }
 
-/** The deployed path of adminSetSupplyNominator, for tests. */
+/**
+ * The deployed path of adminSetSupplyNominator, for tests.
+ * @internal Its tests call the deployed path here.
+ */
 export function adminSetSupplyNominatorHandler(
   request: CallableRequest<unknown>, deps: NominatorDeps = defaultDeps):
   Promise<AdminSetSupplyNominatorCallableResponse> {

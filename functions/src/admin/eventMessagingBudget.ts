@@ -87,7 +87,10 @@ export function adminDecideEventMessagingBudgetSpec(
   };
 }
 
-/** The deployed path of adminDecideEventMessagingBudget, for tests. */
+/**
+ * The deployed path of adminDecideEventMessagingBudget, for tests.
+ * @internal Its tests call the deployed path here.
+ */
 export function adminDecideEventMessagingBudgetHandler(
   request: CallableRequest<unknown>,
   deps: EventMessagingBudgetDeps = defaultDeps):

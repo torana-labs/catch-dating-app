@@ -129,7 +129,10 @@ export function manageOrganizerRefundsSpec(
   };
 }
 
-/** The deployed path of manageOrganizerRefunds, for tests. */
+/**
+ * The deployed path of manageOrganizerRefunds, for tests.
+ * @internal Its tests call the deployed path here.
+ */
 export function manageOrganizerRefundsHandler(
   request: CallableRequest<unknown>,
   deps: OrganizerRefundDeps = defaultOrganizerRefundDeps,

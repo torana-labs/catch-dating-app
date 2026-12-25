@@ -485,7 +485,10 @@ export function adminTakeAccountSafetyActionSpec(
   };
 }
 
-/** The deployed path of adminTakeAccountSafetyAction, for tests. */
+/**
+ * The deployed path of adminTakeAccountSafetyAction, for tests.
+ * @internal Its tests call the deployed path here.
+ */
 export function adminTakeAccountSafetyActionHandler(
   request: CallableRequest<unknown>,
   deps: AccountActionDeps):
@@ -541,7 +544,10 @@ export function adminLiftAccountSafetyActionSpec(
   };
 }
 
-/** The deployed path of adminLiftAccountSafetyAction, for tests. */
+/**
+ * The deployed path of adminLiftAccountSafetyAction, for tests.
+ * @internal Its tests call the deployed path here.
+ */
 export function adminLiftAccountSafetyActionHandler(
   request: CallableRequest<unknown>,
   deps: AccountActionDeps):
@@ -591,7 +597,10 @@ export function adminListAccountSafetyActionsSpec(
   };
 }
 
-/** The deployed path of adminListAccountSafetyActions, for tests. */
+/**
+ * The deployed path of adminListAccountSafetyActions, for tests.
+ * @internal Its tests call the deployed path here.
+ */
 export function adminListAccountSafetyActionsHandler(
   request: CallableRequest<unknown>,
   deps: AccountActionDeps):

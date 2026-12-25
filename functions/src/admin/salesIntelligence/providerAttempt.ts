@@ -1,3 +1,4 @@
+// @feature sales-paid-drafts
 /* eslint-disable max-len */
 import {randomUUID} from "node:crypto";
 import type {SalesProviderAttemptDocument} from "../../shared/generated/salesProviderAttemptDocument";

@@ -99,7 +99,10 @@ export interface PaymentChangePreview {
   requiresOfferReview: boolean;
 }
 
-/** Preview only. Persisting terms and reissuing offers are separate actions. */
+/**
+ * Preview only. Persisting terms and reissuing offers are separate actions.
+ * @feature payment-change-preview
+ */
 export function previewEventPaymentChange(input: {
   current: EventPaymentTerms;
   candidate: EventPaymentTerms;

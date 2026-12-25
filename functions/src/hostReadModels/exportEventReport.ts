@@ -272,6 +272,9 @@ const spec = (deps: ExportEventReportDeps):
 export const exportEventReport = callableWithLimits(
   {timeoutSeconds: 120, maxInstances: 10}, spec(defaultDeps));
 
-/** The callable as deployed, for tests. */
+/**
+ * The callable as deployed, for tests.
+ * @internal Its tests call the deployed path here.
+ */
 export const exportEventReportHandler = (request: CallableRequest<unknown>,
   deps: ExportEventReportDeps) => runCallable(spec(deps), request);

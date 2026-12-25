@@ -102,6 +102,7 @@ const declared = new Map<string, AnySpec<never, never, unknown>>();
  * Every callable this process has loaded, by name. The Function sweep reads
  * who each one says may call it.
  * @return {ReadonlyMap} The specs.
+ * @internal Tests read the declared policies.
  */
 export function declaredCallables():
   ReadonlyMap<string, AnySpec<never, never, unknown>> {

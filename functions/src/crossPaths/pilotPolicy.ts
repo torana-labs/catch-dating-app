@@ -4,9 +4,12 @@ import {isEventPubliclyAccessible} from
   "../events/eventPublicationAccess";
 
 export const crossPathsPilotMarketId = "in-mh-mumbai";
+/** @feature cross-paths */
 export const crossPathsPilotMinimumEvents = 2;
 export const crossPathsPilotMaximumEvents = 3;
+/** @feature cross-paths */
 export const crossPathsPilotMinimumMembers = 20;
+/** @feature cross-paths */
 export const crossPathsPilotMaximumMembers = 50;
 export const crossPathsPilotMinimumEventLeadMillis = 6 * 60 * 60 * 1000;
 

@@ -1,3 +1,4 @@
+// @feature event-assistance-plan
 import type {
   EventAssistancePolicy,
 } from "../../shared/generated/eventAssistancePolicy";

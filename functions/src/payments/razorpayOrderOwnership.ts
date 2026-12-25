@@ -52,6 +52,7 @@ export function razorpayRuntimeProject(): string {
     legacyGcloudProject: process.env.GCLOUDPROJECT});
 }
 
+/** @internal Tests build a provider order that names its owner. */
 export function razorpayOwnershipNotes(projectId: string): {
   catchBookingProject: string; catchBookingSchema: "1";
 } {

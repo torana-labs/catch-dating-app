@@ -101,7 +101,10 @@ export function adminAiFallbackTestCallSpec(
   };
 }
 
-/** The deployed path of adminAiFallbackTestCall, for tests. */
+/**
+ * The deployed path of adminAiFallbackTestCall, for tests.
+ * @internal Its tests call the deployed path here.
+ */
 export function adminAiFallbackTestCallHandler(
   request: CallableRequest<unknown>, deps: AiFallbackTestDeps = defaultDeps):
   Promise<Response> {

@@ -95,6 +95,7 @@ export function orderFunctions<T extends ProgramFunctionLike>(
   return [...functions].sort((a, b) => a.startsAt - b.startsAt);
 }
 
+/** @feature wedding-shortcuts */
 export function detectScheduleIssues(
   functions: ReadonlyArray<ProgramFunctionLike>,
   options?: ScheduleIssueOptions,
@@ -180,6 +181,7 @@ export function groupFunctionsByDay(
     a.dayKey < b.dayKey ? -1 : a.dayKey > b.dayKey ? 1 : 0);
 }
 
+/** @feature wedding-shortcuts */
 export function resolveLiveFunction(
   functions: ReadonlyArray<ProgramFunctionLike>,
   now: number,
@@ -200,6 +202,7 @@ export function resolveLiveFunction(
   };
 }
 
+/** @feature wedding-shortcuts */
 export function classifyArrival(
   functions: ReadonlyArray<ProgramFunctionLike>,
   arrivedAt: number,

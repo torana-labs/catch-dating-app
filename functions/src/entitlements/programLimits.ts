@@ -1,3 +1,4 @@
+// @feature plan-limits
 import {
   EntitlementSkuCatalog,
   SkuLimits,

@@ -94,6 +94,7 @@ export async function recordMembershipCharge(params: {
  * charges recorded after `afterMillis` and up to `throughMillis`, oldest
  * first, each with its frozen terms. Bounded; the caller pages by passing
  * the last createdAtMillis it saw as the next `afterMillis`.
+ * @feature statement-memberships
  */
 export async function listHostMembershipChargesForStatement(params: {
   db: FirebaseFirestore.Firestore; organizerId: string;

@@ -139,7 +139,10 @@ function sameCallback(candidate: string, expected: string): boolean {
   }
 }
 
-/** Reconcile durable intent under a lease; provider I/O stays outside it. */
+/**
+ * Reconcile durable intent under a lease; provider I/O stays outside it.
+ * @feature flight-tracking
+ */
 export async function syncLegAlertSubscription(
   ref: FirebaseFirestore.DocumentReference,
   alerts: FlightAlertDeps,

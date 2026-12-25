@@ -130,6 +130,7 @@ export interface DemoWorldEventState {
  * @param {string} eventId Event id within the world.
  * @param {string} moment Moment name within the world.
  * @return {DemoWorldEventState} Derived state.
+ * @internal The parity test compares it with tool/demo/lib/demo_world.mjs.
  */
 export function eventStateAt(
   world: DemoWorld,

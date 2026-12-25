@@ -16,7 +16,10 @@ export function prepaidSalesOpen(): boolean {
   return open;
 }
 
-/** Tests only: open (or close) new prepaid sales. */
+/**
+ * Tests only: open (or close) new prepaid sales.
+ * @internal Tests open prepaid sales, which are off.
+ */
 export function setPrepaidSalesOpenForTests(value: boolean): void {
   open = value;
 }
