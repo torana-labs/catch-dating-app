@@ -173,6 +173,19 @@
       ]
     },
     {
+      "id": "invite-site-links",
+      "title": "Event invitations and referral links use our own short links",
+      "for": "hosts",
+      "state": "off",
+      "why": "The owner approved merging them with the links off. Existing invitation links keep working.",
+      "next": "Move the people already attached to old links, then the owner says yes and the constant flips.",
+      "waitingOn": "owner",
+      "review": "2027-01-15",
+      "gates": [
+        "constant:functions/src/domain/events/inviteLinkStore.ts#INVITE_SITE_LINKS_ENABLED"
+      ]
+    },
+    {
       "id": "host-usage-measurement",
       "title": "Staff see how hosts use the Host app",
       "for": "staff",
@@ -347,6 +360,18 @@
       "review": "2027-01-08",
       "gates": [],
       "code": "admin/src/app/areas/marketing-ops.ts"
+    },
+    {
+      "id": "admin-marketing-week",
+      "title": "Staff see the marketing week on one page",
+      "for": "staff",
+      "state": "unfinished",
+      "why": "No Marketing tab has ever shown it.",
+      "next": "Give it a tab or a place at the top of Posts when Marketing joins the menu.",
+      "waitingOn": "engineering",
+      "review": "2027-01-31",
+      "gates": [],
+      "code": "admin/src/features/marketing/ui/marketingLibraryPanels.tsx"
     },
     {
       "id": "google-form-import-website",
