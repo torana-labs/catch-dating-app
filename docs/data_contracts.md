@@ -8501,6 +8501,8 @@ Function follows it, uncached and noindex. Hosting sends `/go/**` to it.
   an address. Its own record decides whether the link is personal or
   anonymous; the sender can't choose. A form with no known identity policy
   counts as anonymous.
+- A form that knows who answers can't have a link yet: `linkIdentity` refuses
+  it until something deletes what its personal links would leave behind.
 - A personal link (`trackedLinks/{linkId}`) belongs to one message to one
   recipient, and a retry gets the same link. Its opens go in
   `trackedLinks/{linkId}/trackedLinkEvents/{eventId}` for 120 days, at most 100
@@ -8522,6 +8524,18 @@ Function follows it, uncached and noindex. Hosting sends `/go/**` to it.
   doesn't compile without one. For a Sales account it is the privacy cleanup:
   the restriction that comes first stops new opens, each plan lists the opens
   before their link, and opens past one plan's limit wait for the next.
+- An approval message can carry a link to the event's page
+  (`functions/src/domain/messaging/approvalLinkMessages.ts`, off until
+  `APPROVAL_SITE_LINKS_ENABLED`). A WhatsApp message and the SMS sent after it
+  fails share one link; the email has its own. A link that can't be made within
+  two seconds is left out and the message shows the plain address.
+- Every other address the backend writes on our site has a reason in
+  `functions/src/platform/links/siteAddresses.test.ts`, which fails on a new
+  address and on a reason that matches no code.
+- A payment offer keeps its own address, because signing in on the offer page is
+  already recorded (`claimedAtMillis` in `organizerEventOfferRecipients`). When
+  an offer uses the organizer's own payment page (`reusablePage`), the guest
+  goes straight there and we can't see it opened.
 - Both collections are closed to every client. They hold no IP address, user
   agent string or cookie; the platform's own request log still records each
   request. TTL deletes an open 180 days after it happened, a personal link 180

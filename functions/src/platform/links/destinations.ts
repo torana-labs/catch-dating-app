@@ -78,7 +78,7 @@ const EVENT_PATHS: Record<EventDestinationKind, (id: string) => string> = {
 
 /**
  * The path a stored destination leads to, or null for one we don't know. An
- * event page also gets the token after `#`, which browsers keep to
+ * event page also gets an invitation's token after `#`, which browsers keep to
  * themselves: the page needs it to credit the invitation, and reads and
  * clears it before anything else runs.
  */

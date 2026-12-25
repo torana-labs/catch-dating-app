@@ -17,7 +17,7 @@ import {smsSegments} from "../../platform/delivery/smsSegments";
 import {whatsappStatusCorrelation} from
   "../../platform/delivery/whatsappDeliveryProtocol";
 import type {Snapshot} from "./facts";
-import {approvalEmailText, eventUrl, type Binding, type Intent} from "./model";
+import {approvalEmailText, type Binding, type Intent} from "./model";
 export type Submission =
   | {kind: "accepted"; providerMessageId: string}
   | {kind: "unknown"}
@@ -37,6 +37,8 @@ export interface PreparedTransport {
     endpoint: string;
     deadline: number;
     payloadHash: string;
+    /** The address the message shows. */
+    url: string;
   }): Promise<Submission>;
 }
 export type PrepareTransport = (
@@ -84,12 +86,12 @@ export class ApprovalNotificationTransports {
         throw new Error("Email provider mismatch");
       }
       return {
-        submit: async ({intent, endpoint, deadline}) => {
+        submit: async ({intent, endpoint, deadline, url}) => {
           const result = await provider.submit({
             from: email.from,
             to: endpoint,
             subject: "Your event application is approved",
-            text: approvalEmailText(intent.context.eventId),
+            text: approvalEmailText(url),
             idempotencyKey: intent.intentId,
             deadlineMillis: deadline,
           });
@@ -118,11 +120,11 @@ export class ApprovalNotificationTransports {
       const template = metaTemplateFromDocument(snapshot.template!);
       return {
         submit: async ({
-          intent,
           endpoint,
           deadline,
           attemptId,
           payloadHash,
+          url,
         }) => {
           try {
             const result = await provider.sendTemplate({
@@ -130,7 +132,7 @@ export class ApprovalNotificationTransports {
               phoneNumberId: connection.phoneNumberId!,
               toE164: endpoint,
               template,
-              variables: {eventUrl: eventUrl(intent.context.eventId)},
+              variables: {eventUrl: url},
               callbackData: whatsappStatusCorrelation(
                 attemptId,
                 payloadHash,
@@ -157,11 +159,8 @@ export class ApprovalNotificationTransports {
     );
     const transport = new GupshupSmsTransport();
     return {
-      submit: async ({intent, endpoint, deadline, attemptId}) => {
-        const text = sms.approvedText.replace(
-          "{eventUrl}",
-          eventUrl(intent.context.eventId),
-        );
+      submit: async ({endpoint, deadline, attemptId, url}) => {
+        const text = sms.approvedText.replace("{eventUrl}", url);
         const length = smsSegments(text);
         if (length.segments > 3) {
           return {kind: "failed", classification: "policy"};

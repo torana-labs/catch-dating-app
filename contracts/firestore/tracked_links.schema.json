@@ -70,7 +70,8 @@
       "enum": [
         "salesOutreach",
         "broadcast",
-        "referral"
+        "referral",
+        "approval"
       ],
       "description": "Which message the link was made for."
     },
