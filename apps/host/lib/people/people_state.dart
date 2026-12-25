@@ -79,6 +79,7 @@ class HostPeopleState {
     this.atLeast = false,
     this.canLoadMore = false,
     this.loadingMore = false,
+    this.loadMoreError,
     this.search = '',
     this.error,
   });
@@ -102,6 +103,9 @@ class HostPeopleState {
   final bool atLeast;
   final bool canLoadMore;
   final bool loadingMore;
+
+  /// The next page could not be read; the people already listed stay.
+  final Object? loadMoreError;
   final String search;
   final Object? error;
 

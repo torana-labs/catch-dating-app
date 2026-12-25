@@ -6,6 +6,7 @@ import type {
   OrganizerContactIdentityLinkDocument,
   OrganizerContactTraitDocument,
 } from "../shared/generated/firestoreAdminTypes";
+import {membershipIsCurrent} from "../hostMemberships/entitlement";
 
 export const organizerAudienceProjectionVersion = 1;
 export const organizerAudienceDefinitionVersion = 4;
@@ -265,13 +266,14 @@ export function organizerContactTraits(params: {
   }
   // Paid membership segments (definition version 4).
   const membership = params.membership ?? null;
-  const activeMember = membership?.entitled === true;
-  if (activeMember) segmentIds.push("active_member");
+  const currentMember = membership !== null && membershipIsCurrent(membership);
+  if (currentMember) segmentIds.push("active_member");
   if (membership?.status === "expired") segmentIds.push("lapsed_member");
-  if (activeMember && attended30DayCount === 0) {
+  // Someone who paused their own plan is not expected at events.
+  if (membership?.entitled === true && attended30DayCount === 0) {
     segmentIds.push("member_no_recent_attendance");
   }
-  if (!activeMember && attended60DayCount >= 4) {
+  if (!currentMember && attended60DayCount >= 4) {
     segmentIds.push("frequent_non_member");
   }
   if (contact.whatsappStatus === "optedIn" && contact.phoneE164 !== null) {

@@ -1,4 +1,6 @@
 import 'package:catch_events/domain/organizer_moment.dart';
+import 'package:catch_host_app/events/presentation/moments/moment_staff_duties.dart';
+import 'package:catch_host_app/events/presentation/moments/moment_template_variables.dart';
 import 'package:catch_host_app/events/presentation/moments/organizer_moments_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';

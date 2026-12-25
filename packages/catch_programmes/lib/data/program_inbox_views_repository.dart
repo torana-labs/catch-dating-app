@@ -86,7 +86,7 @@ class ProgramInboxViewsRepository {
       pageSize: threadPageSize,
       maxRows: maxThreads,
       context: _threadsContext,
-    ).map((pages) => pages.rows);
+    );
   }
 
   // firestore-index: programWhatsappThreadViews(programId:ASCENDING, lastMessageAtMillis:DESCENDING, __name__:DESCENDING)
@@ -103,22 +103,17 @@ class ProgramInboxViewsRepository {
     String threadId,
     String uid,
   ) {
-    final source =
-        _gated<({Map<Object?, Object?> thread, _Rows messages, bool more})>(
-          programId,
-          uid,
-          () => combineLatest(
-            _threadRow(programId, threadId),
-            _messages(programId, threadId),
-            (thread, messages) => (
-              thread: thread,
-              messages: messages.rows,
-              more: messages.hasMore,
-            ),
-          ),
-        );
+    final source = _gated<({Map<Object?, Object?> thread, _Rows messages})>(
+      programId,
+      uid,
+      () => combineLatest(
+        _threadRow(programId, threadId),
+        _messages(programId, threadId),
+        (thread, messages) => (thread: thread, messages: messages),
+      ),
+    );
     return clockedListener<
-          ({Map<Object?, Object?> thread, _Rows messages, bool more}),
+          ({Map<Object?, Object?> thread, _Rows messages}),
           ({ProgramWhatsappThread value, DateTime? next})
         >(
           source,
@@ -128,7 +123,6 @@ class ProgramInboxViewsRepository {
               programId: programId,
               threadRow: raw.thread,
               messageRows: raw.messages,
-              moreMessages: raw.more,
               now: now,
             );
             final closes = value.summary.serviceWindowExpiresAt;
@@ -158,10 +152,8 @@ class ProgramInboxViewsRepository {
       );
 
   // firestore-index: programWhatsappMessages(programId:ASCENDING, threadId:ASCENDING, createdAtMillis:DESCENDING)
-  Stream<({_Rows rows, bool hasMore})> _messages(
-    String programId,
-    String threadId,
-  ) => _allPages(
+  /// One row past the window, which says older messages are left out.
+  Stream<_Rows> _messages(String programId, String threadId) => _allPages(
     _firestore
         .collection('programWhatsappMessages')
         .where('programId', isEqualTo: programId)
@@ -169,7 +161,7 @@ class ProgramInboxViewsRepository {
         .orderBy('createdAtMillis', descending: true)
         .orderBy(FieldPath.documentId, descending: true),
     pageSize: messagePageSize,
-    maxRows: programWhatsappThreadMessageWindow,
+    maxRows: programWhatsappThreadMessageWindow + 1,
     context: _threadContext,
   );
 
@@ -185,7 +177,7 @@ class ProgramInboxViewsRepository {
       pageSize: cannedPageSize,
       maxRows: maxCannedReplies,
       context: _cannedContext,
-    ).map((pages) => programCannedRepliesFromViews(pages.rows)),
+    ).map(programCannedRepliesFromViews),
   );
 
   Query<Map<String, dynamic>> _cannedReplies(String programId) => _firestore
@@ -193,9 +185,8 @@ class ProgramInboxViewsRepository {
       .where('programId', isEqualTo: programId)
       .orderBy(FieldPath.documentId);
 
-  /// Every row of [query], a page at a time (each page its own listener),
-  /// with whether the cap cut the list short.
-  Stream<({_Rows rows, bool hasMore})> _allPages(
+  /// Every row of [query], a page at a time (each page its own listener).
+  Stream<_Rows> _allPages(
     Query<Map<String, dynamic>> query, {
     required int pageSize,
     required int maxRows,
@@ -215,10 +206,7 @@ class ProgramInboxViewsRepository {
           pages.items.length < maxRows) {
         pager.loadMore();
       }
-      return (
-        rows: pages.items,
-        hasMore: pages.hasMore && pages.items.length >= maxRows,
-      );
+      return pages.items;
     });
   }
 }

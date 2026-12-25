@@ -37,6 +37,7 @@ import {
   writeCommandReceipt,
 } from "../shared/commandReceipts";
 import {eventTitleLabel} from "../shared/eventLabels";
+import {settleOrganizerAudienceCoverage} from "./organizerAudienceCoverage";
 import {organizerContactIdentityKey} from "./organizerAudienceSecrets";
 import {
   attendeeOrganizerContactOrigin,
@@ -369,6 +370,26 @@ export async function projectEventAttendeeToOrganizerAudience(
   }
 }
 
+/**
+ * Files one guest write under its contact, then marks the organizer's audience
+ * complete if this was the last guest it was waiting for.
+ */
+export async function fileEventAttendee(
+  attendeeId: string,
+  before: EventAttendeeDocument | undefined,
+  after: EventAttendeeDocument | undefined,
+  projectionEventId: string | undefined,
+  deps: AttendeeProjectionDeps
+): Promise<void> {
+  await projectEventAttendeeToOrganizerAudience(attendeeId, before, after,
+    projectionEventId, deps);
+  const organizerId = (after ?? before)?.organizerId;
+  if (!organizerId) return;
+  await settleOrganizerAudienceCoverage({
+    db: deps.firestore(), organizerId, now: deps.timestamp(),
+  });
+}
+
 /** Rebuilds contact fields and traits from canonical event edges. */
 export async function rebuildOrganizerContact(
   contactId: string,
@@ -609,49 +630,6 @@ export async function projectContactPermission(
       deps
     );
   }
-}
-
-/** Applies one trait contribution exactly once to the summary. */
-export async function applyOrganizerAudienceSummaryDelta(
-  eventId: string,
-  before: OrganizerContactTraitDocument | undefined,
-  after: OrganizerContactTraitDocument | undefined,
-  deps: AudienceProjectionDeps = audienceProjectionDefaultDeps
-): Promise<void> {
-  const organizerId = after?.organizerId ?? before?.organizerId;
-  if (!organizerId) return;
-  const db = deps.firestore();
-  const now = deps.timestamp();
-  const receiptRef = commandReceiptRef(db, "applyOrganizerAudienceSummaryDelta",
-    eventId);
-  const summaryRef = db.collection("organizerAudienceSummaries")
-    .doc(organizerId);
-  const beforeContribution = organizerAudienceContribution(before);
-  const afterContribution = organizerAudienceContribution(after);
-  await db.runTransaction(async (tx) => {
-    const [receiptSnap, summarySnap] = await Promise.all([
-      tx.get(receiptRef),
-      tx.get(summaryRef),
-    ]);
-    if (classifyCommandReceipt(receiptSnap, {
-      command: "applyOrganizerAudienceSummaryDelta",
-      nowMillis: now.toMillis(),
-    }).kind !== "none") return;
-    const existing = summarySnap.data() as
-      OrganizerAudienceSummaryDocument | undefined;
-    const summary = audienceSummaryAfterDelta({
-      organizerId,
-      existing,
-      before: beforeContribution,
-      after: afterContribution,
-      now,
-    });
-    tx.set(summaryRef, summary);
-    writeCommandReceipt(tx, receiptRef, {
-      command: "applyOrganizerAudienceSummaryDelta", retention: "trigger",
-      nowMillis: now.toMillis(),
-    });
-  });
 }
 
 export function audienceSummaryAfterDelta(params: {

@@ -855,6 +855,36 @@ test("staffAttention sends journal the attention-projection fields",
     assert.equal(rows[0].title, "Door staffing gap");
   });
 
+for (const [label, places, reached] of [
+  ["no place, so every place", {}, true],
+  ["another function only", {functionIds: ["haldi"]}, false],
+  ["another hotel only", {hotelIds: ["hotel-2"]}, false],
+] as const) {
+  test(`a message about one function and a duty at ${label}`, async () => {
+    const db = new FakeFirestore({});
+    seedProgram(db);
+    db.setDoc("programStaffGrants/prog__staff-1", {
+      programId: "prog", organizerId: "org-1", uid: "staff-1",
+      status: "active", createdBy: "mgr", expiresAt: ts(2_100_000),
+      duties: [{duty: "functionCheckIn", functionIds: [], pickupPointIds: [],
+        hotelIds: [], expiresAtMillis: 2_100_000, ...places}],
+      revision: 1,
+    });
+    writeMoment(db, {...sangeetReminder,
+      audience: {kind: "staffDuty", duty: "functionCheckIn",
+        scopeIds: ["sangeet"]},
+      action: {kind: "staffAttention", duty: "functionCheckIn",
+        severity: "urgent", titleTemplate: "Door staffing gap"},
+    });
+    const {deps} = makeDeps(db, 1_100_000);
+    const notified: string[] = [];
+    await runMomentSweep({...deps, writeStaffAttention: async ({uid}) => {
+      notified.push(uid);
+    }});
+    assert.deepEqual(notified, reached ? ["staff-1"] : []);
+  });
+}
+
 for (const [label, patch, grantId, deleted] of [
   ["revoked without timestamp", {status: "revoked", revokedAt: null}],
   ["revoked with active status", {revokedAt: ts(1_099_999)}],

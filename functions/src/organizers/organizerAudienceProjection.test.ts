@@ -9,7 +9,7 @@ import {organizerContactTraits, organizerContactEventEdge,
   organizerIdentityClaimId, organizerIdentityHash} from
   "./organizerAudienceModel";
 import {AudienceTestStore} from "./organizerAudienceTestStore";
-import {applyOrganizerAudienceSummaryDelta, onlySavingsChanged,
+import {fileEventAttendee, onlySavingsChanged,
   projectEventAttendeeToOrganizerAudience,
   rebuildOrganizerContact} from
   "./organizerAudienceProjection";
@@ -261,24 +261,61 @@ test("a redelivered projection after an aborted commit lands one edge",
   });
 
 
-test("a redelivered trait change moves the summary once", async () => {
-  const {store, deps} = harness();
-  const trait = {...store.docs["organizerContactTraits/person"]} as never;
-  await applyOrganizerAudienceSummaryDelta("trigger-event-1", undefined,
-    trait, deps);
-  const once = {...store.docs["organizerAudienceSummaries/org-1"]};
-  assert.equal(once.contactCount, 2);
-  await applyOrganizerAudienceSummaryDelta("trigger-event-1", undefined,
-    trait, deps);
-  assert.deepEqual(store.docs["organizerAudienceSummaries/org-1"], once);
-  await applyOrganizerAudienceSummaryDelta("trigger-event-2", undefined,
-    trait, deps);
-  assert.equal(store.docs["organizerAudienceSummaries/org-1"].contactCount, 3);
-  assert.deepEqual(Object.keys(store.docs).filter((key) =>
-    key.startsWith("commandReceipts/")).sort(), [
-    "commandReceipts/applyOrganizerAudienceSummaryDelta_trigger-event-1",
-    "commandReceipts/applyOrganizerAudienceSummaryDelta_trigger-event-2"]);
+const summaryOf = (store: AudienceTestStore) =>
+  store.docs["organizerAudienceSummaries/org-1"];
+
+test("a redelivered booking counts its new contact once", async () => {
+  const {store, deps} = harness(null);
+  for (const delivery of ["delivery-1", "delivery-1", "delivery-2"]) {
+    await projectEventAttendeeToOrganizerAudience("attendee-1", undefined,
+      attendee(), delivery, {...attendeeProjectionDeps, ...deps});
+    assert.equal(summaryOf(store).contactCount, 2);
+  }
 });
+
+test("bookings complete a new organizer's audience once all are filed",
+  async () => {
+    const {store, deps} = harness(null);
+    for (const path of Object.keys(store.docs)) delete store.docs[path];
+    const guests = ["attendee-1", "attendee-2", "attendee-3"].map((id) =>
+      [id, attendee({linkedUid: `uid-${id}`})] as const);
+    for (const [id, guest] of guests) {
+      store.docs[`eventAttendees/${id}`] = guest;
+    }
+    // Another organizer's guest is never waited for.
+    store.docs["eventAttendees/other"] = attendee({organizerId: "org-2"});
+    const file = (index: number) => fileEventAttendee(guests[index][0],
+      undefined, guests[index][1], `delivery-${index}`,
+      {...attendeeProjectionDeps, ...deps});
+    await file(0);
+    await file(1);
+    assert.equal(summaryOf(store).sourceCoverage, "partial");
+    await file(2);
+    assert.equal(summaryOf(store).sourceCoverage, "exact");
+    assert.equal(summaryOf(store).contactCount, 3);
+  });
+
+test("an audience stays partial while a guest's latest change is not filed",
+  async () => {
+    const {store, deps} = harness(null);
+    for (const path of Object.keys(store.docs)) delete store.docs[path];
+    const first = attendee();
+    const second = attendee({linkedUid: "uid-2"});
+    store.docs["eventAttendees/attendee-1"] = first;
+    const full = {...attendeeProjectionDeps, ...deps};
+    await projectEventAttendeeToOrganizerAudience("attendee-1", undefined,
+      first, "delivery-1", full);
+    store.docs["eventAttendees/attendee-1"] = attendee({updatedAt: at(3000)});
+    store.docs["eventAttendees/attendee-2"] = second;
+    await fileEventAttendee("attendee-2", undefined, second, "delivery-2",
+      full);
+    assert.equal(summaryOf(store).sourceCoverage, "partial");
+    // Removing the changed guest leaves nothing to wait for.
+    delete store.docs["eventAttendees/attendee-1"];
+    await fileEventAttendee("attendee-1", attendee({updatedAt: at(3000)}),
+      undefined, "delivery-3", full);
+    assert.equal(summaryOf(store).sourceCoverage, "exact");
+  });
 
 test("a membership write that only moves savings totals skips the CRM", () => {
   const before = {uid: "u1", organizerId: "org-1", status: "active",
