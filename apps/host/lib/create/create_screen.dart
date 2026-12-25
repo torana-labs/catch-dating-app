@@ -87,6 +87,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     initialPrefill: widget.initialPrefill,
     initialSavedEventId: widget.initialSavedEventId,
     externalBookingMode: widget.externalBookingMode,
+    now: widget.now,
   );
   bool _calendarOpen = false;
   DateTime? _calendarPick;

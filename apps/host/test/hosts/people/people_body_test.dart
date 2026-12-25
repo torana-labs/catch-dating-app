@@ -71,6 +71,25 @@ void main() {
     expect(calls.more, 1);
   });
 
+  testWidgets('a next page that failed says so above Show more', (
+    tester,
+  ) async {
+    final calls = await _pumpPhone(
+      tester,
+      HostPeopleState(
+        status: HostPeopleStatus.ready,
+        people: peopleContacts,
+        canLoadMore: true,
+        loadMoreError: StateError('offline'),
+      ),
+    );
+    expect(find.textContaining('could not be loaded'), findsOneWidget);
+    expect(find.text('Rhea Kapoor'), findsOneWidget);
+    await tester.ensureVisible(find.text('Show more'));
+    await tester.tap(find.text('Show more'));
+    expect(calls.more, 1);
+  });
+
   testWidgets('a filter names itself in the kicker', (tester) async {
     await _pumpPhone(
       tester,

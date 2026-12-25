@@ -16,6 +16,8 @@ import type {
 import {stageProgramAccessGrant} from "../domain/access/programAccessGrants";
 import {
   managesProgramOrganizer,
+  organizerManagerProgramAccessView,
+  organizerManagers,
   programAccessViewFor,
   programAccessViewId,
   programAccessViewsCollection,
@@ -80,4 +82,32 @@ export function stageProgramAuthority(tx: Writer,
   const staff = programStaffView(program, programId, grant, nowMillis);
   if (staff) tx.set(staffRef, staff);
   else tx.delete(staffRef);
+}
+
+/**
+ * Stages the setup-only view of every other manager of a new programme's
+ * organizer. Host lists a programme only for an account with a view of it,
+ * so without these rows only its creator would see it.
+ * @param {Writer} tx The transaction that creates the programme.
+ * @param {FirebaseFirestore.Firestore} db Firestore.
+ * @param {object} params The programme as written, and its organizer.
+ * @param {string} params.programId The programme document id.
+ * @param {OrganizerProgramDocument} params.program The programme.
+ * @param {FirebaseFirestore.DocumentData|undefined} params.organizer The
+ *   organizer that owns it.
+ */
+export function stageCoManagerViews(tx: Writer,
+  db: FirebaseFirestore.Firestore, params: {
+    programId: string;
+    program: OrganizerProgramDocument;
+    organizer: FirebaseFirestore.DocumentData | undefined;
+  }): void {
+  const {programId, program, organizer} = params;
+  for (const uid of organizerManagers(organizer)) {
+    if (uid === program.createdBy) continue;
+    const view = organizerManagerProgramAccessView(program, programId, uid);
+    if (!view) continue;
+    tx.set(db.collection(programAccessViewsCollection)
+      .doc(programAccessViewId(programId, uid)), view);
+  }
 }

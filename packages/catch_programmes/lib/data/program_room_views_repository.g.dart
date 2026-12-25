@@ -123,7 +123,7 @@ final class ProgramHotelRoomsProvider
   }
 }
 
-String _$programHotelRoomsHash() => r'92623d96db85a16619de4f879b6a43bb314aa690';
+String _$programHotelRoomsHash() => r'a1f21f6dac846f785a9061abcadb41459eaf1331';
 
 /// One hotel's room board, live: block capacity, every stay with its
 /// revision, and routed guests still needing a room.

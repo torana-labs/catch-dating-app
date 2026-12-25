@@ -81,10 +81,11 @@ class _HostSavedGroupScreenState extends ConsumerState<HostSavedGroupScreen> {
     final busy = saving || deleting;
     final audience = state.audience;
     final creating = widget.audienceId == null;
-    final atLeast = _atLeast ?? state.atLeast ?? 1;
+    final atLeast =
+        _atLeast ?? state.atLeast ?? (creating ? HostSavedGroupBody.fewest : 0);
     final changed = creating
         ? _name.text.trim().isNotEmpty
-        : _atLeast != null && _atLeast != state.atLeast;
+        : atLeast != (state.atLeast ?? 0);
     final ready =
         state.status == HostSavedGroupStatus.ready && !state.handPicked;
     return CatchRoot(

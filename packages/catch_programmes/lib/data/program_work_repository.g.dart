@@ -128,7 +128,7 @@ final class ProgramWorkEntryProvider
   }
 }
 
-String _$programWorkEntryHash() => r'1517d312d676f6aca053b96e4cc20e42d076d236';
+String _$programWorkEntryHash() => r'8cc6696fbd485b8f1f240c552851b2f81a603127';
 
 /// The work shell's access through listeners (#1339), gated on the account's
 /// authority; an invitation is still claimed online. Callable-reading screens
@@ -317,7 +317,7 @@ final class ProgramTransportPlanProvider
 }
 
 String _$programTransportPlanHash() =>
-    r'ec3b9e87f6f33c6f78d1c4de42057de36395ab90';
+    r'84327bc7eacc273bd7c9ac50a4ce67cf17fe507b';
 
 final class ProgramTransportPlanFamily extends $Family
     with
@@ -403,7 +403,7 @@ final class ProgramTransportPlanViewProvider
 }
 
 String _$programTransportPlanViewHash() =>
-    r'18e84e27715f52e12984471127950842b01079b9';
+    r'e79acf088cab5b5888696cc5dbcb784432ace8c9';
 
 final class ProgramTransportPlanViewFamily extends $Family
     with
@@ -495,7 +495,7 @@ final class ProgramVendorBillViewProvider
 }
 
 String _$programVendorBillViewHash() =>
-    r'fb1d66cdd73fd720bdfc3b232c247a91eb09dcc6';
+    r'537d4d1d2d11585f89bc7fc92cb1e4f271910a55';
 
 /// One vendor's bill, from the live read or a bounded offline snapshot.
 
@@ -586,7 +586,7 @@ final class ProgramIdTrackerProvider
   }
 }
 
-String _$programIdTrackerHash() => r'240f05d8e86df313042b7f14c4253dd396bfbccb';
+String _$programIdTrackerHash() => r'9e4909e393a51a37dd3a6499feb4a17f77407ba7';
 
 /// The ID tracker for one program, optionally one hotel.
 
@@ -1724,7 +1724,7 @@ final class ProgramAttendanceReportProvider
 }
 
 String _$programAttendanceReportHash() =>
-    r'ef4875bbc0e32499ac51d6f10a1a47149d57c7d1';
+    r'ad5e244d877a4b1d5eadc6a3a16fd78d78560a2a';
 
 /// Lead-facing report providers: attendance rollups and stakeholder counts.
 /// Split into a part file so the work repository stays under the
@@ -1811,7 +1811,7 @@ final class ProgramStakeholderCountsProvider
 }
 
 String _$programStakeholderCountsHash() =>
-    r'8a9ff43059a23737c10e99727882a80edbabb10e';
+    r'8f911d9dd2e5b90b360cee7c926c3abc4e9282a0';
 
 final class ProgramStakeholderCountsFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<ProgramStakeholderCounts>, String> {

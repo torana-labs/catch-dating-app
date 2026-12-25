@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import {mapEventRoleToDuty} from "../shared/eventOperatorAuthority";
 import {
-  mapEventRoleToDuty,
   resolveScopeDestinations,
   WORK_DESTINATIONS,
   type WorkScope,

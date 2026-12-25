@@ -64,6 +64,12 @@ class HostPeopleList extends StatelessWidget {
           tone: CatchTextTone.secondary,
         ),
         content,
+        if (state.canLoadMore && state.loadMoreError != null)
+          CatchText(
+            l10n.hostPeopleMoreError,
+            variant: CatchTextVariant.bodyMeta,
+            tone: CatchTextTone.danger,
+          ),
         if (state.canLoadMore)
           CatchButton(
             label: l10n.hostPeopleShowMore,

@@ -66,8 +66,8 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
         case HostPaymentConnectionAction.retry:
           ref.invalidate(connection);
         case HostPaymentConnectionAction.disconnect:
-          final ready = state.readyConnection;
-          if (ready == null) return;
+          final live = state.liveConnection;
+          if (live == null) return;
           final l10n = context.l10n;
           final confirmed = await showCatchAdaptiveDialog<bool>(
             context: context,
@@ -85,7 +85,7 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
             ],
           );
           if (confirmed != true) return;
-          await ref.read(connection.notifier).disconnect(ready.connectionId);
+          await ref.read(connection.notifier).disconnect(live.connectionId);
       }
     }
 

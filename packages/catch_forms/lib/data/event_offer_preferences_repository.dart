@@ -355,14 +355,15 @@ class EventOfferPreferencesRepository {
   }
 }
 
-/// Only this server marker proves that the exact request did not commit.
-/// Generic aborted/permission/transport failures remain uncertain.
+/// A refusal or this server marker proves that the exact request did not
+/// commit. Generic aborted/permission/transport failures remain uncertain.
 bool isDefinitiveEventPreferenceRejection(
   Object error, {
   required String requestId,
   required String eventId,
   required String organizerId,
 }) {
+  if (isBackendCommandRefusal(error)) return true;
   final details = backendCallableErrorDetails(error, code: 'aborted');
   return details != null &&
       details['reason'] == 'event-preferences-review-stale' &&

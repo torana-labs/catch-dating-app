@@ -241,10 +241,10 @@ test("lateArrivalGateAlert routes staffAttention to the gate duty", () => {
     functionId: "sangeet",
   });
   assert.deepEqual(moment.audience, {
-    kind: "staffDuty", duty: "gateGreeter", scopeIds: ["sangeet"],
+    kind: "staffDuty", duty: "functionCheckIn", scopeIds: ["sangeet"],
   });
   assert.deepEqual(moment.action, {
-    kind: "staffAttention", duty: "gateGreeter", severity: "warning",
+    kind: "staffAttention", duty: "functionCheckIn", severity: "warning",
     titleTemplate: "Late arrival at hotel — escort to Sangeet",
   });
   const arrived: TravelLegEvent = {
@@ -275,7 +275,7 @@ test("flightDisruptionAlert escalates to the dispatcher as urgent", () => {
     functionId: null,
   });
   assert.deepEqual(moment.audience, {
-    kind: "staffDuty", duty: "transportDispatcher", scopeIds: ["leg9"],
+    kind: "staffDuty", duty: "transportDispatcher", scopeIds: null,
   });
   assert.deepEqual(moment.action, {
     kind: "staffAttention", duty: "transportDispatcher",

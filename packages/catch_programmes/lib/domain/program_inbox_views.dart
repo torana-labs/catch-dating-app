@@ -75,7 +75,6 @@ ProgramWhatsappThread programWhatsappThreadFromViews({
   required String programId,
   required Map<Object?, Object?> threadRow,
   required List<Map<Object?, Object?>> messageRows,
-  required bool moreMessages,
   required DateTime now,
 }) {
   final summary = programWhatsappSummaryFromView(threadRow, now);
@@ -100,8 +99,7 @@ ProgramWhatsappThread programWhatsappThreadFromViews({
           'authorName': row['authorLabel'],
         }),
     ],
-    truncated:
-        moreMessages || messageRows.length > programWhatsappThreadMessageWindow,
+    truncated: messageRows.length > programWhatsappThreadMessageWindow,
   );
 }
 

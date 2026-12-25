@@ -318,6 +318,15 @@ test("membership segments follow entitlement and 30/60-day attendance", () => {
 
   const regulars = ["a", "b", "c", "d"].map((id, index) =>
     checkIn(`event-${id}`, 10 + index * 10));
+  // A member who paused their own plan is still a member, not a prospect.
+  const paused = segments(regulars, {...membership, status: "paused",
+    entitled: false});
+  assert.ok(paused.segmentIds.includes("active_member"));
+  assert.ok(!paused.segmentIds.includes("frequent_non_member"));
+  assert.ok(!paused.segmentIds.includes("lapsed_member"));
+  assert.ok(!segments([], {...membership, status: "paused", entitled: false})
+    .segmentIds.includes("member_no_recent_attendance"));
+
   const frequent = segments(regulars, null);
   assert.equal(frequent.attended60DayCount, 4);
   assert.ok(frequent.segmentIds.includes("frequent_non_member"));

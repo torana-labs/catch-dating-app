@@ -325,6 +325,30 @@ void main() {
     expect(values, [4]);
   });
 
+  testWidgets('a group with no attendance rule says so, not "once"', (
+    tester,
+  ) async {
+    final values = <int>[];
+    await pumpPeopleBody(
+      tester,
+      HostSavedGroupBody(
+        state: HostSavedGroupState(
+          status: HostSavedGroupStatus.ready,
+          audience: savedGroupWithoutAttendance,
+        ),
+        atLeast: 0,
+        onAtLeast: values.add,
+        onOpenPerson: (_) {},
+        onRetry: () {},
+      ),
+    );
+
+    expect(find.text('not set'), findsOneWidget);
+    expect(find.text('once'), findsNothing);
+    await tester.tap(find.byIcon(CatchIcons.add));
+    expect(values, [1]);
+  });
+
   testWidgets('a new saved group asks for a name', (tester) async {
     final name = TextEditingController();
     addTearDown(name.dispose);

@@ -39,7 +39,8 @@ import {
   requireProgramMutable,
 } from "../shared/programAuthority";
 import {loadProgramOverviewCounts} from "./programOverviewCounts";
-import {stageProgramAuthority} from "./programAuthorityWrites";
+import {stageCoManagerViews, stageProgramAuthority} from
+  "./programAuthorityWrites";
 import {replanProgramMoments} from "../moments/momentRunner";
 import type {
   OrganizerDocument,
@@ -227,6 +228,9 @@ export async function createOrganizerProgramHandler(
     stageProgramAuthority(tx, db, {programId: ref.id, program: document,
       uid: actorUid, grant: undefined, organizer: organizerSnap.data(),
       nowMillis: now.toMillis(), updatedAt: now});
+    // The organizer's other managers list the programme from the start.
+    stageCoManagerViews(tx, db, {programId: ref.id, program: document,
+      organizer: organizerSnap.data()});
     return {entityId: ref.id, revision: 1, alreadyApplied: false};
   });
 }

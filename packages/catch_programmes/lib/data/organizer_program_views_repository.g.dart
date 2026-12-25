@@ -124,7 +124,7 @@ final class OrganizerProgramViewStreamProvider
 }
 
 String _$organizerProgramViewStreamHash() =>
-    r'dac7237bdd16c241a75372ef0cf9b938b198d50a';
+    r'33ffa3ee9eeacef19d86552e2ec4e991e3c00701';
 
 /// One program's setup view, live.
 
@@ -213,7 +213,7 @@ final class OrganizerProgramSummariesStreamProvider
 }
 
 String _$organizerProgramSummariesStreamHash() =>
-    r'dde8fd577ba434ea58df40c06ae1379e043b1693';
+    r'316792c1db91648597f459dc4da386881fb9676e';
 
 /// The organiser's programs as lifecycle summaries, live.
 
