@@ -46,12 +46,6 @@ export type EventCancellationPolicyId =
   | "standard"
   | "strict";
 
-export type EventCancellationRemedy =
-  | "fullRefund"
-  | "platformCredit"
-  | "noRefund"
-  | "waitlistRelease";
-
 export interface EventPolicyBundleDocument {
   version: number;
   admission: {
@@ -335,60 +329,21 @@ export function quotePriceInPaise(params: {
 /** Last instant that the configured policy returns the full cash payment. */
 export function fullRefundDeadlineMillis(policyId: EventCancellationPolicyId,
   startTimeMillis: number): number {
-  const window = cancellationWindow(policyId);
-  return Math.max(0, startTimeMillis - window.fullRefundBeforeStartMillis);
+  return Math.max(0, startTimeMillis - fullRefundWindowMillis(policyId));
 }
 
-export function quoteAttendeeCancellation(params: {
+/** Everything until the policy's cutoff, then nothing: what guests read. */
+export function attendeeRefundInPaise(params: {
   policy: EventPolicyBundleDocument;
   paidAmountInPaise: number;
   startTimeMillis: number;
   nowMillis: number;
-  isWaitlisted?: boolean;
-}): {
-  remedy: EventCancellationRemedy;
-  refundAmountInPaise: number;
-  creditAmountInPaise: number;
-} {
-  if (params.isWaitlisted) {
-    return {
-      remedy: "waitlistRelease",
-      refundAmountInPaise: 0,
-      creditAmountInPaise: 0,
-    };
-  }
-
-  const paidAmount = Math.max(0, Math.trunc(params.paidAmountInPaise));
-  if (paidAmount === 0) {
-    return {
-      remedy: "fullRefund",
-      refundAmountInPaise: 0,
-      creditAmountInPaise: 0,
-    };
-  }
-
-  const window = cancellationWindow(params.policy.cancellation.policyId);
+}): number {
   const beforeStartMillis = params.startTimeMillis - params.nowMillis;
-  if (beforeStartMillis >= window.fullRefundBeforeStartMillis) {
-    return {
-      remedy: "fullRefund",
-      refundAmountInPaise: paidAmount,
-      creditAmountInPaise: 0,
-    };
-  }
-  if (beforeStartMillis >= window.creditBeforeStartMillis &&
-      window.creditPercent > 0) {
-    return {
-      remedy: "platformCredit",
-      refundAmountInPaise: 0,
-      creditAmountInPaise: Math.trunc(paidAmount * window.creditPercent / 100),
-    };
-  }
-  return {
-    remedy: "noRefund",
-    refundAmountInPaise: 0,
-    creditAmountInPaise: 0,
-  };
+  const window =
+    fullRefundWindowMillis(params.policy.cancellation.policyId);
+  return beforeStartMillis >= window ?
+    Math.max(0, Math.trunc(params.paidAmountInPaise)) : 0;
 }
 
 /** Entitlement never waives event review, invitation, inventory or payment. */
@@ -705,38 +660,14 @@ function normalizePrivateAccessPolicy(
   };
 }
 
-function cancellationWindow(policyId: EventCancellationPolicyId): {
-  fullRefundBeforeStartMillis: number;
-  creditBeforeStartMillis: number;
-  creditPercent: number;
-} {
+function fullRefundWindowMillis(policyId: EventCancellationPolicyId): number {
   const hourMillis = 60 * 60 * 1000;
   switch (policyId) {
-  case "notApplicable":
-    return {
-      fullRefundBeforeStartMillis: 0,
-      creditBeforeStartMillis: 0,
-      creditPercent: 0,
-    };
-  case "flexible":
-    return {
-      fullRefundBeforeStartMillis: 6 * hourMillis,
-      creditBeforeStartMillis: hourMillis,
-      creditPercent: 100,
-    };
-  case "strict":
-    return {
-      fullRefundBeforeStartMillis: 72 * hourMillis,
-      creditBeforeStartMillis: 24 * hourMillis,
-      creditPercent: 50,
-    };
+  case "notApplicable": return 0;
+  case "flexible": return 6 * hourMillis;
+  case "strict": return 72 * hourMillis;
   case "standard":
-  default:
-    return {
-      fullRefundBeforeStartMillis: 24 * hourMillis,
-      creditBeforeStartMillis: 6 * hourMillis,
-      creditPercent: 50,
-    };
+  default: return 24 * hourMillis;
   }
 }
 
