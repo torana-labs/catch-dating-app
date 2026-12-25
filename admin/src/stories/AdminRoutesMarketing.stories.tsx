@@ -29,7 +29,6 @@ const marketingOpsController: MarketingOpsController = {
   bridge: marketingOpsBridge,
   bridgeError: null,
   bridgeGeneratedAt: marketingOpsBridge?.generatedAt ?? null,
-  bridgeIsStale: false,
   composerStep: 0,
   createDraft: async (_draftType) => {
     noop();

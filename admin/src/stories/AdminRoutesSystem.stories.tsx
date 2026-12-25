@@ -2,6 +2,7 @@ import {sampleHostAnalytics} from "../shared/api/sampleData";
 import {sampleEventIntakeBridge, sampleMarketingOpsBridge} from "../shared/api/sampleOperationalData";
 import {healthSource, systemSignals, type SystemSignal} from "../features/system/controllers/systemHealth";
 import {activityRow, type SystemActivityRow} from "../features/system/controllers/useSystemController";
+import {FeatureStatesScreen} from "../features/system/ui/FeatureStatesScreen";
 import {SystemScreen} from "../features/system/ui/SystemScreen";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {actionExecutionRows, noop, overview} from "./adminRouteStoryKit";
@@ -104,4 +105,29 @@ export const SystemSignalRouteStory: Story = {
     },
   },
   render: () => <SystemStory selectedSignal={signals[0] ?? null} />,
+};
+
+export const SystemFeaturesRouteStory: Story = {
+  name: "System: what is on",
+  parameters: {
+    catchComponent: {
+      id: "route_system_features",
+      states: ["groups", "search", "review-due"],
+    },
+  },
+  render: () => (
+    <FeatureStatesScreen
+      entries={[
+        {id: "push", title: "Phone notifications", for: "everyone", state: "on", gates: ["param:PUSH_ENABLED"]},
+        {id: "ads", title: "Sign-ups count toward ads", for: "staff", state: "test", why: "The provider is checking the test events.",
+          next: "Turn it on when they pass.", waitingOn: "provider", review: "2026-12-01"},
+        {id: "map", title: "A guest can appear on a map", for: "guests", state: "off", why: "No screen asks for it.",
+          next: "Decide whether guests want it.", waitingOn: "owner", review: "2027-01-31"},
+        {id: "rooms", title: "Set up rooms", for: "planners", state: "unfinished", why: "The form is missing.",
+          next: "Build the form.", waitingOn: "engineering", review: "2027-01-31"},
+      ]}
+      onBack={noop}
+      today="2026-12-25"
+    />
+  ),
 };

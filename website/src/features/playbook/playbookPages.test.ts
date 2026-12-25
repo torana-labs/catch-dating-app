@@ -226,6 +226,8 @@ describe("playbook page indexes", () => {
     ]);
     for (const {ref, raw} of productV2) {
       const key = ref.match.contentKey;
+      // How it works has no tool of its own: its band lists the other pages'.
+      if (key === "how_it_works") continue;
       const ready = playbookTryItTool(key) !== null;
       const tryBand = raw.sections.find((section) => section.id === "try");
       const toolForms = raw.sections.flatMap((section) => "leadForm" in section && section.leadForm?.requestKind === "tool" ? [{section, form: section.leadForm}] : []);
@@ -253,6 +255,17 @@ describe("playbook page indexes", () => {
       expect(liveTry, `${key} #try is live only once listed in liveTryItPages`).toBe(liveTryItPages.includes(key));
     }
     for (const key of liveTryItPages) expect(playbookTryItTool(key), `${key} has a website-ready tool`).not.toBeNull();
+  });
+
+  it("lists every live tool on How it works, and no tool that isn't live", () => {
+    const {raw} = loaded.find(({ref}) => ref.match.contentKey === "how_it_works")!;
+    const tiles = (page: typeof raw) => page.sections.flatMap((section) => section.id === "try" && section.type === "tiles" ? section.items : []);
+    const routeOf = (tile: ReturnType<typeof tiles>[number]) => tile.link && "route" in tile.link.to ? tile.link.to.route : null;
+    expect(tiles(livePlaybookPage(raw)).map(routeOf).sort()).toEqual([...liveTryItPages].sort());
+    for (const tile of tiles(raw)) {
+      expect(tile.link?.to, tile.title).toMatchObject({anchor: "try"});
+      if (!playbookIsLive(tile)) expect(tile.statusNote, `${tile.title} says why it is hidden`).toBeTruthy();
+    }
   });
 
   // event.import-from-link returns a private draft (name, date, start time,

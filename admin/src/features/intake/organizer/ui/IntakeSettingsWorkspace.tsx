@@ -36,7 +36,7 @@ export type IntakeNominatorsModel = Pick<SupplyNominatorController, "nominators"
   loadFailed: boolean;
 };
 
-export type IntakeAiTestModel = Pick<AiFallbackTestController, "run" | "isRunning" | "lastResult">;
+export type IntakeAiTestModel = Pick<AiFallbackTestController, "run" | "running" | "lastResult">;
 
 type Decision = "accept" | "hold" | "reject";
 type Role = "associate" | "partner";
@@ -249,15 +249,15 @@ export function IntakeSettingsWorkspace({program, policies, nominators, aiTest}:
         </CatchSection>
         {aiTest ? (
           <CatchSection title="AI reading for try-it imports" container="tile"
-            note="Off for visitors. A test sends one fixed, fictional request and counts against the monthly cap.">
+            note="Reads a link a visitor pastes when the usual reader cannot. A test sends one fixed, fictional request and counts against the monthly cap.">
             <CatchIndexRow title="Check sign-in" titleVariant="bodyM"
-              subtitle={aiTest.lastResult ?? "Checks the federation settings and exchanges a token. Spends nothing."}
-              trailing={<CatchButton label="Check sign-in" variant="secondary" size="sm" status={aiTest.isRunning ? "loading" : undefined}
-                onPressed={() => void aiTest.run(true)} />} />
+              subtitle={aiTest.lastResult?.from === "signIn" ? aiTest.lastResult.text : "Checks the federation settings and exchanges a token. Spends nothing."}
+              trailing={<CatchButton label="Check sign-in" variant="secondary" size="sm" status={aiTest.running === "signIn" ? "loading" : undefined}
+                onPressed={aiTest.running === "liveCall" ? null : () => void aiTest.run(true)} />} />
             <CatchIndexRow title="Make one live call" titleVariant="bodyM"
-              subtitle="A real model call through the same path visitors will use. Up to 5 a day."
-              trailing={<CatchButton label="Run test call" variant="secondary" size="sm" status={aiTest.isRunning ? "loading" : undefined}
-                onPressed={() => void aiTest.run(false)} />} />
+              subtitle={aiTest.lastResult?.from === "liveCall" ? aiTest.lastResult.text : "A real model call through the same path visitors use. Up to 5 a day."}
+              trailing={<CatchButton label="Run test call" variant="secondary" size="sm" status={aiTest.running === "liveCall" ? "loading" : undefined}
+                onPressed={aiTest.running === "signIn" ? null : () => void aiTest.run(false)} />} />
           </CatchSection>
         ) : null}
         {limits.length ? (

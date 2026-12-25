@@ -1192,15 +1192,15 @@ function buildSampleMarketingDraft(
       ...base,
       recommendationSetId: "app-feature-media",
       caption: [
-        `A quick product tour from approved ${brand.name} screenshots.`,
-        "Review copy and screenshot rights before marking export ready.",
+        `A quick look at ${brand.name}.`,
+        `More at ${brand.web.domain}.`,
       ].join("\n"),
       slides: [
         {
           id: "cover",
           role: "cover",
-          headline: payload.title || "Four things you won't find in a swipe app.",
-          body: `A short tour of what makes ${brand.name} different.`,
+          headline: payload.title || `What you can do with ${brand.name}`,
+          body: "",
           image: null,
         },
         ...captures.map((capture, index) => ({
@@ -1224,8 +1224,8 @@ function buildSampleMarketingDraft(
         {
           id: "cta",
           role: "cta",
-          headline: `Update ${brand.name} to try it.`,
-          body: "Feature explainers use approved product screenshots and reviewed copy before export.",
+          headline: `Try ${brand.name}`,
+          body: brand.web.domain,
           image: null,
         },
       ],
@@ -1246,17 +1246,17 @@ function buildSampleMarketingDraft(
     ...base,
     recommendationSetId: set?.id ?? "manual",
     caption: [
-      `${bridge.city.label} plans this week, checked before public use.`,
+      `${set?.title ?? "Plans this week"}:`,
       ...picks.map((item, index) => `${index + 1}. ${item.title}`),
       "",
-      `${brand.name} is not the host for third-party events unless explicitly stated.`,
+      `Each one is run by its own organizer. Details at ${brand.web.domain}.`,
     ].join("\n"),
     slides: [
       {
         id: "cover",
         role: "cover",
-        headline: payload.title || set?.title || "Plans worth leaving the app for.",
-        body: "Source-backed events for the week, checked for public use before export.",
+        headline: payload.title || set?.title || "Plans for this week",
+        body: `Picked from what is on ${brand.name}.`,
         image: null,
       },
       ...picks.map((item, index) => {
@@ -1282,8 +1282,8 @@ function buildSampleMarketingDraft(
       {
         id: "cta",
         role: "cta",
-        headline: "Know a plan we should review?",
-        body: `Send it through organizer intake. ${brand.name} only promotes sourced events after human review.`,
+        headline: "Hosting something?",
+        body: `List it at ${brand.web.domain}.`,
         image: null,
       },
     ],

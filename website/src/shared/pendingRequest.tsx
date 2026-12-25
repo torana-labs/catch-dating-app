@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -21,13 +22,17 @@ const PendingRequestContext = createContext<PendingRequestContextValue>({
 
 export function PendingRequestProvider({children}: {children: ReactNode}) {
   const [activeRequestCount, setActiveRequestCount] = useState(0);
+  // Read when the browser is about to leave, which can be before React has drawn the release.
+  const active = useRef(0);
   const registerPendingRequest = useCallback(() => {
     let registered = true;
-    setActiveRequestCount((current) => current + 1);
+    active.current += 1;
+    setActiveRequestCount(active.current);
     return () => {
       if (!registered) return;
       registered = false;
-      setActiveRequestCount((current) => Math.max(0, current - 1));
+      active.current -= 1;
+      setActiveRequestCount(active.current);
     };
   }, []);
   const navigationBlocked = activeRequestCount > 0;
@@ -35,6 +40,7 @@ export function PendingRequestProvider({children}: {children: ReactNode}) {
   useEffect(() => {
     if (!navigationBlocked) return undefined;
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (active.current === 0) return;
       event.preventDefault();
       event.returnValue = "";
     };
@@ -56,13 +62,21 @@ export function PendingRequestProvider({children}: {children: ReactNode}) {
   );
 }
 
-export function usePendingRequestRegistration(isPending: boolean) {
+/**
+ * Runs one request that books, pays, cancels or sends something, and keeps the
+ * visitor on the page until our server has answered. It lets go before the
+ * caller continues, so the hand-off to a payment page is never questioned.
+ */
+export function useGuardedRequest() {
   const {registerPendingRequest} = useContext(PendingRequestContext);
-
-  useEffect(() => {
-    if (!isPending) return undefined;
-    return registerPendingRequest();
-  }, [isPending, registerPendingRequest]);
+  return useCallback(async <Result,>(request: () => Promise<Result>): Promise<Result> => {
+    const release = registerPendingRequest();
+    try {
+      return await request();
+    } finally {
+      release();
+    }
+  }, [registerPendingRequest]);
 }
 
 export function usePendingRequestNavigationBlocked() {

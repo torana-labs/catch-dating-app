@@ -181,6 +181,7 @@ export function SystemScreen({
         actions={(
           <>
             <HealthAction onPressed={() => setHealthOpen(true)} when="narrow" />
+            <CatchButton label="What is on" onPressed={() => onOpenPath("/system/features")} size="sm" variant="secondary" />
             <CatchButton label="Refresh" onPressed={onRefresh} size="sm" variant="secondary" />
           </>
         )}

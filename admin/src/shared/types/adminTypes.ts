@@ -1173,8 +1173,9 @@ export interface MarketingEventCandidate {
   sourceLabel: string;
   reviewState: MarketingOpsReviewState;
   requiresVerification: boolean;
-  explicitSinglesEvent: boolean;
-  whySinglesFriendly: string;
+  /** Kept by Event intake only; Marketing never reads them. */
+  explicitSinglesEvent?: boolean;
+  whySinglesFriendly?: string;
   publicDescription: string;
   scores: Record<string, number>;
   sourceCoverage: {
@@ -1234,7 +1235,7 @@ export interface MarketingRecommendationSet {
   cityId: string;
   weekStart: string;
   weekEnd: string;
-  tone: "singles-friendly" | "singles-social" | string;
+  tone: string;
   title: string;
   status: string;
   reviewState: MarketingOpsReviewState;
