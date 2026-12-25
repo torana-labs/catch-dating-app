@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import {callablesWithoutClient, compareLive, constantValue, decideIssue, evaluateFeatureStates, formatList,
-  hardCodedOff} from "./feature_states.mjs";
+import {callablesWithoutClient, compareLive, constantValue, evaluateFeatureStates, formatList,
+  hardCodedOff, issueBody} from "./feature_states.mjs";
 
 const off = {id: "text-help", title: "Help by text", for: "guests", state: "off", why: "No provider.",
   next: "Choose one.", waitingOn: "provider", review: "2027-01-31", gates: ["param:TEXT_ENABLED", "function:sendText"]};
@@ -86,13 +86,9 @@ test("production disagreeing with the list, and an overdue review, are reported"
   assert.equal(ads("off").length, 1);
 });
 
-test("one issue follows the findings", () => {
-  const opened = decideIssue({findings: ["A is off."], openIssue: null});
-  assert.equal(opened.action, "open");
-  assert.equal(decideIssue({findings: ["A is off."], openIssue: {number: 7, body: opened.body}}).action, "none");
-  assert.deepEqual(decideIssue({findings: ["B is off."], openIssue: {number: 7, body: opened.body}}).number, 7);
-  assert.deepEqual(decideIssue({findings: [], openIssue: {number: 7}}), {action: "close", number: 7});
-  assert.deepEqual(decideIssue({findings: [], openIssue: null}), {action: "none"});
+test("the issue lists the findings, and closes when there are none", () => {
+  assert.match(issueBody(["A is off.", "B is off."]), /\n- A is off\.\n- B is off\.\n/u);
+  assert.equal(issueBody([]), null);
 });
 
 test("the printed list groups by state and names who acts", () => {

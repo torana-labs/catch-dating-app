@@ -126,7 +126,6 @@ abstract final class CatchOpacity {
   static const double distanceRingLabelFill = 0.94;
 
   static const double mapUserLocationStroke = 0.92;
-  static const double imageEditControlFill = 0.85;
   static const double locationPickerTopChromeFill = 0.94;
   static const double mapOverlayChromeFill = 0.92;
 

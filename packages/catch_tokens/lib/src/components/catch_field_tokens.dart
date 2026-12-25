@@ -67,8 +67,6 @@ abstract final class CatchFieldTokens {
 
   static const double stepperHitExtent = CatchSpacing.s11;
   static const double stepperVisualExtent = CatchSpacing.s8;
-  static const double stepperVisualEdgeInset =
-      (stepperHitExtent - stepperVisualExtent) / 2;
   static const double stepperGap = CatchSpacing.s4;
   static const double stepperValueMinWidth = 30;
 

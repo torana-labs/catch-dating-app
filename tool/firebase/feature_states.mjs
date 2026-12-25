@@ -21,6 +21,7 @@ import path from "node:path";
 import process from "node:process";
 import {fileURLToPath} from "node:url";
 
+import {githubIssueApi, keepIssue} from "../lib/github_issues.mjs";
 import {listFirebaseFunctionExports, readDormantFirebaseFunctionTargets} from
   "./list_firebase_function_targets.mjs";
 import {readFirebaseProjectAliases} from "../lib/firebase_project.mjs";
@@ -244,26 +245,12 @@ function readLive(env, repoRoot) {
 
 export const issueTitle = "What is on and off needs a look";
 
-/** What to do with the one open issue about the list. */
-export function decideIssue({findings, openIssue}) {
-  const body = ["The on/off list disagrees with production, or a review is overdue:", "",
+/** The text of the one open issue about the list, or null when it can close. */
+export function issueBody(findings) {
+  if (!findings.length) return null;
+  return ["The on/off list disagrees with production, or a review is overdue:", "",
     ...findings.map((finding) => `- ${finding}`), "",
     `Update \`${listPath}\` in the change that fixes each one.`].join("\n");
-  if (!findings.length) return openIssue ? {action: "close", number: openIssue.number} : {action: "none"};
-  if (!openIssue) return {action: "open", body};
-  return openIssue.body?.trim() === body.trim() ? {action: "none"} : {action: "update", body, number: openIssue.number};
-}
-
-function keepIssue(findings) {
-  const issues = `repos/${process.env.GITHUB_REPOSITORY}/issues`;
-  const openIssue = JSON.parse(run("gh", ["api",
-    `${issues}?state=open&creator=github-actions%5Bbot%5D&per_page=100`]))
-    .find((issue) => issue.title === issueTitle && !issue.pull_request) ?? null;
-  const {action, body, number} = decideIssue({findings, openIssue});
-  if (action === "open") run("gh", ["api", "-X", "POST", issues, "-f", `title=${issueTitle}`, "-F", "body=@-"], body);
-  if (action === "update") run("gh", ["api", "-X", "PATCH", `${issues}/${number}`, "-F", "body=@-"], body);
-  if (action === "close") run("gh", ["api", "-X", "PATCH", `${issues}/${number}`, "-f", "state=closed"]);
-  console.log(`Issue: ${action}.`);
 }
 
 function main(argv) {
@@ -287,7 +274,8 @@ function main(argv) {
     console.log(findings.length ? findings.map((finding) => `- ${finding}`).join("\n") :
       `The on/off list matches ${value}, and no review is overdue.`);
     if (wantsIssue) {
-      keepIssue(findings);
+      const api = githubIssueApi((args, input) => run("gh", args, input), process.env.GITHUB_REPOSITORY);
+      console.log(`Issue: ${keepIssue(api, {title: issueTitle, body: issueBody(findings)})}.`);
       return 0;
     }
     return findings.length ? 1 : 0;

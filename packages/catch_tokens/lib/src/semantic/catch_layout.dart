@@ -44,24 +44,7 @@ abstract final class CatchLayout {
     organizerInteractionMediaInset,
   );
 
-  static const double organizerDetailHeroNoCoverPhoneHeight = 220.0;
-  static const double organizerDetailHeroTitleTopPadding = CatchSpacing.s3;
-  static const double organizerDetailHeroTitleBottomPadding = CatchSpacing.s3;
-  static const double organizerDetailHeroTitleLocationGap = CatchSpacing.s2;
   // The expanded club title is set in the S display step (D19): 30px at 1.05.
-  static const double organizerDetailHeroExpandedTitleSize = 30.0;
-  static const double organizerDetailHeroExpandedTitleLineHeight = 1.05;
-  static const double organizerDetailHeroLocationLineExtent = 24.0;
-  static const double organizerDetailHeroCaptionSlack = CatchSpacing.s1;
-  static const double organizerDetailHeroCaptionExtent =
-      organizerDetailHeroTitleTopPadding +
-      (organizerDetailHeroExpandedTitleSize *
-          organizerDetailHeroExpandedTitleLineHeight *
-          2) +
-      organizerDetailHeroTitleLocationGap +
-      organizerDetailHeroLocationLineExtent +
-      organizerDetailHeroTitleBottomPadding +
-      organizerDetailHeroCaptionSlack;
 
   static const double eventDetailHeroTicketWideHeight = 360.0;
   static const double ticketHeroCompactHeightThreshold = 360.0;
@@ -71,9 +54,6 @@ abstract final class CatchLayout {
   static const double ticketHeroVisualMaxHeight = 290.0;
   // Standard (photo) hero title — condensed poster cut, design-system EventHero.
 
-  static const double celebrationPaperTopPadding =
-      CatchSpacing.s12 + CatchSpacing.s6;
-  static const double celebrationPaperBottomPadding = CatchSpacing.s6;
   static const double badgeMdDotExtent =
       CatchSpacing.micro6 + CatchStroke.hairline;
   static const double badgeActionHeight = 33.0;
@@ -89,9 +69,6 @@ abstract final class CatchLayout {
   static const double activityAvatarGradientRotationDegrees = 150.0;
   static const double activityAvatarTextureStrokeWidth = 2.0;
   static const double activityAvatarTextureStride = 13.0;
-  static const double activityMapPinRestingSize = 26.0;
-  static const double activityMapPinSelectedSize = 38.0;
-  static const double activityMapPinFlagMaxWidth = 180.0;
   static const double distanceRingDefaultSize = 170.0;
   static const double distanceRingStrokeWidth = 1.2;
   static const double distanceRingLabelOverhang = 10.0;
@@ -144,17 +121,11 @@ abstract final class CatchLayout {
   static const double personPolaroidRadius = CatchSpacing.micro6;
   static const double personPolaroidMediaRadius = CatchSpacing.micro3;
   static const double eventTypeIndexRowHeight = 66.0;
-  static const double eventTypeBrowseBottomPadding = 84.0;
   static const double photoSlotDeleteExtent = CatchSpacing.s7;
   static const double photoSlotDeleteControlInset = 34.0;
-  static const double hostMediaThumbnailExtent = 88;
-  static const double hostMediaCoverMaxWidth = 540;
-  static const double hostMediaWideGridBreakpoint = 720;
   static const double countryCodeSelectorWidth = 136.0;
   static const double analyticsMetricPreviewWidth = 220.0;
   // Shared roster board (design-system components/hosting/RosterBoard).
-  static const double chatListAvatarExtent = CatchSpacing.s11;
-  static const double chatListTextGap = CatchSpacing.s3;
 
   static const double horizontalRailHeight = 92.0;
   static const int actionMenuMaxItems = 5;
@@ -182,7 +153,6 @@ abstract final class CatchLayout {
   static const double eventHeroBackdropIconSize = 220.0;
   static const double eventThumbnailBackdropIconSize =
       CatchSpacing.s16 * 2 + CatchSpacing.s4;
-  static const double eventHeroBadgeExtent = 56.0;
   // JourneySteps (design-system components/events/JourneySteps) — numbered
   // node-rail sequence shared by the first-run dashboard and onboarding.
   static const double journeyStepsIndexColumnWidth = 30.0;
@@ -233,7 +203,6 @@ abstract final class CatchLayout {
   static const double skeletonCardHeight = 120.0;
   static const double skeletonTextHeight = CatchIconSize.sm;
   static const double skeletonCircleExtent = CatchSpacing.s12;
-  static const double avatarRowExtent = 42.0;
   static const double avatarIdentityExtent = 64.0;
   static const double tabBarExtent = 64.0;
   static const double tabBarBlurSigma = 10.0;
@@ -243,13 +212,9 @@ abstract final class CatchLayout {
   static const double tabBarFloatingBottomInset = CatchSpacing.s3;
   static const double tabBarCompactItemExtent = 48.0;
   static const double tabBarMinimumTapExtent = tabBarCompactItemExtent;
-  static const double tabBarMinimumSelectedExtent = 88.0;
   static const double tabBarIndicatorExtent = 48.0;
   // The icon box owns a small amount of transparent badge clearance. These
   // asymmetric geometric insets produce equal optical pill padding.
-  static const double tabBarPillLeadingPadding = CatchSpacing.s2;
-  static const double tabBarPillTrailingPadding = CatchSpacing.s3;
-  static const double tabBarLabelGap = CatchSpacing.micro6;
   static const double tabBarIconBoxExtent = 30.0;
   // The system bottom bar: every destination labelled under its icon, the
   // selected icon on a 56 by 32 pill, centred in the bar over a 16 px label
@@ -275,7 +240,6 @@ abstract final class CatchLayout {
       tabBarExtent + tabBarDragCancelSlop;
   static const double workspaceDirectoryWidth = 360.0;
 
-  static const double hostMessagingSendsMaxContentWidth = 840.0;
   static const double appShellRailItemMinHeight = 64.0;
   static const double appShellSidebarItemMinHeight = 48.0;
   static const double tabRailHeight = 44.0;
@@ -284,10 +248,6 @@ abstract final class CatchLayout {
   static double get optionGroupIconSlotExtent =>
       CatchIconSize.sm + CatchSpacing.s2;
   static const double topBarHeight = 56.0;
-  static const double topBarLargeHeight = 104.0;
-  static const double hostRosterDrawerMaxWidth = 440.0;
-  static const double hostRosterDrawerHandleWidth = 48.0;
-  static const double hostRosterDrawerHandleHeight = 88.0;
   static const double topBarCollapsedFadeExtent = 72.0;
   static const double topBarCompactSearchBottomHeight = 68.0;
   static const double topBarTrailingMaxRatio = 0.58;
@@ -319,7 +279,6 @@ abstract final class CatchLayout {
     return shortestSide * 0.9;
   }
 
-  static const double exploreTicketRailCardWidth = 336.0;
   // Tracks the card's 16:10 media (width*10/16) + the ticket stub/divider budget,
   // so rail height follows card width and can't drift. (A prior fixed 352 assumed
   // a 136px media and overflowed once the media became aspect-ratio-driven via

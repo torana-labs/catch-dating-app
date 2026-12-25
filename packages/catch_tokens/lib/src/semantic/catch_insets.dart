@@ -79,14 +79,6 @@ abstract final class CatchInsets {
     CatchSpacing.s3,
   );
 
-  /// Compact page-level intro padding before dense content.
-  static const EdgeInsets pageHeaderCompact = EdgeInsets.fromLTRB(
-    CatchSpacing.s5,
-    CatchSpacing.s2,
-    CatchSpacing.s5,
-    CatchSpacing.s3,
-  );
-
   // ── Shared root-screen header rhythm ────────────────────────────────────────
   //
   // Root destinations share one spacing contract for the band between their
