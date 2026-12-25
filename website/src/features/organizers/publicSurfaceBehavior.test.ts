@@ -21,6 +21,9 @@ import {organizerPolicyForListing} from "./organizerPolicy";
 import {getHostListingRouteForPath} from "./routing";
 import type {HostListing} from "./types";
 
+const samplePlan = "Sample supper";
+const sampleRun = "Sample river run";
+
 type MatrixExpectation = {
   disposition: string;
   target?: string;
@@ -274,7 +277,7 @@ function verifyEventDetail(
     catchEvents: supply === "catchNative" ? [{
       id: eventId,
       role: "hostEventSetup",
-      title: "Sample supper",
+      title: samplePlan,
       activityKind: "dinner",
       timeline: "upcoming",
       startTime: "2099-01-01T10:00:00.000Z",
@@ -291,7 +294,7 @@ function verifyEventDetail(
     }] : [],
     externalEvents: supply === "external" ? [{
       id: eventId,
-      title: "Sample river run",
+      title: sampleRun,
       activityKind: "socialRun",
       availability: "read_only_external",
       startTime: "2099-01-01T10:00:00.000Z",

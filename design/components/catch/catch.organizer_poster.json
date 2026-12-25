@@ -18,7 +18,7 @@
   "summary": "A poster picture: the event or organizer image filling a frame with the poster radius, with an optional overlay on it.",
   "dart": {
     "symbol": "CatchPosterImage",
-    "file": "packages/catch_ui/lib/src/components/catch_poster.dart",
+    "file": "packages/catch_ui/lib/src/components/catch_poster_image.dart",
     "constructors": [
       "CatchPosterImage"
     ]

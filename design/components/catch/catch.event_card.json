@@ -277,9 +277,9 @@
   "naming": {
     "useCase": "Event",
     "comparedWith": [
-      "catch.event_card.ticket"
+      "catch.surface.staff_hotel_trip"
     ],
-    "reason": "The system EventCard API (variant, format, formatLabel, when, place, counts, people, peopleTotal) as a domain-free library card: callers pass formatted strings and a CatchFormat, and it draws through CatchSurface, CatchBadge, CatchText and CatchAvatarRow. EventCard binds an event to the CatchTicket recipe with ActivityKind artwork; it stays the ticket member until the cover and compact variants arrive with their first screens."
+    "reason": "The system EventCard API (variant, format, formatLabel, when, place, counts, people, peopleTotal) as a domain-free library card: callers pass formatted strings and a CatchFormat, and it draws through CatchSurface, CatchBadge, CatchText and CatchAvatarRow. StaffHotelTripCard binds one wedding car and its guests to a card with an arrival action."
   },
   "surfaceComparisons": [
     {
@@ -296,7 +296,7 @@
     },
     {
       "entry": "website:shared_review_item",
-      "reason": "One review as an article named by the reviewer: stars, a verification badge slot, the text, the organiser's reply and a footer slot. Its stars are a catch.rating it renders, not a rating it draws. It sets its lines in CatchLegacyText and implements no text contract itself. Its name shares the item role noun with catch.index_row, catch.analytics_metric, catch.event_card, catch.icon_tile, catch.meta_row and catch.option_card, but it is one reviewer's article: no list row's leading and trailing slots, no metric, event, icon tile, meta line or selectable option."
+      "reason": "One review as an article named by the reviewer: stars, a verification badge slot, the text, the organiser's reply and a footer slot. Its stars are a catch.rating it renders, not a rating it draws. It sets its lines in CatchLegacyText and implements no text contract itself. Its name shares the item role noun with catch.index_row, catch.metric_strip, catch.event_card, catch.icon_tile, catch.meta_row and catch.option_card, but it is one reviewer's article: no list row's leading and trailing slots, no metric, event, icon tile, meta line or selectable option."
     },
     {
       "entry": "website:shared_story_card",

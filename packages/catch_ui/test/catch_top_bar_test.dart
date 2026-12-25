@@ -297,9 +297,13 @@ void main() {
     final title = tester.getRect(find.text('Edit event'));
     expect(kicker.right, lessThan(title.left));
     expect(find.text('/'), findsOneWidget);
+    // A text button paints no box of its own.
     expect(
-      tester.widget<CatchButton>(find.byType(CatchButton)).isTextAction,
-      isTrue,
+      find.descendant(
+        of: find.byType(CatchButton),
+        matching: find.byType(CatchSurface),
+      ),
+      findsNothing,
     );
   });
 

@@ -7,6 +7,7 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
 import '../preview_layout_contracts.dart';
+import '../support/gallery_title.dart';
 
 @widgetbook.UseCase(
   name: 'Interaction shapes and paint states',
@@ -36,7 +37,7 @@ Widget fieldSurfaceStates(BuildContext context) {
     catalogId: 'catch.field.surface',
     children: [
       for (final (label, shape) in shapes) ...[
-        Text(label, style: CatchTextStyles.titleL(context)),
+        Text(label, style: galleryTitleStyle(context)),
         for (final (label, state) in states)
           CatchFieldGeometryScope(
             gutterOwnership: CatchFieldGeometryScopeMode.field,
@@ -55,7 +56,7 @@ Widget fieldSurfaceStates(BuildContext context) {
             ),
           ),
       ],
-      Text('Small control focus', style: CatchTextStyles.titleL(context)),
+      Text('Small control focus', style: galleryTitleStyle(context)),
       for (final focused in [false, true])
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -1211,7 +1211,7 @@
       "intent": "Bring visual heading variations under section and sheet contracts, and preserve explicitly reviewed screen, scroll and progress responsibilities.",
       "priority": "P1",
       "status": "approved",
-      "targetContract": "catch.section + catch.sheet + catch.top_bar + catch.step_header",
+      "targetContract": "catch.section + catch.sheet + catch.top_bar",
       "qualityReference": "CatchSectionHeader",
       "decisionSource": "owner-directed:2026-09-21 app-bar consolidation and rendered review",
       "acceptedVisualDelta": [
@@ -1408,7 +1408,7 @@
       "intent": "Consolidate scalar metric rendering and metric group layouts; retain a concrete completeness-aware tile contract.",
       "priority": "P1",
       "status": "approved",
-      "targetContract": "catch.metric_strip + catch.analytics_metric",
+      "targetContract": "catch.metric_strip",
       "qualityReference": "CatchMetricTile",
       "decisionSource": "owner-delegated:2026-09-08 source and rendered review",
       "acceptedVisualDelta": [
@@ -1636,7 +1636,7 @@
       "intent": "Keep selected-value semantics, presentation adaptation and the visible trigger in one SelectionMenu API.",
       "priority": "P1",
       "status": "approved",
-      "targetContract": "catch.menu.selection_menu",
+      "targetContract": "catch.menu",
       "qualityReference": "CatchSelectionMenu",
       "decisionSource": "owner-delegated:2026-09-08 source and rendered review",
       "acceptedVisualDelta": [

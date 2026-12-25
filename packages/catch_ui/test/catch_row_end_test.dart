@@ -1,6 +1,5 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:catch_ui/src/components/catch_row_end_layout.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
@@ -250,10 +249,10 @@ void main() {
       width: 320,
       textScale: 2,
     );
-    final layout = tester.renderObject<RenderCatchRowEndLayout>(
-      find.byType(CatchRowEndLayout),
+    expect(
+      tester.getTopLeft(find.byType(CatchButton)).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.text(_longTitle)).dy),
     );
-    expect(layout.endIsBelow, isTrue);
   });
 
   for (final (name, end) in [

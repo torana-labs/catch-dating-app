@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,11 +38,11 @@ void main() {
       );
       expect(
         tester.widget<Text>(find.text('Catch')).style!.fontFamily,
-        CatchFonts.functionFamily,
+        CatchFonts.functionFamilyForPlatform(defaultTargetPlatform),
       );
       expect(
         tester.widget<Text>(find.text('12:30')).style!.fontFamily,
-        CatchFonts.functionFamily,
+        CatchFonts.functionFamilyForPlatform(defaultTargetPlatform),
       );
       expect(tester.takeException(), isNull);
     });

@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 /// Every text style that shares its name with a text role, by that name.
 Map<String, TextStyle> _shared(BuildContext context) => {
   'displaySm': CatchTextStyles.displaySm(context),
-  'displayXl': CatchTextStyles.displayXl(context),
   'bodyInput': CatchTextStyles.bodyInput(context),
 };
 

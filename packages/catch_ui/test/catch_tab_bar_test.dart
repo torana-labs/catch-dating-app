@@ -4,9 +4,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'support/workspace_pane.dart';
 import 'support/pump_helpers.dart';
 import 'support/tooltip_finder.dart';
+import 'support/workspace_pane.dart';
 
 List<CatchTabBarItem<String>> _items({bool pinned = false}) => [
   CatchTabBarItem<String>(

@@ -9,7 +9,6 @@ void main() {
     ) async {
       double? terminal;
       double? overlay;
-      int? activeIndex;
       final reader = Builder(
         builder: (context) {
           terminal = CatchTabViewportScope.scrollTerminalClearanceOf(
@@ -17,7 +16,6 @@ void main() {
             extra: 7,
           );
           overlay = CatchTabViewportScope.bottomOverlayInsetOf(context);
-          activeIndex = CatchTabViewportScope.maybeIndexOf(context);
           return const SizedBox();
         },
       );
@@ -52,7 +50,6 @@ void main() {
         _ => 23,
       });
       expect(overlay, floats ? 88 : 0);
-      expect(activeIndex, placement == null ? null : 2);
     });
   }
 

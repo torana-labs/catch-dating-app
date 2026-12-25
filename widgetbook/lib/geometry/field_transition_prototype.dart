@@ -5,6 +5,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
+import '../support/gallery_title.dart';
+
 /// Interactive production transition reference.
 ///
 /// This page intentionally owns no interaction painter or animation timeline.
@@ -36,14 +38,13 @@ class _ProductionInteractionTransitionPageState
 
   @override
   Widget build(BuildContext context) {
-    final t = CatchTokens.of(context);
     return CatchPageBody.screen(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             'Production field transitions',
-            style: CatchTextStyles.titleL(context, color: t.ink),
+            style: galleryTitleStyle(context),
           ),
           const SizedBox(height: CatchSpacing.s2),
           CatchText(

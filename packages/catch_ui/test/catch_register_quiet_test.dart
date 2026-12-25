@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,10 +46,7 @@ void main() {
           expect(app.letterSpacing, role.letterSpacing);
 
           final quiet = variant.style(size, register: CatchRegister.quiet);
-          expect(
-            CatchFonts.platformFunctionFamilies,
-            contains(quiet.fontFamily),
-          );
+          expect(quiet.fontFamily, _platformFamily);
           expect(quiet.fontWeight, FontWeight.w600);
           final bar = CatchTextVariant.titleTopBar.metrics(
             CatchWindowSize.compact,
@@ -109,7 +107,7 @@ void main() {
       for (final key in ['nested', 'outside']) {
         final style = _style(tester, find.byKey(Key(key)));
         expect(style.fontSize, 20, reason: key);
-        expect(CatchFonts.platformFunctionFamilies, contains(style.fontFamily));
+        expect(style.fontFamily, _platformFamily);
       }
     });
 
@@ -218,7 +216,7 @@ void main() {
       expect(style.fontSize, 28);
       expect(style.fontWeight, FontWeight.w600);
       expect(style.fontFeatures, contains(const FontFeature.tabularFigures()));
-      expect(CatchFonts.platformFunctionFamilies, contains(style.fontFamily));
+      expect(style.fontFamily, _platformFamily);
     });
 
     testWidgets('avatar initials keep their size in the platform font', (
@@ -262,7 +260,7 @@ void main() {
       expect(app!.fontFamily, contains(CatchFonts.voiceFamily));
       expect(quiet!.fontSize, 40);
       expect(quiet!.fontWeight, FontWeight.w600);
-      expect(CatchFonts.platformFunctionFamilies, contains(quiet!.fontFamily));
+      expect(quiet!.fontFamily, _platformFamily);
     });
   });
 }
@@ -288,3 +286,6 @@ class _Heading extends StatelessWidget {
   Widget build(BuildContext context) =>
       const CatchText('Details', variant: CatchTextVariant.sectionTitle);
 }
+
+String get _platformFamily =>
+    CatchFonts.functionFamilyForPlatform(defaultTargetPlatform);

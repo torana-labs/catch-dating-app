@@ -4851,7 +4851,7 @@ missing canonical evidence, and records zero inferred grants.
 
 Reference files:
 
-- `packages/catch_ui/lib/src/components/catch_poster.dart`
+- `packages/catch_ui/lib/src/components/catch_poster_image.dart`
 - `packages/catch_ui/lib/src/components/catch_polaroid.dart`
 - `apps/consumer/lib/explore/widgets/organizer_card.dart`
 - `packages/catch_pages/lib/profile/profile_surface/profile_body.dart`

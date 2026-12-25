@@ -287,6 +287,11 @@ export function sharedWidgetNamingProblems({components, declarations}) {
     }
   }
 
+  // A part alone in its role has no peer there; it names its nearest part.
+  function sharesRole(entry) {
+    return entries.some((other) => other.id !== entry.id && other.roleNoun === entry.roleNoun);
+  }
+
   function validateComparison(entry) {
     const {comparedWith, reason} = entry.naming;
     if (!Array.isArray(comparedWith) || comparedWith.length === 0 ||
@@ -298,7 +303,7 @@ export function sharedWidgetNamingProblems({components, declarations}) {
       const other = byId.get(id);
       if (!other || other.id === entry.id) {
         problems.push(`${entry.id}: comparison must name another existing contract: ${id}`);
-      } else if (other.roleNoun !== entry.roleNoun &&
+      } else if (other.roleNoun !== entry.roleNoun && sharesRole(entry) &&
         other.id !== entry.governance?.parentConceptId) {
         problems.push(`${entry.id}: comparison ${id} must share its role or own its parent concept`);
       }

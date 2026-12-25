@@ -2,6 +2,8 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'gallery_title.dart';
+
 Widget widgetbookGeometrySectionHeaderComparison(
   BuildContext context, {
   required double width,
@@ -44,7 +46,7 @@ Widget widgetbookGeometryPage(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(title, style: CatchTextStyles.titleL(context)),
+          Text(title, style: galleryTitleStyle(context)),
           const SizedBox(height: CatchSpacing.s2),
           Text(
             contractIds.join(' · '),

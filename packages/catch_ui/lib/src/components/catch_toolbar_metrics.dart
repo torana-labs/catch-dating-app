@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:catch_tokens/catch_tokens.dart';
 
 /// One geometry contract for navigation, selectors and collapsed search.

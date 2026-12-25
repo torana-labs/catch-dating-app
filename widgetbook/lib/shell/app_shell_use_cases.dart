@@ -19,6 +19,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
 import '../preview_layout_contracts.dart';
+import '../support/gallery_title.dart';
 import '../support/widgetbook_frame.dart';
 
 @widgetbook.UseCase(
@@ -284,7 +285,7 @@ class _ShellCatalog extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(title, style: CatchTextStyles.titleL(context)),
+                Text(title, style: galleryTitleStyle(context)),
                 gapH4,
                 Text(
                   contractId,

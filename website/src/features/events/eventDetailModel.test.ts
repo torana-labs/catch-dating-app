@@ -11,6 +11,9 @@ import {
   getEventDetailForPath,
 } from "./eventDetailModel";
 
+const samplePlan = "Sample supper";
+const sampleRun = "Sample river run";
+
 const now = Date.parse("2026-07-24T00:00:00.000Z");
 
 describe("event detail records", () => {
@@ -169,7 +172,7 @@ function catchEvent(): HostListingCatchEvent {
   return {
     id: "catch-future",
     role: "hostEventSetup",
-    title: "Sample supper",
+    title: samplePlan,
     activityKind: "dinner",
     timeline: "upcoming",
     startTime: "2026-08-01T13:30:00.000Z",
@@ -191,7 +194,7 @@ function catchEvent(): HostListingCatchEvent {
 function externalEvent(): HostListingExternalEvent {
   return {
     id: "external-future",
-    title: "Sample river run",
+    title: sampleRun,
     activityKind: "socialRun",
     availability: "read_only_external",
     startTime: "2026-08-02T01:30:00.000Z",

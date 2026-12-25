@@ -109,6 +109,8 @@ class CatchChip extends StatefulWidget {
     required ValueChanged<bool> onChanged,
     CatchContractFieldConstraints? contract,
     String? contractValue,
+    // Why the choice has no contract. The form inventory reads it where the
+    // chip is written; nothing draws it.
     String? contractExemption,
     bool enabled = true,
     Widget? leading,
@@ -123,7 +125,6 @@ class CatchChip extends StatefulWidget {
          onChanged: onChanged,
          contract: contract,
          contractValue: contractValue,
-         contractExemption: contractExemption,
          enabled: enabled,
          accent: accent,
          semanticsLabel: semanticsLabel,
@@ -225,7 +226,6 @@ class CatchChip extends StatefulWidget {
     this._semanticsLabel,
     this._contract,
     this._contractValue,
-    this._contractExemption,
     this._dot,
     this._colourWhenSelected = false,
     this._size = CatchChipSize.md,
@@ -253,7 +253,6 @@ class CatchChip extends StatefulWidget {
   final String? _semanticsLabel;
   final CatchContractFieldConstraints? _contract;
   final String? _contractValue;
-  final String? _contractExemption;
 
   @override
   State<CatchChip> createState() => _CatchChipState();

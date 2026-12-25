@@ -70,8 +70,6 @@ void main() {
       'indigo',
       'magenta',
     ]);
-    expect(CatchBandGround.ink.isDark, isTrue);
-    expect(CatchBandGround.coral.isDark, isFalse);
     expect(
       CatchBandGround.mint.secondaryInkColor,
       GeneratedCatchGroundTokens.mintInkSecondary,
