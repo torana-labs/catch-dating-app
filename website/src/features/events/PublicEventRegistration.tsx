@@ -1,4 +1,4 @@
-import {CatchButton, CatchCheckboxInput, CatchField, CatchForm, CatchGap, CatchLegacyText} from "@catch/web-ui";
+import {CatchButton, CatchCheckboxInput, CatchField, CatchForm, CatchStack, CatchText} from "@catch/web-ui";
 import {useWebsiteAccountController} from "../account/useWebsiteAccountController";
 import {renderAccountForm} from "../account/accountForm";
 import {useFreeEventRegistrationController} from "./useFreeEventRegistrationController";
@@ -45,7 +45,7 @@ function FreeEventRegistration({
 
   return (
     <CatchForm noValidate onSubmit={handleSubmit} pending={pending}>
-      <CatchGap size="related">
+      <CatchStack gap={12}>
         <CatchField
           recipe="input"
           autoComplete="name"
@@ -72,7 +72,7 @@ function FreeEventRegistration({
           onChanged={pending || stage !== "details" ? null : setWhatsappUpdates} />
         <CatchCheckboxInput label={copy.smsConsent} value={smsUpdates}
           onChanged={pending || stage !== "details" ? null : setSmsUpdates} />
-        <CatchLegacyText as="p" color="ink2" variant="bodyS">{copy.consentDetail}</CatchLegacyText>
+        <CatchText as="p" tone="secondary" variant="body-meta">{copy.consentDetail}</CatchText>
         {stage === "code" ? (
           <CatchField
             recipe="input"
@@ -87,12 +87,12 @@ function FreeEventRegistration({
             keyboardType="number"
           />
         ) : null}
-        <div id={recaptchaContainerId} />
+        <CatchStack id={recaptchaContainerId} />
         {stage !== "success" ? (
           <CatchButton fullWidth onPressed={noop} status={pending ? "loading" : "idle"} type="submit"
             label={stage === "details" ? verified ? copy.registerAction : copy.sendCodeAction : copy.confirmAction} />
         ) : null}
-        <CatchLegacyText as="p" color={status.tone === "is-error" ? "danger" : "ink2"} role="status" variant="bodyS">{status.message}</CatchLegacyText>
+        <CatchText as="p" role="status" tone={status.tone === "is-error" ? "danger" : "secondary"} variant="body-meta">{status.message}</CatchText>
         {stage === "success" && registeredScope?.eventId === eventId ?
           <>
             <CatchButton fullWidth href={`/booking/${encodeURIComponent(eventId)}/`} label={eventDetailCopy.hero.guestAction}
@@ -102,7 +102,7 @@ function FreeEventRegistration({
             <EventWhatsappPreferencesPanel {...registeredScope} />
           </> : null}
         {stage !== "success" ? <TermsLine /> : null}
-      </CatchGap>
+      </CatchStack>
     </CatchForm>
   );
 }

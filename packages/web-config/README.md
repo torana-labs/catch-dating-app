@@ -46,8 +46,4 @@ below). `lint/stylelint.test.mjs` seeds a failing probe for every rule family.
 
 Every violation fails, and `tool/web/check_react_ui.mjs` refuses an
 `eslint-suppressions.json` or a `stylelint-suppressions.json` beside either app
-or `packages/web-ui`. The one exception is `website/eslint-suppressions.json`:
-it holds what files in other open pull requests still need, its counts must
-match the source and may only fall (`lint/check-eslint-suppressions.mjs`), and
-it is deleted when it is empty. After a fix, run
-`npx eslint "src/**/*.{js,jsx,ts,tsx}" --prune-suppressions` in `website/`.
+or `packages/web-ui`.

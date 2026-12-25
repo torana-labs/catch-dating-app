@@ -53,8 +53,7 @@ export function useFreeEventRegistrationController(eventId: string, inviteTokenO
       }
     });
     return () => {
-      identity.current.mounted = false;
-      identity.current.epoch++;
+      identity.current = {...identity.current, mounted: false, epoch: identity.current.epoch + 1};
       verificationRef.current?.clear();
       stop();
     };
