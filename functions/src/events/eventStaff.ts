@@ -1,9 +1,6 @@
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from
-  "../shared/callableOptions";
 import {
   eventStaffGrantId,
   eventOperatorPermissions,
@@ -36,6 +33,8 @@ import {normalizeRosterPhone} from "../platform/rosterIdentity";
 import {stageEventStaffGrant} from "../domain/events/eventStaffGrants";
 import {stageEventAccessGrant} from "../domain/access/eventAccessGrants";
 import {BRAND} from "../shared/generated/brand";
+import {eventManagers} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 interface EventStaffDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -318,11 +317,15 @@ function trim(value: unknown): unknown {
 
 const staffCallableLimits = {timeoutSeconds: 60, maxInstances: 20};
 
-export const grantEventStaff = onCall(
-  appCheckCallableOptionsWithLimits(staffCallableLimits),
-  (request) => grantEventStaffHandler(request)
-);
-export const revokeEventStaff = onCall(
-  appCheckCallableOptionsWithLimits(staffCallableLimits),
-  (request) => revokeEventStaffHandler(request)
-);
+export const grantEventStaff = callableWithLimits(staffCallableLimits, {
+  name: "grantEventStaff",
+  policy: eventManagers,
+  input: validateGrantEventStaffCallablePayload,
+  handler: (request) => grantEventStaffHandler(request),
+});
+export const revokeEventStaff = callableWithLimits(staffCallableLimits, {
+  name: "revokeEventStaff",
+  policy: eventManagers,
+  input: validateRevokeEventStaffCallablePayload,
+  handler: (request) => revokeEventStaffHandler(request),
+});

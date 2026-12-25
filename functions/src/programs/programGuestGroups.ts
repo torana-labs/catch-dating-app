@@ -1,10 +1,8 @@
 import {programMembershipProjection} from
   "../workspaces/programMembershipPersistence";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {
@@ -40,6 +38,8 @@ import {
 import {
   validateProgramIdCallablePayload,
 } from "../shared/generated/validators/programIdInput";
+import {programTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 interface ProgramGuestGroupDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -355,15 +355,21 @@ function normalizePayload(value: unknown): unknown {
   return trimmed;
 }
 
-export const upsertProgramGuestGroup = onCall(
-  appCheckCallableOptionsWithLimits(groupCallableLimits),
-  (request) => upsertProgramGuestGroupHandler(request)
-);
-export const listProgramGuestGroups = onCall(
-  appCheckCallableOptionsWithLimits(groupCallableLimits),
-  (request) => listProgramGuestGroupsHandler(request)
-);
-export const deleteProgramGuestGroup = onCall(
-  appCheckCallableOptionsWithLimits(groupCallableLimits),
-  (request) => deleteProgramGuestGroupHandler(request)
-);
+export const upsertProgramGuestGroup = callableWithLimits(groupCallableLimits, {
+  name: "upsertProgramGuestGroup",
+  policy: programTeam,
+  input: validateUpsertProgramGuestGroupCallablePayload,
+  handler: (request) => upsertProgramGuestGroupHandler(request),
+});
+export const listProgramGuestGroups = callableWithLimits(groupCallableLimits, {
+  name: "listProgramGuestGroups",
+  policy: programTeam,
+  input: validateProgramIdCallablePayload,
+  handler: (request) => listProgramGuestGroupsHandler(request),
+});
+export const deleteProgramGuestGroup = callableWithLimits(groupCallableLimits, {
+  name: "deleteProgramGuestGroup",
+  policy: programTeam,
+  input: validateDeleteProgramGuestGroupCallablePayload,
+  handler: (request) => deleteProgramGuestGroupHandler(request),
+});

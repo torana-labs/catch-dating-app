@@ -1,5 +1,4 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import type {ManageMyHostMembershipCallablePayload as Payload} from
   "../shared/generated/manageMyHostMembershipCallablePayload";
 import type {ManageMyHostMembershipCallableResponse as Response} from
@@ -9,7 +8,6 @@ import {validateManageMyHostMembershipCallablePayload} from
 import {validateManageMyHostMembershipCallableResponse} from
   "../shared/generated/validators/manageMyHostMembershipOutput";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {validateCallableWithAjv} from "../shared/validation";
 import {
   defaultHostMembershipCallableDeps,
@@ -32,6 +30,8 @@ import {
   type MembershipIntent,
   type PrepaidMembershipIntent,
 } from "./stateMachine";
+import {recordOwner} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 const allowed: Record<Payload["action"], readonly string[]> = {
   pause: ["active"],
@@ -171,7 +171,13 @@ function respond(membershipId: string, membership: {
   return response;
 }
 
-export const manageMyHostMembership = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 60,
-    maxInstances: 20}),
-  (request) => manageMyHostMembershipHandler(request));
+export const manageMyHostMembership = callableWithLimits(
+  {timeoutSeconds: 60,
+    maxInstances: 20},
+  {
+    name: "manageMyHostMembership",
+    policy: recordOwner,
+    input: validateManageMyHostMembershipCallablePayload,
+    handler: (request) => manageMyHostMembershipHandler(request),
+  },
+);

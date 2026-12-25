@@ -1,7 +1,5 @@
-import {onCall, CallableRequest, HttpsError} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {FirestoreOperationsRepository} from
   "../operations/firestoreRepository";
@@ -12,6 +10,8 @@ import {
 } from "../operations/repositories";
 import {canonicalMarkets} from "../locations/marketConfig";
 import {requireAdminRole} from "../platform/adminAuth";
+import {adminRoles} from "../platform/callables/policies";
+import {callable, noPayload} from "../platform/callables/callable";
 
 const eventIntakeRoles = ["admin", "adminOwner", "support"] as const;
 const supplyIntakeWorkflowId = "supply-intake";
@@ -381,7 +381,9 @@ function compareById(
   return String(left.id).localeCompare(String(right.id));
 }
 
-export const adminGetEventIntakeDashboard = onCall(
-  appCheckCallableOptions,
-  (request) => adminGetEventIntakeDashboardHandler(request)
-);
+export const adminGetEventIntakeDashboard = callable({
+  name: "adminGetEventIntakeDashboard",
+  policy: adminRoles(eventIntakeRoles),
+  input: noPayload,
+  handler: (request) => adminGetEventIntakeDashboardHandler(request),
+});

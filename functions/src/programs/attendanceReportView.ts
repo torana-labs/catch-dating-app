@@ -3,10 +3,8 @@
   startsAt:ASCENDING
 ) */
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {
@@ -27,6 +25,8 @@ import {
   buildAttendanceReport,
   type AttendanceGuestRow,
 } from "./programAttendanceReport";
+import {programTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 // Reports drive reconciliation, so they fail closed rather than silently
 // truncating a program past the read cap.
@@ -113,8 +113,12 @@ export async function getProgramAttendanceReportHandler(
   };
 }
 
-export const getProgramAttendanceReport = onCall(
-  appCheckCallableOptionsWithLimits(
-    {timeoutSeconds: 60, maxInstances: 20}),
-  (request) => getProgramAttendanceReportHandler(request)
+export const getProgramAttendanceReport = callableWithLimits(
+  {timeoutSeconds: 60, maxInstances: 20},
+  {
+    name: "getProgramAttendanceReport",
+    policy: programTeam,
+    input: validateProgramIdCallablePayload,
+    handler: (request) => getProgramAttendanceReportHandler(request),
+  },
 );

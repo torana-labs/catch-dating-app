@@ -1,5 +1,4 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import type {EventDocument} from "../shared/generated/firestoreAdminTypes";
 import type {HeartbeatEventSuccessPresenceCallablePayload} from
@@ -11,11 +10,12 @@ import {
 } from
   "../shared/generated/validators/heartbeatEventSuccessPresenceInput";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {loadEventSuccessRosterParticipant} from "./eventSuccessRoster";
 import {eventSuccessPresencePolicyCatalog} from "./presencePolicy";
+import {eventGuests} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 export type EventSuccessPresenceState =
   "present" | "idle" | "likelyDeparted";
@@ -152,10 +152,12 @@ export async function heartbeatEventSuccessPresenceHandler(
   };
 }
 
-export const heartbeatEventSuccessPresence = onCall(
-  appCheckCallableOptions,
-  (request) => heartbeatEventSuccessPresenceHandler(request)
-);
+export const heartbeatEventSuccessPresence = callable({
+  name: "heartbeatEventSuccessPresence",
+  policy: eventGuests,
+  input: validateHeartbeatEventSuccessPresenceCallablePayload,
+  handler: (request) => heartbeatEventSuccessPresenceHandler(request),
+});
 
 export function eventSuccessPresenceId(eventId: string, uid: string): string {
   return `${eventId}_${uid}`;

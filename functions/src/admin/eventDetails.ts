@@ -1,8 +1,6 @@
 import {currencyFor} from "../locations/marketConfig";
-import {onCall, CallableRequest, HttpsError} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import type {
   OrganizerDocument,
   EventDocument,
@@ -55,6 +53,8 @@ import type {HostPilotEventReviewDocument} from
   "../shared/generated/hostPilotEventReviewDocument";
 import {readEventWithCohortCounts} from
   "../domain/events/eventCohortCounts";
+import {adminRoles} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 const eventDetailsRoles = ["admin", "adminOwner", "support"] as const;
 type EventListTimeWindow = "upcoming" | "past" | "all";
@@ -1000,17 +1000,23 @@ function timestampMillis(value: unknown): number | null {
     (toMillis as () => number).call(value) : null;
 }
 
-export const adminListEventDetails = onCall(
-  appCheckCallableOptions,
-  (request) => adminListEventDetailsHandler(request)
-);
+export const adminListEventDetails = callable({
+  name: "adminListEventDetails",
+  policy: adminRoles(eventDetailsRoles),
+  input: validateAdminListEventDetailsCallablePayload,
+  handler: (request) => adminListEventDetailsHandler(request),
+});
 
-export const adminGetEventDetails = onCall(
-  appCheckCallableOptions,
-  (request) => adminGetEventDetailsHandler(request)
-);
+export const adminGetEventDetails = callable({
+  name: "adminGetEventDetails",
+  policy: adminRoles(eventDetailsRoles),
+  input: validateAdminGetEventDetailsCallablePayload,
+  handler: (request) => adminGetEventDetailsHandler(request),
+});
 
-export const adminUpdateEventDetails = onCall(
-  appCheckCallableOptions,
-  (request) => adminUpdateEventDetailsHandler(request)
-);
+export const adminUpdateEventDetails = callable({
+  name: "adminUpdateEventDetails",
+  policy: adminRoles(eventDetailsRoles),
+  input: validateAdminUpdateEventDetailsCallablePayload,
+  handler: (request) => adminUpdateEventDetailsHandler(request),
+});

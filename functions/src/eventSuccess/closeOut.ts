@@ -1,5 +1,4 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {logger} from "firebase-functions";
 import type {Firestore} from "firebase-admin/firestore";
@@ -14,7 +13,6 @@ import {validateSetEventCloseOutCallableResponse} from
 import {validateEventCloseOutDocument} from
   "../shared/generated/validators/eventCloseOutDocument";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {
@@ -41,6 +39,8 @@ import {
   matchingLiveCommandReceipt,
   writeLiveCommandReceipt,
 } from "./liveCommandReceipts";
+import {eventManagers} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 /**
  * Close-out: the host's after-the-night choices, saved on
@@ -238,10 +238,12 @@ export async function setEventCloseOutHandler(
   return response;
 }
 
-export const setEventCloseOut = onCall(
-  appCheckCallableOptions,
-  (request) => setEventCloseOutHandler(request)
-);
+export const setEventCloseOut = callable({
+  name: "setEventCloseOut",
+  policy: eventManagers,
+  input: validateSetEventCloseOutCallablePayload,
+  handler: (request) => setEventCloseOutHandler(request),
+});
 
 /**
  * Arms the thank-you at [sendAtMs], or pauses it when [sendAtMs] is null.

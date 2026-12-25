@@ -2,7 +2,7 @@ import {createHash, createHmac, timingSafeEqual} from "node:crypto";
 import {rcsCallbackReceiptKey, rcsProviderTimestamp,
   RcsCallbackEvidence, RcsObservation} from "./rcsCallbackRecords";
 
-export type {RcsCallbackEvidence, RcsObservation} from "./rcsCallbackRecords";
+export type {RcsCallbackEvidence} from "./rcsCallbackRecords";
 
 export const RCS_CALLBACK_MAX_BYTES = 64 * 1024;
 const maxPayloadBytes = 40 * 1024;

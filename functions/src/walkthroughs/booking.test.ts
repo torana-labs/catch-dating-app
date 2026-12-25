@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  bookWalkthrough,
   bookWalkthroughHandler,
   getWalkthroughSlotsHandler,
   manageWalkthroughBookingHandler,
@@ -111,6 +112,8 @@ test("a verified number books an open slot: one booking, one hold, and the slot 
 test("booking needs the number verified by a code, and a sent number must be that number", async () => {
   const h = harness();
   await assertRefused(bookWalkthroughHandler(h.call(bookPayload()), h.deps), "unauthenticated", "phone_unverified");
+  await assertRefused(Promise.resolve().then(() => bookWalkthrough.run(h.call(bookPayload()))),
+    "unauthenticated", "phone_unverified");
   await assertRefused(bookWalkthroughHandler(h.call(bookPayload(), {uid: "email-user", token: {email: "a@example.com"}}), h.deps),
     "failed-precondition", "phone_unverified");
   await assertRefused(bookWalkthroughHandler(h.call(bookPayload({phone: OTHER_PHONE}), verified(PHONE)), h.deps),

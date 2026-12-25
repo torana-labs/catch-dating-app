@@ -188,11 +188,6 @@ export const adapter: DeliverySourceAdapter<
   }),
 };
 
-/** True for a deliveryMessages document this bridge owns. */
-export function isTransactionalMessage(value: unknown): boolean {
-  return (value as {source?: unknown} | undefined)?.source === source;
-}
-
 function invalid() {
   return new Error("Invalid transactional message");
 }

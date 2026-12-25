@@ -6,7 +6,6 @@ import {assertOutboundContentAllowed} from
 import type {CatchWhatsappReplyStore} from "./whatsappReplyStore";
 
 export const CATCH_SUPPORT_WINDOW_MS = 24 * 60 * 60 * 1000;
-export const CATCH_SUPPORT_PURPOSE = "serviceSupport" as const;
 
 /** Trusted configuration; both sending and ingress default to disabled. */
 export interface CatchReplyConfig {

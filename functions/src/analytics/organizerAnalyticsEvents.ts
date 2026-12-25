@@ -1,8 +1,6 @@
 import crypto from "node:crypto";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {BigQueryClient, defaultBigQueryClient} from "../shared/bigQuery";
 import {checkIpRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
@@ -22,6 +20,8 @@ import {
   normalizePublicWebsitePath,
 } from "../shared/publicOrganizerPage";
 import {isOrganizerManager} from "../shared/organizerHosts";
+import {publicCallable} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 interface OrganizerAnalyticsDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -130,10 +130,12 @@ export async function recordOrganizerAnalyticsEventHandler(
   return {accepted: true};
 }
 
-export const recordOrganizerAnalyticsEvent = onCall(
-  appCheckCallableOptions,
-  (request) => recordOrganizerAnalyticsEventHandler(request)
-);
+export const recordOrganizerAnalyticsEvent = callable({
+  name: "recordOrganizerAnalyticsEvent",
+  policy: publicCallable("counts views of public organizer pages"),
+  input: validateRecordOrganizerAnalyticsEventCallablePayload,
+  handler: (request) => recordOrganizerAnalyticsEventHandler(request),
+});
 
 async function assertOrganizerScope(
   db: FirebaseFirestore.Firestore,
@@ -292,7 +294,6 @@ const publicSources = new Set([
 function boundedSource(value: string | null | undefined): string | null {
   return value && publicSources.has(value) ? value : null;
 }
-
 
 function isPublicId(value: string): boolean {
   return /^[A-Za-z0-9][A-Za-z0-9_-]{0,179}$/u.test(value);

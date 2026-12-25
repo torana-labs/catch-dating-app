@@ -34,7 +34,5 @@ export function hostMembershipWebhookReceiptId(key: string): string {
   return "hmwh_" + createHash("sha256").update(key).digest("hex");
 }
 
-export const isHostMembershipPlanId = (value: unknown): value is string =>
-  typeof value === "string" && /^hmp_[A-Za-z0-9]{20}$/u.test(value);
 export const isHostMembershipCheckoutId = (value: unknown): value is string =>
   typeof value === "string" && /^hmc_[A-Za-z0-9]{20}$/u.test(value);

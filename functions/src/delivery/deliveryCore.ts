@@ -229,10 +229,6 @@ export function attemptStateDisposition(state: DeliveryAttemptState):
   }
 }
 
-export function liveBindingRouteId(binding: LiveDeliveryBinding): string {
-  return binding.routeId;
-}
-
 function coreAttemptRouteId(attempt: DeliveryCoreAttempt): string {
   return attempt.mode === "live" ? attempt.binding.routeId : attempt.routeId;
 }

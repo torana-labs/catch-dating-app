@@ -1,10 +1,5 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {
-  appCheckCallableOptionsWithLimits,
-  appCheckCallableOptionsWithSecrets,
-} from "../shared/callableOptions";
 import {validateCallableWithAjv} from "../shared/validation";
 import {hashRequest} from "../shared/programOperationHash";
 import {staffTimestampMillis} from "../shared/eventOperatorAuthority";
@@ -68,6 +63,9 @@ import {validateProgramHotelHandoverCallableResponse} from
   "../shared/generated/validators/programHotelHandoverOutput";
 import {validateProgramGuestIdStatusCallableResponse} from
   "../shared/generated/validators/programGuestIdStatusOutput";
+import {linkHolder, programTeam} from "../platform/callables/policies";
+import {callableWithLimits, callableWithSecrets} from
+  "../platform/callables/callable";
 // Guest IDs for the hotels (#1582 item 3). The household submits through
 // its RSVP link; guest relations check each one; the hotel front desk
 // reads accepted IDs through a hotelHandover link. Only the last four
@@ -553,23 +551,45 @@ export async function getProgramHotelHandoverHandler(
 
 const guestIdLimits = {timeoutSeconds: 60, maxInstances: 20};
 
-export const submitProgramGuestId = onCall(
-  appCheckCallableOptionsWithSecrets([householdRsvpSecret], guestIdLimits),
-  (request) => submitProgramGuestIdHandler(request),
+export const submitProgramGuestId = callableWithSecrets(
+  [householdRsvpSecret],
+  guestIdLimits,
+  {
+    name: "submitProgramGuestId",
+    policy: linkHolder("household link"),
+    input: validateSubmitProgramGuestIdCallablePayload,
+    handler: (request) => submitProgramGuestIdHandler(request),
+  },
 );
-export const getProgramGuestIdStatus = onCall(
-  appCheckCallableOptionsWithSecrets([householdRsvpSecret], guestIdLimits),
-  (request) => getProgramGuestIdStatusHandler(request),
+export const getProgramGuestIdStatus = callableWithSecrets(
+  [householdRsvpSecret],
+  guestIdLimits,
+  {
+    name: "getProgramGuestIdStatus",
+    policy: linkHolder("household link"),
+    input: validateGetProgramGuestIdStatusCallablePayload,
+    handler: (request) => getProgramGuestIdStatusHandler(request),
+  },
 );
-export const decideProgramGuestId = onCall(
-  appCheckCallableOptionsWithLimits(guestIdLimits),
-  (request) => decideProgramGuestIdHandler(request),
-);
-export const listProgramIdTracker = onCall(
-  appCheckCallableOptionsWithLimits(guestIdLimits),
-  (request) => listProgramIdTrackerHandler(request),
-);
-export const getProgramHotelHandover = onCall(
-  appCheckCallableOptionsWithSecrets([householdRsvpSecret], guestIdLimits),
-  (request) => getProgramHotelHandoverHandler(request),
+export const decideProgramGuestId = callableWithLimits(guestIdLimits, {
+  name: "decideProgramGuestId",
+  policy: programTeam,
+  input: validateDecideProgramGuestIdCallablePayload,
+  handler: (request) => decideProgramGuestIdHandler(request),
+});
+export const listProgramIdTracker = callableWithLimits(guestIdLimits, {
+  name: "listProgramIdTracker",
+  policy: programTeam,
+  input: validateListProgramIdTrackerCallablePayload,
+  handler: (request) => listProgramIdTrackerHandler(request),
+});
+export const getProgramHotelHandover = callableWithSecrets(
+  [householdRsvpSecret],
+  guestIdLimits,
+  {
+    name: "getProgramHotelHandover",
+    policy: linkHolder("hotel link"),
+    input: validateGetProgramHotelHandoverCallablePayload,
+    handler: (request) => getProgramHotelHandoverHandler(request),
+  },
 );

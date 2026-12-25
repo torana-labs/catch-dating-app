@@ -1,12 +1,7 @@
-import {expr, projectID} from "firebase-functions/params";
 import {createHash} from "crypto";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {
-  appCheckCallableOptionsWithSecrets,
-} from "../shared/callableOptions";
 import type {
   OrganizerCampaignDocument,
   OrganizerCampaignRecipientDocument,
@@ -51,6 +46,8 @@ import {
 } from "../platform/delivery/organizerWhatsappProvider";
 import {BRAND} from "../shared/generated/brand";
 import {logHiddenCause} from "../shared/hiddenCause";
+import {organizerManagers} from "../platform/callables/policies";
+import {callableAsWhatsappReader} from "../platform/callables/callable";
 
 const dayMillis = 24 * 60 * 60 * 1000;
 export const whatsappServiceWindowMillis = dayMillis;
@@ -587,16 +584,15 @@ function normalizePayload(value: unknown): unknown {
 
 const callableLimits = {timeoutSeconds: 60, maxInstances: 20};
 
-export const sendOrganizerWhatsappReply = onCall(
+export const sendOrganizerWhatsappReply = callableAsWhatsappReader(
+  [metaWhatsappAppSecret, organizerWhatsappAccessTokens],
+  callableLimits,
   {
-    ...appCheckCallableOptionsWithSecrets(
-      [metaWhatsappAppSecret, organizerWhatsappAccessTokens],
-      callableLimits
-    ),
-    serviceAccount:
-      expr`catch-whatsapp-reader@${projectID}.iam.gserviceaccount.com`,
+    name: "sendOrganizerWhatsappReply",
+    policy: organizerManagers,
+    input: validateSendOrganizerWhatsappReplyCallablePayload,
+    handler: (request) => sendOrganizerWhatsappReplyHandler(request),
   },
-  (request) => sendOrganizerWhatsappReplyHandler(request)
 );
 
 /** The name a manager sees for a thread's contact. */

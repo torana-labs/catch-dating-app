@@ -1,9 +1,12 @@
 import {getFirestore} from "firebase-admin/firestore";
-import {CallableRequest, onCall} from "firebase-functions/v2/https";
+import {CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../../shared/auth";
-import {appCheckCallableOptions} from "../../shared/callableOptions";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {EventAssistanceDeliveriesStore} from "./hostDeliveriesStore";
+import {eventManagers} from "../../platform/callables/policies";
+import {validateRepairEventAssistanceDeliveryCallablePayload} from
+  "../../shared/generated/validators/repairEventAssistanceDeliveryInput";
+import {callable} from "../../platform/callables/callable";
 
 interface Dependencies {
   db: typeof getFirestore;
@@ -25,5 +28,9 @@ export async function repairEventAssistanceDeliveryHandler(
   return deps.store(db).repair(uid, request.data);
 }
 
-export const repairEventAssistanceDelivery = onCall(appCheckCallableOptions,
-  (request) => repairEventAssistanceDeliveryHandler(request));
+export const repairEventAssistanceDelivery = callable({
+  name: "repairEventAssistanceDelivery",
+  policy: eventManagers,
+  input: validateRepairEventAssistanceDeliveryCallablePayload,
+  handler: (request) => repairEventAssistanceDeliveryHandler(request),
+});

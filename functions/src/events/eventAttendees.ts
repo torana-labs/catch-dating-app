@@ -11,8 +11,7 @@ import {
 import {requirePublicConfiguredEvent} from "./configuredEvent";
 import {createHash} from "crypto";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import type {
   EventAttendeeDocument,
   EventAttendeeImportDocument,
@@ -45,7 +44,6 @@ import {
 } from
   "../shared/generated/validators/setEventAttendeeAttendanceInput";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {
   eventOrganizerRef,
   isEventOrganizerManager,
@@ -101,6 +99,9 @@ import {prepareOnboardingDraft} from
   "../domain/profiles/onboardingDrafts";
 import {type MovedBooking, setBookingArrival} from
   "../domain/bookings/bookingAttendance";
+import {eligibleGuests, eventManagers, withPhone}
+  from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 type ImportRow = ImportEventAttendeesCallablePayload["rows"][number];
 type ImportError = EventAttendeeImportDocument["errors"][number];
@@ -1482,12 +1483,16 @@ function sha256(value: string): string {
   return createHash("sha256").update(value).digest("hex");
 }
 
-export const importEventAttendees = onCall(
-  appCheckCallableOptions,
-  (request) => importEventAttendeesHandler(request)
-);
+export const importEventAttendees = callable({
+  name: "importEventAttendees",
+  policy: eventManagers,
+  input: validateImportEventAttendeesCallablePayload,
+  handler: (request) => importEventAttendeesHandler(request),
+});
 
-export const registerPublicEvent = onCall(
-  appCheckCallableOptions,
-  (request) => registerPublicEventHandler(request)
-);
+export const registerPublicEvent = callable({
+  name: "registerPublicEvent",
+  policy: withPhone(eligibleGuests),
+  input: validateRegisterPublicEventCallablePayload,
+  handler: (request) => registerPublicEventHandler(request),
+});

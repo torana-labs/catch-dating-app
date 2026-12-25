@@ -1,9 +1,14 @@
 import {getFirestore} from "firebase-admin/firestore";
-import {CallableRequest, onCall} from "firebase-functions/v2/https";
+import {CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../../shared/auth";
-import {appCheckCallableOptions} from "../../shared/callableOptions";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {EventGroupProgressStore} from "./groupProgressStore";
+import {eventTeam} from "../../platform/callables/policies";
+import {validateConfirmEventAssistanceDepartureCallablePayload} from
+  "../../shared/generated/validators/confirmEventAssistanceDepartureInput";
+import {callable} from "../../platform/callables/callable";
+import {validateChangeEventAssistanceRouteCallablePayload} from
+  "../../shared/generated/validators/changeEventAssistanceRouteInput";
 
 interface Dependencies {
   db: typeof getFirestore;
@@ -36,7 +41,15 @@ export async function changeEventAssistanceRouteHandler(
   return deps.store(db).changeRoute(uid, request.data);
 }
 
-export const confirmEventAssistanceDeparture = onCall(appCheckCallableOptions,
-  (request) => confirmEventAssistanceDepartureHandler(request));
-export const changeEventAssistanceRoute = onCall(appCheckCallableOptions,
-  (request) => changeEventAssistanceRouteHandler(request));
+export const confirmEventAssistanceDeparture = callable({
+  name: "confirmEventAssistanceDeparture",
+  policy: eventTeam,
+  input: validateConfirmEventAssistanceDepartureCallablePayload,
+  handler: (request) => confirmEventAssistanceDepartureHandler(request),
+});
+export const changeEventAssistanceRoute = callable({
+  name: "changeEventAssistanceRoute",
+  policy: eventTeam,
+  input: validateChangeEventAssistanceRouteCallablePayload,
+  handler: (request) => changeEventAssistanceRouteHandler(request),
+});

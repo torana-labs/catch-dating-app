@@ -3,10 +3,8 @@
   attendanceStatus:ASCENDING
 ) */
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {
@@ -36,6 +34,8 @@ import {
   type JournalExisting,
   type JournalRequest,
 } from "./journalPlan";
+import {programTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 interface DoorJournalDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -363,8 +363,12 @@ export async function recordProgramDoorJournalHandler(
   });
 }
 
-export const recordProgramDoorJournal = onCall(
-  appCheckCallableOptionsWithLimits(
-    {timeoutSeconds: 60, maxInstances: 20}),
-  (request) => recordProgramDoorJournalHandler(request)
+export const recordProgramDoorJournal = callableWithLimits(
+  {timeoutSeconds: 60, maxInstances: 20},
+  {
+    name: "recordProgramDoorJournal",
+    policy: programTeam,
+    input: validateRecordProgramDoorJournalCallablePayload,
+    handler: (request) => recordProgramDoorJournalHandler(request),
+  },
 );

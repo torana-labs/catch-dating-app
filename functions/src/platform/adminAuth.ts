@@ -38,6 +38,10 @@ export function adminRolesFromToken(
   return ADMIN_ROLE_CLAIMS.filter((claim) => token[claim] === true);
 }
 
+/** Every Admin role but Sales staff, who see their own accounts only. */
+export const GENERAL_ADMIN_ROLES: readonly AdminRoleClaim[] =
+  ADMIN_ROLE_CLAIMS.filter((role) => role !== "salesStaff");
+
 /**
  * Requires an authenticated user with at least one admin role claim.
  * @param {CallableRequest<unknown>} request Callable request.
@@ -46,8 +50,7 @@ export function adminRolesFromToken(
  */
 export function requireAdmin(
   request: CallableRequest<unknown>,
-  allowedRoles: readonly AdminRoleClaim[] =
-  ADMIN_ROLE_CLAIMS.filter((role) => role !== "salesStaff")
+  allowedRoles: readonly AdminRoleClaim[] = GENERAL_ADMIN_ROLES
 ): AdminContext {
   if (!request.auth) {
     throw new HttpsError("unauthenticated", "You must be signed in.");

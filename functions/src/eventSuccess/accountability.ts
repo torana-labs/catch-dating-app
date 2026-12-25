@@ -1,5 +1,4 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import type {
   EventAttendeeDocument,
@@ -12,7 +11,6 @@ import {
 } from
   "../shared/generated/validators/setEventSuccessAccountabilityResolutionInput";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {
   eventOrganizerRef,
   isEventOrganizerManager,
@@ -28,6 +26,8 @@ import {
   prepareAttendeeAccountabilityResolution,
   requireCurrentAccountabilityCheckIn,
 } from "../domain/bookings/attendeeAccountability";
+import {eventManagers} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 export type EventSuccessAccountabilityResolution = "returned" | "departed";
 type AccountabilityResult = AttendeeVisit &
@@ -152,10 +152,12 @@ export async function setEventSuccessAccountabilityResolutionHandler(
   return {attendeeId: payload.attendeeId, resolution: payload.resolution};
 }
 
-export const setEventSuccessAccountabilityResolution = onCall(
-  appCheckCallableOptions,
-  (request) => setEventSuccessAccountabilityResolutionHandler(request)
-);
+export const setEventSuccessAccountabilityResolution = callable({
+  name: "setEventSuccessAccountabilityResolution",
+  policy: eventManagers,
+  input: validateSetEventSuccessAccountabilityResolutionCallablePayload,
+  handler: (request) => setEventSuccessAccountabilityResolutionHandler(request),
+});
 
 async function requireEventManager(
   db: FirebaseFirestore.Firestore,

@@ -1,9 +1,12 @@
 import {getFirestore} from "firebase-admin/firestore";
-import {CallableRequest, onCall} from "firebase-functions/v2/https";
+import {CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../../shared/auth";
-import {appCheckCallableOptions} from "../../shared/callableOptions";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {EventCheckpointStore} from "./checkpointStore";
+import {eventTeam} from "../../platform/callables/policies";
+import {validateRecordEventAssistanceCheckpointCallablePayload} from
+  "../../shared/generated/validators/recordEventAssistanceCheckpointInput";
+import {callable} from "../../platform/callables/callable";
 
 interface Dependencies {
   db: typeof getFirestore;
@@ -24,5 +27,9 @@ export async function recordEventAssistanceCheckpointHandler(
   });
   return deps.store(db).record(uid, request.data);
 }
-export const recordEventAssistanceCheckpoint = onCall(appCheckCallableOptions,
-  (request) => recordEventAssistanceCheckpointHandler(request));
+export const recordEventAssistanceCheckpoint = callable({
+  name: "recordEventAssistanceCheckpoint",
+  policy: eventTeam,
+  input: validateRecordEventAssistanceCheckpointCallablePayload,
+  handler: (request) => recordEventAssistanceCheckpointHandler(request),
+});

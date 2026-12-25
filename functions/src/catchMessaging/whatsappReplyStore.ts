@@ -55,7 +55,6 @@ export const CATCH_REPLY_OPERATIONS = "catchWhatsappReplyOperations";
 export {
   CATCH_ENDPOINT_STOPS,
   CATCH_RECEIPTS,
-  readCatchReceipt,
   persistCatchStopReceipt,
 } from "./whatsappEndpointStops";
 import {

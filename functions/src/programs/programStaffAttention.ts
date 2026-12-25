@@ -1,4 +1,3 @@
-import type {ProgramAccess} from "../shared/programAuthority";
 
 // Staff attention sends as the programme live board and its read model see
 // them: the organizerMomentSends journal rows written for staffAttention
@@ -37,15 +36,4 @@ export function staffAttentionSend(
     severity: severity as StaffAttentionSend["severity"],
     title, createdAtMillis,
   };
-}
-
-/** Null means unrestricted (manager or coordinator); otherwise the set of
- *  duties the caller's grant actively satisfies. Send duties are free
- *  strings authored on the moment template, so membership, not enum
- *  validation, decides visibility. */
-export function staffVisibleDuties(access: ProgramAccess): Set<string> | null {
-  if (access.role === "manager") return null;
-  const duties = new Set(access.grant!.duties.map((a) => a.duty));
-  if (duties.has("programCoordinator")) return null;
-  return duties;
 }

@@ -1,10 +1,5 @@
 import * as admin from "firebase-admin";
-import {
-  HttpsError,
-  onCall,
-  type CallableRequest,
-} from "firebase-functions/v2/https";
-import {appCheckCallableOptionsWithLimits} from "../../shared/callableOptions";
+import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../../shared/auth";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {validateCallableWithAjv} from "../../shared/validation";
@@ -26,6 +21,8 @@ import {preferenceId, terms} from "./model";
 import {bookingUpdatesFromPreference} from "./contactGrants";
 import {EventContactPermissionWriter} from
   "../../domain/profiles/eventContactPermissions";
+import {eligibleGuests} from "../../platform/callables/policies";
+import {callableWithLimits} from "../../platform/callables/callable";
 export const preferences = "eventApprovalNotificationPreferences";
 export const receipts = "eventApprovalNotificationReceipts";
 export const settings = "eventApprovalNotificationSettings";
@@ -200,7 +197,12 @@ function denied() {
     "Application notifications are unavailable for this account.",
   );
 }
-export const manageEventApprovalNotifications = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 30, maxInstances: 10}),
-  (request) => manageEventApprovalNotificationsHandler(request),
+export const manageEventApprovalNotifications = callableWithLimits(
+  {timeoutSeconds: 30, maxInstances: 10},
+  {
+    name: "manageEventApprovalNotifications",
+    policy: eligibleGuests,
+    input: validateManageEventApprovalNotificationsCallablePayload,
+    handler: (request) => manageEventApprovalNotificationsHandler(request),
+  },
 );

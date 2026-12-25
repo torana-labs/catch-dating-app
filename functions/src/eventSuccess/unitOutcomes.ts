@@ -1,5 +1,4 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import type {EventDocument} from "../shared/generated/firestoreAdminTypes";
 import type {RecordEventSuccessUnitOutcomesCallablePayload} from
@@ -11,7 +10,6 @@ import {
 } from
   "../shared/generated/validators/recordEventSuccessUnitOutcomesInput";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {
   eventOrganizerRef,
   isEventOrganizerManager,
@@ -23,6 +21,8 @@ import {
   EventSuccessUnitOutcome,
   eventSuccessPrimitivesFor,
 } from "../domain/formats/formatPrimitives";
+import {eventManagers} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 type OutcomeEntry =
   RecordEventSuccessUnitOutcomesCallablePayload["entries"][number];
@@ -253,10 +253,12 @@ export async function recordEventSuccessUnitOutcomesHandler(
   });
 }
 
-export const recordEventSuccessUnitOutcomes = onCall(
-  appCheckCallableOptions,
-  (request) => recordEventSuccessUnitOutcomesHandler(request)
-);
+export const recordEventSuccessUnitOutcomes = callable({
+  name: "recordEventSuccessUnitOutcomes",
+  policy: eventManagers,
+  input: validateRecordEventSuccessUnitOutcomesCallablePayload,
+  handler: (request) => recordEventSuccessUnitOutcomesHandler(request),
+});
 
 function normalizeOutcomeEntries(
   unitOutcome: Exclude<EventSuccessUnitOutcome, "none">,

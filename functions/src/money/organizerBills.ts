@@ -1,13 +1,11 @@
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
-import {onCall, HttpsError, type CallableRequest} from
-  "firebase-functions/v2/https";
+import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {onSchedule} from "firebase-functions/v2/scheduler";
 import {requireAdminRole, type AdminContext} from "../platform/adminAuth";
 import {setAdminAuditLogInTransaction} from "../platform/adminAudit";
 import {createRazorpayClient, razorpayKeySecret} from "../payments/razorpay";
 import {razorpayRuntimeProject} from "../payments/razorpayOrderOwnership";
-import {appCheckCallableOptionsWithSecrets} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import type {
@@ -51,6 +49,8 @@ import {
   regenerateToSendCycleBills,
   staffReviewedCycles,
 } from "./organizerCycleBills";
+import {adminRoles} from "../platform/callables/policies";
+import {callableWithSecrets} from "../platform/callables/callable";
 
 export const organizerBillsCollection = "organizerBills";
 const historyLimit = 60;
@@ -567,10 +567,16 @@ export async function adminManageOrganizerBillsHandler(
   return result;
 }
 
-export const adminManageOrganizerBills = onCall(
-  appCheckCallableOptionsWithSecrets([razorpayKeySecret],
-    {timeoutSeconds: 300, maxInstances: 5}),
-  (request) => adminManageOrganizerBillsHandler(request));
+export const adminManageOrganizerBills = callableWithSecrets(
+  [razorpayKeySecret],
+  {timeoutSeconds: 300, maxInstances: 5},
+  {
+    name: "adminManageOrganizerBills",
+    policy: adminRoles(moneyRoles),
+    input: validateAdminManageOrganizerBillsCallablePayload,
+    handler: (request) => adminManageOrganizerBillsHandler(request),
+  },
+);
 
 /**
  * Once a day, India time: host referrals the ownership trigger missed are

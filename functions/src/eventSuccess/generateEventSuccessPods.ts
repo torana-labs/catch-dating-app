@@ -1,5 +1,4 @@
-import {onCall, CallableRequest, HttpsError} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import type {
   BlockDocument,
@@ -19,7 +18,6 @@ import {
   "../shared/generated/validators/overrideEventSuccessGroupsInput";
 import {validateCallableWithAjv, requireDoc} from "../shared/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {normalizeEventIdPayload} from "../events/eventPayloadNormalization";
 import {
   eventOrganizerRef,
@@ -69,6 +67,8 @@ import {
   assignmentConstraintsForSpatialPlan,
   loadSelectedEventSuccessLayout,
 } from "./spatialLayout";
+import {eventManagers} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 const MICRO_PODS_MODULE_ID = "micro_pods";
 const DEFAULT_TARGET_UNIT_SIZE = 5;
@@ -400,10 +400,12 @@ export async function generateEventSuccessPodsHandler(
   };
 }
 
-export const generateEventSuccessPods = onCall(
-  appCheckCallableOptions,
-  (request) => generateEventSuccessPodsHandler(request)
-);
+export const generateEventSuccessPods = callable({
+  name: "generateEventSuccessPods",
+  policy: eventManagers,
+  input: validateEventIdCallablePayload,
+  handler: (request) => generateEventSuccessPodsHandler(request),
+});
 
 /**
  * Applies host-authored group, table, team, or pod assignments.
@@ -483,10 +485,12 @@ export async function overrideEventSuccessGroupsHandler(
   };
 }
 
-export const overrideEventSuccessGroups = onCall(
-  appCheckCallableOptions,
-  (request) => overrideEventSuccessGroupsHandler(request)
-);
+export const overrideEventSuccessGroups = callable({
+  name: "overrideEventSuccessGroups",
+  policy: eventManagers,
+  input: validateOverrideEventSuccessGroupsCallablePayload,
+  handler: (request) => overrideEventSuccessGroupsHandler(request),
+});
 
 /**
  * Checks whether the saved event-success plan includes a module.

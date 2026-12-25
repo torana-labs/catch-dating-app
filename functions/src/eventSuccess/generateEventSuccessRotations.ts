@@ -4,8 +4,7 @@ import {
   doublesRoundsFromPlannedRounds,
   isDoublesCourt,
 } from "../domain/formats/doublesSlots";
-import {onCall, CallableRequest, HttpsError} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import type {
   EventDocument,
@@ -28,7 +27,6 @@ import {
   "../shared/generated/validators/overrideEventSuccessRotationsInput";
 import {validateCallableWithAjv, requireDoc} from "../shared/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {normalizeEventIdPayload} from "../events/eventPayloadNormalization";
 import {requireScheduledEvent,
   type ScheduledEventDocument} from "../events/configuredEvent";
@@ -99,6 +97,8 @@ import {
   persistentSpatialPlanFields,
 } from "./spatialLayout";
 import {buildEventSuccessSequenceSchedule} from "./sequenceScheduler";
+import {eventManagers} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 const GUIDED_ROTATIONS_MODULE_ID = "guided_rotations";
 const COMPATIBILITY_QUESTIONNAIRE_MODULE_ID = "compatibility_questionnaire";
@@ -460,10 +460,12 @@ export async function prepareEventSuccessRotationDraft(
   };
 }
 
-export const generateEventSuccessRotations = onCall(
-  appCheckCallableOptions,
-  (request) => generateEventSuccessRotationsHandler(request)
-);
+export const generateEventSuccessRotations = callable({
+  name: "generateEventSuccessRotations",
+  policy: eventManagers,
+  input: validatePrepareEventSuccessRotationDraftCallablePayload,
+  handler: (request) => generateEventSuccessRotationsHandler(request),
+});
 
 /**
  * Applies host-authored guided rotation pairings for a hosted event.
@@ -586,10 +588,12 @@ export async function overrideEventSuccessRotationsHandler(
   };
 }
 
-export const overrideEventSuccessRotations = onCall(
-  appCheckCallableOptions,
-  (request) => overrideEventSuccessRotationsHandler(request)
-);
+export const overrideEventSuccessRotations = callable({
+  name: "overrideEventSuccessRotations",
+  policy: eventManagers,
+  input: validateOverrideEventSuccessRotationsCallablePayload,
+  handler: (request) => overrideEventSuccessRotationsHandler(request),
+});
 
 /**
  * Loads and authorizes the event-success guided rotation context.

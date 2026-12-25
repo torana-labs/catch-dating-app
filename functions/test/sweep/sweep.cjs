@@ -301,10 +301,11 @@ const EVERYONE = ["nobody", "stranger", "guest", "host", "owner", "staff"];
  */
 async function sweep({shard = 1, shards = 1, only = null, optional = "all", waysIn = {}, log = () => {}} = {}) {
   const {now, stage, contracts, world, call, inputFor} = await openWorld({shard, optional});
+  const policies = require(path.join(LIB, "platform/callables/callable.js")).declaredCallables();
   const rows = [];
   for (const name of inShard(Object.keys(stage.callables), {shard, shards, only})) {
     const began = Date.now();
-    const row = {name, reached: {}, broken: [], payloads: 0, contract: null, best: null};
+    const row = {name, policy: policies.get(name)?.policy.name ?? null, reached: {}, broken: [], payloads: 0, contract: null, best: null};
     const note = (person, label, answer) => {
       if (answer.outcome.kind === "broken") row.broken.push({person, label, ...answer.outcome});
       for (const why of answer.invalid) row.broken.push({person, label, why: `stores a record outside its contract: ${why}`});

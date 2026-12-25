@@ -1,8 +1,7 @@
 import * as admin from "firebase-admin";
 import type {Firestore} from "firebase-admin/firestore";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../shared/auth";
-import {appCheckCallableOptions} from "../../shared/callableOptions";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {validateCallableWithAjv} from "../../shared/validation";
 import {validateGetEventAssistanceParticipantContextCallablePayload} from
@@ -13,6 +12,8 @@ import type {EventAssistanceParticipantContextCallableResponse as Result} from
   "../../shared/generated/eventAssistanceParticipantContextCallableResponse";
 import {operationContentHash} from "../../operations/durableActions";
 import {guestSourceFactsFromSnapshots, requireDocumentId} from "./guestRecords";
+import {recordOwner} from "../../platform/callables/policies";
+import {callable} from "../../platform/callables/callable";
 
 /** Only linked UID resolves identity; names and phone guesses cannot. */
 export async function readParticipantContext(db: Firestore, uid: string,
@@ -81,10 +82,12 @@ export async function getEventAssistanceParticipantContextHandler(
   }
   return result;
 }
-export const getEventAssistanceParticipantContext = onCall(
-  appCheckCallableOptions,
-  (request) => getEventAssistanceParticipantContextHandler(request)
-);
+export const getEventAssistanceParticipantContext = callable({
+  name: "getEventAssistanceParticipantContext",
+  policy: recordOwner,
+  input: validateGetEventAssistanceParticipantContextCallablePayload,
+  handler: (request) => getEventAssistanceParticipantContextHandler(request),
+});
 function unavailable(): HttpsError {
   return new HttpsError("not-found", "Event identity unavailable.");
 }

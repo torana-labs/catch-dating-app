@@ -1,4 +1,3 @@
-import {onCall} from "firebase-functions/v2/https";
 import {
   deleteEventSuccessPlan,
   prepareNewEventSuccessPlan,
@@ -8,7 +7,6 @@ import {refreshOrganizerNextEvent} from
 import {eventHasBookingPayments} from "../../payments/bookingPayments";
 import {stageCancelledEventRefunds} from
   "../../payments/legacyRefunds/recovery";
-import {appCheckCallableOptions} from "../../shared/callableOptions";
 import {
   cancelEventHandler,
   createEventHandler,
@@ -18,6 +16,17 @@ import {
   type EventMutationSteps,
   updateEventHandler,
 } from "../mutateEvent";
+import {eventManagers, organizerManagers} from
+  "../../platform/callables/policies";
+import {validateCreateEventCallablePayload} from
+  "../../shared/generated/validators/createEventInput";
+import {callable} from "../../platform/callables/callable";
+import {validateUpdateEventCallablePayload} from
+  "../../shared/generated/validators/updateEventInput";
+import {validateCancelEventCallablePayload} from
+  "../../shared/generated/validators/cancelEventInput";
+import {validateDeleteEventCallablePayload} from
+  "../../shared/generated/validators/deleteEventInput";
 
 export const eventMutationSteps: EventMutationSteps = {
   prepareNewPlan: prepareNewEventSuccessPlan,
@@ -32,19 +41,27 @@ const eventMutationDeps: Required<EventMutationDeps> = {
   prepareCancellationRefunds: stageCancelledEventRefunds,
 };
 
-export const createEvent = onCall(
-  appCheckCallableOptions,
-  (request) => createEventHandler(request, eventMutationDeps)
-);
-export const updateEvent = onCall(
-  appCheckCallableOptions,
-  (request) => updateEventHandler(request, eventMutationDeps)
-);
-export const cancelEvent = onCall(
-  appCheckCallableOptions,
-  (request) => cancelEventHandler(request, eventMutationDeps)
-);
-export const deleteEvent = onCall(
-  appCheckCallableOptions,
-  (request) => deleteEventHandler(request, eventMutationDeps)
-);
+export const createEvent = callable({
+  name: "createEvent",
+  policy: organizerManagers,
+  input: validateCreateEventCallablePayload,
+  handler: (request) => createEventHandler(request, eventMutationDeps),
+});
+export const updateEvent = callable({
+  name: "updateEvent",
+  policy: eventManagers,
+  input: validateUpdateEventCallablePayload,
+  handler: (request) => updateEventHandler(request, eventMutationDeps),
+});
+export const cancelEvent = callable({
+  name: "cancelEvent",
+  policy: eventManagers,
+  input: validateCancelEventCallablePayload,
+  handler: (request) => cancelEventHandler(request, eventMutationDeps),
+});
+export const deleteEvent = callable({
+  name: "deleteEvent",
+  policy: eventManagers,
+  input: validateDeleteEventCallablePayload,
+  handler: (request) => deleteEventHandler(request, eventMutationDeps),
+});

@@ -1,8 +1,6 @@
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {
@@ -31,6 +29,8 @@ import {
   type StakeholderGuestRow,
   type StakeholderLegRow,
 } from "./programStakeholderCounts";
+import {programTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 // Counts are decision inputs, so this view fails closed rather than
 // silently truncating a program past the read cap.
@@ -190,8 +190,12 @@ export async function getProgramStakeholderCountsHandler(
   };
 }
 
-export const getProgramStakeholderCounts = onCall(
-  appCheckCallableOptionsWithLimits(
-    {timeoutSeconds: 60, maxInstances: 20}),
-  (request) => getProgramStakeholderCountsHandler(request)
+export const getProgramStakeholderCounts = callableWithLimits(
+  {timeoutSeconds: 60, maxInstances: 20},
+  {
+    name: "getProgramStakeholderCounts",
+    policy: programTeam,
+    input: validateProgramIdCallablePayload,
+    handler: (request) => getProgramStakeholderCountsHandler(request),
+  },
 );

@@ -9,7 +9,8 @@ import type {CommercialPayload} from "../salesCommercial/types";
 import * as admin from "firebase-admin";
 import {createHash} from "node:crypto";
 import {assertSalesStaffAccount, assertSalesStaffScope,
-  isAssignedSalesStaff, SALES_STAFF_ACTIONS} from "./staffAccess";
+  isAssignedSalesStaff, SALES_OWNER_ACTIONS, SALES_STAFF_ACTIONS} from
+  "./staffAccess";
 import {HttpsError} from "firebase-functions/v2/https";
 import {createAdminAuditLogInTransaction} from "../../platform/adminAudit";
 import {validateSalesAction, validateSalesRead} from "./schemas";
@@ -225,9 +226,7 @@ export function assertSalesFinanceAuthority(
   principal: SalesPrincipal, action: SalesMutationAction, payload: unknown,
 ): void {
   const data = payload as {fields?: {stage?: string}} | null;
-  const finance = action === "commercial.finance.attest" ||
-    action === "imports.compensation.apply" ||
-    action === "imports.history.apply" ||
+  const finance = (SALES_OWNER_ACTIONS as readonly string[]).includes(action) ||
     action === "opportunities.upsert" && data?.fields?.stage === "closed_won";
   if (finance && (!principal.uid || principal.clientId ||
     !principal.roles.includes("adminOwner"))) {

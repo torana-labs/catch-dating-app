@@ -1,5 +1,4 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import type {ChangeEventCrawlStopCallablePayload} from
   "../shared/generated/changeEventCrawlStopCallablePayload";
@@ -10,7 +9,6 @@ import {validateChangeEventCrawlStopCallablePayload} from
 import {validateChangeEventCrawlStopCallableResponse} from
   "../shared/generated/validators/changeEventCrawlStopOutput";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {sendEventBroadcastHandler} from "../events/sendEventBroadcast";
@@ -21,6 +19,8 @@ import {
   matchingLiveCommandReceipt,
   writeLiveCommandReceipt,
 } from "./liveCommandReceipts";
+import {eventManagers} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 /**
  * The crawl move's single command: change one stop of tonight's route and
@@ -173,11 +173,16 @@ export async function changeEventCrawlStopHandler(
   return response;
 }
 
-export const changeEventCrawlStop = onCall(
-  appCheckCallableOptionsWithLimits({
+export const changeEventCrawlStop = callableWithLimits(
+  {
     concurrency: 2,
     maxInstances: 5,
     timeoutSeconds: 120,
-  }),
-  (request) => changeEventCrawlStopHandler(request)
+  },
+  {
+    name: "changeEventCrawlStop",
+    policy: eventManagers,
+    input: validateChangeEventCrawlStopCallablePayload,
+    handler: (request) => changeEventCrawlStopHandler(request),
+  },
 );

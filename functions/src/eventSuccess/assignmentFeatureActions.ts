@@ -1,7 +1,6 @@
 import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
-import {HttpsError, onCall, type CallableRequest} from
-  "firebase-functions/v2/https";
+import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import type {EventDocument, EventSuccessPlanDocument,
   OrganizerFormDocument as Form,
   OrganizerFormResponseDocument as Response,
@@ -41,7 +40,6 @@ import {validateListEventAssignmentFeatureChoicesCallablePayload} from
 import {validateSetEventAssignmentFeatureConsentCallablePayload} from
   "../shared/generated/validators/setEventAssignmentFeatureConsentInput";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {eventOrganizerRef, isEventOrganizerManager,
   requireEventOrganizer} from "../shared/eventOrganizers";
 import {checkRateLimit} from "../shared/rateLimit";
@@ -56,6 +54,8 @@ import {type AssignmentFeatureRule, type AssignmentFeatureValue,
   buildAssignmentFeatureScoringContext,
   normalizeAssignmentFeature,
   validateAssignmentFeatureRules} from "./assignmentFeatureScoring";
+import {eventManagers, recordOwner} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 interface Deps {
   db: () => FirebaseFirestore.Firestore;
@@ -501,19 +501,43 @@ function unavailable(): HttpsError {
     "This matching answer choice is unavailable.");
 }
 
-export const configureEventAssignmentFeatures = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 30,
-    maxInstances: 20}),
-  (request) => configureEventAssignmentFeaturesHandler(request));
-export const listEventAssignmentFeatureChoices = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 30,
-    maxInstances: 20}),
-  (request) => listEventAssignmentFeatureChoicesHandler(request));
-export const previewEventAssignmentFeatures = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 30,
-    maxInstances: 20}),
-  (request) => previewEventAssignmentFeaturesHandler(request));
-export const setEventAssignmentFeatureConsent = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 30,
-    maxInstances: 20}),
-  (request) => setEventAssignmentFeatureConsentHandler(request));
+export const configureEventAssignmentFeatures = callableWithLimits(
+  {timeoutSeconds: 30,
+    maxInstances: 20},
+  {
+    name: "configureEventAssignmentFeatures",
+    policy: eventManagers,
+    input: validateConfigureEventAssignmentFeaturesCallablePayload,
+    handler: (request) => configureEventAssignmentFeaturesHandler(request),
+  },
+);
+export const listEventAssignmentFeatureChoices = callableWithLimits(
+  {timeoutSeconds: 30,
+    maxInstances: 20},
+  {
+    name: "listEventAssignmentFeatureChoices",
+    policy: recordOwner,
+    input: validateListEventAssignmentFeatureChoicesCallablePayload,
+    handler: (request) => listEventAssignmentFeatureChoicesHandler(request),
+  },
+);
+export const previewEventAssignmentFeatures = callableWithLimits(
+  {timeoutSeconds: 30,
+    maxInstances: 20},
+  {
+    name: "previewEventAssignmentFeatures",
+    policy: eventManagers,
+    input: validatePreviewEventAssignmentFeaturesCallablePayload,
+    handler: (request) => previewEventAssignmentFeaturesHandler(request),
+  },
+);
+export const setEventAssignmentFeatureConsent = callableWithLimits(
+  {timeoutSeconds: 30,
+    maxInstances: 20},
+  {
+    name: "setEventAssignmentFeatureConsent",
+    policy: recordOwner,
+    input: validateSetEventAssignmentFeatureConsentCallablePayload,
+    handler: (request) => setEventAssignmentFeatureConsentHandler(request),
+  },
+);

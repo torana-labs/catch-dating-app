@@ -1,9 +1,7 @@
 import {HOME_CURRENCY} from "../locations/marketConfig";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {hashRequest} from "../shared/programOperationHash";
@@ -28,6 +26,8 @@ import {validateProgramVendorBillCallableResponse} from
 import {validateProgramVendorBillDocument} from
   "../shared/generated/validators/programVendorBillDocument";
 import {requireValid} from "./programAssets";
+import {programTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 /* firestore-index: transportTrips (
   programId:ASCENDING,
@@ -315,7 +315,12 @@ export async function reconcileProgramVendorBillHandler(
     vendorName, trips, bill: stored});
 }
 
-export const reconcileProgramVendorBill = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 60, maxInstances: 20}),
-  (request) => reconcileProgramVendorBillHandler(request),
+export const reconcileProgramVendorBill = callableWithLimits(
+  {timeoutSeconds: 60, maxInstances: 20},
+  {
+    name: "reconcileProgramVendorBill",
+    policy: programTeam,
+    input: validateReconcileProgramVendorBillCallablePayload,
+    handler: (request) => reconcileProgramVendorBillHandler(request),
+  },
 );

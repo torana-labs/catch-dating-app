@@ -1,5 +1,4 @@
-import {onCall, CallableRequest, HttpsError} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {onDocumentCreated} from "firebase-functions/v2/firestore";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
@@ -7,7 +6,6 @@ import type {
   BlockDocument,
   MatchDocument,
 } from "../shared/generated/firestoreAdminTypes";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {requireAuth} from "../shared/auth";
 import type {BlockUserCallablePayload} from
@@ -24,6 +22,8 @@ import {normalizePayloadStrings, normalizeSingleIdPayload} from
   "../shared/callablePayloadNormalization";
 import {validateCallableWithAjv} from "../shared/validation";
 import {safetySource} from "./safetySource";
+import {signedIn} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 const BLOCKS_COLLECTION = "blocks";
 const MATCHES_COLLECTION = "matches";
@@ -271,13 +271,19 @@ async function closeMatchesForBlockedPair({
   }
 }
 
-export const blockUser = onCall(appCheckCallableOptions, (request) =>
-  blockUserHandler(request)
-);
+export const blockUser = callable({
+  name: "blockUser",
+  policy: signedIn,
+  input: validateBlockUserCallablePayload,
+  handler: (request) => blockUserHandler(request),
+});
 
-export const unblockUser = onCall(appCheckCallableOptions, (request) =>
-  unblockUserHandler(request)
-);
+export const unblockUser = callable({
+  name: "unblockUser",
+  policy: signedIn,
+  input: validateUnblockUserCallablePayload,
+  handler: (request) => unblockUserHandler(request),
+});
 
 export const onBlockCreated = onDocumentCreated(
   "blocks/{blockId}",

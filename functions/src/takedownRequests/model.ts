@@ -24,8 +24,6 @@ export type RequestType = typeof REQUEST_TYPES[number];
 
 export type RequestStatus = TakedownRequestDocument["status"];
 export type RequestOutcome = NonNullable<TakedownRequestDocument["outcome"]>;
-export type DeclineReason =
-  NonNullable<TakedownRequestDocument["declineReason"]>;
 export type RequesterRole = TakedownRequestDocument["requester"]["role"];
 
 const hour = 60 * 60 * 1000;

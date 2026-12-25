@@ -1,8 +1,6 @@
 import * as admin from "firebase-admin";
-import {onCall, HttpsError, type CallableRequest} from
-  "firebase-functions/v2/https";
+import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {validateListParticipantActivityCallablePayload} from
@@ -12,6 +10,8 @@ import type {ListParticipantActivityCallableResponse as Page} from
 import {ParticipantActivityInputError,
   readParticipantFormActivityPageSource,
   type ParticipantFormActivitySource} from "./participantFormActivitySource";
+import {signedIn} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 interface Deps {
   db: () => FirebaseFirestore.Firestore;
@@ -56,6 +56,9 @@ export async function listParticipantActivityHandler(
 }
 
 const limits = {timeoutSeconds: 30, maxInstances: 20};
-export const listParticipantActivity = onCall(
-  appCheckCallableOptionsWithLimits(limits),
-  (request) => listParticipantActivityHandler(request));
+export const listParticipantActivity = callableWithLimits(limits, {
+  name: "listParticipantActivity",
+  policy: signedIn,
+  input: validateListParticipantActivityCallablePayload,
+  handler: (request) => listParticipantActivityHandler(request),
+});

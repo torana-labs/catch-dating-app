@@ -1,7 +1,7 @@
 import type {CallableRequest} from "firebase-functions/v2/https";
 import type {ValidateFunction} from "ajv";
 import {callable, type CallableSpec} from "../../platform/callables/callable";
-import {publicCallable, signedIn} from "../../platform/callables/policies";
+import {eventGuests, publicCallable} from "../../platform/callables/policies";
 import {validateGetEventMessagePreferenceCallablePayload} from
   "../../shared/generated/validators/getEventMessagePreferenceInput";
 import {validateSetEventMessagePreferenceCallablePayload} from
@@ -71,21 +71,21 @@ const withdrawalLink = publicCallable(
   "a message withdrawal link carries its own secret");
 
 export const getEventMessagePreferenceSpec = spec(
-  "getEventMessagePreference", signedIn,
+  "getEventMessagePreference", eventGuests,
   validateGetEventMessagePreferenceCallablePayload, {
     sms: (request) => getEventAssistanceSmsPreferenceHandler(request),
     rcs: (request) => getEventRcsPreferenceHandler(request),
     whatsapp: (request) => getEventWhatsappPreferenceHandler(request),
   });
 export const setEventMessagePreferenceSpec = spec(
-  "setEventMessagePreference", signedIn,
+  "setEventMessagePreference", eventGuests,
   validateSetEventMessagePreferenceCallablePayload, {
     sms: (request) => setEventAssistanceSmsPreferenceHandler(request),
     rcs: (request) => setEventRcsPreferenceHandler(request),
     whatsapp: (request) => setEventWhatsappPreferenceHandler(request),
   });
 export const listEventMessagePreferencesSpec = spec(
-  "listEventMessagePreferences", signedIn,
+  "listEventMessagePreferences", eventGuests,
   validateListEventMessagePreferencesCallablePayload, {
     sms: (request) => listEventSmsPreferencesHandler(request),
     rcs: (request) => listEventRcsPreferencesHandler(request),

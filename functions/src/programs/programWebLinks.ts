@@ -1,9 +1,7 @@
 import * as admin from "firebase-admin";
 import {createHmac, timingSafeEqual} from "node:crypto";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithSecrets} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {staffTimestampMillis} from "../shared/eventOperatorAuthority";
@@ -36,6 +34,8 @@ import {validateGetProgramDriverTripCallablePayload} from
   "../shared/generated/validators/getProgramDriverTripInput";
 import {validateGetProgramVendorRunSheetCallablePayload} from
   "../shared/generated/validators/getProgramVendorRunSheetInput";
+import {linkHolder, programTeam} from "../platform/callables/policies";
+import {callableWithSecrets} from "../platform/callables/callable";
 
 /* firestore-index: transportTrips (
   programId:ASCENDING,
@@ -403,15 +403,33 @@ export async function getProgramVendorRunSheetHandler(
 
 const webLinkLimits = {timeoutSeconds: 60, maxInstances: 20};
 
-export const issueProgramWebLink = onCall(
-  appCheckCallableOptionsWithSecrets([householdRsvpSecret], webLinkLimits),
-  (request) => issueProgramWebLinkHandler(request),
+export const issueProgramWebLink = callableWithSecrets(
+  [householdRsvpSecret],
+  webLinkLimits,
+  {
+    name: "issueProgramWebLink",
+    policy: programTeam,
+    input: validateIssueProgramWebLinkCallablePayload,
+    handler: (request) => issueProgramWebLinkHandler(request),
+  },
 );
-export const getProgramDriverTrip = onCall(
-  appCheckCallableOptionsWithSecrets([householdRsvpSecret], webLinkLimits),
-  (request) => getProgramDriverTripHandler(request),
+export const getProgramDriverTrip = callableWithSecrets(
+  [householdRsvpSecret],
+  webLinkLimits,
+  {
+    name: "getProgramDriverTrip",
+    policy: linkHolder("driver link"),
+    input: validateGetProgramDriverTripCallablePayload,
+    handler: (request) => getProgramDriverTripHandler(request),
+  },
 );
-export const getProgramVendorRunSheet = onCall(
-  appCheckCallableOptionsWithSecrets([householdRsvpSecret], webLinkLimits),
-  (request) => getProgramVendorRunSheetHandler(request),
+export const getProgramVendorRunSheet = callableWithSecrets(
+  [householdRsvpSecret],
+  webLinkLimits,
+  {
+    name: "getProgramVendorRunSheet",
+    policy: linkHolder("vendor link"),
+    input: validateGetProgramVendorRunSheetCallablePayload,
+    handler: (request) => getProgramVendorRunSheetHandler(request),
+  },
 );

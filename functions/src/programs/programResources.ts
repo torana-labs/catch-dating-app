@@ -8,12 +8,10 @@
   programIds:CONTAINS
 ) */
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {logger} from "firebase-functions";
 import {requireAuth} from "../shared/auth";
 import {replanProgramMoments} from "../moments/momentRunner";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {requireOrganizerManager} from "../shared/organizerManagerAuthority";
@@ -53,6 +51,8 @@ import {
 import {
   validateUpsertTransportVendorCallablePayload,
 } from "../shared/generated/validators/upsertTransportVendorInput";
+import {organizerManagers, programTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 interface ResourceDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -327,19 +327,36 @@ function normalizePayload(value: unknown): unknown {
   return trimmed;
 }
 
-export const upsertProgramFunction = onCall(
-  appCheckCallableOptionsWithLimits(resourceCallableLimits),
-  (request) => upsertProgramFunctionHandler(request)
+export const upsertProgramFunction = callableWithLimits(
+  resourceCallableLimits,
+  {
+    name: "upsertProgramFunction",
+    policy: programTeam,
+    input: validateUpsertProgramFunctionCallablePayload,
+    handler: (request) => upsertProgramFunctionHandler(request),
+  },
 );
-export const upsertProgramPickupPoint = onCall(
-  appCheckCallableOptionsWithLimits(resourceCallableLimits),
-  (request) => upsertProgramPickupPointHandler(request)
+export const upsertProgramPickupPoint = callableWithLimits(
+  resourceCallableLimits,
+  {
+    name: "upsertProgramPickupPoint",
+    policy: programTeam,
+    input: validateUpsertProgramPickupPointCallablePayload,
+    handler: (request) => upsertProgramPickupPointHandler(request),
+  },
 );
-export const upsertProgramHotel = onCall(
-  appCheckCallableOptionsWithLimits(resourceCallableLimits),
-  (request) => upsertProgramHotelHandler(request)
-);
-export const upsertTransportVendor = onCall(
-  appCheckCallableOptionsWithLimits(resourceCallableLimits),
-  (request) => upsertTransportVendorHandler(request)
+export const upsertProgramHotel = callableWithLimits(resourceCallableLimits, {
+  name: "upsertProgramHotel",
+  policy: programTeam,
+  input: validateUpsertProgramHotelCallablePayload,
+  handler: (request) => upsertProgramHotelHandler(request),
+});
+export const upsertTransportVendor = callableWithLimits(
+  resourceCallableLimits,
+  {
+    name: "upsertTransportVendor",
+    policy: organizerManagers,
+    input: validateUpsertTransportVendorCallablePayload,
+    handler: (request) => upsertTransportVendorHandler(request),
+  },
 );

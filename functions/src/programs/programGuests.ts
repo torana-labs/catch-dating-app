@@ -12,10 +12,8 @@ import {householdMemberIds, planHouseholdMembership} from
   "./programHouseholdMembership";
 import {applyGroupMembershipWrites, readProgramGuestGroups} from
   "./programGuestGroups";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {
@@ -66,6 +64,8 @@ import {
   type ScopedProgramGuest, type ScopedProgramHousehold,
   type WorkspaceFieldSelections,
 } from "../workspaces/workspaceFieldAuthority";
+import {programTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 interface ProgramGuestDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -608,15 +608,21 @@ function normalizePayload(value: unknown): unknown {
   return trimmed;
 }
 
-export const upsertProgramGuest = onCall(
-  appCheckCallableOptionsWithLimits(guestCallableLimits),
-  (request) => upsertProgramGuestHandler(request)
-);
-export const upsertProgramHousehold = onCall(
-  appCheckCallableOptionsWithLimits(guestCallableLimits),
-  (request) => upsertProgramHouseholdHandler(request)
-);
-export const listProgramHouseholds = onCall(
-  appCheckCallableOptionsWithLimits(guestCallableLimits),
-  (request) => listProgramHouseholdsHandler(request)
-);
+export const upsertProgramGuest = callableWithLimits(guestCallableLimits, {
+  name: "upsertProgramGuest",
+  policy: programTeam,
+  input: validateUpsertProgramGuestCallablePayload,
+  handler: (request) => upsertProgramGuestHandler(request),
+});
+export const upsertProgramHousehold = callableWithLimits(guestCallableLimits, {
+  name: "upsertProgramHousehold",
+  policy: programTeam,
+  input: validateUpsertProgramHouseholdCallablePayload,
+  handler: (request) => upsertProgramHouseholdHandler(request),
+});
+export const listProgramHouseholds = callableWithLimits(guestCallableLimits, {
+  name: "listProgramHouseholds",
+  policy: programTeam,
+  input: validateProgramIdCallablePayload,
+  handler: (request) => listProgramHouseholdsHandler(request),
+});

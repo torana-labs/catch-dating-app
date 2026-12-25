@@ -7,14 +7,8 @@
   threadId:ASCENDING,
   createdAtMillis:DESCENDING
 ) */
-import {expr, projectID} from "firebase-functions/params";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../shared/auth";
-import {
-  appCheckCallableOptionsWithLimits,
-  appCheckCallableOptionsWithSecrets,
-} from "../../shared/callableOptions";
 import {validateCallableWithAjv} from "../../shared/validation";
 import {
   requireProgramAccess,
@@ -76,6 +70,15 @@ import {
 import {readThread, requireValidThread, type ProgramThread} from
   "./threads";
 import {programThreadSummary} from "./threadViews";
+import {programTeam} from "../../platform/callables/policies";
+import {callableAsWhatsappReader, callableWithLimits} from
+  "../../platform/callables/callable";
+import {validateSetProgramWhatsappThreadHandlingCallablePayload} from
+  "../../shared/generated/validators/setProgramWhatsappThreadHandlingInput";
+import {validateUpsertProgramWhatsappCannedReplyCallablePayload} from
+  "../../shared/generated/validators/upsertProgramWhatsappCannedReplyInput";
+import {validateUpdateProgramAssistantSettingsCallablePayload} from
+  "../../shared/generated/validators/updateProgramAssistantSettingsInput";
 
 // The thread rows read (the programme message screen still calls it with
 // limit 1 for its sender header), the reply command and the mark-read
@@ -258,28 +261,53 @@ export async function sendProgramWhatsappReplyHandler(
 
 const callableLimits = {timeoutSeconds: 60, maxInstances: 20};
 
-export const markProgramWhatsappThreadRead = onCall(
-  appCheckCallableOptionsWithLimits(callableLimits),
-  (request) => markProgramWhatsappThreadReadHandler(request));
-
-export const sendProgramWhatsappReply = onCall(
+export const markProgramWhatsappThreadRead = callableWithLimits(
+  callableLimits,
   {
-    ...appCheckCallableOptionsWithSecrets(
-      [metaWhatsappAppSecret, organizerWhatsappAccessTokens],
-      callableLimits),
-    serviceAccount:
-      expr`catch-whatsapp-reader@${projectID}.iam.gserviceaccount.com`,
+    name: "markProgramWhatsappThreadRead",
+    policy: programTeam,
+    input: validateGetProgramWhatsappThreadCallablePayload,
+    handler: (request) => markProgramWhatsappThreadReadHandler(request),
   },
-  (request) => sendProgramWhatsappReplyHandler(request));
+);
 
-export const setProgramWhatsappThreadHandling = onCall(
-  appCheckCallableOptionsWithLimits(callableLimits),
-  (request) => setProgramWhatsappThreadHandlingHandler(request));
+export const sendProgramWhatsappReply = callableAsWhatsappReader(
+  [metaWhatsappAppSecret, organizerWhatsappAccessTokens],
+  callableLimits,
+  {
+    name: "sendProgramWhatsappReply",
+    policy: programTeam,
+    input: validateSendProgramWhatsappReplyCallablePayload,
+    handler: (request) => sendProgramWhatsappReplyHandler(request),
+  },
+);
 
-export const upsertProgramWhatsappCannedReply = onCall(
-  appCheckCallableOptionsWithLimits(callableLimits),
-  (request) => upsertProgramWhatsappCannedReplyHandler(request));
+export const setProgramWhatsappThreadHandling = callableWithLimits(
+  callableLimits,
+  {
+    name: "setProgramWhatsappThreadHandling",
+    policy: programTeam,
+    input: validateSetProgramWhatsappThreadHandlingCallablePayload,
+    handler: (request) => setProgramWhatsappThreadHandlingHandler(request),
+  },
+);
 
-export const updateProgramAssistantSettings = onCall(
-  appCheckCallableOptionsWithLimits(callableLimits),
-  (request) => updateProgramAssistantSettingsHandler(request));
+export const upsertProgramWhatsappCannedReply = callableWithLimits(
+  callableLimits,
+  {
+    name: "upsertProgramWhatsappCannedReply",
+    policy: programTeam,
+    input: validateUpsertProgramWhatsappCannedReplyCallablePayload,
+    handler: (request) => upsertProgramWhatsappCannedReplyHandler(request),
+  },
+);
+
+export const updateProgramAssistantSettings = callableWithLimits(
+  callableLimits,
+  {
+    name: "updateProgramAssistantSettings",
+    policy: programTeam,
+    input: validateUpdateProgramAssistantSettingsCallablePayload,
+    handler: (request) => updateProgramAssistantSettingsHandler(request),
+  },
+);

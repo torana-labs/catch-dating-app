@@ -1,8 +1,6 @@
-import {onCall, CallableRequest, HttpsError} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {createHash} from "node:crypto";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {requireAuth} from "../shared/auth";
 import type {
   EventDocument,
@@ -33,6 +31,8 @@ import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {BRAND} from "../shared/generated/brand";
 import {stageOrganizerInquiry} from
   "../domain/connections/organizerInquiry";
+import {organizerManagers, signedIn} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 interface OrganizerConversationDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -258,15 +258,19 @@ export function organizerInquiryMatchId(scope: {
   return `organizerInquiry_${digest}`;
 }
 
-export const startOrganizerConversation = onCall(
-  appCheckCallableOptions,
-  (request) => startOrganizerConversationHandler(request)
-);
+export const startOrganizerConversation = callable({
+  name: "startOrganizerConversation",
+  policy: signedIn,
+  input: validateStartOrganizerConversationCallablePayload,
+  handler: (request) => startOrganizerConversationHandler(request),
+});
 
-export const startOrganizerContactConversation = onCall(
-  appCheckCallableOptions,
-  (request) => startOrganizerContactConversationHandler(request)
-);
+export const startOrganizerContactConversation = callable({
+  name: "startOrganizerContactConversation",
+  policy: organizerManagers,
+  input: validateStartOrganizerContactConversationCallablePayload,
+  handler: (request) => startOrganizerContactConversationHandler(request),
+});
 
 function normalizeOrganizerContactConversationPayload(data: unknown): unknown {
   if (typeof data !== "object" || data === null || Array.isArray(data)) {

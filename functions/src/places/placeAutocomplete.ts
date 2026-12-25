@@ -1,4 +1,3 @@
-import {onCall} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {requireAuth} from "../shared/auth";
 import {normalizePayloadStrings} from "../shared/callablePayloadNormalization";
@@ -14,37 +13,46 @@ import {
 } from "../shared/generated/validators/placesAutocompleteInput";
 import {validateCallableWithAjv} from "../shared/validation";
 import {checkRateLimit} from "../shared/rateLimit";
-import {appCheckCallableOptionsWithSecrets} from "../shared/callableOptions";
 import {
   autocompletePlaces,
   getPlaceDetails,
   googleMapsPlacesApiKey,
 } from "./googlePlaces";
+import {signedIn} from "../platform/callables/policies";
+import {callableWithSecrets} from "../platform/callables/callable";
 
-export const placesAutocomplete = onCall(
-  appCheckCallableOptionsWithSecrets([googleMapsPlacesApiKey]),
-  async (request) => {
-    const userId = requireAuth(request);
-    const payload = validateCallableWithAjv<
-      PlacesAutocompleteCallablePayload
-    >(
-      request,
-      validatePlacesAutocompleteCallablePayload,
-      normalizePlacesAutocompletePayload
-    );
-    await checkRateLimit(admin.firestore(), userId, "placesAutocomplete", {
-      maxRequests: 60, windowMs: 60 * 1000,
-    });
+export const placesAutocomplete = callableWithSecrets(
+  [googleMapsPlacesApiKey],
+  {},
+  {
+    name: "placesAutocomplete",
+    policy: signedIn,
+    input: validatePlacesAutocompleteCallablePayload,
+    handler: async (request) => {
+      const userId = requireAuth(request);
+      const payload = validateCallableWithAjv<
+        PlacesAutocompleteCallablePayload
+      >(
+        request,
+        validatePlacesAutocompleteCallablePayload,
+        normalizePlacesAutocompletePayload
+      );
+      await checkRateLimit(admin.firestore(), userId, "placesAutocomplete", {
+        maxRequests: 60, windowMs: 60 * 1000,
+      });
 
-    return {
-      predictions: await autocompletePlaces(payload),
-    };
-  }
+      return {
+        predictions: await autocompletePlaces(payload),
+      };
+    },
+  },
 );
 
-export const placeDetails = onCall(
-  appCheckCallableOptionsWithSecrets([googleMapsPlacesApiKey]),
-  async (request) => {
+export const placeDetails = callableWithSecrets([googleMapsPlacesApiKey], {}, {
+  name: "placeDetails",
+  policy: signedIn,
+  input: validatePlaceDetailsCallablePayload,
+  handler: async (request) => {
     const userId = requireAuth(request);
     const payload = validateCallableWithAjv<PlaceDetailsCallablePayload>(
       request,
@@ -58,8 +66,8 @@ export const placeDetails = onCall(
     return {
       place: await getPlaceDetails(payload),
     };
-  }
-);
+  },
+});
 
 /**
  * Trims Places autocomplete payload text before schema validation.

@@ -1,10 +1,7 @@
 import {randomUUID} from "node:crypto";
-import {onCall, CallableRequest, HttpsError} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
-import {appCheckCallableOptionsWithLimits} from
-  "../shared/callableOptions";
 import {requireAuth} from "../shared/auth";
 import {
   EventOrganizerDocument,
@@ -44,6 +41,8 @@ import {readConsumerPushToken} from "../shared/consumerPushToken";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {blockDocIdsForPairs} from "../safety/blocking";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
+import {eventManagers} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 const maxRecipients = 500;
 const fanOutConcurrency = 20;
@@ -1036,11 +1035,16 @@ function stableErrorCode(error: unknown): string {
   return "unknown";
 }
 
-export const sendEventBroadcast = onCall(
-  appCheckCallableOptionsWithLimits({
+export const sendEventBroadcast = callableWithLimits(
+  {
     concurrency: 2,
     maxInstances: 5,
     timeoutSeconds: 120,
-  }),
-  (request) => sendEventBroadcastHandler(request)
+  },
+  {
+    name: "sendEventBroadcast",
+    policy: eventManagers,
+    input: validateSendEventBroadcastCallablePayload,
+    handler: (request) => sendEventBroadcastHandler(request),
+  },
 );

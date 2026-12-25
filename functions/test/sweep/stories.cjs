@@ -12,6 +12,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const {bind} = require("./world.cjs");
 const {build} = require("./contractValues.cjs");
+const {outsiders} = require("./verdict.cjs");
 
 /** Every story, or one file's. */
 function stories(file) {
@@ -21,6 +22,7 @@ function stories(file) {
 }
 const LIB = path.resolve(__dirname, "../../lib");
 const DAY_MS = 86400000;
+const reviewed = require("./reviewed.json");
 
 class Stopped extends Error {}
 
@@ -44,7 +46,7 @@ function keepUploads() {
 }
 
 /** What one story may do: call as a person, and set the stage. */
-function teller({stage, call, now, uploads}, {title, done, log}) {
+function teller({stage, call, now, uploads}, {title, done, log, turnAway}) {
   const {Timestamp} = require("firebase-admin/firestore");
   const {db, seen} = stage;
   const paths = new Set();
@@ -67,8 +69,10 @@ function teller({stage, call, now, uploads}, {title, done, log}) {
     /**
      * Calls a Function, which must succeed, and returns its answer. With
      * `outside`, reaching a provider's door counts, as nothing leaves here.
+     * People it is not for ask first, with the same words, and must be refused.
      */
     step: async (name, person, payload, {outside = false} = {}) => {
+      await turnAway({title, name, payload, paths});
       const {outcome, invalid, paths: wrote, result} = await call(name, person, payload, {leave: true});
       for (const entry of wrote) paths.add(entry);
       const wrong = [...(outcome.kind === "ok" || (outside && outcome.kind === "outside") ? [] : [`${outcome.kind}, ${outcome.why}${outcome.where ? ` (${outcome.where})` : ""}`]),
@@ -97,18 +101,32 @@ function teller({stage, call, now, uploads}, {title, done, log}) {
 
 /**
  * Tells stories one after another in an opened world.
+ * @param {boolean} [others] Has people a Function is not for try each step first.
  * @param {boolean} [keep] Leaves the records they made in the world, for whatever comes next.
- * @return {Promise<{failed: object[], reached: string[]}>} What stopped, and
- *   every Function that did its work.
+ * @return {Promise<{failed: object[], reached: string[], refused: object}>}
+ *   What stopped, every Function that did its work, and whom each turned away.
  */
-async function tellStories(opened, {only = null, file = null, keep = false, log = () => {}} = {}) {
+async function tellStories(opened, {only = null, file = null, keep = false, others = false, log = () => {}} = {}) {
   opened.uploads ??= keepUploads();
   const done = new Set();
   const failed = [];
   const made = new Map();
+  const refused = {};
+  const policies = require(path.join(LIB, "platform/callables/callable.js")).declaredCallables();
+  // The next call is known to work, so only who is asking can be wrong.
+  const turnAway = async ({title, name, payload, paths}) => {
+    if (!others) return;
+    const policy = policies.get(name)?.policy.name ?? null;
+    for (const person of outsiders({name, policy}, reviewed)) {
+      const {outcome, paths: wrote} = await opened.call(name, person, payload, {leave: true});
+      for (const entry of wrote) paths.add(entry);
+      if (outcome.kind === "refused") (refused[name] ??= new Set()).add(person);
+      else failed.push({title, why: `${name} doesn't refuse the ${person} (${outcome.kind}${outcome.why ? `, ${outcome.why}` : ""}), but its policy is ${policy ?? "not declared"}`});
+    }
+  };
   for (const [title, run] of stories(file)) {
     if (only && !title.includes(only)) continue;
-    const {paths, tools} = teller(opened, {title, done, log});
+    const {paths, tools} = teller(opened, {title, done, log, turnAway});
     try {
       await run(tools);
     } catch (error) {
@@ -123,14 +141,14 @@ async function tellStories(opened, {only = null, file = null, keep = false, log 
   // Only now, so that no story meets what another one left behind.
   for (const [at, data] of made) await opened.stage.db.doc(at).set(data);
   await opened.world.adopt(made.keys());
-  return {failed, reached: [...done].sort()};
+  return {failed, reached: [...done].sort(), refused};
 }
 
 /** Tells the stories in a practice world of their own. */
 async function runStories(options = {}) {
   const opened = await require("./sweep.cjs").openWorld({shard: `stories-${options.file ?? "all"}`.toLowerCase(), optional: "all",
     make: require("../screens/records.cjs").records});
-  return await tellStories(opened, options);
+  return await tellStories(opened, {others: true, ...options});
 }
 
 if (require.main === module) {

@@ -1,7 +1,5 @@
 import type {OrganizerDocument} from "./generated/firestoreAdminTypes";
 
-export type OrganizerTeamRole = "owner" | "manager";
-
 export type OrganizerHostRole = "owner" | "host";
 
 export interface OrganizerHostProfile {

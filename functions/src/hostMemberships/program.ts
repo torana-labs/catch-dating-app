@@ -1,5 +1,4 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import type {HostMembershipProgramDocument} from
   "../shared/generated/firestoreAdminTypes";
 import type {ManageHostMembershipProgramCallablePayload as Payload} from
@@ -13,7 +12,6 @@ import {validateManageHostMembershipProgramCallablePayload} from
 import {validateManageHostMembershipProgramCallableResponse} from
   "../shared/generated/validators/manageHostMembershipProgramOutput";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {validateCallableWithAjv} from "../shared/validation";
 import {
   defaultHostMembershipCallableDeps,
@@ -38,6 +36,8 @@ import {
 } from "./runtime";
 import {BRAND} from "../shared/generated/brand";
 import {membershipBillingOf} from "./prepaidRouting";
+import {organizerManagers} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 function view(program: HostMembershipProgramDocument | null):
   Response["program"] {
@@ -203,7 +203,13 @@ export async function manageHostMembershipProgramHandler(
   return response;
 }
 
-export const manageHostMembershipProgram = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 60,
-    maxInstances: 20}),
-  (request) => manageHostMembershipProgramHandler(request));
+export const manageHostMembershipProgram = callableWithLimits(
+  {timeoutSeconds: 60,
+    maxInstances: 20},
+  {
+    name: "manageHostMembershipProgram",
+    policy: organizerManagers,
+    input: validateManageHostMembershipProgramCallablePayload,
+    handler: (request) => manageHostMembershipProgramHandler(request),
+  },
+);

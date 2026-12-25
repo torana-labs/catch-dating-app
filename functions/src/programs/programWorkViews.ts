@@ -153,7 +153,10 @@ export async function reconcileProgramResourceView(
   });
 }
 
-/** One view from current sources, read only, for the migration. */
+/**
+ * One view from current sources, read only.
+ * @public tool/data/lib/firestore_consolidation_migrations.mjs loads it.
+ */
 export async function readProgramResourceView(
   db: FirebaseFirestore.Firestore, tx: FirebaseFirestore.Transaction,
   kind: ProgramResourceKind, resourceId: string
@@ -163,7 +166,10 @@ export async function readProgramResourceView(
   return programResourceView(kind, resourceId, source.data());
 }
 
-/** One summary from current sources, read only, for the migration. */
+/**
+ * One summary from current sources, read only.
+ * @public tool/data/lib/firestore_consolidation_migrations.mjs loads it.
+ */
 export async function readProgramWorkSummary(
   db: FirebaseFirestore.Firestore, tx: FirebaseFirestore.Transaction,
   programId: string): Promise<ProgramWorkSummaryDocument | null> {

@@ -1,10 +1,8 @@
 import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
 import {Timestamp} from "firebase-admin/firestore";
-import {HttpsError, onCall, type CallableRequest} from
-  "firebase-functions/v2/https";
+import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {checkInstanceRateLimit} from "../shared/instanceRateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
@@ -32,6 +30,8 @@ import {validateUpdateEventChatAccessCallablePayload} from
   "../shared/generated/validators/updateEventChatAccessInput";
 import {canPostEventChatMode, canReadEventChatMode,
   effectiveEventChatRoomMode} from "./eventChatRoomPolicy";
+import {eventGuestsAndTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 export function requireEventChatActor(uid: string, expectedUid: string) {
   if (uid !== expectedUid) {
@@ -322,9 +322,21 @@ function assertRevision(actual: number, expected: number) {
 function unavailable() {
   return new HttpsError("permission-denied", "This event chat is unavailable.");
 }
-export const getEventChatAccess = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 30, maxInstances: 20}),
-  (request) => getEventChatAccessHandler(request));
-export const updateEventChatAccess = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 30, maxInstances: 20}),
-  (request) => updateEventChatAccessHandler(request));
+export const getEventChatAccess = callableWithLimits(
+  {timeoutSeconds: 30, maxInstances: 20},
+  {
+    name: "getEventChatAccess",
+    policy: eventGuestsAndTeam,
+    input: validateGetEventChatAccessCallablePayload,
+    handler: (request) => getEventChatAccessHandler(request),
+  },
+);
+export const updateEventChatAccess = callableWithLimits(
+  {timeoutSeconds: 30, maxInstances: 20},
+  {
+    name: "updateEventChatAccess",
+    policy: eventGuestsAndTeam,
+    input: validateUpdateEventChatAccessCallablePayload,
+    handler: (request) => updateEventChatAccessHandler(request),
+  },
+);

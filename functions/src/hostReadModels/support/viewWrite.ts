@@ -47,10 +47,6 @@ export function positiveInteger(value: unknown): number | null {
     value as number : null;
 }
 
-export function millisOf(stamp: FirebaseFirestore.Timestamp): number {
-  return stamp.toMillis();
-}
-
 /** What one view evaluation did. */
 export type ViewOutcome =
   | {kind: "removed"; existed: boolean}

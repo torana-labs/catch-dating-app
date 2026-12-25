@@ -9,11 +9,7 @@ export const pastDueGraceMillis = 3 * 24 * 60 * 60 * 1000;
 /** Razorpay's smallest chargeable amount. */
 const minimumChargeInPaise = 100;
 
-export type MembershipStatus = HostMembershipDocument["status"];
 export type PlanBenefit = HostMembershipPlanDocument["benefits"][number];
-export type MemberPriceOverride =
-  EventMembershipRulesDocument["memberPriceOverrides"][number];
-
 export type MembershipFacts = Pick<HostMembershipDocument,
   "status" | "pause" | "currentPeriodEndMillis" | "trialEndsAtMillis" |
   "planId" | "currency">;
@@ -43,7 +39,11 @@ export function membershipIsEntitled(membership: MembershipFacts,
   }
 }
 
-/** Badges and CRM count paused members as members; expired ones are lapsed. */
+/**
+ * Badges and CRM count paused members as members; expired ones are lapsed.
+ * @public Built, not switched on: the CRM asks membershipIsEntitled, so a
+ * member who paused their own plan is in neither member segment.
+ */
 export function membershipIsCurrent(membership: MembershipFacts,
   nowMillis: number): boolean {
   return membership.status === "paused" ||

@@ -1,7 +1,5 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {requireAuth} from "../shared/auth";
 import {requireOrganizerManager} from "../shared/organizerManagerAuthority";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
@@ -24,6 +22,8 @@ import {validateOrganizerEntitlementsDocument} from
   "../shared/generated/validators/organizerEntitlementsDocument";
 import {grantIsActive, grantRemaining} from "./entitlementPolicy";
 import {adminRolesFromToken} from "../platform/adminAuth";
+import {confirmedPeople} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 const entitlementCollection = "organizerEntitlements";
 
@@ -156,7 +156,9 @@ function normalizePayload(value: unknown): unknown {
   };
 }
 
-export const getOrganizerEntitlement = onCall(
-  appCheckCallableOptions,
-  (request) => getOrganizerEntitlementHandler(request)
-);
+export const getOrganizerEntitlement = callable({
+  name: "getOrganizerEntitlement",
+  policy: confirmedPeople("the organizer's managers, and admin staff"),
+  input: validateGetOrganizerEntitlementCallablePayload,
+  handler: (request) => getOrganizerEntitlementHandler(request),
+});

@@ -5,9 +5,8 @@
 // WhatsApp message. Nothing is sent and no thread or alert is touched.
 
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../../shared/callableOptions";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {validateCallableWithAjv} from "../../shared/validation";
 import {requireProgramAccess, requireProgramDuty} from "../../shared/programAuthority";
@@ -27,6 +26,8 @@ import {defaultAssistantRuntime, type AssistantRuntime} from "./provider";
 import {recordRun, remainingTokens} from "./budget";
 import {baseRun, runModelStep} from "./decide";
 import {readAssistantSettings} from "./settings";
+import {programTeam} from "../../platform/callables/policies";
+import {callableWithLimits} from "../../platform/callables/callable";
 
 export interface PreviewDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -121,7 +122,12 @@ export async function previewProgramAssistantReplyHandler(
     outputTokens: tokens.output, remainingTokens: await remaining()});
 }
 
-export const previewProgramAssistantReply = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 60, maxInstances: 10}),
-  (request) => previewProgramAssistantReplyHandler(request),
+export const previewProgramAssistantReply = callableWithLimits(
+  {timeoutSeconds: 60, maxInstances: 10},
+  {
+    name: "previewProgramAssistantReply",
+    policy: programTeam,
+    input: validatePreviewProgramAssistantReplyCallablePayload,
+    handler: (request) => previewProgramAssistantReplyHandler(request),
+  },
 );

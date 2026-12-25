@@ -1,7 +1,6 @@
 /* eslint-disable max-len */
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
-import {appCheckCallableOptions} from "../shared/callableOptions";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {planNight as buildNightPlan, type NightPlan} from "../eventSuccess/nightPlan";
@@ -29,6 +28,8 @@ import {
 } from "./envelope";
 import {currentTryItDraft} from "./guestListTarget";
 import {readTryItWorkspace, stageTryItWorkspace, type WorkspaceLookup} from "./workspace";
+import {signedInWithin, withPhone} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 // Command night.plan (contracts/commands/catalog.json; #2062 C4). A
 // phone-verified visitor with a try-it workspace names a format and a head
@@ -104,7 +105,12 @@ export async function planNightHandler(request: CallableRequest<unknown>,
   return respond(ctx, "previewed", {organizerId: workspaceOrganizerId(lookup), plan, hash});
 }
 
-export const planNight = onCall(appCheckCallableOptions, (request) => planNightHandler(request));
+export const planNight = callable({
+  name: "planNight",
+  policy: withPhone(signedInWithin("saving to an organizer needs its managers")),
+  input: validatePlanNightCallablePayload,
+  handler: (request) => planNightHandler(request),
+});
 
 /** Apply: replay, find the draft event, check its activity, then save the plan with the receipt. */
 async function apply(db: FirebaseFirestore.Firestore, deps: PlanNightDeps, ctx: Context,

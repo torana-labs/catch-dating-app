@@ -1,8 +1,7 @@
 import {randomUUID} from "node:crypto";
 import * as admin from "firebase-admin";
 import {defineBoolean, defineString} from "firebase-functions/params";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {CATCH_ENDPOINT_STOPS} from "../catchMessaging/whatsappEndpointStops";
 import {catchEndpointHash, catchStopId} from
   "../catchMessaging/whatsappReply";
@@ -18,7 +17,6 @@ import {
   setAdminAuditLogInTransaction,
   writeAdminAuditLog,
 } from "../platform/adminAudit";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import type {
@@ -68,6 +66,8 @@ import {
   defaultSupportInboxDeps,
   recordSupportMessage,
 } from "./conversations";
+import {adminRoles} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 export {SUPPORT_ROLES} from "./conversations";
 
@@ -476,15 +476,39 @@ export async function adminUpsertSupportSavedReplyHandler(
   return {replyId};
 }
 
-export const adminListSupportConversations = onCall(appCheckCallableOptions,
-  (request) => adminListSupportConversationsHandler(request));
-export const adminGetSupportConversation = onCall(appCheckCallableOptions,
-  (request) => adminGetSupportConversationHandler(request));
-export const adminUpdateSupportConversation = onCall(appCheckCallableOptions,
-  (request) => adminUpdateSupportConversationHandler(request));
-export const adminRecordSupportMessage = onCall(appCheckCallableOptions,
-  (request) => adminRecordSupportMessageHandler(request));
-export const adminListSupportSavedReplies = onCall(appCheckCallableOptions,
-  (request) => adminListSupportSavedRepliesHandler(request));
-export const adminUpsertSupportSavedReply = onCall(appCheckCallableOptions,
-  (request) => adminUpsertSupportSavedReplyHandler(request));
+export const adminListSupportConversations = callable({
+  name: "adminListSupportConversations",
+  policy: adminRoles(SUPPORT_ROLES),
+  input: validateAdminListSupportConversationsCallablePayload,
+  handler: (request) => adminListSupportConversationsHandler(request),
+});
+export const adminGetSupportConversation = callable({
+  name: "adminGetSupportConversation",
+  policy: adminRoles(SUPPORT_ROLES),
+  input: validateAdminGetSupportConversationCallablePayload,
+  handler: (request) => adminGetSupportConversationHandler(request),
+});
+export const adminUpdateSupportConversation = callable({
+  name: "adminUpdateSupportConversation",
+  policy: adminRoles(SUPPORT_ROLES),
+  input: validateAdminUpdateSupportConversationCallablePayload,
+  handler: (request) => adminUpdateSupportConversationHandler(request),
+});
+export const adminRecordSupportMessage = callable({
+  name: "adminRecordSupportMessage",
+  policy: adminRoles(SUPPORT_ROLES),
+  input: validateAdminRecordSupportMessageCallablePayload,
+  handler: (request) => adminRecordSupportMessageHandler(request),
+});
+export const adminListSupportSavedReplies = callable({
+  name: "adminListSupportSavedReplies",
+  policy: adminRoles(SUPPORT_ROLES),
+  input: validateAdminListSupportSavedRepliesCallablePayload,
+  handler: (request) => adminListSupportSavedRepliesHandler(request),
+});
+export const adminUpsertSupportSavedReply = callable({
+  name: "adminUpsertSupportSavedReply",
+  policy: adminRoles(SUPPORT_ROLES),
+  input: validateAdminUpsertSupportSavedReplyCallablePayload,
+  handler: (request) => adminUpsertSupportSavedReplyHandler(request),
+});

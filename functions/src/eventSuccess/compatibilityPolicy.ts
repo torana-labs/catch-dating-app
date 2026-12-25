@@ -45,28 +45,6 @@ const LIGHT_QUESTIONNAIRE_BOOST = 10;
 const STRONG_QUESTIONNAIRE_BOOST = 25;
 
 /**
- * Scores two attendees using profile interest and optional event answers.
- * @param {CompatibilityParticipant} a First attendee.
- * @param {CompatibilityParticipant} b Second attendee.
- * @param {boolean} requireMutualInterest Whether one-way interest is blocked.
- * @return {CompatibilityScore} Compatibility score and display signal.
- */
-export function scoreCompatibilityPair(
-  a: CompatibilityParticipant,
-  b: CompatibilityParticipant,
-  requireMutualInterest: boolean
-): CompatibilityScore {
-  const scored = scoreDatingCompatibilityPair(a, b, {
-    questionnaireMode: "light",
-    allowOrientationFallback: !requireMutualInterest,
-  });
-  if (requireMutualInterest && !scored.mutualInterest) {
-    return {score: 0, compatibility: "social"};
-  }
-  return {score: scored.score / 50, compatibility: scored.compatibility};
-}
-
-/**
  * Scores a mutual-interest pair with explicit hard/soft signal metadata.
  * @param {CompatibilityParticipant} a First attendee.
  * @param {CompatibilityParticipant} b Second attendee.
