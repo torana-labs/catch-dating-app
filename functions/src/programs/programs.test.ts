@@ -733,3 +733,20 @@ test(
       ["programFunctions", "programGuests", "programTravelLegs"]);
   }
 );
+
+test("a new programme is on every organizer manager's list, not only its " +
+  "creator's", async () => {
+  const db = new FakeFirestore(baseSeed());
+  db.updateDoc("organizers/org-1", {
+    hostUserIds: ["manager-1", "co-manager"]});
+  const {entityId} = await create(db);
+  const view = (uid: string) =>
+    db.getDoc(`programAccessViews/${entityId}__${uid}`);
+  assert.equal(view("manager-1")?.role, "manager");
+  // Setup only: the list row and detail, with no duty.
+  const coManager = view("co-manager");
+  assert.equal(coManager?.organizerManager, true);
+  assert.equal(coManager?.status, "inactive");
+  assert.deepEqual(coManager?.duties, {});
+  assert.equal(view("dispatcher-1"), undefined);
+});

@@ -13,7 +13,7 @@ import {
   type CatchSiteFooterGroup,
   type CatchTopBarAction,
 } from "@catch/web-ui";
-import {createContext, useContext, type ReactNode} from "react";
+import {createContext, useContext, useSyncExternalStore, type ReactNode} from "react";
 import {openMarketingConsentPreferences} from "../../analytics";
 import {
   publicSiteCopy,
@@ -112,14 +112,26 @@ function navPlan(entries: readonly (SiteLinkCopy | SiteNavGroupCopy)[]): {items:
   return {items, menus};
 }
 
+const subscribeToPath = (onChange: () => void) => {
+  window.addEventListener("popstate", onChange);
+  return () => window.removeEventListener("popstate", onChange);
+};
+const currentPath = () => window.location.pathname;
+const pathOnServer = () => null;
+/** Whether a header link is the page the visitor is on; a link into part of a page is not. */
+const isCurrent = (href: string, path: string | null) => path !== null && !/[?#]/u.test(href) &&
+  href.replace(/\/+$/u, "") === path.replace(/\/+$/u, "");
+
 const trackNav = (link: SiteNavItem) => trackSiteCtaClick(`nav_${slugForTracking(link.label)}`, link.href);
 const withNavTracking = (link: SiteNavItem): CatchTopBarAction => ({...link, onPressed: () => trackNav(link)});
-const navAction = (item: SiteNavItem | SiteNavGroupCopy): CatchTopBarAction =>
-  isGroup(item)
-    ? {label: item.label, menu: item.sections
-      ? <CatchNavMenu appearance="link" label={item.label} onLinkPressed={trackNav} sections={item.sections} />
-      : <CatchNavMenu appearance="link" label={item.label} links={item.links} onLinkPressed={trackNav} />}
-    : withNavTracking(item);
+const navAction = (item: SiteNavItem | SiteNavGroupCopy, path: string | null): CatchTopBarAction => {
+  if (!isGroup(item)) return {...withNavTracking(item), current: isCurrent(item.href, path)};
+  const marked = (links: SiteNavGroupCopy["links"]) => links.map((link) => ({...link, current: isCurrent(link.href, path)}));
+  return {label: item.label, menu: item.sections
+    ? <CatchNavMenu appearance="link" label={item.label} onLinkPressed={trackNav}
+      sections={item.sections.map((section) => ({...section, links: marked(section.links)}))} />
+    : <CatchNavMenu appearance="link" label={item.label} links={marked(item.links)} onLinkPressed={trackNav} />};
+};
 
 /**
  * A dropdown's pages for the phone menu, after the bar's links: a divider
@@ -173,6 +185,7 @@ export function PublicSiteHeader({
   wideActions?: ReactNode;
 }) {
   const account = useContext(SiteAccountActionContext);
+  const path = useSyncExternalStore(subscribeToPath, currentPath, pathOnServer);
   const {brand, subBrand} = wordmarkParts(title);
   const minimal = variant === "minimal";
   const whatsOn = showWhatsOn ? [{...publicSiteCopy.whatsOn, href: whatsOnHref ?? publicSiteCopy.whatsOn.href}] : [];
@@ -192,7 +205,7 @@ export function PublicSiteHeader({
         actions={primary}
         contact={variant === "host" ? hostWhatsAppContact() : undefined}
         homeHref="/"
-        links={plan.items.map(navAction)}
+        links={plan.items.map((item) => navAction(item, path))}
         linksLabel={publicSiteCopy.menu.navLabel}
         menuExtras={minimal ? undefined : [...menuActions, ...(account ? [{...account.menu, startsSection: menuActions.length > 0}] : [])]}
         menuLabel={publicSiteCopy.menu.openLabel}

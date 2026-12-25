@@ -105,20 +105,6 @@ export function resolveScopeDestinations(
   };
 }
 
-// Event grants carry role names, not duty names. This is the only place the
-// role vocabulary maps onto the shared duty union; unknown roles resolve to
-// null so callers can drop them rather than granting destinations.
-export function mapEventRoleToDuty(role: string): WorkDuty | null {
-  switch (role) {
-  case "checkInOperator":
-    return "functionCheckIn";
-  case "eventOperator":
-    return "eventLead";
-  default:
-    return null;
-  }
-}
-
 function dutyAppliesToScope(duty: WorkDutyLike, scope: WorkScope): boolean {
   return duty.scopeIds === undefined || duty.scopeIds.length === 0 ||
     duty.scopeIds.includes(scope.id);

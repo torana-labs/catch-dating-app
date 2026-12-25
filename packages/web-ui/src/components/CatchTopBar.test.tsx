@@ -138,4 +138,10 @@ describe("CatchTopBar site", () => {
     expect(screen.getByRole("button", {name: "Menu, signed in as Asha"})).toBeTruthy();
     expect(screen.queryByRole("button", {name: "Menu"})).toBeNull();
   });
+
+  it("marks the link of the page the visitor is on", () => {
+    render(<CatchTopBar links={[{href: "/explore/", label: "Explore", current: true}, {href: "/host/", label: "For hosts"}]} title="Catch" variant="site" />);
+    expect(screen.getByRole("link", {name: "Explore"}).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", {name: "For hosts"}).getAttribute("aria-current")).toBeNull();
+  });
 });

@@ -1,6 +1,7 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/data/event_participation_repository.dart';
+import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_bookings/domain/event_participation_roster.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/event_meeting_location.dart';
@@ -17,6 +18,7 @@ import 'package:catch_live/domain/event_assistance_case_scope.dart';
 import 'package:catch_live/domain/event_assistance_cases_page.dart';
 import 'package:catch_live/domain/event_assistance_deliveries_page.dart';
 import 'package:catch_live/domain/event_assistance_delivery_scope.dart';
+import 'package:catch_live/domain/event_success_assignment.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
 import 'package:catch_live/domain/event_success_presence.dart';
 import 'package:catch_live/domain/event_success_standings.dart';
@@ -230,6 +232,198 @@ void main() {
     expect(state.standingsRevision, 4);
     expect(state.revealRoundIndex, 0);
     expect(state.countdownSeconds, 10);
+  });
+
+  group('court games add up points by player', () {
+    EventSuccessAssignment player(
+      String uid,
+      List<EventSuccessRotationSlot> slots,
+    ) => EventSuccessAssignment(
+      id: 'event_$uid',
+      eventId: liveEvent.id,
+      organizerId: liveEvent.organizerId,
+      uid: uid,
+      moduleId: 'guided_rotations',
+      label: 'Rotations',
+      displayTitle: 'Rotations',
+      peerUids: const [],
+      source: 'generated',
+      rotationSlots: slots,
+      createdAt: liveDoors,
+      updatedAt: liveDoors,
+    );
+    EventSuccessRotationSlot slot(
+      int round,
+      String peer, {
+      List<String> opponents = const [],
+      int court = 0,
+    }) => EventSuccessRotationSlot(
+      roundIndex: round,
+      label: 'Round ${round + 1}',
+      startsAt: liveDoors,
+      endsAt: liveDoors.add(const Duration(minutes: 15)),
+      peerUid: peer,
+      partnerUid: opponents.isEmpty ? null : peer,
+      opponentUids: opponents,
+      courtIndex: opponents.isEmpty ? null : court,
+      unitIndex: court,
+      compatibility: 'social',
+    );
+    EventAttendee guest(String uid, String name) => EventAttendee(
+      id: 'attendee-$uid',
+      eventId: liveEvent.id,
+      organizerId: liveEvent.organizerId,
+      linkedUid: uid,
+      displayName: name,
+      searchName: name.toLowerCase(),
+      source: EventAttendeeSource.hostManual,
+      status: EventAttendeeStatus.checkedIn,
+      createdAt: liveDoors,
+      updatedAt: liveDoors,
+    );
+    final guests = [
+      guest('a', 'Asha'),
+      guest('b', 'Bela'),
+      guest('c', 'Chirag'),
+      guest('d', 'Dev'),
+      guest('e', 'Esha'),
+    ];
+    final plan = livePlan();
+    EventSuccessStandings afterRoundOne() => EventSuccessStandings(
+      id: liveEvent.id,
+      eventId: liveEvent.id,
+      organizerId: liveEvent.organizerId,
+      unitOutcome: EventSuccessUnitOutcome.score,
+      revision: 1,
+      latestRoundIndex: 0,
+      rounds: const [],
+      entries: const [
+        EventSuccessStandingEntry(
+          unitId: 'player_a',
+          unitLabel: 'Asha',
+          position: 1,
+          value: 11,
+          roundsRecorded: 1,
+        ),
+        EventSuccessStandingEntry(
+          unitId: 'player_e',
+          unitLabel: 'Esha',
+          position: 2,
+          value: 7,
+          roundsRecorded: 1,
+        ),
+      ],
+      createdAt: liveDoors,
+      updatedAt: liveDoors,
+    );
+
+    test('a pickleball night has scores, and its players are not teams', () {
+      final event = buildEvent(
+        eventFormat: EventFormatSnapshot.fromActivityKind(
+          ActivityKind.pickleball,
+        ),
+      );
+      final state = hostLiveState(
+        event: event,
+        plan: plan,
+        standings: afterRoundOne(),
+      );
+      expect(state.scores, isTrue);
+      expect(state.scoredRounds, 1);
+      expect(state.teams, 0);
+    });
+
+    test('both partners take the points of their side', () {
+      final state = hostLiveScoresState(
+        plan: plan.copyWith(publishedRotationRoundIndex: 1),
+        standings: afterRoundOne(),
+        assignments: const [],
+        attendees: guests,
+        rotationAssignments: [
+          player('a', [
+            slot(0, 'e', opponents: ['c', 'd']),
+            slot(1, 'b', opponents: ['c', 'd'], court: 1),
+          ]),
+          player('b', [
+            slot(1, 'a', opponents: ['c', 'd'], court: 1),
+          ]),
+          player('c', [
+            slot(1, 'd', opponents: ['a', 'b'], court: 1),
+          ]),
+          player('d', [
+            slot(1, 'c', opponents: ['a', 'b'], court: 1),
+          ]),
+          player('e', [
+            slot(0, 'a', opponents: ['c', 'd']),
+          ]),
+        ],
+      );
+
+      expect(state.roundIndex, 1);
+      expect(state.sides.map((side) => side.label), [
+        'Asha + Bela',
+        'Chirag + Dev',
+      ]);
+      expect(state.sides.map((side) => side.courtIndex), [1, 1]);
+      final saved = state.outcomes({state.sides.first.id: 11});
+      expect(saved.map((entry) => (entry.unitId, entry.score)), [
+        ('player_a', 11),
+        ('player_b', 11),
+        ('player_c', 0),
+        ('player_d', 0),
+      ]);
+      // Esha sits this round out and keeps her points and her place.
+      expect(state.units.map((unit) => (unit.label, unit.total)).take(2), [
+        ('Asha', 11),
+        ('Esha', 7),
+      ]);
+    });
+
+    test('in a one-on-one game each player is a side', () {
+      final state = hostLiveScoresState(
+        plan: plan.copyWith(publishedRotationRoundIndex: 0),
+        standings: null,
+        assignments: const [],
+        attendees: guests,
+        rotationAssignments: [
+          player('a', [slot(0, 'b')]),
+          player('b', [slot(0, 'a')]),
+        ],
+      );
+      expect(state.sides.map((side) => side.label), ['Asha', 'Bela']);
+      expect(
+        state
+            .outcomes({state.sides.last.id: 9})
+            .map((entry) => (entry.unitId, entry.score)),
+        [('player_a', 0), ('player_b', 9)],
+      );
+    });
+
+    test('a round not sent to phones has nothing to enter', () {
+      final rotations = [
+        player('a', [slot(0, 'b'), slot(1, 'c')]),
+      ];
+      final before = hostLiveScoresState(
+        plan: plan,
+        standings: null,
+        assignments: const [],
+        attendees: guests,
+        rotationAssignments: rotations,
+      );
+      expect(before.units, isEmpty);
+      expect(before.sides, isEmpty);
+
+      final between = hostLiveScoresState(
+        plan: plan.copyWith(publishedRotationRoundIndex: 0),
+        standings: afterRoundOne(),
+        assignments: const [],
+        attendees: guests,
+        rotationAssignments: rotations,
+      );
+      expect(between.sides, isEmpty);
+      expect(between.standings, hasLength(2));
+      expect(between.revealRoundIndex, 0);
+    });
   });
 
   test('a night that moves runs on its own board', () {

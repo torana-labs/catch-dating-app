@@ -167,4 +167,47 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets('a conversation cut to its newest messages says so', (
+    tester,
+  ) async {
+    final composer = TextEditingController();
+    addTearDown(composer.dispose);
+    Future<void> show({required bool truncated}) => pumpPlannerBody(
+      tester,
+      HostProgramInboxBody(
+        status: HostProgramStatus.ready,
+        inbox: plannerWhatsappInbox,
+        filter: ProgramWhatsappFilter.needsYou,
+        selectedThreadId: plannerWhatsappThread.summary.threadId,
+        thread: ProgramWhatsappThread(
+          programId: plannerProgramId,
+          summary: plannerWhatsappThread.summary,
+          household: plannerWhatsappThread.household,
+          messages: plannerWhatsappThread.messages,
+          truncated: truncated,
+        ),
+        threadStatus: HostProgramStatus.ready,
+        cannedReplies: plannerCannedReplies,
+        composer: composer,
+        now: plannerNow,
+        onBack: () {},
+        onSettings: () {},
+        onFilter: (_) {},
+        onSelect: (_) {},
+        onCloseThread: () {},
+        onOpenHousehold: (_) {},
+        onHandling: (_, _, _) {},
+        onCanned: (_) {},
+        onSend: (_) {},
+        onRetry: () {},
+      ),
+      size: plannerDesktop,
+    );
+    final notice = find.textContaining('Some older messages may be missing.');
+    await show(truncated: false);
+    expect(notice, findsNothing);
+    await show(truncated: true);
+    expect(notice, findsOneWidget);
+  });
 }

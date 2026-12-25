@@ -12,7 +12,6 @@ import {PROGRAM_ALERTS_COLLECTION, programAlertDocId} from "../programLiveBoard"
 import type {EscalationReason} from "./policy";
 import {sha256} from "./prompt";
 import {budgetDay} from "./runs";
-import {PROGRAM_WHATSAPP_THREADS} from "./settings";
 
 /** The duty an assistant escalation is stamped for on the live board. */
 export const ESCALATION_DUTY = "communications";
@@ -42,14 +41,6 @@ export function escalationTitle(label: string, reason: EscalationReason): string
 
 export function escalationAlertId(runId: string): string {
   return `${runId}_${ESCALATION_DUTY}`;
-}
-
-/** Marks the thread needsYou with the reason (fields from W1's schema). */
-export async function markThreadNeedsYou(db: FirebaseFirestore.Firestore,
-  threadId: string, reason: EscalationReason): Promise<void> {
-  await db.collection(PROGRAM_WHATSAPP_THREADS).doc(threadId).update({
-    state: "needsYou", escalationReason: reason,
-  });
 }
 
 /**

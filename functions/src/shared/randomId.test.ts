@@ -11,8 +11,6 @@ const SECRETS = new Set([
   "customDomains/domainRegistry.ts",
   "events/eventRosterHandoffs.ts",
   "events/inviteLinks.ts",
-  // Its live-page id still needs moving to randomId.
-  "events/mutateEvent.ts",
   "organizerEventOfferRecipients/recipientGrant.ts",
   "organizers/organizerFormResponses.ts",
   "payments/formPayments/organizerRazorpayConnection.ts",

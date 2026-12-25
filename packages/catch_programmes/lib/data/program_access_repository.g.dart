@@ -126,7 +126,7 @@ final class ProgramAccessStateProvider
 }
 
 String _$programAccessStateHash() =>
-    r'85090f333b9271a776fb049a25079e7c8b6a2265';
+    r'a174d4312d064e7939fe2b4229bab7a2b2f7ea06';
 
 /// The signed-in account's authority over a program, rebuilt at each
 /// approval or expiry. Program listeners read through this so cached rows

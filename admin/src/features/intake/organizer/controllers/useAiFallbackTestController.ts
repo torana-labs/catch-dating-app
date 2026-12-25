@@ -24,8 +24,12 @@ export function useAiFallbackTestController({onError, onNotice}: {
       endOperation(operation);
     }
   }, [beginOperation, endOperation, onError, onNotice, running]);
-  return {run, isRunning: running.isPending,
-    lastResult: running.data ? describeAiFallbackTest(running.data) : null};
+  const pressed = running.variables?.dryRun === true ? "signIn" as const : "liveCall" as const;
+  return {run,
+    /** The button whose test is running. */
+    running: running.isPending ? pressed : null,
+    /** What the last test found, and which button asked. */
+    lastResult: running.data ? {from: pressed, text: describeAiFallbackTest(running.data)} : null};
 }
 
 export type AiFallbackTestController = ReturnType<typeof useAiFallbackTestController>;

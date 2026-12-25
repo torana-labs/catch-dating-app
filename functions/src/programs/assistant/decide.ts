@@ -44,7 +44,8 @@ import {
 import {defaultAssistantRuntime, type AssistantRuntime} from "./provider";
 import {completeRun, recordRun, reserveRun} from "./budget";
 import {assistantRunId, budgetDay, type ProgramAssistantRun, type RunMode} from "./runs";
-import {markThreadNeedsYou, raiseEscalationAlert} from "./escalation";
+import {annotateProgramWhatsappThread} from "../programWhatsapp/threads";
+import {raiseEscalationAlert} from "./escalation";
 import {
   messageView,
   PROGRAM_WHATSAPP_MESSAGES,
@@ -75,7 +76,7 @@ export interface ProgramAssistantDeps {
   sendServiceReply: (input: ServiceReplyInput) => Promise<unknown>;
   loadFacts?: (db: FirebaseFirestore.Firestore, programId: string,
     householdId: string | null) => Promise<FactPackInput>;
-  markThreadNeedsYou?: typeof markThreadNeedsYou;
+  annotateThread?: typeof annotateProgramWhatsappThread;
 }
 
 /** Deployed deps; W1's trigger supplies its sendProgramServiceReply. */
@@ -207,16 +208,27 @@ interface LiveContext {
   program: {organizerId: string; timezone: string; createdBy: string | null};
   householdLabel: string;
   language: AssistantLanguage;
+  /** Null when the message holds no words to tell a language from. */
+  writtenLanguage: AssistantLanguage | null;
   runId: string;
   windowOpen: boolean;
+}
+
+/** Records the guest's language, and the reason when a person takes over. */
+async function annotateThread(ctx: LiveContext,
+  escalationReason?: EscalationReason): Promise<void> {
+  await (ctx.deps.annotateThread ?? annotateProgramWhatsappThread)({
+    db: ctx.db, programId: ctx.thread.programId, threadId: ctx.thread.threadId,
+    ...(ctx.writtenLanguage === null ? {} : {language: ctx.writtenLanguage}),
+    ...(escalationReason === undefined ? {} : {escalationReason}),
+    nowMillis: ctx.deps.nowMillis()});
 }
 
 /** Thread needsYou, staff attention + programAlerts, and the holding reply. */
 async function passToPlanner(ctx: LiveContext, reason: EscalationReason,
   options: {alert: boolean; holding: boolean}): Promise<void> {
-  const mark = ctx.deps.markThreadNeedsYou ?? markThreadNeedsYou;
   const steps: Array<[string, () => Promise<unknown>]> = [
-    ["thread", () => mark(ctx.db, ctx.thread.threadId, reason)],
+    ["thread", () => annotateThread(ctx, reason)],
   ];
   if (options.alert) {
     const staffUids = ctx.settings.escalationStaffUids.length ?
@@ -293,6 +305,7 @@ export async function handleProgramWhatsappInbound(event: InboundMessageEvent,
     messageId: message.messageId, actorUid: null, language, nowMillis: now,
     timezone: program.timezone});
   const ctx: LiveContext = {db, deps, thread, settings, program, language,
+    writtenLanguage: message.text?.trim() ? language : null,
     householdLabel: typeof household?.label === "string" ? household.label : "",
     runId: base.runId,
     windowOpen: thread.serviceWindowExpiresAtMillis > now + WINDOW_MARGIN_MILLIS};
@@ -342,7 +355,13 @@ export async function handleProgramWhatsappInbound(event: InboundMessageEvent,
         householdId: thread.householdId, text, author: "assistant", runId: base.runId});
     }});
   if (step.kind === "duplicate") return {status: "duplicate", runId: base.runId};
-  if (step.kind === "answer") return {status: "answered", runId: base.runId};
+  if (step.kind === "answer") {
+    // The guest already has the answer, so a failed note must not replay it.
+    await annotateThread(ctx).catch((error: unknown) =>
+      logger.warn("Guest language not recorded", {runId: base.runId,
+        error: error instanceof Error ? error.name : "unknown"}));
+    return {status: "answered", runId: base.runId};
+  }
   await passToPlanner(ctx, step.reason, {alert: true, holding: step.holding});
   return {status: "escalated", runId: base.runId, reason: step.reason};
 }

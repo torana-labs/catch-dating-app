@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {requestViewEventsForParticipation} from
   "../hostReadModels/requestViewTriggers";
-import {outcomeUnitId, pairLabelWithoutAccount} from
+import {outcomeUnitId, pairLabelWithoutAccount, playerUnitId} from
   "./accountDeletionEventData";
 import {deleteRunnerOneWith, type FakeDocumentData} from
   "./accountDeletionTestHarness";
@@ -40,6 +40,43 @@ test("deletion erases the account's meeting history and its entry in the " +
   assert.deepEqual(updatesOf(harness,
     "organizerMeetingHistory/club-1_runner-3"), []);
   assert.ok(!deletes(harness, "organizerMeetingHistory/club-1_runner-2"));
+});
+
+test("deletion keeps a player's court points without their name or account " +
+  "in both saved results", async () => {
+  const player = (uid: string, unitLabel: string, score: number) =>
+    ({unitId: playerUnitId(uid), unitLabel, score});
+  const rounds = [
+    {roundIndex: 0, entries: [player("runner-1", "Asha", 11),
+      player("runner-2", "Ravi", 7)]},
+    {roundIndex: 1, entries: [player("runner-1", "Asha", 5)]},
+  ];
+  const harness = await deleteRunnerOne({
+    "eventSuccessAssignments/event1_guided_rotations_runner-1": {
+      eventId: "event1", uid: "runner-1", moduleId: "guided_rotations",
+      peerUids: ["runner-2"], rotationSlots: [{roundIndex: 0,
+        peerUid: "runner-2", slotId: "round-0-unit-0-a"}]},
+    "eventSuccessUnitOutcomes/event1": {eventId: "event1",
+      unitOutcome: "score", rounds},
+    "eventSuccessStandings/event1": {eventId: "event1",
+      unitOutcome: "score", rounds, entries: rounds[0].entries},
+  });
+  const [outcomes] = updatesOf(harness, "eventSuccessUnitOutcomes/event1");
+  const [standings] = updatesOf(harness, "eventSuccessStandings/event1");
+  for (const saved of [outcomes, standings]) {
+    assert.doesNotMatch(JSON.stringify(saved), /runner-1|Asha/);
+    const kept = (saved.rounds as typeof rounds).map((round) =>
+      round.entries[0]);
+    assert.deepEqual(kept.map((entry) => [entry.unitLabel, entry.score]),
+      [["Deleted user", 11], ["Deleted user", 5]]);
+    // One id across rounds and records, so the total still adds up.
+    assert.equal(kept[0].unitId, kept[1].unitId);
+    assert.deepEqual((saved.rounds as typeof rounds)[0].entries[1],
+      player("runner-2", "Ravi", 7));
+  }
+  assert.deepEqual((standings.entries as typeof rounds[0]["entries"])[0],
+    (outcomes.rounds as typeof rounds)[0].entries[0]);
+  assert.equal("entries" in outcomes, false);
 });
 
 test("deletion renames the account's half of rank pair labels after the " +

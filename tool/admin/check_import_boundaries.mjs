@@ -22,6 +22,16 @@ const forbiddenFirestoreSdkPackages = [
 ];
 const firestoreSdkReason =
   "Admin must not use the Firestore SDK (browser or Admin SDK); read and write through callables";
+/**
+ * Lists kept once in the repository and shown in Admin: which module reads
+ * each. A change to one also rebuilds Admin (admin-website.yml).
+ */
+const sharedLists = new Map([
+  ["features/marketing/assets/marketingAppScreenshotLibrary.ts",
+    "website/public/assets/app-screenshots/manifest.json"],
+  ["features/system/api/featureStates.ts",
+    "tool/firebase/feature_states.json"],
+]);
 const browserContractSchemaDirectories = [
   "callables",
   "callable_responses",
@@ -134,6 +144,8 @@ function allowedExternalImport(repoRoot, sourceRelativePath, targetAbsolutePath)
       targetAbsolutePath
     );
   }
+  const list = sharedLists.get(sourceRelativePath);
+  if (list && targetAbsolutePath === path.join(repoRoot, list)) return true;
   return isFeatureApiModule(sourceRelativePath) &&
     isCanonicalBrowserContractSchema(repoRoot, targetAbsolutePath);
 }

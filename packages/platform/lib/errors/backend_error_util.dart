@@ -15,6 +15,17 @@ import 'package:firebase_auth/firebase_auth.dart';
   return (code: cause.code, message: cause.message);
 }
 
+/// Whether the server answered and turned the command down as it stands.
+///
+/// The event setup commands look for an earlier receipt before they check
+/// anything else, so either code proves the request never took effect. Sending
+/// it again could only be refused again. A lost connection or a sign-in problem
+/// proves nothing and is not included.
+bool isBackendCommandRefusal(Object error) => const {
+  'failed-precondition',
+  'invalid-argument',
+}.contains(backendCallableErrorIdentity(error)?.code);
+
 typedef BackendErrorMapper =
     AppException? Function(
       Object error,

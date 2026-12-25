@@ -21,9 +21,13 @@ import {withEventSeatLedgers} from
   "../seatAuthority/eventSeatLedgerTestSupport";
 import {requireCatchBookingAuthority} from "../eventOrigin";
 import {catchNativeEventOrigin} from "../../shared/testUtils";
+import {prepareNewEventSuccessPlan} from
+  "../../domain/live/eventSuccessPlan";
 import type {EventDocument} from
   "../../shared/generated/firestoreAdminTypes";
 
+const validateEventSuccessPlanDocument =
+  contractValidator("EventSuccessPlanDocument");
 const validateEventSetupReceiptDocument =
   contractValidator("EventSetupReceiptDocument");
 
@@ -57,7 +61,8 @@ function setup() {
   const deps = {db: store.db(),
     timestampFromMillis: Timestamp.fromMillis,
     serverTimestamp: () => Timestamp.fromMillis(1) as unknown as
-      FirebaseFirestore.FieldValue};
+      FirebaseFirestore.FieldValue,
+    prepareNewPlan: prepareNewEventSuccessPlan};
   const run = (next: Parameters<typeof setEventPublication>[0]["command"] =
   command, actorUid = "host1") => setEventPublication({actorUid,
     command: next, deps, nowMillis: () => start - 60_000});
@@ -102,6 +107,45 @@ test("publish preserves guests, claims schedule and keeps registration closed",
     assert.equal(receipts.length, 1);
     assert.equal(validateEventSetupReceiptDocument(receipts[0][1]), true);
   });
+
+test("publishing gives the event a live plan and its guest page, once",
+  async () => {
+    const h = setup();
+    Object.assign(h.event, {capacityLimit: 16, eventFormat: {version: 1,
+      activityKind: "pickleball", interactionModel: "pairedRotations"}});
+    delete (h.event as Row).runtimeAccess;
+    await h.run();
+    const plan = h.store.get("eventSuccessPlans/event1")!;
+    assert.equal(validateEventSuccessPlanDocument(plan), true,
+      JSON.stringify(validateEventSuccessPlanDocument.errors));
+    assert.equal(plan.organizerId, "org1");
+    assert.equal(plan.status, "setup");
+    assert.equal(plan.targetAttendeeCount, 16);
+    assert.ok((plan.selectedModuleIds as string[])
+      .includes("guided_rotations"));
+    const access = h.store.get("events/event1")!.runtimeAccess as
+      NonNullable<EventDocument["runtimeAccess"]>;
+    assert.equal(access.enabled, true);
+    assert.equal(access.walkInPolicy, "deny");
+    assert.match(access.publicRuntimeId!, /^[A-Za-z0-9_-]{20,80}$/);
+
+    // The host works on the plan, then hides and republishes the event.
+    plan.hostGoal = "Everyone plays four games.";
+    await h.run({...h.command, requestId: "unpublish-one",
+      expectedSetupRevision: 2, publicationState: "private"});
+    await h.run({...h.command, requestId: "publish-two",
+      expectedSetupRevision: 3});
+    assert.equal(h.store.get("eventSuccessPlans/event1")!.hostGoal,
+      "Everyone plays four games.");
+    assert.deepEqual(h.store.get("events/event1")!.runtimeAccess, access);
+  });
+
+test("a publish that cannot commit leaves no live plan", async () => {
+  const h = setup();
+  h.store.put("events/other", {...h.event});
+  await assert.rejects(h.run(), errorCode("failed-precondition"));
+  assert.equal(h.store.get("eventSuccessPlans/event1"), undefined);
+});
 
 test("republish keeps registration closed and retains payment history",
   async () => {

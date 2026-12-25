@@ -74,6 +74,10 @@ export function projectPublicOrganizer(
     const imageUrl = publicLogoUrl((data as Raw).logoPhoto);
     if (imageUrl) projected.logo = {...projected.logo, imageUrl};
   }
+  // The two stored fields can disagree; the one that says no wins.
+  if (projected.authority.indexStatus === "noindex") {
+    projected.indexing = "noindex, follow";
+  }
   if (!validateWebsiteHostListingProjection(projected)) return null;
   const listing = JSON.parse(JSON.stringify(projected)) as HostListing;
   listing.legacyPaths = listing.legacyPaths?.filter(organizerPath);

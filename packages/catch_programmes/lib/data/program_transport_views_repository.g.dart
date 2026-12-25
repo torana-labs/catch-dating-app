@@ -123,7 +123,7 @@ final class ProgramArrivalsStreamProvider
 }
 
 String _$programArrivalsStreamHash() =>
-    r'f69bbfd70285843b5331d7decc29f4626c28ba09';
+    r'9a66d65406350a40c505b97d5f5d9185f6148ea3';
 
 /// The arrivals roster the account's routes reach, live.
 
@@ -218,7 +218,7 @@ final class ProgramDeparturesStreamProvider
 }
 
 String _$programDeparturesStreamHash() =>
-    r'b859705fe28e2d31ecb949ae50a09739f40b6674';
+    r'1b3861356ba3e49acf311024c26efe900659aafd';
 
 /// One hotel's departures, live.
 
@@ -310,7 +310,7 @@ final class ProgramTripsStreamProvider
 }
 
 String _$programTripsStreamHash() =>
-    r'62d838f839f87a50c56e31e30780911a48729fd1';
+    r'6122837557156d0ec3f4369f525814e9cba413ba';
 
 /// The trip ledger, live.
 
@@ -398,7 +398,7 @@ final class ProgramHotelInboundStreamProvider
 }
 
 String _$programHotelInboundStreamHash() =>
-    r'e7b37d03d4e6cdae78f45d79b57fa3cc8f10142c';
+    r'd4c6b22634c35de18b4ca1904cab888b9f3522a1';
 
 /// One hotel's inbound board, live.
 
@@ -492,7 +492,7 @@ final class ProgramVendorsStreamProvider
 }
 
 String _$programVendorsStreamHash() =>
-    r'db6c7b248efc5bdfe1632151c6d23a9fc442a254';
+    r'f3590f6cd7a024ccfd7a9b9f75d6c7fad60038da';
 
 /// The vendors bound to a program, live.
 

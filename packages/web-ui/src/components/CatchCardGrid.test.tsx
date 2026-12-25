@@ -1,4 +1,4 @@
-import {cleanup, render, screen, within} from "@testing-library/react";
+import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
 import {afterEach, describe, expect, it} from "vitest";
 import {CatchCardGrid} from "./CatchCardGrid";
 
@@ -147,5 +147,14 @@ describe("CatchCardGrid", () => {
     expect(within(row).getByRole("link", {name: "Venues"}).querySelector("[data-ground]")).toBeNull();
     expect(screen.getByRole("link", {name: "Studios"}).querySelector("[data-ground='indigo']")).toBeTruthy();
     expect(screen.queryByText("Empty row")).toBeNull();
+  });
+
+  it("draws a format's artwork when its photo fails to load", () => {
+    const {container} = render(<CatchCardGrid
+      items={[{id: "run", title: "Running", body: "Pace groups.", more: "For runners", href: "/host/running/", ground: "coral", format: "run", photoUrl: "/run.jpg"}]}
+      kind="format" label="Formats" />);
+    fireEvent.error(container.querySelector('img[src="/run.jpg"]')!);
+    expect(container.querySelector('img[src="/run.jpg"]')).toBeNull();
+    expect(container.querySelector("svg, img")).toBeTruthy();
   });
 });

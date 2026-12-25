@@ -253,6 +253,7 @@ HostPeopleState hostPeopleController(Ref ref, HostPeopleRequest request) {
     atLeast: page.atLeast,
     canLoadMore: page.hasMore,
     loadingMore: page.loadingMore,
+    loadMoreError: page.loadMoreError,
     search: request.search,
   );
 }

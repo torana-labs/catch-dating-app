@@ -69,6 +69,7 @@ void main() {
         locationMarketId: 'in-mh-mumbai',
       ),
       userId: 'host-1',
+      now: DateTime(2026, 11),
     );
     container.listen(createControllerProvider(args), (_, _) {});
   });
@@ -148,6 +149,22 @@ void main() {
       expect(commands.creates.last.requestId, sent.requestId);
     },
   );
+
+  test('a day that has gone by is flagged on the When step', () async {
+    controller()
+      ..edit((draft) => draft.copyWith(name: 'Tuesday Trivia Night'))
+      ..setFormat(CreateFormat.quiz)
+      ..goTo(CreateStep.when)
+      ..setDate(DateTime(2026, 10, 31))
+      ..setStart(19, 30);
+    await controller().next();
+    expect(state().problems, {CreateProblem.schedule});
+    expect(commands.creates, isEmpty);
+
+    controller().setDate(DateTime(2026, 11));
+    await controller().next();
+    expect(commands.creates, hasLength(1));
+  });
 
   test('back walks the steps and stops on the first', () async {
     controller().goTo(CreateStep.tickets);

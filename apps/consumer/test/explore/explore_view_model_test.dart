@@ -109,8 +109,24 @@ void main() {
 
       // Tonight and this week share one server window; next week has its own.
       expect(
-        exploreQueryWindowFor(ExploreTimeFilter.tonight, now).end,
-        thisWeek.end,
+        exploreQueryWindowFor(ExploreTimeFilter.tonight, now),
+        isA<ExploreTimeWindow>()
+            .having((window) => window.start, 'start', now)
+            .having(
+              (window) => window.end,
+              'end',
+              thisWeek.end.add(const Duration(hours: 1)),
+            ),
+      );
+      // Within the hour the window holds still and covers what is shown.
+      final later = now.add(const Duration(minutes: 59));
+      final read = exploreQueryWindowFor(ExploreTimeFilter.thisWeek, later);
+      expect(read.start, now);
+      expect(
+        read.end.isAfter(
+          exploreTimeWindowFor(ExploreTimeFilter.thisWeek, later).end,
+        ),
+        isTrue,
       );
       expect(
         exploreQueryWindowFor(ExploreTimeFilter.nextWeek, now).start,

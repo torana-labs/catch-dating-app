@@ -454,6 +454,25 @@ final savedGroupAudience = HostSavedAudience(
   updatedAt: DateTime(2026, 10, 20),
 );
 
+/// A group whose only rule is when its people last came.
+final savedGroupWithoutAttendance = HostSavedAudience(
+  organizerId: peopleOrganizer.id,
+  audienceId: 'recent',
+  name: 'Came lately',
+  status: 'active',
+  definition: const HostSavedAudienceDefinition(
+    join: HostSavedAudienceJoin.all,
+    predicates: [HostSavedAudienceLastSeenWithinDays(90)],
+  ),
+  definitionHash: 'hash',
+  definitionVersion: 1,
+  revision: 1,
+  lastPreviewMatchCount: null,
+  lastPreviewAt: null,
+  createdAt: DateTime(2026, 9),
+  updatedAt: DateTime(2026, 10, 20),
+);
+
 final savedGroupState = HostSavedGroupState(
   status: HostSavedGroupStatus.ready,
   audience: savedGroupAudience,

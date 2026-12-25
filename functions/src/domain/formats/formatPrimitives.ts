@@ -334,9 +334,10 @@ export function defaultUnitOutcomeFor(
   case "pacePods":
     return "completion";
   case "teamRotations":
-    return "score";
   case "pairedRotations":
-    return "rank";
+    // Teams add up points by team; court games add them up by player, since
+    // partners change every round.
+    return "score";
   case "seatedTable":
   case "freeFormMixer":
   case "routeStops":
