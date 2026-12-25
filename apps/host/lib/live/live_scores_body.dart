@@ -6,9 +6,11 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
-/// Entering a round: the round as a title, a stepper per team,
-/// the standings if the host saves now (hidden from guests), Save and
-/// Reveal to everyone, and what the reveal does on guests' phones.
+/// Entering a round: the round as a title, a stepper per team or per side
+/// on court, the standings if the host saves now (hidden from guests), Save
+/// and Reveal to everyone, and what the reveal does on guests' phones. On
+/// courts, between a scored round and the next one sent to phones, it shows
+/// the standings with nothing to enter.
 class HostLiveScoresBody extends StatelessWidget {
   const HostLiveScoresBody({
     super.key,
@@ -25,9 +27,9 @@ class HostLiveScoresBody extends StatelessWidget {
 
   final HostLiveScoresState state;
 
-  /// The points entered for this round so far, by team id.
+  /// The points entered for this round so far, by [HostLiveScoreSide.id].
   final Map<String, int> points;
-  final void Function(String unitId, int points) onPoints;
+  final void Function(String sideId, int points) onPoints;
   final VoidCallback onSave;
   final VoidCallback onReveal;
 
@@ -66,10 +68,16 @@ class HostLiveScoresBody extends StatelessWidget {
         break;
     }
     final round = state.roundIndex + 1;
+    final sides = state.sides;
+    final entering = sides.isNotEmpty;
+    final scored = {
+      for (final outcome in state.outcomes(points))
+        outcome.unitId: outcome.score,
+    };
     final preview =
         [
           for (final unit in state.units)
-            (unit: unit, total: unit.total + (points[unit.id] ?? 0)),
+            (unit: unit, total: unit.total + (scored[unit.id] ?? 0)),
         ]..sort((a, b) {
           final byTotal = b.total.compareTo(a.total);
           return byTotal != 0 ? byTotal : a.unit.label.compareTo(b.unit.label);
@@ -81,8 +89,12 @@ class HostLiveScoresBody extends StatelessWidget {
           children: [
             CatchEmptyState(
               icon: CatchIcons.people,
-              title: l10n.hostLiveScoresTitle,
-              message: l10n.hostLiveScoresNone,
+              title: state.courtSides == null
+                  ? l10n.hostLiveScoresTitle
+                  : l10n.hostFormatsCourtsEmptyTitle,
+              message: state.courtSides == null
+                  ? l10n.hostLiveScoresNone
+                  : l10n.hostFormatsCourtsEmptyBody,
             ),
           ],
         ),
@@ -97,91 +109,113 @@ class HostLiveScoresBody extends StatelessWidget {
           CatchStack(
             gap: CatchStackGap.g4,
             children: [
+              if (entering)
+                CatchText(
+                  l10n.hostLiveScoresKicker(round: round),
+                  variant: CatchTextVariant.labelKicker,
+                  tone: CatchTextTone.secondary,
+                ),
               CatchText(
-                l10n.hostLiveScoresKicker(round: round),
-                variant: CatchTextVariant.labelKicker,
-                tone: CatchTextTone.secondary,
-              ),
-              CatchText(
-                l10n.hostLiveScoresEnter(round: round),
+                entering
+                    ? l10n.hostLiveScoresEnter(round: round)
+                    : l10n.hostLiveScoresAfter(round: state.roundIndex),
                 variant: CatchTextVariant.displayTitle,
               ),
             ],
           ),
-          CatchSection(
-            children: [
-              for (final unit in state.units)
-                CatchIndexRow(
-                  key: ValueKey<String>('host-live-scores-${unit.id}'),
-                  title: unit.label,
-                  subtitle: l10n.hostLiveScoresSoFar(
-                    total: numbers.format(unit.total),
-                  ),
-                  onTap: null,
-                  density: CatchIndexRowSize.compact,
-                  end: CatchRowEnd.control(
-                    CatchStepper(
-                      value: points[unit.id] ?? 0,
-                      min: 0,
-                      max: maxPoints,
-                      enabled: !busy,
-                      decreaseSemanticLabel: l10n.hostLiveScoresFewer(
-                        team: unit.label,
+          if (entering)
+            CatchSection(
+              children: [
+                for (final side in sides)
+                  CatchIndexRow(
+                    key: ValueKey<String>('host-live-scores-${side.id}'),
+                    title: side.label,
+                    subtitle: switch ((side.courtIndex, side.total)) {
+                      (final court?, _) => l10n.hostFormatsCourt(
+                        number: court + 1,
                       ),
-                      increaseSemanticLabel: l10n.hostLiveScoresMore(
-                        team: unit.label,
+                      (_, final total?) => l10n.hostLiveScoresSoFar(
+                        total: numbers.format(total),
                       ),
-                      onChanged: (value) => onPoints(unit.id, value.toInt()),
+                      _ => null,
+                    },
+                    onTap: null,
+                    density: CatchIndexRowSize.compact,
+                    end: CatchRowEnd.control(
+                      CatchStepper(
+                        value: points[side.id] ?? 0,
+                        min: 0,
+                        max: maxPoints,
+                        enabled: !busy,
+                        decreaseSemanticLabel: l10n.hostLiveScoresFewer(
+                          team: side.label,
+                        ),
+                        increaseSemanticLabel: l10n.hostLiveScoresMore(
+                          team: side.label,
+                        ),
+                        onChanged: (value) => onPoints(side.id, value.toInt()),
+                      ),
                     ),
                   ),
-                ),
-            ],
-          ),
-          CatchSurface(
-            child: CatchStack(
+              ],
+            )
+          else
+            CatchSection(
               children: [
-                CatchText(
-                  l10n.hostLiveScoresPreview,
-                  variant: CatchTextVariant.titleRow,
-                ),
-                CatchSection(
-                  children: [
-                    for (final (index, row)
-                        in preview.take(previewPlaces).indexed)
-                      LiveScoreRow(
-                        key: ValueKey<String>(
-                          'host-live-scores-preview-${row.unit.id}',
-                        ),
-                        entry: EventSuccessStandingEntry(
-                          unitId: row.unit.id,
-                          unitLabel: row.unit.label,
-                          position: index + 1,
-                          value: row.total,
-                          roundsRecorded: round,
-                        ),
-                      ),
-                  ],
-                ),
-                CatchText(
-                  l10n.hostLiveScoresPrivate,
-                  variant: CatchTextVariant.bodySmall,
-                  tone: CatchTextTone.secondary,
-                ),
+                for (final entry in state.standings)
+                  LiveScoreRow(
+                    key: ValueKey<String>('host-live-scores-${entry.unitId}'),
+                    entry: entry,
+                  ),
               ],
             ),
-          ),
+          if (entering)
+            CatchSurface(
+              child: CatchStack(
+                children: [
+                  CatchText(
+                    l10n.hostLiveScoresPreview,
+                    variant: CatchTextVariant.titleRow,
+                  ),
+                  CatchSection(
+                    children: [
+                      for (final (index, row)
+                          in preview.take(previewPlaces).indexed)
+                        LiveScoreRow(
+                          key: ValueKey<String>(
+                            'host-live-scores-preview-${row.unit.id}',
+                          ),
+                          entry: EventSuccessStandingEntry(
+                            unitId: row.unit.id,
+                            unitLabel: row.unit.label,
+                            position: index + 1,
+                            value: row.total,
+                            roundsRecorded: round,
+                          ),
+                        ),
+                    ],
+                  ),
+                  CatchText(
+                    l10n.hostLiveScoresPrivate,
+                    variant: CatchTextVariant.bodySmall,
+                    tone: CatchTextTone.secondary,
+                  ),
+                ],
+              ),
+            ),
           CatchStack(
             gap: CatchStackGap.g8,
             children: [
-              CatchButton(
-                label: l10n.hostLiveScoresSave(round: round),
-                variant: CatchButtonVariant.secondary,
-                fullWidth: true,
-                status: saving
-                    ? CatchButtonStatus.loading
-                    : CatchButtonStatus.idle,
-                onPressed: busy ? null : onSave,
-              ),
+              if (entering)
+                CatchButton(
+                  label: l10n.hostLiveScoresSave(round: round),
+                  variant: CatchButtonVariant.secondary,
+                  fullWidth: true,
+                  status: saving
+                      ? CatchButtonStatus.loading
+                      : CatchButtonStatus.idle,
+                  onPressed: busy ? null : onSave,
+                ),
               CatchButton(
                 label: state.countingDown
                     ? l10n.hostLiveScoresCountingDown

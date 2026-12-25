@@ -1,3 +1,4 @@
+import {createHash} from "crypto";
 import type {DeletionWriter} from "../platform/deletionWriter";
 
 type Db = FirebaseFirestore.Firestore;
@@ -16,7 +17,7 @@ const DELETED_GUEST_LABEL = "Deleted user";
  * Other people's records lose the account: peers' meeting histories drop
  * it, peers' assignments and drafts drop every slot that pairs them with
  * it, and Host plans drop the constraints and overrides that name it.
- * Pair labels in rank standings are renamed after the main writes commit
+ * Saved results stop naming it, pair or player, after the main writes commit
  * (afterCommit), once the assignments no longer name the account.
  * @param {object} params Inputs.
  * @param {Db} params.db Firestore.
@@ -93,7 +94,7 @@ export async function queueEventDataCleanup(params: {
     }
   }
   await queuePlanCleanup(db, uid, eventIds, writer);
-  await queueStandingsLabelCleanup(db, uid,
+  await queueResultsCleanup(db, uid,
     [...assignments.docs, ...peerAssignments.docs], afterCommit);
 }
 
@@ -207,32 +208,41 @@ async function queuePlanCleanup(
 }
 
 /**
- * Renames the account's half of its pair labels in rank standings. A rank
- * unit is one rotation pair in one round, labelled with both guests' names
- * in the order of their sorted uids (the Host scoreboard's rule); team and
- * table units carry no guest name.
+ * Takes the account out of the saved results of the court games it played,
+ * in the Host's records and in the standings guests see. A rank unit is one
+ * rotation pair in one round, labelled with both guests' names in the order
+ * of their sorted uids; a score unit is one player, and keeps its points
+ * under an id and a label that no longer name them. Team and table units
+ * carry no guest name.
  * @param {Db} db Firestore.
  * @param {string} uid The account being deleted.
  * @param {Snapshot[]} sources The account's and its peers' assignments.
  * @param {DeletionWriter} afterCommit Writes made after the main ones.
  */
-async function queueStandingsLabelCleanup(
+async function queueResultsCleanup(
   db: Db,
   uid: string,
   sources: Snapshot[],
   afterCommit: DeletionWriter
 ): Promise<void> {
   const unitsByEvent = accountPairUnits(uid, sources.map((doc) => doc.data()));
-  const standings = await Promise.all([...unitsByEvent.keys()].map(
-    (eventId) => db.collection("eventSuccessStandings").doc(eventId).get()));
-  for (const snap of standings) {
+  const saved = await Promise.all([...unitsByEvent.keys()].flatMap(
+    (eventId) => ["eventSuccessUnitOutcomes", "eventSuccessStandings"].map(
+      (collection) => db.collection(collection).doc(eventId).get())));
+  for (const snap of saved) {
     const data = snap.data();
-    if (!snap.exists || data?.unitOutcome !== "rank") continue;
+    if (!snap.exists || !data) continue;
     const units = unitsByEvent.get(snap.id) ?? new Map<string, number>();
+    const player = playerUnitId(uid);
     let changed = false;
-    const rename = (entries: unknown): unknown => {
+    const withoutAccount = (entries: unknown): unknown => {
       if (!Array.isArray(entries)) return entries;
       return entries.map((entry: Data) => {
+        if (entry?.unitId === player) {
+          changed = true;
+          return {...entry, unitId: deletedPlayerUnitId(snap.id, uid),
+            unitLabel: DELETED_GUEST_LABEL};
+        }
         const index = units.get(entry?.unitId);
         if (index === undefined || typeof entry.unitLabel !== "string") {
           return entry;
@@ -242,13 +252,38 @@ async function queueStandingsLabelCleanup(
           entry.unitLabel, index)};
       });
     };
-    const rounds = Array.isArray(data.rounds) ?
-      data.rounds.map((round: Data) => ({...round,
-        entries: rename(round?.entries)})) :
-      data.rounds;
-    const entries = rename(data.entries);
-    if (changed) afterCommit.update(snap.ref, {rounds, entries});
+    const patch: Data = {};
+    if (Array.isArray(data.rounds)) {
+      patch.rounds = data.rounds.map((round: Data) => ({...round,
+        entries: withoutAccount(round?.entries)}));
+    }
+    if (Array.isArray(data.entries)) {
+      patch.entries = withoutAccount(data.entries);
+    }
+    if (changed) afterCommit.update(snap.ref, patch);
   }
+}
+
+/**
+ * The Host scoreboard's unit id for one player's points in court games.
+ * @param {string} uid The player's account.
+ * @return {string} Unit id.
+ */
+export function playerUnitId(uid: string): string {
+  return outcomeUnitId(`player_${uid}`);
+}
+
+/**
+ * The id a deleted player's points keep: the same in every round and record
+ * of one event, so their total still adds up, and not traceable to them.
+ * @param {string} eventId The event.
+ * @param {string} uid The account being deleted.
+ * @return {string} Unit id.
+ */
+function deletedPlayerUnitId(eventId: string, uid: string): string {
+  const digest = createHash("sha256").update(`${eventId}/${uid}`)
+    .digest("hex");
+  return `deleted_${digest.slice(0, 24)}`;
 }
 
 /**

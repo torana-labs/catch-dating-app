@@ -6,7 +6,6 @@ import {assertPublicRegistrationTerms} from
   "../domain/events/publicRegistrationTerms";
 import {CallableRequest, HttpsError} from
   "firebase-functions/v2/https";
-import {randomBytes} from "crypto";
 import {isDeepStrictEqual} from "node:util";
 import {publishedEventEditPatch} from "./progressiveSetup/publishedEdit";
 import {
@@ -114,6 +113,8 @@ import {createEventSeatLedgerInTransaction,
   seatLedgerHoldsPlaces} from
   "../domain/events/eventSeatLedgers";
 import {prepareEventMutationLedger} from "./eventPolicyMutation";
+import type {PrepareNewEventPlan} from "./newEventPlan";
+import {eventRuntimeAccess, newPublicRuntimeId} from "./runtimeAccess";
 import {EVENT_PLAN_CHANGES, eventPlanChangeFields,
   eventPlanChangeSourceId} from "./planChangeRecords";
 import {updateEventMediaRecovery, EventMediaRecoveryReceipt} from
@@ -121,24 +122,11 @@ import {updateEventMediaRecovery, EventMediaRecoveryReceipt} from
 import {readEventWithCohortCounts} from
   "../domain/events/eventCohortCounts";
 
-/** What a new event's initial event-success plan offers createEvent. */
-interface NewEventPlan {
-  exists: boolean;
-  create: () => void;
-}
 
 /** The parts of an event change that later contexts own. */
 export interface EventMutationSteps {
   /** Live: builds the plan the defaults ask for and reads for an old one. */
-  prepareNewPlan: (params: {
-    db: FirebaseFirestore.Firestore;
-    tx: FirebaseFirestore.Transaction;
-    defaults: CreateEventCallablePayload["eventSuccessDefaults"];
-    eventId: string;
-    event: EventDocument;
-    organizerId: string;
-    serverTimestamp?: () => FirebaseFirestore.FieldValue;
-  }) => Promise<NewEventPlan | null>;
+  prepareNewPlan: PrepareNewEventPlan;
   /** Live: deletes the event's plan with it. */
   deletePlan: (db: FirebaseFirestore.Firestore,
     tx: FirebaseFirestore.Transaction, eventId: string) => void;
@@ -247,7 +235,7 @@ export const eventMutationPlatformDeps: Required<Omit<EventMutationDeps,
     serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
     sendNotification: sendFcmNotification,
     checkRateLimit: defaultCheckRateLimit,
-    runtimePublicId: () => randomBytes(24).toString("base64url"),
+    runtimePublicId: newPublicRuntimeId,
     deleteStoragePaths: deleteMediaStoragePaths,
   };
 
@@ -1069,17 +1057,13 @@ function buildCreateEventDoc(
       connectedAt: null,
       connectedBy: null,
     },
-    runtimeAccess: {
+    runtimeAccess: eventRuntimeAccess({
       enabled: data.eventSuccessDefaults?.enabled === true ||
         data.externalOrigin !== undefined,
-      publicRuntimeId: data.eventSuccessDefaults?.enabled === true ||
-        data.externalOrigin !== undefined ?
-        (deps.runtimePublicId?.() ?? randomBytes(24).toString("base64url")) :
-        null,
       walkInPolicy: data.runtimeWalkInPolicy ??
         (data.externalOrigin ? "hostApproval" : "deny"),
-      termsVersion: "event-runtime-v1",
-    },
+      publicId: deps.runtimePublicId,
+    }),
     startTime: deps.timestampFromMillis(data.startTimeMillis),
     endTime: deps.timestampFromMillis(data.endTimeMillis),
     meetingPoint: meetingLocation.name,
