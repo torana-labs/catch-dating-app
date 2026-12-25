@@ -135,7 +135,6 @@ Function deployment plans:
 
 - `expireCrossPathsInvitations`
 - `expireCrossPathsPairHolds`
-- `expireEventRehearsals`
 
 They were undeployed from dev and production on 2026-09-02 after live
 queries found no pending campaigns, delivery operations, rehearsal sessions,
@@ -157,6 +156,11 @@ time, so with the first one undeployed a scheduled campaign was accepted and
 never sent. Both run every five minutes and read three small, indexed queries
 each: about 52,000 Firestore reads and two Scheduler jobs a month while there
 is nothing to send, well under a dollar.
+
+`expireEventRehearsals` left it the same day (owner decision). A practice event
+is promised to last 24 hours, and without this hourly job none was ever
+removed. Each run deletes up to 200 expired practice events with their guests,
+actions, messages, cases and movements, and nothing else.
 
 A job behind something a person can press may not be on this list. Re-enabling
 one is a deliberate source-policy change: prove the

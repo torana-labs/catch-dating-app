@@ -34,7 +34,6 @@ export const dormantFirebaseFunctionTargets = Object.freeze([
   "functions:evaluateDueEventAssistanceWork",
   "functions:expireCrossPathsInvitations",
   "functions:expireCrossPathsPairHolds",
-  "functions:expireEventRehearsals",
 ]);
 
 // functions/scripts/functionExports.cjs is the one reader of the entry
