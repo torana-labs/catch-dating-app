@@ -4,7 +4,7 @@ import {useId, type CSSProperties, type MouseEvent, type ReactNode} from "react"
 import type {CatchIconName} from "../icons/catchIconRoles";
 import {useCatch} from "./catchRootContext";
 import {CatchIcon} from "./CatchIcon";
-import {CatchNewTabNote} from "./CatchNewTabNote";
+import {newTabNote} from "./newTabNote";
 import styles from "./CatchButton.module.css";
 
 /**
@@ -247,7 +247,7 @@ export function CatchButton(props: CatchButtonProps) {
         target={props.newTab ? "_blank" : undefined}
       >
         {content}
-        {props.newTab ? <CatchNewTabNote id={newTabNoteId} /> : null}
+        {props.newTab ? <span hidden id={newTabNoteId}>{newTabNote}</span> : null}
       </a>
     );
   }

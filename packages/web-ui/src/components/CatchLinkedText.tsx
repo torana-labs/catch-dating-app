@@ -1,6 +1,6 @@
 import {Fragment, useId} from "react";
 import {CatchIcon} from "./CatchIcon";
-import {CatchNewTabNote} from "./CatchNewTabNote";
+import {newTabNote} from "./newTabNote";
 import {CatchText} from "./CatchText";
 import styles from "./CatchLinkedText.module.css";
 
@@ -45,7 +45,7 @@ export function CatchLinkedText({parts, variant = "body-small", tone = "secondar
           </a>
         ))}
       </CatchText>
-      {leaves ? <CatchNewTabNote id={noteId} /> : null}
+      {leaves ? <span hidden id={noteId}>{newTabNote}</span> : null}
     </>
   );
 }

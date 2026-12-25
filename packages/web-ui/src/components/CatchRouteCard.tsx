@@ -4,7 +4,7 @@ import {useId, type HTMLAttributes, type ReactNode} from "react";
 import type {CatchBandAction} from "./catchBandParts";
 import {CatchButton} from "./CatchButton";
 import {CatchGroundProvider} from "./CatchGroundProvider";
-import {CatchNewTabNote} from "./CatchNewTabNote";
+import {newTabNote} from "./newTabNote";
 import {CatchText} from "./CatchText";
 import type {Ground} from "./palette";
 import styles from "./CatchRouteCard.module.css";
@@ -58,7 +58,7 @@ export function CatchRouteCard({title, level = 3, kicker, body, media, action, k
               <a aria-describedby={action.newTab ? newTabNoteId : undefined} className={styles.link} href={action.href} onClick={action.onPressed ?? undefined}
                 rel={action.newTab ? "noopener noreferrer" : undefined} target={action.newTab ? "_blank" : undefined}>
                 <CatchText as="span" variant="label-action">{action.label}</CatchText>
-                {action.newTab ? <CatchNewTabNote id={newTabNoteId} /> : null}
+                {action.newTab ? <span hidden id={newTabNoteId}>{newTabNote}</span> : null}
               </a>
             )}
           </span>
