@@ -223,41 +223,6 @@
       "nextAction": "Add deterministic grouped-filter-sheet capture."
     },
     {
-      "id": "customer_filter_manual_tag",
-      "kind": "populated",
-      "status": "tested",
-      "source": "HostCustomerFilterSheet Your tags group + HostCustomerFilterSummarySection",
-      "tests": [
-        "apps/host/test/hosts/host_customer_filter_summary_test.dart",
-        "apps/host/test/hosts/host_crm_contact_memory_test.dart"
-      ],
-      "nextAction": "Keep organizer tags visually separate while allowing their exact current result to become an Audience-owned saved audience."
-    },
-    {
-      "id": "customer_campaign_bridge_ready",
-      "kind": "populated",
-      "status": "tested",
-      "source": "HostCustomerFilterSummarySection enabled Message these N action + HostSaveAudienceSheet",
-      "tests": [
-        "apps/host/test/hosts/host_customer_filter_summary_test.dart",
-        "apps/host/test/hosts/host_campaign_segment_eligibility_test.dart",
-        "apps/host/test/hosts/host_crm_repository_test.dart"
-      ],
-      "nextAction": "Keep exact coverage, non-search persistence, saved-audience preview, and active-sender gates aligned with campaign blockers."
-    },
-    {
-      "id": "customer_campaign_bridge_blocked",
-      "kind": "permission",
-      "status": "tested",
-      "source": "HostCustomerFilterSummarySection blocker copy with optional dedicated sender-setup recovery",
-      "tests": [
-        "apps/host/test/hosts/host_customer_filter_summary_test.dart",
-        "apps/host/test/hosts/host_campaign_segment_eligibility_test.dart",
-        "apps/host/test/hosts/host_customers_screen_state_test.dart"
-      ],
-      "nextAction": "Never replace an unavailable audience action with a generic Messaging shortcut; only sender readiness may deep-link to dedicated setup."
-    },
-    {
       "id": "customer_saved_audience_empty",
       "kind": "empty",
       "status": "tested",

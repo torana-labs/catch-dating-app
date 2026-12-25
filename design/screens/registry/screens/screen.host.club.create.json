@@ -125,15 +125,12 @@
     {
       "id": "club_photos",
       "kind": "populated",
-      "status": "captured",
-      "source": "Organizer logo and ordered cover/gallery media remain separate, and the shared Host gallery manager has no product-level photo cap.",
+      "status": "implemented",
+      "source": "The organizer logo and its ordered photos remain separate inputs of CreateOrganizerController.",
       "previewIds": [
         "HostCreateOrganizerScreen/Route and wizard states"
       ],
-      "nextAction": "Compare the captured wizard and 24-photo gallery manager layouts against canonical design references once exported.",
-      "captureIds": [
-        "host_media_gallery_manager"
-      ]
+      "nextAction": "Capture the photo inputs with a logo and several photos."
     },
     {
       "id": "success_pop",
