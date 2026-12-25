@@ -1,5 +1,13 @@
 part of '../event_success_companion_screen.dart';
 
+Future<String?> showEventVenueSessionScanner({
+  required BuildContext context,
+  required String eventId,
+}) => showCatchBottomSheet<String>(
+  context: context,
+  builder: (context) => EventCheckInQrScannerSheet(eventId: eventId),
+);
+
 class EventCheckInQrScannerSheet extends StatefulWidget {
   const EventCheckInQrScannerSheet({super.key, required this.eventId});
 

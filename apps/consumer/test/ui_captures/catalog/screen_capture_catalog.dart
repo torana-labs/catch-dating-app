@@ -7956,6 +7956,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       ),
     ],
     builder: (context) => EventSuccessCompanionScreen(
+      onSaveCompatibilityAnswers: (_) async {},
       event: _eventSuccessCompanionEvent,
       plan: _eventSuccessCompanionPlan,
       userProfile: captureViewer,
@@ -8060,7 +8061,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       now: EventSuccessCompanionFixtures.socialStart.add(
         const Duration(minutes: 30),
       ),
-      onSaveCompatibilityAnswers: (_) async {},
     ),
   ),
   ScreenCaptureEntry(
@@ -8073,7 +8073,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
       now: EventSuccessCompanionFixtures.socialStart.add(
         const Duration(minutes: 30),
       ),
-      onSaveCompatibilityAnswers: (_) async {},
       mutationMode:
           EventSuccessCompanionMutationCaptureMode.compatibilityPending,
     ),
@@ -8195,6 +8194,7 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     builder: (context) {
       final pod = EventSuccessCompanionFixtures.microPodAssignment;
       return EventSuccessCompanionScreen(
+        onSaveCompatibilityAnswers: (_) async {},
         event: EventSuccessCompanionFixtures.socialEvent,
         plan: EventSuccessCompanionFixtures.basePlan,
         spatialLayout: _companionRoomMapLayout,
