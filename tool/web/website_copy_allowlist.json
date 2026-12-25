@@ -77,6 +77,16 @@
       "file": "website/src/server/robotsPolicy.ts",
       "text": "Claude-SearchBot",
       "reason": "Crawler user-agent token in the robots.txt allowlist, matched by crawlers and never shown to visitors."
+    },
+    {
+      "file": "website/src/server/robotsPolicy.ts",
+      "text": "ChatGPT-User",
+      "reason": "Crawler user-agent token in the robots.txt allowlist, matched by crawlers and never shown to visitors."
+    },
+    {
+      "file": "website/src/server/robotsPolicy.ts",
+      "text": "Claude-User",
+      "reason": "Crawler user-agent token in the robots.txt allowlist, matched by crawlers and never shown to visitors."
     }
   ]
 }
