@@ -500,10 +500,12 @@ class PrivateEventDetailsRepository {
 bool isDefinitiveDetailsRejection(
   Object error,
   PrivateEventDetailsUpdateRequest request,
-) => _matchesDetailsOutcome(error, request, 'aborted', {
-  'event-details-review-stale',
-  'event-details-discarded',
-});
+) =>
+    isBackendCommandRefusal(error) ||
+    _matchesDetailsOutcome(error, request, 'aborted', {
+      'event-details-review-stale',
+      'event-details-discarded',
+    });
 
 bool _matchesDetailsOutcome(
   Object error,

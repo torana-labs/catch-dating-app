@@ -1,7 +1,6 @@
 import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_events/data/event_draft_repository.dart';
 import 'package:catch_events/data/private_event_setup_repository.dart';
-import 'package:catch_events/data/private_event_update_journal.dart';
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_host_app/events/presentation/host_events_timeline_controller.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
@@ -67,27 +66,4 @@ class CreateEventDraftController extends _$CreateEventDraftController {
   }) => ref
       .read(privateEventSetupTimelineRepositoryProvider)
       .watch(organizerId: organizerId, eventId: eventId);
-
-  Future<PrivateEventBasicsUpdateRequest?> loadPendingBasicsUpdate({
-    required String organizerId,
-    required String eventId,
-  }) => const PrivateEventUpdateJournal().load(
-    userId: requireSignedInUid(ref, action: 'load pending basics update'),
-    organizerId: organizerId,
-    eventId: eventId,
-  );
-
-  Future<void> savePendingBasicsUpdate(
-    PrivateEventBasicsUpdateRequest request,
-  ) => const PrivateEventUpdateJournal().save(
-    userId: requireSignedInUid(ref, action: 'save pending basics update'),
-    request: request,
-  );
-
-  Future<void> clearPendingBasicsUpdate(
-    PrivateEventBasicsUpdateRequest request,
-  ) => const PrivateEventUpdateJournal().clear(
-    userId: requireSignedInUid(ref, action: 'clear pending basics update'),
-    request: request,
-  );
 }

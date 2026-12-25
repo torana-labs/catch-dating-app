@@ -21,6 +21,7 @@ import 'package:catch_host_app/create/private_event_details_controller.dart';
 import 'package:catch_host_app/create/private_event_draft_restore.dart';
 import 'package:catch_host_app/create/private_event_preferences_controller.dart';
 import 'package:catch_host_app/forms/offer_settings_state.dart';
+import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/errors/app_error_context.dart' as app_ops;
 import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
@@ -331,6 +332,7 @@ class CreateController extends _$CreateController with CreatePolicyFields {
       CreateStep.when => {
         if (draft.eventLocalDate == null) CreateProblem.date,
         if (draft.eventLocalStartTime == null) CreateProblem.start,
+        if (_startHasPassed(draft)) CreateProblem.schedule,
       },
       CreateStep.tickets => {
         if (!draft.externalBookingMode) ...{
@@ -345,6 +347,14 @@ class CreateController extends _$CreateController with CreatePolicyFields {
       },
       CreateStep.plan || CreateStep.share => const {},
     };
+  }
+
+  /// A resumed draft can hold a day that has gone by since. Only the day is
+  /// compared: the start's hour is in the event's city, not the phone's.
+  bool _startHasPassed(EventDraft draft) {
+    final day = DateTime.tryParse(draft.eventLocalDate ?? '');
+    final now = args.now ?? DateTime.now();
+    return day != null && day.isBefore(DateTime(now.year, now.month, now.day));
   }
 
   Future<PrivateEventBasics> _basics() async {
@@ -392,11 +402,21 @@ class CreateController extends _$CreateController with CreatePolicyFields {
     final commands = ref.read(createEventDraftControllerProvider.notifier);
     final eventId = state.eventId;
     if (eventId == null) {
-      final signature = _submittedSignature ?? jsonEncode(basics.toJson());
+      final earlier = _submittedSignature;
+      final signature = earlier ?? jsonEncode(basics.toJson());
       // The exact idempotency key and body are stored before the call, so a
       // lost response or a restart resumes this same request.
       _submittedSignature = signature;
-      await _persistDraft();
+      try {
+        await _persistDraft();
+      } catch (_) {
+        // Nothing was sent, so the next try sends what the form holds then.
+        _submittedSignature = earlier;
+        rethrow;
+      }
+      final reportCreated = ref
+          .read(appAnalyticsProvider)
+          .hostEventCompletion(AnalyticsEvents.hostEventCreated);
       final receipt = await commands.createPrivateEvent(
         organizerId: args.organizer.id,
         requestId: _requestId,
@@ -404,6 +424,7 @@ class CreateController extends _$CreateController with CreatePolicyFields {
           Map<String, dynamic>.from(jsonDecode(signature) as Map),
         ),
       );
+      reportCreated();
       if (!ref.mounted) return;
       state = state.copyWith(eventId: receipt.eventId);
       await _persistDraft();
@@ -412,10 +433,13 @@ class CreateController extends _$CreateController with CreatePolicyFields {
         receipt.eventId,
         (s) => (s.event?.setupRevision ?? 0) >= receipt.setupRevision,
       );
-      return;
     }
+    // A resent first request carries what the form held then; what the host
+    // changed since goes out as an update.
+    final savedId = state.eventId;
+    if (savedId == null) return;
     final event = ref
-        .read(privateEventDetailsControllerProvider(_scope(eventId)))
+        .read(privateEventDetailsControllerProvider(_scope(savedId)))
         .event;
     if (event == null ||
         (event.name == basics.name &&
@@ -425,7 +449,7 @@ class CreateController extends _$CreateController with CreatePolicyFields {
     }
     final request = PrivateEventBasicsUpdateRequest(
       organizerId: args.organizer.id,
-      eventId: eventId,
+      eventId: savedId,
       requestId: newPrivateEventRequestId(),
       expectedSetupRevision: event.setupRevision,
       basics: PrivateEventBasics(
@@ -436,11 +460,11 @@ class CreateController extends _$CreateController with CreatePolicyFields {
         timezone: EventSetupValue.set(event.timezone),
       ),
     );
-    await commands.savePendingBasicsUpdate(request);
+    // A lost response needs no journal: the next try compares the form with
+    // the event as the server holds it.
     final receipt = await commands.updatePrivateEventBasics(request);
-    await commands.clearPendingBasicsUpdate(request);
     await _untilDetails(
-      eventId,
+      savedId,
       (s) => (s.event?.setupRevision ?? 0) >= receipt.setupRevision,
     );
   }
@@ -448,11 +472,7 @@ class CreateController extends _$CreateController with CreatePolicyFields {
   Future<void> _saveDetails(PrivateEventDetailsPatch patch) async {
     final eventId = state.eventId;
     if (eventId == null || !patch.isValid) return;
-    var current = await _untilDetails(
-      eventId,
-      (s) => s.canEdit || s.error != null,
-    );
-    if (current.error != null) throw current.error!;
+    var current = await _editableDetails(eventId);
     if (patch.eventFormat != null && !current.canEditFormat) {
       patch = createPatchWithoutFormat(patch);
       if (!patch.isValid) return;
@@ -466,6 +486,68 @@ class CreateController extends _$CreateController with CreatePolicyFields {
     );
     if (current.error != null) throw current.error!;
   }
+
+  /// The event once its details can be edited. A save an earlier attempt left
+  /// without an answer is sent again first, exactly as it was. An older error
+  /// only stops the flow while it still keeps the event from being edited.
+  Future<PrivateEventDetailsState> _editableDetails(String eventId) async {
+    bool settled(PrivateEventDetailsState s) =>
+        s.canEdit ||
+        (!s.loading &&
+            !s.saving &&
+            !s.uploading &&
+            (s.error != null || (s.event != null && s.defaults != null)));
+    var current = await _untilDetails(eventId, settled);
+    if (current.pending != null) {
+      await ref
+          .read(privateEventDetailsControllerProvider(_scope(eventId)).notifier)
+          .retryPending();
+      current = await _untilDetails(eventId, settled);
+    }
+    if (!current.canEdit) throw current.error ?? _cannotChange;
+    return current;
+  }
+
+  /// The ticket preferences, read as [_editableDetails] reads the details.
+  Future<EventPreferencesEditorState> _editablePreferences(
+    String eventId,
+  ) async {
+    bool settled(EventPreferencesEditorState s) =>
+        s.canEdit ||
+        (!s.loading &&
+            !s.saving &&
+            !s.previewing &&
+            (s.error != null || (s.event != null && s.defaults != null)));
+    var current = await _untilPreferences(eventId, settled);
+    if (current.hasPending) {
+      await ref
+          .read(
+            privateEventPreferencesControllerProvider(_scope(eventId)).notifier,
+          )
+          .retryPending();
+      current = await _untilPreferences(eventId, settled);
+    }
+    if (!current.canEdit) throw current.error ?? _cannotChange;
+    return current;
+  }
+
+  /// The event's visibility, read as [_editableDetails] reads the details.
+  Future<EventPublicationState> _changeablePublication(String eventId) async {
+    bool settled(EventPublicationState s) =>
+        s.canChange ||
+        (!s.loading && !s.saving && (s.error != null || s.event != null));
+    var current = await _untilPublication(eventId, settled);
+    if (current.pending != null) {
+      await ref
+          .read(eventPublicationControllerProvider(_scope(eventId)).notifier)
+          .retry();
+      current = await _untilPublication(eventId, settled);
+    }
+    if (!current.canChange) throw current.error ?? _cannotChange;
+    return current;
+  }
+
+  static final _cannotChange = StateError('This event cannot be changed now.');
 
   Future<void> _saveTickets() async {
     final draft = state.draft;
@@ -486,11 +568,7 @@ class CreateController extends _$CreateController with CreatePolicyFields {
     }
     final eventId = state.eventId;
     if (eventId == null) return;
-    var current = await _untilPreferences(
-      eventId,
-      (s) => s.canEdit || s.error != null,
-    );
-    if (current.error != null) throw current.error!;
+    var current = await _editablePreferences(eventId);
     final intents = current.intents;
     final resolved = current.resolvedValues;
     final asksFirst = createAsksFirst(draft, approveEach: state.approveEach);
@@ -586,27 +664,29 @@ class CreateController extends _$CreateController with CreatePolicyFields {
   Future<void> _publish() async {
     final eventId = state.eventId;
     if (eventId == null) return;
-    await _saveDetails(
-      PrivateEventDetailsPatch(
-        itinerary: state.draft.itinerary.isEmpty ? null : state.draft.itinerary,
-        planVisibleToGuests: state.planVisible,
-      ),
-    );
-    await _createSeries();
-    var current = await _untilPublication(
-      eventId,
-      (s) => (s.canChange && s.event != null) || s.error != null,
-    );
-    if (current.error != null) throw current.error!;
-    if (!current.canPublish) return;
-    await ref
-        .read(eventPublicationControllerProvider(_scope(eventId)).notifier)
-        .changeTo('published');
-    current = await _untilPublication(
-      eventId,
-      (s) => s.event?.publicationState == 'published' || s.error != null,
-    );
-    if (current.error != null) throw current.error!;
+    // A Publish whose answer was lost may already have gone through.
+    var current = await _changeablePublication(eventId);
+    if (current.event?.publicationState != 'published') {
+      await _saveDetails(
+        PrivateEventDetailsPatch(
+          itinerary: state.draft.itinerary.isEmpty
+              ? null
+              : state.draft.itinerary,
+          planVisibleToGuests: state.planVisible,
+        ),
+      );
+      await _createSeries();
+      current = await _changeablePublication(eventId);
+      if (!current.canPublish) return;
+      await ref
+          .read(eventPublicationControllerProvider(_scope(eventId)).notifier)
+          .changeTo('published');
+      current = await _untilPublication(
+        eventId,
+        (s) => s.event?.publicationState == 'published' || s.error != null,
+      );
+      if (current.error != null) throw current.error!;
+    }
     if (!ref.mounted) return;
     state = state.copyWith(published: true, step: CreateStep.share);
     unawaited(_deleteDraft());
@@ -615,9 +695,11 @@ class CreateController extends _$CreateController with CreatePolicyFields {
   Future<void> addPhotos() async {
     final eventId = state.eventId;
     if (eventId == null || !state.canAddPhotos) return;
-    await ref
-        .read(privateEventDetailsControllerProvider(_scope(eventId)).notifier)
-        .addPhotos();
+    state = state.copyWith(clearError: true);
+    final details = privateEventDetailsControllerProvider(_scope(eventId));
+    await ref.read(details.notifier).addPhotos();
+    if (!ref.mounted) return;
+    state = state.copyWith(error: ref.read(details).error);
   }
 
   // ---- the setup views ----
