@@ -65,12 +65,13 @@ void main() {
       }
     });
 
-    test('catalog owns the complete non-configurable module set', () {
+    test('hosts cannot turn off the tools every event needs', () {
       expect(
-        EventSuccessModuleCatalog.all
-            .where((module) => !module.hostConfigurable)
-            .map((module) => module.id)
-            .toSet(),
+        {
+          for (final playbook in EventSuccessPlaybookLibrary.all)
+            for (final module in playbook.modules)
+              if (!module.hostConfigurable) module.id,
+        },
         {
           EventSuccessModuleCatalog.crowdBalance.id,
           EventSuccessModuleCatalog.checkIn.id,

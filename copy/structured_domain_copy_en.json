@@ -56,10 +56,6 @@
       "value": "Planned break.",
       "description": "Fallback explanation for an Event Success sit-out round."
     },
-    "eventSuccessSampleRaceTrainingPrompt": {
-      "value": "Find someone training for a race and ask what they are building toward.",
-      "description": "Default sample prompt used by the Event Success feature preview."
-    },
     "profilePromptFallbackAnswer": {
       "value": "Answer this prompt.",
       "description": "Fallback placeholder when a profile prompt definition is unavailable."
@@ -75,14 +71,6 @@
     "profileValidationEmail": {
       "value": "Email",
       "description": "Field label used by profile email validation."
-    },
-    "onboardingFirstName": {
-      "value": "First name",
-      "description": "Field label used by onboarding name validation."
-    },
-    "onboardingLastName": {
-      "value": "Last name",
-      "description": "Field label used by onboarding name validation."
     },
     "profileInsightComplete": {
       "value": "Complete profile",
@@ -184,18 +172,8 @@
     "eventSuccessAttributePace": {"value": "Pace", "description": "Event Success assignment attribute label."},
     "eventSuccessAttributeSkill": {"value": "Skill", "description": "Event Success assignment attribute label."},
     "eventSuccessAttributeRole": {"value": "Role", "description": "Event Success assignment attribute label."},
-    "eventSuccessAttributeSpreadPace": {"value": "Spread pace", "description": "Event Success assignment balancing label."},
-    "eventSuccessAttributeSpreadSkill": {"value": "Spread skill", "description": "Event Success assignment balancing label."},
-    "eventSuccessAttributeSpreadRoles": {"value": "Spread roles", "description": "Event Success assignment balancing label."},
-    "eventSuccessAttributePaceTogether": {"value": "Pace together", "description": "Event Success assignment clustering label."},
-    "eventSuccessAttributeSkillTogether": {"value": "Skill together", "description": "Event Success assignment clustering label."},
-    "eventSuccessAttributeRoleTogether": {"value": "Role together", "description": "Event Success assignment clustering label."},
     "eventSuccessAttributeGender": {"value": "Gender (opt-in)", "description": "Event Success sensitive assignment attribute label; selecting it is the event's opt-in."},
     "eventSuccessAttributeAgeBand": {"value": "Age band (opt-in)", "description": "Event Success sensitive assignment attribute label; selecting it is the event's opt-in."},
-    "eventSuccessAttributeSpreadGender": {"value": "Mix genders (opt-in)", "description": "Event Success assignment balancing label for an opted-in sensitive signal."},
-    "eventSuccessAttributeSpreadAgeBand": {"value": "Spread ages (opt-in)", "description": "Event Success assignment balancing label for an opted-in sensitive signal."},
-    "eventSuccessAttributeGenderTogether": {"value": "Gender together (opt-in)", "description": "Event Success assignment clustering label for an opted-in sensitive signal."},
-    "eventSuccessAttributeAgeBandTogether": {"value": "Similar ages together (opt-in)", "description": "Event Success assignment clustering label for an opted-in sensitive signal."},
     "eventSuccessRecommendationDefaultOn": {"value": "Default on", "description": "Event Success recommendation-level label."},
     "eventSuccessRecommendationRecommended": {"value": "Recommended", "description": "Event Success recommendation-level label."},
     "eventSuccessRecommendationOptional": {"value": "Optional", "description": "Event Success recommendation-level label."},
@@ -208,26 +186,20 @@
     "eventSuccessPromptFreeFormMixer": {"value": "Find someone nearby and ask what answer from tonight surprised them.", "description": "Default Event Success attendee prompt."},
     "eventSuccessPromptRouteStops": {"value": "On the way to the next stop, ask someone which stop they would come back to.", "description": "Default Event Success attendee prompt."},
     "eventSuccessPromptOpenFormat": {"value": "Find someone near you and ask what brought them here.", "description": "Default Event Success attendee prompt."},
-    "eventSuccessSetupNeedsWork": {"value": "Needs work", "description": "Event Success setup-status label."},
-    "eventSuccessSetupReadyForLaunch": {"value": "Ready for launch", "description": "Event Success setup-status label."},
     "eventSuccessDefaultHostGoal": {"value": "Help attendees meet at least two new people.", "description": "Default Event Success host goal."},
     "hostRevenueReportSubjectPrefix": {"value": "Revenue report: ", "description": "Prefix for Host revenue report share subjects."},
     "hostOpsReportSubjectPrefix": {"value": "Ops report: ", "description": "Prefix for Host operations report share subjects."},
     "hostDefaultDisplayName": {"value": "Outmore Host", "description": "Fallback Host profile display name."},
     "profileValidationPhone": {"value": "Phone", "description": "Phone field label used by profile validation."},
     "profileValidationPrompt": {"value": "Prompt", "description": "Prompt field label used by profile validation."},
-    "profileValidationCaption": {"value": "Caption", "description": "Caption field label used by profile validation."},
     "profileValidationRequiredSuffix": {"value": " is required", "description": "Suffix for required profile-field validation."},
     "profileValidationMaxLengthInfix": {"value": " must be ", "description": "Infix for maximum-length profile validation."},
     "profileValidationCharactersOrFewerSuffix": {"value": " characters or fewer", "description": "Suffix for maximum-length profile validation."},
     "profileValidationInvalidEmail": {"value": "Enter a valid email", "description": "Profile email validation message."},
     "profileValidationInvalidInstagram": {"value": "Enter a valid Instagram handle", "description": "Profile Instagram validation message."},
     "profileValidationSelectDateOfBirth": {"value": "Please select your date of birth", "description": "Profile date-of-birth validation message."},
-    "profileValidationMinimumAgePrefix": {"value": "You must be at least ", "description": "Prefix for profile minimum-age validation."},
     "profileValidationYearsOldSuffix": {"value": " years old", "description": "Suffix for profile minimum-age validation."},
-    "profileValidationHeightMinimumPrefix": {"value": "Height must be at least ", "description": "Prefix for minimum-height validation."},
-    "profileValidationHeightMaximumPrefix": {"value": "Height must be at most ", "description": "Prefix for maximum-height validation."},
-    "profileValidationCentimetresSuffix": {"value": " cm", "description": "Unit suffix for profile height validation."}
+    "profileValidationMinimumAgePrefix": {"value": "You must be at least ", "description": "Prefix for profile minimum-age validation."}
   },
   "messages": {
     "library.socialRun.title.1": {
@@ -1505,46 +1477,6 @@
     "coach.analyze.rationale.13": {
       "value": "A thin feedback sample makes the coach less reliable. Prompting checked-in attendees sooner gives the host a clearer read.",
       "description": "Event Success coach copy for analyze.rationale."
-    },
-    "eventPolicyCancellation.quoteFor.userLabel.1": {
-      "value": "Free waitlist removal",
-      "description": "Structured domain copy for eventPolicyCancellation.quoteFor.userLabel."
-    },
-    "eventPolicyCancellation.quoteFor.explanation.1": {
-      "value": "Waitlisted attendees have not paid and can leave freely.",
-      "description": "Structured domain copy for eventPolicyCancellation.quoteFor.explanation."
-    },
-    "eventPolicyCancellation.quoteFor.userLabel.2": {
-      "value": "Made complete",
-      "description": "Structured domain copy for eventPolicyCancellation.quoteFor.userLabel."
-    },
-    "eventPolicyCancellation.quoteFor.explanation.2": {
-      "value": "Host or platform cancellation overrides host policy; the attendee gets a full refund before any host payout.",
-      "description": "Structured domain copy for eventPolicyCancellation.quoteFor.explanation."
-    },
-    "eventPolicyCancellation.quoteFor.userLabel.3": {
-      "value": "Free cancellation",
-      "description": "Structured domain copy for eventPolicyCancellation.quoteFor.userLabel."
-    },
-    "eventPolicyCancellation.quoteFor.explanation.3": {
-      "value": "No payment was collected for this event.",
-      "description": "Structured domain copy for eventPolicyCancellation.quoteFor.explanation."
-    },
-    "eventPolicyCancellation.quoteFor.userLabel.4": {
-      "value": "Full refund",
-      "description": "Structured domain copy for eventPolicyCancellation.quoteFor.userLabel."
-    },
-    "eventPolicyCancellation.quoteFor.explanation.4": {
-      "value": "The attendee cancelled before the full-refund cutoff for this policy.",
-      "description": "Structured domain copy for eventPolicyCancellation.quoteFor.explanation."
-    },
-    "eventPolicyCancellation.quoteFor.explanation.5": {
-      "value": "The attendee cancelled after the full-refund cutoff for this policy.",
-      "description": "Structured domain copy for eventPolicyCancellation.quoteFor.explanation."
-    },
-    "eventPolicyCancellation.quoteFor.userLabel.5": {
-      "value": "No refund",
-      "description": "Structured domain copy for eventPolicyCancellation.quoteFor.userLabel."
     },
     "eventPolicyCohort.menInterestedInWomen.label.1": {
       "value": "Men interested in women",

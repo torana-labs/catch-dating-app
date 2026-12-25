@@ -31,9 +31,7 @@ const _copyArguments = <String>{
   'description',
   'hostInstruction',
   'hostPromise',
-  'hostCancellationSummary',
   'iterationQuestions',
-  'explanation',
   'label',
   'rationale',
   'riskControls',
@@ -42,7 +40,6 @@ const _copyArguments = <String>{
   'target',
   'title',
   'wiringNotes',
-  'userLabel',
 };
 
 var _writeGenerated = false;
