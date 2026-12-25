@@ -9,8 +9,7 @@
   "kind": "primitive",
   "tier": "T1",
   "absorbs": [
-    "CatchStatusIndicator",
-    "CatchClockIndicator"
+    "CatchStatusIndicator"
   ],
   "summary": "Dots, rings, checks and numbers: status lights, plan steps, legend keys.",
   "design": {
@@ -202,8 +201,7 @@
     "useCase": "",
     "comparedWith": [
       "catch.badge",
-      "catch.loading_indicator",
-      "catch.page_dots"
+      "catch.loading_indicator"
     ],
     "reason": "A decorative dot, ring, check or number beside the content that carries the meaning. A badge carries its own words, a loading indicator shows indeterminate work and page dots show a selected index."
   },

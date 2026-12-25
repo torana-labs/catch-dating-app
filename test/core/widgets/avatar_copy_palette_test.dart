@@ -1,6 +1,4 @@
 import 'package:catch_kernel/activity_taxonomy.dart';
-import 'package:catch_l10n/generated/app_localizations_en.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -89,9 +87,7 @@ void main() {
               limit: 2,
               veiledCount: 1,
               veiledColors: colors,
-              countLabelBuilder: catchAvatarCountLabelBuilder(
-                _FrenchAvatarCopy(),
-              ),
+              countLabelBuilder: (count) => '$count invités',
             ),
           ),
         ),
@@ -157,10 +153,4 @@ void main() {
       }
     },
   );
-}
-
-class _FrenchAvatarCopy extends AppLocalizationsEn {
-  @override
-  String coreCatchPersonAvatarTextCount({required Object count}) =>
-      '$count invités';
 }

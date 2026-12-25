@@ -19,8 +19,6 @@
   "absorbs": [
     "CatchRecordLayout",
     "CatchPersonLayout",
-    "CatchConversationLayout",
-    "CatchStatusRow",
     "CatchAttributionRow",
     "NotificationRow"
   ],

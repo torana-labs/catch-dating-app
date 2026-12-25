@@ -54,17 +54,6 @@ void main() {
                 subtitle: 'Guests see your local time',
                 trailing: Icon(CatchIcons.close),
               ),
-              const SizedBox(height: 24),
-              for (final extent in [64.0, 72.0, 128.0]) ...[
-                FlexibleSpaceBarSettings(
-                  toolbarOpacity: 1,
-                  minExtent: 64,
-                  maxExtent: 240,
-                  currentExtent: extent,
-                  child: const CatchCollapsedHeaderTitle(title: 'Event title'),
-                ),
-                const SizedBox(height: 24),
-              ],
             ],
           ),
         ),

@@ -1,8 +1,6 @@
 import 'package:catch_consumer_app/home/widgets/activity_section.dart';
-import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/activity_notification.dart';
 import 'package:catch_pages/chat/widgets/chat_input.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,14 +9,6 @@ import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 import '../../preview_layout_contracts.dart';
 import '../../support/widgetbook_frame.dart';
-
-@widgetbook.UseCase(
-  name: 'Localized conversation copy',
-  type: CatchPersonRowCopy,
-  path: '[Core primitives]/Product composites',
-)
-Widget catchPersonRowCopyContract(BuildContext context) =>
-    catchPersonRowChatPreviewContractStates(context);
 
 @widgetbook.UseCase(
   name: 'Contract states',
@@ -119,7 +109,6 @@ Widget chatInputBarFocusedDraft(BuildContext context) {
   path: '[Core primitives]/Product composites',
 )
 Widget catchPersonRowChatPreviewContractStates(BuildContext context) {
-  final copy = catchPersonRowCopy(context.l10n);
   Widget preview(
     String label,
     CatchFieldLayout layout, {
@@ -147,24 +136,17 @@ Widget catchPersonRowChatPreviewContractStates(BuildContext context) {
     ),
   );
   return WidgetbookContractFrame(
-    title: 'Person and conversation layouts in Field',
+    title: 'Person layouts in Field',
     contractId: 'catch.field',
     states: const [
       'directory',
       'directory-large-text',
       'roster',
       'roster-trailing',
-      'chat-preview',
-      'chat-preview-new',
-      'chat-preview-unread',
-      'chat-preview-square-avatar',
-      'chat-context',
-      'chat-typing',
       'contact-identity-only',
       'contact-navigable',
       'contact-message-enabled',
       'contact-verified',
-      'long-copy',
     ],
     children: [
       preview(
@@ -207,53 +189,6 @@ Widget catchPersonRowChatPreviewContractStates(BuildContext context) {
         ),
       ),
       preview(
-        'chat-preview',
-        const CatchConversationLayout(
-          name: 'Riya',
-          preview: 'See you Saturday!',
-          timestamp: '2m',
-        ),
-      ),
-      preview(
-        'chat-preview-new',
-        CatchConversationLayout(
-          name: 'Riya',
-          preview: 'You matched!',
-          activityLabel: copy.newMatchLabel,
-          activitySemantics: copy.newMatchLabel,
-        ),
-      ),
-      preview(
-        'chat-preview-unread',
-        CatchConversationLayout(
-          name: 'Riya',
-          preview: 'See you Saturday!',
-          timestamp: '2m',
-          activityLabel: '2',
-          activitySemantics: copy.unreadCountLabel(2),
-        ),
-      ),
-      preview(
-        'chat-preview-square-avatar',
-        const CatchConversationLayout(
-          name: 'Sunday Social',
-          preview: 'We look forward to seeing you.',
-          avatarShape: CatchAvatarVariant.square,
-        ),
-      ),
-      preview(
-        'chat-context',
-        const CatchConversationLayout(
-          name: 'Riya',
-          preview: 'See you Saturday!',
-          context: 'Bandra Breakers 7K',
-        ),
-      ),
-      preview(
-        'chat-typing',
-        CatchConversationLayout(name: 'Riya', preview: copy.typingLabel),
-      ),
-      preview(
         'contact-identity-only',
         const CatchPersonLayout(name: 'Mira Shah'),
         read: true,
@@ -286,16 +221,6 @@ Widget catchPersonRowChatPreviewContractStates(BuildContext context) {
             ),
           ],
         ),
-      ),
-      preview(
-        'long-copy',
-        const CatchConversationLayout(
-          name: 'A person whose complete name must remain readable',
-          preview:
-              'A complete message preview with enough detail to wrap naturally across lines.',
-          context: 'Sunday social at the neighbourhood garden',
-        ),
-        scale: 2,
       ),
     ],
   );

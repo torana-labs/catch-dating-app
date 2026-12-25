@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_host_app/people/add_person_state.dart';
-import 'package:catch_host_app/people/pending_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -97,7 +96,7 @@ class _HostPersonDetailsSheetState extends State<HostPersonDetailsSheet> {
     final copy = catchFieldCopy(l10n);
     final states = <WidgetState>{if (_saving) WidgetState.disabled};
     return CatchSheet.standard(
-      title: PendingHostCopy.hostPeopleChangeDetails,
+      title: context.l10n.hostPeopleChangeDetails,
       footer: CatchButton.sheet(
         key: const ValueKey<String>('host-person-details-save'),
         label: l10n.hostOrganizerPageSave,
@@ -158,8 +157,8 @@ class _HostPersonDetailsSheetState extends State<HostPersonDetailsSheet> {
                     : l10n.hostCustomersEmailInvalid,
                 onChanged: _contactMethodChanged,
               ),
-              const CatchText(
-                PendingHostCopy.hostPeopleContactDetailsHelp,
+              CatchText(
+                l10n.hostPeopleContactDetailsHelp,
                 variant: CatchTextVariant.bodySmall,
                 tone: CatchTextTone.secondary,
               ),

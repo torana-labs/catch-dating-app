@@ -192,6 +192,7 @@ final class _Collector extends RecursiveAstVisitor<void> {
         case TopLevelVariableDeclaration(:final variables):
           for (final variable in variables.variables) {
             _enter(variable.declaredFragment?.element, declaration, variable);
+            variables.type?.accept(this);
           }
         case FunctionDeclaration():
           _enter(declaration.declaredFragment?.element, declaration);
@@ -291,6 +292,7 @@ final class _Collector extends RecursiveAstVisitor<void> {
     for (final (member, memberElement, visit) in own) {
       final node = _enter(memberElement, member, visit);
       node.uses.add(id);
+      if (member is FieldDeclaration) member.fields.type?.accept(this);
       // Generated classes are one piece; their parts are not looked at alone.
       if (generated) type.uses.add(node.id);
       if (type.isRoot) node.isRoot = true;

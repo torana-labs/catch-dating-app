@@ -11,18 +11,18 @@ Widget _host(Widget child) => MaterialApp(
   ),
 );
 
-CatchGuestTicket _ticket({
+CatchTicket _ticket({
   String? code = 'LL-0627-QZ',
-  CatchGuestTicketStatus status = CatchGuestTicketStatus.valid,
+  CatchTicketStatus status = CatchTicketStatus.valid,
   String? statusLabel,
-}) => CatchGuestTicket(
+}) => CatchTicket(
   title: 'Tuesday Trivia Night',
   format: CatchFormat.games,
   organiser: 'Lantern Lane Social',
   formatLabel: 'Trivia',
   facts: const [
-    CatchGuestTicketFact(label: 'When', value: 'Tue 3 Nov'),
-    CatchGuestTicketFact(label: 'Where', value: 'Harbour Room'),
+    CatchTicketFact(label: 'When', value: 'Tue 3 Nov'),
+    CatchTicketFact(label: 'Where', value: 'Harbour Room'),
   ],
   code: code,
   guest: 'Aanya Sharma',
@@ -62,7 +62,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _host(_ticket(status: CatchGuestTicketStatus.used, statusLabel: 'Used')),
+      _host(_ticket(status: CatchTicketStatus.used, statusLabel: 'Used')),
     );
 
     final fade = tester.widget<Opacity>(

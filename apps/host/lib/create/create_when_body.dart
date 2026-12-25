@@ -4,7 +4,6 @@ import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_host_app/create/create_event_form_keys.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_saved_places.dart';
-import 'package:catch_host_app/create/pending_copy.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -303,7 +302,7 @@ class CreateWhenBody extends StatelessWidget {
                     CatchField.action(
                       key: const ValueKey<String>('create-saved-places'),
                       copy: copy,
-                      title: PendingCreateCopy.hostCreateSavedPlaces,
+                      title: context.l10n.hostCreateSavedPlaces,
                       icon: CatchIcons.bookmark,
                       onTap: onSavedPlaces,
                     ),
@@ -312,8 +311,8 @@ class CreateWhenBody extends StatelessWidget {
                       key: const ValueKey<String>('create-save-place'),
                       copy: copy,
                       title: placeSave == CreatePlaceSave.saved
-                          ? PendingCreateCopy.hostCreatePlaceSaved
-                          : PendingCreateCopy.hostCreateSavePlace,
+                          ? context.l10n.hostCreatePlaceSaved
+                          : context.l10n.hostCreateSavePlace,
                       titleMaxLines: 3,
                       icon: placeSave == CreatePlaceSave.saved
                           ? CatchIcons.success

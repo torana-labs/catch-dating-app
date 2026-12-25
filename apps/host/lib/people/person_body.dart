@@ -1,7 +1,6 @@
 import 'package:catch_audience/domain/crm/host_contact_merge.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_host_app/people/parts/people_night_row.dart';
-import 'package:catch_host_app/people/pending_copy.dart';
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -332,7 +331,7 @@ class _HostPersonNotes extends StatelessWidget {
                 CatchText(note.body),
                 CatchText(
                   note.wasEdited
-                      ? PendingHostCopy.hostPeopleNoteEdited(
+                      ? context.l10n.hostPeopleNoteEdited(
                           date: AppTimeFormatters.weekdayDayMonth(
                             note.updatedAt,
                           ),
@@ -344,7 +343,7 @@ class _HostPersonNotes extends StatelessWidget {
                 if (edit != null)
                   CatchButton(
                     key: const ValueKey<String>('host-person-edit-note'),
-                    label: PendingHostCopy.hostPeopleEditNote,
+                    label: context.l10n.hostPeopleEditNote,
                     variant: CatchButtonVariant.secondary,
                     size: CatchButtonSize.sm,
                     onPressed: () => edit(note),

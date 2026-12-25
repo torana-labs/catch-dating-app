@@ -60,6 +60,29 @@ void main() => GalleryOnly();
     ]);
   });
 
+  test('a widget only its test and its gallery page draw is unused', () async {
+    const drawsIt = '''
+import 'package:kit/kit.dart';
+void main() => const ShownOnlyInGallery();
+''';
+    final unused = await _unusedIn({
+      'apps/demo/lib/main.dart': '''
+import 'package:kit/kit.dart';
+void main() => Live.first;
+''',
+      'packages/kit/lib/kit.dart': '''
+typedef Label = String;
+class Live { static const Label first = 'a'; }
+class ShownOnlyInGallery { const ShownOnlyInGallery(); }
+''',
+      'packages/kit/test/kit_test.dart': drawsIt,
+      'widgetbook/lib/main.dart': drawsIt,
+      'packages/catch_test_support/lib/samples.dart': drawsIt,
+      'packages/catch_test_support/pubspec.yaml': 'name: catch_test_support',
+    });
+    expect(unused, ['ShownOnlyInGallery']);
+  });
+
   test('a stated reason keeps code and what it needs', () async {
     final unused = await _unusedIn({
       'apps/demo/lib/main.dart': '''

@@ -122,37 +122,6 @@ void main() {
     expect(tester.getSize(find.byKey(zeroLabelKey)), Size.zero);
   });
 
-  testWidgets('inline status remains unboxed and handles constrained copy', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        const SizedBox(
-          width: 120,
-          child: CatchStatusRow(
-            label: 'Unsaved changes with long localized copy',
-            tone: CatchStatusRowTone.warning,
-          ),
-        ),
-        textScale: 2,
-      ),
-    );
-
-    expect(find.byType(CatchStatusIndicator), findsOneWidget);
-    expect(find.byType(DecoratedBox), findsOneWidget);
-    final text = tester.widget<Text>(
-      find.text('Unsaved changes with long localized copy'),
-    );
-    expect(text.maxLines, isNull);
-    expect(text.overflow, isNull);
-    expect(
-      tester.getSize(find.byType(CatchStatusIndicator)),
-      const Size.square(CatchIconSize.unsavedDot),
-    );
-    expect(tester.getSize(find.byType(CatchStatusRow)).height, greaterThan(60));
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('status dot preserves the reviewed seven-pixel default', (
     tester,
   ) async {

@@ -1,5 +1,5 @@
 import 'package:catch_events/domain/organizer_event_venue.dart';
-import 'package:catch_host_app/create/pending_copy.dart';
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,7 +21,7 @@ class CreateSavedPlacesSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final onRemove = this.onRemove;
     return CatchSheet.standard(
-      title: PendingCreateCopy.hostCreateSavedPlaces,
+      title: context.l10n.hostCreateSavedPlaces,
       child: CatchStack(
         gap: CatchStackGap.none,
         children: [
@@ -34,11 +34,10 @@ class CreateSavedPlacesSheet extends StatelessWidget {
               onTap: () => Navigator.of(context).pop(venue),
               end: CatchRowEnd.action(
                 key: ValueKey<String>('saved-place-remove-${venue.venueId}'),
-                label: PendingCreateCopy.hostCreateSavedPlaceRemove,
-                semanticLabel:
-                    PendingCreateCopy.hostCreateSavedPlaceRemoveNamed(
-                      place: venue.label,
-                    ),
+                label: context.l10n.hostCreateSavedPlaceRemove,
+                semanticLabel: context.l10n.hostCreateSavedPlaceRemoveNamed(
+                  place: venue.label,
+                ),
                 onPressed: onRemove == null ? null : () => onRemove(venue),
               ),
             ),

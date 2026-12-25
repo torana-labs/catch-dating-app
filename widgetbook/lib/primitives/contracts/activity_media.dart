@@ -1,13 +1,10 @@
 import 'package:catch_events/parts/activity_map_pin.dart';
 import 'package:catch_events/parts/event_activity_badge.dart';
 import 'package:catch_events/parts/event_activity_visuals.dart';
-import 'package:catch_events/parts/event_card.dart';
-import 'package:catch_events/parts/event_thumbnail.dart';
+import 'package:catch_events/parts/event_backdrop_image.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/location_coordinate.dart';
-import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/maps/map_preview.dart';
-import 'package:catch_test_support/goldens/organizer_placeholder_cover.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,72 +12,6 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 import '../../preview_layout_contracts.dart';
-
-@widgetbook.UseCase(
-  name: 'Contract states',
-  type: CatchPoster,
-  path: '[Core primitives]/Media',
-)
-Widget catchOrganizerPosterContractStates(BuildContext context) {
-  final organizer = Organizer(
-    id: 'contract-organizer-poster',
-    name: 'Sea Face Social',
-    description: 'Bombay moves together.',
-    location: 'Mumbai',
-    area: 'Bandra',
-    createdAt: DateTime(2026),
-  );
-  Widget poster({
-    CatchPosterVariant variant = CatchPosterVariant.editorial,
-    CatchPosterTone tone = CatchPosterTone.paper,
-  }) {
-    return CatchPoster(
-      media: OrganizerPlaceholderCover(organizer: organizer),
-      kicker: 'Run club · Mumbai',
-      title: organizer.name,
-      tagline: organizer.description,
-      meta: 'Every Saturday · 6:30 AM',
-      variant: variant,
-      tone: tone,
-    );
-  }
-
-  return WidgetbookContractFrame(
-    title: 'CatchPoster',
-    contractId: 'catch.organizer_poster',
-    states: const [
-      'editorial-paper',
-      'photo-ink',
-      'split-signal',
-      'minimal-paper',
-      'photo',
-      'fallback-artwork',
-      'with-footer',
-      'long-copy',
-    ],
-    children: [
-      WidgetbookContractStateCard(label: 'editorial-paper', child: poster()),
-      WidgetbookContractStateCard(
-        label: 'photo-ink',
-        child: poster(
-          variant: CatchPosterVariant.photo,
-          tone: CatchPosterTone.ink,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'split-signal',
-        child: poster(
-          variant: CatchPosterVariant.split,
-          tone: CatchPosterTone.signal,
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'minimal-paper',
-        child: poster(variant: CatchPosterVariant.minimal),
-      ),
-    ],
-  );
-}
 
 @widgetbook.UseCase(
   name: 'Contract states',
@@ -146,6 +77,54 @@ Widget catchPolaroidContractStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Contract states',
+  type: CatchPosterImage,
+  path: '[Core primitives]/Media',
+)
+Widget catchPosterImageContractStates(BuildContext context) {
+  final picture = EventBackdropImage(
+    visual: eventActivityVisual(ActivityKind.socialRun, context: context),
+  );
+  return WidgetbookContractFrame(
+    title: 'CatchPosterImage',
+    contractId: 'catch.organizer_poster',
+    states: const ['rounded', 'square', 'with-overlay'],
+    children: [
+      WidgetbookContractStateCard(
+        label: 'rounded',
+        child: SizedBox(
+          height: WidgetbookPreviewLayout.mediaPanelHeight,
+          child: CatchPosterImage(media: picture),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'square',
+        child: SizedBox(
+          height: WidgetbookPreviewLayout.mediaPanelHeight,
+          child: CatchPosterImage(media: picture, radius: 0),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'with-overlay',
+        child: SizedBox(
+          height: WidgetbookPreviewLayout.mediaPanelHeight,
+          child: CatchPosterImage(
+            media: picture,
+            mediaOverlay: Align(
+              alignment: Alignment.topRight,
+              child: Padding(
+                padding: CatchInsets.contentDense,
+                child: CatchBadge.solid(label: 'Tonight'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+@widgetbook.UseCase(
+  name: 'Contract states',
   type: MapPreview,
   path: '[Core primitives]/Product composites',
 )
@@ -178,61 +157,6 @@ Widget catchMapPreviewContractStates(BuildContext context) {
           child: MapPreview(
             coordinate: null,
             fallbackLabel: 'Location unavailable',
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Contract states',
-  type: EventCard,
-  path: '[Core primitives]/Product composites',
-)
-Widget catchEventCardContractStates(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'EventCard',
-    contractId: 'catch.event_card.ticket',
-    states: const ['ticket', 'ticket-status', 'long-copy'],
-    children: [
-      const WidgetbookContractStateCard(
-        label: 'ticket',
-        child: EventCard(
-          title: 'Sundowner 5K',
-          subtitle: 'Marine Drive',
-          timeLabel: '7:30 PM',
-          countdownLabel: 'Tonight',
-          priceLabel: 'Free',
-          capacityLabel: '18 going',
-          activityKind: ActivityKind.socialRun,
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'ticket-status',
-        child: EventCard(
-          title: 'Doubles ladder',
-          subtitle: 'Versova Padel',
-          timeLabel: '9:00 AM',
-          countdownLabel: 'Tomorrow',
-          priceLabel: '₹900',
-          capacityLabel: '4 left',
-          activityKind: ActivityKind.padel,
-          statusLabel: 'Booked',
-        ),
-      ),
-      const WidgetbookContractStateCard(
-        label: 'long-copy',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.codeInputWidth,
-          child: EventCard(
-            title: 'A very long event name that should wrap without clipping',
-            subtitle: 'A long venue name near the waterfront',
-            timeLabel: '7:30 PM',
-            countdownLabel: 'This weekend',
-            priceLabel: 'Free',
-            capacityLabel: '18 going',
-            activityKind: ActivityKind.socialRun,
           ),
         ),
       ),
@@ -285,48 +209,6 @@ Widget eventActivityStampContractStates(BuildContext context) {
               visual: eventActivityVisual(
                 ActivityKind.pickleball,
                 context: context,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Contract states',
-  type: EventFallbackThumbnail,
-  path: '[Core primitives]/Media',
-)
-Widget catchEventThumbnailActivityFallbackContractStates(BuildContext context) {
-  return const WidgetbookContractFrame(
-    title: 'EventFallbackThumbnail',
-    contractId: 'catch.event_card.event_thumbnail.activity_fallback',
-    states: ['run', 'dinner', 'large-icon'],
-    children: [
-      WidgetbookContractStateCard(
-        label: 'activity fallbacks',
-        child: WidgetbookContractWrap(
-          children: [
-            SizedBox(
-              width: WidgetbookPreviewLayout.thumbnailWidth,
-              height: WidgetbookPreviewLayout.thumbnailHeight,
-              child: EventFallbackThumbnail(
-                activityKind: ActivityKind.socialRun,
-              ),
-            ),
-            SizedBox(
-              width: WidgetbookPreviewLayout.thumbnailWidth,
-              height: WidgetbookPreviewLayout.thumbnailHeight,
-              child: EventFallbackThumbnail(activityKind: ActivityKind.dinner),
-            ),
-            SizedBox(
-              width: WidgetbookPreviewLayout.thumbnailWidth,
-              height: WidgetbookPreviewLayout.thumbnailHeight,
-              child: EventFallbackThumbnail(
-                activityKind: ActivityKind.pickleball,
-                iconSize: 92,
               ),
             ),
           ],

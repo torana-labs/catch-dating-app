@@ -693,7 +693,7 @@ void _registerCatchPrimitivesCompositionTests() {
     await tester.pumpWidget(
       _wrap(
         CatchAvatarRow(
-          countLabelBuilder: catchAvatarCountLabelBuilder(AppLocalizationsEn()),
+          countLabelBuilder: (count) => '+$count',
           items: const [CatchPersonAvatarItem(name: 'Asha Shah')],
           totalCount: 4,
           size: 42,

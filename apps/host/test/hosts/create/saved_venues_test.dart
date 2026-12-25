@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/event_meeting_location.dart';
 import 'package:catch_events/domain/organizer_event_venue.dart';
-import 'package:catch_host_app/create/pending_copy.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -128,10 +127,7 @@ void main() {
     expect(saved.meetingLocation.placeId, 'place-copper');
     expect(saved.status, OrganizerEventVenueStatus.active);
     expect(
-      find.descendant(
-        of: find.byKey(_save),
-        matching: find.text(PendingCreateCopy.hostCreatePlaceSaved),
-      ),
+      find.descendant(of: find.byKey(_save), matching: find.text('Saved')),
       findsOneWidget,
     );
     expect(find.byKey(_choose), findsOneWidget);
@@ -162,11 +158,11 @@ void main() {
       app.venues.error = error;
       await tap(tester, find.byKey(_save));
       expect(find.byType(CatchNotice), findsOneWidget);
-      expect(find.text(PendingCreateCopy.hostCreateSavePlace), findsOneWidget);
+      expect(find.text('Save this place for next time'), findsOneWidget);
 
       app.venues.error = null;
       await tap(tester, find.byKey(_save));
-      expect(find.text(PendingCreateCopy.hostCreatePlaceSaved), findsOneWidget);
+      expect(find.text('Saved'), findsOneWidget);
     });
   }
 

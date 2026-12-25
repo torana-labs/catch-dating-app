@@ -303,7 +303,7 @@ Widget catchBarChartBoardStates(BuildContext context) {
 Widget catchStatBoardStates(BuildContext context) {
   return WidgetbookContractFrame(
     title: 'CatchMetricTile.stat',
-    contractId: 'catch.metric_strip.stat_column',
+    contractId: 'catch.metric_strip',
     states: const ['stat-inline'],
     children: [
       _state(

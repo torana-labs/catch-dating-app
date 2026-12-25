@@ -1,17 +1,10 @@
-import 'package:catch_ui/src/components/catch_page_tab_bar.dart';
-import 'package:catch_ui/src/components/catch_primary_rail.dart';
-import 'package:catch_ui/src/patterns/catch_navigation_viewport.dart';
-import 'package:catch_ui/src/primitives/catch_scaled_preferred_size.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/scheduler.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-part 'catch_workspace_header_layout.dart';
-
-/// One full-height pane: its header and peer controls stay beside its siblings,
-/// while only its own body scrolls. Header rhythm is shared with untabbed panes.
-class CatchWorkspacePaneScaffold extends StatelessWidget {
-  const CatchWorkspacePaneScaffold({
+/// A workspace pane under test: a measured header over a body, as the apps
+/// build one from [CatchPaneHeader] and [CatchPane].
+class WorkspacePane extends StatelessWidget {
+  const WorkspacePane({
     super.key,
     required this.title,
     required this.body,
@@ -29,7 +22,7 @@ class CatchWorkspacePaneScaffold extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         CatchWorkspaceHeader(child: title),
-        if (actions != null)
+        if (actions case final actions?)
           SizedBox(
             height: switch (actions) {
               final CatchScaledPreferredSize scaled =>

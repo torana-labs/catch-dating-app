@@ -131,7 +131,7 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('settings-notify-messages')));
       await tester.tap(find.text('Your name'));
-      await tester.tap(find.text('Organisers you run'));
+      await tester.tap(find.text('Organizers you run'));
       await tester.tap(find.text('Guides'));
       await tester.tap(find.text('Terms'));
       await tester.tap(find.text('Delete your account'));

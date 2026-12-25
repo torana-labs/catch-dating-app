@@ -388,7 +388,7 @@
       "Selected choices use a solid fill, inverse ink, subtle selected shadow, and press-only scale. Selection state is always parent-owned.",
       "Use badges for compact status metadata, compact controls for floating actions, identity switchers for current-context menus, and progress cues for sequence state.",
       "Use OptionCard when each choice needs explanatory copy.",
-      "Do not compose scalar scope, lifecycle, or mode rails from selectable chips. Use CatchChoiceInput.segmented when fixed terse choices fit, or CatchSelectionMenu.control when they do not.",
+      "Do not compose scalar scope, lifecycle, or mode rails from selectable chips. Use CatchChoiceInput.segmented when fixed terse choices fit, or a selection sheet when they do not.",
       "CatchChip.link goes somewhere (a saved group, with its count); CatchChip.filter is a plain action chip with no selected state (Add a tag). The system toggling filter chip is CatchChip.choice with CatchChipMode.multiple."
     ]
   },

@@ -20,29 +20,20 @@ Widget catchStatColumnCatalogStates(BuildContext context) {
     catalogId: 'core.widgets.catch_stat_column',
     children: [
       WidgetbookCatalogStateCard(
-        label: 'plain / highlighted / centered / surfaced',
-        child: WidgetbookContractWrap(
+        label: 'tile / inline / with a note',
+        child: const WidgetbookContractWrap(
           children: [
-            CatchMetricTile(value: '12', label: 'Going'),
-            CatchMetricTile(
+            CatchMetricTile.stat(value: '12', label: 'Going'),
+            CatchMetricTile.stat(
               value: '4',
               label: 'Left',
-              highlight: true,
-              variant: CatchMetricTileVariant.mono,
+              mode: CatchMetricTileMode.plain,
             ),
-            CatchMetricTile(
-              icon: CatchIcons.people,
+            CatchMetricTile.stat(
               value: '86%',
               label: 'Return rate',
-              center: true,
-            ),
-            CatchMetricTile(
-              icon: CatchIcons.ticket,
-              value: 'Rs 1,200',
-              label: 'Base',
-              center: true,
-              variant: CatchMetricTileVariant.mono,
-              mode: CatchMetricTileMode.surface,
+              note: 'Up 4%',
+              noteTone: CatchMetricTileTone.success,
             ),
           ],
         ),

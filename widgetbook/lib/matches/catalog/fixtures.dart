@@ -1,18 +1,14 @@
 import 'package:catch_connections/domain/match.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_l10n/l10n.dart';
 import 'package:catch_messaging/domain/chat_message.dart';
 import 'package:catch_pages/chat/widgets/chat_share_card.dart';
 import 'package:catch_pages/inbox/chats_list_view_model.dart';
 import 'package:catch_pages/inbox/match_celebration_dialog.dart';
 import 'package:catch_platform/device/external_share.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_external_share_sheet.dart';
-import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_test_support/design_fixtures/matches_chat_surface_fixtures.dart';
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 final widgetbookMatchesConsumerMatches =
@@ -42,39 +38,6 @@ class WidgetbookMatchesCelebrationPreview extends StatelessWidget {
       onKeepSwiping: () {},
     );
   }
-}
-
-CatchField widgetbookMatchesChatPersonRowForPreview(
-  BuildContext context,
-  ChatThreadPreview preview, {
-  bool divider = false,
-  VoidCallback? onTap,
-}) {
-  final unreadCount = preview.unreadCount;
-  final isNew = !preview.hasConversation;
-  return CatchField.navigate(
-    onActivate: onTap ?? () {},
-    content: CatchConversationLayout(
-      name: preview.displayName,
-      preview: preview.previewText,
-      imageUrl: preview.photoUrl,
-      timestamp: AppTimeFormatters.chatTimestamp(preview.timestamp),
-      context: null,
-      avatarShape: preview.match.isOrganizerHostInquiry
-          ? CatchAvatarVariant.square
-          : CatchAvatarVariant.circle,
-      activityLabel: (unreadCount) > 0
-          ? (unreadCount).toString()
-          : (unreadCount == 0 && isNew)
-          ? (catchPersonRowCopy(context.l10n)).newMatchLabel
-          : null,
-      activitySemantics: (unreadCount) > 0
-          ? (catchPersonRowCopy(context.l10n)).unreadCountLabel(unreadCount)
-          : (unreadCount == 0 && isNew)
-          ? (catchPersonRowCopy(context.l10n)).newMatchLabel
-          : null,
-    ),
-  );
 }
 
 class WidgetbookMatchesShareCardPreview extends StatelessWidget {

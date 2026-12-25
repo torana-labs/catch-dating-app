@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,7 +5,6 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/catalog_preview.dart';
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
-import '../../preview_layout_contracts.dart';
 import '../../support/widgetbook_harness.dart';
 
 @widgetbook.UseCase(
@@ -276,96 +273,6 @@ Widget catchTopBarTextActionCatalogStates(BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(
-  name: 'Catalog states',
-  type: CatchSliverHeader,
-  path: '[Core catalog]/Navigation',
-)
-Widget catchSliverHeaderCatalogStates(BuildContext context) {
-  final header = CatchSliverHeader(
-    title: Padding(
-      padding: const EdgeInsets.fromLTRB(
-        CatchSpacing.screenPx,
-        CatchSpacing.s4,
-        CatchSpacing.screenPx,
-        CatchSpacing.s3,
-      ),
-      child: Text(
-        'Pinned search header',
-        style: CatchTextStyles.headline(context),
-      ),
-    ),
-    bottomHeight: CatchSliverHeader.compactSearchBottomHeight,
-    bottom: Padding(
-      padding: const EdgeInsets.fromLTRB(
-        CatchSpacing.screenPx,
-        CatchSliverHeader.searchControlTopPadding,
-        CatchSpacing.screenPx,
-        CatchSpacing.s2,
-      ),
-      child: CatchSearchField(
-        copy: catchSearchFieldCopy(context.l10n),
-        value: 'Dinner',
-      ),
-    ),
-  );
-  return WidgetbookCatalogFrame(
-    title: 'CatchSliverHeader',
-    catalogId: 'core.widgets.catch_sliver_header',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'scroll-away title / pinned bottom',
-        child: SizedBox(
-          height: WidgetbookPreviewLayout.sliverPreviewHeight,
-          child: CustomScrollView(
-            slivers: [
-              ...header.buildSlivers(context),
-              SliverList.builder(
-                itemCount: 8,
-                itemBuilder: (context, index) => Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: CatchSpacing.screenPx,
-                    vertical: CatchSpacing.s2,
-                  ),
-                  child: CatchSurface(child: CatchText('Result ${index + 1}')),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-Widget catchStepHeaderCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CatchStepHeader',
-    catalogId: 'core.widgets.catch_step_header',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'header with progress',
-        child: Column(
-          children: [
-            CatchStepHeader(
-              stepLabelBuilder: catchStepHeaderLabelBuilder(context.l10n),
-              compactStepLabelBuilder: catchStepHeaderCompactLabelBuilder(
-                context.l10n,
-              ),
-              title: 'Event basics',
-              subtitle: 'Set the foundation for guests.',
-              kicker: 'Create event',
-              step: 2,
-              total: 5,
-              onBack: widgetbookNoop,
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
-}
-
 Widget catchTabDockCatalogStates(BuildContext context) {
   return WidgetbookCatalogFrame(
     title: 'CatchTabBar',
@@ -374,30 +281,6 @@ Widget catchTabDockCatalogStates(BuildContext context) {
       WidgetbookCatalogStateCard(
         label: 'interactive bar',
         child: _TabBarDemo(),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
-  type: CatchPageIndicator,
-  path: '[Core catalog]/Navigation',
-)
-Widget catchPageDotsCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CatchPageIndicator',
-    catalogId: 'core.widgets.catch_page_dots',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'selected positions',
-        child: Column(
-          children: [
-            CatchPageIndicator(selectedIndex: 0, itemCount: 4),
-            SizedBox(height: CatchSpacing.s3),
-            CatchPageIndicator(selectedIndex: 2, itemCount: 4),
-          ],
-        ),
       ),
     ],
   );

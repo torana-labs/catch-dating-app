@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
-import 'package:catch_host_app/people/pending_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -63,7 +62,7 @@ class _HostPersonCallSheetState extends State<HostPersonCallSheet> {
     final copy = catchFieldCopy(l10n);
     final outcome = _outcome;
     return CatchSheet.standard(
-      title: PendingHostCopy.hostPeopleLogCall,
+      title: context.l10n.hostPeopleLogCall,
       footer: CatchButton.sheet(
         key: const ValueKey<String>('host-person-call-save'),
         label: l10n.hostOrganizerProfileSave,
@@ -79,21 +78,21 @@ class _HostPersonCallSheetState extends State<HostPersonCallSheet> {
           CatchField<HostCustomerOutreachOutcome>.select(
             key: const ValueKey<String>('host-person-call-outcome'),
             copy: copy,
-            title: PendingHostCopy.hostPeopleCallOutcome,
+            title: context.l10n.hostPeopleCallOutcome,
             contractExemption:
                 'The values come from the outreach outcomes the server takes.',
             values: _outcomes,
             value: outcome,
             itemLabelBuilder: (value) => switch (value) {
               HostCustomerOutreachOutcome.reached =>
-                PendingHostCopy.hostPeopleCallReached,
+                context.l10n.hostPeopleCallReached,
               HostCustomerOutreachOutcome.leftMessage =>
-                PendingHostCopy.hostPeopleCallLeftMessage,
+                context.l10n.hostPeopleCallLeftMessage,
               HostCustomerOutreachOutcome.wrongContact =>
-                PendingHostCopy.hostPeopleCallWrongNumber,
+                context.l10n.hostPeopleCallWrongNumber,
               HostCustomerOutreachOutcome.noAnswer ||
               HostCustomerOutreachOutcome.attempted =>
-                PendingHostCopy.hostPeopleCallNoAnswer,
+                context.l10n.hostPeopleCallNoAnswer,
             },
             onChanged: (value) => setState(() => _outcome = value),
           ),

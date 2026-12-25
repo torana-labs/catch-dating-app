@@ -226,9 +226,8 @@ Widget catchAsyncValueContractStates(BuildContext context) {
           child: CatchAsyncBoundary<String>(
             value: retrying,
             builder: (context, value) => Text(value),
-            loadingBuilder: (context) => const CatchStatusRow(
-              label: 'Retrying without replaying the previous error',
-            ),
+            loadingBuilder: (context) =>
+                const Text('Retrying without replaying the previous error'),
           ),
         ),
       ),
@@ -277,8 +276,7 @@ Widget catchAsyncValueContractStates(BuildContext context) {
         child: CatchAsyncBoundary<String>(
           value: const AsyncValue.loading(),
           builder: (context, value) => Text(value),
-          loadingBuilder: (context) =>
-              const CatchStatusRow(label: 'Custom loading state'),
+          loadingBuilder: (context) => const Text('Custom loading state'),
         ),
       ),
     ],

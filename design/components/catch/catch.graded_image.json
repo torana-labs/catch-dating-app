@@ -100,7 +100,7 @@
     ],
     "notes": [
       "Use this for the global Catch image treatment across event, profile, club, and upload surfaces.",
-      "Do not fork event-specific image grading; event media should compose this primitive through EventThumbnail."
+      "Do not fork event-specific image grading; event media should compose this primitive through CatchHeroImage."
     ]
   },
   "governance": {

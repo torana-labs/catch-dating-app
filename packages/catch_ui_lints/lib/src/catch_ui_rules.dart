@@ -254,7 +254,7 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
 
   static const eventDetailPrefersPhotoThumbnail = LintCode(
     'catch_event_detail_prefers_photo_thumbnail',
-    'Event detail visuals must use EventThumbnail so photos lead when available and activity artwork is only the fallback.',
+    'Event detail screens must show the event photo through CatchHeroImage; activity artwork is for share cards of events without one.',
     severity: DiagnosticSeverity.WARNING,
   );
 

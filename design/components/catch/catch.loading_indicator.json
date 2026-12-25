@@ -146,7 +146,6 @@
   "naming": {
     "useCase": "Loading",
     "comparedWith": [
-      "catch.page_dots",
       "catch.field.status_indicator"
     ],
     "reason": "Indeterminate activity feedback uses circular, static dots or an inline fixed-cadence glyph. The former field spinner has the same loading responsibility and is an inline recipe. Page indicators show a selected index within a finite set; loading has no selected page or known total. FieldStatusIndicator retains transaction transitions and announcements around this passive rendering."

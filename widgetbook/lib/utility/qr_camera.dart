@@ -4,9 +4,9 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:widgetbook_workspace/preview_layout_contracts.dart';
 
 import '../support/page_preview.dart';
-import 'package:widgetbook_workspace/preview_layout_contracts.dart';
 
 @widgetbook.UseCase(
   name: 'Camera states',

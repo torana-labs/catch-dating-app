@@ -4,7 +4,6 @@ import 'package:catch_forms/parts/host_form_labels.dart';
 import 'package:catch_host_app/forms/form_rule_field.dart';
 import 'package:catch_host_app/forms/host_form_copy.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
-import 'package:catch_host_app/people/pending_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -254,10 +253,9 @@ class HostFormQuestionSheet extends StatelessWidget {
                         'host-form-question-choice-remove-${option.optionId}',
                       ),
                       label: l10n.hostResponseQueryRemove,
-                      semanticLabel:
-                          PendingHostCopy.hostFormsQuestionRemoveChoice(
-                            choice: option.label,
-                          ),
+                      semanticLabel: context.l10n.hostFormsQuestionRemoveChoice(
+                        choice: option.label,
+                      ),
                       onPressed: () => editor.removeOption(
                         sectionIndex,
                         questionIndex,

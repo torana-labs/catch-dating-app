@@ -2,13 +2,10 @@ import 'package:catch_consumer_app/chats/chat_inbox_screen.dart';
 import 'package:catch_pages/inbox/chats_list_view_model.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_test_support/design_fixtures/matches_chat_surface_fixtures.dart';
-import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
-import '../../preview_layout_contracts.dart';
 import '../../support/page_preview.dart';
 import 'fixtures.dart';
 import 'preview.dart';
@@ -110,21 +107,6 @@ Widget matchesListConsumerRouteStates(BuildContext context) {
           ),
         ),
         WidgetbookPageStateCard(
-          label: 'thread tile variants',
-          child: WidgetbookMatchesDeviceFrame(
-            height: WidgetbookPreviewLayout.feedbackViewportHeight,
-            child: WidgetbookMatchesMatchesListRouteScope(
-              viewModel: AsyncData<ChatsListViewModel>(
-                widgetbookMatchesConsumerViewModel(),
-              ),
-              matches: widgetbookMatchesConsumerMatches,
-              child: _ThreadTileVariants(
-                viewModel: widgetbookMatchesConsumerViewModel(),
-              ),
-            ),
-          ),
-        ),
-        WidgetbookPageStateCard(
           label: 'text scale 2.0',
           child: WidgetbookMatchesDeviceFrame(
             child: WidgetbookMediaOverride(
@@ -155,31 +137,4 @@ Widget matchesListConsumerRouteStates(BuildContext context) {
       ],
     ),
   );
-}
-
-class _ThreadTileVariants extends StatelessWidget {
-  const _ThreadTileVariants({required this.viewModel});
-
-  final ChatsListViewModel viewModel;
-
-  @override
-  Widget build(BuildContext context) {
-    final previews = [...viewModel.newMatches, ...viewModel.conversations];
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: CatchInsets.chatListGutter,
-          children: [
-            for (final (index, preview) in previews.indexed)
-              widgetbookMatchesChatPersonRowForPreview(
-                context,
-                preview,
-                divider: index > 0,
-                onTap: () {},
-              ),
-          ],
-        ),
-      ),
-    );
-  }
 }

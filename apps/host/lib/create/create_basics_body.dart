@@ -1,6 +1,5 @@
 import 'package:catch_host_app/create/create_event_form_keys.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
-import 'package:catch_host_app/create/pending_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/media/ordered_photo_grid.dart';
@@ -116,10 +115,10 @@ class CreateBasicsBody extends StatelessWidget {
                 key: const ValueKey<String>('create-photos-retry'),
                 tone: CatchNoticeTone.danger,
                 body: photosMissing > 0
-                    ? PendingCreateCopy.hostCreatePhotosNotAdded(
+                    ? context.l10n.hostCreatePhotosNotAdded(
                         count: photosMissing,
                       )
-                    : PendingCreateCopy.hostCreatePhotoChangeNotSaved,
+                    : context.l10n.hostCreatePhotoChangeNotSaved,
                 action: CatchNoticeAction(
                   label: context.l10n.coreOrderedPhotoPickerActionRetry,
                   onPressed: photosBusy ? null : onRetryPhotos,

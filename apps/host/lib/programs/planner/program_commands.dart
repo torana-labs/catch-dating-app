@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:catch_host_app/people/pending_copy.dart';
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_function_sheet.dart';
 import 'package:catch_host_app/programs/programs/presentation/program_workspace_controller.dart';
@@ -87,8 +86,8 @@ void showHostProgramInvited(
     showCatchNotice(
       context,
       changed
-          ? PendingHostCopy.hostProgramTeamInviteCanceled(name: name)
-          : PendingHostCopy.hostProgramTeamInviteUsed(name: name),
+          ? context.l10n.hostProgramTeamInviteCanceled(name: name)
+          : context.l10n.hostProgramTeamInviteUsed(name: name),
     );
   }
 
@@ -96,7 +95,7 @@ void showHostProgramInvited(
     context,
     context.l10n.hostProgramTeamInvited(name: name),
     dedupeKey: offer,
-    actionLabel: PendingHostCopy.hostProgramTeamInviteCancel,
+    actionLabel: context.l10n.hostProgramTeamInviteCancel,
     onAction: () => unawaited(cancel()),
   );
 }

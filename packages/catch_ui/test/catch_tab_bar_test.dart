@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/workspace_pane.dart';
 import 'support/pump_helpers.dart';
 import 'support/tooltip_finder.dart';
 
@@ -391,7 +392,7 @@ Future<void> _pumpWorkspace(
                 panes: [
                   CatchWorkspacePane(
                     id: 'events',
-                    child: CatchWorkspacePaneScaffold(
+                    child: WorkspacePane(
                       title: CatchTopBar(
                         variant: CatchTopBarVariant.tabHome,
                         title: 'Events',
@@ -405,7 +406,7 @@ Future<void> _pumpWorkspace(
                   ),
                   const CatchWorkspacePane(
                     id: 'program',
-                    child: CatchWorkspacePaneScaffold(
+                    child: WorkspacePane(
                       title: CatchTopBar(
                         variant: CatchTopBarVariant.tool,
                         title: 'Program',

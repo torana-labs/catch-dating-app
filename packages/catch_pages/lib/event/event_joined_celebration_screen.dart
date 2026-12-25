@@ -111,24 +111,24 @@ class EventJoinedCelebrationScreen extends ConsumerWidget {
                     ),
                 ],
               ),
-              CatchGuestTicket(
+              CatchTicket(
                 title: event.title,
                 format: format,
                 organiser: organizerName,
                 formatLabel: event.eventFormat.label,
                 facts: [
-                  CatchGuestTicketFact(
+                  CatchTicketFact(
                     label: l10n.eventsEventJoinedCelebrationScreenLabelWhen,
                     value:
                         '${event.shortDateLabel}, '
                         '${EventFormatters.time(event.localStartTime)}',
                   ),
-                  CatchGuestTicketFact(
+                  CatchTicketFact(
                     label: l10n.eventsEventJoinedCelebrationScreenLabelWhere,
                     value: event.locationName,
                   ),
                   if (paid != null)
-                    CatchGuestTicketFact(
+                    CatchTicketFact(
                       label: l10n.eventsEventJoinedCelebrationScreenLabelPaid,
                       value: paid,
                     ),

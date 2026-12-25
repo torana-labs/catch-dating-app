@@ -39,18 +39,8 @@ void main() {
                       child: Text('Enabled $enabled · error $hasError'),
                     ),
               const CatchSheetDragIndicator(),
-              const CatchPageIndicator(selectedIndex: 1, itemCount: 4),
               const Align(child: CatchStatusIndicator()),
               const SizedBox(height: 64, child: CatchImageFallbackSurface()),
-              CatchFractionalViewport(
-                fraction: 0.7,
-                maxWidth: 180,
-                child: ColoredBox(
-                  color: CatchTokens.of(context).primarySoft,
-                  child: const SizedBox(height: 32, width: double.infinity),
-                ),
-              ),
-              const CatchPagerFocusViewport(child: Text('Page content')),
             ],
           ),
         ),

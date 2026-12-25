@@ -3,6 +3,8 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'support/workspace_pane.dart';
+
 /// A desktop workspace as the Host shell builds it: the sidebar's wordmark
 /// bar, a root list pane and a route pane side by side.
 Future<void> _pumpWorkspace(
@@ -22,7 +24,7 @@ Future<void> _pumpWorkspace(
             if (width > 600)
               SizedBox(
                 width: 280,
-                child: CatchWorkspacePaneScaffold(
+                child: WorkspacePane(
                   title: const CatchTopBar(
                     variant: CatchTopBarVariant.tabHome,
                     title: 'Lantern',
@@ -37,7 +39,7 @@ Future<void> _pumpWorkspace(
                 panes: [
                   CatchWorkspacePane(
                     id: 'events',
-                    child: CatchWorkspacePaneScaffold(
+                    child: WorkspacePane(
                       title: const CatchTopBar(
                         variant: CatchTopBarVariant.tabHome,
                         title: 'Events',

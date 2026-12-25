@@ -12,7 +12,7 @@ import 'metrics.dart';
 import 'preview.dart';
 
 @widgetbook.UseCase(
-  name: 'Data pairs and photo grade',
+  name: 'Photo grade',
   type: FoundationDataPhotoTokens,
   path: '[Foundation tokens]/Core',
 )
@@ -26,46 +26,13 @@ class FoundationDataPhotoTokens extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return WidgetbookContractFrame.foundation(
-      title: 'Data pairs and photo grade',
+      title: 'Photo grade',
       contractId: 'foundation.photo-data',
-      states: const ['data-pair', 'photo-grade', 'light-dark'],
+      states: const ['photo-grade', 'light-dark'],
       children: [
-        const WidgetbookFoundationSpecSection(
-          title: 'Data pair examples',
-          child: _DataPairExamples(),
-        ),
         WidgetbookFoundationDualThemeSection(
           title: 'Photo grade',
           builder: (context) => _PhotoGradePanel(grade: CatchGrade.of(context)),
-        ),
-      ],
-    );
-  }
-}
-
-class _DataPairExamples extends StatelessWidget {
-  const _DataPairExamples();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        CatchMetricSection(
-          items: const [
-            CatchMetricValue(value: '24', label: 'spots'),
-            CatchMetricValue(value: '8:30', label: 'starts'),
-            CatchMetricValue(value: '6', unit: 'km', label: 'away'),
-          ],
-        ),
-        gapH16,
-        CatchMetricSection(
-          items: const [
-            CatchMetricValue(value: '4.8', label: 'rating'),
-            CatchMetricValue(value: '126', label: 'guests'),
-            CatchMetricValue(value: '12', label: 'hosts'),
-            CatchMetricValue(value: '3', label: 'rooms'),
-          ],
         ),
       ],
     );

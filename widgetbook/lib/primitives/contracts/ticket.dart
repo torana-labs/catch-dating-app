@@ -5,16 +5,16 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 const _facts = [
-  CatchGuestTicketFact(label: 'When', value: 'Tue 3 Nov, 7:30 PM'),
-  CatchGuestTicketFact(label: 'Where', value: 'Harbour Room'),
-  CatchGuestTicketFact(label: 'Places', value: '2'),
+  CatchTicketFact(label: 'When', value: 'Tue 3 Nov, 7:30 PM'),
+  CatchTicketFact(label: 'Where', value: 'Harbour Room'),
+  CatchTicketFact(label: 'Places', value: '2'),
 ];
 
-CatchGuestTicket _ticket({
-  CatchGuestTicketStatus status = CatchGuestTicketStatus.valid,
+CatchTicket _ticket({
+  CatchTicketStatus status = CatchTicketStatus.valid,
   String? code = 'LL-0627-QZ',
   String? statusLabel,
-}) => CatchGuestTicket(
+}) => CatchTicket(
   title: 'Tuesday Trivia Night',
   format: CatchFormat.games,
   organiser: 'Lantern Lane Social',
@@ -30,13 +30,13 @@ CatchGuestTicket _ticket({
 
 @widgetbook.UseCase(
   name: 'Contract states',
-  type: CatchGuestTicket,
+  type: CatchTicket,
   path: '[Core primitives]/Tickets',
 )
-Widget catchGuestTicketContractStates(BuildContext context) {
+Widget catchTicketContractStates(BuildContext context) {
   return WidgetbookContractFrame(
-    title: 'CatchGuestTicket',
-    contractId: 'catch.guest_ticket',
+    title: 'CatchTicket',
+    contractId: 'catch.ticket',
     states: const ['valid', 'no-code', 'used', 'refunded', 'night'],
     children: [
       WidgetbookContractStateCard(
@@ -56,10 +56,7 @@ Widget catchGuestTicketContractStates(BuildContext context) {
         description: 'A scanned ticket fades its code and says so.',
         child: CatchRoot(
           theme: CatchThemeMode.day,
-          child: _ticket(
-            status: CatchGuestTicketStatus.used,
-            statusLabel: 'Used',
-          ),
+          child: _ticket(status: CatchTicketStatus.used, statusLabel: 'Used'),
         ),
       ),
       WidgetbookContractStateCard(
@@ -68,7 +65,7 @@ Widget catchGuestTicketContractStates(BuildContext context) {
         child: CatchRoot(
           theme: CatchThemeMode.day,
           child: _ticket(
-            status: CatchGuestTicketStatus.refunded,
+            status: CatchTicketStatus.refunded,
             statusLabel: 'Refunded',
           ),
         ),

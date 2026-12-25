@@ -17,7 +17,7 @@ const manualHeaderClassPattern =
 const screenChromeClassPattern =
   /\bclass\s+([_$A-Za-z][\w$]*(?:Screen|Scaffold|Header|TopBar|HeaderContent))\b/gu;
 const manualHeaderOwnerPattern =
-  /\b(CatchTopBar|CatchStepHeader|CatchTextStyles\.(?:headline[A-Za-z]*|titleL))\s*\(/gu;
+  /\b(CatchTopBar|CatchTextStyles\.(?:headline[A-Za-z]*|titleL))\s*\(/gu;
 // `CatchTopBar` is the design system's top bar, which CatchScreen roots take.
 const canonicalRootOwners = new Set(["CatchTopBar"]);
 const rootTextScaleOverridePattern =
@@ -54,7 +54,7 @@ const manualHeaderRoleOwners = new Map([
     "screen",
     new Set(["CatchTopBar"]),
   ],
-  ["step-flow", new Set(["CatchStepHeader"])],
+  ["step-flow", new Set(["CatchTopBar"])],
   ["workspace", new Set(["CatchTopBar"])],
   ["content", new Set(["CatchTextStyles.titleL"])],
   [

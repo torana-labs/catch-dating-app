@@ -1,5 +1,4 @@
 import 'package:catch_host_app/create/event_photos.dart';
-import 'package:catch_host_app/create/pending_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,13 +38,13 @@ class EventPhotoSheet extends StatelessWidget {
                   value: action,
                   label: switch (action) {
                     EventPhotoAction.cover =>
-                      PendingCreateCopy.hostCreatePhotoMakeCover,
+                      context.l10n.hostCreatePhotoMakeCover,
                     EventPhotoAction.earlier =>
                       l10n.coreOrderedPhotoPickerActionMoveEarlier,
                     EventPhotoAction.later =>
                       l10n.coreOrderedPhotoPickerActionMoveLater,
                     EventPhotoAction.remove =>
-                      PendingCreateCopy.hostCreatePhotoRemove,
+                      context.l10n.hostCreatePhotoRemove,
                   },
                   danger: action == EventPhotoAction.remove,
                 ),

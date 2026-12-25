@@ -643,7 +643,7 @@ test("flags a tracked root Screen that drops its canonical owner", () => {
         source: `
           class DashboardHomeScreen extends StatelessWidget {
             Widget build(BuildContext context) =>
-              CatchStepHeader(title: 'Home');
+              CatchSection(title: 'Home');
           }
         `,
       },

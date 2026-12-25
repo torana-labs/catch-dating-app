@@ -18,8 +18,7 @@ Used and refunded tickets fade the code.
 ## Flutter
 
 `catch.ticket`:
-- `CatchTicket.hero`
-- `CatchTicket.card`
+- `CatchTicket`
 <!-- generated:flutter:end -->
 
 ## Replaces

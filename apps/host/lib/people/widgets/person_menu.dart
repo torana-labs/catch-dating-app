@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
-import 'package:catch_host_app/people/pending_copy.dart';
 import 'package:catch_host_app/people/person_actions.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -45,13 +44,13 @@ class HostPersonMenu extends StatelessWidget {
         ),
         CatchMenuItem(
           value: HostPersonMenuAction.logCall,
-          label: PendingHostCopy.hostPeopleLogCall,
+          label: context.l10n.hostPeopleLogCall,
           icon: CatchIcons.phone,
           enabled: ready,
         ),
         CatchMenuItem(
           value: HostPersonMenuAction.changeDetails,
-          label: PendingHostCopy.hostPeopleChangeDetails,
+          label: context.l10n.hostPeopleChangeDetails,
           icon: CatchIcons.edit,
           enabled: ready,
         ),

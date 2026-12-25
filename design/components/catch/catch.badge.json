@@ -323,7 +323,6 @@
       "CatchLayout.badgeActionHeight",
       "CatchCountBadge",
       "CatchStatusIndicator",
-      "CatchStatusRow",
       "CatchTextStyles.statusLabel"
     ],
     "goldens": [
@@ -353,7 +352,7 @@
       "Use for short factual labels only; long prose belongs in supporting text.",
       "Use activity accent overrides only when the badge meaning is activity-scoped.",
       "Use the named solid, live, and on-dark constructors; those fixed recipes are not generic tone values.",
-      "CatchCountBadge owns numeric overlays, while CatchStatusRow owns quiet unboxed status.",
+      "CatchCountBadge owns numeric overlays.",
       "The default CatchBadge is the system Badge: tone (with info and social), emphasis soft or solid, a format that wins over tone, and a dot. CatchIndexRowBadge carries the same fields.",
       "Outline is the waiting badge of the reply grid: no fill, ink2 on a dashed ink3 edge, whatever the tone. Give a terse label a semanticLabel."
     ]

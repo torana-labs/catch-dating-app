@@ -1,6 +1,6 @@
 The top of every screen, in seven variants: six for the apps and **site** for the website (wordmark, page links that fold away on phones, and an action such as Get the app).
 
-**Registry:** `catch.top_bar · catch.step_header` · Flutter and React: `CatchTopBar` · In this system: `Catch.TopBar`
+**Registry:** `catch.top_bar` · Flutter and React: `CatchTopBar` · In this system: `Catch.TopBar`
 
 ## When to use
 Every bar has one title size, `titleTopBar` (20, semibold, the platform font), on a tab's own screen and a pushed one, on phones and the wide row alike. Large type belongs to branded surfaces (posters, the public organizer page, onboarding), in the body, never the bar. Pick the variant by depth and surface:
@@ -28,8 +28,6 @@ Title fade 160 ms on scroll.
 
 `catch.top_bar`:
 - `CatchTopBar`
-`catch.step_header`:
-- `CatchStepHeader`
 <!-- generated:flutter:end -->
 
 ## Replaces

@@ -440,7 +440,7 @@ void main() {
         actions: actions,
       );
 
-      expect(find.text('From organisers you follow'), findsOneWidget);
+      expect(find.text('From organizers you follow'), findsOneWidget);
       final openRow = find.byKey(
         const ValueKey<String>('dashboard-home-following-near'),
       );

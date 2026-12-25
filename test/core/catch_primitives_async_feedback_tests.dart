@@ -92,121 +92,6 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
     expect(find.byType(CatchMediaOverlay), findsNothing);
   });
 
-  testWidgets('EventThumbnail composes fallback and scrim renderers', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        const SizedBox(
-          width: 220,
-          height: 140,
-          child: EventThumbnail(
-            photoUrl: null,
-            pace: PaceLevel.easy,
-            activityKind: ActivityKind.socialRun,
-          ),
-        ),
-      ),
-    );
-
-    expect(find.byType(EventFallbackThumbnail), findsOneWidget);
-    expect(find.byType(CatchMediaOverlay), findsOneWidget);
-
-    await tester.pumpWidget(
-      _wrap(
-        const SizedBox(
-          width: 220,
-          height: 140,
-          child: EventThumbnail(
-            photoUrl: null,
-            pace: PaceLevel.easy,
-            activityKind: ActivityKind.dinner,
-            scrim: CatchMediaOverlayVariant.none,
-          ),
-        ),
-      ),
-    );
-
-    expect(find.byType(EventFallbackThumbnail), findsOneWidget);
-    expect(find.byType(CatchMediaOverlay), findsNothing);
-  });
-
-  testWidgets('CatchMetricSection renders compact labeled data pairs', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        const SizedBox(
-          width: 320,
-          child: CatchMetricSection(
-            items: [
-              CatchMetricValue(value: '124', label: 'members'),
-              CatchMetricValue(value: '3', label: 'upcoming'),
-              CatchMetricValue(value: '4.7', label: 'rating'),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    expect(find.text('124'), findsOneWidget);
-    expect(find.text('members'), findsOneWidget);
-    expect(find.text('upcoming'), findsOneWidget);
-    expect(find.text('rating'), findsOneWidget);
-    expect(
-      find.byWidgetPredicate(
-        (widget) => widget is CatchMetricTile && widget.item != null,
-      ),
-      findsNWidgets(3),
-    );
-    expect(
-      find.byWidgetPredicate(
-        (widget) => widget is CatchDivider && widget.axis == Axis.vertical,
-      ),
-      findsNWidgets(2),
-    );
-  });
-
-  testWidgets('CatchMetricSection stacks data pairs at large text', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        const SizedBox(
-          width: 320,
-          child: CatchMetricSection(
-            items: [
-              CatchMetricValue(value: '12', label: 'responses'),
-              CatchMetricValue(value: '6', label: 'questions'),
-              CatchMetricValue(value: '1', label: 'published version'),
-            ],
-          ),
-        ),
-        textScale: 2,
-      ),
-    );
-
-    expect(
-      find.byKey(const ValueKey('catch_metric_strip.reflow')),
-      findsOneWidget,
-    );
-    expect(
-      tester.getCenter(find.text('12')).dy,
-      lessThan(tester.getCenter(find.text('6')).dy),
-    );
-    expect(
-      tester.getCenter(find.text('6')).dy,
-      lessThan(tester.getCenter(find.text('1')).dy),
-    );
-    expect(
-      find.byWidgetPredicate(
-        (widget) => widget is CatchDivider && widget.axis == Axis.vertical,
-      ),
-      findsNothing,
-    );
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('CatchStepList numbers instructional rows', (tester) async {
     await tester.pumpWidget(
       _wrap(
@@ -515,11 +400,6 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
                 body: 'pay_123',
               ),
               gapH12,
-              const CatchMetricTile(
-                value: '24',
-                label: 'members',
-                center: true,
-              ),
               gapH12,
               const CatchGradedImage(
                 enabled: false,
@@ -555,8 +435,6 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
     );
     expect(find.text('Payment ID'), findsOneWidget);
     expect(find.text('pay_123'), findsOneWidget);
-    expect(find.text('24'), findsOneWidget);
-    expect(find.text('members'), findsOneWidget);
     expect(find.byType(ListTile), findsNothing);
   });
 

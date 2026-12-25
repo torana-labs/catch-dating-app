@@ -206,7 +206,6 @@ void main() {
                   value: '998',
                   mode: CatchMetricTileMode.plain,
                 ),
-                CatchMetricTile(value: '12', label: 'Waitlist'),
               ],
             ),
           ),
@@ -215,17 +214,11 @@ void main() {
       final inline = tester.widget<Text>(find.text('998')).style!;
       expect(inline.fontSize, 20);
       expect(inline.fontWeight, FontWeight.w600);
-      for (final value in ['29', '12']) {
-        final style = tester.widget<Text>(find.text(value)).style!;
-        expect(style.fontSize, 28, reason: value);
-        expect(style.fontWeight, FontWeight.w600, reason: value);
-        expect(
-          style.fontFeatures,
-          contains(const FontFeature.tabularFigures()),
-          reason: value,
-        );
-        expect(CatchFonts.platformFunctionFamilies, contains(style.fontFamily));
-      }
+      final style = tester.widget<Text>(find.text('29')).style!;
+      expect(style.fontSize, 28);
+      expect(style.fontWeight, FontWeight.w600);
+      expect(style.fontFeatures, contains(const FontFeature.tabularFigures()));
+      expect(CatchFonts.platformFunctionFamilies, contains(style.fontFamily));
     });
 
     testWidgets('avatar initials keep their size in the platform font', (

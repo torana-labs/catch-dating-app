@@ -1,6 +1,6 @@
 A number with a label: booked, checked in, revenue, teams.
 
-**Registry:** `catch.analytics_metric · catch.metric_strip` · Flutter and React: `CatchStat` · In this system: `Catch.Stat`
+**Registry:** `catch.metric_strip` · Flutter and React: `CatchStat` · In this system: `Catch.Stat`
 
 ## When to use
 Use tiles for a row of key numbers on a dashboard; use `layout="inline"` inside spotlights and posters. Put several in a `Stack direction="row" equal`.
@@ -17,12 +17,8 @@ Numbers can tick up on first view (set by the app; reduced motion shows the fina
 <!-- generated:flutter:start -->
 ## Flutter
 
-`catch.analytics_metric`:
-- `CatchDataQualityMetricTile`
 `catch.metric_strip`:
-- `CatchMetricSection`
-- `CatchMetricSection.grid`
-- `CatchMetricSection.dataQuality`
+- `CatchMetricTile.stat`
 <!-- generated:flutter:end -->
 
 ## Replaces

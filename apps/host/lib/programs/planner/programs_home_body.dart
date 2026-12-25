@@ -1,4 +1,3 @@
-import 'package:catch_host_app/people/pending_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -180,10 +179,9 @@ class HostProgramsHomeRow extends StatelessWidget {
           l10n.hostEventsProgramFlying(count: flying),
       ].join(' · '),
       meta: switch (program.anonymizeAt) {
-        final until? when restorable =>
-          PendingHostCopy.hostProgramsHomeRestoreBy(
-            date: AppTimeFormatters.weekdayDayMonth(until),
-          ),
+        final until? when restorable => context.l10n.hostProgramsHomeRestoreBy(
+          date: AppTimeFormatters.weekdayDayMonth(until),
+        ),
         _ => null,
       },
       end: restorable
@@ -191,8 +189,8 @@ class HostProgramsHomeRow extends StatelessWidget {
               key: ValueKey<String>(
                 'host-programmes-home-restore-${program.programId}',
               ),
-              label: PendingHostCopy.hostProgramsHomeRestore,
-              semanticLabel: PendingHostCopy.hostProgramsHomeRestoreNamed(
+              label: context.l10n.hostProgramsHomeRestore,
+              semanticLabel: context.l10n.hostProgramsHomeRestoreNamed(
                 name: program.title,
               ),
               onPressed: restoring ? null : onRestore,

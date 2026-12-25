@@ -1102,8 +1102,8 @@ Row pages use a full-width body.
 `CatchSection.rows` / `.sliverRows` own the content gutter and the complete
 page or pane interaction plane; `.containedRows` explicitly owns an inset
 rounded group. Section alone owns headers and between-row rules. `CatchField`
-owns interaction and takes sealed `CatchRecordLayout`, `CatchPersonLayout` or
-`CatchConversationLayout` data. These layouts cannot be arbitrary Widgets and
+owns interaction and takes sealed `CatchRecordLayout` or
+`CatchPersonLayout` data. These layouts cannot be arbitrary Widgets and
 cannot accept callbacks. Secondary targets belong to `CatchFieldSecondaryAction`.
 
 `CatchPageBody` remains the semantic inset owner for non-row content and legacy
@@ -1164,7 +1164,7 @@ Screen composition is a closed family, not a per-feature assembly exercise:
 Root, view-switching and pushed screens are one frame, `CatchScreen`, which
 owns the single scroll view; `CatchViewScreen` gives each peer view its own
 body and scroll position under that frame. Inside `CatchWorkspacePaneScope`,
-`CatchWorkspacePaneScaffold` gives each full-height pane its title, actions,
+`CatchPaneHeader` and `CatchPane` give each full-height pane its title, actions,
 peer rail and body scroll. Peer rails start at the same header boundary; actions stay
 in the pane they affect. Visited ancestors keep state across resizing, while
 unvisited previews do not initialize until visible. `CatchWorkspaceBackScope`
@@ -1827,8 +1827,8 @@ Sliver rules:
 - Use `SliverList.builder`, `SliverList.separated`, or `SliverGrid` for
   repeated content that can grow.
 - Avoid a vertical `ListView` or large `Column` inside `SliverToBoxAdapter`.
-- Use `CatchStateViewport.sliver`, `CatchSliverEmptyState`, or
-  `CatchSliverErrorState` for centered sliver empty/error states. They preserve
+- Use `CatchStateViewport.sliver` or `CatchSliverErrorState` for centered
+  sliver empty/error states. They preserve
   responsive overflow and subtract the floating shell's published bottom
   obstruction from the optical center through the same `CatchStateViewport`
   geometry as box screens. Do not compose a feature-local
@@ -1841,9 +1841,8 @@ contracts. Header overflows usually mean the declared extent does not fit text
 line height, gaps, padding, icons, or control height. Do not fix those by
 negative padding or feature-local nudges.
 
-Pinned bottom rows must not visually cover a collapsing title. Shared feature
-headers should use `CatchSliverHeader` from `packages/catch_ui/lib/src/patterns/catch_sliver_header.dart`
-and its title-height contracts before adding local header math.
+Pinned bottom rows must not visually cover a collapsing title. A screen's title belongs
+to `CatchScreen`'s top bar, which owns that geometry.
 
 ### Screens With Peer Views
 
@@ -1876,7 +1875,7 @@ Team) draws `CatchViewScreen`:
 
 | Surface | Direction |
 |---|---|
-| Home dashboard | Keep one `CustomScrollView` with `CatchSliverHeader(title: CatchTopBar.primaryRail(...))`; do not reintroduce Dashboard/Activity tabs without a product decision. |
+| Home dashboard | Keep one scroll view under `CatchScreen`; do not reintroduce Dashboard/Activity tabs without a product decision. |
 | Explore | Keep sliver-native. This remains the strongest mixed event/club discovery pattern. |
 | Chats list | Keep sliver shell; make populated body sliver-native only if list scale or tests demand it. |
 | Event detail | Keep sliver-native because the collapsing hero justifies it. |
@@ -2036,7 +2035,7 @@ empty, retry, stale data, and mutation failure are handled.
 | Full-screen initial load | Screen | `CatchAsyncBoundary`, `CatchErrorScaffold`, or typed screen-state adapter |
 | Sliver initial load | Screen/sliver body | `CatchAsyncBoundary.sliver`, `CatchSliverErrorState`, or typed sliver adapter |
 | Section-level load | Section widget or view model | `CatchErrorState` in inline/compact mode, section skeleton, section retry |
-| Empty success | Screen/body/section | `CatchEmptyState`, `CatchSliverEmptyState`, or a domain-specific empty widget, never an error primitive |
+| Empty success | Screen/body/section | `CatchEmptyState` or a domain-specific empty widget, never an error primitive |
 | Mutation/action pending | Controller mutation + UI affordance | disabled control, spinner, optimistic state when intentional |
 | Mutation/action failure | Screen or section | `CatchLocalizedErrorBanner.mutation`, `listenToCatchMutationErrors`, or `showCatchNoticeError` |
 | Form validation | Form/controller/domain validator | field error text or inline form banner |
@@ -2201,7 +2200,7 @@ delivery channels:
   `CatchErrorState`; app-error adapters use the corresponding localized APIs.
   Every form supports primary retry and an `actions` list for additional recovery.
 - `CatchEmptyState` renders successful empty results. `CatchEmptyStateVariant`
-  selects stacked or inline content; `CatchSliverEmptyState` owns sliver placement.
+  selects stacked or inline content; `CatchStateViewport.sliver` owns sliver placement.
   Their `actions` list shares the same slot spelling while empty results retain
   their distinct meaning and layout.
 - `CatchErrorBackButton` is the canonical route-exit action when retry would
@@ -3400,7 +3399,7 @@ the most callers determines the winner.
 
 For shared public Widgets the spelling is `Catch[<UseCase>]<RoleNoun>`: the base
 role is unqualified (`CatchMenu`), and the responsibility precedes the role
-(`CatchSelectionMenu`). This resolves the earlier summary's ambiguous variant
+(`CatchActionMenu`). This resolves the earlier summary's ambiguous variant
 ordering. Each shared Widget records `level`, `roleNoun`, and `naming.useCase`
 in the existing component registry. An empty use case selects the base role.
 Qualified entries record `naming.comparedWith` (existing contracts with the
@@ -3499,9 +3498,9 @@ qualifier today.
   Sliver is the role's `.sliver` named constructor; Controller is reserved for
   state controllers, never a widget.
 - **Materials and bindings.** A domain-free visual material (`CatchTicket`,
-  `CatchPoster`, `CatchTable`) lives in the design system in both
+  `CatchPolaroid`, `CatchTable`) lives in the design system in both
   frameworks. A feature binding maps domain data onto it under the name an
-  agent would write (`EventCard`, `OrganizerCard`, `ParticipantTable`), one per
+  agent would write (`HostEventPoster`, `ParticipantTable`), one per
   framework with the same name. A new entity card binds an existing material;
   it never draws its own geometry.
 - **Role selection.** Classify the public responsibility, not a child it
@@ -3536,8 +3535,7 @@ qualifier today.
   `topBar` is a `CatchTopBar` and its `dock` is bottom chrome.
   `CatchSelectionField` is the form-value and validation member used by
   `CatchField.select`. It owns a nullable selection and reconciles removed
-  options; `CatchSelectionMenu` requires a supported current value and owns
-  the adaptive trigger. Both delegate the panel to `CatchMenu`.
+  options and delegates the panel to `CatchMenu`.
   `CatchFieldTrailingRow` owns the field's bounded trailing lane; it composes
   the status indicator and toggle input while `CatchFieldRow` owns the full
   leading/body/trailing layout. Its native input suffix recipe retains clear
@@ -3550,8 +3548,7 @@ qualifier today.
   actions; HeaderTitle owns the title itself. Section and sheet presentation
   recipes use `CatchSectionHeader.kicker` and `CatchSheetHeader.branded`.
   Screen and step-progress headers retain their independently consumed layout
-  or behavior. `CatchCollapsedHeaderTitle`
-  reacts to inherited header-collapse progress without owning the sliver.
+  or behavior.
 - **Files.** Snake case of the primary public class; suffix vocabulary
   `_screen`, `_controller`, `_view_model`, `_state`, `_repository`,
   `_service`, `_providers`, or a role-noun widget suffix. One primary public
@@ -4500,7 +4497,7 @@ this boundary rather than copying `Scaffold(backgroundColor:, appBar:)` flags.
 
 Pushed routes that must always expose an exit declare `leading: "back"` in
 the same manifest entry. The gate then requires an explicit
-`CatchTopBarNavigation(mode: CatchTopBarNavigationMode.back)` configuration, so a
+`back: CatchTopBarBack(...)`, so a
 correct primitive name cannot hide a navigation dead end. Screens that can be
 entered as a root deep link should also provide a navigation `onPressed` fallback to their
 owning root destination.
@@ -4869,12 +4866,11 @@ Reference files:
 - `apps/consumer/lib/explore/widgets/organizer_card.dart`
 - `packages/catch_pages/lib/profile/profile_surface/profile_body.dart`
 - `design/components/catch.components.json`
-- `widgetbook/lib/organizers/catalog/poster.dart`
 - `widgetbook/lib/catches/catalog/profile_media.dart`
 
 Entity material is a presentation contract, not feature-local decoration:
-events use the ticket family, organizer identity uses
-`CatchPoster`, and person identity uses `CatchPolaroid`.
+events use the event card and ticket, and person identity uses
+`CatchPolaroid`.
 Feature widgets provide typed display copy, media, overlays, and callbacks;
 the canonical material owns shape, layout variants, treatment, and spacing.
 Do not duplicate a poster or polaroid canvas inside a screen.
@@ -5375,13 +5371,10 @@ represent a functional need; cosmetic variants and legacy exceptions are not
 valid reasons to expand the API.
 
 ```dart
-CatchTopBar.route(
+CatchTopBar(
+  variant: CatchTopBarVariant.tool,
   title: 'Event recap',
-  subtitle: event.title,
-  navigation: CatchTopBarNavigation(
-    mode: CatchTopBarNavigationMode.back,
-    onPressed: onBack,
-  ),
+  back: CatchTopBarBack(onPressed: onBack),
   actions: actions,
 )
 ```
@@ -5600,31 +5593,11 @@ adopter: both sections use typed `UpdateOrganizerPatch` descriptors and one save
 delegate. Running/Lifestyle retain their existing self-profile descriptors, and
 onboarding retains its step-specific composition.
 
-Conditional forms use `CatchFormDependencies<K>` with stable typed IDs.
-Each node declares one presentation `parent`, optional additional
-`prerequisites`, and a local `when` evaluated from feature state. Applicability
-is the conjunction of that local condition and all prerequisite applicability.
-The immutable snapshot rejects duplicate IDs, missing references, and cycles
-even in inactive branches. Its iterative evaluation imposes no small
-logical-depth limit.
-
-Each presentation region allows two ownership edges below its root. A deeper
-branch must declare a `continuation` or `step` boundary. The declaration
-preserves the full ownership path for ancestor summaries and error recovery;
-it does not render those summaries, navigate, or open a modal. The feature
-must implement and test its chosen boundary. Additional prerequisites never
-add visual depth. Event Policy is the initial applicability and attached-group adopter. The
-shared model lives in `packages/catch_ui/lib/src/patterns/catch_form_dependencies.dart`;
-Section consumes typed Fields rather than arbitrary nested widget shells.
-
-This model is complementary to flat typed row descriptors, not a universal
-form renderer. Values, validation policy, draft retention, and serialization
-remain feature-owned. An inactive field must not validate as an active input
-or affect submitted behavior merely because its draft value was retained.
-Collapsing an active editor does not deactivate it. The section primitive owns
-group geometry; the feature owns decision meaning and state. See
-[`design_language.md` §7.4](design_language.md#74-conditional-hierarchy) for
-the presentation rule and required visual review.
+A form's feature state decides which fields apply. An inactive field must not
+validate as an active input or affect submitted behavior merely because its
+draft value was retained, and collapsing an active editor does not deactivate
+it. See [`design_language.md` §7.4](design_language.md#74-conditional-hierarchy)
+for the presentation rule and required visual review.
 
 Schema-derived configuration is broader than descriptor adoption. Every
 editable canonical control and descriptor instance in both installable apps

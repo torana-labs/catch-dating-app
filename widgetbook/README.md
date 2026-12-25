@@ -73,7 +73,7 @@ separate primitive review pages.
 
 Controller/helper-only catalog rows are represented through their visible
 widgets instead of standalone fake surfaces. Examples: `CatchGrade` is reviewed
-through `CatchGradedImage`, `CatchTicketShapeClipper` through the ticket-surface
+through `CatchGradedImage`, `CatchTicketPerforationPainter` through the ticket divider
 preview, and celebration effects through `CelebrationScreen` with effects
 disabled for deterministic review.
 

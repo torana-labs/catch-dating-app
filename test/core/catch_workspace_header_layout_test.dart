@@ -1,6 +1,7 @@
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_test_support/workspace_pane.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,7 +36,7 @@ void main() {
               panes: [
                 CatchWorkspacePane(
                   id: 'index',
-                  child: CatchWorkspacePaneScaffold(
+                  child: WorkspacePane(
                     // The switcher row under the title is the content that
                     // grows and shrinks.
                     title: CatchTopBar(
@@ -54,7 +55,7 @@ void main() {
                 ),
                 CatchWorkspacePane(
                   id: 'detail',
-                  child: CatchWorkspacePaneScaffold(
+                  child: WorkspacePane(
                     title: const CatchTopBar(
                       variant: CatchTopBarVariant.tool,
                       title: 'Person',
@@ -127,7 +128,7 @@ void main() {
                   child: SizedBox(
                     width: 100,
                     height: 900,
-                    child: CatchWorkspacePaneScaffold(
+                    child: WorkspacePane(
                       title: SizedBox(height: 400),
                       body: SizedBox.shrink(),
                     ),
@@ -135,7 +136,7 @@ void main() {
                 ),
                 for (final id in ['first', 'second'])
                   Expanded(
-                    child: CatchWorkspacePaneScaffold(
+                    child: WorkspacePane(
                       title: CatchTopBar(
                         variant: CatchTopBarVariant.tabHome,
                         title: id,
@@ -181,14 +182,14 @@ void main() {
               Expanded(
                 child: Padding(
                   padding: EdgeInsets.only(top: 24),
-                  child: CatchWorkspacePaneScaffold(
+                  child: WorkspacePane(
                     title: SizedBox(height: 20),
                     body: Text('Inset body'),
                   ),
                 ),
               ),
               Expanded(
-                child: CatchWorkspacePaneScaffold(
+                child: WorkspacePane(
                   title: SizedBox(height: 44),
                   body: Text('Edge body'),
                 ),
@@ -210,7 +211,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.light,
-          home: const CatchWorkspacePaneScaffold(
+          home: const WorkspacePane(
             title: CatchTopBar(
               variant: CatchTopBarVariant.tabHome,
               title: 'Lantern',

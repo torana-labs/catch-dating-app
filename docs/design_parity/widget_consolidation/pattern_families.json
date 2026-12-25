@@ -189,9 +189,9 @@
         },
         {
           "symbol": "CatchStatusRow",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Use one unboxed status row for low-emphasis state, with a semantic dot, wrapping supporting copy, and no parallel pill chrome."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Retired 2026-12-25: no screen used it; CatchIndexRow and CatchBadge say the status."
         },
         {
           "symbol": "ActivityDot",
@@ -932,9 +932,9 @@
         },
         {
           "symbol": "CatchPageIndicator",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Finite page/index feedback, distinct from indeterminate loading."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Retired 2026-12-25: no screen used it; the reveal walkthrough shows its own page position and no other pager needs dots."
         },
         {
           "symbol": "CatchStatusIndicator",
@@ -944,15 +944,15 @@
         },
         {
           "symbol": "CatchFractionalViewport",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Local fractional width capped independently of page layout."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Retired 2026-12-25: no screen used it; no screen used a fractional width; CatchPageBody owns content width."
         },
         {
           "symbol": "CatchPagerFocusViewport",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Stops focus reveal propagation at a horizontal pager page."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Retired 2026-12-25: no screen used it; peer views no longer scroll sideways by themselves, so focus cannot drag a pager."
         }
       ]
     },
@@ -1066,9 +1066,9 @@
         },
         {
           "symbol": "CatchStatusRow",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Quiet unboxed dot plus wrapping status copy remains a Row with an explicitly compared responsibility."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Retired 2026-12-25: no screen used it; CatchIndexRow and CatchBadge say the status."
         },
         {
           "symbol": "CatchCountText",
@@ -1137,9 +1137,9 @@
         },
         {
           "symbol": "CatchSliverEmptyState",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Sliver protocol retains scroll-fill and bottom-obstruction ownership."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Retired 2026-12-25: no screen used it; CatchStateViewport.sliver places CatchEmptyState."
         },
         {
           "symbol": "CatchLocalizedErrorState",
@@ -1238,9 +1238,9 @@
         },
         {
           "symbol": "CatchCollapsedHeaderTitle",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "An individual toolbar title reacts to inherited flexible-header collapse progress."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Retired 2026-12-25: no screen used it; CatchScreen and CatchTopBar own collapsing titles."
         },
         {
           "symbol": "CatchDaySectionHeader",
@@ -1250,9 +1250,9 @@
         },
         {
           "symbol": "CatchStepHeader",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Step progress owns clamping, counter interaction and a progress hairline around navigation chrome."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Retired 2026-12-25: no screen used it; CatchTopBar's step variant draws flow progress."
         },
         {
           "symbol": "CatchSectionKicker",
@@ -1458,15 +1458,15 @@
         },
         {
           "symbol": "CatchMetricSection",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Typed metric arrangements with rail and data-quality grid recipes."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Retired 2026-12-25: no screen used it; a CatchStack row of CatchMetricTile.stat replaced the strip in the apps; the web keeps its own."
         },
         {
           "symbol": "CatchDataQualityMetricTile",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Distinct completeness status, warning badge/chrome and explanatory caption."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Retired 2026-12-25: no screen used it; reports say what is missing in the tile note."
         }
       ]
     },
@@ -1645,9 +1645,9 @@
       "members": [
         {
           "symbol": "CatchSelectionMenu",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Owns the selected-value contract across all menu presentation recipes."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Retired 2026-12-25: no screen used it; CatchMenu.anchored and CatchSelectionSheet replaced it."
         },
         {
           "symbol": "CatchAdaptiveSelectionMenu",
@@ -2543,9 +2543,9 @@
         },
         {
           "symbol": "CatchStepHeader",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "The live flow header owns current-step progress, localized counters and overview actions."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Retired 2026-12-25: no screen used it; CatchTopBar's step variant draws flow progress."
         },
         {
           "symbol": "CatchJourneySteps",
@@ -2815,9 +2815,9 @@
         },
         {
           "symbol": "CatchBottomActionOverlay",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Full-body stacking, fade and pinned action clearance are a separate pattern, with the standard meta slot for contextual notices."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Retired 2026-12-25: no screen used it; CatchDock carries the pinned actions."
         }
       ]
     },
@@ -3584,9 +3584,9 @@
       "members": [
         {
           "symbol": "CatchClockIndicator",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "A passive time-of-day glyph differs from indeterminate activity, selected-page position and categorical status. Production cards own data and accessible labels; the indicator paints the supplied time."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Retired 2026-12-25: no screen used it; CatchDateTile and the event card print the time."
         },
         {
           "symbol": "CatchTicketClock",
@@ -3612,9 +3612,9 @@
       "members": [
         {
           "symbol": "CatchTicket",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "The hero constructor assembles ticket anatomy. Generic Viewport selects or measures layout without owning ticket media proportions or perforation. Event cards and event-detail surfaces remain domain compositions supplying content and outer paint."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Retired 2026-12-25: no screen used it; CatchEventCard and CatchGuestTicket replaced the builder card."
         },
         {
           "symbol": "CatchTicketHeroLayout",
@@ -3730,9 +3730,9 @@
       "members": [
         {
           "symbol": "CatchFormStepList",
-          "disposition": "register",
-          "preview": "required",
-          "rationale": "Resumes a form section through a caller callback or sheet result and shows each section completion status using canonical navigation fields and badges. FormRowList edits values and coordinates patch saves; StepRowList presents passive numbered instructions without navigation or completion status."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Retired 2026-12-25: no screen used it; forms show progress in the top bar; the web keeps its own list."
         },
         {
           "symbol": "CatchFormReviewPageBody",
@@ -3997,9 +3997,9 @@
       "members": [
         {
           "symbol": "CatchWelcomeText",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Approved .focus and .reel material with localized String and Color presentation inputs."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Retired 2026-12-25: no screen used it; the welcome screen draws CatchBrandReel."
         }
       ]
     }

@@ -1,5 +1,3 @@
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,7 +48,7 @@ Widget avatarCallerColors(BuildContext context) {
 )
 Widget avatarRowStates(BuildContext context) {
   final t = CatchTokens.of(context);
-  final countLabelBuilder = catchAvatarCountLabelBuilder(context.l10n);
+  final countLabelBuilder = ((count) => '+$count');
   final colors = CatchAvatarColors(
     accent: t.success,
     deep: Color.lerp(t.success, CatchTokens.editorialBlack, 0.6)!,

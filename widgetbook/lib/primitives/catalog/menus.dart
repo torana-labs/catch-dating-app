@@ -64,45 +64,6 @@ Widget catchActionMenuCatalogStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Catalog states',
-  type: CatchSelectionMenu,
-  path: '[Core catalog]/Menus',
-)
-Widget catchSelectionMenuCatalogStates(BuildContext context) {
-  var selected = 'last-seen';
-  final items = [
-    const CatchSelectionMenuItem(value: 'last-seen', label: 'Last seen'),
-    const CatchSelectionMenuItem(
-      value: 'most-attended',
-      label: 'Most attended',
-    ),
-    const CatchSelectionMenuItem(value: 'name', label: 'Name'),
-  ];
-  return WidgetbookCatalogFrame(
-    title: 'CatchSelectionMenu',
-    catalogId: 'core.widgets.catch_selection_menu',
-    children: [
-      StatefulBuilder(
-        builder: (context, setState) => WidgetbookCatalogStateCard(
-          label: 'adaptive single selection',
-          description:
-              'Uses an anchored picker on wider layouts and a sheet on phones.',
-          child: CatchSelectionMenu<String>.control(
-            title: 'Sort customers',
-            subtitle: 'Choose how customers are ordered.',
-            tooltip: 'Sort customers',
-            items: items,
-            value: selected,
-            labelBuilder: (item) => 'Sort: ${item.label}',
-            onSelected: (value) => setState(() => selected = value),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
   type: CatchMenu,
   path: '[Core catalog]/Menus',
 )

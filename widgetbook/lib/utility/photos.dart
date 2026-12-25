@@ -8,7 +8,6 @@ import 'package:catch_profiles/data/image_upload_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
-import 'package:catch_ui/catch_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -66,59 +65,6 @@ Widget photoGridStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Picker states',
-  type: OrderedPhotoPicker,
-  path: '[P3 utility surfaces]/Image uploads',
-)
-Widget orderedPhotoPickerStates(BuildContext context) {
-  return WidgetbookPageCatalogFrame(
-    title: 'OrderedPhotoPicker',
-    contractId: 'component.image_uploads.ordered_photo_picker',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'empty picker',
-        child: OrderedPhotoPicker(
-          label: Text(
-            'Event photos',
-            style: CatchTextStyles.cardTitle(context),
-          ),
-          photos: const [],
-          onAddPhotos: widgetbookNoop,
-          onRemovePhoto: _noopIndex,
-          onReorderPhoto: _noopReorder,
-          emptyActionLabel: 'Add event photos',
-          addActionLabel: 'Add more',
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'cover plus reorder',
-        child: OrderedPhotoPicker(
-          label: Text('Club photos', style: CatchTextStyles.cardTitle(context)),
-          photos: _orderedPhotoPreviews,
-          onAddPhotos: widgetbookNoop,
-          onRemovePhoto: _noopIndex,
-          onReorderPhoto: _noopReorder,
-          emptyActionLabel: 'Add club photos',
-          addActionLabel: 'Add more',
-          showCoverBadge: true,
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'section-owned label',
-        child: OrderedPhotoPicker(
-          photos: const [],
-          onAddPhotos: widgetbookNoop,
-          onRemovePhoto: _noopIndex,
-          onReorderPhoto: _noopReorder,
-          emptyActionLabel: 'Add photos',
-          addActionLabel: 'Add more',
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
   name: 'Square grid states',
   type: OrderedPhotoGrid,
   path: '[P3 utility surfaces]/Image uploads',
@@ -158,7 +104,7 @@ Widget orderedPhotoTileStates(BuildContext context) {
     contractId: 'component.image_uploads.ordered_photo_tile',
     children: [
       WidgetbookPageStateCard(
-        label: 'cover removable',
+        label: 'cover, opens its options',
         child: Center(
           child: SizedBox(
             width: WidgetbookPreviewLayout.compactComponentWidth,
@@ -166,10 +112,8 @@ Widget orderedPhotoTileStates(BuildContext context) {
             child: OrderedPhotoTile(
               photo: _orderedPhotoPreviews.first,
               index: 0,
-              canReorder: true,
               showCoverBadge: true,
-              showReorderHandle: true,
-              onRemove: widgetbookNoop,
+              onPress: widgetbookNoop,
             ),
           ),
         ),
@@ -183,47 +127,8 @@ Widget orderedPhotoTileStates(BuildContext context) {
             child: OrderedPhotoTile(
               photo: _orderedPhotoPreviews.last,
               index: 1,
-              canReorder: false,
               showCoverBadge: false,
-              showReorderHandle: false,
             ),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Ordered add tile states',
-  type: OrderedPhotoAddTile,
-  path: '[P3 utility surfaces]/Image uploads',
-)
-Widget orderedPhotoAddTileStates(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'OrderedPhotoAddTile',
-    contractId: 'component.image_uploads.ordered_photo_add_tile',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'active',
-        child: Center(
-          child: SizedBox(
-            width: WidgetbookPreviewLayout.compactComponentWidth,
-            height: WidgetbookPreviewLayout.utilityMediaPreviewHeight,
-            child: OrderedPhotoAddTile(
-              label: 'Add event photos',
-              onTap: widgetbookNoop,
-            ),
-          ),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'disabled compact',
-        child: Center(
-          child: SizedBox(
-            width: WidgetbookPreviewLayout.compactControlWidth,
-            height: WidgetbookPreviewLayout.utilityCompactPreviewHeight,
-            child: OrderedPhotoAddTile(label: 'Add more'),
           ),
         ),
       ),

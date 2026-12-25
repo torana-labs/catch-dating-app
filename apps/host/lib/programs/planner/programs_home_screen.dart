@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:catch_host_app/people/pending_copy.dart';
 import 'package:catch_host_app/programs/planner/program_commands.dart';
 import 'package:catch_host_app/programs/planner/programs_home_body.dart';
 import 'package:catch_host_app/routing/shell/host_shell_navigation.dart';
@@ -44,7 +43,7 @@ class _HostProgramsHomeScreenState
       context,
       programId: program.programId,
       reason: 'restore a programme',
-      done: PendingHostCopy.hostProgramsHomeRestored(name: program.title),
+      done: context.l10n.hostProgramsHomeRestored(name: program.title),
       run: (controller) => controller.unarchiveProgram(
         programId: program.programId,
         expectedRevision: program.revision,

@@ -99,13 +99,6 @@ void main() {
                     semanticsLabel: 'New match',
                   ),
                 ),
-                (
-                  'quiet status',
-                  const CatchStatusRow(
-                    label: 'Up to date',
-                    tone: CatchStatusRowTone.success,
-                  ),
-                ),
               ])
                 SizedBox(
                   width: 192,

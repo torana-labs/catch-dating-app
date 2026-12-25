@@ -559,8 +559,8 @@
           "file": "packages/catch_ui/lib/src/components/catch_empty_state.dart",
           "symbol": "CatchEmptyState"
         },
-        "currentOwner": "HostEventsRouteScaffold + CatchSliverEmptyState",
-        "targetOwner": "shared CatchEmptyState and CatchSliverEmptyState",
+        "currentOwner": "HostEventsRouteScaffold + CatchEmptyState",
+        "targetOwner": "shared CatchEmptyState",
         "dependencies": [
           "catch.button",
           "catch.surface"
@@ -570,7 +570,7 @@
           "no_events",
           "access_required"
         ],
-        "migration": "Keep no-clubs and no-events copy/action construction in route call sites; the active empty-state compositions use CatchEmptyState and CatchSliverEmptyState.",
+        "migration": "Keep no-clubs and no-events copy/action construction in route call sites; the active empty-state compositions use CatchEmptyState.",
         "previewIds": [
           "hostHomeRouteStates",
           "CatchEmptyState/Action card states"

@@ -3,7 +3,7 @@ import 'package:catch_ui/src/components/catch_icon_action.dart';
 import 'package:catch_ui/src/components/catch_top_bar.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
-import 'package:catch_ui/src/patterns/catch_workspace_pane_scaffold.dart';
+import 'package:catch_ui/src/patterns/catch_workspace_header_layout.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 

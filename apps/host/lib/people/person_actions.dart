@@ -2,7 +2,6 @@ import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_host_app/people/host_customers_controller.dart';
-import 'package:catch_host_app/people/pending_copy.dart';
 import 'package:catch_host_app/people/person_controller.dart';
 import 'package:catch_host_app/people/widgets/people_text_sheet.dart';
 import 'package:catch_host_app/people/widgets/person_call_sheet.dart';
@@ -65,7 +64,7 @@ Future<void> editHostPersonNote(
   await showCatchBottomSheet<String>(
     context: context,
     builder: (_) => HostPeopleTextSheet(
-      title: PendingHostCopy.hostPeopleEditNote,
+      title: context.l10n.hostPeopleEditNote,
       fieldTitle: l10n.hostPeopleNoteField,
       placeholder: l10n.hostPeopleNotesNote,
       saveLabel: l10n.hostPeopleAddNoteSave,
@@ -111,7 +110,7 @@ Future<void> logHostPersonCall(
   if (logged != true || !context.mounted) return;
   showCatchNotice(
     context,
-    PendingHostCopy.hostPeopleCallLogged,
+    context.l10n.hostPeopleCallLogged,
     tone: CatchNoticeTone.success,
   );
 }
@@ -160,7 +159,7 @@ Future<void> removeHostPerson(
     context: context,
     copy: catchDialogCopy(l10n),
     title: l10n.hostOrganizerTeamRemoveTitle(name: detail.displayName),
-    message: PendingHostCopy.hostPeopleRemoveBody,
+    message: context.l10n.hostPeopleRemoveBody,
     confirmLabel: l10n.hostOrganizerTeamRemove,
     danger: true,
   );
@@ -184,7 +183,7 @@ Future<void> removeHostPerson(
   if (root.mounted) {
     showCatchNotice(
       root,
-      PendingHostCopy.hostPeopleRemoved(name: detail.displayName),
+      context.l10n.hostPeopleRemoved(name: detail.displayName),
       tone: CatchNoticeTone.success,
     );
   }

@@ -818,17 +818,10 @@
       "directory-large-text",
       "roster",
       "roster-trailing",
-      "chat-preview",
-      "chat-preview-new",
-      "chat-preview-unread",
-      "chat-preview-square-avatar",
-      "chat-context",
-      "chat-typing",
       "contact-identity-only",
       "contact-navigable",
       "contact-message-enabled",
       "contact-verified",
-      "long-copy",
       "read-only",
       "navigable",
       "multiline",
@@ -1089,7 +1082,6 @@
             "navigable",
             "multiline",
             "facts",
-            "long-copy",
             "add",
             "directory",
             "directory-large-text",
@@ -1101,17 +1093,6 @@
             "contact-verified"
           ],
           "component": "catch.index_row"
-        },
-        {
-          "states": [
-            "chat-preview",
-            "chat-preview-new",
-            "chat-preview-unread",
-            "chat-preview-square-avatar",
-            "chat-context",
-            "chat-typing"
-          ],
-          "reason": "Conversation rows belong to the apps' chat; no web screen draws a chat list."
         },
         {
           "states": [

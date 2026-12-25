@@ -218,7 +218,6 @@ imported through `package:catch_tokens/catch_tokens.dart`. Shared theme wiring, 
   completed earlier.
 - **Dramatic scale jumps** — a large display over a small kicker; avoid many mid sizes.
 - **Zero tracking by default.** Only the `display-*` roles and `label-code` track.
-  `CatchWelcomeText` owns the welcome exception (46px, weight 760, `-0.03em`) inside its package-internal paint recipe, matching the native launch mark so the splash and the reel read as one line.
 - **Near-1.0 display leading** and **generous body leading (~1.5–1.6)**.
 - **Archivo is roman-only in the app.** Do not request Archivo italics or add ignored
   `fontStyle` parameters.
@@ -344,9 +343,9 @@ Field caption and value extents derive from typography, so a scale change also
 updates disclosure and save-status alignment.
 
 Ordinary rows use `CatchSection.rows` (or `.sliverRows` for a growing list)
-and `CatchField.read` / `.navigate`. Supply `CatchPersonLayout` for people,
-`CatchRecordLayout` for events and records, or `CatchConversationLayout` for
-conversation summaries. These are sealed passive values, not Widgets: they
+and `CatchField.read` / `.navigate`. Supply `CatchPersonLayout` for people
+or `CatchRecordLayout` for events and records. A conversation list draws
+`CatchIndexRow`. These are sealed passive values, not Widgets: they
 cannot own callbacks, gestures, padding, radii, or dividers. Record text has
 natural height. Status moves below
 content at enlarged text sizes. `CatchBadge.status` is a passive rounded rectangle
@@ -442,14 +441,9 @@ tiers within one list.
   notches, perforation, Hero card→detail) is strong, award-adjacent craft. Refine: the
   fixed `eventTicketMediaHeight = 136` → aspect-ratio/constraint (Dynamic Type); push
   the ticket-stub typography (serial/time treatment).
-- **Poster → organizers: canonical.** Organizers announce a recurring scene;
-  `CatchPoster` is the shared material for Explore spotlight and Club
-  Detail identity. Its bounded recipe exposes four layouts (`editorial`,
-  `photo`, `split`, `minimal`) and three treatments (`paper`, `ink`, `signal`).
-  Consumer surfaces use `editorial` + `paper` until a persisted host recipe is
-  approved. Real cover photography or deterministic `OrganizerPlaceholderCover`
-  fills the media lane, while provenance/authority remains explicit overlay
-  state rather than being implied by visual polish.
+- **Poster → organizers: canonical.** Organizers announce a recurring scene; The organizer page follows the page the
+  website shares, and `CatchPosterImage` frames a picture on event pages and
+  share cards. The four-layout poster card had no screen left and was removed.
 - **Polaroid → people: canonical.** `CatchPolaroid` reserves the instant
   photograph for a person: portrait media, quiet identity caption, and optional
   context overlay. The shared Profile hero is the reference adopter. A future
@@ -522,7 +516,8 @@ A bordered or filled surface in product UI must pass at least one of:
   perimeter. Never card-per-row or a box around children of an uncontained control.
 
 - **R6 · Independent metric collection** — one scalar/date and its label per
-  tile in `CatchMetricSection.grid` or `.dataQuality`. This supports comparison
+  tile in `CatchMetricTile.stat`, in a `CatchStack` row with `equal` set. This
+  supports comparison
   and scanning; it does not authorize cards around arbitrary prose or sections.
   Tiles have a shared boundary outline, no shadow, 16 pt padding and equal
   12 pt horizontal/vertical gaps. Paired tiles share height and width. Labels,
@@ -661,12 +656,9 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
 - Other persistent control docking routes through `CatchDock`. Its default
   constructor hosts utility content; `primary` owns floating Cupertino or
   anchored Material action chrome. `primaryContent` reuses the same action body
-  when its caller already supplies a surface. `CatchBottomActionOverlay` owns
-  pinned multi-action form controls over a soft fade and blur. It measures
-  wrapped or stacked controls and optional metadata before sizing the usable
-  form viewport. The fade reaches the page background above the controls so
-  body text cannot bleed through transparent actions. Form-step terminal
-  padding clears the fade; callers do not estimate action or safe-area heights.
+  when its caller already supplies a surface. A form's pinned actions are a
+  `CatchDock` with `placement: bar`; callers do not estimate action or
+  safe-area heights.
 - Top-bar actions go in `CatchTopBar`'s slots, which own their gaps and
   sizes; callers do not compose parallel header rows. A quiet text action
   goes in `action`, the one labelled button in `button` (`CatchTopBarButton`,
@@ -681,7 +673,7 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   product-level navigation; `CatchViewScreen` switches peer views within one
   destination. A small fixed set of terse,
   mutually-exclusive filters uses `CatchChoiceInput.segmented`; longer, numerous, or
-  dynamic mutually-exclusive filters use `CatchSelectionMenu.control` so
+  dynamic mutually-exclusive filters open `CatchMenu.anchored` or a selection sheet so
   options do not disappear beyond the viewport. Selectable chips express
   independent binary or multi-select values, not scalar scope or lifecycle
   rails. A list's search is one fixed `CatchSearchField`, the list's first
@@ -704,8 +696,7 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   canonical padding, with no workspace height floor. `CatchWorkspaceHeaderLayout`
   measures visible headers at their pane widths and aligns their lower boundaries
   to the tallest current content; hidden panes do not contribute. A single pane
-  uses only its own content height. The sidebar uses `CatchWorkspacePaneScaffold`
-  too; screens must not add their own header padding or compensating spacers. Back is shown when the parent pane is
+  uses only its own content height. The sidebar's header is measured with them; screens must not add their own header padding or compensating spacers. Back is shown when the parent pane is
   hidden; a visible parent column provides that navigation context.
 - Root screens draw `CatchScreen` with a `tabHome` `CatchTopBar`, or
   `CatchViewScreen` when they switch between peer views. `CatchScreen` owns
@@ -719,7 +710,7 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   the same 20 pt horizontal rhythm.
 - Host navigation depth uses `CatchNavigationViewport` and the same pane
   widgets at every device width. Each pane owns its full-height header, actions,
-  tabs and scrolling body through `CatchWorkspacePaneScaffold`; a directory's
+  tabs and scrolling body through `CatchPaneHeader` and `CatchPane`; a directory's
   tabs do not span its selected detail. Navigation columns represent successive
   levels, while a desktop Organizer preview occupies the next level until a
   setting is selected. Width changes presentation only, preserving route
@@ -969,12 +960,9 @@ Use these rules for a conditional configuration branch:
    Validation must reveal the active path to an error, including a collapsed
    region or another step.
 
-`CatchFormDependencies` checks declared ownership, prerequisites, cycles, and
-inline depth. It does not inspect the rendered widget tree or implement
-continuation navigation. Each adopter must test its actual visibility,
-validation, serialization, and error recovery. Visual review must cover both
-themes, text scale 2.0, and long labels. A valid declaration alone does not
-prove that the screen communicates the hierarchy.
+Each form tests its actual visibility, validation, serialization, and error
+recovery. Visual review must cover both themes, text scale 2.0, and long
+labels.
 
 ## Cross-stack component lexicon
 

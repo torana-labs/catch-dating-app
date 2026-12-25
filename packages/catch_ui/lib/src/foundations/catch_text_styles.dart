@@ -1,24 +1,8 @@
-// catch_ui: export hide catchWelcomeTextStyle
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/foundations/catch_fonts.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-
-/// Package-internal welcome paint; use CatchWelcomeText from the public API.
-/// The welcome reel is set exactly as the native launch mark draws `Outmore_`
-/// (`tool/branding/generate_catch_icon.swift`), so the two read as one line.
-@internal
-TextStyle catchWelcomeTextStyle(Color color) => CatchFonts.voice(
-  fontSize: CatchWelcomeTokens.welcomeLineFontSize,
-  height: 1,
-  fontWeight: FontWeight(CatchWelcomeTokens.welcomeLineWeight.round()),
-  letterSpacing:
-      CatchWelcomeTokens.welcomeLineTrackingEm *
-      CatchWelcomeTokens.welcomeLineFontSize,
-  color: color,
-);
 
 /// Catch's typographic scale — the system's type roles (blueprint D22), which
 /// `GeneratedCatchTypeRoleTokens` carries: Archivo for the display roles and the

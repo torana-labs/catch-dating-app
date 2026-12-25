@@ -37,12 +37,6 @@ void main() {
                   CatchDivider.vertical(color: CatchTokens.of(context).primary),
                 ],
               ),
-              const CatchMetricSection(
-                items: [
-                  CatchMetricValue(value: '12', label: 'Guests'),
-                  CatchMetricValue(value: '3', label: 'Events'),
-                ],
-              ),
               const CatchTicketDivider(),
               CatchTicketDivider(
                 height: 32,

@@ -1,3 +1,4 @@
+import 'package:catch_test_support/workspace_pane.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,7 +32,7 @@ Widget scaledHeaderReservationStates(BuildContext context) =>
                 data: MediaQuery.of(
                   context,
                 ).copyWith(textScaler: TextScaler.linear(scale)),
-                child: CatchWorkspacePaneScaffold(
+                child: WorkspacePane(
                   title: CatchPageTabBar<String>(
                     selected: 'people',
                     options: const [

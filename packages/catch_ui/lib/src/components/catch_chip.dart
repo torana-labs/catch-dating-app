@@ -33,7 +33,7 @@ enum CatchChipSize { md, sm }
 ///   with [CatchChipMode.multiple].
 /// - [CatchChip.selectable] is a parent-owned independent binary choice or one
 ///   member of a multi-select set. Scalar scope, lifecycle, and mode rows use
-///   `CatchChoiceInput` or `CatchSelectionMenu.control` instead.
+///   `CatchChoiceInput` or a selection sheet instead.
 /// - [CatchChip.choice] is a checked member of a form or disclosure input.
 /// - [CatchChip.activity] renders caller-resolved text, glyph, and pigments.
 /// - [CatchChip.removable] exposes one removal action across the whole chip.

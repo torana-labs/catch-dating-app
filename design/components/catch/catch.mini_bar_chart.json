@@ -193,8 +193,7 @@
   "naming": {
     "useCase": "Bar",
     "comparedWith": [
-      "catch.loading_indicator",
-      "catch.page_dots"
+      "catch.loading_indicator"
     ],
     "reason": "Displays a known numerical observation against an explicit maximum. Loading and page indicators represent different state."
   },

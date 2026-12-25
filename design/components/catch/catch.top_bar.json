@@ -41,10 +41,6 @@
     "CatchPrimaryRail",
     "CatchTopBarPrimaryButton"
   ],
-  "absorbs": [
-    "CatchStepHeader",
-    "CatchCollapsedHeaderTitle"
-  ],
   "summary": "The top of every screen in the system's six app variants (tabHome, tool, subject, step, live, moment), with one title size everywhere: one 56px row of back, breadcrumb title and actions on medium and expanded windows, and each variant's own shape on phones. Back and close are bare glyphs at the start. It shows its hairline only once the CatchScreen body has scrolled; a subject bar stays transparent over its hero until then.",
   "dart": {
     "symbol": "CatchTopBar",
