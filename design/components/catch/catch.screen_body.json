@@ -47,7 +47,6 @@
     "file": "packages/web-ui/src/components/CatchPageBody.tsx",
     "api": "styled",
     "additionalSymbols": [
-      "CatchGap",
       "CatchPageMain"
     ],
     "storybook": {

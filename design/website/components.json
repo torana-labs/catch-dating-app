@@ -344,7 +344,6 @@
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
         "packages/web-ui/src/components/CatchTopBar.module.css",
-        "packages/web-ui/src/components/CatchBand.module.css",
         "packages/web-ui/src/components/CatchStack.module.css"
       ],
       "storybook": {
@@ -370,7 +369,7 @@
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
         "packages/web-ui/src/components/CatchTopBar.module.css",
-        "packages/web-ui/src/components/CatchBand.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
         "packages/web-ui/src/components/CatchStack.module.css",
         "packages/web-ui/src/components/CatchNoticeRegion.module.css"
       ],
@@ -401,7 +400,7 @@
       "css": [
         "packages/web-ui/src/components/CatchRoot.module.css",
         "packages/web-ui/src/components/CatchTopBar.module.css",
-        "packages/web-ui/src/components/CatchBand.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css",
         "packages/web-ui/src/components/CatchPaneLayout.module.css",
         "packages/web-ui/src/components/CatchStack.module.css"
       ],
@@ -427,7 +426,7 @@
         "packages/web-ui/src/components/CatchButton.module.css",
         "packages/web-ui/src/components/CatchCheckboxInput.module.css",
         "packages/web-ui/src/components/CatchField.module.css",
-        "packages/web-ui/src/components/CatchGap.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
         "packages/web-ui/src/components/CatchText.module.css"
       ],
       "storybook": {
@@ -620,8 +619,8 @@
       "source": "website/src/features/organizers/sections/HostListingSections.tsx",
       "exportName": "HostListingSections",
       "css": [
-        "packages/web-ui/src/components/CatchBand.module.css",
-        "packages/web-ui/src/components/CatchStack.module.css"
+        "packages/web-ui/src/components/CatchStack.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css"
       ],
       "storybook": {
         "status": "ready",
@@ -3506,9 +3505,8 @@
       "source": "website/src/features/home/sections/explorePageSections.tsx",
       "exportName": "ExplorePageSections",
       "css": [
-        "packages/web-ui/src/components/CatchBand.module.css",
         "packages/web-ui/src/components/CatchSplit.module.css",
-        "packages/web-ui/src/components/CatchGap.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
         "packages/web-ui/src/components/CatchSearchField.module.css",
         "packages/web-ui/src/components/CatchChoiceInput.module.css",
         "packages/web-ui/src/components/CatchChip.module.css",
@@ -3565,8 +3563,6 @@
       "source": "website/src/features/home/sections/citiesPageSections.tsx",
       "exportName": "CitiesPageSections",
       "css": [
-        "packages/web-ui/src/components/CatchBand.module.css",
-        "packages/web-ui/src/components/CatchGap.module.css",
         "packages/web-ui/src/components/CatchGrid.module.css",
         "packages/web-ui/src/components/CatchSurface.module.css",
         "packages/web-ui/src/components/CatchButton.module.css"
@@ -3679,7 +3675,7 @@
       "css": [
         "packages/web-ui/src/components/CatchButton.module.css",
         "packages/web-ui/src/components/CatchField.module.css",
-        "packages/web-ui/src/components/CatchGap.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
         "packages/web-ui/src/components/CatchText.module.css"
       ],
       "storybook": {
@@ -3709,7 +3705,7 @@
         "packages/web-ui/src/components/CatchButton.module.css",
         "packages/web-ui/src/components/CatchCheckboxInput.module.css",
         "packages/web-ui/src/components/CatchField.module.css",
-        "packages/web-ui/src/components/CatchGap.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
         "packages/web-ui/src/components/CatchText.module.css"
       ],
       "storybook": {
@@ -6179,8 +6175,8 @@
       "source": "website/src/features/marketing/PricingBands.tsx",
       "exportName": "PricingExamplesBand",
       "css": [
-        "packages/web-ui/src/components/CatchBand.module.css",
-        "packages/web-ui/src/components/CatchFeeExamples.module.css"
+        "packages/web-ui/src/components/CatchFeeExamples.module.css",
+        "packages/web-ui/src/components/CatchSurface.module.css"
       ],
       "storybook": {
         "status": "ready",
