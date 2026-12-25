@@ -154,13 +154,18 @@ describe("CatchInsets parity", () => {
 
 describe("CatchTextStyles parity", () => {
   // Flutter's legacy text and its variant enum are deleted (P7); the web variants
-  // still bind to the Flutter CatchTextStyles roles of the same names.
+  // still bind to the Flutter CatchTextStyles roles below.
   const union = textVariantTs.match(/export type CatchLegacyTextVariant =([^;]*);/)?.[1] ?? "";
   const values = [...union.matchAll(/"(\w+)"/g)].map((match) => match[1]);
 
+  // Flutter names two of them for what they are used on; the web keeps its names
+  // until its legacy text is deleted too.
+  const flutterNames: Record<string, string> = {bodyLead: "bodyInput", sectionTitle: "cardTitle"};
+
   function roleBody(role: string) {
-    const start = textStylesDart.indexOf(`static TextStyle ${role}(`);
-    expect(start, `missing CatchTextStyles.${role}`).toBeGreaterThanOrEqual(0);
+    const name = flutterNames[role] ?? role;
+    const start = textStylesDart.indexOf(`static TextStyle ${name}(`);
+    expect(start, `missing CatchTextStyles.${name}`).toBeGreaterThanOrEqual(0);
     const next = textStylesDart.indexOf("static ", start + 1);
     return textStylesDart.slice(start, next === -1 ? undefined : next);
   }
@@ -187,8 +192,9 @@ describe("CatchTextStyles parity", () => {
   // profile; the web reads typography.brand.display* tokens, and these tests pin
   // each one to the typography.role token its Flutter name reads.
   const displaySteps: Record<string, string> = Object.fromEntries(
-    [...textStylesDart.matchAll(/static TextStyle display(Xs|S|M|L|Xl|Xxl)\([^)]*\) => _display\(\s*GeneratedCatchTypeRoleTokens\.(\w+),/g)]
-      .map((match) => [match[1].toLowerCase(), match[2]]),
+    [...textStylesDart.matchAll(/static TextStyle display(Sm|S|M|L|Xl|Xxl)\([^)]*\) => _display\(\s*GeneratedCatchTypeRoleTokens\.(\w+),/g)]
+      // Flutter calls the smallest step displaySm, as the role token does.
+      .map((match) => [match[1] === "Sm" ? "xs" : match[1].toLowerCase(), match[2]]),
   );
   const tokenValue = (name: string) => generatedTokensCss.match(new RegExp(`${name}: ([^;]+);`))?.[1];
   const displayWeight = textStylesDart.match(/_displayWeight = FontWeight\((\d+)\);/)?.[1];
