@@ -40,6 +40,7 @@ void _registerEventSuccessCompanionFlowTests() {
               return MaterialApp(
                 theme: AppTheme.light,
                 home: EventSuccessCompanionScreen(
+                  onSaveCompatibilityAnswers: (_) async {},
                   event: event,
                   plan: plan,
                   userProfile: buildUser(),
@@ -125,6 +126,7 @@ void _registerEventSuccessCompanionFlowTests() {
           child: MaterialApp(
             theme: AppTheme.light,
             home: EventSuccessCompanionScreen(
+              onSaveCompatibilityAnswers: (_) async {},
               event: event,
               plan: plan,
               userProfile: buildUser(
@@ -208,6 +210,7 @@ void _registerEventSuccessCompanionFlowTests() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: EventSuccessCompanionScreen(
+            onSaveCompatibilityAnswers: (_) async {},
             event: event,
             plan: plan,
             userProfile: buildUser(),
@@ -261,6 +264,7 @@ void _registerEventSuccessCompanionFlowTests() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: EventSuccessCompanionScreen(
+            onSaveCompatibilityAnswers: (_) async {},
             event: event,
             plan: plan,
             userProfile: buildUser(),
@@ -336,6 +340,7 @@ void _registerEventSuccessCompanionFlowTests() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: EventSuccessCompanionScreen(
+            onSaveCompatibilityAnswers: (_) async {},
             event: event,
             plan: plan,
             userProfile: buildUser(),
@@ -400,6 +405,7 @@ void _registerEventSuccessCompanionFlowTests() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: EventSuccessCompanionScreen(
+            onSaveCompatibilityAnswers: (_) async {},
             event: event,
             plan: plan,
             userProfile: buildUser(),
@@ -577,6 +583,95 @@ void _registerEventSuccessCompanionFlowTests() {
     expect(find.text('Can guide pairings'), findsOneWidget);
     expect(find.text('The host is running the room'), findsNothing);
   });
+
+  // The second question set is one whose answers the default set does not
+  // know: Save has to turn on for it, and keep its answer.
+  for (final (name, config, answer, answerId) in const [
+    (
+      'the default questions',
+      EventSuccessQuestionnaireConfig.defaultTemplate(),
+      'Playful competition',
+      'event_energy_playful_competition',
+    ),
+    (
+      'another question set',
+      EventSuccessQuestionnaireConfig(
+        templateId: EventSuccessQuestionnairePackLibrary.intentionalId,
+      ),
+      'Slowly',
+      'intentional_pace_slow',
+    ),
+  ]) {
+    testWidgets('companion route saves the answers to $name', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(430, 1800);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+
+      final firestore = FakeFirebaseFirestore();
+      final start = DateTime.now().add(const Duration(minutes: 20));
+      final event = buildEvent(
+        startTime: start,
+        endTime: start.add(const Duration(hours: 2)),
+      );
+      final plan = EventSuccessPlan.defaultForEvent(event, now: event.startTime)
+          .copyWith(
+            selectedModuleIds: [
+              EventSuccessModuleCatalog.compatibilityQuestionnaire.id,
+            ],
+            questionnaireConfig: config,
+          );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            uidProvider.overrideWith((ref) => Stream.value('runner-1')),
+            watchEventProvider(
+              event.id,
+            ).overrideWith((ref) => Stream.value(event)),
+            watchUserProfileProvider.overrideWith(
+              (ref) => Stream.value(buildUser()),
+            ),
+            watchEventParticipationProvider(event.id, 'runner-1').overrideWith(
+              (ref) => Stream.value(
+                buildEventParticipation(
+                  event: event,
+                  uid: 'runner-1',
+                  status: EventParticipationStatus.attended,
+                ),
+              ),
+            ),
+            watchEventSuccessPlanProvider(
+              event.id,
+            ).overrideWith((ref) => Stream.value(plan)),
+            eventSuccessRepositoryProvider.overrideWithValue(
+              EventSuccessRepository(firestore),
+            ),
+          ],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: EventSuccessCompanionRouteScreen(
+              organizerId: event.organizerId,
+              eventId: event.id,
+              initialEvent: event,
+            ),
+          ),
+        ),
+      );
+      await pumpFeatureUi(tester);
+
+      await tester.tap(find.text(answer));
+      await pumpFeatureUi(tester);
+      await tester.tap(find.text('Save clues'));
+      await pumpFeatureUi(tester);
+
+      final saved = await firestore
+          .collection('eventSuccessCompatibilityResponses')
+          .doc('${event.id}_runner-1')
+          .get();
+      expect(saved.data()?['answerIds'], [answerId]);
+    });
+  }
 
   testWidgets('companion route refreshes when event clock crosses end time', (
     tester,

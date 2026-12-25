@@ -54,6 +54,7 @@ import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -229,7 +230,6 @@ class CompanionEmptyState extends StatelessWidget {
 
 Future<void> _noopFuture() async {}
 Future<void> _noopVenueCheckIn(String _) async {}
-Future<void> _noopSaveCompatibilityAnswers(List<String> answerIds) async {}
 void _noopIncludeChange(bool include) {}
 Future<void> _noopSaveWingmanRequest(PublicProfile target, String note) async {}
 Future<void> _noopSubmitFeedback(EventSuccessFeedback feedback) async {}
@@ -667,6 +667,18 @@ class EventSuccessCompanionRouteScreen extends ConsumerWidget {
       feedbackActionState: EventSuccessFeedbackActionState(
         isSaving: feedbackMutation.isPending,
       ),
+      onSaveCompatibilityAnswers: (answerIds) async {
+        await EventSuccessController.compatibilityResponseMutation.run(
+          ref,
+          (tx) => tx
+              .get(eventSuccessControllerProvider.notifier)
+              .saveCompatibilityResponse(
+                event: event,
+                answerIds: answerIds,
+                questionnaireConfig: plan.questionnaireConfig,
+              ),
+        );
+      },
       onStartArrivalMission: () async {
         final venueSessionToken = await showCatchBottomSheet<String>(
           context: context,

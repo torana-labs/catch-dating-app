@@ -32,7 +32,7 @@ class EventSuccessCompanionScreen extends StatefulWidget {
     this.isSavingGuidedRotationsOptOut = false,
     this.wingmanActionState = const WingmanRequestActionState(),
     this.feedbackActionState = const EventSuccessFeedbackActionState(),
-    this.onSaveCompatibilityAnswers,
+    required this.onSaveCompatibilityAnswers,
     this.onStartArrivalMission,
     this.onCompleteArrivalMission,
     this.onSkipArrivalMission,
@@ -74,7 +74,7 @@ class EventSuccessCompanionScreen extends StatefulWidget {
   final bool isSavingGuidedRotationsOptOut;
   final WingmanRequestActionState wingmanActionState;
   final EventSuccessFeedbackActionState feedbackActionState;
-  final Future<void> Function(List<String> answerIds)?
+  final Future<void> Function(List<String> answerIds)
   onSaveCompatibilityAnswers;
   final Future<void> Function()? onStartArrivalMission;
   final Future<void> Function(
@@ -234,9 +234,7 @@ class _EventSuccessCompanionScreenState
           plan: plan,
           response: widget.compatibilityResponse,
           actionState: compatibilityActionState,
-          onSaveAnswers:
-              widget.onSaveCompatibilityAnswers ??
-              _noopSaveCompatibilityAnswers,
+          onSaveAnswers: widget.onSaveCompatibilityAnswers,
         ),
         momentKey: screenState.transitionKey(
           context
