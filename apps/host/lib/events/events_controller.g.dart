@@ -194,7 +194,7 @@ final class HostEventsControllerProvider
 }
 
 String _$hostEventsControllerHash() =>
-    r'8bd312779526773e71de972a80ac62bf178a6f08';
+    r'ead4a405d68188023666374623cda7e9ed82aaf9';
 
 /// The Events tab: the coming events and the drafts through their
 /// listeners, past events through the events read owner, and the
@@ -226,12 +226,12 @@ final class HostEventsControllerFamily extends $Family
   String toString() => r'hostEventsControllerProvider';
 }
 
-/// The commands that start this screen's reads again.
+/// The commands that start this screen's reads again or read further.
 
 @ProviderFor(hostEventsReadActions)
 final hostEventsReadActionsProvider = HostEventsReadActionsProvider._();
 
-/// The commands that start this screen's reads again.
+/// The commands that start this screen's reads again or read further.
 
 final class HostEventsReadActionsProvider
     extends
@@ -241,7 +241,7 @@ final class HostEventsReadActionsProvider
           HostEventsReadActions
         >
     with $Provider<HostEventsReadActions> {
-  /// The commands that start this screen's reads again.
+  /// The commands that start this screen's reads again or read further.
   HostEventsReadActionsProvider._()
     : super(
         from: null,

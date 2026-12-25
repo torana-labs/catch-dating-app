@@ -84,17 +84,12 @@ HostEventsState hostEventsController(Ref ref, HostEventsRequest request) {
   final timeline = session == null
       ? null
       : catchAsyncStateFromAsyncValue(
-          ref.watch(
-            hostEventsTimelineControllerProvider(
-              HostEventsTimelineRequest(
-                organizerId: request.organizerId,
-                sessionBoundary: request.day,
-                session: session,
-              ),
-            ),
-          ),
+          ref.watch(_timelineProvider(request, session)),
         );
   final history = timeline?.value;
+  // The first page of history and the pages after it load and fail apart: a
+  // failed next page keeps the events already listed.
+  final historyRead = history?.historyInitialized ?? false;
   final draftsValue = catchAsyncStateFromAsyncValue(
     ref.watch(hostEventDraftsProvider(request.organizerId, request.day)),
   );
@@ -110,21 +105,35 @@ HostEventsState hostEventsController(Ref ref, HostEventsRequest request) {
     programs: programs,
     historyLoading:
         history == null && timeline?.error == null ||
-        (history?.loadingMorePast ?? false) ||
+        !historyRead && (history?.loadingMorePast ?? false) ||
         drafts == null && draftsValue.error == null,
     historyFailed:
         timeline?.error != null ||
-        history?.pastError != null ||
+        !historyRead && history?.pastError != null ||
         draftsValue.error != null && drafts == null,
+    pastHasMore: historyRead && history!.hasMoreHistory,
+    pastLoadingMore: historyRead && history!.loadingMorePast,
+    pastLoadMoreFailed: historyRead && history!.pastError != null,
   );
 }
 
-/// The commands that start this screen's reads again.
+HostEventsTimelineControllerProvider _timelineProvider(
+  HostEventsRequest request,
+  AuthenticatedSession session,
+) => hostEventsTimelineControllerProvider(
+  HostEventsTimelineRequest(
+    organizerId: request.organizerId,
+    sessionBoundary: request.day,
+    session: session,
+  ),
+);
+
+/// The commands that start this screen's reads again or read further.
 @riverpod
 HostEventsReadActions hostEventsReadActions(Ref ref) =>
     HostEventsReadActions(ref);
 
-/// Starts the screen's reads again after a failure.
+/// Starts the screen's reads again after a failure, and reads older events.
 class HostEventsReadActions {
   HostEventsReadActions(this._ref);
 
@@ -134,6 +143,18 @@ class HostEventsReadActions {
   /// returns to the tab.
   void refreshHostEventsHistory() =>
       _ref.invalidate(hostEventsTimelineControllerProvider);
+
+  /// Reads the next older past and cancelled events, and again after that
+  /// read failed.
+  Future<void> loadMorePastEvents(HostEventsRequest request) async {
+    final session = catchAsyncStateFromAsyncValue(
+      _ref.read(authenticatedSessionProvider),
+    ).value;
+    if (session == null) return;
+    await _ref
+        .read(_timelineProvider(request, session).notifier)
+        .loadMorePast();
+  }
 
   /// Starts the Events reads again after one failed.
   void retryHostEventsReads(HostEventsRequest request) {
