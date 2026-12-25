@@ -9049,6 +9049,12 @@
       "indexes": []
     },
     {
+      "collectionGroup": "agentFeatureRequests",
+      "fieldPath": "expiresAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
       "collectionGroup": "agentApprovals",
       "fieldPath": "expiresAt",
       "ttl": true,

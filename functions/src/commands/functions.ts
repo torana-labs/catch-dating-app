@@ -19,5 +19,5 @@ export {
   listAgentConnections, updateAgentConnection,
 } from "./agentDoor/callables";
 export {
-  adminListAgentApps, adminSetAgentAppBlock,
+  adminListAgentApps, adminListAgentFeatureRequests, adminSetAgentAppBlock,
 } from "./agentDoor/staffCallables";

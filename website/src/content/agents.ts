@@ -26,6 +26,7 @@ export const agentConnectCopy = {
   nothingToAllow: "This agent asks only for that, so there is nothing you can allow here.",
   actsAsYou: "It acts as you and can do only what you can.",
   providerTerms: "What it reads is stored and used under its provider's terms. Check its data settings.",
+  missingFeatures: `If you ask for something ${brand.name} can't do yet, it can send us your request. We remove phone numbers and emails.`,
   allow: "Allow",
   cancel: "Cancel",
   decideFailed: "Your answer didn't go through. Try again.",
@@ -171,6 +172,7 @@ export const agentActionLabels: Readonly<Record<string, string>> = {
   "forms.export": "Exported form answers to a file",
   "money.summary": "Read your sales",
   "billing.get": "Read your plan and bills",
+  "feature.request": `Told ${brand.name} about something missing`,
 };
 
 export const agentOutcomeLabels = {

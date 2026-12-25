@@ -52,6 +52,7 @@
 "adminListActionExecutions": {"person":"staff","reaches":"ok","payload":"required only","steps":[]},
 "adminListAdminRoleAssignments": {"person":"staff","reaches":"ok","payload":"learned","steps":[]},
 "adminListAgentApps": {"person":"staff","reaches":"ok","payload":"required only","steps":[]},
+"adminListAgentFeatureRequests": {"person":"staff","reaches":"ok","payload":"required only","steps":[]},
 "adminListAssistantActivity": {"person":"staff","reaches":"ok","payload":"required only","steps":[]},
 "adminListAssistantConnections": {"person":"staff","reaches":"ok","payload":"required only","steps":[]},
 "adminListAssistantRequests": {"person":"staff","reaches":"ok","payload":"required only","steps":[]},

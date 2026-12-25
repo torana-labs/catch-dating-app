@@ -412,6 +412,7 @@ These are generic software capabilities. Strategy policies, prospect records and
 | `listAgentConnections` / `disconnectAgent` | `src/commands/agentDoor/callables.ts` | The agents connected to the organizers a member manages (the owner sees the whole team's, others their own), and ending one: its next call is refused. |
 | `updateAgentConnection` | `src/commands/agentDoor/callables.ts` | Replaces what one connected agent may do, for the phone-verified member who connected it. Only the organizer's owner can allow sales, the plan and bills. |
 | `adminListAgentApps` / `adminSetAgentAppBlock` | `src/commands/agentDoor/staffCallables.ts` | Admin Owner sees how many organizers use each agent app, as counts, and blocks one for every organizer with a reason, or unblocks it; audited |
+| `adminListAgentFeatureRequests` | `src/commands/agentDoor/staffCallables.ts` | Admin Owner reads what organizers' agents reported their tools can't do, newest first, 25 at a time. |
 | `listAgentActivity` | `src/commands/agentDoor/callables.ts` | What one connected agent did in the last 30 days, without contents, for the member who connected it or the owner. |
 | `listAgentApprovals` / `decideAgentApproval` | `src/commands/agentDoor/callables.ts` | What a member's own agents ask them to approve, and their answer. Approving runs the command as them, only for the preview they saw. |
 | `acceptEventWaitlistOffer` | `src/events/waitlistOffers.ts` | A guest takes the place they were offered before it expires. |

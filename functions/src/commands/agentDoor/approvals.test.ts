@@ -58,7 +58,8 @@ test("an agent asks, and only the member who connected it can send, once", async
   const tools = (await mcp(m.f, m.agent.access_token, "tools/list")).result
     ?.tools as Array<{name: string}>;
   assert.deepEqual(tools.map((tool) => tool.name),
-    ["message_event_update", "ask_for_approval", "approvals_status"]);
+    ["message_event_update", "ask_for_approval", "approvals_status",
+      "report_missing_feature"]);
   const asked = (await m.ask()).result?.structuredContent as Data;
   assert.equal(asked.status, "pending");
   assert.match(String(asked.approveUrl), /\/host\/agents\/\?approval=ap_/u);

@@ -90,7 +90,7 @@ it("says who connected an agent and when it was last active", () => {
 
 it("every tool an agent may use has a plain name in its activity", () => {
   const ids = [...catalog.commands.filter((command) => command.surfaces.includes("agent")).map((command) => command.commandId),
-    ...catalog.reads.map((read) => read.readId), "approvals.status"];
+    ...catalog.reads.map((read) => read.readId), "approvals.status", "feature.request"];
   expect(Object.keys(agentActionLabels).sort()).toEqual(ids.sort());
 });
 
