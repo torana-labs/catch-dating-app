@@ -201,6 +201,16 @@ module.exports = {
     const {docs: [action]} = await db.collection("accountSafetyActions").where("uid", "==", PEOPLE.stranger).get();
     await step("submitSafetyAppeal", "stranger", {actionId: action.id, text: "I think there was a mix-up."});
   },
+  "a visitor reviews an unclaimed organizer once an event is over": async (t) => {
+    const {step, db, days, check} = t;
+    const listing = (await db.doc(`organizers/${ORGANIZER}`).get()).data();
+    await t.put(`organizers/${ORGANIZER}`, {...listing, ownerUserId: null, hostUserId: null, publicPage: {...listing.publicPage, indexStatus: "indexReady"},
+      ownership: {state: "programmatic", ownerUserId: null, primaryHostUserId: null, hostUserIds: [], claimedAt: null, claimedByUid: null}, claim: {state: "unclaimed", claimHref: null, lastClaimRequestId: null}});
+    const page = (await db.doc(`organizerPublicPage/${ORGANIZER}`).get()).data();
+    await t.put(`organizerPublicPage/${ORGANIZER}`, {...page, pastMoments: [{event: {startTime: days(-1.1), endTime: days(-1)}}]});
+    const {review} = await step("createPublicOrganizerReview", "stranger", {...at, rating: 4, reviewerName: "Sample Visitor", isAnonymous: false, comment: "A friendly evening.", submittedFromPath: listing.publicPage.canonicalPath});
+    check(review.verificationStatus === "unverified", "an open review counts as one from a guest");
+  },
   "an event sold on another site keeps its guest list in step": async (t) => {
     const {step, db, days} = t;
     const eventId = await openEvent(t, {externalOrigin: {provider: "luma"}, eventSuccessDefaults: {enabled: true, selectedModuleIds: [], moduleSelectionConfigured: true}});

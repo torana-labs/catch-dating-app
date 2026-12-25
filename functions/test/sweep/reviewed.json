@@ -83,6 +83,7 @@
     "createOrganizerFormAutomation",
     "createPrivateEventSeries",
     "createPrivateEventSetup",
+    "createPublicOrganizerReview",
     "createSalesDemoContinuation",
     "createStripeCheckoutSession",
     "decideAgentApproval",
