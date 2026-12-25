@@ -16,7 +16,7 @@
   "features": [
     {
       "id": "whatsapp-replies",
-      "title": "Outmore answers WhatsApp messages",
+      "title": "People who message our WhatsApp number get an answer",
       "for": "everyone",
       "state": "on",
       "gates": [

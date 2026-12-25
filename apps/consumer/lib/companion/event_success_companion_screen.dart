@@ -228,20 +228,6 @@ class CompanionEmptyState extends StatelessWidget {
   }
 }
 
-Future<void> _noopFuture() async {}
-Future<void> _noopVenueCheckIn(String _) async {}
-void _noopIncludeChange(bool include) {}
-Future<void> _noopSaveWingmanRequest(PublicProfile target, String note) async {}
-Future<void> _noopSubmitFeedback(EventSuccessFeedback feedback) async {}
-
-Future<String?> showEventVenueSessionScanner({
-  required BuildContext context,
-  required String eventId,
-}) => showCatchBottomSheet<String>(
-  context: context,
-  builder: (context) => EventCheckInQrScannerSheet(eventId: eventId),
-);
-
 class EventSuccessCompanionRouteScreen extends ConsumerWidget {
   const EventSuccessCompanionRouteScreen({
     super.key,
