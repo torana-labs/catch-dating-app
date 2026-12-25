@@ -9,8 +9,7 @@ import 'package:flutter/widgets.dart';
 /// then one add card of the same size until [maxPhotos] is reached.
 ///
 /// The squares are as many to a row as the width takes without squeezing the
-/// add card's words, so large text has fewer and larger ones. Use
-/// [OrderedPhotoPicker] where photos are also removed or reordered.
+/// add card's words, so large text has fewer and larger ones.
 class OrderedPhotoGrid extends StatelessWidget {
   const OrderedPhotoGrid({
     super.key,
@@ -33,7 +32,7 @@ class OrderedPhotoGrid extends StatelessWidget {
   /// The schema constraint of the photo list the add card adds to.
   final CatchContractFieldConstraints? contract;
 
-  /// The photo limit, or null for none, as [OrderedPhotoPicker.maxPhotos].
+  /// The photo limit, or null for none.
   final int? maxPhotos;
 
   /// False leaves the add card out, for photos that cannot change here.
@@ -48,9 +47,7 @@ class OrderedPhotoGrid extends StatelessWidget {
           key: ValueKey<String>('ordered_photo_grid_${photo.id}'),
           photo: photo,
           index: index,
-          canReorder: false,
           showCoverBadge: index == 0,
-          showReorderHandle: false,
         ),
       if (showAdd && (limit == null || photos.length < limit))
         CatchChoiceTile(

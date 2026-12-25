@@ -57,6 +57,7 @@ enum ActivityKind implements Labelled {
     openActivity,
   ];
 
+  /// @feature health-activity
   bool get isPhysical => switch (this) {
     socialRun ||
     running ||
@@ -107,6 +108,7 @@ enum ActivityKind implements Labelled {
     openActivity => false,
   };
 
+  /// @feature health-activity
   bool get isHealthImportSupported => switch (this) {
     running ||
     walking ||
@@ -126,6 +128,7 @@ enum ActivityKind implements Labelled {
     openActivity => false,
   };
 
+  /// @feature health-activity
   ActivityKind get healthActivityKind => switch (this) {
     socialRun => running,
     spinClass => cycling,
@@ -269,7 +272,10 @@ class EventFormatSnapshot {
     return activityKind.eventTitleLabel;
   }
 
+  /// @feature health-activity
   ActivityKind get healthActivityKind => activityKind.healthActivityKind;
+
+  /// @feature health-activity
   bool get isPhysical => activityKind.isPhysical;
   bool get isDistanceBased => activityKind.isDistanceBased;
 

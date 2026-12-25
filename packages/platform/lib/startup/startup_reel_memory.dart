@@ -111,6 +111,8 @@ final class SharedPreferencesStartupReelMemory implements StartupReelMemory {
 }
 
 /// [StartupReelMemory] held in memory, for previews and tests.
+///
+/// @internal The memory tests and the gallery start with.
 final class InMemoryStartupReelMemory implements StartupReelMemory {
   InMemoryStartupReelMemory({this.played = false});
 

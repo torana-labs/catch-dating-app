@@ -171,7 +171,8 @@ final class _Collector extends RecursiveAstVisitor<void> {
   final Set<String> platformLibraries;
   late _Node current;
 
-  late final generated = _isGenerated(unit.path);
+  late final generated =
+      _isGenerated(unit.path) || unit.content.startsWith('// AUTO-GENERATED');
 
   void collect() {
     for (final directive in unit.unit.directives) {

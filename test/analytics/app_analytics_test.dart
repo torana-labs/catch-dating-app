@@ -19,7 +19,7 @@ void main() {
     final analytics = AppAnalytics(reporter: reporter, shouldCollect: false);
 
     await analytics.initialize();
-    analytics.logEvent(AnalyticsEvents.authStarted);
+    analytics.logEvent(AnalyticsEvents.eventViewed);
     analytics.logScreenView('dashboardScreen');
     analytics.setUserId('runner-1');
 
@@ -80,7 +80,6 @@ void main() {
     expect(AnalyticsEvents.eventBookingStarted, 'event_booking_started');
     expect(AnalyticsEvents.eventBooked, 'event_booked');
     expect(AnalyticsEvents.eventBookingFailed, 'event_booking_failed');
-    expect(AnalyticsEvents.eventAttended, 'event_attended');
     expect(AnalyticsEvents.phoneVerified, 'phone_verified');
     expect(AnalyticsEvents.profileCompleted, 'profile_completed');
     expect(AnalyticsEvents.hostEventCreated, 'host_event_created');

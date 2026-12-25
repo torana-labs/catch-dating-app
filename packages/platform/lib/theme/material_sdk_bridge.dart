@@ -17,6 +17,8 @@ class MaterialSdkBridge extends StatelessWidget {
 
   /// A `MaterialApp.builder` that mounts the bridge above the navigator, so
   /// every route and dialog sits under it, around what [inner] builds.
+  ///
+  /// @internal Every test, picture and gallery root mounts the bridge this way.
   static TransitionBuilder builder([TransitionBuilder? inner]) =>
       (context, child) => MaterialSdkBridge(
         child: inner == null

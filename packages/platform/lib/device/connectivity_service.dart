@@ -26,6 +26,7 @@ bool connectivityResultsAreOffline(List<ConnectivityResult> results) {
       results.every((result) => result == ConnectivityResult.none);
 }
 
+/// @internal The error tests and the gallery show for no connection.
 NetworkException obviousOfflineException({BackendErrorContext? context}) {
   return NetworkException(
     'offline',

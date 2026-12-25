@@ -99,6 +99,7 @@ class ActivityPalette extends ThemeExtension<ActivityPalette> {
 
   final Map<ActivityKind, ActivitySwatch> swatches;
 
+  /// @internal Tests hold the order and colors equal to the web kit.
   static const List<ActivityKind> activityOrder = <ActivityKind>[
     ActivityKind.socialRun,
     ActivityKind.running,

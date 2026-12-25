@@ -78,12 +78,6 @@ class AppConfig {
 
   static String get environmentName => environment.value;
 
-  static String get appTitle {
-    if (!appRole.isHost) return environment.appTitle;
-    if (environment.isProduction) return Brand.storesHostAppName;
-    return '${Brand.storesHostAppName} (${environment.bannerLabel})';
-  }
-
   /// Resolves a localized product title while preserving non-production build
   /// identity. The supplied base titles come from the generated copy catalog;
   /// environment suffixes remain developer-facing target metadata.

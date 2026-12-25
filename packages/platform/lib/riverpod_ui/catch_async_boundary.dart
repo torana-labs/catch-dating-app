@@ -22,8 +22,7 @@ export 'catch_async_boundary_policy.dart';
 /// passes its read class's `CachePolicies.x.firstLoad`. The deadline runs on
 /// the app clock, so tests drive it with `fake_async`. Once data is showing
 /// there is no deadline: a refetch that fails keeps the data when
-/// [retainDataOn] includes [CatchAsyncBoundaryMode.error], as
-/// [catchCachedReadRetainedData] does.
+/// [retainDataOn] includes [CatchAsyncBoundaryMode.error].
 ///
 /// The default constructor builds boxes; [CatchAsyncBoundary.sliver] requires
 /// sliver-producing builders. The boundary supplies branded defaults and never

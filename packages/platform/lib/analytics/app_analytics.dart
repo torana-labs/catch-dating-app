@@ -333,14 +333,13 @@ class AnalyticsRouteObserver extends NavigatorObserver {
 }
 
 abstract final class AnalyticsEvents {
-  static const authStarted = 'auth_started';
-  static const authCompleted = 'auth_completed';
   static const onboardingStarted = 'onboarding_started';
   static const onboardingCompleted = 'onboarding_completed';
-  static const welcomeSplashShown = 'welcome_splash_shown';
-  static const welcomeSplashSkipped = 'welcome_splash_skipped';
-  static const welcomeCtaTapped = 'welcome_cta_tapped';
+
+  /// @feature app-funnel
   static const organizerViewed = 'club_viewed';
+
+  /// @feature app-funnel
   static const organizerJoined = 'club_joined';
   static const exploreEventOpened = 'explore_event_opened';
   static const crossPathsImpression = 'cross_paths_impression';
@@ -353,31 +352,33 @@ abstract final class AnalyticsEvents {
   static const crossPathsInvitationDeclined = 'cross_paths_invitation_declined';
   static const crossPathsInvitationCancelled =
       'cross_paths_invitation_cancelled';
-  static const exploreMapEventSelected = 'explore_map_event_selected';
   static const homeOpened = 'home_opened';
   static const homeModuleImpression = 'home_module_impression';
   static const homeActionTap = 'home_action_tap';
   static const catchWindowImpression = 'catch_window_impression';
   static const catchWindowOpen = 'catch_window_open';
   static const organizerPostCreated = 'club_post_created';
-  static const organizerPostImpression = 'club_post_impression';
-  static const organizerPostOpen = 'club_post_open';
+
+  /// @feature app-funnel
   static const eventViewed = 'event_viewed';
+
+  /// @feature app-funnel
   static const eventBookingStarted = 'event_booking_started';
+
+  /// @feature app-funnel
   static const eventBooked = 'event_booked';
+
+  /// @feature app-funnel
   static const eventBookingFailed = 'event_booking_failed';
-  static const eventAttended = 'event_attended';
+
+  /// @feature app-funnel
   static const phoneVerified = 'phone_verified';
+
+  /// @feature app-funnel
   static const profileCompleted = 'profile_completed';
-  static const postEventReactionSent = 'post_event_reaction_sent';
-  static const matchCreated = 'match_created';
   static const hostOrganizerCreated = 'host_club_created';
   static const hostEventCreated = 'host_event_created';
   static const hostEventPublished = 'host_event_published';
-  static const swipeSent = 'swipe_sent';
-  static const matchViewed = 'match_viewed';
-  static const chatMessageSent = 'chat_message_sent';
-  static const profileEdited = 'profile_edited';
   static const backendOperationFailed = 'backend_operation_failed';
   static const observabilitySmoke = 'observability_smoke';
 }
@@ -387,10 +388,6 @@ abstract final class AnalyticsParameters {
   static const platform = 'platform';
   static const appVersion = 'app_version';
   static const buildNumber = 'build_number';
-  static const authMethod = 'auth_method';
-  static const onboardingStep = 'onboarding_step';
-  static const splashMotion = 'splash_motion';
-  static const cta = 'cta';
   static const organizerId = 'organizer_id';
   static const eventId = 'event_id';
   static const activityKind = 'activity_kind';
@@ -400,12 +397,10 @@ abstract final class AnalyticsParameters {
   static const position = 'position';
   static const rankingVersion = 'ranking_version';
   static const reasonCodes = 'reason_codes';
-  static const distanceKm = 'distance_km';
   static const homeState = 'state';
   static const homeModule = 'module';
   static const homeAction = 'action';
   static const surface = 'surface';
-  static const matchId = 'match_id';
 
   // Backend error context. Values must be non-PII.
   static const backendService = 'backend_service';

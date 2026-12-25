@@ -1,0 +1,29 @@
+{
+  "id": "audit:unused-dart",
+  "category": "audit",
+  "path": "tool/audit/check_unused_dart.dart",
+  "command": "dart run tool/audit/check_unused_dart.dart --check",
+  "surface": "local-writes-repo",
+  "status": "active",
+  "description": "Finds Dart code neither app can reach: it starts at each app's main and follows every use through lib/ of the apps and packages. Tests, the widget gallery and samples are not followed, so code only they use fails, and there is no list of allowed exceptions. A piece kept on purpose says why in its doc comment: @internal <why> is a door its tests need, @public <who> is loaded or kept for another surface, @feature <id> waits for a switch in tool/firebase/feature_states.json.",
+  "impactPaths": [
+    "tool/audit/check_unused_dart.dart",
+    "test/tool/check_unused_dart_test.dart",
+    "apps/*/lib/**/*.dart",
+    "packages/*/lib/**/*.dart"
+  ],
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node",
+      "flutter",
+      "flutter-pub"
+    ]
+  },
+  "checks": [
+    "dart format --output=none --set-exit-if-changed tool/audit/check_unused_dart.dart test/tool/check_unused_dart_test.dart",
+    "flutter test test/tool/check_unused_dart_test.dart",
+    "dart run tool/audit/check_unused_dart.dart --check"
+  ],
+  "role": "gate"
+}
