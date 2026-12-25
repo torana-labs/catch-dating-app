@@ -9,8 +9,8 @@
 // origin/main, and the plan fails if the workflow stops calling
 // `affected-tools --check`. That job plans from commits: commit first.
 //
-//   node tool/ci/local_pr_gates.mjs              # all four jobs
-//   node tool/ci/local_pr_gates.mjs --only semantic|generated|affected|pictures
+//   node tool/ci/local_pr_gates.mjs              # all five jobs
+//   node tool/ci/local_pr_gates.mjs --only semantic|generated|affected|dart|pictures
 //   node tool/ci/local_pr_gates.mjs --list       # print the plan, run nothing
 //
 // Each job runs its `run` steps in order with bash -eo pipefail from the repo
@@ -18,7 +18,9 @@
 // an `if` (failure-only reports) are skipped. Setup actions the checkout
 // already has are skipped, the repo's generate-contracts action runs as the
 // commands it wraps, and an action this tool does not know fails
-// the plan so a workflow change is noticed. A fourth job, "pictures", compares
+// the plan so a workflow change is noticed. "dart" analyzes every Dart package
+// as "Flutter analysis and gates" does, when Dart changed: main can merge
+// cleanly and still not compile. The last job, "pictures", compares
 // the Widgetbook gallery with its committed pictures when the kit or the
 // gallery changed: CI does that only after the merge, where it reports a change
 // nobody intended instead of stopping it. Lock files the pub gets rewrite
@@ -38,6 +40,11 @@ export const JOBS = {
     name: "Committed Flutter generated outputs are current",
   },
   affected: {workflow: ".github/workflows/tools-ci.yml", name: "Tool checks (affected)", local: affectedPlan},
+  dart: {
+    workflow: ".github/workflows/flutter-ci.yml",
+    name: "Flutter analysis and gates",
+    local: dartPlan,
+  },
   pictures: {
     workflow: ".github/workflows/visual-integration-ci.yml",
     name: "macOS goldens & Widgetbook determinism",
@@ -68,18 +75,40 @@ const AFFECTED_PLAN = [
   },
 ];
 
-/** The fixed local plan for "Tool checks (affected)", once the job still runs it. */
-export function affectedPlan(workflowText, jobName = JOBS.affected.name) {
+/** Fails when a CI job stopped running what its local plan stands for. */
+function requireRuns(workflowText, jobName, fragments) {
   const workflow = YAML.parse(workflowText);
   const job = Object.values(workflow.jobs ?? {}).find((candidate) => candidate.name === jobName);
   if (!job) throw new Error(`No job named "${jobName}".`);
   const runs = (job.steps ?? []).map((step) => String(step.run ?? "")).join("\n");
-  for (const fragment of ["tool/impact/import_owners.mjs", "node tool/run.mjs affected-tools", "--check"]) {
+  for (const fragment of fragments) {
     if (!runs.includes(fragment)) {
       throw new Error(`"${jobName}" no longer runs ${fragment}. Update tool/ci/local_pr_gates.mjs.`);
     }
   }
+}
+
+/** The fixed local plan for "Tool checks (affected)", once the job still runs it. */
+export function affectedPlan(workflowText, jobName = JOBS.affected.name) {
+  requireRuns(workflowText, jobName, ["tool/impact/import_owners.mjs", "node tool/run.mjs affected-tools", "--check"]);
   return AFFECTED_PLAN;
+}
+
+const DART_ANALYSIS = "node tool/ci/check_flutter_workspace_analysis.mjs";
+
+/** Every Dart package's analysis, one at a time, when Dart changed. */
+export function dartPlan(workflowText, jobName = JOBS.dart.name) {
+  requireRuns(workflowText, jobName, [DART_ANALYSIS]);
+  return [{
+    label: "Every Dart package analyzes clean",
+    command: [
+      "if git diff --quiet origin/main -- '*.dart' '*.arb' '*pubspec.yaml' '*analysis_options.yaml'; then",
+      "  echo 'No Dart changed.'",
+      "else",
+      `  ${DART_ANALYSIS} --jobs 1`,
+      "fi",
+    ].join("\n"),
+  }];
 }
 
 // What the gallery draws with. A change anywhere else reaches it only through
@@ -89,15 +118,7 @@ const PICTURE_TEST = "flutter test --concurrency=1 test/primitive_goldens_test.d
 
 /** The gallery comparison, as the macOS goldens job runs it, once that job still does. */
 export function picturesPlan(workflowText, jobName = JOBS.pictures.name) {
-  const workflow = YAML.parse(workflowText);
-  const job = Object.values(workflow.jobs ?? {}).find((candidate) => candidate.name === jobName);
-  if (!job) throw new Error(`No job named "${jobName}".`);
-  const runs = (job.steps ?? []).map((step) => String(step.run ?? "")).join("\n");
-  for (const fragment of ["dart run build_runner build", PICTURE_TEST]) {
-    if (!runs.includes(fragment)) {
-      throw new Error(`"${jobName}" no longer runs ${fragment}. Update tool/ci/local_pr_gates.mjs.`);
-    }
-  }
+  requireRuns(workflowText, jobName, ["dart run build_runner build", PICTURE_TEST]);
   return [{
     label: "Gallery pictures match (look at each change, then refresh with --update-goldens)",
     command: [

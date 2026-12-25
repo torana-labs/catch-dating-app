@@ -6,7 +6,7 @@
   "surface": "local-read",
   "status": "active",
   "role": "operator",
-  "description": "Runs locally, before a PR, the CI jobs verify_local --preflight does not cover (Semantic checks, Committed Flutter generated outputs are current, Tool checks (affected)) and, when the kit or gallery changed, the Widgetbook picture comparison CI makes only after the merge. It reads the first two from ci.yml and flutter-ci.yml, fails on any action it does not know, and puts back lock files the pub gets rewrite; --only semantic|generated|affected|pictures runs one, --list prints the plan.",
+  "description": "Runs locally, before a PR, the CI jobs verify_local --preflight does not cover (Semantic checks, Committed Flutter generated outputs are current, Tool checks (affected)), every Dart package's analysis when Dart changed, and, when the kit or gallery changed, the Widgetbook picture comparison CI makes only after the merge. It reads the first two from ci.yml and flutter-ci.yml, fails on any action it does not know, and puts back lock files the pub gets rewrite; --only semantic|generated|affected|dart|pictures runs one, --list prints the plan.",
   "ciRequirements": {
     "repositoryView": "full",
     "setup": [
