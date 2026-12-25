@@ -2,7 +2,25 @@ import type {
   MarketingContentDraft,
   MarketingContentDraftType,
   MarketingEventCandidate,
+  MarketingOpsBridge,
 } from "../../../shared/types/adminTypes";
+
+/** What the week needs next, before any one draft. */
+export function guideNextAction({summary}: Pick<MarketingOpsBridge, "summary">): string {
+  const reviewable = summary.reviewableCandidates ?? 0;
+  const missingSource = summary.sourceMissingCandidates ?? 0;
+  if (reviewable === 0) return "Capture or add source-backed candidates.";
+  if (missingSource > 0) {
+    return `${reviewable} candidates can be reviewed now; add source URLs for ${missingSource} leads to grow the carousel.`;
+  }
+  if (summary.approvedCandidates === 0) {
+    return "Review source-backed candidates and approve the ones safe for public copy.";
+  }
+  if (summary.exportReadyDrafts === 0) {
+    return "Review the preview, edit the caption/slides, then mark a draft export ready.";
+  }
+  return "Export the reviewed packet for manual Instagram upload.";
+}
 
 export function draftTypeForDraft(
   draft: MarketingContentDraft
