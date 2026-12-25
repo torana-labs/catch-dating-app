@@ -3,12 +3,11 @@ import fs from "node:fs";
 import {createRequire} from "node:module";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
-import {fromRepo, relativeToRepo} from "../lib/repo_paths.mjs";
+import {fromRepo} from "../lib/repo_paths.mjs";
 
 const {FunctionEntryError, functionExports} = createRequire(import.meta.url)(
   "../../functions/scripts/functionExports.cjs");
 
-const defaultBaselinePath = fromRepo("tool/audit/fn_readme_inventory_baseline.json");
 // The README rows --write maintains sit between these markers.
 export const INVENTORY_START_MARKER =
   "<!-- fn-inventory:start (generated rows: node tool/audit/check_fn_readme_inventory.mjs --write) -->";
@@ -22,10 +21,11 @@ const isCliEntrypoint =
 
 if (isCliEntrypoint) runCli();
 
-export function scanFunctionReadmeInventory({
-  root,
-  baseline = emptyBaseline(),
-}) {
+/**
+ * Every exported Function has one described row, and every row names a
+ * Function that exists. There is no list of exceptions.
+ */
+export function scanFunctionReadmeInventory({root}) {
   const readmePath = path.join(root, "functions/README.md");
   const readmeSource = fs.existsSync(readmePath)
     ? fs.readFileSync(readmePath, "utf8")
@@ -33,54 +33,17 @@ export function scanFunctionReadmeInventory({
   const exports = [...functionExportModules(root).keys()].sort();
   const documented = extractDocumentedFunctionNames(readmeSource);
   const exportNames = new Set(exports);
-  const baselineKeys = new Set(
-    (baseline.allowedFindings ?? []).map((finding) => findingKey(finding)),
-  );
-
-  const allFindings = exports
-    .filter((name) => !documented.has(name))
-    .map((name) => ({
-      rule: "missingReadmeFunction",
-      function: name,
-      reason: "functions/README.md must list every exported function",
-    })).concat([...documented]
-      .filter((name) => !exportNames.has(name))
-      .map((name) => ({
-        rule: "staleReadmeFunction",
-        function: name,
-        reason: "Current functions/README.md inventory row has no index.ts export",
-      })));
-  const findings = [];
-  const baselineFindings = [];
-  for (const finding of allFindings) {
-    if (baselineKeys.has(findingKey(finding))) {
-      baselineFindings.push(finding);
-    } else {
-      findings.push(finding);
-    }
-  }
-  const liveKeys = new Set(allFindings.map(findingKey));
-  for (const allowance of baseline.allowedFindings ?? []) {
-    if (liveKeys.has(findingKey(allowance))) continue;
-    findings.push({
-      rule: "staleBaselineAllowance",
-      function: allowance.function,
-      reason: `Remove obsolete baseline allowance: ${findingKey(allowance)}`,
-    });
-  }
-
-  return {
-    exports,
-    documented: [...documented].sort(),
-    baselinePath: baseline.path ?? null,
-    findings,
-    baselineFindings,
-    allFindings,
-    summary: {
-      newFindings: findings.length,
-      baselineFindings: baselineFindings.length,
-    },
-  };
+  const finding = (rule, reason) => (name) => ({rule, function: name, reason});
+  const findings = [
+    ...exports.filter((name) => !documented.has(name)).map(finding(
+      "missingReadmeFunction", "functions/README.md must list every exported function")),
+    ...[...documented].filter((name) => !exportNames.has(name)).map(finding(
+      "staleReadmeFunction", "Current functions/README.md inventory row has no index.ts export")),
+    ...undescribedFunctionNames(readmeSource).filter((name) => exportNames.has(name)).map(finding(
+      "undescribedReadmeFunction",
+      `Say what it does in one sentence and move its row out of "${UNDESCRIBED_HEADING.slice(4)}"`)),
+  ];
+  return {exports, documented: [...documented].sort(), findings};
 }
 
 export function extractDocumentedFunctionNames(source) {
@@ -91,6 +54,18 @@ export function extractDocumentedFunctionNames(source) {
     for (const name of rowFunctionNames(line)) names.add(name);
   }
   return names;
+}
+
+/** Functions whose row still says nothing about what they do. */
+function undescribedFunctionNames(source) {
+  const region = inventoryRegion(source);
+  if (!region) return [];
+  return source.slice(region.start, region.end).split(/\r?\n/u)
+    .filter((line) => {
+      const purpose = line.trimEnd().replace(/\|$/u, "").split("|").at(-1).trim();
+      return purpose === UNDESCRIBED_PURPOSE;
+    })
+    .flatMap(rowFunctionNames);
 }
 
 /**
@@ -141,9 +116,9 @@ export function functionExportModules(root) {
  * index.ts: a removed export leaves its row (or just its name in a shared
  * row), and an export with no row gets one under "Not yet described" with its
  * source file. Every other row, description and section stays as written.
- * Baseline-acknowledged findings are left for the baseline to track.
+ * The check then fails until someone describes the new rows.
  */
-export function writeFunctionReadmeInventory({root, baseline = emptyBaseline()}) {
+export function writeFunctionReadmeInventory({root}) {
   const readmePath = path.join(root, "functions/README.md");
   const readmeSource = fs.readFileSync(readmePath, "utf8");
   const region = inventoryRegion(readmeSource);
@@ -151,7 +126,7 @@ export function writeFunctionReadmeInventory({root, baseline = emptyBaseline()})
     throw new Error(`functions/README.md needs the ${INVENTORY_START_MARKER} and ${INVENTORY_END_MARKER} ` +
       "markers around its inventory rows before --write can maintain them.");
   }
-  const result = scanFunctionReadmeInventory({root, baseline});
+  const result = scanFunctionReadmeInventory({root});
   const stale = new Set(result.findings
     .filter((finding) => finding.rule === "staleReadmeFunction").map((finding) => finding.function));
   const missing = result.findings
@@ -210,52 +185,12 @@ function sourceFileFor(root, specifier) {
   return relative;
 }
 
-function baselineFromFindings(findings) {
-  return {
-    owner: "backend_operation_catalog",
-    targetPhase: "docs/plans/ui_system_blueprint_and_conformance_audit.md#phase-6--continuous-conformance-folds-into-existing-lanes",
-    version: 1,
-    updated: new Date().toISOString().slice(0, 10),
-    description:
-      "Current functions README inventory debt baseline. Normal scanner runs fail on exported functions not listed here.",
-    allowedFindings: findings
-      .map(({rule, function: functionName}) => ({
-        rule,
-        function: functionName,
-      }))
-      .sort((a, b) => findingKey(a).localeCompare(findingKey(b))),
-  };
-}
-
-function findingKey(finding) {
-  return `${finding.rule}|${finding.function}`;
-}
-
-function readBaseline(file) {
-  if (!fs.existsSync(file)) return emptyBaseline(file);
-  try {
-    return {
-      ...JSON.parse(fs.readFileSync(file, "utf8")),
-      path: relativeToRepo(file),
-    };
-  } catch (error) {
-    console.error(`Failed to parse ${file}: ${error.message}`);
-    process.exit(1);
-  }
-}
-
-function emptyBaseline(file = null) {
-  return {path: file == null ? null : relativeToRepo(file), allowedFindings: []};
-}
-
 function parseArgs(rawArgs) {
   const parsed = {
-    baseline: null,
     help: false,
     json: false,
     root: null,
     write: false,
-    writeBaseline: false,
   };
   for (let index = 0; index < rawArgs.length; index += 1) {
     const arg = rawArgs[index];
@@ -267,10 +202,6 @@ function parseArgs(rawArgs) {
       // The default mode, accepted explicitly.
     } else if (arg === "--write") {
       parsed.write = true;
-    } else if (arg === "--write-baseline") {
-      parsed.writeBaseline = true;
-    } else if (arg === "--baseline") {
-      parsed.baseline = path.resolve(requireValue(rawArgs, (index += 1), arg));
     } else if (arg === "--root") {
       parsed.root = path.resolve(requireValue(rawArgs, (index += 1), arg));
     } else {
@@ -291,13 +222,11 @@ function requireValue(argsList, index, flag) {
 }
 
 function printFindings(result) {
-  console.error(
-    `Functions README inventory check failed (${result.findings.length} finding(s); ${result.baselineFindings.length} baseline finding(s) acknowledged).`,
-  );
+  console.error(`Functions README inventory check failed (${result.findings.length} finding(s)).`);
   for (const finding of result.findings) {
     console.error(`- ${finding.function}: ${finding.reason}`);
   }
-  if (result.findings.some((finding) => finding.rule !== "staleBaselineAllowance")) {
+  if (result.findings.some((finding) => finding.rule !== "undescribedReadmeFunction")) {
     console.error("Run `node tool/audit/check_fn_readme_inventory.mjs --write` to add missing rows and drop removed ones.");
   }
 }
@@ -310,56 +239,27 @@ function runCli() {
   node tool/audit/check_fn_readme_inventory.mjs --json
   node tool/audit/check_fn_readme_inventory.mjs --check
   node tool/audit/check_fn_readme_inventory.mjs --write
-  node tool/audit/check_fn_readme_inventory.mjs --write-baseline
 
 Diffs functions/src/index.ts exports against current Function inventory rows in
-functions/README.md in both directions (--check, the default, fails on drift).
+functions/README.md in both directions (--check, the default, fails on drift),
+and fails on a row that does not say what its function does.
 Historical mentions outside those rows are ignored. --write rewrites the rows
 between the README's fn-inventory markers: removed exports leave, missing
-exports gain a row under "Not yet described", and every other row and
-description is kept. Existing omissions are ratcheted through
-tool/audit/fn_readme_inventory_baseline.json; obsolete allowances fail the check.`);
+exports gain a row under "Not yet described" for you to describe, and every
+other row and description is kept.`);
     return;
   }
-  if (args.write && args.writeBaseline) {
-    console.error("Use --write or --write-baseline, not both.");
-    process.exit(2);
-  }
 
-  const baselinePath = args.baseline ?? defaultBaselinePath;
   const root = args.root ?? fromRepo();
-  const baseline = args.writeBaseline
-    ? emptyBaseline(baselinePath)
-    : readBaseline(baselinePath);
-  const result = scanFunctionReadmeInventory({root, baseline});
-
-  if (args.writeBaseline) {
-    const nextBaseline = baselineFromFindings(result.allFindings);
-    fs.mkdirSync(path.dirname(baselinePath), {recursive: true});
-    fs.writeFileSync(
-      baselinePath,
-      `${JSON.stringify(nextBaseline, null, 2)}\n`,
-    );
-    if (!args.json) {
-      console.log(
-        `Wrote functions README inventory baseline with ${nextBaseline.allowedFindings.length} finding(s): ${normalizePath(path.relative(root, baselinePath))}`,
-      );
-    }
-    if (args.json) {
-      console.log(JSON.stringify({...result, writtenBaseline: nextBaseline}, null, 2));
-    }
-    return;
-  }
-
   if (args.write) {
     let written;
     try {
-      written = writeFunctionReadmeInventory({root, baseline});
+      written = writeFunctionReadmeInventory({root});
     } catch (error) {
       console.error(error.message);
       process.exit(1);
     }
-    const after = scanFunctionReadmeInventory({root, baseline});
+    const after = scanFunctionReadmeInventory({root});
     if (args.json) console.log(JSON.stringify({...after, written: {changed: written.changed, added: written.added, removed: written.removed}}, null, 2));
     else {
       console.log(written.changed ?
@@ -373,18 +273,13 @@ tool/audit/fn_readme_inventory_baseline.json; obsolete allowances fail the check
     return;
   }
 
+  const result = scanFunctionReadmeInventory({root});
   if (args.json) console.log(JSON.stringify(result, null, 2));
   if (result.findings.length > 0) {
     if (!args.json) printFindings(result);
     process.exit(1);
   }
   if (!args.json) {
-    console.log(
-      `Functions README inventory check passed (${result.exports.length} export(s) checked; ${result.baselineFindings.length} baseline finding(s) acknowledged).`,
-    );
+    console.log(`Functions README inventory check passed (${result.exports.length} export(s) checked).`);
   }
-}
-
-function normalizePath(filePath) {
-  return filePath.split(path.sep).join("/");
 }
