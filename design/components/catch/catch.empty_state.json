@@ -29,9 +29,6 @@
     "symbol": "CatchEmptyState",
     "file": "packages/web-ui/src/components/CatchEmptyState.tsx",
     "api": "styled",
-    "additionalSymbols": [
-      "EmptyStateControl"
-    ],
     "storybook": {
       "status": "ready",
       "story": "packages/web-ui/src/components/CatchEmptyState.stories.tsx",
@@ -47,7 +44,7 @@
         "done"
       ]
     },
-    "notes": "Flutter's CatchEmptyState on the web, stacked or inline, with design system v15's kind=\"done\" for a cleared queue. Replaces the headless EmptyStateControl record; EmptyStateControl stays as an additional symbol until its adapters move. Promoted from the website's T4 entry because Admin renders it too."
+    "notes": "Flutter's CatchEmptyState on the web, stacked or inline, with design system v15's kind=\"done\" for a cleared queue. Promoted from the website's T4 entry because Admin renders it too."
   },
   "design": {
     "figma": {

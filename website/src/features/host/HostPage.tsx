@@ -1,7 +1,7 @@
 import {useState} from "react";
 import {
   CatchAppCaptureImage,
-  CatchBand,
+  type CatchAppCaptureImageProps,
   CatchBandHeader,
   CatchButton,
   CatchCardGrid,
@@ -9,7 +9,6 @@ import {
   CatchCtaSection,
   CatchFaqSection,
   CatchFeatureTile,
-  CatchGrid,
   CatchHeroSection,
   CatchLinkedText,
   CatchQrCode,
@@ -19,10 +18,10 @@ import {
   CatchSiteDock,
   CatchStack,
   CatchStepCards,
+  CatchSurface,
   CatchText,
   CatchTimelineSection,
   useCatch,
-  type CatchAppCaptureImageProps,
 } from "@catch/web-ui";
 import {appDownloadCopy} from "@content/appDownload";
 import {hostLandingCopy as copy, hostNightFormats} from "@content/hostLanding";
@@ -147,17 +146,17 @@ function Ways() {
 function Stages() {
   const ways = copy.ways;
   return (
-    <CatchBand aria-labelledby="host-stages-title" as="section" id="layers">
+    <CatchSurface aria-labelledby="host-stages-title" as="section" block="band" id="layers">
       <CatchStack gap={24}>
         <CatchBandHeader level={2} size="small" title={ways.stagesTitle} titleId="host-stages-title" />
-        <CatchGrid columns={3}>
+        <CatchStack columns={3}>
           {ways.stages.map((stage) => (
             <CatchRouteCard action={{label: stage.link, href: hostLandingHref(stage.to), newTab: "whatsapp" in stage.to}} body={stage.body}
               ground={stage.ground} key={stage.title} title={stage.title} />
           ))}
-        </CatchGrid>
+        </CatchStack>
       </CatchStack>
-    </CatchBand>
+    </CatchSurface>
   );
 }
 
@@ -206,15 +205,15 @@ function Compare() {
   return (
     <>
       <RetiredAnchor id="existing-tools" />
-      <CatchBand aria-labelledby="compare-title" as="section" ground="paper" id="compare">
+      <CatchSurface aria-labelledby="compare-title" as="section" block="band" color="tile" id="compare">
         <CatchStack gap={24}>
           <CatchBandHeader kicker={words.kicker} title={words.title} titleId="compare-title" />
-          <CatchGrid columns={3}>
+          <CatchStack columns={3}>
             {words.tiles.map((tile) => <CatchFeatureTile body={tile.body} ground={tile.ground} key={tile.title} title={tile.title} />)}
-          </CatchGrid>
+          </CatchStack>
           <CatchLinkedText parts={[words.compareLead, {label: words.compareLink, href: words.compareHref, arrow: true}]} tone="primary" />
         </CatchStack>
-      </CatchBand>
+      </CatchSurface>
     </>
   );
 }
@@ -243,10 +242,10 @@ function Talk({captures}: {captures: CaptureSlots}) {
   const talk = copy.talk;
   const tablet = captureSlot(captures, "host-live-tablet");
   return (
-    <CatchBand aria-labelledby="host-talk-title" as="section" id="talk">
+    <CatchSurface aria-labelledby="host-talk-title" as="section" block="band" id="talk">
       <CatchStack gap={40}>
         <CatchBandHeader align="center" kicker={talk.kicker} kickerAccent="indigo" lead={talk.body} size="section" title={talk.title} titleId="host-talk-title" />
-        <CatchGrid columns={4}>
+        <CatchStack columns={4}>
           {talk.paths.map((path, index) => (
             <CatchRouteCard
               action={{label: path.link, href: hostLandingHref(path.to), newTab: "whatsapp" in path.to, variant: path.ground === "ink" ? "light" : index === 1 ? "secondary" : "primary"}}
@@ -259,9 +258,9 @@ function Talk({captures}: {captures: CaptureSlots}) {
               title={path.title}
             />
           ))}
-        </CatchGrid>
+        </CatchStack>
       </CatchStack>
-    </CatchBand>
+    </CatchSurface>
   );
 }
 

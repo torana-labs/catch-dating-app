@@ -2,14 +2,14 @@ import {
   CatchBarIndicator,
   CatchButton,
   CatchField,
-  CatchGap,
+  CatchStack,
   CatchIndexRow,
   CatchMetricSection,
   CatchPageTabBar,
   CatchPaneLayout,
   CatchSection,
   CatchTable,
-  CatchLegacyText,
+  CatchText,
   CatchWorkspaceHeader,
   type CatchMetricData,
   type CatchTableColumn,
@@ -51,8 +51,8 @@ function tableRow(row: PersonRow): PersonTableRow {
 function Fact({label, value}: {label: string; value: string}) {
   return (
     <CatchIndexRow title={label} titleVariant="supporting"
-      trailing={<CatchLegacyText as="span" variant="supportingStrong">{value}
-      </CatchLegacyText>} />
+      trailing={<CatchText as="span" variant="label-action">{value}
+      </CatchText>} />
   );
 }
 
@@ -80,28 +80,28 @@ export function PeopleScreen({
         <>
           <CatchWorkspaceHeader kicker="People" title={person.name ??
             person.uid} />
-          <CatchGap size="section">
-            <CatchGap size="related">
+          <CatchStack gap={28}>
+            <CatchStack gap={12}>
               <Fact label="User id" value={person.uid} />
               <Fact label="Record" value={`users/${person.uid}`} />
               <Fact label="Phone" value={person.phone ?? "Not given"} />
               <Fact label="City" value={person.city ?? "Not given"} />
               <Fact label="Account"
                 value={person.deleted ? "Deleted" : "Active"} />
-            </CatchGap>
+            </CatchStack>
             <CatchButton
               label="Account actions in Safety"
               onPressed={() => onOpenSafety(person.uid)}
               size="sm"
               variant="secondary"
             />
-            <CatchLegacyText as="p" color="ink2" variant="bodyS">
+            <CatchText as="p" tone="secondary" variant="body-meta">
               Searches and views are logged.
-            </CatchLegacyText>
+            </CatchText>
             {activity && activity.uid === person.uid ? (
               <PersonActivity activity={activity} key={person.uid} />
             ) : null}
-          </CatchGap>
+          </CatchStack>
         </>
       ) : undefined}
       detailOpen={person !== null}
@@ -118,14 +118,14 @@ export function PeopleScreen({
             title="People"
           />
           {search.loadState === "idle" ? (
-            <CatchLegacyText as="p" color="ink2" variant="bodyM">
+            <CatchText as="p" tone="secondary" variant="body-small">
               Search by name, the last digits of a phone number, or a user
               id.
-            </CatchLegacyText>
+            </CatchText>
           ) : rows.length === 0 ? (
-            <CatchLegacyText as="p" color="ink2" variant="bodyM">
+            <CatchText as="p" tone="secondary" variant="body-small">
               {search.loadState === "loading" ? "Searching" : "No one matches."}
-            </CatchLegacyText>
+            </CatchText>
           ) : (
             <CatchTable
               columns={columns}
@@ -178,7 +178,7 @@ function PersonActivity({activity}: {activity: PersonActivityController}) {
   const {report, view} = activity;
   return (
     <CatchSection note="owners only · each load is logged" title="Activity">
-      <CatchGap size="related">
+      <CatchStack gap={12}>
         <CatchPageTabBar label="Range"
           onChanged={(value) => activity.setRange(value as PersonActivityRange)}
           options={ranges} selected={activity.range} size="sm" />
@@ -187,13 +187,13 @@ function PersonActivity({activity}: {activity: PersonActivityController}) {
             activity.setGrouping(value as PersonActivityGrouping)}
           options={groupings} selected={activity.grouping} size="sm" />
         {activity.range === "custom" ? (
-          <CatchGap direction="horizontal" size="related" wrap>
+          <CatchStack direction="row" gap={12} wrap>
             <CatchField keyboardType="date" onChanged={activity.setStartDate}
               recipe="input" title="Start date" value={activity.startDate} />
             <CatchField errorText={activity.rangeIssue}
               keyboardType="date" onChanged={activity.setEndDate}
               recipe="input" title="End date" value={activity.endDate} />
-          </CatchGap>
+          </CatchStack>
         ) : null}
         <CatchButton
           label={view === "idle" ? "Load activity" : "Reload activity"}
@@ -203,16 +203,16 @@ function PersonActivity({activity}: {activity: PersonActivityController}) {
           variant="secondary"
         />
         {view === "forbidden" || view === "missing" || view === "error" ? (
-          <CatchLegacyText as="p" color="danger" variant="bodyS">
+          <CatchText as="p" tone="danger" variant="body-meta">
             {failureTitles[view]} {activity.error}
-          </CatchLegacyText>
+          </CatchText>
         ) : view === "empty" ? (
-          <CatchLegacyText as="p" color="ink2" variant="bodyS">
+          <CatchText as="p" tone="secondary" variant="body-meta">
             No activity in this range.
-          </CatchLegacyText>
+          </CatchText>
         ) : null}
         {report ? <ActivityReport report={report} /> : null}
-      </CatchGap>
+      </CatchStack>
     </CatchSection>
   );
 }
@@ -236,16 +236,16 @@ function ActivityReport({report}: {report: PersonActivityReport}) {
   const shownLabel = activitySeries.find(({id}) => id === shown)?.label ?? "";
   const {connectionSummary: connection, profileSummary: profile} = report;
   return (
-    <CatchGap size="section">
+    <CatchStack gap={28}>
       <CatchMetricSection label="Activity at a glance" metrics={headline}
         recipe="inline" />
       <CatchSection note={`${periods.length} periods`} title="By period">
         {periods.length === 0 ? (
-          <CatchLegacyText as="p" color="ink2" variant="bodyS">
+          <CatchText as="p" tone="secondary" variant="body-meta">
             No periods in this range.
-          </CatchLegacyText>
+          </CatchText>
         ) : (
-          <CatchGap size="related">
+          <CatchStack gap={12}>
             <CatchPageTabBar label="Series"
               onChanged={(value) => setShown(value as ActivitySeriesId)}
               options={activitySeries.map(({id, label}) =>
@@ -257,7 +257,7 @@ function ActivityReport({report}: {report: PersonActivityReport}) {
               label={`${shownLabel}, by ${report.range.granularity}`}
               recipe="chart"
             />
-          </CatchGap>
+          </CatchStack>
         )}
       </CatchSection>
       {periods.length > 0 ? (
@@ -293,8 +293,8 @@ function ActivityReport({report}: {report: PersonActivityReport}) {
         <Fact label="Timezone" value={report.timezone} />
       </CatchSection>
       <CatchSection count={report.coachingTipRefs.length}
-        empty={<CatchLegacyText as="p" color="ink2" variant="bodyS">None
-        </CatchLegacyText>} title="Coaching references">
+        empty={<CatchText as="p" tone="secondary" variant="body-meta">None
+        </CatchText>} title="Coaching references">
         {report.coachingTipRefs.map((tip) => (
           <CatchIndexRow key={tip.id}
             subtitle={`priority ${tip.priority} · ${tip.metricIds.join(", ")}`}
@@ -309,7 +309,7 @@ function ActivityReport({report}: {report: PersonActivityReport}) {
             subtitle={row.detail} title={row.id} titleVariant="supporting" />
         ))}
       </CatchSection>
-    </CatchGap>
+    </CatchStack>
   );
 }
 

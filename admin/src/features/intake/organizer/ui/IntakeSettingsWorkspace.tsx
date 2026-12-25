@@ -1,16 +1,16 @@
 import {brand} from "@catch/brand";
 import {
   CatchBadge,
-  type CatchBadgeTone,
   CatchButton,
   CatchCheckboxInput,
   CatchDialog,
   CatchField,
-  CatchGap,
+  CatchStack,
   CatchIndexRow,
   CatchSection,
   CatchSheet,
   CatchWorkspaceHeader,
+  type CatchBadgeTone,
 } from "@catch/web-ui";
 import {useState} from "react";
 import {launchMarkets} from "../../../../shared/config/launchMarkets";
@@ -98,18 +98,18 @@ function PolicyDecision({policy, model, onClose}: {
       confirm={{label: "Accept", onPressed: complete && noted && !model.isDeciding ? () => void decide("accept") : null}}
       cancel={{label: "Cancel", onPressed: onClose}}
     >
-      <CatchGap size="related">
+      <CatchStack gap={12}>
         {checklistItems.map(([key, label]) => <CatchCheckboxInput key={key} label={label} value={checked[key] === true}
           onChanged={(value) => setChecked((current) => ({...current, [key]: value}))} />)}
         <CatchField recipe="input" title="Decision note" maxLines={3} maxLength={1000} value={note} onChanged={setNote}
           helperText="Why, in at least ten characters." />
-        <CatchGap size="inline" direction="horizontal">
+        <CatchStack gap={8} direction="row">
           <CatchButton label="Hold" variant="secondary" size="sm"
             onPressed={noted && !model.isDeciding ? () => void decide("hold") : null} />
           <CatchButton label="Reject" variant="secondary" size="sm"
             onPressed={noted && !model.isDeciding ? () => void decide("reject") : null} />
-        </CatchGap>
-      </CatchGap>
+        </CatchStack>
+      </CatchStack>
     </CatchDialog>
   );
 }
@@ -188,7 +188,7 @@ function NominatorSheet({model, onClose}: {model: IntakeNominatorsModel; onClose
   return (
     <CatchSheet recipe="standard" open onClose={onClose} title="Add someone who can nominate" subtitle="Intake settings"
       footer={<CatchButton label={model.isSaving ? "Saving" : "Save"} onPressed={ready && !model.isSaving ? () => void submit() : null} />}>
-      <CatchGap size="related">
+      <CatchStack gap={12}>
         <CatchField recipe="select" title={`They message ${brand.name} on`} value={channel}
           values={channels.map((entry) => entry.value)}
           itemLabelBuilder={(value) => channels.find((entry) => entry.value === value)?.label ?? value}
@@ -210,7 +210,7 @@ function NominatorSheet({model, onClose}: {model: IntakeNominatorsModel; onClose
         {model.myUid ? <CatchButton label="Use my account" variant="secondary" size="sm"
           onPressed={() => setUid(model.myUid ?? "")} /> : null}
         <CatchField onChanged={setActive} recipe="toggle" title="Can nominate" value={active} />
-      </CatchGap>
+      </CatchStack>
     </CatchSheet>
   );
 }
@@ -234,7 +234,7 @@ export function IntakeSettingsWorkspace({program, policies, nominators, aiTest}:
   return (
     <>
       <CatchWorkspaceHeader title="Intake" kicker="Settings" />
-      <CatchGap size="section">
+      <CatchStack gap={28}>
         <ListingProgramSection model={program} onFlip={() => setFlipping(true)} />
         <CatchSection title="What Intake does on its own" container="tile"
           note={policies.loadFailed ? "These could not be loaded. Try again." : policies.isLoading ? "Loading…" :
@@ -279,11 +279,11 @@ export function IntakeSettingsWorkspace({program, policies, nominators, aiTest}:
           <CatchIndexRow title="Messages from anyone else" titleVariant="bodyM" subtitle="Go to Support, not to Intake" />
         </CatchSection>
         <CatchSection title="Launch cities" note={'Nominations elsewhere wait as "Outside launch cities"'} dividers="none">
-          <CatchGap size="inline" direction="horizontal">
+          <CatchStack gap={8} direction="row">
             {launchMarkets.map((market) => <CatchBadge key={market.publicPageCitySlug} recipe="status" tone="neutral" label={market.cityName} />)}
-          </CatchGap>
+          </CatchStack>
         </CatchSection>
-      </CatchGap>
+      </CatchStack>
       {deciding ? <PolicyDecision policy={deciding} model={policies} onClose={() => setDeciding(null)} /> : null}
       {adding ? <NominatorSheet model={nominators} onClose={() => setAdding(false)} /> : null}
       {flipping && program.program ? <PauseDialog model={program} onClose={() => setFlipping(false)} /> : null}

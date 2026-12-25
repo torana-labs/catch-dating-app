@@ -1006,7 +1006,169 @@
         "leading",
         "prefix",
         "suffix",
-        "dark"
+        "dark",
+        "toggle",
+        "phone",
+        "select-disabled",
+        "select-error"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "editable-empty-at-rest",
+            "edit-empty"
+          ],
+          "drawnBy": "empty"
+        },
+        {
+          "states": [
+            "editable-row",
+            "edit-filled",
+            "valid"
+          ],
+          "drawnBy": "populated"
+        },
+        {
+          "states": [
+            "edit-success-helper"
+          ],
+          "drawnBy": "helper-success"
+        },
+        {
+          "states": [
+            "edit-helper"
+          ],
+          "drawnBy": "prefix"
+        },
+        {
+          "states": [
+            "read-only-row",
+            "edit-read-only"
+          ],
+          "drawnBy": "read-only"
+        },
+        {
+          "states": [
+            "edit-disabled"
+          ],
+          "drawnBy": "inactive"
+        },
+        {
+          "states": [
+            "edit-multiline",
+            "edit-counter-always"
+          ],
+          "drawnBy": "multiline-counter"
+        },
+        {
+          "states": [
+            "toggle-on",
+            "toggle-off"
+          ],
+          "drawnBy": "toggle"
+        },
+        {
+          "states": [
+            "focused",
+            "edit-focused",
+            "direct-input-one-tap",
+            "direct-input-focused-cursor",
+            "editable-empty-focused"
+          ],
+          "reason": "The browser moves focus and the pointer, so hover, press and focus are live states a reader triggers, not stills of the story."
+        },
+        {
+          "states": [
+            "row-value",
+            "row-title",
+            "custom-leading",
+            "sortable-inline-metadata",
+            "content-row-2-3-clamp",
+            "value-line",
+            "chevron",
+            "navigable",
+            "multiline",
+            "facts",
+            "long-copy",
+            "add",
+            "directory",
+            "directory-large-text",
+            "roster",
+            "roster-trailing",
+            "contact-identity-only",
+            "contact-navigable",
+            "contact-message-enabled",
+            "contact-verified"
+          ],
+          "component": "catch.index_row"
+        },
+        {
+          "states": [
+            "chat-preview",
+            "chat-preview-new",
+            "chat-preview-unread",
+            "chat-preview-square-avatar",
+            "chat-context",
+            "chat-typing"
+          ],
+          "reason": "Conversation rows belong to the apps' chat; no web screen draws a chat list."
+        },
+        {
+          "states": [
+            "choices-wrapped",
+            "choices-clearable",
+            "choices-retain-final-selection",
+            "choices-derived-summary",
+            "choices-explicit-summary",
+            "choices-helper-accent"
+          ],
+          "component": "catch.chip.field"
+        },
+        {
+          "states": [
+            "option-cards-explanatory"
+          ],
+          "component": "catch.option_card"
+        },
+        {
+          "states": [
+            "stepper-open"
+          ],
+          "component": "catch.number_stepper"
+        },
+        {
+          "states": [
+            "slider"
+          ],
+          "component": "catch.range_slider"
+        },
+        {
+          "states": [
+            "edit-clearable"
+          ],
+          "component": "catch.search_field"
+        },
+        {
+          "states": [
+            "control-collapsed",
+            "control-open",
+            "disclosure-active-pressed",
+            "empty-add-capability-matrix",
+            "toggle-helper-badge"
+          ],
+          "reason": "The apps fold a control into its row and open it in place; a web form shows the control itself."
+        },
+        {
+          "states": [
+            "saving",
+            "saved",
+            "explicit-save-collapsed",
+            "explicit-save-focused",
+            "explicit-save-saving",
+            "explicit-save-error"
+          ],
+          "reason": "The apps save a row at a time; a web form saves once, from its own button."
+        }
       ]
     },
     "notes": "React implements CatchField.input and CatchField.select as recipe=\"input\" | \"select\" on one component. The input recipe takes a controlled value where Flutter passes a controller, renders a text area when maxLines is not 1, and adds native min, max, step, pattern and minLength. The select recipe keys options through itemValueBuilder because web options are strings, and takes labelMode where Flutter's select takes showLabel. Native form attributes (id, name, form, required, autoComplete) pass through. Inside a Website v2 CatchGroundCard the field takes the boards' boxed input at rest from the card's --catch-field-rest-fill, --catch-field-rest-line and --catch-field-rest-stroke (field.restLineAlpha, field.restTintOnDarkAlpha); elsewhere it stays the quiet row. Flutter's always-editable CatchField.input now draws the boxed input (label above, 52px box, radius 10, field line) everywhere; the React recipe has not followed yet. The phone recipe (issue #2144) puts the dialling code in a chip that opens CatchFieldCountryList, and checks the number as a mobile number in its country; its lane, CatchFieldPhone, loads on first use so the country metadata stays out of pages without a phone field."
@@ -1022,10 +1184,6 @@
     "reason": "Canonical labelled field contract: named constructors cover reading, navigation, native editing, selection and controlled disclosure while retaining one focus, validation, accessibility and save lifecycle. TextInput owns native editing alone, and SearchField owns label-less query entry and transient search chrome. Field members render its anatomy and do not create competing primary field implementations."
   },
   "surfaceComparisons": [
-    {
-      "entry": "admin:shared_decision_footer",
-      "reason": "Review decision footer that composes a CatchField note with decision actions; the field contract owns the note, not the footer."
-    },
     {
       "entry": "website:shared_signature_input",
       "reason": "A signature pad that turns a drawing or a typed name into an image; it composes the field, buttons, stack and text around the pad and implements none of them."

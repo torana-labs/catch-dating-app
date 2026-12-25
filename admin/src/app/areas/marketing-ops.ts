@@ -21,7 +21,6 @@ export default defineArea({
   path: "/marketing",
   title: "Marketing",
   icon: "announce",
-  frame: "legacy",
   roles: opsAndOwner,
   routeDefaults: {marketingTab: "posts", composerStep: "source"},
   routes: [

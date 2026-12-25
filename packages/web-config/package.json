@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./errorReporting": "./errorReporting.ts",
+    "./styles/catch-admin.css": "./styles/catch-admin.css",
     "./styles/catch-web.css": "./styles/catch-web.css",
     "./firebase": "./firebase.ts",
     "./query": "./query.ts",

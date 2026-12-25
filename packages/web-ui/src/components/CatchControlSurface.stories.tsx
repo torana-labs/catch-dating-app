@@ -1,16 +1,26 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {expect, fn, userEvent, within} from "storybook/test";
 import {CatchControlSurface} from "./CatchControlSurface";
-import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchStack} from "./CatchStack";
+import {CatchText} from "./CatchText";
 
 const meta = {
   title: "Web UI/CatchControlSurface",
   component: CatchControlSurface,
-  args: {child: <CatchLegacyText as="span" variant="bodyM">Choose a city</CatchLegacyText>},
+  args: {child: <CatchText as="span" tone="primary" variant="body-small">Choose a city</CatchText>},
 } satisfies Meta<typeof CatchControlSurface>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+/** Every state of the contract, as its Widgetbook preview shows them. */
+export const Contract: Story = {render: (args) => <CatchStack align="start" gap={16}>
+  <CatchControlSurface {...args} />
+  <CatchControlSurface {...args} size="compact" tone="raised" />
+  <CatchControlSurface {...args} status="focused" />
+  <CatchControlSurface {...args} status="error" />
+  <CatchControlSurface {...args} enabled={false} />
+  <CatchControlSurface {...args} onTap={fn()} semanticButton />
+</CatchStack>};
 export const SurfaceMd: Story = {};
 export const RaisedCompact: Story = {args: {tone: "raised", size: "compact"}};
 export const Floating: Story = {args: {size: "floating"}};

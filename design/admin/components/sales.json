@@ -132,9 +132,7 @@
       "owner": "features/sales",
       "source": "admin/src/features/sales/ui/SalesDemoPanel.tsx",
       "exportName": "SalesDemoWorkspace",
-      "css": [
-        "admin/src/styles.css"
-      ],
+      "css": [],
       "preview": {
         "status": "planned",
         "states": [
@@ -327,9 +325,7 @@
       "owner": "features/sales",
       "source": "admin/src/features/sales/ui/SalesIntelligenceWorkspace.tsx",
       "exportName": "SalesIntelligenceWorkspace",
-      "css": [
-        "admin/src/styles.css"
-      ],
+      "css": [],
       "preview": {
         "status": "planned",
         "states": [

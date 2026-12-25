@@ -1,6 +1,6 @@
 import {sampleExternalEventRows} from "../shared/api/sampleData";
 import type {EventPublishingController} from "../features/events/controllers/useEventPublishingController";
-import {AdminWorkspace} from "../shared/ui/AdminPrimitives";
+import {CatchViewport} from "@catch/web-ui";
 import {EventPublishingWorkspace} from "../features/events/ui/EventPublishingScreen";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {noop} from "./adminRouteStoryKit";
@@ -47,11 +47,11 @@ const eventController: EventPublishingController = {
 };
 
 const renderEventPublishingDetail = () => (
-  <AdminWorkspace>
+  <CatchViewport register="quiet">
     <EventPublishingWorkspace
       controller={eventController}
     />
-  </AdminWorkspace>
+  </CatchViewport>
 );
 
 export const EventPublishingRouteStory: Story = {

@@ -1,7 +1,7 @@
 import {missingProfileFields} from "../../shared/contracts/generated/profileRequirements";
 import {accountCopy} from "../../content/account";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
-import {useEffect, useId, useRef, useState, type FormEvent} from "react";
+import {useEffect, useEffectEvent, useId, useRef, useState, type FormEvent} from "react";
 import {beginWebsiteAccountPhoneVerification, manageWebsiteAccount,
   watchWebsiteAccountAuthState, type PublicEventPhoneVerification, type User, type WebsiteAccount} from "../../firebase";
 import type {FormStatus} from "../../shared/forms/types";
@@ -56,7 +56,7 @@ export function useWebsiteAccountController(scope: {organizerId?: string; eventI
       if (user?.phoneNumber) setPhoneNumber(user.phoneNumber);
       else if (previous !== null) setPhoneNumber("");
     });
-    return () => {live.current.mounted = false; live.current.epoch++; challenge.current?.clear(); stop();};
+    return () => {live.current = {...live.current, mounted: false, epoch: live.current.epoch + 1}; challenge.current?.clear(); stop();};
   }, []);
   const uid = identity.user?.uid ?? null;
   const query = useQuery({queryKey: ["website-account", uid, organizerId ?? null, eventId ?? null, readsMessages],
@@ -68,12 +68,14 @@ export function useWebsiteAccountController(scope: {organizerId?: string; eventI
   const account: AccountView | undefined = read && (!listens || rows.sections) ? {...read, ...rows.sections} : undefined;
   const rowsError = listens ? rows.error : null;
   const ready = Boolean(account?.accountReady && (!account.eventAge || account.eventAge.eligible));
-  useEffect(() => {
+  // Every read rebuilds `account`; only a new person or a saved change may replace what is typed.
+  const showSavedDetails = useEffectEvent(() => {
     if (account) {
       setDisplayName(account.displayName);
       setDateOfBirth(account.dateOfBirth ?? "");
     }
-  }, [account?.uid, account?.profileRevision]);
+  });
+  useEffect(() => {showSavedDetails();}, [account?.uid, account?.profileRevision]);
 
   function restartVerification() {
     challenge.current?.clear(); challenge.current = null;

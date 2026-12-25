@@ -4,8 +4,7 @@ import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
 
 // D17: table and image families wait for their styled library components.
-// This matches the production-source scope of the consolidation scorecard.
-export const forbiddenElements = [
+const forbiddenElements = [
   "div", "span", "p", "h1", "h2", "h3", "h4", "h5", "h6", "section",
   "article", "header", "footer", "nav", "main", "aside", "ul", "ol", "li",
   "button", "input", "select", "textarea", "label", "a", "form", "strong", "small",
@@ -23,6 +22,11 @@ const examples = ["src/**/*.test.{js,jsx,ts,tsx}", "src/**/*.stories.{js,jsx,ts,
 const all = ["src/**/*.{js,jsx,ts,tsx}"];
 
 /**
+ * Every rule here is refused outright: inline disables are off, and
+ * tool/web/check_react_ui.mjs refuses an eslint-suppressions.json, except the
+ * website's last one, which may only shrink. A file a rule cannot fit is
+ * scoped in its app's eslint.config.mjs, with the reason.
+ *
  * Mistakes the compiler accepts and a reader misses: a hook that runs only
  * sometimes, an effect or callback that keeps an old value, a promise nobody
  * waits for, a new status no switch handles. Every React surface uses these.

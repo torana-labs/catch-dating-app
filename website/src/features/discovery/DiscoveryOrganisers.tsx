@@ -1,4 +1,4 @@
-import {CatchBand, CatchBandHeader, CatchButton, CatchFeatureTile, CatchGrid, CatchOrganizerCard, CatchStack} from "@catch/web-ui";
+import {CatchBandHeader, CatchButton, CatchFeatureTile, CatchOrganizerCard, CatchStack, CatchSurface} from "@catch/web-ui";
 import {discoveryPagesCopy as copy} from "@content/discovery/discoveryPages";
 import {interpolateContent as fill} from "@content/interpolate";
 import {useId} from "react";
@@ -36,10 +36,10 @@ export interface DiscoveryOrganisersProps {
 export function DiscoveryOrganisers({kicker, title, lead, cards, claim, action}: DiscoveryOrganisersProps) {
   const titleId = `${useId()}-organisers`;
   return (
-    <CatchBand aria-labelledby={titleId} as="section" ground="paper">
+    <CatchSurface aria-labelledby={titleId} as="section" block="band" color="tile">
       <CatchStack gap={24}>
         <CatchBandHeader ground="paper" kicker={kicker} kickerAccent="mint" lead={lead} size="section" title={title} titleId={titleId} />
-        <CatchGrid as="ul" columns={4}>
+        <CatchStack as="ul" columns={4}>
           {cards.map((card) => (
             <CatchOrganizerCard
               action={card.href || card.listing ? (
@@ -67,13 +67,13 @@ export function DiscoveryOrganisers({kicker, title, lead, cards, claim, action}:
             />
           ))}
           {claim ? <CatchFeatureTile body={claim.body} ground="mint" link={claim.action} title={claim.title} /> : null}
-        </CatchGrid>
+        </CatchStack>
         {action ? (
           <CatchStack direction="row" gap={12}>
             <CatchButton href={action.href} label={action.label} variant="secondary" />
           </CatchStack>
         ) : null}
       </CatchStack>
-    </CatchBand>
+    </CatchSurface>
   );
 }

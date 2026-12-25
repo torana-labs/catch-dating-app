@@ -14,7 +14,7 @@ import {useCatch} from "./catchRootContext";
 import {CatchGroundProvider} from "./CatchGroundProvider";
 import styles from "./CatchSurface.module.css";
 
-export type CatchSurfaceElement = "div" | "section" | "article" | "aside" | "li";
+export type CatchSurfaceElement = "div" | "section" | "article" | "aside" | "li" | "main";
 
 /**
  * Band colours the website has beyond the shared vocabulary (which is pinned
@@ -24,6 +24,18 @@ export type CatchSurfaceElement = "div" | "section" | "article" | "aside" | "li"
  */
 export const catchWebBandColors = ["indigo", "sky"] as const;
 export type CatchWebBandColor = (typeof catchWebBandColors)[number];
+
+/**
+ * Rhythms a band has beyond the shared paddings, for a page's own body rather
+ * than one of its sections: `compact` is 32 above and below (24 on phones),
+ * and `page` ends with 64 (40 on phones) before the footer. Both set the same
+ * space between their children.
+ */
+export const catchWebBandPaddings = ["compact", "page"] as const;
+export type CatchWebBandPadding = (typeof catchWebBandPaddings)[number];
+
+/** A band's content width: the page's 1200, or the organizer page's 1080 (`profile`). */
+export type CatchSurfaceBandWidth = "content" | "profile";
 
 const isWebBandColor = (color: string | undefined): color is CatchWebBandColor =>
   catchWebBandColors.includes(color as CatchWebBandColor);
@@ -38,8 +50,10 @@ export interface CatchSurfaceProps extends Omit<HTMLAttributes<HTMLElement>, "co
   block?: CatchSurfaceBlock;
   /** Spotlight: a format or ink. Band: a format, ink, tile, indigo or sky. Ignored for other blocks. */
   color?: CatchSurfaceColor | CatchWebBandColor;
-  /** sm 12, md 16, lg 20 or none. Defaults by block: plain none, spotlight and floating lg, a nested tile sm, else md; a band's is vertical. */
-  padding?: CatchSurfacePadding;
+  /** sm 12, md 16, lg 20 or none; a band also takes the web's compact and page. Defaults by block: plain none, spotlight and floating lg, a nested tile sm, else md; a band's is vertical. */
+  padding?: CatchSurfacePadding | CatchWebBandPadding;
+  /** Band only (web): how wide its content runs. Defaults to content. */
+  bandWidth?: CatchSurfaceBandWidth;
   /** Makes the whole block a button (type button) with press feedback. */
   onPress?: () => void;
   /** Makes the whole block a link with press feedback. */
@@ -102,6 +116,7 @@ export function CatchSurface({
   block = "tile",
   color,
   padding,
+  bandWidth,
   onPress,
   href,
   as = "div",
@@ -120,6 +135,7 @@ export function CatchSurface({
     className: classes,
     "data-aspect": aspect ? "" : undefined,
     "data-band": block === "band" ? color ?? "ground" : undefined,
+    "data-band-width": block === "band" ? bandWidth : undefined,
     "data-block": block,
     "data-format": block === "spotlight" || block === "band" ? resolved.format : undefined,
     "data-nested": resolved.nested ? "" : undefined,

@@ -49,7 +49,7 @@
         "trailing-icon"
       ]
     },
-    "notes": "React takes the text as children, variant as the kebab-case role (display-hero … label-code, page-title, section-title, hero), and as, htmlFor, className and style, which are web-only. The responsive roles resolve through the size class. CatchLegacyText (with CatchLegacyTextVariant and the CatchTextColor and CatchTextAccent colours) is the pre-redesign text, kept @deprecated for legacy callers until P7. CatchWordmark (CatchWordmark.tsx) is the brand drawn from the generated outline the Flutter CatchWordmark paints, at the site top bar's or footer band's size, with an optional sub-brand in coral; the top bar and the footers render it so their wordmarks cannot drift."
+    "notes": "React takes the text as children, variant as the kebab-case role (display-hero … label-code, page-title, section-title, hero), and as, htmlFor, className and style, which are web-only. The responsive roles resolve through the size class. CatchLegacyText is the pre-redesign text some library components still draw with; no app can import it. CatchWordmark (CatchWordmark.tsx) is the brand drawn from the generated outline the Flutter CatchWordmark paints, at the site top bar's or footer band's size, with an optional sub-brand in coral; the top bar and the footers render it so their wordmarks cannot drift."
   },
   "design": {
     "figma": {
@@ -151,6 +151,15 @@
         "dartType": "int?",
         "tsType": "number",
         "notes": "Ends the last line with an ellipsis."
+      },
+      {
+        "name": "fitWords",
+        "type": "bool",
+        "required": false,
+        "default": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "notes": "Flutter only. At enlarged text, the text grows only until its longest word fills the width, so no word is cut in two. Never smaller than its usual size."
       },
       {
         "name": "numeric",
@@ -257,30 +266,6 @@
     "reason": "The base text role renders the function-family CatchTextStyles roles in sentence case. KickerText forces uppercase editorial eyebrows and MetadataText is single-line mono data; both stay specialised members of catch.typography."
   },
   "surfaceComparisons": [
-    {
-      "entry": "admin:shared_admin_marketing_library_card",
-      "reason": "Composes CatchText title and description with library-card content and actions; it does not implement the text-role atom."
-    },
-    {
-      "entry": "admin:shared_admin_marketing_media_card",
-      "reason": "Composes CatchText title and description with media or fallback content and actions; it does not implement the text-role atom."
-    },
-    {
-      "entry": "admin:shared_admin_marketing_new_post_card",
-      "reason": "Composes CatchText title inside an actionable post-creation card with an accent and supporting content; it does not implement the text-role atom."
-    },
-    {
-      "entry": "admin:shared_admin_panel",
-      "reason": "Composes CatchText headings inside a framed panel with content and optional actions; it does not implement the text-role atom."
-    },
-    {
-      "entry": "admin:shared_page_header",
-      "reason": "Page title header with eyebrow, copy and actions; no step navigation or progress. Composes CatchText title and supporting copy with an eyebrow and optional page actions; it does not implement the text-role atom. Retires with the PR 4 shell, which replaces it with CatchWorkspaceHeader."
-    },
-    {
-      "entry": "website:shared_app_capture_image",
-      "reason": "Shows one framed marketing capture from the capture pipeline at its exact framed pixel size, with a device-sized width, tilt and bleed. It is not a general remote image: no fallback, loading hook or decode sizing (catch.network_image), no hero assembly or readability overlay (catch.detail_media), and never graded, because captures must keep their rendered pixels (catch.graded_image). It composes catch.text for its caption rather than implementing text."
-    },
     {
       "entry": "website:shared_article_body",
       "reason": "A website guide or article body (the kit's article): headline, meta, a contents list of its sections with the one being read marked, paragraphs, lists and tips, with an aside. It sets text with catch.text and list marks with catch.marker in a catch.surface, and draws its contents links itself; it is a long-form reading layout, not any of those parts."

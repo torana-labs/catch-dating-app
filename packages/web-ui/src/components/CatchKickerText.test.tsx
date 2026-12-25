@@ -1,6 +1,6 @@
 import {cleanup, render, screen} from "@testing-library/react";
-import {afterEach, describe, expect, expectTypeOf, it} from "vitest";
-import {CatchKickerText, CatchMetadataText, type CatchMetadataTextProps} from "./CatchKickerText";
+import {afterEach, describe, expect, it} from "vitest";
+import {CatchKickerText} from "./CatchKickerText";
 afterEach(cleanup);
 describe("CatchKickerText", () => {
   it("uppercases Unicode text without dropping the supplied content", () => {
@@ -34,29 +34,5 @@ describe("CatchKickerText", () => {
     render(<CatchKickerText label="Warning" color="danger" />);
     expect(screen.getByText("WARNING").style.color).toBe("var(--catch-theme-danger)");
     expect(() => CatchKickerText({label: "Bad", color: "#f00" as never})).toThrow("theme role");
-  });
-});
-describe("CatchMetadataText fixed API", () => {
-  it("keeps exactly the existing label, required color and uppercase props", () => {
-    expectTypeOf<keyof CatchMetadataTextProps>().toEqualTypeOf<"label" | "color" | "uppercase">();
-  });
-  it("preserves sentence casing by default", () => {
-    render(<CatchMetadataText label="18 guests · 5 km" color="ink2" />);
-    expect(screen.getByText("18 guests · 5 km").hasAttribute("data-uppercase")).toBe(false);
-  });
-  it("uses the existing uppercase recipe on request", () => {
-    render(<CatchMetadataText label="18 guests · 5 km" color="primary" uppercase />);
-    expect(screen.getByText("18 GUESTS · 5 KM").hasAttribute("data-uppercase")).toBe(true);
-  });
-  it("keeps full content accessible without accepting extra wrapping/alignment props", () => {
-    const label = "A very long factual label that remains in the document";
-    render(<CatchMetadataText label={label} color="ink" />);
-    const element = screen.getByText(label);
-    expect(element.style.textAlign).toBe("");
-    expect(element.hasAttribute("data-clamped")).toBe(false);
-    expect(element.textContent).toBe(label);
-  });
-  it("requires a valid named colour", () => {
-    expect(() => CatchMetadataText({label: "Bad", color: "red" as never})).toThrow("theme role");
   });
 });

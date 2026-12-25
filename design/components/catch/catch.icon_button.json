@@ -333,7 +333,54 @@
         "square",
         "badge",
         "pressed",
-        "on-tile"
+        "on-tile",
+        "disabled"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "default",
+            "bordered"
+          ],
+          "drawnBy": "outlined"
+        },
+        {
+          "states": [
+            "active"
+          ],
+          "drawnBy": "pressed"
+        },
+        {
+          "states": [
+            "float"
+          ],
+          "drawnBy": "overlay"
+        },
+        {
+          "states": [
+            "plain",
+            "toolbar"
+          ],
+          "drawnBy": "ghost"
+        },
+        {
+          "states": [
+            "counted"
+          ],
+          "drawnBy": "badge"
+        },
+        {
+          "states": [
+            "focused"
+          ],
+          "reason": "The browser moves focus and the pointer, so hover, press and focus are live states a reader triggers, not stills of the story."
+        },
+        {
+          "states": [
+            "glyph-emphasis"
+          ],
+          "reason": "The web toggle has one pressed look; no web screen chooses between glyph emphases."
+        }
       ]
     },
     "notes": "The system IconButton under the Flutter symbol: always labelled (aria-label and title), a link with href, a toggle with pressed; a small button keeps a 44px touch target."

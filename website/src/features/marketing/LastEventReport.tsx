@@ -1,14 +1,13 @@
 import {
-  CatchBand,
+  catchBandColor,
+  type CatchBandGround,
   CatchBandHeader,
   CatchField,
-  CatchGrid,
   CatchGroundCard,
   CatchMetricTile,
-  CatchSplit,
   CatchStack,
+  CatchSurface,
   CatchText,
-  type CatchBandGround,
 } from "@catch/web-ui";
 import {hostFeeCalculatorCopy, hostPricingFacts} from "@content/pricing";
 import {
@@ -130,17 +129,17 @@ export function LastEventReport({id, ground, labels, kicker, title, lead, pageTi
         <CatchText aria-live="polite" as="p" role="status" variant="body">{status}</CatchText>
         {figures ? (
           <>
-            <CatchGrid columns={2} compactColumns={1} gap="related">
+            <CatchStack columns={2}>
               <CatchMetricTile label={text("sales")} note={text("salesNote", values)} value={money(figures.sales)} />
               <CatchMetricTile label={text("showUp")} note={figures.showUpRate === null ? text("showUpNone") : text("showUpNote", values)}
                 value={figures.showUpRate === null ? "–" : percent(figures.showUpRate)} />
-            </CatchGrid>
+            </CatchStack>
             <CatchText as="h3" variant="title-row">{text("feesTitle")}</CatchText>
-            <CatchGrid columns={2} compactColumns={1} gap="related">
+            <CatchStack columns={2}>
               <CatchMetricTile label={hostFeeCalculatorCopy.fee} note={catchFeeNote} value={money(figures.catchQuote.fee)} />
               <CatchMetricTile label={text("currentFee")} note={figures.currentFee === null ? text("currentFeeMissing") : text("currentFeeNote")}
                 value={figures.currentFee === null ? "–" : money(figures.currentFee)} />
-            </CatchGrid>
+            </CatchStack>
             <CatchMetricTile label={text("difference")} note={differenceNote} value={figures.difference === null ? "–" : money(Math.abs(figures.difference))} />
             <CatchText tone="secondary" variant="body-meta">{text("singleEventNote", values)}</CatchText>
             <CatchText tone="secondary" variant="body-meta">{hostFeeCalculatorCopy.trial}</CatchText>
@@ -151,11 +150,11 @@ export function LastEventReport({id, ground, labels, kicker, title, lead, pageTi
     </CatchGroundCard>
   );
   return (
-    <CatchBand ground={ground} id={id}>
+    <CatchSurface as="section" block="band" color={catchBandColor(ground)} id={id}>
       <CatchStack gap={32}>
         {title ? <CatchBandHeader ground={ground} kicker={kicker} lead={lead} level={pageTitle ? 1 : 2} title={title} /> : null}
-        <CatchSplit align="start" end={resultCard} gap="wide" ratio="even" start={inputCard} />
+        <CatchStack align="start" collapseBelow="expanded" direction="row" equal gap={48}>{inputCard}{resultCard}</CatchStack>
       </CatchStack>
-    </CatchBand>
+    </CatchSurface>
   );
 }

@@ -38,13 +38,44 @@
         "sort",
         "compact",
         "phone-rows",
-        "quiet-register"
+        "quiet-register",
+        "number-column",
+        "long-copy"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "data-cells"
+          ],
+          "drawnBy": "populated"
+        },
+        {
+          "states": [
+            "end-placement"
+          ],
+          "drawnBy": "sort"
+        },
+        {
+          "states": [
+            "empty"
+          ],
+          "component": "catch.empty_state"
+        },
+        {
+          "states": [
+            "partial-columns"
+          ],
+          "reason": "The web table draws every column it is given; a cell without a value stays blank."
+        },
+        {
+          "states": [
+            "large-text"
+          ],
+          "reason": "The reader's browser settings scale the text; the table sets no size of its own for it."
+        }
       ]
     },
-    "notes": "Design system v15 Table: rows as plain data with title, badge, marker, text-with-tone and number cells; a checkbox column with a bulk bar; the row open beside the table; a sort arrow; compact density; list rows on phones. The quiet register keeps cells to one line. Replaces the headless DataTableControl record; admin's DataTable adapters move to it as their screens are redrawn.",
-    "additionalSymbols": [
-      "DataTableControl"
-    ]
+    "notes": "Design system v15 Table: rows as plain data with title, badge, marker, text-with-tone and number cells; a checkbox column with a bulk bar; the row open beside the table; a sort arrow; compact density; list rows on phones. The quiet register keeps cells to one line."
   },
   "design": {
     "figma": {

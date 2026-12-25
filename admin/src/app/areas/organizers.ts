@@ -12,7 +12,6 @@ export default defineArea({
   path: "/organizers",
   title: "Organizers",
   icon: "organizer",
-  frame: "redrawn",
   roles: opsAndOwner,
   navigation: {
     owner: {order: 70, section: "Records"},

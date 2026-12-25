@@ -58,5 +58,5 @@ export function appScreenshotRawPreviewUrl(
 }
 
 function toImportKey(repoRelativePath: string): string {
-  return `../../${repoRelativePath.replace(/^\/+/, "")}`;
+  return `../../../../../${repoRelativePath.replace(/^\/+/, "")}`;
 }

@@ -52,8 +52,7 @@ function adminPendingInputs() {
     "admin/src/app/App.tsx",
     "admin/src/shared/pendingOperation.tsx",
     "admin/src/shared/pendingOperation.test.tsx",
-    "admin/src/shared/ui/AdminPrimitives/actions.tsx",
-    "admin/src/shared/ui/AdminPrimitives/shell.tsx",
+    "admin/src/app/AdminShellFrame.tsx",
   ]);
   // The scanner finds every Admin writer by reading admin/src, and the Admin
   // lane runs it on each Admin change; only the shared lease files route Tools.

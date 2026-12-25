@@ -31,22 +31,6 @@
       "CatchSectionList.panes"
     ]
   },
-  "react": {
-    "symbol": "CatchSectionList",
-    "file": "packages/web-ui/src/components/CatchSectionList.tsx",
-    "api": "styled",
-    "storybook": {
-      "status": "ready",
-      "story": "packages/web-ui/src/components/foundations.stories.tsx",
-      "exportName": "SectionList",
-      "states": [
-        "plain-sections",
-        "empty",
-        "empty-omitted"
-      ]
-    },
-    "notes": "React implements the plain recipe. Inset, responsive and panes follow when a web surface first needs them."
-  },
   "design": {
     "figma": {
       "status": "unmapped",

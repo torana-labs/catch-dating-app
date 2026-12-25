@@ -17,7 +17,7 @@ export function useApprovalNotificationsController(eventId: string, user: User) 
     mutationFn: (action: () => Promise<void>) => action()});
   useEffect(() => {
     scope.current.mounted = true;
-    return () => {scope.current.mounted = false; scope.current.epoch++;
+    return () => {scope.current = {mounted: false, epoch: scope.current.epoch + 1};
       cache.removeQueries({queryKey: ["event-approval-notifications", eventId, user.uid]});};
   }, [cache, eventId, user.uid]);
   const value = query.data;

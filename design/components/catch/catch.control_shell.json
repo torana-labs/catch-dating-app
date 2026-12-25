@@ -27,6 +27,25 @@
       "CatchControlSurface"
     ]
   },
+  "react": {
+    "symbol": "CatchControlSurface",
+    "file": "packages/web-ui/src/components/CatchControlSurface.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchControlSurface.stories.tsx",
+      "exportName": "Contract",
+      "states": [
+        "surface-md",
+        "raised-compact",
+        "focused",
+        "error",
+        "disabled",
+        "semantic-button"
+      ]
+    },
+    "notes": "Flutter's control surface on the web: the chrome behind the library's fields, search and steppers."
+  },
   "design": {
     "figma": {
       "status": "unmapped",

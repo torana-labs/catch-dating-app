@@ -1,4 +1,5 @@
 import type {HTMLAttributes, ReactNode} from "react";
+import {CatchGroundProvider} from "./CatchGroundProvider";
 import type {Ground} from "./palette";
 import styles from "./CatchGroundCard.module.css";
 
@@ -44,7 +45,8 @@ export function CatchGroundCard({
       data-outlined={outlined || undefined}
       data-padding={padding}
     >
-      {children}
+      {/* The card is its children's ground: the night one on ink, the plain one otherwise, so what it holds never draws for the band behind it. */}
+      <CatchGroundProvider ground={ground === "ink" ? "night" : "ground"}>{children}</CatchGroundProvider>
     </Element>
   );
 }

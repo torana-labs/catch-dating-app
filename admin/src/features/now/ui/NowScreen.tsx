@@ -1,9 +1,9 @@
 import {
   CatchButton,
-  CatchGap,
+  CatchStack,
   CatchIndexRow,
   CatchPaneLayout,
-  CatchLegacyText,
+  CatchText,
   CatchWorkspaceHeader,
 } from "@catch/web-ui";
 import type {
@@ -14,27 +14,25 @@ import type {
   NowTone,
 } from "../controllers/useNowController";
 
-const toneColor: Record<NowTone, "danger" | "attentionText" | "ink2"> = {
+const toneColor: Record<NowTone, "danger" | "warning" | "secondary"> = {
   danger: "danger",
-  warning: "attentionText",
-  neutral: "ink2",
+  warning: "warning",
+  neutral: "secondary",
 };
-
-const sourceColor = {success: "positiveText", warning: "attentionText", danger: "danger"} as const;
 
 function Waiting({item}: {item: NowItem}) {
   return item.waiting ? (
-    <CatchLegacyText as="span" color={toneColor[item.tone]} variant="supportingStrong">{item.waiting}</CatchLegacyText>
+    <CatchText as="span" tone={toneColor[item.tone]} variant="label-action">{item.waiting}</CatchText>
   ) : null;
 }
 
 // A plain number strip; PR 3's CatchStat replaces it.
 function Stat({label, value}: {label: string; value: number}) {
   return (
-    <CatchGap size="headerTitleToSubtitle">
-      <CatchLegacyText as="span" color="ink2" variant="supporting">{label}</CatchLegacyText>
-      <CatchLegacyText as="span" variant="metric">{value.toLocaleString("en-IN")}</CatchLegacyText>
-    </CatchGap>
+    <CatchStack gap={4}>
+      <CatchText as="span" tone="secondary" variant="body-small">{label}</CatchText>
+      <CatchText numeric as="span" variant="title-top-bar">{value.toLocaleString("en-IN")}</CatchText>
+    </CatchStack>
   );
 }
 
@@ -75,46 +73,46 @@ export function NowScreen({
     />
   );
   const asked = requests.length > 0 ? (
-    <CatchGap size="related">
-      <CatchLegacyText as="h2" variant="sectionTitle">From your assistants</CatchLegacyText>
+    <CatchStack gap={12}>
+      <CatchText as="h2" variant="title-row">From your assistants</CatchText>
       {requests.map((request) => (
         <CatchIndexRow
           key={request.id}
           onTap={onOpenRequest ? () => onOpenRequest(request.id) : null}
           subtitle={request.subtitle}
           title={request.title}
-          trailing={request.waiting ? <CatchLegacyText as="span" color="ink2" variant="supportingStrong">{request.waiting}</CatchLegacyText> : null}
+          trailing={request.waiting ? <CatchText as="span" tone="secondary" variant="label-action">{request.waiting}</CatchText> : null}
         />
       ))}
-    </CatchGap>
+    </CatchStack>
   ) : null;
   if (!model) {
     return (
       <>
         {header}
         <CatchPaneLayout
-          main={asked && !error ? asked : <CatchLegacyText as="p" color={error ? "danger" : "ink2"} variant="bodyM">{error ?? "Loading what needs you"}</CatchLegacyText>}
+          main={asked && !error ? asked : <CatchText as="p" tone={error ? "danger" : "secondary"} variant="body-small">{error ?? "Loading what needs you"}</CatchText>}
           pattern="feed"
         />
       </>
     );
   }
   const oldest = (
-    <CatchGap size="section">
-      {error ? <CatchLegacyText as="p" color="danger" variant="bodyS">{error} The list below is from the last load.</CatchLegacyText> : null}
-      <CatchGap direction="horizontal" size="section" wrap>
+    <CatchStack gap={28}>
+      {error ? <CatchText as="p" tone="danger" variant="body-meta">{error} The list below is from the last load.</CatchText> : null}
+      <CatchStack direction="row" gap={28} wrap>
         <Stat label="Waiting on you" value={model.waiting} />
         <Stat label="Over 2 days" value={model.overTwoDays} />
         {model.completedPayments !== null ? <Stat label="Completed payments" value={model.completedPayments} /> : null}
         {model.activeHosts !== null ? <Stat label="Active host claims" value={model.activeHosts} /> : null}
         {model.signupsThisWeek !== null ? <Stat label="Signups this week" value={model.signupsThisWeek} /> : null}
         {model.completedProfiles !== null ? <Stat label="Completed profiles" value={model.completedProfiles} /> : null}
-      </CatchGap>
+      </CatchStack>
       {asked}
-      <CatchGap size="related">
-        <CatchLegacyText as="h2" variant="sectionTitle">Oldest first</CatchLegacyText>
+      <CatchStack gap={12}>
+        <CatchText as="h2" variant="title-row">Oldest first</CatchText>
         {model.items.length === 0 ? (
-          <CatchLegacyText as="p" color="ink2" variant="bodyM">Nothing is waiting on you.</CatchLegacyText>
+          <CatchText as="p" tone="secondary" variant="body-small">Nothing is waiting on you.</CatchText>
         ) : model.items.map((item) => (
           <CatchIndexRow
             key={item.id}
@@ -124,39 +122,39 @@ export function NowScreen({
             trailing={<Waiting item={item} />}
           />
         ))}
-      </CatchGap>
-    </CatchGap>
+      </CatchStack>
+    </CatchStack>
   );
   const aside = (
-    <CatchGap size="section">
-      <CatchGap size="related">
-        <CatchLegacyText as="h2" variant="sectionTitle">By kind</CatchLegacyText>
+    <CatchStack gap={28}>
+      <CatchStack gap={12}>
+        <CatchText as="h2" variant="title-row">By kind</CatchText>
         {model.kinds.map((kind) => (
           <CatchIndexRow
             key={kind.destination}
             onTap={canOpen(kind.destination) ? () => onOpenKind(kind.destination) : null}
             subtitle={kind.summary}
             title={kind.title}
-            trailing={<CatchLegacyText as="span" variant="supportingStrong">{String(kind.count)}</CatchLegacyText>}
+            trailing={<CatchText as="span" variant="label-action">{String(kind.count)}</CatchText>}
           />
         ))}
-      </CatchGap>
+      </CatchStack>
       {model.sources.length > 0 ? (
-        <CatchGap size="related">
-          <CatchLegacyText as="h2" variant="sectionTitle">Data sources</CatchLegacyText>
+        <CatchStack gap={12}>
+          <CatchText as="h2" variant="title-row">Data sources</CatchText>
           {model.sources.map((source) => (
             <CatchIndexRow
               key={source.id}
               subtitle={source.detail}
               title={source.title}
-              trailing={<CatchLegacyText as="span" color={sourceColor[source.tone]} variant="supportingStrong">
+              trailing={<CatchText as="span" tone={source.tone} variant="label-action">
                 {source.tone === "success" ? "Fresh" : source.tone === "warning" ? "Check" : "Blocked"}
-              </CatchLegacyText>}
+              </CatchText>}
             />
           ))}
-        </CatchGap>
+        </CatchStack>
       ) : null}
-    </CatchGap>
+    </CatchStack>
   );
   return (
     <>
