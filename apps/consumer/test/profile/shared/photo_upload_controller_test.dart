@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
@@ -137,7 +138,9 @@ void main() {
       addTearDown(container.dispose);
 
       await expectLater(
-        container.read(photoUploadControllerProvider.notifier).pickAndUpload(6),
+        container
+            .read(photoUploadControllerProvider.notifier)
+            .savePhoto(index: 6, imageBytes: _imageBytes),
         throwsRangeError,
       );
     },
@@ -177,9 +180,15 @@ void main() {
       await container.pump();
 
       final controller = container.read(photoUploadControllerProvider.notifier);
-      final firstUpload = controller.pickAndUpload(0);
+      final firstUpload = controller.savePhoto(
+        index: 0,
+        imageBytes: _imageBytes,
+      );
       await container.pump();
-      final secondUpload = controller.pickAndUpload(1);
+      final secondUpload = controller.savePhoto(
+        index: 1,
+        imageBytes: _imageBytes,
+      );
       await container.pump();
 
       expect(imageUploadRepository.uploadedIndices, [0, 1]);
@@ -252,17 +261,16 @@ void main() {
     await container.pump();
 
     final controller = container.read(photoUploadControllerProvider.notifier);
-    final firstPick = controller.pickAndUpload(0);
+    final firstPick = controller.pickPhoto();
     await container.pump();
-    final ignoredPick = controller.pickAndUpload(1);
+    final ignoredPick = controller.pickPhoto();
     await container.pump();
 
     expect(imageUploadRepository.pickImageCallCount, 1);
-    expect(container.read(photoUploadControllerProvider).loadingIndices, {0});
 
     imageUploadRepository.pickCompleter.complete(null);
 
-    await Future.wait([firstPick, ignoredPick]);
+    expect(await Future.wait([firstPick, ignoredPick]), [null, null]);
 
     expect(
       container.read(photoUploadControllerProvider).loadingIndices,
@@ -298,7 +306,7 @@ void main() {
     await container.pump();
 
     final controller = container.read(photoUploadControllerProvider.notifier);
-    final upload = controller.pickAndUpload(0);
+    final upload = controller.savePhoto(index: 0, imageBytes: _imageBytes);
     await container.pump();
     expect(imageUploadRepository.uploadCompleters, hasLength(1));
 
@@ -350,7 +358,8 @@ void main() {
 
     final upload = container
         .read(photoUploadControllerProvider.notifier)
-        .pickAndUpload(0);
+        .savePhoto(index: 0, imageBytes: _imageBytes);
+    final failed = expectLater(upload, throwsStateError);
     await container.pump();
     imageUploadRepository.uploadCompleters.single.complete(
       const UploadedImage(
@@ -358,7 +367,7 @@ void main() {
         storagePath: 'users/runner-1/photos/0_new.jpg',
       ),
     );
-    await upload;
+    await failed;
 
     expect(imageUploadRepository.deletedPaths, [
       'users/runner-1/photos/0_new.jpg',
@@ -573,6 +582,8 @@ void main() {
     expect(updatedPhotos.last.prompt?.caption, 'Finish line');
   });
 }
+
+final _imageBytes = Uint8List.fromList([1, 2, 3]);
 
 class _SilentErrorLogger extends ErrorLogger {
   _SilentErrorLogger() : super(crashReporter: null, shouldReportErrors: false);

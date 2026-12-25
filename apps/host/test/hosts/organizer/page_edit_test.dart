@@ -54,7 +54,7 @@ void main() {
       expect(defaults.primaryActivityKind, ActivityKind.dinner);
       expect(defaults.supportedActivityKinds, [ActivityKind.socialRun]);
       expect(
-        draft.patchFor(organizer, isOwner: true).keys,
+        draft.patchFor(organizer, isOwner: true).toFieldsJson().keys,
         contains('hostDefaults'),
       );
     });

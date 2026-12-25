@@ -117,11 +117,6 @@ PhotoPromptDefinition photoPromptDefinition(String promptId) {
   );
 }
 
-PhotoPromptDefinition defaultPhotoPromptForIndex(int index) {
-  if (index < 0) return photoPromptCatalog.first;
-  return photoPromptCatalog[index % photoPromptCatalog.length];
-}
-
 String profilePromptTitle(String promptId, {String? fallback}) {
   final definition = profilePromptCatalog
       .where((definition) => definition.id == promptId)
@@ -214,22 +209,6 @@ List<PhotoPromptAnswer> normalizePhotoPromptAnswers(
   ];
 }
 
-List<Map<String, dynamic>> profilePromptsToJson(
-  Iterable<ProfilePromptAnswer> answers,
-) {
-  return normalizeProfilePromptAnswers(
-    answers,
-  ).map((answer) => answer.toJson()).toList(growable: false);
-}
-
-List<Map<String, dynamic>> photoPromptsToJson(
-  Iterable<PhotoPromptAnswer> answers,
-) {
-  return normalizePhotoPromptAnswers(
-    answers,
-  ).map(photoPromptSelectionToJson).toList(growable: false);
-}
-
 Map<String, dynamic> photoPromptSelectionToJson(PhotoPromptAnswer answer) {
   final normalizedCaption = normalizePhotoPromptCaption(answer.caption);
   return <String, dynamic>{
@@ -238,47 +217,6 @@ Map<String, dynamic> photoPromptSelectionToJson(PhotoPromptAnswer answer) {
     'prompt': answer.displayPrompt,
     if (normalizedCaption.isNotEmpty) 'caption': normalizedCaption,
   };
-}
-
-ProfilePromptAnswer? profilePromptById(
-  Iterable<ProfilePromptAnswer> answers,
-  String promptId,
-) {
-  for (final answer in normalizeProfilePromptAnswers(answers)) {
-    if (answer.promptId == promptId) return answer;
-  }
-  return null;
-}
-
-PhotoPromptAnswer? photoPromptByIndex(
-  Iterable<PhotoPromptAnswer> answers,
-  int photoIndex,
-) {
-  for (final answer in normalizePhotoPromptAnswers(answers)) {
-    if (answer.photoIndex == photoIndex) return answer;
-  }
-  return null;
-}
-
-List<ProfilePromptAnswer> replaceProfilePromptAnswer({
-  required Iterable<ProfilePromptAnswer> current,
-  required ProfilePromptDefinition definition,
-  required String answer,
-}) {
-  final byPromptId = {
-    for (final prompt in normalizeProfilePromptAnswers(current))
-      prompt.promptId: prompt,
-  };
-  final normalized = normalizeProfilePromptAnswer(answer);
-  if (normalized.isEmpty) {
-    byPromptId.remove(definition.id);
-  } else {
-    byPromptId[definition.id] = profilePromptAnswerFor(
-      definition: definition,
-      answer: normalized,
-    );
-  }
-  return normalizeProfilePromptAnswers(byPromptId.values);
 }
 
 List<ProfilePromptAnswer> replaceProfilePromptAnswerAtIndex({
@@ -307,27 +245,6 @@ List<ProfilePromptAnswer> replaceProfilePromptAnswerAtIndex({
     );
   }
   return normalizeProfilePromptAnswers(prompts);
-}
-
-List<PhotoPromptAnswer> replacePhotoPromptAnswer({
-  required Iterable<PhotoPromptAnswer> current,
-  required int photoIndex,
-  required PhotoPromptDefinition definition,
-  String caption = '',
-}) {
-  final normalized = normalizePhotoPromptCaption(caption);
-  final normalizedAnswer = photoPromptAnswerFor(
-    photoIndex: photoIndex,
-    definition: definition,
-    caption: normalized,
-  );
-  final byPhotoIndex = {
-    for (final prompt in normalizePhotoPromptAnswers(current))
-      if (prompt.promptId != normalizedAnswer.promptId)
-        prompt.photoIndex: prompt,
-  };
-  byPhotoIndex[photoIndex] = normalizedAnswer;
-  return normalizePhotoPromptAnswers(byPhotoIndex.values);
 }
 
 String normalizeProfilePromptAnswer(String value) =>

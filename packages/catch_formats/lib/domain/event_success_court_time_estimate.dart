@@ -43,8 +43,6 @@ class EventSuccessCourtTimeEstimate {
 
   /// The fair share rounded to whole minutes, for "about N min each".
   int get aboutMinutes => fairShareMinutes.round();
-
-  bool get hasBench => benchPerRound > 0;
 }
 
 /// Estimates court time for [players] on [courts] courts of [seatsPerCourt]

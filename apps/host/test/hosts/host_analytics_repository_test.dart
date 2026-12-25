@@ -85,7 +85,7 @@ void main() {
         {
           'periodStart': '2026-06-01T18:30:00.000Z',
           'periodEnd': '2026-06-08T18:29:59.999Z',
-          'metrics': {for (final key in HostAnalyticsTrendKeys.values) key: 1},
+          'metrics': {'bookings': 12, 'eventSaves': 3},
         },
       ],
       'topEvents': const [],
@@ -96,10 +96,10 @@ void main() {
 
     expect(report.timezone, 'Asia/Kolkata');
     expect(report.summaryCards.single.previousValue, 8);
-    expect(
-      report.trend.single.metrics.keys.toSet(),
-      HostAnalyticsTrendKeys.values,
-    );
+    expect(report.trend.single.metrics, {
+      HostAnalyticsTrendKeys.bookings: 12,
+      'eventSaves': 3,
+    });
     expect(report.linkSummary.links, isEmpty);
   });
 

@@ -253,15 +253,10 @@ final class EventAssistanceMembershipView {
   final AssistanceMembershipHandoverReview? handoverReview;
   String get sourceHash => facts.sourceHash;
   int get serverTime => facts.serverTime;
-  int get participationRevision => facts.participationRevision;
+
   String? get episodeId => facts.episodeId;
-  bool get ready => facts.ready;
-  AssistanceMembershipRecord get membership => facts.membership;
-  List<AssistanceMembershipGroup> get groups => facts.groups;
-  Set<AssistanceMembershipAction> get actions => facts.actions;
+
   int get revision => facts.revision;
-  AssistanceMembershipTransfer? get transfer => facts.transfer;
-  AssistanceAcceptedGroup? get accepted => facts.accepted;
 
   factory EventAssistanceMembershipView.fromJson(
     Object? value, {

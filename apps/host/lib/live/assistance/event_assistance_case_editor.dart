@@ -9,7 +9,6 @@ import 'package:catch_live/domain/event_assistance_case_change.dart';
 import 'package:catch_live/domain/event_assistance_case_scope.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_case_editor.g.dart';
@@ -21,11 +20,6 @@ enum AssistanceCaseEditorPhase {
   refreshRequired,
   saved,
 }
-
-typedef AssistanceCaseMutationKey = ({
-  EventAssistanceCaseScope scope,
-  AuthenticatedSession account,
-});
 
 sealed class AssistanceCaseEditorState {
   const AssistanceCaseEditorState();
@@ -63,7 +57,6 @@ final class AssistanceCaseForm extends AssistanceCaseEditorState {
   bool get canSelect =>
       phase == AssistanceCaseEditorPhase.choosing && review.isCurrent;
   bool get canSubmit => canSelect && change != null;
-  bool get canEdit => canSelect;
   bool get canRetry => phase == AssistanceCaseEditorPhase.retryRequired;
   bool get canReload =>
       phase == AssistanceCaseEditorPhase.choosing ||
@@ -85,11 +78,6 @@ final class AssistanceCaseForm extends AssistanceCaseEditorState {
 /// One case owns one pending decision across page refresh and sheet closure.
 @riverpod
 class EventAssistanceCaseEditor extends _$EventAssistanceCaseEditor {
-  static final changeMutation = Mutation<EventAssistanceCaseResult>();
-  static AssistanceCaseMutationKey mutationKey(
-    EventAssistanceCaseReview review,
-  ) => (scope: review.request.scope, account: review.account);
-
   int _epoch = 0;
   AuthenticatedSession? _account;
   Future<EventAssistanceCaseResult>? _inFlight;

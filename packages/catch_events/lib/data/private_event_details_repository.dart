@@ -246,6 +246,8 @@ class PrivateEventDetailsPatch {
     if (distanceKm != null) 'distanceKm': distanceKm,
     if (pace != null) 'pace': pace,
     if (planVisibleToGuests != null) 'planVisibleToGuests': planVisibleToGuests,
+    if (externalBooking != null)
+      'externalBooking': externalBooking!.toJson((value) => value.toJson()),
     if (durationMinutes != null)
       'durationMinutes': durationMinutes!.toJson((value) => value),
     if (venue != null) 'venue': venue!.toJson((value) => {'name': value}),

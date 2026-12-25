@@ -11,7 +11,6 @@ void main() {
     expect(state.kind, HostOrganizerPublicationKind.catchOnly);
     expect(state.catchAppVisible, isTrue);
     expect(state.websiteEnabled, isFalse);
-    expect(state.targetPublicListingEnabled, isTrue);
   });
 
   test('publication state preserves the four independent channel states', () {
@@ -44,7 +43,6 @@ void main() {
       buildOrganizer().copyWith(publicPage: publishedPage),
     );
     expect(everywhere.kind, HostOrganizerPublicationKind.everywhere);
-    expect(everywhere.targetPublicListingEnabled, isFalse);
   });
 
   test('published flag without a canonical route is not website enabled', () {

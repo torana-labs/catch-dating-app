@@ -66,8 +66,6 @@ class ChatThreadPreview {
   final int unreadCount;
   final bool hasConversation;
   final List<String> eventIds;
-
-  String? get latestEventId => eventIds.isEmpty ? null : eventIds.last;
 }
 
 /// Session lifetime: consumer Chats and the Host inbox share this text across
@@ -87,8 +85,6 @@ class ChatSearchQuery extends _$ChatSearchQuery {
       state = normalizedQuery;
     }
   }
-
-  void clear() => state = '';
 }
 
 @riverpod

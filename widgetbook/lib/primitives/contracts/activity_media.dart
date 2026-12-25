@@ -6,9 +6,8 @@ import 'package:catch_events/parts/event_thumbnail.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_organizers/domain/organizer.dart';
-import 'package:catch_pages/organizer/organizer_cover.dart';
-import 'package:catch_pages/organizer/organizer_placeholder_cover.dart';
 import 'package:catch_platform/maps/map_preview.dart';
+import 'package:catch_test_support/goldens/organizer_placeholder_cover.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,57 +15,6 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
 import '../../preview_layout_contracts.dart';
-
-@widgetbook.UseCase(
-  name: 'Contract states',
-  type: OrganizerCover,
-  path: '[Core primitives]/Media',
-)
-Widget catchOrganizerCoverContractStates(BuildContext context) {
-  final fallbackOrganizer = Organizer(
-    id: 'contract-cover-fallback',
-    name: 'Sea Face Social',
-    description: 'A social movement club.',
-    location: 'Mumbai',
-    area: 'Bandra',
-    createdAt: DateTime(2026),
-  );
-  final photoOrganizer = fallbackOrganizer.copyWith(
-    id: 'contract-cover-photo',
-    imageUrl:
-        'https://images.unsplash.com/photo-1552674605-db6ffd4facb5?w=720&q=80',
-  );
-  return WidgetbookContractFrame(
-    title: 'OrganizerCover',
-    contractId: 'catch.club_cover',
-    states: const ['photo', 'fallback', 'compact', 'error-fallback'],
-    children: [
-      WidgetbookContractStateCard(
-        label: 'photo',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.organizerCoverWidth,
-          height: WidgetbookPreviewLayout.organizerCoverHeight,
-          child: OrganizerCover(organizer: photoOrganizer),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'fallback',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.organizerCoverWidth,
-          height: WidgetbookPreviewLayout.organizerCoverHeight,
-          child: OrganizerCover(organizer: fallbackOrganizer),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'compact',
-        child: SizedBox.square(
-          dimension: WidgetbookPreviewLayout.organizerCoverCompactExtent,
-          child: OrganizerCover(organizer: fallbackOrganizer, compact: true),
-        ),
-      ),
-    ],
-  );
-}
 
 @widgetbook.UseCase(
   name: 'Contract states',

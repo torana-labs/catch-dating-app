@@ -229,6 +229,7 @@ hostFormResponseReadBack(Ref ref, String organizerId) {
 }
 
 /// Applies the immutable response version's server-side conversion rules.
+/// @internal Waiting for the owner: should an answer have Start review again?
 @riverpod
 Future<bool> hostFormResponseCanApply(
   Ref ref, {
@@ -350,34 +351,6 @@ class HostFormAutomationsController extends _$HostFormAutomationsController {
     ref
         .read(hostFormAutomationRunPagesProvider(organizerId, formId).notifier)
         .loadMore();
-  }
-
-  Future<bool> setEnabled(HostFormAutomationRule rule, bool enabled) async {
-    if (!state.hasValue || _mutating.contains(rule.ruleId)) return false;
-    _mutating = {..._mutating, rule.ruleId};
-    _error = null;
-    _publish();
-    try {
-      final updated = await ref
-          .read(hostFormsRepositoryProvider)
-          .setAutomationEnabled(
-            organizerId: organizerId,
-            ruleId: rule.ruleId,
-            expectedRevision: rule.revision,
-            enabled: enabled,
-          );
-      if (!ref.mounted) return true;
-      _keep(updated);
-      _mutating = {..._mutating}..remove(rule.ruleId);
-      _publish();
-      return true;
-    } on Object catch (error) {
-      if (!ref.mounted) return false;
-      _mutating = {..._mutating}..remove(rule.ruleId);
-      _error = error;
-      _publish();
-      return false;
-    }
   }
 
   Future<HostFormAutomationRule> saveRule({

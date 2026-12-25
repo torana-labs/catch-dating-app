@@ -10,7 +10,6 @@ import 'package:catch_live/domain/event_assistance_late_join_setting.dart';
 import 'package:catch_live/domain/event_assistance_late_join_setting_result.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_late_join_setting_editor.g.dart';
@@ -22,11 +21,6 @@ enum LateJoinSettingEditorPhase {
   refreshRequired,
   saved,
 }
-
-typedef LateJoinSettingMutationKey = ({
-  EventAssistanceGroupScope scope,
-  AuthenticatedSession account,
-});
 
 sealed class LateJoinSettingEditorState {
   const LateJoinSettingEditorState();
@@ -57,14 +51,12 @@ final class LateJoinSettingForm extends LateJoinSettingEditorState {
   final LateJoinSettingSession _review;
   LateJoinSettingSession get review => _review;
   final LateJoinSettingEditorPhase phase;
-  LateJoinPreference? get decision => change?.preference;
   final LateJoinSettingChange? change;
   final LateJoinSettingResult? result;
   final Object? error;
   bool get canSelect =>
       phase == LateJoinSettingEditorPhase.choosing && review.isCurrent;
   bool get canSubmit => canSelect && change != null;
-  bool get canEdit => canSelect;
   bool get canRetry => phase == LateJoinSettingEditorPhase.retryRequired;
   bool get canReload =>
       phase == LateJoinSettingEditorPhase.choosing ||
@@ -87,11 +79,6 @@ final class LateJoinSettingForm extends LateJoinSettingEditorState {
 @riverpod
 class EventAssistanceLateJoinSettingEditor
     extends _$EventAssistanceLateJoinSettingEditor {
-  static final changeMutation = Mutation<LateJoinSettingResult>();
-  static LateJoinSettingMutationKey mutationKey(
-    LateJoinSettingSession review,
-  ) => (scope: review.view.scope, account: review.account);
-
   int _epoch = 0;
   AuthenticatedSession? _account;
   Future<LateJoinSettingResult>? _inFlight;

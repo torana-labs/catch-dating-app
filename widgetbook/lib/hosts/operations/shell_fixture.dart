@@ -379,15 +379,10 @@ class _WidgetbookHostEventsTimelineController
         );
     final events = await _readWidgetbookEvents(ref, stream);
     return HostEventsTimelineData(
-      activeEvents: events
-          .where((event) => event.endTime.isAfter(request.sessionBoundary))
-          .toList(growable: false),
       pastEvents: events
           .where((event) => !event.endTime.isAfter(request.sessionBoundary))
           .toList(growable: false),
-      activeCursor: null,
       pastCursor: null,
-      hasMoreActive: false,
       hasMorePast: false,
     );
   }

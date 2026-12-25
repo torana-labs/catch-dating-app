@@ -515,40 +515,6 @@ ProgramDoorView staffDoorView() => ProgramDoorView(
   journal: const [],
 );
 
-ProgramStaffAttention staffAttention() => ProgramStaffAttention(
-  programId: staffProgramId,
-  truncated: false,
-  items: [
-    ProgramStaffAttentionItem(
-      itemId: 'a1',
-      runId: 'r1',
-      momentId: 'm1',
-      duty: 'functionCheckIn',
-      severity: 'urgent',
-      title: "The Sharma family's flight went to Jaipur",
-      createdAt: DateTime(2026, 12, 12, 19, 58),
-    ),
-    ProgramStaffAttentionItem(
-      itemId: 'a2',
-      runId: 'r1',
-      momentId: 'm2',
-      duty: 'functionLead',
-      severity: 'warning',
-      title: 'The Iyers reach the Haveli after the Sangeet starts',
-      createdAt: DateTime(2026, 12, 12, 19, 40),
-    ),
-    ProgramStaffAttentionItem(
-      itemId: 'a3',
-      runId: 'r1',
-      momentId: 'm3',
-      duty: 'transportDispatcher',
-      severity: 'info',
-      title: 'A car has waited 20 minutes at the airport',
-      createdAt: DateTime(2026, 12, 12, 19, 10),
-    ),
-  ],
-);
-
 HostWorkAssignments staffAssignments() => HostWorkAssignments(
   shellEntry: HostWorkShellEntry.workShell,
   assignments: [

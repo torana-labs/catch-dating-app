@@ -1,9 +1,5 @@
-import 'dart:convert';
-
 import 'package:catch_account/account.dart';
 import 'package:catch_platform/errors/app_exception.dart';
-import 'package:catch_platform/errors/backend_error_util.dart';
-import 'package:catch_platform/firebase/cursor_page.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/live_paged_query.dart';
 import 'package:catch_platform/streams/combine_latest.dart';
@@ -79,46 +75,8 @@ class ProgramGuestDirectoryRepository {
     ),
   );
 
-  /// One page of guests in name order, read once, for the program inbox
-  /// audience. [cursor] is the previous page's [CursorPage.nextCursor]: the
-  /// last guest's name and id, so a page resumes even if that guest has since
-  /// gone.
-  Future<CursorPage<ProgramGuestRow, String>> guestPage(
-    String programId, {
-    int limit = pageSize,
-    String? cursor,
-  }) => withBackendErrorContext(() async {
-    var query = _guests(programId);
-    if (cursor != null) query = query.startAfter(_cursorValues(cursor));
-    final snapshot = await query.limit(limit + 1).get();
-    final visible = snapshot.docs.take(limit).toList(growable: false);
-    final hasMore = snapshot.docs.length > limit && visible.isNotEmpty;
-    return CursorPage(
-      items: [
-        for (final doc in visible) programGuestRowFromDirectory(doc.data()),
-      ],
-      hasMore: hasMore,
-      nextCursor: hasMore ? _cursorOf(visible.last) : null,
-    );
-  }, context: _context);
-
-  static String _cursorOf(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
-    final guest = programGuestRowFromDirectory(doc.data());
-    return jsonEncode([guest.displayName, guest.guestId]);
-  }
-
-  static List<Object?> _cursorValues(String cursor) {
-    final values = jsonDecode(cursor);
-    if (values is! List ||
-        values.length != 2 ||
-        values.any((value) => value is! String)) {
-      throw const FormatException('Unknown guest page cursor.');
-    }
-    return values;
-  }
-
   /// Guests in name order; equal names follow their guest id, which is
-  /// unique within the kind, so a cursor never skips or repeats one.
+  /// unique within the kind, so a page never skips or repeats one.
   // firestore-index: programGuestDirectoryViews(programId:ASCENDING, kind:ASCENDING, guest.displayName:ASCENDING, sourceId:ASCENDING)
   Query<Map<String, dynamic>> _guests(String programId) => _firestore
       .collection(collection)

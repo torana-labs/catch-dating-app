@@ -43,31 +43,6 @@ mixin EventRepositoryActions {
 
   // ── Write ─────────────────────────────────────────────────────────────────
 
-  Future<void> createEvent({
-    required Event event,
-    String? inviteCode,
-    EventSuccessDefaults? eventSuccessDefaults,
-    ExternalEventOriginInput? externalOrigin,
-    EventRuntimeWalkInPolicy? runtimeWalkInPolicy,
-  }) => withBackendErrorContext(
-    () => _functions
-        .httpsCallable('createEvent')
-        .call(
-          createEventCallableRequestFromEvent(
-            event,
-            inviteCode: inviteCode,
-            eventSuccessDefaults: eventSuccessDefaults,
-            externalOrigin: externalOrigin,
-            runtimeWalkInPolicy: runtimeWalkInPolicy,
-          ).toJson(),
-        ),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'create event',
-      resource: _collectionPath,
-    ),
-  );
-
   Future<void> updateEventDetails({
     required Event event,
     bool includePolicy = false,
@@ -458,33 +433,6 @@ mixin EventRepositoryActions {
     context: const BackendErrorContext(
       service: BackendService.functions,
       action: 'review join request',
-      resource: _collectionPath,
-    ),
-  );
-
-  /// Toggles attendance for a single user via the [markEventAttendance] Cloud
-  /// Function. Only callable by the club's host.
-  /// Returns `true` if the user is now marked attended, `false` if removed.
-  Future<bool> markAttendance({
-    required String eventId,
-    required String userId,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable('markEventAttendance')
-          .call(
-            MarkEventAttendanceCallableRequest(
-              eventId: eventId,
-              userId: userId,
-            ).toJson(),
-          );
-      return MarkEventAttendanceCallableResponse.fromCallableData(
-        result.data,
-      ).attended;
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'mark attendance',
       resource: _collectionPath,
     ),
   );

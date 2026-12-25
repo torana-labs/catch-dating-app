@@ -21,8 +21,6 @@ class HostAudienceReachSummary {
   final int automatic;
   final int byHand;
   final int unavailable;
-
-  int get total => inCatch + automatic + byHand + unavailable;
 }
 
 class HostSavedAudience {
@@ -144,5 +142,3 @@ class HostSavedAudiencePreview {
   final List<HostSavedAudiencePreviewContact> sample;
   final DateTime evaluatedAt;
 }
-
-enum HostSavedAudienceMembershipMode { rules, selectedPeople }

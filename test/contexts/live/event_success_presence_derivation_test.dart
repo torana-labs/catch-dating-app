@@ -153,7 +153,6 @@ void main() {
         EventSuccessPresenceState.likelyDeparted,
         EventSuccessPresenceState.present,
       ]);
-      expect(result.likelyDeparted.single.uid, 'a');
     });
 
     test('late arrivals exclude current drafts and placements for the next '

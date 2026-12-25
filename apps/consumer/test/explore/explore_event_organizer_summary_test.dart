@@ -1,6 +1,7 @@
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/explore/explore_feed_providers.dart';
 import 'package:catch_consumer_app/explore/explore_feed_view_model.dart';
+import 'package:catch_consumer_app/explore/explore_map_screen.dart';
 import 'package:catch_consumer_app/explore/explore_view_model.dart';
 import 'package:catch_discovery/data/event_discovery_repository.dart';
 import 'package:catch_discovery/data/explore_recommendations_repository.dart';
@@ -82,8 +83,31 @@ void main() {
       expect(shown.name, 'Sandbar Run Club');
       expect(shown.area, 'Bandra');
       expect(shown.displayHostName, 'Asha');
-      expect(items.single.tileData.organizerName, 'Sandbar Run Club');
     });
+
+    test(
+      'cancelled and started events reach neither the list nor the map',
+      () async {
+        final organizer = buildOrganizer(id: 'club-dates');
+        final items = await feed(
+          eventsCarrying(organizer, [
+            eventOf('coming', organizer),
+            eventOf('started', organizer, days: -1),
+            eventOf(
+              'cancelled',
+              organizer,
+            ).copyWith(status: EventLifecycleStatus.cancelled),
+          ]),
+        );
+
+        expect(items.map((item) => item.event.id), ['coming']);
+        final map = exploreMapViewModelFromFeed(
+          ExploreFeedViewModel(items: items),
+        );
+        expect(map.events.map((event) => event.id), ['coming']);
+        expect(map.effectivePinItems.map((item) => item.mapId), ['coming']);
+      },
+    );
 
     test('an event without a summary reads as a hidden organizer', () async {
       final organizer = buildOrganizer(id: 'club-not-copied');
@@ -265,11 +289,6 @@ class _FakeEventDiscoveryRepository extends Fake
 
 class _FakeExternalEventRepository extends Fake
     implements ExternalEventRepository {
-  @override
-  Future<List<ExternalEvent>> fetchDiscoverableExternalEvents(
-    ExternalEventDiscoveryQuery query,
-  ) async => const [];
-
   @override
   Future<CursorPage<ExternalEvent, PageCursor<ExternalEvent>>>
   fetchDiscoverableExternalEventsPage(

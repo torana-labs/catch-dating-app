@@ -371,47 +371,40 @@ void main() {
     },
   );
 
-  test(
-    'different message actions and mutation keys remain independent',
-    () async {
-      await finishRead(
-        0,
-        rows: [
-          deliveryRow(),
-          deliveryRow(messageId: deliveryId(2)),
-        ],
-      );
-      final one = currentReview(), two = currentReview(1);
-      final secondProvider = eventAssistanceDeliveryControllerProvider(
-        two.delivery.scope,
-      );
-      final sub = container.listen(secondProvider, (_, _) {});
-      addTearDown(sub.close);
-      final second = container.read(secondProvider.notifier);
-      expect(() => second.open(one), throwsA(isA<ValidationException>()));
-      controller().open(one);
-      second.open(two);
-      final a = controller().takeOver(), b = second.takeOver();
-      expect(
-        EventAssistanceDeliveryController.mutationKey(one),
-        isNot(EventAssistanceDeliveryController.mutationKey(two)),
-      );
-      final failure = expectLater(a, throwsA(isA<NetworkException>()));
-      repository.writes.first.result.completeError(
-        const NetworkException('unavailable', 'Lost reply'),
-      );
-      repository.writes.last.result.complete(
-        deliveryResult(repository.writes.last.change),
-      );
-      await failure;
-      await b;
-      expect(form().canRetry, isTrue);
-      expect(
-        (container.read(secondProvider) as AssistanceDeliveryForm).phase,
-        AssistanceDeliveryPhase.saved,
-      );
-    },
-  );
+  test('different message actions remain independent', () async {
+    await finishRead(
+      0,
+      rows: [
+        deliveryRow(),
+        deliveryRow(messageId: deliveryId(2)),
+      ],
+    );
+    final one = currentReview(), two = currentReview(1);
+    final secondProvider = eventAssistanceDeliveryControllerProvider(
+      two.delivery.scope,
+    );
+    final sub = container.listen(secondProvider, (_, _) {});
+    addTearDown(sub.close);
+    final second = container.read(secondProvider.notifier);
+    expect(() => second.open(one), throwsA(isA<ValidationException>()));
+    controller().open(one);
+    second.open(two);
+    final a = controller().takeOver(), b = second.takeOver();
+    final failure = expectLater(a, throwsA(isA<NetworkException>()));
+    repository.writes.first.result.completeError(
+      const NetworkException('unavailable', 'Lost reply'),
+    );
+    repository.writes.last.result.complete(
+      deliveryResult(repository.writes.last.change),
+    );
+    await failure;
+    await b;
+    expect(form().canRetry, isTrue);
+    expect(
+      (container.read(secondProvider) as AssistanceDeliveryForm).phase,
+      AssistanceDeliveryPhase.saved,
+    );
+  });
 
   test(
     'a retry triggered by the visible error receives a new active future',

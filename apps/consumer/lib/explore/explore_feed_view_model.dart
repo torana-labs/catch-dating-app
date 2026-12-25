@@ -80,13 +80,6 @@ class ExploreEventItem {
         availability,
         isJoinedOrganizerMember: isJoinedOrganizerMember,
       );
-  EventTileStatus get tileStatus => status;
-
-  EventTileData get tileData => EventTileData.fromEvent(
-    event: event,
-    status: tileStatus,
-    organizerName: organizer.name,
-  );
 }
 
 class ExploreExternalEventItem {

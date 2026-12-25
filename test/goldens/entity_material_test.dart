@@ -1,6 +1,6 @@
 import 'package:catch_organizers/domain/organizer.dart';
-import 'package:catch_pages/organizer/organizer_placeholder_cover.dart';
 import 'package:catch_test_support/goldens/golden_pump.dart';
+import 'package:catch_test_support/goldens/organizer_placeholder_cover.dart';
 import 'package:catch_test_support/repo_file.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

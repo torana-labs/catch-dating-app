@@ -42,12 +42,6 @@ void main() {
       );
       final point = rehearsalDefaultJoiningPoint(review)!;
       expect(point.target, isNot(isA<AssistanceFixedPlace>()));
-      expect(
-        point.groupLabel,
-        review.groups
-            .singleWhere((g) => g.groupId == review.scope.groupId)
-            .label,
-      );
       expect(() => points.clear(), throwsUnsupportedError);
       if (review.guidance != null) {
         expect(point.target, review.guidance!.destination);

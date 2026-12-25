@@ -33,9 +33,6 @@ void main() {
     expect(person.personId, 'uid:one');
     expect(person.catchThreads, hasLength(2));
     expect(person.whatsappThreads.single.threadId, 'w1');
-    expect(person.knownUnreadCount, 4);
-    expect(person.unreadCountIsComplete, isFalse);
-    expect(person.previewText, 'WhatsApp w1');
   });
   test('identical names and missing or conflicting links never merge', () {
     final result = compose(
@@ -120,28 +117,6 @@ void main() {
   );
 
   group('program scope', () {
-    const audience = HostInboxProgramAudience(
-      contactIds: {'contact-a', 'contact-b'},
-      linkedUids: {'guest-uid'},
-    );
-    const scope = HostInboxScope.program('program-1');
-
-    HostInboxPeople programCompose({
-      List<ChatThreadPreview> catches = const [],
-      List<HostWhatsappThreadSummary> whatsapp = const [],
-      HostInboxProgramAudience? audience = audience,
-      String query = '',
-    }) => composeHostInboxPeople(
-      organizerId: 'org',
-      scope: scope,
-      segment: HostInboxAudienceSegment.booked,
-      catchThreads: catches,
-      whatsappThreads: whatsapp,
-      participations: null,
-      query: query,
-      programAudience: audience,
-    );
-
     test('shared guest membership proves no historical message purpose', () {
       for (final programId in ['program-a', 'program-b']) {
         final result = composeHostInboxPeople(
@@ -158,7 +133,6 @@ void main() {
             ),
           ],
           participations: null,
-          programAudience: audience,
         );
         expect(result.people, isEmpty, reason: programId);
         expect(result.bookedCount, 0);
@@ -166,36 +140,6 @@ void main() {
         expect(result.unclassifiedCount, 0);
       }
     });
-
-    test('missing audience yields an empty inbox, never all threads', () {
-      final result = programCompose(
-        catches: [preview('c1', 'guest-uid')],
-        whatsapp: [wa('w1', 'contact-a', uid: 'guest-uid')],
-        audience: null,
-      );
-      expect(result.people, isEmpty);
-    });
-
-    test('search still applies inside a program audience', () {
-      final result = programCompose(
-        whatsapp: [wa('w1', 'contact-a'), wa('w2', 'contact-b')],
-        query: 'nothing matches',
-      );
-      expect(result.people, isEmpty);
-    });
-  });
-
-  test('audience derives linked uids only from guest contacts', () {
-    final audience = hostInboxProgramAudience(
-      guestContactIds: ['contact-a', null],
-      whatsappThreads: [
-        wa('w1', 'contact-a', uid: 'guest-uid'),
-        wa('w2', 'contact-z', uid: 'stranger'),
-        wa('w3', 'contact-b'),
-      ],
-    );
-    expect(audience.contactIds, {'contact-a'});
-    expect(audience.linkedUids, {'guest-uid'});
   });
 
   // Which scope the conversation list opens on (carried over from the old

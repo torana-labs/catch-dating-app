@@ -136,22 +136,9 @@ void main() {
         await _seedModeratedReviews(firestore);
 
         await expectLater(
-          repository.watchReviewsForOrganizer('club-1'),
-          emits([isA<Review>().having((r) => r.id, 'id', 'event-1~runner-1')]),
-        );
-        await expectLater(
           repository.watchReviewsForEvent('event-1'),
           emits([isA<Review>().having((r) => r.id, 'id', 'event-1~runner-1')]),
         );
-
-        final organizerPage = await repository.fetchOrganizerReviewsPage(
-          organizerId: 'club-1',
-        );
-        final eventPage = await repository.fetchEventReviewsPage(
-          eventId: 'event-1',
-        );
-        expect(organizerPage.items.map((r) => r.id), ['event-1~runner-1']);
-        expect(eventPage.items.map((r) => r.id), ['event-1~runner-1']);
       },
     );
 
@@ -166,10 +153,6 @@ void main() {
               .having((r) => r.moderationStatus, 'status', 'pending'),
         ]),
       );
-      final page = await repository.fetchUserReviewsPage(
-        reviewerUserId: 'runner-2',
-      );
-      expect(page.items.map((r) => r.id), ['event-1~runner-2']);
     });
 
     test(

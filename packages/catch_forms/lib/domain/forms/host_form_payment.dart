@@ -304,7 +304,4 @@ class HostFormPaymentCollection {
   /// connected with a key (Khalti in Nepal). Payments and billing owns that
   /// connection, so a fee names no account of its own.
   bool get throughOwnMerchant => route == HostFormCollectionRoute.nepalDirect;
-
-  /// The server picks the account, so the fee sheet offers no choice.
-  bool get fixedAccount => throughCatch || throughOwnMerchant;
 }

@@ -15,7 +15,6 @@ void main() {
     expect(card.published, isTrue);
     expect(card.locationName, 'Court 3');
     expect(card.effectiveStartingPointLat, 12.9);
-    expect(card.locationNotes, 'Use the side gate');
     expect(card.endTime!.difference(card.startTime), const Duration(hours: 1));
   });
 
@@ -31,13 +30,12 @@ void main() {
     );
   });
 
-  test('a cancelled event is never upcoming', () {
+  test('a cancelled event reads as cancelled', () {
     final card = GuestEventCard.fromData(
       guestEventCardData(status: 'cancelled'),
     )!;
 
     expect(card.isCancelled, isTrue);
-    expect(card.isUpcomingAt(DateTime(2020)), isFalse);
   });
 
   test('a missing or malformed card reads as none', () {

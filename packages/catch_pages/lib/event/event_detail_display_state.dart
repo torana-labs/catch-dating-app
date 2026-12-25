@@ -181,8 +181,6 @@ class EventDetailReviewsState {
   final EventDetailReviewsMode mode;
   final bool canWrite;
   final bool canRespond;
-
-  bool get visible => mode != EventDetailReviewsMode.hidden;
 }
 
 EventDetailSocialState eventDetailSocialStateFrom({

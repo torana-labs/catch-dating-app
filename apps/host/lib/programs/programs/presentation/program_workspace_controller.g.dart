@@ -49,7 +49,7 @@ final class ProgramWorkspaceControllerProvider
 }
 
 String _$programWorkspaceControllerHash() =>
-    r'4621971c314b1d07dafb56433ed015a2aa5a850a';
+    r'7bfbe61babf98b2f79e010ededd9f418f9424a78';
 
 /// Organizer workspace mutations for the program screens. Widgets go through
 /// this controller rather than reaching into repository providers directly.

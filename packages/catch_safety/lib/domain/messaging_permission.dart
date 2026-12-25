@@ -58,31 +58,6 @@ class MessagingPermission {
       : status;
   String get key => organizerId == null ? 'catch' : 'organizer:$organizerId';
   String get scope => organizerId == null ? 'catch' : 'organizer';
-
-  MessagingPermission afterWithdrawal(
-    MessagingPermissionPurpose? purpose,
-    String withdrawalReceiptId,
-  ) {
-    final stopped = MessagingPurposeDecision(
-      status: MessagingPermissionStatus.optedOut,
-      receiptId: withdrawalReceiptId,
-    );
-    final updatedPurposes = purpose == null
-        ? {for (final key in purposes.keys) key: stopped}
-        : {...purposes, purpose: stopped};
-    final anyActive = updatedPurposes.values.any(
-      (value) => value.status == MessagingPermissionStatus.optedIn,
-    );
-    return MessagingPermission(
-      organizerId: organizerId,
-      organizerName: organizerName,
-      status: anyActive
-          ? MessagingPermissionStatus.optedIn
-          : MessagingPermissionStatus.optedOut,
-      receiptId: purpose == null ? withdrawalReceiptId : receiptId,
-      purposes: updatedPurposes,
-    );
-  }
 }
 
 @immutable

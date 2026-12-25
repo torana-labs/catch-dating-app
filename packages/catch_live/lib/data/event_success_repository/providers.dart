@@ -96,12 +96,6 @@ Future<EventSuccessLayout?> eventSuccessSpatialLayout(
 ) => ref.watch(eventSuccessRepositoryProvider).fetchSpatialLayout(eventId);
 
 @riverpod
-Stream<List<EventSuccessFeedback>> watchEventSuccessFeedback(
-  Ref ref,
-  String eventId,
-) => ref.watch(eventSuccessRepositoryProvider).watchFeedbackForEvent(eventId);
-
-@riverpod
 Stream<EventSuccessFeedback?> watchUserEventSuccessFeedback(
   Ref ref, {
   required String eventId,

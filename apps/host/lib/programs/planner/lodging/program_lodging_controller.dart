@@ -289,22 +289,6 @@ class HostProgramLodgingController extends _$HostProgramLodgingController {
     }, (next) => next);
   }
 
-  Future<void> saveSetup(Map<String, Object?> fields) async {
-    _ensureEditing();
-    final view = _current();
-    final revision = view.setup.configuration?['revision'];
-    await _run(view, () async {
-      final actionEpoch = _epoch;
-      await _repository.saveSetup(
-        _programId,
-        fields,
-        revision == null ? 0 : (revision as num).toInt(),
-      );
-      if (!ref.mounted || actionEpoch != _epoch) throw programReadSuperseded;
-      return _reloadAcknowledgedWrite(actionEpoch);
-    }, (next) => next);
-  }
-
   Future<void> decide(ProgramLodgingAction action, {String? hotelId}) async {
     final view = _current();
     final review = view.review;

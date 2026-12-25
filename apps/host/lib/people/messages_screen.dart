@@ -276,9 +276,7 @@ class _HostMessagesInboxBodyState extends ConsumerState<HostMessagesInboxBody> {
             .read(hostMessagesReadActionsProvider)
             .retryHostMessagesReads(organizerId);
         if (_scope?.programId case final programId?) {
-          ref.invalidate(
-            hostInboxProgramAudiencePagesProvider(organizerId, programId),
-          );
+          ref.invalidate(hostInboxProgramProvider(organizerId, programId));
         }
       },
     );

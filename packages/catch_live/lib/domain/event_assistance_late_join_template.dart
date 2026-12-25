@@ -71,11 +71,6 @@ final class AssistanceLateJoinTemplate {
   });
   final AssistanceTemplateSetting setting;
   final AssistanceLateJoinRules rules;
-  LateJoinDestination get destination => rules.destination;
-  LateJoinCutoff get cutoff => rules.cutoff;
-  int get maxMessagesPerEpisode => rules.maxMessagesPerEpisode;
-  int get minimumMinutesBetweenMessages => rules.minimumMinutesBetweenMessages;
-  LateJoinUnansweredRule get unanswered => rules.unanswered;
 
   factory AssistanceLateJoinTemplate.fromJson(Object? value) {
     final map = assistanceObject(value, {

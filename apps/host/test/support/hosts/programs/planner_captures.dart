@@ -89,7 +89,7 @@ List<Override> plannerCaptureOverrides() => [
   ).overrideWithValue(AsyncData(plannerTravel.roster!)),
   organizerProgramRowsStreamProvider(
     plannerOrganizerId,
-  ).overrideWith((ref) => Stream.value(plannerOverview.programs)),
+  ).overrideWith((ref) => Stream.value(plannerOverview)),
   programLiveBoardViewProvider(plannerProgramId).overrideWith(
     (ref) async =>
         (value: staffLiveBoard(), snapshotAt: null, snapshotExpiresAt: null),

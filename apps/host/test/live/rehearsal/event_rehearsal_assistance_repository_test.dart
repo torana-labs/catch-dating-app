@@ -1,9 +1,7 @@
-import 'package:catch_host_app/live/rehearsal/event_rehearsal_controller.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_assistance_fixtures.dart';
 import 'package:cloud_functions/cloud_functions.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -49,33 +47,6 @@ void main() {
         repository.applyAssistance(change),
         throwsA(isA<BackendOperationException>()),
       );
-    },
-  );
-  test(
-    'the existing action controller forwards the frozen practice change',
-    () async {
-      final change = practiceChange();
-      functions.response = practiceBootstrap(
-        runtimeRevision: 5,
-        actions: [practiceReceipt(change)],
-      );
-      final container = ProviderContainer(
-        overrides: [
-          eventRehearsalRepositoryProvider.overrideWith((ref) => repository),
-        ],
-      );
-      addTearDown(container.dispose);
-      final subscription = container.listen(
-        eventRehearsalControllerProvider,
-        (_, _) {},
-      );
-      addTearDown(subscription.close);
-      final result = await container
-          .read(eventRehearsalControllerProvider.notifier)
-          .applyAssistance(change);
-      expect(result.session.runtimeRevision, 5);
-      expect(functions.calls.single.input, change.toJson());
-      expect(functions.calls.single.name, 'controlEventRehearsal');
     },
   );
 }

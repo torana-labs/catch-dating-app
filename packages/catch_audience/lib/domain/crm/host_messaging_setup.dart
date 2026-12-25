@@ -10,9 +10,6 @@ class HostWhatsappEmbeddedSignupConfig {
   final String? appId;
   final String? configId;
   final String? graphVersion;
-
-  bool get isConfigured =>
-      appId != null && configId != null && graphVersion != null;
 }
 
 enum HostWhatsappCampaignReadiness {

@@ -13,7 +13,7 @@ part 'host_work_repository.g.dart';
 /// The unified staff entry point: the caller's live assignments across event
 /// and program scopes and the shell the app should land them in, read
 /// through a listener (#1339) on the account's own `hostAssignmentViews`
-/// rows instead of `listMyHostAssignments`.
+/// rows.
 ///
 /// The rows grant nothing — each destination re-checks its own grant.
 abstract interface class HostWorkRepository {
@@ -23,8 +23,7 @@ abstract interface class HostWorkRepository {
 class FirebaseHostWorkRepository implements HostWorkRepository {
   const FirebaseHostWorkRepository(this._firestore, this._clock);
 
-  /// One row per program grant, event grant and team membership; the
-  /// callable read at most 128 of each kind.
+  /// One row per program grant, event grant and team membership.
   static const maxRows = 400;
 
   final FirebaseFirestore _firestore;

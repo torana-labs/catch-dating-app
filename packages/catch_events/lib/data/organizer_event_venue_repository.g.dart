@@ -60,8 +60,12 @@ final class OrganizerEventVenueRepositoryProvider
 String _$organizerEventVenueRepositoryHash() =>
     r'f64d6caa191aea632d79e43c07e889930caf27ac';
 
+/// @feature saved-venues
+
 @ProviderFor(watchOrganizerEventVenues)
 final watchOrganizerEventVenuesProvider = WatchOrganizerEventVenuesFamily._();
+
+/// @feature saved-venues
 
 final class WatchOrganizerEventVenuesProvider
     extends
@@ -73,6 +77,7 @@ final class WatchOrganizerEventVenuesProvider
     with
         $FutureModifier<List<OrganizerEventVenue>>,
         $StreamProvider<List<OrganizerEventVenue>> {
+  /// @feature saved-venues
   WatchOrganizerEventVenuesProvider._({
     required WatchOrganizerEventVenuesFamily super.from,
     required String super.argument,
@@ -121,6 +126,8 @@ final class WatchOrganizerEventVenuesProvider
 String _$watchOrganizerEventVenuesHash() =>
     r'8f035371f9b35bf4eebbc76fddeb6c3e36fa5a96';
 
+/// @feature saved-venues
+
 final class WatchOrganizerEventVenuesFamily extends $Family
     with $FunctionalFamilyOverride<Stream<List<OrganizerEventVenue>>, String> {
   WatchOrganizerEventVenuesFamily._()
@@ -131,6 +138,8 @@ final class WatchOrganizerEventVenuesFamily extends $Family
         $allTransitiveDependencies: null,
         isAutoDispose: true,
       );
+
+  /// @feature saved-venues
 
   WatchOrganizerEventVenuesProvider call(String organizerId) =>
       WatchOrganizerEventVenuesProvider._(argument: organizerId, from: this);

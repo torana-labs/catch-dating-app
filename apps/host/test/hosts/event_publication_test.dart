@@ -329,7 +329,7 @@ void main() {
       'showGuestList': false,
       'priceHiddenUntilBookingOpens': true,
     });
-    expect(linked.linkOnly, true);
+    expect(linked.listing, 'link');
     expect(
       () => PrivateEventSettings.fromView({'listing': 'invite'}),
       throwsFormatException,

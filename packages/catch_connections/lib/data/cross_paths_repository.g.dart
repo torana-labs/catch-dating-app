@@ -302,9 +302,13 @@ final class WatchCrossPathsPairHoldFamily extends $Family
   String toString() => r'watchCrossPathsPairHoldProvider';
 }
 
+/// @feature cross-paths
+
 @ProviderFor(watchIncomingCrossPathsInvitations)
 final watchIncomingCrossPathsInvitationsProvider =
     WatchIncomingCrossPathsInvitationsFamily._();
+
+/// @feature cross-paths
 
 final class WatchIncomingCrossPathsInvitationsProvider
     extends
@@ -316,6 +320,7 @@ final class WatchIncomingCrossPathsInvitationsProvider
     with
         $FutureModifier<List<CrossPathsInvitation>>,
         $StreamProvider<List<CrossPathsInvitation>> {
+  /// @feature cross-paths
   WatchIncomingCrossPathsInvitationsProvider._({
     required WatchIncomingCrossPathsInvitationsFamily super.from,
     required String super.argument,
@@ -365,6 +370,8 @@ final class WatchIncomingCrossPathsInvitationsProvider
 String _$watchIncomingCrossPathsInvitationsHash() =>
     r'559c39ac1cc0114b82a57d8bdfbd8d851f9ffbc6';
 
+/// @feature cross-paths
+
 final class WatchIncomingCrossPathsInvitationsFamily extends $Family
     with $FunctionalFamilyOverride<Stream<List<CrossPathsInvitation>>, String> {
   WatchIncomingCrossPathsInvitationsFamily._()
@@ -375,6 +382,8 @@ final class WatchIncomingCrossPathsInvitationsFamily extends $Family
         $allTransitiveDependencies: null,
         isAutoDispose: true,
       );
+
+  /// @feature cross-paths
 
   WatchIncomingCrossPathsInvitationsProvider call(String uid) =>
       WatchIncomingCrossPathsInvitationsProvider._(argument: uid, from: this);

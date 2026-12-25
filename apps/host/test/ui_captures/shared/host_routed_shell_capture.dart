@@ -333,15 +333,10 @@ class CaptureHostEventsTimelineController extends HostEventsTimelineController {
   ) async {
     final events = eventsByOrganizer[request.organizerId] ?? const <Event>[];
     return HostEventsTimelineData(
-      activeEvents: events
-          .where((event) => event.endTime.isAfter(request.sessionBoundary))
-          .toList(growable: false),
       pastEvents: events
           .where((event) => !event.endTime.isAfter(request.sessionBoundary))
           .toList(growable: false),
-      activeCursor: null,
       pastCursor: null,
-      hasMoreActive: false,
       hasMorePast: false,
     );
   }

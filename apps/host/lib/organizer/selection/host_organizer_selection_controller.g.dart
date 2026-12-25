@@ -78,7 +78,7 @@ final class HostOrganizerSelectionProvider
 }
 
 String _$hostOrganizerSelectionHash() =>
-    r'3938b7b2729eba156581eb8bf7c2f6e4380abf00';
+    r'c41cf550a83ab9c6834d27816991e1e55739dcb7';
 
 /// The organizer the Host shell has selected for [uid].
 ///

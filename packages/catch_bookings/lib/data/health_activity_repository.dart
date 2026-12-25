@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 part 'health_activity_repository.g.dart';
 
+/// @feature health-activity
 class HealthActivityRepository {
   HealthActivityRepository(this._client, {ErrorLogger? errorLogger})
     : _errorLogger = errorLogger ?? ErrorLogger();
@@ -150,6 +151,7 @@ HealthActivityRepository healthActivityRepository(Ref ref) {
   );
 }
 
+/// @feature health-activity
 @Deprecated(
   'Home no longer renders weekly activity; retained for insights/compatibility.',
 )

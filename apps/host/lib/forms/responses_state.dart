@@ -11,10 +11,6 @@ enum HostResponsesStatus { loading, content }
 /// form builder's job, a header action away.
 enum HostResponsesView { responses, results }
 
-/// The view a link's `section` names; null when it names none.
-HostResponsesView? hostResponsesViewFromName(String? name) =>
-    HostResponsesView.values.where((view) => view.name == name).firstOrNull;
-
 /// The status filters, in board order: All, the review statuses, Offered
 /// (a live event offer, not a review status), then Withdrawn.
 enum HostResponsesFilter {

@@ -43,15 +43,3 @@ class EventDetailRouteExtra {
   final Object? heroTag;
   final EventDetailAttribution? attribution;
 }
-
-String eventPhotoHeroTag(String eventId) => 'event-photo-$eventId';
-
-String eventTicketHeroTag(String eventId, String source) =>
-    'event-ticket-${_heroSource(source)}-$eventId';
-
-String eventSpotlightHeroTag(String eventId, String source) =>
-    'event-spotlight-${_heroSource(source)}-$eventId';
-
-String _heroSource(String source) {
-  return source.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
-}

@@ -33,6 +33,8 @@ class CreateEventRecoveryState {
   final bool requiresPhotoReselection;
   final bool isDurable;
 
+  /// Whether photos are still saving, failed or wait for a retry.
+  /// @feature photo-retry
   bool get hasPhotoRecovery =>
       working ||
       photoError != null ||
@@ -62,6 +64,10 @@ typedef _RecoveryOperation = ({AuthenticatedSession account, Object lifetime});
 
 /// One organizer's creation/reentry flow, reset on every authentication session
 /// change. The shared journal owns durable recovery and execution leases.
+/// The create flow uploads photos through its own service and does not use
+/// this yet.
+///
+/// @feature photo-retry
 @riverpod
 class CreateEventPhotoRecoveryController
     extends _$CreateEventPhotoRecoveryController {

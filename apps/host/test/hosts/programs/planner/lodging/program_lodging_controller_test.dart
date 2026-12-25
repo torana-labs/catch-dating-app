@@ -427,41 +427,32 @@ void main() {
     expect(repository.previews, previews);
   });
 
-  for (final staged in [true, false]) {
-    test(
-      'acknowledged ${staged ? 'draft' : 'setup'} save reload failure hides old write',
-      () async {
-        await container.read(provider.future);
-        final controller = container.read(provider.notifier);
-        final setup = await controller.loadSetup();
-        repository.previewFailure = TimeoutException(
-          'Reload after save failed',
-        );
-        final draft = ProgramLodgingDraft(
-          catalog: setup.catalog!,
-          configuration: setup.configuration,
-        );
-        await expectLater(
-          staged
-              ? controller.saveDraft(draft)
-              : controller.saveSetup(draft.setup),
-          throwsA(isA<TimeoutException>()),
-        );
-        expect(repository.setupSaves, 1);
-        expect(container.read(provider).hasError, true);
-        expect(container.read(provider).asData, isNull);
-        await expectLater(
-          controller.saveDraft(draft),
-          throwsA(same(programReadSuperseded)),
-        );
-        expect(repository.setupSaves, 1);
-        repository.previewFailure = null;
-        controller.refresh();
-        await container.read(provider.future);
-        expect(repository.setupSaves, 1);
-      },
+  test('acknowledged draft save reload failure hides old write', () async {
+    await container.read(provider.future);
+    final controller = container.read(provider.notifier);
+    final setup = await controller.loadSetup();
+    repository.previewFailure = TimeoutException('Reload after save failed');
+    final draft = ProgramLodgingDraft(
+      catalog: setup.catalog!,
+      configuration: setup.configuration,
     );
-  }
+    await expectLater(
+      controller.saveDraft(draft),
+      throwsA(isA<TimeoutException>()),
+    );
+    expect(repository.setupSaves, 1);
+    expect(container.read(provider).hasError, true);
+    expect(container.read(provider).asData, isNull);
+    await expectLater(
+      controller.saveDraft(draft),
+      throwsA(same(programReadSuperseded)),
+    );
+    expect(repository.setupSaves, 1);
+    repository.previewFailure = null;
+    controller.refresh();
+    await container.read(provider.future);
+    expect(repository.setupSaves, 1);
+  });
 
   for (final rejected in [
     ('aborted', 'Record changed since you loaded it. Reload and retry.'),

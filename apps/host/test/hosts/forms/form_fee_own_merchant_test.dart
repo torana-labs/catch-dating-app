@@ -60,7 +60,6 @@ void main() {
     });
     expect(collection.currency, 'NPR');
     expect(collection.throughOwnMerchant, isTrue);
-    expect(collection.fixedAccount, isTrue);
     // A server from before the currency field still parses.
     expect(
       HostFormPaymentCollection.fromMap(const {

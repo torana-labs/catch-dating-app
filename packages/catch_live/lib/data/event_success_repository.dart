@@ -97,7 +97,6 @@ abstract class _EventSuccessRepositoryCore {
   FirebaseFirestore get _db;
   FirebaseFunctions? get _functions;
 
-  CollectionReference<EventSuccessFeedback> get _feedbackRef;
   CollectionReference<EventSuccessAssignment> get _assignmentsRef;
   CollectionReference<EventSuccessAssignmentDraft> get _assignmentDraftsRef;
   CollectionReference<EventSuccessPreference> get _preferencesRef;
@@ -169,7 +168,6 @@ class EventSuccessRepository extends _EventSuccessRepositoryCore
         toJson: _eventSuccessPlanToClientJson,
       );
 
-  @override
   CollectionReference<EventSuccessFeedback> get _feedbackRef => _db
       .collection(_feedbackPath)
       .withDocumentIdConverter<EventSuccessFeedback>(

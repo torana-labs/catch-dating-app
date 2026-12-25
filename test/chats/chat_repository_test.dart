@@ -46,21 +46,6 @@ void main() {
     });
   });
 
-  group('buildChatPreviewText', () {
-    test('returns the original text when it fits', () {
-      expect(buildChatPreviewText('Hello'), 'Hello');
-    });
-
-    test('truncates long text with an ellipsis', () {
-      final longText = 'a' * 100;
-
-      final preview = buildChatPreviewText(longText);
-
-      expect(preview, '${'a' * 80}…');
-      expect(preview.length, 81);
-    });
-  });
-
   group('ChatRepository', () {
     late FakeFirebaseFirestore firestore;
     late ChatRepository repository;

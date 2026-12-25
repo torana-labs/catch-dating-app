@@ -5,6 +5,8 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// A quiet drawn cover, seeded by the organizer. The entity material golden and
+/// the gallery's poster cases draw it; the apps show the real covers.
 class OrganizerPlaceholderCover extends StatelessWidget {
   const OrganizerPlaceholderCover({
     super.key,

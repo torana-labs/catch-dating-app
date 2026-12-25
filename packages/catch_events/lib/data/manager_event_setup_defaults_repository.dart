@@ -1,4 +1,3 @@
-import 'package:catch_events/data/manager_event_setup_defaults_view.dart';
 import 'package:catch_events/data/read_models/host_event_setup_default_view_reads.dart';
 import 'package:catch_events/domain/collection_methods.dart';
 import 'package:catch_events/domain/manager_event_setup_preferences.dart';
@@ -347,21 +346,6 @@ class ManagerEventSetupDefaultsRepository {
 
   /// The manager listener on `hostEventSetupDefaultViews`; reads need it.
   final HostEventSetupDefaultViewReads? views;
-
-  /// The organizer's defaults as the server last evaluated them, hashes
-  /// included, updated while listened to.
-  Stream<ManagerEventSetupDefaultsView> watch(String organizerId) {
-    final reads = views;
-    if (reads == null) {
-      throw StateError('Organizer defaults reads need the defaults view.');
-    }
-    return reads.watch(organizerId);
-  }
-
-  /// The first complete defaults: a missing view is awaited, an invalid one
-  /// is a typed error.
-  Future<ManagerEventSetupDefaults> firstComplete(String organizerId) =>
-      firstCompleteDefaultsView(watch(organizerId));
 
   Future<ManagerEventSetupDefaultsUpdateReceipt> update(
     ManagerEventSetupDefaultsUpdateRequest request,

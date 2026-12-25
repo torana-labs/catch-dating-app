@@ -18,7 +18,6 @@ import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/event_photo_recovery.dart';
 import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_events/domain/event_private_access.dart';
-import 'package:catch_formats/domain/event_success_defaults.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_organizers/domain/organizer.dart';
@@ -412,7 +411,7 @@ class _EventTestProviderPrimer extends ConsumerWidget {
 class FakeEventRepository extends Fake implements EventRepository {
   String generatedId = 'generated-event-id';
   String generatedBroadcastRequestId = 'generated-broadcast-request-id';
-  Event? createdEvent;
+
   int createEventCallCount = 0;
   final mediaRequests =
       <({Event event, String requestId, String expectedMediaHash})>[];
@@ -434,7 +433,7 @@ class FakeEventRepository extends Fake implements EventRepository {
   Object? acceptWaitlistOfferError;
   Object? declineWaitlistOfferError;
   Object? decideJoinRequestError;
-  Object? markAttendanceError;
+
   Object? selfCheckInError;
   String? cancelledEventId;
   String? hostCancelledEventId;
@@ -469,17 +468,14 @@ class FakeEventRepository extends Fake implements EventRepository {
   String? decidedJoinRequestEventId;
   String? decidedJoinRequestUserId;
   String? decidedJoinRequestDecision;
-  String? createdEventInviteCode;
+
   String? leftWaitlistEventId;
-  String? markedAttendanceEventId;
-  String? markedAttendanceUserId;
+
   String? selfCheckedInEventId;
   String? selfCheckedInVenueSessionToken;
   Event? fetchedEvent;
   Object? fetchEventError;
-  EventSuccessDefaults? createdEventSuccessDefaults;
-  ExternalEventOriginInput? createdExternalOrigin;
-  EventRuntimeWalkInPolicy? createdRuntimeWalkInPolicy;
+
   final Map<String, Event?> watchedEvents = {};
   final Map<String, List<Event>> organizerEvents = {};
   final Map<String, List<Event>> attendedEvents = {};
@@ -495,24 +491,14 @@ class FakeEventRepository extends Fake implements EventRepository {
   @override
   String generateBroadcastRequestId() => generatedBroadcastRequestId;
 
-  @override
-  Future<void> createEvent({
-    required Event event,
-    String? inviteCode,
-    EventSuccessDefaults? eventSuccessDefaults,
-    ExternalEventOriginInput? externalOrigin,
-    EventRuntimeWalkInPolicy? runtimeWalkInPolicy,
-  }) async {
+  /// Stands in for the save that puts an event on the server, for tests of
+  /// what follows it (its photos).
+  Future<void> createEvent({required Event event}) async {
     createEventCallCount++;
     if (createError != null) {
       throw createError!;
     }
-    createdEvent = event;
     await duringCreate?.call();
-    createdEventInviteCode = inviteCode;
-    createdEventSuccessDefaults = eventSuccessDefaults;
-    createdExternalOrigin = externalOrigin;
-    createdRuntimeWalkInPolicy = runtimeWalkInPolicy;
   }
 
   @override
@@ -784,19 +770,6 @@ class FakeEventRepository extends Fake implements EventRepository {
   }
 
   @override
-  Future<bool> markAttendance({
-    required String eventId,
-    required String userId,
-  }) async {
-    if (markAttendanceError != null) {
-      throw markAttendanceError!;
-    }
-    markedAttendanceEventId = eventId;
-    markedAttendanceUserId = userId;
-    return true;
-  }
-
-  @override
   Future<void> selfCheckInAttendance({
     required String eventId,
     required String venueSessionToken,
@@ -814,14 +787,6 @@ class FakeEventParticipationRepository extends Fake
   final Map<String, List<EventParticipation>> eventParticipations = {};
   final Map<String, List<EventParticipation>> userParticipations = {};
   String? lastFetchedEventId;
-
-  @override
-  Future<List<EventParticipation>> fetchParticipationsForEvent({
-    required String eventId,
-  }) async {
-    lastFetchedEventId = eventId;
-    return eventParticipations[eventId] ?? const [];
-  }
 
   @override
   Stream<List<EventParticipation>> watchParticipationsForEvent({

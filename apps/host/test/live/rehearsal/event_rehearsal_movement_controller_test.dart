@@ -101,10 +101,6 @@ void main() {
       expect(reentrant, same(pending));
       expect(repository.writes.length, 1);
       expect(form().canDismiss, isFalse);
-      expect(EventRehearsalMovementController.mutationKey(page), (
-        scope: selection.scope,
-        account: page.account,
-      ));
       confirm();
       final result = await pending;
       expect(form().phase, RehearsalMovementPhase.saved);

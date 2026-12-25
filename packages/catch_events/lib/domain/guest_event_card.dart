@@ -159,9 +159,6 @@ class GuestEventCard {
   ActivityKind get activityKind => eventFormat.activityKind;
   bool get isCancelled => status == EventLifecycleStatus.cancelled;
 
-  /// Not cancelled and not started, as for the event.
-  bool isUpcomingAt(DateTime now) => !isCancelled && startTime.isAfter(now);
-
   /// The host hides the price until Catch registration opens.
   bool get priceHiddenForGuests =>
       priceHiddenUntilBookingOpens && !publicRegistrationEnabled;
@@ -177,8 +174,6 @@ class GuestEventCard {
 
   String get locationName =>
       effectiveMeetingLocation?.name ?? meetingPoint ?? '';
-  String? get locationNotes =>
-      effectiveMeetingLocation?.notes ?? locationDetails;
   double? get effectiveStartingPointLat =>
       effectiveMeetingLocation?.latitude ?? startingPointLat;
   double? get effectiveStartingPointLng =>
@@ -229,8 +224,3 @@ class GuestEventCard {
     published,
   );
 }
-
-/// The cards the guest event triggers write for [events], in order.
-List<GuestEventCard> guestEventCardsOf(Iterable<Event> events) => [
-  for (final event in events) GuestEventCard.fromEvent(event),
-];

@@ -47,33 +47,6 @@ class SafetyRepository {
         ),
       );
 
-  Future<Set<String>> fetchBlockedUserIds({
-    required String uid,
-  }) => withBackendErrorContext(
-    () async {
-      final outgoing = await _db
-          .collection('blocks')
-          .where('blockerUserId', isEqualTo: uid)
-          .limit(ReadLimitPolicy.boundedWorkingSet)
-          .get();
-      final incoming = await _db
-          .collection('blocks')
-          .where('blockedUserId', isEqualTo: uid)
-          .limit(ReadLimitPolicy.boundedWorkingSet)
-          .get();
-
-      return {
-        ...outgoing.docs.map((doc) => doc.data()['blockedUserId'] as String),
-        ...incoming.docs.map((doc) => doc.data()['blockerUserId'] as String),
-      };
-    },
-    context: const BackendErrorContext(
-      service: BackendService.firestore,
-      action: 'fetch blocked users',
-      resource: 'blocks',
-    ),
-  );
-
   // ── Write ─────────────────────────────────────────────────────────────────
 
   Future<void> blockUser({

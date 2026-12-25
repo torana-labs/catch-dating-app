@@ -224,10 +224,17 @@ void main() {
       expect(state.runs, hasLength(50));
       expect(state.runs.first.ruleName, 'Welcome');
       expect(state.canLoadMore, isTrue);
-      expect(
-        await container.read(provider.notifier).setEnabled(_rule(), false),
-        isTrue,
-      );
+      await container
+          .read(provider.notifier)
+          .saveRule(
+            requestId: 'save-1',
+            name: 'Welcome',
+            enabled: false,
+            trigger: _rule().trigger,
+            actions: const [],
+            selectedFormId: _rule().formId,
+            existing: _rule(),
+          );
       // The command's newer revision shows until the view reaches it.
       expect(
         container.read(provider).requireValue.rules.single.enabled,

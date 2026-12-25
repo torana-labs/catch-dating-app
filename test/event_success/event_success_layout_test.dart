@@ -14,17 +14,11 @@ void main() {
           as Map<String, dynamic>;
   final fixture = Map<String, dynamic>.from(catalog['parityFixture'] as Map);
 
-  test('normalizes the shared all-shapes room-map fixture identically', () {
+  test('reads the shared room-map fixture with every shape', () {
     final layout = EventSuccessLayout.fromJson(fixture);
     expect(
       layout.units.map((unit) => unit.shape.wireName).toSet(),
       (catalog['shapes'] as List<dynamic>).whereType<String>().toSet(),
-    );
-    expect(
-      normalizeEventSuccessLayoutUnits(
-        layout.units,
-      ).map((unit) => unit.toJson()).toList(),
-      fixture['normalizedUnits'],
     );
   });
 

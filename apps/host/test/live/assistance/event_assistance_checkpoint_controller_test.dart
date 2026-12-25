@@ -150,10 +150,6 @@ void main() {
       expect(form().canReload, isFalse);
       actions.select(observedBoth);
       expect(repository.writes.single.change.decision.accountedFor, ['a']);
-      expect(EventAssistanceCheckpointController.mutationKey(session), (
-        scope: checkpointScope,
-        account: session.account,
-      ));
       confirm(0);
       final result = await pending;
       await container.pump();

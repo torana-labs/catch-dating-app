@@ -2,6 +2,7 @@ import 'package:catch_audience/data/read_models/host_contact_summary_reads.dart'
 import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_audience/domain/crm/host_audience_query.dart';
 import 'package:catch_kernel/read_model_family.dart';
+import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_platform/firebase/scoped_read_models.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,6 +44,9 @@ void main() {
   late FakeFirebaseFirestore db;
   late HostContactSummaryReads reads;
 
+  Future<LivePages<HostAudienceContact>> listed(HostAudienceQuery query) =>
+      reads.watchPages('org', query: query, pageSize: 30).pages.first;
+
   setUp(() async {
     db = FakeFirebaseFirestore();
     reads = HostContactSummaryReads(
@@ -81,38 +85,33 @@ void main() {
   });
 
   test('matches by name prefix, case-insensitive, listed by name', () async {
-    final page = await reads.list(
-      'org',
-      query: const HostAudienceQuery(search: '  AS '),
-      limit: 30,
-    );
+    final page = await listed(const HostAudienceQuery(search: '  AS '));
 
-    expect(page.contacts.map((contact) => contact.displayName), [
+    expect(page.items.map((contact) => contact.displayName), [
       'Asha Rao',
       'ashley',
       'Ashwin',
     ]);
-    expect(page.matchCount, 3);
-    expect(page.matchCountCoverage, HostAudienceMatchCountCoverage.exact);
+    expect(page.hasMore, isFalse);
   });
 
   test('combines a search with one segment filter', () async {
-    final page = await reads.list(
-      'org',
-      query: const HostAudienceQuery(
+    final page = await listed(
+      const HostAudienceQuery(
         search: 'ash',
         segment: HostAudienceSegment.regular,
         sort: HostAudienceSort.mostAttended,
       ),
-      limit: 30,
     );
 
-    expect(page.contacts.map((contact) => contact.contactId), ['c4', 'c1']);
+    expect(page.items.map((contact) => contact.contactId), ['c4', 'c1']);
   });
 
   test('a search has no directory count', () async {
     expect(
-      await reads.count('org', const HostAudienceQuery(search: 'as')),
+      (await reads.watchDirectory('org').first).count(
+        const HostAudienceQuery(search: 'as'),
+      ),
       isNull,
     );
   });

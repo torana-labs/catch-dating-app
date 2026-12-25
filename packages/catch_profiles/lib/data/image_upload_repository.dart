@@ -219,20 +219,6 @@ class ImageUploadRepository {
 
   // ── Generic upload ────────────────────────────────────────────────────────
 
-  /// Uploads [image] to [storagePath] and returns the download URL.
-  ///
-  /// The extension is derived from the file name and appended to [storagePath],
-  /// so pass a path without an extension (e.g. `'users/abc/photos/0_1234'`).
-  Future<String> upload({
-    required String storagePath,
-    required XFile image,
-    ImageUploadPurpose purpose = ImageUploadPurpose.profilePhoto,
-  }) async => (await uploadWithMetadata(
-    storagePath: storagePath,
-    image: image,
-    purpose: purpose,
-  )).url;
-
   /// Uploads [image] and returns both the download URL and final Storage path.
   Future<UploadedImage> uploadWithMetadata({
     required String storagePath,
@@ -326,16 +312,6 @@ class ImageUploadRepository {
 
   // ── Path helpers ──────────────────────────────────────────────────────────
 
-  Future<String> uploadUserPhoto({
-    required String uid,
-    required int index,
-    required XFile image,
-  }) => upload(
-    storagePath:
-        'users/$uid/photos/${index}_${DateTime.now().millisecondsSinceEpoch}',
-    image: image,
-  );
-
   Future<UploadedImage> uploadUserProfilePhoto({
     required String uid,
     required int index,
@@ -371,20 +347,6 @@ class ImageUploadRepository {
     );
   }
 
-  Future<String> uploadOrganizerCover({
-    required String uid,
-    required String organizerId,
-    required XFile image,
-  }) async {
-    final upload = await uploadOrganizerPhoto(
-      uid: uid,
-      organizerId: organizerId,
-      position: 0,
-      image: image,
-    );
-    return upload.url;
-  }
-
   Future<UploadedImage> uploadOrganizerLogo({
     String? uid,
     required String organizerId,
@@ -402,31 +364,6 @@ class ImageUploadRepository {
       cancellationToken: cancellationToken,
     );
   }
-
-  Future<String> uploadOrganizerProfileImage({
-    required String uid,
-    required String organizerId,
-    required XFile image,
-  }) async {
-    final upload = await uploadOrganizerLogo(
-      uid: uid,
-      organizerId: organizerId,
-      image: image,
-    );
-    return upload.url;
-  }
-
-  Future<String> uploadEventPhoto({
-    String? uid,
-    String? organizerId,
-    required String eventId,
-    int position = 0,
-    required XFile image,
-  }) async => (await uploadEventPhotoWithMetadata(
-    eventId: eventId,
-    position: position,
-    image: image,
-  )).url;
 
   Future<UploadedImage> uploadEventPhotoWithMetadata({
     required String eventId,
@@ -479,18 +416,6 @@ class ImageUploadRepository {
     cancellationToken: cancellationToken,
     resolveDownloadUrl: false,
   )).storagePath;
-
-  Future<String> uploadChatImage({
-    required String matchId,
-    required String messageId,
-    required String uploaderUid,
-    required XFile image,
-  }) async => (await uploadChatImageWithMetadata(
-    matchId: matchId,
-    messageId: messageId,
-    uploaderUid: uploaderUid,
-    image: image,
-  )).url;
 
   /// Uploads a chat image and returns both the URL and the final Storage path
   /// so the caller can compensate (delete the object) if the dependent message

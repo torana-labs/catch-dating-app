@@ -58,7 +58,13 @@ void main() {
       final event = buildEvent(name: '  Sunrise Social 5K  ');
 
       expect(event.title, 'Sunrise Social 5K');
-      expect(event.legacyDerivedTitle, isNotEmpty);
+      expect(
+        eventLegacyDerivedTitle(
+          startTime: event.startTime,
+          eventFormat: event.eventFormat,
+        ),
+        isNot(event.title),
+      );
     });
 
     test('#1 Saturday 6 AM -> "Saturday Morning Run"', () {
@@ -185,13 +191,6 @@ void main() {
 
     test('false when priceInPaise > 0', () {
       expect(buildEvent(priceInPaise: 50000).isFree, isFalse);
-    });
-  });
-
-  group('Event.distanceMiles', () {
-    test('converts kilometres to miles', () {
-      final event = buildEvent();
-      expect(event.distanceMiles, closeTo(3.106855, 0.000001));
     });
   });
 

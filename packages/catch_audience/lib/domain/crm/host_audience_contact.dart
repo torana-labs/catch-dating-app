@@ -3,8 +3,6 @@ import 'package:catch_audience/domain/crm/host_audience_query.dart';
 
 enum HostAudienceSourceCoverage { exact, partial, insufficientData }
 
-enum HostAudienceMatchCountCoverage { exact, atLeast }
-
 enum HostAudienceIdentityState { unlinked, verified, ambiguous }
 
 enum HostAudiencePermissionStatus { unknown, optedIn, optedOut }
@@ -160,54 +158,4 @@ class HostAudienceExport {
   final String csv;
   final int rowCount;
   final bool truncated;
-}
-
-class HostAudiencePage {
-  const HostAudiencePage({
-    required this.organizerId,
-    required this.contacts,
-    required this.nextCursor,
-    required this.matchCount,
-    required this.matchCountCoverage,
-    this.manualTagVocabulary = const [],
-    required this.sourceCoverage,
-    required this.projectionVersion,
-  });
-
-  factory HostAudiencePage.fromCallableData(Object? data) {
-    final map = crmRequiredMap(data, 'organizer audience response');
-    return HostAudiencePage(
-      organizerId: crmRequiredString(map, 'organizerId'),
-      contacts: crmMapList(
-        map['contacts'],
-        'contacts',
-      ).map(HostAudienceContact.fromMap).toList(growable: false),
-      nextCursor: crmNullableString(map['nextCursor']),
-      matchCount: crmRequiredInt(map, 'matchCount'),
-      matchCountCoverage: crmEnumByName(
-        HostAudienceMatchCountCoverage.values,
-        crmRequiredString(map, 'matchCountCoverage'),
-        'matchCountCoverage',
-      ),
-      manualTagVocabulary: crmOptionalMapList(
-        map['manualTagVocabulary'],
-        'manual tag vocabulary',
-      ).map(HostManualTag.fromMap).toList(growable: false),
-      sourceCoverage: crmEnumByName(
-        HostAudienceSourceCoverage.values,
-        crmRequiredString(map, 'sourceCoverage'),
-        'sourceCoverage',
-      ),
-      projectionVersion: crmRequiredInt(map, 'projectionVersion'),
-    );
-  }
-
-  final String organizerId;
-  final List<HostAudienceContact> contacts;
-  final String? nextCursor;
-  final int matchCount;
-  final HostAudienceMatchCountCoverage matchCountCoverage;
-  final List<HostManualTag> manualTagVocabulary;
-  final HostAudienceSourceCoverage sourceCoverage;
-  final int projectionVersion;
 }

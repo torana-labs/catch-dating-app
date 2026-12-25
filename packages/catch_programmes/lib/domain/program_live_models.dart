@@ -51,20 +51,6 @@ class ProgramLiveAlert {
   final bool assignedToMe;
   final String? assigneeName;
   final int revision;
-
-  ProgramLiveAlert resolved(ProgramAlertState next, int nextRevision) =>
-      ProgramLiveAlert(
-        alertId: alertId,
-        source: source,
-        severity: severity,
-        title: title,
-        subjectId: subjectId,
-        createdAt: createdAt,
-        state: next,
-        assignedToMe: next == ProgramAlertState.open || assignedToMe,
-        assigneeName: assigneeName,
-        revision: nextRevision,
-      );
 }
 
 /// One of tonight's functions with its door counts.

@@ -18,7 +18,6 @@ import 'package:catch_events/data/external_event_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_events/domain/external_event.dart';
-import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_kernel/city_data.dart';
@@ -33,6 +32,7 @@ import 'package:catch_platform/firebase/cursor_page.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_test_support/event_organizer_summary_fixture.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as event_test;
+import 'package:catch_test_support/guest_event_cards.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -450,17 +450,6 @@ void main() {
       expect(container.read(selectedExploreCityWasUserSelectedProvider), false);
     });
 
-    test('autoSelectCityByName uses known profile cities', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
-
-      container
-          .read(selectedExploreCityProvider.notifier)
-          .autoSelectCityByName('indore');
-
-      expect(container.read(selectedExploreCityProvider), _city('indore'));
-    });
-
     test('autoSelectCity does not override a manual city choice', () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
@@ -666,7 +655,6 @@ void main() {
 
         final viewModel = subscription.read().value!;
 
-        expect(viewModel.isEmpty, isTrue);
         expect(viewModel.joinedOrganizers, isEmpty);
         expect(viewModel.allOrganizers, isEmpty);
       },
@@ -1098,13 +1086,6 @@ class _FakeExternalEventRepository extends Fake
   _FakeExternalEventRepository(this.events);
 
   final List<ExternalEvent> events;
-
-  @override
-  Future<List<ExternalEvent>> fetchDiscoverableExternalEvents(
-    ExternalEventDiscoveryQuery query,
-  ) async {
-    return events;
-  }
 
   @override
   Future<CursorPage<ExternalEvent, PageCursor<ExternalEvent>>>

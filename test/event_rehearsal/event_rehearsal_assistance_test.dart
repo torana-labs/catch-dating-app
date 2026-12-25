@@ -27,7 +27,7 @@ void main() {
         AssistanceLateJoinTemplate.fromJson(template.toJson()).toJson(),
         template.toJson(),
       );
-      expect(template.destination, isA<LateJoinConfirmedProgress>());
+      expect(template.rules.destination, isA<LateJoinConfirmedProgress>());
       expect(() => practicePlan(rules: rules), throwsFormatException);
       expect(
         () => AssistanceLateJoinRules.fromJson({

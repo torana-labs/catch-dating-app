@@ -10,7 +10,6 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 // Hand-written derived behavior for this data shape lives in the
 // companion file below; it is re-exported so consumers of this file
 // keep seeing those getters/helpers/types unchanged.
-export 'event_itinerary_extensions.dart';
 
 part 'event_itinerary.freezed.dart';
 part 'event_itinerary.g.dart';

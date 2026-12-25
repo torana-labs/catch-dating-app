@@ -2,8 +2,6 @@ import 'dart:convert';
 
 import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
-import 'package:catch_live/domain/event_rehearsal_assistance_command.dart';
-import 'package:catch_live/domain/event_rehearsal_operation_change.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
@@ -16,9 +14,11 @@ class EventRehearsalController extends _$EventRehearsalController {
   static final createMutation = Mutation<EventRehearsalCreated>();
   static final setupMutation = Mutation<void>();
   static final controlMutation = Mutation<void>();
-  static final assistanceMutation = Mutation<EventRehearsalBootstrap>();
-  static final operationMutation = Mutation<EventRehearsalBootstrap>();
   static final behaviorMutation = Mutation<void>();
+
+  /// Runs [controlSpatial].
+  ///
+  /// @feature practice-controls
   static final spatialMutation = Mutation<void>();
   static final resetMutation = Mutation<void>();
   static final forkMutation = Mutation<EventRehearsalCreated>();
@@ -84,14 +84,6 @@ class EventRehearsalController extends _$EventRehearsalController {
 
   // The screen's listener delivers every command's result; no write here
   // refetches it.
-  Future<EventRehearsalBootstrap> applyAssistance(
-    RehearsalAssistanceChange change,
-  ) => ref.read(eventRehearsalRepositoryProvider).applyAssistance(change);
-
-  Future<EventRehearsalBootstrap> applyOperation(
-    RehearsalOperationChange change,
-  ) => ref.read(eventRehearsalRepositoryProvider).applyOperation(change);
-
   Future<void> inject({
     required EventRehearsalSession session,
     String? actorId,
@@ -109,6 +101,10 @@ class EventRehearsalController extends _$EventRehearsalController {
         );
   }
 
+  /// Moves one practice guest, confirms where they are or releases a pinned
+  /// place.
+  ///
+  /// @feature practice-controls
   Future<void> controlSpatial({
     required EventRehearsalSession session,
     required String actorId,

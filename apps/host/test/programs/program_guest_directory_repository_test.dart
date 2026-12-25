@@ -217,20 +217,4 @@ void main() {
     expect(page.households, hasLength(521));
     expect(page.guests.map((guest) => guest.guestId).toSet(), hasLength(522));
   });
-
-  test('guest pages follow the cursor in name order', () async {
-    final firestore = await seeded(access(role: 'manager'));
-    final directory = repository(firestore);
-    final first = await directory.guestPage('p1', limit: 1);
-    expect(first.items.single.guestId, 'g-1');
-    expect(first.hasMore, isTrue);
-    final second = await directory.guestPage(
-      'p1',
-      limit: 1,
-      cursor: first.nextCursor,
-    );
-    expect(second.items.single.guestId, 'g-2');
-    expect(second.items.single.contactId, 'contact-2');
-    expect(second.hasMore, isFalse);
-  });
 }

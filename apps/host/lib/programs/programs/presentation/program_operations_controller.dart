@@ -22,8 +22,6 @@ class ProgramOperationsState {
   final ProgramOperationOutboxSummary outbox;
   final bool busy;
   final Object? error;
-
-  bool get hasStatus => outbox.entries.isNotEmpty || error != null;
 }
 
 /// The wrapper switches family instances immediately when the account changes.

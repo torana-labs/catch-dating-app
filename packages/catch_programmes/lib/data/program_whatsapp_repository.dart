@@ -65,6 +65,8 @@ extension ProgramWhatsappRepositoryApi on ProgramWorkRepository {
     parse: (data) => requiredInt(requiredMap(data, 'handling'), 'revision'),
   );
 
+  /// Adds, changes or archives a saved reply.
+  /// @feature wedding-setup-forms
   Future<int> upsertCannedReply({
     required String programId,
     required String cannedReplyId,

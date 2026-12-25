@@ -8,6 +8,14 @@ import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// The cells under the column the parser suggests for [field].
+List<String> _column(HostRosterTable table, HostRosterField field) => [
+  for (final row in table.rows) row[table.suggestedMapping[field]!],
+];
+
+List<String> _names(HostRosterTable table) =>
+    _column(table, HostRosterField.displayName);
+
 void main() {
   test('CSV parser maps common columns and quoted values', () {
     final table = parseHostRosterFile(
@@ -24,31 +32,19 @@ void main() {
     expect(table.suggestedMapping[HostRosterField.displayName], 0);
     expect(table.suggestedMapping[HostRosterField.phone], 1);
     expect(table.adapter.adapterId, HostRosterAdapterId.genericV1);
-    final mapped = table.mapRows(table.suggestedMapping);
-    expect(mapped.issues, isEmpty);
-    expect(mapped.rows, hasLength(2));
-    expect(mapped.rows.first.displayName, 'Shah, Asha');
-    expect(mapped.rows.last.status, EventAttendeeStatus.waitlisted);
+    expect(table.suggestedMapping[HostRosterField.status], 4);
+    expect(table.rows.map((row) => row[0]), ['Shah, Asha', 'Ravi Rao']);
   });
 
-  test('roster city preview maps known aliases and flags unknown cities', () {
-    final table = parseHostRosterFile(
-      fileName: 'guests.csv',
-      bytes: Uint8List.fromList(
-        utf8.encode(
-          'Name,Phone,Guest City,Status\n'
-          'Asha Shah,+919876543210,Bangalore,Confirmed\n'
-          'Ravi Rao,+919812345678,Atlantis,Confirmed',
-        ),
-      ),
+  test('a guest city column is recognized', () {
+    expect(
+      suggestHostRosterMapping(const [
+        'Name',
+        'Phone',
+        'Guest City',
+      ])[HostRosterField.city],
+      2,
     );
-    expect(table.suggestedMapping[HostRosterField.city], 2);
-    final mapped = table.mapRows(table.suggestedMapping);
-    expect(mapped.rows, hasLength(1));
-    expect(mapped.rows.single.cityMarketId, 'in-ka-bengaluru');
-    expect(mapped.rows.single.toJson()['cityMarketId'], 'in-ka-bengaluru');
-    expect(mapped.issues.single.type, HostRosterRowIssueType.invalidCity);
-    expect(mapped.issues.single.rowNumber, 3);
   });
 
   test('Luma export is detected and maps provider-specific fields', () {
@@ -64,10 +60,7 @@ void main() {
 
     expect(table.adapter.adapterId, HostRosterAdapterId.lumaV1);
     expect(table.suggestedMapping[HostRosterField.externalReference], 5);
-    expect(
-      table.mapRows(table.suggestedMapping).rows.single.displayName,
-      'Asha Shah',
-    );
+    expect(_names(table), ['Asha Shah']);
   });
 
   test('Eventbrite adapter combines first and last name columns', () {
@@ -83,10 +76,7 @@ void main() {
 
     expect(table.adapter.adapterId, HostRosterAdapterId.eventbriteV1);
     expect(table.headers.last, 'Guest name');
-    expect(
-      table.mapRows(table.suggestedMapping).rows.single.displayName,
-      'Asha Shah',
-    );
+    expect(_names(table), ['Asha Shah']);
   });
 
   test('Eventbrite group tickets keep guest ids and shared arrival group', () {
@@ -101,32 +91,13 @@ void main() {
       ),
     );
 
-    final rows = table.mapRows(table.suggestedMapping).rows;
-    expect(rows, hasLength(2));
-    expect(rows.map((row) => row.externalReference), [
+    expect(_column(table, HostRosterField.externalReference), [
       'attendee-7a',
       'attendee-7b',
     ]);
-    expect(rows.map((row) => row.arrivalGroup), ['order-7', 'order-7']);
-  });
-
-  test('shared phone across attendee references requires review', () {
-    final table = parseHostRosterFile(
-      fileName: 'tickets.csv',
-      bytes: Uint8List.fromList(
-        utf8.encode(
-          'Name,Phone,Email,Attendee ID\n'
-          'Asha,+919876543210,buyer@example.com,ticket-a\n'
-          'Ravi,+919876543210,buyer@example.com,ticket-b',
-        ),
-      ),
-    );
-    final mapped = table.mapRows(table.suggestedMapping);
-    expect(mapped.rows, isEmpty);
-    expect(mapped.needsReviewCount, 2);
-    expect(mapped.issues.map((issue) => issue.type), [
-      HostRosterRowIssueType.duplicateIdentity,
-      HostRosterRowIssueType.duplicateIdentity,
+    expect(_column(table, HostRosterField.arrivalGroup), [
+      'order-7',
+      'order-7',
     ]);
   });
 
@@ -141,21 +112,16 @@ void main() {
 
     expect(table.adapter.adapterId, HostRosterAdapterId.sampleRequired);
     expect(table.adapter.support, HostRosterAdapterSupport.sampleRequired);
-    expect(
-      table.mapRows(table.suggestedMapping).rows.single.displayName,
-      'Asha Shah',
-    );
+    expect(_names(table), ['Asha Shah']);
   });
 
-  test('mapping requires an explicit guest-name column', () {
+  test('no column is guessed as the guest name', () {
     final table = parseHostRosterFile(
       fileName: 'guests.csv',
       bytes: Uint8List.fromList(utf8.encode('Phone\n9876543210')),
     );
 
-    final mapped = table.mapRows(table.suggestedMapping);
-    expect(mapped.rows, isEmpty);
-    expect(mapped.issues.single.type, HostRosterRowIssueType.missingNameColumn);
+    expect(table.suggestedMapping[HostRosterField.displayName], isNull);
   });
 
   test('file import keys are content-stable and change with mapped data', () {
@@ -242,41 +208,17 @@ void main() {
     );
   });
 
-  test('maps imported revenue and applies an explicit per-guest fallback', () {
-    final table = parseHostRosterFile(
-      fileName: 'revenue.csv',
-      bytes: Uint8List.fromList(
-        utf8.encode(
-          'Name,Email,Amount Paid,Currency\n'
-          'Asha,asha@example.com,"1,250.50",INR\n'
-          'Mira,mira@example.com,50.00,\n'
-          'Neha,neha@example.com,,INR\n'
-          'Ravi,ravi@example.com,,',
-        ),
-      ),
-    );
-
-    final mapped = table.mapRows(
-      table.suggestedMapping,
-      fallbackRevenueAmountMinor: 90000,
-      fallbackRevenueCurrency: 'INR',
-    );
-
-    expect(mapped.issues, isEmpty);
-    expect(mapped.rows.first.revenueAmountMinor, 125050);
-    expect(
-      mapped.rows.first.revenueSource,
-      EventAttendeeRevenueSource.hostImport,
-    );
-    expect(mapped.rows[1].revenueAmountMinor, 5000);
-    expect(mapped.rows[1].revenueCurrency, 'INR');
-    expect(mapped.rows[2].revenueAmountMinor, 90000);
-    expect(mapped.rows[2].revenueCurrency, 'INR');
-    expect(mapped.rows.last.revenueAmountMinor, 90000);
-    expect(
-      mapped.rows.last.revenueSource,
-      EventAttendeeRevenueSource.hostEstimate,
-    );
+  test('amount and currency columns are recognized and amounts read', () {
+    final mapping = suggestHostRosterMapping(const [
+      'Name',
+      'Email',
+      'Amount Paid',
+      'Currency',
+    ]);
+    expect(mapping[HostRosterField.revenueAmount], 2);
+    expect(mapping[HostRosterField.revenueCurrency], 3);
+    expect(parseHostRosterRevenueAmountMinor('1,250.50'), 125050);
+    expect(parseHostRosterRevenueAmountMinor('50.00'), 5000);
     expect(parseHostRosterRevenueAmountMinor('₹2,500'), 250000);
     expect(parseHostRosterRevenueAmountMinor('-5'), isNull);
   });
@@ -298,58 +240,7 @@ void main() {
     expect(table.adapter.providerMismatch, isTrue);
   });
 
-  test('unknown and cancelled statuses are never silently registered', () {
-    final table = parseHostRosterFile(
-      fileName: 'guests.csv',
-      bytes: Uint8List.fromList(
-        utf8.encode(
-          'Name,Email,Status\n'
-          'Ready Guest,ready@example.com,Confirmed\n'
-          'Mystery Guest,mystery@example.com,Maybe\n'
-          'Cancelled Guest,cancelled@example.com,Refunded',
-        ),
-      ),
-    );
-
-    final mapped = table.mapRows(table.suggestedMapping);
-    expect(mapped.readyCount, 1);
-    expect(mapped.needsReviewCount, 1);
-    expect(mapped.excludedCount, 1);
-    expect(
-      mapped.issues.map((issue) => issue.type),
-      containsAll([
-        HostRosterRowIssueType.unknownStatus,
-        HostRosterRowIssueType.excludedStatus,
-      ]),
-    );
-  });
-
-  test('spreadsheet rows require stable identity and reject duplicates', () {
-    final table = parseHostRosterFile(
-      fileName: 'guests.csv',
-      bytes: Uint8List.fromList(
-        utf8.encode(
-          'Name,Email\n'
-          'No Identity,\n'
-          'First,duplicate@example.com\n'
-          'Second,duplicate@example.com',
-        ),
-      ),
-    );
-
-    final mapped = table.mapRows(table.suggestedMapping);
-    expect(mapped.readyCount, 1);
-    expect(mapped.needsReviewCount, 2);
-    expect(
-      mapped.issues.map((issue) => issue.type),
-      containsAll([
-        HostRosterRowIssueType.missingStableIdentity,
-        HostRosterRowIssueType.duplicateIdentity,
-      ]),
-    );
-  });
-
-  test('a 251-row upload retains an explicit overflow count', () {
+  test('a 251-row upload keeps every row for the reader to count', () {
     final csv = StringBuffer('Name,Phone\n');
     for (var i = 0; i < 251; i++) {
       csv.writeln('Guest $i,+919000${i.toString().padLeft(6, '0')}');
@@ -358,9 +249,7 @@ void main() {
       fileName: 'large-roster.csv',
       bytes: Uint8List.fromList(utf8.encode(csv.toString())),
     );
-    final mapped = table.mapRows(table.suggestedMapping);
-    expect(mapped.readyCount, 250);
-    expect(mapped.truncatedCount, 1);
+    expect(table.rows, hasLength(251));
   });
 
   test('file size guard rejects oversized uploads before parsing', () {
@@ -422,11 +311,8 @@ void main() {
       fileName: 'guests.xlsx',
       bytes: Uint8List.fromList(bytes),
     );
-    final mapped = table.mapRows(table.suggestedMapping);
-
     expect(table.worksheetCount, 2);
-    expect(mapped.issues, isEmpty);
-    expect(mapped.rows.single.displayName, 'Asha Shah');
-    expect(mapped.rows.single.phone, '9876543210');
+    expect(_names(table), ['Asha Shah']);
+    expect(_column(table, HostRosterField.phone), ['9876543210']);
   });
 }

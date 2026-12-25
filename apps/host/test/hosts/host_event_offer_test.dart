@@ -110,7 +110,10 @@ void main() {
       'pay.example.test',
     );
     expect(offer.manualPayment.attestedAmountMinor, 180000);
-    expect(offer.isHostAttested, isTrue);
+    expect(
+      offer.manualPayment.status,
+      HostManualPaymentStatus.hostAttestedReceived,
+    );
   });
 
   test(

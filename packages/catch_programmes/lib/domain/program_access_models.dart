@@ -112,9 +112,6 @@ class ProgramDutyAssignment {
           duty == ProgramStaffDuty.functionCheckIn ||
           duty == ProgramStaffDuty.functionLead);
 
-  bool get coversAllStations => pickupPointIds.isEmpty;
-  bool get coversAllHotels => hotelIds.isEmpty;
-  bool get coversAllFunctions => functionIds.isEmpty;
   bool coversPickupPoint(String id) =>
       pickupPointIds.isEmpty || pickupPointIds.contains(id);
   bool coversHotel(String id) => hotelIds.isEmpty || hotelIds.contains(id);

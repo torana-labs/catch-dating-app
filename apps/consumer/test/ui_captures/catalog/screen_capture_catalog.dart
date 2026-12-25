@@ -133,7 +133,6 @@ import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/error_logger.dart';
-import 'package:catch_platform/media/ordered_photo_picker.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_platform/riverpod_ui/catch_external_share_sheet.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -162,11 +161,11 @@ import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart
 import 'package:catch_test_support/event_page_fixture.dart';
 import 'package:catch_test_support/event_viewer_state_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/guest_event_cards.dart';
 import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_test;
 import 'package:catch_test_support/profile_readiness_fixtures.dart';
-import 'package:catch_test_support/repo_file.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/ui_captures/screen_capture_entry.dart';
 import 'package:catch_test_support/ui_captures/shared/app_role_capture.dart';
@@ -248,19 +247,6 @@ const _eventScenePhotoSizes = [
   (1200, 668),
   (1200, 900),
   (1200, 900),
-];
-
-final _organizerHeroPortraitBytes = repoFile(
-  _organizerHeroPortraitAssetPath,
-).readAsBytesSync();
-
-final _profilePortraitBytes = repoFile(
-  _profilePortraitAssetPath,
-).readAsBytesSync();
-
-final _hostMediaCaptureImages = <ImageProvider<Object>>[
-  MemoryImage(_organizerHeroPortraitBytes),
-  MemoryImage(_profilePortraitBytes),
 ];
 
 // Six round tables in two columns: the room behind
@@ -1645,7 +1631,7 @@ class _SelfProfileUploadFailureCaptureState
           .run(ref, (tx) async {
             await tx
                 .get(photoUploadControllerProvider.notifier)
-                .pickAndUpload(1);
+                .savePhoto(index: 1, imageBytes: Uint8List(1));
           })
           .catchError((_) {}),
     );
@@ -2497,21 +2483,6 @@ class _OrganizerFollowErrorNoticeState
   Widget build(BuildContext context) => widget.child;
 }
 
-List<OrderedPhotoPreview> _createHostMediaManagerPhotos() {
-  return [
-    for (var index = 0; index < 24; index++)
-      OrderedPhotoPreview(
-        id: 'host-media-manager-$index',
-        bytes: index.isEven
-            ? _organizerHeroPortraitBytes
-            : _profilePortraitBytes,
-        status: index == 3
-            ? OrderedPhotoStatus.failed
-            : OrderedPhotoStatus.ready,
-      ),
-  ];
-}
-
 Uint8List _createOrganizerPngBytes() {
   return base64Decode(
     'iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAFkl'
@@ -3068,12 +3039,7 @@ class _ChatSearchQuerySeedState extends ConsumerState<_ChatSearchQuerySeed> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final notifier = ref.read(chatSearchQueryProvider.notifier);
-      if (widget.query.isEmpty) {
-        notifier.clear();
-      } else {
-        notifier.setQuery(widget.query);
-      }
+      ref.read(chatSearchQueryProvider.notifier).setQuery(widget.query);
     });
   }
 
@@ -4816,7 +4782,7 @@ class _OnboardingCaptureSeederState
           .run(ref, (tx) async {
             await tx
                 .get(photoUploadControllerProvider.notifier)
-                .pickAndUpload(1);
+                .savePhoto(index: 1, imageBytes: Uint8List(1));
           })
           .catchError((_) {}),
     );
@@ -7445,23 +7411,6 @@ final screenCaptureCatalog = <ScreenCaptureEntry>[
     ),
     builder: (context) => _exploreCapture(
       child: const ExploreMapScreen(enableNetworkTiles: false),
-    ),
-  ),
-  ScreenCaptureEntry(
-    id: 'host_media_gallery_manager',
-    routeIds: const <String>[
-      'hostCreateOrganizerScreen',
-      'hostCreateEventScreen',
-    ],
-    device: CaptureDevice.iphone17Pro,
-    precache: _hostMediaCaptureImages,
-    builder: (context) => OrderedPhotoManagerScreen(
-      photos: _createHostMediaManagerPhotos(),
-      onAddPhotos: () {},
-      onRemovePhoto: (_) {},
-      onReorderPhoto: (_, _) {},
-      onRetryPhoto: (_) {},
-      canAdd: true,
     ),
   ),
   ScreenCaptureEntry(

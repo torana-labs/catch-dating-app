@@ -34,8 +34,6 @@ class HostMembershipEventDiscount extends HostMembershipBenefit {
 
   final int percentOff;
 
-  bool get includesEvents => percentOff == 100;
-
   @override
   Map<String, Object?> toPayload() => {
     'type': 'eventDiscount',

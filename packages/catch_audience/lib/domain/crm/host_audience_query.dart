@@ -48,7 +48,6 @@ class HostAudienceQuery {
     this.segments = const {},
     this.manualTagIds = const {},
     this.sort = HostAudienceSort.lastSeen,
-    this.cursor,
   });
 
   final String? search;
@@ -57,28 +56,6 @@ class HostAudienceQuery {
   final Set<HostAudienceSegment> segments;
   final Set<String> manualTagIds;
   final HostAudienceSort sort;
-  final String? cursor;
-
-  HostAudienceQuery copyWith({
-    String? search,
-    HostAudienceSegment? segment,
-    String? manualTagId,
-    Set<HostAudienceSegment>? segments,
-    Set<String>? manualTagIds,
-    HostAudienceSort? sort,
-    String? cursor,
-    bool clearSegment = false,
-    bool clearManualTag = false,
-    bool clearCursor = false,
-  }) => HostAudienceQuery(
-    search: search ?? this.search,
-    segment: clearSegment ? null : segment ?? this.segment,
-    manualTagId: clearManualTag ? null : manualTagId ?? this.manualTagId,
-    segments: clearSegment ? const {} : segments ?? this.segments,
-    manualTagIds: clearManualTag ? const {} : manualTagIds ?? this.manualTagIds,
-    sort: sort ?? this.sort,
-    cursor: clearCursor ? null : cursor ?? this.cursor,
-  );
 
   @override
   bool operator ==(Object other) =>
@@ -91,8 +68,7 @@ class HostAudienceQuery {
         segments,
       ) &&
       const SetEquality<String>().equals(other.manualTagIds, manualTagIds) &&
-      other.sort == sort &&
-      other.cursor == cursor;
+      other.sort == sort;
 
   @override
   int get hashCode => Object.hash(
@@ -100,7 +76,6 @@ class HostAudienceQuery {
     segment,
     manualTagId,
     sort,
-    cursor,
     Object.hashAllUnordered(segments),
     Object.hashAllUnordered(manualTagIds),
   );

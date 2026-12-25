@@ -1,51 +1,14 @@
 part of '../event_success_compatibility_response.dart';
 
 abstract final class EventSuccessCompatibilityQuestionnaire {
-  static final questions =
-      EventSuccessQuestionnairePackLibrary.balanced.questions;
-
   static List<EventSuccessCompatibilityQuestion> questionsFor(
     EventSuccessQuestionnaireConfig config,
   ) => config.normalized().questions;
-
-  static Set<String> get answerIds =>
-      questions.expand((question) => question.options).map((option) {
-        return option.id;
-      }).toSet();
 
   static Set<String> answerIdsFor(EventSuccessQuestionnaireConfig config) =>
       questionsFor(config).expand((question) => question.options).map((option) {
         return option.id;
       }).toSet();
-
-  static String? answerIdForQuestion(
-    List<String> answerIds,
-    String questionId,
-  ) => answerIdForQuestionInConfig(
-    answerIds,
-    questionId,
-    const EventSuccessQuestionnaireConfig(),
-  );
-
-  static String? answerIdForQuestionInConfig(
-    List<String> answerIds,
-    String questionId,
-    EventSuccessQuestionnaireConfig config,
-  ) {
-    EventSuccessCompatibilityQuestion? question;
-    for (final item in questionsFor(config)) {
-      if (item.id == questionId) {
-        question = item;
-        break;
-      }
-    }
-    if (question == null) return null;
-    final optionIds = question.options.map((option) => option.id).toSet();
-    for (final answerId in answerIds) {
-      if (optionIds.contains(answerId)) return answerId;
-    }
-    return null;
-  }
 
   static List<String> normalizedAnswerIds(
     Iterable<String> rawAnswerIds, {

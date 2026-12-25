@@ -18,10 +18,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'organizer_program_views_repository.g.dart';
 
 /// The planner's program read through listeners (#1339): one program's
-/// setup view and the organiser's program list from
-/// `organizerProgramViews`, instead of the settings, schedule and setup lists
-/// of `getOrganizerProgram` and the rows of `listOrganizerPrograms`. A list
-/// row carries the guest, replied and flying-in counts the server keeps on
+/// setup view and the organizer's program list, both from
+/// `organizerProgramViews`. A list row carries the guest, replied and flying-in counts the server keeps on
 /// the view (#2306); the detail's rollup counts stay on `getOrganizerProgram`.
 ///
 /// Rules admit the program's creator, the organiser's current managers and a

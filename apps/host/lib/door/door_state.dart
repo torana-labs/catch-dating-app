@@ -126,18 +126,4 @@ class DoorState {
 
   /// Everyone booked for tonight: in or still to come.
   int get expected => checkedIn + countOf(DoorFilter.arriving);
-
-  DoorState copyWith({DoorFilter? filter, String? query}) => DoorState(
-    status: status,
-    event: event,
-    guests: guests,
-    filter: filter ?? this.filter,
-    query: query ?? this.query,
-    needsReview: needsReview,
-    scannedAttendeeId: scannedAttendeeId,
-    team: team,
-    requests: requests,
-    error: error,
-    stackTrace: stackTrace,
-  );
 }

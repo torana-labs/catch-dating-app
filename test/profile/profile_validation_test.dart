@@ -33,13 +33,8 @@ void main() {
     });
 
     test('formats open ended preferred match age as 60 plus', () {
-      expect(
-        formatPreferredMatchAgeRange(
-          minAgePreference: 18,
-          maxAgePreference: 99,
-        ),
-        '18 – 60+',
-      );
+      expect(formatPreferredMatchAge(59), '59');
+      expect(formatPreferredMatchAge(99), '60+');
       expect(preferredMatchAgeStorageValue(59), 59);
       expect(preferredMatchAgeStorageValue(60), 99);
     });
@@ -74,21 +69,12 @@ void main() {
         collapseStackedPromptBlankLines('first\r\n\r\n\r\nsecond\n \n \nthird'),
         'first\n\nsecond\n\nthird',
       );
-      expect(
-        validateOptionalPhotoPromptCaption(
-          'a' * (maximumPhotoPromptCaptionLength + 1),
-        ),
-        'Caption must be $maximumPhotoPromptCaptionLength characters or fewer',
-      );
     });
 
-    test('normalizes and validates profile height', () {
+    test('keeps profile height inside its limits', () {
       expect(normalizeHeightCm(null), defaultHeightCm);
       expect(normalizeHeightCm(80), minimumHeightCm);
       expect(normalizeHeightCm(250), maximumHeightCm);
-      expect(validateOptionalHeightCm(119), contains('$minimumHeightCm cm'));
-      expect(validateOptionalHeightCm(221), contains('$maximumHeightCm cm'));
-      expect(validateOptionalHeightCm(170), isNull);
     });
   });
 }

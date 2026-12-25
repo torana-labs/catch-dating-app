@@ -10,6 +10,7 @@ import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/routing/route_contract.dart' as app_router;
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/guest_event_cards.dart';
 import 'package:catch_test_support/organizers_test_helpers.dart'
     as organizer_test;
 import 'package:catch_ui/catch_ui.dart';
@@ -64,7 +65,6 @@ void main() {
       ]);
       expect(state.next?.eventId, 'next-upcoming');
       expect(state.later.map((event) => event.eventId), ['later-upcoming']);
-      expect(state.today, DateUtils.dateOnly(now));
       expect(state.organizerIds, [
         nextUpcoming.organizerId,
         laterUpcoming.organizerId,

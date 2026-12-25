@@ -2,12 +2,12 @@ import 'package:catch_discovery/data/explore_recommendations_repository.dart';
 import 'package:catch_discovery/domain/explore_event_recommendation.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_constraints.dart';
-import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/dashboard_test_helpers.dart'
     show recommendationCandidate;
 import 'package:catch_test_support/events_test_helpers.dart' as fixtures;
+import 'package:catch_test_support/guest_event_cards.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

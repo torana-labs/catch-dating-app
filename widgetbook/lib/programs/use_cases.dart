@@ -282,14 +282,17 @@ final _stakeholderCounts = ProgramStakeholderCounts(
 
 ProgramOperationsState _reviewOperationsState() => ProgramOperationsState(
   outbox: ProgramOperationOutboxSummary([
-    ProgramOperationOutboxEntry.legObservation(
-      programId: _programId,
-      legId: _roster.rows.first.legId,
-      action: 'markReady',
-      clientOperationId: 'review-preview',
-      createdAt: _now,
-      expectedRevision: 1,
-    ).copyWith(status: ProgramOperationOutboxStatus.needsReview),
+    ProgramOperationOutboxEntry.fromJson({
+      ...ProgramOperationOutboxEntry.legObservation(
+        programId: _programId,
+        legId: _roster.rows.first.legId,
+        action: 'markReady',
+        clientOperationId: 'review-preview',
+        createdAt: _now,
+        expectedRevision: 1,
+      ).toJson(),
+      'status': ProgramOperationOutboxStatus.needsReview.name,
+    }),
   ]),
 );
 

@@ -59,8 +59,8 @@ void main() {
         roster: const EventRosterSnapshot(
           bookedCountsByCohort: {EventCohortIds.menInterestedInWomen: 1},
         ),
-      ).isBookable,
-      isFalse,
+      ).type,
+      EventAdmissionDecisionType.waitlisted,
     );
     final restored = EventPolicyBundle.fromJson(policy.toJson());
     expect(restored.admissionPolicy.approvedMembersSkipReview, isTrue);
@@ -448,7 +448,6 @@ void main() {
       policy.cancellationPolicy.id,
       EventCancellationPolicyId.notApplicable,
     );
-    expect(policy.hasCancellationPolicy, isFalse);
     expect(
       policy.settlementPolicy.hostPayoutTiming,
       EventHostPayoutTiming.afterEventCompletion,
@@ -462,14 +461,6 @@ void main() {
     );
 
     expect(policy.cancellationPolicy.id, EventCancellationPolicyId.standard);
-    expect(policy.hasCancellationPolicy, isTrue);
-  });
-
-  test('migration status flags the production policy snapshot', () {
-    expect(
-      eventPolicyEngineDevelopmentStatus,
-      'production_migration_policy_snapshot_v1',
-    );
   });
 }
 

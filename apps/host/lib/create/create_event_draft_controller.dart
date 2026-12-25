@@ -3,7 +3,6 @@ import 'package:catch_events/data/event_draft_repository.dart';
 import 'package:catch_events/data/private_event_setup_repository.dart';
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_host_app/events/presentation/host_events_timeline_controller.dart';
-import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'create_event_draft_controller.g.dart';
@@ -14,18 +13,8 @@ part 'create_event_draft_controller.g.dart';
 /// field controllers and draft restoration because those are UI mechanics.
 @riverpod
 class CreateEventDraftController extends _$CreateEventDraftController {
-  static final saveDraftMutation = Mutation<EventDraft?>();
-  static final deleteDraftMutation = Mutation<void>();
-
   @override
   void build() {}
-
-  Future<List<EventDraft>> loadDrafts({required String organizerId}) {
-    final uid = requireSignedInUid(ref, action: 'load drafts');
-    return ref
-        .read(eventDraftRepositoryProvider)
-        .loadDrafts(organizerId: organizerId, userId: uid);
-  }
 
   Future<EventDraft?> saveDraft(EventDraft draft) async {
     if (draft.isEmpty) return null;
@@ -58,12 +47,4 @@ class CreateEventDraftController extends _$CreateEventDraftController {
   Future<PrivateEventCreateReceipt> updatePrivateEventBasics(
     PrivateEventBasicsUpdateRequest request,
   ) => ref.read(privateEventSetupTimelineRepositoryProvider).update(request);
-
-  /// The saved event as the server's setup view, updated while listened to.
-  Stream<PrivateEventSetupView> watchPrivateEventSetup({
-    required String organizerId,
-    required String eventId,
-  }) => ref
-      .read(privateEventSetupTimelineRepositoryProvider)
-      .watch(organizerId: organizerId, eventId: eventId);
 }

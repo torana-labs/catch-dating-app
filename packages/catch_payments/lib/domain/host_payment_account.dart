@@ -1,5 +1,7 @@
 import 'package:catch_payments/domain/payment_markets.dart';
 
+/// Where the provider's checks of a payout account stand.
+/// @feature payout-onboarding
 enum HostPaymentOnboardingStatus { notStarted, pending, complete, restricted }
 
 /// The providers a [HostPaymentAccount] can hold. Key-connected providers
@@ -12,6 +14,7 @@ enum HostPaymentProvider { razorpay, stripe }
 /// is not, as in Nepal, whose organizers connect Khalti or eSewa by key and
 /// are never sent to Stripe. A country with no market falls to legacy Catch
 /// Stripe.
+/// @feature payment-method-suggestions
 HostPaymentProvider? defaultHostPaymentProviderForCountry(String country) {
   final currency = currencyForCountry(country);
   final suggested = currency == null
@@ -103,6 +106,9 @@ class RazorpayHostOnboardingDetails {
   };
 }
 
+/// An organizer's payout account at a provider Catch onboards it to: what the
+/// provider allows it to do and what it still asks for.
+/// @feature payout-onboarding
 class HostPaymentAccount {
   const HostPaymentAccount({
     required this.userId,

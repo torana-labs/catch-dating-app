@@ -103,10 +103,10 @@ HostMessagesState hostMessagesController(Ref ref, HostMessagesRequest request) {
   );
 
   if (scope?.programId case final programId?) {
-    final program = catchAsyncStateFromAsyncValue(
-      ref.watch(hostInboxProgramAudiencePagesProvider(organizerId, programId)),
+    final read = catchAsyncStateFromAsyncValue(
+      ref.watch(hostInboxProgramProvider(organizerId, programId)),
     );
-    final page = program.value;
+    final program = read.value;
     return HostMessagesState(
       status: HostMessagesStatus.ready,
       filter: request.filter,
@@ -116,15 +116,15 @@ HostMessagesState hostMessagesController(Ref ref, HostMessagesRequest request) {
         events: scopes.events,
         programs: [
           ...programs,
-          if (page != null &&
-              !programs.any((p) => p.programId == page.program.programId))
-            page.program,
+          if (program != null &&
+              !programs.any((p) => p.programId == program.programId))
+            program,
         ],
       ),
       program: HostMessagesProgram(
-        title: page?.program.title,
-        loading: page == null && !program.hasError,
-        error: program.hasError || program.hasStaleError ? program.error : null,
+        title: program?.title,
+        loading: program == null && !read.hasError,
+        error: read.hasError || read.hasStaleError ? read.error : null,
       ),
     );
   }

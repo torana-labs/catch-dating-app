@@ -1,4 +1,4 @@
-import 'package:catch_pages/organizer/organizer_host_identity_row.dart';
+import 'package:catch_l10n/l10n.dart';
 import 'package:catch_pages/organizer/widgets/organizer_share_card.dart';
 import 'package:catch_test_support/organizer_page_fixture.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -83,7 +83,7 @@ Widget organizerShareMetaRowStates(BuildContext context) {
         label: 'member count',
         child: CatchMetaRow(
           icon: CatchIcons.people,
-          label: organizerMemberCountLabel(widgetbookOrganizerOrganizer),
+          label: context.l10n.organizerPageFollowers(count: 214),
         ),
       ),
     ],

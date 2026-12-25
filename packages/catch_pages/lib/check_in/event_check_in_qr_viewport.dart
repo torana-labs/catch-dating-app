@@ -25,13 +25,6 @@ class EventCheckInQrScan {
   final String? ticketCode;
 }
 
-EventCheckInQrScanResult classifyEventCheckInQrCode(
-  String? rawValue, {
-  required String eventId,
-}) {
-  return parseEventCheckInQrCode(rawValue, eventId: eventId).result;
-}
-
 EventCheckInQrScan parseEventCheckInQrCode(
   String? rawValue, {
   required String eventId,

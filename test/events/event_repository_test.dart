@@ -269,7 +269,7 @@ void main() {
       },
     );
 
-    test('unlabelled rows do not consume published page positions', () async {
+    test('unlabelled rows do not take a place among active events', () async {
       final boundary = DateTime(2026, 8, 18, 12);
       final legacy = buildEvent(
         id: 'legacy-first',
@@ -286,17 +286,18 @@ void main() {
       await firestore.collection('events').doc(legacy.id).set(legacy.toJson());
       await _seedEvent(firestore, published);
 
-      final page = await repository.fetchActiveEventsPage(
-        organizerId: 'club-2',
-        sessionBoundary: boundary,
-        limit: 1,
-      );
-      expect(page.items, [published]);
-      expect(page.hasMore, isFalse);
+      final active = await repository
+          .watchActiveEventsForOrganizer(
+            organizerId: 'club-2',
+            endsAfter: boundary,
+            limit: 1,
+          )
+          .first;
+      expect(active, [published]);
     });
 
     test(
-      'organizer event timeline pages active and past independently',
+      'an organizer reads active events soonest first and pages the past',
       () async {
         final boundary = DateTime(2026, 8, 18, 12);
         final next = buildEvent(
@@ -346,21 +347,13 @@ void main() {
           await _seedEvent(firestore, event);
         }
 
-        final activeFirst = await repository.fetchActiveEventsPage(
-          organizerId: 'club-2',
-          sessionBoundary: boundary,
-          limit: 1,
-        );
-        expect(activeFirst.items, [next]);
-        expect(activeFirst.hasMore, isTrue);
-        final activeSecond = await repository.fetchActiveEventsPage(
-          organizerId: 'club-2',
-          sessionBoundary: boundary,
-          startAfter: activeFirst.nextCursor,
-          limit: 1,
-        );
-        expect(activeSecond.items, [later]);
-        expect(activeSecond.hasMore, isFalse);
+        final active = await repository
+            .watchActiveEventsForOrganizer(
+              organizerId: 'club-2',
+              endsAfter: boundary,
+            )
+            .first;
+        expect(active, [next, later]);
 
         final pastFirst = await repository.fetchPastEventsPage(
           organizerId: 'club-2',
@@ -412,7 +405,7 @@ void main() {
         },
       ]);
       expect(response.broadcastId, 'broadcast-1');
-      expect(response.isPartial, isTrue);
+      expect(response.status, EventBroadcastDeliveryStatus.partial);
       expect(response.recipientCount, 3);
       expect(response.pushFailedCount, 1);
     });
@@ -474,52 +467,6 @@ void main() {
         ]);
 
         expect(results, [early, late]);
-      },
-    );
-
-    test(
-      'createEvent calls the server-owned createEvent Cloud Function',
-      () async {
-        final event = buildEvent(
-          id: 'event-42',
-          name: 'Bandra Sunrise 5K',
-          startingPointLat: 19.076,
-          startingPointLng: 72.8777,
-          photoUrl: 'https://img.example/events/event-42.jpg',
-          constraints: const EventConstraints(minAge: 21, maxAge: 35),
-        );
-        final meetingLocation = event.effectiveMeetingLocation;
-
-        await repository.createEvent(event: event);
-
-        expect(functions.callables['createEvent']!.calls, [
-          {
-            'eventId': 'event-42',
-            'name': event.name,
-            'organizerId': event.organizerId,
-            'startTimeMillis': event.startTime.millisecondsSinceEpoch,
-            'endTimeMillis': event.endTime.millisecondsSinceEpoch,
-            'meetingPoint': event.meetingPoint,
-            'meetingLocation': meetingLocation!.toJson(),
-            'startingPointLat': event.startingPointLat,
-            'startingPointLng': event.startingPointLng,
-            'itinerary': const <Object?>[],
-            'photoUrl': event.photoUrl,
-            'eventFormat': event.eventFormat.toJson(),
-            'distanceKm': event.distanceKm,
-            'pace': event.pace.name,
-            'description': event.description,
-            'capacityLimit': event.capacityLimit,
-            'priceInPaise': event.priceInPaise,
-            'currency': event.currency,
-            'constraints': {
-              'minAge': 21,
-              'maxAge': 35,
-              'maxMen': null,
-              'maxWomen': null,
-            },
-          },
-        ]);
       },
     );
 
@@ -805,22 +752,6 @@ void main() {
       ]);
     });
 
-    test('markAttendance calls the matching Cloud Function', () async {
-      (functions.httpsCallable('markEventAttendance') as TestHttpsCallable)
-          .resultData = {
-        'attended': true,
-      };
-      final result = await repository.markAttendance(
-        eventId: 'event-9',
-        userId: 'user-1',
-      );
-
-      expect(result, true);
-      expect(functions.callables['markEventAttendance']!.calls, [
-        {'eventId': 'event-9', 'userId': 'user-1'},
-      ]);
-    });
-
     test('selfCheckInAttendance calls the matching Cloud Function', () async {
       await repository.selfCheckInAttendance(
         eventId: 'event-9',
@@ -941,18 +872,5 @@ void main() {
         expect(value, [event]);
       },
     );
-
-    test('recommendedEventsProvider delegates to the repository', () async {
-      final event = buildEvent();
-      await _seedEvent(firestore, event);
-
-      final results = await container.read(
-        recommendedEventsProvider(
-          RecommendedEventsQuery.fromOrganizerIds(const ['club-1']),
-        ).future,
-      );
-
-      expect(results, [event]);
-    });
   });
 }

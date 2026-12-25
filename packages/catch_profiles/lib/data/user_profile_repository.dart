@@ -127,12 +127,6 @@ class UserProfileRepository {
           );
     return updateUserProfile(uid: uid, patch: patch);
   }
-
-  Future<void> setProfileComplete({required String uid}) => updateUserProfile(
-    uid: uid,
-    patch: UpdateUserProfilePatch(profileComplete: true),
-    action: 'set profile complete',
-  );
 }
 
 // keepalive: account-free: profile repository is a shared Firestore/Functions

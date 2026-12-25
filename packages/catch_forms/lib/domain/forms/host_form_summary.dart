@@ -28,17 +28,6 @@ class HostFormListRequest {
   final String? cursor;
   final int limit;
 
-  HostFormListRequest copyWith({String? cursor}) => HostFormListRequest(
-    organizerId: organizerId,
-    accountUid: accountUid,
-    accountGeneration: accountGeneration,
-    statuses: statuses,
-    purposes: purposes,
-    query: query,
-    cursor: cursor,
-    limit: limit,
-  );
-
   @override
   bool operator ==(Object other) =>
       other is HostFormListRequest &&
@@ -148,11 +137,10 @@ class HostFormSummary {
   final DateTime? publishedAt;
   final DateTime? lastResponseAt;
 
+  /// Whether the form was never published, so its draft can go.
+  /// @internal Waiting for the owner: should hosts delete draft forms again?
   bool get canDeleteDraft =>
       status == HostFormLifecycleStatus.draft && publishedVersion == 0;
-  bool get canPublish => status != HostFormLifecycleStatus.archived;
-  bool get canPause => status == HostFormLifecycleStatus.published;
-  bool get canResume => status == HostFormLifecycleStatus.paused;
 }
 
 @immutable
@@ -203,29 +191,4 @@ class HostFormConsequences {
   final Set<HostFormAutomationActionKind> enabledAutomationActionKinds;
 
   bool get isExact => coverage == HostFormConsequenceCoverage.exact;
-}
-
-@immutable
-class HostFormPage {
-  const HostFormPage({
-    required this.organizerId,
-    required this.items,
-    required this.nextCursor,
-  });
-
-  factory HostFormPage.fromCallableData(Object? data) {
-    final map = formDefinitionRequiredMap(data, 'organizer forms');
-    return HostFormPage(
-      organizerId: formDefinitionRequiredString(map, 'organizerId'),
-      items: formDefinitionMapList(
-        map['items'],
-        'organizer forms',
-      ).map(HostFormSummary.fromMap).toList(growable: false),
-      nextCursor: formDefinitionNullableString(map['nextCursor']),
-    );
-  }
-
-  final String organizerId;
-  final List<HostFormSummary> items;
-  final String? nextCursor;
 }

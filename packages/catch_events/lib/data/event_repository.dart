@@ -9,7 +9,6 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_invite_link.dart';
 import 'package:catch_events/domain/event_private_access.dart';
 import 'package:catch_events/domain/event_venue_session.dart';
-import 'package:catch_formats/formats.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
@@ -29,7 +28,6 @@ import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.
         EventIdCallableRequest,
         EventJoinRequestDecisionCallableRequest,
         GetEventInviteLinkTokenCallableRequest,
-        MarkEventAttendanceCallableRequest,
         RecordEventInviteLinkOpenCallableRequest,
         RecordEventShareIntentCallableRequest,
         SendEventBroadcastCallableRequest,
@@ -239,33 +237,6 @@ class EventRepository with EventRepositoryActions {
       ),
     );
   }
-
-  /// Fetches the organizer's nearest live and future events as a cursor page.
-  ///
-  /// The fixed [sessionBoundary] keeps paging stable while the Host Events
-  /// screen is open. Presentation logic can still move an event from live to
-  /// past as its clock advances without reissuing the Firestore query.
-  /// The Host Events pages read `events` only: rules let the organizer's team
-  /// list them, and a guest never pages an organizer's history.
-  Future<CursorPage<Event, PageCursor<Event>>> fetchActiveEventsPage({
-    required String organizerId,
-    required DateTime sessionBoundary,
-    PageCursor<Event>? startAfter,
-    int limit = ReadLimitPolicy.directoryPage,
-  }) => _fetchOrganizerEventsPage(
-    // firestore-index: events (organizerId:ASCENDING,publicationState:ASCENDING,status:ASCENDING,endTime:ASCENDING,__name__:ASCENDING)
-    _db
-        .collection(_collectionPath)
-        .where('publicationState', isEqualTo: 'published')
-        .where('organizerId', isEqualTo: organizerId)
-        .where('status', isEqualTo: EventLifecycleStatus.active.name)
-        .where('endTime', isGreaterThan: Timestamp.fromDate(sessionBoundary))
-        .orderBy('endTime')
-        .orderBy(FieldPath.documentId),
-    startAfter: startAfter,
-    limit: limit,
-    action: 'fetch active organizer events page',
-  );
 
   /// The organizer's published active events that end after [endsAfter],
   /// the soonest ending first, kept current while listened to. A caller's
@@ -542,34 +513,3 @@ class ActiveOrganizerEventsQuery {
   @override
   int get hashCode => Object.hash(organizerId, endsAfter);
 }
-
-class RecommendedEventsQuery {
-  RecommendedEventsQuery._(Iterable<String> followedOrganizerIds)
-    : followedOrganizerIds = List.unmodifiable(
-        (followedOrganizerIds.toSet().toList()..sort()),
-      );
-
-  factory RecommendedEventsQuery.fromOrganizerIds(
-    Iterable<String> followedOrganizerIds,
-  ) => RecommendedEventsQuery._(followedOrganizerIds);
-
-  static const _equality = ListEquality<String>();
-
-  final List<String> followedOrganizerIds;
-
-  @override
-  bool operator ==(Object other) {
-    return other is RecommendedEventsQuery &&
-        _equality.equals(other.followedOrganizerIds, followedOrganizerIds);
-  }
-
-  @override
-  int get hashCode => _equality.hash(followedOrganizerIds);
-}
-
-/// Returns upcoming events from clubs the user follows.
-@riverpod
-Future<List<Event>> recommendedEvents(Ref ref, RecommendedEventsQuery query) =>
-    ref
-        .watch(eventRepositoryProvider)
-        .fetchUpcomingEventsForOrganizers(query.followedOrganizerIds);

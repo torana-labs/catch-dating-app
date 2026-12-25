@@ -8,10 +8,19 @@ part of 'host_today_preference_repository.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// The part of Today a host chose to work on first, or that they skipped the
+/// question.
+/// @internal Waiting for the owner: should Today show a new host setup steps
+/// again?
 
 @ProviderFor(hostTodayPreferenceRepository)
 final hostTodayPreferenceRepositoryProvider =
     HostTodayPreferenceRepositoryProvider._();
+
+/// The part of Today a host chose to work on first, or that they skipped the
+/// question.
+/// @internal Waiting for the owner: should Today show a new host setup steps
+/// again?
 
 final class HostTodayPreferenceRepositoryProvider
     extends
@@ -21,6 +30,10 @@ final class HostTodayPreferenceRepositoryProvider
           HostTodayPreferenceRepository
         >
     with $Provider<HostTodayPreferenceRepository> {
+  /// The part of Today a host chose to work on first, or that they skipped the
+  /// question.
+  /// @internal Waiting for the owner: should Today show a new host setup steps
+  /// again?
   HostTodayPreferenceRepositoryProvider._()
     : super(
         from: null,

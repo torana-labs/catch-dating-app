@@ -28,22 +28,6 @@ const _receipt = PrivateEventCreateReceipt(
   setupRevision: 8,
   replayed: true,
 );
-const _summary = PrivateEventBasicSummary(
-  eventId: 'event-1',
-  organizerId: 'organizer-1',
-  setupRevision: 8,
-  name: 'Private event',
-  city: EventSetupCity(cityId: 'in-mh-mumbai', marketId: 'in-mh-mumbai'),
-  localDate: '2026-10-17',
-  localStartTime: '19:00',
-  timezone: 'Asia/Kolkata',
-  startTimeMillis: 1792243800000,
-  status: 'active',
-  setupDefaults: {'reviewedDefaultsHash': 'frozen-defaults'},
-  detailsConfigured: false,
-  eventPreferences: null,
-);
-
 void main() {
   test(
     'create uses the generated repository override and exact snapshot',
@@ -85,31 +69,12 @@ void main() {
     },
   );
 
-  test(
-    'watch uses the override and retains organizer and event identity',
-    () async {
-      final repository = _Repository();
-      final controller = _controller(_container(repository));
-
-      final result = controller.watchPrivateEventSetup(
-        organizerId: 'organizer-1',
-        eventId: 'event-1',
-      );
-
-      expect(result, same(repository.watchResult));
-      expect((await result.first).summary, same(_summary));
-      expect(repository.watchCalls, [('organizer-1', 'event-1')]);
-    },
-  );
-
-  for (final operation in ['create', 'update', 'watch']) {
+  for (final operation in ['create', 'update']) {
     test('$operation preserves repository errors without retrying', () async {
       final repository = _Repository();
       final receipt = Completer<PrivateEventCreateReceipt>();
-      final summary = Completer<PrivateEventSetupView>();
       repository.createResult = receipt.future;
       repository.updateResult = receipt.future;
-      repository.watchResult = Stream.fromFuture(summary.future);
       final controller = _controller(_container(repository));
       final error = StateError('Uncertain repository outcome');
 
@@ -119,21 +84,10 @@ void main() {
           requestId: 'persisted-create-request',
           basics: _basics,
         ),
-        'update' => controller.updatePrivateEventBasics(_update),
-        _ =>
-          controller
-              .watchPrivateEventSetup(
-                organizerId: 'organizer-1',
-                eventId: 'event-1',
-              )
-              .first,
+        _ => controller.updatePrivateEventBasics(_update),
       };
       final expectation = expectLater(result, throwsA(same(error)));
-      if (operation == 'watch') {
-        summary.completeError(error);
-      } else {
-        receipt.completeError(error);
-      }
+      receipt.completeError(error);
       await expectation;
 
       expect(repository.callCount, 1);
@@ -198,15 +152,10 @@ CreateEventDraftController _controller(ProviderContainer container) {
 class _Repository extends Fake implements PrivateEventSetupRepository {
   Future<PrivateEventCreateReceipt> createResult = Future.value(_receipt);
   Future<PrivateEventCreateReceipt> updateResult = Future.value(_receipt);
-  Stream<PrivateEventSetupView> watchResult = Stream.value(
-    PrivateEventSetupView.complete(_summary),
-  );
   final createCalls = <(String, String, PrivateEventBasics)>[];
   final updateCalls = <PrivateEventBasicsUpdateRequest>[];
-  final watchCalls = <(String, String)>[];
 
-  int get callCount =>
-      createCalls.length + updateCalls.length + watchCalls.length;
+  int get callCount => createCalls.length + updateCalls.length;
 
   @override
   Future<PrivateEventCreateReceipt> create({
@@ -224,14 +173,5 @@ class _Repository extends Fake implements PrivateEventSetupRepository {
   ) {
     updateCalls.add(request);
     return updateResult;
-  }
-
-  @override
-  Stream<PrivateEventSetupView> watch({
-    required String organizerId,
-    required String eventId,
-  }) {
-    watchCalls.add((organizerId, eventId));
-    return watchResult;
   }
 }

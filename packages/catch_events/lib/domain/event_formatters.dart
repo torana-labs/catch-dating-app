@@ -68,10 +68,6 @@ extension GuestEventCardFormattingX on GuestEventCard {
   };
 
   String get longDateLabel => EventFormatters.longDate(localStartTime);
-  String get activitySummaryLabel => eventFormat.isDistanceBased
-      ? '${EventFormatters.distanceKm(distanceKm ?? 0)} · '
-            '${pace?.label ?? ''}'
-      : eventFormat.label;
   String get timeRangeLabel => switch (localEndTime) {
     final end? => EventFormatters.timeRange(localStartTime, end),
     null => EventFormatters.time(localStartTime),
@@ -95,14 +91,8 @@ extension EventFormattingX on Event {
       EventFormatters.timeRange(localStartTime, localEndTime);
   String get compactTimeRangeLabel =>
       EventFormatters.timeRange(localStartTime, localEndTime, separator: '–');
-  String get distanceLabel => eventFormat.isDistanceBased
-      ? EventFormatters.distanceKm(distanceKm)
-      : eventFormat.label;
-  String get distanceValueLabel => eventFormat.isDistanceBased
-      ? EventFormatters.distanceKm(distanceKm, includeUnit: false)
-      : eventFormat.label;
+
   String get activitySummaryLabel => eventFormat.isDistanceBased
       ? '${EventFormatters.distanceKm(distanceKm)} · ${pace.label}'
       : eventFormat.label;
-  String get spotsLabel => '$signedUpCount/$capacityLimit';
 }

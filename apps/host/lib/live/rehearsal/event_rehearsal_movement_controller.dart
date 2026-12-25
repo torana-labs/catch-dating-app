@@ -11,7 +11,6 @@ import 'package:catch_live/domain/event_rehearsal_movement.dart';
 import 'package:catch_live/domain/event_rehearsal_movement_command.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_rehearsal_movement_controller.g.dart';
@@ -23,11 +22,6 @@ enum RehearsalMovementPhase {
   refreshRequired,
   saved,
 }
-
-typedef RehearsalMovementMutationKey = ({
-  RehearsalMovementScope scope,
-  AuthenticatedSession account,
-});
 
 sealed class RehearsalMovementEditorState {
   const RehearsalMovementEditorState();
@@ -86,11 +80,6 @@ final class RehearsalMovementForm extends RehearsalMovementEditorState {
 @riverpod
 class EventRehearsalMovementController
     extends _$EventRehearsalMovementController {
-  static final submitMutation = Mutation<EventRehearsalBootstrap>();
-  static RehearsalMovementMutationKey mutationKey(
-    RehearsalMovementPage review,
-  ) => (scope: review.snapshot.scope, account: review.account);
-
   int _epoch = 0;
   AuthenticatedSession? _account;
   Future<EventRehearsalBootstrap>? _inFlight;

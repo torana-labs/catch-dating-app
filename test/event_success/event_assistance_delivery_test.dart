@@ -22,7 +22,11 @@ void main() {
     contractSchema('EventAssistanceDeliveryCallableResponse'),
   );
   Map<String, Object?> rowResponse(Map<String, Object?> row) => {
-    'context': deliveryQuery().context,
+    'context': {
+      'mode': 'live',
+      'organizerId': deliveryQuery().organizerId,
+      'eventId': deliveryQuery().eventId,
+    },
     'serverTime': 2000,
     'outcome': 'applied',
     'operationRevision': row['revision'],
@@ -361,7 +365,7 @@ void main() {
       expect(rowSchema.validate(rowResponse(row)).isValid, isTrue);
     }
     final page = deliveryPage(rows: rows, hasMore: true);
-    expect(page.nextQuery, deliveryQuery(cursor: deliveryId(50)));
+    expect(page.nextCursor, deliveryId(50));
     expect(() => page.deliveries.clear(), throwsUnsupportedError);
     expect(deliveryQuery(), query);
     expect(deliveryQuery().hashCode, query.hashCode);

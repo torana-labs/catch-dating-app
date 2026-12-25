@@ -127,8 +127,6 @@ class ExploreFilterSelection {
   final String? activityTag;
   final String? area;
 
-  bool get thisWeekOnly => timeFilter == ExploreTimeFilter.thisWeek;
-
   /// True when the selection differs from the cold-load default.
   bool get hasActiveFilters =>
       timeFilter != defaultExploreTimeFilter ||
@@ -213,8 +211,6 @@ abstract class ExploreViewModel with _$ExploreViewModel {
     @Default({}) Set<String> followedOrganizerIds,
   }) = _ExploreViewModel;
 
-  bool get isEmpty => allOrganizers.isEmpty;
-
   factory ExploreViewModel.partition({
     required List<Organizer> organizers,
     required Set<String> joinedOrganizerIds,
@@ -277,12 +273,6 @@ class SelectedExploreCity extends _$SelectedExploreCity {
       ref.read(exploreSearchQueryProvider.notifier).clear();
       ref.read(exploreFiltersProvider.notifier).clearLocalScope();
     }
-  }
-
-  void autoSelectCityByName(String? cityName) {
-    final city = cityOptionByName(cityName)?.toCityData();
-    if (city == null) return;
-    autoSelectCity(city);
   }
 }
 
@@ -368,18 +358,6 @@ class ExploreFilters extends _$ExploreFilters {
     state = state.copyWith(format: format);
   }
 
-  void toggleTimeFilter(ExploreTimeFilter filter) {
-    final isCurrentlyActive = state.timeFilter == filter;
-    final next = isCurrentlyActive && filter != defaultExploreTimeFilter
-        ? defaultExploreTimeFilter
-        : filter;
-    setTimeFilter(next);
-  }
-
-  void toggleThisWeekOnly() {
-    toggleTimeFilter(ExploreTimeFilter.thisWeek);
-  }
-
   void setDistanceFilter(ExploreDistanceFilter filter) {
     state = state.copyWith(distanceFilter: filter);
   }
@@ -410,13 +388,6 @@ class ExploreFilters extends _$ExploreFilters {
 
     setDistanceFilter(filter);
     return null;
-  }
-
-  void toggleDistanceFilter(ExploreDistanceFilter filter) {
-    final next = state.distanceFilter == filter
-        ? ExploreDistanceFilter.any
-        : filter;
-    setDistanceFilter(next);
   }
 
   void toggleHighRatedOnly() {

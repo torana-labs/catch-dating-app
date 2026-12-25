@@ -1,7 +1,6 @@
 import 'package:catch_payments/domain/payment.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
-import 'package:catch_platform/firebase/cursor_page.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
@@ -48,42 +47,6 @@ class PaymentHistoryRepository {
     ),
   );
 
-  Future<List<Payment>> fetchPaymentsForUser(String userId) async =>
-      (await fetchPaymentsForUserPage(userId: userId)).items;
-
-  Future<CursorPage<Payment, PageCursor<Payment>>> fetchPaymentsForUserPage({
-    required String userId,
-    PageCursor<Payment>? startAfter,
-    int limit = ReadLimitPolicy.historyPage,
-  }) => withBackendErrorContext(
-    () async {
-      // firestore-index: guestPayments (purpose:ASCENDING,userId:ASCENDING,createdAt:DESCENDING)
-      final page = await _paymentsRef
-          .where('purpose', isEqualTo: _bookingPurpose)
-          .where('userId', isEqualTo: userId)
-          .orderBy('createdAt', descending: true)
-          .fetchDocumentCursorPage(
-            limit: limit,
-            startAfter: startAfter,
-            errorContext: const BackendErrorContext(
-              service: BackendService.firestore,
-              action: 'fetch payment history page',
-              resource: _collectionPath,
-            ),
-          );
-      return CursorPage(
-        items: List.unmodifiable(page.items.map((document) => document.data())),
-        nextCursor: page.nextCursor,
-        hasMore: page.hasMore,
-      );
-    },
-    context: const BackendErrorContext(
-      service: BackendService.firestore,
-      action: 'fetch payment history page',
-      resource: _collectionPath,
-    ),
-  );
-
   Stream<Payment?> watchPayment(String paymentId) => withBackendErrorStream(
     () => _paymentsRef
         .doc(paymentId)
@@ -97,6 +60,7 @@ class PaymentHistoryRepository {
   );
 
   /// Returns the payment record for a specific event, if any.
+  /// @internal the Razorpay acceptance run waits for the booking's payment here.
   Future<Payment?> fetchPaymentForEvent({
     required String userId,
     required String eventId,

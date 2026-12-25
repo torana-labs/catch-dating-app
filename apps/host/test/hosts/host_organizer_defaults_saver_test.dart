@@ -48,7 +48,6 @@ void main() {
     expect(writes.last.primaryActivityKind, ActivityKind.pickleball);
     expect(writes.last.eventPolicy.minAge, 25);
     expect(writes.last.eventPolicy.maxAge, 40);
-    expect(saver.isSaving, isFalse);
     expect(saver.errorMessage, isNull);
   });
 
@@ -73,7 +72,6 @@ void main() {
 
       expect(saver.optimistic, initial);
       expect(saver.errorMessage, 'save failed');
-      expect(saver.isSaving, isFalse);
     },
   );
 }

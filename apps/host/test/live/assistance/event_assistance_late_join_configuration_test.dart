@@ -64,17 +64,21 @@ void main() {
         (preference.template.setting as AssistanceTemplateEnabled).authority,
         AssistanceTemplateAuthority.executeWithinPolicy,
       );
-      expect(preference.template.destination, isA<LateJoinConfirmedProgress>());
-      expect(preference.template.maxMessagesPerEpisode, 4);
-      expect(preference.template.minimumMinutesBetweenMessages, 10);
       expect(
-        preference.template.unanswered,
+        preference.template.rules.destination,
+        isA<LateJoinConfirmedProgress>(),
+      );
+      expect(preference.template.rules.maxMessagesPerEpisode, 4);
+      expect(preference.template.rules.minimumMinutesBetweenMessages, 10);
+      expect(
+        preference.template.rules.unanswered,
         LateJoinUnansweredRule.hostReviewAtDeadline,
       );
       expect(
-        preference.template.cutoff.toJson(),
+        preference.template.rules.cutoff.toJson(),
         (lateJoinUiView('custom').own!.preference as LateJoinConfigured)
             .template
+            .rules
             .cutoff
             .toJson(),
       );

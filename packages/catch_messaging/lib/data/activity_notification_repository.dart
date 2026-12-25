@@ -1,7 +1,6 @@
 import 'package:catch_messaging/domain/activity_notification.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
-import 'package:catch_platform/firebase/cursor_page.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
@@ -45,41 +44,6 @@ class ActivityNotificationRepository {
     context: const BackendErrorContext(
       service: BackendService.firestore,
       action: 'watch activity notifications',
-      resource: _rootCollectionPath,
-    ),
-  );
-
-  Future<CursorPage<ActivityNotification, PageCursor<ActivityNotification>>>
-  fetchActivityPage({
-    required String uid,
-    PageCursor<ActivityNotification>? startAfter,
-    int limit = ReadLimitPolicy.historyPage,
-  }) => withBackendErrorContext(
-    () async {
-      final page = await _itemsRef(uid)
-          .orderBy('createdAt', descending: true)
-          .fetchDocumentCursorPage(
-            limit: limit,
-            startAfter: startAfter,
-            errorContext: const BackendErrorContext(
-              service: BackendService.firestore,
-              action: 'fetch activity notification page',
-              resource: _rootCollectionPath,
-            ),
-          );
-      return CursorPage(
-        items: List.unmodifiable(
-          page.items
-              .map((document) => document.data())
-              .where((notification) => notification.isVisibleInActivity),
-        ),
-        nextCursor: page.nextCursor,
-        hasMore: page.hasMore,
-      );
-    },
-    context: const BackendErrorContext(
-      service: BackendService.firestore,
-      action: 'fetch activity notification page',
       resource: _rootCollectionPath,
     ),
   );

@@ -50,7 +50,7 @@ final class ChatSearchQueryProvider
   }
 }
 
-String _$chatSearchQueryHash() => r'18746479d57b7b04938ddb38c1d26dc8a2502f42';
+String _$chatSearchQueryHash() => r'9d9947bb51a836963edfc4b87f6b9fda275bb47f';
 
 /// Session lifetime: consumer Chats and the Host inbox share this text across
 /// tab switches and route re-entry, and the next account starts from an empty

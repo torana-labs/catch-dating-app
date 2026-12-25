@@ -88,10 +88,6 @@ void main() {
       providerFeeMinor: 7080,
     );
     expect(summary.netMinor, 242920);
-    expect(
-      const HostSalesSummary.empty(HostSalesMonth(2026, 12)).isEmpty,
-      true,
-    );
   });
 
   test('money prints rupees the Indian way and drops empty paise', () {

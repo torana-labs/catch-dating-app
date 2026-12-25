@@ -1,10 +1,8 @@
 import 'package:catch_events/data/external_event_repository.dart';
 import 'package:catch_events/domain/external_event.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
-import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -17,8 +15,6 @@ void main() {
     expect(event.meetingPoint, 'Legacy venue');
     expect(event.latitude, isNull);
     expect(event.longitude, isNull);
-    expect(event.isBookableOnCatch, isFalse);
-    expect(event.canRequestOrganizerClaim, isFalse);
   });
 
   group('ExternalEventDiscoveryQuery', () {
@@ -96,7 +92,7 @@ void main() {
           activityKind: ActivityKind.dinner,
         );
 
-        final events = await repository.fetchDiscoverableExternalEvents(
+        final page = await repository.fetchDiscoverableExternalEventsPage(
           ExternalEventDiscoveryQuery.forCity(
             citySlug: 'mumbai',
             startAt: now,
@@ -105,6 +101,7 @@ void main() {
           ),
         );
 
+        final events = page.items;
         expect(events.map((event) => event.id), ['external-match']);
         expect(
           events.single.primaryExternalUri.toString(),
@@ -113,29 +110,6 @@ void main() {
         expect(events.single.platformLabel, 'Luma');
       },
     );
-
-    test('provider builds a repository from Firebase providers', () async {
-      final firestore = FakeFirebaseFirestore();
-      final now = DateTime(2026, 6, 25, 10);
-      await _seedExternalEvent(
-        firestore,
-        id: 'external-provider',
-        citySlug: 'indore',
-        startTime: now.add(const Duration(days: 1)),
-      );
-      final container = ProviderContainer(
-        overrides: [firebaseFirestoreProvider.overrideWithValue(firestore)],
-      );
-      addTearDown(container.dispose);
-
-      final results = await container.read(
-        discoverableExternalEventsProvider(
-          ExternalEventDiscoveryQuery.forCity(citySlug: 'indore', startAt: now),
-        ).future,
-      );
-
-      expect(results.map((event) => event.id), ['external-provider']);
-    });
 
     test('cursor pages advance through external discovery', () async {
       final firestore = FakeFirebaseFirestore();

@@ -222,7 +222,6 @@ void main() {
 
     expect(state.courts, hasLength(2));
     for (final court in state.courts) {
-      expect(court.isDoubles, isTrue);
       expect(court.players, hasLength(2));
       expect(court.opponents, hasLength(2));
       expect(

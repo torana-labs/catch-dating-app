@@ -164,7 +164,7 @@ void main() {
   group('HostMembership provider', () {
     test('reads the catalog provider and its label', () {
       expect(_prepaid().provider, CatalogPaymentProvider.khalti);
-      expect(_prepaid().providerLabel, 'Khalti');
+      expect(_prepaid().provider?.label, 'Khalti');
       expect(testMembership().provider, CatalogPaymentProvider.razorpay);
     });
 
@@ -174,7 +174,6 @@ void main() {
         _prepaid(provider: null),
       ]) {
         expect(membership.provider, isNull);
-        expect(membership.providerLabel, isNull);
         expect(
           hostMembershipProviderName(_l10n, membership.provider),
           'the payment page',

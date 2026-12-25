@@ -1,5 +1,5 @@
 import 'package:catch_pages/organizer/organizer_host_identity_row.dart';
-import 'package:catch_pages/organizer/organizer_placeholder_cover.dart';
+import 'package:catch_test_support/goldens/organizer_placeholder_cover.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,8 +29,8 @@ Widget catchOrganizerPosterStates(BuildContext context) {
           title: widgetbookOrganizerOrganizer.name,
           tagline: widgetbookOrganizerOrganizer.description,
           meta: 'Every Wednesday · 6:45 AM',
-          footer: OrganizerTagList(
-            tags: visibleOrganizerTags(widgetbookOrganizerOrganizer, limit: 3),
+          footer: const OrganizerTagList(
+            tags: ['running', 'coffee', 'new members'],
           ),
         ),
       ),
@@ -73,39 +73,6 @@ Widget catchOrganizerPosterStates(BuildContext context) {
           tagline: widgetbookOrganizerOrganizer.description,
           meta: 'Every Wednesday · 6:45 AM',
           variant: CatchPosterVariant.minimal,
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Poster artwork states',
-  type: OrganizerPlaceholderCover,
-  path: '[Club Discovery]/Cards',
-)
-Widget organizerPlaceholderCoverStates(BuildContext context) {
-  return WidgetbookScrollCatalogFrame(
-    title: 'OrganizerPlaceholderCover',
-    catalogId: 'card.organizer.poster_artwork',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'standard',
-        child: AspectRatio(
-          aspectRatio: 1,
-          child: OrganizerPlaceholderCover(
-            organizer: widgetbookOrganizerOrganizer,
-          ),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'compact',
-        child: SizedBox.square(
-          dimension: WidgetbookPreviewLayout.organizerAvatarPreviewExtent,
-          child: OrganizerPlaceholderCover(
-            organizer: widgetbookOrganizerMinimalOrganizer,
-            compact: true,
-          ),
         ),
       ),
     ],

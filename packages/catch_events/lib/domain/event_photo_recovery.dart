@@ -169,6 +169,7 @@ class EventPhotoRecovery {
           uploadAttempt,
         ]).substring(0, 24);
 
+  /// @feature photo-retry
   bool get attachmentAttempted => const {
     EventPhotoRecoveryPhase.attachmentUnknown,
     EventPhotoRecoveryPhase.conflict,

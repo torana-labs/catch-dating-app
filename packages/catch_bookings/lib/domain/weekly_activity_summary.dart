@@ -10,9 +10,11 @@ enum HealthActivityConnectionStatus {
 
 enum WeeklyActivitySource { none, healthPlatform, catchFallback, mixed }
 
+/// @feature health-activity
 @Deprecated('Use WeeklyActivitySource.')
 typedef WeeklyRunningActivitySource = WeeklyActivitySource;
 
+/// @feature health-activity
 class WeeklyActivitySummary {
   const WeeklyActivitySummary({
     required this.weekStart,
@@ -126,6 +128,7 @@ class WeeklyActivitySummary {
   }
 }
 
+/// @feature health-activity
 class WeeklyActivitySnapshot {
   const WeeklyActivitySnapshot({
     required this.connectionStatus,
@@ -260,5 +263,6 @@ enum WeeklyActivityMessageKind {
   catchOnly,
 }
 
+/// @feature health-activity
 @Deprecated('Use WeeklyActivitySnapshot.')
 typedef WeeklyRunningActivitySnapshot = WeeklyActivitySnapshot;

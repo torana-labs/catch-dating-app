@@ -1,9 +1,6 @@
 import 'package:catch_events/domain/private_event_setup_basics.dart';
 
 final _setupInventoryId = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$');
-final _setupInventoryCursor = RegExp(r'^[A-Za-z0-9_-]{1,1024}$');
-
-enum PrivateEventSetupScope { upcoming, past, cancelled }
 
 class PrivateEventSetupInventoryItem {
   const PrivateEventSetupInventoryItem({
@@ -113,50 +110,3 @@ class PrivateEventSetupInventoryItem {
     );
   }
 }
-
-class PrivateEventSetupInventoryPage {
-  const PrivateEventSetupInventoryPage({
-    required this.events,
-    required this.nextCursor,
-  });
-
-  final List<PrivateEventSetupInventoryItem> events;
-  final String? nextCursor;
-
-  factory PrivateEventSetupInventoryPage.fromResponse(Object? response) {
-    if (response is! Map) {
-      throw const FormatException('Invalid private event inventory');
-    }
-    final data = Map<String, Object?>.from(response);
-    final rawEvents = data['events'];
-    final cursor = data['nextCursor'];
-    if (data.length != 2 ||
-        rawEvents is! List ||
-        rawEvents.length > 50 ||
-        (cursor != null &&
-            (cursor is! String || !_setupInventoryCursor.hasMatch(cursor)))) {
-      throw const FormatException('Invalid private event inventory');
-    }
-    final events = rawEvents
-        .map(PrivateEventSetupInventoryItem.fromResponse)
-        .toList(growable: false);
-    if (events.map((event) => event.eventId).toSet().length != events.length) {
-      throw const FormatException('Duplicate private event inventory item');
-    }
-    return PrivateEventSetupInventoryPage(
-      events: events,
-      nextCursor: cursor as String?,
-    );
-  }
-}
-
-/// Request validation shares the inventory wire constraints with decoding.
-bool isValidPrivateEventInventoryRequest({
-  required String organizerId,
-  required int limit,
-  String? cursor,
-}) =>
-    _setupInventoryId.hasMatch(organizerId) &&
-    limit >= 1 &&
-    limit <= 50 &&
-    (cursor == null || _setupInventoryCursor.hasMatch(cursor));

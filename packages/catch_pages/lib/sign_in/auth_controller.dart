@@ -247,15 +247,6 @@ class AuthController extends _$AuthController {
         .signInWithOtp(verificationId: verificationId, smsCode: smsCode);
   }
 
-  void reset() {
-    _abandonOtpAttempt();
-    state = AuthScreenState(
-      countryCode: ref.read(authInitialCountryDialCodeProvider),
-    );
-    sendOtpMutation.reset(ref);
-    verifyOtpMutation.reset(ref);
-  }
-
   void _abandonOtpAttempt() {
     _otpAttempt = null;
     _resendToken = null;

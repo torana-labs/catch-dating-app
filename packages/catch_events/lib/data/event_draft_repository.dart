@@ -115,14 +115,6 @@ class EventDraftRepository {
     );
   }
 
-  Future<void> deleteAllDrafts({
-    required String organizerId,
-    required String userId,
-  }) async {
-    final prefs = await _prefs;
-    await prefs.remove(_key(organizerId, userId));
-  }
-
   Future<void> _writeDrafts({
     required String organizerId,
     required String userId,

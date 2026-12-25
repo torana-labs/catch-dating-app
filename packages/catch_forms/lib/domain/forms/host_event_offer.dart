@@ -398,10 +398,6 @@ class HostEventOffer {
   final Uri? organizerPaymentLink;
   final HostManualPaymentReview manualPayment;
   final HostOfferPaymentSnapshot? paymentSnapshot;
-
-  bool get hasOffer => status == HostOfferStatus.offered;
-  bool get isHostAttested =>
-      manualPayment.status == HostManualPaymentStatus.hostAttestedReceived;
 }
 
 @immutable

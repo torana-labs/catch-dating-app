@@ -10,7 +10,6 @@ import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_rehearsal_staff_change.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_rehearsal_staff_controller.g.dart';
@@ -22,11 +21,6 @@ enum RehearsalStaffPhase {
   refreshRequired,
   saved,
 }
-
-typedef RehearsalStaffMutationKey = ({
-  String sessionId,
-  AuthenticatedSession account,
-});
 
 sealed class RehearsalStaffEditorState {
   const RehearsalStaffEditorState();
@@ -86,11 +80,6 @@ final class RehearsalStaffForm extends RehearsalStaffEditorState {
 /// Refresh, dismissal and a different selection cannot replace its frozen request.
 @riverpod
 class EventRehearsalStaffController extends _$EventRehearsalStaffController {
-  static final changeMutation = Mutation<EventRehearsalBootstrap>();
-  static RehearsalStaffMutationKey mutationKey(
-    RehearsalAssistanceReview review,
-  ) => (sessionId: review.snapshot.session.id, account: review.account);
-
   int _epoch = 0;
   AuthenticatedSession? _account;
   Future<EventRehearsalBootstrap>? _inFlight;

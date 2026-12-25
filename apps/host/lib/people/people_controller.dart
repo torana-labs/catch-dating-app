@@ -120,6 +120,7 @@ class HostPeopleDirectoryPage {
 }
 
 /// How many People rows one screen shows before asking for more.
+/// @internal tests check the page People asks for against this size.
 const hostPeoplePageSize = ReadLimitPolicy.directoryPage;
 
 /// The request's contacts, a page at a time, every row shown live. Each

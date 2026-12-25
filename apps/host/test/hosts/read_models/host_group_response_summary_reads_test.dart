@@ -80,29 +80,16 @@ void main() {
           'updatedAtMillis': 1000,
         },
       });
-      final opened = await repo.reloadSavedAudience(
-        organizerId: 'org',
-        audienceId: 'group',
-        isCurrent: () => true,
-      );
+      final opened = await repo
+          .watchSavedAudience(organizerId: 'org', audienceId: 'group')
+          .first;
       expect(opened.definition.toJson()['predicates'], [
         {
           'kind': 'staticMembers',
           'contactIds': ['person'],
         },
       ]);
-      await expectLater(
-        repo.reloadSavedAudience(
-          organizerId: 'org',
-          audienceId: 'group',
-          isCurrent: () => false,
-        ),
-        throwsStateError,
-      );
-      final watched = await repo
-          .watchSavedAudience(organizerId: 'org', audienceId: 'group')
-          .first;
-      expect(watched.revision, 1);
+      expect(opened.revision, 1);
     },
   );
 

@@ -12,6 +12,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'organizer_event_venue_repository.g.dart';
 
+/// @feature saved-venues
 class OrganizerEventVenueRepository {
   const OrganizerEventVenueRepository(this._db, this._functions);
 
@@ -95,6 +96,7 @@ OrganizerEventVenueRepository organizerEventVenueRepository(Ref ref) =>
       ref.watch(firebaseFunctionsProvider),
     );
 
+/// @feature saved-venues
 @riverpod
 Stream<List<OrganizerEventVenue>> watchOrganizerEventVenues(
   Ref ref,

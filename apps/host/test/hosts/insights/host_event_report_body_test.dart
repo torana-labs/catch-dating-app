@@ -1,10 +1,10 @@
-import 'package:catch_formats/domain/event_success_feature_state.dart';
 import 'package:catch_formats/domain/event_success_models.dart';
 import 'package:catch_host_app/insights/host_event_report_body.dart';
 import 'package:catch_host_app/insights/host_event_report_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_reviews/domain/review.dart';
+import 'package:catch_test_support/event_success_samples.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -195,10 +195,7 @@ void main() {
   testWidgets('the post-event coach shows its figures and next steps', (
     tester,
   ) async {
-    await _pump(
-      tester,
-      _content(coach: EventSuccessFeatureSamples.postEventBrief),
-    );
+    await _pump(tester, _content(coach: samplePostEventBrief));
 
     expect(
       find.byKey(const ValueKey<String>('host-event-coach')),
@@ -207,8 +204,7 @@ void main() {
     expect(find.text('Post-event host report'), findsOneWidget);
     expect(find.text('Check-in'), findsOneWidget);
     expect(find.text('Picked someone'), findsOneWidget);
-    final recommendation =
-        EventSuccessFeatureSamples.postEventBrief.recommendations.first;
+    final recommendation = samplePostEventBrief.recommendations.first;
     await tester.ensureVisible(
       find.byKey(ValueKey<String>('host-event-coach-${recommendation.id}')),
     );

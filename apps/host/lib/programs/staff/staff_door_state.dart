@@ -110,21 +110,4 @@ class StaffDoorState {
       view != null &&
       view!.function.checkInEnabled &&
       view!.function.status == ProgramFunctionStatus.scheduled;
-
-  StaffDoorState copyWith({
-    StaffDoorFilter? filter,
-    String? query,
-    String? selectedGuestId,
-    bool clearSelection = false,
-  }) => StaffDoorState(
-    status: status,
-    view: view,
-    outbox: outbox,
-    filter: filter ?? this.filter,
-    query: query ?? this.query,
-    selectedGuestId: clearSelection
-        ? null
-        : selectedGuestId ?? this.selectedGuestId,
-    savedAt: savedAt,
-  );
 }

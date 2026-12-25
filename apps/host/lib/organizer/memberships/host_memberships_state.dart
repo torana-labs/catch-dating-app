@@ -8,11 +8,6 @@ class HostMembershipsState {
   final HostMembershipProgramView program;
   final List<HostMembershipPlan> plans;
 
-  List<HostMembershipPlan> get activePlans => [
-    for (final plan in plans)
-      if (plan.status != HostMembershipPlanStatus.archived) plan,
-  ];
-
   HostMembershipsState withProgram(HostMembershipProgramView program) =>
       HostMembershipsState(program: program, plans: plans);
 

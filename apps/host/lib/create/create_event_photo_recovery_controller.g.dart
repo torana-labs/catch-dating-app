@@ -10,6 +10,10 @@ part of 'create_event_photo_recovery_controller.dart';
 // ignore_for_file: type=lint, type=warning
 /// One organizer's creation/reentry flow, reset on every authentication session
 /// change. The shared journal owns durable recovery and execution leases.
+/// The create flow uploads photos through its own service and does not use
+/// this yet.
+///
+/// @feature photo-retry
 
 @ProviderFor(CreateEventPhotoRecoveryController)
 final createEventPhotoRecoveryControllerProvider =
@@ -17,6 +21,10 @@ final createEventPhotoRecoveryControllerProvider =
 
 /// One organizer's creation/reentry flow, reset on every authentication session
 /// change. The shared journal owns durable recovery and execution leases.
+/// The create flow uploads photos through its own service and does not use
+/// this yet.
+///
+/// @feature photo-retry
 final class CreateEventPhotoRecoveryControllerProvider
     extends
         $NotifierProvider<
@@ -25,6 +33,10 @@ final class CreateEventPhotoRecoveryControllerProvider
         > {
   /// One organizer's creation/reentry flow, reset on every authentication session
   /// change. The shared journal owns durable recovery and execution leases.
+  /// The create flow uploads photos through its own service and does not use
+  /// this yet.
+  ///
+  /// @feature photo-retry
   CreateEventPhotoRecoveryControllerProvider._({
     required CreateEventPhotoRecoveryControllerFamily super.from,
     required String super.argument,
@@ -77,6 +89,10 @@ String _$createEventPhotoRecoveryControllerHash() =>
 
 /// One organizer's creation/reentry flow, reset on every authentication session
 /// change. The shared journal owns durable recovery and execution leases.
+/// The create flow uploads photos through its own service and does not use
+/// this yet.
+///
+/// @feature photo-retry
 
 final class CreateEventPhotoRecoveryControllerFamily extends $Family
     with
@@ -98,6 +114,10 @@ final class CreateEventPhotoRecoveryControllerFamily extends $Family
 
   /// One organizer's creation/reentry flow, reset on every authentication session
   /// change. The shared journal owns durable recovery and execution leases.
+  /// The create flow uploads photos through its own service and does not use
+  /// this yet.
+  ///
+  /// @feature photo-retry
 
   CreateEventPhotoRecoveryControllerProvider call(String organizerId) =>
       CreateEventPhotoRecoveryControllerProvider._(
@@ -111,6 +131,10 @@ final class CreateEventPhotoRecoveryControllerFamily extends $Family
 
 /// One organizer's creation/reentry flow, reset on every authentication session
 /// change. The shared journal owns durable recovery and execution leases.
+/// The create flow uploads photos through its own service and does not use
+/// this yet.
+///
+/// @feature photo-retry
 
 abstract class _$CreateEventPhotoRecoveryController
     extends $Notifier<CreateEventRecoveryState> {

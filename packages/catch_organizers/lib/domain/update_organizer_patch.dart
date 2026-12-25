@@ -68,10 +68,7 @@ final class UpdateOrganizerPatch {
 
   final Map<String, Object?> _fields;
 
-  Iterable<String> get keys => _fields.keys;
-
   bool get isEmpty => _fields.isEmpty;
-  bool get isNotEmpty => _fields.isNotEmpty;
 
   Map<String, Object?> toFieldsJson() =>
       Map<String, Object?>.unmodifiable(_fields);

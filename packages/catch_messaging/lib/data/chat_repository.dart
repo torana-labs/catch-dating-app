@@ -18,11 +18,6 @@ String normalizeOutgoingChatText(String text) {
   return normalized;
 }
 
-String buildChatPreviewText(String text, {int maxLength = 80}) {
-  if (text.length <= maxLength) return text;
-  return '${text.substring(0, maxLength)}…';
-}
-
 /// Firestore-backed message store for the current Catch chat schema.
 ///
 /// UI and controllers should usually depend on `ConversationRepository` rather

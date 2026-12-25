@@ -70,9 +70,6 @@ enum EventSuccessUnitKind implements Labelled {
       StructuredDomainCopy.eventSuccessUnitTablesCountLabel,
   };
 
-  String countText(int count) =>
-      '$count ${count == 1 ? singularLabel : label.toLowerCase()}';
-
   /// Whether a host may opt this kind into the sensitive profile signals
   /// (gender, age band). Pair, team and table formats may; always off by
   /// default.
@@ -184,36 +181,6 @@ enum EventSuccessActivityAssignmentAttribute implements Labelled {
   /// Whether this signal comes from a guest profile and needs an explicit
   /// per-event opt-in. Never selected by a default.
   final bool sensitive;
-
-  /// Activity signals every format may offer.
-  static List<EventSuccessActivityAssignmentAttribute> get activitySignals =>
-      values.where((attribute) => !attribute.sensitive).toList();
-
-  String get balanceLabel => switch (this) {
-    EventSuccessActivityAssignmentAttribute.paceBand =>
-      StructuredDomainCopy.eventSuccessAttributeSpreadPace,
-    EventSuccessActivityAssignmentAttribute.skillBand =>
-      StructuredDomainCopy.eventSuccessAttributeSpreadSkill,
-    EventSuccessActivityAssignmentAttribute.roleBand =>
-      StructuredDomainCopy.eventSuccessAttributeSpreadRoles,
-    EventSuccessActivityAssignmentAttribute.gender =>
-      StructuredDomainCopy.eventSuccessAttributeSpreadGender,
-    EventSuccessActivityAssignmentAttribute.ageBand =>
-      StructuredDomainCopy.eventSuccessAttributeSpreadAgeBand,
-  };
-
-  String get clusterLabel => switch (this) {
-    EventSuccessActivityAssignmentAttribute.paceBand =>
-      StructuredDomainCopy.eventSuccessAttributePaceTogether,
-    EventSuccessActivityAssignmentAttribute.skillBand =>
-      StructuredDomainCopy.eventSuccessAttributeSkillTogether,
-    EventSuccessActivityAssignmentAttribute.roleBand =>
-      StructuredDomainCopy.eventSuccessAttributeRoleTogether,
-    EventSuccessActivityAssignmentAttribute.gender =>
-      StructuredDomainCopy.eventSuccessAttributeGenderTogether,
-    EventSuccessActivityAssignmentAttribute.ageBand =>
-      StructuredDomainCopy.eventSuccessAttributeAgeBandTogether,
-  };
 }
 
 /// How guests who share an arrival group (a booking, friends, a couple)
@@ -491,31 +458,11 @@ class EventSuccessStructureConfig {
       arrivalGroupPolicy == null;
 
   int estimatedUnitCount(int attendeeCount) {
-    return estimateForAttendance(attendeeCount).unitCount;
-  }
-
-  EventSuccessStructureEstimate estimateForAttendance(int attendeeCount) {
-    final safeAttendeeCount = attendeeCount.clamp(1, 1000).toInt();
-    if (unitKind == EventSuccessUnitKind.wholeGroup) {
-      return EventSuccessStructureEstimate(
-        attendeeCount: safeAttendeeCount,
-        unitCount: 1,
-      );
-    }
-    final maxGroupCount = (safeAttendeeCount / 2).ceil().clamp(1, 200).toInt();
-    final estimatedCount = (unitCount ?? (safeAttendeeCount / unitSize).ceil())
-        .clamp(1, maxGroupCount)
-        .toInt();
-    return EventSuccessStructureEstimate(
-      attendeeCount: safeAttendeeCount,
-      unitCount: estimatedCount,
-    );
-  }
-
-  int maxRotationRoundsForDuration(Duration duration) {
-    final interval = rotationIntervalMinutes;
-    if (interval == null || interval <= 0) return 0;
-    return duration.inMinutes ~/ interval;
+    if (unitKind == EventSuccessUnitKind.wholeGroup) return 1;
+    final attendees = attendeeCount.clamp(1, 1000);
+    // No group of one: at most one group for every two people.
+    final maxGroups = (attendees / 2).ceil().clamp(1, 200);
+    return (unitCount ?? (attendees / unitSize).ceil()).clamp(1, maxGroups);
   }
 
   EventSuccessStructureConfig normalizedForTarget(int targetAttendeeCount) {
@@ -643,24 +590,6 @@ class EventSuccessStructureConfig {
     Object.hashAll(coverActivityAttributes),
     arrivalGroupPolicy,
   );
-}
-
-class EventSuccessStructureEstimate {
-  const EventSuccessStructureEstimate({
-    required this.attendeeCount,
-    required this.unitCount,
-  }) : assert(attendeeCount > 0),
-       assert(unitCount > 0);
-
-  final int attendeeCount;
-  final int unitCount;
-
-  int get minPeoplePerUnit => attendeeCount ~/ unitCount;
-
-  int get maxPeoplePerUnit =>
-      (attendeeCount / unitCount).ceil().clamp(1, attendeeCount).toInt();
-
-  bool get isEven => minPeoplePerUnit == maxPeoplePerUnit;
 }
 
 int _intInRange(

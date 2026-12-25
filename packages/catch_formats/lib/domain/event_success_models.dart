@@ -1,12 +1,6 @@
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/generated/structured_domain_copy.g.dart';
 
-const eventSuccessLayerDevelopmentStatus =
-    'live_wired_with_preview_lab_and_iterating';
-
-@Deprecated('Use ActivityKind from lib/kernel/activity_taxonomy.dart.')
-typedef EventActivityType = ActivityKind;
-
 enum EventSocialIntensity {
   light(
     StructuredDomainCopy.eventSuccessSocialIntensityLightLabel,
@@ -157,9 +151,6 @@ class EventSuccessModule {
   final Set<ActivityKind> recommendedFor;
   final List<String> setupSteps;
   final List<String> riskControls;
-
-  bool supports(ActivityKind activityType) =>
-      recommendedFor.isEmpty || recommendedFor.contains(activityType);
 }
 
 class EventRunOfShowStep {
@@ -251,29 +242,6 @@ class EventSuccessPlaybook {
     ...selectedModuleIds,
     ...nonConfigurableModuleIds,
   };
-
-  bool get hasLivePhoneUse =>
-      modules.any((module) => module.requiresLivePhoneUse);
-
-  Map<EventSuccessStage, List<EventRunOfShowStep>> get runOfShowByStage {
-    final grouped = <EventSuccessStage, List<EventRunOfShowStep>>{};
-    for (final step in runOfShow) {
-      grouped.putIfAbsent(step.stage, () => <EventRunOfShowStep>[]).add(step);
-    }
-    return grouped;
-  }
-
-  Map<EventSuccessProductLayer, List<EventSuccessModule>>
-  get modulesByProductLayer {
-    final grouped = <EventSuccessProductLayer, List<EventSuccessModule>>{};
-    for (final layer in EventSuccessProductLayer.values) {
-      final modulesForLayer = modules
-          .where((module) => module.productLayer == layer)
-          .toList(growable: false);
-      if (modulesForLayer.isNotEmpty) grouped[layer] = modulesForLayer;
-    }
-    return grouped;
-  }
 }
 
 class EventSuccessHostFunnel {
@@ -391,26 +359,33 @@ class EventSuccessHostFunnel {
   final int chatStartedCount;
   final int repeatAttendeeCount;
 
+  /// @internal Waiting for the owner: should the report after an event show waitlist offers nobody took?
   int get activeWaitlistDropCount =>
       waitlistOfferActiveCount + waitlistOfferExpiredCount;
 
+  /// @internal Waiting for the owner: should the report after an event show how many interested people booked?
   double get demandConversionRate =>
       _rate(bookedCount, totalDemandCount > 0 ? totalDemandCount : bookedCount);
 
+  /// @internal Waiting for the owner: should the report after an event show how many requests were let in?
   double get requestApprovalRate => _rate(approvedRequestCount, requestCount);
 
   double get waitlistOfferAcceptanceRate =>
       _rate(waitlistOfferAcceptedCount, waitlistOfferCount);
 
+  /// @internal Waiting for the owner: should the report after an event show how many started payments finished?
   double get paymentCompletionRate =>
       _rate(paymentCompletedCount, checkoutStartedCount);
 
+  /// @internal Waiting for the owner: should the report after an event show how many who booked came?
   double get attendanceRate => _rate(checkedInCount, bookedCount);
 
+  /// @internal Waiting for the owner: should the report after an event show how many who came picked someone?
   double get connectionRate => _rate(attendeesWhoCaughtSomeone, checkedInCount);
 
   double get repeatAttendeeRate => _rate(repeatAttendeeCount, bookedCount);
 
+  /// @internal Waiting for the owner: should the report after an event show the no-show rate?
   double get noShowRate => _rate(noShowCount, bookedCount);
 }
 
@@ -494,75 +469,6 @@ class EventSuccessScorecard {
   final int assignedConversationOpportunityCount;
   final EventSuccessHostFunnel funnel;
 
-  EventSuccessScorecard copyWith({
-    int? bookedCount,
-    int? checkedInCount,
-    int? attendeesWhoMetTwoPlusPeople,
-    int? mutualMatchCount,
-    int? chatStartedCount,
-    double? averageWelcomeRating,
-    double? averageStructureRating,
-    int? safetyIncidentCount,
-    int? catchSentCount,
-    int? attendeesWhoCaughtSomeone,
-    int? catchRecipientCount,
-    double? catchRate,
-    int? feedbackResponseCount,
-    int? assignmentParticipantCount,
-    int? assignmentOptOutCount,
-    int? wingmanRequestCount,
-    int? conversationGraphResponseCount,
-    int? conversationGraphSkippedCount,
-    int? conversationCount,
-    int? attendeesWithTwoPlusConversations,
-    int? conversationExcludedAttendeeCount,
-    int? assignedConversationCount,
-    int? assignedConversationOpportunityCount,
-    EventSuccessHostFunnel? funnel,
-  }) {
-    return EventSuccessScorecard(
-      bookedCount: bookedCount ?? this.bookedCount,
-      checkedInCount: checkedInCount ?? this.checkedInCount,
-      attendeesWhoMetTwoPlusPeople:
-          attendeesWhoMetTwoPlusPeople ?? this.attendeesWhoMetTwoPlusPeople,
-      mutualMatchCount: mutualMatchCount ?? this.mutualMatchCount,
-      chatStartedCount: chatStartedCount ?? this.chatStartedCount,
-      averageWelcomeRating: averageWelcomeRating ?? this.averageWelcomeRating,
-      averageStructureRating:
-          averageStructureRating ?? this.averageStructureRating,
-      safetyIncidentCount: safetyIncidentCount ?? this.safetyIncidentCount,
-      catchSentCount: catchSentCount ?? this.catchSentCount,
-      attendeesWhoCaughtSomeone:
-          attendeesWhoCaughtSomeone ?? this.attendeesWhoCaughtSomeone,
-      catchRecipientCount: catchRecipientCount ?? this.catchRecipientCount,
-      catchRate: catchRate ?? this.catchRate,
-      feedbackResponseCount:
-          feedbackResponseCount ?? this.feedbackResponseCount,
-      assignmentParticipantCount:
-          assignmentParticipantCount ?? this.assignmentParticipantCount,
-      assignmentOptOutCount:
-          assignmentOptOutCount ?? this.assignmentOptOutCount,
-      wingmanRequestCount: wingmanRequestCount ?? this.wingmanRequestCount,
-      conversationGraphResponseCount:
-          conversationGraphResponseCount ?? this.conversationGraphResponseCount,
-      conversationGraphSkippedCount:
-          conversationGraphSkippedCount ?? this.conversationGraphSkippedCount,
-      conversationCount: conversationCount ?? this.conversationCount,
-      attendeesWithTwoPlusConversations:
-          attendeesWithTwoPlusConversations ??
-          this.attendeesWithTwoPlusConversations,
-      conversationExcludedAttendeeCount:
-          conversationExcludedAttendeeCount ??
-          this.conversationExcludedAttendeeCount,
-      assignedConversationCount:
-          assignedConversationCount ?? this.assignedConversationCount,
-      assignedConversationOpportunityCount:
-          assignedConversationOpportunityCount ??
-          this.assignedConversationOpportunityCount,
-      funnel: funnel ?? this.funnel,
-    );
-  }
-
   double get checkInRate => _rate(checkedInCount, bookedCount);
 
   double get introCoverageRate =>
@@ -587,9 +493,11 @@ class EventSuccessScorecard {
 
   double get wingmanRequestRate => _rate(wingmanRequestCount, checkedInCount);
 
+  /// @internal Waiting for the owner: should the report after an event show how many answered who they talked to?
   double get conversationGraphResponseRate =>
       _rate(conversationGraphResponseCount, checkedInCount);
 
+  /// @internal Waiting for the owner: should the report after an event show how many planned pairs talked?
   double get assignedConversationRate =>
       _rate(assignedConversationCount, assignedConversationOpportunityCount);
 

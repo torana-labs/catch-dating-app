@@ -5,15 +5,6 @@ import 'package:catch_profiles/domain/profile_validation.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 
 extension UserProfileReadiness on UserProfile {
-  bool get hasAccountReadyIdentity => missingProfileFields(
-    'account',
-    (field) => switch (field) {
-      'name' => hasBookingReadyName,
-      'phoneNumber' => validateRequiredPhoneNumber(phoneNumber) == null,
-      _ => false,
-    },
-  ).isEmpty;
-
   bool hasBookingReadyIdentityOn(
     DateTime today, {
     bool ageRestricted = false,
@@ -60,10 +51,6 @@ extension UserProfileReadiness on UserProfile {
 
   bool get hasCurrentRunPreferences {
     return runningPreferences.hasCurrentRunPreferences;
-  }
-
-  bool get hasLegacyRunPreferenceSelections {
-    return runningPreferences.hasLegacyRunPreferenceSelections;
   }
 
   bool get hasMinimumSocialPhotos =>

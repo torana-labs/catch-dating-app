@@ -155,14 +155,6 @@ class ProgramPlannedMessages {
   ProgramPlannedMessage? get next => messages
       .where((message) => message.state == ProgramMessageState.next)
       .firstOrNull;
-
-  /// The messages tied to [functionId].
-  List<ProgramPlannedMessage> forFunction(String functionId) => [
-    for (final message in messages)
-      if (message.anchorKind == ProgramMessageAnchorKind.function &&
-          message.anchorId == functionId)
-        message,
-  ];
 }
 
 ProgramPlannedMessage _message(

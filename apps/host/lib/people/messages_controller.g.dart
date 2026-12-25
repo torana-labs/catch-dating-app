@@ -93,7 +93,7 @@ final class HostMessagesControllerProvider
 }
 
 String _$hostMessagesControllerHash() =>
-    r'4d91c22d656cb6dd8900c004d6dbe0ed994dc1b8';
+    r'b0e3785a1c40fb14bf1504f3868b988ea36a1122';
 
 /// Messages, composed from the Catch conversations listener and its older
 /// pages, the WhatsApp threads listener and its pages, the group threads

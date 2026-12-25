@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
@@ -315,7 +316,7 @@ class _ProfileUploadFailureSeederState
             .run(ref, (tx) async {
               await tx
                   .get(photoUploadControllerProvider.notifier)
-                  .pickAndUpload(1);
+                  .savePhoto(index: 1, imageBytes: Uint8List(1));
             })
             .catchError((_) {}),
       );

@@ -47,26 +47,3 @@ class ProgramLodgingDestination {
   final bool allowed;
   final String explanation;
 }
-
-/// Labels come from the owning localized route, not server-controlled copy.
-class ProgramLodgingBoardCopy {
-  const ProgramLodgingBoardCopy({
-    required this.parties,
-    required this.rooms,
-    required this.list,
-    required this.map,
-    required this.move,
-    required this.locked,
-    required this.provisional,
-    required this.empty,
-  });
-
-  final String parties;
-  final String rooms;
-  final String list;
-  final String map;
-  final String move;
-  final String locked;
-  final String provisional;
-  final String empty;
-}

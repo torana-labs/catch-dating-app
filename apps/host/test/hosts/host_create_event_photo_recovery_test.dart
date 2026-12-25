@@ -1,6 +1,28 @@
-part of 'host_create_event_controller_test.dart';
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math' as math;
 
-void runCreateEventPhotoRecoveryIntegrationTests() {
+import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_account/data/authenticated_session.dart';
+import 'package:catch_events/data/event_draft_repository.dart';
+import 'package:catch_events/data/event_photo_recovery_journal.dart';
+import 'package:catch_events/data/event_photo_recovery_service.dart';
+import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_photo_recovery.dart';
+import 'package:catch_host_app/create/create_event_photo_recovery_controller.dart';
+import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/media/uploaded_photo.dart';
+import 'package:catch_platform/persistence/command_journal_provider.dart';
+import 'package:catch_platform/persistence/command_journal_storage.dart';
+import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
+import 'package:catch_profiles/data/image_upload_repository.dart';
+import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
+
+void main() {
   group('committed event photo recovery integration', () {
     for (final failAt in [0, 1]) {
       test('failure at $failAt retries media on the committed event', () async {
@@ -558,4 +580,68 @@ class _RecordingEventDraftRepository extends Fake
   }) async {
     deleted.add((organizerId, userId, draftId));
   }
+}
+
+class FakeRunImageUploadRepository extends Fake
+    implements ImageUploadRepository {
+  String uploadResult = 'https://img.example/events/generated-7.jpg';
+  String? uploadedEventId;
+  int? uploadedPosition;
+  XFile? uploadedImage;
+  final uploadedPositions = <int>[];
+  final uploadedImages = <XFile>[];
+  final deletedPaths = <String>[];
+  final mediaIds = <String>[];
+  List<XFile> pickedImages = [];
+  Future<void> Function()? beforeUpload;
+  bool failCleanup = false;
+
+  /// When set, the upload at this position throws to simulate a mid-upload
+  /// failure so the controller's compensation can be exercised.
+  int? failOnPosition;
+
+  @override
+  Future<UploadedImage> uploadEventPhotoForRecovery({
+    required String eventId,
+    required int position,
+    required XFile image,
+    required String mediaId,
+  }) async {
+    await beforeUpload?.call();
+    if (failOnPosition == position) {
+      throw Exception('upload failed at $position');
+    }
+    mediaIds.add(mediaId);
+    uploadedEventId = eventId;
+    uploadedPosition = position;
+    uploadedImage = image;
+    uploadedPositions.add(position);
+    uploadedImages.add(image);
+    final resolvedMediaId = mediaId;
+    return UploadedImage(
+      url: uploadResult,
+      storagePath: _storagePathFor(eventId, resolvedMediaId),
+    );
+  }
+
+  @override
+  Future<void> deleteByPathChecked(String storagePath) async {
+    deletedPaths.add(storagePath);
+    if (failCleanup) throw StateError('cleanup unavailable');
+  }
+
+  @override
+  Future<List<XFile>> pickImages({
+    ImageUploadPurpose purpose = ImageUploadPurpose.profilePhoto,
+    int? imageQuality,
+    int? limit,
+  }) async => pickedImages;
+
+  String _storagePathFor(String eventId, String mediaId) =>
+      'events/$eventId/media/$mediaId/original.jpg';
+
+  String get uploadedStoragePath => _storagePathFor(
+    uploadedEventId ?? 'generated-7',
+    mediaIds.isEmpty ? 'not-uploaded' : mediaIds.last,
+  );
 }

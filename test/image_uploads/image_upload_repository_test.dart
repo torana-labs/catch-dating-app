@@ -380,7 +380,7 @@ void main() {
         mimeType: 'image/jpeg',
       );
 
-      await repository.uploadChatImage(
+      await repository.uploadChatImageWithMetadata(
         matchId: 'match-1',
         messageId: 'message-1',
         uploaderUid: 'user-1',
@@ -470,13 +470,6 @@ void main() {
 
 final _uploadCases = <UploadCase>[
   UploadCase(
-    name: 'uploadUserPhoto',
-    schemaFileName: 'profile_photos.schema.json',
-    expectedPathPrefix: 'users/user-1/photos/0_',
-    invoke: (repository, image) =>
-        repository.uploadUserPhoto(uid: 'user-1', index: 0, image: image),
-  ),
-  UploadCase(
     name: 'uploadUserProfilePhoto',
     schemaFileName: 'profile_photos.schema.json',
     expectedPathPrefix: 'users/user-1/photos/0_',
@@ -487,33 +480,29 @@ final _uploadCases = <UploadCase>[
     ),
   ),
   UploadCase(
-    name: 'uploadOrganizerCover',
+    name: 'uploadOrganizerPhoto',
     schemaFileName: 'organizer_media_objects.schema.json',
     expectedPathPrefix: 'organizers/club-1/media/',
-    invoke: (repository, image) => repository.uploadOrganizerCover(
-      uid: 'user-1',
+    invoke: (repository, image) => repository.uploadOrganizerPhoto(
       organizerId: 'club-1',
+      position: 0,
       image: image,
     ),
   ),
   UploadCase(
-    name: 'uploadOrganizerProfileImage',
+    name: 'uploadOrganizerLogo',
     schemaFileName: 'organizer_logo_media_objects.schema.json',
     expectedPathPrefix: 'organizers/club-1/logo/',
-    invoke: (repository, image) => repository.uploadOrganizerProfileImage(
-      uid: 'user-1',
-      organizerId: 'club-1',
-      image: image,
-    ),
+    invoke: (repository, image) =>
+        repository.uploadOrganizerLogo(organizerId: 'club-1', image: image),
   ),
   UploadCase(
-    name: 'uploadEventPhoto',
+    name: 'uploadEventPhotoWithMetadata',
     schemaFileName: 'event_photos.schema.json',
     expectedPathPrefix: 'events/event-1/media/',
-    invoke: (repository, image) => repository.uploadEventPhoto(
-      uid: 'user-1',
-      organizerId: 'club-1',
+    invoke: (repository, image) => repository.uploadEventPhotoWithMetadata(
       eventId: 'event-1',
+      position: 0,
       image: image,
     ),
   ),
@@ -530,10 +519,10 @@ final _uploadCases = <UploadCase>[
     ),
   ),
   UploadCase(
-    name: 'uploadChatImage',
+    name: 'uploadChatImageWithMetadata',
     schemaFileName: 'match_chat_images.schema.json',
     expectedPathPrefix: 'matches/match-1/images/message-1_',
-    invoke: (repository, image) => repository.uploadChatImage(
+    invoke: (repository, image) => repository.uploadChatImageWithMetadata(
       matchId: 'match-1',
       messageId: 'message-1',
       uploaderUid: 'user-1',

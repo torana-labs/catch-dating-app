@@ -1,19 +1,3 @@
-final class MarkEventAttendanceCallableResponse {
-  const MarkEventAttendanceCallableResponse({required this.attended});
-
-  factory MarkEventAttendanceCallableResponse.fromCallableData(Object? data) {
-    if (data case final Map<Object?, Object?> map) {
-      final attended = map['attended'];
-      if (attended is bool) {
-        return MarkEventAttendanceCallableResponse(attended: attended);
-      }
-    }
-    throw StateError('markEventAttendance response was missing attended.');
-  }
-
-  final bool attended;
-}
-
 enum EventBroadcastAudience { booked, prospective, everyone }
 
 enum EventBroadcastDeliveryStatus { completed, partial }
@@ -90,8 +74,6 @@ final class SendEventBroadcastCallableResponse {
   final int pushFailedCount;
   final int pushUnknownCount;
   final bool idempotentReplay;
-
-  bool get isPartial => status == EventBroadcastDeliveryStatus.partial;
 }
 
 int? _callableInt(Object? value) => value is num ? value.toInt() : null;

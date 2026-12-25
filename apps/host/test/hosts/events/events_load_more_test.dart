@@ -59,7 +59,6 @@ void main() {
     addTearDown(tester.view.reset);
     final cursor = (await tester.runAsync(() => timelineEventCursor('page')))!;
     final repository = PagedEventRepository(
-      activeSteps: [() async => const TimelinePage(items: [], hasMore: false)],
       pastSteps: [
         () async =>
             TimelinePage(items: [recent], hasMore: true, nextCursor: cursor),

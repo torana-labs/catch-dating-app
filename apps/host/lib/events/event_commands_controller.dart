@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:catch_account/data/require_signed_in_uid.dart';
 import 'package:catch_bookings/data/host_attendance_outbox.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
-import 'package:catch_events/data/event_publication_repository.dart';
 import 'package:catch_host_app/events/event_plan_state.dart';
 import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
@@ -49,28 +48,6 @@ class HostEventCommands extends _$HostEventCommands {
                 plan.compatibilityAffectsRanking,
           ),
           expectedUpdatedAt: plan.updatedAt,
-        );
-  }
-
-  /// Publishes the event or makes it private again through the
-  /// progressive setup publication command, fenced on its setup revision.
-  Future<void> setPublication({
-    required String organizerId,
-    required String eventId,
-    required int expectedSetupRevision,
-    required bool published,
-  }) async {
-    requireSignedInUid(ref, action: 'change who can see the event');
-    await ref
-        .read(eventPublicationRepositoryProvider)
-        .set(
-          EventPublicationRequest(
-            organizerId: organizerId,
-            eventId: eventId,
-            requestId: hostEventRequestId(),
-            expectedSetupRevision: expectedSetupRevision,
-            publicationState: published ? 'published' : 'private',
-          ),
         );
   }
 

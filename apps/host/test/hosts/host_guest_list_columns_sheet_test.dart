@@ -14,6 +14,9 @@ Map<String, Object?> _response({
   required bool needsMapping,
   int? nameColumn,
   int add = 0,
+  List<String> lines = const [
+    'Read as a guest list (columns matched by name).',
+  ],
 }) => {
   'commandId': 'guests.import-list',
   'status': needsMapping ? 'needs_input' : 'previewed',
@@ -21,7 +24,7 @@ Map<String, Object?> _response({
     'headline': needsMapping
         ? "We couldn't read this file's columns."
         : 'This adds $add guests and updates 0 guests.',
-    'lines': ['Read as a guest list (columns matched by name).'],
+    'lines': lines,
   },
   'result': {
     'headers': ['Attendee', 'Contact'],
@@ -109,4 +112,35 @@ void main() {
       expect(chosen?.sessionId, 'hri_${'a' * 48}');
     },
   );
+
+  testWidgets('a long list says how many guests were left out', (tester) async {
+    const leftOut =
+        'Only the first 250 guests were read; 50 more rows were left out.';
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: HostGuestListColumnsSheet(
+            initial: GuestListImportPreview.fromCallableData(
+              _response(
+                needsMapping: false,
+                nameColumn: 0,
+                add: 250,
+                lines: const [
+                  'Read as a guest list (columns matched by name).',
+                  '2 guests need a look first.',
+                  '4 rows skipped (no name, or a cancelled or failed booking).',
+                  leftOut,
+                ],
+              ),
+            ),
+            repreview: (_, _) => throw StateError('not asked'),
+          ),
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+
+    expect(find.textContaining(leftOut), findsOneWidget);
+  });
 }

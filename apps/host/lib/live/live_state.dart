@@ -191,6 +191,4 @@ class HostLiveState {
 
   HostLivePlanStep? get nextStep =>
       activeIndex + 1 < steps.length ? steps[activeIndex + 1] : null;
-
-  bool get lastStep => steps.isNotEmpty && activeIndex >= steps.length - 1;
 }

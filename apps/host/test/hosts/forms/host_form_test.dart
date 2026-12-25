@@ -282,7 +282,7 @@ void main() {
   });
 
   group('HostFormSummary', () {
-    test('derives valid lifecycle actions from server state', () {
+    test('only a form never published can have its draft deleted', () {
       final published = HostFormSummary.fromMap(
         _summaryMap(status: 'published', publishedVersion: 1),
       );
@@ -290,8 +290,6 @@ void main() {
         _summaryMap(status: 'draft', publishedVersion: 0),
       );
 
-      expect(published.canPause, isTrue);
-      expect(published.canResume, isFalse);
       expect(published.canDeleteDraft, isFalse);
       expect(draft.canDeleteDraft, isTrue);
       expect(published.consequences.isExact, isTrue);

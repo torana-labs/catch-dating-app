@@ -110,10 +110,6 @@ void main() {
           repository.writes.single.change.command as RehearsalTakeDelivery;
       expect(command.snapshot, same(delivery));
       expect(command.actorUid, 'host-1');
-      expect(EventRehearsalDeliveryController.mutationKey(current, delivery), (
-        scope: delivery.scope,
-        account: current.account,
-      ));
       confirm(0);
       final result = await pending;
       await container.pump();

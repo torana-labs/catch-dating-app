@@ -88,12 +88,12 @@ void main() {
       addTearDown(controller.dispose);
       expect(await controller.submit(), isNull);
       expect(calls, 0);
-      expect(controller.error, same(failure));
+      expect(controller.view.error, same(failure));
       expect(controller.commandPending, isFalse);
       expect(controller.fieldsLocked, isFalse);
       expect(controller.requestId, 'fixed-request-key');
       controller.edit(_draft.copyWith(title: 'Corrected draft'));
-      expect(controller.values.title, 'Corrected draft');
+      expect(controller.view.values.title, 'Corrected draft');
       await flushTestEventQueue();
     },
   );
@@ -153,9 +153,9 @@ void main() {
       );
       addTearDown(controller.dispose);
       expect(await controller.submit(), isNull);
-      expect(controller.showErrors, isTrue);
+      expect(controller.view.showErrors, isTrue);
       expect(
-        controller.values.errors.keys.toSet(),
+        controller.view.values.errors.keys.toSet(),
         ProgramCreateField.values.toSet(),
       );
       expect(calls, 0);
@@ -182,7 +182,7 @@ void main() {
           },
         );
         expect(await controller.submit(), isNull);
-        expect(controller.values.errors, isNotEmpty);
+        expect(controller.view.values.errors, isNotEmpty);
         expect(calls, 0);
         controller.dispose();
       }
@@ -205,14 +205,14 @@ void main() {
       expect(controller.saving, isTrue);
       expect(controller.fieldsLocked, isTrue);
       controller.edit(_draft.copyWith(title: 'Changed during save'));
-      expect(controller.values.title, _draft.title);
+      expect(controller.view.values.title, _draft.title);
       expect(await controller.submit(), isNull);
       await flushTestEventQueue();
       expect(calls, 1);
       create.complete(_receipt);
       expect(await pending, 'saved-id');
-      expect(controller.confirmed, isTrue);
-      expect(controller.confirmedRow!.programId, 'saved-id');
+      expect(controller.view.confirmed, isTrue);
+      expect(controller.view.confirmedRow!.programId, 'saved-id');
       expect(controller.saving, isFalse);
       expect(await controller.submit(), isNull);
       expect(calls, 1);
@@ -233,8 +233,8 @@ void main() {
       );
       addTearDown(controller.dispose);
       expect(await controller.submit(), isNull);
-      expect(controller.error, same(failure));
-      expect(controller.values, same(_draft));
+      expect(controller.view.error, same(failure));
+      expect(controller.view.values, same(_draft));
       expect(controller.commandPending, isTrue);
       controller.edit(_draft.copyWith(title: 'Cannot replace pending command'));
       expect(await controller.submit(), 'saved-id');
@@ -262,8 +262,8 @@ void main() {
     );
     addTearDown(controller.dispose);
     expect(await controller.submit(), isNull);
-    expect(controller.programId, 'saved-id');
-    expect(controller.confirmed, isFalse);
+    expect(controller.view.programId, 'saved-id');
+    expect(controller.view.confirmed, isFalse);
     expect(await controller.submit(), 'saved-id');
     expect(creates, 1);
     expect(reads, 2);
@@ -367,8 +367,8 @@ void main() {
       );
       addTearDown(controller.dispose);
       expect(await controller.submit(), isNull);
-      expect(controller.error, isA<ProgramNotVisibleException>());
-      expect(controller.confirmed, isFalse);
+      expect(controller.view.error, isA<ProgramNotVisibleException>());
+      expect(controller.view.confirmed, isFalse);
       expect(await controller.submit(), 'saved-id');
       expect(creates, 1);
     },
@@ -387,8 +387,8 @@ void main() {
           },
         );
         expect(await controller.submit(), isNull);
-        expect(controller.error, isA<FormatException>());
-        expect(controller.confirmed, isFalse);
+        expect(controller.view.error, isA<FormatException>());
+        expect(controller.view.confirmed, isFalse);
         expect(refreshed, isFalse);
         controller.dispose();
       }
@@ -423,7 +423,7 @@ void main() {
       expect(controller.actorChanged, isTrue);
       expect(read, isFalse);
       expect(refreshed, isFalse);
-      expect(controller.confirmed, isFalse);
+      expect(controller.view.confirmed, isFalse);
     },
   );
 

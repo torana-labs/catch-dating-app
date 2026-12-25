@@ -68,9 +68,9 @@ void main() {
   test('the membership is a manager listener and calls nothing', () async {
     await seed(membershipWire());
     final view = await first();
-    expect(view.membership, isA<AssistanceUninitializedMembership>());
+    expect(view.facts.membership, isA<AssistanceUninitializedMembership>());
     expect(view.serverTime, 1000);
-    expect(view.actions, {
+    expect(view.facts.actions, {
       AssistanceMembershipAction.place,
       AssistanceMembershipAction.propose,
     });
@@ -99,22 +99,22 @@ void main() {
 
   test('readiness ends with the event by the app clock', () async {
     await seed(membershipWire(state: 'current'));
-    expect((await first()).ready, isTrue);
+    expect((await first()).facts.ready, isTrue);
     time.now = _end;
     final ended = await first();
-    expect(ended.ready, isFalse);
-    expect(ended.actions, {AssistanceMembershipAction.leave});
+    expect(ended.facts.ready, isFalse);
+    expect(ended.facts.actions, {AssistanceMembershipAction.leave});
     expect(ended.handoverReview, isNull);
   });
 
   test('only the receiving manager can accept, and a transfer expires by the '
       'app clock', () async {
     await seed(membershipWire(state: 'pending'));
-    expect((await first()).actions, {
+    expect((await first()).facts.actions, {
       AssistanceMembershipAction.cancel,
       AssistanceMembershipAction.leave,
     });
-    expect((await first(actorUid: 'host-2')).actions, {
+    expect((await first(actorUid: 'host-2')).facts.actions, {
       AssistanceMembershipAction.accept,
       AssistanceMembershipAction.reject,
       AssistanceMembershipAction.cancel,
@@ -123,10 +123,10 @@ void main() {
     time.now = 5000;
     final expired = await first(actorUid: 'host-2');
     expect(
-      (expired.transfer! as AssistancePendingTransfer).state,
+      (expired.facts.transfer! as AssistancePendingTransfer).state,
       AssistancePendingTransferState.expired,
     );
-    expect(expired.actions, {
+    expect(expired.facts.actions, {
       AssistanceMembershipAction.propose,
       AssistanceMembershipAction.cancel,
       AssistanceMembershipAction.leave,
@@ -147,7 +147,7 @@ void main() {
       functions.error = null;
       functions.response = membershipAppliedWire(change);
       final result = await repository.apply(change);
-      expect(result.view.accepted?.groupId, 'easy');
+      expect(result.view.facts.accepted?.groupId, 'easy');
       expect(functions.calls.map((c) => c.name).toSet(), {
         'transferEventAssistanceGroup',
       });
@@ -200,13 +200,13 @@ void main() {
         clock: AppClock.custom(() => DateTime.fromMillisecondsSinceEpoch(now)),
       ).watch(scope, actorUid: state['actorUid']! as String).first;
       expect(
-        view.actions.map((action) => action.name).toSet(),
+        view.facts.actions.map((action) => action.name).toSet(),
         (expected['actions']! as List).toSet(),
         reason: name,
       );
-      expect(view.ready, expected['ready'], reason: name);
+      expect(view.facts.ready, expected['ready'], reason: name);
       expect(
-        switch (view.transfer) {
+        switch (view.facts.transfer) {
           null => 'none',
           AssistancePendingTransfer(:final state) => state.name,
           AssistanceClosedTransfer(:final state) => state.name,
@@ -238,17 +238,20 @@ void main() {
             .listen(views.add);
         async.flushMicrotasks();
         expect(
-          (views.last.transfer! as AssistancePendingTransfer).state,
+          (views.last.facts.transfer! as AssistancePendingTransfer).state,
           AssistancePendingTransferState.pending,
         );
-        expect(views.last.actions, contains(AssistanceMembershipAction.accept));
+        expect(
+          views.last.facts.actions,
+          contains(AssistanceMembershipAction.accept),
+        );
         async.elapse(const Duration(milliseconds: 4000));
         expect(
-          (views.last.transfer! as AssistancePendingTransfer).state,
+          (views.last.facts.transfer! as AssistancePendingTransfer).state,
           AssistancePendingTransferState.expired,
         );
         expect(
-          views.last.actions,
+          views.last.facts.actions,
           isNot(contains(AssistanceMembershipAction.accept)),
         );
         unawaited(subscription.cancel());
