@@ -203,23 +203,6 @@ void main() {
       }
     },
   );
-
-  testWidgets('uncapped count text settles immediately with reduced motion', (
-    tester,
-  ) async {
-    Widget frame(int count) => _wrap(
-      MediaQuery(
-        data: const MediaQueryData(disableAnimations: true),
-        child: CatchCountText(count: count),
-      ),
-    );
-    await tester.pumpWidget(frame(8));
-    await tester.pumpWidget(frame(124));
-    await tester.pump();
-    expect(find.text('8'), findsNothing);
-    expect(find.text('124'), findsOneWidget);
-    expect(tester.binding.hasScheduledFrame, isFalse);
-  });
 }
 
 Widget _wrap(Widget child, {double textScale = 1}) {

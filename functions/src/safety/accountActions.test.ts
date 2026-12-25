@@ -203,7 +203,9 @@ test("a ban signs the person out, cancels future bookings, blocks their " +
   assert.equal(h.authUsers.get("guest-1")!.disabled, true);
   assert.equal(await mayBook(h, "guest-1", null), false);
   const phoneId = bannedIdentityId({kind: "phone", value: "+919800000001"});
-  assert.equal(h.db.getDoc(`bannedIdentities/${phoneId}`)!.active, true);
+  const banned = h.db.getDoc(`bannedIdentities/${phoneId}`)!;
+  assert.equal(banned.active, true);
+  assert.equal(`${banned.kind}-${banned.valueHash}`, phoneId);
 
   await rejectsWith(adminLiftAccountSafetyActionHandler(
     adminRequest("ops-1", OPS, {actionId: result.actionId, note: "x"}),

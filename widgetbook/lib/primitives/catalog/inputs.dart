@@ -108,7 +108,7 @@ Widget catchFieldLabelTextCatalogStates(BuildContext context) {
           copy: catchFieldLabelTextCopy(context.l10n),
           label: 'Religion',
           mode: CatchFieldLabelTextMode.optional,
-          style: CatchTextStyles.bodyLead(
+          style: CatchTextStyles.bodyInput(
             context,
             color: CatchTokens.of(context).ink,
           ),

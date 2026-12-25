@@ -428,7 +428,7 @@ class EventRecapReadyBody extends StatelessWidget {
                     subtitle: row.subtitle,
                     body: row.body,
                     onTap: null,
-                    action: CatchIndexRowAction(
+                    end: CatchRowEnd.action(
                       label: row.picked
                           ? l10n.afterEventPicked
                           : l10n.afterEventPick,
@@ -491,8 +491,8 @@ class EventRecapReadyBody extends StatelessWidget {
                 icon: CatchIcons.chat,
                 title: l10n.afterEventChatTitle,
                 subtitle: chat.subtitle,
-                chevron: true,
                 onTap: onOpenChat,
+                end: const CatchRowEnd.opens(),
               ),
             ],
           ),

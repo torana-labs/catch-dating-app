@@ -87,8 +87,8 @@ class EventChatDirectoryRowList extends StatelessWidget {
                 : l.eventChatsReady,
             density: CatchIndexRowSize.regular,
             selected: room.eventId == selectedEventId,
-            chevron: true,
             onTap: () => onSelected(room.eventId),
+            end: const CatchRowEnd.opens(),
           ),
       ],
     );

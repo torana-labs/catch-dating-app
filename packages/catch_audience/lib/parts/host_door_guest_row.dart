@@ -130,9 +130,11 @@ class HostDoorGuestRow extends StatelessWidget {
       badge: guest.firstTime
           ? CatchIndexRowBadge(label: l10n.doorGuestNew, format: format)
           : null,
-      action: onAction == null
-          ? null
-          : CatchIndexRowAction(
+      end: onAction == null
+          ? onTap == null
+                ? const CatchRowEnd.none()
+                : const CatchRowEnd.opens()
+          : CatchRowEnd.action(
               label: switch (status) {
                 HostDoorGuestStatus.arriving => l10n.doorGuestCheckIn,
                 HostDoorGuestStatus.checkedIn => l10n.doorGuestUndo,

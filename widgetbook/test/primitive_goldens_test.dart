@@ -32,7 +32,6 @@ const _precachedImages = <String, List<ImageProvider>>{
 
 const _referenceCases = <String, String>{
   'Core catalog/Menus/CatchMenuRow/Catalog states': 'menu_row',
-  'Core catalog/Typography/CatchMetadataText/Catalog states': 'mono_label',
   'Core catalog/Inputs/CatchControlSurface/Catalog states': 'control_shell',
   'Core catalog/Navigation/CatchPageIndicator/Catalog states': 'page_dots',
   'Core catalog/Data display/CatchMetricTile/Catalog states': 'stat_column',
@@ -429,8 +428,7 @@ class _CatchGoldenRenderer implements WidgetbookGoldenRenderer {
     for (final scale in scales) {
       testWidgets('$id at scale $scale', (tester) async {
         final preservesReference =
-            _referenceCases.containsKey(id) &&
-            (scale == 1 || stem == 'mono_label');
+            _referenceCases.containsKey(id) && scale == 1;
         await goldenTestZoneRunner(
           properties: properties,
           testBody: () => matchCatchGolden(

@@ -898,7 +898,7 @@
       "CatchTextStyles.fieldLabel",
       "CatchTextStyles.titleS",
       "CatchChip.selectable",
-      "CatchTextStyles.bodyLead",
+      "CatchTextStyles.bodyInput",
       "CatchTextStyles.control",
       "CatchPlatformTokens.minimumInteractiveExtent",
       "CatchFieldTrailingRow.clearTargetConstraints"

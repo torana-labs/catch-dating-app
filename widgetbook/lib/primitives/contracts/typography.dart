@@ -23,7 +23,6 @@ Widget catchTypographyContractStates(BuildContext context) {
       'kicker-field-section',
       'tinted',
       'truncated',
-      'mono-label',
     ],
     children: [
       const WidgetbookContractStateCard(
@@ -55,22 +54,6 @@ Widget catchTypographyContractStates(BuildContext context) {
           child: CatchKickerText(label: 'Very long metadata label'),
         ),
       ),
-      WidgetbookContractStateCard(
-        label: 'mono-label',
-        child: WidgetbookContractWrap(
-          children: [
-            CatchMetadataText('6 going', color: t.ink2),
-            CatchMetadataText('2.4 km away', color: t.primary),
-            SizedBox(
-              width: WidgetbookPreviewLayout.monoLabelTruncationWidth,
-              child: CatchMetadataText(
-                'A very long metadata label',
-                color: t.ink3,
-              ),
-            ),
-          ],
-        ),
-      ),
     ],
   );
 }
@@ -100,15 +83,19 @@ Widget catchIndexRowContractStates(BuildContext context) {
     children: [
       WidgetbookContractStateCard(
         label: 'default',
-        child: CatchIndexRow(title: 'Dinner', onTap: widgetbookNoop),
+        child: CatchIndexRow(
+          title: 'Dinner',
+          onTap: widgetbookNoop,
+          end: const CatchRowEnd.opens(),
+        ),
       ),
       WidgetbookContractStateCard(
-        label: 'selected with leading and trailing',
+        label: 'selected with leading and value',
         child: CatchIndexRow(
           title: 'Social run',
           selected: true,
           leading: CatchStatusIndicator(color: t.accent),
-          trailing: const Text('12'),
+          end: const CatchRowEnd.value('12'),
           onTap: widgetbookNoop,
         ),
       ),
@@ -127,13 +114,17 @@ Widget catchIndexRowContractStates(BuildContext context) {
             '₹500 · 12 spots left',
             variant: CatchTextVariant.labelAction,
           ),
-          trailing: Icon(CatchIcons.forward, size: CatchIconSize.sm),
           onTap: widgetbookNoop,
+          end: const CatchRowEnd.opens(),
         ),
       ),
       const WidgetbookContractStateCard(
         label: 'disabled',
-        child: CatchIndexRow(title: 'Coming soon', onTap: null),
+        child: CatchIndexRow(
+          title: 'Coming soon',
+          onTap: null,
+          end: CatchRowEnd.none(),
+        ),
       ),
       const WidgetbookContractStateCard(
         label: 'marker',
@@ -144,6 +135,7 @@ Widget catchIndexRowContractStates(BuildContext context) {
           marker: CatchIndexRowTone.info,
           density: CatchIndexRowSize.roomy,
           onTap: null,
+          end: CatchRowEnd.none(),
         ),
       ),
       const WidgetbookContractStateCard(
@@ -152,8 +144,6 @@ Widget catchIndexRowContractStates(BuildContext context) {
         child: CatchIndexRow(
           title: 'Long Table Supper',
           meta: '8:00 PM · 14 of 14 booked',
-          status: 'Full',
-          statusTone: CatchIndexRowTone.success,
           date: CatchIndexRowDate(
             day: 'Wed',
             date: '4',
@@ -161,6 +151,7 @@ Widget catchIndexRowContractStates(BuildContext context) {
           ),
           density: CatchIndexRowSize.regular,
           onTap: widgetbookNoop,
+          end: CatchRowEnd.value('Full', tone: CatchIndexRowTone.success),
         ),
       ),
       const WidgetbookContractStateCard(
@@ -169,7 +160,6 @@ Widget catchIndexRowContractStates(BuildContext context) {
         child: CatchIndexRow(
           title: 'Salt Air Social Run',
           meta: '6:30 AM · 32 of 40 booked',
-          status: '8 left',
           progress: CatchIndexRowProgress(value: 32, max: 40, label: 'Booked'),
           date: CatchIndexRowDate(
             day: 'Sun',
@@ -178,6 +168,7 @@ Widget catchIndexRowContractStates(BuildContext context) {
           ),
           density: CatchIndexRowSize.regular,
           onTap: widgetbookNoop,
+          end: CatchRowEnd.value('8 left'),
         ),
       ),
       const WidgetbookContractStateCard(
@@ -187,12 +178,9 @@ Widget catchIndexRowContractStates(BuildContext context) {
           title: '2 people want in',
           subtitle: 'Ishaan and Zoya asked to join tonight',
           marker: CatchIndexRowTone.warning,
-          action: CatchIndexRowAction(
-            label: 'Review',
-            onPressed: widgetbookNoop,
-          ),
           density: CatchIndexRowSize.roomy,
           onTap: null,
+          end: CatchRowEnd.action(label: 'Review', onPressed: widgetbookNoop),
         ),
       ),
     ],

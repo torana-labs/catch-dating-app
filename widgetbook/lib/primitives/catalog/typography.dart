@@ -11,37 +11,6 @@ import '../../support/widgetbook_harness.dart';
 
 @widgetbook.UseCase(
   name: 'Catalog states',
-  type: CatchMetadataText,
-  path: '[Core catalog]/Typography',
-)
-Widget catchMetadataTextCatalogStates(BuildContext context) {
-  final t = CatchTokens.of(context);
-  return WidgetbookCatalogFrame(
-    title: 'CatchMetadataText',
-    catalogId: 'core.widgets.catch_metadata_text',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'metadata labels',
-        child: WidgetbookContractWrap(
-          children: [
-            CatchMetadataText('6 going', color: t.ink2),
-            CatchMetadataText('2.4 km away', color: t.primary),
-            SizedBox(
-              width: WidgetbookPreviewLayout.monoLabelTruncationWidth,
-              child: CatchMetadataText(
-                'A very long metadata label',
-                color: t.ink3,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
   type: CatchMetricTile,
   path: '[Core catalog]/Data display',
 )

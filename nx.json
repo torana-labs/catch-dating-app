@@ -639,7 +639,6 @@
                 "!{projectRoot}/src/**/*.md",
                 "{workspaceRoot}/tool/audit/check_fn_rate_limits.mjs",
                 "{workspaceRoot}/tool/audit/check_fn_readme_inventory.mjs",
-                "{workspaceRoot}/tool/audit/fn_readme_inventory_baseline.json",
                 "{workspaceRoot}/tool/run.mjs",
                 "{workspaceRoot}/tool/lib/tools_manifest.mjs",
                 "{workspaceRoot}/tool/manifest/**/*"

@@ -19,6 +19,7 @@ class _WrappedStep extends StatelessWidget {
     marker: CatchIndexRowTone.neutral,
     density: CatchIndexRowSize.compact,
     onTap: null,
+    end: const CatchRowEnd.none(),
   );
 }
 

@@ -80,7 +80,7 @@ Widget orderedPhotoPickerStates(BuildContext context) {
         child: OrderedPhotoPicker(
           label: Text(
             'Event photos',
-            style: CatchTextStyles.sectionTitle(context),
+            style: CatchTextStyles.cardTitle(context),
           ),
           photos: const [],
           onAddPhotos: widgetbookNoop,
@@ -93,10 +93,7 @@ Widget orderedPhotoPickerStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'cover plus reorder',
         child: OrderedPhotoPicker(
-          label: Text(
-            'Club photos',
-            style: CatchTextStyles.sectionTitle(context),
-          ),
+          label: Text('Club photos', style: CatchTextStyles.cardTitle(context)),
           photos: _orderedPhotoPreviews,
           onAddPhotos: widgetbookNoop,
           onRemovePhoto: _noopIndex,

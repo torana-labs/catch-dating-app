@@ -458,8 +458,8 @@ class _TestPickerTile extends StatelessWidget {
             child: Text(
               value ?? placeholder,
               style: value != null
-                  ? CatchTextStyles.bodyLead(context)
-                  : CatchTextStyles.bodyLead(context, color: t.ink3),
+                  ? CatchTextStyles.bodyInput(context)
+                  : CatchTextStyles.bodyInput(context, color: t.ink3),
             ),
           ),
           Icon(CatchIcons.disclosure, size: CatchIconSize.md, color: t.ink3),

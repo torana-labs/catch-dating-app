@@ -99,8 +99,6 @@ void main() {
                     semanticsLabel: 'New match',
                   ),
                 ),
-                ('count text', const CatchCountText(count: 8)),
-                ('uncapped text', const CatchCountText(count: 124)),
                 (
                   'quiet status',
                   const CatchStatusRow(

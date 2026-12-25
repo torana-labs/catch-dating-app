@@ -252,7 +252,7 @@ class CatchPosterHeader extends StatelessWidget {
                   title,
                   maxLines: titleMaxLines,
                   overflow: TextOverflow.ellipsis,
-                  style: CatchTextStyles.displayXs(context, color: colors.ink),
+                  style: CatchTextStyles.displaySm(context, color: colors.ink),
                 ),
               ),
               if (showArrow) ...[

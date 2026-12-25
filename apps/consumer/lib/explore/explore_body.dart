@@ -450,21 +450,22 @@ class _ExploreBodyState extends State<ExploreBody> {
                           name: entry.organizer.name,
                           imageUrl: entry.organizer.logoPhotoUrl,
                         ),
-                        action: switch (entry.follow) {
-                          ExploreOrganizerMembershipActionState.hidden => null,
+                        onTap: () => body.onOpenOrganizer(entry),
+                        end: switch (entry.follow) {
+                          ExploreOrganizerMembershipActionState.hidden =>
+                            const CatchRowEnd.opens(),
                           ExploreOrganizerMembershipActionState.signInGate ||
                           ExploreOrganizerMembershipActionState.follow =>
-                            CatchIndexRowAction(
+                            CatchRowEnd.action(
                               label: l10n.exploreFollow,
                               onPressed: () => body.onFollow(entry),
                             ),
                           ExploreOrganizerMembershipActionState.following =>
-                            CatchIndexRowAction(
+                            CatchRowEnd.action(
                               label: l10n.exploreFollowing,
                               onPressed: () => body.onFollow(entry),
                             ),
                         },
-                        onTap: () => body.onOpenOrganizer(entry),
                       ),
                   ],
                 ),

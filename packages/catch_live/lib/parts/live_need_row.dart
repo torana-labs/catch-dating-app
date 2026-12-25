@@ -46,7 +46,7 @@ class LiveCaseRow extends StatelessWidget {
       onTap: null,
       density: density,
       marker: CatchIndexRowTone.warning,
-      action: CatchIndexRowAction(
+      end: CatchRowEnd.action(
         label: l10n.hostLiveNeedHelpAction,
         onPressed: onAction,
       ),
@@ -99,7 +99,7 @@ class LiveDeliveryRow extends StatelessWidget {
       onTap: null,
       density: density,
       marker: CatchIndexRowTone.info,
-      action: CatchIndexRowAction(
+      end: CatchRowEnd.action(
         label: l10n.hostLiveNeedDeliveryAction,
         onPressed: onAction,
       ),
@@ -140,7 +140,7 @@ class LiveArrivalRow extends StatelessWidget {
       onTap: null,
       density: density,
       marker: CatchIndexRowTone.success,
-      action: CatchIndexRowAction(
+      end: CatchRowEnd.action(
         label: l10n.hostLiveNeedArrivalAction,
         onPressed: onAction,
       ),

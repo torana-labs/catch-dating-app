@@ -164,7 +164,7 @@ class HostFormDetailBody extends StatelessWidget {
                 entry: entry,
                 now: now,
                 onTap: () => onOpenResponse(entry),
-                action: CatchIndexRowAction(
+                action: CatchRowEndAction(
                   label: l10n.hostFormsLetIn,
                   onPressed:
                       state.lettingIn.contains(entry.application?.applicationId)

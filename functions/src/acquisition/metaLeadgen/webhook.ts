@@ -4,8 +4,7 @@ import {Timestamp} from "firebase-admin/firestore";
 import {defineString} from "firebase-functions/params";
 import {onRequest} from "firebase-functions/v2/https";
 import {SecretManagerServiceClient} from "@google-cloud/secret-manager";
-import {timingSafeEqual} from "node:crypto";
-import {verifyCatchWebhookSignature} from
+import {equalSecret, verifyCatchWebhookSignature} from
   "../../platform/delivery/webhookSignature";
 import {type LeadgenChange, leadgenChanges} from "./protocol";
 
@@ -55,15 +54,6 @@ function webhookCredential(version: string): Promise<WebhookCredential> {
   return value;
 }
 
-const equal = (actual: unknown, expected: string) => {
-  if (typeof actual !== "string" || !expected || actual.length > 1024) {
-    return false;
-  }
-  const a = Buffer.from(actual);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
-};
-
 /**
  * Files one verified change as a receipt. Creating by lead ID makes Meta's
  * redeliveries no-ops; the processing trigger runs once per receipt.
@@ -102,7 +92,7 @@ export const metaLeadgenWebhook = onRequest({
     const {verifyToken} = await webhookCredential(version);
     const challenge = request.query["hub.challenge"];
     if (request.query["hub.mode"] === "subscribe" &&
-        equal(request.query["hub.verify_token"], verifyToken) &&
+        equalSecret(request.query["hub.verify_token"], verifyToken) &&
         typeof challenge === "string" && challenge.length <= 1024) {
       response.status(200).type("text/plain").send(challenge);
     } else {

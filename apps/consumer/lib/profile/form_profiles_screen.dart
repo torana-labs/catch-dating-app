@@ -175,8 +175,8 @@ class FormProfileRowTile extends StatelessWidget {
               tone: CatchBadgeTone.warning,
             ),
       density: CatchIndexRowSize.regular,
-      chevron: true,
       onTap: onTap,
+      end: const CatchRowEnd.opens(),
     );
   }
 }
@@ -197,6 +197,7 @@ class FormProfilesSkeleton extends StatelessWidget {
               subtitle: l10n.formProfilesOrganizerFallback,
               density: CatchIndexRowSize.regular,
               onTap: null,
+              end: const CatchRowEnd.none(),
             ),
         ],
       ),

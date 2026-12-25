@@ -63,9 +63,11 @@ Widget revealViewportStates(BuildContext context) => WidgetbookCatalogFrame(
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CatchMetadataText(
+          CatchText(
             'Progress $value',
-            color: CatchTokens.of(context).ink2,
+            variant: CatchTextVariant.labelKicker,
+            tone: CatchTextTone.secondary,
+            maxLines: 1,
           ),
           gapH8,
           MediaQuery(
@@ -122,9 +124,11 @@ Widget tabViewportContractStates(BuildContext context) =>
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CatchMetadataText(
+              CatchText(
                 placement.name,
-                color: CatchTokens.of(context).ink2,
+                variant: CatchTextVariant.labelKicker,
+                tone: CatchTextTone.secondary,
+                maxLines: 1,
               ),
               gapH8,
               SizedBox(

@@ -136,8 +136,16 @@ class _Board extends StatelessWidget {
       title: 'Around each event',
       kicker: 'For every event. Turn one off from its workspace.',
       children: const [
-        CatchIndexRow(title: 'Arrival message', onTap: null),
-        CatchIndexRow(title: 'Thank-you the next morning', onTap: null),
+        CatchIndexRow(
+          title: 'Arrival message',
+          onTap: null,
+          end: CatchRowEnd.none(),
+        ),
+        CatchIndexRow(
+          title: 'Thank-you the next morning',
+          onTap: null,
+          end: CatchRowEnd.none(),
+        ),
       ],
     ),
   ]);

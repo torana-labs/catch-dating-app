@@ -1,14 +1,13 @@
 @Tags(['golden'])
 library;
 
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/golden_pump.dart';
 
-/// The kicker and metadata atoms, kept pixel-identical; text_roles_test.dart
+/// The kicker atom, kept pixel-identical; text_roles_test.dart
 /// holds the system roles.
 void main() {
   for (final scale in [1.0, 2.0]) {
@@ -34,15 +33,6 @@ void main() {
               const CatchKickerText(
                 label: 'Your details',
                 variant: CatchKickerTextVariant.fieldSection,
-              ),
-              CatchMetadataText(
-                '250 views',
-                color: CatchTokens.of(context).ink2,
-              ),
-              CatchMetadataText(
-                'Sold out',
-                color: CatchTokens.of(context).ink2,
-                uppercase: true,
               ),
             ],
           ),

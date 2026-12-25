@@ -64,7 +64,7 @@ class FoundationTypographyTokens extends StatelessWidget {
               _TypeSpec(
                 'displayXs · 24',
                 'Build a better guest list',
-                CatchTextStyles.displayXs(context),
+                CatchTextStyles.displaySm(context),
               ),
             ],
           ),
@@ -93,12 +93,12 @@ class FoundationTypographyTokens extends StatelessWidget {
               _TypeSpec(
                 'sectionTitle',
                 'Profile',
-                CatchTextStyles.sectionTitle(context),
+                CatchTextStyles.cardTitle(context),
               ),
               _TypeSpec(
                 'bodyLead',
                 'Review requests before spots are confirmed.',
-                CatchTextStyles.bodyLead(context),
+                CatchTextStyles.bodyInput(context),
               ),
               _TypeSpec(
                 'bodyL',

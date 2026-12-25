@@ -102,24 +102,29 @@ class HostMembershipSection extends StatelessWidget {
               ),
               density: CatchIndexRowSize.regular,
               onTap: null,
+              end: const CatchRowEnd.none(),
             ),
             if (memberSince != null)
               CatchIndexRow(
                 title: l10n.membershipsDetailMemberSince,
-                value: l10n.membershipsDetailMemberSinceValue(
-                  date: EventFormatters.longDate(memberSince),
-                  days: membership.tenureAt(now).inDays,
-                ),
                 density: CatchIndexRowSize.regular,
                 onTap: null,
+                end: CatchRowEnd.value(
+                  l10n.membershipsDetailMemberSinceValue(
+                    date: EventFormatters.longDate(memberSince),
+                    days: membership.tenureAt(now).inDays,
+                  ),
+                ),
               ),
             CatchIndexRow(
               key: ValueKey('host-membership-saved-${membership.id}'),
               title: l10n.membershipsDetailSaved,
               subtitle: l10n.membershipsDetailSavedBody,
-              value: hostMembershipPrice(row.savedInPaise, currency: currency),
               density: CatchIndexRowSize.regular,
               onTap: null,
+              end: CatchRowEnd.value(
+                hostMembershipPrice(row.savedInPaise, currency: currency),
+              ),
             ),
           ],
         ),

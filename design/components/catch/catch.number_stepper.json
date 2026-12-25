@@ -172,7 +172,7 @@
     ],
     "dartRoles": [
       "CatchStepperRepeatButton",
-      "CatchTextStyles.bodyLead",
+      "CatchTextStyles.bodyInput",
       "CatchIcons.removeRounded",
       "CatchIcons.addRounded"
     ],
