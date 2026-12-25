@@ -4,13 +4,13 @@ import 'package:catch_ui/src/components/catch_badge.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_index_row_band.dart';
 import 'package:catch_ui/src/components/catch_index_row_parts.dart';
-import 'package:catch_ui/src/primitives/catch_loading_indicator.dart';
 import 'package:catch_ui/src/components/catch_row_end.dart';
 import 'package:catch_ui/src/components/catch_row_end_layout.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
+import 'package:catch_ui/src/primitives/catch_loading_indicator.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
@@ -39,8 +39,9 @@ import 'package:material_ui/material_ui.dart';
 /// own, because the enclosing [CatchSection] owns the lines between rows.
 ///
 /// The [end] never squeezes the text: it drops under it when it would take
-/// more than half the width, and the title may take a second line. Pressing the row paints the band under the end too; pressing an
-/// action or a control leaves the row alone.
+/// more than half the width, and the title may take a second line. Pressing
+/// the row paints the band under the end too; pressing an action or a control
+/// leaves the row alone.
 ///
 /// [CatchSection]: CatchSection
 class CatchIndexRow extends StatelessWidget {
@@ -296,8 +297,8 @@ class CatchIndexRow extends StatelessWidget {
                 else
                   Text(
                     subtitleText,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                    maxLines: largeText ? null : 2,
+                    overflow: largeText ? null : TextOverflow.ellipsis,
                     style: CatchTextStyles.supporting(context, color: t.ink2),
                   ),
               ],

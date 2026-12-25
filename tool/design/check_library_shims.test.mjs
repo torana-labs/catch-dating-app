@@ -283,33 +283,19 @@ function runGate(root, ...args) {
   return spawnSync(process.execPath, [tool, ...args], {encoding: "utf8"});
 }
 
-test("the count may not rise, a fall must be recorded, and --update only records a fall", (t) => {
-  const baseline = "tool/design/library_shims_baseline.json";
-  const root = seedRepository({[baseline]: JSON.stringify({owner: "x", shims: 1})});
+test("a shim fails the gate and is named; none passes", (t) => {
+  const root = seedRepository({});
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));
-  assert.equal(runGate(root, "--check").status, 0);
+  const kept = runGate(root, "--check");
+  assert.equal(kept.status, 1);
+  assert.match(kept.stderr, /packages\/catch_ui\/lib\/src\/a\.dart:\d+ CatchOld/u);
 
-  fs.writeFileSync(path.join(root, baseline), JSON.stringify({owner: "x", shims: 0}));
-  const rise = runGate(root, "--check");
-  assert.equal(rise.status, 1);
-  assert.match(rise.stderr, /raise "shims".*by hand/u);
-  assert.equal(runGate(root, "--update").status, 1);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(root, baseline), "utf8")).shims, 0);
-
-  fs.writeFileSync(path.join(root, baseline), JSON.stringify({owner: "x", shims: 2}));
-  const fall = runGate(root, "--check");
-  assert.equal(fall.status, 1);
-  assert.match(fall.stderr, /record it with --update/u);
-  assert.equal(runGate(root, "--update").status, 0);
-  const recorded = JSON.parse(fs.readFileSync(path.join(root, baseline), "utf8"));
-  assert.deepEqual(recorded, {owner: "x", shims: 1});
+  fs.writeFileSync(path.join(root, "packages/catch_ui/lib/src/a.dart"), "class CatchNew {}");
   assert.equal(runGate(root, "--check").status, 0);
 });
 
 test("a use under a new root fails the gate and names the file", (t) => {
-  const baseline = "tool/design/library_shims_baseline.json";
   const root = seedRepository({
-    [baseline]: JSON.stringify({owner: "x", shims: 1}),
     "apps/host/lib/today/today_body.dart": `${importing}const a = CatchOld();`,
   });
   t.after(() => fs.rmSync(root, {recursive: true, force: true}));

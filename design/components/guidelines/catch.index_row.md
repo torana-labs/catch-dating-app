@@ -10,15 +10,16 @@ A row has named parts in fixed places: an optional leading part, the text, and e
 | End | Draws | Use |
 |---|---|---|
 | `none` | Nothing | The row is not tappable |
-| `opens` | A chevron, always | Tapping the row opens something |
+| `opens` | A chevron, always; a spinner while `busy` | Tapping the row opens something |
 | `value` | A count, an amount, a time or a status, then a chevron if the row also opens | The row says one short thing |
 | `action` | One quiet chip, no chevron | Something other than opening the row: check in, let in, collect |
-| `control` | A kit switch, checkbox or stepper | The row is a setting |
+| `control` | A kit switch, checkbox or stepper, or one plain icon: a menu or a clearing cross | The row is a setting, or has a menu of its own |
+| `choice` | Small chips | The row is answered in place: came or didn't, required or not |
 
-A button that does what tapping the row does is not an action: the row `opens`. The end never squeezes the text; it drops under it when it would take more than half the width.
+A button that does what tapping the row does is not an action: the row `opens`. The end never squeezes the text; it drops under it when it would take more than half the width. A `progress` meter runs the full width of the text under both, so the meters of a list line up. A row that signs someone out opens nothing: use a button.
 
 ## What you provide
-`title`, `subtitle`, `body` (wrapping text such as a review), `meta` with `metaTone`, `progress`; leading `avatar`, `date`, `icon` + `iconTone`, `marker`, `time` (with or without a marker), `rank` or any `leading`; `badge` after the title, or under it where the two do not fit on one line, so a badge never cuts the title; `status`; one `end` (in React still `value`, `trailing` or children, `action`, `chevron`); `density` (compact 10, regular 12, roomy 14); `wrap` (titles wrap instead of ending in …); `childrenSlot` (trailing, or below: chips or a strip of badges under the text); `unread`, `selected`, `done`, `disabled`; `href` or `onPress`.
+`title`, `subtitle`, `body` (wrapping text such as a review), `meta` with `metaTone`, `progress`; leading `avatar`, `date`, `icon` + `iconTone`, `marker`, `time` (with or without a marker), `rank` or any `leading`; `badge` after the title, or under it where the two do not fit on one line, so a badge never cuts the title; one `end`, which Flutter requires (in React still `status`, `value`, `trailing` or children, `action`, `chevron`); `density` (compact 10, regular 12, roomy 14); `wrap` (titles wrap instead of ending in …); `childrenSlot` (trailing, or below: chips or a strip of badges under the text); `unread`, `selected`, `done`, `disabled`; `href` or `onPress`.
 
 ## How it adapts
 Icon tiles turn white on a tile; everything flips on night. Rows that link show a chevron unless they have another control.
