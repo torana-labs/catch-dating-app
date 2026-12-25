@@ -15,6 +15,7 @@ import {isEventPubliclyAccessible} from "./eventPublicationAccess";
  * applied here, on the server, rather than only in the apps:
  * - a hidden price (priceHiddenUntilBookingOpens while Catch registration is
  *   closed) leaves out priceInPaise and zeroes every eventPolicy amount;
+ * - a hidden plan (planVisibleToGuests false) leaves out the running order;
  * - a hidden guest list (showGuestList false) leaves out the checked-in and
  *   waitlisted counts. bookedCount stays: both apps and the website show
  *   places left (capacity minus booked) for every event.
@@ -136,6 +137,7 @@ export function projectPublicEvent(source: Source): Source {
       projection.eventPolicy = withoutPrices(projection.eventPolicy);
     }
   }
+  if (source.planVisibleToGuests === false) delete projection.itinerary;
   if (source.showGuestList === false) {
     delete projection.checkedInCount;
     delete projection.waitlistedCount;

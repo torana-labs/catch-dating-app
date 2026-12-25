@@ -48,7 +48,8 @@ const discoveryCohortIds = Object.values(cohortIds).filter(
 
 /**
  * Builds the callable-owned fields that let Explore query events directly.
- * @param {EventDiscoveryProjectionInput} input Event plus club city context.
+ * @param {EventDiscoveryProjectionInput} input The event, and its organizer's
+ *   city for an event that names none.
  * @return {Partial<EventDocument>} Projection fields for events/{eventId}.
  */
 export function eventDiscoveryProjection(
@@ -113,15 +114,16 @@ export function eventDiscoveryProjection(
     isCancelled,
   });
 
+  // Guests look for an event where it happens, which need not be where its
+  // organizer is based.
+  const city = {
+    marketId: event.eventMarketId ?? input.organizerLocationMarketId,
+    location: input.organizerLocation,
+  };
+
   return {
-    discoveryMarketId: normalizeDiscoveryMarketId({
-      marketId: input.organizerLocationMarketId,
-      location: input.organizerLocation,
-    }),
-    discoveryCityName: normalizeDiscoveryCityName({
-      location: input.organizerLocation,
-      marketId: input.organizerLocationMarketId,
-    }),
+    discoveryMarketId: normalizeDiscoveryMarketId(city),
+    discoveryCityName: normalizeDiscoveryCityName(city),
     discoveryActivityKind:
       event.eventFormat?.activityKind ?? "socialRun",
     discoveryGeoCell: discoveryGeoCellFor(latitude, longitude),

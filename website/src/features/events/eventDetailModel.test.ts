@@ -1,5 +1,6 @@
 import {describe, expect, it} from "vitest";
 import {eventDetailCopy} from "../../content/events";
+import {pageMetaForEvent} from "../../app/pageMeta";
 import {hostListings} from "../organizers/data";
 import type {
   HostListing,
@@ -40,6 +41,17 @@ describe("event detail records", () => {
     expect(getEventDetailForPath("/events/catch-future", records)?.eventId)
       .toBe("catch-future");
     expect(getEventDetailForPath("/events/missing/", records)).toBeNull();
+  });
+
+  it("names the event's own city, and the organizer's only when it has none", () => {
+    const listing = eventReadyListing();
+    const [catchEvent] = listing.catchEvents ?? [];
+    const cityOf = (event: HostListingCatchEvent) =>
+      pageMetaForEvent(buildPublicEventDetailRecords([{...listing, catchEvents: [event]}], now)[0]).title;
+
+    expect(cityOf({...catchEvent, city: "Mumbai"})).toContain("Mumbai");
+    expect(cityOf({...catchEvent, city: "Mumbai"})).not.toContain(listing.city);
+    expect(cityOf({...catchEvent, city: undefined})).toContain(listing.city);
   });
 
   it("shows only reviews explicitly scoped to the event id", () => {

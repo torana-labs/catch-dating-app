@@ -1672,7 +1672,9 @@
             "externalBooking": {
               "provider": "luma",
               "url": "https://lu.ma/owner-upcoming"
-            }
+            },
+            "eventCityId": "in-mh-mumbai",
+            "eventMarketId": "in-mh-mumbai"
           }
         },
         {

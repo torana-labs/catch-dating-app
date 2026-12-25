@@ -198,6 +198,15 @@ test("a hidden guest list leaves out the checked-in and waitlisted counts",
     assert.ok(validatePublic(hidden), JSON.stringify(validatePublic.errors));
   });
 
+test("a hidden plan leaves out the running order", () => {
+  const source = eventDoc();
+  assert.ok(Array.isArray(source.itinerary));
+  assert.deepEqual(projectPublicEvent(source).itinerary, source.itinerary);
+  const hidden = projectPublicEvent({...source, planVisibleToGuests: false});
+  assert.equal("itinerary" in hidden, false);
+  assert.ok(validatePublic(hidden), JSON.stringify(validatePublic.errors));
+});
+
 test("reconcile writes, skips unchanged and removes unpublished copies",
   async () => {
     const store = new FakeStore();

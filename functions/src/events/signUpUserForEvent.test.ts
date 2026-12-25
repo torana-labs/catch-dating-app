@@ -499,6 +499,7 @@ test("signUpUserForEvent updates event discovery availability", async () => {
   const db = firestore({
     "events/event-1": event({
       capacityLimit: 1,
+      eventMarketId: "in-mh-mumbai",
       discoveryCityName: "mumbai",
       discoveryMarketId: "in-mh-mumbai",
       discoveryAvailability: "open",

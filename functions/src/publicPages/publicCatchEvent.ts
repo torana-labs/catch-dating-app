@@ -1,3 +1,4 @@
+import {marketForIdOrAlias} from "../locations/marketConfig";
 import {isCatchCheckoutCurrency} from "../platform/paymentRoutes";
 import {publicEventDisplaySchemas as displaySchemas} from
   "../shared/generated/publicEventDisplaySchemas";
@@ -89,6 +90,7 @@ export function projectLivePublicCatchEvent(
       price === null || price > 100_000_000 ||
       !/^[A-Z]{3}$/u.test(currency)) return null;
   const timezone = text(data.eventTimezone) || "Asia/Kolkata";
+  const city = marketForIdOrAlias(text(data.eventMarketId))?.cityLabel;
   const policy = record(data.eventPolicy);
   const admission = record(policy?.admission);
   const pricing = record(policy?.pricing);
@@ -137,6 +139,7 @@ export function projectLivePublicCatchEvent(
       timezone,
       date: end === null ? dates.format(start) :
         dates.formatRange(start, end),
+      ...(city ? {city} : {}),
       location, locationDetails: text(venue?.notes || data.locationDetails),
       summary: text(data.description), capacityLimit: data.capacityLimit,
       photoUrl: publicPhotoUrl(data),
