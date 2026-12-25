@@ -24,6 +24,7 @@ export const staticMetaKeys = [
   "agent_connect",
   "walkthrough_manage",
   "app_memberships",
+  "link_unavailable",
   "public_form",
   "organizers",
   "claim",

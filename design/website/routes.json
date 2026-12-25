@@ -1328,6 +1328,35 @@
       }
     },
     {
+      "id": "link_unavailable",
+      "kind": "static",
+      "path": "/link-unavailable/",
+      "pageKey": "link_unavailable",
+      "source": "website/src/features/linkUnavailable/LinkUnavailablePage.tsx",
+      "metaKey": "link_unavailable",
+      "staticOutput": "postbuild",
+      "indexing": "noindex-follow",
+      "sitemap": "excluded",
+      "notes": "Where the public link redirect (openLink, /go/<token>) sends someone whose link it can't find or can't look up in time. The page is given nothing about the link. Noindex, out of the sitemap, no analytics.",
+      "review": {
+        "priority": "p1",
+        "status": "ready",
+        "viewports": [
+          "desktop",
+          "mobile"
+        ],
+        "states": [
+          "default"
+        ],
+        "stateCoverage": {
+          "storybook": [
+            "default"
+          ],
+          "manual": []
+        }
+      }
+    },
+    {
       "id": "host_agents",
       "kind": "static",
       "path": "/host/agents/",

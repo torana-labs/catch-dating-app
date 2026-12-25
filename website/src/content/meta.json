@@ -161,6 +161,13 @@
       "twitterDescription": "Renew your membership in the Outmore app.",
       "robots": "noindex, follow"
     },
+    "link_unavailable": {
+      "title": "This link didn’t open | Outmore",
+      "description": "The link may have expired. Try it again, or ask whoever sent it for a new one.",
+      "canonicalPath": "/link-unavailable/",
+      "twitterDescription": "The link may have expired.",
+      "robots": "noindex, follow"
+    },
     "host_agents": {
       "title": "Connected agents | Outmore",
       "description": "The AI agents your team connected to your organizer on Outmore, and how to disconnect one.",

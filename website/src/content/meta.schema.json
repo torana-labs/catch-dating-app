@@ -96,6 +96,9 @@
         "app_memberships": {
           "$ref": "#/$defs/staticMeta"
         },
+        "link_unavailable": {
+          "$ref": "#/$defs/staticMeta"
+        },
         "public_form": {
           "$ref": "#/$defs/staticMeta"
         },
