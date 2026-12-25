@@ -1,4 +1,5 @@
 import * as admin from "firebase-admin";
+import {listFeatureRequests} from "../../admin/agentFeatureRequests";
 import type {AdminContext} from "../../platform/adminAuth";
 import {callable} from "../../platform/callables/callable";
 import {adminRoles} from "../../platform/callables/policies";
@@ -21,11 +22,10 @@ import {validateAdminListAgentFeatureRequestsCallablePayload} from
 import {validateAdminSetAgentAppBlockCallablePayload} from
   "../../shared/generated/validators/adminSetAgentAppBlockInput";
 import {rethrow} from "../../platform/agentAccess/callableErrors";
-import {listFeatureRequests} from "./featureRequests";
 import {listAgentApps, setAgentAppBlock} from "./staffApps";
 
 // The Admin Owner's side of organizers' agents (staffApps.ts,
-// featureRequests.ts).
+// src/admin/agentFeatureRequests.ts).
 
 const deps = () => ({db: admin.firestore(), now: () => new Date()});
 

@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {connect, fixture, mcp, NOW, toolText, type Data} from
   "./doorTestFixtures";
-import {
-  AGENT_FEATURE_REQUESTS, listFeatureRequests, REPORT_MISSING_FEATURE,
-} from "./featureRequests";
+import {listFeatureRequests} from "../../admin/agentFeatureRequests";
+import {AGENT_FEATURE_REQUESTS, REPORT_MISSING_FEATURE} from
+  "./featureRequests";
 import {REPORTS_PER_DAY} from "./limits";
 
 type Fixture = ReturnType<typeof fixture>;
