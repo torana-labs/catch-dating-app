@@ -295,14 +295,8 @@ function MarketingNewPost({
   );
 }
 
-/**
- * A one-page guide to the week: what Marketing produces, where the week stands,
- * what to do next, the current shortlist and a preview of the draft.
- *
- * Off: built, but no Marketing view shows it yet. It is kept so it can be
- * switched on; don't delete it as unused.
- */
-function MarketingGuide({bridge}: {bridge: MarketingOpsBridge}) {
+/** Where this week's post stands, what to do next, the events picked for it and how it looks. */
+function MarketingWeek({bridge}: {bridge: MarketingOpsBridge}) {
   const {summary} = bridge;
   const draft = bridge.contentDrafts.find(({tone}) => tone === "singles-friendly") ?? bridge.contentDrafts[0];
   const shortlist = bridge.recommendationSets.find(({tone}) => tone === "singles-friendly") ??
@@ -310,46 +304,24 @@ function MarketingGuide({bridge}: {bridge: MarketingOpsBridge}) {
   const picks = shortlist?.items ?? [];
   return (
     <>
-      <CatchSection dividers="none" note="Manual export" title="What this produces">
-        <CatchMetaRow
-          columns={1}
-          entries={[
-            {label: "Deliverable", value: summary.deliverable ?? "Manual content packet; no auto-posting."},
-            {
-              label: "Posting",
-              value: "Instagram is manual upload for now. This tool prepares copy, slide text, and a reviewable layout preview.",
-            },
-            {
-              label: "Image files",
-              value: "Preview and export can download 1080x1350 PNG slides for manual Instagram upload. Posting still stays manual.",
-            },
-          ]}
-        />
-      </CatchSection>
-      <CatchSection dividers="none" note={plainWords(summary.status)} title="Current state">
+      <CatchSection dividers="none" note={plainWords(summary.status)} title="Where the week stands">
         <CatchStack gap={16}>
           <CatchMetaRow
             entries={[
-              {label: "Source results", value: String(summary.sourceResults)},
-              {label: "Reviewable candidates", value: String(summary.reviewableCandidates ?? 0)},
-              {label: "Needs source", value: String(summary.sourceMissingCandidates ?? 0)},
-              {label: "Dedupe groups", value: String(summary.duplicateGroups ?? 0)},
+              {label: "Events found", value: String(summary.sourceResults)},
+              {label: "Ready to review", value: String(summary.reviewableCandidates ?? 0)},
+              {label: "Missing a source link", value: String(summary.sourceMissingCandidates ?? 0)},
+              {label: "Possible duplicates", value: String(summary.duplicateGroups ?? 0)},
               {label: "Shortlists", value: String(summary.recommendationSets)},
-              {label: "Export-ready", value: String(summary.exportReadyDrafts)},
+              {label: "Ready to export", value: String(summary.exportReadyDrafts)},
             ]}
           />
           <CatchNotice body={guideNextAction(bridge)} recipe="inline" title="Next action" tone="warning" />
         </CatchStack>
       </CatchSection>
-      <CatchSection note={shortlist?.tone} title="What is being shortlisted">
-        <CatchText as="p" tone="secondary" variant="body-small">
-          Candidates are reviewed marketing event leads, not canonical Firestore
-          event documents. The same candidate may be reused in multiple tone
-          variants, but it should appear only once in the candidate queue after
-          dedupe.
-        </CatchText>
+      <CatchSection note="Posting is by hand: export the slides, then upload them to Instagram" title="Picked for the post">
         {picks.length === 0 ? (
-          <CatchEmptyState title="No sourced events are eligible for this shortlist yet." variant="inline" />
+          <CatchEmptyState title="No events with a source link are picked yet." variant="inline" />
         ) : picks.map((item) => (
           <CatchIndexRow
             density="compact"
@@ -370,7 +342,7 @@ function MarketingGuide({bridge}: {bridge: MarketingOpsBridge}) {
 
 export const marketingLibraryPanels = {
   MarketingEventLibrary,
-  MarketingGuide,
   MarketingMediaLibrary,
   MarketingNewPost,
+  MarketingWeek,
 };

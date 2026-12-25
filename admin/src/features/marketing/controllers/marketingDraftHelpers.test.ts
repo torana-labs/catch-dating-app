@@ -18,11 +18,11 @@ describe("the week's next action", () => {
       reviewableCandidates: 3, sourceMissingCandidates: 0, approvedCandidates: 1, exportReadyDrafts: 1,
     };
     const next = (patch: Partial<typeof summary>) => guideNextAction({summary: {...summary, ...patch}});
-    expect(next({reviewableCandidates: 0})).toContain("Capture or add");
-    expect(next({sourceMissingCandidates: 2})).toContain("add source URLs for 2 leads");
-    expect(next({approvedCandidates: 0})).toContain("approve the ones safe");
-    expect(next({exportReadyDrafts: 0})).toContain("mark a draft export ready");
-    expect(next({})).toContain("Export the reviewed packet");
+    expect(next({reviewableCandidates: 0})).toContain("Add events that have a source link");
+    expect(next({sourceMissingCandidates: 2})).toContain("3 events are ready to review. Add a source link to 2 more");
+    expect(next({approvedCandidates: 0})).toContain("approve the ones that are fine to post");
+    expect(next({exportReadyDrafts: 0})).toContain("mark a draft ready to export");
+    expect(next({})).toContain("Export the slides");
   });
 });
 

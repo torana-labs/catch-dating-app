@@ -29,6 +29,7 @@ import {useAdminPendingOperationGuard} from "../../../shared/pendingOperation";
 
 export type MarketingStudioTab =
   | "posts"
+  | "week"
   | "new"
   | "events"
   | "media"

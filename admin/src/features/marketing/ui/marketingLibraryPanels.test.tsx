@@ -5,20 +5,19 @@ import {marketingLibraryPanels} from "./marketingLibraryPanels";
 
 afterEach(cleanup);
 
-// No view shows the guide yet, so this test is what keeps it working.
-describe("MarketingGuide", () => {
-  it("shows what is produced, where the week stands, the shortlist and the preview", () => {
-    render(<marketingLibraryPanels.MarketingGuide bridge={bridge} />);
-    for (const title of ["What this produces", "Current state", "What is being shortlisted", "Post preview"]) {
+describe("MarketingWeek", () => {
+  it("shows where the week stands, what to do next, the picks and the preview", () => {
+    render(<marketingLibraryPanels.MarketingWeek bridge={bridge} />);
+    for (const title of ["Where the week stands", "Picked for the post", "Post preview"]) {
       expect(screen.getByRole("heading", {name: new RegExp(title)})).toBeTruthy();
     }
     expect(screen.getByText("Next action")).toBeTruthy();
-    expect(screen.getByText("Dedupe groups")).toBeTruthy();
+    expect(screen.getByText("Possible duplicates")).toBeTruthy();
   });
 
   it("says so when there is no shortlist, and leaves out the preview without a draft", () => {
-    render(<marketingLibraryPanels.MarketingGuide bridge={{...bridge, contentDrafts: [], recommendationSets: []}} />);
-    expect(screen.getByText("No sourced events are eligible for this shortlist yet.")).toBeTruthy();
+    render(<marketingLibraryPanels.MarketingWeek bridge={{...bridge, contentDrafts: [], recommendationSets: []}} />);
+    expect(screen.getByText("No events with a source link are picked yet.")).toBeTruthy();
     expect(screen.queryByRole("heading", {name: /Post preview/})).toBeNull();
   });
 });

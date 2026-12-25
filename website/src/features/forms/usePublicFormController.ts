@@ -24,6 +24,7 @@ import {
 } from "../../firebase";
 import {publicFormsCopy} from "../../content/forms";
 import type {FormStatus} from "../../shared/forms/types";
+import {useGuardedRequest} from "../../shared/pendingRequest";
 import {usePublicFormPayment} from "./usePublicFormPayment";
 import {readFormStorage, writeFormStorage, removeFormStorage} from "./publicFormStorage";
 import {
@@ -151,6 +152,7 @@ export function usePublicFormController(publicFormId: string) {
     sectionIndex,
     Math.max(0, visibleSections.length - 1)
   )] ?? null;
+  const guarded = useGuardedRequest();
   const actionMutation = useMutation<void, unknown, () => Promise<void>>({
     mutationFn: (action) => action(),
     onError: (error) => {
@@ -866,9 +868,9 @@ export function usePublicFormController(publicFormId: string) {
       if (current.form.definition.payment) {
         const uid = userRef.current?.uid;
         if (!uid) throw new Error(publicFormsCopy.identityTitle);
-        await payments.prepare(payload, uid);
+        await guarded(() => payments.prepare(payload, uid));
       } else {
-        const submitted = await submitOrganizerFormResponse(payload);
+        const submitted = await guarded(() => submitOrganizerFormResponse(payload));
         if (generation === authGenerationRef.current) acceptReceipt(submitted);
       }
     }).catch(() => undefined);

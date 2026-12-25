@@ -1,12 +1,12 @@
 /*
  * Flutter's app-level notice overlay on the web: fixed 24px above the bottom
- * edge or the safe area, centred, with notices at most 480px wide and 8px
+ * edge or the safe area (above the bottom bar inside a CatchViewport that has one), centred, with notices at most 480px wide and 8px
  * apart. Only the notices take pointer input.
  */
 .region {
   position: fixed;
   inset-inline: 0;
-  bottom: max(var(--catch-space-s6), env(safe-area-inset-bottom));
+  bottom: var(--catch-notice-bottom, max(var(--catch-space-s6), env(safe-area-inset-bottom)));
   z-index: 40;
   display: flex;
   flex-direction: column;

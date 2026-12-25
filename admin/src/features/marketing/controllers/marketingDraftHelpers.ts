@@ -9,17 +9,17 @@ import type {
 export function guideNextAction({summary}: Pick<MarketingOpsBridge, "summary">): string {
   const reviewable = summary.reviewableCandidates ?? 0;
   const missingSource = summary.sourceMissingCandidates ?? 0;
-  if (reviewable === 0) return "Capture or add source-backed candidates.";
+  if (reviewable === 0) return "Add events that have a source link.";
   if (missingSource > 0) {
-    return `${reviewable} candidates can be reviewed now; add source URLs for ${missingSource} leads to grow the carousel.`;
+    return `${reviewable} ${reviewable === 1 ? "event is" : "events are"} ready to review. Add a source link to ${missingSource} more to make the post longer.`;
   }
   if (summary.approvedCandidates === 0) {
-    return "Review source-backed candidates and approve the ones safe for public copy.";
+    return "Review the events and approve the ones that are fine to post.";
   }
   if (summary.exportReadyDrafts === 0) {
-    return "Review the preview, edit the caption/slides, then mark a draft export ready.";
+    return "Check the preview, edit the caption and slides, then mark a draft ready to export.";
   }
-  return "Export the reviewed packet for manual Instagram upload.";
+  return "Export the slides and upload them to Instagram.";
 }
 
 export function draftTypeForDraft(
