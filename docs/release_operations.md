@@ -126,6 +126,26 @@ Manager resource-name metadata; it never requests a secret version or payload.
 Authentication, authorization, tooling, and malformed-metadata failures fail
 closed.
 
+### What is on and what is off
+
+`tool/firebase/feature_states.json` is the one list of every feature that can be
+on or off: what people get, its state, why it isn't on, what happens next, who
+that waits on and when to look again. Run
+`node tool/firebase/feature_states.mjs` to read it.
+
+- **States:** `on`, `test`, `off` (waiting on something), `unfinished` (built,
+  but the last step is missing) and `parked` (off for now, on purpose).
+- **On every change** `--check` refuses a feature switch, a never-released
+  Function, a hard-coded off value or a backend action no screen calls that the
+  list doesn't explain, and an entry the code no longer matches.
+- **Every day** `feature-states.yml` compares the list with production and
+  keeps one issue open while anything disagrees or a review date has passed.
+
+Change the entry in the same pull request that switches the feature. A feature
+that was built and never switched on is not dead code: it gets an entry here,
+not a deletion. The repository is public, so keep entries free of strategy,
+prices and names.
+
 ### Dormant scheduled Functions
 
 Catch's bounded deployment policy in
@@ -133,11 +153,8 @@ Catch's bounded deployment policy in
 Functions implemented and testable but excludes them from logical and exact
 Function deployment plans:
 
-- `dispatchPendingOrganizerFollowerUpdates`
-- `dispatchScheduledOrganizerCampaigns`
 - `expireCrossPathsInvitations`
 - `expireCrossPathsPairHolds`
-- `expireEventRehearsals`
 
 They were undeployed from dev and production on 2026-09-02 after live
 queries found no pending campaigns, delivery operations, rehearsal sessions,
@@ -150,7 +167,23 @@ minutes (Asia/Kolkata), warns guests an hour before an offer lapses and expires
 lapsed `active` and `accepted` offers, 200 of each per run, through the
 `eventWaitlistOffers (status, expiresAt)` index. Its four empty-or-small
 queries per run cost about 35,000 Firestore reads and one Scheduler job a
-month, well under a dollar. Re-enabling one is a deliberate source-policy change: prove the
+month, well under a dollar.
+
+`dispatchScheduledOrganizerCampaigns` and
+`dispatchPendingOrganizerFollowerUpdates` left it on 25 Dec 2026 (owner
+decision to switch on what is built). The Host app lets a host pick a send
+time, so with the first one undeployed a scheduled campaign was accepted and
+never sent. Both run every five minutes and read three small, indexed queries
+each: about 52,000 Firestore reads and two Scheduler jobs a month while there
+is nothing to send, well under a dollar.
+
+`expireEventRehearsals` left it the same day (owner decision). A practice event
+is promised to last 24 hours, and without this hourly job none was ever
+removed. Each run deletes up to 200 expired practice events with their guests,
+actions, messages, cases and movements, and nothing else.
+
+A job behind something a person can press may not be on this list. Re-enabling
+one is a deliberate source-policy change: prove the
 corresponding live workload, define its environment scope and monthly budget,
 run its focused Functions tests, deploy dev then production, and
 verify both the Function and Scheduler job after each environment. Do not use a

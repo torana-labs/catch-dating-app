@@ -43,7 +43,7 @@ class _CompatibilityQuestionnaireSectionState
     super.didUpdateWidget(oldWidget);
     if (oldWidget.response?.id != widget.response?.id ||
         oldWidget.plan.questionnaireConfig != widget.plan.questionnaireConfig ||
-        !_sameAnswers(
+        !listEquals(
           oldWidget.response?.answerIds,
           widget.response?.answerIds,
         )) {
@@ -64,7 +64,7 @@ class _CompatibilityQuestionnaireSectionState
         .where((question) => _answerForQuestion(question) != null)
         .length;
     final hasAnswers = _answerIds.isNotEmpty;
-    final dirty = !_sameAnswers(_answerIds, widget.response?.answerIds);
+    final dirty = !listEquals(_answerIds, _initialAnswerIds);
     final saving = widget.actionState.isSaving || _fixtureSavePending;
     final l10n = context.l10n;
     final error = widget.actionState.error;

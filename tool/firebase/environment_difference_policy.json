@@ -8,12 +8,12 @@
     "retired": "A removed switch. It may not reappear in source, the Remote Config template or a workflow outside its allowedIn sources; live leftovers are reported for cleanup."
   },
   "switches": {
-    "AD_AUDIENCES_MODE": {"class": "feature-gate", "note": "Host customer list upload to Meta (docs/ads_conversion_spec.md, Customer lists). Off everywhere; when prod is switched to live, that difference needs an allowedDifferences entry, since dev never uploads."},
+    "AD_AUDIENCES_MODE": {"class": "feature-gate", "note": "Host customer list upload to Meta (docs/ads_conversion_spec.md, Customer lists). Its allowedDifferences entry covers prod, since dev never uploads."},
     "AD_CONVERSIONS_GOOGLE_SERVICE_ACCOUNT": {"class": "identity"},
     "AD_CONVERSIONS_META_TEST_EVENT_CODE": {"class": "identity"},
     "AD_CONVERSIONS_META_TOKEN_VERSION": {"class": "identity"},
-    "AD_CONVERSIONS_MODE": {"class": "feature-gate", "note": "Ad conversion delivery (docs/ads_conversion_spec.md). Off everywhere until prod is switched to validate or live; that difference then needs an allowedDifferences entry, since dev never sends."},
-    "AD_SPEND_IMPORT_MODE": {"class": "feature-gate", "note": "Daily Meta and Google Ads spend import into platformCosts (functions/src/money/adSpendImport.ts). Off everywhere; when prod is switched to live, that difference is covered by its allowedDifferences entry, since dev has no ad accounts."},
+    "AD_CONVERSIONS_MODE": {"class": "feature-gate", "note": "Ad conversion delivery (docs/ads_conversion_spec.md). Its allowedDifferences entry covers prod, since dev never sends."},
+    "AD_SPEND_IMPORT_MODE": {"class": "feature-gate", "note": "Daily Meta and Google Ads spend import into platformCosts (functions/src/money/adSpendImport.ts). Its allowedDifferences entry covers prod, since dev has no ad accounts."},
     "META_LEADGEN_CREDENTIAL_VERSION": {"class": "identity"},
     "META_LEADGEN_PAGE_IDS": {"class": "identity", "note": "The Facebook page IDs whose lead forms Catch takes; prod names Catch's page, dev none."},
     "ALGOLIA_APPLICATION_ID": {"class": "identity"},

@@ -25,6 +25,7 @@ class HostEventsBody extends StatelessWidget {
     required this.onOpenProgram,
     required this.onNewProgram,
     required this.onRetry,
+    required this.onLoadMorePast,
   });
 
   final HostEventsState state;
@@ -37,6 +38,7 @@ class HostEventsBody extends StatelessWidget {
   final ValueChanged<OrganizerProgramListRow> onOpenProgram;
   final VoidCallback onNewProgram;
   final VoidCallback onRetry;
+  final VoidCallback onLoadMorePast;
 
   @override
   Widget build(BuildContext context) {
@@ -160,27 +162,53 @@ class HostEventsBody extends StatelessWidget {
               ),
             ],
             HostEventsView.past => [
-              CatchSection(
-                title: l10n.hostEventsTabPast,
-                note: state.historyLoading ? l10n.hostEventsStillLoading : null,
-                action: state.historyFailed
-                    ? CatchSectionAction(
-                        label: l10n.hostEventsRetry,
-                        onPressed: onRetry,
-                      )
-                    : null,
-                empty: state.historyLoading
-                    ? null
-                    : state.historyFailed
-                    ? l10n.hostEventsHistoryFailed
-                    : l10n.hostEventsPastEmpty,
+              CatchStack(
+                gap: CatchStackGap.g16,
                 children: [
-                  for (final event in state.past)
-                    HostEventsEventRow(
-                      key: ValueKey<String>('host-events-past-${event.id}'),
-                      event: event,
-                      kind: HostEventsRowKind.past,
-                      onTap: () => onOpenEvent(event),
+                  CatchSection(
+                    title: l10n.hostEventsTabPast,
+                    note: state.historyLoading
+                        ? l10n.hostEventsStillLoading
+                        : null,
+                    action: state.historyFailed
+                        ? CatchSectionAction(
+                            label: l10n.hostEventsRetry,
+                            onPressed: onRetry,
+                          )
+                        : null,
+                    empty: state.historyLoading
+                        ? null
+                        : state.historyFailed
+                        ? l10n.hostEventsHistoryFailed
+                        : l10n.hostEventsPastEmpty,
+                    children: [
+                      for (final event in state.past)
+                        HostEventsEventRow(
+                          key: ValueKey<String>('host-events-past-${event.id}'),
+                          event: event,
+                          kind: HostEventsRowKind.past,
+                          onTap: () => onOpenEvent(event),
+                        ),
+                    ],
+                  ),
+                  if (state.pastHasMore)
+                    CatchButton(
+                      label: l10n.hostEventOfferLoadMoreEvents,
+                      variant: CatchButtonVariant.secondary,
+                      status: state.pastLoadingMore
+                          ? CatchButtonStatus.loading
+                          : CatchButtonStatus.idle,
+                      fullWidth: true,
+                      onPressed: state.pastLoadingMore ? null : onLoadMorePast,
+                    ),
+                  if (state.pastLoadMoreFailed)
+                    CatchNotice.inline(
+                      body: l10n.hostFormsLoadMoreFailed,
+                      tone: CatchNoticeTone.danger,
+                      action: CatchNoticeAction(
+                        label: l10n.hostEventsRetry,
+                        onPressed: onLoadMorePast,
+                      ),
                     ),
                 ],
               ),

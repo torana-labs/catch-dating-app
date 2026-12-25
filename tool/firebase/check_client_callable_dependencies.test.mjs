@@ -173,7 +173,7 @@ test("counts variable-indirected names and reports undeclared call sites", () =>
 test("references to dormant exports and undeclared call sites fail", () => {
   const references = new Map([
     ["listOrganizerContacts", {surfaces: new Set(["app"]), paths: new Set()}],
-    ["expireEventRehearsals", {surfaces: new Set(["app"]), paths: new Set()}],
+    ["expireCrossPathsPairHolds", {surfaces: new Set(["app"]), paths: new Set()}],
   ]);
   const passing = validateClientCallableReferences({
     references: new Map([...references].slice(0, 1)),
@@ -193,10 +193,10 @@ test("references to dormant exports and undeclared call sites fail", () => {
     deployableNames: ["listOrganizerContacts"],
   });
   assert.equal(failing.ok, false);
-  assert.deepEqual(failing.dormantReferences, ["expireEventRehearsals"]);
+  assert.deepEqual(failing.dormantReferences, ["expireCrossPathsPairHolds"]);
   assert.match(
     formatClientCallableReport(failing, ["app", "admin"]),
-    /expireEventRehearsals[\s\S]*admin\/src\/api\.ts calls removedCallable/u,
+    /expireCrossPathsPairHolds[\s\S]*admin\/src\/api\.ts calls removedCallable/u,
   );
 });
 
@@ -230,7 +230,7 @@ test("derives deployable client callables from a source checkout", () => {
     "functions/src/index.ts": [
       "export {listOrganizerContacts} from './crm';",
       "export {manageWebsiteAccount, onUserCreated} from './account';",
-      "export {expireEventRehearsals} from './waitlist';",
+      "export {expireCrossPathsPairHolds} from './waitlist';",
     ].join("\n"),
     "lib/hosts/repository.dart": "name: 'listOrganizerContacts'",
     "website/src/account.ts": 'const name = "manageWebsiteAccount";',
@@ -244,11 +244,11 @@ test("derives deployable client callables from a source checkout", () => {
   ]);
 
   writeFiles(root, {
-    "lib/events/waitlist.dart": "'expireEventRehearsals'",
+    "lib/events/waitlist.dart": "'expireCrossPathsPairHolds'",
   });
   const dormant = deriveClientCallables({root, surfaces: ["app"]});
   assert.equal(dormant.ok, false);
-  assert.deepEqual(dormant.dormantReferences, ["expireEventRehearsals"]);
+  assert.deepEqual(dormant.dormantReferences, ["expireCrossPathsPairHolds"]);
 });
 
 test("a dropped connection is retried, and a wrong answer is not", async () => {

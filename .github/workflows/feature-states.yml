@@ -1,0 +1,54 @@
+name: What is on and off
+
+# Daily: compares the on/off list (tool/firebase/feature_states.json) with
+# production, and finds features whose review date has passed. One issue is
+# opened on the first finding, updated while any remain and closed when none
+# do. Read-only for production: it reads Function names and the prod
+# environment's variables, never a secret. Operator guide:
+# docs/release_operations.md, "What is on and what is off".
+
+on:
+  schedule:
+    - cron: "23 1 * * *" # 06:53 IST, after the daily backend release
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: feature-states
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    name: Compare the on/off list with production
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # prod's existing workload identity; no deployment record is created.
+    environment:
+      name: prod
+      deployment: false
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - id: toolchain
+        uses: ./.github/actions/load-toolchain
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: ${{ steps.toolchain.outputs.node-version }}
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT_EMAIL }}
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+      - name: Compare and keep the issue in step
+        env:
+          FEATURE_STATE_VARIABLES: ${{ toJSON(vars) }}
+          GH_TOKEN: ${{ github.token }}
+        run: node tool/firebase/feature_states.mjs --live prod --issue

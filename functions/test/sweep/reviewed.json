@@ -6,15 +6,9 @@
     "getEventAssistanceParticipantContext": "Works only on the caller's own records, and answers with nothing when they have none.",
     "leaveEventWaitlist": "Works only on the caller's own records, and answers with nothing when they have none.",
     "listEventAssignmentFeatureChoices": "Works only on the caller's own records, and answers with nothing when they have none.",
-    "recordEventInviteLinkOpen": "Public by design: the website shows this before anyone signs in.",
-    "requestAccountDeletion": "Deletes the caller's own account.",
-    "resolveEventInviteLanding": "Public by design: the website shows this before anyone signs in.",
     "withdrawEventSuccessWingmanRequest": "Works only on the caller's own records, and answers with nothing when they have none."
   },
-  "signedOut": {
-    "recordEventInviteLinkOpen": "Public by design: the website shows this before anyone signs in.",
-    "resolveEventInviteLanding": "Public by design: the website shows this before anyone signs in."
-  },
+  "signedOut": {},
   "inStories": [
     "actOnEventChatMessage",
     "adminAcceptSalesQuote",
