@@ -23,7 +23,6 @@ Widget catchTypographyContractStates(BuildContext context) {
       'kicker-field-section',
       'tinted',
       'truncated',
-      'mono-label',
     ],
     children: [
       const WidgetbookContractStateCard(
@@ -53,34 +52,6 @@ Widget catchTypographyContractStates(BuildContext context) {
         child: SizedBox(
           width: WidgetbookPreviewLayout.kickerTruncationWidth,
           child: CatchKickerText(label: 'Very long metadata label'),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'mono-label',
-        child: WidgetbookContractWrap(
-          children: [
-            CatchText(
-              '6 going',
-              variant: CatchTextVariant.labelKicker,
-              tone: CatchTextTone.secondary,
-              maxLines: 1,
-            ),
-            CatchText(
-              '2.4 km away',
-              variant: CatchTextVariant.labelKicker,
-              tone: CatchTextTone.primary,
-              maxLines: 1,
-            ),
-            SizedBox(
-              width: WidgetbookPreviewLayout.monoLabelTruncationWidth,
-              child: CatchText(
-                'A very long metadata label',
-                variant: CatchTextVariant.labelKicker,
-                tone: CatchTextTone.tertiary,
-                maxLines: 1,
-              ),
-            ),
-          ],
         ),
       ),
     ],

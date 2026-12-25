@@ -9,8 +9,8 @@
 // origin/main, and the plan fails if the workflow stops calling
 // `affected-tools --check`. That job plans from commits: commit first.
 //
-//   node tool/ci/local_pr_gates.mjs              # all five jobs
-//   node tool/ci/local_pr_gates.mjs --only semantic|generated|affected|dart|pictures
+//   node tool/ci/local_pr_gates.mjs              # all six jobs
+//   node tool/ci/local_pr_gates.mjs --only semantic|generated|affected|dart|kit|pictures
 //   node tool/ci/local_pr_gates.mjs --list       # print the plan, run nothing
 //
 // Each job runs its `run` steps in order with bash -eo pipefail from the repo
@@ -20,7 +20,10 @@
 // commands it wraps, and an action this tool does not know fails
 // the plan so a workflow change is noticed. "dart" analyzes every Dart package
 // as "Flutter analysis and gates" does, when Dart changed: main can merge
-// cleanly and still not compile. The last job, "pictures", compares
+// cleanly and still not compile. "kit" runs the three checks that compare a
+// component's record with its Dart code, gallery page and web story, when one
+// of those changed: a change that sends "affected" to the full matrix would
+// leave them to CI. The last job, "pictures", compares
 // the Widgetbook gallery with its committed pictures when the kit or the
 // gallery changed: CI does that only after the merge, where it reports a change
 // nobody intended instead of stopping it. Lock files the pub gets rewrite
@@ -44,6 +47,11 @@ export const JOBS = {
     workflow: ".github/workflows/flutter-ci.yml",
     name: "Flutter analysis and gates",
     local: dartPlan,
+  },
+  kit: {
+    workflow: ".github/workflows/react-surface-validation.yml",
+    name: "Component records match the kit, the gallery and the web",
+    local: kitPlan,
   },
   pictures: {
     workflow: ".github/workflows/visual-integration-ci.yml",
@@ -106,6 +114,30 @@ export function dartPlan(workflowText, jobName = JOBS.dart.name) {
       "  echo 'No Dart changed.'",
       "else",
       `  ${DART_ANALYSIS} --jobs 1`,
+      "fi",
+    ].join("\n"),
+  }];
+}
+
+const KIT_PATHS = [
+  "design/components", "packages/catch_ui/lib", "packages/web-ui/src", "widgetbook/lib",
+];
+const KIT_CHECKS = [
+  "design:component-contracts", "design:widgetbook-contract-refs", "web:shared-ui-adoption",
+];
+
+/** The component-record checks, when a record or what it describes changed. */
+export function kitPlan(workflowText) {
+  if (!workflowText.includes("npm run web:shared-ui-adoption:check")) {
+    throw new Error("React surface validation no longer runs web:shared-ui-adoption. Update tool/ci/local_pr_gates.mjs.");
+  }
+  return [{
+    label: "Every component record matches its Dart code, gallery page and web story",
+    command: [
+      `if git diff --quiet origin/main -- ${KIT_PATHS.join(" ")}; then`,
+      "  echo 'No component changed.'",
+      "else",
+      `  node tool/run.mjs check ${KIT_CHECKS.join(" ")}`,
       "fi",
     ].join("\n"),
   }];

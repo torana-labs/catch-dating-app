@@ -220,6 +220,27 @@ void main() {
     expect(_cutsAWord(tester, 'Participants'), isFalse);
   });
 
+  testWidgets('a centered field icon stays centered at large text', (
+    tester,
+  ) async {
+    const icon = Key('icon');
+    const body = Key('body');
+    const row = CatchFieldRow.standard(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      leading: SizedBox.square(key: icon, dimension: 16),
+      body: SizedBox(key: body, height: 96),
+      trailing: SizedBox.square(dimension: 24),
+    );
+    for (final scale in [1.0, 2.0]) {
+      await _pump(tester, row, scale: scale);
+      expect(
+        tester.getCenter(find.byKey(icon)).dy,
+        tester.getCenter(find.byKey(body)).dy,
+        reason: 'at $scale',
+      );
+    }
+  });
+
   testWidgets('a share card keeps its size whatever the text size', (
     tester,
   ) async {

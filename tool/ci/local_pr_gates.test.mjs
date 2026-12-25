@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import {fileURLToPath} from "node:url";
-import {JOBS, affectedPlan, dartPlan, jobPlan, parseArgs, picturesPlan, runPlan} from "./local_pr_gates.mjs";
+import {JOBS, affectedPlan, dartPlan, jobPlan, kitPlan, parseArgs, picturesPlan, runPlan} from "./local_pr_gates.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const realPlan = (id) => jobPlan(fs.readFileSync(path.join(repoRoot, JOBS[id].workflow), "utf8"), JOBS[id].name);
@@ -94,7 +94,7 @@ test("the affected plan fails when the workflow stops running affected-tools --c
 
 test("--only takes the affected job", () => {
   assert.equal(parseArgs(["--only", "affected"]).only, "affected");
-  assert.throws(() => parseArgs(["--only", "nope"]), /semantic, generated, affected, dart, pictures/u);
+  assert.throws(() => parseArgs(["--only", "nope"]), /semantic, generated, affected, dart, kit, pictures/u);
 });
 
 test("the dart job analyzes every package the way CI does, when Dart changed", () => {
@@ -114,4 +114,13 @@ test("the pictures job compares the gallery the way the macOS goldens job does",
   assert.doesNotMatch(step.command, /update-goldens/u, "never refreshes a picture by itself");
   const text = "jobs:\n  one:\n    name: macOS goldens & Widgetbook determinism\n    steps:\n      - run: echo nothing\n";
   assert.throws(() => picturesPlan(text), /no longer runs/u);
+});
+
+test("a changed component runs every check of its record, while CI still runs the web one", () => {
+  const [step, ...rest] = kitPlan(fs.readFileSync(path.join(repoRoot, JOBS.kit.workflow), "utf8"));
+  assert.deepEqual(rest, []);
+  assert.match(step.command, /git diff --quiet origin\/main -- design\/components .*widgetbook\/lib/u);
+  assert.match(step.command,
+    /run\.mjs check design:component-contracts design:widgetbook-contract-refs web:shared-ui-adoption/u);
+  assert.throws(() => kitPlan("jobs: {}\n"), /no longer runs/u);
 });

@@ -185,10 +185,10 @@
         "name": "statusTone",
         "type": "enum",
         "required": false,
-        "default": "neutral",
-        "tsType": "CatchIndexRowTone",
+        "default": "secondary",
+        "tsType": "\"secondary\" | \"success\" | \"warning\" | \"danger\" | \"info\"",
         "values": [
-          "neutral",
+          "secondary",
           "success",
           "warning",
           "danger",

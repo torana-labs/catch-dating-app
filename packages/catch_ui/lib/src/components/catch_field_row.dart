@@ -82,6 +82,7 @@ class CatchFieldRow extends StatelessWidget {
                 stackGap: CatchSpacing.s1,
                 footerGap: 0,
                 endShare: 0.25,
+                centerLead: crossAxisAlignment == CrossAxisAlignment.center,
                 alignEndToTop: crossAxisAlignment == CrossAxisAlignment.start,
                 leading: leading == null
                     ? null

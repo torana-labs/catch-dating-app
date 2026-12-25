@@ -38,8 +38,8 @@ async function land(runtimeAccess: Record<string, unknown> | undefined) {
 test("a link into event mode opens it only while event mode is on",
   async () => {
     const open = await land({enabled: true, publicRuntimeId: "runtime-1"});
-    assert.equal(open.destinationUrl, `${BRAND.web.origin}/join/runtime-1` +
-      `?il=${encodeURIComponent(token)}`);
+    assert.equal(open.destinationUrl, `${BRAND.web.origin}/join/runtime-1/` +
+      `#i=${encodeURIComponent(token)}`);
     for (const closed of [undefined, {enabled: false,
       publicRuntimeId: "runtime-1"}, {enabled: true}]) {
       await assert.rejects(land(closed), /no longer available/u);
