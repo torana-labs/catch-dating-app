@@ -55,8 +55,8 @@ export const signedIn = {
 /**
  * People only the stored records can confirm. The wrapper asks them to sign
  * in; the handler reads the records, once and often inside the transaction
- * that writes. The name is a promise the Function sweep keeps: it fails when
- * anyone but these people gets in.
+ * that writes. The Function sweep checks the name against its practice people;
+ * docs/testing/function_sweep.md says what that can and can't show.
  */
 function confirmedByHandler(name: string) {
   return {...signedIn, name};

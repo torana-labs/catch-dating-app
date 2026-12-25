@@ -2,7 +2,7 @@
 
 const assert = require("node:assert/strict");
 const test = require("node:test");
-const {admits, verdict} = require("./verdict.cjs");
+const {admits, outsiders, verdict} = require("./verdict.cjs");
 
 const PEOPLE = ["nobody", "stranger", "guest", "host", "owner", "staff"];
 const reviewed = {strangers: {}, signedOut: {}, unreached: {}, inStories: [], faults: []};
@@ -35,4 +35,14 @@ test("a policy name the table doesn't know fails", () => {
   assert.deepEqual(admits("eventManagers, phone confirmed"), ["host", "owner"]);
   assert.ok(!admits("signedIn(their own, or an organizer's)").includes("nobody"));
   assert.match(verdict([row("someNewGroup", "guest")], reviewed)[0], /doesn't know/u);
+});
+
+test("a story tries everyone the policy leaves out, and nobody it lets in", () => {
+  const who = (policy, lists = {}) => outsiders({name: "doThing", policy}, {...reviewed, ...lists});
+  assert.deepEqual(who("organizerManagers"), ["nobody", "passerby"]);
+  assert.deepEqual(who("signedIn, phone confirmed"), ["nobody"]);
+  assert.deepEqual(who("linkHolder(family link)"), []);
+  assert.deepEqual(who("recordOwner", {strangers: {doThing: "Answers with nothing."}}), ["nobody"]);
+  assert.deepEqual(who(null), ["nobody", "passerby"]);
+  assert.deepEqual(who("someNewGroup"), ["nobody", "passerby"]);
 });

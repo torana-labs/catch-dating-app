@@ -3,7 +3,7 @@
 // Compares what a sweep found with what has been reviewed (reviewed.json) and
 // says, in plain words, what is new. Empty means nothing is.
 
-module.exports = {admits, allowed, verdict};
+module.exports = {admits, allowed, outsiders, verdict};
 
 const EVERYONE = ["nobody", "stranger", "guest", "host", "owner", "staff"];
 const SIGNED_IN = EVERYONE.slice(1);
@@ -31,6 +31,13 @@ function admits(policy) {
 /** Whether a reviewed entry covers this fault of this Function. */
 function allowed(reviewed, name, why) {
   return reviewed.faults.some((entry) => entry.why && why.includes(entry.why) && (!entry.only || entry.only.includes(name)));
+}
+
+/** Who a story tries in the right person's place: whom the policy, or a reviewed reason, doesn't let in. */
+function outsiders({name, policy}, reviewed) {
+  const invited = (policy ? admits(policy) : KNOWN) ?? [];
+  return [["nobody", "nobody", "signedOut"], ["passerby", "stranger", "strangers"]]
+    .filter(([, like, list]) => !invited.includes(like) && !(name in reviewed[list])).map(([person]) => person);
 }
 
 /** Everyone who got in although the Function's policy doesn't admit them. */

@@ -52,7 +52,7 @@ import {
   preparePrepaidRouting,
 } from "./prepaidRouting";
 import {prepaidRenewalOpensAtMillis} from "./stateMachine";
-import {recordOwner} from "../platform/callables/policies";
+import {signedInWithin} from "../platform/callables/policies";
 import {callableWithLimits} from "../platform/callables/callable";
 
 export const checkoutWindowMillis = 30 * 60 * 1000;
@@ -498,7 +498,7 @@ export const manageHostMembershipCheckout = callableWithLimits(
     maxInstances: 20},
   {
     name: "manageHostMembershipCheckout",
-    policy: recordOwner,
+    policy: signedInWithin("starting or following their own membership"),
     input: validateManageHostMembershipCheckoutCallablePayload,
     handler: (request) => manageHostMembershipCheckoutHandler(request),
   },

@@ -50,8 +50,8 @@ export const checkedByHandler: PayloadNote = {payload: "checked by handler"};
  * when an assistant door or another command calls it directly. The wrapper
  * asks what the request alone can answer (signed in, admin role) and leaves
  * the payload and the stored records to the handler, so neither is read
- * twice. The policy still names who gets in, and the Function sweep fails
- * when anyone else does.
+ * twice. The policy still names who gets in, and the Function sweep checks
+ * that name against its practice people (docs/testing/function_sweep.md).
  */
 export interface HandlerSpec<R> {
   /** The Function's exported name, for review and errors. */

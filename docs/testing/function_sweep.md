@@ -27,8 +27,9 @@ the same few sample people. It then calls each Function:
 
 It also holds each Function to its access policy
 ([Backend operation catalog](../backend_operation_catalog.md)): it fails when
-anyone gets in whom the policy doesn't name. `ADMITS` in `verdict.cjs` says who
-that is for each policy, so a new policy needs a line there.
+one of these people gets in whom the policy doesn't name. `ADMITS` in
+`verdict.cjs` says who that is for each policy, so a new policy needs a line
+there. [What this doesn't show](#what-this-doesnt-show) lists the limits.
 
 A refusal that says why is fine. These are not:
 
@@ -72,7 +73,23 @@ step has to succeed:
 node functions/test/sweep/stories.cjs --only="a quote" --log
 ```
 
+Before each step, someone signed out and a passer-by send the very same call,
+unless the policy or `reviewed.json` lets them in, and must be refused. The call
+is about to work for the right person, so only who is asking can be wrong.
+
 Prefer a story to an entry under `unreached`.
+
+## What this doesn't show
+
+- **Which staff.** There is one staff person, who holds every role, so a wrong
+  list in `adminRoles(...)` passes. Review the list against the handler.
+- **Groups of one callable's own.** `confirmed(...)` and `custom(...)` accept
+  any guest, host, owner or staff; only strangers and people signed out must be
+  refused.
+- **The wrong member of the team.** Stories try outsiders only. That a host
+  can't do what only the owner may is checked where the sweep itself gets in.
+- **Which link.** Whoever holds a link gets in; that a wrong link is refused
+  belongs in the handler's own tests.
 
 ## Running it
 

@@ -119,11 +119,23 @@ const limits = {
   timeoutSeconds: 30,
 };
 
+/** Who may call, with the check that reads their account again. */
+interface Caller {
+  policy: RequestPolicy;
+  currentActor: (request: CallableRequest<unknown>) => Promise<PartnerActor>;
+}
+const newPartner: Caller =
+  {policy: signedIn, currentActor: currentPartnerActor};
+const approvedPartner: Caller =
+  {policy: salesPartners, currentActor: currentPartnerActor};
+const staff: Caller =
+  {policy: salesManagers, currentActor: currentSalesEmployee};
+
 /** One partner callable; `action` names its rate limit. */
 function partner(
   name: string,
   action: string,
-  policy: RequestPolicy,
+  {policy, currentActor}: Caller,
   validator: ValidateFunction,
   service: (
     deps: PartnerDeps,
@@ -132,8 +144,6 @@ function partner(
   ) => Promise<unknown>,
   maxRequests = 20,
 ) {
-  const currentActor = policy === salesManagers ?
-    currentSalesEmployee : currentPartnerActor;
   return {name, policy, input: validator, handler: async (
     request: CallableRequest<unknown>,
   ) => {
@@ -147,8 +157,8 @@ function partner(
     return service({
       db,
       now: () => new Date(),
-      checkAuth: async (expected, staff) => {
-        const current = await (staff ?
+      checkAuth: async (expected, asStaff) => {
+        const current = await (asStaff ?
           currentSalesEmployee(request) :
           currentPartnerActor(request));
         if (current.uid !== expected.uid) {
@@ -162,69 +172,74 @@ function partner(
   }};
 }
 export const registerSalesPartner = callableWithLimits(limits, partner(
-  "registerSalesPartner", "register", signedIn,
+  "registerSalesPartner", "register", newPartner,
   validateRegisterSalesPartnerCallablePayload, registerPartner, 20));
 export const nominateSalesOrganizer = callableWithLimits(limits, partner(
-  "nominateSalesOrganizer", "nominate", salesPartners,
+  "nominateSalesOrganizer", "nominate", approvedPartner,
   validateNominateSalesOrganizerCallablePayload, nominateOrganizer, 20));
 export const getSalesPartnerWorkspace = callableWithLimits(limits, partner(
-  "getSalesPartnerWorkspace", "workspace", salesPartners,
+  "getSalesPartnerWorkspace", "workspace", approvedPartner,
   validateGetSalesPartnerWorkspaceCallablePayload, getPartnerWorkspace, 20));
 export const decideSalesPartnerAssignment = callableWithLimits(limits, partner(
-  "decideSalesPartnerAssignment", "assignment.decide", salesPartners,
+  "decideSalesPartnerAssignment", "assignment.decide", approvedPartner,
   validateDecideSalesPartnerAssignmentCallablePayload, decideAssignment, 20));
 export const adminAssignSalesPartner = callableWithLimits(limits, partner(
-  "adminAssignSalesPartner", "assign", salesManagers,
+  "adminAssignSalesPartner", "assign", staff,
   validateAdminAssignSalesPartnerCallablePayload, assignPartner, 20));
 export const adminRevokeSalesPartnerAccess = callableWithLimits(limits, partner(
-  "adminRevokeSalesPartnerAccess", "revoke", salesManagers,
+  "adminRevokeSalesPartnerAccess", "revoke", staff,
   validateAdminRevokeSalesPartnerAccessCallablePayload,
   revokePartnerAccess, 20));
 export const adminGetSalesPartnerAccess = callableWithLimits(limits, partner(
-  "adminGetSalesPartnerAccess", "access.get", salesManagers,
+  "adminGetSalesPartnerAccess", "access.get", staff,
   validateAdminGetSalesPartnerAccessCallablePayload, getPartnerAccess, 60));
 
 export const updateSalesPartnerAssignment = callableWithLimits(limits, partner(
-  "updateSalesPartnerAssignment", "assignment.update", salesPartners,
+  "updateSalesPartnerAssignment", "assignment.update", approvedPartner,
   validateUpdateSalesPartnerAssignmentCallablePayload, updateAssignment, 20));
 
 export const generateSalesPartnerOutreach = callableWithLimits(limits, partner(
-  "generateSalesPartnerOutreach", "generateSalesPartnerOutreach", salesPartners,
+  "generateSalesPartnerOutreach", "generateSalesPartnerOutreach",
+  approvedPartner,
   validateGenerateSalesPartnerOutreachCallablePayload,
   generatePartnerOutreachDraft, 5));
 export const getSalesPartnerOutreachJob = callableWithLimits(limits, partner(
-  "getSalesPartnerOutreachJob", "getSalesPartnerOutreachJob", salesPartners,
+  "getSalesPartnerOutreachJob", "getSalesPartnerOutreachJob",
+  approvedPartner,
   validateGetSalesPartnerOutreachJobCallablePayload, getPartnerDraftJob, 20));
 export const getSalesPartnerOutreachDraft = callableWithLimits(limits, partner(
-  "getSalesPartnerOutreachDraft", "getSalesPartnerOutreachDraft", salesPartners,
+  "getSalesPartnerOutreachDraft", "getSalesPartnerOutreachDraft",
+  approvedPartner,
   validateGetSalesPartnerOutreachDraftCallablePayload,
   getPartnerOutreachDraft, 20));
 export const reviewSalesPartnerOutreachDraft = callableWithLimits(
   limits, partner(
     "reviewSalesPartnerOutreachDraft",
-    "reviewSalesPartnerOutreachDraft", salesPartners,
+    "reviewSalesPartnerOutreachDraft", approvedPartner,
     validateReviewSalesPartnerOutreachDraftCallablePayload,
     reviewPartnerOutreachDraft, 20));
 export const copySalesPartnerOutreachDraft = callableWithLimits(limits, partner(
   "copySalesPartnerOutreachDraft",
-  "copySalesPartnerOutreachDraft", salesPartners,
+  "copySalesPartnerOutreachDraft", approvedPartner,
   validateCopySalesPartnerOutreachDraftCallablePayload,
   copyPartnerOutreachDraft, 20));
 export const recordSalesPartnerManualSend = callableWithLimits(limits, partner(
-  "recordSalesPartnerManualSend", "recordSalesPartnerManualSend", salesPartners,
+  "recordSalesPartnerManualSend", "recordSalesPartnerManualSend",
+  approvedPartner,
   validateRecordSalesPartnerManualSendCallablePayload,
   recordPartnerManualSend, 20));
 export const getSalesPartnerPreparation = callableWithLimits(limits, partner(
-  "getSalesPartnerPreparation", "getSalesPartnerPreparation", salesPartners,
+  "getSalesPartnerPreparation", "getSalesPartnerPreparation",
+  approvedPartner,
   validateGetSalesPartnerPreparationCallablePayload,
   getPartnerPreparation, 20));
 
 export const getSalesPartnerDemoReviews = callableWithLimits(limits, partner(
-  "getSalesPartnerDemoReviews", "demo.reviews", salesPartners,
+  "getSalesPartnerDemoReviews", "demo.reviews", approvedPartner,
   validateGetSalesPartnerDemoReviewsCallablePayload,
   listPartnerDemoReviews, 20));
 export const proposeSalesPartnerDemoWording = callableWithLimits(
   limits, partner(
-    "proposeSalesPartnerDemoWording", "demo.wording.propose", salesPartners,
+    "proposeSalesPartnerDemoWording", "demo.wording.propose", approvedPartner,
     validateProposeSalesPartnerDemoWordingCallablePayload,
     proposePartnerDemoWording, 20));
