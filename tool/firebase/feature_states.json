@@ -11,7 +11,10 @@
     "EMIT_OBSERVABILITY_SMOKE_EVENT": "A test event for developers.",
     "ENABLE_OBSERVABILITY_COLLECTION": "Error collection outside production.",
     "VITE_ADMIN_DATA_MODE": "Sample or live data in Admin.",
-    "WEBSITE_AUTO_ROLLBACK": "A release safeguard."
+    "WEBSITE_AUTO_ROLLBACK": "A release safeguard.",
+    "grantProgramStaff": "Staff invites replaced it. Kept for older installed Host apps.",
+    "markEventAttendance": "The guest list's check-in replaced it. Kept for older installed Host apps.",
+    "markEventAttendeeAttendance": "The guest list's check-in replaced it. Kept for older installed Host apps."
   },
   "features": [
     {
@@ -457,7 +460,7 @@
       "waitingOn": "engineering",
       "review": "2027-02-28",
       "gates": [],
-      "code": "apps/host/lib/presentation/event_management/create/create_event_controller.dart"
+      "code": "apps/host/lib/create/saved_venue_controller.dart"
     },
     {
       "id": "photo-retry",
@@ -808,6 +811,139 @@
       "review": "2027-03-31",
       "gates": [],
       "code": "packages/catch_programmes/lib/data/program_hampers_repository.dart"
+    },
+    {
+      "id": "sales-paid-drafts",
+      "title": "A paid AI model writes sales drafts",
+      "for": "staff",
+      "state": "unfinished",
+      "why": "The budget and call records exist, but nothing asks the model.",
+      "next": "The owner decides whether to use one.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [],
+      "code": "functions/src/admin/salesIntelligence/providerAttempt.ts"
+    },
+    {
+      "id": "payment-change-preview",
+      "title": "Hosts see who is affected before payment terms change",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The server can work it out, but no screen asks.",
+      "next": "The owner decides whether Host shows it.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [],
+      "code": "functions/src/domain/formats/eventSetupPreferences/payment.ts"
+    },
+    {
+      "id": "event-assistance-plan",
+      "title": "Hosts choose what event-day help does at each step",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The steps and rules exist, but no screen or worker uses them.",
+      "next": "The owner decides whether to finish it.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [],
+      "code": "functions/src/eventSuccess/operations/catalog.ts"
+    },
+    {
+      "id": "partner-name-permission",
+      "title": "Partners get permission to use an organizer in a campaign",
+      "for": "staff",
+      "state": "unfinished",
+      "why": "The review steps exist, but no screen calls them.",
+      "next": "Add them to the Partners area in Admin.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "functions/src/partners/service.ts"
+    },
+    {
+      "id": "remove-form-choice",
+      "title": "Hosts can remove a choice from a form question",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "No screen has ever called it, so a mistaken choice stays until the whole question goes.",
+      "next": "Add a Remove button beside each choice.",
+      "waitingOn": "engineering",
+      "review": "2027-01-15",
+      "gates": [],
+      "code": "apps/host/lib/forms/host_forms_controller.dart"
+    },
+    {
+      "id": "group-messages-in-thread",
+      "title": "Group and automatic messages show in a guest's conversation",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The message bubble exists, but the server does not say which ones a guest got.",
+      "next": "Add the server read, then show them.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "apps/host/lib/people/group_thread_body.dart"
+    },
+    {
+      "id": "payout-onboarding",
+      "title": "Hosts open a payout account from their business and bank details",
+      "for": "hosts",
+      "state": "parked",
+      "why": "Hosts connect their own Razorpay account instead.",
+      "next": "The owner keeps or removes it.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "issue": 1125,
+      "gates": [],
+      "code": "packages/catch_payments/lib/data/host_payment_account_repository.dart"
+    },
+    {
+      "id": "app-funnel",
+      "title": "The guest app measures the steps to a booking",
+      "for": "staff",
+      "state": "unfinished",
+      "why": "The names exist, but the app never records them.",
+      "next": "Record them before the app is advertised.",
+      "waitingOn": "engineering",
+      "review": "2027-01-31",
+      "gates": [],
+      "code": "packages/platform/lib/analytics/app_analytics.dart"
+    },
+    {
+      "id": "event-reveal-animation",
+      "title": "Reveal moments play an animation on the live event page",
+      "for": "guests",
+      "state": "unfinished",
+      "why": "The animations exist, but the page does not play them.",
+      "next": "The owner decides whether to use them.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [],
+      "code": "website/src/features/eventRuntime/eventRuntimeMotion.ts"
+    },
+    {
+      "id": "organizer-search-appearances",
+      "title": "Organizers see how often search showed them",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The website can count it, but Explore never does.",
+      "next": "Change Explore and the server rule together.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "website/src/features/organizers/analytics.ts"
+    },
+    {
+      "id": "guest-import-conflicts",
+      "title": "Planners settle a phone, name or email that changed between two guest lists",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The server finds the differences and accepts answers, but no screen shows them.",
+      "next": "Add a review step to the guest list import.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "functions/src/programs/programGuests.ts"
     }
   ]
 }

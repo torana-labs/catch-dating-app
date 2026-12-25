@@ -28,6 +28,10 @@ test("anything off that the list doesn't explain is refused", () => {
   assert.match(problems({dormant: ["sendText", "sweep"]}), /sweep: a Function that is never released/u);
   assert.match(problems({hardCodedOff: ["c.ts#LINKS_ENABLED"]}), /LINKS_ENABLED: a feature off in the code/u);
   assert.match(problems({withoutClient: ["askToPay", "lost"]}), /lost: a backend action no screen calls/u);
+  const explained = (reason) => problems({withoutClient: ["askToPay", "lost"],
+    list: {version: 1, notFeatures: {HELP_URL: "A page address.", lost: reason}, features: [off, on, unfinished]}});
+  assert.equal(explained("Older installed apps call it."), "");
+  assert.match(explained(" "), /lost: notFeatures needs a real switch/u);
 });
 
 test("a feature that is not on says why, what is next, who it waits on and when to look again", () => {

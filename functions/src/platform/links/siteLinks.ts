@@ -67,6 +67,7 @@ export interface LinkSubject {
  * data is deleted: a file under functions/src that calls linksSentTo. It is a
  * complete record, so a new kind doesn't compile until it has one, and
  * siteLinks.test.ts checks the file.
+ * @internal Read by that test, not by the service.
  */
 export const LINK_DELETION: Record<LinkSubject["kind"], string> = {
   salesAccount: "admin/salesPrivacy/inventory.ts",

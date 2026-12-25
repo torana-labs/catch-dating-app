@@ -175,8 +175,8 @@ export function evaluateFeatureStates(state) {
     }
   };
   for (const [name, reason] of Object.entries(list.notFeatures)) {
-    if (!state.switches.includes(name) || !reason?.trim()) {
-      violations.push(`${name}: notFeatures needs a real switch and a reason.`);
+    if (![...state.switches, ...state.withoutClient].includes(name) || !reason?.trim()) {
+      violations.push(`${name}: notFeatures needs a real switch, or a backend action no screen calls, and a reason.`);
     }
   }
   const add = `add it to ${listPath}.`;
@@ -184,7 +184,7 @@ export function evaluateFeatureStates(state) {
     `a switch no feature explains; ${add}`);
   need(state.dormant, ["function"], `a Function that is never released; ${add}`);
   need(state.hardCodedOff, ["constant"], `a feature off in the code; ${add}`);
-  need(state.withoutClient, ["callable"], `a backend action no screen calls; ${add}`);
+  need(state.withoutClient.filter((name) => !(name in list.notFeatures)), ["callable"], `a backend action no screen calls; ${add}`);
   for (const [id, file] of Object.entries(state.keptFor)) {
     const entry = list.features.find((candidate) => candidate.id === id);
     if (!entry) violations.push(`${id}: ${file} keeps unused code for it; ${add}`);
