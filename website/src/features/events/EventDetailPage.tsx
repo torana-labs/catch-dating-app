@@ -1,4 +1,4 @@
-import {CatchBand, CatchNotice, CatchNoticeRegion, CatchRoot, CatchStack, type CatchNoticeData} from "@catch/web-ui";
+import {CatchNotice, CatchNoticeRegion, CatchRoot, CatchStack, CatchSurface, type CatchNoticeData} from "@catch/web-ui";
 import {useEffect, useMemo, useRef, useState, type ReactNode} from "react";
 import {activeMarket, websiteCities, websiteCountries} from "@content/markets";
 import {trackEventPageViewed} from "../../analytics";
@@ -119,12 +119,12 @@ export function EventPageFrame({booking, children, mapImageUrl, onShare, view}: 
           * sticks while the page scrolls, and the page takes the rest (RbWebEventV2, E1).
           * An event that is over or cancelled has no booking and keeps the same column.
           */}
-        <CatchBand as="div" pb="compact" pt="compact" width="content">
+        <CatchSurface block="band" padding="compact">
           <CatchStack collapseBelow="expanded" direction="row" gap={48} railWidth="narrow" stickyRail={!view.status}>
             <EventPageMain mapImageUrl={mapImageUrl} onShare={onShare} view={view} />
             {view.status ? null : booking}
           </CatchStack>
-        </CatchBand>
+        </CatchSurface>
       </WebsitePageMain>
       <PublicSiteFooter />
       {children}
