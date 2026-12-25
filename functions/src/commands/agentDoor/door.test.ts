@@ -16,6 +16,7 @@ import {
 import {
   disconnectAgent, listAgentConnections, managedOrganizers,
 } from "./connections";
+import {REPORT_MISSING_FEATURE} from "./featureRequests";
 import {AGENT_COMMAND_HANDLERS} from "./handlers";
 import {readMeter} from "./limits";
 import {authServer, call, connect, fixture, HASH, ISSUER, mcp, NOW, pending,
@@ -80,7 +81,7 @@ test("an agent's tools come from the catalog and run its commands as the member"
   const tools = listed.result?.tools as Array<{name: string}>;
   assert.deepEqual(tools.map((tool) => tool.name),
     [...AGENT_COMMAND_TOOLS.filter((tool) => tool.scope === "drafts:write")
-      .map((tool) => tool.name), APPLY_DRAFT]);
+      .map((tool) => tool.name), APPLY_DRAFT, REPORT_MISSING_FEATURE]);
 
   const input = {eventId: "event-one", links: [{label: "Instagram"}]};
   const preview = await mcp(f, tokens.access_token, "tools/call",
@@ -211,6 +212,9 @@ test("every document the door writes matches its collection's contract", async (
       previewHash: HASH}});
   await readMeter(f.deps, {familyId: "f".repeat(43), organizerId: "org-one",
     unusual: async () => undefined}).meter.people(3);
+  await mcp(f, tokens.access_token, "tools/call",
+    {name: REPORT_MISSING_FEATURE, arguments: {fit: "nothing",
+      request: "Run a knockout bracket."}});
   const contracts = path.join(__dirname, "../../../../contracts");
   const read = (relative: string) =>
     JSON.parse(readFileSync(path.join(contracts, relative), "utf8"));
@@ -225,6 +229,7 @@ test("every document the door writes matches its collection's contract", async (
     agentDoorBudgets: "agent_door_budgets",
     agentDoorActivity: "agent_door_activity",
     agentApprovals: "agent_approvals",
+    agentFeatureRequests: "agent_feature_requests",
   };
   for (const [collection, file] of Object.entries(collections)) {
     const validate = ajv.compile(read(`firestore/${file}.schema.json`));
@@ -243,6 +248,7 @@ const AGENT_ID_FIELDS: Record<string, string> = {
   agentOAuthClients: "oauthClientId", agentOAuthRequests: "requestId",
   agentOAuthGrants: "grantId", agentDoorBudgets: "budgetId",
   agentDoorActivity: "activityId", agentApprovals: "approvalId",
+  agentFeatureRequests: "featureRequestId",
 };
 
 const at = (iso: string) => Timestamp.fromDate(new Date(iso));
@@ -412,8 +418,9 @@ test("event reads refuse other organizers' events, odd input and a missing scope
   const tools = (await mcp(f, token, "tools/list")).result?.tools as
     Array<{name: string; annotations: {readOnlyHint: boolean}}>;
   assert.deepEqual(tools.map((tool) => tool.name),
-    ["events_list", "events_get"]);
-  assert.ok(tools.every((tool) => tool.annotations.readOnlyHint));
+    ["events_list", "events_get", REPORT_MISSING_FEATURE]);
+  assert.ok(tools.every((tool) => tool.annotations.readOnlyHint !==
+    (tool.name === REPORT_MISSING_FEATURE)));
   const drafter = await connect(f, ["drafts:write"]);
   const denied = await mcp(f, drafter.access_token, "tools/call",
     {name: "events_list", arguments: {}});

@@ -11,6 +11,7 @@ import {AgentDoorRefusal, AgentRateRefusal} from "./refusal";
 export const CALLS_PER_MINUTE = 60;
 export const PEOPLE_PER_DAY = 5000;
 export const EXPORTS_PER_DAY = 10;
+export const REPORTS_PER_DAY = 20;
 /** Below this many people a day, reading everyone twice isn't unusual. */
 export const UNUSUAL_FLOOR = 200;
 
@@ -21,7 +22,7 @@ interface LimitDeps {
   now(): Date;
 }
 
-type Kind = "call" | "people" | "export" | "alert";
+type Kind = "call" | "people" | "export" | "alert" | "report";
 
 /** The UTC day a daily limit counts in, such as 20261223. */
 const dayOf = (now: Date) => now.toISOString().slice(0, 10).replace(/-/gu, "");
@@ -50,6 +51,15 @@ export async function chargeCall(deps: LimitDeps, familyId: string):
   Promise<void> {
   if (await charge(deps, "call", familyId, 1, CALLS_PER_MINUTE) === null) {
     throw new AgentRateRefusal("Too many calls. Try again in a minute.");
+  }
+}
+
+/** Counts one report of something the tools can't do (featureRequests.ts). */
+export async function chargeReport(deps: LimitDeps, familyId: string):
+  Promise<void> {
+  if (await charge(deps, "report", familyId, 1, REPORTS_PER_DAY) === null) {
+    throw new AgentDoorRefusal(`This agent has sent ${REPORTS_PER_DAY} ` +
+      "reports today, the daily limit. Try again tomorrow.");
   }
 }
 

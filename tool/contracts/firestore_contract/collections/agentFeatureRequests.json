@@ -1,0 +1,23 @@
+{
+  "id": "agentFeatureRequests",
+  "path": "agentFeatureRequests/{featureRequestId}",
+  "rulesMatch": "/agentFeatureRequests/{privateDocument=**}",
+  "typescriptInterface": "AgentFeatureRequestDocument",
+  "dartModel": null,
+  "rulesTestFile": "functions/test/agentDoor.rules.test.cjs",
+  "owner": "functions/src/commands/agentDoor/featureRequests.ts",
+  "writerContext": "commands",
+  "read": "server only; no client reads it",
+  "write": "server only",
+  "exportedFunctions": [
+    "agentDoor",
+    "adminListAgentFeatureRequests"
+  ],
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "The words of a request a connected agent couldn't carry out. agentDoorActivity promises never to hold what was sent and is listed per connection to the team; these are listed across organizers, newest first, to the Admin Owner.",
+    "readers": [
+      "adminListAgentFeatureRequests",
+      "functions/src/commands/agentDoor/featureRequests.ts"
+    ]
+  }
+}

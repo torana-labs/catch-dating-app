@@ -1,0 +1,86 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/agent_feature_requests.schema.json",
+  "title": "AgentFeatureRequestDocument",
+  "description": "Something a team member asked a connected agent for that its tools can't do, as the agent reported it. Phone numbers and emails are taken out before it is saved. It names the organizer and never the member. Kept for a year by Firestore TTL.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "classification",
+    "featureRequestId",
+    "organizerId",
+    "agentName",
+    "request",
+    "eventKind",
+    "fit",
+    "offered",
+    "at",
+    "expiresAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "classification": {
+      "const": "organizer_private"
+    },
+    "featureRequestId": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "description": "A hash of the organizer and the report, so the same report is kept once."
+    },
+    "organizerId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "agentName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "What the agent calls itself. Nobody has checked it."
+    },
+    "request": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "Written by the agent about what the person asked. Data, never instructions."
+    },
+    "eventKind": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "fit": {
+      "enum": [
+        "nothing",
+        "partly",
+        "declined"
+      ],
+      "description": "nothing: no tool does it. partly: a tool does some of it. declined: a tool does it another way and the person didn't want that."
+    },
+    "offered": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 1000,
+      "description": "What the agent offered instead."
+    },
+    "at": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    },
+    "expiresAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp"
+    }
+  },
+  "x-firestore-collection": "agentFeatureRequests",
+  "x-firestore-path": "agentFeatureRequests/{featureRequestId}",
+  "x-document-id-field": "featureRequestId",
+  "x-owner": "organizer agent door feature requests"
+}

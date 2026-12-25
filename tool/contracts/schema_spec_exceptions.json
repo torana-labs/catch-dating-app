@@ -295,6 +295,8 @@
       "AdminListAgentAppsCallableResponse",
       "AdminSetAgentAppBlockCallablePayload",
       "AdminSetAgentAppBlockCallableResponse",
+      "AdminListAgentFeatureRequestsCallablePayload",
+      "AdminListAgentFeatureRequestsCallableResponse",
       "AdminListAssistantRequestsCallableResponse",
       "AdminDecideAssistantRequestCallablePayload",
       "AdminDecideAssistantRequestCallableResponse",

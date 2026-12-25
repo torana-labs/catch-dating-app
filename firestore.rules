@@ -4276,6 +4276,9 @@ service cloud.firestore {
     match /agentAppBlocks/{privateDocument=**} {
       allow read, write: if false;
     }
+    match /agentFeatureRequests/{privateDocument=**} {
+      allow read, write: if false;
+    }
     match /salesDemoBlueprints/{privateDocument=**} {
       allow read, write: if false;
     }
