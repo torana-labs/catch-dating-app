@@ -63,7 +63,26 @@
         "ticket-status",
         "optional-field",
         "icon",
-        "dark"
+        "dark",
+        "truncated"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "readable-status"
+          ],
+          "drawnBy": "status"
+        },
+        {
+          "states": [
+            "system-tones",
+            "system-solid",
+            "system-format",
+            "system-dot",
+            "system-outline"
+          ],
+          "reason": "The system badge (info, social and format tones, solid, dot, dashed outline) is drawn by the apps only; the web keeps the named recipes until a web screen needs one of these."
+        }
       ]
     },
     "notes": "React implements every CatchBadge named constructor as recipe (standard is the default constructor). Flutter's colour overrides (accentColor, backgroundColor, foregroundColor, borderColor) have no React prop: the library takes no styling escape hatches. Functional recipes uppercase the copy with CSS, so the DOM keeps the authored text."

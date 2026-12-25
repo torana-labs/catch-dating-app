@@ -4,12 +4,12 @@ import {
   CatchButton,
   CatchDialog,
   CatchField,
-  CatchGap,
+  CatchStack,
   CatchIndexRow,
   CatchMetricSection,
   CatchPaneLayout,
   CatchSection,
-  CatchLegacyText,
+  CatchText,
   CatchWorkspaceHeader,
   type CatchMetricData,
 } from "@catch/web-ui";
@@ -92,10 +92,10 @@ function Line({title, subtitle, amount, action}: {title: string; subtitle?: stri
       title={title}
       titleVariant="titleS"
       trailing={(
-        <CatchGap crossAxisAlignment="center" direction="horizontal" size="related">
-          <CatchLegacyText as="span" variant="supportingStrong">{amount}</CatchLegacyText>
+        <CatchStack align="center" direction="row" gap={12}>
+          <CatchText as="span" variant="label-action">{amount}</CatchText>
           {action}
-        </CatchGap>
+        </CatchStack>
       )}
     />
   );
@@ -138,9 +138,9 @@ export function FinanceScreen({
       <>
         {header}
         <CatchPaneLayout
-          main={<CatchLegacyText as="p" color={controller.loadState === "error" ? "danger" : "ink2"} variant="bodyM">
+          main={<CatchText as="p" tone={controller.loadState === "error" ? "danger" : "secondary"} variant="body-small">
             {controller.loadState === "error" ? controller.loadError ?? "Finance could not load." : "Loading the month"}
-          </CatchLegacyText>}
+          </CatchText>}
           pattern="feed"
         />
       </>
@@ -161,7 +161,7 @@ export function FinanceScreen({
     {label: "Left over", value: money(data.leftOverMinor), note: "before salaries", noteTone: data.leftOverMinor >= 0 ? "success" : "danger"},
   ];
   const main = (
-    <CatchGap size="section">
+    <CatchStack gap={28}>
       <CatchMetricSection label="The month at a glance" metrics={stats} />
       <CatchSection title={`Ticket sales through ${brand.name}`}>
         <Line amount={money(sales.grossMinor)} subtitle={`${sales.events} events by ${sales.organizers} organizers · paid into their own payment accounts`} title="Ticket sales" />
@@ -206,11 +206,11 @@ export function FinanceScreen({
           title="GST"
         />
       </CatchSection>
-      {controller.actionError ? <CatchLegacyText as="p" color="danger" variant="bodyS">{controller.actionError}</CatchLegacyText> : null}
-    </CatchGap>
+      {controller.actionError ? <CatchText as="p" tone="danger" variant="body-meta">{controller.actionError}</CatchText> : null}
+    </CatchStack>
   );
   const aside = (
-    <CatchGap size="section">
+    <CatchStack gap={28}>
       <CatchSection dividers="none" title={`${brand.name} earned each month`}>
         <CatchBarIndicator
           bars={data.series.map((point) => ({label: monthShort.format(monthDate(point.month)), value: Math.round(point.earnedMinor / 100_000), partial: point.partial}))}
@@ -232,7 +232,7 @@ export function FinanceScreen({
           titleVariant="titleS"
         />
       </CatchSection>
-    </CatchGap>
+    </CatchStack>
   );
   return (
     <>
@@ -275,7 +275,7 @@ function CostDialog({line, month, isSaving, onSave, onClose}: {
       open
       title={`${costTitles[line.category]} for ${monthName(month)}`}
     >
-      <CatchGap size="related">
+      <CatchStack gap={12}>
         <CatchField
           errorText={invalid ? "Enter an amount, like 4600." : undefined}
           keyboardType="decimal"
@@ -286,7 +286,7 @@ function CostDialog({line, month, isSaving, onSave, onClose}: {
           value={amount}
         />
         <CatchField maxLength={200} onChanged={setNote} recipe="input" title="Note" value={note} />
-      </CatchGap>
+      </CatchStack>
     </CatchDialog>
   );
 }

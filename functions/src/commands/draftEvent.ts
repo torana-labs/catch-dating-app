@@ -3,7 +3,8 @@ import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
 import {CallableRequest} from "firebase-functions/v2/https";
 import {callable} from "../platform/callables/callable";
-import {signedIn, type SignedInActor} from "../platform/callables/policies";
+import {organizerManagers, type SignedInActor, withPhone}
+  from "../platform/callables/policies";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {currencyFor, currencyMinorUnitExponent, marketForIdOrAlias} from "../locations/marketConfig";
@@ -126,9 +127,8 @@ export async function draftEventHandler(request: CallableRequest<unknown>,
 
 export const draftEvent = callable<DraftEventCallablePayload, SignedInActor, Response>({
   name: "draftEvent",
-  // The handler also needs a verified phone, and checks the manager in the
-  // transaction that reads the event.
-  policy: signedIn,
+  // Checked in the transaction that reads the event.
+  policy: withPhone(organizerManagers),
   input: validateDraftEventCallablePayload,
   handle: ({request}) => draftEventHandler(request),
 });

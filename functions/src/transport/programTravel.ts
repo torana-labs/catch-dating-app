@@ -1,8 +1,6 @@
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {validateCallableWithAjv} from "../shared/validation";
 import {
   assertRevision,
@@ -28,6 +26,8 @@ import {defaultProgramDataDeps} from "../shared/programDataDeps";
 import type {ProgramDataDeps} from "../shared/programDataDeps";
 import {requireMutableTravelLeg, travelDestinationKey}
   from "./travelPartyPolicy";
+import {programTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 const travelCallableLimits = {timeoutSeconds: 60, maxInstances: 20};
 
@@ -188,9 +188,10 @@ function normalizePayload(value: unknown): unknown {
   return trimmed;
 }
 
-export const upsertProgramTravelLeg = onCall(
-  appCheckCallableOptionsWithLimits(travelCallableLimits),
-  (request) => upsertProgramTravelLegHandler(request)
-);
-export {upsertProgramTravelParty, upsertProgramTravelPartyHandler}
-  from "./programTravelParties";
+export const upsertProgramTravelLeg = callableWithLimits(travelCallableLimits, {
+  name: "upsertProgramTravelLeg",
+  policy: programTeam,
+  input: validateUpsertProgramTravelLegCallablePayload,
+  handler: (request) => upsertProgramTravelLegHandler(request),
+});
+export {upsertProgramTravelParty} from "./programTravelParties";

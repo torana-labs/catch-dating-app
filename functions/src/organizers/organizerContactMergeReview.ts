@@ -1,10 +1,7 @@
 import {createHash} from "crypto";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from
-  "../shared/callableOptions";
 import type {
   OrganizerContactDocument,
   OrganizerContactEventEdgeDocument,
@@ -32,6 +29,8 @@ import {requireOrganizerManager} from
   "../shared/organizerManagerAuthority";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
+import {organizerManagers} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 const defaultPageSize = 20;
 const maxPageSize = 50;
@@ -724,7 +723,12 @@ function normalizePayloadStrings(
   return input;
 }
 
-export const reviewOrganizerContactMergeCandidate = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 60, maxInstances: 10}),
-  (request) => reviewOrganizerContactMergeCandidateHandler(request)
+export const reviewOrganizerContactMergeCandidate = callableWithLimits(
+  {timeoutSeconds: 60, maxInstances: 10},
+  {
+    name: "reviewOrganizerContactMergeCandidate",
+    policy: organizerManagers,
+    input: validateReviewOrganizerContactMergeCandidateCallablePayload,
+    handler: (request) => reviewOrganizerContactMergeCandidateHandler(request),
+  },
 );

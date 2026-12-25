@@ -1,16 +1,16 @@
 import {
   CatchButton,
   CatchField,
-  CatchGap,
+  CatchStack,
   CatchIndexRow,
   CatchMetaRow,
   CatchPageTabBar,
   CatchPaneLayout,
   CatchSection,
-  CatchLegacyText,
+  CatchText,
   CatchTopBar,
-  type CatchTopBarProps,
   CatchViewport,
+  type CatchTopBarProps,
   type CatchMetaEntry,
   type CatchSectionStep,
 } from "@catch/web-ui";
@@ -81,7 +81,7 @@ function SalesRow({overview, onOpenSales}: {overview: OrganizerOverview; onOpenS
       title={owner ? `${owner} owns it` : "No one in Sales owns it"}
       titleMaxLines={2}
       titleVariant="bodyM"
-      trailing={<CatchLegacyText as="span" color="primary" variant="supportingStrong">Open in Sales</CatchLegacyText>}
+      trailing={<CatchText as="span" tone="primary" variant="label-action">Open in Sales</CatchText>}
     />
   );
 }
@@ -131,9 +131,9 @@ function tabBody(tab: OrganizerPageTab, overview: OrganizerOverview, links: Orga
   switch (tab) {
   case "events":
     return {main: (
-      <CatchGap size="related">
+      <CatchStack gap={12}>
         {overview.organizer.publishStatus === "published" && overview.organizer.claimState === "unclaimed" ? (
-          <CatchGap size="related">
+          <CatchStack gap={12}>
             <CatchField
               errorText={links.eventLinksError}
               helperText="Optional. Leave it empty to read the calendar links on the organizer's page."
@@ -147,14 +147,14 @@ function tabBody(tab: OrganizerPageTab, overview: OrganizerOverview, links: Orga
             <CatchButton label={links.isCheckingForEvents ? "Checking" : "Check for new events"}
               onPressed={links.isCheckingForEvents || links.eventLinksError ? null : links.onCheckForEvents}
               size="sm" variant="secondary" />
-          </CatchGap>
+          </CatchStack>
         ) : null}
         {links.eventsTab}
-      </CatchGap>
+      </CatchStack>
     )};
   case "sales":
     return {main: (
-      <CatchGap size="majorSection">
+      <CatchStack gap={32}>
         <CatchMetaRow entries={[
           fact("Sales owner", overview.salesOwner?.name ?? "No one yet"),
           fact("Next step", overview.nextAction ?? "None written down"),
@@ -162,12 +162,12 @@ function tabBody(tab: OrganizerPageTab, overview: OrganizerOverview, links: Orga
           fact("Due", overview.nextTask?.dueAt ? eventWhenLabel(overview.nextTask.dueAt) : "—"),
         ]} />
         <SalesRow onOpenSales={links.onOpenSales} overview={overview} />
-      </CatchGap>
+      </CatchStack>
     )};
   case "money": {
     const payments = paymentsLabel(overview.payments);
     return {main: (
-      <CatchGap size="majorSection">
+      <CatchStack gap={32}>
         <CatchMetaRow entries={[
           fact("Terms", termsLabel(overview.terms)),
           fact("Payments", payments.text, payments.tone),
@@ -178,12 +178,12 @@ function tabBody(tab: OrganizerPageTab, overview: OrganizerOverview, links: Orga
             eventWhenLabel(overview.growth.firstPaidBookingAt).split(" · ")[0] : "Not yet"),
         ]} />
         {links.onOpenTerms ? (
-          <CatchGap direction="horizontal" size="related">
+          <CatchStack direction="row" gap={12}>
             <CatchButton label="Change terms" onPressed={links.onOpenTerms} size="sm" variant="secondary" />
-          </CatchGap>
+          </CatchStack>
         ) : null}
         {links.moneyBills}
-      </CatchGap>
+      </CatchStack>
     )};
   }
   case "history":
@@ -191,20 +191,20 @@ function tabBody(tab: OrganizerPageTab, overview: OrganizerOverview, links: Orga
   default:
     return {
       main: (
-        <CatchGap size="majorSection">
+        <CatchStack gap={32}>
           <CatchMetaRow entries={overviewFacts(overview)} />
           {overview.organizer.hasImage ? null : (
             <CatchSection dividers="none" title="No image we have the right to use">
-              <CatchLegacyText as="p" color="attentionText" variant="bodyM">
+              <CatchText as="p" tone="warning" variant="body-small">
                 The page uses a lettermark until the organizer claims it and adds photos.
-              </CatchLegacyText>
+              </CatchText>
             </CatchSection>
           )}
           <CatchSection dividers="none" timeline={journeySteps(overview, 6)} title="How it got here" />
-        </CatchGap>
+        </CatchStack>
       ),
       aside: (
-        <CatchGap size="majorSection">
+        <CatchStack gap={32}>
           {overview.pendingClaim ? (
             <CatchSection dividers="none" title="Claim">
               <CatchIndexRow
@@ -212,7 +212,7 @@ function tabBody(tab: OrganizerPageTab, overview: OrganizerOverview, links: Orga
                 subtitle={overview.pendingClaim.requesterRole ?? undefined}
                 title={`${overview.pendingClaim.requesterName ?? "Someone"} asked to claim it`}
                 titleVariant="bodyM"
-                trailing={<CatchLegacyText as="span" color="primary" variant="supportingStrong">Review</CatchLegacyText>}
+                trailing={<CatchText as="span" tone="primary" variant="label-action">Review</CatchText>}
               />
             </CatchSection>
           ) : null}
@@ -220,7 +220,7 @@ function tabBody(tab: OrganizerPageTab, overview: OrganizerOverview, links: Orga
           <CatchSection dividers="none" title="Sales">
             <SalesRow onOpenSales={links.onOpenSales} overview={overview} />
           </CatchSection>
-        </CatchGap>
+        </CatchStack>
       ),
     };
   }
@@ -278,9 +278,9 @@ export function OrganizerPageScreen({
       <>
         {top}
         <CatchPaneLayout
-          main={<CatchLegacyText as="p" color={loadError ? "danger" : "ink2"} variant="bodyM">
+          main={<CatchText as="p" tone={loadError ? "danger" : "secondary"} variant="body-small">
             {loadError ?? "Loading the organizer"}
-          </CatchLegacyText>}
+          </CatchText>}
           pattern="reading"
         />
       </>
@@ -308,7 +308,7 @@ export function OrganizerPageScreen({
       <CatchViewport fill="parent" register="quiet" topBar={top}>
         <CatchPaneLayout
           aside={editor.aside}
-          main={<CatchGap size="section">{tabs}{editor.main}</CatchGap>}
+          main={<CatchStack gap={28}>{tabs}{editor.main}</CatchStack>}
           pattern="reading"
         />
       </CatchViewport>
@@ -320,7 +320,7 @@ export function OrganizerPageScreen({
       {top}
       <CatchPaneLayout
         aside={body.aside}
-        main={<CatchGap size="section">{tabs}{body.main}</CatchGap>}
+        main={<CatchStack gap={28}>{tabs}{body.main}</CatchStack>}
         pattern="reading"
       />
     </>

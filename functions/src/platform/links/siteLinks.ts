@@ -1,5 +1,5 @@
 import {createHash, randomBytes} from "node:crypto";
-import {Timestamp} from "firebase-admin/firestore";
+import {FieldValue, Timestamp} from "firebase-admin/firestore";
 import {BRAND} from "../../shared/generated/brand";
 import {destinationPath, type LinkDestination, type StoredDestination} from
   "./destinations";
@@ -14,7 +14,9 @@ import {classifyOpen, type LinkChannel, type OpenRequest} from
  * one message to one recipient and keeps a history of its opens. An
  * anonymous destination has a single standing link that everyone shares,
  * whoever sends it, and it keeps totals only: no recipient, sender, message
- * or time, so nothing can be joined back to a person.
+ * or time, so nothing can be joined back to a person. A shared link is one
+ * guest's link for passing on: many people open it, so it keeps no history
+ * and only adds to the sender's own total.
  *
  * An open is evidence that someone opened the link, never proof of who. A
  * link never signs anyone in and never says whose it is.
@@ -43,12 +45,15 @@ const TOKEN_ALPHABET =
 const TOKEN_PATTERN = /^[A-Za-z0-9]{12}$/u;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** Which message a personal link was made for. */
-export type LinkPurpose = "salesOutreach";
+/** What a personal or shared link was made for. */
+export type LinkPurpose = "salesOutreach" | "broadcast" | "referral";
 
-/** Who a personal link was sent to, by the id of the record we hold. */
+/** Links made to be passed on. Every other purpose is sent to one person. */
+const SHARED_PURPOSES: ReadonlySet<LinkPurpose> = new Set(["referral"]);
+
+/** Whose link it is, by the id of the record we hold. */
 export interface LinkSubject {
-  kind: "salesAccount";
+  kind: "salesAccount" | "organizerContact" | "appUser";
   id: string;
 }
 
@@ -60,6 +65,8 @@ export interface LinkSubject {
  */
 export const LINK_DELETION: Record<LinkSubject["kind"], string> = {
   salesAccount: "admin/salesPrivacy/inventory.ts",
+  organizerContact: "safety/accountDeletionLinks.ts",
+  appUser: "safety/accountDeletionLinks.ts",
 };
 
 declare const issuedHere: unique symbol;
@@ -85,10 +92,10 @@ export interface LinkRequest {
   channel: LinkChannel;
 }
 
-/** A personal link as stored. */
+/** A personal or shared link as stored. */
 export interface PersonalLink {
   schemaVersion: 1;
-  audience: "personal";
+  audience: "personal" | "shared";
   linkId: string;
   token: string;
   destination: StoredDestination;
@@ -99,7 +106,8 @@ export interface PersonalLink {
   createdAt: string;
   expiresAt: string;
   deleteAt: Timestamp;
-  recordedOpens: number;
+  /** Personal links only: a shared link keeps no history to cap. */
+  recordedOpens?: number;
 }
 
 interface AnonymousLink {
@@ -133,6 +141,11 @@ export function newLinkToken(
     }
   }
   return token;
+}
+
+/** Whether text has the shape of a link's token. */
+export function isLinkToken(value: string): boolean {
+  return TOKEN_PATTERN.test(value);
 }
 
 /** The token in a request path, or null for anything else. */
@@ -178,53 +191,83 @@ function standingDeleteAt(now: Date): Timestamp {
     Date.UTC(at.getUTCFullYear(), at.getUTCMonth() + 1, 1));
 }
 
-/**
- * Returns the link for one message to one recipient, creating it in the
- * caller's transaction the first time. It reads before it writes, so call it
- * before the transaction's own writes.
- */
-export async function issueLink(tx: FirebaseFirestore.Transaction,
-  db: FirebaseFirestore.Firestore, request: LinkRequest, now: Date,
-  newToken: () => string = newLinkToken): Promise<SiteLink> {
+/** A link's id and audience: the destination's own rule comes first. */
+function linkIdentity(request: LinkRequest):
+  {linkId: string; audience: StoredLink["audience"]} {
   const {kind, id, anonymous} = request.destination;
   // Everyone gets an anonymous destination's one link, so sending it to a
   // single person doesn't make it theirs.
-  const linkId = anonymous ? sha256("anonymous-link", kind, id ?? "") :
-    personalLinkId(request.purpose, request.messageKey);
-  const ref = db.collection(LINKS).doc(linkId);
-  const existing = (await tx.get(ref)).data() as StoredLink | undefined;
-  if (existing) {
-    if (existing.audience !== (anonymous ? "anonymous" : "personal") ||
-        existing.destination.kind !== kind || existing.destination.id !== id) {
-      throw new Error("This message already has a link to somewhere else.");
-    }
-    if (existing.audience === "anonymous") {
-      const deleteAt = standingDeleteAt(now);
-      if (existing.deleteAt.toMillis() < deleteAt.toMillis()) {
-        tx.update(ref, {deleteAt});
-      }
-      return siteLink(linkId, existing.token, null);
-    }
-    return siteLink(linkId, existing.token, existing.expiresAt);
-  }
-  const base = {schemaVersion: 1 as const, linkId, token: newToken(),
+  return anonymous ?
+    {linkId: sha256("anonymous-link", kind, id ?? ""), audience: "anonymous"} :
+    {linkId: personalLinkId(request.purpose, request.messageKey),
+      audience: SHARED_PURPOSES.has(request.purpose) ? "shared" : "personal"};
+}
+
+function newLink(request: LinkRequest, now: Date, token: string): StoredLink {
+  const {linkId, audience} = linkIdentity(request);
+  const {kind, id} = request.destination;
+  const base = {schemaVersion: 1 as const, linkId, token,
     destination: {kind, id}};
-  if (anonymous) {
-    const link: AnonymousLink = {...base, audience: "anonymous",
-      deleteAt: standingDeleteAt(now), openCount: 0, automaticCount: 0};
-    tx.create(ref, link);
-    return siteLink(linkId, link.token, null);
+  if (audience === "anonymous") {
+    return {...base, audience, deleteAt: standingDeleteAt(now), openCount: 0,
+      automaticCount: 0};
   }
   const expiresMs = now.getTime() + LINK_LIFETIME_DAYS * DAY_MS;
-  const link: PersonalLink = {...base, audience: "personal",
-    purpose: request.purpose, messageKey: request.messageKey,
-    subject: request.recipient, channel: request.channel,
-    createdAt: now.toISOString(), expiresAt: new Date(expiresMs).toISOString(),
+  return {...base, audience, purpose: request.purpose,
+    messageKey: request.messageKey, subject: request.recipient,
+    channel: request.channel, createdAt: now.toISOString(),
+    expiresAt: new Date(expiresMs).toISOString(),
     // The record goes no later than the last open it could have recorded.
     deleteAt: Timestamp.fromMillis(expiresMs + EVENT_RETENTION_DAYS * DAY_MS),
-    recordedOpens: 0};
-  tx.create(ref, link);
-  return siteLink(linkId, link.token, link.expiresAt);
+    ...(audience === "personal" ? {recordedOpens: 0} : {})};
+}
+
+/**
+ * Returns the link for each message, in order, creating the missing ones in
+ * the caller's transaction. All its reads come before its writes, so call it
+ * once, before the transaction's own writes.
+ */
+export async function issueLinks(tx: FirebaseFirestore.Transaction,
+  db: FirebaseFirestore.Firestore, requests: LinkRequest[], now: Date,
+  newToken: () => string = newLinkToken): Promise<SiteLink[]> {
+  const identities = requests.map(linkIdentity);
+  const linkIds = [...new Set(identities.map(({linkId}) => linkId))];
+  const known = new Map((await Promise.all(linkIds.map((linkId) =>
+    tx.get(db.collection(LINKS).doc(linkId))))).map((snap, index) =>
+    [linkIds[index], snap.data() as StoredLink | undefined]));
+  return requests.map((request, index) => {
+    const {linkId, audience} = identities[index];
+    const {kind, id} = request.destination;
+    const ref = db.collection(LINKS).doc(linkId);
+    const existing = known.get(linkId);
+    if (!existing) {
+      const link = newLink(request, now, newToken());
+      tx.create(ref, link);
+      known.set(linkId, link);
+      return siteLink(linkId, link.token,
+        link.audience === "anonymous" ? null : link.expiresAt);
+    }
+    if (existing.audience !== audience || existing.destination.kind !== kind ||
+        existing.destination.id !== id) {
+      throw new Error("This message already has a link to somewhere else.");
+    }
+    if (existing.audience !== "anonymous") {
+      return siteLink(linkId, existing.token, existing.expiresAt);
+    }
+    const deleteAt = standingDeleteAt(now);
+    if (existing.deleteAt.toMillis() < deleteAt.toMillis()) {
+      tx.update(ref, {deleteAt});
+      known.set(linkId, {...existing, deleteAt});
+    }
+    return siteLink(linkId, existing.token, null);
+  });
+}
+
+/** issueLinks for a single message. */
+export async function issueLink(tx: FirebaseFirestore.Transaction,
+  db: FirebaseFirestore.Firestore, request: LinkRequest, now: Date,
+  newToken: () => string = newLinkToken): Promise<SiteLink> {
+  return (await issueLinks(tx, db, [request], now, newToken))[0];
 }
 
 /**
@@ -237,7 +280,7 @@ export async function issuedLink(db: FirebaseFirestore.Firestore,
   const link = (await db.collection(LINKS).doc(linkId).get()).data() as
     StoredLink | undefined;
   return link ? siteLink(linkId, link.token,
-    link.audience === "personal" ? link.expiresAt : null) : null;
+    link.audience === "anonymous" ? null : link.expiresAt) : null;
 }
 
 /**
@@ -250,6 +293,21 @@ export function linksSentTo(db: FirebaseFirestore.Firestore,
   recipient: LinkSubject): FirebaseFirestore.Query {
   return db.collection(LINKS).where("subject.kind", "==", recipient.kind)
     .where("subject.id", "==", recipient.id);
+}
+
+/**
+ * The message a token's link was made for, or null. A page we send people to
+ * hands the token back so the sender can recognise the invitation; the
+ * caller's own record for that message says what it is worth.
+ */
+export async function linkMessageKey(db: FirebaseFirestore.Firestore,
+  token: string, purposes: LinkPurpose[]): Promise<string | null> {
+  if (!isLinkToken(token)) return null;
+  const found = await db.collection(LINKS).where("token", "==", token)
+    .limit(1).get();
+  const link = found.docs[0]?.data() as StoredLink | undefined;
+  return link && link.audience !== "anonymous" &&
+    purposes.includes(link.purpose) ? link.messageKey : null;
 }
 
 /** A link someone followed: where it goes, and what recording needs. */
@@ -266,7 +324,7 @@ export async function findLink(db: FirebaseFirestore.Firestore,
   const found = await db.collection(LINKS).where("token", "==", token)
     .limit(1).get();
   const doc = found.docs[0];
-  const path = doc ? destinationPath(doc.data().destination) : null;
+  const path = doc ? destinationPath(doc.data().destination, token) : null;
   return doc && path ? {linkId: doc.id, path} : null;
 }
 
@@ -280,6 +338,8 @@ export interface LinkMessage {
   record: boolean;
   sendState: "confirmed" | "unconfirmed" | "not_sent";
   sentAt: string | null;
+  /** The sender's own total, raised by each open that isn't automatic. */
+  total?: FirebaseFirestore.DocumentReference;
 }
 
 /**
@@ -292,8 +352,9 @@ export type LinkMessageReaders = Record<LinkPurpose,
 
 /**
  * Records one open. A personal link keeps the open in its history while the
- * link is live and its sender allows it; an anonymous link only adds one to a
- * total. A database failure throws, and the caller still redirects.
+ * link is live and its sender allows it; an anonymous or shared link only
+ * adds one to a total. A database failure throws, and the caller still
+ * redirects.
  */
 export async function recordLinkOpen(db: FirebaseFirestore.Firestore,
   linkId: string, request: OpenRequest, readers: LinkMessageReaders, now: Date,
@@ -320,15 +381,25 @@ export async function recordLinkOpen(db: FirebaseFirestore.Firestore,
     }
     const message = await read(tx, db, link);
     if (!message.record) return "ignored";
-    if (link.recordedOpens >= MAX_RECORDED_OPENS) return "capped";
     const sinceSend = message.sentAt === null ? null :
       Math.floor((now.getTime() - Date.parse(message.sentAt)) / 1000);
+    const open = classifyOpen(request, link.channel, sinceSend);
+    const recordedOpens = link.recordedOpens ?? 0;
+    if (link.audience === "personal" && recordedOpens >= MAX_RECORDED_OPENS) {
+      return "capped";
+    }
+    if (message.total && open.kind !== "automated") {
+      tx.set(message.total, {openCount: FieldValue.increment(1),
+        likelyHumanOpenCount: FieldValue.increment(
+          open.kind === "person_likely" ? 1 : 0)}, {merge: true});
+    }
+    if (link.audience === "shared") return "counted";
     // Only the cap's counter lives on the link; times live on the events.
-    tx.update(ref, {recordedOpens: link.recordedOpens + 1});
+    tx.update(ref, {recordedOpens: recordedOpens + 1});
     tx.create(ref.collection(LINK_EVENTS).doc(newEventId()), {
       schemaVersion: 1, type: "opened", linkId, purpose: link.purpose,
       channel: link.channel, occurredAt: now.toISOString(),
-      ...classifyOpen(request, link.channel, sinceSend),
+      ...open,
       sendState: message.sendState,
       secondsSinceSend: sinceSend !== null && sinceSend >= 0 ?
         sinceSend : null,

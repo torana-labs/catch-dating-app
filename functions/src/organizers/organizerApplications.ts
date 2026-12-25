@@ -1,6 +1,5 @@
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {readApplicantCommunityMembership} from
   "../memberships/communityMembershipSummary";
 import type {GetOrganizerApplicationDetailCallablePayload} from
@@ -25,8 +24,6 @@ import {
 } from
   "../shared/generated/validators/reviewOrganizerApplicationInput";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithSecrets} from
-  "../shared/callableOptions";
 import {requireOrganizerManager} from
   "../shared/organizerManagerAuthority";
 import {checkRateLimit} from "../shared/rateLimit";
@@ -38,6 +35,8 @@ import {createOrganizerContactInTransaction} from "./organizerContacts";
 import {organizerContactIdentityKey} from "./organizerAudienceSecrets";
 import {resolveOrganizerAudienceCoverage} from "./organizerAudienceCoverage";
 import {applicationReviewRateLimit} from "./applicationReviewRateLimit";
+import {organizerManagers} from "../platform/callables/policies";
+import {callableWithSecrets} from "../platform/callables/callable";
 
 type Answer = OrganizerApplicationResponseDocument["answers"][number];
 interface OrganizerApplicationDeps {
@@ -373,8 +372,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
-export const reviewOrganizerApplication = onCall(
-  appCheckCallableOptionsWithSecrets([organizerContactIdentityKey],
-    {timeoutSeconds: 60, maxInstances: 20}),
-  (request) => reviewOrganizerApplicationHandler(request)
+export const reviewOrganizerApplication = callableWithSecrets(
+  [organizerContactIdentityKey],
+  {timeoutSeconds: 60, maxInstances: 20},
+  {
+    name: "reviewOrganizerApplication",
+    policy: organizerManagers,
+    input: validateReviewOrganizerApplicationCallablePayload,
+    handler: (request) => reviewOrganizerApplicationHandler(request),
+  },
 );

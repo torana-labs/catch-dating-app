@@ -15,9 +15,11 @@ const PEOPLE = {
   guest: "guestSweepPerson00001",
   stranger: "strangerSweepPers0001",
   staff: "staffSweepPerson00001",
+  // Has an account and takes part in nothing, so no story ever lets them in.
+  passerby: "passerbySweepPers0001",
 };
 const PHONES = {owner: "+919800000002", host: "+919800000003", guest: "+919800000001",
-  stranger: "+919800000004", staff: "+919800000005"};
+  stranger: "+919800000004", staff: "+919800000005", passerby: "+919800000006"};
 
 const ROOT = path.resolve(__dirname, "../../..");
 

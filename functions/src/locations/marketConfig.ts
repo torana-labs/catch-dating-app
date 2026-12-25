@@ -42,12 +42,6 @@ const marketEntries: CanonicalMarket[] = canonicalMarketRecords.map(
 );
 
 export const canonicalMarkets = Object.freeze(marketEntries);
-export const launchedMarketIds = Object.freeze(
-  marketEntries
-    .filter((entry) => entry.launchStatus === "launched")
-    .map((entry) => entry.marketId)
-);
-
 const marketById = new Map(
   marketEntries.map((entry) => [entry.marketId, entry])
 );
@@ -74,12 +68,6 @@ export function marketForIdOrAlias(value: string | null | undefined):
   CanonicalMarket | null {
   const marketId = normalizeMarketId(value);
   return marketId == null ? null : marketById.get(marketId) ?? null;
-}
-
-export function requireKnownMarket(value: string | null | undefined):
-  CanonicalMarket | null {
-  const market = marketForIdOrAlias(value);
-  return market ?? null;
 }
 
 /**

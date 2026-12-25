@@ -1,11 +1,8 @@
 import * as admin from "firebase-admin";
 import {logger} from "firebase-functions";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import type {Firestore} from "firebase-admin/firestore";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from
-  "../shared/callableOptions";
 import {checkRateLimit, RateLimitConfig} from "../shared/rateLimit";
 import {
   eventOrganizerRef,
@@ -77,6 +74,8 @@ import {
   type MomentRunnerDeps,
 } from "./momentRunner";
 import {momentToWire} from "./momentWire";
+import {momentTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 /**
  * Organizer-facing moment management, kept as deps-injected handlers so the
@@ -545,22 +544,30 @@ export async function runOrganizerMomentRequest(
   });
 }
 
-export const upsertOrganizerMoment = onCall(
-  appCheckCallableOptionsWithLimits(momentCallableLimits),
-  (request) => upsertHandler(request)
-);
-export const armOrganizerMoment = onCall(
-  appCheckCallableOptionsWithLimits(momentCallableLimits),
-  (request) => actionHandler(request, armOrganizerMomentHandler,
-    "armOrganizerMoment", {maxRequests: 60, windowMs: 60 * 1000})
-);
-export const pauseOrganizerMoment = onCall(
-  appCheckCallableOptionsWithLimits(momentCallableLimits),
-  (request) => actionHandler(request, pauseOrganizerMomentHandler,
-    "pauseOrganizerMoment", {maxRequests: 60, windowMs: 60 * 1000})
-);
-export const resumeOrganizerMoment = onCall(
-  appCheckCallableOptionsWithLimits(momentCallableLimits),
-  (request) => actionHandler(request, resumeOrganizerMomentHandler,
-    "resumeOrganizerMoment", {maxRequests: 60, windowMs: 60 * 1000})
-);
+export const upsertOrganizerMoment = callableWithLimits(momentCallableLimits, {
+  name: "upsertOrganizerMoment",
+  policy: momentTeam,
+  input: validateUpsertOrganizerMomentCallablePayload,
+  handler: (request) => upsertHandler(request),
+});
+export const armOrganizerMoment = callableWithLimits(momentCallableLimits, {
+  name: "armOrganizerMoment",
+  policy: momentTeam,
+  input: validateOrganizerMomentActionCallablePayload,
+  handler: (request) => actionHandler(request, armOrganizerMomentHandler,
+    "armOrganizerMoment", {maxRequests: 60, windowMs: 60 * 1000}),
+});
+export const pauseOrganizerMoment = callableWithLimits(momentCallableLimits, {
+  name: "pauseOrganizerMoment",
+  policy: momentTeam,
+  input: validateOrganizerMomentActionCallablePayload,
+  handler: (request) => actionHandler(request, pauseOrganizerMomentHandler,
+    "pauseOrganizerMoment", {maxRequests: 60, windowMs: 60 * 1000}),
+});
+export const resumeOrganizerMoment = callableWithLimits(momentCallableLimits, {
+  name: "resumeOrganizerMoment",
+  policy: momentTeam,
+  input: validateOrganizerMomentActionCallablePayload,
+  handler: (request) => actionHandler(request, resumeOrganizerMomentHandler,
+    "resumeOrganizerMoment", {maxRequests: 60, windowMs: 60 * 1000}),
+});

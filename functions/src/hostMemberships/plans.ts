@@ -1,5 +1,4 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import type {
   HostMembershipPlanDocument,
   HostMembershipProgramDocument,
@@ -15,7 +14,6 @@ import {validateManageHostMembershipPlansCallablePayload} from
 import {validateManageHostMembershipPlansCallableResponse} from
   "../shared/generated/validators/manageHostMembershipPlansOutput";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {validateCallableWithAjv} from "../shared/validation";
 import {
   defaultHostMembershipCallableDeps,
@@ -31,6 +29,8 @@ import {
 } from "./runtime";
 import {membershipBillingOf} from "./prepaidRouting";
 import {planTermsFor, samePlanTerms, withPlanTerms} from "./planTerms";
+import {organizerManagers} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 type Draft = Extract<Payload, {action: "save"}>["plan"];
 type Interval = "monthly" | "annual";
@@ -286,7 +286,13 @@ export async function manageHostMembershipPlansHandler(
   return response;
 }
 
-export const manageHostMembershipPlans = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 60,
-    maxInstances: 20}),
-  (request) => manageHostMembershipPlansHandler(request));
+export const manageHostMembershipPlans = callableWithLimits(
+  {timeoutSeconds: 60,
+    maxInstances: 20},
+  {
+    name: "manageHostMembershipPlans",
+    policy: organizerManagers,
+    input: validateManageHostMembershipPlansCallablePayload,
+    handler: (request) => manageHostMembershipPlansHandler(request),
+  },
+);

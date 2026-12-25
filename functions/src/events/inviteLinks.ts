@@ -66,6 +66,11 @@ import {eventParticipationId} from "../shared/relationshipDocuments";
 import {eventAttendeeId, normalizeRosterPhone} from
   "../platform/rosterIdentity";
 import {BRAND} from "../shared/generated/brand";
+import {INVITE_SITE_LINKS_ENABLED, countInviteLinkOpen, inviteAddressToken,
+  inviteLinkPeople, inviteLinkRecords, inviteSiteLinkRequest,
+  stageEventInviteLink} from "../domain/events/inviteLinkStore";
+import {isLinkToken, issueLink, linkMessageKey} from
+  "../platform/links/siteLinks";
 
 export type InviteLinkCounterField =
   | "openCount"
@@ -78,8 +83,6 @@ export interface InviteAttribution {
   inviteLinkId: string;
   inviteSource: string | null;
   linkKind?: NonNullable<EventInviteLinkDocument["linkKind"]>;
-  ownerContactId?: string | null;
-  intendedRecipientContactId?: string | null;
 }
 
 interface EventInviteLinkDeps {
@@ -88,6 +91,8 @@ interface EventInviteLinkDeps {
   timestamp: () => FirebaseFirestore.Timestamp;
   serverTimestamp: () => FirebaseFirestore.FieldValue;
   increment: (value: number) => FirebaseFirestore.FieldValue;
+  /** Overrides INVITE_SITE_LINKS_ENABLED; tests only. */
+  siteLinks?: boolean;
 }
 
 const defaultDeps: EventInviteLinkDeps = {
@@ -98,6 +103,8 @@ const defaultDeps: EventInviteLinkDeps = {
   increment: (value) => admin.firestore.FieldValue.increment(value),
 };
 
+/** The gRPC status an update of a missing document fails with. */
+const FIRESTORE_NOT_FOUND = 5;
 const inviteTouchRetentionMillis = 30 * 24 * 60 * 60 * 1000;
 const shareIntentRetentionMillis = 90 * 24 * 60 * 60 * 1000;
 
@@ -125,7 +132,6 @@ export async function createEventInviteLinkHandler(
   });
 
   const inviteRef = db.collection("eventInviteLinks").doc();
-  const secretRef = db.collection("eventInviteLinkSecrets").doc(inviteRef.id);
   const eventRef = db.collection("events").doc(payload.eventId);
   const label = payload.label.trim();
   const source = stringOrNull(payload.source);
@@ -185,18 +191,17 @@ export async function createEventInviteLinkHandler(
       );
     }
 
-    const documents = hostInviteLinkDocuments({
+    stageEventInviteLink(tx, db, inviteRef.id, inviteLinkRecords({
       eventId: payload.eventId, organizerId, hostUid, label, source,
-      inviteToken, linkKind, destinationKind, intendedRecipientContactId,
+      inviteToken, linkKind, issuanceChannel: "hostApp", destinationKind,
       campaignId: stringOrNull(payload.campaignId),
+      people: {intendedRecipientContactId},
       attributionWindowEndsAt: admin.firestore.Timestamp.fromMillis(
         deps.timestamp().toMillis() + (payload.attributionWindowDays ?? 30) *
           24 * 60 * 60 * 1000
       ),
       now: deps.serverTimestamp(),
-    });
-    tx.create(inviteRef, documents.link);
-    tx.create(secretRef, documents.secret);
+    }));
   });
 
   return {
@@ -232,69 +237,6 @@ export async function authorizeInviteLinkManager(
     );
   }
   return {event, organizerId: event.organizerId};
-}
-
-/**
- * The invite link document and its secret for one host-issued link, with
- * every counter at zero. Pure: the caller creates both in its transaction.
- */
-export function hostInviteLinkDocuments(params: {
-  eventId: string;
-  organizerId: string;
-  hostUid: string;
-  label: string;
-  source: string | null;
-  inviteToken: string;
-  linkKind: NonNullable<EventInviteLinkDocument["linkKind"]>;
-  destinationKind: string;
-  intendedRecipientContactId: string | null;
-  campaignId: string | null;
-  attributionWindowEndsAt: FirebaseFirestore.Timestamp;
-  now: FirebaseFirestore.FieldValue;
-}): {link: Record<string, unknown>; secret: Record<string, unknown>} {
-  const {now} = params;
-  return {
-    link: {
-      eventId: params.eventId,
-      organizerId: params.organizerId,
-      hostUid: params.hostUid,
-      label: params.label,
-      source: params.source,
-      tokenHash: inviteLinkTokenHash(params.inviteToken),
-      contractVersion: 2,
-      linkKind: params.linkKind,
-      ownerContactId: null,
-      ownerUid: null,
-      intendedRecipientContactId: params.intendedRecipientContactId,
-      campaignId: params.campaignId,
-      issuanceChannel: "hostApp",
-      destinationKind: params.destinationKind,
-      tokenVersion: 2,
-      attributionWindowEndsAt: params.attributionWindowEndsAt,
-      openCount: 0,
-      likelyHumanOpenCount: 0,
-      shareIntentCount: 0,
-      verifiedRegistrationCount: 0,
-      referredRegistrationCount: 0,
-      referredCheckedInCount: 0,
-      requestCount: 0,
-      confirmedCount: 0,
-      paidCount: 0,
-      checkedInCount: 0,
-      disabledAt: null,
-      createdAt: now,
-      updatedAt: now,
-    },
-    secret: {
-      eventId: params.eventId,
-      organizerId: params.organizerId,
-      token: params.inviteToken,
-      tokenHash: inviteLinkTokenHash(params.inviteToken),
-      tokenVersion: 2,
-      createdAt: now,
-      updatedAt: now,
-    },
-  };
 }
 
 /** Creates an attendee-owned referral link after event-scoped eligibility. */
@@ -415,15 +357,16 @@ export async function createAttendeeInviteLinkHandler(
       const existingLink = existingLinkSnap.data() as EventInviteLinkDocument;
       const existingSecret = existingSecretSnap.data() as
         EventInviteLinkSecretDocument;
+      const people = inviteLinkPeople(existingLink, existingSecret);
       if (existingLink.eventId !== payload.eventId ||
-          existingLink.ownerUid !== actorUid ||
-          existingLink.ownerContactId !== edge.contactId ||
+          people.ownerUid !== actorUid ||
+          people.ownerContactId !== edge.contactId ||
           existingLink.linkKind !== "attendeeReferrer" ||
           inviteLinkTokenHash(existingSecret.token) !==
             existingLink.tokenHash) {
         throw new HttpsError("internal", "Referral link integrity failed.");
       }
-      returnedToken = existingSecret.token;
+      returnedToken = inviteAddressToken(existingSecret)!;
       return;
     }
     const destinationKind = payload.destinationKind ??
@@ -443,51 +386,27 @@ export async function createAttendeeInviteLinkHandler(
         "This event does not have an active event runtime."
       );
     }
-    const now = deps.serverTimestamp();
-    tx.create(inviteRef, {
-      eventId: payload.eventId,
-      organizerId,
-      hostUid: actorUid,
-      label: payload.label.trim(),
-      source: stringOrNull(payload.source),
-      tokenHash: inviteLinkTokenHash(inviteToken),
-      contractVersion: 2,
-      linkKind: "attendeeReferrer",
-      ownerContactId: edge.contactId,
-      ownerUid: actorUid,
-      intendedRecipientContactId: null,
-      campaignId: null,
+    const siteLink = deps.siteLinks ?? INVITE_SITE_LINKS_ENABLED ?
+      await issueLink(tx, db, inviteSiteLinkRequest({
+        inviteLinkId: inviteRef.id, purpose: "referral",
+        recipient: {kind: "appUser", id: actorUid},
+        eventId: payload.eventId, event, destinationKind,
+      }), deps.timestamp().toDate()) : null;
+    returnedToken = inviteAddressToken({siteLink, token: inviteToken})!;
+    stageEventInviteLink(tx, db, inviteRef.id, inviteLinkRecords({
+      eventId: payload.eventId, organizerId, hostUid: null, siteLink,
+      label: payload.label.trim(), source: stringOrNull(payload.source),
+      inviteToken, linkKind: "attendeeReferrer",
       issuanceChannel: payload.source === "runtime_web" ?
         "runtimeWeb" : "consumerApp",
       destinationKind,
-      tokenVersion: 2,
+      people: {ownerUid: actorUid, ownerContactId: edge.contactId},
       attributionWindowEndsAt: admin.firestore.Timestamp.fromMillis(
         deps.timestamp().toMillis() + (payload.attributionWindowDays ?? 30) *
           24 * 60 * 60 * 1000
       ),
-      openCount: 0,
-      likelyHumanOpenCount: 0,
-      shareIntentCount: 0,
-      verifiedRegistrationCount: 0,
-      referredRegistrationCount: 0,
-      referredCheckedInCount: 0,
-      requestCount: 0,
-      confirmedCount: 0,
-      paidCount: 0,
-      checkedInCount: 0,
-      disabledAt: null,
-      createdAt: now,
-      updatedAt: now,
-    });
-    tx.create(secretRef, {
-      eventId: payload.eventId,
-      organizerId,
-      token: inviteToken,
-      tokenHash: inviteLinkTokenHash(inviteToken),
-      tokenVersion: 2,
-      createdAt: now,
-      updatedAt: now,
-    });
+      now: deps.serverTimestamp(),
+    }));
   });
   return {
     inviteLinkId: inviteRef.id,
@@ -536,7 +455,7 @@ export async function getEventInviteLinkTokenHandler(
     const organizer = requireEventOrganizer(organizerSnap, event);
     const manager = isEventOrganizerManager(organizer, event, hostUid);
     const attendeeOwner = link.linkKind === "attendeeReferrer" &&
-      link.ownerUid === hostUid;
+      inviteLinkPeople(link, secretSnap.data()).ownerUid === hostUid;
     if (!manager && !attendeeOwner) {
       throw new HttpsError(
         "permission-denied",
@@ -558,7 +477,8 @@ export async function getEventInviteLinkTokenHandler(
         inviteLinkTokenHash(secret.token) !== link.tokenHash) {
       throw new HttpsError("internal", "Invite token integrity failed.");
     }
-    return {inviteLinkId: payload.inviteLinkId, inviteToken: secret.token};
+    return {inviteLinkId: payload.inviteLinkId,
+      inviteToken: inviteAddressToken(secret)!};
   });
 }
 
@@ -582,7 +502,11 @@ export async function disableEventInviteLinkHandler(
   await db.runTransaction(async (tx) => {
     const linkRef = db.collection("eventInviteLinks")
       .doc(payload.inviteLinkId);
-    const linkSnap = await tx.get(linkRef);
+    const [linkSnap, secretSnap] = await Promise.all([
+      tx.get(linkRef),
+      tx.get(db.collection("eventInviteLinkSecrets")
+        .doc(payload.inviteLinkId)),
+    ]);
     if (!linkSnap.exists) {
       throw new HttpsError("not-found", "Invite link not found.");
     }
@@ -604,7 +528,7 @@ export async function disableEventInviteLinkHandler(
     const organizer = requireEventOrganizer(organizerSnap, event);
     const manager = isEventOrganizerManager(organizer, event, hostUid);
     const attendeeOwner = link.linkKind === "attendeeReferrer" &&
-      link.ownerUid === hostUid;
+      inviteLinkPeople(link, secretSnap.data()).ownerUid === hostUid;
     if (!manager && !attendeeOwner) {
       throw new HttpsError(
         "permission-denied",
@@ -694,14 +618,12 @@ export async function recordEventInviteLinkOpenHandler(
       source: stringOrNull(link.source),
     };
     if (!result.accepted) return;
-    if (existingTouch.exists) return;
+    // The redirect already counted an open that came through a site link.
+    if (existingTouch.exists || isLinkToken(payload.inviteLinkId)) return;
     const likelyHuman = request.auth != null ||
       typeof payload.sessionId === "string";
-    tx.set(linkRef, {
-      openCount: deps.increment(1),
-      likelyHumanOpenCount: deps.increment(likelyHuman ? 1 : 0),
-      updatedAt: deps.serverTimestamp(),
-    }, {merge: true});
+    countInviteLinkOpen(tx, db, resolved.inviteLinkId, link, likelyHuman,
+      deps);
     tx.create(touchRef, {
       eventId: payload.eventId,
       organizerId: stringOrNull(link.organizerId) ?? link.organizerId,
@@ -745,10 +667,8 @@ export async function resolveEventInviteLandingHandler(
     "resolveEventInviteLanding",
     {maxRequests: 120, windowMs: 60 * 1000}
   );
-  const resolved = await resolveVersionedInviteToken({
-    db,
-    token: payload.inviteToken,
-  });
+  const token = await ownInviteToken(db, payload.inviteToken);
+  const resolved = await resolveVersionedInviteToken({db, token});
   if (!resolved) {
     throw new HttpsError("not-found", "Invitation not found.");
   }
@@ -774,7 +694,7 @@ export async function resolveEventInviteLandingHandler(
     if (!event || !link || link.eventId !== resolved.link.eventId ||
         event.status !== "active" || !isEventPubliclyAccessible(event) ||
         link.disabledAt != null ||
-        link.tokenHash !== inviteLinkTokenHash(payload.inviteToken) ||
+        link.tokenHash !== inviteLinkTokenHash(token) ||
         (windowEnd && windowEnd.toMillis() < now.toMillis())) {
       throw new HttpsError("not-found", "Invitation is no longer available.");
     }
@@ -789,14 +709,11 @@ export async function resolveEventInviteLandingHandler(
       event, eventId: resolved.link.eventId!, destinationKind,
       inviteToken: payload.inviteToken, inviteLinkId: resolved.inviteLinkId,
     });
-    if (!existingTouch.exists) {
+    if (!existingTouch.exists && !isLinkToken(payload.inviteToken)) {
       const likelyHuman = request.auth != null ||
         typeof payload.sessionId === "string";
-      tx.set(linkRef, {
-        openCount: deps.increment(1),
-        likelyHumanOpenCount: deps.increment(likelyHuman ? 1 : 0),
-        updatedAt: deps.serverTimestamp(),
-      }, {merge: true});
+      countInviteLinkOpen(tx, db, resolved.inviteLinkId, link, likelyHuman,
+        deps);
       tx.create(touchRef, {
         eventId: link.eventId,
         organizerId: stringOrNull(link.organizerId) ?? link.organizerId,
@@ -850,7 +767,11 @@ export async function recordEventShareIntentHandler(
   const linkRef = db.collection("eventInviteLinks").doc(payload.inviteLinkId);
   const now = deps.timestamp();
   await db.runTransaction(async (tx) => {
-    const linkSnap = await tx.get(linkRef);
+    const [linkSnap, secretSnap] = await Promise.all([
+      tx.get(linkRef),
+      tx.get(db.collection("eventInviteLinkSecrets")
+        .doc(payload.inviteLinkId)),
+    ]);
     if (!linkSnap.exists) {
       throw new HttpsError("not-found", "Invite link not found.");
     }
@@ -862,7 +783,8 @@ export async function recordEventShareIntentHandler(
       );
     }
     const hostAuthorized = link.hostUid === actorUid;
-    const ownerAuthorized = link.ownerUid === actorUid;
+    const ownerAuthorized =
+      inviteLinkPeople(link, secretSnap.data()).ownerUid === actorUid;
     if (!hostAuthorized && !ownerAuthorized) {
       throw new HttpsError(
         "permission-denied",
@@ -982,11 +904,13 @@ export async function incrementInviteLinkCounterBestEffort(params: {
   const inviteLinkId = stringOrNull(params.inviteLinkId);
   if (!inviteLinkId) return;
   try {
-    await params.db.collection("eventInviteLinks").doc(inviteLinkId).set({
+    await params.db.collection("eventInviteLinks").doc(inviteLinkId).update({
       [params.field]: admin.firestore.FieldValue.increment(params.delta ?? 1),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-    }, {merge: true});
+    });
   } catch (error) {
+    // The link was deleted with its event, so there is nothing to count on.
+    if ((error as {code?: unknown}).code === FIRESTORE_NOT_FOUND) return;
     logger.error("Failed to update invite link counter", {
       inviteLinkId,
       field: params.field,
@@ -1025,12 +949,29 @@ function inviteTouchRef(params: {
   return params.db.collection("eventInviteTouches").doc(id);
 }
 
+/**
+ * The invite link's own token for a site link's token, so every check below
+ * stays the same whichever address the guest used. Anything else is returned
+ * as it is.
+ */
+async function ownInviteToken(db: FirebaseFirestore.Firestore,
+  value: string): Promise<string> {
+  const inviteLinkId = isLinkToken(value) ?
+    await linkMessageKey(db, value, ["broadcast", "referral"]) : null;
+  if (!inviteLinkId) return value;
+  const secret = (await db.collection("eventInviteLinkSecrets")
+    .doc(inviteLinkId).get()).data() as
+      EventInviteLinkSecretDocument | undefined;
+  return secret?.token ?? value;
+}
+
 export async function resolveEventInviteToken(params: {
   db: FirebaseFirestore.Firestore;
   eventId: string;
   tokenOrLegacyId: string;
 }): Promise<{inviteLinkId: string; validatedToken: string} | null> {
-  const token = params.tokenOrLegacyId.trim();
+  const token = await ownInviteToken(params.db,
+    params.tokenOrLegacyId.trim());
   if (!isVersionedInviteToken(token)) {
     const snap = await params.db.collection("eventInviteLinks")
       .doc(token).get();
@@ -1082,8 +1023,8 @@ function inviteDestinationUrl(params: {
         "failed-precondition", "Event mode is no longer available."
       );
     }
-    return `${BRAND.web.origin}/join/${encodeURIComponent(runtimeId)}` +
-      `?il=${encodeURIComponent(params.inviteToken)}`;
+    return `${BRAND.web.origin}/join/${encodeURIComponent(runtimeId)}/` +
+      `#i=${encodeURIComponent(params.inviteToken)}`;
   }
   if (params.destinationKind === "externalBooking") {
     const url = params.event.eventOrigin?.externalEventUrl;
@@ -1098,8 +1039,8 @@ function inviteDestinationUrl(params: {
     destination.searchParams.set("catch_ref", params.inviteLinkId);
     return destination.toString();
   }
-  return `${BRAND.web.origin}/events/${encodeURIComponent(params.eventId)}` +
-    `?il=${encodeURIComponent(params.inviteToken)}`;
+  return `${BRAND.web.origin}/events/${encodeURIComponent(params.eventId)}/` +
+    `#i=${encodeURIComponent(params.inviteToken)}`;
 }
 
 function defaultAttendeeInviteDestination(
@@ -1160,10 +1101,6 @@ function inviteAttributionFromSnapshot(params: {
     inviteLinkId: params.inviteLinkId,
     inviteSource: source,
     linkKind: link.linkKind ?? "hostChannel",
-    ownerContactId: stringOrNull(link.ownerContactId),
-    intendedRecipientContactId: stringOrNull(
-      link.intendedRecipientContactId
-    ),
   };
 }
 

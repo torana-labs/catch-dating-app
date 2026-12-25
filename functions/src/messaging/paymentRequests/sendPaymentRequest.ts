@@ -11,8 +11,8 @@ import {prepareEventOfferHandoff} from
   "../../organizerEventOffers/eventOfferService";
 import {callable, type CallableSpec} from
   "../../platform/callables/callable";
-import {type SignedInActor, signedIn} from
-  "../../platform/callables/policies";
+import {eventManagers, type SignedInActor}
+  from "../../platform/callables/policies";
 import type {SendEventOfferPaymentRequestCallablePayload} from
   "../../shared/generated/sendEventOfferPaymentRequestCallablePayload";
 import type {SendEventOfferPaymentRequestCallableResponse} from
@@ -107,7 +107,7 @@ export const sendEventOfferPaymentRequestSpec = (
   deps: PaymentRequestDeps = defaultDeps,
 ): CallableSpec<Payload, SignedInActor, Response> => ({
   name: "sendEventOfferPaymentRequest",
-  policy: signedIn,
+  policy: eventManagers,
   input: validateSendEventOfferPaymentRequestCallablePayload,
   handle: async ({data, actor}) => {
     const db = deps.firestore();

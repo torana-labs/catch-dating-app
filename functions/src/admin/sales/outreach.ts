@@ -52,7 +52,6 @@ export const OUTREACH_POLICY = {collection: "salesSettings",
  */
 export const OUTREACH_TEMPLATES = {collection: "salesSettings",
   id: "outreachTemplates"} as const;
-export const MAX_OUTREACH_TEMPLATES = 40;
 const LEASE_MINUTES = 30;
 const SCAN_LIMIT = 100;
 const DAY_MS = 86_400_000;

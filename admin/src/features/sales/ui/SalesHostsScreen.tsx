@@ -5,7 +5,7 @@ import {
   CatchCheckboxInput,
   CatchEmptyState,
   CatchField,
-  CatchGap,
+  CatchStack,
   CatchIndexRow,
   CatchMetaRow,
   CatchPageTabBar,
@@ -13,7 +13,7 @@ import {
   CatchSection,
   CatchSheet,
   CatchTable,
-  CatchLegacyText,
+  CatchText,
   CatchWorkspaceHeader,
   type CatchTableColumn,
 } from "@catch/web-ui";
@@ -136,7 +136,7 @@ function LogActivitySheet({model, onClose}: {model: SalesHostsModel; onClose: ()
   return (
     <CatchSheet recipe="standard" open onClose={onClose} title="Log activity" subtitle="Hosts"
       footer={<CatchButton label={model.isSaving ? "Saving" : "Log it"} onPressed={note.trim() && occurredAt && !model.isSaving ? () => void submit() : null} />}>
-      <CatchGap size="related">
+      <CatchStack gap={12}>
         <CatchField recipe="select" title="What happened" value={type} values={hostActivityTypes.map((entry) => entry.value)}
           itemLabelBuilder={(value) => hostActivityTypes.find((entry) => entry.value === value)?.label ?? value}
           helperText={type === "reply" ? replyLogEffect : manual ? messageLogEffect : undefined}
@@ -147,7 +147,7 @@ function LogActivitySheet({model, onClose}: {model: SalesHostsModel; onClose: ()
           onChanged={(value) => setChannel((value ?? "whatsapp") as typeof channel)} /> : null}
         <CatchField recipe="input" title="When" value={when} onChanged={setWhen} keyboardType="datetime" />
         <CatchField recipe="input" title="What should the team know?" maxLines={3} value={note} onChanged={setNote} />
-      </CatchGap>
+      </CatchStack>
     </CatchSheet>
   );
 }
@@ -168,7 +168,7 @@ function NextStepSheet({model, onClose}: {model: SalesHostsModel; onClose: () =>
   return (
     <CatchSheet recipe="standard" open onClose={onClose} title="Add a next step" subtitle="Hosts"
       footer={<CatchButton label={model.isSaving ? "Saving" : "Add"} onPressed={title.trim() && dueAt && (!outbound || chosen) && !model.isSaving ? () => void submit() : null} />}>
-      <CatchGap size="related">
+      <CatchStack gap={12}>
         <CatchField recipe="input" title="What's next" value={title} onChanged={setTitle} inputHint="Send pilot terms" />
         <CatchField recipe="select" title="Kind" value={kind} values={nextStepKinds}
           itemLabelBuilder={(value) => taskKindLabels[value as SalesTaskKind] ?? value}
@@ -178,11 +178,11 @@ function NextStepSheet({model, onClose}: {model: SalesHostsModel; onClose: () =>
             itemLabelBuilder={(value) => reviewed.find((contact) => contact.contactId === value)?.displayName ?? "Choose someone"}
             helperText="Only people reviewed for drafts. This records the step; it doesn't send anything."
             onChanged={(value) => setContactId(value ?? "")} />
-        ) : <CatchLegacyText as="p" variant="bodyM" role="alert">
+        ) : <CatchText as="p" variant="body-small" role="alert">
           {model.canEditResearch ? "Nobody here is reviewed for drafts yet. Review someone under People, or choose another kind." :
-            "Nobody here is reviewed for drafts yet. Ask a reviewer, or choose another kind."}</CatchLegacyText>) : null}
+            "Nobody here is reviewed for drafts yet. Ask a reviewer, or choose another kind."}</CatchText>) : null}
         <CatchField recipe="input" title="Due" value={due} onChanged={setDue} keyboardType="datetime" />
-      </CatchGap>
+      </CatchStack>
     </CatchSheet>
   );
 }
@@ -206,7 +206,7 @@ function DealSheet({model, deal, onClose}: {model: SalesHostsModel; deal: SalesO
   return (
     <CatchSheet recipe="standard" open onClose={onClose} title={deal ? "Move this deal" : "Start a deal"} subtitle="Hosts"
       footer={<CatchButton label={model.isSaving ? "Saving" : "Save"} onPressed={ready && !model.isSaving ? () => void submit() : null} />}>
-      <CatchGap size="related">
+      <CatchStack gap={12}>
         <CatchField recipe="select" title="Kind of deal" value={motion} onChanged={(value) => setMotion(value ?? motion)}
           {...selectChoices(dealMotions.some((item) => item.value === motion) ? dealMotions : [{value: motion, label: motion}, ...dealMotions])} />
         {model.canEditResearch && model.uid && owner !== model.uid ?
@@ -217,7 +217,7 @@ function DealSheet({model, deal, onClose}: {model: SalesHostsModel; deal: SalesO
         <CatchField recipe="input" title="Next step" value={nextStep} onChanged={setNextStep} />
         <CatchField recipe="input" title="Due" value={due} onChanged={setDue} keyboardType="datetime" />
         {needsReason ? <CatchField recipe="input" title="Why it closed, or why it's reopening" maxLines={3} value={reason} onChanged={setReason} /> : null}
-      </CatchGap>
+      </CatchStack>
     </CatchSheet>
   );
 }
@@ -238,7 +238,7 @@ function EditHostSheet({model, host, onClose}: {model: SalesHostsModel; host: Sa
   return (
     <CatchSheet recipe="standard" open onClose={onClose} title="Edit host" subtitle={host.organizerSummary.name}
       footer={<CatchButton label={model.isSaving ? "Saving" : "Save"} onPressed={model.isSaving ? null : () => void submit()} />}>
-      <CatchGap size="related">
+      <CatchStack gap={12}>
         {model.canEditResearch ? <CatchField recipe="select" title="Research" value={researchStatus} values={researchStatuses}
           itemLabelBuilder={(value) => researchLabels[value as SalesResearchStatus]?.text ?? value}
           onChanged={(value) => setResearchStatus((value ?? researchStatus) as SalesResearchStatus)} /> : null}
@@ -247,7 +247,7 @@ function EditHostSheet({model, host, onClose}: {model: SalesHostsModel; host: Sa
         <CatchField recipe="input" title="Summary" maxLines={4} value={summary} onChanged={setSummary}
           helperText={!account.summary && host.imported?.summary ? "From the import. Save to keep it." : undefined} />
         <CatchField recipe="input" title="Next action" value={nextAction} onChanged={setNextAction} />
-      </CatchGap>
+      </CatchStack>
     </CatchSheet>
   );
 }
@@ -287,7 +287,7 @@ function PersonSheet({model, person, imported, hostName, onClose}: {model: Sales
     <CatchSheet recipe="standard" open onClose={onClose} title={opened ? `Edit ${opened.displayName}` : "Add a person"} subtitle="Hosts"
       footer={<CatchButton label={model.isSaving ? "Saving" : opened ? "Save" : "Add"}
         onPressed={name.trim() && role.trim() && !model.isSaving ? () => void submit() : null} />}>
-      <CatchGap size="related">
+      <CatchStack gap={12}>
         {opened ? null : <CatchField recipe="input" title="Name" value={name} onChanged={setName} />}
         <CatchField recipe="input" title="Role with the host" value={role} onChanged={setRole} inputHint="Founder" />
         <CatchField recipe="select" title="Their say" value={influence} values={decisionInfluences.map((entry) => entry.value)}
@@ -299,10 +299,10 @@ function PersonSheet({model, person, imported, hostName, onClose}: {model: Sales
             onChanged={(value) => setValues((current) => ({...current, [kind]: value}))}
             {...(imported ? {inputMode: "readOnly" as const, helperText: importedRouteHelp(imported)} : {})} />
         ))}
-        {imported ? null : <CatchLegacyText as="p" variant="supporting">
+        {imported ? null : <CatchText tone="secondary" as="p" variant="body-small">
           {opened ? "New ways to reach them stay unverified, and need another contact review before a draft." :
-            "Each is optional and stays unverified. Adding one doesn't mean we can message them."}</CatchLegacyText>}
-      </CatchGap>
+            "Each is optional and stays unverified. Adding one doesn't mean we can message them."}</CatchText>}
+      </CatchStack>
     </CatchSheet>
   );
 }
@@ -340,9 +340,9 @@ function ContactReviewSheet({model, contact, onClose}: {model: SalesHostsModel; 
     <CatchSheet recipe="standard" open onClose={onClose} title={`Review ${contact.displayName}`} subtitle="Contact review"
       footer={changed ? <CatchButton label="Use the latest" variant="secondary" onPressed={useLatest} /> :
         <CatchButton label={model.isSaving ? "Saving" : "Save"} onPressed={ready && !model.isSaving ? () => void submit() : null} />}>
-      <CatchGap size="related">
-        {changed ? <CatchLegacyText as="p" variant="bodyM" role="alert">
-          This person changed since you opened this. They're now {contactReviewLabels[relationship.contactabilityStatus].text.toLowerCase()}. Check that before you decide.</CatchLegacyText> : null}
+      <CatchStack gap={12}>
+        {changed ? <CatchText as="p" variant="body-small" role="alert">
+          This person changed since you opened this. They're now {contactReviewLabels[relationship.contactabilityStatus].text.toLowerCase()}. Check that before you decide.</CatchText> : null}
         <CatchField recipe="select" title="Status" value={status} values={keysOf(contactReviewLabels)}
           itemLabelBuilder={(value) => contactReviewLabels[value as ContactStatus].text}
           onChanged={(value) => setStatus((value ?? status) as ContactStatus)} />
@@ -353,12 +353,12 @@ function ContactReviewSheet({model, contact, onClose}: {model: SalesHostsModel; 
               return item ? `${evidenceClaimLabels[item.claimKey]}: ${item.sourceRef}` : "Choose evidence";
             }}
             onChanged={(value) => setEvidenceId(value ?? "")} />
-        ) : <CatchLegacyText as="p" variant="bodyM" role="alert">{model.hasMoreEvidence ? "No evidence about them is loaded yet." :
-          "Add evidence about them on this page before reviewing them for drafts."}</CatchLegacyText>) : null}
+        ) : <CatchText as="p" variant="body-small" role="alert">{model.hasMoreEvidence ? "No evidence about them is loaded yet." :
+          "Add evidence about them on this page before reviewing them for drafts."}</CatchText>) : null}
         {draft && model.hasMoreEvidence ? <CatchButton label="Show more evidence" variant="secondary" size="sm" onPressed={model.moreEvidence} /> : null}
         <CatchField recipe="input" title="Why" maxLines={2} value={reason} onChanged={setReason}
           helperText="A review for drafts doesn't verify their details, give consent or send anything." />
-      </CatchGap>
+      </CatchStack>
     </CatchSheet>
   );
 }
@@ -409,7 +409,7 @@ function AddEvidenceSheet({model, onClose}: {model: SalesHostsModel; onClose: ()
   return (
     <CatchSheet recipe="standard" open onClose={onClose} title="Add evidence" subtitle="Private to Sales"
       footer={<CatchButton label={model.isSaving ? "Saving" : "Add evidence"} onPressed={ready && !model.isSaving ? () => void submit() : null} />}>
-      <CatchGap size="related">
+      <CatchStack gap={12}>
         <CatchField recipe="select" title="What this helps establish" value={claimKey} values={keysOf(evidenceClaimLabels)}
           itemLabelBuilder={(value) => evidenceClaimLabels[value as ClaimKey]}
           onChanged={(value) => { setClaimKey((value ?? claimKey) as ClaimKey); setSignalId(""); }} />
@@ -430,7 +430,7 @@ function AddEvidenceSheet({model, onClose}: {model: SalesHostsModel; onClose: ()
         <CatchField recipe="select" title="About" value={contactId} values={["", ...model.contacts.map((contact) => contact.contactId)]}
           itemLabelBuilder={(value) => model.contacts.find((contact) => contact.contactId === value)?.displayName ?? "The host"}
           onChanged={(value) => setContactId(value ?? "")} />
-      </CatchGap>
+      </CatchStack>
     </CatchSheet>
   );
 }
@@ -451,11 +451,11 @@ function SuggestionSheet({model, proposal, onClose}: {model: SalesHostsModel; pr
   const canDecide = reason.trim().length > 0 && !model.isSaving;
   return (
     <CatchSheet recipe="standard" open onClose={onClose} title={evidenceClaimLabels[evidence.claimKey]} subtitle="Suggested evidence"
-      footer={pending && model.canEditResearch ? <CatchGap size="inline" direction="horizontal">
+      footer={pending && model.canEditResearch ? <CatchStack gap={8} direction="row">
         <CatchButton label="Accept" onPressed={canDecide ? () => void review("accept") : null} />
         <CatchButton label="Reject" variant="secondary" onPressed={canDecide ? () => void review("reject") : null} />
-      </CatchGap> : undefined}>
-      <CatchGap size="related">
+      </CatchStack> : undefined}>
+      <CatchStack gap={12}>
         <CatchMetaRow columns={1} entries={[
           ...(evidence.normalizedValue ? [{label: "What it says", value: evidence.normalizedValue}] : []),
           {label: "Source", value: evidence.sourceRef},
@@ -476,8 +476,8 @@ function SuggestionSheet({model, proposal, onClose}: {model: SalesHostsModel; pr
           <CatchField recipe="input" title="Why" maxLines={2} maxLength={2000} value={reason} onChanged={setReason}
             helperText="Check the source first." /> : null}
         {pending && !model.canEditResearch ?
-          <CatchLegacyText as="p" variant="supporting">Waiting for a reviewer.</CatchLegacyText> : null}
-      </CatchGap>
+          <CatchText tone="secondary" as="p" variant="body-small">Waiting for a reviewer.</CatchText> : null}
+      </CatchStack>
     </CatchSheet>
   );
 }
@@ -540,15 +540,15 @@ function HoldSheet({model, host, onClose}: {
     <CatchSheet recipe="standard" open onClose={onClose} title="Account hold" subtitle={host.organizerSummary.name}
       footer={changed ? <CatchButton label="Use the latest" variant="secondary" onPressed={useLatest} /> :
         <CatchButton label={model.isSaving ? "Saving" : "Save"} onPressed={reason.trim() && !model.isSaving ? () => void submit() : null} />}>
-      <CatchGap size="related">
-        {changed ? <CatchLegacyText as="p" variant="bodyM" role="alert">
-          This host changed since you opened this. It's now {holdLabels[current].toLowerCase()}. Check that before you decide.</CatchLegacyText> : null}
+      <CatchStack gap={12}>
+        {changed ? <CatchText as="p" variant="body-small" role="alert">
+          This host changed since you opened this. It's now {holdLabels[current].toLowerCase()}. Check that before you decide.</CatchText> : null}
         <CatchField recipe="select" title="Status" value={status} values={keysOf(holdLabels)}
           itemLabelBuilder={(value) => holdLabels[value as SalesHoldStatus]}
           onChanged={(value) => setStatus((value ?? status) as SalesHoldStatus)} />
         <CatchField recipe="input" title="Why" maxLines={2} value={reason} onChanged={setReason}
           helperText="Clearing a hold doesn't give permission to draft or send outreach." />
-      </CatchGap>
+      </CatchStack>
     </CatchSheet>
   );
 }
@@ -586,7 +586,7 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
   let body;
   if (model.tab === "overview") {
     body = (
-      <CatchGap size="section">
+      <CatchStack gap={28}>
         <CatchMetaRow columns={2} entries={[
           {label: "Stage", value: deal ? stageLabel(deal.stage) : "No deal yet"},
           {label: "Research", value: research.text, ...(research.tone ? {tone: research.tone} : {})},
@@ -599,14 +599,14 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
         ]} />
         <HostResearch model={model} />
         {model.canEditResearch ? <SalesHostDetailsWorkspace host={host} model={model} /> : null}
-      </CatchGap>
+      </CatchStack>
     );
   } else if (model.tab === "history") {
     body = <SalesHostHistoryWorkspace actorUid={model.uid ?? ""} canSeeImported={model.canEditResearch} organizerId={host.account.organizerId}
       finished={host.tasks.filter((task) => task.status !== "open").map((task) => ({taskId: task.taskId, title: task.title,
         subtitle: `${taskKindLabels[task.kind]} · ${task.status.replace(/_/gu, " ")}${task.dueAt ? ` · ${date(task.dueAt)}` : ""}`}))} />;
   } else if (model.tab === "deals") {
-    body = <CatchGap size="section"><CatchSection title="Deals" count={host.opportunities.length} dividers="none"
+    body = <CatchStack gap={28}><CatchSection title="Deals" count={host.opportunities.length} dividers="none"
       action={{label: "Start a deal", onPressed: () => setSheet({kind: "deal", deal: null})}}
       empty={<CatchEmptyState title="No deal yet" />}>
       {host.opportunities.map((item) => <CatchIndexRow key={item.opportunityId} title={stageLabel(item.stage)} titleVariant="bodyM"
@@ -615,7 +615,7 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
     </CatchSection>
       {model.commercial ? <SalesHostCommercialWorkspace model={model.commercial} deals={host.opportunities} evidence={model.evidence}
         hasMoreEvidence={model.hasMoreEvidence} moreEvidence={model.moreEvidence} isAdminOwner={model.isAdminOwner} /> : null}
-    </CatchGap>;
+    </CatchStack>;
   } else {
     const list = model.tab === "conversations" ? conversations : notes;
     body = <CatchSection title={model.tab === "conversations" ? "Conversations" : "Notes"} count={list.length} dividers="none"
@@ -643,7 +643,7 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
         {sheet?.kind === "hold" ? <HoldSheet model={model} host={host} onClose={close} /> : null}
         {reviewingContact ? <ContactReviewSheet key={reviewingContact.contactId} model={model} contact={reviewingContact} onClose={close} /> : null}
       </>}
-      aside={<CatchGap size="section">
+      aside={<CatchStack gap={28}>
         <CatchSection title="Next steps" count={openTasks.length} dividers="none" action={{label: "Add", onPressed: () => setSheet({kind: "step"})}}
           empty={<CatchEmptyState title="No next step" kind="done" />}>
           {openTasks.map((task) => <CatchIndexRow key={task.taskId} title={task.title} titleVariant="bodyM"
@@ -664,12 +664,12 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
               {...(relationship.endpoints?.length ? {body: relationship.endpoints.map((endpoint) =>
                 `${endpointText(endpoint)}${endpoint.verificationStatus === "unverified" ? " (unverified)" : ""}`).join(" · ")} : {})}
               footer={<CatchBadge recipe="status" tone={review.tone ?? "neutral"} label={review.text} />}
-              trailing={<CatchGap size="inline">
+              trailing={<CatchStack gap={8}>
                 <CatchButton label="Edit" semanticsLabel={`Edit ${contact.displayName}`} variant="secondary" size="sm"
                   onPressed={() => setSheet({kind: "person", person: contact})} />
                 {model.canEditResearch ? <CatchButton label="Review" variant="secondary" size="sm"
                   onPressed={() => setSheet({kind: "contact", contactId: contact.contactId})} /> : null}
-              </CatchGap>} />;
+              </CatchStack>} />;
           })}
         </CatchSection>
         {model.hasMoreContacts ? <CatchButton label="Show more people" variant="secondary" size="sm" onPressed={model.moreContacts} /> : null}
@@ -691,7 +691,7 @@ function HostPage({model, host, onBack, onOpenOrganizer, onOpenFit, onOpenPrivac
           {model.isAdminOwner ? <CatchIndexRow title="Private demo" titleVariant="bodyM" subtitle="A synthetic example to show this host" onTap={onOpenDemo} /> : null}
           {model.isAdminOwner ? <CatchIndexRow title="Privacy" titleVariant="bodyM" subtitle="Restrict this host's private Sales records" onTap={onOpenPrivacy} /> : null}
         </CatchSection>
-      </CatchGap>} />
+      </CatchStack>} />
   );
 }
 

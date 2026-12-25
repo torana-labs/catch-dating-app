@@ -1,7 +1,5 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import type {
   OrganizerClaimRequestDocument,
   OrganizerDocument,
@@ -10,6 +8,8 @@ import type {
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {requireDoc} from "../shared/validation";
 import {requireAdminRole} from "../platform/adminAuth";
+import {adminRoles} from "../platform/callables/policies";
+import {callable, checkedByHandler} from "../platform/callables/callable";
 
 const claimReviewRoles = ["admin", "adminOwner", "support"] as const;
 const claimRequestIdPattern = /^[A-Za-z0-9_-]{1,200}$/u;
@@ -225,7 +225,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-export const adminGetOrganizerClaimRequestDetails = onCall(
-  appCheckCallableOptions,
-  (request) => adminGetOrganizerClaimRequestDetailsHandler(request)
-);
+export const adminGetOrganizerClaimRequestDetails = callable({
+  name: "adminGetOrganizerClaimRequestDetails",
+  policy: adminRoles(claimReviewRoles),
+  input: checkedByHandler,
+  handler: (request) => adminGetOrganizerClaimRequestDetailsHandler(request),
+});

@@ -401,6 +401,7 @@ function projectProgramAccessView(sources: ProgramAccessSources,
  * @param {number} nowMillis The evaluation time.
  * @return {Promise<ProgramAccessViewDocument|null>} The view, or null when
  *   the account holds nothing.
+ * @public tool/data/lib/firestore_consolidation_migrations.mjs loads it.
  */
 export async function readProgramAccessView(
   db: FirebaseFirestore.Firestore, tx: FirebaseFirestore.Transaction,

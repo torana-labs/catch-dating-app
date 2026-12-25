@@ -1,10 +1,7 @@
 import {expr, projectID} from "firebase-functions/params";
-import {onCall} from "firebase-functions/v2/https";
 import {onSchedule} from "firebase-functions/v2/scheduler";
 import {readProgramGuestPhone} from
   "../../domain/programmes/campaignAudience";
-import {appCheckCallableOptionsWithSecrets} from
-  "../../shared/callableOptions";
 import {
   campaignDispatchPlatformDeps,
   type DispatcherDeps,
@@ -13,6 +10,10 @@ import {
 } from "../organizerCampaignDispatcher";
 import {metaWhatsappAppSecret, organizerWhatsappAccessTokens} from
   "../organizerMessagingSetup";
+import {organizerManagers} from "../../platform/callables/policies";
+import {validateOrganizerCampaignActionCallablePayload} from
+  "../../shared/generated/validators/organizerCampaignActionInput";
+import {callableAsWhatsappReader} from "../../platform/callables/callable";
 
 export const campaignDispatchDeps: DispatcherDeps = {
   ...campaignDispatchPlatformDeps,
@@ -25,16 +26,16 @@ const dispatcherCallableLimits = {
   concurrency: 1,
 };
 
-export const dispatchOrganizerCampaign = onCall(
+export const dispatchOrganizerCampaign = callableAsWhatsappReader(
+  [metaWhatsappAppSecret, organizerWhatsappAccessTokens],
+  dispatcherCallableLimits,
   {
-    ...appCheckCallableOptionsWithSecrets(
-      [metaWhatsappAppSecret, organizerWhatsappAccessTokens],
-      dispatcherCallableLimits,
-    ),
-    serviceAccount:
-      expr`catch-whatsapp-reader@${projectID}.iam.gserviceaccount.com`,
+    name: "dispatchOrganizerCampaign",
+    policy: organizerManagers,
+    input: validateOrganizerCampaignActionCallablePayload,
+    handler: (request) =>
+      dispatchOrganizerCampaignHandler(request, campaignDispatchDeps),
   },
-  (request) => dispatchOrganizerCampaignHandler(request, campaignDispatchDeps),
 );
 
 export const dispatchScheduledOrganizerCampaigns = onSchedule(

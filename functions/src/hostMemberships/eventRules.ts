@@ -1,5 +1,4 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import type {
   EventDocument,
   EventMembershipRulesDocument,
@@ -18,7 +17,6 @@ import {validateManageEventMembershipRulesCallableResponse} from
   "../shared/generated/validators/manageEventMembershipRulesOutput";
 import {currencyFor, formatMinorAmount} from "../locations/marketConfig";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {
   defaultHostMembershipCallableDeps,
@@ -27,6 +25,8 @@ import {
 import {planHasBenefit, type PlanBenefit} from "./entitlement";
 import {maxPlansPerOrganizer, planFacts} from "./entitlementReader";
 import {collections, readValid} from "./membershipStore";
+import {organizerManagers} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 const hourMillis = 60 * 60 * 1000;
 type Save = Extract<Payload, {action: "save"}>;
@@ -160,7 +160,13 @@ export async function manageEventMembershipRulesHandler(
   return response;
 }
 
-export const manageEventMembershipRules = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 60,
-    maxInstances: 20}),
-  (request) => manageEventMembershipRulesHandler(request));
+export const manageEventMembershipRules = callableWithLimits(
+  {timeoutSeconds: 60,
+    maxInstances: 20},
+  {
+    name: "manageEventMembershipRules",
+    policy: organizerManagers,
+    input: validateManageEventMembershipRulesCallablePayload,
+    handler: (request) => manageEventMembershipRulesHandler(request),
+  },
+);

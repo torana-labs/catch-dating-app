@@ -1,6 +1,6 @@
 /* eslint-disable max-len */
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import type {SaveEventSuccessPlanSetupCallablePayload} from
   "../shared/generated/saveEventSuccessPlanSetupCallablePayload";
 import type {SaveEventSuccessPlanSetupCallableResponse} from
@@ -8,11 +8,12 @@ import type {SaveEventSuccessPlanSetupCallableResponse} from
 import {validateSaveEventSuccessPlanSetupCallablePayload} from
   "../shared/generated/validators/saveEventSuccessPlanSetupInput";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {requireEventManager} from "./liveControl";
 import {planSetupRefusal, stagePlanSetupUpdate, timestampMicros} from "./planSetup";
+import {eventManagers} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 // saveEventSuccessPlanSetup: Catch Host's plan screen saves the live event
 // guide's setup fields here instead of writing the plan directly. Same
@@ -67,5 +68,9 @@ export async function saveEventSuccessPlanSetupHandler(request: CallableRequest<
   return {eventId: payload.eventId, saved: true};
 }
 
-export const saveEventSuccessPlanSetup = onCall(appCheckCallableOptions,
-  (request) => saveEventSuccessPlanSetupHandler(request));
+export const saveEventSuccessPlanSetup = callable({
+  name: "saveEventSuccessPlanSetup",
+  policy: eventManagers,
+  input: validateSaveEventSuccessPlanSetupCallablePayload,
+  handler: (request) => saveEventSuccessPlanSetupHandler(request),
+});

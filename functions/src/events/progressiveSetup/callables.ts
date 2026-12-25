@@ -3,9 +3,8 @@ import {validateReconcilePrivateEventSeatsCallablePayload} from
 import {validatePrivateSeatReconciliationCallableResponse} from
   "../../shared/generated/validators/privateSeatReconciliationOutput";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../shared/auth";
-import {appCheckCallableOptions} from "../../shared/callableOptions";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {validateCallableWithAjv} from "../../shared/validation";
 import {validateCreatePrivateEventSetupCallablePayload} from
@@ -39,6 +38,9 @@ import {validateSetEventPublicationCallablePayload} from
   "../../shared/generated/validators/setEventPublicationInput";
 import {validateEventPublicationCallableResponse} from
   "../../shared/generated/validators/eventPublicationOutput";
+import {eventManagers, organizerManagers} from
+  "../../platform/callables/policies";
+import {callable} from "../../platform/callables/callable";
 
 export interface SetupCallableDependencies {
   nowMillis?: () => number;
@@ -117,13 +119,25 @@ export async function createPrivateEventSeriesHandler(
   return result;
 }
 
-export const createPrivateEventSeries = onCall(appCheckCallableOptions,
-  (request) => createPrivateEventSeriesHandler(request));
+export const createPrivateEventSeries = callable({
+  name: "createPrivateEventSeries",
+  policy: organizerManagers,
+  input: validateCreatePrivateEventSeriesCallablePayload,
+  handler: (request) => createPrivateEventSeriesHandler(request),
+});
 
-export const createPrivateEventSetup = onCall(appCheckCallableOptions,
-  (request) => createPrivateEventSetupHandler(request));
-export const updatePrivateEventBasics = onCall(appCheckCallableOptions,
-  (request) => updatePrivateEventBasicsHandler(request));
+export const createPrivateEventSetup = callable({
+  name: "createPrivateEventSetup",
+  policy: organizerManagers,
+  input: validateCreatePrivateEventSetupCallablePayload,
+  handler: (request) => createPrivateEventSetupHandler(request),
+});
+export const updatePrivateEventBasics = callable({
+  name: "updatePrivateEventBasics",
+  policy: eventManagers,
+  input: validateUpdatePrivateEventBasicsCallablePayload,
+  handler: (request) => updatePrivateEventBasicsHandler(request),
+});
 
 /** Saves a reviewed event-local settings snapshot in private storage. */
 export async function updatePrivateEventPreferencesHandler(
@@ -139,8 +153,12 @@ export async function updatePrivateEventPreferencesHandler(
   return updatePreferences({actorUid, command, deps: deps.service(db)});
 }
 
-export const updatePrivateEventPreferences = onCall(appCheckCallableOptions,
-  (request) => updatePrivateEventPreferencesHandler(request));
+export const updatePrivateEventPreferences = callable({
+  name: "updatePrivateEventPreferences",
+  policy: eventManagers,
+  input: validateUpdatePrivateEventPreferencesCallablePayload,
+  handler: (request) => updatePrivateEventPreferencesHandler(request),
+});
 
 /** Adds optional details without publishing or activating paid admission. */
 export async function updatePrivateEventDetailsHandler(
@@ -160,8 +178,12 @@ export async function updatePrivateEventDetailsHandler(
   }
   return result;
 }
-export const updatePrivateEventDetails = onCall(appCheckCallableOptions,
-  (request) => updatePrivateEventDetailsHandler(request));
+export const updatePrivateEventDetails = callable({
+  name: "updatePrivateEventDetails",
+  policy: eventManagers,
+  input: validateUpdatePrivateEventDetailsCallablePayload,
+  handler: (request) => updatePrivateEventDetailsHandler(request),
+});
 
 /** Changes visibility; registration and guest state stay separate. */
 export async function setEventPublicationHandler(

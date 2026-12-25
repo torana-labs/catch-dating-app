@@ -23,17 +23,6 @@ export interface CommandSummary {
   lines: string[];
 }
 
-export interface CommandEffect {
-  kind: string;
-  ref: string | null;
-  label: string;
-}
-
-export interface CommandNext {
-  commandId: string;
-  label: string;
-}
-
 /** The request fields every command's payload carries. */
 export interface CommandEnvelope<Input> {
   mode: CommandMode;
@@ -41,18 +30,6 @@ export interface CommandEnvelope<Input> {
   surface: CommandSurface;
   confirm?: {commandId: string; previewHash: string};
   input: Input;
-}
-
-/** The response fields every command returns. */
-export interface CommandResponse<Result, Status extends string = string> {
-  commandId: string;
-  status: Status;
-  previewHash: string;
-  summary: CommandSummary;
-  effects: CommandEffect[];
-  next: CommandNext[];
-  receiptId: string | null;
-  result: Result;
 }
 
 const PHONE = /^\+[1-9][0-9]{7,14}$/u;

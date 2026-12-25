@@ -240,11 +240,9 @@ Component ownership and Storybook coverage are tracked in
 stories move.
 
 Storybook accessibility is a real Chromium/axe CI gate, not just the addon
-panel. The project default is `a11y.test = "error"`; 26 pre-existing findings
-are explicitly classified as `todo` under stable debt id `WEB-A11Y-001` in
-`design/website/a11y.todo.json`. `npm run check:a11y-debt` rejects any new,
-missing, duplicate, or stale todo annotation, so new stories remain blocking
-and the legacy set can only shrink deliberately. All stories share the runtime
+panel. The project default is `a11y.test = "error"`, and
+`npm run check:storybook-a11y` refuses a story that turns it down, so a finding
+is fixed rather than listed. All stories share the runtime
 `WebsiteQueryProvider` through the global preview decorator.
 
 ```sh

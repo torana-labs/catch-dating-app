@@ -1,4 +1,4 @@
-import {CatchArticleBody, type CatchArticleBodySection, CatchBand, CatchBanner, CatchButton, CatchGroundCard, CatchRoot, CatchStack, CatchText} from "@catch/web-ui";
+import {CatchArticleBody, type CatchArticleBodySection, CatchBanner, CatchButton, CatchGroundCard, CatchRoot, CatchStack, CatchSurface, CatchText} from "@catch/web-ui";
 import {listingPolicyContent, listingPolicyCopy, type ListingPolicyPage as PolicyPage} from "@content/listingPolicies";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../shared/site";
 
@@ -29,9 +29,9 @@ export function ListingPolicyPage({policy}: {policy: ListingPolicyKey}) {
       <PublicSiteHeader />
       <WebsitePageMain id="top">
         {draft ? (
-          <CatchBand as="div" pb="none" pt="compact" width="content">
+          <CatchSurface block="band" padding="compact">
             <CatchBanner message={listingPolicyContent.banner.body} title={listingPolicyContent.banner.title} tone="warning" />
-          </CatchBand>
+          </CatchSurface>
         ) : null}
         <CatchArticleBody
           kickerTone="success"

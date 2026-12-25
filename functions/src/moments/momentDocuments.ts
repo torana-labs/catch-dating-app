@@ -2,8 +2,6 @@ import {validateOrganizerMomentRunDocument} from
   "../shared/generated/validators/organizerMomentRunDocument";
 import type {Query, Firestore, Transaction} from "firebase-admin/firestore";
 import {
-  requireMillis,
-  sameScope,
   scopeId,
   type AnchorFacts,
   type GeoPoint,
@@ -846,7 +844,7 @@ function readTimestamp(value: unknown): number | null {
   return null;
 }
 
-export {sameScope, scopeId, requireMillis};
+export {scopeId};
 
 /** Same duty/scope predicate for audience resolution and delivery claims. */
 function momentDutyMatches(duty: unknown,

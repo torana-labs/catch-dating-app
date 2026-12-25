@@ -1,11 +1,11 @@
 import {brand} from "@catch/brand";
 import {
   CatchButton,
-  CatchGap,
+  CatchStack,
   CatchPageTabBar,
   CatchPaneLayout,
   CatchTable,
-  CatchLegacyText,
+  CatchText,
   CatchWorkspaceHeader,
   type CatchTableColumn,
 } from "@catch/web-ui";
@@ -83,17 +83,17 @@ function EventTable({
   forOrganizer?: boolean;
 }) {
   if (controller.loadState === "loading") {
-    return <CatchLegacyText as="p" color="ink2" variant="bodyM">Loading events</CatchLegacyText>;
+    return <CatchText as="p" tone="secondary" variant="body-small">Loading events</CatchText>;
   }
   if (controller.loadState === "error") {
-    return <CatchLegacyText as="p" color="danger" variant="bodyM">{controller.loadError ?? "Events could not load."}</CatchLegacyText>;
+    return <CatchText as="p" tone="danger" variant="body-small">{controller.loadError ?? "Events could not load."}</CatchText>;
   }
   if (controller.rows.length === 0) {
-    return <CatchLegacyText as="p" color="ink2" variant="bodyM">No events match.</CatchLegacyText>;
+    return <CatchText as="p" tone="secondary" variant="body-small">No events match.</CatchText>;
   }
   const byKey = new Map(controller.rows.map((row) => [row.key, row]));
   return (
-    <CatchGap size="related">
+    <CatchStack gap={12}>
       <CatchTable
         columns={forOrganizer ? organizerColumns : columns}
         density="compact"
@@ -113,7 +113,7 @@ function EventTable({
           variant="secondary"
         />
       ) : null}
-    </CatchGap>
+    </CatchStack>
   );
 }
 
@@ -183,7 +183,7 @@ export function OrganizerEventsWorkspace({
     {value: "cancelled", label: "Cancelled"},
   ];
   return (
-    <CatchGap size="section">
+    <CatchStack gap={28}>
       <CatchPageTabBar
         label="Which events"
         onChanged={(value) => controller.setView(value as EventDirectoryView)}
@@ -193,6 +193,6 @@ export function OrganizerEventsWorkspace({
         size="sm"
       />
       <EventTable controller={controller} forOrganizer onOpenEvent={onOpenEvent} />
-    </CatchGap>
+    </CatchStack>
   );
 }

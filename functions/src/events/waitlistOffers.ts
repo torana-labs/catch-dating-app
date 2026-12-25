@@ -1,11 +1,7 @@
 import {hasEventCommunityMembership} from
   "../memberships/communityMembershipAuthority";
 import {onSchedule} from "firebase-functions/v2/scheduler";
-import {
-  CallableRequest,
-  HttpsError,
-  onCall,
-} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {type CatchBookingRosterSlot, loadVerifiedRosterPhone,
   participationAfterPatch, readCatchBookingRoster, writeCatchBookingRoster} from
@@ -36,7 +32,6 @@ import {
   isEventOrganizerManager,
   requireEventOrganizer,
 } from "../shared/eventOrganizers";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {
   activityNotificationId,
   allowsPushPreference,
@@ -72,6 +67,9 @@ import {signUpUserForEvent} from "./signUpUserForEvent";
 import {validateCallableWithAjv, requireDoc} from "../shared/validation";
 import {readEventWithCohortCounts} from
   "../domain/events/eventCohortCounts";
+import {eligibleGuests, eventManagers, recordOwner} from
+  "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 type WaitlistOfferStatus =
   | "active"
@@ -941,20 +939,26 @@ function stringOrNull(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
 }
 
-export const createEventWaitlistOffers = onCall(
-  appCheckCallableOptions,
-  (request) => createEventWaitlistOffersHandler(request)
-);
+export const createEventWaitlistOffers = callable({
+  name: "createEventWaitlistOffers",
+  policy: eventManagers,
+  input: validateCreateEventWaitlistOffersCallablePayload,
+  handler: (request) => createEventWaitlistOffersHandler(request),
+});
 
-export const acceptEventWaitlistOffer = onCall(
-  appCheckCallableOptions,
-  (request) => acceptEventWaitlistOfferHandler(request)
-);
+export const acceptEventWaitlistOffer = callable({
+  name: "acceptEventWaitlistOffer",
+  policy: eligibleGuests,
+  input: validateEventIdCallablePayload,
+  handler: (request) => acceptEventWaitlistOfferHandler(request),
+});
 
-export const declineEventWaitlistOffer = onCall(
-  appCheckCallableOptions,
-  (request) => declineEventWaitlistOfferHandler(request)
-);
+export const declineEventWaitlistOffer = callable({
+  name: "declineEventWaitlistOffer",
+  policy: recordOwner,
+  input: validateEventIdCallablePayload,
+  handler: (request) => declineEventWaitlistOfferHandler(request),
+});
 
 export const expireEventWaitlistOffers = onSchedule(
   {

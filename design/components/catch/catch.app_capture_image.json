@@ -1,0 +1,84 @@
+{
+  "id": "catch.app_capture_image",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "React only today: the React stories and tests cover it, and this check applies once the record has a Dart symbol."
+  },
+  "name": "CatchAppCaptureImage",
+  "status": "planned",
+  "kind": "composite",
+  "tier": "T2",
+  "summary": "A picture of an app screen in a device frame, with its caption.",
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/AppCaptureImage",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "AppCaptureImage",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [],
+    "states": [],
+    "slots": [],
+    "tokens": [],
+    "dartRoles": [],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "The caller owns the picture, its description and its caption.",
+      "Flutter has no twin: the apps never show a picture of themselves."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.app_capture_image",
+    "publicApi": true,
+    "stateOwnership": "slot-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.app_capture_image"
+  },
+  "react": {
+    "symbol": "CatchAppCaptureImage",
+    "file": "packages/web-ui/src/components/CatchAppCaptureImage.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchAppCaptureImage.stories.tsx",
+      "exportName": "WithCaption",
+      "states": [
+        "caption",
+        "image-only"
+      ]
+    },
+    "notes": "A device-framed app capture with its caption, optionally sized (sm 280, md 330, lg 380 or fill), turned (tilt) or bleeding off its band (bleed). website/src/shared/media/captureSlot.ts resolves a tool/marketing/capture_manifest.json slot id to its props; Admin's Marketing area shows the same captures."
+  }
+}

@@ -1,22 +1,17 @@
 import {brand} from "@catch/brand";
 import {
   CatchButton,
-  CatchGap,
+  CatchNotice,
+  CatchStack,
   CatchTabBar,
-  CatchLegacyText,
+  CatchText,
   CatchViewport,
-  CatchWorkspaceHeader,
   type CatchTabBarItem,
 } from "@catch/web-ui";
-import {AlertTriangle, CheckCircle2} from "lucide-react";
 import {Suspense} from "react";
 import {AdminFeedbackProvider} from "../shared/feedback/AdminFeedbackContext";
 import {useAdminOperationPending} from "../shared/pendingOperation";
 import {LoadProblems} from "./LoadProblems";
-import {
-  AdminWorkspace,
-  StatusBanner,
-} from "../shared/ui/AdminPrimitives";
 import {AdminFeatureLoadingState} from "./AdminLoadingState";
 import type {AdminNavigationEntry} from "./adminAccess";
 import type {AdminAreaContext} from "./adminAreaKit";
@@ -43,7 +38,6 @@ export function AdminShellFrame({
   headerNote,
   navigation,
   notice,
-  pageTitle,
 }: {
   account: AdminShellAccount;
   context: Omit<AdminAreaContext, "navigation" | "areaLabel">;
@@ -52,9 +46,8 @@ export function AdminShellFrame({
   headerNote: string;
   navigation: AdminNavigationEntry[];
   notice: string | null;
-  pageTitle: string;
 }) {
-  // While an operation is saving, the navigation stays put, as the workspace's own controls do.
+  // While an operation is saving, the navigation stays put, as the page's own controls do.
   const operationPending = useAdminOperationPending();
   const items: CatchTabBarItem[] = navigation.map(({nav, section, pinned, label}) => ({
     value: nav,
@@ -90,20 +83,8 @@ export function AdminShellFrame({
       register="quiet"
     >
       <AdminFeedbackProvider onError={context.setError} onNotice={context.setNotice}>
-        {area.frame === "redrawn" ? (
-          <>
-            <FeedbackBanners error={error} notice={notice} />
-            {screen}
-          </>
-        ) : (
-          <>
-            <CatchWorkspaceHeader title={pageTitle} />
-            <AdminWorkspace intakeMode={area.frame === "legacy-fill"}>
-              <FeedbackBanners error={error} notice={notice} />
-              {screen}
-            </AdminWorkspace>
-          </>
-        )}
+        <FeedbackBanners error={error} notice={notice} />
+        {screen}
       </AdminFeedbackProvider>
     </CatchViewport>
   );
@@ -113,16 +94,8 @@ function FeedbackBanners({error, notice}: {error: string | null; notice: string 
   return (
     <>
       <LoadProblems />
-      {error ? (
-        <StatusBanner icon={<AlertTriangle size={17} strokeWidth={1.9} />} tone="error">
-          {error}
-        </StatusBanner>
-      ) : null}
-      {notice ? (
-        <StatusBanner icon={<CheckCircle2 size={17} strokeWidth={1.9} />} tone="success">
-          {notice}
-        </StatusBanner>
-      ) : null}
+      {error ? <CatchNotice body={error} recipe="inline" tone="danger" /> : null}
+      {notice ? <CatchNotice body={notice} recipe="inline" tone="success" /> : null}
     </>
   );
 }
@@ -130,9 +103,9 @@ function FeedbackBanners({error, notice}: {error: string | null; notice: string 
 /** Who is signed in, their job and the environment, with sign-out on live data. */
 function AccountFooter({account}: {account: AdminShellAccount}) {
   return (
-    <CatchGap size="inline">
-      <CatchLegacyText as="p" variant="supportingStrong">{account.userLabel}</CatchLegacyText>
-      <CatchLegacyText as="p" color="ink2" variant="supporting">{account.jobLabel} · {account.environment}</CatchLegacyText>
+    <CatchStack gap={8}>
+      <CatchText as="p" variant="label-action">{account.userLabel}</CatchText>
+      <CatchText as="p" tone="secondary" variant="body-small">{account.jobLabel} · {account.environment}</CatchText>
       {account.onSignOut ? (
         <CatchButton
           label={account.isSigningOut ? "Signing out" : "Sign out"}
@@ -141,6 +114,6 @@ function AccountFooter({account}: {account: AdminShellAccount}) {
           variant="quiet"
         />
       ) : null}
-    </CatchGap>
+    </CatchStack>
   );
 }

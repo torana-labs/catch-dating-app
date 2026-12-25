@@ -1,8 +1,6 @@
 import {Timestamp} from "firebase-admin/firestore";
-import {HttpsError, onCall, type CallableRequest} from
-  "firebase-functions/v2/https";
+import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {moderateText} from "../moderation/textFilter";
 import {assertAccountMayMessage} from "../safety/accountStanding";
@@ -38,6 +36,8 @@ import {bumpEventChatSignalIn} from "../chatSignals/eventChatSignals";
 import type {SetEventChatTypingCallableResponse} from
   "../shared/generated/setEventChatTypingCallableResponse";
 import {stageModerationFlag} from "../domain/safety/safetyRecordWrites";
+import {eventGuestsAndTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 export async function sendEventChatMessageHandler(
   request: CallableRequest<unknown>,
@@ -232,12 +232,30 @@ export async function setEventChatTypingHandler(
   });
 }
 
-export const sendEventChatMessage = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 30, maxInstances: 20}),
-  (request) => sendEventChatMessageHandler(request));
-export const setEventChatReaction = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 30, maxInstances: 20}),
-  (request) => setEventChatReactionHandler(request));
-export const setEventChatTyping = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 30, maxInstances: 20}),
-  (request) => setEventChatTypingHandler(request));
+export const sendEventChatMessage = callableWithLimits(
+  {timeoutSeconds: 30, maxInstances: 20},
+  {
+    name: "sendEventChatMessage",
+    policy: eventGuestsAndTeam,
+    input: validateSendEventChatMessageCallablePayload,
+    handler: (request) => sendEventChatMessageHandler(request),
+  },
+);
+export const setEventChatReaction = callableWithLimits(
+  {timeoutSeconds: 30, maxInstances: 20},
+  {
+    name: "setEventChatReaction",
+    policy: eventGuestsAndTeam,
+    input: validateSetEventChatReactionCallablePayload,
+    handler: (request) => setEventChatReactionHandler(request),
+  },
+);
+export const setEventChatTyping = callableWithLimits(
+  {timeoutSeconds: 30, maxInstances: 20},
+  {
+    name: "setEventChatTyping",
+    policy: eventGuestsAndTeam,
+    input: validateSetEventChatTypingCallablePayload,
+    handler: (request) => setEventChatTypingHandler(request),
+  },
+);

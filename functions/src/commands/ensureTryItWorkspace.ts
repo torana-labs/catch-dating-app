@@ -1,7 +1,6 @@
 import * as admin from "firebase-admin";
-import {CallableRequest, onCall} from "firebase-functions/v2/https";
+import {CallableRequest} from "firebase-functions/v2/https";
 import {logger} from "firebase-functions";
-import {appCheckCallableOptionsWithSecrets} from "../shared/callableOptions";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {listingSuppressionHmacKey} from "../listingSuppressions/registry";
@@ -31,6 +30,8 @@ import {
   type WorkspaceLookup,
 } from "./workspace";
 import {BRAND} from "../shared/generated/brand";
+import {signedIn, withPhone} from "../platform/callables/policies";
+import {callableWithSecrets} from "../platform/callables/callable";
 
 // Command workspace.ensure (contracts/commands/catalog.json). The website's
 // phone step calls it with the brand name and city once the visitor's
@@ -123,9 +124,16 @@ export async function ensureTryItWorkspaceHandler(
   return response;
 }
 
-export const ensureTryItWorkspace = onCall(
-  appCheckCallableOptionsWithSecrets([listingSuppressionHmacKey]),
-  (request) => ensureTryItWorkspaceHandler(request));
+export const ensureTryItWorkspace = callableWithSecrets(
+  [listingSuppressionHmacKey],
+  {},
+  {
+    name: "ensureTryItWorkspace",
+    policy: withPhone(signedIn),
+    input: validateEnsureTryItWorkspaceCallablePayload,
+    handler: (request) => ensureTryItWorkspaceHandler(request),
+  },
+);
 
 /**
  * The plain-language response for a lookup, before (workspace null) or

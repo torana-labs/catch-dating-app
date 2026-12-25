@@ -50,7 +50,6 @@ export type UnappliedReason =
   NonNullable<MembershipPayment["unappliedReason"]>;
 
 export const MEMBERSHIP_PAYMENT_COLLECTION = GUEST_PAYMENTS;
-const PAYMENT_ID = /^mp_[a-f0-9]{32}$/u;
 const minuteMillis = 60 * 1000;
 const dayMillis = 24 * 60 * minuteMillis;
 
@@ -74,9 +73,6 @@ export function membershipPaymentId(membershipId: string,
     "hostMembershipPayment/v1", membershipId, renewsPeriodEndMillis,
     checkoutId])).digest("hex").slice(0, 32);
 }
-
-export const isMembershipPaymentId = (value: unknown): value is string =>
-  typeof value === "string" && PAYMENT_ID.test(value);
 
 function needsReconciliation(): never {
   throw new HttpsError("failed-precondition",

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {resolve} from "node:path";
 import test from "node:test";
+import {getEventRehearsalBootstrap} from "./handlers";
 
 const forbiddenLiveCollections = [
   "eventAttendees",
@@ -45,16 +46,7 @@ test("rehearsal backend contains no live-domain collection seam", () => {
 });
 
 test("host rehearsal bootstrap retains its measured memory ceiling", () => {
-  const source = readFileSync(
-    resolve(process.cwd(), "src/eventRehearsal/handlers.ts"),
-    "utf8"
-  );
-  const callableDeclaration = "on" + "Call(";
-  const bootstrapExport = [
-    `export const getEventRehearsalBootstrap = ${callableDeclaration}`,
-    "  appCheckCallableOptionsWithLimits({memory: \"512MiB\"}),",
-  ].join("\n");
-  assert.equal(source.includes(bootstrapExport), true);
+  assert.equal(getEventRehearsalBootstrap.__endpoint.availableMemoryMb, 512);
 });
 
 // This is the only production roster read seam; handler tests assert writes.

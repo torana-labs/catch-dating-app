@@ -1,5 +1,4 @@
-import {onCall, CallableRequest, HttpsError} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import type {
   EventAttendeeDocument,
@@ -21,7 +20,6 @@ import {
   "../shared/generated/validators/submitEventSuccessWingmanRequestInput";
 import {validateCallableWithAjv, requireDoc} from "../shared/validation";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {normalizeEventIdPayload} from "../events/eventPayloadNormalization";
 import {blockDocId} from "../safety/blocking";
 import {
@@ -35,6 +33,8 @@ import {
   loadEventSuccessRosterParticipant,
 } from "./eventSuccessRoster";
 import {eventRuntimeParticipantId} from "./eventRuntime";
+import {eventGuests, recordOwner} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 const WINGMAN_REQUESTS_MODULE_ID = "wingman_requests";
 
@@ -316,20 +316,26 @@ export async function withdrawEventSuccessWingmanRequestHandler(
   return {withdrawn};
 }
 
-export const submitEventSuccessWingmanRequest = onCall(
-  appCheckCallableOptions,
-  (request) => submitEventSuccessWingmanRequestHandler(request)
-);
+export const submitEventSuccessWingmanRequest = callable({
+  name: "submitEventSuccessWingmanRequest",
+  policy: eventGuests,
+  input: validateSubmitEventSuccessWingmanRequestCallablePayload,
+  handler: (request) => submitEventSuccessWingmanRequestHandler(request),
+});
 
-export const withdrawEventSuccessWingmanRequest = onCall(
-  appCheckCallableOptions,
-  (request) => withdrawEventSuccessWingmanRequestHandler(request)
-);
+export const withdrawEventSuccessWingmanRequest = callable({
+  name: "withdrawEventSuccessWingmanRequest",
+  policy: recordOwner,
+  input: validateEventIdCallablePayload,
+  handler: (request) => withdrawEventSuccessWingmanRequestHandler(request),
+});
 
-export const fetchEventSuccessWingmanCandidates = onCall(
-  appCheckCallableOptions,
-  (request) => fetchEventSuccessWingmanCandidatesHandler(request)
-);
+export const fetchEventSuccessWingmanCandidates = callable({
+  name: "fetchEventSuccessWingmanCandidates",
+  policy: eventGuests,
+  input: validateEventIdCallablePayload,
+  handler: (request) => fetchEventSuccessWingmanCandidatesHandler(request),
+});
 
 /**
  * Normalizes submit-host-help callable payload strings.

@@ -1,8 +1,6 @@
 import * as admin from "firebase-admin";
 import {createHash} from "node:crypto";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
-import {appCheckCallableOptionsWithSecrets} from "../shared/callableOptions";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {
@@ -23,6 +21,8 @@ import {validateProgramAssetUploadCallableResponse} from
   "../shared/generated/validators/programAssetUploadOutput";
 import {privateFileLink, privateUploadForm} from "../platform/privateFileLink";
 import {logHiddenCause} from "../shared/hiddenCause";
+import {orLinkHolder, programTeam} from "../platform/callables/policies";
+import {callableWithSecrets} from "../platform/callables/callable";
 
 // Programme files (guest IDs, hamper photos, function photos, the
 // branding cover) live at programs/{programId}/{folder}/{assetId}.
@@ -270,8 +270,13 @@ export async function deleteProgramFiles(bucket: ProgramBucket,
       .catch(() => undefined)));
 }
 
-export const createProgramAssetUpload = onCall(
-  appCheckCallableOptionsWithSecrets([householdRsvpSecret],
-    {timeoutSeconds: 60, maxInstances: 20}),
-  (request) => createProgramAssetUploadHandler(request),
+export const createProgramAssetUpload = callableWithSecrets(
+  [householdRsvpSecret],
+  {timeoutSeconds: 60, maxInstances: 20},
+  {
+    name: "createProgramAssetUpload",
+    policy: orLinkHolder(programTeam, "household or porter link"),
+    input: validateCreateProgramAssetUploadCallablePayload,
+    handler: (request) => createProgramAssetUploadHandler(request),
+  },
 );

@@ -1,7 +1,8 @@
-import {CatchLegacyText, CatchField} from "@catch/web-ui";
-import {ClipboardList} from "lucide-react";
+import {
+  CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchForm, CatchMetaRow, CatchSection, CatchStack, CatchStepList, CatchText,
+} from "@catch/web-ui";
 import {useEffect, useState} from "react";
-import {AdminButton, AdminForm, CheckboxField, EmptyState, Panel, StateRow} from "../../../shared/ui/AdminPrimitives";
+import {submitForm} from "../../../shared/ui/submitForm";
 import {useAdminOperationPending} from "../../../shared/pendingOperation";
 import {usePartnerDemoReviewController} from "../controllers/usePartnerDemoReviewController";
 import type {PartnerDemoReviewApi} from "../api/partnerDemoReview";
@@ -20,13 +21,15 @@ function ReviewBody(props: Parameters<typeof PartnerDemoReviewWorkspace>[0]) {
   const visible = props.parentAccessCurrent !== false;
   const retained = props.isCurrentSession() && c.query.data?.organizerId === props.organizerId &&
     c.query.data.assignmentRevision === props.assignmentRevision ? c.query.data : null;
-  return <>{visible && <Panel title="Private synthetic preview" icon={<ClipboardList />}>
-    <CatchLegacyText as="p" variant="supporting">Review the sample and propose wording for Owner review. This review creates no invitation or organizer control.</CatchLegacyText>
-    {c.error && <CatchLegacyText as="p" variant="supporting" role="alert">{c.error}</CatchLegacyText>}{c.notice && <CatchLegacyText as="p" variant="supporting" role="status">{c.notice}</CatchLegacyText>}
-    <AdminButton disabled={operationPending || c.busy} onClick={() => void c.refresh()}>Refresh private previews</AdminButton>
-    {c.ticket && <AdminButton disabled={operationPending || c.busy || !c.data} onClick={() => void c.retry()}>Retry unchanged preview proposal</AdminButton>}
-    {!c.data || !c.data.rows.length ? <EmptyState>No current preview has been separately shared with you.</EmptyState> : null}
-  </Panel>}
+  return <>{visible && <CatchSection dividers="none" title="Private synthetic preview"><CatchStack gap={12}>
+    <CatchText tone="secondary" as="p" variant="body-small">Review the sample and propose wording for Owner review. This review creates no invitation or organizer control.</CatchText>
+    {c.error && <CatchText tone="secondary" as="p" variant="body-small" role="alert">{c.error}</CatchText>}{c.notice && <CatchText tone="secondary" as="p" variant="body-small" role="status">{c.notice}</CatchText>}
+    <CatchStack direction="row" gap={8} wrap>
+      <CatchButton label="Refresh private previews" onPressed={operationPending || c.busy ? null : () => void c.refresh()} size="sm" variant="secondary" />
+      {c.ticket && <CatchButton label="Retry unchanged preview proposal" onPressed={operationPending || c.busy || !c.data ? null : () => void c.retry()} size="sm" variant="secondary" />}
+    </CatchStack>
+    {!c.data || !c.data.rows.length ? <CatchEmptyState title="No current preview has been separately shared with you." variant="inline" /> : null}
+  </CatchStack></CatchSection>}
     {retained?.rows.map((row) => <PreviewEditor key={`${row.blueprintId}:${row.previewHash}:${row.proposalRevision}`} row={row}
       visible={visible && !!c.data} disabled={operationPending || c.busy || !!c.ticket} propose={c.propose} />)}
   </>;
@@ -38,14 +41,15 @@ function PreviewEditor({row, visible, disabled, propose}: {row: PartnerDemoRevie
   const edit = (patch: Partial<DemoReviewWording>) => {setWording((v) => ({...v, ...patch})); setReviewed(false);};
   const valid = Object.values(wording).every((v) => typeof v === "string" && v.trim().length > 0 && v.trim().length <= 160 && !/[<>\u0000-\u001f]/u.test(v));
   if (!visible) return null;
-  return <Panel title="Review shared composition" icon={<ClipboardList />}><AdminForm onSubmit={(e) => {e.preventDefault(); if (reviewed && valid && !disabled) void propose(row, {
-    headline: wording.headline.trim(), scenario: wording.scenario.trim(), cta: wording.cta.trim()});}}>
-    <CatchLegacyText as="h3" variant="sectionTitle">{row.preview.brandName}</CatchLegacyText><StateRow label="Approved headline" value={row.preview.headline} />
-    <CatchLegacyText as="p" variant="supporting">{row.preview.scenario}</CatchLegacyText><ol>{row.preview.steps.map((step, i) => <li key={i}>{step}</li>)}</ol>
-    {row.preview.retainedTools.map((tool, i) => <CatchLegacyText as="p" variant="supporting" key={i}>Keep: {tool}</CatchLegacyText>)}
-    {row.preview.limitations.map((limit, i) => <CatchLegacyText as="p" variant="supporting" key={i}>{limit}</CatchLegacyText>)}
-    <CatchLegacyText as="p" variant="supporting">Approved call to action: {row.preview.cta}</CatchLegacyText><CatchLegacyText as="p" variant="supporting">Sample only. No guests, messages or admissions are real.</CatchLegacyText>
-    {row.proposedWording && <CatchLegacyText as="p" variant="supporting" role="status">Your wording is awaiting Owner review. The approved preview remains above.</CatchLegacyText>}
+  return <CatchSection dividers="none" title="Review shared composition"><CatchForm onSubmit={(e) => {e.preventDefault(); if (reviewed && valid && !disabled) void propose(row, {
+    headline: wording.headline.trim(), scenario: wording.scenario.trim(), cta: wording.cta.trim()});}}><CatchStack gap={12}>
+    <CatchText as="h3" variant="title-row">{row.preview.brandName}</CatchText><CatchMetaRow columns={1} entries={[{label: "Approved headline", value: row.preview.headline}]} />
+    <CatchText tone="secondary" as="p" variant="body-small">{row.preview.scenario}</CatchText>
+    <CatchStepList steps={row.preview.steps.map((title) => ({title}))} />
+    {row.preview.retainedTools.map((tool, i) => <CatchText tone="secondary" as="p" variant="body-small" key={i}>Keep: {tool}</CatchText>)}
+    {row.preview.limitations.map((limit, i) => <CatchText tone="secondary" as="p" variant="body-small" key={i}>{limit}</CatchText>)}
+    <CatchText tone="secondary" as="p" variant="body-small">Approved call to action: {row.preview.cta}</CatchText><CatchText tone="secondary" as="p" variant="body-small">Sample only. No guests, messages or admissions are real.</CatchText>
+    {row.proposedWording && <CatchText tone="secondary" as="p" variant="body-small" role="status">Your wording is awaiting Owner review. The approved preview remains above.</CatchText>}
     <CatchField
       recipe="input"
       title="Proposed headline"
@@ -68,7 +72,7 @@ function PreviewEditor({row, visible, disabled, propose}: {row: PartnerDemoRevie
       inputMode={disabled ? "inactive" : "editable"}
       onChanged={(cta) => edit({cta})}
     />
-    <CheckboxField label="I reviewed the wording and kept the simulation limitations truthful" checked={reviewed} disabled={disabled} onChange={setReviewed} />
-    <AdminButton type="submit" disabled={disabled || !reviewed || !valid}>Propose wording for Owner review</AdminButton>
-  </AdminForm></Panel>;
+    <CatchCheckboxInput label="I reviewed the wording and kept the simulation limitations truthful" onChanged={disabled ? null : setReviewed} value={reviewed} />
+    <CatchStack direction="row"><CatchButton label="Propose wording for Owner review" onPressed={disabled || !reviewed || !valid ? null : submitForm} type="submit" size="sm" variant="secondary" /></CatchStack>
+  </CatchStack></CatchForm></CatchSection>;
 }

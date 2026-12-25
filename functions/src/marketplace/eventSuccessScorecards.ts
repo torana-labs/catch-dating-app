@@ -400,7 +400,10 @@ export function buildEventHostFunnelMetrics(params: {
 
   return {
     inviteLinkCount: params.inviteLinks.length,
-    inviteOpenCount: sumInviteCounter(params.inviteLinks, "openCount"),
+    // A link sent to one person stays out, or an organizer could subtract the
+    // shared links they can see and be left with that person's opens.
+    inviteOpenCount: sumInviteCounter(params.inviteLinks.filter((link) =>
+      link.linkKind !== "directRecipient"), "openCount"),
     totalDemandCount: new Set(
       params.participations
         .filter((participation) => participation.status !== "deleted")

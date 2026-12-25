@@ -6,9 +6,7 @@
       "owner": "features/catch-support",
       "source": "admin/src/features/catch-support/ui/CatchWhatsappTrialWorkspace.tsx",
       "exportName": "CatchWhatsappTrialWorkspace",
-      "css": [
-        "admin/src/styles.css"
-      ],
+      "css": [],
       "preview": {
         "status": "planned",
         "states": [

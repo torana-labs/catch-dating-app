@@ -19,10 +19,8 @@
   organizerId:ASCENDING
 ) */
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {checkInstanceRateLimit} from "../shared/instanceRateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
@@ -74,6 +72,8 @@ import {
   unionScope,
   validateDutyStations,
 } from "./programStaffPolicy";
+import {programManagers, programTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 interface ProgramStaffDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -433,15 +433,21 @@ function normalizePayload(value: unknown): unknown {
   return trimmed;
 }
 
-export const getProgramWorkAccess = onCall(
-  appCheckCallableOptionsWithLimits(staffCallableLimits),
-  (request) => getProgramWorkAccessHandler(request)
-);
-export const grantProgramStaff = onCall(
-  appCheckCallableOptionsWithLimits(staffCallableLimits),
-  (request) => grantProgramStaffHandler(request)
-);
-export const revokeProgramStaff = onCall(
-  appCheckCallableOptionsWithLimits(staffCallableLimits),
-  (request) => revokeProgramStaffHandler(request)
-);
+export const getProgramWorkAccess = callableWithLimits(staffCallableLimits, {
+  name: "getProgramWorkAccess",
+  policy: programTeam,
+  input: validateProgramIdCallablePayload,
+  handler: (request) => getProgramWorkAccessHandler(request),
+});
+export const grantProgramStaff = callableWithLimits(staffCallableLimits, {
+  name: "grantProgramStaff",
+  policy: programManagers,
+  input: validateGrantProgramStaffCallablePayload,
+  handler: (request) => grantProgramStaffHandler(request),
+});
+export const revokeProgramStaff = callableWithLimits(staffCallableLimits, {
+  name: "revokeProgramStaff",
+  policy: programManagers,
+  input: validateRevokeProgramStaffCallablePayload,
+  handler: (request) => revokeProgramStaffHandler(request),
+});

@@ -1,5 +1,7 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import type {SalesPrincipal} from "./types";
+import {adminOwner, salesManagers, salesTeam, type RequestPolicy} from
+  "../../platform/callables/policies";
 
 export const SALES_STAFF_ACTIONS = [
   "hosts.search", "hosts.get", "hosts.update", "tasks.list", "tasks.upsert",
@@ -7,6 +9,26 @@ export const SALES_STAFF_ACTIONS = [
   "contacts.list", "contacts.upsert", "evidence.list", "evidence.add",
   "evidence.propose", "evidenceProposals.list", "receipts.get", "fields.list",
 ] as const;
+
+/** Settlements and applied imports: the Admin Owner's alone. */
+export const SALES_OWNER_ACTIONS = [
+  "commercial.finance.attest", "imports.compensation.apply",
+  "imports.history.apply",
+] as const;
+/** The previews behind them. */
+export const SALES_OWNER_READS = [
+  "imports.compensation.preview", "imports.hosts", "imports.history.preview",
+] as const;
+
+const includes = (list: readonly string[], action: string) =>
+  list.includes(action);
+
+/** Who may take one Sales action or read. */
+export function salesActionPolicy(action: string): RequestPolicy {
+  if (includes(SALES_OWNER_ACTIONS, action) ||
+      includes(SALES_OWNER_READS, action)) return adminOwner;
+  return includes(SALES_STAFF_ACTIONS, action) ? salesTeam : salesManagers;
+}
 
 export function isAssignedSalesStaff(principal: SalesPrincipal): boolean {
   return principal.roles.includes("salesStaff") &&

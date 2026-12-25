@@ -145,14 +145,6 @@ export function suvbotDemoWorldChoices(): Array<{
 }
 
 /**
- * @param {string} worldId World id.
- * @return {DemoWorld | undefined} Bundled world.
- */
-export function findSuvbotDemoWorld(worldId: string): DemoWorld | undefined {
-  return suvbotWorldBundle.worlds.find((world) => world.id === worldId);
-}
-
-/**
  * The world set in the tester's own market, else the first bundled world.
  * @param {unknown} city The tester's users/{uid}.city market id.
  * @param {function(DemoWorld): boolean} accept Optional world filter.

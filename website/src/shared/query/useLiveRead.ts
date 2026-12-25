@@ -1,4 +1,4 @@
-import {useEffect, useState} from "react";
+import {useEffect, useEffectEvent, useState} from "react";
 
 /** What a live read shows: pending until the first value, then the latest value or the error. */
 export type LiveRead<T> =
@@ -20,6 +20,8 @@ const pending = {status: "pending", data: undefined, error: null} as const;
  */
 export function useLiveRead<T>(key: string | null, subscribe: LiveSubscribe<T>): LiveRead<T> {
   const [state, setState] = useState<{key: string; read: LiveRead<T>} | null>(null);
+  // The key names the subscription; a new subscribe closure for the same key is the same read.
+  const open = useEffectEvent(subscribe);
   useEffect(() => {
     if (key === null) return;
     let stopped = false;
@@ -29,7 +31,7 @@ export function useLiveRead<T>(key: string | null, subscribe: LiveSubscribe<T>):
     };
     set(pending);
     Promise.resolve()
-      .then(() => subscribe((data) => set({status: "success", data, error: null}),
+      .then(() => open((data) => set({status: "success", data, error: null}),
         (error) => set({status: "error", data: undefined, error})))
       .then((unsubscribe) => {
         if (stopped) unsubscribe(); else stop = unsubscribe;
@@ -39,7 +41,6 @@ export function useLiveRead<T>(key: string | null, subscribe: LiveSubscribe<T>):
       stopped = true;
       stop?.();
     };
-    // The key names the subscription; a new subscribe closure for the same key is the same read.
   }, [key]);
   return state && state.key === key ? state.read : pending;
 }

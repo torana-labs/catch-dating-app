@@ -1,7 +1,6 @@
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {logger} from "firebase-functions";
-import {appCheckCallableOptionsWithSecrets} from "../shared/callableOptions";
 import {requireAuth} from "../shared/auth";
 import type {CreateOrganizerCallablePayload} from
   "../shared/generated/createOrganizerCallablePayload";
@@ -41,6 +40,8 @@ import {
 } from "../listingSuppressions/registry";
 import {stageOrganizerAccessGrants} from
   "../domain/access/organizerAccessGrants";
+import {signedIn} from "../platform/callables/policies";
+import {callableWithSecrets} from "../platform/callables/callable";
 
 interface CreateOrganizerDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -90,7 +91,6 @@ export async function createOrganizerHandler(
 
   return {organizerId: organizerRef.id};
 }
-
 
 /** What stageOwnedOrganizerCreate needs to create a private owned organizer. */
 export interface OwnedOrganizerCreate {
@@ -318,9 +318,15 @@ export async function stageOwnedOrganizerCreate(
   }
 }
 
-export const createOrganizer = onCall(
-  appCheckCallableOptionsWithSecrets([listingSuppressionHmacKey]),
-  (request) => createOrganizerHandler(request)
+export const createOrganizer = callableWithSecrets(
+  [listingSuppressionHmacKey],
+  {},
+  {
+    name: "createOrganizer",
+    policy: signedIn,
+    input: validateCreateOrganizerCallablePayload,
+    handler: (request) => createOrganizerHandler(request),
+  },
 );
 
 function primaryPhotoUrl(photos: unknown[] | undefined): string | null {

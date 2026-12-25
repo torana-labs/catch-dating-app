@@ -1,9 +1,7 @@
 import * as admin from "firebase-admin";
 import {Timestamp} from "firebase-admin/firestore";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {requireOrganizerManager} from "../shared/organizerManagerAuthority";
 import {validateCallableWithAjv} from "../shared/validation";
@@ -24,6 +22,8 @@ import {validateListOrganizerGuestBlocksCallablePayload} from
 import {ORGANIZER_GUEST_BLOCKS, organizerGuestBlockId} from
   "./accountStanding";
 import {millisOf, readSafetySettings} from "./safetyPolicy";
+import {organizerManagers} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 export interface OrganizerGuestBlockDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -125,8 +125,16 @@ export async function listOrganizerGuestBlocksHandler(
   };
 }
 
-export const manageOrganizerGuestBlock = onCall(appCheckCallableOptions,
-  (request) => manageOrganizerGuestBlockHandler(request));
+export const manageOrganizerGuestBlock = callable({
+  name: "manageOrganizerGuestBlock",
+  policy: organizerManagers,
+  input: validateManageOrganizerGuestBlockCallablePayload,
+  handler: (request) => manageOrganizerGuestBlockHandler(request),
+});
 
-export const listOrganizerGuestBlocks = onCall(appCheckCallableOptions,
-  (request) => listOrganizerGuestBlocksHandler(request));
+export const listOrganizerGuestBlocks = callable({
+  name: "listOrganizerGuestBlocks",
+  policy: organizerManagers,
+  input: validateListOrganizerGuestBlocksCallablePayload,
+  handler: (request) => listOrganizerGuestBlocksHandler(request),
+});

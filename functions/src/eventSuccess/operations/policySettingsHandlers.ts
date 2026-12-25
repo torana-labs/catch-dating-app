@@ -1,9 +1,12 @@
 import {getFirestore} from "firebase-admin/firestore";
-import {CallableRequest, onCall} from "firebase-functions/v2/https";
+import {CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../../shared/auth";
-import {appCheckCallableOptions} from "../../shared/callableOptions";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {EventAssistanceSettingsStore} from "./policySettingsStore";
+import {eventManagers} from "../../platform/callables/policies";
+import {validateSetEventAssistanceSettingCallablePayload} from
+  "../../shared/generated/validators/setEventAssistanceSettingInput";
+import {callable} from "../../platform/callables/callable";
 
 interface Dependencies {
   db: typeof getFirestore;
@@ -25,5 +28,9 @@ export async function setEventAssistanceSettingHandler(
   return deps.store(db).set(uid, request.data);
 }
 
-export const setEventAssistanceSetting = onCall(appCheckCallableOptions,
-  (request) => setEventAssistanceSettingHandler(request));
+export const setEventAssistanceSetting = callable({
+  name: "setEventAssistanceSetting",
+  policy: eventManagers,
+  input: validateSetEventAssistanceSettingCallablePayload,
+  handler: (request) => setEventAssistanceSettingHandler(request),
+});

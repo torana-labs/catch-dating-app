@@ -1,9 +1,12 @@
 import {getFirestore} from "firebase-admin/firestore";
-import {CallableRequest, onCall} from "firebase-functions/v2/https";
+import {CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../../shared/auth";
-import {appCheckCallableOptions} from "../../shared/callableOptions";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {EventAssistanceCasesStore} from "./hostCasesStore";
+import {eventManagers} from "../../platform/callables/policies";
+import {validateResolveEventAssistanceCaseCallablePayload} from
+  "../../shared/generated/validators/resolveEventAssistanceCaseInput";
+import {callable} from "../../platform/callables/callable";
 
 interface Dependencies {
   db: typeof getFirestore;
@@ -25,5 +28,9 @@ export async function resolveEventAssistanceCaseHandler(
   return deps.store(db).resolve(uid, request.data);
 }
 
-export const resolveEventAssistanceCase = onCall(appCheckCallableOptions,
-  (request) => resolveEventAssistanceCaseHandler(request));
+export const resolveEventAssistanceCase = callable({
+  name: "resolveEventAssistanceCase",
+  policy: eventManagers,
+  input: validateResolveEventAssistanceCaseCallablePayload,
+  handler: (request) => resolveEventAssistanceCaseHandler(request),
+});

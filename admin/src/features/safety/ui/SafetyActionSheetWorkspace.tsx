@@ -3,9 +3,9 @@ import {
   CatchCheckboxInput,
   CatchChoiceTile,
   CatchField,
-  CatchGap,
+  CatchStack,
   CatchSheet,
-  CatchLegacyText,
+  CatchText,
 } from "@catch/web-ui";
 import {
   ACTION_STEPS,
@@ -54,8 +54,8 @@ export function SafetyActionSheetWorkspace({
         "Safety"}
       title={`Act on ${name}`}
     >
-      <CatchGap size="section">
-        <CatchGap size="related">
+      <CatchStack gap={28}>
+        <CatchStack gap={12}>
           {ACTION_STEPS.map((item) => (
             <CatchChoiceTile
               key={item.kind}
@@ -67,7 +67,7 @@ export function SafetyActionSheetWorkspace({
               title={item.title}
             />
           ))}
-        </CatchGap>
+        </CatchStack>
         {step && step.durations.length > 1 ? (
           <CatchField<ActionDuration>
             itemLabelBuilder={durationLabel}
@@ -122,11 +122,11 @@ export function SafetyActionSheetWorkspace({
           value={draft.appealable}
         />
         {sheet.error ? (
-          <CatchLegacyText as="p" color="danger" variant="bodyS">
+          <CatchText as="p" tone="danger" variant="body-meta">
             {sheet.error}
-          </CatchLegacyText>
+          </CatchText>
         ) : null}
-      </CatchGap>
+      </CatchStack>
     </CatchSheet>
   );
 }

@@ -1,6 +1,5 @@
 import {
   CatchAppCaptureImage,
-  CatchBand,
   CatchBandHeader,
   CatchButton,
   CatchCardGrid,
@@ -8,11 +7,11 @@ import {
   CatchEmptyState,
   CatchFaqSection,
   CatchFeatureTile,
-  CatchGrid,
   CatchRoot,
   CatchScreenPreview,
   CatchSplitSection,
   CatchStack,
+  CatchSurface,
 } from "@catch/web-ui";
 import {explorePageCopy} from "@content/explorePage";
 import {useNavigate} from "react-router";
@@ -33,16 +32,16 @@ const heroTitleId = "city-format-title";
 /** Above the bar: the format on the coral panel with the backend's counts as white tiles (the board's KitTiles hero). */
 function CityFormatHero({page}: {page: Page}) {
   return (
-    <CatchBand aria-labelledby={heroTitleId} as="section" ground="coral">
+    <CatchSurface aria-labelledby={heroTitleId} as="section" block="band" color="run">
       <CatchStack gap={24}>
         <CatchBandHeader ground="coral" kicker={page.hero.kicker} lead={page.hero.lead} level={1} size="hero" title={page.hero.title} titleId={heroTitleId} />
         {page.hero.stats.length ? (
-          <CatchGrid columns={4}>
+          <CatchStack columns={4}>
             {page.hero.stats.map((stat) => <CatchFeatureTile figure={stat.figure} ground="white" key={stat.title} level={2} title={stat.title} />)}
-          </CatchGrid>
+          </CatchStack>
         ) : null}
       </CatchStack>
-    </CatchBand>
+    </CatchSurface>
   );
 }
 
@@ -116,12 +115,12 @@ function CityFormatPageSections({captures, page}: {captures: CaptureSlots; page:
     <CitySiteChrome cities={page.cities} city={page.city} discovery={page.discovery} dock={<DiscoveryDock href={page.dock.href} label={page.dock.label} message={page.notify.message} />}
       exploreHref={page.exploreHref} onChooseCity={page.chooseCity} showWhatsOn={page.showWhatsOn}>
       {page.status === "unavailable" ? (
-        <CatchBand aria-labelledby={heroTitleId} as="section">
+        <CatchSurface aria-labelledby={heroTitleId} as="section" block="band">
           <CatchStack gap={24}>
             <CatchBandHeader kicker={page.hero.kicker} level={1} size="hero" title={page.hero.title} titleId={heroTitleId} />
             <CatchEmptyState announce="polite" message={explorePageCopy.unavailableBody} surface title={explorePageCopy.unavailable} />
           </CatchStack>
-        </CatchBand>
+        </CatchSurface>
       ) : <>
         {page.indexed ? <>
           <CityFormatHero page={page} />

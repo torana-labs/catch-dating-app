@@ -1,10 +1,7 @@
 import {createHash} from "crypto";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from
-  "../shared/callableOptions";
 import type {
   OrganizerContactDocument,
   OrganizerContactIdentityClaimDocument,
@@ -33,6 +30,8 @@ import {AudienceProjectionDeps, rebuildOrganizerContact} from
 import {assertContactMergeReceiptBudget, MergeOrigin,
   MergeSeatEvidence, prepareContactMergeSeats,
   prepareContactUnmergeSeats} from "./organizerContactMergeSeats";
+import {organizerManagers} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 const maxAtomicMergeDocuments = 400;
 
@@ -583,12 +582,22 @@ function normalizePayloadStrings(
   return input;
 }
 
-export const mergeOrganizerContacts = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 60, maxInstances: 10}),
-  (request) => mergeOrganizerContactsHandler(request)
+export const mergeOrganizerContacts = callableWithLimits(
+  {timeoutSeconds: 60, maxInstances: 10},
+  {
+    name: "mergeOrganizerContacts",
+    policy: organizerManagers,
+    input: validateMergeOrganizerContactsCallablePayload,
+    handler: (request) => mergeOrganizerContactsHandler(request),
+  },
 );
 
-export const unmergeOrganizerContacts = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 60, maxInstances: 10}),
-  (request) => unmergeOrganizerContactsHandler(request)
+export const unmergeOrganizerContacts = callableWithLimits(
+  {timeoutSeconds: 60, maxInstances: 10},
+  {
+    name: "unmergeOrganizerContacts",
+    policy: organizerManagers,
+    input: validateUnmergeOrganizerContactsCallablePayload,
+    handler: (request) => unmergeOrganizerContactsHandler(request),
+  },
 );

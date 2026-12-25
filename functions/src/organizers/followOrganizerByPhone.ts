@@ -1,7 +1,5 @@
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
-import {appCheckCallableOptions} from "../shared/callableOptions";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
@@ -26,6 +24,8 @@ import {
   followerWhatsappGrant,
   followerWhatsappTermsVersion,
 } from "../domain/organizers/followerWhatsappConsent";
+import {signedIn, withPhone} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 type Receipt = ContactPermissionReceipt;
 
@@ -161,7 +161,9 @@ function normalize(raw: unknown): unknown {
   return input;
 }
 
-export const followOrganizerByPhone = onCall(
-  appCheckCallableOptions,
-  (request) => followOrganizerByPhoneHandler(request),
-);
+export const followOrganizerByPhone = callable({
+  name: "followOrganizerByPhone",
+  policy: withPhone(signedIn),
+  input: validateFollowOrganizerByPhoneCallablePayload,
+  handler: (request) => followOrganizerByPhoneHandler(request),
+});

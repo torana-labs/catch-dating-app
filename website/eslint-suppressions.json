@@ -1,47 +1,4 @@
 {
-  "src/app/CustomFormDomainGate.tsx": {
-    "react/forbid-elements": {
-      "count": 2
-    }
-  },
-  "src/features/account/accountForm.tsx": {
-    "react/forbid-elements": {
-      "count": 1
-    }
-  },
-  "src/features/account/useWebsiteAccountController.ts": {
-    "react-hooks/exhaustive-deps": {
-      "count": 2
-    }
-  },
-  "src/features/claims/DemoContinuationWorkspace.tsx": {
-    "react/forbid-elements": {
-      "count": 2
-    }
-  },
-  "src/features/eventMessaging/EventMessageWithdrawalPanel.tsx": {
-    "react-hooks/exhaustive-deps": {
-      "count": 1
-    }
-  },
-  "src/features/eventOffers/EventOfferPage.tsx": {
-    "react/forbid-elements": {
-      "count": 2
-    }
-  },
-  "src/features/eventOffers/useOfferCheckoutController.ts": {
-    "react-hooks/exhaustive-deps": {
-      "count": 2
-    }
-  },
-  "src/features/eventRuntime/EventRuntimePage.tsx": {
-    "react-hooks/exhaustive-deps": {
-      "count": 1
-    },
-    "react/forbid-elements": {
-      "count": 1
-    }
-  },
   "src/features/eventRuntime/useEventRuntimeController.ts": {
     "react-hooks/exhaustive-deps": {
       "count": 1
@@ -50,81 +7,13 @@
       "count": 1
     }
   },
-  "src/features/events/GuestEventEntry.tsx": {
-    "react/forbid-elements": {
-      "count": 1
-    }
-  },
   "src/features/events/PublicEventRegistration.tsx": {
     "react/forbid-elements": {
       "count": 1
     }
   },
-  "src/features/events/PublicPaidEventRegistration.tsx": {
-    "react/forbid-elements": {
-      "count": 2
-    }
-  },
-  "src/features/events/useApprovalNotificationsController.ts": {
-    "react-hooks/exhaustive-deps": {
-      "count": 1
-    }
-  },
   "src/features/events/useFreeEventRegistrationController.ts": {
     "react-hooks/exhaustive-deps": {
-      "count": 1
-    }
-  },
-  "src/features/events/useGuestEventController.ts": {
-    "react-hooks/exhaustive-deps": {
-      "count": 1
-    }
-  },
-  "src/features/events/usePublicCheckoutController.ts": {
-    "react-hooks/exhaustive-deps": {
-      "count": 2
-    }
-  },
-  "src/features/forms/PublicFormPage.tsx": {
-    "react/forbid-elements": {
-      "count": 3
-    }
-  },
-  "src/features/forms/usePublicFormController.ts": {
-    "react-hooks/exhaustive-deps": {
-      "count": 3
-    }
-  },
-  "src/features/forms/usePublicFormPayment.ts": {
-    "react-hooks/exhaustive-deps": {
-      "count": 2
-    }
-  },
-  "src/features/organizers/useOrganizerPageController.ts": {
-    "react-hooks/exhaustive-deps": {
-      "count": 1
-    }
-  },
-  "src/features/salesDemo/SalesDemoPage.tsx": {
-    "react/forbid-elements": {
-      "count": 1
-    }
-  },
-  "src/server/generatedPreviewCardImage.tsx": {
-    "react/forbid-dom-props": {
-      "count": 9
-    },
-    "react/forbid-elements": {
-      "count": 10
-    }
-  },
-  "src/shared/query/useLiveRead.ts": {
-    "react-hooks/exhaustive-deps": {
-      "count": 1
-    }
-  },
-  "src/shared/site/PageShell.tsx": {
-    "react/forbid-elements": {
       "count": 1
     }
   }

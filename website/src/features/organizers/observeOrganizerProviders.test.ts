@@ -44,6 +44,17 @@ describe("organiser tags through the first-party transport", () => {
     expect(lastSet()).toBeNull();
   });
 
+  it("stays off in a tab that opened an invitation, on every page", async () => {
+    const state = setup();
+    sessionStorage.setItem("catch:event-invite:v1", "1");
+    setMarketingConsent("accepted");
+    const stop = observeOrganizerProviders(listing, state.eventId, state);
+    await Promise.resolve(); await Promise.resolve();
+    expect(state.readSettings).not.toHaveBeenCalled();
+    expect(transport.pageView).not.toHaveBeenCalled();
+    stop();
+  });
+
   it("uses nothing the projection did not publish", async () => {
     const state = setup();
     setMarketingConsent("accepted");

@@ -1,8 +1,6 @@
 import {bumpEventChatSignalIn} from "../chatSignals/eventChatSignals";
-import {HttpsError, onCall, type CallableRequest} from
-  "firebase-functions/v2/https";
+import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {readEventChatAccount, requireEventChatActor,
   requireEventChatMember} from "./eventChatAccess";
@@ -23,6 +21,8 @@ import type {ActOnEventChatMessageCallableResponse as Result} from
   "../shared/generated/actOnEventChatMessageCallableResponse";
 import {prepareUserBlock, stageUserReport} from
   "../domain/safety/safetyRecordWrites";
+import {eventGuestsAndTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 /** Safety actions bind the reviewed account and immutable room message.
  * Targets never come from the client; retries never restore a block. */
@@ -95,7 +95,12 @@ export async function actOnEventChatMessageHandler(
   });
 }
 
-export const actOnEventChatMessage = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 30, maxInstances: 20}),
-  (request) => actOnEventChatMessageHandler(request),
+export const actOnEventChatMessage = callableWithLimits(
+  {timeoutSeconds: 30, maxInstances: 20},
+  {
+    name: "actOnEventChatMessage",
+    policy: eventGuestsAndTeam,
+    input: validateActOnEventChatMessageCallablePayload,
+    handler: (request) => actOnEventChatMessageHandler(request),
+  },
 );

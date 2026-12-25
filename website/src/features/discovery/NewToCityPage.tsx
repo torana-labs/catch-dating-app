@@ -1,18 +1,17 @@
 import {
   CatchAppCaptureImage,
-  CatchBand,
+  type CatchBandGround,
   CatchBandHeader,
   CatchCardGrid,
   CatchEmptyState,
   CatchFaqSection,
   CatchFeatureTile,
-  CatchGrid,
   CatchHeroSection,
   CatchRoot,
   CatchScreenPreview,
   CatchSplitSection,
   CatchStack,
-  type CatchBandGround,
+  CatchSurface,
 } from "@catch/web-ui";
 import {explorePageCopy} from "@content/explorePage";
 import {useNavigate} from "react-router";
@@ -49,30 +48,30 @@ function NewToCityHero({page}: {page: Page}) {
 /** "What happens when you walk in alone": three tiles on the ink panel. */
 function NewToCityAlone({page}: {page: Page}) {
   return (
-    <CatchBand aria-labelledby="new-to-city-alone" as="section" ground="ink">
+    <CatchSurface aria-labelledby="new-to-city-alone" as="section" block="band" color="ink">
       <CatchStack gap={24}>
         <CatchBandHeader ground="ink" kicker={page.alone.kicker} kickerAccent="yellow" size="section" title={page.alone.title} titleId="new-to-city-alone" />
-        <CatchGrid columns={3}>
+        <CatchStack columns={3}>
           {page.alone.items.map((item) => <CatchFeatureTile body={item.body} ground="ink" key={item.title} title={item.title} />)}
-        </CatchGrid>
+        </CatchStack>
       </CatchStack>
-    </CatchBand>
+    </CatchSurface>
   );
 }
 
 /** "A first month in {city}": four weeks, each on its format's accent, under a centred header. */
 function NewToCityMonth({page}: {page: Page}) {
   return (
-    <CatchBand aria-labelledby="new-to-city-month" as="section">
+    <CatchSurface aria-labelledby="new-to-city-month" as="section" block="band">
       <CatchStack gap={24}>
         <CatchBandHeader align="center" kicker={page.month.kicker} kickerAccent="indigo" size="section" title={page.month.title} titleId="new-to-city-month" />
-        <CatchGrid columns={4}>
+        <CatchStack columns={4}>
           {page.month.items.map((item, index) => (
             <CatchFeatureTile body={item.body} ground={monthGrounds[index % monthGrounds.length]} key={item.label} title={item.title} />
           ))}
-        </CatchGrid>
+        </CatchStack>
       </CatchStack>
-    </CatchBand>
+    </CatchSurface>
   );
 }
 
@@ -91,9 +90,9 @@ function NewToCityPageSections({captures, page}: {captures: CaptureSlots; page: 
       exploreHref={page.exploreHref} onChooseCity={page.chooseCity} showWhatsOn={page.showWhatsOn}>
       <NewToCityHero page={page} />
       {page.unavailable ? (
-        <CatchBand aria-label={page.plans.title} as="section" id={newcomerPlansAnchor}>
+        <CatchSurface aria-label={page.plans.title} as="section" block="band" id={newcomerPlansAnchor}>
           <CatchEmptyState announce="polite" message={explorePageCopy.unavailableBody} surface title={explorePageCopy.unavailable} />
-        </CatchBand>
+        </CatchSurface>
       ) : (
         <CatchCardGrid
           actions={[{label: page.plans.seeAll.label, href: page.plans.seeAll.href, variant: "secondary"}]}

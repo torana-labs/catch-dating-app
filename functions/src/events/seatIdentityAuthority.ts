@@ -23,14 +23,6 @@ export type SeatIdentitySubject =
   {kind: "importAttendee"; attendeeId: string} |
   {kind: "crmOrigin"; originId: string; responseId: string};
 
-/** Migration owns this revision and every alias document at that revision. */
-export interface SeatIdentityMigration {
-  eventId: string;
-  organizerId: string;
-  migrationRevision: number;
-  state: "ready" | "unreconciled" | "revoked";
-}
-
 export interface SeatIdentityAlias {
   eventId: string;
   organizerId: string;
@@ -40,16 +32,6 @@ export interface SeatIdentityAlias {
   identityRevision: number;
   migrationRevision: number;
   state: "ready" | "ambiguous" | "retired";
-}
-
-/** Must be maintained from verified Auth evidence, never client-written. */
-export interface SeatVerifiedPhoneProof {
-  eventId: string;
-  organizerId: string;
-  uid: string;
-  phoneE164: string | null;
-  migrationRevision: number;
-  state: "current" | "revoked";
 }
 
 export interface CanonicalSeatIdentity {

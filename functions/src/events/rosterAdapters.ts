@@ -4,14 +4,7 @@
 
 export type {
   ExternalRosterProvider,
-  NormalizedRosterImportRow,
-  PreparedRosterImport,
-  RosterAdapterDetection,
-  RosterAdapterId,
-  RosterAdapterSupport,
 } from "../guestImport/canonical";
-export type {GuestTable as RosterMatrix} from "../guestImport/table";
-export {normalizeHeader, parseCsvMatrix} from "../guestImport/table";
 export {
   detectRosterAdapter,
   normalizeRosterMatrix,

@@ -1,12 +1,11 @@
 /* eslint-disable max-len */
 import * as admin from "firebase-admin";
 import type {Firestore, Transaction} from "firebase-admin/firestore";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {adminRolesFromToken, requireAdminRole} from "../../platform/adminAuth";
 import {setAdminAuditLogInTransaction} from "../../platform/adminAudit";
 import {catchEndpointHash} from "../../catchMessaging/whatsappReply";
 import {hasCurrentPartnerMembership} from "../../partners/service";
-import {appCheckCallableOptions} from "../../shared/callableOptions";
 import type {AdminListSupplyNominatorsCallableResponse} from "../../shared/generated/adminListSupplyNominatorsCallableResponse";
 import type {AdminSetSupplyNominatorCallablePayload} from "../../shared/generated/adminSetSupplyNominatorCallablePayload";
 import type {AdminSetSupplyNominatorCallableResponse} from "../../shared/generated/adminSetSupplyNominatorCallableResponse";
@@ -250,5 +249,9 @@ function normalizeSetPayload(value: unknown): unknown {
 
 export const adminSetSupplyNominator = callable(adminSetSupplyNominatorSpec());
 
-export const adminListSupplyNominators = onCall(appCheckCallableOptions, (request) =>
-  adminListSupplyNominatorsHandler(request));
+export const adminListSupplyNominators = callable({
+  name: "adminListSupplyNominators",
+  policy: adminRoles(["admin", "adminOwner", "salesStaff"]),
+  input: validateAdminListSupplyNominatorsCallablePayload,
+  handler: (request) => adminListSupplyNominatorsHandler(request),
+});

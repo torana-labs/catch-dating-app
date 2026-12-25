@@ -284,7 +284,7 @@ function DemoAccessView({controller, auth, hasGrant, cta, interactiveAvailable, 
           onChanged={(value) => setPhone(value)}
           inputHint={salesDemoCopy.phonePlaceholder}
         />
-        <div id="sales-demo-recaptcha" />
+        <CatchStack id="sales-demo-recaptcha" />
         {!challenge ? <Actions><CatchButton label={salesDemoCopy.sendVerificationCode}
           onPressed={busy || !phoneValid ? null : () => void sendCode()} size="md" variant="secondary" /></Actions> : <>
           <CatchField

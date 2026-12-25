@@ -16,7 +16,8 @@ import {
 import {moderateText} from "../moderation/textFilter";
 import {type CallableSpec, callableWithLimits, runCallable} from
   "../platform/callables/callable";
-import type {CallablePolicy} from "../platform/callables/policies";
+import {CallablePolicy, eventManagers, withPhone}
+  from "../platform/callables/policies";
 import {eventBroadcastId} from "../shared/eventBroadcasts";
 import {eventTitleLabel} from "../shared/eventLabels";
 import {BRAND} from "../shared/generated/brand";
@@ -85,15 +86,15 @@ const defaultDeps: PrepareEventUpdateDeps = {
     sendEventBroadcastHandler(request, undefined, reviewClaim),
 };
 
-/** Any caller with a verified phone; the event's organizer is checked later. */
-const phoneVerified: CallablePolicy<Payload, Actor> = {
-  name: "phoneVerified(manager of the event's organizer, checked with the event)",
+/** Checks the phone here; the handler checks the manager with the event. */
+const verifiedManagers: CallablePolicy<Payload, Actor> = {
+  name: withPhone(eventManagers).name,
   authorizeRequest: (request) => ({uid: requirePhoneVerifiedCaller(request).uid}),
 };
 
 const spec = (deps: PrepareEventUpdateDeps): CallableSpec<Payload, Actor, Response> => ({
   name: "prepareEventUpdate",
-  policy: phoneVerified,
+  policy: verifiedManagers,
   input: validatePrepareEventUpdateCallablePayload,
   normalize: normalizedPayload,
   handle: async ({request, data, actor}) => {

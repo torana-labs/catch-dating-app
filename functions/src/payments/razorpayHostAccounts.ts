@@ -1,12 +1,10 @@
 import {RAZORPAY_MARKET} from "../platform/paymentRoutes";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {createRazorpayClient, razorpayKeyId, razorpayKeySecret} from
   "./razorpay";
 import {requireAuth} from "../shared/auth";
 import {fromOutside} from "../shared/outsideService";
-import {appCheckCallableOptionsWithSecrets} from "../shared/callableOptions";
 import {normalizePayloadStrings} from
   "../shared/callablePayloadNormalization";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
@@ -35,6 +33,8 @@ import {
   type PaymentMode,
   razorpayModeFromKeyId,
 } from "./hostPaymentAccounts";
+import {organizerManagers} from "../platform/callables/policies";
+import {callableWithSecrets} from "../platform/callables/callable";
 
 interface RazorpayLinkedAccountSnapshot {
   id: string;
@@ -343,12 +343,24 @@ function normalizeRazorpayHostPayload(data: unknown): unknown {
   return payload;
 }
 
-export const createRazorpayHostPaymentAccount = onCall(
-  appCheckCallableOptionsWithSecrets([razorpayKeySecret]),
-  (request) => createRazorpayHostPaymentAccountHandler(request)
+export const createRazorpayHostPaymentAccount = callableWithSecrets(
+  [razorpayKeySecret],
+  {},
+  {
+    name: "createRazorpayHostPaymentAccount",
+    policy: organizerManagers,
+    input: validateCreateRazorpayHostPaymentAccountCallablePayload,
+    handler: (request) => createRazorpayHostPaymentAccountHandler(request),
+  },
 );
 
-export const refreshRazorpayHostPaymentAccount = onCall(
-  appCheckCallableOptionsWithSecrets([razorpayKeySecret]),
-  (request) => refreshRazorpayHostPaymentAccountHandler(request)
+export const refreshRazorpayHostPaymentAccount = callableWithSecrets(
+  [razorpayKeySecret],
+  {},
+  {
+    name: "refreshRazorpayHostPaymentAccount",
+    policy: organizerManagers,
+    input: validateRefreshRazorpayHostPaymentAccountCallablePayload,
+    handler: (request) => refreshRazorpayHostPaymentAccountHandler(request),
+  },
 );

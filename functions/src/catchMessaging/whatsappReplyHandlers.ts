@@ -4,12 +4,7 @@ import {getApp} from "firebase-admin/app";
 import {FieldValue, getFirestore, type Firestore} from
   "firebase-admin/firestore";
 import {defineBoolean, defineString} from "firebase-functions/params";
-import {
-  HttpsError,
-  onCall,
-  type CallableRequest,
-} from "firebase-functions/v2/https";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
+import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateAdminReviewCatchWhatsappInboundCallablePayload} from
   "../shared/generated/validators/adminReviewCatchWhatsappInboundInput";
@@ -21,7 +16,8 @@ import type {AdminSendCatchWhatsappReplyCallableResponse} from
   "../shared/generated/adminSendCatchWhatsappReplyCallableResponse";
 import {catchReplyTemplateSender, catchTextSender} from "./catchSender";
 import {isHostLeadFollowUp, sendHostLeadFollowUp} from "./hostLeadFollowUp";
-import {defaultSupportInboxDeps} from "../supportInbox/conversations";
+import {defaultSupportInboxDeps, SUPPORT_ROLES} from
+  "../supportInbox/conversations";
 import type {CatchTextSender} from "./autoReply";
 import {
   isSupportConversationReply,
@@ -48,6 +44,10 @@ import {
 } from "./whatsappFirebaseAuthority";
 import {CatchWhatsappReplyStore} from "./whatsappReplyStore";
 import {prepareCatchReplyProvider} from "./whatsappReplyProvider";
+import {adminRoles} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
+import {validateAdminSendCatchWhatsappReplyCallablePayload} from
+  "../shared/generated/validators/adminSendCatchWhatsappReplyInput";
 
 /** Testable composition; no readiness writer, attestation or activation API. */
 export function createCatchReplyHandlers(deps: {
@@ -285,19 +285,29 @@ const handlers = createCatchReplyHandlers({
       },
     }),
 });
-export const adminReviewCatchWhatsappInbound = onCall(
-  appCheckCallableOptionsWithLimits({
+export const adminReviewCatchWhatsappInbound = callableWithLimits(
+  {
     maxInstances: 2,
     concurrency: 10,
     timeoutSeconds: 30,
-  }),
-  handlers.review,
+  },
+  {
+    name: "adminReviewCatchWhatsappInbound",
+    policy: adminRoles(["support", "adminOwner"]),
+    input: validateAdminReviewCatchWhatsappInboundCallablePayload,
+    handler: handlers.review,
+  },
 );
-export const adminSendCatchWhatsappReply = onCall(
-  appCheckCallableOptionsWithLimits({
+export const adminSendCatchWhatsappReply = callableWithLimits(
+  {
     maxInstances: 2,
     concurrency: 10,
     timeoutSeconds: 30,
-  }),
-  handlers.send,
+  },
+  {
+    name: "adminSendCatchWhatsappReply",
+    policy: adminRoles(SUPPORT_ROLES),
+    input: validateAdminSendCatchWhatsappReplyCallablePayload,
+    handler: handlers.send,
+  },
 );

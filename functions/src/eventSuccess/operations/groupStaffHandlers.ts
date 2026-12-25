@@ -1,8 +1,7 @@
 import {getAuth, UserRecord} from "firebase-admin/auth";
 import {getFirestore} from "firebase-admin/firestore";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../shared/auth";
-import {appCheckCallableOptions} from "../../shared/callableOptions";
 import {checkRateLimit, RateLimitConfig} from "../../shared/rateLimit";
 import {eventStaffDisplayName, resolveStaffAuthUser} from
   "../../events/eventStaff";
@@ -15,6 +14,8 @@ import {EventGroupStaffStore, StaffIdentity} from "./groupStaffStore";
 
 import type {SetEventAssistanceGroupStaffCallablePayload as Data} from
   "../../shared/generated/setEventAssistanceGroupStaffCallablePayload";
+import {organizerManagers} from "../../platform/callables/policies";
+import {callable} from "../../platform/callables/callable";
 interface Dependencies {
   db: typeof getFirestore;
   rateLimit: typeof checkRateLimit;
@@ -77,7 +78,15 @@ export async function setEventAssistanceGroupStaffHandler(
   return store.set(actor, target, request.data);
 }
 
-export const getEventAssistanceGroupStaff = onCall(appCheckCallableOptions,
-  (request) => getEventAssistanceGroupStaffHandler(request));
-export const setEventAssistanceGroupStaff = onCall(appCheckCallableOptions,
-  (request) => setEventAssistanceGroupStaffHandler(request));
+export const getEventAssistanceGroupStaff = callable({
+  name: "getEventAssistanceGroupStaff",
+  policy: organizerManagers,
+  input: validateGetEventAssistanceGroupStaffCallablePayload,
+  handler: (request) => getEventAssistanceGroupStaffHandler(request),
+});
+export const setEventAssistanceGroupStaff = callable({
+  name: "setEventAssistanceGroupStaff",
+  policy: organizerManagers,
+  input: validateSetEventAssistanceGroupStaffCallablePayload,
+  handler: (request) => setEventAssistanceGroupStaffHandler(request),
+});

@@ -9,14 +9,8 @@ import type {ContactFilterSelection} from "./organizerContactFilters";
 import {createHash} from "crypto";
 import * as admin from "firebase-admin";
 import {logger} from "firebase-functions";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {
-  appCheckCallableOptionsWithLimits,
-  appCheckCallableOptionsWithSecrets,
-} from
-  "../shared/callableOptions";
 import type {GetOrganizerContactDetailCallablePayload} from
   "../shared/generated/getOrganizerContactDetailCallablePayload";
 import type {GetOrganizerContactDetailCallableResponse} from
@@ -128,6 +122,9 @@ import {
   readContactPermission,
   type ContactPermissionReceipt,
 } from "../shared/contactPermissions";
+import {organizerManagers} from "../platform/callables/policies";
+import {callableWithLimits, callableWithSecrets} from
+  "../platform/callables/callable";
 
 // Creating and changing contacts share one mutation budget.
 const mutateContactRateLimit = {maxRequests: 60, windowMs: 60 * 1000};
@@ -3276,40 +3273,66 @@ export function decodeContactCursor(
   }
 }
 
-export const mutateOrganizerContact = onCall(
-  appCheckCallableOptionsWithSecrets(
-    [organizerContactIdentityKey],
-    {timeoutSeconds: 60, maxInstances: 20}
-  ),
-  (request) => mutateOrganizerContactHandler(request)
+export const mutateOrganizerContact = callableWithSecrets(
+  [organizerContactIdentityKey],
+  {timeoutSeconds: 60, maxInstances: 20},
+  {
+    name: "mutateOrganizerContact",
+    policy: organizerManagers,
+    input: validateMutateOrganizerContactCallablePayload,
+    handler: (request) => mutateOrganizerContactHandler(request),
+  },
 );
 
-export const createOrganizerContact = onCall(
-  appCheckCallableOptionsWithSecrets(
-    [organizerContactIdentityKey],
-    {timeoutSeconds: 60, maxInstances: 20}
-  ),
-  (request) => createOrganizerContactHandler(request)
+export const createOrganizerContact = callableWithSecrets(
+  [organizerContactIdentityKey],
+  {timeoutSeconds: 60, maxInstances: 20},
+  {
+    name: "createOrganizerContact",
+    policy: organizerManagers,
+    input: validateCreateOrganizerContactCallablePayload,
+    handler: (request) => createOrganizerContactHandler(request),
+  },
 );
 
-export const createOrganizerContactNote = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 60, maxInstances: 20}),
-  (request) => createOrganizerContactNoteHandler(request)
+export const createOrganizerContactNote = callableWithLimits(
+  {timeoutSeconds: 60, maxInstances: 20},
+  {
+    name: "createOrganizerContactNote",
+    policy: organizerManagers,
+    input: validateCreateOrganizerContactNoteCallablePayload,
+    handler: (request) => createOrganizerContactNoteHandler(request),
+  },
 );
 
-export const mutateOrganizerContactNote = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 60, maxInstances: 20}),
-  (request) => mutateOrganizerContactNoteHandler(request)
+export const mutateOrganizerContactNote = callableWithLimits(
+  {timeoutSeconds: 60, maxInstances: 20},
+  {
+    name: "mutateOrganizerContactNote",
+    policy: organizerManagers,
+    input: validateMutateOrganizerContactNoteCallablePayload,
+    handler: (request) => mutateOrganizerContactNoteHandler(request),
+  },
 );
 
-export const recordOrganizerContactOutreach = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 60, maxInstances: 20}),
-  (request) => recordOrganizerContactOutreachHandler(request)
+export const recordOrganizerContactOutreach = callableWithLimits(
+  {timeoutSeconds: 60, maxInstances: 20},
+  {
+    name: "recordOrganizerContactOutreach",
+    policy: organizerManagers,
+    input: validateRecordOrganizerContactOutreachCallablePayload,
+    handler: (request) => recordOrganizerContactOutreachHandler(request),
+  },
 );
 
-export const exportOrganizerContacts = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 120, maxInstances: 10}),
-  (request) => exportOrganizerContactsHandler(request)
+export const exportOrganizerContacts = callableWithLimits(
+  {timeoutSeconds: 120, maxInstances: 10},
+  {
+    name: "exportOrganizerContacts",
+    policy: organizerManagers,
+    input: validateExportOrganizerContactsCallablePayload,
+    handler: (request) => exportOrganizerContactsHandler(request),
+  },
 );
 
 function assertCursorPlan(

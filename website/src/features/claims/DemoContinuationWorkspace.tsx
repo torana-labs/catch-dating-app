@@ -1,5 +1,5 @@
 import {errorText} from "../../shared/errors/errorText";
-import {CatchButton, CatchField, CatchFlowLayout, CatchForm, CatchGroundCard, CatchLoadingIndicator, CatchStack, CatchText} from "@catch/web-ui";
+import {CatchButton, CatchField, CatchFlowLayout, CatchForm, CatchGroundCard, CatchLoadingIndicator, CatchStack, CatchSurface, CatchText} from "@catch/web-ui";
 import type {ReactNode} from "react";
 import {continuationCopy} from "../../content/salesDemoContinuation";
 import {hostAppHandoffProps} from "../../content/hostAppHandoff";
@@ -93,7 +93,7 @@ function ContinuationWorkspace({continuationId, api, auth}: {
       inputMode={signingIn || Boolean(challenge) ? "inactive" : "editable"}
       onChanged={(value) => setPhone(value)}
     />
-    <div id="continuation-recaptcha" />
+    <CatchStack id="continuation-recaptcha" />
     {challenge ? <CatchField
       recipe="input"
       id="continuation-login-code"
@@ -148,7 +148,7 @@ function ContinuationWorkspace({continuationId, api, auth}: {
           {c.current.setup.status === "ready" ? <>
             <Line>{continuationCopy.prepareGuidance}</Line>
             <CatchStack as="ul" gap={4}>{c.current.setup.plan.requirements.map((item, index) =>
-              <li key={index}><CatchText variant="body">{item}</CatchText></li>)}</CatchStack>
+              <CatchSurface as="li" block="plain" key={index}><CatchText variant="body">{item}</CatchText></CatchSurface>)}</CatchStack>
             <CatchStack align="start"><CatchButton label={continuationCopy.prepareDraft} onPressed={c.pending ? null : () => void c.prepare()} /></CatchStack>
           </> : null}
           {c.current.setup.status === "prepared" ? <>

@@ -12,7 +12,6 @@ export default defineArea({
   path: "/safety",
   title: "Safety",
   icon: "safety",
-  frame: "redrawn",
   roles: ["admin", "adminOwner", "safetyReviewer", "support"],
   navigation: {
     owner: {order: 30, section: "Work"},

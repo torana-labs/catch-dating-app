@@ -3,8 +3,6 @@ import {HttpsError} from "firebase-functions/v2/https";
 import {GoogleAuth} from "google-auth-library";
 import {fromOutside} from "./outsideService";
 
-export type BigQueryScalar = string | number | boolean | null;
-
 export interface BigQueryQueryParameter {
   name: string;
   parameterType: Record<string, unknown>;

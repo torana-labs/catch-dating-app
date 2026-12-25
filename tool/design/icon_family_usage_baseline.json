@@ -1,9 +1,0 @@
-{
-  "$comment": "React only, and may only fall: record it with node tool/design/check_icon_family_usage.mjs --update. Dart is at zero and refused outright.",
-  "version": 1,
-  "owner": "app_architecture",
-  "targetPhase": "docs/app_architecture.md#phase-icon-role-adoption",
-  "counts": {
-    "reactFamilyImport": 149
-  }
-}

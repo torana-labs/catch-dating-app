@@ -193,21 +193,6 @@ test("deletion clears the account from invite attributions", async () => {
     []);
 });
 
-test("deletion clears the account as owner of its invite links and keeps " +
-  "their counts", async () => {
-  const harness = await deleteRunnerOne({
-    "eventInviteLinks/link-1": {hostUid: "host-1", ownerUid: "runner-1",
-      openCount: 4},
-    "eventInviteLinks/link-2": {hostUid: "host-1", ownerUid: "runner-2",
-      openCount: 1},
-  });
-  const [patch] = updatesOf(harness, "eventInviteLinks/link-1");
-  assert.equal(patch.ownerUid, null);
-  assert.equal(patch.openCount, undefined);
-  assert.ok(!deletes(harness, "eventInviteLinks/link-1"));
-  assert.deepEqual(updatesOf(harness, "eventInviteLinks/link-2"), []);
-});
-
 test("deletion erases the account's invite touches", async () => {
   const harness = await deleteRunnerOne({
     "eventInviteTouches/touch-1": {inviteLinkId: "link-1",

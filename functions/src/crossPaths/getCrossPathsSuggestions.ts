@@ -1,7 +1,6 @@
 import {createHash, createHmac, timingSafeEqual} from "node:crypto";
 import {defineSecret} from "firebase-functions/params";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {
   assertPolicyAllowsSignup,
@@ -15,8 +14,6 @@ import {assertNoUserEventScheduleConflict} from
 import {isPublicConfiguredEvent,
   type ConfiguredEventDocument} from "../events/configuredEvent";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithSecrets} from
-  "../shared/callableOptions";
 import {
   fetchUidsBlockedWithViewer,
 } from "../shared/candidateVisibility";
@@ -54,6 +51,8 @@ import {
 import {crossPathsPilotEventEnabled} from "./pilotPolicy";
 import {fetchEventWithCohortCounts} from
   "../domain/events/eventCohortCounts";
+import {signedIn} from "../platform/callables/policies";
+import {callableWithSecrets} from "../platform/callables/callable";
 
 export const crossPathsSuggestionSigningKey = defineSecret(
   "CROSS_PATHS_SUGGESTION_SIGNING_KEY"
@@ -889,7 +888,13 @@ function validatedResponse(
   return response;
 }
 
-export const getCrossPathsSuggestions = onCall(
-  appCheckCallableOptionsWithSecrets([crossPathsSuggestionSigningKey]),
-  (request) => getCrossPathsSuggestionsHandler(request)
+export const getCrossPathsSuggestions = callableWithSecrets(
+  [crossPathsSuggestionSigningKey],
+  {},
+  {
+    name: "getCrossPathsSuggestions",
+    policy: signedIn,
+    input: validateGetCrossPathsSuggestionsCallablePayload,
+    handler: (request) => getCrossPathsSuggestionsHandler(request),
+  },
 );

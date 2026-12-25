@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import {readFile, writeFile} from "node:fs/promises";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
+import {eventInviteCaptureScript} from "../../src/shared/eventInviteCapture.ts";
 import siteIcons from "../../src/generated/siteIcons.json" with {type: "json"};
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const out = path.join(root, ".next-legacy");
@@ -23,4 +24,4 @@ const iconTags = [
   `<meta name="theme-color" content="${escape(siteIcons.themeColor)}">`,
 ].join("");
 const assets = built.match(/<(?:script|link)[^>]*(?:src|href)="\/_legacy\/assets\/[^>]+>(?:<\/script>)?/g) ?? [];
-await writeFile(path.join(out, "index.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Catch</title>${iconTags}${assets.join("")}</head><body><div id="root"></div></body></html>`);
+await writeFile(path.join(out, "index.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Catch</title><script>${eventInviteCaptureScript}</script>${iconTags}${assets.join("")}</head><body><div id="root"></div></body></html>`);

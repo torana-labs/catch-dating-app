@@ -6,7 +6,7 @@ import {appCheckCallableOptions} from "../shared/callableOptions";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {BRAND} from "../shared/generated/brand";
-import {authorizeInviteLinkManager, eventInviteToken, hostInviteLinkDocuments} from "../events/inviteLinks";
+import {authorizeInviteLinkManager, eventInviteToken} from "../events/inviteLinks";
 import type {CreatePromotionKitCallablePayload} from
   "../shared/generated/createPromotionKitCallablePayload";
 import type {CreatePromotionKitCallableResponse} from
@@ -23,7 +23,7 @@ import {
   replayCommand,
   requirePhoneVerifiedCaller,
 } from "./envelope";
-import {stageEventInviteLink} from "../domain/events/inviteLinkWrites";
+import {inviteLinkRecords, stageEventInviteLink} from "../domain/events/inviteLinkStore";
 
 // Command promotion.create-kit (contracts/commands/catalog.json; #2062 C3).
 // A phone-verified manager of an event's organizer names the channels and
@@ -98,12 +98,12 @@ export async function createPromotionKitHandler(request: CallableRequest<unknown
     const links = planned.map((link) => {
       const inviteRef = db.collection("eventInviteLinks").doc();
       const inviteToken = eventInviteToken(inviteRef.id);
-      const documents = hostInviteLinkDocuments({eventId: input.eventId, organizerId, hostUid: caller.uid,
+      const records = inviteLinkRecords({eventId: input.eventId, organizerId, hostUid: caller.uid,
         label: link.label, source: link.source, inviteToken,
-        linkKind: link.kind === "promoter" ? "promoter" : "hostChannel", destinationKind: "catchEvent",
-        intendedRecipientContactId: null, campaignId, attributionWindowEndsAt: windowEndsAt,
+        linkKind: link.kind === "promoter" ? "promoter" : "hostChannel", issuanceChannel: "hostApp",
+        destinationKind: "catchEvent", campaignId, attributionWindowEndsAt: windowEndsAt,
         now: deps.serverTimestamp()});
-      stageEventInviteLink(tx, db, inviteRef.id, documents);
+      stageEventInviteLink(tx, db, inviteRef.id, records);
       return {...link, inviteLinkId: inviteRef.id, url: `${BRAND.web.origin}/invite/${inviteToken}`};
     });
     const applied = respond("applied", {eventId: input.eventId, organizerId, campaignId, links, reasons: [], hash, receiptId});

@@ -19,8 +19,6 @@ import {type ContactPermission, contactPermissionStatus} from
  */
 
 export const followerWhatsappRouteId = organizerFollowerWhatsappRoute.id;
-export const followerWhatsappPurpose = "followerUpdates" as const;
-
 /** The Meta template each organiser submits on their own WABA. */
 export const organizerFollowerUpdateTemplateName = "organizer_follower_update";
 
@@ -30,6 +28,7 @@ export const organizerFollowerUpdateTemplateName = "organizer_follower_update";
  * that announce new plans as marketing. The single named body variable
  * carries the organiser's text after the outbound content policy; any
  * variable name works as long as the template has exactly one.
+ * @public The runbook (docs/release_operations.md) names it as the spec.
  */
 export const organizerFollowerUpdateTemplateSpec = {
   name: organizerFollowerUpdateTemplateName,

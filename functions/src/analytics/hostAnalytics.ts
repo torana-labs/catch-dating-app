@@ -1,9 +1,7 @@
 import {currencyFor} from "../locations/marketConfig";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {createHash} from "node:crypto";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {requireAuth} from "../shared/auth";
 import {requireAdminRole} from "../platform/adminAuth";
 import {writeAdminAuditLog} from "../platform/adminAudit";
@@ -40,6 +38,8 @@ import {
   HostAnalyticsMartRow,
 } from "./hostAnalyticsBigQuery";
 import {BRAND} from "../shared/generated/brand";
+import {adminRoles, signedInWithin} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 type AnalyticsGranularity = "day" | "week" | "month";
 type QueryScope = "host" | "admin";
@@ -207,14 +207,20 @@ export async function adminGetHostAnalyticsHandler(
   return response;
 }
 
-export const getHostAnalytics = onCall(appCheckCallableOptions, (request) =>
-  getHostAnalyticsHandler(request)
-);
+export const getHostAnalytics = callable({
+  name: "getHostAnalytics",
+  policy: signedInWithin(
+    "a caller's own numbers, or an organizer's for its managers"),
+  input: validateHostAnalyticsQueryCallablePayload,
+  handler: (request) => getHostAnalyticsHandler(request),
+});
 
-export const adminGetHostAnalytics = onCall(
-  appCheckCallableOptions,
-  (request) => adminGetHostAnalyticsHandler(request)
-);
+export const adminGetHostAnalytics = callable({
+  name: "adminGetHostAnalytics",
+  policy: adminRoles(["adminOwner"]),
+  input: validateHostAnalyticsQueryCallablePayload,
+  handler: (request) => adminGetHostAnalyticsHandler(request),
+});
 
 /**
  * Resolves an analytics range from a callable payload.

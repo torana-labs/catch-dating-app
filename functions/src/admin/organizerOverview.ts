@@ -1,8 +1,6 @@
-import {onCall, CallableRequest, HttpsError} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {Timestamp} from "firebase-admin/firestore";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import type {
   EventDocument,
   ExternalEventDocument,
@@ -44,6 +42,8 @@ import {
 } from "./recordsDirectory";
 import {timestampIso, timestampMillis} from "../shared/dates";
 import {catchEventTitle} from "../shared/eventLabels";
+import {adminRoles} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 type Response = AdminGetOrganizerOverviewCallableResponse;
 type UpcomingEvent = Response["upcomingEvents"][number];
@@ -309,7 +309,9 @@ function paymentsSummary(
   };
 }
 
-export const adminGetOrganizerOverview = onCall(
-  appCheckCallableOptions,
-  (request) => adminGetOrganizerOverviewHandler(request)
-);
+export const adminGetOrganizerOverview = callable({
+  name: "adminGetOrganizerOverview",
+  policy: adminRoles(recordsReaderRoles),
+  input: validateAdminGetOrganizerOverviewCallablePayload,
+  handler: (request) => adminGetOrganizerOverviewHandler(request),
+});

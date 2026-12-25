@@ -1,7 +1,8 @@
 /* eslint-disable max-len */
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
-import {appCheckCallableOptionsWithLimits} from "../../shared/callableOptions";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
+import {callableWithLimits, checkedByHandler} from "../../platform/callables/callable";
+import {adminOwner, salesTeam, type RequestPolicy} from "../../platform/callables/policies";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {currentSalesEmployee} from "../sales/callables";
 import type {SalesPrincipal} from "../sales/types";
@@ -37,34 +38,47 @@ export async function intelligenceContext(request: CallableRequest<unknown>, act
       }
     }}};
 }
-function write(action: string, service: (deps: IntelligenceDeps,
-  principal: SalesPrincipal, payload: unknown) => Promise<unknown>) {
-  return onCall(appCheckCallableOptionsWithLimits(limits), async (request) => {
-    const {principal, deps} = await intelligenceContext(request, action, true);
-    return service(deps, principal, request.data);
+type Service = (deps: IntelligenceDeps, principal: SalesPrincipal,
+  payload: unknown) => Promise<unknown>;
+// The assistant's connected clients reach these services too, so each service
+// asks for the role again.
+const serve = (mutation: boolean, policy: RequestPolicy) =>
+  (name: string, action: string, service: Service) => ({
+    name, policy, input: checkedByHandler,
+    handler: async (request: CallableRequest<unknown>) => {
+      const {principal, deps} = await intelligenceContext(request, action, mutation);
+      return service(deps, principal, request.data);
+    },
   });
-}
-function read(action: string, service: (deps: IntelligenceDeps,
-  principal: SalesPrincipal, payload: unknown) => Promise<unknown>) {
-  return onCall(appCheckCallableOptionsWithLimits(limits), async (request) => {
-    const {principal, deps} = await intelligenceContext(request, action, false);
-    return service(deps, principal, request.data);
-  });
-}
+const read = serve(false, salesTeam);
+const write = serve(true, salesTeam);
+const ownerWrite = serve(true, adminOwner);
 
-export const adminSaveSalesIntelligencePolicy = write("policy.save", saveIntelligencePolicy);
-export const adminSaveSalesFactorAssessment = write("assessment.save", saveFactorAssessment);
-export const adminSaveSalesIntelligenceClause = write("clause.save", saveIntelligenceClause);
-export const adminReviewSalesIntelligenceClause = write("clause.review", reviewIntelligenceClause);
-export const adminSaveSalesScoreSnapshot = write("score.snapshot", saveScoreSnapshot);
-export const adminReviewSalesOutreachDraft = write("draft.review", reviewOutreachDraft);
-export const adminCopySalesOutreachDraft = write("draft.copy", copyOutreachDraft);
-export const adminGenerateSalesOutreachDraft =
-  write("draft.generate", generateSalesOutreachDraft);
-export const adminGetSalesIntelligenceScore = read("score.get", getIntelligenceScore);
-export const adminGetSalesIntelligenceCatalog =
-  read("catalog.get", getIntelligenceCatalog);
-export const adminBuildSalesOutreachInput = read("draft.input", buildOutreachInput);
-export const adminGetSalesOutreachDraftJob = read("draft.job", getDraftJob);
-export const adminGetSalesOutreachDraft = read("draft.get", getOutreachDraft);
-export const adminListSalesOutreachDrafts = read("draft.list", listOutreachDrafts);
+export const adminSaveSalesIntelligencePolicy = callableWithLimits(limits,
+  ownerWrite("adminSaveSalesIntelligencePolicy", "policy.save", saveIntelligencePolicy));
+export const adminSaveSalesFactorAssessment = callableWithLimits(limits,
+  write("adminSaveSalesFactorAssessment", "assessment.save", saveFactorAssessment));
+export const adminSaveSalesIntelligenceClause = callableWithLimits(limits,
+  write("adminSaveSalesIntelligenceClause", "clause.save", saveIntelligenceClause));
+export const adminReviewSalesIntelligenceClause = callableWithLimits(limits,
+  ownerWrite("adminReviewSalesIntelligenceClause", "clause.review", reviewIntelligenceClause));
+export const adminSaveSalesScoreSnapshot = callableWithLimits(limits,
+  write("adminSaveSalesScoreSnapshot", "score.snapshot", saveScoreSnapshot));
+export const adminReviewSalesOutreachDraft = callableWithLimits(limits,
+  write("adminReviewSalesOutreachDraft", "draft.review", reviewOutreachDraft));
+export const adminCopySalesOutreachDraft = callableWithLimits(limits,
+  write("adminCopySalesOutreachDraft", "draft.copy", copyOutreachDraft));
+export const adminGenerateSalesOutreachDraft = callableWithLimits(limits,
+  write("adminGenerateSalesOutreachDraft", "draft.generate", generateSalesOutreachDraft));
+export const adminGetSalesIntelligenceScore = callableWithLimits(limits,
+  read("adminGetSalesIntelligenceScore", "score.get", getIntelligenceScore));
+export const adminGetSalesIntelligenceCatalog = callableWithLimits(limits,
+  read("adminGetSalesIntelligenceCatalog", "catalog.get", getIntelligenceCatalog));
+export const adminBuildSalesOutreachInput = callableWithLimits(limits,
+  read("adminBuildSalesOutreachInput", "draft.input", buildOutreachInput));
+export const adminGetSalesOutreachDraftJob = callableWithLimits(limits,
+  read("adminGetSalesOutreachDraftJob", "draft.job", getDraftJob));
+export const adminGetSalesOutreachDraft = callableWithLimits(limits,
+  read("adminGetSalesOutreachDraft", "draft.get", getOutreachDraft));
+export const adminListSalesOutreachDrafts = callableWithLimits(limits,
+  read("adminListSalesOutreachDrafts", "draft.list", listOutreachDrafts));

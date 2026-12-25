@@ -4,12 +4,12 @@ import {
   CatchCheckboxInput,
   CatchEmptyState,
   CatchField,
-  CatchGap,
+  CatchStack,
   CatchIndexRow,
   CatchMetaRow,
   CatchSection,
   CatchSheet,
-  CatchLegacyText,
+  CatchText,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
 import type {
@@ -89,10 +89,10 @@ function BoundSheet({title, changed, changedText, onUseLatest, saveLabel, onSave
     <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={title} subtitle="Deal"
       footer={changed ? <CatchButton label="Use the latest" variant="secondary" onPressed={onUseLatest} /> :
         <CatchButton label={saveLabel} onPressed={onSave} />}>
-      <CatchGap size="related">
-        {changed ? <CatchLegacyText as="p" variant="bodyM" role="alert">{changedText}</CatchLegacyText> : null}
+      <CatchStack gap={12}>
+        {changed ? <CatchText as="p" variant="body-small" role="alert">{changedText}</CatchText> : null}
         {children}
-      </CatchGap>
+      </CatchStack>
     </CatchSheet>
   );
 }
@@ -260,9 +260,9 @@ function CollectionSheet({model, record, evidence, hasMoreEvidence, moreEvidence
       changedText="This quote changed since you opened this. Check the latest before you save."
       onUseLatest={() => setRevision(quote.revision)} saveLabel={model.isSaving ? "Saving" : "Record payment"}
       onSave={ready && !model.isSaving ? () => void submit() : null}>
-      <CatchLegacyText as="p" variant="bodyM">
+      <CatchText as="p" variant="body-small">
         Exactly {moneyLabel(terms.amountMinor, terms.currency)}, received outside {brand.name}. This doesn't charge anything, confirm it with a provider or count guest bookings.
-      </CatchLegacyText>
+      </CatchText>
       <CatchField recipe="input" title="Received on" keyboardType="datetime" value={receivedAt} onChanged={setReceivedAt} />
       <CatchField recipe="select" title="How" value={method} values={keysOf(settlementMethodLabels)}
         itemLabelBuilder={(value) => settlementMethodLabels[value as CommercialSettlementInput["settlementMethod"]]}
@@ -301,7 +301,7 @@ function CloseSheet({model, record, onClose}: Pick<Shared, "model" | "record" | 
         {label: "Reference", value: attestation.settlementReference},
         {label: "Proof", value: attestation.evidence.sourceRef},
       ]} />
-      <CatchLegacyText as="p" variant="bodyM">This records the outcome against this quote and payment. It doesn't confirm the payment with a provider or switch on a product.</CatchLegacyText>
+      <CatchText as="p" variant="body-small">This records the outcome against this quote and payment. It doesn't confirm the payment with a provider or switch on a product.</CatchText>
     </BoundSheet>
   );
 }
@@ -339,7 +339,7 @@ export function SalesHostCommercialWorkspace({model, deals, evidence, hasMoreEvi
   const paid = record?.settlementAttestation;
   const won = record?.opportunity.stage === "closed_won";
   return (
-    <CatchGap size="section">
+    <CatchStack gap={28}>
       {options.length > 1 ? <CatchField recipe="select" title="Deal" value={model.dealId ?? ""} values={options.map((option) => option.id)}
         itemLabelBuilder={(id) => stageLabel(options.find((option) => option.id === id)?.stage ?? id)}
         onChanged={(value) => model.selectDeal(value)} /> : null}
@@ -403,6 +403,6 @@ export function SalesHostCommercialWorkspace({model, deals, evidence, hasMoreEvi
       {shared && sheet === "decision" ? <QuoteDecisionSheet {...shared} /> : null}
       {shared && sheet === "collection" ? <CollectionSheet {...shared} /> : null}
       {shared && sheet === "close" ? <CloseSheet {...shared} /> : null}
-    </CatchGap>
+    </CatchStack>
   );
 }

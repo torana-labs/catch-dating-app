@@ -44,7 +44,7 @@ describe("EventInvitePage", () => {
   it("resolves an opaque token and opens the event page with it as the invitation", async () => {
     const redirect = renderInvite();
     expect(screen.getByRole("progressbar", {name: "Opening your invitation"})).toBeTruthy();
-    await waitFor(() => expect(redirect).toHaveBeenCalledWith("/events/event-1/?il=v2_link_token"));
+    await waitFor(() => expect(redirect).toHaveBeenCalledWith("/events/event-1/#i=v2_link_token"));
     expect(resolveEventInviteLanding).toHaveBeenCalledWith({inviteToken: "v2_link_token", sessionId: expect.any(String)});
     // The invite page shows no event detail of its own.
     expect(screen.queryByText("Courtyard Social")).toBeNull();
@@ -53,7 +53,33 @@ describe("EventInvitePage", () => {
   it("encodes the event and the token into the event page's address", async () => {
     resolveEventInviteLanding.mockResolvedValueOnce({...landing, eventId: "event 2/x"});
     const redirect = renderInvite(vi.fn(), "/invite/token%2Bwith%20space");
-    await waitFor(() => expect(redirect).toHaveBeenCalledWith("/events/event%202%2Fx/?il=token%2Bwith%20space"));
+    await waitFor(() => expect(redirect).toHaveBeenCalledWith("/events/event%202%2Fx/#i=token%2Bwith%20space"));
+  });
+
+  it("sends a shared site link's token to the address that counts it", async () => {
+    // Message templates built on /invite/ carry the short token once site links are on.
+    const redirect = renderInvite(vi.fn(), "/invite/Ab3dEf6hIj9k");
+    await waitFor(() => expect(redirect).toHaveBeenCalledWith("/go/Ab3dEf6hIj9k"));
+    expect(resolveEventInviteLanding).not.toHaveBeenCalled();
+  });
+
+  it("opens an invitation the site link brought here, from the token the first script kept", async () => {
+    window.history.replaceState(null, "", "/invite/link/");
+    window.catchEventInvite = {path: "/invite/link", token: "Ab3dEf6hIj9k"};
+    try {
+      renderInvite(vi.fn(), "/invite/link/");
+      await waitFor(() => expect(resolveEventInviteLanding).toHaveBeenCalledWith(
+        {inviteToken: "Ab3dEf6hIj9k", sessionId: expect.any(String)}));
+      cleanup();
+      delete window.catchEventInvite;
+      resolveEventInviteLanding.mockClear();
+      renderInvite(vi.fn(), "/invite/link/");
+      expect(await screen.findByRole("heading", {name: "This invitation is unavailable"})).toBeTruthy();
+      expect(resolveEventInviteLanding).not.toHaveBeenCalled();
+    } finally {
+      delete window.catchEventInvite;
+      window.history.replaceState(null, "", "/");
+    }
   });
 
   it("hands external and event-mode invitations to the destination the server issued", async () => {
@@ -63,9 +89,9 @@ describe("EventInvitePage", () => {
     await waitFor(() => expect(external).toHaveBeenCalledWith("https://lu.ma/event?catch_ref=link-1"));
     cleanup();
     resolveEventInviteLanding.mockResolvedValueOnce({...landing, destinationKind: "eventRuntime",
-      destinationUrl: `${brand.web.origin}/join/runtime-1?il=v2_link_token`});
+      destinationUrl: `${brand.web.origin}/join/runtime-1/#i=v2_link_token`});
     const runtime = renderInvite();
-    await waitFor(() => expect(runtime).toHaveBeenCalledWith(`${brand.web.origin}/join/runtime-1?il=v2_link_token`));
+    await waitFor(() => expect(runtime).toHaveBeenCalledWith(`${brand.web.origin}/join/runtime-1/#i=v2_link_token`));
   });
 
   it("fails closed for an invalid or expired token, or one with nowhere to go", async () => {
@@ -97,7 +123,7 @@ describe("EventInvitePage", () => {
     expect(screen.getByRole("link", {name: "Open help"}).getAttribute("href")).toBe("/help/");
     expect(redirect).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", {name: "Try again"}));
-    await waitFor(() => expect(redirect).toHaveBeenCalledWith("/events/event-1/?il=v2_link_token"));
+    await waitFor(() => expect(redirect).toHaveBeenCalledWith("/events/event-1/#i=v2_link_token"));
     expect(resolveEventInviteLanding).toHaveBeenCalledTimes(2);
   });
 });

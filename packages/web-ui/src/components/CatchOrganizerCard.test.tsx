@@ -1,6 +1,8 @@
 import {cleanup, render, screen, within} from "@testing-library/react";
 import {afterEach, describe, expect, it} from "vitest";
+import {CatchButton} from "./CatchButton";
 import {CatchOrganizerCard} from "./CatchOrganizerCard";
+import {CatchSurface} from "./CatchSurface";
 import {fireEvent} from "@testing-library/react";
 import {vi} from "vitest";
 
@@ -42,6 +44,18 @@ describe("CatchOrganizerCard", () => {
     const card = screen.getByRole("article");
     expect(card.dataset.ground).toBe("white");
     expect(card.textContent).toBe("Driftwood Bay RunnersSunday social runsNext: Sun 23 · Social runFollow");
+  });
+});
+
+describe("CatchOrganizerCard in a coloured band", () => {
+  it("is its action's ground, so Follow keeps its outline on the white card", () => {
+    render(
+      <CatchSurface block="band" color="tile">
+        <CatchOrganizerCard action={<CatchButton href="/organizers/carter/" label="Follow" variant="secondary" />} ground="white" monogramGround="coral"
+          name="Driftwood Bay Runners" next="Next: Sun 23 · Social run" subtitle="Sunday social runs" />
+      </CatchSurface>,
+    );
+    expect(screen.getByRole("link", {name: "Follow"}).dataset.on).toBe("ground");
   });
 });
 

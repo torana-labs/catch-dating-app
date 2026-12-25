@@ -52,6 +52,7 @@ function Badges() {
         <CatchBadge recipe="optional" label="Optional" />
         <CatchBadge recipe="optional" hasError label="Optional" />
       </CatchGap>
+      <div style={{maxWidth: 140}}><CatchBadge label="A label longer than its row" /></div>
       <div style={{background: "#16140f", padding: 12, borderRadius: 8}}>
         <CatchGap size="inline" direction="horizontal" wrap>
           <CatchBadge recipe="onDark" label="On dark" />

@@ -1,9 +1,6 @@
-import {onCall, CallableRequest, HttpsError} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {defineSecret, defineString} from "firebase-functions/params";
 import * as admin from "firebase-admin";
-import {appCheckCallableOptionsWithSecrets} from
-  "../shared/callableOptions";
 import {normalizePayloadStrings} from
   "../shared/callablePayloadNormalization";
 import {requireAuth} from "../shared/auth";
@@ -17,6 +14,8 @@ import type {ExploreSearchCallableResponse} from
 import {
   validateExploreSearchCallablePayload,
 } from "../shared/generated/validators/exploreSearchInput";
+import {signedIn} from "../platform/callables/policies";
+import {callableWithSecrets} from "../platform/callables/callable";
 
 export const algoliaAppId = defineString("ALGOLIA_APPLICATION_ID");
 export const algoliaSearchApiKey = defineSecret("ALGOLIA_SEARCH_API_KEY");
@@ -251,7 +250,9 @@ function uniqueHitIds(result: AlgoliaSearchResult | undefined): string[] {
   return Array.from(ids);
 }
 
-export const exploreSearch = onCall(
-  appCheckCallableOptionsWithSecrets([algoliaSearchApiKey]),
-  (request) => exploreSearchHandler(request)
-);
+export const exploreSearch = callableWithSecrets([algoliaSearchApiKey], {}, {
+  name: "exploreSearch",
+  policy: signedIn,
+  input: validateExploreSearchCallablePayload,
+  handler: (request) => exploreSearchHandler(request),
+});

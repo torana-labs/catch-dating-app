@@ -1,6 +1,5 @@
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {requireAuth} from "../shared/auth";
 import type {OrganizerDocument} from "../shared/generated/firestoreAdminTypes";
 import type {AddOrganizerManagerCallablePayload} from
@@ -36,6 +35,8 @@ import {
 import {stageOrganizerAccessGrants} from
   "../domain/access/organizerAccessGrants";
 import {BRAND} from "../shared/generated/brand";
+import {organizerOwner} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 interface ManageOrganizerTeamDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -380,15 +381,21 @@ function uniqueStrings(values: string[]): string[] {
   return [...new Set(values.filter((value) => value.length > 0))];
 }
 
-export const addOrganizerManager = onCall(
-  appCheckCallableOptions,
-  (request) => addOrganizerManagerHandler(request)
-);
-export const removeOrganizerManager = onCall(
-  appCheckCallableOptions,
-  (request) => removeOrganizerManagerHandler(request)
-);
-export const transferOrganizerOwnership = onCall(
-  appCheckCallableOptions,
-  (request) => transferOrganizerOwnershipHandler(request)
-);
+export const addOrganizerManager = callable({
+  name: "addOrganizerManager",
+  policy: organizerOwner,
+  input: validateAddOrganizerManagerCallablePayload,
+  handler: (request) => addOrganizerManagerHandler(request),
+});
+export const removeOrganizerManager = callable({
+  name: "removeOrganizerManager",
+  policy: organizerOwner,
+  input: validateRemoveOrganizerManagerCallablePayload,
+  handler: (request) => removeOrganizerManagerHandler(request),
+});
+export const transferOrganizerOwnership = callable({
+  name: "transferOrganizerOwnership",
+  policy: organizerOwner,
+  input: validateTransferOrganizerOwnershipCallablePayload,
+  handler: (request) => transferOrganizerOwnershipHandler(request),
+});

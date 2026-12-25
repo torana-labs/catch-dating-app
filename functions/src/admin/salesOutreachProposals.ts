@@ -1,6 +1,5 @@
-import {CallableRequest, onCall} from "firebase-functions/v2/https";
+import {CallableRequest} from "firebase-functions/v2/https";
 import {listingSuppressionHmacKey} from "../listingSuppressions/registry";
-import {appCheckCallableOptionsWithSecrets} from "../shared/callableOptions";
 import {adminUpdateOrganizerDetailsHandler} from "./organizerDetails";
 import {checkOrganizerSuppression} from "./sales/outreach";
 import {executeSalesAction} from "./sales/service";
@@ -8,6 +7,9 @@ import type {SalesPrincipal} from "./sales/types";
 import {intelligenceContext} from "./salesIntelligence/callables";
 import {listOutreachProposals, reviewOutreachProposal,
   type ProposalReviewDeps} from "./salesIntelligence/outreachProposals";
+import {adminOwner, salesTeam} from "../platform/callables/policies";
+import {callableWithSecrets, checkedByHandler} from
+  "../platform/callables/callable";
 
 // The two Admin calls for new hosts' first messages. They live here, not with
 // the Sales calls, because approving also saves the handle through Admin's
@@ -30,18 +32,32 @@ async function proposalContext(request: CallableRequest<unknown>,
     }}};
 }
 
-export const adminListSalesOutreachProposals = onCall(
-  appCheckCallableOptionsWithSecrets([listingSuppressionHmacKey], limits),
-  async (request) => {
-    const {principal, deps} =
-      await proposalContext(request, "proposal.list", false);
-    return listOutreachProposals(deps, principal, request.data);
-  });
+export const adminListSalesOutreachProposals = callableWithSecrets(
+  [listingSuppressionHmacKey],
+  limits,
+  {
+    name: "adminListSalesOutreachProposals",
+    policy: salesTeam,
+    input: checkedByHandler,
+    handler: async (request) => {
+      const {principal, deps} =
+        await proposalContext(request, "proposal.list", false);
+      return listOutreachProposals(deps, principal, request.data);
+    },
+  },
+);
 
-export const adminReviewSalesOutreachProposal = onCall(
-  appCheckCallableOptionsWithSecrets([listingSuppressionHmacKey], limits),
-  async (request) => {
-    const {principal, deps} =
-      await proposalContext(request, "proposal.review", true);
-    return reviewOutreachProposal(deps, principal, request.data);
-  });
+export const adminReviewSalesOutreachProposal = callableWithSecrets(
+  [listingSuppressionHmacKey],
+  limits,
+  {
+    name: "adminReviewSalesOutreachProposal",
+    policy: adminOwner,
+    input: checkedByHandler,
+    handler: async (request) => {
+      const {principal, deps} =
+        await proposalContext(request, "proposal.review", true);
+      return reviewOutreachProposal(deps, principal, request.data);
+    },
+  },
+);

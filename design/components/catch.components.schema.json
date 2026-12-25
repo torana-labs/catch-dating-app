@@ -856,7 +856,30 @@
             "status": {"enum": ["ready", "planned"]},
             "story": {"type": "string", "pattern": "^packages/web-ui/src/.+\\.stories\\.tsx$"},
             "exportName": {"type": "string"},
-            "states": {"type": "array", "items": {"type": "string"}, "minItems": 1, "uniqueItems": true}
+            "states": {"type": "array", "items": {"type": "string"}, "minItems": 1, "uniqueItems": true},
+            "flutterStates": {
+              "description": "The web's answer to each Widgetbook state this story does not declare by the same name: the web state that draws it (drawnBy), another story in the same file (story), the contract that owns it on the web (component), or why the web has none (reason).",
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["states"],
+                "additionalProperties": false,
+                "properties": {
+                  "states": {"type": "array", "items": {"type": "string"}, "minItems": 1, "uniqueItems": true},
+                  "drawnBy": {"type": "string"},
+                  "story": {"type": "string"},
+                  "component": {"type": "string", "pattern": "^catch\\.[a-z0-9_.]+$"},
+                  "reason": {"type": "string", "minLength": 20}
+                },
+                "oneOf": [
+                  {"required": ["drawnBy"]},
+                  {"required": ["story"]},
+                  {"required": ["component"]},
+                  {"required": ["reason"]}
+                ]
+              }
+            }
           }
         },
         "notes": {"type": "string"}

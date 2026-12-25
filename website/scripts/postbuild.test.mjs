@@ -146,6 +146,7 @@ test("postbuild writes route metadata, robots, and an indexable-only sitemap", (
     ["account_deletion", path.join("delete-account", "index.html")],
     ["refunds", path.join("refunds", "index.html")],
     ["contact", path.join("contact", "index.html")],
+    ["link_unavailable", path.join("link-unavailable", "index.html")],
     ["not_found", "404.html"],
   ]) {
     assertStaticRouteMeta(

@@ -1,13 +1,15 @@
-import {onCall} from "firebase-functions/v2/https";
 import {requireActiveCrossPathsPairHold} from
   "../../domain/connections/pairHoldValidation";
 import {preparePairPlan} from "../../domain/connections/pairPlanBooking";
-import {appCheckCallableOptions} from "../../shared/callableOptions";
 import {
   freeSignUpBookingDeps,
   type SignUpForFreeEventDeps,
   signUpForFreeEventHandler,
 } from "../signUpForFreeEvent";
+import {eligibleGuests} from "../../platform/callables/policies";
+import {validateEventBookingCallablePayload} from
+  "../../shared/generated/validators/eventBookingInput";
+import {callable} from "../../platform/callables/callable";
 
 export const freeSignUpDeps: SignUpForFreeEventDeps = {
   ...freeSignUpBookingDeps,
@@ -15,6 +17,9 @@ export const freeSignUpDeps: SignUpForFreeEventDeps = {
   preparePairPlan,
 };
 
-export const signUpForFreeEvent = onCall(appCheckCallableOptions, (request) =>
-  signUpForFreeEventHandler(request, freeSignUpDeps)
-);
+export const signUpForFreeEvent = callable({
+  name: "signUpForFreeEvent",
+  policy: eligibleGuests,
+  input: validateEventBookingCallablePayload,
+  handler: (request) => signUpForFreeEventHandler(request, freeSignUpDeps),
+});

@@ -1,9 +1,12 @@
 import {getFirestore} from "firebase-admin/firestore";
-import {CallableRequest, onCall} from "firebase-functions/v2/https";
+import {CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../../shared/auth";
-import {appCheckCallableOptions} from "../../shared/callableOptions";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {EventAssistanceHostGuestsStore} from "./hostGuestsStore";
+import {eventManagers} from "../../platform/callables/policies";
+import {validateGetEventAssistanceHostGuestsCallablePayload} from
+  "../../shared/generated/validators/getEventAssistanceHostGuestsInput";
+import {callable} from "../../platform/callables/callable";
 
 interface Dependencies {
   db: typeof getFirestore;
@@ -25,5 +28,9 @@ export async function getEventAssistanceHostGuestsHandler(
   return deps.store(db).get(uid, request.data);
 }
 
-export const getEventAssistanceHostGuests = onCall(appCheckCallableOptions,
-  (request) => getEventAssistanceHostGuestsHandler(request));
+export const getEventAssistanceHostGuests = callable({
+  name: "getEventAssistanceHostGuests",
+  policy: eventManagers,
+  input: validateGetEventAssistanceHostGuestsCallablePayload,
+  handler: (request) => getEventAssistanceHostGuestsHandler(request),
+});

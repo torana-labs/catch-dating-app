@@ -3,10 +3,16 @@ import {explorePageCopy} from "../../src/content/explorePage.ts";
 import {homePageCopy} from "../../src/content/homePage.ts";
 import {hostLandingCopy, hostNightFormats} from "../../src/content/hostLanding.ts";
 import {inMarket as activeMarket} from "../../src/content/markets/in.ts";
+import {eventInviteStorageKey} from "../../src/shared/eventInviteCapture.ts";
 const base = process.argv[2];
 assert.match(base ?? "", /^http:\/\/127\.0\.0\.1:\d+$/u);
 async function get(path) {
   return fetch(`${base}${path}`, {redirect: "manual", signal: AbortSignal.timeout(15_000)});
+}
+/** An invitation must leave the address before `pageCode`, the first thing that can start any page code. */
+function assertInviteCapturedBefore(html, pageCode) {
+  const at = html.indexOf(eventInviteStorageKey);
+  assert.ok(at > 0 && at < html.indexOf(pageCode), `The invitation capture must come before ${pageCode}`);
 }
 let response;
 for (let attempt = 0; attempt < 30; attempt++) {
@@ -20,6 +26,7 @@ assert.ok(hostHtml.includes(hostLandingCopy.hero.title), "Container must serve t
 // must survive packaging (the redesign replaced the night's chapters with them).
 assert.ok(hostHtml.includes(hostLandingCopy.night.title), "The night scene must survive packaging");
 assert.ok(hostHtml.includes(hostNightFormats[0].moments[0].title), "The night's moments must survive packaging");
+assertInviteCapturedBefore(hostHtml, "__next_f");
 assert.equal((await get("/not-a-real-preview-route/")).status, 404);
 // Without credentials nothing public can be read. Home, Explore and the city
 // pages keep their own unavailable message, but answer an uncached 503 at once,
@@ -46,7 +53,9 @@ for (const path of ["/organizers/preview-smoke-organizer/", "/events/preview-smo
 const privatePage = await get("/f/preview-secret-token/");
 assert.equal(privatePage.status, 200);
 assert.match(privatePage.headers.get("x-robots-tag"), /noindex/u);
-assert.doesNotMatch(await privatePage.text(), /preview-secret-token/u);
+const privateHtml = await privatePage.text();
+assert.doesNotMatch(privateHtml, /preview-secret-token/u);
+assertInviteCapturedBefore(privateHtml, 'type="module"');
 const association = await get("/.well-known/apple-app-site-association");
 assert.equal(association.status, 200);
 assert.ok((await association.json()).applinks);

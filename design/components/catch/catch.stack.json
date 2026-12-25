@@ -43,10 +43,11 @@
         "equal",
         "wrap",
         "rail",
-        "collapse"
+        "collapse",
+        "columns"
       ]
     },
-    "notes": "React takes gap as pixels (0 to 64) or \"section\", collapseBelow as \"medium\" | \"expanded\", and as for the element, which is web-only. stickyRail is web-only."
+    "notes": "React takes gap as pixels (0 to 64) or \"section\", collapseBelow as \"medium\" | \"expanded\", and as for the element, which is web-only. stickyRail is web-only, and so are columns (2, 3 or 4) and compactColumns (1 or 2): equal cards that wrap into even rows by the stack's own width."
   },
   "design": {
     "figma": {
@@ -155,7 +156,7 @@
         "required": false,
         "dartType": "double?",
         "tsType": "number | null",
-        "notes": "Equal rows only, without wrap: when an equal share of the row is narrower than this, the children stack into a column. In React a named gap counts as none when the row is measured."
+        "notes": "Equal rows only, without wrap: when an equal share of the row is narrower than this, Dart breaks the children into full lines (four become two of two) and stacks them when no even split fits; React stacks them into a column. In React a named gap counts as none when the row is measured."
       },
       {
         "name": "collapseBelow",
@@ -269,7 +270,7 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "Use for a token gap between children; framework Column and Row stay legal for arrangement. The web lane's CatchGap, CatchInset, CatchSplit and CatchGrid are absorbed when their first redesigned consumer lands (Split and Grid become equal plus collapseBelow).",
+      "Use for a token gap between children; framework Column and Row stay legal for arrangement. On the web, columns lays equal cards out in up to four columns that step down with the stack's own width.",
       "The web-only as prop has no Dart counterpart."
     ]
   },
@@ -293,10 +294,6 @@
   },
   "surfaceComparisons": [
     {
-      "entry": "admin:shared_admin_workbench_stack",
-      "reason": "Admin workbench column, not the system Stack: a one-column CSS grid at the admin micro14 gap, which is off CatchStack's gap scale. It pulls AdminPanel span-2 and span-3 children back to one column and can align itself to the start of its parent grid; its compact flag adds a class with no style. It belongs to AdminPrimitives and is redrawn with them in P4/P5. The system Stack is a one-axis token-gap flow with direction, align, justify and collapse."
-    },
-    {
       "entry": "website:shared_band_header",
       "reason": "The opening of a website band: an optional kicker, a page-title headline as an h1 or h2 and an optional lead, stacked or with the lead across from the headline, in the inks of the band's ground. It lays its parts out with catch.stack and sets them with catch.text; it is neither a general stack nor a text style, and it draws no box. Its name shares the header role noun with catch.step_header and catch.workspace_header, but it heads a marketing band: no step position, back action, filters or workspace views."
     },
@@ -307,10 +304,6 @@
     {
       "entry": "website:shared_floor_plan",
       "reason": "A read-only room plan drawn to scale that marks the guest seat; it uses stack and text only for its heading and legend and is not a layout or type role."
-    },
-    {
-      "entry": "website:shared_grid",
-      "reason": "Equal columns whose count follows the page's catch-page container, wrapping into further rows; catch.stack lays children in one column or one row sized by their content. Deprecated: P7 replaces it with CatchStack direction=row equal collapseBelow, after which it is deleted rather than registered as a stack."
     },
     {
       "entry": "website:shared_hero_section",

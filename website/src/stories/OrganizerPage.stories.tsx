@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {CatchBand, CatchRoot, CatchSection, CatchStack} from "@catch/web-ui";
+import {CatchRoot, CatchSection, CatchStack, CatchSurface} from "@catch/web-ui";
 import type {ReactNode} from "react";
 import {MemoryRouter} from "react-router";
 import {expect, userEvent, within} from "storybook/test";
@@ -110,14 +110,14 @@ function SectionStory({backends = organizerPageBackends, column, pages = [claime
           {pages.map((page) => {
             const section = <SectionHarness backends={backends} page={page} render={render} />;
             return (
-              <CatchBand as="div" key={page.organizerId} pb="compact" pt="compact" width="content">
+              <CatchSurface block="band" key={page.organizerId} padding="compact">
                 {column === "hero" ? section : (
                   <CatchStack collapseBelow="expanded" direction="row" gap={48} railSide="start" railWidth="wide">
                     {column === "rail" ? section : <CatchStack gap={0} />}
                     {column === "main" ? section : <CatchStack gap={0} />}
                   </CatchStack>
                 )}
-              </CatchBand>
+              </CatchSurface>
             );
           })}
         </CatchStack>

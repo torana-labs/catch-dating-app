@@ -1,7 +1,6 @@
 import {hasEventCommunityMembership} from
   "../memberships/communityMembershipAuthority";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import type {
   EventDocument,
@@ -16,7 +15,6 @@ import {
   isEventOrganizerManager,
   requireEventOrganizer,
 } from "../shared/eventOrganizers";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {hasBlockingRelationshipInTransaction} from "../safety/blocking";
 import type {EventJoinRequestDecisionCallablePayload} from
@@ -61,6 +59,8 @@ import {requireEventTimeRange} from "./configuredEvent";
 import {updateEventBookingCounters} from "../domain/events/eventDocumentWrites";
 import {readEventWithCohortCounts} from
   "../domain/events/eventCohortCounts";
+import {eventManagers} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 interface DecideEventJoinRequestDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -405,7 +405,9 @@ function formatDistance(distanceKm: number): string {
   return `${distanceKm.toFixed(1)} km`;
 }
 
-export const decideEventJoinRequest = onCall(
-  appCheckCallableOptions,
-  (request) => decideEventJoinRequestHandler(request)
-);
+export const decideEventJoinRequest = callable({
+  name: "decideEventJoinRequest",
+  policy: eventManagers,
+  input: validateEventJoinRequestDecisionCallablePayload,
+  handler: (request) => decideEventJoinRequestHandler(request),
+});

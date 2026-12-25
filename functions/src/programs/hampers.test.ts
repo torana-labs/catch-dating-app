@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import * as admin from "firebase-admin";
 import {baseSeed, deps, request, now} from "../shared/testing/programFixtures";
 import {FakeFirestore, type FakeData} from
   "../shared/testing/programFirestore";
@@ -12,6 +13,8 @@ import {
   upsertProgramHamperHandler,
 } from "./hampers";
 import {contractValidator} from "../shared/contractTestValidators";
+import {declaredCallables, runCallable} from
+  "../platform/callables/callable";
 
 const validateDocument = contractValidator("ProgramHamperDocument");
 const validateView =
@@ -83,6 +86,26 @@ test("a porter marks a room placed with a photo; the list shows it",
     assert.equal(after.rooms[0].photoUrl,
       `https://signed.example/${intent.storagePath}`);
   });
+
+test("a porter needs no account; the link alone is checked", async (t) => {
+  process.env.PROGRAM_HOUSEHOLD_RSVP_SECRET = SECRET;
+  const app = admin.initializeApp({projectId: "demo-hampers"});
+  t.after(async () => {
+    delete process.env.PROGRAM_HOUSEHOLD_RSVP_SECRET;
+    await app.delete();
+  });
+  const spec = declaredCallables().get("upsertProgramHamper");
+  assert.ok(spec);
+  const signedOut = (data: unknown) =>
+    ({data, auth: undefined}) as unknown as Parameters<typeof runCallable>[1];
+  const command = {stayId: "stay-2", status: "placed",
+    requestId: "request-0001"};
+  await assert.rejects(runCallable(spec,
+    signedOut({...command, token: `${"not-a-link".repeat(4)}.sig`})),
+  code("permission-denied"));
+  await assert.rejects(runCallable(spec,
+    signedOut({...command, programId: "program-1"})), code("unauthenticated"));
+});
 
 test("porters stay at their hotel; hotel desk staff in their scope",
   async () => {

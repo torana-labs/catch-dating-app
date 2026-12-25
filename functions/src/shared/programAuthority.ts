@@ -241,14 +241,6 @@ export function assertProgramGuestDirectoryCurrent(access: ProgramAccess,
   }
 }
 
-/** Empty scope list means all stations of that kind. */
-export function dutyCoversPickupPoint(assignments: ProgramDutyAssignment[],
-  pickupPointId: string): boolean {
-  return assignments.some((assignment) =>
-    assignment.pickupPointIds.length === 0 ||
-    assignment.pickupPointIds.includes(pickupPointId));
-}
-
 export function dutyCoversHotel(assignments: ProgramDutyAssignment[],
   hotelId: string): boolean {
   return assignments.some((assignment) =>
@@ -264,18 +256,6 @@ export function dutyCoversTransportRoute(assignments: ProgramDutyAssignment[],
       assignment.pickupPointIds.includes(pickupPointId)) &&
     (assignment.hotelIds.length === 0 ||
       (hotelId !== null && assignment.hotelIds.includes(hotelId))));
-}
-
-export function allowedPickupPointIds(access: ProgramAccess,
-  duty: ProgramStaffDuty): Set<string> | null {
-  if (access.role === "manager") return null;
-  const scoped = new Set<string>();
-  let unrestricted = false;
-  for (const assignment of dutyAssignments(access, duty)) {
-    if (assignment.pickupPointIds.length === 0) unrestricted = true;
-    for (const id of assignment.pickupPointIds) scoped.add(id);
-  }
-  return unrestricted ? null : scoped;
 }
 
 export function allowedHotelIds(access: ProgramAccess,
@@ -296,19 +276,6 @@ export function dutyCoversFunction(assignments: ProgramDutyAssignment[],
   return assignments.some((assignment) =>
     (assignment.functionIds ?? []).length === 0 ||
     assignment.functionIds!.includes(functionId));
-}
-
-export function allowedFunctionIds(access: ProgramAccess,
-  duty: ProgramStaffDuty): Set<string> | null {
-  if (access.role === "manager") return null;
-  const scoped = new Set<string>();
-  let unrestricted = false;
-  for (const assignment of dutyAssignments(access, duty)) {
-    const ids = assignment.functionIds ?? [];
-    if (ids.length === 0) unrestricted = true;
-    for (const id of ids) scoped.add(id);
-  }
-  return unrestricted ? null : scoped;
 }
 
 /** A projection must be refreshed when any contributing scope can shrink. */

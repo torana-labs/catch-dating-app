@@ -1,0 +1,93 @@
+{
+  "id": "catch.device_frame",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "React only today: the React stories and tests cover it, and this check applies once the record has a Dart symbol."
+  },
+  "name": "CatchDeviceFrame",
+  "status": "planned",
+  "kind": "composite",
+  "tier": "T2",
+  "summary": "A plain phone, tablet or browser window around a picture of the apps.",
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/DeviceFrame",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "DeviceFrame",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [],
+    "states": [],
+    "slots": [],
+    "tokens": [],
+    "dartRoles": [],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "The frame is decoration; the picture inside carries the description.",
+      "Flutter has no twin: the apps never show a picture of themselves."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.device_frame",
+    "publicApi": true,
+    "stateOwnership": "slot-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.device_frame"
+  },
+  "react": {
+    "symbol": "CatchDeviceFrame",
+    "file": "packages/web-ui/src/components/CatchDeviceFrame.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchDeviceFrame.stories.tsx",
+      "exportName": "Kinds",
+      "states": [
+        "phone",
+        "android",
+        "tablet",
+        "tablet-portrait",
+        "tilt-left",
+        "tilt-right",
+        "on-ink",
+        "small",
+        "browser",
+        "browser-compact",
+        "bleed"
+      ]
+    },
+    "notes": "A generic device bezel (phone, Android phone with a punch-hole camera, or tablet held either way; nothing unique to Apple hardware) around an app screen, upright or turned. Geometry is one spec per kind as shares of the frame, so proportions hold at any size. A browser kind puts a quiet window with an optional address around a desktop capture, and bleed runs a device off its band's bottom edge, which clips it. The website uses it for its product pages and Admin for its feature posts."
+  }
+}

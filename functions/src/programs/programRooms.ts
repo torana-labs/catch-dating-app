@@ -30,10 +30,8 @@
  * every write so a stale counter can never overbook.
  */
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {validateCallableWithAjv} from "../shared/validation";
 import {staffTimestampMillis} from "../shared/eventOperatorAuthority";
 import {
@@ -84,6 +82,8 @@ import {
 import {
   validateUpsertProgramRoomBlockCallablePayload,
 } from "../shared/generated/validators/upsertProgramRoomBlockInput";
+import {programTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 // Stays per hotel are bounded by the property's room count, so the board
 // reads the full set in one shot with a hard safety cap.
@@ -646,11 +646,15 @@ function normalizePayload(value: unknown): unknown {
   return trimmed;
 }
 
-export const upsertProgramStay = onCall(
-  appCheckCallableOptionsWithLimits(roomsCallableLimits),
-  (request) => upsertProgramStayHandler(request)
-);
-export const upsertProgramRoomBlock = onCall(
-  appCheckCallableOptionsWithLimits(roomsCallableLimits),
-  (request) => upsertProgramRoomBlockHandler(request)
-);
+export const upsertProgramStay = callableWithLimits(roomsCallableLimits, {
+  name: "upsertProgramStay",
+  policy: programTeam,
+  input: validateUpsertProgramStayCallablePayload,
+  handler: (request) => upsertProgramStayHandler(request),
+});
+export const upsertProgramRoomBlock = callableWithLimits(roomsCallableLimits, {
+  name: "upsertProgramRoomBlock",
+  policy: programTeam,
+  input: validateUpsertProgramRoomBlockCallablePayload,
+  handler: (request) => upsertProgramRoomBlockHandler(request),
+});

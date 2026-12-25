@@ -1,8 +1,7 @@
 /* eslint-disable max-len */
 import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
-import {appCheckCallableOptionsWithSecrets} from "../../shared/callableOptions";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {listingSuppressionHmacKey} from "../../listingSuppressions/registry";
 import type {AdminRefreshOrganizerEventsCallablePayload} from "../../shared/generated/adminRefreshOrganizerEventsCallablePayload";
 import type {AdminRefreshOrganizerEventsCallableResponse} from "../../shared/generated/adminRefreshOrganizerEventsCallableResponse";
@@ -13,6 +12,8 @@ import {marketForIdOrAlias} from "../../locations/marketConfig";
 import {requireAdminRole} from "../../platform/adminAuth";
 import {setAdminAuditLogInTransaction} from "../../platform/adminAudit";
 import {createSupplyIntakeRequest, supplyIntakeRequestId} from "./requests";
+import {adminRoles} from "../../platform/callables/policies";
+import {callableWithSecrets} from "../../platform/callables/callable";
 
 // The event-intake front door: read new events for an unclaimed organizer
 // Catch already lists, from the links staff give or the event-calendar links
@@ -97,8 +98,16 @@ export async function adminRefreshOrganizerEventsHandler(request: CallableReques
   return result;
 }
 
-export const adminRefreshOrganizerEvents = onCall(appCheckCallableOptionsWithSecrets([listingSuppressionHmacKey]),
-  (request) => adminRefreshOrganizerEventsHandler(request));
+export const adminRefreshOrganizerEvents = callableWithSecrets(
+  [listingSuppressionHmacKey],
+  {},
+  {
+    name: "adminRefreshOrganizerEvents",
+    policy: adminRoles(refreshRoles),
+    input: validateAdminRefreshOrganizerEventsCallablePayload,
+    handler: (request) => adminRefreshOrganizerEventsHandler(request),
+  },
+);
 
 /** The organizer page's links on platforms whose event pages an adapter reads. */
 export function eventPageLinks(sources: unknown): string[] {
