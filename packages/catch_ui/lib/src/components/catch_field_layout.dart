@@ -74,13 +74,7 @@ final class CatchRecordLayout extends CatchFieldLayout {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(
-        title,
-        style: CatchTextStyles.sectionTitle(
-          context,
-          color: CatchTokens.of(context).ink,
-        ),
-      ),
+      CatchText(title, variant: CatchTextVariant.titleRow, fitWords: true),
       if (metadata case final text? when text.isNotEmpty) ...[
         const SizedBox(height: CatchRecordTokens.titleGap),
         Text(
@@ -207,7 +201,7 @@ final class CatchPersonLayout extends CatchFieldLayout {
             children: [
               CatchText(
                 name,
-                variant: CatchTextVariant.sectionTitle,
+                variant: CatchTextVariant.titleRow,
                 fitWords: true,
               ),
               if (badges.isNotEmpty && !stacked) status,
@@ -306,13 +300,7 @@ final class CatchConversationLayout extends CatchFieldLayout {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(
-        name,
-        style: CatchTextStyles.sectionTitle(
-          context,
-          color: CatchTokens.of(context).ink,
-        ),
-      ),
+      CatchText(name, variant: CatchTextVariant.titleRow, fitWords: true),
       const SizedBox(height: CatchRecordTokens.titleGap),
       CatchText(
         preview,

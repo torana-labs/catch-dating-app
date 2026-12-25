@@ -169,7 +169,7 @@ class CatchSectionHeader extends StatelessWidget {
         titleStyle ??
         (heavy
             ? CatchTextStyles.titleL(context, color: t.ink)
-            : CatchTextStyles.sectionTitle(context, color: t.ink));
+            : CatchTextStyles.cardTitle(context, color: t.ink));
     Widget content = Row(
       children: [
         Expanded(child: Text(text, style: style)),

@@ -21,7 +21,7 @@ class WidgetbookFoundationSpecSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: CatchTextStyles.sectionTitle(context)),
+          Text(title, style: CatchTextStyles.cardTitle(context)),
           gapH16,
           child,
         ],

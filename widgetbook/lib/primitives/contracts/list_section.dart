@@ -79,7 +79,7 @@ Widget catchListSectionContractStates(BuildContext context) {
                 ),
                 density: CatchIndexRowSize.regular,
                 onTap: widgetbookNoop,
-                end: const CatchRowEnd.value('8 left'),
+                end: CatchRowEnd.value('8 left'),
               ),
               CatchIndexRow(
                 title: 'Long Table Supper',
@@ -96,10 +96,7 @@ Widget catchListSectionContractStates(BuildContext context) {
                 ),
                 density: CatchIndexRowSize.regular,
                 onTap: widgetbookNoop,
-                end: const CatchRowEnd.value(
-                  'Full',
-                  tone: CatchIndexRowTone.success,
-                ),
+                end: CatchRowEnd.value('Full', tone: CatchIndexRowTone.success),
               ),
             ],
           ),

@@ -23,14 +23,14 @@ void main() {
                 pairs.addAll([
                   (
                     'sectionTitle',
-                    CatchTextStyles.sectionTitle(context),
+                    CatchTextStyles.cardTitle(context),
                     profile.name,
                   ),
                   ('bodyL', CatchTextStyles.bodyL(context), profile.body),
                   ('bodyM', CatchTextStyles.bodyM(context), profile.secondary),
                   (
                     'bodyLead',
-                    CatchTextStyles.bodyLead(context),
+                    CatchTextStyles.bodyInput(context),
                     profile.fieldValue,
                   ),
                   (

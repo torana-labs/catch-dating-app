@@ -143,8 +143,8 @@ Widget catchIndexRowContractStates(BuildContext context) {
             '₹500 · 12 spots left',
             variant: CatchTextVariant.labelAction,
           ),
-          trailing: Icon(CatchIcons.forward, size: CatchIconSize.sm),
           onTap: widgetbookNoop,
+          end: const CatchRowEnd.opens(),
         ),
       ),
       const WidgetbookContractStateCard(
@@ -152,7 +152,7 @@ Widget catchIndexRowContractStates(BuildContext context) {
         child: CatchIndexRow(
           title: 'Coming soon',
           onTap: null,
-          end: const CatchRowEnd.none(),
+          end: CatchRowEnd.none(),
         ),
       ),
       const WidgetbookContractStateCard(
@@ -164,7 +164,7 @@ Widget catchIndexRowContractStates(BuildContext context) {
           marker: CatchIndexRowTone.info,
           density: CatchIndexRowSize.roomy,
           onTap: null,
-          end: const CatchRowEnd.none(),
+          end: CatchRowEnd.none(),
         ),
       ),
       const WidgetbookContractStateCard(
@@ -180,7 +180,7 @@ Widget catchIndexRowContractStates(BuildContext context) {
           ),
           density: CatchIndexRowSize.regular,
           onTap: widgetbookNoop,
-          end: const CatchRowEnd.value('Full', tone: CatchIndexRowTone.success),
+          end: CatchRowEnd.value('Full', tone: CatchIndexRowTone.success),
         ),
       ),
       const WidgetbookContractStateCard(
@@ -197,7 +197,7 @@ Widget catchIndexRowContractStates(BuildContext context) {
           ),
           density: CatchIndexRowSize.regular,
           onTap: widgetbookNoop,
-          end: const CatchRowEnd.value('8 left'),
+          end: CatchRowEnd.value('8 left'),
         ),
       ),
       const WidgetbookContractStateCard(

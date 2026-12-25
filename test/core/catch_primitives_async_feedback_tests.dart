@@ -679,7 +679,7 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
     expect(icon.color, CatchTokens.editorialLight.ink3);
     expect(
       title.style?.fontSize,
-      CatchTextStyles.sectionTitle(titleContext).fontSize,
+      CatchTextStyles.cardTitle(titleContext).fontSize,
     );
     expect(
       message.style?.fontSize,

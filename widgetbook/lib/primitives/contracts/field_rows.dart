@@ -472,7 +472,7 @@ Widget catchFieldRepeatButtonContractStates(BuildContext context) {
 )
 Widget catchFieldRowContractStates(BuildContext context) {
   final t = CatchTokens.of(context);
-  final textStyle = CatchTextStyles.bodyLead(context, color: t.ink);
+  final textStyle = CatchTextStyles.bodyInput(context, color: t.ink);
 
   return WidgetbookContractFrame(
     title: 'CatchFieldRow',

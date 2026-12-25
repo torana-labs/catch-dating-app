@@ -19,7 +19,7 @@ void main() {
     final titleContext = tester.element(find.text('Neighbourhood Club'));
     expect(
       title.style?.fontSize,
-      CatchTextStyles.displayXs(titleContext).fontSize,
+      CatchTextStyles.displaySm(titleContext).fontSize,
     );
     expect(title.style?.fontStyle, isNot(FontStyle.italic));
     expect(find.byIcon(CatchIcons.forward), findsOneWidget);
