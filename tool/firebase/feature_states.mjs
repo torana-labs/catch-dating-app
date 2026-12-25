@@ -49,16 +49,23 @@ export function hardCodedOff(sources) {
     [...text.matchAll(pattern)].map((match) => `${file}#${match[1]}`)).sort();
 }
 
-/** Deployed callables whose name appears in no app, website, Admin or operations source. */
+const background = /\bon(?:Schedule|Document|Request|Task|Message|Object|CustomEvent|Queue)|[tT]rigger|[sS]chedule|before(?:User|SignIn)/u;
+
+/**
+ * Deployed actions whose name appears in no app, website, Admin or operations
+ * source. Everything that isn't declared as a job, a trigger or a web request
+ * counts, however the file wraps it. An action only an assistant can reach is
+ * reported too: no person has a screen for it.
+ */
 export function callablesWithoutClient({clientSources, exports, functionSources}) {
   const words = new Set();
   for (const text of Object.values(clientSources)) {
     for (const word of text.match(/[A-Za-z][A-Za-z0-9]{5,}/gu) ?? []) words.add(word);
   }
   const all = Object.values(functionSources).join("\n");
-  const callables = new Set([...all.matchAll(
-    /export (?:const|function) (\w+)\b[^;]{0,200}?(?:onCall|[cC]allable)/gsu)].map((match) => match[1]));
-  return exports.filter((name) => callables.has(name) && !words.has(name)).sort();
+  const declared = new Map([...all.matchAll(/export (?:const|function) (\w+)\b([^;]{0,220})/gsu)]
+    .map((match) => [match[1], match[2]]));
+  return exports.filter((name) => !words.has(name) && declared.has(name) && !background.test(declared.get(name))).sort();
 }
 
 export function loadFeatureState(repoRoot = defaultRepoRoot) {

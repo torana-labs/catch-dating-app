@@ -60,6 +60,17 @@ test("a callable is covered only when a client names it", () => {
     clientSources: {"y.dart": "call('refundGuest')"}}), ["askToPay"]);
 });
 
+test("an action no screen calls is found however its file wraps it, and jobs and triggers are left out", () => {
+  const functionSources = {"a.ts": `
+export const saveNote = write("notes.save");
+export const readNote = read("notes.get", getNote);
+export const sweepNotes = onSchedule("every day 03:00", sweep);
+export const noteWritten = onDocumentWritten("notes/{id}", handle);
+export const noteHook = onRequest(serve);`};
+  assert.deepEqual(callablesWithoutClient({functionSources, clientSources: {"b.ts": 'call("readNote")'},
+    exports: ["saveNote", "readNote", "sweepNotes", "noteWritten", "noteHook"]}), ["saveNote"]);
+});
+
 test("production disagreeing with the list, and an overdue review, are reported", () => {
   const list = state().list;
   const live = (variables, functions, now = "2027-01-01") =>

@@ -593,6 +593,29 @@
       ]
     },
     {
+      "id": "assistant-sales-research",
+      "title": "An assistant proposes research about a host and saves its score",
+      "for": "staff",
+      "state": "on",
+      "gates": [
+        "callable:adminProposeSalesEvidence",
+        "callable:adminSaveSalesScoreSnapshot"
+      ]
+    },
+    {
+      "id": "sales-draft-facts",
+      "title": "Staff see the facts a sales draft is written from",
+      "for": "staff",
+      "state": "unfinished",
+      "why": "The backend can return them, but no screen has ever asked.",
+      "next": "Decide whether the draft screen should show them.",
+      "waitingOn": "engineering",
+      "review": "2027-01-31",
+      "gates": [
+        "callable:adminBuildSalesOutreachInput"
+      ]
+    },
+    {
       "id": "event-update-draft",
       "title": "A host previews an event update before it is sent",
       "for": "hosts",
