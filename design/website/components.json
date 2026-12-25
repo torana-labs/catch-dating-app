@@ -5590,6 +5590,29 @@
       "notes": "/app/memberships: a renewal reminder's link when the app does not open it; one CatchCtaSection saying to open the app on the phone, with the guest app's store badges (useAppDownloadCtas). Never reads ?m=; noindex, no analytics."
     },
     {
+      "id": "route_link_unavailable",
+      "kind": "route",
+      "routeIds": [
+        "link_unavailable"
+      ],
+      "owner": "features/linkUnavailable",
+      "source": "website/src/features/linkUnavailable/LinkUnavailablePage.tsx",
+      "exportName": "LinkUnavailablePage",
+      "css": [
+        "packages/web-ui/src/components/CatchCtaSection.module.css",
+        "packages/web-ui/src/components/CatchButton.module.css"
+      ],
+      "storybook": {
+        "status": "ready",
+        "story": "website/src/stories/LinkUnavailable.stories.tsx",
+        "exportName": "LinkUnavailable",
+        "states": [
+          "default"
+        ]
+      },
+      "notes": "/link-unavailable/: one CatchCtaSection saying the link didn't open and what to try, with the way to events and to help. Copy lives in content/linkUnavailable.ts; noindex, no analytics."
+    },
+    {
       "id": "route_host_agents",
       "kind": "route",
       "routeIds": [

@@ -8496,9 +8496,7 @@ switched on.
 A link to our site that goes out in a message is `<site>/go/<token>`: twelve
 random characters, with no name, id or date. Only
 `functions/src/platform/links/siteLinks.ts` makes one. The public `openLink`
-Function follows it, uncached and noindex. Until the Hosting rewrite for
-`/go/**` names `openLink`, `openOutreachLink` answers there and sends every
-request to `/host/`.
+Function follows it, uncached and noindex. Hosting sends `/go/**` to it.
 - The destination is one of our own pages, stored as a kind and an id, never
   an address. Its own record decides whether the link is personal or
   anonymous; the sender can't choose. A form with no known identity policy

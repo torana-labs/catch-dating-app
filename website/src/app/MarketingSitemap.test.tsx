@@ -146,6 +146,15 @@ describe("consolidated public sitemap", () => {
       expect(publicAdPage(path)).toBeNull();
     }
   });
+  it("serves the page for a link that didn't open, kept out of search and analytics", () => {
+    for (const path of ["/link-unavailable/", "/link-unavailable"]) {
+      expect(getPageKey(path)).toBe("link_unavailable");
+      expect(isPrivateEventUpdatePath(path)).toBe(true);
+      expect(publicAdPage(path)).toBeNull();
+    }
+    expect(getPageKey("/link-unavailable/x/")).toBe("not_found");
+    expect(pageMeta.link_unavailable.robots).toBe("noindex, follow");
+  });
   it("leaves credential-bearing transactional paths and canonical profiles untouched", () => {
     for (const pathname of ["/booking/event", "/offer", "/invite/token", "/f/form", "/rsvp/token", "/join/runtime", "/event-update/link", "/demo/invitation", "/rehearse/id", "/organizers/moonmoth/", "/events/id", "/claim/real-id"]) {
       expect(retiredMarketingDestination({pathname, search: "?token=private", hash: "#credential"})).toBeNull();

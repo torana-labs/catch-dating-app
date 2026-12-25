@@ -277,7 +277,7 @@
       {
         "source": "/go/**",
         "function": {
-          "functionId": "openOutreachLink",
+          "functionId": "openLink",
           "region": "asia-south1"
         }
       },

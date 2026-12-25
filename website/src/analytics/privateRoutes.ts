@@ -16,6 +16,8 @@ export function isPrivateEventUpdatePath(path: string): boolean {
     path === "/start/walkthrough/manage" || path === "/start/walkthrough/manage/" ||
     // A membership renewal reminder's link names the membership (?m=).
     path === "/app/memberships" || path === "/app/memberships/" ||
+    // Someone who followed a personal link that did not open.
+    path === "/link-unavailable" || path === "/link-unavailable/" ||
     // Listing requests carry names and contact details: no analytics or replay.
     path.startsWith("/listings/request");
 }
