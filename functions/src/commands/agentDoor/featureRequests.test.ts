@@ -15,7 +15,7 @@ const saved = async (f: Fixture) =>
   (await f.db.collection(AGENT_FEATURE_REQUESTS).get()).docs
     .map((doc) => doc.data() as Data);
 
-test("any connection can report, without the member or contact details", async () => {
+test("any connection can report, without contact details", async () => {
   const f = fixture();
   const agent = await connect(f, ["events:read"]);
   const reply = await report(f, agent.access_token, {fit: "partly",

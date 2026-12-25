@@ -30,8 +30,8 @@ export function AgentFeatureRequestsWorkspace({controller: {pages, requests}}: {
         ) : null}
         {requests.length ? <CatchStack gap={0}>{requests.map((request) => (
           <CatchIndexRow key={request.featureRequestId} density="regular" title={request.request} subtitle={sourceOf(request)} wrap
-            status={fitLabels[request.fit]} body={request.offered ? `Offered instead: ${request.offered}` : undefined}
-            meta={`${request.agentName} · ${shortDateLabel(request.at)}`} />
+            body={request.offered ? `Offered instead: ${request.offered}` : undefined}
+            meta={`${fitLabels[request.fit]} · ${request.agentName} · ${shortDateLabel(request.at)}`} />
         ))}</CatchStack> : null}
         {pages.hasNextPage ? <CatchButton label="Show more" variant="secondary"
           onPressed={pages.isFetchingNextPage ? null : () => void pages.fetchNextPage()} /> : null}
