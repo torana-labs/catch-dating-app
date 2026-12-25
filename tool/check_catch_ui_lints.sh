@@ -472,6 +472,16 @@ DART
   expect_probe exact catch_no_raw_network_image 2
 done
 
+probe_path="$probe_root/packages/catch_pages/lib/parts/picker_lint_probe.dart"
+stage_probe "Flutter's own pickers are refused" <<'DART'
+import 'package:material_ui/material_ui.dart' as fw;
+Future<void> pickerProbe(fw.BuildContext context, DateTime now) async {
+  await fw.showDatePicker(context: context, firstDate: now, lastDate: now);
+  await fw.showTimePicker(context: context, initialTime: fw.TimeOfDay.now());
+}
+DART
+expect_probe exact catch_no_raw_material_control 2
+
 probe_path="$probe_root/lib/hosts/presentation/error_recovery_lint_probe.dart"
 stage_probe "canonical error recovery rejects empty actions" <<'DART'
 import 'package:catch_ui/catch_ui.dart';
