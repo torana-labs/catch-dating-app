@@ -43,11 +43,23 @@ export function managedFiles(root = repoRoot) {
   ]);
 }
 
+const personalEmail = /[a-z0-9._+-]+@(?:gmail|googlemail|yahoo|outlook|hotmail|icloud|proton|protonmail)\.[a-z]+/iu;
+// "X-Catch-Id" and "CatchButton" are identifiers, not the old name.
+export const retiredName = /(?<![\w-])Catch(?!\w)/u;
+const testFile = /(?:\.test\.[a-z]+|_test\.dart)$/u;
+const publicCopy = /^(?:website\/src\/content\/(?!markets\/generated\/)|apps\/[^/]+\/ios\/TestFlight\/|contracts\/(?:admin\/actions|commands)\/)/u;
+
 export function rules(record = brand) {
   return [
     {id: "domain", pattern: new RegExp(literal(record.web.domain), "iu"), applies: () => true},
     {id: "instagram-handle", pattern: new RegExp(`\\b${literal(record.social.instagramHandle)}\\b`, "iu"), applies: () => true},
-    {id: "support-email", pattern: new RegExp(literal(record.support.email), "iu"), applies: () => true},
+    ...[record.support.email, record.support.billingEmail, record.support.privacyEmail]
+      .map((value) => ({id: "support-email", pattern: new RegExp(literal(value), "iu"), applies: () => true})),
+    // Somebody's own inbox never belongs in a public repository or on a page.
+    {id: "personal-email", pattern: personalEmail, applies: (file) => !testFile.test(file)},
+    // The previous brand, where people read it.
+    {id: "retired-name", pattern: retiredName, applies: (file) => publicCopy.test(file)},
+    {id: "retired-handle", pattern: /\bcatch_dates\b/iu, applies: () => true},
     ...[record.support.phone, record.support.phoneDisplay, record.support.whatsapp].filter(Boolean)
       .filter((value, index, all) => all.indexOf(value) === index)
       .map((value) => ({id: "support-phone", pattern: new RegExp(literal(value), "u"), applies: () => true})),
@@ -67,7 +79,7 @@ export function scanText(file, text, ruleList = rules()) {
   for (const rule of ruleList) {
     if (!rule.applies(file)) continue;
     const count = lines.filter((line) => rule.pattern.test(line)).length;
-    if (count > 0) counts[rule.id] = count;
+    if (count > 0) counts[rule.id] = Math.max(counts[rule.id] ?? 0, count);
   }
   return counts;
 }

@@ -1,7 +1,6 @@
 import {CatchArticleBody, type CatchArticleBodySection, CatchButton, CatchGroundCard, CatchLinkedText, CatchStack, CatchText, type CatchLinkedTextPart} from "@catch/web-ui";
 import type {PublishedLegalPage, PublishedLegalSection} from "../../content/types";
 import {legalPageCopy, publishedLegalContent} from "../../content/legal";
-import {fallbackPublicContact, renderContactText, type PublicContact} from "../../content/publicContact";
 import {siteFooterCopy, whatsappChatCopy, whatsappChatHref} from "../../content/site";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../shared/site";
 import {linkedParts} from "../../shared/text/linkedParts";
@@ -29,7 +28,7 @@ function relatedLinks(page: PublishedLegalPage) {
  * /privacy/, /terms/, /help/, /refunds/, /delete-account/ and /contact/ on
  * the LiveLegal board: one article template. The sections and their lists
  * come from the published document; beside them, the contents and a card
- * with the reply line, a person on WhatsApp, the support email and the
+ * with the reply line, a person on WhatsApp, the document's email and the
  * document's related pages. /contact/ leads with the WhatsApp button.
  */
 /** The other ways in, under the WhatsApp button: the email, and the contact page unless this is it. */
@@ -41,17 +40,16 @@ function LegalContactLine({contactPath, email}: {contactPath?: string; email: st
   return <CatchLinkedText parts={linkedParts(contactPath ? legalPageCopy.contactLine : legalPageCopy.contactLineHere, links)} tone="primary" />;
 }
 
-export function LegalPage({page, effectiveDate, contact = fallbackPublicContact}: {
+export function LegalPage({page, effectiveDate}: {
   page: PublishedLegalPage;
   effectiveDate: string;
-  contact?: PublicContact;
 }) {
   const {ui} = publishedLegalContent;
   const sections: CatchArticleBodySection[] = page.sections.map((section, index) => ({
     id: sectionId(section, index),
     title: section.heading,
-    paragraphs: section.paragraphs.map((paragraph) => renderContactText(paragraph, contact)),
-    list: section.bullets?.map((bullet) => renderContactText(bullet, contact)),
+    paragraphs: section.paragraphs,
+    list: section.bullets,
   }));
   const related = relatedLinks(page);
   const onContactPage = page.path === contactPath;
@@ -71,7 +69,7 @@ export function LegalPage({page, effectiveDate, contact = fallbackPublicContact}
                   <CatchButton href={whatsappChatHref(whatsappChatCopy.generalMessage)} label={whatsappChatCopy.chat}
                     newTab size="md" variant="primary" />
                 </CatchStack>
-                <LegalContactLine contactPath={onContactPage ? undefined : contactPath} email={contact.supportEmail} />
+                <LegalContactLine contactPath={onContactPage ? undefined : contactPath} email={page.contactEmail} />
                 {related.length ? (
                   <CatchStack gap={4}>
                     <CatchText as="h3" tone="secondary" variant="label-kicker">{legalPageCopy.related}</CatchText>

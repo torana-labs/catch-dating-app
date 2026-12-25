@@ -12,6 +12,8 @@ final class Brand {
   static const webAppOrigin = 'https://app.joinoutmore.com';
   static const webAdminOrigin = 'https://admin.joinoutmore.com';
   static const supportEmail = 'support@joinoutmore.com';
+  static const supportBillingEmail = 'billing@joinoutmore.com';
+  static const supportPrivacyEmail = 'privacy@joinoutmore.com';
   static const supportPhone = '+919893191829';
   static const supportPhoneDisplay = '+91 98931 91829';
   static const supportWhatsapp = '+919893191829';
@@ -20,7 +22,7 @@ final class Brand {
       '65, Manish Puri, Indore, Madhya Pradesh, India 452018';
   static const operatorGoverningCourts = 'Indore, Madhya Pradesh';
   static const operatorGrievanceOfficer = 'Suvrat Garg, Founder';
-  static const socialInstagramHandle = 'catch_dates';
+  static const socialInstagramHandle = 'joinoutmore';
   static const storesConsumerAppName = 'Outmore';
   static const storesHostAppName = 'Outmore Host';
   static const String? storesConsumerIos = null;

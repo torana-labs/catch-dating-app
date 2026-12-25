@@ -22,7 +22,7 @@
       ],
       "requestSchema": "contracts/callables/admin_get_discovery_settings_payload.schema.json",
       "responseSchema": "contracts/callable_responses/admin_get_discovery_settings_response.schema.json",
-      "summary": "Read where organisers on Catch and not on Catch yet appear to guests, with the defaults.",
+      "summary": "Read where organisers on the platform and not on it yet appear to guests, with the defaults.",
       "example": {},
       "context": "discovery",
       "agent": {

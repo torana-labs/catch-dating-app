@@ -18,7 +18,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const storyTeamMembers = [
-  {targetUid: "owner-1", email: "suvrat@catch.local", displayName: "Suvrat Garg", disabled: false,
+  {targetUid: "owner-1", email: "rohan@catch.local", displayName: "Rohan Mehta", disabled: false,
     roles: ["adminOwner" as const], assignmentPath: "adminRoleAssignments/owner-1", status: "active" as const,
     updatedAt: null, updatedByUid: null},
   {targetUid: "ops-1", email: "dev@catch.local", displayName: "Dev Iyer", disabled: false,

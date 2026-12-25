@@ -18,7 +18,7 @@
         "adminOwner"
       ],
       "requestSchema": "contracts/callables/admin_get_admin_user_roles_payload.schema.json",
-      "summary": "Load the Catch admin roles assigned to one exact Firebase uid.",
+      "summary": "Load the admin roles assigned to one exact Firebase uid.",
       "example": {
         "targetUid": "example-admin"
       },
@@ -70,7 +70,7 @@
       "confirmation": "action-and-target",
       "targetField": "targetUid",
       "requestSchema": "contracts/callables/admin_set_admin_user_roles_payload.schema.json",
-      "summary": "Replace the complete Catch admin-role set for one Firebase uid.",
+      "summary": "Replace the complete admin-role set for one Firebase uid.",
       "example": {
         "targetUid": "example-admin",
         "roles": [

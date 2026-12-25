@@ -25,9 +25,11 @@
     "support": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["email", "phone", "phoneDisplay", "whatsapp"],
+      "required": ["email", "billingEmail", "privacyEmail", "phone", "phoneDisplay", "whatsapp"],
       "properties": {
-        "email": {"$ref": "#/$defs/email", "description": "Published support and grievance address. config/publicContact may override it at run time on the website."},
+        "email": {"$ref": "#/$defs/email", "description": "Published support and grievance address. Must be on web.domain."},
+        "billingEmail": {"$ref": "#/$defs/email", "description": "Published address for refund questions. Must be on web.domain."},
+        "privacyEmail": {"$ref": "#/$defs/email", "description": "Published address for privacy and account deletion requests. Must be on web.domain."},
         "phone": {"$ref": "#/$defs/optionalPhone", "description": "E.164 support phone, or null when none is published."},
         "phoneDisplay": {"type": ["string", "null"], "pattern": "^\\+[0-9 ]{8,20}$", "description": "The support phone as printed in copy."},
         "whatsapp": {"$ref": "#/$defs/optionalPhone", "description": "E.164 WhatsApp support number, or null."}

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Every command the website try-it tools, Catch Host, the catch CLI, organizers' connected agents and later WhatsApp call. One entry per command: one callable, its payload and response schemas (which share contracts/shared/command_envelope.schema.json), what it may change, the scope an agent's grant needs to call it, who may call it and which surfaces call it today (a surface is listed only once its client calls the command; Catch Host still reaches the other capabilities through the older callables that share each command's core). reads lists what a connected agent may look up: it changes nothing, so it has no preview, receipt or effect class. functions/src/commands/catalog.test.ts keeps this file, the schemas and the Functions exports in step.",
+  "description": "Every command the website try-it tools, the host app, the catch CLI, organizers' connected agents and later WhatsApp call. One entry per command: one callable, its payload and response schemas (which share contracts/shared/command_envelope.schema.json), what it may change, the scope an agent's grant needs to call it, who may call it and which surfaces call it today (a surface is listed only once its client calls the command; the host app still reaches the other capabilities through the older callables that share each command's core). reads lists what a connected agent may look up: it changes nothing, so it has no preview, receipt or effect class. functions/src/commands/catalog.test.ts keeps this file, the schemas and the Functions exports in step.",
   "effectClasses": {
     "draft": "Writes only the caller's own private, unpublished records.",
     "publishes": "Makes something visible to the public or to guests.",
@@ -195,7 +195,7 @@
       "caller": "phone_verified",
       "surfaces": ["website", "cli"],
       "linkAllowance": "web_instant_draft",
-      "summary": "Read one public page (Instagram, Luma, Linktree or a website) and fill the caller's try-it workspace from it, or route them to claim the organizer Catch already lists."
+      "summary": "Read one public page (Instagram, Luma, Linktree or a website) and fill the caller's try-it workspace from it, or route them to claim the organizer the platform already lists."
     },
     {
       "commandId": "guests.import-list",
