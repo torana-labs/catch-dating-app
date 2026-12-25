@@ -3,7 +3,10 @@ import {renderHook} from "@testing-library/react";
 import {describe, expect, it, vi} from "vitest";
 import {mumbaiLiveCatalog, puneLaunchingSoonCatalog} from "../../stories/fixtures/homeCatalogs";
 import {mumbaiQuietCatalog} from "../discovery/discoveryCatalogFixtures";
+import {trackMarketingEvent} from "../../analytics";
 import {useExplorePageController} from "./useExplorePageController";
+
+vi.mock("../../analytics", async (original) => ({...await original<typeof import("../../analytics")>(), trackMarketingEvent: vi.fn()}));
 
 describe("useExplorePageController", () => {
   it("reads its filters from the URL and writes changes back in place", () => {
@@ -48,5 +51,22 @@ describe("useExplorePageController", () => {
     expect(result.current.notify).toEqual({place: {citySlug: "mumbai", cityLabel: "Mumbai", sourcePage: "/mumbai/", entry: "ex-wa"},
       interests: ["courts"]});
     expect(result.current.notifyMessage).toBe(`Hi ${brand.name}, please send me new plans in Mumbai.`);
+  });
+
+  it("measures whether a search matched anything, never its words", () => {
+    vi.mocked(trackMarketingEvent).mockClear();
+    const {result} = renderHook(() => useExplorePageController(mumbaiLiveCatalog, {pathname: "/mumbai/", search: ""}, vi.fn()));
+    result.current.update({query: "underwater chess"});
+    result.current.update({query: "quiz"});
+    const sent = vi.mocked(trackMarketingEvent).mock.calls.map(([, params]) => params);
+    expect(sent.map((params) => params?.has_results)).toEqual([false, true]);
+    expect(JSON.stringify(sent)).not.toContain("chess");
+  });
+
+  it("finds an organizer by the name of their next event", () => {
+    const [organizer] = mumbaiLiveCatalog.plans.organizers.filter((item) => item.nextPlan);
+    const search = `?show=organisers&q=${encodeURIComponent(organizer.nextPlan!.title)}`;
+    const {result} = renderHook(() => useExplorePageController(mumbaiLiveCatalog, {pathname: "/mumbai/", search}, vi.fn()));
+    expect(result.current.organizers.map((card) => card.name)).toContain(organizer.name);
   });
 });

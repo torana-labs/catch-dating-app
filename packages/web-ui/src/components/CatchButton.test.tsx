@@ -42,8 +42,11 @@ describe("CatchButton", () => {
     const {rerender} = render(<CatchButton href="https://lu.ma/x" label="Tickets" newTab onPressed={() => undefined} />);
     const link = screen.getByRole("link", {name: "Tickets"});
     expect([link.getAttribute("target"), link.getAttribute("rel")]).toEqual(["_blank", "noopener noreferrer"]);
+    // Said after the name, which stays the label.
+    expect(document.getElementById(link.getAttribute("aria-describedby")!)!.textContent).toBe("Opens in a new tab");
     rerender(<CatchButton href="/events/x/" label="Tickets" onPressed={() => undefined} />);
     expect([link.getAttribute("target"), link.getAttribute("rel")]).toEqual([null, null]);
+    expect(link.hasAttribute("aria-describedby")).toBe(false);
   });
 
   it("maps the sheet role to its variant and fills the width", () => {

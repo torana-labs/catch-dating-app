@@ -4,7 +4,7 @@ import {act, cleanup, fireEvent, render, screen, waitFor} from "@testing-library
 import {Component, Suspense, useEffect, useState, type ReactNode} from "react";
 import {MemoryRouter, useNavigate} from "react-router";
 import {afterEach, describe, expect, it, vi} from "vitest";
-import {PendingRequestProvider, usePendingRequestRegistration} from "../shared/pendingRequest";
+import {PendingRequestProvider, useGuardedRequest} from "../shared/pendingRequest";
 import {recoverableLazy, RouteChunkRecovery} from "./RouteChunkRecovery";
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
@@ -16,7 +16,11 @@ class ExistingRuntimeErrorPolicy extends Component<{children: ReactNode}, {faile
 }
 
 function harness(children: ReactNode, pending = false) {
-  function Pending() { usePendingRequestRegistration(pending); return null; }
+  function Pending() {
+    const guarded = useGuardedRequest();
+    useEffect(() => { if (pending) void guarded(() => new Promise(() => undefined)); }, [guarded]);
+    return null;
+  }
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   return render(<MemoryRouter><PendingRequestProvider>
     <Pending /><ExistingRuntimeErrorPolicy><RouteChunkRecovery><Suspense fallback={<p>Loading route</p>}>

@@ -1,4 +1,4 @@
-import {act, cleanup, renderHook} from "@testing-library/react";
+import {act, cleanup, renderHook, waitFor} from "@testing-library/react";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {createQueryHarness} from "../../../../shared/test/queryHarness";
 import {useAiFallbackTestController} from "./useAiFallbackTestController";
@@ -27,6 +27,17 @@ describe("useAiFallbackTestController", () => {
     expect(repository.runAiFallbackTestCall.mock.calls[0][0]).toEqual({dryRun: true});
     expect(onError).toHaveBeenCalledWith(null);
     expect(onNotice).toHaveBeenCalledWith("Sign-in worked.");
+  });
+
+  it("says which button the result belongs to", async () => {
+    const {wrapper} = createQueryHarness();
+    repository.runAiFallbackTestCall.mockResolvedValue({ok: true});
+    const {result} = renderHook(() => useAiFallbackTestController({onError: vi.fn(), onNotice: vi.fn()}), {wrapper});
+    expect(result.current).toMatchObject({running: null, lastResult: null});
+    await act(async () => { await result.current.run(false); });
+    await waitFor(() => expect(result.current.lastResult).toEqual({from: "liveCall", text: "Sign-in worked."}));
+    await act(async () => { await result.current.run(true); });
+    await waitFor(() => expect(result.current.lastResult).toEqual({from: "signIn", text: "Sign-in worked."}));
   });
 
   it("reports a failed step and a thrown error as errors", async () => {

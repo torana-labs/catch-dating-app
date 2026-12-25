@@ -324,4 +324,18 @@ describe("canonical public chrome", () => {
     expect(nav.getAllByRole("heading", {level: 2}).map((heading) => heading.textContent)).toEqual(["Own column"]);
     expect(nav.getByRole("button", {name: publicSiteCopy.privacyChoices})).toBeTruthy();
   });
+
+  it("marks the page the visitor is on, in the bar and in a dropdown", () => {
+    window.history.replaceState({}, "", "/safety/?from=footer");
+    render(<PublicSiteHeader />);
+    const current = () => screen.getAllByRole("link").filter((link) => link.getAttribute("aria-current") === "page")
+      .map((link) => link.getAttribute("href"));
+    expect(current()).toEqual(["/safety/"]);
+    cleanup();
+    window.history.replaceState({}, "", "/host/venues/");
+    render(<PublicSiteHeader variant="host" />);
+    fireEvent.click(screen.getByRole("button", {name: "For hosts"}));
+    expect(current()).toEqual(["/host/venues/"]);
+    window.history.replaceState({}, "", "/");
+  });
 });

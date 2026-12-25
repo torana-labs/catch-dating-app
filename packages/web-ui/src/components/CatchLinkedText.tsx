@@ -1,5 +1,6 @@
-import {Fragment} from "react";
+import {Fragment, useId} from "react";
 import {CatchIcon} from "./CatchIcon";
+import {newTabNote} from "./newTabNote";
 import {CatchText} from "./CatchText";
 import styles from "./CatchLinkedText.module.css";
 
@@ -31,14 +32,20 @@ export interface CatchLinkedTextProps {
  * keeps one left edge with everything around it.
  */
 export function CatchLinkedText({parts, variant = "body-small", tone = "secondary"}: CatchLinkedTextProps) {
+  const noteId = useId();
+  // One note for the sentence's new-tab links, outside it so the words stay as written.
+  const leaves = parts.some((part) => typeof part !== "string" && part.newTab);
   return (
-    <CatchText as="p" className={styles.text} tone={tone} variant={variant}>
-      {parts.map((part, index) => typeof part === "string" ? <Fragment key={index}>{part}</Fragment> : (
-        <a className={styles.link} href={part.href} key={index} rel={part.newTab ? "noopener" : undefined} target={part.newTab ? "_blank" : undefined}>
-          {part.label}
-          {part.arrow ? <span aria-hidden="true" className={styles.arrow}><CatchIcon name="forward" size={16} /></span> : null}
-        </a>
-      ))}
-    </CatchText>
+    <>
+      <CatchText as="p" className={styles.text} tone={tone} variant={variant}>
+        {parts.map((part, index) => typeof part === "string" ? <Fragment key={index}>{part}</Fragment> : (
+          <a aria-describedby={part.newTab ? noteId : undefined} className={styles.link} href={part.href} key={index} rel={part.newTab ? "noopener" : undefined} target={part.newTab ? "_blank" : undefined}>
+            {part.label}
+            {part.arrow ? <span aria-hidden="true" className={styles.arrow}><CatchIcon name="forward" size={16} /></span> : null}
+          </a>
+        ))}
+      </CatchText>
+      {leaves ? <span hidden id={noteId}>{newTabNote}</span> : null}
+    </>
   );
 }
