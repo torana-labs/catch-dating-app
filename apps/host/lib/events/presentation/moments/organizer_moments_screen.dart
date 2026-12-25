@@ -1,6 +1,7 @@
 import 'package:catch_events/domain/organizer_moment.dart';
+import 'package:catch_host_app/events/presentation/moments/moment_staff_duties.dart';
+import 'package:catch_host_app/events/presentation/moments/moment_template_variables.dart';
 import 'package:catch_host_app/events/presentation/moments/organizer_moments_controller.dart';
-import 'package:catch_host_app/programs/planner/program_team_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
@@ -9,8 +10,6 @@ import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:catch_platform/time/time_formatters.dart';
-import 'package:catch_programmes/domain/host_work_assignment.dart';
-import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';

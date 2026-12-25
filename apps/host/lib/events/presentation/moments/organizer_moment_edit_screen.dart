@@ -31,6 +31,8 @@ class _OrganizerMomentEditScreenState
   late final TextEditingController _triggerFunctionId;
   late final TextEditingController _audienceFunctionId;
 
+  late final _duties = MomentStaffDuties(widget.scope.kind);
+
   /// The duty a staff message goes to, by its stored name; null until picked.
   String? _audienceDuty;
   late final TextEditingController _audienceScopeIds;
@@ -99,7 +101,7 @@ class _OrganizerMomentEditScreenState
     _householdDedupe = moment?.audience.householdDedupe ?? true;
     _travelTimeLead = moment?.audience.travelTimeLead ?? false;
     _rsvpPendingOnly = moment?.audience.rsvpPendingOnly ?? false;
-    _audienceDuty = _knownDuty(moment?.audience.duty);
+    _audienceDuty = _duties.known(moment?.audience.duty);
     _audienceScopeIds = TextEditingController(
       text: (moment?.audience.scopeIds ?? const []).join(', '),
     );
@@ -109,9 +111,7 @@ class _OrganizerMomentEditScreenState
     );
     _templateId = TextEditingController(text: moment?.action.templateId ?? '');
     _variables = TextEditingController(
-      text: (moment?.action.variables ?? const {}).entries
-          .map((entry) => '${entry.key}=${entry.value}')
-          .join('\n'),
+      text: momentVariablesText(moment?.action.variables ?? const {}),
     );
     _notificationType = TextEditingController(
       text: moment?.action.notificationType ?? '',
@@ -119,7 +119,7 @@ class _OrganizerMomentEditScreenState
     _preferenceKey = TextEditingController(
       text: moment?.action.preferenceKey ?? '',
     );
-    _actionDuty = _knownDuty(moment?.action.duty);
+    _actionDuty = _duties.known(moment?.action.duty);
     _severity =
         moment?.action.severity ?? OrganizerMomentAttentionSeverity.info;
     _titleTemplate = TextEditingController(
@@ -442,8 +442,8 @@ class _OrganizerMomentEditScreenState
                           contract: CatchContractConstraints
                               .upsertOrganizerMomentCallablePayloadAudienceDuty,
                           contractValueBuilder: (duty) => duty,
-                          values: _duties.toList(),
-                          itemLabelBuilder: (duty) => _dutyLabel(l, duty),
+                          values: _duties.names,
+                          itemLabelBuilder: (duty) => _duties.label(l, duty),
                           value: _audienceDuty,
                           states: <WidgetState>{
                             if (_busy) WidgetState.disabled,
@@ -453,7 +453,7 @@ class _OrganizerMomentEditScreenState
                         ),
                         // Event staff hold a role for the whole event, so
                         // places narrow only a program's duties.
-                        if (_forProgram)
+                        if (_duties.forProgram)
                           CatchField.input(
                             copy: catchFieldCopy(l),
                             key: const ValueKey('moment-audience-scopes'),
@@ -555,8 +555,8 @@ class _OrganizerMomentEditScreenState
                           contract: CatchContractConstraints
                               .upsertOrganizerMomentCallablePayloadActionDuty,
                           contractValueBuilder: (duty) => duty,
-                          values: _duties.toList(),
-                          itemLabelBuilder: (duty) => _dutyLabel(l, duty),
+                          values: _duties.names,
+                          itemLabelBuilder: (duty) => _duties.label(l, duty),
                           value: _actionDuty,
                           states: <WidgetState>{
                             if (_busy) WidgetState.disabled,
@@ -639,40 +639,9 @@ class _OrganizerMomentEditScreenState
     );
   }
 
-  bool get _forProgram => widget.scope.kind == OrganizerMomentScopeKind.program;
-
-  /// The duties staff can hold here, by their stored names. Event staff hold
-  /// one of two roles, which the server reads as these duties.
-  Iterable<String> get _duties => _forProgram
-      ? ProgramStaffDuty.values.map((duty) => duty.name)
-      : [HostWorkDuty.functionCheckIn.name, HostWorkDuty.eventLead.name];
-
-  /// A stored duty nobody can hold reached nobody, so it is picked again.
-  String? _knownDuty(String? duty) => _duties.contains(duty) ? duty : null;
-
-  String _dutyLabel(AppLocalizations l, String duty) => _forProgram
-      ? programDutyLabel(l, ProgramStaffDuty.values.byName(duty))
-      : duty == HostWorkDuty.eventLead.name
-      ? l.hostStaffDutyEventLead
-      : l.hostStaffDutyDoor;
-
   String? _requiredId(TextEditingController controller) {
     final value = controller.text.trim();
     return value.isEmpty ? null : value;
-  }
-
-  Map<String, String> _parseVariables() {
-    final variables = <String, String>{};
-    for (final line in _variables.text.split('\n')) {
-      final trimmed = line.trim();
-      if (trimmed.isEmpty) continue;
-      final split = trimmed.indexOf('=');
-      if (split <= 0) continue;
-      variables[trimmed.substring(0, split).trim()] = trimmed
-          .substring(split + 1)
-          .trim();
-    }
-    return variables;
   }
 
   OrganizerMomentInitiation _buildInitiation() => switch (_initiationKind) {
@@ -718,7 +687,7 @@ class _OrganizerMomentEditScreenState
     OrganizerMomentAudienceKind.staffDuty => OrganizerMomentAudience(
       kind: OrganizerMomentAudienceKind.staffDuty,
       duty: _audienceDuty,
-      scopeIds: (_forProgram ? _audienceScopeIds.text : '')
+      scopeIds: (_duties.forProgram ? _audienceScopeIds.text : '')
           .split(',')
           .map((id) => id.trim())
           .where((id) => id.isNotEmpty)
@@ -731,7 +700,7 @@ class _OrganizerMomentEditScreenState
       kind: OrganizerMomentActionKind.sendTemplate,
       connectionId: _requiredId(_connectionId),
       templateId: _requiredId(_templateId),
-      variables: _parseVariables(),
+      variables: momentVariablesFromText(_variables.text),
     ),
     OrganizerMomentActionKind.push => OrganizerMomentAction(
       kind: OrganizerMomentActionKind.push,

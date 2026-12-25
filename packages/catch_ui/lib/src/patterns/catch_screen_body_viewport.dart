@@ -35,50 +35,45 @@ class CatchScreenBodyViewport extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final onRefresh = this.onRefresh;
-    final scrolled = _scroll(context);
-    return onRefresh == null
-        ? scrolled
-        : RefreshIndicator.adaptive(onRefresh: onRefresh, child: scrolled);
-  }
-
-  Widget _scroll(BuildContext context) {
     final clearance = CatchTabViewportScope.scrollTerminalClearanceOf(context);
     // A page shorter than the screen still takes the pull.
     final physics = onRefresh == null
         ? null
         : const AlwaysScrollableScrollPhysics();
-    if (fill) {
-      return CustomScrollView(
-        primary: true,
-        physics: physics,
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        slivers: [
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Padding(
+    final scrolled = fill
+        ? CustomScrollView(
+            primary: true,
+            physics: physics,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            slivers: [
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: clearance),
+                  child: child,
+                ),
+              ),
+            ],
+          )
+        : LayoutBuilder(
+            builder: (context, viewport) => SingleChildScrollView(
+              primary: true,
+              physics: physics,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: EdgeInsets.only(bottom: clearance),
-              child: child,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: viewport.hasBoundedHeight
+                      ? math.max(0, viewport.maxHeight - clearance)
+                      : 0,
+                ),
+                child: child,
+              ),
             ),
-          ),
-        ],
-      );
-    }
-    return LayoutBuilder(
-      builder: (context, viewport) => SingleChildScrollView(
-        primary: true,
-        physics: physics,
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: EdgeInsets.only(bottom: clearance),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: viewport.hasBoundedHeight
-                ? math.max(0, viewport.maxHeight - clearance)
-                : 0,
-          ),
-          child: child,
-        ),
-      ),
-    );
+          );
+    return onRefresh == null
+        ? scrolled
+        : RefreshIndicator.adaptive(onRefresh: onRefresh, child: scrolled);
   }
 }
 

@@ -17,8 +17,8 @@ import {activeProgramDuties, programOwnerAuthorizationDeadline,
   programStaffGrantId} from "../shared/programAuthority";
 import type {EventStaffGrantDocument, OrganizerProgramDocument,
   ProgramStaffGrantDocument} from "../shared/generated/firestoreAdminTypes";
-import {eventOperatorExpiryMillis} from "../shared/eventOperatorAuthority";
-import {mapEventRoleToDuty} from "../hostWork/workDestinations";
+import {eventOperatorExpiryMillis, mapEventRoleToDuty} from
+  "../shared/eventOperatorAuthority";
 import {
   guestTravelLeadMinutes,
   type TravelEstimateContext,
