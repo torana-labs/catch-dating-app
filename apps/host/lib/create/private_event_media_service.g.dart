@@ -55,4 +55,4 @@ final class PrivateEventMediaServiceProvider
 }
 
 String _$privateEventMediaServiceHash() =>
-    r'85fad90996af28c3dbab4cb796eefe7fb737e0c3';
+    r'0e90aa7acbded8f0562249704f03551c248e2216';

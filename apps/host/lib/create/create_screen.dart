@@ -291,17 +291,18 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     );
   }
 
+  /// The days that already have an event, dotted on the calendar once read.
   List<DateTime> _marked(DateTime today) {
-    final events = ref
-        .watch(
-          watchActiveEventsForOrganizerProvider(
-            ActiveOrganizerEventsQuery(
-              organizerId: widget.organizer.id,
-              day: today,
-            ),
+    final events = catchAsyncStateFromAsyncValue(
+      ref.watch(
+        watchActiveEventsForOrganizerProvider(
+          ActiveOrganizerEventsQuery(
+            organizerId: widget.organizer.id,
+            day: today,
           ),
-        )
-        .value;
+        ),
+      ),
+    ).value;
     return [
       for (final event in events ?? const <Event>[])
         DateUtils.dateOnly(event.startTime),

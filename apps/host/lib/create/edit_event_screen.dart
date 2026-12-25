@@ -22,6 +22,7 @@ import 'package:catch_kernel/location_coordinate.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -287,17 +288,18 @@ class _EditEventScreenState extends ConsumerState<EditEventScreen> {
     Navigator.of(context).maybePop();
   }
 
+  /// The days that already have an event, dotted on the calendar once read.
   List<DateTime> _marked(DateTime today) {
-    final events = ref
-        .watch(
-          watchActiveEventsForOrganizerProvider(
-            ActiveOrganizerEventsQuery(
-              organizerId: widget.organizer.id,
-              day: today,
-            ),
+    final events = catchAsyncStateFromAsyncValue(
+      ref.watch(
+        watchActiveEventsForOrganizerProvider(
+          ActiveOrganizerEventsQuery(
+            organizerId: widget.organizer.id,
+            day: today,
           ),
-        )
-        .value;
+        ),
+      ),
+    ).value;
     return [
       for (final event in events ?? const <Event>[])
         if (event.id != widget.event.id) DateUtils.dateOnly(event.startTime),

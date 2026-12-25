@@ -5,7 +5,7 @@
   "command": "node tool/design/check_icon_family_usage.mjs --check",
   "surface": "local-writes-repo",
   "status": "active",
-  "description": "Ratchets Flutter and React icon-family bypasses and legacy CatchIcons aliases downward; rejects growth and unrecorded reductions.",
+  "description": "Refuses any Dart reference that bypasses CatchIcons, and ratchets direct React icon-family imports downward.",
   "checks": [
     "node --check tool/design/check_icon_family_usage.mjs",
     "node --test tool/design/check_icon_family_usage.test.mjs",
@@ -14,7 +14,6 @@
   "impactPaths": [
     "tool/design/check_icon_family_usage.test.mjs",
     "tool/design/icon_family_usage_baseline.json",
-    "design/tokens/catch.icons.legacy_flutter.json",
     "packages/catch_*/lib/domain/**/*.dart",
     "packages/catch_*/lib/data/**/*.dart",
     "packages/catch_*/lib/parts/**/*.dart",

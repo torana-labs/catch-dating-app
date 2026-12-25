@@ -15,9 +15,11 @@ import 'package:catch_host_app/door/door_scan_state.dart';
 import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_host_app/events/host_event_booking_controller.dart';
 import 'package:catch_host_app/events/roster/host_operational_roster_controller.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/errors/app_error_context.dart' as app_ops;
 import 'package:catch_platform/errors/backend_error_util.dart';
 import 'package:catch_platform/errors/error_logger.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -374,11 +376,13 @@ String doorOperationId(String attendeeId) =>
 /// roster labels: staff see the booked guests only, as the rules allow.
 @riverpod
 DoorState doorController(Ref ref, String eventId, {bool manage = true}) {
-  final attendeesValue = ref.watch(watchEventAttendeesProvider(eventId));
+  final attendeesValue = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventAttendeesProvider(eventId)),
+  );
   final attendees = attendeesValue.value;
   if (attendees == null) {
     return switch (attendeesValue) {
-      AsyncValue(:final error?, :final stackTrace) => DoorState(
+      CatchAsyncState(:final error?, :final stackTrace) => DoorState(
         status: DoorStatus.error,
         error: error,
         stackTrace: stackTrace,
@@ -387,28 +391,37 @@ DoorState doorController(Ref ref, String eventId, {bool manage = true}) {
     };
   }
   final participations = manage
-      ? ref.watch(watchEventParticipationsForEventProvider(eventId)).value
-      : null;
+      ? catchAsyncStateFromAsyncValue(
+          ref.watch(watchEventParticipationsForEventProvider(eventId)),
+        )
+      : const CatchAsyncState.data(<EventParticipation>[]);
   final insights = manage
-      ? ref.watch(hostEventRosterInsightsProvider(eventId)).value
+      ? catchAsyncStateFromAsyncValue(
+          ref.watch(hostEventRosterInsightsProvider(eventId)),
+        ).value
       : null;
   final session = ref.watch(doorSessionProvider(eventId));
   return DoorState(
     status: DoorStatus.content,
-    event: ref.watch(watchEventProvider(eventId)).value,
+    event: catchAsyncStateFromAsyncValue(
+      ref.watch(watchEventProvider(eventId)),
+    ).value,
     guests: doorGuests(
       attendees: attendees,
-      participations: participations ?? const [],
+      participations: participations.value ?? const [],
       insights: insights,
       session: session,
     ),
     filter: session.filter,
     query: session.query,
     needsReview: session.outbox.needsReviewCount,
+    requests: participations.whenData((_) {}),
     scannedAttendeeId: session.scannedAttendeeId,
     team: doorTeam(
-      presence: ref.watch(watchEventStaffPresenceProvider(eventId)).value,
-      selfUid: ref.watch(uidProvider).value,
+      presence: catchAsyncStateFromAsyncValue(
+        ref.watch(watchEventStaffPresenceProvider(eventId)),
+      ).value,
+      selfUid: catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value,
       now: DateTime.now(),
     ),
   );

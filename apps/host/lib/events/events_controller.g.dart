@@ -88,7 +88,7 @@ final class HostEventsProgramsProvider
 }
 
 String _$hostEventsProgramsHash() =>
-    r'6d9a2c37f428b3424e0c1eda0930e5e044206da2';
+    r'1ca3a744ed6f0b1fe0becb58e12d1387aa708f10';
 
 /// The organizer's programs for the Events tab, live from
 /// `organizerProgramViews` with their counts (#2306), archived ones left
@@ -194,7 +194,7 @@ final class HostEventsControllerProvider
 }
 
 String _$hostEventsControllerHash() =>
-    r'588e09bc3dce67dd43a99d6b46a7560c3f471ee6';
+    r'8bd312779526773e71de972a80ac62bf178a6f08';
 
 /// The Events tab: the coming events and the drafts through their
 /// listeners, past events through the events read owner, and the

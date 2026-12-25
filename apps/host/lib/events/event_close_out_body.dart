@@ -2,6 +2,8 @@ import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_bookings/parts/host_event_close_out_row.dart';
 import 'package:catch_host_app/events/event_close_out_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -80,9 +82,11 @@ class HostEventCloseOutBody extends StatelessWidget {
                     l10n.hostEventsCloseOutCameCount(count: state.came),
                     variant: CatchTextVariant.displayTitle,
                   ),
-                  CatchText(
-                    l10n.hostEventsCloseOutOfBooked(count: state.booked),
-                    tone: CatchTextTone.secondary,
+                  Flexible(
+                    child: CatchText(
+                      l10n.hostEventsCloseOutOfBooked(count: state.booked),
+                      tone: CatchTextTone.secondary,
+                    ),
                   ),
                 ],
               ),
@@ -111,6 +115,13 @@ class HostEventCloseOutBody extends StatelessWidget {
                 ),
             ],
           ),
+          if (state.reportError case final error?)
+            CatchLocalizedErrorBanner(
+              error,
+              key: const ValueKey<String>('host-event-close-out-report-error'),
+              context: AppErrorContext.event,
+              onRetry: onRetry,
+            ),
           if (report != null)
             CatchSection(
               key: const ValueKey<String>('host-event-close-out-report'),
@@ -140,15 +151,28 @@ class HostEventCloseOutBody extends StatelessWidget {
             CatchSection(
               title: l10n.hostEventsCloseOutAfterTitle,
               children: [
-                for (final option in HostEventCloseOutOption.values)
-                  HostEventCloseOutOptionRow(
-                    key: ValueKey<String>(
-                      'host-event-close-out-${option.name}',
+                if (state.closeOutRead.error case final error?
+                    when !state.closeOutRead.hasData)
+                  CatchLocalizedErrorBanner(
+                    error,
+                    key: const ValueKey<String>(
+                      'host-event-close-out-options-error',
                     ),
-                    option: option,
-                    on: options[option] ?? false,
-                    onChanged: (on) => onOption(option, on),
-                  ),
+                    context: AppErrorContext.event,
+                    onRetry: onRetry,
+                  )
+                else if (!state.closeOutRead.hasData)
+                  const CatchLoadingIndicator()
+                else
+                  for (final option in HostEventCloseOutOption.values)
+                    HostEventCloseOutOptionRow(
+                      key: ValueKey<String>(
+                        'host-event-close-out-${option.name}',
+                      ),
+                      option: option,
+                      on: options[option] ?? false,
+                      onChanged: (on) => onOption(option, on),
+                    ),
               ],
             ),
         ],

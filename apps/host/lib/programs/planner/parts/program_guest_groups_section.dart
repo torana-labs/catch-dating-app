@@ -92,9 +92,7 @@ class ProgramNoHouseholdSection extends StatelessWidget {
           CatchIndexRow(
             key: ValueKey<String>('host-programme-guest-${guest.guestId}'),
             title: guest.displayName,
-            footer: CatchStack(
-              direction: CatchStackDirection.row,
-              equal: true,
+            footer: CatchStack.gridLine(
               gap: CatchStackGap.g4,
               children: [
                 for (final function in state.functions)

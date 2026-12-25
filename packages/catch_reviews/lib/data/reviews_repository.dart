@@ -5,6 +5,7 @@ import 'package:catch_platform/firebase/cursor_page.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show DeleteEventReviewCallableRequest, SetReviewResponseCallableRequest;
 import 'package:catch_platform/streams/combine_latest.dart';
@@ -299,7 +300,9 @@ Stream<List<Review>> watchReviewsForOrganizer(Ref ref, String organizerId) =>
 Stream<List<Review>> watchReviewsForEvent(Ref ref, String eventId) {
   final repository = ref.watch(reviewsRepositoryProvider);
   final published = repository.watchReviewsForEvent(eventId);
-  final viewerUid = ref.watch(uidProvider).value;
+  // Published reviews are for everyone, so they never wait for sign-in; the
+  // viewer's own review joins them once it is known who is looking.
+  final viewerUid = catchAsyncStateFromAsyncValue(ref.watch(uidProvider)).value;
   if (viewerUid == null) return published;
   return combineLatest(
     published,

@@ -190,15 +190,13 @@ ProgramWorkShellRepository programWorkShellRepository(Ref ref) =>
 
 /// The signed-in account's work access for a program, live.
 @riverpod
-Stream<ProgramWorkAccess> programWorkAccessStream(Ref ref, String programId) {
-  final uid = ref.watch(uidProvider).asData?.value;
-  if (uid == null || uid.isEmpty) {
-    return Stream.error(const SignInRequiredException('view program work'));
-  }
-  return ref
-      .watch(programWorkShellRepositoryProvider)
-      .watchWorkAccess(programId, uid);
-}
+Stream<ProgramWorkAccess> programWorkAccessStream(Ref ref, String programId) =>
+    ref.watchSignedIn(
+      'view program work',
+      (uid) => ref
+          .watch(programWorkShellRepositoryProvider)
+          .watchWorkAccess(programId, uid),
+    );
 
 /// The next work access of [programId], which callable-reading screens bind
 /// their offline snapshots to: each delivery refreshes the saved work access

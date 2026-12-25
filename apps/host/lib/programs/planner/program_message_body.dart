@@ -1,6 +1,7 @@
 import 'package:catch_host_app/programs/planner/program_messages_body.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_message_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -19,6 +20,8 @@ class HostProgramMessageBody extends StatelessWidget {
     required this.draft,
     required this.functions,
     required this.flights,
+    this.flightsError,
+    this.onRetryFlights,
     required this.hostName,
     required this.hasSender,
     required this.onChanged,
@@ -31,6 +34,10 @@ class HostProgramMessageBody extends StatelessWidget {
 
   /// Inbound legs a message can be tied to, as (legId, label).
   final List<(String, String)> flights;
+
+  /// Why the arrivals could not be read; [flights] is empty then.
+  final Object? flightsError;
+  final VoidCallback? onRetryFlights;
   final String hostName;
 
   /// Whether the organiser has an active WhatsApp sender.
@@ -131,6 +138,15 @@ class HostProgramMessageBody extends StatelessWidget {
                     flights.firstWhere((flight) => flight.$1 == id).$2,
                 onChanged: (id) => onChanged(_with(anchorId: id)),
               ),
+            if (draft.anchorKind == ProgramMessageAnchorKind.flight)
+              if (flightsError case final error?)
+                CatchLocalizedErrorBanner(
+                  error,
+                  key: const ValueKey<String>(
+                    'host-programme-message-flights-error',
+                  ),
+                  onRetry: onRetryFlights,
+                ),
             if (draft.anchorKind == ProgramMessageAnchorKind.date)
               CatchIndexRow(
                 key: const ValueKey<String>('host-programme-message-date'),

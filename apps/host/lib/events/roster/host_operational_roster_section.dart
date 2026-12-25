@@ -122,7 +122,7 @@ class HostGuestIntakeSettingsField extends StatelessWidget {
         contractExemption:
             'Disclosure and action surface for importing a server-owned event '
             'guest list; the field itself does not persist a scalar value.',
-        icon: CatchIcons.groupsOutlined,
+        icon: CatchIcons.people,
         onOpenChanged: onOpenChanged,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -138,7 +138,7 @@ class HostGuestIntakeSettingsField extends StatelessWidget {
                       ? CatchButtonStatus.loading
                       : CatchButtonStatus.idle,
                   variant: CatchButtonVariant.secondary,
-                  leading: CatchIcon(CatchIcons.cloudUploadOutlined),
+                  leading: CatchIcon(CatchIcons.upload),
                 ),
                 if (onResume != null)
                   CatchButton(
@@ -146,13 +146,13 @@ class HostGuestIntakeSettingsField extends StatelessWidget {
                     label: context.l10n.hostsOperationalRosterIntakeResume,
                     onPressed: importing ? null : onResume,
                     variant: CatchButtonVariant.secondary,
-                    leading: CatchIcon(CatchIcons.refreshRounded),
+                    leading: CatchIcon(CatchIcons.refresh),
                   ),
                 CatchButton(
                   label: context.l10n.hostsOperationalRosterAddGuest,
                   onPressed: importing ? null : onAddGuest,
                   variant: CatchButtonVariant.quiet,
-                  leading: CatchIcon(CatchIcons.personAddAlt1Outlined),
+                  leading: CatchIcon(CatchIcons.addPerson),
                 ),
                 CatchButton(
                   label: context.l10n.hostsOperationalRosterForwardCsv,
@@ -161,7 +161,7 @@ class HostGuestIntakeSettingsField extends StatelessWidget {
                       ? CatchButtonStatus.loading
                       : CatchButtonStatus.idle,
                   variant: CatchButtonVariant.quiet,
-                  leading: CatchIcon(CatchIcons.alternateEmailOutlined),
+                  leading: CatchIcon(CatchIcons.handle),
                 ),
               ],
             ),
@@ -375,7 +375,7 @@ class _HostOperationalRosterSectionState
                     ? CatchButtonStatus.loading
                     : CatchButtonStatus.idle,
                 variant: CatchButtonVariant.secondary,
-                leading: CatchIcon(CatchIcons.personAddAlt1Outlined),
+                leading: CatchIcon(CatchIcons.addPerson),
               ),
             ),
             gapH12,
@@ -436,7 +436,7 @@ class _HostOperationalRosterSectionState
               if (attendees.isEmpty) {
                 return CatchEmptyState(
                   variant: CatchEmptyStateVariant.inline,
-                  icon: CatchIcons.groupsOutlined,
+                  icon: CatchIcons.people,
                   title: context.l10n.hostsOperationalRosterEmptyTitle,
                   message: context.l10n.hostsOperationalRosterEmptyMessage,
                 );
@@ -484,7 +484,7 @@ class _HostOperationalRosterSectionState
                   if (filteredAttendees.isEmpty)
                     CatchEmptyState(
                       variant: CatchEmptyStateVariant.inline,
-                      icon: CatchIcons.searchOffRounded,
+                      icon: CatchIcons.noResults,
                       title: context
                           .l10n
                           .hostsOperationalRosterInsightsFilterEmptyTitle,

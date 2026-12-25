@@ -80,7 +80,7 @@ final class HostProgramTeamControllerProvider
 }
 
 String _$hostProgramTeamControllerHash() =>
-    r'd38af834f427533a89f75f0baabcff747c9aeabd';
+    r'f413a7912b56aee74d6ad98dcd6b5efd94855654';
 
 /// The team: the program and the live `programStaffViews` rows.
 

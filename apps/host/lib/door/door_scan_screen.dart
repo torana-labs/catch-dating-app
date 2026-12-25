@@ -4,7 +4,7 @@ import 'package:catch_audience/parts/host_door_guest_row.dart';
 import 'package:catch_host_app/door/door_scan_body.dart';
 import 'package:catch_host_app/door/door_scan_state.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_pages/check_in/event_check_in_qr_scanner.dart';
+import 'package:catch_pages/check_in/event_check_in_qr_viewport.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -13,7 +13,7 @@ import 'package:flutter/widgets.dart';
 /// running count, the camera in its finder and, after a check-in, the
 /// floating success sheet.
 ///
-/// The camera is [EventCheckInQrScanner], which reads Catch event codes. A
+/// The camera is [EventCheckInQrViewport], which reads Catch event codes. A
 /// guest's ticket goes to [onTicket], which checks them in; the success sheet
 /// shows once the door hands back the guest as [result]. Any other code only
 /// says what it was.
@@ -90,7 +90,7 @@ class _DoorScanScreenState extends State<DoorScanScreen> {
           state: state,
           camera:
               widget.camera ??
-              EventCheckInQrScanner(
+              EventCheckInQrViewport(
                 eventId: widget.eventId,
                 onResult: (scan) => unawaited(_read(scan)),
               ),

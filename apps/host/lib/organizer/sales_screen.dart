@@ -9,6 +9,7 @@ import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/data/host_sales_repository.dart';
 import 'package:catch_payments/domain/host_sales.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -85,20 +86,20 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
           ref.invalidate(summaryProvider);
         }
       });
-      final page = ref.watch(pageProvider);
-      final summary = ref.watch(summaryProvider);
+      final page = catchAsyncStateFromAsyncValue(ref.watch(pageProvider));
+      final summary = catchAsyncStateFromAsyncValue(ref.watch(summaryProvider));
       final history = [
         for (final month in _month.trailing(_historyMonths))
           month == _month
               ? summary.value
-              : ref
-                    .watch(
-                      hostSalesSummaryProvider(
-                        organizerId: organizerId,
-                        month: month,
-                      ),
-                    )
-                    .value,
+              : catchAsyncStateFromAsyncValue(
+                  ref.watch(
+                    hostSalesSummaryProvider(
+                      organizerId: organizerId,
+                      month: month,
+                    ),
+                  ),
+                ).value,
       ];
       final currencyCode = currencyCodeForCityName(organizer.location);
       final state = HostSalesState(

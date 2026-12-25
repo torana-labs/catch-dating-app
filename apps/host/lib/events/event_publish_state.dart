@@ -26,6 +26,7 @@ class HostEventPublishState {
     this.priceHiddenUntilBookingOpens = false,
     this.bookingMode,
     this.canChangeBooking = false,
+    this.bookingError,
     this.error,
   });
 
@@ -55,6 +56,10 @@ class HostEventPublishState {
   /// Who can book changes while the event is active: a published event
   /// through its admission, an unpublished one as its booking preference.
   final bool canChangeBooking;
+
+  /// Why the organizer's defaults, which an unpublished event's booking
+  /// choice needs, could not be read.
+  final Object? bookingError;
   final Object? error;
 
   HostEventVisibility get visibility => !published

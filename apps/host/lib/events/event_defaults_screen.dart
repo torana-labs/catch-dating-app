@@ -134,9 +134,9 @@ class _HostEventDefaultsScreenState
       build,
     ) {
       if (_unresolved != null) return;
-      final view = ref
-          .read(managerEventSetupDefaultsViewProvider(organizerId))
-          .value;
+      final view = catchAsyncStateFromAsyncValue(
+        ref.read(managerEventSetupDefaultsViewProvider(organizerId)),
+      ).value;
       final current = view?.defaults;
       if (view == null || current == null) return;
       final request = build(view, current);

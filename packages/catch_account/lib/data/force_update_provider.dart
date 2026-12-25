@@ -27,18 +27,16 @@ AsyncValue<bool> forceUpdateRequired(Ref ref) {
   final config = ref.watch(appVersionConfigProvider);
   final packageAsync = ref.watch(appPackageInfoProvider);
 
-  if (packageAsync.hasError) {
-    return AsyncValue.error(
-      packageAsync.error!,
-      packageAsync.stackTrace ?? StackTrace.current,
-    );
+  final String version;
+  final String buildNumber;
+  switch (packageAsync) {
+    case AsyncError(:final error, :final stackTrace):
+      return AsyncValue.error(error, stackTrace);
+    case AsyncLoading():
+      return const AsyncValue.loading();
+    case AsyncData(:final value):
+      (:version, :buildNumber) = value;
   }
-
-  if (packageAsync.isLoading || !packageAsync.hasValue) {
-    return const AsyncValue.loading();
-  }
-
-  final (:version, :buildNumber) = packageAsync.requireValue;
 
   final minimumBuild = minimumBuildForPlatform(config, _currentBuildPlatform());
   if (minimumBuild > 0) {

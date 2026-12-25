@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_host_app/organizer/selection/host_organizer_selection_controller.dart';
 import 'package:catch_host_app/programs/programs/presentation/program_create_state.dart';
 import 'package:catch_host_app/programs/programs/presentation/program_timezone_providers.dart';
@@ -351,7 +352,7 @@ class ProgramCreate extends _$ProgramCreate {
       final selected = ref.read(
         hostOrganizerSelectionProvider(scope.accountId),
       );
-      return ref.read(uidProvider).value == scope.accountId &&
+      return ref.readSignedInUid() == scope.accountId &&
           (selected == null || selected == scope.organizerId);
     }
 

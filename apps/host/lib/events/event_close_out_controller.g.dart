@@ -88,7 +88,7 @@ final class HostEventCloseOutControllerProvider
 }
 
 String _$hostEventCloseOutControllerHash() =>
-    r'500a38b5f79318b9068a7585350cd36fa396cf0c';
+    r'793b0638c5e6eebed2ba56b5cc5719361106b3f0';
 
 /// Close-out, composed from the event, its attendee listeners, the
 /// attendance report listener and the close-out listener: who came, who was

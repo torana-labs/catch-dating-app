@@ -312,11 +312,8 @@ check holds each entry to one owner and rejects one that `aliases` could hold.
 differently (Panel, Content, View, ...) to the role nouns to use. Naming
 failures quote the redirect instead of only rejecting the name.
 
-`widget_naming_baseline.json` is the decrease-only ratchet for feature-naming
-and reserved-prefix debt, checked by
-`node tool/design/generate_widget_catalog.mjs --check`. A new finding fails; a
-fixed finding that is still listed also fails until
-`node tool/design/generate_widget_catalog.mjs --write` removes it.
+`node tool/design/generate_widget_catalog.mjs --check` refuses any feature name
+or `Catch` prefix that breaks the grammar. There is no list of exceptions.
 
 ## Files
 
@@ -327,7 +324,6 @@ fixed finding that is still listed also fails until
 | `../../build/generated/component_matrix.md` | Not committed: every system component, what each framework exports today, and what is left to align, port or absorb. `node tool/design/component_matrix.mjs` writes it on demand; `--check` builds it, which fails when a system-table name has no record. |
 | `guidelines/<registry-id>.md` | Per-component usage guidance, with a generated Flutter section. |
 | `system/index.d.ts` | Committed copy of the design source's component types, written by `import_ds_props.mjs`. |
-| `widget_naming_baseline.json` | Decrease-only ratchet of existing naming debt. |
 | `../../tool/design/generated/enforcement_expectations.json` | Generated code ownership and anti-vacuity expectations for repository gates. |
 
 ## Workflow

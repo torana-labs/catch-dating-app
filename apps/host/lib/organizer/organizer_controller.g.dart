@@ -234,7 +234,7 @@ final class OrganizerTabControllerProvider
 }
 
 String _$organizerTabControllerHash() =>
-    r'9bf1ecc337fab0b906c6a71ed6611d2d669cb615';
+    r'feceb1d8ca0a3f550bc3e27ae37de13430a38160';
 
 /// The Organiser tab composed from its read owners: the organizer listener
 /// the screen already holds, the cached thirty-day host report Today also

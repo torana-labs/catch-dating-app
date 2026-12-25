@@ -108,12 +108,10 @@ ProgramStaffViewsRepository programStaffViewsRepository(Ref ref) =>
 
 /// The program's staff, live.
 @riverpod
-Stream<ProgramStaffList> programStaffStream(Ref ref, String programId) {
-  final uid = ref.watch(uidProvider).asData?.value;
-  if (uid == null || uid.isEmpty) {
-    return Stream.error(const SignInRequiredException('view the team'));
-  }
-  return ref
-      .watch(programStaffViewsRepositoryProvider)
-      .watchStaff(programId, uid);
-}
+Stream<ProgramStaffList> programStaffStream(Ref ref, String programId) =>
+    ref.watchSignedIn(
+      'view the team',
+      (uid) => ref
+          .watch(programStaffViewsRepositoryProvider)
+          .watchStaff(programId, uid),
+    );

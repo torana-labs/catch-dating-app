@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Shrink-only gate: features name icon roles, never an icon family's glyphs.
+// Features name icon roles, never an icon family's glyphs.
 //
 // Flutter code draws through `CatchIcons.<role>` and React code through the
-// `@catch/web-ui` icon layer. This gate counts every reference that bypasses
-// those layers (Material, Cupertino or Phosphor glyphs, icon-family package
-// imports, pre-Lucide `CatchIcons` names) and compares each count with the
-// recorded starting count. A count may only fall; `--update` records a fall.
+// `@catch/web-ui` icon layer. Any Dart reference that bypasses the layer
+// (Material, Cupertino or Phosphor glyphs, icon-family package imports) fails.
+// React imports are still being moved: their count is recorded and may only
+// fall; `--update` records a fall.
 import {execFileSync} from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -15,7 +15,6 @@ import {fromRepo, repoRoot} from "../lib/repo_paths.mjs";
 import {contextPackageRoots, pagesPackageRoots} from "../lib/catch_source_roots.mjs";
 
 export const baselinePath = "tool/design/icon_family_usage_baseline.json";
-const legacyAliasesPath = "design/tokens/catch.icons.legacy_flutter.json";
 
 // The icon layer itself, and vendored family packages awaiting removal.
 const iconLayer = [
@@ -27,6 +26,8 @@ const iconLayer = [
 const dartRoots = ["lib/", "apps/", "packages/catch_ui/", "packages/platform/",
   ...[...pagesPackageRoots(fromRepo()), ...contextPackageRoots(fromRepo())].map((root) => root.replace(/lib$/u, "")),
   "widgetbook/", "test/", "integration_test/"];
+// Tests of the analyzer tools hold Material code as the text they analyze.
+const dartSourceFixtures = "test/tool/";
 const reactRoots = ["website/", "admin/", "packages/web-ui/"];
 
 const dartFamilyPackages = /^\s*import\s+'package:(phosphor_flutter|lucide_icons[\w]*|flutter_lucide|font_awesome_flutter|material_symbols_icons|cupertino_icons)\//u;
@@ -47,11 +48,8 @@ function inIconLayer(file) {
 }
 
 /** Counts icon-family references in Dart source. */
-export function scanDart(text, legacyAliases) {
+export function scanDart(text) {
   const findings = [];
-  const legacy = legacyAliases.size
-    ? new RegExp(`\\bCatchIcons\\.(${[...legacyAliases].join("|")})\\b`, "gu")
-    : null;
   text.split("\n").forEach((line, index) => {
     if (isCommentLine(line)) return;
     const add = (kind, match) => findings.push({kind, line: index + 1, text: match});
@@ -59,7 +57,6 @@ export function scanDart(text, legacyAliases) {
     for (const match of line.matchAll(/(?<![A-Za-z0-9_])Icons\.[a-z]\w*/gu)) add("materialGlyph", match[0]);
     for (const match of line.matchAll(/\bCupertinoIcons\.\w+/gu)) add("cupertinoGlyph", match[0]);
     for (const match of line.matchAll(/\bPhosphorIcons\w*\.\w+/gu)) add("phosphorGlyph", match[0]);
-    if (legacy) for (const match of line.matchAll(legacy)) add("legacyCatchIconsName", match[0]);
   });
   return findings;
 }
@@ -87,12 +84,12 @@ export function scanReact(text) {
   return findings;
 }
 
-export function scanFiles(files, legacyAliases) {
+export function scanFiles(files) {
   const findings = [];
   for (const {path: file, text} of files) {
     if (inIconLayer(file)) continue;
     const scanned = file.endsWith(".dart")
-      ? (dartRoots.some((root) => file.startsWith(root)) ? scanDart(text, legacyAliases) : [])
+      ? (dartRoots.some((root) => file.startsWith(root)) && !file.startsWith(dartSourceFixtures) ? scanDart(text) : [])
       : (reactRoots.some((root) => file.startsWith(root)) ? scanReact(text) : []);
     findings.push(...scanned.map((finding) => ({file, ...finding})));
   }
@@ -103,7 +100,6 @@ export function countByKind(findings) {
   const counts = {
     cupertinoGlyph: 0,
     dartFamilyImport: 0,
-    legacyCatchIconsName: 0,
     materialGlyph: 0,
     phosphorGlyph: 0,
     reactFamilyImport: 0,
@@ -136,11 +132,6 @@ function trackedSourceFiles() {
     .map((file) => ({path: file, text: fs.readFileSync(fromRepo(file), "utf8")}));
 }
 
-function loadLegacyAliases() {
-  const file = fromRepo(legacyAliasesPath);
-  return new Set(fs.existsSync(file) ? Object.keys(JSON.parse(fs.readFileSync(file, "utf8")).aliases) : []);
-}
-
 function runCli(argv) {
   const known = new Set(["--check", "--update", "--report"]);
   const unknown = argv.filter((argument) => !known.has(argument));
@@ -148,7 +139,7 @@ function runCli(argv) {
     console.error(`Unknown argument: ${unknown[0]}`);
     process.exit(64);
   }
-  const findings = scanFiles(trackedSourceFiles(), loadLegacyAliases());
+  const findings = scanFiles(trackedSourceFiles());
   const counts = countByKind(findings);
   if (argv.includes("--report")) {
     for (const finding of findings) console.log(`${finding.file}:${finding.line} ${finding.kind} ${finding.text}`);

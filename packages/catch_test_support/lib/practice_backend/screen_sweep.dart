@@ -4,7 +4,7 @@ import 'package:catch_platform/riverpod_ui/pending_write_observer.dart';
 import 'package:catch_test_support/practice_backend/practice_backend.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -205,7 +205,8 @@ class ScreenSweep {
     r'GestureDetector|LayoutBuilder|Builder|Default\w+|Icon\w*|Stack|Column|Row|'
     r'Padding|Expanded|Flexible|Align|Center|SizedBox|Constrained\w+|Tooltip|'
     r'Overlay\w+|Repaint\w+|Indexed\w+|Notification\w+|KeyedSubtree|'
-    r'Merge\w+|Clip\w+|Decorated\w+|Container|Opacity|Animated\w+|TextField\w*)\b',
+    r'Merge\w+|Exclude\w+|Clip\w+|\w+Transition|Transform|Text|CatchText|Wrap|Flex|'
+    r'IgnorePointer|MediaQuery|Theme|Fitted\w+|Fractional\w+|Decorated\w+|Container|Opacity|Animated\w+|TextField\w*)\b',
   );
 
   static final _ours = RegExp(r'package:catch_(?!test_support)');
@@ -216,15 +217,7 @@ class ScreenSweep {
     void visit(RenderObject object) {
       if (found != null) return;
       if (object.debugSemantics == node) {
-        final makers = <String>[];
-        (object.debugCreator as DebugCreator?)?.element.visitAncestorElements((
-          element,
-        ) {
-          final name = '${element.widget.runtimeType}';
-          if (!_flutters.hasMatch(name)) makers.add(name);
-          return makers.length < 6;
-        });
-        found = makers.join(' in ');
+        found = _owners(object).join(' in ');
       }
       object.visitChildren(visit);
     }
@@ -325,9 +318,23 @@ class ScreenSweep {
         .where((line) => line.contains('package:catch_'))
         .where((line) => !line.contains('catch_test_support'))
         .firstOrNull;
-    return frame == null
-        ? ''
-        : ' (${RegExp(r'package:\S+').firstMatch(frame)?.group(0)})';
+    if (frame != null) {
+      return ' (${RegExp(r'package:\S+').firstMatch(frame)?.group(0)})';
+    }
+    // A row that runs off the edge fails while drawing, so its stack names no
+    // file of ours: say which widgets it sits in.
+    final described = [
+      for (final node
+          in details.informationCollector?.call() ?? const <DiagnosticsNode>[])
+        node.toStringDeep(),
+    ].join(' ').replaceAll(RegExp(r'\s+'), ' ');
+    final creator = RegExp(
+      r'creator: (.*?) parentData:',
+    ).firstMatch(described)?.group(1);
+    final owners = RegExp(
+      r'\b(?:Catch|Host|Event|Program|My|Organizer)\w+',
+    ).allMatches(creator ?? '').map((match) => match.group(0)).take(5);
+    return owners.isEmpty ? '' : ' (in ${owners.join(' < ')})';
   }
 
   /// Waits until every request is answered and the screen has drawn it.
@@ -398,7 +405,51 @@ class ScreenSweep {
   /// Some of this screen comes from another company's service.
   var _outside = false;
 
+  /// Text that may wrap but has less room than its longest word, so the word
+  /// itself is cut in two. Nothing overflows, so nothing else reports it. A
+  /// link or an address is one long word that may break anywhere.
+  Set<String> get _brokenWords {
+    final found = <String>{};
+    void visit(RenderObject object) {
+      if (object is RenderParagraph &&
+          object.hasSize &&
+          object.softWrap &&
+          object.maxLines != 1 &&
+          object.size.width + 0.5 <
+              object.getMinIntrinsicWidth(double.infinity)) {
+        final text = object.text.toPlainText().replaceAll('\n', ' ');
+        if (text.split(' ').every((word) => word.length < 16)) {
+          found.add(
+            '"$text" in ${object.size.width.round()} px '
+            '(in ${_owners(object).join(' < ')})',
+          );
+        }
+      }
+      // Skips what is behind another page.
+      object.visitChildrenForSemantics(visit);
+    }
+
+    tester.binding.renderViews.forEach(visit);
+    return found;
+  }
+
+  /// The widgets that drew [object], nearest first.
+  static List<String> _owners(RenderObject object) {
+    final makers = <String>[];
+    (object.debugCreator as DebugCreator?)?.element.visitAncestorElements((
+      element,
+    ) {
+      final name = '${element.widget.runtimeType}';
+      if (!_flutters.hasMatch(name)) makers.add(name);
+      return makers.length < 6;
+    });
+    return makers;
+  }
+
   void judge() {
+    for (final text in _brokenWords) {
+      note('breaks a word in two: $text');
+    }
     Object? thrown;
     while ((thrown = tester.takeException()) != null) {
       note('crashed: ${'$thrown'.split('\n').first}');

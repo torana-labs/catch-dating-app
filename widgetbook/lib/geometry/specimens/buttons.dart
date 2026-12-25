@@ -95,7 +95,7 @@ Widget buttonGeometryMatrix(BuildContext context) {
             ),
             CatchButton(
               label: 'With icon',
-              leading: Icon(CatchIcons.calendarAdd),
+              leading: Icon(CatchIcons.addToCalendar),
               onPressed: widgetbookNoop,
             ),
           ],

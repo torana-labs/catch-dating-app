@@ -8,6 +8,7 @@ import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/program_vendor_controller.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_programmes/data/program_transport_views_repository.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -93,7 +94,9 @@ class _HostProgramSetupScreenState
     final program = state.program;
     final vendors =
         widget.kind == HostProgramSetupKind.vendor && program != null
-        ? ref.watch(programVendorsStreamProvider(widget.programId)).value
+        ? catchAsyncStateFromAsyncValue(
+            ref.watch(programVendorsStreamProvider(widget.programId)),
+          ).value
         : null;
     final title = switch (widget.kind) {
       HostProgramSetupKind.hotel => l10n.hostProgramSetupHotel,

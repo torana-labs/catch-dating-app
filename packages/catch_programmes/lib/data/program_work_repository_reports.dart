@@ -7,8 +7,7 @@ part of 'program_work_repository.dart';
 Future<ProgramAttendanceReport> programAttendanceReport(
   Ref ref,
   String programId,
-) async {
-  final accountId = _watchWorkAccount(ref);
+) => ref.readSignedIn('view program work', (accountId) async {
   final result = await readWithProgramAuthority(
     ref,
     accountId,
@@ -18,14 +17,13 @@ Future<ProgramAttendanceReport> programAttendanceReport(
   );
   retainProgramProjection(ref, result.accessExpiresAt);
   return result;
-}
+});
 
 @riverpod
 Future<ProgramStakeholderCounts> programStakeholderCounts(
   Ref ref,
   String programId,
-) async {
-  final accountId = _watchWorkAccount(ref);
+) => ref.readSignedIn('view program work', (accountId) async {
   final result = await readWithProgramAuthority(
     ref,
     accountId,
@@ -35,4 +33,4 @@ Future<ProgramStakeholderCounts> programStakeholderCounts(
   );
   retainProgramProjection(ref, result.accessExpiresAt);
   return result;
-}
+});

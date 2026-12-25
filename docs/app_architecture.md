@@ -1749,19 +1749,13 @@ family's font and codepoints, and regenerate; call sites do not change. Add a
 role when a meaning has none; never reuse a role for a different meaning
 because its glyph looks right.
 
-`design/tokens/catch.icons.legacy_flutter.json` keeps the pre-Lucide `CatchIcons`
-names as aliases of their roles while call sites migrate. It only shrinks, and
-it is deleted once no call site uses an old name.
-
 #### Phase Icon Role Adoption
 
-Migrate legacy names and direct icon-family references to semantic roles in
-each owned feature slice. The target is zero in every category of
-`tool/design/icon_family_usage_baseline.json`; the baseline belongs to this
-document. `check_icon_family_usage.mjs` rejects growth and requires each
-reduction to be recorded with `--update`. Keep family-specific code inside
-the icon layer, retain the existing vendored-package exemption, and remove
-legacy aliases only after their callers have migrated.
+Flutter code names only `CatchIcons` roles, in tests and Widgetbook too:
+`check_icon_family_usage.mjs` refuses any Material, Cupertino or Phosphor glyph.
+React's direct imports are still counted in
+`tool/design/icon_family_usage_baseline.json`, which may only fall and goes when
+it reaches zero. Keep family-specific code inside the icon layer.
 
 ### Sizing And Constraints
 
@@ -2170,18 +2164,21 @@ yet" while the plan is still loading.
   through `ref.retryFailedReads`. A healthy read that gets invalidated keeps
   showing its value while it reloads.
 
-#### Phase: no raw composed reads
+#### No raw composed reads
 
 `dart run tool/architecture/check_async_value_reads.dart --check`
 (`audit:async-value-reads`, blocking in Flutter CI) uses analyzer types to
-count these raw reads per file against
-`tool/architecture/async_value_reads_baseline.json`. Counts may only shrink,
-and the phase ends when the baseline lists no file.
-After removing reads, run the tool with `--write`. The tool also reports, but
-does not yet ratchet, raw reads in actions and event handlers, where a value
-read once is often correct. A closure passed to `listen`, `listenManual` or
-`listenSelf`, or as an `on…` argument such as `onPressed`, counts as an
-action even inside `build`. The Host event workspace
+refuse any of these raw reads. A raw read of `ref.watch(...)` is refused
+wherever it sits, a helper included. The tool also counts, but does not refuse,
+raw reads in actions and event handlers, where a value read once is often
+correct. A closure passed to `listen`, `listenManual` or `listenSelf`, or as an
+`on…` argument such as `onPressed`, counts as an action even inside `build`.
+
+A handler that needs a value the screen does not already show waits for it
+(`await ref.read(provider.future)`) inside its mutation. Returning early when it
+is not loaded makes a button that does nothing. A provider that belongs to the
+signed-in account uses `ref.watchSignedIn` or `ref.readSignedIn`, which stay
+loading while sign-in loads. The Host event workspace
 (`apps/host/lib/events/event_workspace_controller.dart`) is the worked example.
 
 ## Error Handling Contract
@@ -2608,13 +2605,10 @@ dart tool/audit/frontend_error_candidates.dart --check
 ```
 
 Both scanners use stable buckets: `mustMigrate`, `review`, `verified`,
-`intentional`, `fixture`, and `migrated`. `mustMigrate` and `review` should stay
-at zero. The frontend check uses
-`tool/audit/frontend_error_candidates_baseline.json` as a temporary ratchet for
-reviewed legacy candidates, so new unbaselined `review` or `mustMigrate`
-findings fail without requiring unrelated Flutter edits in the same pass. The
-scanner is not proof by itself; it gives a single source of truth for what still
-needs migration and what was intentionally retained.
+`intentional`, `fixture`, and `migrated`. The frontend check fails on any
+`mustMigrate` or `review` finding; there is no list of exceptions. The scanner
+is not proof by itself; it gives a single source of truth for what still needs
+migration and what was intentionally retained.
 
 Candidate patterns:
 

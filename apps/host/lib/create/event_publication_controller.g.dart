@@ -56,7 +56,7 @@ final class EventPublicationDependenciesProvider
 }
 
 String _$eventPublicationDependenciesHash() =>
-    r'8fdf38bde83520eabf62509f3ae4ff4ac28444b8';
+    r'8ceeff185bf2c72bad51665f5a63e493900c35be';
 
 @ProviderFor(EventPublicationController)
 final eventPublicationControllerProvider = EventPublicationControllerFamily._();

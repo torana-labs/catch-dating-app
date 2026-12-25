@@ -196,30 +196,21 @@ final class CatchPersonLayout extends CatchFieldLayout {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        LayoutBuilder(
-          builder: (context, constraints) => Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        // The badges sit at the name's end, or under it where they would cut
+        // the name.
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: CatchSpacing.s2,
+            runSpacing: CatchSpacing.s1,
             children: [
-              Expanded(
-                child: Text(
-                  name,
-                  style: CatchTextStyles.sectionTitle(
-                    context,
-                    color: CatchTokens.of(context).ink,
-                  ),
-                ),
+              CatchText(
+                name,
+                variant: CatchTextVariant.sectionTitle,
+                fitWords: true,
               ),
-              if (badges.isNotEmpty && !stacked) ...[
-                const SizedBox(width: CatchSpacing.s2),
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth:
-                        constraints.maxWidth *
-                        CatchRecordTokens.statusMaxWidthFraction,
-                  ),
-                  child: status,
-                ),
-              ],
+              if (badges.isNotEmpty && !stacked) status,
             ],
           ),
         ),

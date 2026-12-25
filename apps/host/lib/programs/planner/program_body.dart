@@ -201,6 +201,7 @@ class HostProgramSpotlightHeader extends StatelessWidget {
           CatchStack(
             direction: CatchStackDirection.row,
             equal: true,
+            minShare: 96,
             children: [
               CatchMetricTile.stat(
                 label: l10n.hostProgramStatGuests,

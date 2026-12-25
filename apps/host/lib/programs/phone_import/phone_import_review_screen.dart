@@ -176,7 +176,7 @@ class PhoneImportReviewScreen extends StatelessWidget {
                 PhoneImportSavedReviewSection(batch: live!.batch!)
               else if (entries.isEmpty)
                 CatchEmptyState(
-                  icon: CatchIcons.peopleOutline,
+                  icon: CatchIcons.people,
                   title: l10n.phoneImportEmptyTitle,
                   message: l10n.phoneImportEmptyMessage,
                 )

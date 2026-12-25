@@ -5,13 +5,13 @@ import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/preview_layout_contracts.dart';
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
-const _choices = [
+final _choices = [
   CatchSelectionMenuItem(value: 'recent', label: 'Last seen'),
   CatchSelectionMenuItem(
     value: 'attended',
     label: 'Most attended',
     sublabel: 'Highest event attendance first',
-    icon: Icons.people_outline,
+    icon: CatchIcons.people,
   ),
   CatchSelectionMenuItem(value: 'name', label: 'Name', enabled: false),
 ];

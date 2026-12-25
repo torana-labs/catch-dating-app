@@ -2,6 +2,7 @@ import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/program_travel_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -196,8 +197,17 @@ class HostProgramTravelBody extends StatelessWidget {
             label: l10n.hostProgramTravelAddVendor,
             onPressed: () => onLink(HostProgramTravelLink.addVendor),
           ),
-          empty: l10n.hostProgramTravelCarsEmpty,
+          // No cars is an answer only once the plan is read.
+          empty: state.plan == null ? null : l10n.hostProgramTravelCarsEmpty,
           children: [
+            if (state.planError case final error?)
+              CatchLocalizedErrorBanner(
+                error,
+                key: const ValueKey<String>('host-programme-cars-error'),
+                onRetry: onRetry,
+              )
+            else if (state.plan == null)
+              const CatchLoadingIndicator(),
             for (final group in groups)
               CatchIndexRow(
                 key: ValueKey<String>(

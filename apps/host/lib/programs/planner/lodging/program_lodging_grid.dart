@@ -116,9 +116,7 @@ class HostProgramLodgingGrid extends StatelessWidget {
       gap: CatchStackGap.g8,
       children: [
         for (final row in rows)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
+          CatchStack.gridLine(
             gap: CatchStackGap.g8,
             children: [
               for (final unit in row)

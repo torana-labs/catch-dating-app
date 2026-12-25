@@ -22,10 +22,10 @@ void main() {
             spacing: 20,
             children: [
               const CatchMetricTile(value: '24', label: 'Guests'),
-              const CatchMetricTile(
+              CatchMetricTile(
                 value: '12',
                 label: 'Events',
-                icon: Icons.event,
+                icon: CatchIcons.event,
                 highlight: true,
                 center: true,
               ),
@@ -52,7 +52,7 @@ void main() {
               for (final status in CatchMetricDataStatus.values)
                 CatchDataQualityMetricTile(
                   data: CatchMetricData(
-                    icon: Icons.people,
+                    icon: CatchIcons.people,
                     value: '24',
                     label: 'Confirmed guests',
                     caption: 'Includes the latest registrations',
@@ -61,17 +61,17 @@ void main() {
                     missingBadgeLabel: 'Missing',
                   ),
                 ),
-              const CatchMetricSection.dataQuality(
+              CatchMetricSection.dataQuality(
                 metrics: [
                   CatchMetricData(
-                    icon: Icons.people,
+                    icon: CatchIcons.people,
                     value: '24',
                     label: 'Guests',
                     partialBadgeLabel: 'Partial',
                     missingBadgeLabel: 'Missing',
                   ),
                   CatchMetricData(
-                    icon: Icons.event,
+                    icon: CatchIcons.event,
                     value: '3',
                     label: 'Events',
                     status: CatchMetricDataStatus.partial,

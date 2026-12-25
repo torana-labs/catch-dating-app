@@ -84,7 +84,7 @@ final class HostInsightsControllerProvider
 }
 
 String _$hostInsightsControllerHash() =>
-    r'ac8feaa3c2f9dc93bea69f04688ae012a9ea0aa1';
+    r'8fbd29898a6ff6e75ac288788dfb77b5475636a0';
 
 /// The organizer's report for one period through the cached host-reports
 /// read ([hostAnalyticsProvider], tagged `hostReports`): the stats, bookings
@@ -253,7 +253,7 @@ final class HostEventReportControllerProvider
 }
 
 String _$hostEventReportControllerHash() =>
-    r'3b72a37bdca2b437e9c15710b50f4c66f21d1f9e';
+    r'806b53fca81de99e63f8c04bfe4c4502b29f5f88';
 
 /// The report for one past event, composed from its read owners: the
 /// participation roster (who booked and came), the roster view (new faces),

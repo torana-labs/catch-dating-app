@@ -9,6 +9,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_awaited_body.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,8 +50,8 @@ class HostEventGuestSourcesScreen extends ConsumerWidget {
     final organizerRead = ref.watch(
       watchOrganizerProvider(request.organizerId),
     );
-    final event = eventRead.value;
-    final organizer = organizerRead.value;
+    final event = catchAsyncStateFromAsyncValue(eventRead).value;
+    final organizer = catchAsyncStateFromAsyncValue(organizerRead).value;
     final registration = ref.watch(
       HostEventBookingController.publicRegistrationMutation,
     );

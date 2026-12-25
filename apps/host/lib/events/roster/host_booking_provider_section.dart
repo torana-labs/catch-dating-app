@@ -82,13 +82,13 @@ class HostBookingProviderSection extends StatelessWidget {
                     copy: catchFieldCopy(context.l10n),
                     title: context.l10n.hostsOperationalRosterProviderAccount,
                     body: connection.externalAccountName,
-                    icon: CatchIcons.linkOutlined,
+                    icon: CatchIcons.link,
                   ),
                   CatchField.read(
                     copy: catchFieldCopy(context.l10n),
                     title: context.l10n.hostsOperationalRosterProviderCoverage,
                     body: _providerCoverage(context, connection.capabilities),
-                    icon: CatchIcons.groupsOutlined,
+                    icon: CatchIcons.people,
                   ),
                   CatchField.read(
                     copy: catchFieldCopy(context.l10n),
@@ -104,7 +104,7 @@ class HostBookingProviderSection extends StatelessWidget {
                     copy: catchFieldCopy(context.l10n),
                     title: context.l10n.hostsOperationalRosterProviderLimits,
                     body: context.l10n.hostsOperationalRosterProviderLumaLimits,
-                    icon: CatchIcons.infoOutline,
+                    icon: CatchIcons.info,
                   ),
                 ],
               ),
@@ -124,7 +124,7 @@ class HostBookingProviderSection extends StatelessWidget {
                             ? CatchButtonStatus.loading
                             : CatchButtonStatus.idle,
                         size: CatchButtonSize.md,
-                        leading: CatchIcon(CatchIcons.keyOutlined),
+                        leading: CatchIcon(CatchIcons.key),
                       )
                     else
                       CatchButton(
@@ -135,7 +135,7 @@ class HostBookingProviderSection extends StatelessWidget {
                             ? CatchButtonStatus.loading
                             : CatchButtonStatus.idle,
                         size: CatchButtonSize.md,
-                        leading: CatchIcon(CatchIcons.syncRounded),
+                        leading: CatchIcon(CatchIcons.sync),
                       ),
                     CatchButton(
                       label:
@@ -191,7 +191,7 @@ class HostBookingProviderSection extends StatelessWidget {
                           ? CatchButtonStatus.loading
                           : CatchButtonStatus.idle,
                       size: CatchButtonSize.md,
-                      leading: CatchIcon(CatchIcons.keyOutlined),
+                      leading: CatchIcon(CatchIcons.key),
                     ),
                   if (entry.capabilities.fileImport)
                     CatchButton(
@@ -199,7 +199,7 @@ class HostBookingProviderSection extends StatelessWidget {
                       onPressed: mutationPending ? null : onImport,
                       size: CatchButtonSize.md,
                       variant: CatchButtonVariant.secondary,
-                      leading: CatchIcon(CatchIcons.cloudUploadOutlined),
+                      leading: CatchIcon(CatchIcons.upload),
                     ),
                 ],
               ),

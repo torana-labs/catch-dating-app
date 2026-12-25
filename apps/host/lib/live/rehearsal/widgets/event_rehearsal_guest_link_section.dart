@@ -32,7 +32,7 @@ class EventRehearsalGuestLinkSection extends StatelessWidget {
         copy: catchFieldCopy(context.l10n),
         title: context.l10n.hostEventRehearsalGuestLinkTitle,
         body: context.l10n.hostEventRehearsalGuestLinkBody,
-        icon: CatchIcons.qrCode2Rounded,
+        icon: CatchIcons.qrCode,
         contractExemption:
             'The callable returns this opaque practice-only guest URL.',
         disclosureMode: CatchFieldMode.localExpanded,
@@ -63,7 +63,7 @@ class EventRehearsalGuestLinkSection extends StatelessWidget {
               children: [
                 CatchButton(
                   label: context.l10n.hostEventRehearsalCopyLink,
-                  leading: CatchIcon(CatchIcons.contentCopyRounded),
+                  leading: CatchIcon(CatchIcons.copy),
                   size: CatchButtonSize.md,
                   variant: CatchButtonVariant.secondary,
                   onPressed: isLoading ? null : onCopy,
@@ -121,7 +121,7 @@ class EventRehearsalRunSection extends StatelessWidget {
           body: context.l10n.hostEventRehearsalClock(
             time: formatter.format(session.virtualNow),
           ),
-          icon: CatchIcons.timerOutlined,
+          icon: CatchIcons.timer,
           contractExemption:
               'Virtual rehearsal clock controls are callable-owned commands.',
           disclosureMode: CatchFieldMode.localExpanded,

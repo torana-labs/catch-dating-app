@@ -57,8 +57,7 @@ Future<ProgramReadView<ProgramVendorBillView>> programVendorBillView(
   Ref ref,
   String programId,
   String vendorId,
-) async {
-  final accountId = _watchWorkAccount(ref);
+) => ref.readSignedIn('view program work', (accountId) async {
   final result = await _readView(
     ref,
     accountId,
@@ -78,4 +77,4 @@ Future<ProgramReadView<ProgramVendorBillView>> programVendorBillView(
     programProjectionDeadline(null, result.snapshotExpiresAt),
   );
   return result;
-}
+});

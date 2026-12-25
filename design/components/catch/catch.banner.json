@@ -141,7 +141,7 @@
     ],
     "dartRoles": [
       "CatchButton.text",
-      "CatchIcons.errorOutlineRounded",
+      "CatchIcons.error",
       "CatchTextStyles.supporting",
       "AppErrorContext",
       "MutationState",

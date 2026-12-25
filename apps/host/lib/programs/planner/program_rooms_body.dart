@@ -337,9 +337,7 @@ class _HostProgramRoomBlock extends StatelessWidget {
     ];
     final rows = <Widget>[
       for (var start = 0; start < tiles.length; start += _perRow)
-        CatchStack(
-          direction: CatchStackDirection.row,
-          equal: true,
+        CatchStack.gridLine(
           gap: CatchStackGap.g8,
           children: [
             for (var index = start; index < start + _perRow; index++)

@@ -59,7 +59,7 @@ Widget catchSheetContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'branded',
         child: CatchSheet(
-          glyph: CatchIcons.sparkle,
+          glyph: CatchIcons.spark,
           title: 'Good fit',
           subtitle: 'Guests will see this before joining.',
           child: Text('Keep it social, specific, and short.'),
@@ -177,7 +177,7 @@ Widget catchBrandedSheetHeaderContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'title-subtitle',
         child: CatchSheetHeader.branded(
-          glyph: CatchIcons.sparkle,
+          glyph: CatchIcons.spark,
           title: 'Good fit',
           subtitle: 'Guests will see this before joining.',
         ),
@@ -185,7 +185,7 @@ Widget catchBrandedSheetHeaderContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'trailing',
         child: CatchSheetHeader.branded(
-          glyph: CatchIcons.hostBadge,
+          glyph: CatchIcons.host,
           title: 'Set up payouts',
           subtitle: 'Powered by Stripe',
           trailing: Text('Soon'),
@@ -194,7 +194,7 @@ Widget catchBrandedSheetHeaderContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'title-only',
         child: CatchSheetHeader.branded(
-          glyph: CatchIcons.settingsOutlined,
+          glyph: CatchIcons.settings,
           title: 'Sheet settings',
         ),
       ),
