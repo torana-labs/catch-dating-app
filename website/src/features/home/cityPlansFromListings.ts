@@ -2,6 +2,7 @@ import {catchFormatOf} from "@catch/web-ui/artwork";
 import type {MarketCity} from "@content/markets/types";
 import {eligibleHomeCatchEvents} from "../organizers/homeEventEligibility";
 import {eventDeepLinkForListing} from "../organizers/publicDiscovery";
+import {discoveryPlans} from "./homeDiscovery";
 import {isPubliclyReadableListing} from "../organizers/selectors";
 import type {HostListing, HostListingCatchEvent} from "../organizers/types";
 import type {HomeCityPlans, HomeFormat, HomeOrganizer, HomePlan} from "./homeTypes";
@@ -43,8 +44,6 @@ export function cityPlansFromListings(
     spotsLeft: Math.max(0, event.capacityLimit - event.bookedCount),
     organizer: {organizerId: listing.id, name: listing.name, path: listing.path},
   }));
-  const formatCounts = Object.fromEntries(formats.map((format) => [format, 0])) as Record<HomeFormat, number>;
-  for (const plan of plans) formatCounts[plan.format]++;
   const launched = city.status === "live";
   const organizers = launched ? readable.filter((listing) => cityOf(listing, cities)?.id === city.id)
     .map((listing): HomeOrganizer => {
@@ -65,6 +64,10 @@ export function cityPlansFromListings(
     })
     .sort((a, b) => nextStart(a) - nextStart(b) || b.followerCount - a.followerCount ||
       (a.organizerId < b.organizerId ? -1 : 1)) : [];
+  // The same rule a built city follows: no plans from organizers who have not joined.
+  const shown = discoveryPlans({plans, organizers});
+  const formatCounts = Object.fromEntries(formats.map((format) => [format, 0])) as Record<HomeFormat, number>;
+  for (const plan of shown) formatCounts[plan.format]++;
   return {
     citySlug: city.marketSlug,
     cityLabel: city.label,
@@ -73,9 +76,9 @@ export function cityPlansFromListings(
     status: launched ? "live" : "launchingSoon",
     windowStart: new Date(now).toISOString(),
     windowEnd: new Date(windowEnd).toISOString(),
-    planCount: plans.length,
+    planCount: shown.length,
     formatCounts,
-    plans: plans.slice(0, planLimit),
+    plans: shown.slice(0, planLimit),
     organizers: organizers.slice(0, organizerLimit),
   };
 }
