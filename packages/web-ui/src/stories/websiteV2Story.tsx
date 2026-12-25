@@ -1,4 +1,5 @@
 import type {CSSProperties, ReactNode} from "react";
+import {CatchRoot} from "../components/CatchRoot";
 import {CatchStack} from "../components/CatchStack";
 import {CatchLegacyText} from "../components/CatchLegacyText";
 import type {Ground} from "../components/palette";
@@ -162,5 +163,5 @@ export function StoryGlyph({name}: {name: keyof typeof glyphs}) {
 
 /** Full-width story canvas: a page frame that fills the story viewport. */
 export function StoryPage({children}: {children: ReactNode}) {
-  return <PageFrame width="fill">{children}</PageFrame>;
+  return <CatchRoot theme="day"><PageFrame width="fill">{children}</PageFrame></CatchRoot>;
 }

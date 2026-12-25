@@ -5,6 +5,7 @@ import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryTile} from "../stories/websiteV2Story";
 import {CatchSurface} from "./CatchSurface";
 import {CatchButton} from "./CatchButton";
+import {CatchRoot} from "./CatchRoot";
 import {CatchStack} from "./CatchStack";
 import {CatchStepper} from "./CatchStepper";
 import {CatchStickyAside} from "./CatchStickyAside";
@@ -72,7 +73,7 @@ function EventPage() {
 export const EventBooking: Story = {
   parameters: {catchComponent: {id: "shared_sticky_aside", routeIds: storyRoutes, states: ["sticky", "docked", "sheet-open", "phone-size"]}},
   // No StoryPage: its frame contains fixed elements, and the docked bar belongs to the viewport.
-  render: () => <EventPage />,
+  render: () => <CatchRoot theme="day"><EventPage /></CatchRoot>,
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
     const open = canvas.queryByRole("button", {name: "Book"});
