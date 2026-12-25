@@ -346,7 +346,7 @@ void main() {
 
       images.gate!.complete();
       await pumpFeatureUi(tester);
-      expect(find.text("1 photo wasn't added."), findsOneWidget);
+      expect(find.text("1 photo wasn’t added."), findsOneWidget);
       expect(tile('c.jpg'), findsOneWidget);
 
       images

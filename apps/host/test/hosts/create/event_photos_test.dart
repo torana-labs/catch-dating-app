@@ -191,14 +191,14 @@ void main() {
       app.images.failing.addAll({'b.jpg', 'c.jpg'});
       await add(tester, app, ['a.jpg', 'b.jpg', 'c.jpg', 'd.jpg']);
       expect(_shown(tester), ['a.jpg', 'd.jpg']);
-      expect(find.text("2 photos weren't added."), findsOneWidget);
+      expect(find.text("2 photos weren’t added."), findsOneWidget);
 
       app.images.failing.remove('b.jpg');
       app.images.uploads.clear();
       await _retry(tester);
       expect(app.images.uploads, ['b.jpg', 'c.jpg']);
       expect(_shown(tester), ['a.jpg', 'd.jpg', 'b.jpg']);
-      expect(find.text("1 photo wasn't added."), findsOneWidget);
+      expect(find.text("1 photo wasn’t added."), findsOneWidget);
 
       app.images.failing.clear();
       app.images.uploads.clear();
@@ -214,7 +214,7 @@ void main() {
       await app.pump(tester);
       app.server.next.add(DetailsAnswer.refused);
       await add(tester, app, ['a.jpg', 'b.jpg']);
-      expect(find.text("2 photos weren't added."), findsOneWidget);
+      expect(find.text("2 photos weren’t added."), findsOneWidget);
       expect(app.server.names, isEmpty);
 
       app.images.uploads.clear();
