@@ -31,8 +31,8 @@ void main() {
           ),
           home: Builder(
             builder: (context) {
-              name = CatchTextStyles.sectionTitle(context);
-              field = CatchTextStyles.bodyLead(
+              name = CatchTextStyles.cardTitle(context);
+              field = CatchTextStyles.bodyInput(
                 context,
                 color: CatchTokens.of(context).ink,
               );

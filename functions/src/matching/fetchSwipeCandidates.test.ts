@@ -339,6 +339,12 @@ test("fails closed outside the window or without attendance", async () => {
   );
   assert.deepEqual(expiredResult, {profiles: []});
 
+  const cancelled = harness({"events/event-1": {organizerId: "club-1",
+    status: "cancelled", endTime: ts("2026-05-02T02:30:00.000Z")}});
+  assert.deepEqual(await fetchSwipeCandidatesHandler(
+    request("runner-1", {eventId: "event-1"}), cancelled.deps),
+  {profiles: []});
+
   const notAttended = harness({
     "eventBookings/event-1_runner-1": {
       ...participation("runner-1", "2026-05-02T02:30:00.000Z"),

@@ -381,7 +381,7 @@ extension _CatchFieldRendering on _CatchFieldState {
                 children: [
                   Text(
                     title,
-                    style: CatchTextStyles.sectionTitle(
+                    style: CatchTextStyles.cardTitle(
                       context,
                       color: _toneColor(t, primaryFallback: t.ink),
                     ),

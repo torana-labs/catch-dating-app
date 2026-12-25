@@ -23,9 +23,9 @@ Widget _row({bool selected = false, String key = 'row'}) => CatchIndexRow(
   title: 'Your plans',
   subtitle: 'Nothing booked yet',
   density: CatchIndexRowSize.regular,
-  chevron: true,
   selected: selected,
   onTap: () {},
+  end: const CatchRowEnd.opens(),
 );
 
 Finder get _band => find.descendant(

@@ -1,4 +1,3 @@
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -100,33 +99,6 @@ Widget catchSectionHeaderCatalogStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Catalog states',
-  type: CatchCountText,
-  path: '[Core catalog]/Sections',
-)
-Widget catchDaySectionHeaderCountCatalogStates(BuildContext context) {
-  final t = CatchTokens.of(context);
-
-  return WidgetbookCatalogFrame(
-    title: 'CatchCountText',
-    catalogId: 'core.widgets.catch_day_section_header.count',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'default / color override',
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const CatchCountText(count: 3),
-            const SizedBox(width: CatchSpacing.s6),
-            CatchCountText(count: 12, color: t.primary),
-          ],
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
   type: CatchTimelineStepScope,
   path: '[Core catalog]/Sections',
 )
@@ -139,6 +111,7 @@ Widget catchTimelineStepScopeCatalogStates(BuildContext context) {
         leading: marker,
         density: CatchIndexRowSize.compact,
         onTap: null,
+        end: const CatchRowEnd.none(),
       );
   return WidgetbookCatalogFrame(
     title: 'CatchTimelineStepScope',

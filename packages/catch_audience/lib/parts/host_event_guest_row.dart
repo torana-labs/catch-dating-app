@@ -31,7 +31,7 @@ class HostEventGuestRow extends StatelessWidget {
 
   /// The caller's words before the history, for example when they asked.
   final String? note;
-  final CatchIndexRowAction? action;
+  final CatchRowEndAction? action;
   final VoidCallback? onTap;
 
   @override
@@ -59,8 +59,11 @@ class HostEventGuestRow extends StatelessWidget {
       badge: firstTime
           ? CatchIndexRowBadge(label: l10n.hostEventsGuestNew, format: format)
           : null,
-      action: action,
-      chevron: action == null && onTap != null,
+      end:
+          action ??
+          (onTap == null
+              ? const CatchRowEnd.none()
+              : const CatchRowEnd.opens()),
       density: CatchIndexRowSize.compact,
       onTap: onTap,
     );

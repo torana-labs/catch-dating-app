@@ -43,7 +43,6 @@ Widget _planRow((String, String, String) step) {
   return CatchIndexRow(
     title: title,
     time: time,
-    status: status,
     onTap: null,
     density: CatchIndexRowSize.compact,
     emphasis: status == 'Done'
@@ -64,6 +63,7 @@ Widget _planRow((String, String, String) step) {
         size: CatchMarkerSize.lg,
       ),
     },
+    end: CatchRowEnd.value(status),
   );
 }
 
@@ -77,9 +77,9 @@ List<Widget> _scores() => [
     CatchIndexRow(
       title: name,
       rank: rank,
-      value: score,
       onTap: null,
       density: CatchIndexRowSize.compact,
+      end: CatchRowEnd.value(score),
     ),
 ];
 
@@ -123,7 +123,7 @@ Widget catchIndexRowBoardStates(BuildContext context) {
           icon: CatchIcons.qrCode,
           onTap: null,
           density: CatchIndexRowSize.regular,
-          action: const CatchIndexRowAction(
+          end: const CatchRowEnd.action(
             label: 'Print',
             onPressed: widgetbookNoop,
           ),
@@ -149,10 +149,7 @@ Widget catchIndexRowBoardStates(BuildContext context) {
             name: 'Dev Patel',
           ),
           badge: CatchIndexRowBadge(label: 'New', format: CatchFormat.games),
-          action: CatchIndexRowAction(
-            label: 'Check in',
-            onPressed: widgetbookNoop,
-          ),
+          end: CatchRowEnd.action(label: 'Check in', onPressed: widgetbookNoop),
         ),
       ),
       _state(
@@ -210,7 +207,6 @@ Widget catchIndexRowBoardStates(BuildContext context) {
         description: 'A review: wrapping copy and a success meta line.',
         child: const CatchIndexRow(
           title: 'Rhea K.',
-          status: 'Rated 5',
           body:
               'Came alone, left with a team for next week. The food round '
               'was brilliant.',
@@ -218,6 +214,7 @@ Widget catchIndexRowBoardStates(BuildContext context) {
           metaTone: CatchIndexRowTone.success,
           onTap: null,
           density: CatchIndexRowSize.roomy,
+          end: CatchRowEnd.value('Rated 5'),
         ),
       ),
       _state(
@@ -227,9 +224,9 @@ Widget catchIndexRowBoardStates(BuildContext context) {
         child: CatchIndexRow(
           title: 'Guest list and check-ins',
           icon: CatchIcons.download,
-          value: 'CSV',
           onTap: widgetbookNoop,
           density: CatchIndexRowSize.regular,
+          end: const CatchRowEnd.value('CSV'),
         ),
       ),
       _state(
@@ -239,9 +236,9 @@ Widget catchIndexRowBoardStates(BuildContext context) {
         child: const CatchIndexRow(
           title: 'Your page had 3,412 visits',
           subtitle: '1,086 link clicks · 318 went on to book',
-          chevron: true,
           onTap: widgetbookNoop,
           density: CatchIndexRowSize.regular,
+          end: CatchRowEnd.opens(),
         ),
       ),
       _state(
@@ -264,12 +261,14 @@ Widget catchIndexRowBoardStates(BuildContext context) {
               onTap: widgetbookNoop,
               density: CatchIndexRowSize.compact,
               leading: CatchMarker.number(1),
+              end: CatchRowEnd.opens(),
             ),
             CatchIndexRow(
               title: 'When and where',
               onTap: widgetbookNoop,
               density: CatchIndexRowSize.compact,
               leading: CatchMarker.number(2, tone: CatchMarkerTone.muted),
+              end: CatchRowEnd.opens(),
             ),
           ],
         ),

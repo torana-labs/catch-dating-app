@@ -170,8 +170,8 @@ question, not a new mix.
 |---|---|---|---|
 | Link | Optional icon | Title, support | Optional value, chevron |
 | Person | Avatar | Name and one badge, support | Chevron or one action |
-| Event | Date tile | Title, support | Status word |
-| Setting | None | Title, support | Switch or stepper |
+| Event | Date tile | Title, support, an optional meter as wide as the text | Status word, chevron |
+| Setting | None | Title, support | Switch, stepper or small chips |
 | Task | Status dot | Title, support | Chevron or one action |
 | Fact | None | Label | Value; no tap |
 
@@ -181,8 +181,8 @@ question, not a new mix.
 - One list, one row kind and one density. A list does not mix a tall,
   featured form of a row with a compact one.
 
-Check: the `catch_index_row_uses_end` lint for Host and insights; audit fit
-findings on row second lines; the row kinds by eye.
+Check: `CatchIndexRow` requires `end:`, so a row without one does not compile;
+audit fit findings on row second lines; the row kinds by eye.
 
 ## R7. Controls
 

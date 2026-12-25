@@ -9,8 +9,8 @@
 // origin/main, and the plan fails if the workflow stops calling
 // `affected-tools --check`. That job plans from commits: commit first.
 //
-//   node tool/ci/local_pr_gates.mjs              # all three jobs
-//   node tool/ci/local_pr_gates.mjs --only semantic|generated|affected
+//   node tool/ci/local_pr_gates.mjs              # all six jobs
+//   node tool/ci/local_pr_gates.mjs --only semantic|generated|affected|dart|kit|pictures
 //   node tool/ci/local_pr_gates.mjs --list       # print the plan, run nothing
 //
 // Each job runs its `run` steps in order with bash -eo pipefail from the repo
@@ -18,7 +18,15 @@
 // an `if` (failure-only reports) are skipped. Setup actions the checkout
 // already has are skipped, the repo's generate-contracts action runs as the
 // commands it wraps, and an action this tool does not know fails
-// the plan so a workflow change is noticed. Lock files the pub gets rewrite
+// the plan so a workflow change is noticed. "dart" analyzes every Dart package
+// as "Flutter analysis and gates" does, when Dart changed: main can merge
+// cleanly and still not compile. "kit" runs the three checks that compare a
+// component's record with its Dart code, gallery page and web story, when one
+// of those changed: a change that sends "affected" to the full matrix would
+// leave them to CI. The last job, "pictures", compares
+// the Widgetbook gallery with its committed pictures when the kit or the
+// gallery changed: CI does that only after the merge, where it reports a change
+// nobody intended instead of stopping it. Lock files the pub gets rewrite
 // are put back afterwards: CI runs those steps too but never checks them.
 import {spawnSync} from "node:child_process";
 import fs from "node:fs";
@@ -34,7 +42,22 @@ export const JOBS = {
     workflow: ".github/workflows/flutter-ci.yml",
     name: "Committed Flutter generated outputs are current",
   },
-  affected: {workflow: ".github/workflows/tools-ci.yml", name: "Tool checks (affected)", local: true},
+  affected: {workflow: ".github/workflows/tools-ci.yml", name: "Tool checks (affected)", local: affectedPlan},
+  dart: {
+    workflow: ".github/workflows/flutter-ci.yml",
+    name: "Flutter analysis and gates",
+    local: dartPlan,
+  },
+  kit: {
+    workflow: ".github/workflows/react-surface-validation.yml",
+    name: "Component records match the kit, the gallery and the web",
+    local: kitPlan,
+  },
+  pictures: {
+    workflow: ".github/workflows/visual-integration-ci.yml",
+    name: "macOS goldens & Widgetbook determinism",
+    local: picturesPlan,
+  },
 };
 
 // "Tool checks (affected)" as it runs for a PR, against origin/main.
@@ -60,18 +83,86 @@ const AFFECTED_PLAN = [
   },
 ];
 
-/** The fixed local plan for "Tool checks (affected)", once the job still runs it. */
-export function affectedPlan(workflowText, jobName = JOBS.affected.name) {
+/** Fails when a CI job stopped running what its local plan stands for. */
+function requireRuns(workflowText, jobName, fragments) {
   const workflow = YAML.parse(workflowText);
   const job = Object.values(workflow.jobs ?? {}).find((candidate) => candidate.name === jobName);
   if (!job) throw new Error(`No job named "${jobName}".`);
   const runs = (job.steps ?? []).map((step) => String(step.run ?? "")).join("\n");
-  for (const fragment of ["tool/impact/import_owners.mjs", "node tool/run.mjs affected-tools", "--check"]) {
+  for (const fragment of fragments) {
     if (!runs.includes(fragment)) {
       throw new Error(`"${jobName}" no longer runs ${fragment}. Update tool/ci/local_pr_gates.mjs.`);
     }
   }
+}
+
+/** The fixed local plan for "Tool checks (affected)", once the job still runs it. */
+export function affectedPlan(workflowText, jobName = JOBS.affected.name) {
+  requireRuns(workflowText, jobName, ["tool/impact/import_owners.mjs", "node tool/run.mjs affected-tools", "--check"]);
   return AFFECTED_PLAN;
+}
+
+const DART_ANALYSIS = "node tool/ci/check_flutter_workspace_analysis.mjs";
+
+/** Every Dart package's analysis, one at a time, when Dart changed. */
+export function dartPlan(workflowText, jobName = JOBS.dart.name) {
+  requireRuns(workflowText, jobName, [DART_ANALYSIS]);
+  return [{
+    label: "Every Dart package analyzes clean",
+    command: [
+      "if git diff --quiet origin/main -- '*.dart' '*.arb' '*pubspec.yaml' '*analysis_options.yaml'; then",
+      "  echo 'No Dart changed.'",
+      "else",
+      `  ${DART_ANALYSIS} --jobs 1`,
+      "fi",
+    ].join("\n"),
+  }];
+}
+
+const KIT_PATHS = [
+  "design/components", "packages/catch_ui/lib", "packages/web-ui/src", "widgetbook/lib",
+];
+const KIT_CHECKS = [
+  "design:component-contracts", "design:widgetbook-contract-refs", "web:shared-ui-adoption",
+];
+
+/** The component-record checks, when a record or what it describes changed. */
+export function kitPlan(workflowText) {
+  if (!workflowText.includes("npm run web:shared-ui-adoption:check")) {
+    throw new Error("React surface validation no longer runs web:shared-ui-adoption. Update tool/ci/local_pr_gates.mjs.");
+  }
+  return [{
+    label: "Every component record matches its Dart code, gallery page and web story",
+    command: [
+      `if git diff --quiet origin/main -- ${KIT_PATHS.join(" ")}; then`,
+      "  echo 'No component changed.'",
+      "else",
+      `  node tool/run.mjs check ${KIT_CHECKS.join(" ")}`,
+      "fi",
+    ].join("\n"),
+  }];
+}
+
+// What the gallery draws with. A change anywhere else reaches it only through
+// these, or shows in the apps' own goldens.
+const PICTURE_PATHS = ["packages/catch_tokens/lib", "packages/catch_ui/lib", "widgetbook/lib", "widgetbook/test"];
+const PICTURE_TEST = "flutter test --concurrency=1 test/primitive_goldens_test.dart";
+
+/** The gallery comparison, as the macOS goldens job runs it, once that job still does. */
+export function picturesPlan(workflowText, jobName = JOBS.pictures.name) {
+  requireRuns(workflowText, jobName, ["dart run build_runner build", PICTURE_TEST]);
+  return [{
+    label: "Gallery pictures match (look at each change, then refresh with --update-goldens)",
+    command: [
+      `if git diff --quiet origin/main -- ${PICTURE_PATHS.join(" ")}; then`,
+      "  echo 'The kit and the gallery did not change.'",
+      "elif [ \"$(uname)\" != Darwin ]; then",
+      "  echo 'The pictures are drawn on macOS, so they cannot be compared here.'",
+      "else",
+      `  (cd widgetbook && dart run build_runner build && ${PICTURE_TEST})`,
+      "fi",
+    ].join("\n"),
+  }];
 }
 
 // Actions the local checkout already covers, or that only report in CI.
@@ -152,7 +243,7 @@ function main() {
   const ids = args.only ? [args.only] : Object.keys(JOBS);
   const plans = ids.map((id) => {
     const text = fs.readFileSync(path.join(repoRoot, JOBS[id].workflow), "utf8");
-    return [id, JOBS[id].local ? affectedPlan(text, JOBS[id].name) : jobPlan(text, JOBS[id].name)];
+    return [id, (JOBS[id].local ?? jobPlan)(text, JOBS[id].name)];
   });
   if (args.list) {
     for (const [id, plan] of plans) {

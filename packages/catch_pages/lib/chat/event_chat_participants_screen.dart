@@ -241,32 +241,36 @@ class EventChatParticipantsRowList extends StatelessWidget {
                 ].join(' · '),
                 titleMaxLines: 2,
                 density: CatchIndexRowSize.regular,
-                trailing: canManage && person.uid != state.uid && !person.isHost
-                    ? CatchActionMenu<String>(
-                        tooltip: l.eventChatMemberActions,
-                        variant: CatchIconActionVariant.plain,
-                        items: [
-                          if (person.isJoined)
-                            CatchActionMenuItem(
-                              value: 'remove',
-                              label: l.eventChatRemoveMember,
-                              isDestructive: true,
-                            ),
-                          if (!person.isBanned)
-                            CatchActionMenuItem(
-                              value: 'ban',
-                              label: l.eventChatBanMember,
-                              isDestructive: true,
-                            ),
-                          if (!person.isJoined)
-                            CatchActionMenuItem(
-                              value: 'reinstate',
-                              label: l.eventChatReinstateMember,
-                            ),
-                        ],
-                        onSelected: (action) => onManage!(person, action),
+                end: canManage && person.uid != state.uid && !person.isHost
+                    ? CatchRowEnd.control(
+                        CatchActionMenu<String>(
+                          tooltip: l.eventChatMemberActions,
+                          variant: CatchIconActionVariant.plain,
+                          items: [
+                            if (person.isJoined)
+                              CatchActionMenuItem(
+                                value: 'remove',
+                                label: l.eventChatRemoveMember,
+                                isDestructive: true,
+                              ),
+                            if (!person.isBanned)
+                              CatchActionMenuItem(
+                                value: 'ban',
+                                label: l.eventChatBanMember,
+                                isDestructive: true,
+                              ),
+                            if (!person.isJoined)
+                              CatchActionMenuItem(
+                                value: 'reinstate',
+                                label: l.eventChatReinstateMember,
+                              ),
+                          ],
+                          onSelected: (action) => onManage!(person, action),
+                        ),
                       )
-                    : null,
+                    : person.isJoined
+                    ? const CatchRowEnd.opens()
+                    : const CatchRowEnd.none(),
                 onTap: person.isJoined ? () => onOpen(person.uid) : null,
               ),
           ],

@@ -199,7 +199,7 @@ void main() {
         builder: (context) {
           const color = Color(0xFF000000);
           steps = {
-            'displayXs': CatchTextStyles.displayXs(context, color: color),
+            'displayXs': CatchTextStyles.displaySm(context, color: color),
             'displayS': CatchTextStyles.displayS(context, color: color),
             'displayM': CatchTextStyles.displayM(context, color: color),
             'displayL': CatchTextStyles.displayL(context, color: color),

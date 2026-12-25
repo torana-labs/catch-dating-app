@@ -25,8 +25,8 @@
     "useCase": "FieldLabel",
     "comparedWith": [
       "catch.field",
-      "catch.typography.mono_label"
+      "catch.text"
     ],
-    "reason": "Owns a field label, optional qualifier and localized spoken description. The parent field owns editing and validation; MetadataText formats noninteractive secondary metadata without field optionality or required/error label semantics."
+    "reason": "Owns a field label, optional qualifier and localized spoken description. The parent field owns editing and validation; catch.text sets noninteractive words without field optionality or required/error label semantics."
   }
 }

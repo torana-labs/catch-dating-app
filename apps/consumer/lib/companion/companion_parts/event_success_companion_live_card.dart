@@ -271,6 +271,7 @@ class CompanionPreviewText extends StatelessWidget {
       icon: icon,
       density: CatchIndexRowSize.compact,
       onTap: null,
+      end: const CatchRowEnd.none(),
     );
   }
 }

@@ -522,7 +522,7 @@ class _SurfaceSpec extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label, style: CatchTextStyles.bodyLead(context, color: color)),
+          Text(label, style: CatchTextStyles.bodyInput(context, color: color)),
           const SizedBox(height: CatchSpacing.s2),
           Text(
             onTap == null ? 'Static panel' : 'Tap target',

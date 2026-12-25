@@ -175,8 +175,8 @@
       "CatchIconTile.error",
       "CatchButton",
       "CatchTextStyles.titleL",
-      "CatchTextStyles.sectionTitle",
-      "CatchTextStyles.bodyLead",
+      "CatchTextStyles.cardTitle",
+      "CatchTextStyles.bodyInput",
       "CatchFrameworkErrorState",
       "appErrorDescriptor"
     ],

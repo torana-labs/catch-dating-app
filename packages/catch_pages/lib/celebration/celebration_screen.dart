@@ -185,6 +185,7 @@ class CelebrationDetailsCard extends StatelessWidget {
             subtitle: detail.label,
             icon: detail.icon,
             onTap: null,
+            end: const CatchRowEnd.none(),
           ),
       ],
     );

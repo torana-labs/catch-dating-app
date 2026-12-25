@@ -82,8 +82,6 @@ class HostEventsEventRow extends StatelessWidget {
         format: catchFormatForActivity(event.activityKind),
       ),
       meta: meta,
-      status: status,
-      statusTone: tone,
       progress: !counted || kind == HostEventsRowKind.past || cancelled
           ? null
           : CatchIndexRowProgress(
@@ -92,6 +90,7 @@ class HostEventsEventRow extends StatelessWidget {
               label: l10n.hostEventsBooked,
             ),
       density: CatchIndexRowSize.regular,
+      end: CatchRowEnd.value(status, tone: tone),
     );
   }
 }

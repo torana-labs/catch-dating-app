@@ -55,14 +55,14 @@ class CatchErrorState extends StatelessWidget {
         Text(
           title,
           style: isCompact
-              ? CatchTextStyles.sectionTitle(context)
+              ? CatchTextStyles.cardTitle(context)
               : CatchTextStyles.titleL(context),
           textAlign: TextAlign.center,
         ),
         gapH8,
         Text(
           message,
-          style: CatchTextStyles.bodyLead(context, color: t.ink2),
+          style: CatchTextStyles.bodyInput(context, color: t.ink2),
           textAlign: TextAlign.center,
           // Cap message lines because unhandled exceptions can serialize stack
           // traces into `error.toString()` and otherwise consume the viewport.

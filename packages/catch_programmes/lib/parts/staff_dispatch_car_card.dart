@@ -121,14 +121,16 @@ class StaffDispatchCarCard extends StatelessWidget {
                     party: party.title,
                     count: party.passengers,
                   ),
-                  status: party.ready
-                      ? l10n.hostStaffDispatchAtCurb
-                      : l10n.hostStaffDispatchNotOut,
-                  statusTone: party.ready
-                      ? CatchIndexRowTone.success
-                      : CatchIndexRowTone.warning,
                   density: CatchIndexRowSize.compact,
                   onTap: null,
+                  end: CatchRowEnd.value(
+                    party.ready
+                        ? l10n.hostStaffDispatchAtCurb
+                        : l10n.hostStaffDispatchNotOut,
+                    tone: party.ready
+                        ? CatchIndexRowTone.success
+                        : CatchIndexRowTone.warning,
+                  ),
                 ),
             ],
           ),

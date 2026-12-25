@@ -128,8 +128,8 @@ class CatchFieldCountryCodePickerLook {
   }) {
     final t = CatchTokens.of(context);
     final ink = enabled ? t.ink : t.ink3;
-    final body = CatchTextStyles.bodyLead(context, color: t.ink);
-    final closedText = CatchTextStyles.bodyLead(context, color: ink);
+    final body = CatchTextStyles.bodyInput(context, color: t.ink);
+    final closedText = CatchTextStyles.bodyInput(context, color: ink);
     final chevron = Icon(CatchIcons.expand, size: CatchIconSize.sm, color: ink);
     const flagMargin = CatchInsets.countryCodeFlagMargin;
     const flagWidth = CatchSpacing.s6;
@@ -142,7 +142,7 @@ class CatchFieldCountryCodePickerLook {
       textStyle: closedText,
       dialogTextStyle: body,
       searchStyle: body,
-      headerTextStyle: CatchTextStyles.sectionTitle(context, color: t.ink),
+      headerTextStyle: CatchTextStyles.cardTitle(context, color: t.ink),
       dialogBackgroundColor: t.surface,
       backgroundColor: t.surface,
       barrierColor: CatchTokens.editorialBlack.withValues(
@@ -155,7 +155,7 @@ class CatchFieldCountryCodePickerLook {
       ),
       searchDecoration: legacy.InputDecoration(
         hintText: searchHint,
-        hintStyle: CatchTextStyles.bodyLead(context, color: t.ink2),
+        hintStyle: CatchTextStyles.bodyInput(context, color: t.ink2),
         filled: true,
         fillColor: t.raised,
         border: searchBorder,

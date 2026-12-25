@@ -85,7 +85,7 @@ class HostFormResponseRow extends StatelessWidget {
   final VoidCallback onTap;
 
   /// Let in, on the form page's waiting rows.
-  final CatchIndexRowAction? action;
+  final CatchRowEndAction? action;
 
   /// Lead the line with the form's name, for a list of every form's answers.
   final bool showForm;
@@ -104,7 +104,6 @@ class HostFormResponseRow extends StatelessWidget {
     return CatchIndexRow(
       title: name ?? l10n.hostFormsAnonymous,
       onTap: onTap,
-      chevron: true,
       density: CatchIndexRowSize.compact,
       leading: CatchAvatar.system(size: CatchAvatarSize.md, name: name ?? ''),
       subtitle: answers.isEmpty ? null : answers,
@@ -127,7 +126,7 @@ class HostFormResponseRow extends StatelessWidget {
               ),
             )
           : null,
-      action: action,
+      end: action ?? const CatchRowEnd.opens(),
     );
   }
 }

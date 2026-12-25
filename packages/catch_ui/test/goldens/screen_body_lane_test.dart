@@ -35,14 +35,14 @@ class _Body extends StatelessWidget {
               CatchIndexRow(
                 title: 'Your plans',
                 subtitle: '2 coming up',
-                chevron: true,
                 onTap: () {},
+                end: const CatchRowEnd.opens(),
               ),
               CatchIndexRow(
                 title: 'Payments and refunds',
                 subtitle: 'Last paid ₹998 on 27 Oct',
-                chevron: true,
                 onTap: () {},
+                end: const CatchRowEnd.opens(),
               ),
             ],
           ),

@@ -46,7 +46,12 @@ class WidgetbookCatalogFrame extends StatelessWidget {
                 children: [
                   Text(title, style: CatchTextStyles.headline(context)),
                   gapH4,
-                  CatchMetadataText(catalogId, color: tokens.ink3),
+                  CatchText(
+                    catalogId,
+                    variant: CatchTextVariant.labelKicker,
+                    tone: CatchTextTone.tertiary,
+                    maxLines: 1,
+                  ),
                   gapH20,
                   for (final child in children) ...[
                     child,

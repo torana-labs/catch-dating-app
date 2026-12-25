@@ -447,10 +447,12 @@ Widget catchSectionWave2States(BuildContext context) {
             CatchIndexRow(
               title: 'We miss you',
               onTap: null,
-              trailing: CatchToggleInput(
-                value: true,
-                onChanged: (_) {},
-                semanticLabel: 'We miss you',
+              end: CatchRowEnd.control(
+                CatchToggleInput(
+                  value: true,
+                  onChanged: (_) {},
+                  semanticLabel: 'We miss you',
+                ),
               ),
             ),
           ],

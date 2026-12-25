@@ -113,7 +113,7 @@ class _MotionReviewScreen extends StatelessWidget {
               'reuses CatchMotion.base, '
               'CatchMotion.fast, CatchMotion.standardCurve, and '
               'CatchMotion.easeOutBackCurve; no tokens were added.',
-              style: CatchTextStyles.bodyLead(context, color: t.ink2),
+              style: CatchTextStyles.bodyInput(context, color: t.ink2),
             ),
             gapH20,
             _Comparison(
@@ -188,7 +188,7 @@ class _Comparison extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: CatchTextStyles.sectionTitle(context)),
+          Text(title, style: CatchTextStyles.cardTitle(context)),
           if (note case final note?) ...[
             gapH4,
             Text(note, style: CatchTextStyles.supporting(context)),

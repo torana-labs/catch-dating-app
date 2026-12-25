@@ -38,8 +38,8 @@ class OrganizerTeamMemberRow extends StatelessWidget {
         tone: owner ? CatchBadgeTone.warning : CatchBadgeTone.success,
       ),
       density: CatchIndexRowSize.regular,
-      chevron: onTap != null,
       onTap: onTap,
+      end: onTap == null ? const CatchRowEnd.none() : const CatchRowEnd.opens(),
     );
   }
 }

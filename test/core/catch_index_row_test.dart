@@ -23,6 +23,7 @@ void main() {
               semanticLabel: 'Running events',
               selected: true,
               onTap: () => taps += 1,
+              end: const CatchRowEnd.opens(),
             ),
           ),
         ),
@@ -68,7 +69,11 @@ void main() {
         MaterialApp(
           theme: AppTheme.light,
           home: const Scaffold(
-            body: CatchIndexRow(title: 'Coming soon', onTap: null),
+            body: CatchIndexRow(
+              title: 'Coming soon',
+              onTap: null,
+              end: CatchRowEnd.none(),
+            ),
           ),
         ),
       );
@@ -94,6 +99,7 @@ void main() {
               subtitle: '6:30 am · Carter Road',
               footer: const Text('₹500'),
               onTap: () {},
+              end: const CatchRowEnd.opens(),
             ),
           ),
         ),

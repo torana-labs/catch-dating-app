@@ -237,7 +237,7 @@ extension _CatchSectionRendering on CatchSection {
                                     count == null
                                         ? displayTitle
                                         : '$displayTitle · $count',
-                                    style: CatchTextStyles.sectionTitle(
+                                    style: CatchTextStyles.cardTitle(
                                       context,
                                       color: titleColor ?? t.ink,
                                     ),
@@ -265,10 +265,7 @@ extension _CatchSectionRendering on CatchSection {
                   if (sectionTrailing != null) ...[
                     const SizedBox(width: CatchSpacing.s3),
                     DefaultTextStyle.merge(
-                      style: CatchTextStyles.sectionTitle(
-                        context,
-                        color: t.ink,
-                      ),
+                      style: CatchTextStyles.cardTitle(context, color: t.ink),
                       child: sectionTrailing,
                     ),
                   ],

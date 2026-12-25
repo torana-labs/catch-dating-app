@@ -29,12 +29,12 @@ void main() {
         title: '2 people want in',
         subtitle: 'Ishaan and Zoya asked to join tonight',
         marker: CatchIndexRowTone.warning,
-        action: CatchIndexRowAction(
+        density: CatchIndexRowSize.roomy,
+        onTap: () => opened += 1,
+        end: CatchRowEnd.action(
           label: 'Review',
           onPressed: () => reviewed += 1,
         ),
-        density: CatchIndexRowSize.roomy,
-        onTap: () => opened += 1,
       ),
     );
     expect(
@@ -68,6 +68,7 @@ void main() {
           title: 'Salt Air Social Run',
           density: density,
           onTap: null,
+          end: CatchRowEnd.none(),
         ),
       ],
     );
@@ -104,8 +105,6 @@ void main() {
       CatchIndexRow(
         title: 'Long Table Supper',
         meta: '8:00 PM · 14 of 14 booked',
-        status: 'Full',
-        statusTone: CatchIndexRowTone.success,
         progress: const CatchIndexRowProgress(
           value: 14,
           max: 14,
@@ -118,11 +117,12 @@ void main() {
         ),
         density: CatchIndexRowSize.regular,
         onTap: () {},
+        end: CatchRowEnd.value('Full', tone: CatchIndexRowTone.success),
       ),
     );
     expect(
       find.bySemanticsLabel(
-        'Long Table Supper, Full, 8:00 PM · 14 of 14 booked',
+        'Long Table Supper, 8:00 PM · 14 of 14 booked, Full',
       ),
       findsOneWidget,
     );
@@ -147,6 +147,7 @@ void main() {
           title: title,
           density: CatchIndexRowSize.regular,
           onTap: null,
+          end: CatchRowEnd.none(),
         ),
     ];
     await _pump(tester, section(CatchSectionPlacement.between, rows));
@@ -192,10 +193,9 @@ void main() {
         title: 'Guest list and check-ins',
         badge: const CatchIndexRowBadge(label: 'New'),
         icon: CatchIcons.download,
-        value: 'CSV',
-        chevron: true,
         density: CatchIndexRowSize.regular,
         onTap: () {},
+        end: CatchRowEnd.value('CSV'),
       ),
     );
     expect(
@@ -212,10 +212,9 @@ void main() {
       tester,
       CatchIndexRow(
         title: 'Dev Patel',
-        chevron: true,
-        action: CatchIndexRowAction(label: 'Check in', onPressed: () {}),
         density: CatchIndexRowSize.compact,
         onTap: () {},
+        end: CatchRowEnd.action(label: 'Check in', onPressed: () {}),
       ),
     );
     expect(find.byIcon(CatchIcons.disclosure), findsNothing);
@@ -235,13 +234,14 @@ void main() {
             leading: CatchMarker(tone: CatchMarkerTone.format),
             density: CatchIndexRowSize.compact,
             onTap: null,
+            end: CatchRowEnd.none(),
           ),
           CatchIndexRow(
             title: 'Quizzy Rascals',
             rank: 1,
-            value: '41',
             density: CatchIndexRowSize.compact,
             onTap: null,
+            end: CatchRowEnd.value('41'),
           ),
         ],
       ),
@@ -270,9 +270,9 @@ void main() {
           label: 'Refund needs review',
           tone: CatchBadgeTone.danger,
         ),
-        value: '₹1,800',
         density: CatchIndexRowSize.regular,
         onTap: () {},
+        end: CatchRowEnd.value('₹1,800'),
       ),
     );
     expect(tester.takeException(), isNull);
@@ -288,8 +288,8 @@ void _subtitleTests() {
     title: 'Join the Sunday run',
     subtitle: subtitle,
     density: CatchIndexRowSize.regular,
-    chevron: true,
     onTap: () {},
+    end: CatchRowEnd.opens(),
   );
 
   testWidgets('a system subtitle wraps to two lines, then an ellipsis', (
@@ -319,7 +319,7 @@ void _subtitleTests() {
     final paragraph = tester.renderObject<RenderParagraph>(
       find.descendant(of: find.text(subtitle), matching: find.byType(RichText)),
     );
-    expect(tester.widget<Text>(find.text(subtitle)).maxLines, 2);
+    expect(tester.widget<Text>(find.text(subtitle)).maxLines, isNull);
     expect(paragraph.didExceedMaxLines, isFalse);
   });
 }
@@ -351,6 +351,7 @@ void _leadTests() {
         marker: CatchIndexRowTone.warning,
         density: CatchIndexRowSize.regular,
         onTap: () {},
+        end: CatchRowEnd.opens(),
       ),
     );
     expect(tester.takeException(), isNull);
@@ -374,6 +375,7 @@ void _leadTests() {
         iconTone: CatchIndexRowTone.danger,
         density: CatchIndexRowSize.regular,
         onTap: () {},
+        end: CatchRowEnd.opens(),
       ),
     );
     final title = tester.getRect(find.text('Sign out'));

@@ -35,12 +35,14 @@ class SettingsSwitchRow extends StatelessWidget {
       title: title,
       meta: note,
       density: CatchIndexRowSize.regular,
-      trailing: CatchToggleInput(
-        key: switchKey,
-        value: value,
-        onChanged: onChanged,
-        semanticLabel: title,
-        contract: contract,
+      end: CatchRowEnd.control(
+        CatchToggleInput(
+          key: switchKey,
+          value: value,
+          onChanged: onChanged,
+          semanticLabel: title,
+          contract: contract,
+        ),
       ),
       onTap: onChanged == null ? null : () => onChanged(!value),
     );
@@ -107,12 +109,6 @@ class SettingsNotificationsSection extends StatelessWidget {
             l10n.safetySettingsScreenTitlePushNotifications,
             SettingsPreference.newCatches,
           ),
-          (
-            SettingsKeys.weeklyDigestSwitch,
-            CatchContractConstraints.updateUserProfilePatchPrefsWeeklyDigest,
-            l10n.safetySettingsScreenTitleEmailUpdates,
-            SettingsPreference.weeklyDigest,
-          ),
         ];
     return CatchSection(
       title: l10n.settingsNotificationsTitle,
@@ -122,8 +118,8 @@ class SettingsNotificationsSection extends StatelessWidget {
           title: l10n.messagingPermissionsTitle,
           meta: l10n.messagingPermissionsSettingsHelp,
           density: CatchIndexRowSize.regular,
-          chevron: true,
           onTap: onOpenWhatsApp,
+          end: const CatchRowEnd.opens(),
         ),
         for (final (key, contract, title, preference) in switches)
           SettingsSwitchRow(

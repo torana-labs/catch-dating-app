@@ -104,7 +104,7 @@ Widget settingsAccountSectionStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Help, sign out and delete',
+  name: 'Help and delete',
   type: SettingsHelpSection,
   path: '[P3 utility surfaces]/Settings',
 )
@@ -113,10 +113,10 @@ Widget settingsHelpSectionStates(BuildContext context) {
     title: 'SettingsHelpSection',
     contractId: 'screen.settings.account',
     children: [
-      for (final (label, signingOut, termsPending) in [
+      for (final (label, busy, termsPending) in [
         ('rest', false, false),
         ('opening terms', false, true),
-        ('signing out', true, false),
+        ('busy elsewhere', true, false),
       ])
         WidgetbookPageStateCard(
           label: label,
@@ -125,9 +125,7 @@ Widget settingsHelpSectionStates(BuildContext context) {
               onHelp: () {},
               onTerms: () {},
               onPrivacyPolicy: () {},
-              onSignOut: signingOut ? null : () {},
-              onDeleteAccount: signingOut ? null : () {},
-              signingOut: signingOut,
+              onDeleteAccount: busy ? null : () {},
               termsPending: termsPending,
             ),
           ),

@@ -32,10 +32,10 @@ class FormatsCourtRow extends StatelessWidget {
       title: l10n.hostFormatsCourt(number: index + 1),
       onTap: null,
       density: CatchIndexRowSize.compact,
-      status: status,
       footer: opponents.isEmpty
           ? FormatsPlayersRow(players: players)
           : FormatsMatchupStack(players: players, opponents: opponents),
+      end: CatchRowEnd.value(status),
     );
   }
 }

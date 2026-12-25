@@ -306,7 +306,12 @@ class ProfileFactsSection extends StatelessWidget {
       title: section.title,
       children: [
         for (final fact in section.facts)
-          CatchIndexRow(title: fact.text, icon: fact.icon, onTap: null),
+          CatchIndexRow(
+            title: fact.text,
+            icon: fact.icon,
+            onTap: null,
+            end: const CatchRowEnd.none(),
+          ),
         ?reaction,
       ],
     );

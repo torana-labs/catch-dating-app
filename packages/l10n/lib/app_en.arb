@@ -5939,13 +5939,6 @@
     "x-owner": "product",
     "x-surface": "safety.presentation.settings_screen"
   },
-  "safetySettingsScreenTitleEmailUpdates": "Email updates",
-  "@safetySettingsScreenTitleEmailUpdates": {
-    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "safety.presentation.settings_screen"
-  },
   "safetySettingsScreenTitlePrivacySafety": "Privacy & safety",
   "@safetySettingsScreenTitlePrivacySafety": {
     "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
@@ -6207,13 +6200,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "cross_paths.presentation.invitation_detail"
-  },
-  "safetySettingsScreenTitleShowMeOnMap": "Show me on map",
-  "@safetySettingsScreenTitleShowMeOnMap": {
-    "description": "Product copy used by apps/consumer/lib/settings/settings_screen.dart (title).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "safety.presentation.settings_screen"
   },
   "safetySettingsScreenTitleProfileAnswers": "Profile answers guests see",
   "@safetySettingsScreenTitleProfileAnswers": {
@@ -14489,8 +14475,6 @@
   "@reviewsHistoryWrittenTitle": {"description": "Review history section title over the guest's own reviews.", "x-audience": "consumer", "x-owner": "product", "x-surface": "reviews.presentation.reviews_history_screen"},
   "reviewsHistoryRating": "{rating} of 5 stars",
   "@reviewsHistoryRating": {"description": "Review history row line: the stars the guest gave.", "placeholders": {"rating": {"type": "int"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "reviews.presentation.reviews_history_screen"},
-  "reviewsHistoryEdit": "Edit",
-  "@reviewsHistoryEdit": {"description": "Review history row action that opens the review to edit it.", "x-audience": "consumer", "x-owner": "product", "x-surface": "reviews.presentation.reviews_history_screen"},
   "reviewsHistoryHostReplied": "{hostName} replied: {message}",
   "@reviewsHistoryHostReplied": {"description": "Review history row line quoting the host's reply to the review.", "placeholders": {"hostName": {"type": "String"}, "message": {"type": "String"}}, "x-audience": "consumer", "x-owner": "product", "x-surface": "reviews.presentation.reviews_history_screen"},
   "safetyAccountUnblockedMessage": "Account unblocked.",

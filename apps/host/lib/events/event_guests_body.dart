@@ -218,19 +218,20 @@ class HostEventGuestsBody extends StatelessWidget {
     );
   }
 
-  CatchIndexRowAction? _action(BuildContext context, HostEventGuest guest) {
+  CatchRowEndAction? _action(BuildContext context, HostEventGuest guest) {
     final l10n = context.l10n;
     if (guest.uid == null) return null;
     final busy = pending.contains(guest.id);
     return switch (list) {
-      HostEventGuestList.asked => CatchIndexRowAction(
+      HostEventGuestList.asked => CatchRowEndAction(
         label: l10n.hostEventsGuestsLetIn,
         onPressed: busy ? null : () => onLetIn(guest),
       ),
-      HostEventGuestList.waitlist when guest.offered => CatchIndexRowAction(
+      HostEventGuestList.waitlist when guest.offered => CatchRowEndAction(
         label: l10n.hostEventsGuestsOffered,
+        onPressed: null,
       ),
-      HostEventGuestList.waitlist => CatchIndexRowAction(
+      HostEventGuestList.waitlist => CatchRowEndAction(
         label: l10n.hostEventsGuestsOffer,
         onPressed: busy || offeringAll ? null : () => onOffer(guest),
       ),

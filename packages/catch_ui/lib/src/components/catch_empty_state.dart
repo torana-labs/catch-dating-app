@@ -43,7 +43,7 @@ class CatchEmptyState extends StatelessWidget {
     final content = LayoutBuilder(
       builder: (context, constraints) {
         final effectiveTitleStyle =
-            titleStyle ?? CatchTextStyles.sectionTitle(context);
+            titleStyle ?? CatchTextStyles.cardTitle(context);
         final effectiveMessageStyle =
             messageStyle ??
             (variant == CatchEmptyStateVariant.stacked

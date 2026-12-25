@@ -15,9 +15,11 @@ Widget paneStates(BuildContext context) => WidgetbookCatalogFrame(
   catalogId: 'catch.screen_body.pane',
   children: [
     for (final split in [false, true]) ...[
-      CatchMetadataText(
+      CatchText(
         split ? 'Beside another pane' : 'Alone on screen',
-        color: CatchTokens.of(context).ink2,
+        variant: CatchTextVariant.labelKicker,
+        tone: CatchTextTone.secondary,
+        maxLines: 1,
       ),
       WidgetbookLayoutViewport(
         size: Size(
@@ -62,9 +64,11 @@ Widget sceneViewportStates(BuildContext context) => WidgetbookCatalogFrame(
   catalogId: 'catch.viewport',
   children: [
     for (final maximum in [240.0, 520.0]) ...[
-      CatchMetadataText(
+      CatchText(
         'Maximum width ${maximum.toInt()}',
-        color: CatchTokens.of(context).ink2,
+        variant: CatchTextVariant.labelKicker,
+        tone: CatchTextTone.secondary,
+        maxLines: 1,
       ),
       MediaQuery(
         data: MediaQuery.of(context).copyWith(
@@ -101,9 +105,11 @@ Widget masterDetailStates(BuildContext context) => WidgetbookCatalogFrame(
   catalogId: 'catch.screen_body.navigation_workspace',
   children: [
     for (final expanded in [false, true]) ...[
-      CatchMetadataText(
+      CatchText(
         expanded ? 'Split panes' : 'Compact pane',
-        color: CatchTokens.of(context).ink2,
+        variant: CatchTextVariant.labelKicker,
+        tone: CatchTextTone.secondary,
+        maxLines: 1,
       ),
       WidgetbookLayoutViewport(
         size: Size(
@@ -144,9 +150,11 @@ Widget adaptiveMasterDetailStates(BuildContext context) =>
           _justAbove(CatchComponentLayout.navigationViewportSplitMinWidth),
           WidgetbookPreviewLayout.wideDesktopWindowWidth,
         ]) ...[
-          CatchMetadataText(
+          CatchText(
             'Route body ${width.toInt()}',
-            color: CatchTokens.of(context).ink2,
+            variant: CatchTextVariant.labelKicker,
+            tone: CatchTextTone.secondary,
+            maxLines: 1,
           ),
           WidgetbookLayoutViewport(
             size: Size(width, WidgetbookPreviewLayout.layoutStageHeight),

@@ -15,8 +15,10 @@ class LiveScoreRow extends StatelessWidget {
     onTap: null,
     density: CatchIndexRowSize.compact,
     rank: entry.position,
-    value: NumberFormat.decimalPattern(
-      Localizations.localeOf(context).toLanguageTag(),
-    ).format(entry.value),
+    end: CatchRowEnd.value(
+      NumberFormat.decimalPattern(
+        Localizations.localeOf(context).toLanguageTag(),
+      ).format(entry.value),
+    ),
   );
 }

@@ -46,14 +46,6 @@
         "kicker-field-section",
         "tinted",
         "truncated"
-      ],
-      "flutterStates": [
-        {
-          "states": [
-            "mono-label"
-          ],
-          "reason": "The web has no single-line metadata label: no screen uses one, and Text absorbs the Flutter one."
-        }
       ]
     },
     "notes": "Flutter's uppercase kicker on the web, with the same three sizes, theme colors and line limits."
@@ -117,8 +109,7 @@
       "kicker-lg",
       "kicker-field-section",
       "tinted",
-      "truncated",
-      "mono-label"
+      "truncated"
     ],
     "slots": [],
     "tokens": [
@@ -134,13 +125,12 @@
       "CatchTextStyles.kickerLg",
       "CatchTextStyles.fieldSectionKicker",
       "CatchTextStyles.monoLabel",
-      "CatchTextStyles.displayXs",
+      "CatchTextStyles.displaySm",
       "CatchTextStyles.displayS",
       "CatchTextStyles.displayM",
       "CatchTextStyles.displayL",
       "CatchTextStyles.displayXl",
-      "CatchTextStyles.displayXxl",
-      "CatchMetadataText"
+      "CatchTextStyles.displayXxl"
     ],
     "goldens": [
       "text_roles"
@@ -187,9 +177,9 @@
   "naming": {
     "useCase": "Kicker",
     "comparedWith": [
-      "catch.typography.mono_label"
+      "catch.text"
     ],
-    "reason": "Editorial eyebrows force uppercase and use dedicated kicker size/weight/tracking recipes. MetadataText keeps sentence/data casing by default and a lighter metadata weight; both share the existing text-style resolver instead of inventing another type scale."
+    "reason": "Editorial eyebrows force uppercase and use dedicated kicker size, weight and tracking recipes; every other line of text is catch.text. Both share the existing text-style resolver instead of inventing another type scale."
   },
   "surfaceComparisons": [
     {
