@@ -15,8 +15,10 @@ import {
 import type {RecipientEndpoint} from "./momentPolicy";
 import {activeProgramDuties, programOwnerAuthorizationDeadline,
   programStaffGrantId} from "../shared/programAuthority";
-import type {OrganizerProgramDocument, ProgramStaffGrantDocument} from
-  "../shared/generated/firestoreAdminTypes";
+import type {EventStaffGrantDocument, OrganizerProgramDocument,
+  ProgramStaffGrantDocument} from "../shared/generated/firestoreAdminTypes";
+import {eventOperatorExpiryMillis} from "../shared/eventOperatorAuthority";
+import {mapEventRoleToDuty} from "../hostWork/workDestinations";
 import {
   guestTravelLeadMinutes,
   type TravelEstimateContext,
@@ -479,8 +481,9 @@ export async function resolveMomentRecipients(
                 scope.programId, grant.uid, audience, nowMillis) === null ||
               (await tx.get(db.collection("deletedUsers").doc(grant.uid)))
                 .exists) continue;
-        } else if (!(Array.isArray(data.duties) ? data.duties : [])
-          .some((duty) => momentDutyMatches(duty, audience))) continue;
+        } else if (!eventGrantHoldsDuty(
+          data as unknown as EventStaffGrantDocument, audience.duty,
+          nowMillis)) continue;
         const uid = typeof data.uid === "string" ? data.uid : null;
         if (!uid) continue;
         recipients.push({
@@ -846,6 +849,17 @@ function readTimestamp(value: unknown): number | null {
 
 export {scopeId};
 
+/**
+ * Whether an event's staff member holds the duty now. Event staff hold a role
+ * for the whole event rather than duties at a place, so a message's places do
+ * not narrow them.
+ */
+function eventGrantHoldsDuty(grant: EventStaffGrantDocument, duty: string,
+  nowMillis: number): boolean {
+  return mapEventRoleToDuty(grant.role) === duty &&
+    (eventOperatorExpiryMillis(grant) ?? 0) > nowMillis;
+}
+
 /** Same duty/scope predicate for audience resolution and delivery claims. */
 function momentDutyMatches(duty: unknown,
   audience: {duty: string; scopeIds: ReadonlyArray<string> | null}): boolean {
@@ -859,7 +873,9 @@ function momentDutyMatches(duty: unknown,
       row.pickupPointIds as string[] : []),
     ...(Array.isArray(row.hotelIds) ? row.hotelIds as string[] : []),
   ];
-  return audience.scopeIds.some((id) => scoped.includes(id));
+  // A duty that names no place covers them all, as programAuthority reads it.
+  return scoped.length === 0 ||
+    audience.scopeIds.some((id) => scoped.includes(id));
 }
 
 /** Latest instant this exact recipient duty remains authorized. */
