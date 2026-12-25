@@ -118,16 +118,6 @@ const flutterSkip = (file) => /\.(?:g|freezed|mocks)\.dart$/u.test(file) ||
   ["packages/platform/lib/theme/", "packages/catch_test_support/lib/design_fixtures/"].some((prefix) => file.startsWith(prefix)) ||
   /^lib\/firebase_options/u.test(file);
 
-/** Raw elements the website's last ESLint list still records; Admin has none. */
-export function recordedBareElements(suppressions) {
-  return Object.values(suppressions).reduce((total, rules) => total + (rules["react/forbid-elements"]?.count ?? 0), 0);
-}
-
-function websiteBareMarkup(root) {
-  const file = path.join(root, "website/eslint-suppressions.json");
-  return fs.existsSync(file) ? recordedBareElements(JSON.parse(fs.readFileSync(file, "utf8"))) : 0;
-}
-
 const unusedCodeBaseline = "tool/audit/unused_code_baseline.json";
 const webWorkspaces = {website: "website/", admin: "admin/", "web-ui": "packages/web-ui/"};
 
@@ -200,7 +190,7 @@ export function measureAll({root = repoRoot, priorityIds = [], similarity = fals
       ? {...bySurface(knipUnusedByWorkspace(JSON.parse(read(unusedCodeBaseline)))), source: "knip"}
       : {...inventoryCount("delete"), source: "react-inventory"},
     webSingleUseShared: inventoryCount("t4-move"),
-    webBareMarkup: bySurface({website: websiteBareMarkup(root), admin: 0}),
+    webBareMarkup: {enforced: true, note: "ESLint fails CI on any raw element in website or Admin source; no suppression file is allowed"},
     webPageCssLines: bySurface({
       website: cssLines(listFiles(root, "website/src", ".css")),
       admin: cssLines(listFiles(root, "admin/src", ".css")),

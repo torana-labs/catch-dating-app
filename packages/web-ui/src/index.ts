@@ -452,9 +452,6 @@ export {useCatch} from "./components/catchRootContext";
 export type {CatchContextValue} from "./components/catchRootContext";
 export {catchBandColor} from "./components/catchBandParts";
 /** Legacy: only the event page and the free-event registration still import these three. */
-export {CatchBand} from "./components/CatchBand";
-export {CatchGap} from "./components/CatchGap";
-export {CatchLegacyText} from "./components/CatchLegacyText";
 export {CatchSurface} from "./components/CatchSurface";
 export {catchWebBandColors, catchWebBandPaddings} from "./components/CatchSurface";
 export type {CatchSurfaceBandWidth, CatchSurfaceElement, CatchSurfaceProps, CatchWebBandColor, CatchWebBandPadding} from "./components/CatchSurface";
