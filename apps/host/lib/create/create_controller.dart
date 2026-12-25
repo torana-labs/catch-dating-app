@@ -696,10 +696,14 @@ class CreateController extends _$CreateController with CreatePolicyFields {
     final eventId = state.eventId;
     if (eventId == null || !state.canAddPhotos) return;
     state = state.copyWith(clearError: true);
-    final details = privateEventDetailsControllerProvider(_scope(eventId));
-    await ref.read(details.notifier).addPhotos();
+    final scope = _scope(eventId);
+    await ref
+        .read(privateEventDetailsControllerProvider(scope).notifier)
+        .addPhotos();
     if (!ref.mounted) return;
-    state = state.copyWith(error: ref.read(details).error);
+    state = state.copyWith(
+      error: ref.read(privateEventDetailsControllerProvider(scope)).error,
+    );
   }
 
   // ---- the setup views ----
