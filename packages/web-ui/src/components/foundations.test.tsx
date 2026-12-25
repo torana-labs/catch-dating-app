@@ -3,6 +3,7 @@ import {afterEach, describe, expect, it} from "vitest";
 import {CatchGap} from "./CatchGap";
 import {CatchInset} from "./CatchInset";
 import {CatchPageBody} from "./CatchPageBody";
+import {CatchPageMain} from "./CatchPageMain";
 import {CatchSectionList} from "./CatchSectionList";
 import {CatchLegacyText} from "./CatchLegacyText";
 
@@ -120,6 +121,17 @@ describe("CatchPageBody", () => {
     expect(body.hasAttribute("data-gutter")).toBe(false);
     expect(body.hasAttribute("data-constrained")).toBe(true);
     expect(body.dataset).toMatchObject({pb: "s8", pt: "s3"});
+  });
+});
+
+describe("CatchPageMain", () => {
+  it("is the page's main region and leaves gutters and insets to its parts", () => {
+    render(<CatchPageMain aria-label="Tonight" id="top">Page</CatchPageMain>);
+
+    const main = screen.getByRole("main", {name: "Tonight"});
+    expect(main.id).toBe("top");
+    expect(main.hasAttribute("data-gutter")).toBe(false);
+    expect(main.dataset).toMatchObject({pb: "s0", pt: "s0"});
   });
 });
 

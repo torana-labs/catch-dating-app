@@ -25,7 +25,9 @@ const componentProperties = new Set(["--catch-surface-fill", "--catch-accent", "
   // Set inline by CatchText on a display-giant text figure: its length.
   "--catch-text-giant-chars",
   // Set inline by CatchStack on an equal row with minShare: the narrowest row that still fits.
-  "--catch-stack-min-row"]);
+  "--catch-stack-min-row",
+  // How many columns a CatchStack with `columns` shows at its width.
+  "--catch-stack-columns"]);
 
 describe("core library vocabulary", () => {
   it("lists the palette's formats in its order, each with its sheet colours", () => {

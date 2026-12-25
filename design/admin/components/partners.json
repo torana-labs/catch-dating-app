@@ -6,9 +6,7 @@
       "owner": "features/partners",
       "source": "admin/src/features/partners/ui/PartnerDemoReviewWorkspace.tsx",
       "exportName": "PartnerDemoReviewWorkspace",
-      "css": [
-        "admin/src/styles.css"
-      ],
+      "css": [],
       "preview": {
         "status": "planned",
         "states": [
@@ -26,9 +24,7 @@
       "owner": "features/partners",
       "source": "admin/src/features/partners/ui/PartnerOutreachWorkspace.tsx",
       "exportName": "PartnerOutreachWorkspace",
-      "css": [
-        "admin/src/styles.css"
-      ],
+      "css": [],
       "preview": {
         "status": "planned",
         "states": [
@@ -48,9 +44,7 @@
       "owner": "features/partners",
       "source": "admin/src/features/partners/ui/PartnerWorkspaceScreen.tsx",
       "exportName": "PartnerWorkspaceScreen",
-      "css": [
-        "admin/src/styles.css"
-      ],
+      "css": [],
       "preview": {
         "status": "planned",
         "states": [

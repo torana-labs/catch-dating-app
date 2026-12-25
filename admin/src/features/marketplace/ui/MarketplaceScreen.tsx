@@ -2,14 +2,14 @@ import {
   CatchBarIndicator,
   CatchButton,
   CatchEmptyState,
-  CatchGap,
+  CatchStack,
   CatchIndexRow,
   CatchMetricSection,
   CatchPageTabBar,
   CatchPaneLayout,
   CatchSection,
   CatchTable,
-  CatchLegacyText,
+  CatchText,
   CatchWorkspaceHeader,
   type CatchMetricData,
   type CatchTableColumn,
@@ -116,9 +116,9 @@ export function MarketplaceScreen({
       <>
         {header}
         <CatchPaneLayout
-          main={<CatchLegacyText as="p" color={controller.loadState === "error" ? "danger" : "ink2"} variant="bodyM">
+          main={<CatchText as="p" tone={controller.loadState === "error" ? "danger" : "secondary"} variant="body-small">
             {controller.loadState === "error" ? controller.loadError ?? "Marketplace could not load." : "Loading the marketplace"}
-          </CatchLegacyText>}
+          </CatchText>}
           pattern="feed"
         />
       </>
@@ -141,17 +141,17 @@ export function MarketplaceScreen({
       <CatchPaneLayout
         aside={<MarketplaceAside data={data} onOpenOrganizer={onOpenOrganizer} />}
         main={(
-          <CatchGap size="section">
+          <CatchStack gap={28}>
             <CatchMetricSection label="The marketplace at a glance" metrics={stats(data)} />
             <CatchSection dividers="none" note={`last ${data.rangeDays} days`} title="By city">
               <CatchTable<CityRow> columns={cityColumns} density="compact" label="By city" rowKey="key" rows={cityRows(data)} />
             </CatchSection>
             <CatchSection dividers="none" note="share of each month's guests who booked again" title="Do guests come back?">
-              {data.guestCohorts.length === 0 ? <CatchLegacyText as="p" color="ink2" variant="bodyS">No guest has booked yet.</CatchLegacyText> : (
+              {data.guestCohorts.length === 0 ? <CatchText as="p" tone="secondary" variant="body-meta">No guest has booked yet.</CatchText> : (
                 <CatchTable<CohortRow> columns={cohortColumns} density="compact" label="Guests, by the month they joined" rowKey="key" rows={cohortRows(data)} />
               )}
             </CatchSection>
-          </CatchGap>
+          </CatchStack>
         )}
         pattern="feed"
       />
@@ -198,7 +198,7 @@ function cohortRows(data: Marketplace): CohortRow[] {
 
 function MarketplaceAside({data, onOpenOrganizer}: {data: Marketplace; onOpenOrganizer: (organizerId: string) => void}) {
   return (
-    <CatchGap size="section">
+    <CatchStack gap={28}>
       <CatchSection dividers="none" title="Bookings each week">
         <CatchBarIndicator
           bars={data.bookingsByWeek.map((week) => ({
@@ -210,7 +210,7 @@ function MarketplaceAside({data, onOpenOrganizer}: {data: Marketplace; onOpenOrg
           recipe="chart"
         />
       </CatchSection>
-      <CatchSection count={data.goingQuiet.length} empty={<CatchLegacyText as="p" color="ink2" variant="bodyS">Every organizer is running events as usual.</CatchLegacyText>} title="Organizers going quiet">
+      <CatchSection count={data.goingQuiet.length} empty={<CatchText as="p" tone="secondary" variant="body-meta">Every organizer is running events as usual.</CatchText>} title="Organizers going quiet">
         {data.goingQuiet.map((organizer) => (
           <CatchIndexRow
             key={organizer.organizerId}
@@ -222,6 +222,6 @@ function MarketplaceAside({data, onOpenOrganizer}: {data: Marketplace; onOpenOrg
           />
         ))}
       </CatchSection>
-    </CatchGap>
+    </CatchStack>
   );
 }

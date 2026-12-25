@@ -1,6 +1,6 @@
 "use client";
 
-import {Children, type CSSProperties, type HTMLAttributes} from "react";
+import {Children, isValidElement, type CSSProperties, type HTMLAttributes, type ReactNode} from "react";
 import {
   catchSizeClasses,
   type CatchStackAlign,
@@ -45,6 +45,21 @@ export interface CatchStackProps extends HTMLAttributes<HTMLElement> {
   /** Rows only: stack into a column below this size class (a two-column web section on a phone). */
   collapseBelow?: "medium" | "expanded";
   /**
+   * Web only: an equal row that wraps into further even rows, for a fixed set
+   * of cards or tiles. It shows up to this many columns (never more than it
+   * has children) and steps by its own width, all in one row, then half (for
+   * an even count), then one column, so every child keeps at least 15rem. A
+   * `ul` or `ol` wraps each child in a list item. The direction, wrap, equal
+   * and rail props do not apply.
+   */
+  columns?: CatchStackColumns;
+  /**
+   * With `columns`: how few columns it may step down to. 2 is for children
+   * that read well small, such as photo tiles: at least 9rem each, never
+   * fewer than two to a row. Defaults to 1.
+   */
+  compactColumns?: 1 | 2;
+  /**
    * Rows only (proposal E1): one child keeps a fixed rail width, 380px
    * (`narrow`, a booking rail), 420px (`wide`, an organiser rail) or 240px
    * (`sidebar`, layout.sidebar: the organiser page's rating beside its
@@ -65,11 +80,18 @@ export interface CatchStackProps extends HTMLAttributes<HTMLElement> {
   as?: CatchStackElement;
 }
 
+/** The most columns `columns` shows, when its width has room for them. */
+export type CatchStackColumns = 2 | 3 | 4;
+
 /** The rail widths, named as the Dart enum names them. */
 export type CatchStackSize = "narrow" | "wide" | "sidebar" | "fit";
 
 /** Which child is the rail, named as the Dart enum names it. */
 export type CatchStackPlacement = "start" | "end";
+
+// Children.toArray drops empty children and gives each element a stable key.
+const keyOf = (child: ReactNode, index: number) =>
+  isValidElement(child) && child.key !== null ? child.key : index;
 
 /**
  * catch.stack: lays children out in a column or a row with a token gap. Use
@@ -85,6 +107,8 @@ export function CatchStack({
   equal,
   minShare,
   collapseBelow,
+  columns,
+  compactColumns = 1,
   railWidth,
   railSide = "end",
   stickyRail,
@@ -96,6 +120,26 @@ export function CatchStack({
   ...rest
 }: CatchStackProps) {
   const {sizeClass} = useCatch();
+  if (columns !== undefined) {
+    const items = Children.toArray(children);
+    return (
+      <div className={styles.frame}>
+        <Element
+          {...rest}
+          className={className ? `${styles.stack} ${className}` : styles.stack}
+          data-align={align}
+          data-columns={Math.max(1, Math.min(columns, items.length))}
+          data-compact-columns={compactColumns}
+          data-gap={gap}
+          style={style}
+        >
+          {Element === "ul" || Element === "ol"
+            ? items.map((child, index) => <li key={keyOf(child, index)}>{child}</li>)
+            : children}
+        </Element>
+      </div>
+    );
+  }
   let resolvedDirection = direction;
   let resolvedEqual = equal;
   let resolvedAlign = align;

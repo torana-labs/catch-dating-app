@@ -2,10 +2,10 @@ import {brand} from "@catch/brand";
 import {
   CatchButton,
   CatchField,
-  CatchGap,
+  CatchStack,
   CatchIndexRow,
   CatchSection,
-  CatchLegacyText,
+  CatchText,
   CatchWorkspaceHeader,
 } from "@catch/web-ui";
 import type {
@@ -83,7 +83,7 @@ function Fact({title, value}: {title: string; value: string}) {
 }
 
 function Warning({children}: {children: string}) {
-  return <CatchLegacyText as="p" color="attentionText" variant="bodyS">{children}</CatchLegacyText>;
+  return <CatchText as="p" tone="warning" variant="body-meta">{children}</CatchText>;
 }
 
 function grantStatus(grant: Grant): string {
@@ -127,18 +127,18 @@ function PlansEditor({controller, onDone}: {controller: OrganizerEntitlementCont
   return (
     <>
       <CatchWorkspaceHeader back={back(onDone)} kicker="Settings · Payments" title="Plans granted by hand" />
-      <CatchGap size="section">
-        <CatchLegacyText as="p" color="ink2" variant="bodyM">
+      <CatchStack gap={28}>
+        <CatchText as="p" tone="secondary" variant="body-small">
           A grant records an invoice that was settled outside checkout. It cannot bill, refund, collect a payment or contact a provider.
-        </CatchLegacyText>
-        <CatchGap crossAxisAlignment="end" direction="horizontal" size="related">
+        </CatchText>
+        <CatchStack align="end" direction="row" gap={12}>
           <CatchField onChanged={controller.setOrganizerId} recipe="input" title="Organizer ID" value={controller.organizerId} />
           <CatchButton label={controller.isLoading ? "Loading" : "Load"} onPressed={controller.isLoading ? null : () => void controller.load()} size="sm" variant="secondary" />
-        </CatchGap>
+        </CatchStack>
         {entitlement ? (
           <CatchSection count={entitlement.grants.length} note={`ledger revision ${entitlement.revision}`} title="Their plans">
             <Fact title="Used so far" value={`${count.format(entitlement.meters.flightDaysUsed)} flight days · ${count.format(entitlement.meters.waConversationsUsed)} WhatsApp conversations`} />
-            {entitlement.grants.length === 0 ? <CatchLegacyText as="p" color="ink2" variant="bodyS">No plan has been granted to this organizer.</CatchLegacyText> : null}
+            {entitlement.grants.length === 0 ? <CatchText as="p" tone="secondary" variant="body-meta">No plan has been granted to this organizer.</CatchText> : null}
             {entitlement.grants.map((grant) => (
               <CatchIndexRow
                 key={grant.grantId}
@@ -159,14 +159,14 @@ function PlansEditor({controller, onDone}: {controller: OrganizerEntitlementCont
             ) : null}
             <CatchField maxLines={2} onChanged={controller.setRevokeReason} recipe="input" title="Why" value={controller.revokeReason} />
             {controller.revokeDisabledReason ? <Warning>{controller.revokeDisabledReason}</Warning> : null}
-            <CatchGap direction="horizontal" size="related" wrap>
+            <CatchStack direction="row" gap={12} wrap>
               <CatchButton
                 label={controller.isRevoking ? "Revoking" : controller.pendingRevoke ? "Retry the revocation" : "Revoke"}
                 onPressed={controller.revokeDisabledReason || controller.isRevoking ? null : () => void controller.revoke()}
                 size="sm"
               />
               <CatchButton label="Keep it" onPressed={() => controller.setRevokeTargetGrantId(null)} size="sm" variant="secondary" />
-            </CatchGap>
+            </CatchStack>
           </CatchSection>
         ) : null}
         <CatchSection title="Grant a plan">
@@ -194,7 +194,7 @@ function PlansEditor({controller, onDone}: {controller: OrganizerEntitlementCont
             size="sm"
           />
         </CatchSection>
-      </CatchGap>
+      </CatchStack>
     </>
   );
 }
@@ -211,10 +211,10 @@ function MessagingBudgetEditor({controller, onDone}: {controller: MessagingBudge
   return (
     <>
       <CatchWorkspaceHeader back={back(onDone)} kicker="Settings · Payments" title="Messaging budgets" />
-      <CatchGap size="section">
-        <CatchLegacyText as="p" color="ink2" variant="bodyM">
+      <CatchStack gap={28}>
+        <CatchText as="p" tone="secondary" variant="body-small">
           Review one event's messaging setup, record a decision and stage paused ceilings. Nothing here spends, sends a message, contacts a provider or starts a worker.
-        </CatchLegacyText>
+        </CatchText>
         <CatchSection title="Which event">
           <CatchField onChanged={(value) => controller.setScope("organizerId", value)} recipe="input" title="Organizer ID" value={controller.scope.organizerId} />
           <CatchField onChanged={(value) => controller.setScope("eventId", value)} recipe="input" title="Event ID" value={controller.scope.eventId} />
@@ -268,11 +268,11 @@ function MessagingBudgetEditor({controller, onDone}: {controller: MessagingBudge
           </CatchSection>
         ) : null}
         {controller.stagedResult ? (
-          <CatchLegacyText as="p" color="positiveText" variant="bodyS">
+          <CatchText as="p" tone="success" variant="body-meta">
             The ceilings are staged and paused. The provider was not contacted, the worker stays inactive and nothing is sent.
-          </CatchLegacyText>
+          </CatchText>
         ) : null}
-      </CatchGap>
+      </CatchStack>
     </>
   );
 }

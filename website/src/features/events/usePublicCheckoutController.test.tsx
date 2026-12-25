@@ -53,6 +53,15 @@ it("verifies phone before querying price or payment history", async () => {
   act(() => auth({uid: "person", phoneNumber: "+919999999999"} as User));
   await waitFor(() => expect(result.current.quote).toEqual(quote));
 });
+it("fills in the name the page has when the person signs in, not the one it opened with", async () => {
+  initial = null;
+  const {result, rerender} = renderHook(({name}) => usePublicCheckoutController("event1", null, true, null, name),
+    {wrapper, initialProps: {name: ""}});
+  await waitFor(() => expect(result.current.phase).toBe("phone"));
+  rerender({name: "Maya"});
+  act(() => auth({uid: "person", phoneNumber: "+919999999999"} as User));
+  expect(result.current.name).toBe("Maya");
+});
 it("reviews exact terms before a hold, then uses only server admission", async () => {
   const {result} = renderHook(() => usePublicCheckoutController("event1", null), {wrapper});
   await waitFor(() => expect(result.current.quote).toEqual(quote));

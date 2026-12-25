@@ -4025,37 +4025,6 @@
       "notes": "Website T4 under D18 (Website account proposal, AcctBarAvatar1440): @catch/web-ui draws the avatar button; SiteAccountProvider binds it to the account menu."
     },
     {
-      "id": "shared_app_capture_image",
-      "kind": "supporting-component",
-      "routeIds": [
-        "home",
-        "host"
-      ],
-      "owner": "shared/media",
-      "source": "packages/web-ui/src/components/CatchAppCaptureImage.tsx",
-      "exportName": "CatchAppCaptureImage",
-      "aliases": [
-        "AppScreenshot",
-        "AppCapture",
-        "PhoneFrame",
-        "PhoneMockup",
-        "ScreenshotFrame"
-      ],
-      "css": [
-        "packages/web-ui/src/components/CatchAppCaptureImage.module.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "packages/web-ui/src/components/CatchAppCaptureImage.stories.tsx",
-        "exportName": "WithCaption",
-        "states": [
-          "caption",
-          "image-only"
-        ]
-      },
-      "notes": "Website T4 under D18: @catch/web-ui draws a device-framed app capture with its caption, optionally sized (sm 280, md 330, lg 380 or fill), turned (tilt) or bleeding off its band (bleed, proposal L3); website/src/shared/media/captureSlot.ts resolves a tool/marketing/capture_manifest.json slot id to its props."
-    },
-    {
       "id": "shared_event_backdrop_image",
       "kind": "supporting-component",
       "routeIds": [
@@ -5025,49 +4994,6 @@
         ]
       },
       "notes": "Website T4 under D26 (the playbook kit's .mbar). The phone action bar: a sticky ink pill 8px above the screen's foot with the page's main action (coral, or pink on the homepage), an optional outlined second action and an optional WhatsApp button, 44px each. It draws nothing on a wide page and sits last on the page, so it rides the screen's foot and comes to rest under the footer. First consumer: the homepage. Not catch.bottom_action (Flutter's CatchDock bar, card and pane): links only, no summary, note or loading state, and hidden on wide pages."
-    },
-    {
-      "id": "shared_device_frame",
-      "kind": "supporting-component",
-      "routeIds": [
-        "home",
-        "host",
-        "weddings"
-      ],
-      "owner": "shared/parts",
-      "source": "packages/web-ui/src/components/CatchDeviceFrame.tsx",
-      "exportName": "CatchDeviceFrame",
-      "aliases": [
-        "BrowserFrame",
-        "BrowserWindow",
-        "PhoneFrame",
-        "DeviceMockup",
-        "Bezel",
-        "TabletFrame",
-        "ScreenFrame"
-      ],
-      "css": [
-        "packages/web-ui/src/components/CatchDeviceFrame.module.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "packages/web-ui/src/components/CatchDeviceFrame.stories.tsx",
-        "exportName": "Kinds",
-        "states": [
-          "phone",
-          "android",
-          "tablet",
-          "tablet-portrait",
-          "tilt-left",
-          "tilt-right",
-          "on-ink",
-          "small",
-          "browser",
-          "browser-compact",
-          "bleed"
-        ]
-      },
-      "notes": "Website T4 under D18 (CAT-260). A generic device bezel (phone, Android phone with a punch-hole camera, or tablet held either way; nothing unique to Apple hardware) around an app screen for showing the Catch apps on the website, upright or turned. Geometry is one spec per kind as shares of the frame, so proportions hold at any size. The frame is decoration; the screen image carries the description. A browser kind (proposal W1) puts a quiet window with an optional address around a desktop capture, and bleed (L3) runs a device off its band's bottom edge, which clips it. Nearest concept: CatchAppCaptureImage, which frames a capture as a figure without hardware."
     },
     {
       "id": "shared_hero_showcase",
@@ -6741,32 +6667,6 @@
         ]
       },
       "notes": "/pricing/'s comparison (the playbook page's hostCompare custom section): how we compare with what hosts use today, as CatchComparisonTable's ledger of our column beside one tool the reader picks. Its words and every cell live in content/hostCompare.ts; the host page links here instead of repeating the table (website cleanup, 21 Nov 2026)."
-    },
-    {
-      "id": "shared_form",
-      "kind": "supporting-component",
-      "routeIds": [
-        "home",
-        "public_form",
-        "event_offer"
-      ],
-      "owner": "packages/web-ui",
-      "source": "packages/web-ui/src/components/CatchForm.tsx",
-      "exportName": "CatchForm",
-      "css": [
-        "packages/web-ui/src/components/CatchForm.module.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "packages/web-ui/src/components/CatchForm.stories.tsx",
-        "exportName": "States",
-        "states": [
-          "idle",
-          "pending",
-          "locked"
-        ]
-      },
-      "notes": "Every website form. While a submit is pending, or a parent CatchFormLockProvider holds the page during navigation, one fieldset disables every control inside it. Replaces the website kit Form."
     },
     {
       "id": "shared_signature_input",

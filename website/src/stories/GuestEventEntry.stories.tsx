@@ -1,4 +1,4 @@
-import {CatchBand, CatchGrid} from "@catch/web-ui";
+import {CatchStack, CatchSurface} from "@catch/web-ui";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import type {ReactNode} from "react";
 import {expect, within} from "storybook/test";
@@ -50,15 +50,15 @@ export const Steps: Story = {
   parameters: {catchComponent: {id: "event_guest_entry", routeIds: ["event_detail_canonical", "event_booking"],
     states: ["start", "phone", "code", "paid-review"]}},
   render: () => (
-    <CatchBand as="main" pt="compact">
-      <CatchGrid columns={4} compactColumns={1}>
+    <CatchSurface as="main" block="band" padding="page">
+      <CatchStack columns={4}>
         <InCard><GuestEventEntryView controller={controller} eventId={demoEventId} startLabel="Book now" /></InCard>
         <InCard><GuestEventEntryView controller={{...controller, phone: "+91 98765 43210"}} eventId={demoEventId} /></InCard>
         <InCard><GuestEventEntryView controller={{...controller, codeSent: true, phone: "+91 98765 43210", code: "1234"}}
           eventId={demoEventId} /></InCard>
         <InCard><PublicPaidRegistrationView {...checkout} /></InCard>
-      </CatchGrid>
-    </CatchBand>
+      </CatchStack>
+    </CatchSurface>
   ),
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
@@ -74,8 +74,8 @@ export const GuestStates: Story = {
   parameters: {catchComponent: {id: "event_guest_entry_view", routeIds: ["event_detail_canonical", "event_booking"],
     states: ["status", "unavailable", "booked"]}},
   render: () => (
-    <CatchBand as="main" pt="compact">
-      <CatchGrid columns={4} compactColumns={1}>
+    <CatchSurface as="main" block="band" padding="page">
+      <CatchStack columns={4}>
         {[signedIn("apply", {publicFormId: "preview-form"}), signedIn("applicationPending"),
           signedIn("awaitingOffer"), signedIn("offer", {offerGrantId: "preview-grant"}), signedIn("seatWaitlisted"),
           signedIn("recoverPayment", {publicPaymentId: "preview-payment"}), signedIn("closed"),
@@ -83,8 +83,8 @@ export const GuestStates: Story = {
           signedIn("registered", {runtimeId: "preview-runtime"})].map((value, index) => (
           <InCard key={index}><GuestEventEntryView controller={value} eventId={demoEventId} startLabel="Book now" /></InCard>
         ))}
-      </CatchGrid>
-    </CatchBand>
+      </CatchStack>
+    </CatchSurface>
   ),
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);

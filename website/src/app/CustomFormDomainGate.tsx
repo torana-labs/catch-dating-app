@@ -1,5 +1,6 @@
 import {isCatchWebsiteHost} from "./surfaceHostPolicy";
 export {isCatchWebsiteHost} from "./surfaceHostPolicy";
+import {CatchPageBody, CatchText} from "@catch/web-ui";
 import {useEffect, useState, type ReactNode} from "react";
 import {Navigate, useLocation} from "react-router";
 import {publicFormsCopy} from "../content/forms";
@@ -15,6 +16,11 @@ export function publicFormIdForCustomHost(
       typeof record.publicFormId !== "string" ||
       !/^[A-Za-z0-9_-]{1,128}$/u.test(record.publicFormId)) return null;
   return record.publicFormId;
+}
+
+/** One line in place of the page, inside the page's gutter. */
+function GateMessage({children}: {children: ReactNode}) {
+  return <WebsitePageMain><CatchPageBody constrainToContentWidth>{children}</CatchPageBody></WebsitePageMain>;
 }
 
 /** Unknown and revoked hosts never render the marketing site or another form. */
@@ -42,12 +48,12 @@ export function CustomFormDomainGate({
   }, [hostname]);
   if (isCatchWebsiteHost(hostname)) return <>{children}</>;
   if (formId === undefined) {
-    return <WebsitePageMain><p>{publicFormsCopy.loading}</p></WebsitePageMain>;
+    return <GateMessage><CatchText as="p" role="status">{publicFormsCopy.loading}</CatchText></GateMessage>;
   }
   if (!formId) {
-    return <WebsitePageMain>
-      <h1>{publicFormsCopy.unavailableTitle}</h1>
-    </WebsitePageMain>;
+    return <GateMessage>
+      <CatchText as="h1" variant="page-title">{publicFormsCopy.unavailableTitle}</CatchText>
+    </GateMessage>;
   }
   const path = `/f/${encodeURIComponent(formId)}`;
   if (location.pathname !== path && location.pathname !== `${path}/`) {

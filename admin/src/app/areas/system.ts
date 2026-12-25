@@ -9,7 +9,6 @@ export default defineArea({
   path: "/system",
   title: "System",
   icon: "data",
-  frame: "redrawn",
   roles: opsAndOwner,
   navigation: {
     owner: {order: 130, section: "Setup"},

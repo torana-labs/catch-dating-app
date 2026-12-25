@@ -151,7 +151,7 @@ function RuntimeStage({controller, format}: {controller: EventRuntimeController;
               <CatchField copy={phoneFieldCopy} countryCode={activePhoneCountry} id="event-runtime-phone" inputHint={copy.phonePlaceholder}
                 onChanged={(value) => controller.setPhoneNumber(value)} recipe="phone"
                 title={copy.phoneLabel} value={controller.phoneNumber} />
-              <div id={controller.recaptchaContainerId} />
+              <CatchStack id={controller.recaptchaContainerId} />
               <CatchButton fill label={copy.sendCode} onPressed={noop} status={pending ? "loading" : "idle"} type="submit" />
               <RuntimeStatus status={controller.status} />
             </CatchStack>
@@ -492,15 +492,17 @@ function NowSpotlight({controller, format}: {controller: EventRuntimeController;
 /** Ticks the reveal ceremony on the server's clock while it runs. */
 function useCeremonyFrame(ceremony: EventRuntimeCeremony | null, revealStatus: "idle" | "countingDown" | "revealed") {
   const [ceremonyNowMillis, setCeremonyNowMillis] = useState(() => Date.now());
+  // The ceremony is rebuilt on every render; its end time says when it is a new one.
+  const completesAtMillis = ceremony?.timeline.completesAtMillis ?? null;
   useEffect(() => {
-    if (!ceremony || revealStatus === "idle") return;
+    if (completesAtMillis === null || revealStatus === "idle") return;
     setCeremonyNowMillis(Date.now());
     const interval = window.setInterval(
       () => setCeremonyNowMillis(Date.now()),
       eventRuntimeCeremonyTickMs
     );
     return () => window.clearInterval(interval);
-  }, [ceremony?.timeline.completesAtMillis, revealStatus]);
+  }, [completesAtMillis, revealStatus]);
   return resolveEventRuntimeMarqueeFrame(ceremony, revealStatus, ceremonyNowMillis);
 }
 

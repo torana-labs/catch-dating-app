@@ -1,4 +1,4 @@
-import {CatchButton, CatchField, CatchForm, CatchGap, CatchLegacyText} from "@catch/web-ui";
+import {CatchButton, CatchField, CatchForm, CatchStack, CatchText} from "@catch/web-ui";
 import {TermsLine} from "./TermsLine";
 import {optionalAccountFields} from "../../shared/contracts/generated/profileRequirements";
 import {accountCopy} from "../../content/account";
@@ -16,10 +16,10 @@ const noop = () => undefined;
  * action as its board does.
  */
 export function renderAccountForm(account: WebsiteAccountController, {askBirthDate = true, sendCodeLabel = accountCopy.sendCode}: {askBirthDate?: boolean; sendCodeLabel?: string} = {}) {
-  if (account.loading) return <CatchLegacyText as="p" color="ink2" role="status" variant="bodyS">{accountCopy.loading}</CatchLegacyText>;
-  if (account.ageIneligible) return <CatchLegacyText as="p" role="status" variant="bodyM">{accountCopy.ageIneligible}</CatchLegacyText>;
+  if (account.loading) return <CatchText as="p" tone="secondary" role="status" variant="body-meta">{accountCopy.loading}</CatchText>;
+  if (account.ageIneligible) return <CatchText as="p" role="status" variant="body-small">{accountCopy.ageIneligible}</CatchText>;
   return <CatchForm noValidate onSubmit={account.handleSubmit} pending={account.pending}>
-    <CatchGap size="related">
+    <CatchStack gap={12}>
       <CatchField
         recipe="input"
         id={`${account.id}-name`}
@@ -61,16 +61,16 @@ export function renderAccountForm(account: WebsiteAccountController, {askBirthDa
         inputMode={account.pending ? "inactive" : "editable"}
         keyboardType="number"
       /> : null}
-      <div id={account.recaptchaId} />
+      <CatchStack id={account.recaptchaId} />
       <CatchButton fullWidth onPressed={noop} status={account.pending ? "loading" : "idle"} type="submit"
         label={account.stage === "code" ? accountCopy.verify : account.verified ? accountCopy.continue : sendCodeLabel} />
       {account.stage === "code" ? <CatchButton fullWidth label={accountCopy.restartVerification}
         onPressed={account.pending ? null : account.restartVerification} variant="quiet" /> : null}
       {!account.uid && account.stage === "details" ? <SignInButton label={accountCopy.otherWays} size="md" /> : null}
-      <CatchLegacyText as="p" color={account.status.tone === "is-error" ? "danger" : "ink2"} role="status" variant="bodyS">
+      <CatchText as="p" tone={account.status.tone === "is-error" ? "danger" : "secondary"} role="status" variant="body-meta">
         {account.status.message}
-      </CatchLegacyText>
+      </CatchText>
       <TermsLine />
-    </CatchGap>
+    </CatchStack>
   </CatchForm>;
 }

@@ -99,6 +99,19 @@ describe("CatchStack", () => {
     expect(screen.getByTestId("organiser").hasAttribute("data-sticky-rail")).toBe(false);
   });
 
+  it("steps a set of cards by its own width, never past the cards it has", () => {
+    render(<>
+      <CatchStack columns={4} data-testid="tiles"><p>One</p>{null}<p>Two</p><p>Three</p></CatchStack>
+      <CatchStack aria-label="Photos" as="ul" columns={2} compactColumns={2} gap={8}><p>One</p>{null}<p>Two</p><p>Three</p></CatchStack>
+    </>);
+    const tiles = screen.getByTestId("tiles");
+    expect(tiles.dataset).toMatchObject({columns: "3", compactColumns: "1", gap: "12"});
+    expect(tiles.children).toHaveLength(3);
+    const photos = screen.getByRole("list", {name: "Photos"});
+    expect(photos.dataset).toMatchObject({columns: "2", compactColumns: "2", gap: "8"});
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
+  });
+
   it("drops the rail when the row stacks, and on a column", () => {
     render(
       <CatchRoot size="medium">

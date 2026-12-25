@@ -1,16 +1,18 @@
 import {
   CatchArticleBody,
-  CatchBand,
+  type CatchBandAction,
+  catchBandColor,
+  type CatchBandGround,
   CatchBandHeader,
   CatchButton,
   CatchCardGrid,
+  type CatchCardGridCity,
   CatchComparisonTable,
   CatchCtaSection,
   CatchFaqSection,
   CatchFeatureTile,
   CatchFlowLayout,
   CatchFormStepList,
-  CatchGrid,
   CatchHeroSection,
   CatchPageTabBar,
   CatchPricingSection,
@@ -18,11 +20,9 @@ import {
   CatchSplitSection,
   CatchStack,
   CatchStorySection,
+  CatchSurface,
   CatchTabSection,
   CatchText,
-  type CatchBandAction,
-  type CatchBandGround,
-  type CatchCardGridCity,
 } from "@catch/web-ui";
 import type {ComponentType, ReactNode} from "react";
 import {playbookCopy} from "../../content/playbook/playbookCopy";
@@ -105,7 +105,7 @@ function media(section: {media?: PlaybookMedia}, captures: CaptureSlots): ReactN
  */
 function TileGrid({columns, children}: {columns: number | undefined; children: ReactNode}) {
   if (columns === 6) return <CatchStack collapseBelow="expanded" direction="row" equal gap={16}>{children}</CatchStack>;
-  return <CatchGrid columns={columns === 2 || columns === 4 ? columns : 3}>{children}</CatchGrid>;
+  return <CatchStack columns={columns === 2 || columns === 4 ? columns : 3}>{children}</CatchStack>;
 }
 
 /** True when any of the actions opens a WhatsApp chat: the reply line goes beside it. */
@@ -168,7 +168,7 @@ const HeroBinding: Binding<"hero"> = ({section, context}) => {
 const TilesBinding: Binding<"tiles"> = ({section, context}) => {
   const titleId = `${section.id}-title`;
   return (
-    <CatchBand aria-labelledby={titleId} as="section" ground={section.ground} id={section.id}>
+    <CatchSurface aria-labelledby={titleId} as="section" block="band" color={catchBandColor(section.ground)} id={section.id}>
       <CatchStack gap={24}>
         <CatchBandHeader align={section.align} ground={section.ground} kicker={section.kicker} lead={section.lead}
           level={section.pageTitle ? 1 : 2} title={section.title} titleId={titleId} />
@@ -182,7 +182,7 @@ const TilesBinding: Binding<"tiles"> = ({section, context}) => {
         <ActionRow actions={context.controller.actions(section.actions, section.id)} whatsapp={opensWhatsApp(section.actions)} />
         {section.foot ? <CatchText tone="secondary" variant="body-meta">{section.foot}</CatchText> : null}
       </CatchStack>
-    </CatchBand>
+    </CatchSurface>
   );
 };
 
@@ -289,7 +289,7 @@ const CtaBinding: Binding<"cta"> = ({section, context}) => {
 const ScreenBinding: Binding<"screen"> = ({section, context}) => {
   const titleId = `${section.id}-title`;
   return (
-    <CatchBand aria-labelledby={section.title ? titleId : undefined} as="section" ground={section.ground} id={section.id}>
+    <CatchSurface aria-labelledby={section.title ? titleId : undefined} as="section" block="band" color={catchBandColor(section.ground)} id={section.id}>
       <CatchStack gap={24}>
         {section.title ? (
           <CatchBandHeader ground={section.ground} kicker={section.kicker} lead={section.lead} title={section.title} titleId={titleId} />
@@ -297,7 +297,7 @@ const ScreenBinding: Binding<"screen"> = ({section, context}) => {
         <PlaybookMediaView captures={context.captures} media={section.media} />
         {section.caption ? <CatchText tone="secondary" variant="body-meta">{section.caption}</CatchText> : null}
       </CatchStack>
-    </CatchBand>
+    </CatchSurface>
   );
 };
 
@@ -382,28 +382,26 @@ const TableBinding: Binding<"table"> = ({section}) => (
 );
 
 const ArticleBinding: Binding<"article"> = ({section, context}) => (
-  <CatchBand as="div" ground={section.ground}>
-    <CatchArticleBody
-      aside={section.aside ? (
-        <CatchFeatureTile body={section.aside.body} ground={section.aside.ground}
-          link={section.aside.action ? context.controller.link(section.aside.action) : undefined} title={section.aside.title} />
-      ) : undefined}
-      id={section.id}
-      kicker={section.kicker}
-      lead={section.lead}
-      level={section.pageTitle ? 1 : 2}
-      meta={section.meta}
-      sections={section.sections.map((part, index) => ({
-        id: `${section.id}-${index + 1}`,
-        title: part.heading,
-        paragraphs: part.paragraphs,
-        list: part.list,
-        tip: part.tip ? {text: part.tip} : undefined,
-      }))}
-      title={section.title}
-      tocLabel={playbookCopy.articleTocLabel}
-    />
-  </CatchBand>
+  <CatchArticleBody
+    aside={section.aside ? (
+      <CatchFeatureTile body={section.aside.body} ground={section.aside.ground}
+        link={section.aside.action ? context.controller.link(section.aside.action) : undefined} title={section.aside.title} />
+    ) : undefined}
+    id={section.id}
+    kicker={section.kicker}
+    lead={section.lead}
+    level={section.pageTitle ? 1 : 2}
+    meta={section.meta}
+    sections={section.sections.map((part, index) => ({
+      id: `${section.id}-${index + 1}`,
+      title: part.heading,
+      paragraphs: part.paragraphs,
+      list: part.list,
+      tip: part.tip ? {text: part.tip} : undefined,
+    }))}
+    title={section.title}
+    tocLabel={playbookCopy.articleTocLabel}
+  />
 );
 
 /**

@@ -1,18 +1,19 @@
 import {
-  CatchBand,
+  type CatchBandAction,
+  catchBandColor,
+  type CatchBandGround,
   CatchBandHeader,
   CatchButton,
   CatchChip,
   CatchFeeCapChart,
   CatchFeeExamples,
   CatchFeeSection,
-  CatchSplitSection,
-  CatchStack,
-  CatchText,
-  type CatchBandAction,
   type CatchFeeSectionExample,
   type CatchFeeSectionFoot,
-  type CatchBandGround,
+  CatchSplitSection,
+  CatchStack,
+  CatchSurface,
+  CatchText,
 } from "@catch/web-ui";
 import {
   hostFeeCapChartCopy,
@@ -129,7 +130,7 @@ export function PricingIncludedBand({id, ground, kicker, title, lead, items, lab
 export function PricingExamplesBand({id, ground, kicker, title, foot}: PricingCopyBandProps & {foot?: string}) {
   const titleId = `${id}-title`;
   return (
-    <CatchBand aria-labelledby={titleId} as="section" ground={ground} id={id}>
+    <CatchSurface aria-labelledby={titleId} as="section" block="band" color={catchBandColor(ground)} id={id}>
       <CatchStack gap={40}>
         <CatchBandHeader ground={ground} kicker={kicker} kickerAccent="coral" size="section" title={title} titleId={titleId} />
         <CatchStack gap={16}>
@@ -137,7 +138,7 @@ export function PricingExamplesBand({id, ground, kicker, title, foot}: PricingCo
           {foot ? <CatchText as="p" tone="secondary" variant="body">{foot}</CatchText> : null}
         </CatchStack>
       </CatchStack>
-    </CatchBand>
+    </CatchSurface>
   );
 }
 

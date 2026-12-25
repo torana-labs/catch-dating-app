@@ -69,6 +69,12 @@ export const Contract: Story = {
               <CatchStack direction="row" gap={24} railSide="start" railWidth="wide"><Tile>A 420px organiser rail</Tile><Tile>The page takes the rest</Tile></CatchStack>
             </CatchStack>
           </State>
+          <State label="columns (web)">
+            <CatchStack gap={24}>
+              <CatchStack columns={4}>{["When", "Where", "Price", "Bring"].map((label) => <Tile key={label}>{label}</Tile>)}</CatchStack>
+              <CatchStack columns={3} compactColumns={2}>{["One", "Two", "Three"].map((label) => <Tile key={label}>{label}</Tile>)}</CatchStack>
+            </CatchStack>
+          </State>
           <State label="divider above (web)">
             <CatchStack dividerAbove direction="row" gap={12} justify="between"><Tile>Made with {brand.name}</Tile><Tile>Make a page like this</Tile></CatchStack>
           </State>

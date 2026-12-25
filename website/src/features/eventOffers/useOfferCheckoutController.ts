@@ -73,7 +73,7 @@ export function useOfferCheckoutController(credential: OfferCredential | null) {
       setPhase(uid ? "loading" : "phone");
     });
     return () => {
-      stop(); scope.current.mounted = false; scope.current.epoch++;
+      stop(); scope.current = {...scope.current, mounted: false, epoch: scope.current.epoch + 1};
       busy.current = false;
       challenge.current?.clear(); abortCheckout.current?.abort();
     };
@@ -129,7 +129,7 @@ export function useOfferCheckoutController(credential: OfferCredential | null) {
       if (document.visibilityState === "visible") void check();
     }, 15_000);
     return () => window.clearInterval(timer);
-  }, [payment?.status, check]);
+  }, [payment, check]);
 
   const reviewCancellation = () => run(async () => {
     if (!user || !payment || payment.status !== "admitted") return;
