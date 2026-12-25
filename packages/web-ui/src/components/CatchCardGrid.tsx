@@ -1,6 +1,6 @@
 "use client";
 
-import {useId, type HTMLAttributes, type ReactNode} from "react";
+import {useId, useState, type HTMLAttributes, type ReactNode} from "react";
 import {catchBandActions, catchBandColor, catchBandKickerAccent, type CatchBandAction, type CatchBandLink} from "./catchBandParts";
 import type {CatchTextTone} from "./catchCoreVocabulary";
 import {CatchBadge} from "./CatchBadge";
@@ -215,11 +215,12 @@ function EntryCard({entry, heading}: {entry: CatchCardGridEntry; heading: "h2" |
 
 function FormatCard({card, heading}: {card: CatchCardGridFormat; heading: "h2" | "h3"}) {
   const photo = card.photoUrl?.trim();
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
   return (
     <a className={styles.format} href={card.href}>
       <span className={styles.mat} data-ground={card.ground}>
         <span className={styles.matInner}>
-          {photo ? <img alt="" decoding="async" loading="lazy" src={photo} /> : (
+          {photo && failedUrl !== photo ? <img alt="" decoding="async" loading="lazy" onError={() => setFailedUrl(photo)} src={photo} /> : (
             <EventBackdropImage activityKind={formatActivityKinds[card.format][0] as CatchActivityKind} mirrored />
           )}
         </span>

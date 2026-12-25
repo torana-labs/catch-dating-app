@@ -57,9 +57,11 @@ export function useExplorePageController(catalog: HomeCatalog, location: {pathna
   const update = (change: Partial<ExploreFilters>) => {
     const next = {...filters, ...change};
     navigate(`${location.pathname}${exploreSearchFor(next, location.search)}`, {replace: true});
-    // The filter choices, never the search words: only whether there were any.
+    // The filter choices, never the search words: only whether there were any, and whether anything matched.
     trackMarketingEvent("explore_filters_applied", {format: next.format, when: next.when, view: next.view,
-      has_query: next.query !== "", city: city.slug});
+      has_query: next.query !== "", city: city.slug,
+      has_results: (next.view === "organisers" ? filterOrganizers(cityOrganizers(plans), next) :
+        filterPlans(plans.plans, next, readAt, city.timezone)).length > 0});
   };
   const filtered = filters.query !== "" || filters.format !== "all" || filters.when !== "any";
   const live = plans.status === "live";

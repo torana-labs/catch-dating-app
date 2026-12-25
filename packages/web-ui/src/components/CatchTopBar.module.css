@@ -251,6 +251,8 @@
   .siteLink:hover { color: var(--catch-palette-ink); }
 }
 
+.siteLink[aria-current="page"] { color: var(--catch-palette-ink); }
+
 .siteMenuLink { display: inline-flex; }
 
 .siteLink:focus-visible,

@@ -77,5 +77,5 @@ export function filterPlans(plans: readonly HomePlan[], filters: ExploreFilters,
 
 export function filterOrganizers(organizers: readonly HomeOrganizer[], filters: ExploreFilters): HomeOrganizer[] {
   return organizers.filter((organizer) => (filters.format === "all" || organizer.formats.includes(filters.format)) &&
-    matches(filters.query, organizer.name, organizer.category, ...organizer.formats.map(formatName)));
+    matches(filters.query, organizer.name, organizer.category, organizer.nextPlan?.title ?? "", ...organizer.formats.map(formatName)));
 }
