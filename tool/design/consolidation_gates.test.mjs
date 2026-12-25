@@ -9,15 +9,9 @@ import {
   flutterStateProblems,
   knipUnusedByWorkspace,
   measureAll,
-  recordedBareElements,
   registryMeasures,
   validateGates,
 } from "./consolidation_gates.mjs";
-
-test("the website's last ESLint list counts its raw elements, not its other rules", () => {
-  assert.equal(recordedBareElements({"src/a.tsx": {"react/forbid-elements": {count: 2}}, "src/b.ts": {"react-hooks/exhaustive-deps": {count: 3}}}), 2);
-  assert.equal(recordedBareElements({}), 0);
-});
 
 test("inline text styles count Text with a style and skip text roles", () => {
   assert.equal(countInlineTextStyles("Text(label, style: CatchTextStyles.bodyM(context))"), 1);

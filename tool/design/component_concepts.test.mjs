@@ -410,10 +410,10 @@ test("parity tiers are required, keep React implementations off Flutter-only ent
 test("styled React records find each additional symbol in its own file", () => {
   assert.deepEqual(reactSymbolFiles({
     symbol: "CatchPageBody", file: "packages/web-ui/src/components/CatchPageBody.tsx",
-    api: "styled", additionalSymbols: ["CatchGap"],
+    api: "styled", additionalSymbols: ["CatchPageMain"],
   }), [
     ["CatchPageBody", "packages/web-ui/src/components/CatchPageBody.tsx"],
-    ["CatchGap", "packages/web-ui/src/components/CatchGap.tsx"],
+    ["CatchPageMain", "packages/web-ui/src/components/CatchPageMain.tsx"],
   ]);
   assert.deepEqual(reactSymbolFiles({
     symbol: "TextInputControl", file: "packages/web-ui/src/primitives.tsx",

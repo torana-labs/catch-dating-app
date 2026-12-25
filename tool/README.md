@@ -1052,12 +1052,9 @@ Organizer listing generation produces two explicit projections: deployable
 
 The shared ESLint UI preset replaces the old raw-control and class-name scans.
 Run `node tool/run.mjs check web:react-ui-lint` for both apps. Production
-markup and JSX drawing props have app-local bulk suppressions; the checker
-rejects new debt, stale counts and growth above accepted `origin/main`.
-Table/image families wait for styled library components under D17. Do not add
-inline allow markers. After resolving debt, prune with
-`npm exec --workspace website -- eslint 'src/**/*.{js,jsx,ts,tsx}' --prune-suppressions`
-(or `--workspace admin`). Initial counts are seeded once; they only shrink.
+markup and JSX drawing props are refused, and so are inline disables and
+suppression files. Table/image families wait for styled library components
+under D17.
 
 The React website/admin surfaces share scanners for route ownership, UI
 primitive ownership, governed component families, and server-state ownership.

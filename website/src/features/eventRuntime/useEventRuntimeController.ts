@@ -162,6 +162,26 @@ export function useEventRuntimeController(
   const preEventFieldId = bootstrap ?
     eventRuntimePreEventFieldId(bootstrap.event) : null;
 
+  const hydrateProfile = useCallback((next: EventRuntimeBootstrap) => {
+    const profile = next.participant?.runtimeProfile;
+    if (!profile) return;
+    setDisplayName(profile.displayName);
+    setGender(profile.gender);
+    setInterestedInGenders(profile.interestedInGenders);
+    setPreferenceProfileEnabled(
+      profile.gender !== null || profile.interestedInGenders.length > 0
+    );
+    setPaceBand(profile.paceBand ?? null);
+    setSkillBand(profile.skillBand ?? null);
+    setDietaryAndSeatingNotes(profile.dietaryAndSeatingNotes ?? "");
+    setTeamName(profile.teamName ?? "");
+    setQuestionAnswers((current) => answerMapForIds(
+      resolveEventRuntimeQuestionnaire(next.event.questionnaireConfig).questions,
+      profile.questionnaireAnswerIds ?? [],
+      current
+    ));
+  }, []);
+
   const loadAuthenticatedRuntime = useCallback(async (activeUser: User) => {
     if (userRef.current?.uid !== activeUser.uid) return;
     if (loadingRef.current) return loadingRef.current;
@@ -205,7 +225,7 @@ export function useEventRuntimeController(
     } finally {
       if (loadingRef.current === request) loadingRef.current = null;
     }
-  }, [publicRuntimeId, venueSessionToken]);
+  }, [hydrateProfile, publicRuntimeId, venueSessionToken]);
 
   const resetAction = actionMutation.reset;
   const resetLink = attendeeLinkMutation.reset;
@@ -248,7 +268,7 @@ export function useEventRuntimeController(
       });
     });
     return () => {
-      session.current.mounted = false; session.current.epoch++;
+      session.current = {...session.current, mounted: false, epoch: session.current.epoch + 1};
       verificationRef.current?.clear(); unsubscribe();
     };
   }, [cache, inviteToken, loadAuthenticatedRuntime, publicRuntimeId, resetAction, resetLink]);
@@ -746,26 +766,6 @@ export function useEventRuntimeController(
         tone: "is-success",
       });
     }).catch(() => undefined);
-  }
-
-  function hydrateProfile(next: EventRuntimeBootstrap) {
-    const profile = next.participant?.runtimeProfile;
-    if (!profile) return;
-    setDisplayName(profile.displayName);
-    setGender(profile.gender);
-    setInterestedInGenders(profile.interestedInGenders);
-    setPreferenceProfileEnabled(
-      profile.gender !== null || profile.interestedInGenders.length > 0
-    );
-    setPaceBand(profile.paceBand ?? null);
-    setSkillBand(profile.skillBand ?? null);
-    setDietaryAndSeatingNotes(profile.dietaryAndSeatingNotes ?? "");
-    setTeamName(profile.teamName ?? "");
-    setQuestionAnswers((current) => answerMapForIds(
-      resolveEventRuntimeQuestionnaire(next.event.questionnaireConfig).questions,
-      profile.questionnaireAnswerIds ?? [],
-      current
-    ));
   }
 
   return {
