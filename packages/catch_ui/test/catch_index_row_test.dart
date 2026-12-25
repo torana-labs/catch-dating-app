@@ -68,7 +68,7 @@ void main() {
           title: 'Salt Air Social Run',
           density: density,
           onTap: null,
-          end: const CatchRowEnd.none(),
+          end: CatchRowEnd.none(),
         ),
       ],
     );
@@ -117,7 +117,7 @@ void main() {
         ),
         density: CatchIndexRowSize.regular,
         onTap: () {},
-        end: const CatchRowEnd.value('Full', tone: CatchIndexRowTone.success),
+        end: CatchRowEnd.value('Full', tone: CatchIndexRowTone.success),
       ),
     );
     expect(
@@ -147,7 +147,7 @@ void main() {
           title: title,
           density: CatchIndexRowSize.regular,
           onTap: null,
-          end: const CatchRowEnd.none(),
+          end: CatchRowEnd.none(),
         ),
     ];
     await _pump(tester, section(CatchSectionPlacement.between, rows));
@@ -195,7 +195,7 @@ void main() {
         icon: CatchIcons.download,
         density: CatchIndexRowSize.regular,
         onTap: () {},
-        end: const CatchRowEnd.value('CSV'),
+        end: CatchRowEnd.value('CSV'),
       ),
     );
     expect(
@@ -234,14 +234,14 @@ void main() {
             leading: CatchMarker(tone: CatchMarkerTone.format),
             density: CatchIndexRowSize.compact,
             onTap: null,
-            end: const CatchRowEnd.none(),
+            end: CatchRowEnd.none(),
           ),
           CatchIndexRow(
             title: 'Quizzy Rascals',
             rank: 1,
             density: CatchIndexRowSize.compact,
             onTap: null,
-            end: const CatchRowEnd.value('41'),
+            end: CatchRowEnd.value('41'),
           ),
         ],
       ),
@@ -272,7 +272,7 @@ void main() {
         ),
         density: CatchIndexRowSize.regular,
         onTap: () {},
-        end: const CatchRowEnd.value('₹1,800'),
+        end: CatchRowEnd.value('₹1,800'),
       ),
     );
     expect(tester.takeException(), isNull);
@@ -289,7 +289,7 @@ void _subtitleTests() {
     subtitle: subtitle,
     density: CatchIndexRowSize.regular,
     onTap: () {},
-    end: const CatchRowEnd.opens(),
+    end: CatchRowEnd.opens(),
   );
 
   testWidgets('a system subtitle wraps to two lines, then an ellipsis', (
@@ -351,7 +351,7 @@ void _leadTests() {
         marker: CatchIndexRowTone.warning,
         density: CatchIndexRowSize.regular,
         onTap: () {},
-        end: const CatchRowEnd.opens(),
+        end: CatchRowEnd.opens(),
       ),
     );
     expect(tester.takeException(), isNull);
@@ -375,7 +375,7 @@ void _leadTests() {
         iconTone: CatchIndexRowTone.danger,
         density: CatchIndexRowSize.regular,
         onTap: () {},
-        end: const CatchRowEnd.opens(),
+        end: CatchRowEnd.opens(),
       ),
     );
     final title = tester.getRect(find.text('Sign out'));

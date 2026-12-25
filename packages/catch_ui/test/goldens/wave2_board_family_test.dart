@@ -139,12 +139,12 @@ class _Board extends StatelessWidget {
         CatchIndexRow(
           title: 'Arrival message',
           onTap: null,
-          end: const CatchRowEnd.none(),
+          end: CatchRowEnd.none(),
         ),
         CatchIndexRow(
           title: 'Thank-you the next morning',
           onTap: null,
-          end: const CatchRowEnd.none(),
+          end: CatchRowEnd.none(),
         ),
       ],
     ),
