@@ -361,12 +361,16 @@ final class _Collector extends RecursiveAstVisitor<void> {
   @override
   void visitPrefixExpression(PrefixExpression node) {
     _use(node.element);
+    _use(node.readElement);
+    _use(node.writeElement);
     super.visitPrefixExpression(node);
   }
 
   @override
   void visitPostfixExpression(PostfixExpression node) {
     _use(node.element);
+    _use(node.readElement);
+    _use(node.writeElement);
     super.visitPostfixExpression(node);
   }
 

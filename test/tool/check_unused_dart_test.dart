@@ -30,7 +30,9 @@ class Used extends Base {
 
 void _helper() {}
 void onlyFromUnused() {}
-void fromOverride() {}
+void fromOverride() => ++_shows + _hides++;
+int _shows = 0;
+int _hides = 0;
 void fromGenerated() {}
 
 extension Loud on String { String get loud => this; String get quiet => this; }
