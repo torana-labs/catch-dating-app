@@ -1,4 +1,4 @@
-import {CallableRequest, onCall} from "firebase-functions/v2/https";
+import {CallableRequest} from "firebase-functions/v2/https";
 import {queueAccessApplicationErasure} from
   "../../admin/accessApplicationErasure";
 import {queueTryItWorkspaceErasure} from
@@ -16,7 +16,8 @@ import {
   queueInviteOwnerErasure,
   queueSentInviteErasure,
 } from "../../domain/events/inviteLinkErasure";
-import {appCheckCallableOptions} from "../../shared/callableOptions";
+import {callable, noPayload} from "../../platform/callables/callable";
+import {signedIn} from "../../platform/callables/policies";
 import {
   accountDeletionPlatformDeps,
   requestAccountDeletionHandler,
@@ -37,9 +38,13 @@ export const accountDeletionContextSteps: AccountDeletionContextSteps = {
   queueTryItWorkspaceErasure,
 };
 
-export const requestAccountDeletion = onCall(appCheckCallableOptions,
-  (request) => requestAccountDeletionHandler(
+export const requestAccountDeletion = callable({
+  name: "requestAccountDeletion",
+  policy: signedIn,
+  input: noPayload,
+  handler: (request) => requestAccountDeletionHandler(
     request as CallableRequest<null>, {
       ...accountDeletionPlatformDeps,
       contextSteps: accountDeletionContextSteps,
-    }));
+    }),
+});

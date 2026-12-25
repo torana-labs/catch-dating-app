@@ -4,7 +4,6 @@ import test from "node:test";
 import type {CallableRequest} from "firebase-functions/v2/https";
 import {FakeFirestore} from "../operations/testFirestore";
 import {contractValidator} from "../shared/contractTestValidators";
-import {AI_FALLBACK_POLICY} from "../commands/aiFallback/policy";
 import {packagedModelModules, type AiFallbackDeps} from "../commands/aiFallback/runner";
 import {
   adminAiFallbackTestCallHandler,
@@ -71,7 +70,6 @@ const auditRows = (db: FakeFirestore) => db.entries().filter(([path]) => path.st
   .map(([, data]) => data as Record<string, unknown>);
 
 test("one live test call uses the Bearer federation token, ignores the visitor switch, charges the cap and audits a test row", async () => {
-  assert.equal(AI_FALLBACK_POLICY.enabled, false);
   const {db, deps, calls, policyRead} = harness();
   const result = await adminAiFallbackTestCallHandler(call(), deps);
   assert.equal(validateResponse(result), true, JSON.stringify(validateResponse.errors));

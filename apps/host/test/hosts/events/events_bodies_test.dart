@@ -68,6 +68,7 @@ void main() {
           onOpenProgram: calls.add,
           onNewProgram: () => calls.add('new programme'),
           onRetry: () => calls.add('retry'),
+          onLoadMorePast: () => calls.add('load more'),
         ),
       );
       return calls;
