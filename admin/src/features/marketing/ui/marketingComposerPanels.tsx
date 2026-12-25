@@ -233,18 +233,16 @@ function EventPickStep({bridge, draft}: {bridge: MarketingOpsBridge; draft: Mark
     <CatchSection dividers="none" note={`${included.length} included`} title="Review included events">
       <CatchStack gap={16}>
         <CatchText as="p" tone="secondary" variant="body-small">
-          This step is read-only event selection visibility for the current draft.
-          Event sourcing, verification, canonical imports, booking, payments, and
-          waitlists stay in Intake, Events, and Organizers.
+          The events this post names, and the others it could have named.
         </CatchText>
-        <CatchSection empty={<CatchEmptyState title="No verified events are available for this draft." variant="inline" />}>
+        <CatchSection empty={<CatchEmptyState title="No public events this week." variant="inline" />}>
           {verifiedEventCandidates(bridge.eventCandidates).map((event) => {
             const inDraft = includedIds.has(event.id);
             return (
               <CatchIndexRow
                 density="regular"
                 key={event.id}
-                status={inDraft ? "In draft" : "Verified"}
+                status={inDraft ? "In this post" : "Not used"}
                 statusTone={inDraft ? "success" : "secondary"}
                 subtitle={`${event.category} / ${event.neighborhood} / ${event.startDate}`}
                 title={event.title}
@@ -374,7 +372,7 @@ function ComplianceStep({
     "Source verified",
     "Dates, venue, and price confirmed",
     `No ${brand.name}-host implication`,
-    "No singles-only claim unless source says it",
+    "Says nothing the event's own page does not",
     "Image rights cleared",
   ] : [
     "Approved screenshots",
@@ -422,7 +420,7 @@ function MarketingActionBoundaryPanel({bridge}: {bridge: MarketingOpsBridge}) {
     <CatchSection dividers="none" note="manual export" title="Marketing action boundary">
       <CatchStack gap={16}>
         <CatchNotice
-          body="Marketing consumes reviewed source-backed leads and draft records. App supply changes stay in Intake, Events, and Organizers."
+          body="Marketing reads public events and writes posts and reviews. Events and organizers are changed in their own areas."
           recipe="inline"
           title="Content packaging only"
           tone="neutral"

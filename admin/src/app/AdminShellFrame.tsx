@@ -1,7 +1,9 @@
 import {brand} from "@catch/brand";
 import {
   CatchButton,
+  CatchIcon,
   CatchNotice,
+  CatchNoticeRegion,
   CatchStack,
   CatchTabBar,
   CatchText,
@@ -80,23 +82,39 @@ export function AdminShellFrame({
           onChanged={(nav) => go(nav as AdminNavId)}
         />
       )}
+      overlay={(
+        <ActionResults
+          error={error}
+          notice={notice}
+          onDismissError={() => context.setError(null)}
+          onDismissNotice={() => context.setNotice(null)}
+        />
+      )}
       register="quiet"
     >
       <AdminFeedbackProvider onError={context.setError} onNotice={context.setNotice}>
-        <FeedbackBanners error={error} notice={notice} />
+        <LoadProblems />
         {screen}
       </AdminFeedbackProvider>
     </CatchViewport>
   );
 }
 
-function FeedbackBanners({error, notice}: {error: string | null; notice: string | null}) {
+/**
+ * What the last action did. It stays in view above the bottom edge wherever
+ * the page is scrolled to, until it is dismissed or the next action replaces it.
+ */
+function ActionResults({error, notice, onDismissError, onDismissNotice}: {
+  error: string | null;
+  notice: string | null;
+  onDismissError: () => void;
+  onDismissNotice: () => void;
+}) {
   return (
-    <>
-      <LoadProblems />
-      {error ? <CatchNotice body={error} recipe="inline" tone="danger" /> : null}
-      {notice ? <CatchNotice body={notice} recipe="inline" tone="success" /> : null}
-    </>
+    <CatchNoticeRegion label="Results">
+      {error ? <CatchNotice dismissLabel="Dismiss" notice={{icon: <CatchIcon name="error" size={20} />, id: "error", title: error, tone: "danger"}} onDismiss={onDismissError} /> : null}
+      {notice ? <CatchNotice dismissLabel="Dismiss" notice={{icon: <CatchIcon name="success" size={20} />, id: "notice", title: notice, tone: "success"}} onDismiss={onDismissNotice} /> : null}
+    </CatchNoticeRegion>
   );
 }
 

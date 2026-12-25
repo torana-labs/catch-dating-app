@@ -75,4 +75,11 @@ describe("CatchOrganizerCard as the system OrganiserCard", () => {
     expect(screen.getAllByRole("button")).toHaveLength(1);
     expect(screen.getByRole("button", {name: "Following"})).toBeTruthy();
   });
+
+  it("goes back to the initials when the logo fails to load", () => {
+    const {container} = render(<CatchOrganizerCard initials="KT" logoUrl="/logo.png" name="Khar Table" />);
+    expect(screen.queryByText("KT")).toBeNull();
+    fireEvent.error(container.querySelector("img")!);
+    expect(screen.getByText("KT")).toBeTruthy();
+  });
 });

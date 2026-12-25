@@ -11,9 +11,9 @@ const HOUR = 3600000;
 
 const PLACE = {name: "Sample Hall", address: "1 Sample Street", latitude: 22.7, longitude: 75.8};
 
-/** A free event five days ahead, open for booking. */
+/** A free event a week ahead, open for booking: the sample organizer's own event is five days ahead, in the evening. */
 async function openEvent({step, now}, rest = {}) {
-  const startTimeMillis = Math.floor(now.getTime() / HOUR) * HOUR + 5 * 24 * HOUR;
+  const startTimeMillis = Math.floor(now.getTime() / HOUR) * HOUR + 7 * 24 * HOUR;
   const {eventId} = await step("createEvent", "owner", {...at, name: "Open evening", startTimeMillis, endTimeMillis: startTimeMillis + 2 * HOUR, meetingPoint: PLACE.name, meetingLocation: PLACE,
     startingPointLat: PLACE.latitude, startingPointLng: PLACE.longitude, distanceKm: 0, pace: "easy", capacityLimit: 20, description: "Come as you are.", priceInPaise: 0, ...rest});
   return eventId;

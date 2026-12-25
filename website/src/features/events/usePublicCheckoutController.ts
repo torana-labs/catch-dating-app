@@ -40,6 +40,7 @@ import {
 } from "./checkoutPlaces";
 import {catchPhoneE164} from "@catch/web-ui/phone";
 import {activeMarket, activePhoneCountry} from "@content/markets";
+import {useGuardedRequest} from "../../shared/pendingRequest";
 import {paymentCurrencyCode} from "../../shared/payments/currency";
 import {brand} from "../../content/brand";
 
@@ -133,6 +134,7 @@ export function usePublicCheckoutController(
     initialized: false,
     mounted: false,
   });
+  const guarded = useGuardedRequest();
   const busy = useRef(false);
   const attempt = useRef<Attempt | null>(null);
   const lastTime = useRef(0);
@@ -418,7 +420,8 @@ export function usePublicCheckoutController(
         }
         setNameLocked(true);
         try {
-          result = apply(await managePublicEventCheckout(attempt.current), epoch);
+          const prepared = attempt.current;
+          result = apply(await guarded(() => managePublicEventCheckout(prepared)), epoch);
         } catch (error) {
           // Refused before any hold: too few places left, or the names. Nothing
           // was reserved, so the guest may change the booking and try again.
@@ -453,11 +456,11 @@ export function usePublicCheckoutController(
       );
       if (!current(epoch)) return;
       apply(
-        await managePublicEventCheckout({
+        await guarded(() => managePublicEventCheckout({
           action: "status",
           paymentId: ready.paymentId,
           callback,
-        }),
+        })),
         epoch,
         ready.paymentId,
       );
@@ -559,11 +562,11 @@ export function usePublicCheckoutController(
         return;
       try {
         apply(
-          await managePublicEventCheckout({
+          await guarded(() => managePublicEventCheckout({
             action: "cancelAdmission",
             paymentId: cancellationReview.paymentId,
             expectedRefundAmountPaise: cancellationReview.refundAmountPaise,
-          }),
+          })),
           epoch,
           payment.paymentId,
         );

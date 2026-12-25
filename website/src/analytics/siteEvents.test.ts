@@ -41,7 +41,7 @@ describe("site events reach Google Analytics only after the analytics choice", (
     trackMarketingEvent("store_cta_click", {platform: "ios", placement: "host_start", app: "host", store_href: "https://apps.apple.com/x"});
     trackWebsiteLeadFormEvent("started", {kind: "demo", formId: "host-demo"});
     trackMarketingEvent("city_alerts_submitted", {city: "mumbai", entry: "ex-wa", interests: "run,dinner"});
-    trackMarketingEvent("explore_filters_applied", {format: "run", when: "weekend", view: "plans", has_query: true, city: "mumbai"});
+    trackMarketingEvent("explore_filters_applied", {format: "run", when: "weekend", view: "plans", has_query: true, has_results: false, city: "mumbai"});
     trackMarketingEvent("scroll_depth", {percent_scrolled: 50});
     trackMarketingEvent("section_read", {section_id: "compare", engaged_seconds: 12});
     expect(recorded.analyticsEvent.mock.calls).toEqual([
@@ -50,7 +50,7 @@ describe("site events reach Google Analytics only after the analytics choice", (
       ["store_cta_click", {platform: "ios", placement: "host_start", app: "host"}],
       ["lead_form_started", {lead_kind: "demo", form_id: "host-demo"}],
       ["city_alerts_submitted", {city: "mumbai", interests: "run,dinner"}],
-      ["explore_filters_applied", {format: "run", when: "weekend", view: "plans", has_query: "yes", city: "mumbai"}],
+      ["explore_filters_applied", {format: "run", when: "weekend", view: "plans", has_query: "yes", has_results: "no", city: "mumbai"}],
       ["scroll_depth", {percent_scrolled: 50}],
       ["section_read", {section_id: "compare", engaged_seconds: 12}],
     ]);
