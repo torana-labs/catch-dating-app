@@ -14,20 +14,23 @@
  * so a fault stays listed until a test notices it. Weekly in
  * .github/workflows/planted-faults.yml; guide: docs/testing/planted_faults.md.
  */
-import {spawnSync} from "node:child_process";
+import {execFileSync, spawnSync} from "node:child_process";
 import fs from "node:fs";
 import {createRequire} from "node:module";
 import os from "node:os";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 
-import {findIssue, keepIssue} from "../lib/one_issue.mjs";
+import {githubIssueApi, keepIssue, oldestOpen} from "../lib/github_issues.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const functionsDir = path.join(repoRoot, "functions");
 const libDir = path.join(functionsDir, "lib");
 export const reviewedPath = "tool/audit/planted_faults_reviewed.json";
 export const issueTitle = "Backend mistakes no test would notice";
+
+const issues = () => githubIssueApi((args, input) => execFileSync("gh", args, {encoding: "utf8", input}),
+  process.env.GITHUB_REPOSITORY);
 
 /** Each kind of fault: the lines it fits, and the mistake it makes there. */
 export const kinds = {
@@ -169,7 +172,7 @@ function plant({count, seed, shard, shards, carry, out}) {
   const reviewed = JSON.parse(fs.readFileSync(path.join(repoRoot, reviewedPath), "utf8")).faults;
   const files = readCompiled();
   const importers = importersOf(files);
-  const carried = carry ? carriedFaults(files, findIssue({title: issueTitle})?.body) : [];
+  const carried = carry ? carriedFaults(files, oldestOpen(issues().listOpen(), issueTitle)?.body) : [];
   const answers = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "planted-")), "sweep.json");
 
   const unitEnv = {...process.env};
@@ -244,7 +247,7 @@ function main(argv) {
     if (!results.length) throw new Error("No planted fault was tried, so this says nothing.");
     const body = reportFor(results);
     console.log(body ?? `Tests noticed all ${results.length} planted mistakes.`);
-    if (argv.includes("--issue")) console.log(`Issue: ${keepIssue({title: issueTitle, body})}.`);
+    if (argv.includes("--issue")) console.log(`Issue: ${keepIssue(issues(), {title: issueTitle, body})}.`);
     return 0;
   }
   const count = Number(value("--plant", "0"));

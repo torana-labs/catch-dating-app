@@ -15,13 +15,13 @@
     ".github/workflows/planted-faults.yml",
     "tool/audit/planted_faults.test.mjs",
     "tool/audit/planted_faults_reviewed.json",
-    "tool/lib/one_issue.mjs",
-    "tool/lib/one_issue.test.mjs"
+    "tool/lib/github_issues.mjs",
+    "tool/lib/github_issues.test.mjs"
   ],
   "description": "Plants small mistakes in the compiled backend, one at a time, runs the tests that can reach each one and lists those no test noticed. Weekly in GitHub Actions, which keeps one issue; report-only.",
   "checks": [
     "node --check tool/audit/planted_faults.mjs",
-    "node --test tool/audit/planted_faults.test.mjs tool/lib/one_issue.test.mjs"
+    "node --test tool/audit/planted_faults.test.mjs tool/lib/github_issues.test.mjs"
   ],
   "role": "finder",
   "runbook": "docs/testing/planted_faults.md"
