@@ -29,6 +29,7 @@ void _registerEventSuccessCompanionProfilesTests() {
               return MaterialApp(
                 theme: AppTheme.light,
                 home: EventSuccessCompanionScreen(
+                  onSaveCompatibilityAnswers: (_) async {},
                   event: event,
                   plan: plan,
                   userProfile: buildUser(),
@@ -144,6 +145,7 @@ void _registerEventSuccessCompanionProfilesTests() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: EventSuccessCompanionScreen(
+            onSaveCompatibilityAnswers: (_) async {},
             event: event,
             plan: plan,
             userProfile: buildUser(),
@@ -233,6 +235,7 @@ void _registerEventSuccessCompanionProfilesTests() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: EventSuccessCompanionScreen(
+            onSaveCompatibilityAnswers: (_) async {},
             event: event,
             plan: plan,
             userProfile: buildUser(),
@@ -296,6 +299,7 @@ void _registerEventSuccessCompanionProfilesTests() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: EventSuccessCompanionScreen(
+            onSaveCompatibilityAnswers: (_) async {},
             event: event,
             plan: plan,
             userProfile: buildUser(),
@@ -357,6 +361,7 @@ void _registerEventSuccessCompanionProfilesTests() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: EventSuccessCompanionScreen(
+            onSaveCompatibilityAnswers: (_) async {},
             event: event,
             plan: plan,
             userProfile: buildUser(),
@@ -418,6 +423,7 @@ void _registerEventSuccessCompanionProfilesTests() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: EventSuccessCompanionScreen(
+            onSaveCompatibilityAnswers: (_) async {},
             event: event,
             plan: plan,
             userProfile: buildUser(),
@@ -483,6 +489,7 @@ void _registerEventSuccessCompanionProfilesTests() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: EventSuccessCompanionScreen(
+            onSaveCompatibilityAnswers: (_) async {},
             event: event,
             plan: plan,
             userProfile: buildUser(),
@@ -544,6 +551,7 @@ void _registerEventSuccessCompanionProfilesTests() {
           child: MaterialApp(
             theme: AppTheme.light,
             home: EventSuccessCompanionScreen(
+              onSaveCompatibilityAnswers: (_) async {},
               event: event,
               plan: plan,
               userProfile: buildUser(),
@@ -597,6 +605,7 @@ void _registerEventSuccessCompanionProfilesTests() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: EventSuccessCompanionScreen(
+            onSaveCompatibilityAnswers: (_) async {},
             event: event,
             plan: plan,
             userProfile: buildUser(),
@@ -814,6 +823,7 @@ void _registerEventSuccessCompanionProfilesTests() {
           child: MaterialApp(
             theme: AppTheme.light,
             home: EventSuccessCompanionScreen(
+              onSaveCompatibilityAnswers: (_) async {},
               event: event,
               plan: plan,
               userProfile: buildUser(),

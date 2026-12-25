@@ -310,7 +310,7 @@ test("repository parity excludes source-exported dormant scheduled Functions", (
     path.join(repoRoot, "functions/src/index.ts"),
     [
       'export {callable} from "./callable";',
-      'export {expireEventRehearsals} from "./expireEventRehearsals";',
+      'export {expireCrossPathsPairHolds} from "./expireCrossPathsPairHolds";',
       "",
     ].join("\n"),
   );
@@ -319,8 +319,8 @@ test("repository parity excludes source-exported dormant scheduled Functions", (
     "export const callable = true;\n",
   );
   fs.writeFileSync(
-    path.join(repoRoot, "functions/src/expireEventRehearsals.ts"),
-    "export const expireEventRehearsals = true;\n",
+    path.join(repoRoot, "functions/src/expireCrossPathsPairHolds.ts"),
+    "export const expireCrossPathsPairHolds = true;\n",
   );
 
   const inventory = loadRepositoryInventory(repoRoot);
@@ -463,14 +463,14 @@ test("runDeployParity checks a newer client checkout against the deployed invent
           ok: false,
           callables: [],
           references: new Map(),
-          dormantReferences: ["expireEventRehearsals"],
+          dormantReferences: ["expireCrossPathsPairHolds"],
           undeclaredInvocations: [],
         }),
         format: formatClientCallableReport,
       },
     }),
     (error) => error.exitCode === 64 &&
-      /expireEventRehearsals/u.test(error.message),
+      /expireCrossPathsPairHolds/u.test(error.message),
   );
   assert.throws(
     () => runDeployParity({

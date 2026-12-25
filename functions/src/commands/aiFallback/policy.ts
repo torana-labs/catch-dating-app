@@ -1,10 +1,9 @@
 // The AI fallback for the try-it import tools (#2062; owner decisions,
 // 20 Nov 2026): when a command's own parser cannot read a link or file, a
 // model reads it and fills the same draft for the host to check. This
-// policy is OFF. Turning it on is a code change that must name both the
-// owner's decision and the published privacy-policy line; until both are
-// set, an enabled policy throws ai_fallback_policy_not_ready and nothing is
-// sent to a model.
+// policy is ON since 25 Dec 2026, by the owner's decision. An enabled policy
+// must name both that decision and the published privacy-policy line; without
+// them it throws ai_fallback_policy_not_ready and nothing is sent to a model.
 //
 // The live cap and per-visitor limit can be changed without a deploy in
 // aiFallbackPolicies/current, which can also switch the fallback off, but
@@ -41,15 +40,15 @@ export interface AiFallbackPolicy {
   privacyNoticeRef: string | null;
 }
 
-/** Off. The cap, limit and decision are the owner's (20 Nov 2026). */
+/** The cap and limit are the owner's (20 Nov 2026); on since 25 Dec 2026. */
 export const AI_FALLBACK_POLICY: AiFallbackPolicy = Object.freeze({
   schemaVersion: 1,
-  enabled: false,
+  enabled: true,
   modelId: AI_FALLBACK_MODEL_ID,
   monthlyCapMicros: 50_000_000,
   perUidDailyReads: 5,
   decisionId: "issue-2062-comment-7045984815",
-  privacyNoticeRef: null,
+  privacyNoticeRef: "website-legal-ai-reading-2231",
 });
 
 /** The no-deploy override: numbers and an off switch only. */
