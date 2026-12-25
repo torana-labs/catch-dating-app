@@ -1,8 +1,8 @@
 import {FieldPath} from "firebase-admin/firestore";
 import type {EventDocument} from
-  "../../shared/generated/firestoreAdminTypes";
-import {prepareNewEventSuccessPlan} from "../../domain/live/eventSuccessPlan";
-import {publishedRuntimeAccessPatch} from "../runtimeAccess";
+  "../shared/generated/firestoreAdminTypes";
+import type {PrepareNewEventPlan} from "./newEventPlan";
+import {publishedRuntimeAccessPatch} from "./runtimeAccess";
 
 export interface EventPlanBackfillRow {
   eventId: string;
@@ -30,16 +30,18 @@ async function* publishedEventIds(db: FirebaseFirestore.Firestore) {
  * Gives upcoming events published before publishing made the live plan what
  * a first publish gives now: the plan, and the guest event-day page. Each
  * event is read again in its own transaction, so a rerun changes nothing.
- * @param {object} params Firestore, the clock and whether to write.
+ * @param {object} params Firestore, the plan builder, the clock and whether
+ * to write.
  * @return {Promise<object[]>} What each event was missing.
  */
 export async function backfillPublishedEventPlans(params: {
   db: FirebaseFirestore.Firestore;
+  prepareNewPlan: PrepareNewEventPlan;
   serverTimestamp: () => FirebaseFirestore.FieldValue;
   nowMillis: number;
   apply: boolean;
 }): Promise<EventPlanBackfillRow[]> {
-  const {db, serverTimestamp, nowMillis, apply} = params;
+  const {db, prepareNewPlan, serverTimestamp, nowMillis, apply} = params;
   const rows: EventPlanBackfillRow[] = [];
   for await (const eventId of publishedEventIds(db)) {
     try {
@@ -51,7 +53,7 @@ export async function backfillPublishedEventPlans(params: {
             (event.endTime ?? event.startTime).toMillis() <= nowMillis) {
           return null;
         }
-        const plan = await prepareNewEventSuccessPlan({db, tx,
+        const plan = await prepareNewPlan({db, tx,
           defaults: {enabled: true}, eventId, event,
           organizerId: event.organizerId, serverTimestamp});
         const page = publishedRuntimeAccessPatch(event);

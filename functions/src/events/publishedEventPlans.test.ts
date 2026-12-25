@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {publishedEventSetup} from
-  "../../domain/events/testing/eventSetupFixture";
-import {type Row, Store, ts} from "../seatAuthority/seatTestFixture";
+  "../domain/events/testing/eventSetupFixture";
+import {type Row, Store, ts} from "./seatAuthority/seatTestFixture";
+import {prepareNewEventSuccessPlan} from "../domain/live/eventSuccessPlan";
 import {backfillPublishedEventPlans} from "./publishedEventPlans";
 
 const NOW = 1_000_000;
@@ -45,7 +46,8 @@ function setup() {
   put("cancelled", {status: "cancelled"});
   put("private", {publicationState: "private"});
   const run = (apply: boolean) => backfillPublishedEventPlans({
-    db: listing(store), serverTimestamp: () => ts(NOW) as unknown as
+    db: listing(store), prepareNewPlan: prepareNewEventSuccessPlan,
+    serverTimestamp: () => ts(NOW) as unknown as
       FirebaseFirestore.FieldValue, nowMillis: NOW, apply});
   return {store, put, run};
 }

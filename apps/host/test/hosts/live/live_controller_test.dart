@@ -326,10 +326,7 @@ void main() {
       final state = hostLiveState(
         event: event,
         plan: plan,
-        roster: null,
         standings: afterRoundOne(),
-        assignments: const [],
-        presence: null,
       );
       expect(state.scores, isTrue);
       expect(state.scoredRounds, 1);

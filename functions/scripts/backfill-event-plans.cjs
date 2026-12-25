@@ -27,9 +27,12 @@ async function main(argv = process.argv.slice(2)) {
   process.env.GCLOUD_PROJECT = projectId;
   admin.initializeApp({projectId});
   const {backfillPublishedEventPlans} =
-    require("../lib/events/wiring/publishedEventPlans");
+    require("../lib/events/publishedEventPlans");
+  const {prepareNewEventSuccessPlan} =
+    require("../lib/domain/live/eventSuccessPlan");
   const apply = args.get("--apply") === true;
   const rows = await backfillPublishedEventPlans({db: admin.firestore(),
+    prepareNewPlan: prepareNewEventSuccessPlan,
     serverTimestamp: () => admin.firestore.FieldValue.serverTimestamp(),
     nowMillis: Date.now(), apply});
   console.log(JSON.stringify({projectId, apply, rows}, null, 2));
