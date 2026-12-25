@@ -2,7 +2,7 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {expect, userEvent, within} from "storybook/test";
 import {type CSSProperties, useState} from "react";
 import {CatchSearchField, type CatchSearchFieldCopy} from "./CatchSearchField";
-import {CatchGap} from "./CatchGap";
+import {CatchStack} from "./CatchStack";
 import {CatchPageBody} from "./CatchPageBody";
 
 const copy: CatchSearchFieldCopy = {
@@ -26,7 +26,7 @@ function Transient() {
     onCloseSearch={() => setOpen(false)} autofocus />;
 }
 function States() {
-  return <CatchGap size="formField">
+  return <CatchStack gap={16}>
     <CatchSearchField copy={copy} />
     <CatchSearchField copy={copy} value="Fort Greene Run Club" />
     <CatchSearchField copy={copy} placeholder="Search paid-event organizers" />
@@ -34,7 +34,7 @@ function States() {
     <CatchSearchField recipe="expanding" copy={copy} status="collapsed" />
     <CatchSearchField recipe="expanding" copy={copy} status="expanded" onCloseSearch={() => {}} />
     <Transient />
-  </CatchGap>;
+  </CatchStack>;
 }
 export const Contract: Story = {
   render: () => <>

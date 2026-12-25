@@ -1,8 +1,8 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {StoryPage} from "../stories/websiteV2Story";
 import {CatchAccountButton} from "./CatchAccountButton";
-import {CatchBand} from "./CatchBand";
-import {CatchGap} from "./CatchGap";
+import {CatchSurface} from "./CatchSurface";
+import {CatchStack} from "./CatchStack";
 
 const meta = {
   title: "Web UI/CatchAccountButton",
@@ -17,12 +17,12 @@ type Story = StoryObj<typeof meta>;
 export const Contract: Story = {
   render: (args) => (
     <StoryPage>
-      <CatchBand aria-label="Account button" pb="compact" pt="compact">
-        <CatchGap direction="horizontal" size="inline">
+      <CatchSurface aria-label="Account button" as="section" block="band" padding="compact">
+        <CatchStack direction="row" gap={8}>
           <CatchAccountButton {...args} />
           <CatchAccountButton {...args} expanded />
-        </CatchGap>
-      </CatchBand>
+        </CatchStack>
+      </CatchSurface>
     </StoryPage>
   ),
 };

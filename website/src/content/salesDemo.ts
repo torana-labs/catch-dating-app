@@ -35,7 +35,6 @@ export const salesDemoCopy = {
   "checkingSignin": "Checking sign-in…",
   "signedInAs": "Signed in as",
   "theServerWillCheckThisIdentity": ".",
-  "openingSample": "Opening sample…",
   "openInteractiveExample": "Try a sample first",
   "useTheInvitedEmailOrVerify": "Use the phone number or email we contacted you on. We’ll check it’s you before showing anything.",
   "orVerifyPhoneInternationalFormat": "Your phone number",

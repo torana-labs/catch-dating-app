@@ -19,6 +19,7 @@ const extent = (value: Extent | undefined) => (typeof value === "number" ? `${va
  * Flutter's CatchSkeleton: loading paint for one unresolved shape, or derived
  * from the real content while it loads. Loading paint is hidden from
  * assistive technology and takes no input; the caller announces loading.
+ * @feature web-loading-shapes
  */
 export function CatchSkeleton(props: CatchSkeletonProps) {
   if (props.shape === "content") {

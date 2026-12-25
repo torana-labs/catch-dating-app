@@ -43,7 +43,7 @@ class _ProductionInteractionTransitionPageState
         children: [
           Text(
             'Production field transitions',
-            style: CatchTextStyles.headline(context, color: t.ink),
+            style: CatchTextStyles.titleL(context, color: t.ink),
           ),
           const SizedBox(height: CatchSpacing.s2),
           CatchText(

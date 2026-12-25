@@ -115,15 +115,14 @@ for (const [surface, relativePath] of Object.entries(surfaceRegistries)) {
 // to distinct contracts on every stack. Both surfaces render the library
 // CatchBadge directly, so no surface adapter may claim catch.badge.
 const semanticDistinctions = [
-  ["webui", "CatchKickerText", "catch.typography"],
-  ["webui", "CatchBadge", "catch.badge"],
+  ["dart", "CatchKickerText", "catch.typography"],
+  ["dart", "CatchBadge", "catch.badge"],
+  ["react", "CatchBadge", "catch.badge"],
 ];
-for (const [surface, symbol, expected] of semanticDistinctions) {
-  const actual = surface === "webui"
-    ? registry.components.find((component) => component.react?.symbol === symbol)?.id
-    : adapterComponentIds.get(`${surface}:${symbol}`);
+for (const [stack, symbol, expected] of semanticDistinctions) {
+  const actual = registry.components.find((component) => component[stack]?.symbol === symbol)?.id;
   if (actual !== expected) {
-    failures.push(`${surface} ${symbol} must implement ${expected}, received '${actual ?? "missing"}'`);
+    failures.push(`${stack} ${symbol} must implement ${expected}, received '${actual ?? "missing"}'`);
   }
 }
 for (const [key, componentId] of adapterComponentIds) {
@@ -176,7 +175,7 @@ function declarations(relativePath, pattern) {
   if (file && fs.existsSync(file) && fs.statSync(file).isFile()) {
     for (const match of fs.readFileSync(file, "utf8").matchAll(pattern)) {
       if (match[1]) symbols.add(match[1]);
-      for (const name of (match[2] ?? "").split(",")) {
+      for (const name of (match[2] ?? "").replace(/\/\*[\s\S]*?\*\//gu, "").split(",")) {
         const exported = name.trim().split(/\s+as\s+/u).at(-1);
         if (exported) symbols.add(exported);
       }

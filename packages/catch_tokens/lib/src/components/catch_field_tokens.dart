@@ -94,8 +94,6 @@ abstract final class CatchFieldTokens {
   static const double sectionRuleGap = CatchSpacing.s2;
   static const double containedSectionFooterTopPadding = CatchSpacing.micro2;
   static const double dividedSectionFooterTopPadding = CatchSpacing.s2;
-  static const double sectionKickerFontSize = 13;
-  static const double sectionKickerLetterSpacing = 0;
 
   static double get valueFontSize =>
       CatchPlatformTokens.typography.fieldValue.fontSize!;

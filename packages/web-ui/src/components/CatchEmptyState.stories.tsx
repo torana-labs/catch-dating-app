@@ -1,10 +1,9 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import type {ReactNode} from "react";
 import {StoryCta, StoryGlyph, StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
+import {CatchSurface} from "./CatchSurface";
 import {CatchEmptyState} from "./CatchEmptyState";
-import {CatchGap} from "./CatchGap";
-import {CatchGrid} from "./CatchGrid";
+import {CatchStack} from "./CatchStack";
 import {CatchLegacyText} from "./CatchLegacyText";
 
 const meta = {
@@ -18,10 +17,10 @@ type Story = StoryObj<typeof meta>;
 
 function State({children, label}: {children: ReactNode; label: string}) {
   return (
-    <CatchGap size="related">
+    <CatchStack gap={12}>
       <CatchLegacyText as="span" color="ink2" variant="bodyS">{label}</CatchLegacyText>
       {children}
-    </CatchGap>
+    </CatchStack>
   );
 }
 
@@ -29,7 +28,7 @@ const calendar = <StoryGlyph name="calendar" />;
 
 function States() {
   return (
-    <CatchGrid columns={3} compactColumns={1}>
+    <CatchStack columns={3}>
       <State label="stacked"><CatchEmptyState icon={calendar} message="New runs show up here as soon as they're announced." title="No upcoming runs" /></State>
       <State label="inline"><CatchEmptyState icon={calendar} message="Past events and photos appear after the first run." title="Nothing here yet" variant="inline" /></State>
       <State label="surface"><CatchEmptyState icon={calendar} message="Reviews from people who booked appear here." surface title="No reviews yet" /></State>
@@ -41,7 +40,7 @@ function States() {
       <State label="title-only"><CatchEmptyState title="No links yet" /></State>
       <State label="message-only"><CatchEmptyState message="This organiser hasn't added any links." /></State>
       <State label="done"><CatchEmptyState kind="done" message="Nothing is waiting on you." title="All caught up" /></State>
-    </CatchGrid>
+    </CatchStack>
   );
 }
 
@@ -53,8 +52,8 @@ function States() {
 export const Contract: Story = {
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Light" pb="compact" pt="compact"><States /></CatchBand>
-      <CatchBand aria-label="Dark" ground="ink" pb="compact" pt="compact"><States /></CatchBand>
+      <CatchSurface aria-label="Light" as="section" block="band" padding="compact"><States /></CatchSurface>
+      <CatchSurface aria-label="Dark" as="section" block="band" color="ink" padding="compact"><States /></CatchSurface>
     </StoryPage>
   ),
 };

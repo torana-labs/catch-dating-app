@@ -1,5 +1,6 @@
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
+import 'package:catch_test_support/activity_style_samples.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -135,11 +136,9 @@ class _PhotoGradeSample extends StatelessWidget {
       ),
       child: CustomPaint(
         painter: _PhotoGradeSamplePainter(
-          glow: t.surface.withValues(alpha: CatchOpacity.coverStoryGlow),
+          glow: t.surface.withValues(alpha: 0.58),
           shadow: t.ink.withValues(alpha: CatchOpacity.disabledControl),
-          glint: t.surface.withValues(
-            alpha: CatchOpacity.ticketPerforationLine,
-          ),
+          glint: t.surface.withValues(alpha: 0.22),
         ),
       ),
     );

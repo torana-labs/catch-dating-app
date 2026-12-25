@@ -2,9 +2,8 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import type {ReactNode} from "react";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryPage, storyMapImage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
-import {CatchGap} from "./CatchGap";
-import {CatchGrid} from "./CatchGrid";
+import {CatchSurface} from "./CatchSurface";
+import {CatchStack} from "./CatchStack";
 import {CatchLegacyText} from "./CatchLegacyText";
 import {MapPreview} from "./MapPreview";
 
@@ -22,20 +21,20 @@ const label = "Route from Carter Road jetty to Bandstand and back";
 
 function State({children, title}: {children: ReactNode; title: string}) {
   return (
-    <CatchGap size="related">
+    <CatchStack gap={12}>
       <span style={{display: "block", height: 160}}>{children}</span>
       <CatchLegacyText as="span" color="ink2" variant="bodyS">{title}</CatchLegacyText>
-    </CatchGap>
+    </CatchStack>
   );
 }
 
 function States() {
   return (
-    <CatchGrid columns={3} compactColumns={1}>
+    <CatchStack columns={3}>
       <State title="exact-location"><MapPreview coordinate={jetty} fallbackLabel={label} imageUrl={storyMapImage} /></State>
       <State title="missing-coordinate"><MapPreview fallbackLabel="Carter Road jetty, Bandra West" /></State>
       <State title="no map image"><MapPreview coordinate={jetty} fallbackLabel="Carter Road jetty, Bandra West" /></State>
-    </CatchGrid>
+    </CatchStack>
   );
 }
 
@@ -43,8 +42,8 @@ function States() {
 export const Contract: Story = {
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Light" pb="compact" pt="compact"><States /></CatchBand>
-      <CatchBand aria-label="Dark" ground="ink" pb="compact" pt="compact"><States /></CatchBand>
+      <CatchSurface aria-label="Light" as="section" block="band" padding="compact"><States /></CatchSurface>
+      <CatchSurface aria-label="Dark" as="section" block="band" color="ink" padding="compact"><States /></CatchSurface>
     </StoryPage>
   ),
 };

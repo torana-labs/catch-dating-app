@@ -1,7 +1,7 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
-import {CatchGap} from "./CatchGap";
+import {CatchSurface} from "./CatchSurface";
+import {CatchStack} from "./CatchStack";
 import {CatchStoreButton, type CatchStoreButtonProps} from "./CatchStoreButton";
 
 // The official badges the website hosts (website/public/assets/store-badges, with their provenance).
@@ -29,10 +29,10 @@ const comingSoon = {
 };
 
 const pair = (size?: "m" | "l", live = true) => (
-  <CatchGap direction="horizontal" size="inline" wrap>
+  <CatchStack direction="row" gap={8} wrap>
     <CatchStoreButton {...appStore} comingSoon={comingSoon.appStore} href={live ? appStore.href : undefined} size={size} />
     <CatchStoreButton {...googlePlay} comingSoon={comingSoon.googlePlay} href={live ? googlePlay.href : undefined} size={size} />
-  </CatchGap>
+  </CatchStack>
 );
 
 /** Both official badges at L (48px) and M (40px), and stores with no link yet (coming-soon chips with the badges' footprint) at both sizes. */
@@ -40,14 +40,14 @@ export const Stores: Story = {
   parameters: {catchComponent: {id: "shared_store_button", routeIds: storyRoutes, states: ["app-store", "google-play", "large", "medium", "pending"]}},
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Store badges" pb="compact" pt="compact">
-        <CatchGap size="section">
+      <CatchSurface aria-label="Store badges" as="section" block="band" padding="compact">
+        <CatchStack gap={28}>
           {pair("l")}
           {pair("m")}
           {pair("l", false)}
           {pair("m", false)}
-        </CatchGap>
-      </CatchBand>
+        </CatchStack>
+      </CatchSurface>
     </StoryPage>
   ),
 };
@@ -57,8 +57,8 @@ export const OnGrounds: Story = {
   parameters: {catchComponent: {id: "shared_store_button", routeIds: storyRoutes, states: ["on-ink", "on-accent"]}},
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="On ink" ground="ink" pb="compact" pt="compact">{pair("l")}</CatchBand>
-      <CatchBand aria-label="On pink" ground="pink" pb="compact" pt="compact">{pair("l")}</CatchBand>
+      <CatchSurface aria-label="On ink" as="section" block="band" color="ink" padding="compact">{pair("l")}</CatchSurface>
+      <CatchSurface aria-label="On pink" as="section" block="band" color="dinner" padding="compact">{pair("l")}</CatchSurface>
     </StoryPage>
   ),
 };

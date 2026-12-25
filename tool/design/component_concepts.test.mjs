@@ -6,7 +6,6 @@ import {
   componentAbsorptionProblems,
   componentAliasIndex,
   componentAliasProblems,
-  roleNounRedirectProblems,
   componentTierProblems,
   conceptMetrics,
   conceptTopologyProblems,
@@ -15,6 +14,8 @@ import {
   normalizeSymbol,
   publicWidgetNamingProblems,
   reactSymbolFiles,
+  roleNounRedirectProblems,
+  staleDartRoles,
 } from "./component_concepts.mjs";
 
 const primary = (id, symbol) => ({
@@ -547,4 +548,10 @@ test("absorbs holds claimed names once; any other name belongs in aliases", () =
     ["catch.notice: absorbs its own symbol CatchNotice"]);
   assert.deepEqual(componentAbsorptionProblems([owner, {...banner, id: "catch.other", absorbs: ["CatchBanner"], dart: {symbol: "CatchOther"}}, banner]),
     ["catch.other: CatchBanner is already absorbed by catch.notice"]);
+});
+
+test("a record may not name a Dart style, size or icon that is gone", () => {
+  const components = [{id: "catch.x", contract: {dartRoles: ["CatchRadius.md", "CatchIcons.gone", "CatchBadge"]}}, {id: "catch.y"}];
+  assert.deepEqual(staleDartRoles(components, new Set(["CatchRadius", "md", "CatchIcons", "CatchBadge"])),
+    ["catch.x: contract.dartRoles names 'CatchIcons.gone', which no Dart source has"]);
 });

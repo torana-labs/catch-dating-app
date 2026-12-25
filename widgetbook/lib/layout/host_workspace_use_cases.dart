@@ -117,7 +117,13 @@ Widget workspacePaneScope(BuildContext context) =>
         isSinglePane: true,
         child: Builder(
           builder: (context) => CatchEmptyState(
-            title: CatchWorkspacePaneScope.isSinglePaneOf(context) == true
+            title:
+                context
+                        .dependOnInheritedWidgetOfExactType<
+                          CatchWorkspacePaneScope
+                        >()
+                        ?.isSinglePane ==
+                    true
                 ? 'Single pane'
                 : 'Concurrent panes',
           ),

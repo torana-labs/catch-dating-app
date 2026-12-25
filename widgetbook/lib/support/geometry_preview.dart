@@ -44,7 +44,7 @@ Widget widgetbookGeometryPage(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(title, style: CatchTextStyles.headline(context)),
+          Text(title, style: CatchTextStyles.titleL(context)),
           const SizedBox(height: CatchSpacing.s2),
           Text(
             contractIds.join(' · '),

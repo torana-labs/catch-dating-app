@@ -2818,7 +2818,12 @@ class _HostChatSafetyPendingMenuCapture extends StatelessWidget {
           child: Align(
             alignment: Alignment.topRight,
             child: Padding(
-              padding: CatchInsets.pageBodyTight,
+              padding: const EdgeInsets.fromLTRB(
+                CatchSpacing.screenPx,
+                CatchSpacing.s3,
+                CatchSpacing.screenPx,
+                CatchSpacing.screenPb,
+              ),
               child: CatchMenu<String>(
                 width: CatchLayout.actionMenuWidth,
                 items: [

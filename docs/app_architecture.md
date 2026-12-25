@@ -1211,9 +1211,8 @@ scroll or on content left under the bar.
 Call sites select a recipe rather than combining layout booleans. An
 intrinsically edge-owned body, such as a conversation canvas, media hero, map,
 or embedded preview, omits the page inset; it does not create a second body
-standard. A nested content lane may use a named semantic gutter, such as
-`CatchInsets.chatListGutter`, which maps Consumer Chats and Host Inbox to the
-same 20 pt horizontal rhythm. There is no compact body role. Feature code
+standard. A nested content lane, such as the lists in Consumer Chats and Host
+Inbox, keeps the same 20 pt rhythm with `CatchInsets.pageHorizontal`. There is no compact body role. Feature code
 selects one of these semantic roles; it does not restate its horizontal gutter,
 title gap, terminal spacer, or field interaction plane.
 
@@ -1622,24 +1621,16 @@ Use semantic gaps for common relationships:
 Use semantic inset contracts for repeated shells:
 
 - `CatchInsets.pageBody` for default page or scroll-body padding.
-- `CatchInsets.pageBodyRelaxed` when the scroll end needs extra breathing room.
-- `CatchInsets.pageBodyTight`, `CatchInsets.pageBodyRelaxedTight`, and
-  `CatchInsets.pageBodyUnderHeader` when local chrome or dense headers already
-  provide some top separation.
 - Loading skeletons inherit the same semantic body inset as the loaded branch.
-  A loading state is not, by itself, permission to substitute
-  `pageBodyUnderHeader` and collapse the app-bar-to-content rhythm.
-- `CatchInsets.pageHeaderBody`, `CatchInsets.pageHeaderCompact`, and
-  `CatchInsets.sectionHeader` for page intro rows and compact rail/list headers.
-- `CatchInsets.pageHorizontal` and `CatchInsets.pageHorizontalWide` when a
-  page/list owns only horizontal gutters.
-- `CatchInsets.formStepBody` and `CatchInsets.formStepBodyRelaxed` for
-  create/edit form steps.
-- `CatchInsets.content*`, `CatchInsets.tile*`, `CatchInsets.listBody*`, and
+  A loading state is not, by itself, permission to collapse the
+  app-bar-to-content rhythm.
+- `CatchInsets.sectionHeader` for compact rail and list headers.
+- `CatchInsets.pageHorizontal` when a page or list owns only its horizontal
+  gutters.
+- `CatchInsets.formStepBody` for create and edit form steps.
+- `CatchInsets.content*`, `CatchInsets.tile*`, and
   `CatchInsets.compactControlContent` for card, tile, list, pill, chip, and
   compact-control internals.
-- `CatchInsets.chatBubble*` for message bubble content and sender-group
-  spacing shared between live chat bubbles and generated share cards.
 
 When sibling surfaces must align, define one named inset near the owning widget
 or primitive and reuse it. Do not scatter equivalent anonymous `EdgeInsets`
@@ -1655,8 +1646,7 @@ roles upward only when they recur.
 `package:catch_tokens/catch_tokens.dart`; generated scales live in
 `lib/generated`, handwritten scales in `lib/src/primitives`, semantic roles in
 `lib/src/semantic`, and component token contracts in `lib/src/components`.
-`CatchWelcomeTokens` owns Welcome reel geometry and `CatchFormWorkspaceTokens`
-owns form-builder pane geometry. Import the public entrypoint instead of
+Import the public entrypoint instead of
 package internals. Read `CatchTokens.of(context)` inside the leaf widget rather
 than passing `CatchTokens` through constructors, unless the widget deliberately
 renders with a token set other than the current one. The package uses the repository Dart workspace and its only

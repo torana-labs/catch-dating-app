@@ -7,9 +7,6 @@ import 'package:catch_tokens/src/semantic/catch_platform_tokens.dart';
 /// Geometry Catch UI's components compose from the spacing and stroke scales,
 /// named so each component reads one value instead of doing token arithmetic.
 abstract final class CatchComponentLayout {
-  /// Below this width a metric section stacks its tiles in one column.
-  static const double metricSectionMultiColumnMinWidth = 320;
-
   /// Where a notice's copy starts: past its icon and the gap after it.
   static const double noticeCopyInset =
       CatchLayout.noticeIconExtent + CatchSpacing.s3;
@@ -38,10 +35,6 @@ abstract final class CatchComponentLayout {
   /// the hairline that separates it from the next tab.
   static const double pageTabChromeWidth =
       CatchSpacing.s3 * 2 + CatchStroke.hairline;
-
-  /// The gap between toolbar controls, and between a toolbar button's icon
-  /// and its label.
-  static const double toolbarGap = CatchSpacing.s2;
 
   /// How far a live marker's pulse spreads beyond the dot.
   static const double markerPulseSpread =

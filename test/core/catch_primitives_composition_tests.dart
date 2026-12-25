@@ -632,7 +632,6 @@ void _registerCatchPrimitivesCompositionTests() {
     expect(find.text('PB'), findsOneWidget);
     expect(find.byType(CatchAvatarViewport), findsNWidgets(4));
     expect(find.byType(CatchAvatarInitialsSurface), findsNWidgets(2));
-    expect(CatchAvatar.initialsOf('Social run'), 'SR');
   });
 
   testWidgets('CatchAvatar composes obscured initials fallback renderers', (

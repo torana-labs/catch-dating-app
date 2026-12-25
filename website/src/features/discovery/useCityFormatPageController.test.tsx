@@ -1,7 +1,7 @@
 import {brand} from "@content/brand";
 import {act, renderHook} from "@testing-library/react";
 import {describe, expect, it, vi} from "vitest";
-import {mumbaiDiscoveryCatalog, mumbaiEmptyMonthCatalog, puneDiscoveryCatalog} from "./discoveryCatalogFixtures";
+import {mumbaiDiscoveryCatalog, mumbaiEmptyMonthCatalog, puneDiscoveryCatalog} from "../../stories/fixtures/discoveryCatalogFixtures";
 import {useCityFormatPageController} from "./useCityFormatPageController";
 
 describe("useCityFormatPageController", () => {

@@ -4,9 +4,7 @@ import type {ReactNode} from "react";
 import {expect, userEvent, within} from "storybook/test";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryBadge, StoryCta, StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
 import {CatchDateTile, type CatchDateTileProps} from "./CatchDateTile";
-import {CatchGap} from "./CatchGap";
 import {CatchIndexRow} from "./CatchIndexRow";
 import {CatchLegacyText} from "./CatchLegacyText";
 import {CatchRoot} from "./CatchRoot";
@@ -28,10 +26,10 @@ const noop = () => undefined;
 
 function State({children, label}: {children: ReactNode; label: string}) {
   return (
-    <CatchGap size="related">
+    <CatchStack gap={12}>
       <CatchLegacyText as="span" color="ink2" variant="bodyS">{label}</CatchLegacyText>
       {children}
-    </CatchGap>
+    </CatchStack>
   );
 }
 
@@ -41,7 +39,7 @@ function Dot() {
 
 function States() {
   return (
-    <CatchGap size="section">
+    <CatchStack gap={28}>
       <State label="default"><CatchIndexRow onTap={noop} title="Dinner" /></State>
       <State label="selected, leading and trailing">
         <CatchIndexRow leading={<Dot />} onTap={noop} selected title="Social run" trailing={<CatchLegacyText as="span" variant="bodyS">12</CatchLegacyText>} />
@@ -57,7 +55,7 @@ function States() {
         />
       </State>
       <State label="disabled"><CatchIndexRow onTap={null} title="Coming soon" /></State>
-    </CatchGap>
+    </CatchStack>
   );
 }
 
@@ -65,8 +63,8 @@ function States() {
 export const Contract: Story = {
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Light" pb="compact" pt="compact"><States /></CatchBand>
-      <CatchBand aria-label="Dark" ground="ink" pb="compact" pt="compact"><States /></CatchBand>
+      <CatchSurface aria-label="Light" as="section" block="band" padding="compact"><States /></CatchSurface>
+      <CatchSurface aria-label="Dark" as="section" block="band" color="ink" padding="compact"><States /></CatchSurface>
     </StoryPage>
   ),
   play: async ({canvasElement}) => {

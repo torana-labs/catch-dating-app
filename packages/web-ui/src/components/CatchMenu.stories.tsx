@@ -3,9 +3,8 @@ import {type CSSProperties, type ReactNode, useState} from "react";
 import {expect, userEvent, within} from "storybook/test";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
-import {CatchGap} from "./CatchGap";
-import {CatchGrid} from "./CatchGrid";
+import {CatchSurface} from "./CatchSurface";
+import {CatchStack} from "./CatchStack";
 import {CatchMenu, type CatchMenuItem} from "./CatchMenu";
 import {CatchLegacyText} from "./CatchLegacyText";
 
@@ -30,10 +29,10 @@ const chevron = glyph("m6 9 6 6 6-6");
 
 function State({children, label}: {children: ReactNode; label: string}) {
   return (
-    <CatchGap size="related">
+    <CatchStack gap={12}>
       <CatchLegacyText as="span" color="ink2" variant="bodyS">{label}</CatchLegacyText>
       {children}
-    </CatchGap>
+    </CatchStack>
   );
 }
 
@@ -56,11 +55,11 @@ const many: CatchMenuItem<number>[] = Array.from({length: 24}, (_, index) => ({l
 
 function States() {
   return (
-    <CatchGrid columns={3} compactColumns={1}>
+    <CatchStack columns={3}>
       <State label="action rows, icons, sublabels, a disabled row, a danger row in a new section"><CatchMenu items={actions} label="Event actions" width={300} /></State>
       <State label="choice rows, one selected"><CatchMenu items={cityItems("pune")} label="Choose your city" width={300} /></State>
       <State label="scrolling inside a short viewport"><div style={{display: "flex", flexDirection: "column", height: 280}}><CatchMenu items={many} label="Long list" width={300} /></div></State>
-    </CatchGrid>
+    </CatchStack>
   );
 }
 
@@ -163,14 +162,14 @@ function ActionsTrigger() {
 export const Contract: Story = {
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Light" pb="compact" pt="compact"><States /></CatchBand>
-      <CatchBand aria-label="Dark" ground="ink" pb="compact" pt="compact"><States /></CatchBand>
-      <CatchBand aria-label="Anchored" pb="spacious" pt="compact">
-        <CatchGap direction="horizontal" size="inline" wrap>
+      <CatchSurface aria-label="Light" as="section" block="band" padding="compact"><States /></CatchSurface>
+      <CatchSurface aria-label="Dark" as="section" block="band" color="ink" padding="compact"><States /></CatchSurface>
+      <CatchSurface aria-label="Anchored" as="section" block="band" padding="page">
+        <CatchStack direction="row" gap={8} wrap>
           <State label="anchored trigger"><ActionsTrigger /></State>
           <State label="anchored selection"><CityPicker /></State>
-        </CatchGap>
-      </CatchBand>
+        </CatchStack>
+      </CatchSurface>
     </StoryPage>
   ),
 };
@@ -179,8 +178,8 @@ export const Contract: Story = {
 export const Pickers: Story = {
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="City" pb="spacious" pt="compact"><CatchGap crossAxisAlignment="end" size="inline"><CityPicker /></CatchGap></CatchBand>
-      <CatchBand aria-label="Format" ground="ink" pb="spacious" pt="compact"><FormatPicker /></CatchBand>
+      <CatchSurface aria-label="City" as="section" block="band" padding="page"><CatchStack align="end" gap={8}><CityPicker /></CatchStack></CatchSurface>
+      <CatchSurface aria-label="Format" as="section" block="band" color="ink" padding="page"><FormatPicker /></CatchSurface>
     </StoryPage>
   ),
   play: async ({canvasElement}) => {

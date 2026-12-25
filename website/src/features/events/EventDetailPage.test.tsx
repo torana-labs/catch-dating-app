@@ -1,6 +1,7 @@
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {cleanup, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
+import {trackEventPageViewed} from "../../analytics";
 import {siteHeaderCopy} from "../../content/site";
 import {bareEventPage, cancelledEventPage, fullEventPage, importedEventPage} from "../../stories/fixtures/eventPages";
 import {claimedOrganizerPage, organizerStoryListing} from "../../stories/fixtures/organizerPages";
@@ -38,5 +39,17 @@ describe("EventDetailPage", () => {
     expect(screen.getByRole("heading", {level: 1}).textContent).toContain(title);
     expect(times(container, title)).toBe(1);
     expect(screen.queryByRole("navigation", {name: siteHeaderCopy.breadcrumbLabel})).toBeNull();
+  });
+
+  it("measures the visit in the event's own city, and in the organizer's when the page names none", () => {
+    const page = (city?: string) => {
+      if (fullEventPage.item.source !== "catch") throw new Error("The full event page is a Catch event.");
+      return {...fullEventPage, item: {...fullEventPage.item, event: {...fullEventPage.item.event, city}}};
+    };
+    renderPage(page("Kathmandu"));
+    expect(trackEventPageViewed).toHaveBeenLastCalledWith(expect.objectContaining({city: "Kathmandu"}));
+    cleanup();
+    renderPage(page());
+    expect(trackEventPageViewed).toHaveBeenLastCalledWith(expect.objectContaining({city: fullEventPage.organizer.city}));
   });
 });

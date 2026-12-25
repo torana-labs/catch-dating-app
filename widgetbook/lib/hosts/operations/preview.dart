@@ -61,7 +61,12 @@ class WidgetbookHostComponentScaffold extends StatelessWidget {
     return Scaffold(
       backgroundColor: t.bg,
       body: ListView(
-        padding: CatchInsets.pageBodyUnderHeader,
+        padding: const EdgeInsets.fromLTRB(
+          CatchSpacing.screenPx,
+          CatchSpacing.s1,
+          CatchSpacing.screenPx,
+          CatchSpacing.screenPb,
+        ),
         children: [child],
       ),
     );
@@ -86,7 +91,12 @@ class WidgetbookHostHomeSectionFrame extends StatelessWidget {
         return Scaffold(
           backgroundColor: t.bg,
           body: ListView(
-            padding: CatchInsets.pageBodyUnderHeader,
+            padding: const EdgeInsets.fromLTRB(
+              CatchSpacing.screenPx,
+              CatchSpacing.s1,
+              CatchSpacing.screenPx,
+              CatchSpacing.screenPb,
+            ),
             children: [child],
           ),
         );

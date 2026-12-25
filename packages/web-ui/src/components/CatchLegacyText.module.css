@@ -21,9 +21,8 @@
 
 /*
  * Display steps (blueprint D19): Archivo at its single 78% width, weight 760,
- * six sizes on a 1.25 ratio, read from typography.brand.display* in
- * catch.tokens.json. foundationParity.test.ts pins each token to the Flutter
- * step table in catch_text_styles.dart.
+ * read from typography.brand.display* in catch.tokens.json.
+ * foundationParity.test.ts pins each one to its type role.
  */
 .text[data-variant^="display"] {
   font-family: var(--catch-font-voice), sans-serif;
@@ -56,14 +55,6 @@
   --catch-text-role-color: var(--catch-theme-ink);
 }
 
-.text[data-variant="displayL"] {
-  --catch-text-size: var(--catch-typography-brand-display-l-size);
-  --catch-text-line-height: var(--catch-typography-brand-display-l-line-height);
-  --catch-text-weight: var(--catch-typography-brand-display-l-weight);
-  --catch-text-tracking: var(--catch-typography-brand-display-l-tracking);
-  --catch-text-role-color: var(--catch-theme-ink);
-}
-
 .text[data-variant="displayXl"] {
   --catch-text-size: var(--catch-typography-brand-display-xl-size);
   --catch-text-line-height: var(--catch-typography-brand-display-xl-line-height);
@@ -72,39 +63,16 @@
   --catch-text-role-color: var(--catch-theme-ink);
 }
 
-.text[data-variant="displayXxl"] {
-  --catch-text-size: var(--catch-typography-brand-display-xxl-size);
-  --catch-text-line-height: var(--catch-typography-brand-display-xxl-line-height);
-  --catch-text-weight: var(--catch-typography-brand-display-xxl-weight);
-  --catch-text-tracking: var(--catch-typography-brand-display-xxl-tracking);
-  --catch-text-role-color: var(--catch-theme-ink);
-}
-
 /*
- * Phone step-down (D19): below 640px of page width the two hero steps drop
- * two steps, displayXxl to displayL and displayXl to displayM. Flutter has no
- * Xl or Xxl feature call site yet and takes the same rule with its first one.
+ * Phone step-down (D19): below 640px of page width displayXl drops two
+ * steps, to displayM.
  */
 @container catch-page (width < 640px) {
-  .text[data-variant="displayXxl"] {
-    --catch-text-size: var(--catch-typography-brand-display-l-size);
-    --catch-text-line-height: var(--catch-typography-brand-display-l-line-height);
-    --catch-text-tracking: var(--catch-typography-brand-display-l-tracking);
-  }
-
   .text[data-variant="displayXl"] {
     --catch-text-size: var(--catch-typography-brand-display-m-size);
     --catch-text-line-height: var(--catch-typography-brand-display-m-line-height);
     --catch-text-tracking: var(--catch-typography-brand-display-m-tracking);
   }
-}
-
-.text[data-variant="headline"] {
-  --catch-text-size: var(--catch-typography-web-headline-size);
-  --catch-text-line-height: var(--catch-typography-web-headline-line-height);
-  --catch-text-weight: var(--catch-typography-web-headline-weight);
-  --catch-text-tracking: var(--catch-typography-web-headline-tracking);
-  --catch-text-role-color: var(--catch-theme-ink);
 }
 
 .text[data-variant="titleL"] {
@@ -193,15 +161,6 @@
   --catch-text-weight: var(--catch-typography-web-status-weight);
   --catch-text-tracking: var(--catch-typography-web-status-tracking);
   --catch-text-role-color: var(--catch-theme-ink2);
-}
-
-.text[data-variant="metric"] {
-  --catch-text-size: var(--catch-typography-web-metric-size);
-  --catch-text-line-height: var(--catch-typography-web-metric-line-height);
-  --catch-text-weight: var(--catch-typography-web-metric-weight);
-  --catch-text-tracking: var(--catch-typography-web-metric-tracking);
-  --catch-text-role-color: var(--catch-theme-ink);
-  font-variant-numeric: tabular-nums;
 }
 
 .text[data-color="ink"] { --catch-text-color: var(--catch-theme-ink); }

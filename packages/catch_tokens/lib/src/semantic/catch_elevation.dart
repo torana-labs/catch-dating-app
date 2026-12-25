@@ -9,10 +9,6 @@ import 'package:material_ui/material_ui.dart';
 abstract final class CatchElevation {
   static const List<BoxShadow> none = <BoxShadow>[];
 
-  /// Flutter physical elevation for clipped ticket shapes that cannot use
-  /// regular [BoxShadow] lists.
-  static const double physicalTicket = 4.0;
-
   /// Physical lift for circular floating controls over media.
   static const double physicalControl = 3.0;
 

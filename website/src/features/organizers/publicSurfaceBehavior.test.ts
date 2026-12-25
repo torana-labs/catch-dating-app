@@ -5,7 +5,6 @@ import {createElement, Fragment} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import {describe, expect, it} from "vitest";
 import {eventDetailCopy} from "../../content/events";
-import {interpolateContent} from "../../content/interpolate";
 import {
   buildPublicEventDetailRecords,
   getEventDetailForPath,
@@ -275,7 +274,7 @@ function verifyEventDetail(
     catchEvents: supply === "catchNative" ? [{
       id: eventId,
       role: "hostEventSetup",
-      title: eventDetailCopy.hero.catchActionHeading,
+      title: "Sample supper",
       activityKind: "dinner",
       timeline: "upcoming",
       startTime: "2099-01-01T10:00:00.000Z",
@@ -292,7 +291,7 @@ function verifyEventDetail(
     }] : [],
     externalEvents: supply === "external" ? [{
       id: eventId,
-      title: interpolateContent(eventDetailCopy.hero.externalActionHeading, {source: "Luma"}),
+      title: "Sample river run",
       activityKind: "socialRun",
       availability: "read_only_external",
       startTime: "2099-01-01T10:00:00.000Z",

@@ -2,8 +2,7 @@
 import fs from "node:fs";
 import {fileURLToPath} from "node:url";
 import {describe, expect, it} from "vitest";
-import {activityArtworkPatterns, activityArtworkStrokeWidth, activityArtworkTokenNames, catchActivityKinds} from "./activityArtwork";
-import {activityArtworkTokenValues} from "./activityArtworkTokens";
+import {activityArtworkPatterns, activityArtworkStrokeWidth, catchActivityKinds} from "./activityArtwork";
 
 // The Flutter artwork is the reference (blueprint D11). These tests read its
 // sources so the web artwork cannot drift from the painter it mirrors.
@@ -38,10 +37,8 @@ describe("activity artwork parity with the Flutter painter", () => {
     const dartMap = Object.fromEntries([...visualsDart.matchAll(
       /ActivityKind\.(\w+) => \(\s*label: [^,]+,\s*pattern: CatchActivityCoverVariant\.(\w+),/g,
     )].map((match) => [match[1], match[2]]));
-    const dartKinds = visualsDart.match(/const allActivityKindsForVisuals = <ActivityKind>\[([^\]]+)\]/)?.[1]
-      .match(/ActivityKind\.(\w+)/g)?.map((kind) => kind.replace("ActivityKind.", ""));
 
-    expect(catchActivityKinds).toEqual(dartKinds);
+    expect(catchActivityKinds).toEqual(Object.keys(dartMap));
     expect(activityArtworkPatterns).toEqual(dartMap);
   });
 
@@ -67,16 +64,6 @@ describe("activity artwork parity with the Flutter painter", () => {
     for (const [parameter, token] of [["patternOpacity", "activityArtworkPattern"], ["iconOpacity", "activityArtworkGlyph"]]) {
       expect(coverDart, parameter).toContain(`this.${parameter} = CatchOpacity.${token},`);
       expect(cssToken(`--catch-opacity-${token.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`), token).toBeDefined();
-    }
-  });
-});
-
-describe("pinned token values", () => {
-  it("match the generated tokens, and cover exactly what the artwork reads", () => {
-    const names = new Set(catchActivityKinds.flatMap((kind) => Object.values(activityArtworkTokenNames(kind))));
-    expect(Object.keys(activityArtworkTokenValues).sort()).toEqual([...names].sort());
-    for (const [name, value] of Object.entries(activityArtworkTokenValues)) {
-      expect(cssToken(name), name).toBe(value);
     }
   });
 });

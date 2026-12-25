@@ -2,9 +2,8 @@ import {brand} from "@catch/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryBadge, StoryMonogram, StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
-import {CatchGap} from "./CatchGap";
-import {CatchGrid} from "./CatchGrid";
+import {CatchSurface} from "./CatchSurface";
+import {CatchStack} from "./CatchStack";
 import {CatchReviewItem, type CatchReviewItemProps} from "./CatchReviewItem";
 import {CatchLegacyText} from "./CatchLegacyText";
 import type {Ground} from "./palette";
@@ -83,14 +82,14 @@ export const Rows: Story = {
   parameters: {catchComponent: {id: "shared_review_item", routeIds: storyRoutes, states: ["row", "verified", "unverified", "owner-reply", "reply-action", "unclaimed-note"]}},
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Reviews" pb="compact" pt="compact">
-        <CatchGap as="section" aria-label="Reviews list" size="headerTitleToSubtitle">
+      <CatchSurface aria-label="Reviews" as="section" block="band" padding="compact">
+        <CatchStack as="section" aria-label="Reviews list" gap={4}>
           <CatchReviewItem {...riya} />
           <CatchReviewItem {...arjun} footer={replyAction} />
           <CatchReviewItem {...neha} />
           <CatchReviewItem {...arjun} footer={unclaimedNote} name="Sana P." />
-        </CatchGap>
-      </CatchBand>
+        </CatchStack>
+      </CatchSurface>
     </StoryPage>
   ),
 };
@@ -100,13 +99,13 @@ export const Cards: Story = {
   parameters: {catchComponent: {id: "shared_review_item", routeIds: storyRoutes, states: ["card", "card-verified", "card-unverified"]}},
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="What people say" pb="compact" pt="compact">
-        <CatchGrid as="ul" aria-label="Reviews" columns={2}>
+      <CatchSurface aria-label="What people say" as="section" block="band" padding="compact">
+        <CatchStack as="ul" aria-label="Reviews" columns={2}>
           <CatchReviewItem {...riya} avatar={undefined} reply={undefined} variant="card" />
           <CatchReviewItem {...neha} avatar={undefined} reply={undefined} variant="card" />
           <CatchReviewItem {...arjun} avatar={undefined} variant="card" />
-        </CatchGrid>
-      </CatchBand>
+        </CatchStack>
+      </CatchSurface>
     </StoryPage>
   ),
 };
@@ -139,10 +138,10 @@ export const CardsReference: Story = {
       label="Review cards"
       phone={{capture: "event/catch_full/390", height: 400, width: 358, x: 16, y: 3600}}
       render={() => (
-        <CatchGrid columns={2}>
+        <CatchStack columns={2}>
           <CatchReviewItem {...riya} avatar={undefined} reply={undefined} variant="card" />
           <CatchReviewItem {...neha} avatar={undefined} reply={undefined} variant="card" />
-        </CatchGrid>
+        </CatchStack>
       )}
     />
   ),

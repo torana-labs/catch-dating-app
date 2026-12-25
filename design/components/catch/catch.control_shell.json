@@ -13,7 +13,7 @@
   "name": "CatchControlSurface",
   "status": "active",
   "kind": "primitive",
-  "tier": "T1",
+  "tier": "T3",
   "aliases": [
     "ControlContainer",
     "InputContainer",
@@ -26,25 +26,6 @@
     "constructors": [
       "CatchControlSurface"
     ]
-  },
-  "react": {
-    "symbol": "CatchControlSurface",
-    "file": "packages/web-ui/src/components/CatchControlSurface.tsx",
-    "api": "styled",
-    "storybook": {
-      "status": "ready",
-      "story": "packages/web-ui/src/components/CatchControlSurface.stories.tsx",
-      "exportName": "Contract",
-      "states": [
-        "surface-md",
-        "raised-compact",
-        "focused",
-        "error",
-        "disabled",
-        "semantic-button"
-      ]
-    },
-    "notes": "Flutter's control surface on the web: the chrome behind the library's fields, search and steppers."
   },
   "design": {
     "figma": {
@@ -68,8 +49,7 @@
         "name": "child",
         "type": "widget",
         "required": true,
-        "dartType": "Widget",
-        "tsType": "ReactNode"
+        "dartType": "Widget"
       },
       {
         "name": "size",
@@ -77,7 +57,6 @@
         "required": false,
         "default": "md",
         "dartType": "CatchControlSurfaceSize",
-        "tsType": "CatchControlSurfaceSize",
         "values": [
           "floating",
           "compact",
@@ -90,7 +69,6 @@
         "required": false,
         "default": "surface",
         "dartType": "CatchControlSurfaceTone",
-        "tsType": "CatchControlSurfaceTone",
         "values": [
           "surface",
           "raised"
@@ -101,23 +79,20 @@
         "type": "bool",
         "required": false,
         "default": true,
-        "dartType": "bool",
-        "tsType": "boolean"
+        "dartType": "bool"
       },
       {
         "name": "onTap",
         "type": "callback",
         "required": false,
-        "dartType": "VoidCallback?",
-        "tsType": "() => void"
+        "dartType": "VoidCallback?"
       },
       {
         "name": "semanticButton",
         "type": "bool",
         "required": false,
         "default": false,
-        "dartType": "bool",
-        "tsType": "boolean"
+        "dartType": "bool"
       },
       {
         "name": "status",
@@ -125,7 +100,6 @@
         "required": false,
         "default": "resting",
         "dartType": "CatchControlSurfaceStatus",
-        "tsType": "CatchControlSurfaceStatus",
         "values": [
           "resting",
           "focused",

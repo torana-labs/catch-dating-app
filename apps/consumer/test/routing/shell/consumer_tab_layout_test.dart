@@ -45,8 +45,8 @@ void main() {
         theme: AppTheme.light,
         home: Center(
           child: SizedBox(
-            width: CatchLayout.appShellNavigationBadgeWidth,
-            height: CatchLayout.appShellNavigationBadgeHeight,
+            width: 38,
+            height: 30,
             child: CatchCountBadge(
               count: 3,
               offset: const Offset(-1, 2),
@@ -62,9 +62,7 @@ void main() {
 
     final badgeBox = find.byWidgetPredicate(
       (widget) =>
-          widget is SizedBox &&
-          widget.width == CatchLayout.appShellNavigationBadgeWidth &&
-          widget.height == CatchLayout.appShellNavigationBadgeHeight,
+          widget is SizedBox && widget.width == 38 && widget.height == 30,
     );
     final boxRect = tester.getRect(badgeBox);
     final labelRect = tester.getRect(find.text('3'));

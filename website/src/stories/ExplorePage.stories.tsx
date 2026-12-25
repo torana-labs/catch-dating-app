@@ -5,7 +5,7 @@ import {marketingCaptures} from "../app/marketingCaptures";
 import {expect, userEvent, within} from "storybook/test";
 import {ExplorePage} from "../features/home/ExplorePage";
 import type {HomeCatalog} from "../features/home/homeTypes";
-import {mumbaiEmptyMonthCatalog, mumbaiQuietCatalog} from "../features/discovery/discoveryCatalogFixtures";
+import {mumbaiEmptyMonthCatalog, mumbaiQuietCatalog} from "./fixtures/discoveryCatalogFixtures";
 import {homeCatalogFixture, mumbaiLiveCatalog, puneLaunchingSoonCatalog} from "./fixtures/homeCatalogs";
 
 const meta = {

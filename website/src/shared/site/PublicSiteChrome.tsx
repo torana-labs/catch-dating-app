@@ -250,22 +250,6 @@ function SiteOfferStrip({offer}: {offer: SiteOffer}) {
   );
 }
 
-// Beside a tagline it takes the surrounding type and is underlined so it reads as a link.
-const privacyChoicesText = {font: "inherit", textDecoration: "underline", textUnderlineOffset: "0.2em"} as const;
-
-/**
- * "Privacy choices": reopens the consent banner. Beside a line of text it
- * takes the surrounding colour and type, so no control floats over the page
- * once a choice exists. The site footer's link columns end with
- * `privacyChoicesAction` instead, which the footer draws exactly as a link.
- */
-export function PrivacyChoicesButton() {
-  return (
-    <CatchButton foregroundColor="currentColor" label={publicSiteCopy.privacyChoices} minimumSize={{width: 0, height: 0}}
-      onPressed={openMarketingConsentPreferences} padding={0} recipe="text" textStyle={privacyChoicesText} />
-  );
-}
-
 /** "Privacy choices" as the last item of the site footer's last link column. */
 const privacyChoicesAction = {label: publicSiteCopy.privacyChoices, onPressed: openMarketingConsentPreferences};
 

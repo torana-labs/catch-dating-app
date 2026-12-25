@@ -366,10 +366,6 @@ class CatchWorkspacePaneScope extends InheritedWidget {
           ?.participatesInHeaderAlignment ??
       true;
 
-  static bool? isSinglePaneOf(BuildContext context) => context
-      .dependOnInheritedWidgetOfExactType<CatchWorkspacePaneScope>()
-      ?.isSinglePane;
-
   @override
   bool updateShouldNotify(CatchWorkspacePaneScope oldWidget) =>
       isSinglePane != oldWidget.isSinglePane ||

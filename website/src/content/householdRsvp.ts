@@ -21,8 +21,6 @@ export const householdRsvpCopy = {
     "We couldn't confirm your RSVP. Check your connection and try again.",
   itinerary: "Add to calendar",
   dressCodeLabel: "Wear:",
-  functionsHeading: "Functions",
-  membersHeading: "Your household",
   travelHeading: "Getting there",
   travelNote: "Optional",
   // The RbProgRsvp board: the dates over the title, the greeting, who is

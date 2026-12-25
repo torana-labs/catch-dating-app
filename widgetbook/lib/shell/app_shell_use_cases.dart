@@ -284,7 +284,7 @@ class _ShellCatalog extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(title, style: CatchTextStyles.headline(context)),
+                Text(title, style: CatchTextStyles.titleL(context)),
                 gapH4,
                 Text(
                   contractId,

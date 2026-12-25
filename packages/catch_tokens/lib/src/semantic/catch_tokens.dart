@@ -248,20 +248,6 @@ class CatchTokens extends ThemeExtension<CatchTokens> {
   static CatchTokens of(BuildContext context) =>
       Theme.of(context).extension<CatchTokens>()!;
 
-  /// Legible foreground for arbitrary filled surfaces such as activity colors.
-  Color onFill(Color fill) =>
-      ThemeData.estimateBrightnessForColor(fill) == Brightness.dark
-      ? editorialWhite
-      : ink;
-
-  /// Muted foreground for secondary text on arbitrary filled surfaces.
-  Color onFillMuted(Color fill) =>
-      onFill(fill).withValues(alpha: CatchOpacity.onFillMuted);
-
-  /// Dashed divider tone used by ticket/perforation treatments.
-  Color get ticketPerforationLine =>
-      ink.withValues(alpha: CatchOpacity.ticketPerforationLine);
-
   /// Fixed editorial dark fill for badges/pills that intentionally remain dark
   /// regardless of app theme.
   Color get darkPillFill =>
@@ -400,9 +386,6 @@ class CatchTokens extends ThemeExtension<CatchTokens> {
 
   /// B&W editorial light token set.
   static const editorialLight = light;
-
-  /// B&W editorial dark token set.
-  static const editorialDark = dark;
 
   // ── ThemeExtension boilerplate ────────────────────────────────────────────────
 

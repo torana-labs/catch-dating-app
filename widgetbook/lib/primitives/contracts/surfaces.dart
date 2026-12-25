@@ -65,7 +65,7 @@ Widget catchInternalPaintSurfaceContract(BuildContext context) {
         label: 'semantic-border',
         child: CatchPaintSurface(
           borderRole: CatchBorderRole.boundary,
-          padding: CatchInsets.contentRelaxed,
+          padding: const EdgeInsets.all(CatchSpacing.s5),
           child: CatchText(
             'Boundary role resolves color and width together.',
             variant: CatchTextVariant.bodySmall,
@@ -77,7 +77,7 @@ Widget catchInternalPaintSurfaceContract(BuildContext context) {
         label: 'focused',
         child: CatchPaintSurface(
           borderRole: CatchBorderRole.focus,
-          padding: CatchInsets.contentRelaxed,
+          padding: const EdgeInsets.all(CatchSpacing.s5),
           child: CatchText(
             'Focus role is intentionally thicker and geometry-stable.',
             variant: CatchTextVariant.bodySmall,

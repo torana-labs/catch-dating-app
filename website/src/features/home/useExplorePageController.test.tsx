@@ -2,7 +2,7 @@ import {brand} from "@content/brand";
 import {renderHook} from "@testing-library/react";
 import {describe, expect, it, vi} from "vitest";
 import {mumbaiLiveCatalog, puneLaunchingSoonCatalog} from "../../stories/fixtures/homeCatalogs";
-import {mumbaiQuietCatalog} from "../discovery/discoveryCatalogFixtures";
+import {mumbaiQuietCatalog} from "../../stories/fixtures/discoveryCatalogFixtures";
 import {trackMarketingEvent} from "../../analytics";
 import {useExplorePageController} from "./useExplorePageController";
 

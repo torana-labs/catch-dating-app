@@ -1,7 +1,6 @@
 // Knip finds unused files, exports, types and dependencies, and imports of
 // packages a workspace does not declare. tool/audit/check_unused_code.mjs runs
-// it as a shrink-only ratchet against tool/audit/unused_code_baseline.json.
-// Ignore only what Knip cannot see; real findings belong in the baseline.
+// it, and any finding fails. Ignore only what Knip cannot see.
 //
 // It runs twice. The second run (--production) reads only the patterns ending
 // in "!": what ships. Tests, stories and fixtures are left out, so code that

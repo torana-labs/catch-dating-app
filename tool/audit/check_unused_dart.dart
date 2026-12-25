@@ -286,6 +286,7 @@ final class _Collector extends RecursiveAstVisitor<void> {
     }
     final separate = {for (final (member, _, _) in own) member};
     current = type;
+    if (element is InterfaceElement) _mixedIn(element);
     for (final child in declaration.childEntities.whereType<AstNode>()) {
       _visitExcept(child, separate);
     }
@@ -309,6 +310,26 @@ final class _Collector extends RecursiveAstVisitor<void> {
     final node = _node(id, null);
     for (final overridden in owner.getOverridden(name) ?? const []) {
       if (_idOf(overridden) case final base?) node.uses.add(base);
+    }
+  }
+
+  /// A mixin's member can be how a class keeps the promise of an interface,
+  /// with no @override to say so; it lives with that class.
+  void _mixedIn(InterfaceElement owner) {
+    for (final mixin in owner.mixins) {
+      final members = [
+        ...mixin.element.methods,
+        ...mixin.element.getters,
+        ...mixin.element.setters,
+      ];
+      for (final member in members) {
+        final name = Name.forElement(member);
+        if (name == null) continue;
+        final promised = owner.getOverridden(name) ?? const [];
+        if (promised.any((base) => base.enclosingElement != mixin.element)) {
+          _use(member);
+        }
+      }
     }
   }
 

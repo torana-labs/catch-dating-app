@@ -83,6 +83,20 @@ class ShownOnlyInGallery { const ShownOnlyInGallery(); }
     expect(unused, ['ShownOnlyInGallery']);
   });
 
+  test('a mixin member that keeps an interface promise is used', () async {
+    final unused = await _unusedIn({
+      'apps/demo/lib/main.dart': '''
+void main() => print(read(Field()));
+int read(Settings settings) => settings.lines;
+
+abstract interface class Settings { int get lines; }
+mixin Values { int get lines => 1; int get spare => 2; }
+class Field with Values implements Settings {}
+''',
+    });
+    expect(unused, ['Values.spare']);
+  });
+
   test('a stated reason keeps code and what it needs', () async {
     final unused = await _unusedIn({
       'apps/demo/lib/main.dart': '''

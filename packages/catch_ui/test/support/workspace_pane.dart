@@ -17,7 +17,11 @@ class WorkspacePane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CatchWorkspacePaneScope(
-    isSinglePane: CatchWorkspacePaneScope.isSinglePaneOf(context) ?? true,
+    isSinglePane:
+        context
+            .dependOnInheritedWidgetOfExactType<CatchWorkspacePaneScope>()
+            ?.isSinglePane ??
+        true,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

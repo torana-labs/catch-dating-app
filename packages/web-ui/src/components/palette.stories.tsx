@@ -1,7 +1,6 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import type {CSSProperties} from "react";
-import {CatchGap} from "./CatchGap";
-import {CatchInset} from "./CatchInset";
+import {CatchStack} from "./CatchStack";
 import {CatchPageBody} from "./CatchPageBody";
 import {CatchLegacyText} from "./CatchLegacyText";
 import {
@@ -81,12 +80,12 @@ function TextSample({color, ground}: {color: PaletteColor; ground: string}) {
 /** A palette colour as a fill on the ground; the label stays in the ground's ink. */
 function Swatch({color, ground}: {color: PaletteColor; ground: string}) {
   return (
-    <CatchGap crossAxisAlignment="center" direction="horizontal" size="inline">
+    <CatchStack align="center" direction="row" gap={8}>
       <span aria-hidden="true" style={{...swatchStyle, background: `var(${paletteVar(color)})`}} />
       <CatchLegacyText color="inherit" variant="supporting">
         {`${color} ${measure(paletteVar(color), ground)}`}
       </CatchLegacyText>
-    </CatchGap>
+    </CatchStack>
   );
 }
 
@@ -95,16 +94,16 @@ function GroundPanel({ground}: {ground: Ground}) {
   return (
     <div style={fillStyle(fill, groundVar(ground, "ink"))}>
       <CatchPageBody pb="s8" pt="s8">
-        <CatchGap size="section">
-          <CatchGap size="related">
+        <CatchStack gap={28}>
+          <CatchStack gap={12}>
             <CatchLegacyText as="h2" color="inherit" variant="sectionTitle">{`${title(ground)} ground`}</CatchLegacyText>
             {groundTextColors(ground).map((color) => <TextSample color={color} ground={fill} key={color} />)}
-          </CatchGap>
+          </CatchStack>
           <div style={gridStyle}>
             {paletteColors.map((color) => <Swatch color={color} ground={fill} key={color} />)}
           </div>
           {ground === "ink" ? <NightSurface /> : null}
-        </CatchGap>
+        </CatchStack>
       </CatchPageBody>
     </div>
   );
@@ -115,12 +114,12 @@ function NightSurface() {
   const fill = paletteVar("nightSurface");
   return (
     <div style={{...fillStyle(fill, paletteVar("nightInk")), borderRadius: "var(--catch-radius-md)"}}>
-      <CatchInset padding="content">
-        <CatchGap size="related">
+      <div style={{padding: "var(--catch-space-s5)"}}>
+        <CatchStack gap={12}>
           <CatchLegacyText as="h3" color="inherit" variant="titleS">Night surface</CatchLegacyText>
           {nightSurfaceTextColors.map((color) => <TextSample color={color} ground={fill} key={color} />)}
-        </CatchGap>
-      </CatchInset>
+        </CatchStack>
+      </div>
     </div>
   );
 }
@@ -136,25 +135,25 @@ export const Grounds: Story = {
 
 function FormatTile({format}: {format: Format}) {
   return (
-    <CatchGap size="inline">
+    <CatchStack gap={8}>
       <div style={{...fillStyle(formatVar(format, "accent"), formatVar(format, "ink")), borderRadius: "var(--catch-radius-md)"}}>
-        <CatchInset padding="content">
-          <CatchGap size="headerTitleToSubtitle">
+        <div style={{padding: "var(--catch-space-s5)"}}>
+          <CatchStack gap={4}>
             <CatchLegacyText as="h2" color="inherit" variant="titleL">{title(format)}</CatchLegacyText>
             <div style={{color: `var(${formatVar(format, "inkSecondary")})`}}>
               <CatchLegacyText color="inherit" variant="supporting">
                 {`${title(formatAccents[format])} · ${formatActivityKinds[format].join(", ")}`}
               </CatchLegacyText>
             </div>
-          </CatchGap>
-        </CatchInset>
+          </CatchStack>
+        </div>
       </div>
       <div style={{color: `var(${formatVar(format, "deep")})`}}>
         <CatchLegacyText color="inherit" variant="statusLabel">
           {`${title(format)} label · ${measure(formatVar(format, "deep"), groundVar("paper", "fill"))} on paper`}
         </CatchLegacyText>
       </div>
-    </CatchGap>
+    </CatchStack>
   );
 }
 

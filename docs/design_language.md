@@ -705,9 +705,9 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   reconstruct title gaps, page gutters, terminal navigation clearance,
   responsive content lanes, or state-viewport placement.
   `CatchInsets.pageBody` and `CatchPageTabBar.minimumHeight` / `heightFor` own
-  those values. Full bleed removes only the outer inset; named nested lanes
-  such as `CatchInsets.chatListGutter` keep Consumer Chats and Host Inbox on
-  the same 20 pt horizontal rhythm.
+  those values. Full bleed removes only the outer inset; nested lanes such as
+  the Consumer Chats and Host Inbox lists keep the same 20 pt horizontal rhythm
+  with `CatchInsets.pageHorizontal`.
 - Host navigation depth uses `CatchNavigationViewport` and the same pane
   widgets at every device width. Each pane owns its full-height header, actions,
   tabs and scrolling body through `CatchPaneHeader` and `CatchPane`; a directory's
@@ -996,7 +996,8 @@ is registered separately with shell, top-bar, and state policies and validated
 with analyzer resolution.
 
 Structural labels and status badges are separate semantic families. Use
-`catch.typography` (`CatchKickerText` in Flutter and React) for eyebrows and
+`catch.typography` (`CatchKickerText` in Flutter, `CatchText`'s
+`label-kicker` in React) for eyebrows and
 compact hierarchy context. Use `catch.badge` (`CatchBadge` in both) for status,
 state, counts, and alerts. The lexicon gate pins these mappings so a
 shared visual treatment cannot erase their different meanings.

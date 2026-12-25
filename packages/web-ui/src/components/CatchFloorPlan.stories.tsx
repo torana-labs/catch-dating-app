@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {CatchBand} from "./CatchBand";
+import {CatchSurface} from "./CatchSurface";
 import {CatchFloorPlan} from "./CatchFloorPlan";
 import {CatchStack} from "./CatchStack";
 
@@ -42,11 +42,11 @@ const storyRoutes = ["event_runtime"];
 export const States: Story = {
   parameters: {catchComponent: {id: "shared_floor_plan", routeIds: storyRoutes, states: ["assigned", "confirmed", "every-shape"]}},
   render: (args) => (
-    <CatchBand aria-label="Floor plan" pb="compact" pt="compact">
+    <CatchSurface aria-label="Floor plan" as="section" block="band" padding="compact">
       <CatchStack gap={32}>
         <CatchFloorPlan {...args} />
         <CatchFloorPlan {...args} confirmedUnitId="t3" title="Tonight's room, confirmed" />
       </CatchStack>
-    </CatchBand>
+    </CatchSurface>
   ),
 };

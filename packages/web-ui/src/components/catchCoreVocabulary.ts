@@ -28,15 +28,10 @@ export function catchSizeClassForWidth(width: number): CatchSizeClass {
 /**
  * Event formats: the keys of palette.ts's formatAccents, in its order (the
  * vocabulary test pins the two). The token sheet spells nightsOut
- * `nights-out`; catchFormatTokenName maps one to the other.
+ * `nights-out`.
  */
 export const catchFormats = ["run", "dinner", "games", "courts", "nightsOut"] as const satisfies readonly Format[];
 export type CatchFormat = Format;
-
-/** The token sheet's spelling of a format (`--catch-format-<name>-*`). */
-export function catchFormatTokenName(format: CatchFormat): string {
-  return format.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
-}
 
 /** app: the apps and the website. quiet: Admin, the quietest register. */
 export const catchRegisters = ["app", "quiet"] as const;
@@ -61,7 +56,10 @@ export type CatchSurfaceColor = (typeof catchSurfaceColors)[number];
 
 export const catchSurfacePaddings = ["none", "sm", "md", "lg"] as const;
 export type CatchSurfacePadding = (typeof catchSurfacePaddings)[number];
-/** Each padding step in pixels (the --catch-space-* variable it reads). */
+/**
+ * Each padding step in pixels (the --catch-space-* variable it reads).
+ * @internal The parity tests compare each step with Flutter and the token sheet.
+ */
 export const catchSurfacePaddingPixels = {none: 0, sm: 12, md: 16, lg: 20} as const satisfies Record<CatchSurfacePadding, number>;
 
 /** The 22 type roles, in the order of the token source (GeneratedCatchTypeRoleTokens). */

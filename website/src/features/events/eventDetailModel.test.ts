@@ -1,6 +1,5 @@
 import {describe, expect, it} from "vitest";
 import {eventDetailCopy} from "../../content/events";
-import {pageMetaForEvent} from "../../app/pageMeta";
 import {hostListings} from "../organizers/data";
 import type {
   HostListing,
@@ -47,11 +46,11 @@ describe("event detail records", () => {
     const listing = eventReadyListing();
     const [catchEvent] = listing.catchEvents ?? [];
     const cityOf = (event: HostListingCatchEvent) =>
-      pageMetaForEvent(buildPublicEventDetailRecords([{...listing, catchEvents: [event]}], now)[0]).title;
+      buildPublicEventDetailRecords([{...listing, catchEvents: [event]}], now)[0].city;
 
-    expect(cityOf({...catchEvent, city: "Mumbai"})).toContain("Mumbai");
-    expect(cityOf({...catchEvent, city: "Mumbai"})).not.toContain(listing.city);
-    expect(cityOf({...catchEvent, city: undefined})).toContain(listing.city);
+    expect(listing.city).not.toBe("Kathmandu");
+    expect(cityOf({...catchEvent, city: "Kathmandu"})).toBe("Kathmandu");
+    expect(cityOf({...catchEvent, city: undefined})).toBe(listing.city);
   });
 
   it("shows only reviews explicitly scoped to the event id", () => {
@@ -170,7 +169,7 @@ function catchEvent(): HostListingCatchEvent {
   return {
     id: "catch-future",
     role: "hostEventSetup",
-    title: eventDetailCopy.hero.catchActionHeading,
+    title: "Sample supper",
     activityKind: "dinner",
     timeline: "upcoming",
     startTime: "2026-08-01T13:30:00.000Z",
@@ -192,7 +191,7 @@ function catchEvent(): HostListingCatchEvent {
 function externalEvent(): HostListingExternalEvent {
   return {
     id: "external-future",
-    title: eventDetailCopy.hero.externalActionHeading,
+    title: "Sample river run",
     activityKind: "socialRun",
     availability: "read_only_external",
     startTime: "2026-08-02T01:30:00.000Z",

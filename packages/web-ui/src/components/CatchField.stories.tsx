@@ -1,7 +1,7 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {useState} from "react";
 import {CatchField} from "./CatchField";
-import {CatchGap} from "./CatchGap";
+import {CatchStack} from "./CatchStack";
 import {CatchPageBody} from "./CatchPageBody";
 
 const meta = {
@@ -37,7 +37,7 @@ function Fields() {
   const [reminders, setReminders] = useState(true);
   const [phone, setPhone] = useState("");
   return (
-    <CatchGap size="formField">
+    <CatchStack gap={16}>
       <CatchField recipe="input" title="Name" inputHint="Your full name" value={name}
         onChanged={setName} />
       <CatchField recipe="input" title="Club" value="Fort Greene Run Club" />
@@ -74,7 +74,7 @@ function Fields() {
       <CatchField recipe="toggle" title="Locked setting" value onChanged={null} />
       <CatchField recipe="toggle" value={false} onChanged={() => {}}
         title="A much longer setting title that wraps onto a second line before it reaches the switch" />
-    </CatchGap>
+    </CatchStack>
   );
 }
 

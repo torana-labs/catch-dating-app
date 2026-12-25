@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {CatchBand} from "./CatchBand";
+import {CatchSurface} from "./CatchSurface";
 import {CatchButton} from "./CatchButton";
 import {CatchForm, CatchFormLockContext} from "./CatchForm";
 import {CatchField} from "./CatchField";
@@ -34,12 +34,12 @@ export const States: Story = {
   args: {children: null},
   parameters: {catchComponent: {id: "shared_form", routeIds: storyRoutes, states: ["idle", "pending", "locked"]}},
   render: () => (
-    <CatchBand aria-label="Forms" pb="compact" pt="compact">
+    <CatchSurface aria-label="Forms" as="section" block="band" padding="compact">
       <CatchStack gap={32}>
         <Example label="At rest" />
         <Example label="Sending" pending />
         <CatchFormLockContext.Provider value><Example label="Locked while a payment finishes" /></CatchFormLockContext.Provider>
       </CatchStack>
-    </CatchBand>
+    </CatchSurface>
   ),
 };

@@ -41,11 +41,11 @@ export function EventDetailPage({page, listing, mapImageUrl}: {
   }, [eventId, inviteToken]);
   const notices = useNotice();
   const paid = page.item.source === "catch" && page.item.event.registrationMode === "paid";
-  // The ad tags' view of this page: the event, its activity, the organiser's
-  // city and the Catch ticket price, in the event's own currency, when the
+  // The ad tags' view of this page: the event, its activity, the city
+  // it is held in and the Catch ticket price, in the event's own currency, when the
   // page shows one.
   const activityKind = page.item.event.activityKind;
-  const city = page.organizer.city;
+  const city = (page.item.source === "catch" ? page.item.event.city : undefined) ?? page.organizer.city;
   const ticketPaise = page.item.source === "catch" && paid && !page.item.event.priceHidden ?
     page.item.event.amountPaise ?? null : null;
   const currency = (page.item.source === "catch" ? page.item.event.currency : undefined) ?? cityCurrency(city);
@@ -134,7 +134,7 @@ export function EventPageFrame({booking, children, mapImageUrl, onShare, view}: 
 
 /**
  * The currency for a page snapshot that carries none: the market catalog's
- * currency for the organizer's city, else the active market's.
+ * currency for the event's city, else the active market's.
  */
 function cityCurrency(city: string): string {
   const key = city.trim().toLocaleLowerCase("en");

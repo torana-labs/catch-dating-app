@@ -105,7 +105,7 @@ class _MotionReviewScreen extends StatelessWidget {
           children: [
             Text(
               'Approved field motion',
-              style: CatchTextStyles.headline(context),
+              style: CatchTextStyles.titleL(context),
             ),
             gapH8,
             Text(

@@ -2,8 +2,8 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {useId, useState} from "react";
 import {expect, userEvent, within} from "storybook/test";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
-import {CatchGap} from "./CatchGap";
+import {CatchSurface} from "./CatchSurface";
+import {CatchStack} from "./CatchStack";
 import {CatchStarInput} from "./CatchStarInput";
 import {CatchLegacyText} from "./CatchLegacyText";
 
@@ -25,11 +25,11 @@ function Choice({disabled = false, initial = 0}: {disabled?: boolean; initial?: 
   const [value, setValue] = useState(initial);
   const headingId = useId();
   return (
-    <CatchGap size="related">
+    <CatchStack gap={12}>
       <CatchLegacyText as="span" id={headingId} variant="sectionTitle">How was it?</CatchLegacyText>
       <CatchStarInput disabled={disabled} labelledBy={headingId} onChanged={setValue} optionLabel={optionLabel} value={value} />
       <CatchLegacyText as="p" color="ink2" variant="bodyS">{value === 0 ? "No rating yet" : `Chosen: ${optionLabel(value)}`}</CatchLegacyText>
-    </CatchGap>
+    </CatchStack>
   );
 }
 
@@ -38,13 +38,13 @@ export const States: Story = {
   parameters: {catchComponent: {id: "shared_star_input", routeIds: storyRoutes, states: ["unrated", "rated", "disabled", "on-paper"]}},
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Write a review" ground="paper" pb="compact" pt="compact">
-        <CatchGap size="section">
+      <CatchSurface aria-label="Write a review" as="section" block="band" color="tile" padding="compact">
+        <CatchStack gap={28}>
           <Choice />
           <Choice initial={4} />
           <Choice disabled initial={3} />
-        </CatchGap>
-      </CatchBand>
+        </CatchStack>
+      </CatchSurface>
     </StoryPage>
   ),
 };
@@ -54,7 +54,7 @@ export const Keyboard: Story = {
   parameters: {catchComponent: {id: "shared_star_input", routeIds: storyRoutes, states: ["keyboard", "pointer"]}},
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Rate" ground="paper" pb="compact" pt="compact"><Choice /></CatchBand>
+      <CatchSurface aria-label="Rate" as="section" block="band" color="tile" padding="compact"><Choice /></CatchSurface>
     </StoryPage>
   ),
   play: async ({canvasElement}) => {

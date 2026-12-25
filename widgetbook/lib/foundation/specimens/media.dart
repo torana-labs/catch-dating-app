@@ -1,5 +1,6 @@
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
+import 'package:catch_test_support/activity_style_samples.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,14 +43,6 @@ class FoundationIconMediaTokens extends StatelessWidget {
               WidgetbookFoundationMetricSpec('row', CatchIconSize.row),
               WidgetbookFoundationMetricSpec('tile', CatchIconSize.tile),
               WidgetbookFoundationMetricSpec('hero', CatchIconSize.hero),
-              WidgetbookFoundationMetricSpec(
-                'emptyState',
-                CatchIconSize.emptyState,
-              ),
-              WidgetbookFoundationMetricSpec(
-                'avatarLg',
-                CatchIconSize.avatarLg,
-              ),
               WidgetbookFoundationMetricSpec('lg', CatchIconSize.lg),
             ],
           ),
@@ -64,10 +57,6 @@ class FoundationIconMediaTokens extends StatelessWidget {
                 CatchAspectRatio.wide16x9,
               ),
               WidgetbookFoundationMetricSpec(
-                'activityCard',
-                CatchAspectRatio.activityCard,
-              ),
-              WidgetbookFoundationMetricSpec(
                 'standardPhoto',
                 CatchAspectRatio.standardPhoto,
               ),
@@ -78,10 +67,6 @@ class FoundationIconMediaTokens extends StatelessWidget {
               WidgetbookFoundationMetricSpec(
                 'portrait3x4',
                 CatchAspectRatio.portrait3x4,
-              ),
-              WidgetbookFoundationMetricSpec(
-                'profileSlotFeedback',
-                CatchAspectRatio.profileSlotFeedback,
               ),
             ],
           ),

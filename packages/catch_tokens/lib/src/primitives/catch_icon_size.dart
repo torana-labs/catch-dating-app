@@ -12,8 +12,5 @@ abstract final class CatchIconSize {
   static const double row = 22.0;
   static const double tile = CatchSpacing.s7;
   static const double hero = CatchSpacing.s9;
-  static const double emptyState = 34.0;
-  static const double avatarLg = 52.0;
-  static const double unsavedDot = 8.0;
   static const double lg = 24.0;
 }

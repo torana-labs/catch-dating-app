@@ -211,24 +211,6 @@
   "naming": {
     "useCase": ""
   },
-  "react": {
-    "symbol": "CatchTicket",
-    "file": "packages/web-ui/src/components/CatchTicket.tsx",
-    "api": "styled",
-    "storybook": {
-      "status": "ready",
-      "story": "packages/web-ui/src/components/CatchTicket.stories.tsx",
-      "exportName": "Contract",
-      "states": [
-        "valid",
-        "no-code",
-        "used",
-        "refunded",
-        "night"
-      ]
-    },
-    "notes": "The system Ticket: the format-coloured head, three facts, a perforation and a real QR code (CatchQrCode) beside the guest and the code. Door copy and status labels are props with English defaults."
-  },
   "system": {
     "name": "Ticket",
     "states": [

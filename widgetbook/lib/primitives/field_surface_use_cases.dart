@@ -36,7 +36,7 @@ Widget fieldSurfaceStates(BuildContext context) {
     catalogId: 'catch.field.surface',
     children: [
       for (final (label, shape) in shapes) ...[
-        Text(label, style: CatchTextStyles.headline(context)),
+        Text(label, style: CatchTextStyles.titleL(context)),
         for (final (label, state) in states)
           CatchFieldGeometryScope(
             gutterOwnership: CatchFieldGeometryScopeMode.field,
@@ -55,7 +55,7 @@ Widget fieldSurfaceStates(BuildContext context) {
             ),
           ),
       ],
-      Text('Small control focus', style: CatchTextStyles.headline(context)),
+      Text('Small control focus', style: CatchTextStyles.titleL(context)),
       for (final focused in [false, true])
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,

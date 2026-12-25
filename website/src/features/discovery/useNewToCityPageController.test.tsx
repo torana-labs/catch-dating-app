@@ -1,7 +1,7 @@
 import {brand} from "@content/brand";
 import {renderHook} from "@testing-library/react";
 import {describe, expect, it, vi} from "vitest";
-import {mumbaiDiscoveryCatalog, mumbaiQuietCatalog} from "./discoveryCatalogFixtures";
+import {mumbaiDiscoveryCatalog, mumbaiQuietCatalog} from "../../stories/fixtures/discoveryCatalogFixtures";
 import {useNewToCityPageController} from "./useNewToCityPageController";
 
 describe("useNewToCityPageController", () => {

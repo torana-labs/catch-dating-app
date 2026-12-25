@@ -128,8 +128,6 @@ class OrganizerProgramSummary {
   final DateTime? archivedAt;
   final DateTime? anonymizeAt;
   final DateTime? anonymizedAt;
-
-  bool get isArchived => status == ProgramStatus.archived;
 }
 
 class OrganizerProgramSettings {

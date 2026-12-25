@@ -2,10 +2,8 @@
   "version": 1,
   "updated": "2026-10-25",
   "description": "Done-gates for UI consolidation: every value comes from generated tokens, every shared responsibility is one registry component on every surface, and every screen is a composition of those components. Consolidation is done, and the redesign starts, when every gate is at target. Measured by node tool/design/consolidation_gates.mjs. 'enforcement' names what blocks regressions today.",
-  "priorityT2Rule": "T2 entities a web screen draws. catch.organizer_poster, catch.club_cover and catch.person_polaroid left on 2026-12-25: no web screen draws one on its own (CatchOrganizerCard, CatchHeroImage and CatchAvatar cover those places), and a component nobody renders is dead code. Add an entity back with the first screen that needs it.",
+  "priorityT2Rule": "T2 entities a web screen draws. Five left on 2026-12-25: catch.organizer_poster, the organizer cover, catch.person_polaroid, catch.event_card and catch.ticket. No web screen draws one (CatchOrganizerCard, CatchHeroImage, CatchAvatar, CatchCardGrid and the account page's pass sheet cover those places), and a component nobody renders is dead code. Add an entity back with the first screen that needs it.",
   "priorityT2": [
-    "catch.event_card",
-    "catch.ticket",
     "catch.meta_row"
   ],
   "gates": [
@@ -143,14 +141,14 @@
       "baseline": {
         "date": "2026-10-23",
         "value": 99,
-        "source": "knip (tool/audit/unused_code_baseline.json); the React inventory counted 109 before #783 fixed its Next route roots"
+        "source": "knip; the React inventory counted 109 before #783 fixed its Next route roots"
       },
       "owner": "Website Phase 4 and Admin (Phase 7 'screens become assemblies')",
       "issues": [
         1178,
         1179
       ],
-      "enforcement": "audit:unused-code (knip) keeps tool/audit/unused_code_baseline.json shrink-only; this gate counts its unused exports and files per web workspace, and falls back to the React inventory only if that file is missing."
+      "enforcement": "audit:unused-code (Knip) refuses every one, including what only tests or stories use; there is no list of allowed ones."
     },
     {
       "id": "screens.web_single_use_shared",
@@ -269,5 +267,7 @@
       "enforcement": "None."
     }
   ],
-  "issues": [1098]
+  "issues": [
+    1098
+  ]
 }

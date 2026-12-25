@@ -105,7 +105,10 @@ void main() {
       );
 
       final button = find.widgetWithText(CatchButton, 'Create event');
-      expect(tester.widget<CatchButton>(button).isTextAction, isTrue);
+      expect(
+        tester.widget<CatchButton>(button).variant,
+        CatchButtonVariant.quiet,
+      );
       expect(
         tester.getRect(button).left,
         greaterThanOrEqualTo(
@@ -171,7 +174,7 @@ void main() {
 
     await pump(800);
     expect(tester.widget(key), isA<CatchButton>());
-    expect(tester.widget<CatchButton>(key).isTextAction, isTrue);
+    expect(tester.widget<CatchButton>(key).variant, CatchButtonVariant.quiet);
     expect(find.text('Departures'), findsOneWidget);
     semantics.dispose();
   });

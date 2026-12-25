@@ -4,7 +4,7 @@ import {MemoryRouter} from "react-router";
 import {expect, within} from "storybook/test";
 import {marketingCaptures} from "../app/marketingCaptures";
 import {CityFormatPage} from "../features/discovery/CityFormatPage";
-import {mumbaiDiscoveryCatalog, mumbaiQuietCatalog} from "../features/discovery/discoveryCatalogFixtures";
+import {mumbaiDiscoveryCatalog, mumbaiQuietCatalog} from "./fixtures/discoveryCatalogFixtures";
 import type {DiscoveryFormatKey} from "../features/discovery/discoveryTypes";
 import {NewToCityPage} from "../features/discovery/NewToCityPage";
 import type {HomeCatalog} from "../features/home/homeTypes";

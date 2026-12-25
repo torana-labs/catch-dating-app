@@ -172,9 +172,7 @@
     ],
     "dartRoles": [
       "CatchStepperRepeatButton",
-      "CatchTextStyles.bodyInput",
-      "CatchIcons.removeRounded",
-      "CatchIcons.addRounded"
+      "CatchTextStyles.bodyInput"
     ],
     "goldens": [],
     "accessibility": {

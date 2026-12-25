@@ -76,7 +76,12 @@ class WidgetbookContractFrame extends StatelessWidget {
     return ColoredBox(
       color: t.bg,
       child: SingleChildScrollView(
-        padding: CatchInsets.pageBodyRelaxed,
+        padding: const EdgeInsets.fromLTRB(
+          CatchSpacing.screenPx,
+          CatchSpacing.screenPt,
+          CatchSpacing.screenPx,
+          CatchSpacing.s8,
+        ),
         child: Center(
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: _maxWidth),

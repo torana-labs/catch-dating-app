@@ -18,7 +18,7 @@ void main() {
       late Color accent;
       final tokens = brightness == Brightness.light
           ? CatchTokens.editorialLight
-          : CatchTokens.editorialDark;
+          : CatchTokens.dark;
       await tester.pumpWidget(
         MaterialApp(
           theme: brightness == Brightness.light

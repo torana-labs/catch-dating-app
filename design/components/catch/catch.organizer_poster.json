@@ -93,7 +93,6 @@
   },
   "handoff": {
     "allowedChildren": [
-      "catch.club_cover",
       "catch.surface"
     ],
     "notes": [

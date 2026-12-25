@@ -4,10 +4,7 @@ import {useState} from "react";
 import {expect, userEvent, within} from "storybook/test";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
 import {CatchButton, type CatchButtonSize, type CatchButtonVariant} from "./CatchButton";
-import {CatchGap} from "./CatchGap";
-import {CatchGrid} from "./CatchGrid";
 import {CatchLegacyText} from "./CatchLegacyText";
 import {CatchRoot} from "./CatchRoot";
 import {CatchStack} from "./CatchStack";
@@ -54,13 +51,13 @@ const sizes: CatchButtonSize[] = ["sm", "md", "lg"];
 
 function Matrix() {
   return (
-    <CatchGap size="section">
+    <CatchStack gap={28}>
       {sizes.map((size) => (
-        <CatchGap direction="horizontal" key={size} size="related" wrap>
+        <CatchStack direction="row" key={size} gap={12} wrap>
           {variants.map((variant) => <CatchButton key={variant} label={`${variant} ${size}`} onPressed={noop} size={size} variant={variant} />)}
-        </CatchGap>
+        </CatchStack>
       ))}
-      <CatchGap direction="horizontal" size="related" wrap>
+      <CatchStack direction="row" gap={12} wrap>
         <CatchButton label="Share" leading={<Share />} onPressed={noop} variant="secondary" />
         <CatchButton href="#luma" label="Tickets" onPressed={noop} trailing={<Outward />} variant="secondary" />
         <CatchButton accentColor="var(--catch-palette-coral-deep)" label="Book" onPressed={noop} />
@@ -69,39 +66,39 @@ function Matrix() {
         <CatchButton label="Booking" onPressed={noop} status="loading" />
         <CatchButton isInteractive={false} label="Booked" onPressed={noop} variant="secondary" />
         <CatchButton label="Rounded" mode="rounded" onPressed={noop} variant="secondary" />
-      </CatchGap>
+      </CatchStack>
       <CatchButton fullWidth label="Book 1 place · ₹299" onPressed={noop} size="lg" />
-    </CatchGap>
+    </CatchStack>
   );
 }
 
 function Recipes() {
   return (
-    <CatchGap size="section">
-      <CatchGrid columns={2} compactColumns={1}>
+    <CatchStack gap={28}>
+      <CatchStack columns={2}>
         <CatchButton label="Cancel" onPressed={noop} recipe="sheet" role="dismiss" />
         <CatchButton label="Save changes" onPressed={noop} recipe="sheet" role="commit" />
-      </CatchGrid>
-      <CatchGap direction="horizontal" size="related" wrap>
+      </CatchStack>
+      <CatchStack direction="row" gap={12} wrap>
         <CatchButton label="Sunday Social Run, 6:30 AM, Carter Road jetty" onPressed={noop} recipe="selection" tooltip="Sunday Social Run, 6:30 AM, Carter Road jetty" />
         <CatchButton label="Share" leading={<Share />} onPressed={noop} recipe="command" />
-      </CatchGap>
-      <CatchGap direction="horizontal" size="related" wrap>
+      </CatchStack>
+      <CatchStack direction="row" gap={12} wrap>
         <CatchButton label="Map" onPressed={noop} recipe="floating" />
         <CatchButton icon={<Pin />} label="Map" onPressed={noop} recipe="floating" />
         <CatchButton label="Type" onPressed={noop} recipe="floating" value="Run clubs" />
         <CatchButton count={3} label="Filters" onPressed={noop} recipe="floating" />
         <CatchButton icon={<Pin />} label="Map" onPressed={noop} recipe="floating" semanticsLabel="Show Sunday runs on a map" />
-      </CatchGap>
-      <CatchGap direction="horizontal" size="related" wrap>
+      </CatchStack>
+      <CatchStack direction="row" gap={12} wrap>
         <CatchButton label="Primary text" onPressed={noop} recipe="text" />
         <CatchButton label="Neutral text" onPressed={noop} recipe="text" tone="neutral" />
         <CatchButton label="Delete" onPressed={noop} recipe="text" tone="danger" />
         <CatchButton label="Disabled text" onPressed={null} recipe="text" />
         <CatchButton foregroundColor="var(--catch-theme-positive-text)" label="Custom colour" onPressed={noop} recipe="text" />
         <CatchButton label="Custom padding" onPressed={noop} padding="var(--catch-space-s2) var(--catch-space-s4)" recipe="text" />
-      </CatchGap>
-    </CatchGap>
+      </CatchStack>
+    </CatchStack>
   );
 }
 
@@ -117,8 +114,8 @@ function Recipes() {
 export const Contract: Story = {
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Light" pb="compact" pt="compact"><CatchGap size="majorSection"><Matrix /><Recipes /></CatchGap></CatchBand>
-      <CatchBand aria-label="Dark" ground="ink" pb="compact" pt="compact"><CatchGap size="majorSection"><Matrix /><Recipes /></CatchGap></CatchBand>
+      <CatchSurface aria-label="Light" as="section" block="band" padding="compact"><CatchStack gap={32}><Matrix /><Recipes /></CatchStack></CatchSurface>
+      <CatchSurface aria-label="Dark" as="section" block="band" color="ink" padding="compact"><CatchStack gap={32}><Matrix /><Recipes /></CatchStack></CatchSurface>
     </StoryPage>
   ),
 };
@@ -126,17 +123,17 @@ export const Contract: Story = {
 function Counter() {
   const [count, setCount] = useState(0);
   return (
-    <CatchGap size="related">
+    <CatchStack gap={12}>
       <CatchButton label="Follow" onPressed={() => setCount((value) => value + 1)} />
       <CatchButton label="Following" onPressed={() => setCount((value) => value + 1)} status="loading" />
       <CatchLegacyText as="p" variant="bodyM">{`Pressed ${count} times`}</CatchLegacyText>
-    </CatchGap>
+    </CatchStack>
   );
 }
 
 /** Pointer and keyboard both press; a loading button keeps focus but ignores presses. */
 export const Interaction: Story = {
-  render: () => <StoryPage><CatchBand aria-label="Interaction" pb="compact" pt="compact"><Counter /></CatchBand></StoryPage>,
+  render: () => <StoryPage><CatchSurface aria-label="Interaction" as="section" block="band" padding="compact"><Counter /></CatchSurface></StoryPage>,
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
     const follow = canvas.getByRole("button", {name: "Follow"});
@@ -161,10 +158,10 @@ export const Reference: Story = {
         label="Follow and Share"
         phone={{capture: "organizer/guest/390", height: 56, width: 358, x: 16, y: 538}}
         render={() => (
-          <CatchGrid columns={2} compactColumns={2} gap="inline">
+          <CatchStack columns={2} compactColumns={2} gap={8}>
             <CatchButton fullWidth label="Follow" onPressed={noop} />
             <CatchButton fullWidth label="Share" leading={<Share />} onPressed={noop} variant="secondary" />
-          </CatchGrid>
+          </CatchStack>
         )}
       />
       <ReferenceComparison

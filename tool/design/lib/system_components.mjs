@@ -49,7 +49,7 @@ export const systemComponents = Object.freeze({
   ScreenBody: {symbol: "CatchPageBody", records: ["catch.screen_body"], readme: "ScreenBody"},
   PaneLayout: {symbol: "CatchPaneLayout", records: ["catch.pane_layout"], readme: "PaneLayout"},
   EventCard: {symbol: "CatchEventCard", records: ["catch.event_card"], readme: "EventCard"},
-  OrganiserCard: {symbol: "CatchPoster", records: ["catch.organizer_poster", "catch.club_cover"], readme: "OrganiserCard"},
+  OrganiserCard: {symbol: "CatchPoster", records: ["catch.organizer_poster"], readme: "OrganiserCard"},
   Ticket: {symbol: "CatchTicket", records: ["catch.ticket"], readme: "Ticket"},
   Sheet: {symbol: "CatchSheet", records: ["catch.sheet"], readme: "Sheet"},
   Dialog: {symbol: "CatchDialog", records: ["catch.confirm_dialog"], readme: "Dialog"},

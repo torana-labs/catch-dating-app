@@ -2,10 +2,10 @@ import {brand} from "@catch/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {ReferenceComparison, referenceScreenUrl} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
+import {CatchSurface} from "./CatchSurface";
 import {CatchDeviceFrame} from "./CatchDeviceFrame";
 import {CatchHeroShowcase, type CatchHeroShowcaseProps} from "./CatchHeroShowcase";
-import {CatchSplit} from "./CatchSplit";
+import {CatchStack} from "./CatchStack";
 
 const meta = {
   title: "Web UI/CatchHeroShowcase",
@@ -38,9 +38,12 @@ export const Panel: Story = {
   parameters: {catchComponent: {id: "shared_hero_showcase", routeIds: storyRoutes, states: ["with-stickers", "compact", "no-stickers"]}},
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Hero showcase" pb="compact" pt="compact">
-        <CatchSplit end={<CatchHeroShowcase {...showcase} />} start={<CatchHeroShowcase {...showcase} ground="mint" stickers={[]} />} />
-      </CatchBand>
+      <CatchSurface aria-label="Hero showcase" as="section" block="band" padding="compact">
+        <CatchStack collapseBelow="expanded" direction="row" equal gap={48}>
+          <CatchHeroShowcase {...showcase} ground="mint" stickers={[]} />
+          <CatchHeroShowcase {...showcase} />
+        </CatchStack>
+      </CatchSurface>
     </StoryPage>
   ),
 };

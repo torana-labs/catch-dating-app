@@ -124,7 +124,6 @@ export const publicFormsCopy = {
   withdrawing: "Withdrawing",
   withdrawnTitle: "Response withdrawn",
   withdrawnBody: "The organizer can no longer treat this response as active.",
-  poweredBy: "Powered by",
   privacyNote: "Answers are sent only to the organizer named above.",
   stepLabel: "Form progress",
   footerLabel: "Footer",

@@ -557,6 +557,18 @@
       "code": "functions/src/acquisition/responseCalendar.ts"
     },
     {
+      "id": "web-loading-shapes",
+      "title": "Grey shapes while a website or Admin page loads",
+      "for": "everyone",
+      "state": "unfinished",
+      "why": "The apps show them. The web part is built, but both sites still show a spinner.",
+      "next": "Use the shapes on the pages that wait longest, then the rest.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "packages/web-ui/src/components/CatchSkeleton.tsx"
+    },
+    {
       "id": "public-page-video-notes",
       "title": "Video and organizer notes on public pages",
       "for": "hosts",

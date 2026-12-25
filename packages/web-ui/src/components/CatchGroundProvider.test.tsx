@@ -1,7 +1,7 @@
 import {cleanup, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it} from "vitest";
 import {useCatch} from "./catchRootContext";
-import {CatchGroundProvider, useGround} from "./CatchGroundProvider";
+import {CatchGroundProvider} from "./CatchGroundProvider";
 import {CatchRoot} from "./CatchRoot";
 
 afterEach(cleanup);
@@ -13,11 +13,11 @@ function Probe() {
 }
 
 function GroundProbe() {
-  return <output data-testid="ground">{useGround()}</output>;
+  return <output data-testid="ground">{useCatch().ground}</output>;
 }
 
 describe("CatchGroundProvider", () => {
-  it("gives useGround the ground outside any root, under a root and under a provider", () => {
+  it("gives the ground outside any root, under a root and under a provider", () => {
     render(<><GroundProbe /><CatchRoot theme="night"><GroundProbe /><CatchGroundProvider ground="night-tile"><GroundProbe /></CatchGroundProvider></CatchRoot></>);
     expect(screen.getAllByTestId("ground").map((element) => element.textContent)).toEqual(["ground", "night", "night-tile"]);
   });

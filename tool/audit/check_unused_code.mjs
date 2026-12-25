@@ -8,14 +8,13 @@ import {parseArgs} from "node:util";
 import {fileURLToPath} from "node:url";
 import {fromRepo, repoRoot} from "../lib/repo_paths.mjs";
 
-// Shrink-only ratchet over Knip (tool/audit/knip.jsonc): unused files, exports,
-// types and dependencies, plus imports of packages a workspace does not declare.
-// A new finding fails; a fixed one must leave the baseline in the same change.
+// Knip (tool/audit/knip.jsonc) finds unused files, exports, types and
+// dependencies, and imports of packages a workspace does not declare. Any
+// finding fails; there is no list of allowed ones.
 // Knip runs a second time on what ships, without tests and stories: code only
-// they reach is unused, and "shipped" findings have no baseline to hide in.
+// they reach is unused.
 // Each CI lane checks the workspaces it owns with --workspace.
 export const configPath = fromRepo("tool/audit/knip.jsonc");
-export const defaultBaselinePath = fromRepo("tool/audit/unused_code_baseline.json");
 export const workspaces = Object.freeze(["admin", "website", "packages/web-ui", "packages/web-config", "functions", "."]);
 
 export function workspaceOf(file) {
@@ -74,23 +73,6 @@ export function noteProblems(files, {read, exists}) {
   return loaders.concat(unexplained);
 }
 
-/** Findings new since the baseline, and baseline entries now fixed, within scope. */
-export function compare({found, baseline, scope}) {
-  const inScope = (key) => scope.includes(workspaceOf(key.split(" ")[1]));
-  const known = new Set(baseline.filter(inScope));
-  const current = new Set(found.filter(inScope));
-  return {
-    added: [...current].filter((key) => !known.has(key)),
-    fixed: [...known].filter((key) => !current.has(key)),
-  };
-}
-
-/** The baseline with this scope's fixed findings removed; refuses to grow. */
-export function shrinkBaseline({baseline, added, fixed}) {
-  assert.deepEqual(added, [], `The baseline only shrinks. Remove these new findings instead:\n${added.join("\n")}`);
-  return baseline.filter((key) => !fixed.includes(key));
-}
-
 /**
  * What packages/web-ui offers and neither product takes is unused too. Knip
  * calls every export of an entry file used unless told otherwise, and stories
@@ -136,39 +118,23 @@ function notedFiles(scope) {
   return stdout.split("\n").filter((file) => /\.[cm]?[jt]sx?$/u.test(file) && scope.includes(workspaceOf(file)));
 }
 
-export function main(argv = process.argv.slice(2), {baselinePath = defaultBaselinePath, knip = runKnip,
-  files = repoFiles, noted = notedFiles, scripts = scriptTexts} = {}) {
-  const {values} = parseArgs({args: argv, options: {
-    check: {type: "boolean"}, update: {type: "boolean"},
-    workspace: {type: "string", multiple: true},
-  }});
-  assert.ok(values.check !== values.update, "Pass exactly one of --check or --update.");
+export function main(argv = process.argv.slice(2), {knip = runKnip, files = repoFiles, noted = notedFiles,
+  scripts = scriptTexts} = {}) {
+  const {values} = parseArgs({args: argv, options: {check: {type: "boolean"}, workspace: {type: "string", multiple: true}}});
+  assert.ok(values.check, "Pass --check.");
   const scope = values.workspace?.length ? values.workspace : [...workspaces];
   for (const name of scope) assert.ok(workspaces.includes(name), `Unknown workspace: ${name}`);
-  const document = JSON.parse(fs.readFileSync(baselinePath, "utf8"));
-  const baseline = document.findings;
-  const {added, fixed} = compare({found: findingKeys(knip(scope)), baseline, scope});
-  if (values.update) {
-    const findings = shrinkBaseline({baseline, added, fixed});
-    fs.writeFileSync(baselinePath, `${JSON.stringify({...document, findings}, null, 2)}\n`);
-    console.log(`Removed ${fixed.length} fixed findings from the baseline.`);
-    return 0;
-  }
-  const shipped = [...shippedFindings(knip(scope, {shipped: true}), {...files, scripts: scripts()})
-    .filter((key) => scope.includes(workspaceOf(key.split(" ")[1]))),
-  ...noteProblems(noted(scope), files)];
+  const inScope = (key) => scope.includes(workspaceOf(key.split(" ")[1]));
+  const unused = findingKeys(knip(scope)).filter(inScope);
+  const shipped = [...shippedFindings(knip(scope, {shipped: true}), {...files, scripts: scripts()}).filter(inScope),
+    ...noteProblems(noted(scope), files)];
   if (shipped.length) {
     console.error(`Only tests or stories use this code (Knip, without them):\n${shipped.join("\n")}\n` +
       "Read it for anything worth keeping, then remove it, or say why it stays: see the top of tool/audit/knip.jsonc.");
   }
-  if (added.length) console.error(`New unused code or undeclared imports (Knip):\n${added.join("\n")}`);
-  if (fixed.length) {
-    console.error(`Fixed findings still listed in ${path.relative(repoRoot, baselinePath)}; ` +
-      `run node tool/audit/check_unused_code.mjs --update${scope.map((name) => ` --workspace ${name}`).join("")}:\n` +
-      fixed.join("\n"));
-  }
-  if (added.length || fixed.length || shipped.length) return 1;
-  console.log(`Unused-code ratchet passed for ${scope.join(", ")}.`);
+  if (unused.length) console.error(`Unused code or undeclared imports (Knip):\n${unused.join("\n")}`);
+  if (unused.length || shipped.length) return 1;
+  console.log(`No unused code in ${scope.join(", ")}.`);
   return 0;
 }
 

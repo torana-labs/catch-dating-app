@@ -200,8 +200,6 @@ class CatchAvatar extends StatelessWidget {
   final bool _veiled;
   final ({CatchAvatarSize size, CatchAvatarColor color})? _system;
 
-  static String initialsOf(String value) => catchAvatarInitialsOf(value);
-
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);

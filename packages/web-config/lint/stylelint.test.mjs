@@ -108,18 +108,9 @@ test("the apps' token preset carries the size rule", async () => {
   assert.ok(result.results[0].warnings.some((warning) => warning.rule === disallowed));
 });
 
-/**
- * @catch/web-ui has no stylelint run of its own, so its component modules are
- * checked here. These files still borrow a spacing step for a size; the
- * counts may only fall. CatchField belongs to UI blueprint Phase 7e and
- * CatchControlSurface to the CAT-244 port.
- */
-const webUiSizeSpacingDebt = {
-  "src/components/CatchControlSurface.module.css": 2,
-  "src/components/CatchField.module.css": 2,
-};
-
-test("@catch/web-ui keeps spacing tokens off sizes and radii, and its debt only shrinks", async () => {
+// @catch/web-ui has no stylelint run of its own, so its component modules are
+// checked here.
+test("@catch/web-ui keeps spacing tokens off sizes and radii", async () => {
   const root = fileURLToPath(new URL("../../web-ui/", import.meta.url));
   const result = await stylelint.lint({config: sizeConfig, cwd: root, files: "src/**/*.css"});
   const found = {};
@@ -127,7 +118,7 @@ test("@catch/web-ui keeps spacing tokens off sizes and radii, and its debt only 
     const count = file.warnings.filter((warning) => warning.rule === disallowed).length;
     if (count) found[path.relative(root, file.source).split(path.sep).join("/")] = count;
   }
-  assert.deepEqual(found, webUiSizeSpacingDebt);
+  assert.deepEqual(found, {});
 });
 
 /**

@@ -303,26 +303,6 @@
       "reason": "One story in a grid of stories: a 4:3 photo, a meta line, the title, a body and a figure at the foot. It places a CatchHeroImage and CatchText in a card and implements neither the detail media nor the text contract. Nor is it a catch.event_card: it tells a story, with no date, place or booking state."
     }
   ],
-  "react": {
-    "symbol": "CatchEventCard",
-    "file": "packages/web-ui/src/components/CatchEventCard.tsx",
-    "api": "styled",
-    "storybook": {
-      "status": "ready",
-      "story": "packages/web-ui/src/components/CatchEventCard.stories.tsx",
-      "exportName": "Contract",
-      "states": [
-        "poster",
-        "poster-counts-people",
-        "cover",
-        "cover-no-photo",
-        "compact",
-        "external",
-        "statuses"
-      ]
-    },
-    "notes": "The system EventCard in all four variants: poster (a format spotlight with the when badge, kicker, title, place, counts and faces), cover and compact (photo-led, or the format colour with the title when there is no photo or it fails), and external (a tile that links out). Faces use CatchAvatarRow with a +N count. CatchPlanCard stays as the Website v2 card until its pages migrate."
-  },
   "system": {
     "name": "EventCard",
     "states": [

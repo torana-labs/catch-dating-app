@@ -2,7 +2,7 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {useState} from "react";
 import {expect, userEvent, within} from "storybook/test";
 import {CatchChoiceInput, type CatchChoiceInputVariant} from "./CatchChoiceInput";
-import {CatchGap} from "./CatchGap";
+import {CatchStack} from "./CatchStack";
 import {CatchLegacyText} from "./CatchLegacyText";
 const values = ["Morning", "Afternoon", "Evening"];
 const itemLabelBuilder = (value: string) => value;
@@ -14,7 +14,7 @@ const meta = {title: "Web UI/CatchChoiceInput", component: CatchChoiceInput,
 export default meta;
 type Story = StoryObj<typeof CatchChoiceInput<string>>;
 function States() {
-  return <CatchGap size="formField">
+  return <CatchStack gap={16}>
     <CatchLegacyText variant="titleS">Single, multiple, disabled and described</CatchLegacyText>
     <CatchChoiceInput values={values} itemLabelBuilder={itemLabelBuilder} selected={new Set(["Morning"])} mode="single" onChanged={noop} />
     <CatchChoiceInput values={values} itemLabelBuilder={itemLabelBuilder} selected={new Set(["Morning", "Evening"])} mode="multiple" onChanged={noop} />
@@ -33,7 +33,7 @@ function States() {
       selected={new Set(["Evening"])} mode="single" onChanged={noop} />
     <CatchChoiceInput recipe="described" values={values.slice(0, 1)} itemLabelBuilder={itemLabelBuilder} selected={new Set<string>()}
       itemSubtitleBuilder={() => "Not offered this week"} onChanged={null} />
-  </CatchGap>;
+  </CatchStack>;
 }
 export const Contract: Story = {render: () => <><States /><div data-catch-theme="dark" style={{background: "var(--catch-theme-bg)"}}><States /></div></>};
 export const Single: Story = {};

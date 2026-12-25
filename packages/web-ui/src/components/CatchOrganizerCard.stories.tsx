@@ -2,9 +2,9 @@ import {brand} from "@catch/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
+import {CatchSurface} from "./CatchSurface";
 import {CatchButton} from "./CatchButton";
-import {CatchGrid} from "./CatchGrid";
+import {CatchStack} from "./CatchStack";
 import {CatchOrganizerCard, type CatchOrganizerCardProps} from "./CatchOrganizerCard";
 
 const meta = {
@@ -36,9 +36,9 @@ const organizers: CatchOrganizerCardProps[] = [
 ];
 
 const grid = (
-  <CatchGrid columns={3} compactColumns={1}>
+  <CatchStack columns={3}>
     {organizers.map((organizer) => <CatchOrganizerCard key={organizer.name} {...organizer} />)}
-  </CatchGrid>
+  </CatchStack>
 );
 
 /** Follow and following, an unclaimed listing with its claim link, and an organiser joining a city before launch. */
@@ -46,7 +46,7 @@ export const Organizers: Story = {
   parameters: {catchComponent: {id: "shared_organizer_card", routeIds: storyRoutes, states: ["follow", "following", "unclaimed", "joining", "no-page"]}},
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Organiser cards" pb="compact" pt="compact">{grid}</CatchBand>
+      <CatchSurface aria-label="Organiser cards" as="section" block="band" padding="compact">{grid}</CatchSurface>
     </StoryPage>
   ),
 };
@@ -59,7 +59,7 @@ export const BoardReference: Story = {
       desktop={{capture: "home/mumbai_live/1280", height: 360, y: 3930}}
       label="Organiser cards"
       phone={{capture: "home/mumbai_live/390", height: 220, y: 6120}}
-      render={() => <CatchBand aria-label="Organiser cards" pb="none" pt="none">{grid}</CatchBand>}
+      render={() => <CatchSurface aria-label="Organiser cards" as="section" block="band" padding="none">{grid}</CatchSurface>}
     />
   ),
 };
@@ -73,16 +73,16 @@ export const KitFollow: Story = {
   parameters: {catchComponent: {id: "shared_organizer_card", routeIds: ["visitor_discovery", "city_format"], states: ["kit-follow"]}},
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Follow cards" ground="paper" pb="compact" pt="compact">
-        <CatchGrid columns={3} compactColumns={1}>
+      <CatchSurface aria-label="Follow cards" as="section" block="band" color="tile" padding="compact">
+        <CatchStack columns={3}>
           <CatchOrganizerCard action={kitFollow("Driftwood Bay Runners", "#carter")} ground="white" href="#carter" monogramGround="coral"
             name="Driftwood Bay Runners" next="Next: Sun 23 · Salt Air Social Run" subtitle="Sunday social runs" />
           <CatchOrganizerCard action={kitFollow("Evening Club", "#evening")} ground="white" href="#evening" monogramGround="yellow"
             name="Evening Club" next="Next: Sat 22 · Saturday Game Night" subtitle="Women-led · Trivia nights and socials" />
           <CatchOrganizerCard ground="white" monogramGround="mint" name="Jacaranda Park Runners" next={`Next: first plan announced when ${brand.name} opens`}
             subtitle="Saturday social runs" />
-        </CatchGrid>
-      </CatchBand>
+        </CatchStack>
+      </CatchSurface>
     </StoryPage>
   ),
 };

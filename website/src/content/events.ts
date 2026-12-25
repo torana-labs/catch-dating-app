@@ -2,7 +2,7 @@ import {brand} from "./brand.ts";
 
 export const eventDetailCopy = {
   menu: {
-    dialogLabel: "Event navigation", openLabel: "Menu", closeLabel: "Close",
+    openLabel: "Menu", closeLabel: "Close",
     kicker: brand.name, hint: "Find your people. Make a plan.", navLabel: "Event links",
   },
   invitation: {
@@ -16,25 +16,14 @@ export const eventDetailCopy = {
     organizerAction: "View organizer",
   },
   hero: {
-    catchEyebrow: `${brand.name} event`,
-    externalEyebrow: "Source-backed event · {source}",
-    catchSupply: `Created and managed in ${brand.name}`,
-    externalSupply: "Published by {source}",
     byOrganizer: "Hosted by {organizer}",
-    catchActionHeading: "Your event access",
     guestAction: "Check event access",
-    webPaidHeading: "Your event registration",
-    closedHeading: "Registration closed",
-    webActionHeading: "Register here with your phone",
     webActionBody:
       "No app or Consumer profile is required. Verify your number, add your name, and the organizer will see you on the event roster.",
-    webWaitlistHeading: "Join the waitlist with your phone",
     webWaitlistBody:
       "The confirmed roster is full. Verify your number to join the event-scoped waitlist without an app or Consumer profile.",
-    externalActionHeading: "Registration stays with {source}",
     externalActionBody:
       `${brand.name} does not sell, reserve, or waitlist places for this event. Confirm the latest details before you go.`,
-    officialSourceAction: "Open official source",
     webRegistration: {
       nameLabel: "Your name",
       namePlaceholder: "Name for the event roster",
@@ -45,8 +34,6 @@ export const eventDetailCopy = {
       sendCodeAction: "Send OTP",
       registerAction: "Register",
       confirmAction: "Verify and register",
-      sendingCodeAction: "Sending OTP...",
-      registeringAction: "Registering...",
       codeSent: "OTP sent. Enter the code from your phone.",
       success: "You are registered. The organizer now has you on the event roster.",
       alreadyRegistered: "You were already registered. Your roster place is confirmed.",
@@ -65,20 +52,12 @@ export const eventDetailCopy = {
       eventUnavailable: "Registration changed while you were signing up. Refresh the event page for the latest availability.",
       genericError: "Something went wrong. Please try again.",
     },
-    viewDetailsAction: "View event details",
     organizerAction: "View organizer profile",
     claimAction: "Claim this organizer listing",
-    hostedByLabel: "Hosted by",
-    planLabel: "The plan",
     facts: {
       when: "When",
       where: "Where",
       format: "Format",
-    },
-    organizerMetrics: {
-      rating: "Rating",
-      reviews: "Organizer reviews",
-      members: "Members",
     },
   },
   details: {
@@ -89,26 +68,16 @@ export const eventDetailCopy = {
     schedule: "Schedule",
     timezone: "Time zone",
     location: "Location",
-    locationDisclosure: "Location notes",
     price: "Price",
     registration: "Registration",
     requirements: "Requirements",
     accessibility: "Accessibility",
     freshness: "Source freshness",
-    timezoneMissing: "Not provided by the organizer",
     locationCatchFallback:
       `Additional meeting instructions may be shown in the ${brand.name} app after booking.`,
     locationExternalFallback:
       "Confirm the final meeting point on the official source before attending.",
-    requirementsMissing: "No requirements were provided in this listing.",
-    accessibilityMissing: "Accessibility information was not provided in this listing.",
-    freshnessTemplate: "Listing sources last reviewed {date}",
-    catchRegistrationOpen: `{count} spots shown; booking is available in the ${brand.name} app.`,
-    catchRegistrationFull: `Shown as full; check the ${brand.name} app for waitlist updates.`,
-    webRegistrationOpen: "{count} spots shown; phone OTP registration is available here.",
-    webRegistrationWaitlist: "The confirmed roster is full; phone OTP waitlist registration is available here.",
     registrationClosed: "Registration is closed for this event.",
-    externalRegistration: "Check current availability on the official source.",
   },
   provenance: {
     eyebrow: "Listing provenance",
@@ -118,16 +87,12 @@ export const eventDetailCopy = {
     externalBody:
       `This event was collected from an approved public source. ${brand.name} keeps it read-only and sends registration back to that source.`,
     sourceLabel: "Event source",
-    organizerLabel: "Organizer status",
-    reviewedLabel: "Last reviewed",
   },
   reviews: {
     eyebrow: "Event reviews",
     title: "Reviews tied to this event",
     body:
       "Only published reviews carrying this event ID appear here. Organizer-level reviews stay on the organizer profile.",
-    laneBody: "These reviews are linked to attendance at this specific event.",
-    laneTitle: "Verified attendee reviews",
     emptyTitle: "No event-specific reviews yet",
     emptyBody:
       `The organizer may still have reviews on its profile, but ${brand.name} does not attribute them to this event without an event ID.`,
@@ -146,7 +111,6 @@ export const publicCheckoutCopy = {
   bookingLink: "Open your booking page",
   bookingTitle: "Your event booking",
   bookingBody: "Check your place, payment or refund using your verified phone number.",
-  bookingBrand: brand.name,
   closedRecovery: "New registration is closed. Verify your phone to manage an existing paid booking.",
   noBookingTitle: "No paid booking found",
   startAgain: "Review a new booking",

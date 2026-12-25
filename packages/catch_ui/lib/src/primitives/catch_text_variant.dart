@@ -42,10 +42,6 @@ enum CatchTextVariant {
   /// 48 on compact, 64 on medium, 96 on expanded.
   hero;
 
-  /// Whether the role changes size with the size class.
-  bool get isResponsive =>
-      this == pageTitle || this == sectionTitle || this == hero;
-
   /// The role's metrics at [sizeClass], from the generated type tokens.
   TextStyle metrics(CatchWindowSize sizeClass) => switch (this) {
     displayHero => GeneratedCatchTypeRoleTokens.displayHero,

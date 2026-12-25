@@ -356,7 +356,6 @@
       "CatchIconSize.sm",
       "CatchLayout.activityChipIconSize",
       "ActivityPalette.resolve",
-      "CatchElevation.segmentedSelected",
       "CatchOpacity.disabledControl",
       "CatchOpacity.controlOverlayPressed",
       "CatchOpacity.controlOverlayHover"

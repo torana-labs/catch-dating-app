@@ -361,9 +361,6 @@ class CatchButton extends StatefulWidget {
   /// must meet an edge of its parent sits at that edge.
   final AlignmentGeometry alignment;
 
-  /// Whether this recipe is a text action suitable for a compact action row.
-  bool get isTextAction => _text;
-
   bool get isLoading => status == CatchButtonStatus.loading;
 
   /// Activity pigment for a primary button, paired to white unless overridden.

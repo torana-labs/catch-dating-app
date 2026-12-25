@@ -240,8 +240,6 @@ export const homePageCopy = {
     follower: "1 follower",
     unclaimed: "Not claimed yet",
     joining: "Joining at launch",
-    seePage: "See their plans",
-    seePageLabel: "See their plans: {name}",
     claim: "Is this you? Claim it",
     claimBandAction: "Claim your page",
   },

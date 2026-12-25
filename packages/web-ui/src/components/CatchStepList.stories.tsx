@@ -2,9 +2,8 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import type {ReactNode} from "react";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
-import {CatchGap} from "./CatchGap";
-import {CatchGrid} from "./CatchGrid";
+import {CatchSurface} from "./CatchSurface";
+import {CatchStack} from "./CatchStack";
 import {CatchStepList, type CatchStepRowData} from "./CatchStepList";
 import {CatchLegacyText} from "./CatchLegacyText";
 
@@ -19,10 +18,10 @@ type Story = StoryObj<typeof meta>;
 
 function State({children, label}: {children: ReactNode; label: string}) {
   return (
-    <CatchGap size="related">
+    <CatchStack gap={12}>
       <CatchLegacyText as="span" color="ink2" variant="bodyS">{label}</CatchLegacyText>
       {children}
-    </CatchGap>
+    </CatchStack>
   );
 }
 
@@ -35,7 +34,7 @@ const plan: CatchStepRowData[] = [
 
 function States({accent}: {accent?: string}) {
   return (
-    <CatchGrid columns={3} compactColumns={1}>
+    <CatchStack columns={3}>
       <State label="numbered-trace">
         <CatchStepList steps={[
           {body: "Choose the event format and guest count.", title: "Pick your room"},
@@ -49,7 +48,7 @@ function States({accent}: {accent?: string}) {
       <State label="timed, with a tag">
         <CatchStepList accent={accent} steps={plan} />
       </State>
-    </CatchGrid>
+    </CatchStack>
   );
 }
 
@@ -61,8 +60,8 @@ function States({accent}: {accent?: string}) {
 export const Contract: Story = {
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Light" pb="compact" pt="compact"><States accent="var(--catch-format-run-deep)" /></CatchBand>
-      <CatchBand aria-label="Dark" ground="ink" pb="compact" pt="compact"><States /></CatchBand>
+      <CatchSurface aria-label="Light" as="section" block="band" padding="compact"><States accent="var(--catch-format-run-deep)" /></CatchSurface>
+      <CatchSurface aria-label="Dark" as="section" block="band" color="ink" padding="compact"><States /></CatchSurface>
     </StoryPage>
   ),
 };

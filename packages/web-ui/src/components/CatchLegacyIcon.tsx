@@ -15,9 +15,6 @@ export const catchIconSizes = {
   control: 20,
   row: 22,
   lg: 24,
-  tile: 28,
-  emptyState: 34,
-  hero: 36,
 } as const;
 
 /** @deprecated Legacy: use CatchIcon's size; deleted in P7. */

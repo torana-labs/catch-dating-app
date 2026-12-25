@@ -186,10 +186,7 @@ void main() {
   testWidgets(
     'CatchSection field dividers scale the token alpha in light and dark',
     (tester) async {
-      for (final tokens in [
-        CatchTokens.editorialLight,
-        CatchTokens.editorialDark,
-      ]) {
+      for (final tokens in [CatchTokens.editorialLight, CatchTokens.dark]) {
         expect(
           CatchDivider.colorFor(tokens, CatchDividerVariant.fieldSection),
           tokens.line,
@@ -555,12 +552,9 @@ void main() {
       );
 
       expect(find.text('Where · 2 OF 4'), findsNothing);
-      expect(title.style?.fontSize, CatchFieldTokens.sectionKickerFontSize);
+      expect(title.style?.fontSize, 13);
       expect(title.style?.fontWeight, FontWeight.w600);
-      expect(
-        title.style?.letterSpacing,
-        CatchFieldTokens.sectionKickerLetterSpacing,
-      );
+      expect(title.style?.letterSpacing, 0);
       expect(
         titleRect.left - surfaceRect.left,
         CatchFieldTokens.rowHorizontalPadding,
@@ -889,12 +883,9 @@ void main() {
       expect(titleRect.left, lessThan(countRect.left));
       expect(countRect.right, lessThan(trailingRect.left));
       expect(titleText.style?.color, CatchTokens.editorialLight.ink2);
-      expect(titleText.style?.fontSize, CatchFieldTokens.sectionKickerFontSize);
+      expect(titleText.style?.fontSize, 13);
       expect(titleText.style?.fontWeight, FontWeight.w600);
-      expect(
-        titleText.style?.letterSpacing,
-        CatchFieldTokens.sectionKickerLetterSpacing,
-      );
+      expect(titleText.style?.letterSpacing, 0);
     },
   );
 

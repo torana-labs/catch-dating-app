@@ -320,7 +320,7 @@ void _invokeChoiceInField(
 void _invokeChoiceWidget(WidgetTester tester, Finder finder) {
   final widget = tester.widgetList<Widget>(finder).last;
   if (widget case final CatchChip chip) {
-    chip.onPressed!();
+    chip.onTap!();
   } else if (widget case final CatchChoiceTile card) {
     card.onTap!();
   }

@@ -62,7 +62,7 @@ void main() {
     );
     expect(_button(tester, 'Publish').size, CatchButtonSize.lg);
     expect(_button(tester, 'Publish').fullWidth, isTrue);
-    expect(_button(tester, 'Preview').isTextAction, isTrue);
+    expect(_button(tester, 'Preview').variant, CatchButtonVariant.quiet);
     expect(
       tester.getRect(find.text('Preview')).right,
       lessThan(tester.getRect(find.text('Publish')).left),

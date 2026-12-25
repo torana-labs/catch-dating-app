@@ -182,8 +182,8 @@ surface.** Tiers only decide when the React implementation has to exist.
 | `T3` Native-only | Flutter only | Mobile chrome, native maps, Riverpod adapters. A web need is a registry review that promotes the entry to T2, never a local port. |
 | `T4` Surface-specific | One surface | That surface's own responsibility, built from T0–T2 parts and never imported by another surface. It is drawn in the framework's library (D18): a Flutter T4 is a `catch.components.json` entry, a React T4 a surface-registry entry whose source is under `packages/web-ui/src/components/`. Promote it when a second surface needs it. |
 
-`CatchIconTile` and `CatchControlSurface` are T1 but internal: they are matched
-through the T1 components that render them and are not exported to apps.
+`CatchIconTile` is T1 but internal: it is matched through the T1 components that
+render it, and only the design canvas draws it directly.
 
 `node tool/design/check_component_contracts.mjs` rejects a missing tier, a
 `react` record on a T3 or T4 entry, a styled `react` record whose symbol differs

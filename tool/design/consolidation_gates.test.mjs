@@ -7,7 +7,6 @@ import {
   countRawChrome,
   evaluate,
   flutterStateProblems,
-  knipUnusedByWorkspace,
   measureAll,
   registryMeasures,
   validateGates,
@@ -23,18 +22,6 @@ test("inline text styles count Text with a style and skip text roles", () => {
 test("raw chrome counts hand-built wrappers, not library or app widgets", () => {
   assert.equal(countRawChrome("Container(decoration: BoxDecoration(color: c), child: InkWell(onTap: f))"), 3);
   assert.equal(countRawChrome("MaterialApp(home: CatchSurface(child: CatchButton()))"), 0);
-});
-
-test("knip findings count unused exports and files per web workspace", () => {
-  assert.deepEqual(knipUnusedByWorkspace({findings: [
-    "export website/src/x.ts Foo",
-    "file website/src/old.tsx",
-    "type website/src/x.ts FooProps",
-    "export admin/src/y.ts Bar",
-    "export packages/web-ui/src/z.ts Baz",
-    "export functions/src/q.ts Qux",
-    "dependency website/package.json left-pad",
-  ]}), {website: 2, admin: 1, "web-ui": 1});
 });
 
 test("registry measures separate styled, headless and missing React implementations", () => {

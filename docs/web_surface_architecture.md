@@ -639,10 +639,9 @@ modules import the generated callable types.
   feature composition. `ToggleGroupControl`/`ToggleButtonControl` remain the
   reference implementation for this split.
 - Cross-stack labels deliberately separate hierarchy from status:
-  `catch.typography` binds `CatchKickerText`, React `UiLabel`, website
-  `UiLabel`, and admin `AdminEyebrow`; `catch.badge` binds `CatchBadge`, React
-  `BadgeControl`, and the website `StatusBadge` and admin `StatusChip`
-  adapters. The lexicon test rejects future semantic collapse.
+  `catch.typography` binds Flutter's `CatchKickerText`; the website and Admin
+  set the same line with `CatchText`'s `label-kicker`. `catch.badge` binds
+  `CatchBadge` in both. The lexicon test rejects future semantic collapse.
 - `website/` is a Vite + React + TypeScript marketing app.
 - `website/src/app/App.tsx` uses React Router for the client route shell and
   `website/src/app/routeRegistry.ts` for runtime route patterns; the route
@@ -788,7 +787,7 @@ through `docs/agent_skills/catch-react-surface-refactor.md`.
   `docs/plans/ui_system_blueprint_and_conformance_audit.md`). Anything that
   decides how something looks belongs in `@catch/web-ui`, even when one
   feature uses it. Feature and app-shell code arranges library components
-  with `CatchGap`, `CatchInset`, `CatchPageBody` and `CatchSectionList`, and
+  with `CatchStack`, `CatchSurface` and `CatchPageBody`, and
   passes data and callbacks to their props. A one-off is a T4 component under
   `packages/web-ui/src/components/`, registered in the registry of the one
   surface that renders it. It never stays private inside a feature.

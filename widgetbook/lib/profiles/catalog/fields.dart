@@ -173,7 +173,7 @@ Widget profileSingleEnumEntryStates(BuildContext context) {
       WidgetbookProfileStateCard(
         label: 'selected collapsed',
         child: WidgetbookProfileSectionFrame(
-          height: CatchLayout.activityArtDefaultHeight,
+          height: WidgetbookPreviewLayout.activityArtHeight,
           child: ProfileSingleEnumRow<EducationLevel>(
             saver: widgetbookProfileFieldSaver,
             icon: CatchIcons.education,
@@ -229,7 +229,7 @@ Widget profileMultiEnumEntryStates(BuildContext context) {
       WidgetbookProfileStateCard(
         label: 'selected collapsed',
         child: WidgetbookProfileSectionFrame(
-          height: CatchLayout.activityArtDefaultHeight,
+          height: WidgetbookPreviewLayout.activityArtHeight,
           child: ProfileMultiEnumRow<Language>(
             saver: widgetbookProfileFieldSaver,
             icon: CatchIcons.web,
@@ -295,7 +295,7 @@ Widget profilePromptEntryStates(BuildContext context) {
       WidgetbookProfileStateCard(
         label: 'collapsed prompt',
         child: WidgetbookProfileSectionFrame(
-          height: CatchLayout.activityArtDefaultHeight,
+          height: WidgetbookPreviewLayout.activityArtHeight,
           child: ProfilePromptRow(
             saver: widgetbookProfileFieldSaver,
             user: widgetbookProfileViewer,
@@ -310,7 +310,7 @@ Widget profilePromptEntryStates(BuildContext context) {
       WidgetbookProfileStateCard(
         label: 'expanded prompt',
         child: WidgetbookProfileSectionFrame(
-          height: CatchLayout.eventDetailHeroTicketWideHeight,
+          height: WidgetbookPreviewLayout.wideTicketHeight,
           child: ProfilePromptRow(
             saver: widgetbookProfileFieldSaver,
             user: widgetbookProfileViewer,

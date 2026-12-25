@@ -10,11 +10,11 @@ const read = (relative: string) => fs.readFileSync(fileURLToPath(new URL(relativ
 const strip = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 const tokens = read("../../../web-config/generated/catch-tokens.css");
 const parts = [
-  "CatchDateTile", "CatchLinkTile", "CatchQrCode", "CatchRatingSummary", "CatchReviewItem", "CatchStarInput",
+  "CatchDateTile", "CatchQrCode", "CatchReviewItem", "CatchStarInput",
   "CatchRating", "CatchStoreButton",
   // The homepage parts (CAT-260).
-  "CatchDeviceFrame", "CatchFormatTile", "CatchHeroShowcase", "CatchOrganizerCard", "CatchPlanCard",
-  "CatchSiteFooter", "CatchSiteHeader",
+  "CatchDeviceFrame", "CatchHeroShowcase", "CatchOrganizerCard", "CatchPlanCard",
+  "CatchSiteFooter",
   // The event and organiser page parts (proposals WebEventVideo, WebOrgNote).
   "CatchVideoEmbed", "CatchNoteCard",
   // The playbook section parts.
@@ -35,12 +35,11 @@ const declared = (css: string) => new Set([...css.matchAll(/(--catch-[\w-]+)\s*:
 const known = new Set([
   ...declared(tokens),
   ...Object.values(sheets).flatMap((css) => [...declared(css)]),
-  // Set inline: CatchRatingSummary for each bar, CatchQrCode for its module count,
+  // Set inline: CatchQrCode for its module count,
   // CatchDeviceFrame for the geometry it computes from each kind's spec,
   // CatchBanner for each status band's colour, CatchNavMenu for a sectioned
 // panel's column count, CatchSiteFooter for the link column width it measures,
 // CatchText for a display-giant figure's length.
-  "--catch-rating-share",
   "--catch-qr-modules",
   "--catch-device-aspect",
   "--catch-device-radius",
@@ -88,7 +87,7 @@ describe("Website v2 part tokens", () => {
   it("draws grounds in one module that covers every palette ground", () => {
     const styled = [...sheets.grounds.matchAll(/\.ground\[data-ground="(\w+)"\]/g)].map((match) => match[1]);
     expect(styled).toEqual([...websiteGrounds]);
-    for (const name of ["CatchDateTile", "CatchLinkTile"]) {
+    for (const name of ["CatchDateTile"]) {
       expect(sheets[name]).toContain('composes: ground from "./grounds.module.css"');
       expect(sheets[name]).not.toMatch(/--catch-ground-\w+-(fill|ink)/);
     }

@@ -10,16 +10,11 @@ void main() {
     expect(CatchInsets.pageBody.left, CatchSpacing.screenPx);
     expect(CatchInsets.pageBody.top, CatchSpacing.screenPt);
     expect(CatchInsets.pageBody.right, CatchSpacing.screenPx);
-    expect(
-      CatchInsets.chatListGutter,
-      const EdgeInsets.symmetric(horizontal: CatchSpacing.screenPx),
-    );
     expect(CatchGaps.inline, CatchSpacing.s2);
     expect(CatchGaps.related, CatchSpacing.s3);
     expect(CatchGaps.formField, CatchSpacing.s4);
     expect(CatchGaps.section, CatchSpacing.s7);
     expect(CatchGaps.majorSection, CatchSpacing.s8);
-
     expect(
       CatchInsets.formStepBody,
       const EdgeInsets.fromLTRB(
@@ -29,48 +24,11 @@ void main() {
         CatchSpacing.screenPb,
       ),
     );
-    expect(
-      CatchInsets.formStepBodyRelaxed,
-      const EdgeInsets.fromLTRB(
-        CatchSpacing.screenPx,
-        CatchSpacing.screenPt,
-        CatchSpacing.screenPx,
-        CatchSpacing.s8,
-      ),
-    );
-    expect(
-      CatchInsets.formStepBodyWithBottomActions.bottom,
-      CatchSpacing.s16 + CatchSpacing.s8,
-    );
-    expect(
-      CatchInsets.formStepBodyRelaxedWithBottomActions.bottom,
-      CatchSpacing.s16 + CatchSpacing.s12,
-    );
-    expect(CatchInsets.cardContent, const EdgeInsets.all(CatchSpacing.s4));
-    expect(CatchInsets.cardContentDense, const EdgeInsets.all(CatchSpacing.s3));
     expect(CatchInsets.content, const EdgeInsets.all(CatchSpacing.s4));
     expect(CatchInsets.contentDense, const EdgeInsets.all(CatchSpacing.s3));
     expect(
       CatchInsets.pageHorizontal,
       const EdgeInsets.symmetric(horizontal: CatchSpacing.s5),
-    );
-    expect(
-      CatchInsets.pageBodyTight,
-      const EdgeInsets.fromLTRB(
-        CatchSpacing.s5,
-        CatchSpacing.s3,
-        CatchSpacing.s5,
-        CatchSpacing.screenPb,
-      ),
-    );
-    expect(
-      CatchInsets.pageHeaderBody,
-      const EdgeInsets.fromLTRB(
-        CatchSpacing.s5,
-        CatchSpacing.s4,
-        CatchSpacing.s5,
-        CatchSpacing.s3,
-      ),
     );
     expect(
       CatchInsets.sectionHeader,
@@ -87,17 +45,6 @@ void main() {
         horizontal: CatchSpacing.s3,
         vertical: CatchSpacing.s2,
       ),
-    );
-    expect(
-      CatchInsets.chatBubbleContent,
-      const EdgeInsets.symmetric(
-        horizontal: CatchSpacing.micro14,
-        vertical: CatchSpacing.micro10,
-      ),
-    );
-    expect(
-      CatchInsets.chatBubbleGroupEnd,
-      const EdgeInsets.only(bottom: CatchSpacing.s3),
     );
   });
 
@@ -131,7 +78,6 @@ void main() {
         matching: find.byType(Padding),
       ),
     );
-
     expect(pagePadding.padding, CatchInsets.pageBody);
     expect(formPadding.padding, CatchInsets.formStepBody);
   });
@@ -154,7 +100,6 @@ void main() {
         (widget) => widget is SizedBox && widget.height == CatchGaps.section,
       ),
     );
-
     expect(gap.height, CatchGaps.section);
   });
 
@@ -171,7 +116,6 @@ void main() {
         ),
       ),
     );
-
     expect(find.text('No sections yet'), findsOneWidget);
   });
 
@@ -280,7 +224,6 @@ void main() {
         matching: find.byType(SizedBox),
       ),
     );
-
     expect(terminalBox.height, 10);
   });
 

@@ -72,8 +72,6 @@ const catchWordmarkOutlinePath =
 
 /// The width, top and bottom of the ink, in font units.
 const catchWordmarkOutlineWidth = 4037.3;
-const catchWordmarkOutlineTop = -664.5;
-const catchWordmarkOutlineBottom = 12.0;
 
 /// The line ascent and descent of Archivo, so the wordmark box matches a
 /// line of text at the same size.

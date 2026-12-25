@@ -19,8 +19,6 @@ Follow toggles.
 
 `catch.organizer_poster`:
 - `CatchPosterImage`
-`catch.club_cover`:
-- `OrganizerCover`
 <!-- generated:flutter:end -->
 
 ## Replaces

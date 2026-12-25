@@ -16,30 +16,6 @@ abstract final class CatchInsets {
     CatchSpacing.screenPb,
   );
 
-  /// Page body padding for flows that need extra scroll-end breathing room.
-  static const EdgeInsets pageBodyRelaxed = EdgeInsets.fromLTRB(
-    CatchSpacing.screenPx,
-    CatchSpacing.screenPt,
-    CatchSpacing.screenPx,
-    CatchSpacing.s8,
-  );
-
-  /// Page body padding when top chrome already supplies some separation.
-  static const EdgeInsets pageBodyTight = EdgeInsets.fromLTRB(
-    CatchSpacing.screenPx,
-    CatchSpacing.s3,
-    CatchSpacing.screenPx,
-    CatchSpacing.screenPb,
-  );
-
-  /// Page body padding for content that sits directly under a dense header.
-  static const EdgeInsets pageBodyUnderHeader = EdgeInsets.fromLTRB(
-    CatchSpacing.screenPx,
-    CatchSpacing.s1,
-    CatchSpacing.screenPx,
-    CatchSpacing.screenPb,
-  );
-
   /// Horizontal page/list gutters when vertical padding is owned elsewhere.
   static const EdgeInsets pageHorizontal = EdgeInsets.symmetric(
     horizontal: CatchSpacing.screenPx,
@@ -71,14 +47,6 @@ abstract final class CatchInsets {
         CatchSpacing.s1,
       );
 
-  /// Header/body padding for page-level intro rows before dense content.
-  static const EdgeInsets pageHeaderBody = EdgeInsets.fromLTRB(
-    CatchSpacing.s5,
-    CatchSpacing.s4,
-    CatchSpacing.s5,
-    CatchSpacing.s3,
-  );
-
   // ── Shared root-screen header rhythm ────────────────────────────────────────
   //
   // Root destinations share one spacing contract for the band between their
@@ -103,36 +71,6 @@ abstract final class CatchInsets {
   /// Default padding for multi-step creation/edit forms.
   static const EdgeInsets formStepBody = pageBody;
 
-  /// Form-step padding with more bottom space for final/action-heavy steps.
-  static const EdgeInsets formStepBodyRelaxed = pageBodyRelaxed;
-
-  /// Scroll padding for form steps rendered beneath dockless pinned actions.
-  /// The final field can clear the 56-point control row and its breathing room
-  /// while ordinary content remains visible behind the action scrim.
-  static const EdgeInsets formStepBodyWithBottomActions = EdgeInsets.fromLTRB(
-    CatchSpacing.screenPx,
-    CatchSpacing.screenPt,
-    CatchSpacing.screenPx,
-    CatchSpacing.s16 + CatchSpacing.s8,
-  );
-
-  /// Relaxed scroll-end variant for final/action-heavy overlaid form steps.
-  static const EdgeInsets formStepBodyRelaxedWithBottomActions =
-      EdgeInsets.fromLTRB(
-        CatchSpacing.screenPx,
-        CatchSpacing.screenPt,
-        CatchSpacing.screenPx,
-        CatchSpacing.s16 + CatchSpacing.s12,
-      );
-
-  /// Long-form edit body padding under a top app bar.
-  static const EdgeInsets formEditBodyRelaxed = EdgeInsets.fromLTRB(
-    CatchSpacing.screenPx,
-    CatchSpacing.s4,
-    CatchSpacing.screenPx,
-    CatchSpacing.s7,
-  );
-
   /// Top separation between a divided field-section rule and custom content
   /// such as the profile photo grid.
   static const EdgeInsets fieldSectionChildTop = EdgeInsets.only(
@@ -152,12 +90,6 @@ abstract final class CatchInsets {
 
   /// Dense content padding for compact summary tiles and small controls.
   static const EdgeInsets contentDense = EdgeInsets.all(CatchSpacing.s3);
-
-  /// Relaxed content padding for empty states, large cards, and share panels.
-  static const EdgeInsets contentRelaxed = EdgeInsets.all(CatchSpacing.s5);
-
-  /// Spacious content padding for hero panels and full-page empty states.
-  static const EdgeInsets contentSpacious = EdgeInsets.all(CatchSpacing.s6);
 
   /// Horizontal content padding when vertical rhythm is supplied separately.
   static const EdgeInsets contentHorizontal = EdgeInsets.symmetric(
@@ -190,11 +122,6 @@ abstract final class CatchInsets {
   /// Margin between the selected country flag and dial code text.
   static const EdgeInsets countryCodeFlagMargin = EdgeInsets.only(
     right: CatchSpacing.micro6,
-  );
-
-  /// Compact vertical padding for date markers and dense labels.
-  static const EdgeInsets contentVerticalCompact = EdgeInsets.symmetric(
-    vertical: CatchSpacing.s2,
   );
 
   /// Large vertical padding for tappable rows.
@@ -250,27 +177,4 @@ abstract final class CatchInsets {
   static const EdgeInsets profileInfoSkeletonRow = EdgeInsets.symmetric(
     vertical: CatchSpacing.micro14,
   );
-
-  /// Shared content padding for chat and share-card message bubbles.
-  static const EdgeInsets chatBubbleContent = EdgeInsets.symmetric(
-    horizontal: CatchSpacing.micro14,
-    vertical: CatchSpacing.micro10,
-  );
-
-  /// Gap after the last message in a sender group.
-  static const EdgeInsets chatBubbleGroupEnd = EdgeInsets.only(
-    bottom: CatchSpacing.s3,
-  );
-
-  /// Horizontal gutters for conversation lists. Matches the app-wide page
-  /// gutter so Consumer Chats and Host Inbox align with every inset body.
-  static const EdgeInsets chatListGutter = EdgeInsets.symmetric(
-    horizontal: CatchSpacing.screenPx,
-  );
-
-  /// Default content padding inside cards and bordered panels.
-  static const EdgeInsets cardContent = content;
-
-  /// Dense card padding for compact summary tiles and small controls.
-  static const EdgeInsets cardContentDense = contentDense;
 }

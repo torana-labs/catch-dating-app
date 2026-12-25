@@ -35,6 +35,7 @@ export interface CatchVideoEmbedProps {
  * Proposal WebEventVideo: one video on an event or organiser page, as a still
  * with a play button, its source and running time. Pressing play swaps the
  * still for the player in place, at 16:9; the page never navigates away.
+ * @feature public-page-video-notes
  */
 export function CatchVideoEmbed({title, caption, still, source, duration, embedSrc, playLabel}: CatchVideoEmbedProps) {
   const [playing, setPlaying] = useState(false);

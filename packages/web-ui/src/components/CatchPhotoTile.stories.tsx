@@ -1,8 +1,8 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
-import {CatchGrid} from "./CatchGrid";
+import {CatchSurface} from "./CatchSurface";
+import {CatchStack} from "./CatchStack";
 import {CatchPhotoTile, type CatchPhotoTileProps} from "./CatchPhotoTile";
 
 const meta = {
@@ -26,9 +26,9 @@ const moments: (CatchPhotoTileProps & {key: string})[] = [
 ];
 
 const tiles = () => (
-  <CatchGrid columns={4} compactColumns={2}>
+  <CatchStack columns={4} compactColumns={2}>
     {moments.map(({key, ...tile}) => <CatchPhotoTile key={key} {...tile} />)}
-  </CatchGrid>
+  </CatchStack>
 );
 
 /** Photo and ground tiles, with and without a figure, on a light and a dark band. */
@@ -36,13 +36,13 @@ export const States: Story = {
   parameters: {catchComponent: {id: "shared_photo_tile", routeIds: storyRoutes, states: ["photo", "ground", "figure", "phone-size"]}},
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Light" pb="compact" pt="compact">{tiles()}</CatchBand>
-      <CatchBand aria-label="Dark" ground="ink" pb="compact" pt="compact">
-        <CatchGrid columns={4} compactColumns={2}>
+      <CatchSurface aria-label="Light" as="section" block="band" padding="compact">{tiles()}</CatchSurface>
+      <CatchSurface aria-label="Dark" as="section" block="band" color="ink" padding="compact">
+        <CatchStack columns={4} compactColumns={2}>
           <CatchPhotoTile caption="no photo, paper ground" title="A past run" />
           <CatchPhotoTile caption="a failed photo falls back" imageAlt="A missing photo" imageUrl="/assets/events/missing-photo.jpg" title="Night 5K" />
-        </CatchGrid>
-      </CatchBand>
+        </CatchStack>
+      </CatchSurface>
     </StoryPage>
   ),
 };
@@ -52,12 +52,12 @@ export const Placeholder: Story = {
   parameters: {catchComponent: {id: "shared_photo_tile", routeIds: storyRoutes, states: ["placeholder"]}},
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Placeholder" pb="compact" pt="compact">
-        <CatchGrid columns={4} compactColumns={2}>
+      <CatchSurface aria-label="Placeholder" as="section" block="band" padding="compact">
+        <CatchStack columns={4} compactColumns={2}>
           <CatchPhotoTile caption="since March 2025" figure="6" title="events on Luma" />
           <CatchPhotoTile caption="once the club claims the page" placeholder title="Photos go here" />
-        </CatchGrid>
-      </CatchBand>
+        </CatchStack>
+      </CatchSurface>
     </StoryPage>
   ),
 };

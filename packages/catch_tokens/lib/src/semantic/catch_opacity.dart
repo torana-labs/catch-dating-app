@@ -6,7 +6,6 @@ abstract final class CatchOpacity {
   static const double none = 0.0;
   static const double onFillMuted = 0.76;
   static const double avatarFallbackGlyph = 0.75;
-  static const double ticketPerforationLine = 0.22;
 
   /// Filled-surface scrim for text/icons that need contrast on colored
   /// backgrounds — activity stamps, active date-marker text.
@@ -62,10 +61,6 @@ abstract final class CatchOpacity {
   static const double calloutFill = 0.07;
 
   // CoverStory (design-system components/explore/CoverStory) — the dark wow cover.
-  static const double coverStoryGlow = 0.58;
-
-  /// Soft warning-state fill.
-  static const double warningFill = 0.14;
 
   /// Almost-clear image scrim stop for full-photo gradients.
   static const double photoScrimBarelyVisible = 0.05;
@@ -133,10 +128,6 @@ abstract final class CatchOpacity {
   /// rows. Outer section rules keep the full `line` token.
   static const double fieldRowDivider = 0.38;
 
-  /// Midpoint stop for bottom action scrims over scrolling page content or
-  /// full-bleed media.
-  static const double bottomActionScrim = 0.82;
-
   /// Hover overlay for buttons and tappable controls.
   static const double controlOverlayHover =
       GeneratedCatchOpacityTokens.controlOverlayHover;
@@ -147,41 +138,8 @@ abstract final class CatchOpacity {
   /// Animated loading-dot sequence.
   static const List<double> loadingDotAlphas = <double>[0.4, 0.6, 0.8];
 
-  /// Inactive page-dot opacity.
-  static const double pageDotInactive = 0.90;
-
   /// Frosted white overlay border for icon marks on dark activity imagery.
   static const double lightOverlayBorder = 0.42;
-
-  /// Club-cover fallback art overlay highlight.
-  static const double organizerCoverHighlightOverlay = 0.10;
-
-  /// Club-cover fallback art low scrim.
-  static const double organizerCoverLowScrim = 0.04;
-
-  /// Club-cover fallback location-chip fill.
-  static const double organizerCoverChipFill = 0.72;
-
-  /// Club-cover fallback pattern block overlay.
-  static const double organizerCoverPatternBlock = 0.44;
-
-  /// Club-cover fallback pattern line overlay.
-  static const double organizerCoverPatternLine = 0.28;
-
-  /// Club-cover fallback pattern dot overlay.
-  static const double organizerCoverPatternDot = 0.50;
-
-  /// Club-cover deterministic palette accent blend.
-  static const double organizerCoverAccentBlend = 0.22;
-
-  /// Club-cover deterministic palette deep blend.
-  static const double organizerCoverDeepBlend = 0.18;
-
-  /// Club-cover deterministic palette line.
-  static const double organizerCoverPaletteLine = 0.30;
-
-  /// Club-cover deterministic palette block.
-  static const double organizerCoverPaletteBlock = 0.45;
 
   /// Event Success motif accent line opacity.
   static const double eventSuccessMotifAccent = 0.34;

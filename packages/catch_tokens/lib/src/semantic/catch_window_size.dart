@@ -36,5 +36,4 @@ enum CatchWindowSize {
   // ── Convenience ─────────────────────────────────────────────────────────
 
   bool get isCompact => this == compact;
-  bool get isMediumOrExpanded => this != compact;
 }

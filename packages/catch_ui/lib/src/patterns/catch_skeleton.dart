@@ -24,20 +24,9 @@ class CatchSkeleton extends StatelessWidget {
   static const sampleSupportingText = 'Loading supporting text';
   static const sampleContextText = 'Loading context';
   static const sampleBadgeText = 'Loading';
-  static const sampleConversationName = 'Loading conversation';
-  static const sampleMessagePreview = 'Loading message preview';
   static const sampleTimestampText = 'Loading time';
-  static const sampleActivityText = 'Loading activity';
-  static const sampleRecommendationTitle = 'Loading recommendation';
   static const sampleLocationText = 'Loading location';
-  static const sampleOrganizerName = 'Loading organizer';
-  static const sampleReasonText = 'Loading reason';
   static const sampleDateText = 'Loading date';
-  static const sampleQuestionText = 'Loading question';
-  static const sampleAnswerText = 'Loading answer';
-  static const sampleStatusText = 'Loading status';
-  static const sampleFormTitle = 'Loading form';
-  static const sampleRoleTitle = 'Loading host role';
 
   const CatchSkeleton._({required this.child})
     : variant = CatchSkeletonVariant.shape,

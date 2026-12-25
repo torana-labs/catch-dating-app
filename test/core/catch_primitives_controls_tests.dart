@@ -100,7 +100,6 @@ void _registerCatchPrimitivesControlsTests() {
     late final List<TextStyle> displays;
     late final TextStyle kicker;
     late final TextStyle kickerLarge;
-    late final TextStyle monoCapsLabel;
     late final TextStyle badgeCaps;
 
     await tester.pumpWidget(
@@ -109,16 +108,8 @@ void _registerCatchPrimitivesControlsTests() {
           style: const TextStyle(decoration: TextDecoration.underline),
           child: Builder(
             builder: (context) {
-              displays = [
-                CatchTextStyles.displaySm(context),
-                CatchTextStyles.displayS(context),
-                CatchTextStyles.displayM(context),
-                CatchTextStyles.displayL(context),
-                CatchTextStyles.displayXl(context),
-                CatchTextStyles.displayXxl(context),
-              ];
+              displays = [CatchTextStyles.displaySm(context)];
               styles = [
-                CatchTextStyles.headline(context),
                 CatchTextStyles.titleL(context),
                 CatchTextStyles.cardTitle(context),
                 CatchTextStyles.bodyL(context),
@@ -134,7 +125,6 @@ void _registerCatchPrimitivesControlsTests() {
               ];
               kicker = CatchTextStyles.kicker(context);
               kickerLarge = CatchTextStyles.kickerLg(context);
-              monoCapsLabel = CatchTextStyles.monoCapsLabel(context);
               badgeCaps = CatchTextStyles.badgeCaps(context);
               return const Text('Typography sample');
             },
@@ -150,14 +140,7 @@ void _registerCatchPrimitivesControlsTests() {
     // Blueprint D22: the six older names read display-sm to display-hero, at
     // weight 760, with line height and em tracking tightening as the size grows.
     // D26: the hero takes the design canvas's 80px, 0.98 line height, -0.03em.
-    const d22 = [
-      (24.0, 1.10, -0.010),
-      (30.0, 1.05, -0.020),
-      (38.0, 1.00, -0.030),
-      (48.0, 1.00, -0.030),
-      (64.0, 0.95, -0.040),
-      (80.0, 0.98, -0.030),
-    ];
+    const d22 = [(24.0, 1.10, -0.010)];
     for (final (index, (size, height, trackingEm)) in d22.indexed) {
       final style = displays[index];
       expect(style.fontSize, size);
@@ -167,7 +150,6 @@ void _registerCatchPrimitivesControlsTests() {
     }
     expect(kicker.letterSpacing, 0);
     expect(kickerLarge.letterSpacing, 0);
-    expect(monoCapsLabel.letterSpacing, 0);
     expect(badgeCaps.letterSpacing, 0);
   });
 
@@ -678,7 +660,7 @@ void _registerCatchPrimitivesControlsTests() {
     final label = tester.widget<Text>(find.text('Primary action'));
 
     expect(taps, 1);
-    expect(label.style?.color, CatchTokens.editorialDark.primaryInk);
+    expect(label.style?.color, CatchTokens.dark.primaryInk);
   });
 
   testWidgets('CatchButton applies token color and tap semantics', (

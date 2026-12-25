@@ -184,9 +184,6 @@ class CatchChoiceInput<T> extends StatefulWidget {
     return onChanged == null ? null : (values) => onChanged(values.single);
   }
 
-  /// The inline presentation axis; checked/form recipes have no such variant.
-  CatchChoiceInputVariant? get variant => _segmented?.variant;
-
   @override
   State<CatchChoiceInput<T>> createState() => _CatchChoiceInputState<T>();
 }

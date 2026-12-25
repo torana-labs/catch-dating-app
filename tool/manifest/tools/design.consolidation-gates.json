@@ -25,7 +25,6 @@
     "design/components/catch/**",
     "design/components/members/**",
     "tool/design/check_widgetbook_contract_refs.mjs",
-    "tool/web/check_shared_web_ui_adoption.mjs",
-    "tool/audit/unused_code_baseline.json"
+    "tool/web/check_shared_web_ui_adoption.mjs"
   ]
 }

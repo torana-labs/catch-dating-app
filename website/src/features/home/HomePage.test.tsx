@@ -6,7 +6,7 @@ import {homeCatalogFixture, mumbaiLiveCatalog, mumbaiThinCatalog, puneLaunchingS
 import type {HomeReview} from "./homeModel";
 import {defaultHomeDiscovery} from "./homeDiscovery";
 import {HomePage} from "./HomePage";
-import {mumbaiDiscoveryCatalog} from "../discovery/discoveryCatalogFixtures";
+import {mumbaiDiscoveryCatalog} from "../../stories/fixtures/discoveryCatalogFixtures";
 
 const trackMarketingEvent = vi.hoisted(() => vi.fn());
 vi.mock("../../analytics", async (original) => ({...await original<typeof import("../../analytics")>(), trackMarketingEvent}));

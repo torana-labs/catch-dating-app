@@ -123,8 +123,6 @@ const _localDesignConstantWords = <String>{
 };
 
 const _tokenPrefixes = <String>{
-  'CatchFormWorkspaceTokens',
-  'CatchWelcomeTokens',
   'CatchIconSize',
   'CatchLayout',
   'CatchGaps',

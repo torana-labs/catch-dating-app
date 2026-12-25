@@ -3,7 +3,6 @@ import type {ReactNode} from "react";
 import {expect, userEvent, within} from "storybook/test";
 import {CatchBanner, type CatchBannerStatus} from "./CatchBanner";
 import {CatchButton} from "./CatchButton";
-import {CatchGrid} from "./CatchGrid";
 import {CatchIcon} from "./CatchIcon";
 import {CatchRoot} from "./CatchRoot";
 import {CatchStack} from "./CatchStack";
@@ -53,7 +52,7 @@ const rehearsal: CatchBannerStatus = {
 function States() {
   return (
     <CatchStack gap={24}>
-      <CatchGrid columns={2} compactColumns={1}>
+      <CatchStack columns={2}>
         {(["primary", "success", "warning", "danger", "neutral"] as const).map((tone) => (
           <State key={tone} label={tone}><CatchBanner message="Sample message in this tone." tone={tone} /></State>
         ))}
@@ -68,7 +67,7 @@ function States() {
         <State label="with-retry">
           <CatchBanner message="The sample request failed." onRetry={noop} retryLabel="Try again" variant="error" />
         </State>
-      </CatchGrid>
+      </CatchStack>
       <State label="offline"><CatchBanner statuses={[offline]} variant="statuses" /></State>
       <State label="rehearsal"><CatchBanner statuses={[rehearsal]} variant="statuses" /></State>
       <State label="stacked"><CatchBanner statuses={[rehearsal, offline]} variant="statuses" /></State>
