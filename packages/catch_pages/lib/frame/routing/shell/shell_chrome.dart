@@ -39,10 +39,7 @@ Future<void> appShellFcmInitialization(
 class AppShellNavigationItem {
   const AppShellNavigationItem({
     required this.destination,
-    required this.materialIcon,
-    required this.materialSelectedIcon,
-    required this.cupertinoIcon,
-    required this.cupertinoSelectedIcon,
+    required this.icon,
     this.branchIndex,
     this.showsUnreadBadge = false,
     this.iconBuilder,
@@ -54,10 +51,7 @@ class AppShellNavigationItem {
 
   final AppShellNavigationDestination destination;
   final int? branchIndex;
-  final IconData materialIcon;
-  final IconData materialSelectedIcon;
-  final IconData cupertinoIcon;
-  final IconData cupertinoSelectedIcon;
+  final IconData icon;
   final bool showsUnreadBadge;
   final WidgetBuilder? iconBuilder;
   final WidgetBuilder? selectedIconBuilder;

@@ -4,8 +4,11 @@ import 'package:catch_host_app/programs/planner/program_branding_body.dart';
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_planner_commands_controller.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/program_asset_upload.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
@@ -85,7 +88,14 @@ class _HostProgramBrandingScreenState
           );
       refreshHostProgramIn(container, widget.programId);
       container.invalidate(programPhotosViewProvider(widget.programId, null));
-      if (mounted) context.pop();
+      if (!mounted) return;
+      hostWorkspaceBack(
+        context,
+        fallback: context.namedLocation(
+          Routes.hostProgramWorkspaceScreen.name,
+          pathParameters: {'programId': widget.programId},
+        ),
+      );
     } on Object {
       if (mounted) {
         setState(() {
@@ -106,11 +116,9 @@ class _HostProgramBrandingScreenState
         _branding!.coverImagePath != program?.branding.coverImagePath;
     final coverUrl = pendingCover
         ? null
-        : ref
-              .watch(programPhotosViewProvider(widget.programId, null))
-              .value
-              ?.value
-              .coverUrl;
+        : catchAsyncStateFromAsyncValue(
+            ref.watch(programPhotosViewProvider(widget.programId, null)),
+          ).value?.value.coverUrl;
     return CatchRoot(
       format: CatchFormat.nightsOut,
       child: CatchScreen(

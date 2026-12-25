@@ -19,6 +19,7 @@ import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/dialogs/confirm_danger_dialog.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
@@ -83,8 +84,14 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
         onRetry: () => ref.read(hostOrganizerReadActionsProvider).retryScope(),
       );
     } else {
-      final profile = ref.watch(watchUserProfileProvider).value;
-      final hostProfile = ref.watch(watchHostProfileProvider(scope.uid)).value;
+      final profileRead = catchAsyncStateFromAsyncValue(
+        ref.watch(watchUserProfileProvider),
+      );
+      final profile = profileRead.value;
+      final hostProfileRead = catchAsyncStateFromAsyncValue(
+        ref.watch(watchHostProfileProvider(scope.uid)),
+      );
+      final hostProfile = hostProfileRead.value;
       // The name the team sees: the host profile's, never the guest
       // profile's.
       final hostName = hostProfile?.displayName.trim();
@@ -94,16 +101,27 @@ class _SettingsScreenState extends ConsumerState<OrganizerSettingsScreen> {
         phone: settingsMaskedPhone(profile?.phoneNumber),
         organizerNames: [for (final item in scope.organizers) item.name],
         messagesOn: profile?.prefsMessages,
-        version: ref.watch(appPackageInfoProvider).value?.version,
+        version: catchAsyncStateFromAsyncValue(
+          ref.watch(appPackageInfoProvider),
+        ).value?.version,
         guidesAvailable: AppConfig.helpUrl != null,
         termsAvailable: AppConfig.termsUrl != null,
         privacyAvailable: AppConfig.privacyPolicyUrl != null,
         busy: busy,
         hasProfile: hostProfile != null,
+        profileRead: hostProfileRead.hasData,
+        accountError: profileRead.hasData
+            ? hostProfileRead.hasData
+                  ? null
+                  : hostProfileRead.error
+            : profileRead.error,
       );
       body = OrganizerSettingsBody(
         state: state,
         onMessages: (value) => unawaited(_saveMessages(value)),
+        onRetry: () => ref
+          ..invalidate(watchUserProfileProvider)
+          ..invalidate(watchHostProfileProvider(scope.uid)),
         onAction: (action) =>
             unawaited(_act(scope, hostProfile, state, action)),
       );
@@ -360,8 +378,6 @@ class _HostProfileSheetState extends State<_HostProfileSheet> {
             title: l10n.hostOrganizerProfileBio,
             contract: CatchContractConstraints.hostProfileDocumentBio,
             initialValue: _draft.bio,
-            // maxLines defaults to 1, which is below minLines and fails
-            // TextField's assertion when the sheet opens.
             minLines: 3,
             maxLines: 6,
             onChanged: (value) => _draft = HostProfileDraft(

@@ -48,10 +48,7 @@ void main() {
                 ('dark status', const CatchBadge.onDarkStatus(label: 'Booked')),
                 (
                   'privacy',
-                  const CatchBadge.privacy(
-                    label: 'Private',
-                    icon: Icons.lock_outline,
-                  ),
+                  CatchBadge.privacy(label: 'Private', icon: CatchIcons.locked),
                 ),
                 (
                   'status',

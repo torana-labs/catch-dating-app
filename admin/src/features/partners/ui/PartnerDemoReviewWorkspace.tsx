@@ -14,8 +14,9 @@ export function PartnerDemoReviewWorkspace(props: {actorUid: string; organizerId
 function ReviewBody(props: Parameters<typeof PartnerDemoReviewWorkspace>[0]) {
   const c = usePartnerDemoReviewController(props); const operationPending = useAdminOperationPending();
   const recoveryScope = `demo:${props.actorUid}:${props.organizerId}:${props.assignmentRevision}`;
-  useEffect(() => {props.onRecoveryChange?.(recoveryScope, Boolean(c.ticket));}, [c.ticket, props.onRecoveryChange, recoveryScope]);
-  useEffect(() => () => {props.onRecoveryChange?.(recoveryScope, false);}, [props.onRecoveryChange, recoveryScope]);
+  const {onRecoveryChange} = props;
+  useEffect(() => {onRecoveryChange?.(recoveryScope, Boolean(c.ticket));}, [c.ticket, onRecoveryChange, recoveryScope]);
+  useEffect(() => () => {onRecoveryChange?.(recoveryScope, false);}, [onRecoveryChange, recoveryScope]);
   const visible = props.parentAccessCurrent !== false;
   const retained = props.isCurrentSession() && c.query.data?.organizerId === props.organizerId &&
     c.query.data.assignmentRevision === props.assignmentRevision ? c.query.data : null;

@@ -34,7 +34,13 @@ class HostProgramSetupDraft {
   final String meetingZone;
   final String instructions;
 
-  bool get ready => name.trim().isNotEmpty;
+  /// An airport's code is empty or three letters, as in IDR.
+  bool get codeReady =>
+      pickupKind != HostProgramPickupKind.airport ||
+      code.trim().isEmpty ||
+      RegExp(r'^[A-Za-z]{3}$').hasMatch(code.trim());
+
+  bool get ready => name.trim().isNotEmpty && codeReady;
 
   HostProgramSetupDraft copyWith({
     String? name,

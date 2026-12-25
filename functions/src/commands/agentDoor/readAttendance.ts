@@ -1,6 +1,7 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import {readEventGuestReport, type EventGuest, type EventGuestReport} from
   "../../domain/live/eventGuestReport";
+import {BRAND} from "../../shared/generated/brand";
 import {agentEvent, isoMillis, only, pageLimit, type AgentReadContext,
   type AgentReadHandler, type Data} from "./readKit";
 import {AgentDoorRefusal} from "./refusal";
@@ -71,6 +72,15 @@ async function report(context: AgentReadContext, eventId: string):
     if (error instanceof HttpsError && error.code === "resource-exhausted") {
       throw new AgentDoorRefusal("This event's guest list is too long to " +
         "read here. It works for up to 1,000 guests.");
+    }
+    // One record the report needs isn't in the shape it requires. Neither the
+    // organizer nor the agent can repair it, so the app's advice to refresh
+    // the event setup would send them in circles.
+    if (error instanceof HttpsError && error.code === "failed-precondition") {
+      throw new AgentDoorRefusal("This event's guest records can't be read " +
+        "right now, and the organizer can't fix that in the app. If it still " +
+        `fails in a few minutes, they should tell ${BRAND.name} support ` +
+        "which event it is.");
     }
     throw error;
   }

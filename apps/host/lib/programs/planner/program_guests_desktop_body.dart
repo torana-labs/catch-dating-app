@@ -21,7 +21,7 @@ class HostProgramGuestsDesktopBody extends StatelessWidget {
     required this.onFilter,
     required this.onOpenHousehold,
     required this.onRetry,
-    this.groups = const <ProgramGuestGroupRow>[],
+    this.groups,
     this.onEditGuest,
     this.onEditGroup,
   });
@@ -33,7 +33,7 @@ class HostProgramGuestsDesktopBody extends StatelessWidget {
   final VoidCallback onRetry;
 
   /// Every guest group, empty ones included.
-  final List<ProgramGuestGroupRow> groups;
+  final List<ProgramGuestGroupRow>? groups;
 
   /// Opens a guest's answers (for a guest with no household).
   final ValueChanged<ProgramGuestRow>? onEditGuest;
@@ -44,15 +44,8 @@ class HostProgramGuestsDesktopBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    if (state.status != HostProgramStatus.ready || state.guests == null) {
-      return HostProgramStateBody(
-        status: state.status == HostProgramStatus.ready && state.error != null
-            ? HostProgramStatus.error
-            : state.status == HostProgramStatus.ready
-            ? HostProgramStatus.loading
-            : state.status,
-        onRetry: onRetry,
-      );
+    if (state.guestsStatus != HostProgramStatus.ready) {
+      return HostProgramStateBody(status: state.guestsStatus, onRetry: onRetry);
     }
     final functions = state.functions;
     final households = state.households;

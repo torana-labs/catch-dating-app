@@ -1,3 +1,4 @@
+import 'package:catch_pages/check_in/event_check_in_qr_viewport.dart';
 import 'package:catch_platform/device/qr_camera_viewport.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -35,3 +36,27 @@ Widget qrCameraViewportStates(BuildContext context) {
     ],
   );
 }
+
+@widgetbook.UseCase(
+  name: 'Reading event codes',
+  type: EventCheckInQrViewport,
+  path: '[P3 utility surfaces]/Check-in',
+)
+Widget eventCheckInQrViewport(BuildContext context) =>
+    WidgetbookPageCatalogFrame(
+      title: 'EventCheckInQrViewport',
+      contractId: 'component.check_in.event_qr_viewport',
+      children: [
+        WidgetbookPageStateCard(
+          label: 'camera',
+          description:
+              'The same camera, reading only event codes: a ticket is handed '
+              'on once, and a venue code ends the scan. Without a camera it '
+              'shows the frame.',
+          child: SizedBox.square(
+            dimension: WidgetbookPreviewLayout.qrCameraPreviewExtent,
+            child: EventCheckInQrViewport(eventId: 'event-1', onResult: (_) {}),
+          ),
+        ),
+      ],
+    );

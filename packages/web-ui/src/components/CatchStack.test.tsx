@@ -22,6 +22,24 @@ describe("CatchStack", () => {
     expect(stack.dataset).toMatchObject({align: "baseline", direction: "row", equal: "", gap: "section", justify: "between", wrap: ""});
   });
 
+  it("marks an equal row with a minimum share and gives it the narrowest row that still fits", () => {
+    render(
+      <>
+        <CatchStack data-testid="pair" direction="row" equal gap={8} minShare={140}><span>A</span><span>B</span></CatchStack>
+        <CatchStack data-testid="column" equal minShare={140}><span>A</span><span>B</span></CatchStack>
+        <CatchStack data-testid="wrapped" direction="row" equal minShare={140} wrap><span>A</span><span>B</span></CatchStack>
+        <CatchStack data-testid="plain" direction="row" equal><span>A</span><span>B</span></CatchStack>
+      </>,
+    );
+    const pair = screen.getByTestId("pair");
+    expect(pair.dataset.minShare).toBe("");
+    expect(pair.style.getPropertyValue("--catch-stack-min-row")).toBe("288px");
+    for (const id of ["column", "wrapped", "plain"]) {
+      expect(screen.getByTestId(id).hasAttribute("data-min-share")).toBe(false);
+      expect(screen.getByTestId(id).style.getPropertyValue("--catch-stack-min-row")).toBe("");
+    }
+  });
+
   it("takes the website's own gaps and a hairline above", () => {
     render(
       <>

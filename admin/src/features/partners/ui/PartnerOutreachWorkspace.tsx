@@ -23,10 +23,11 @@ export function PartnerOutreachWorkspace(props: {actorUid: string; organizerId: 
 function OutreachBody(props: Parameters<typeof PartnerOutreachWorkspace>[0]) {
   const c = usePartnerOutreachController(props);
   const recoveryScope = `${props.actorUid}:${props.organizerId}:${props.assignmentRevision}`;
-  useEffect(() => {props.onRecoveryChange?.(recoveryScope, Boolean(c.ticket));},
-    [c.ticket, props.onRecoveryChange, recoveryScope]);
-  useEffect(() => () => {props.onRecoveryChange?.(recoveryScope, false);},
-    [props.onRecoveryChange, recoveryScope]);
+  const {onRecoveryChange} = props;
+  useEffect(() => {onRecoveryChange?.(recoveryScope, Boolean(c.ticket));},
+    [c.ticket, onRecoveryChange, recoveryScope]);
+  useEffect(() => () => {onRecoveryChange?.(recoveryScope, false);},
+    [onRecoveryChange, recoveryScope]);
   const operationPending = useAdminOperationPending();
   const [contactId, setContactId] = useState("");
   const [opportunityId, setOpportunityId] = useState("");

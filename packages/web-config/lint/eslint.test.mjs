@@ -6,11 +6,15 @@ import {execFileSync} from "node:child_process";
 import {pathToFileURL} from "node:url";
 import test from "node:test";
 import {ESLint} from "eslint";
-import preset from "./eslint.mjs";
+import preset, {correctness} from "./eslint.mjs";
 import {checkSuppressions, compareSuppressions, violationCounts} from "./check-eslint-suppressions.mjs";
 
 const cwd = path.resolve(import.meta.dirname, "../../..");
-const eslint = new ESLint({cwd, overrideConfigFile: true, overrideConfig: preset});
+// Rules that need types read real files; these probes exist only here.
+const untyped = {files: ["src/**/*.{js,jsx,ts,tsx}"], languageOptions: {parserOptions: {projectService: false}},
+  rules: Object.fromEntries(correctness.flatMap((block) => Object.keys(block.rules ?? {}))
+    .filter((rule) => rule.startsWith("@typescript-eslint/")).map((rule) => [rule, "off"]))};
+const eslint = new ESLint({cwd, overrideConfigFile: true, overrideConfig: [...preset, untyped]});
 const lint = (code, filePath = "src/probe.tsx") => eslint.lintText(code, {filePath});
 const rules = (results) => results.flatMap((r) => r.messages.map((m) => m.ruleId)).sort();
 
@@ -21,6 +25,20 @@ test("production JSX and createElement controls fail, library composition passes
     assert.deepEqual(rules(await lint(`import React, {createElement} from 'react'; export const View = () => ${code};`)), ["react/forbid-elements"]);
   }
   assert.deepEqual(rules(await lint("const text = '<button className=\"fake\" />'; // <input />\nexport {text};")), []);
+});
+
+test("hooks that run only sometimes or keep old values fail", async () => {
+  assert.deepEqual(rules(await lint("import {useState} from 'react'; export function View({open}) { if (!open) return null; useState(1); return null; }")),
+    ["react-hooks/rules-of-hooks"]);
+  assert.deepEqual(rules(await lint("import {useCallback} from 'react'; export const useSend = (places) => useCallback(() => places, []);", "src/probe.ts")),
+    ["react-hooks/exhaustive-deps"]);
+});
+
+test("a rule main does not have yet may record what it finds, and no other rule may grow", () => {
+  const found = {"src/probe.tsx": {"new/rule": {count: 2}, "react/forbid-elements": {count: 1}}};
+  const isNew = (rule) => rule === "new/rule";
+  assert.deepEqual(compareSuppressions(found, found, {}, isNew).map((problem) => /new\/rule/u.test(problem)), [false]);
+  assert.equal(compareSuppressions(found, found, {}).length, 2);
 });
 
 test("DOM and component drawing props fail without inline allow markers", async () => {
@@ -69,7 +87,7 @@ test("both app typecheck pipelines run the replacement gate once", async () => {
     assert.ok(!Object.values(scripts).some((command) => /check:ui-primitives|check:class-names/.test(command)));
     const actual = new ESLint({cwd: path.join(cwd, surface)});
     const probe = await actual.lintText("export const Probe = () => <div className='x' style={{padding: 8}} />;",
-      {filePath: "src/ratchet-configuration-probe.tsx"});
+      {filePath: surface === "admin" ? "src/app/App.tsx" : "src/app/CustomFormDomainGate.tsx"});
     assert.deepEqual(rules(probe), ["react/forbid-dom-props", "react/forbid-dom-props", "react/forbid-elements"]);
   }
 });
@@ -80,7 +98,8 @@ test("freshness reads accepted Git counts and rejects a source-matching baseline
     const app = path.join(fixture, "website");
     fs.mkdirSync(path.join(app, "src"), {recursive: true});
     fs.writeFileSync(path.join(app, "eslint.config.mjs"),
-      `export {default} from ${JSON.stringify(pathToFileURL(path.join(import.meta.dirname, "eslint.mjs")).href)};\n`);
+      `import preset from ${JSON.stringify(pathToFileURL(path.join(import.meta.dirname, "eslint.mjs")).href)};\n` +
+      `export default [...preset, ${JSON.stringify(untyped)}];\n`);
     const source = path.join(app, "src/probe.tsx");
     const baseline = path.join(app, "eslint-suppressions.json");
     const accepted = {"src/probe.tsx": {"react/forbid-elements": {count: 1}}};

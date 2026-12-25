@@ -291,6 +291,7 @@ export function planSourcePreflight({targets, sparsePaths = [], executableAvaila
   const commands = [
     ["node tool/architecture/check_mutation_error_surfaces.mjs"],
     ["node tool/architecture/check_route_string_literals.mjs"],
+    ["node tool/architecture/check_document_id_lists.mjs"],
     ["node tool/architecture/check_flutter_source_size.mjs --check"],
     ["node tool/test/check_flutter_test_size.mjs --check"],
     ["node tool/ui_capture/check_route_inventory.mjs --check"],

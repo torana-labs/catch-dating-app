@@ -119,6 +119,7 @@ import {readParticipantFormProfileProposal} from
   "../domain/profiles/formProfileProposals";
 import {prepareReusableIntakeFields} from
   "../domain/profiles/intakeProfiles";
+import {logHiddenCause} from "../shared/hiddenCause";
 
 type FormDefinition = OrganizerFormVersionDocument["definition"];
 type PublicFormProjection = GetPublicOrganizerFormCallableResponse;
@@ -656,7 +657,8 @@ export async function finalizeOrganizerFormAssetHandler(
   let metadata: import("@google-cloud/storage").FileMetadata;
   try {
     [metadata] = await file.getMetadata();
-  } catch {
+  } catch (error) {
+    logHiddenCause("finding a file uploaded to a form", error);
     throw new HttpsError("failed-precondition", "Upload has not completed.");
   }
   const sizeBytes = Number(metadata.size);
@@ -972,6 +974,9 @@ export async function withdrawOrganizerFormResponseHandler(
       "OrganizerFormResponseDocument"
     );
     requireResponseAuthority(current, request, data.withdrawalToken);
+    // An answer outlives its form, and a guest may still take it back.
+    const formRef = db.collection("organizerForms").doc(current.formId);
+    const formExists = (await tx.get(formRef)).exists;
     // Redaction commits with authority, including idempotent withdrawal.
     const now = deps.timestamp();
     redactSummary({organizerId: current.organizerId,
@@ -983,10 +988,12 @@ export async function withdrawOrganizerFormResponseHandler(
       withdrawnAt: now,
     };
     tx.set(responseRef, withdrawn);
-    tx.update(db.collection("organizerForms").doc(current.formId), {
-      submittedResponseCount: admin.firestore.FieldValue.increment(-1),
-      updatedAt: now,
-    });
+    if (formExists) {
+      tx.update(formRef, {
+        submittedResponseCount: admin.firestore.FieldValue.increment(-1),
+        updatedAt: now,
+      });
+    }
     return withdrawn;
   });
   return {

@@ -65,7 +65,7 @@ enum Routes {
   formProfilesScreen('/you/forms', AppRouteAudience.consumer),
   formProfileReviewScreen('/you/forms/:responseId', AppRouteAudience.consumer),
   reviewsHistoryScreen('/you/reviews', AppRouteAudience.consumer),
-  publicProfileScreen('/profiles/:uid', AppRouteAudience.consumer),
+  publicProfileScreen('/profiles/:uid', AppRouteAudience.shared),
   settingsScreen('/settings', AppRouteAudience.consumer),
   messagingPermissionsScreen('/settings/whatsapp', AppRouteAudience.consumer),
   launchAccessScreen('/settings/launch-access', AppRouteAudience.consumer),

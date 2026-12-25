@@ -21,7 +21,8 @@ export function readAdminCallableSources(repoRoot) {
         if (entry.name !== "generated") walk(file);
       } else if (/\.tsx?$/u.test(entry.name) && !/\.(?:test|stories)\./u.test(entry.name)) {
         const source = fs.readFileSync(file, "utf8");
-        if (source.includes('from "firebase/functions"')) sources.push(source);
+        // Admin calls go through shared/api/httpsCallable; one guarded protocol builds its own request.
+        if (/from "(?:firebase\/functions|(?:\.{1,2}\/)+(?:shared\/api\/)?httpsCallable)"/u.test(source)) sources.push(source);
       }
     }
   };

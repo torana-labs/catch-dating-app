@@ -1,5 +1,6 @@
 import 'package:catch_events/data/organizer_moments_repository.dart';
 import 'package:catch_events/domain/organizer_moment.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -37,7 +38,9 @@ class OrganizerMomentsController extends _$OrganizerMomentsController {
       .map(
         (moments) => OrganizerMomentsState(
           moments: moments,
-          mutatingMomentIds: state.value?.mutatingMomentIds ?? const {},
+          mutatingMomentIds:
+              catchAsyncStateFromAsyncValue(state).value?.mutatingMomentIds ??
+              const {},
         ),
       );
 

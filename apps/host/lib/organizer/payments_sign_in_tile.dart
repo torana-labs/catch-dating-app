@@ -121,12 +121,11 @@ class PaymentsSignInTile extends StatelessWidget {
             direction: CatchStackDirection.row,
             justify: CatchStackJustify.between,
             align: CatchStackAlign.center,
+            wrap: true,
             children: [
-              Flexible(
-                child: CatchText(
-                  l10n.hostOrganizerPaymentAccountTitle,
-                  variant: CatchTextVariant.titleRow,
-                ),
+              CatchText(
+                l10n.hostOrganizerPaymentAccountTitle,
+                variant: CatchTextVariant.titleRow,
               ),
               CatchBadge(label: label, tone: tone, dot: true),
             ],

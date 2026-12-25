@@ -1,7 +1,7 @@
-import 'package:catch_consumer_app/catches/shared/profile_surface/profile_card_content.dart';
-import 'package:catch_consumer_app/catches/shared/profile_surface/profile_view.dart';
-import 'package:catch_consumer_app/catches/shared/profile_surface/profile_view_mapper.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
+import 'package:catch_pages/profile/profile_surface/profile_card_content.dart';
+import 'package:catch_pages/profile/profile_surface/profile_view.dart';
+import 'package:catch_pages/profile/profile_surface/profile_view_mapper.dart';
 import 'package:catch_profiles/domain/profile_insights.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
@@ -81,6 +81,21 @@ void main() {
         name: 'Maya',
         age: 29,
       );
+      final common = view.sections[0] as ProfileCompatibilitySectionData;
+      expect(common.title, 'What you have in common');
+      expect(common.reasons, ['You met at Thursday 5K']);
+
+      // With the event over the name, the section does not say it again.
+      final named = profileViewFromCardContent(
+        content,
+        l10n: _l10n,
+        name: 'Maya',
+        age: 29,
+        kicker: 'Was at · Thursday 5K',
+      );
+      final signals = named.sections[0] as ProfileCompatibilitySectionData;
+      expect(signals.reasons, isEmpty);
+      expect(signals.confidence, ['Verified photos']);
 
       expect(view.heroReaction?.label, 'Main photo');
       expect(view.sections[0], isA<ProfileCompatibilitySectionData>());

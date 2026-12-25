@@ -196,35 +196,29 @@ OrganizerProgramViewsRepository organizerProgramViewsRepository(Ref ref) =>
 Stream<Map<Object?, Object?>> organizerProgramViewStream(
   Ref ref,
   String programId,
-) {
-  final uid = ref.watch(uidProvider).asData?.value;
-  if (uid == null || uid.isEmpty) {
-    return Stream.error(const SignInRequiredException('view the program'));
-  }
-  return ref
+) => ref.watchSignedIn(
+  'view the program',
+  (uid) => ref
       .watch(organizerProgramViewsRepositoryProvider)
-      .watchProgram(programId, uid);
-}
+      .watchProgram(programId, uid),
+);
 
 /// The organiser's programs as lifecycle summaries, live.
 @riverpod
 Stream<List<OrganizerProgramSummary>> organizerProgramSummariesStream(
   Ref ref,
   String organizerId,
-) {
-  final uid = ref.watch(uidProvider).asData?.value;
-  if (uid == null || uid.isEmpty) {
-    return Stream.error(const SignInRequiredException('view your programs'));
-  }
-  return ref
+) => ref.watchSignedIn(
+  'view your programs',
+  (uid) => ref
       .watch(organizerProgramViewsRepositoryProvider)
       .watchPrograms(organizerId, uid)
       .map(
         (rows) => [
           for (final row in rows) organizerProgramSummaryFromView(row),
         ],
-      );
-}
+      ),
+);
 
 /// The organiser's programs as list rows with their counts, live: the
 /// planner home and the Events tab.

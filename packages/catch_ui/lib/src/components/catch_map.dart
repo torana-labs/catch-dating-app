@@ -1,16 +1,13 @@
-import 'dart:math' as math;
-
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_map_pin.dart';
+import 'package:catch_ui/src/primitives/catch_map_marker.dart';
 import 'package:catch_ui/src/primitives/catch_row_press_surface.dart';
-import 'package:catch_ui/src/primitives/catch_text.dart';
-import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The system MapPreview: a static map drawn without a map provider.
 ///
-/// Streets and water sit on the map ground; each [CatchMapPin] is a dot in
-/// its event colour at a percent position, with its label beside it; a
+/// Streets and water sit on the map ground; each [CatchMapPin] is a
+/// [CatchMapMarker] at a percent position; a
 /// [route] draws a dotted walking or running line through percent points.
 /// [aspect] is width over height. [label] names the map for screen readers.
 /// [onOpen] makes the whole map a button (open the full map). [footer] sits
@@ -34,11 +31,6 @@ class CatchMap extends StatelessWidget {
   final double aspect;
   final VoidCallback? onOpen;
   final Widget? footer;
-
-  static const double _dot = 16;
-  static const double _dotSelected = 22;
-  static const double _ring = 3;
-  static const double _labelPadding = CatchSpacing.micro10;
 
   @override
   Widget build(BuildContext context) {
@@ -71,85 +63,21 @@ class CatchMap extends StatelessWidget {
                       ),
                     ),
                   for (final pin in pins)
-                    // A dot in the event colour inside a ground ring,
-                    // centred on the point, with its label after it.
+                    // The dot's centre sits on the point, its label after it.
                     Positioned(
                       left:
                           size.width * pin.x / 100 -
-                          _ring -
-                          (pin.status == CatchMapPinStatus.selected
-                                  ? _dotSelected
-                                  : _dot) /
-                              2,
-                      top:
-                          size.height * pin.y / 100 -
-                          math.max(
-                                _ring * 2 +
-                                    (pin.status == CatchMapPinStatus.selected
-                                        ? _dotSelected
-                                        : _dot),
-                                pin.label?.isNotEmpty == true
-                                    ? GeneratedCatchSizeTokens.badgeMd
-                                    : 0,
-                              ) /
-                              2,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        spacing: CatchSpacing.micro6,
-                        children: [
-                          Container(
-                            width:
-                                _ring * 2 +
-                                (pin.status == CatchMapPinStatus.selected
-                                    ? _dotSelected
-                                    : _dot),
-                            height:
-                                _ring * 2 +
-                                (pin.status == CatchMapPinStatus.selected
-                                    ? _dotSelected
-                                    : _dot),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: pin.format.accent,
-                              border: Border.all(
-                                color: t.ground,
-                                width: _ring,
-                                strokeAlign: BorderSide.strokeAlignInside,
-                              ),
-                              boxShadow: CatchElevation.mapPin,
-                            ),
+                          CatchMapMarker.anchorX(
+                            selected: pin.status == CatchMapPinStatus.selected,
                           ),
-                          if (pin.label case final label? when label.isNotEmpty)
-                            Container(
-                              height: GeneratedCatchSizeTokens.badgeMd,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: _labelPadding,
-                              ),
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: pin.status == CatchMapPinStatus.selected
-                                    ? pin.format.accent
-                                    : t.ground,
-                                borderRadius: BorderRadius.circular(
-                                  CatchRadius.pill,
-                                ),
-                                boxShadow: CatchElevation.mapPin,
-                              ),
-                              child: DefaultTextStyle.merge(
-                                style: TextStyle(
-                                  color:
-                                      pin.status == CatchMapPinStatus.selected
-                                      ? pin.format.ink
-                                      : t.ink,
-                                ),
-                                child: CatchText(
-                                  label,
-                                  variant: CatchTextVariant.labelBadge,
-                                  maxLines: 1,
-                                ),
-                              ),
-                            ),
-                        ],
+                      top: size.height * pin.y / 100,
+                      child: FractionalTranslation(
+                        translation: const Offset(0, -0.5),
+                        child: CatchMapMarker(
+                          format: pin.format,
+                          selected: pin.status == CatchMapPinStatus.selected,
+                          label: pin.label,
+                        ),
                       ),
                     ),
                 ],

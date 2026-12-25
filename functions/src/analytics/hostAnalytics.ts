@@ -946,7 +946,7 @@ export function followersCard(
   range: AnalyticsRange,
   now: Date
 ): HostAnalyticsCallableResponse["summaryCards"][number] {
-  const caption = "People following your organiser page.";
+  const caption = "People following your organizer page.";
   if (follows === null) {
     return metricCard("followers", "Followers", 0, "count", "missing",
       caption);

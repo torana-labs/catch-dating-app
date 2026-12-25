@@ -249,3 +249,18 @@ describe("generated admin callable validators", () => {
     )).toThrow(AdminCallableValidationError);
   });
 });
+
+describe("what a person reads when a form is refused here", () => {
+  const said = (value: unknown) => {
+    try { validateAdminCallableRequest("adminReviewEventMessagingBudget", value); } catch (error) { return (error as AdminCallableValidationError).message; }
+    return null;
+  };
+  it("names the field, and keeps the contract's words for the error report", () => {
+    const message = said({}) ?? "";
+    expect(message).toMatch(/^Fill in the [a-z ]+\.$/u);
+    const error = new AdminCallableValidationError("adminSample", "request", "/lines/0/senderId", [{
+      instancePath: "/lines/0/senderId", schemaPath: "", keyword: "pattern", params: {}, message: "must match pattern"}]);
+    expect(error.message).toBe("Check the sender id: it isn't in a form we can save.");
+    expect(error.detail).toContain("adminSample request at /lines/0/senderId");
+  });
+});

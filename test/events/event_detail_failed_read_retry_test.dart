@@ -23,7 +23,7 @@ void main() {
     var uidBuilds = 0;
     var organizerAttempts = 0;
     final container = ProviderContainer(
-      observers: const [FailedReadRecorder()],
+      observers: [FailedReadRecorder()],
       // Only the user's Retry may re-run a read in this test.
       retry: (_, _) => null,
       overrides: [

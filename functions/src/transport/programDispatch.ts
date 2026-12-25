@@ -223,7 +223,8 @@ export async function dispatchProgramTripHandler(
         data.expectedLegRevisions.length !== data.legIds.length ||
         !data.legIds.every((id) => revisionFences.has(id))) {
       throw new HttpsError("invalid-argument",
-        "A unique revision fence is required for every manifest leg.");
+        "Some of these guests were sent twice or are out of date. Refresh " +
+          "and choose them again.");
     }
     const legs: Array<{id: string; doc: ProgramTravelLegDocument}> = [];
     for (const snap of legSnaps) {
@@ -231,7 +232,8 @@ export async function dispatchProgramTripHandler(
       if (!leg || leg.programId !== data.programId ||
           leg.organizerId !== access.program.organizerId) {
         throw new HttpsError(
-          "not-found", `Leg ${snap.id} is not in this program.`);
+          "not-found", "One of these guests isn’t in this program any more. " +
+            "Refresh and choose them again.");
       }
       const fence = revisionFences.get(snap.id);
       await assertTravelLegRevision({db, tx, programId: data.programId,
@@ -241,12 +243,13 @@ export async function dispatchProgramTripHandler(
       if (leg.pickupPointId !== data.pickupPointId) {
         throw new HttpsError(
           "failed-precondition",
-          `Leg ${snap.id} is not staged at this pickup point.`);
+          "One of these guests is waiting at another pickup point. Refresh " +
+            "and choose them again.");
       }
       if (leg.readiness !== "ready" || !leg.readyAt) {
         throw new HttpsError(
           "failed-precondition",
-          `Leg ${snap.id} is not dispatchable (state ${leg.readiness}).`);
+          "One of these guests isn’t ready to leave yet.");
       }
       if (leg.kind !== "inbound" ||
           leg.destinationHotelId !== (data.destinationHotelId ?? null) ||

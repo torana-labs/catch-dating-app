@@ -29,6 +29,7 @@ import {requireOrganizerManager} from
 import {checkRateLimit} from "../shared/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {BRAND} from "../shared/generated/brand";
+import {privateFileLink} from "../platform/privateFileLink";
 
 interface FormExportDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -507,11 +508,9 @@ async function exportProjection(
   let downloadUrl: string | null = null;
   if (document.status === "completed" && document.storagePath &&
       document.expiresAt.toMillis() > deps.timestamp().toMillis()) {
-    [downloadUrl] = await deps.storageBucket().file(document.storagePath)
-      .getSignedUrl({
-        action: "read",
-        expires: deps.timestamp().toMillis() + FORM_EXPORT_LINK_MS,
-      });
+    downloadUrl = await privateFileLink(
+      deps.storageBucket().file(document.storagePath),
+      deps.timestamp().toMillis() + FORM_EXPORT_LINK_MS);
   }
   return {
     exportId,

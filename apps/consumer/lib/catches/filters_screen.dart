@@ -7,6 +7,7 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_tokens/catch_tokens.dart';
@@ -85,6 +86,10 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
 
   void _retryProfile() => ref.invalidate(watchUserProfileProvider);
 
+  void _leave() => context.canPop()
+      ? context.pop()
+      : context.goNamed(Routes.swipeHubScreen.name);
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -94,7 +99,7 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
     final preferences = _stateFor(user: profileState.value, saving: saving);
 
     ref.listen(FiltersController.saveFiltersMutation, (prev, next) {
-      if (prev?.isPending == true && next.isSuccess) context.pop();
+      if (prev?.isPending == true && next.isSuccess) _leave();
     });
     listenToCatchMutationErrors(
       context,
@@ -102,7 +107,7 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
       mutations: [FiltersController.saveFiltersMutation],
     );
 
-    final close = saving ? null : () => context.pop();
+    final close = saving ? null : _leave;
     final ready = preferences;
     return PopScope(
       canPop: !saving,

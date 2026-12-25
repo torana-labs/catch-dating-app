@@ -15,7 +15,6 @@
     "tool/design/generate_icon_catalog.test.mjs",
     "design/tokens/catch.icons.json",
     "design/tokens/catch.icons.schema.json",
-    "design/tokens/catch.icons.legacy_flutter.json",
     "contracts/shared/event_common.schema.json",
     "package-lock.json",
     "packages/web-ui/package.json",
@@ -53,7 +52,7 @@
         "admin/**",
         "packages/web-ui/**"
       ],
-      "instruction": "Features name semantic icon roles from the shared catalog. Keep the vendored Flutter font and React icon family at the catalogued version, with exactly one role per activity kind. Existing direct family references and legacy CatchIcons aliases may only decrease; record each reduction rather than increasing an allowance. The catalog owns glyph selection, so changing a family does not require feature code to select glyphs."
+      "instruction": "Features name semantic icon roles from the shared catalog. Keep the vendored Flutter font and React icon family at the catalogued version, with exactly one role per activity kind. Dart may not name a family glyph at all; direct React family imports may only decrease. The catalog owns glyph selection, so changing a family does not require feature code to select glyphs."
     }
   ]
 }

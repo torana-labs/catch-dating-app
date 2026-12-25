@@ -1,13 +1,15 @@
 import {createHash} from "crypto";
+import {HttpsError} from "firebase-functions/v2/https";
 import {advanceEventSeatLedgerRevision} from
   "../domain/events/eventSeatLedgers";
 import {normalizeRosterPhone} from "../platform/rosterIdentity";
 import {type LoadRecipientAuth} from "../platform/recipientAuth";
 
-/** Structural adapter compatibility until the seat core is integrated. */
-export class SeatIdentityAuthorityError extends Error {
-  constructor(readonly code: "invalid" | "unavailable", message: string) {
-    super(message);
+/** A refused identity; an HttpsError for the reason SeatAuthorityError is. */
+export class SeatIdentityAuthorityError extends HttpsError {
+  constructor(readonly refusal: "invalid" | "unavailable", message: string) {
+    super(refusal === "invalid" ? "invalid-argument" : "failed-precondition",
+      message);
   }
 }
 

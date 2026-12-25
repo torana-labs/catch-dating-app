@@ -5,6 +5,8 @@ import type {Auth, User} from "firebase/auth";
 import type {Firestore} from "firebase/firestore";
 import type {Functions} from "firebase/functions";
 
+import {withoutEmptyFields} from "@catch/web-config/firebase";
+
 /**
  * The website's one Firebase runtime: the public runtime (App Check and Functions) and the signed-in one
  * (plus Auth and Firestore), each loaded on first use, and the shared callable invoke with its App Check
@@ -211,5 +213,5 @@ export async function invokeWebsiteCallable<Request, Response>(
   });
   const {httpsCallable} = await import("firebase/functions");
   const callable = httpsCallable<Request, Response>(runtime.functions, name);
-  return (await callable(payload)).data;
+  return (await callable(withoutEmptyFields(payload))).data;
 }

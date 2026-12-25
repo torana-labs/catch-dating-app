@@ -18,7 +18,7 @@ import {dueLabel, researchLabels, stageLabel, taskKindLabels, todayKinds, todayS
 import type {SalesTodayController} from "../controllers/useSalesTodayController";
 
 export type SalesTodayModel = Pick<SalesTodayController,
-  "scope" | "setScope" | "kind" | "setKind" | "rows" | "counts" | "selected" | "nextTask" | "position" |
+  "scope" | "setScope" | "kind" | "setKind" | "rows" | "counts" | "loadState" | "selected" | "nextTask" | "position" |
   "logAndComplete" | "snooze" | "complete" | "isSaving"> & {account: SalesAccountDetail | null; names: ReadonlyMap<string, string>;
     /** The messages waiting on this person; null for a sales associate, who doesn't approve them. */
     messages: {approvals: {approvals: ReadonlyArray<{draftId: string; organizerName: string}>; waiting: number} | null; approvalsFailed: boolean; retryApprovals: () => void;
@@ -59,9 +59,9 @@ function inspector(model: SalesTodayModel, task: SalesTask, note: string, setNot
       <CatchMetaRow columns={2} entries={[
         {label: "Task", value: task.title, wide: true},
         {label: "Due", value: due.text, ...(due.tone ? {tone: due.tone} : {})},
-        {label: "Stage", value: deal ? stageLabel(deal.stage) : "No deal yet"},
+        {label: "Stage", value: deal ? stageLabel(deal.stage) : account ? "No deal yet" : "…"},
         {label: "Research", value: research?.text ?? "…", ...(research?.tone ? {tone: research.tone} : {})},
-        {label: "City", value: account?.organizerSummary.city ?? "Not set"},
+        {label: "City", value: account ? account.organizerSummary.city ?? "Not set" : "…"},
         ...(account?.account.summary ? [{label: "Summary", value: account.account.summary, wide: true}] : []),
       ]} />
       <CatchSection title="How it got here" timeline={steps} dividers="none" />
@@ -135,7 +135,9 @@ export function SalesTodayScreen({model, selectedTaskId, onSelect}: {
         {model.messages ? <MessagesToday {...model.messages} /> : null}
         {rows.length ? <CatchTable columns={columns} rows={rows} label="Today" rowKey="key" selectedKey={selectedTaskId}
           onRowPressed={(row) => { setNote(""); onSelect(row.key); }} density="compact" /> :
-          <CatchEmptyState title="Nothing due" message="Every task in this view is done." kind="done" />}
+          model.loadState === "loading" ? <CatchEmptyState title="Loading tasks…" announce="polite" /> :
+            model.loadState === "error" ? <CatchEmptyState title="Tasks couldn't be loaded" /> :
+              <CatchEmptyState title="Nothing due" message="Every task in this view is done." kind="done" />}
       </>}
       detail={model.selected && selectedTaskId ? inspector(model, model.selected, note, setNote, () => onSelect(null)) :
         <CatchEmptyState title="Pick a task" message="Its host and what happened so far open here." />}

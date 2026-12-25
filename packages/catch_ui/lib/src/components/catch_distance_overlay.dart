@@ -55,7 +55,7 @@ class CatchDistanceOverlay extends StatelessWidget {
               child: CatchPaintSurface(
                 onTap: onTap,
                 radius: CatchRadius.pill,
-                borderRole: CatchBorderRole.control,
+                boxShadow: CatchElevation.iconButtonFloat,
                 backgroundColor: t.surface.withValues(
                   alpha: CatchOpacity.distanceRingLabelFill,
                 ),

@@ -12,13 +12,22 @@ sealed class EventMapPinItem {
   LocationCoordinate get coordinate;
   ActivityKind get activityKind;
   String get locationName;
-  String get pinFlagLabel;
+
+  /// The words beside the pin's dot.
+  String get pinLabel;
   String get markerSemanticLabel;
 }
 
 class EventMapItem extends EventMapPinItem {
-  EventMapItem({required this.event, required this.status, this.organizerName})
-    : coordinate = _eventCoordinate(event);
+  EventMapItem({
+    required this.event,
+    required this.status,
+    this.organizerName,
+    String? pinLabel,
+  }) : coordinate = _eventCoordinate(event),
+       pinLabel =
+           pinLabel ??
+           _formatDayPinLabel(event.eventFormat.label, event.localStartTime);
 
   final Event event;
   final EventTileStatus status;
@@ -42,13 +51,10 @@ class EventMapItem extends EventMapPinItem {
     organizerName: organizerName,
   );
 
+  /// The format and day ("Pub quiz · Thu"), unless the map names its pins
+  /// itself: an event's own map says where to meet.
   @override
-  String get pinFlagLabel {
-    final eventIdentity = event.eventFormat.customActivityLabel == null
-        ? event.eventFormat.label
-        : event.eventFormat.eventTitleLabel;
-    return '${eventIdentity.toUpperCase()} · ${tileData.timeLabel.toUpperCase()}';
-  }
+  final String pinLabel;
 
   @override
   String get markerSemanticLabel =>
@@ -74,8 +80,8 @@ class ExternalEventMapItem extends EventMapPinItem {
   String get locationName => event.meetingPoint;
 
   @override
-  String get pinFlagLabel =>
-      '${event.activityKind.eventTitleLabel.toUpperCase()} · ${EventFormatters.time(event.startTime).toUpperCase()}';
+  String get pinLabel =>
+      _formatDayPinLabel(event.activityKind.label, event.startTime);
 
   @override
   String get markerSemanticLabel =>
@@ -219,6 +225,9 @@ bool hasEventMapPin(Event event) =>
 
 bool hasExternalEventMapPin(ExternalEvent event) =>
     event.latitude != null && event.longitude != null;
+
+String _formatDayPinLabel(String format, DateTime start) =>
+    '${format.trim()} · ${EventFormatters.shortWeekday(start)}';
 
 LocationCoordinate _eventCoordinate(Event event) {
   return LocationCoordinate.fromNullable(

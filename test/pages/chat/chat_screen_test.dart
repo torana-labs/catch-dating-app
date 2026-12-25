@@ -22,6 +22,7 @@ import 'package:catch_pages/chat/chat_thread_lookup_state.dart';
 import 'package:catch_pages/chat/host_chat_screen_state.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_platform/device/external_share.dart';
+import 'package:catch_platform/errors/error_logger.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
@@ -200,19 +201,15 @@ class FakeChatSafetyActionRunner implements ChatSafetyActionRunner {
   final blockCalls = <String>[];
 
   @override
-  Future<void> reportUser({required String targetUserId}) async {
+  Future<bool> reportUser({required String targetUserId}) async {
     reportCalls.add(targetUserId);
-    if (failReports) {
-      throw StateError('report failed');
-    }
+    return !failReports;
   }
 
   @override
-  Future<void> blockUser({required String targetUserId}) async {
+  Future<bool> blockUser({required String targetUserId}) async {
     blockCalls.add(targetUserId);
-    if (failBlocks) {
-      throw StateError('block failed');
-    }
+    return !failBlocks;
   }
 }
 
@@ -386,6 +383,7 @@ void main() {
       final controller = ChatReadMarkerController(
         conversationId: 'match-1',
         repository: repository,
+        errorLogger: ErrorLogger(shouldReportErrors: false),
       );
 
       expect(controller.markForUid(null), isFalse);
@@ -400,11 +398,29 @@ void main() {
       ]);
     });
 
+    test('logs a failed mark-read instead of throwing', () async {
+      final lines = <String>[];
+      final controller = ChatReadMarkerController(
+        conversationId: 'match-1',
+        repository: _RefusingConversationRepository(),
+        errorLogger: ErrorLogger(
+          shouldReportErrors: false,
+          consoleSink: lines.add,
+        ),
+      );
+
+      expect(controller.markForUid('runner-1'), isTrue);
+      await pumpEventQueue();
+
+      expect(lines.join('\n'), contains('Marking a chat as read failed'));
+    });
+
     test('marks incoming latest messages and disposes with last known uid', () {
       final repository = FakeConversationRepository();
       final controller = ChatReadMarkerController(
         conversationId: 'match-1',
         repository: repository,
+        errorLogger: ErrorLogger(shouldReportErrors: false),
       );
 
       expect(
@@ -1175,7 +1191,8 @@ void main() {
 
       await pumpFeatureUi(tester);
       expect(find.text('Taylor'), findsOneWidget);
-      expect(find.text('Say hi to Taylor!'), findsOneWidget);
+      expect(find.text('Say hi'), findsOneWidget);
+      expect(find.text('You met at an event'), findsOneWidget);
     });
 
     testWidgets('empty match thread grounds the prompt in the shared event', (
@@ -1211,10 +1228,10 @@ void main() {
 
       await pumpFeatureUi(tester);
 
-      expect(
-        find.text('You both ran ${event.title}. Say hi to Taylor!'),
-        findsOneWidget,
-      );
+      // The bar names the event and the person; the thread repeats neither.
+      expect(find.textContaining(event.title), findsOneWidget);
+      expect(find.textContaining('Taylor'), findsOneWidget);
+      expect(find.textContaining('You both ran · '), findsOneWidget);
     });
 
     testWidgets('seeds an initial draft for deterministic route captures', (
@@ -1981,4 +1998,12 @@ void main() {
   });
 
   _registerChatScreenSuvbotTests();
+}
+
+class _RefusingConversationRepository extends FakeConversationRepository {
+  @override
+  Future<void> markRead({
+    required String conversationId,
+    required String uid,
+  }) async => throw StateError('refused');
 }

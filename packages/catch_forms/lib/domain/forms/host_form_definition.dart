@@ -3,6 +3,7 @@ import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_logic.dart';
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_forms/domain/forms/host_form_section.dart';
+import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:meta/meta.dart';
 
 @immutable
@@ -311,10 +312,10 @@ class HostFormDefinition {
         clearClosedMessage) {
       final availability = formDefinitionDeepStringMap(next['availability']);
       if (setOpensAt) {
-        availability['opensAt'] = formDefinitionWireDateTime(opensAt);
+        availability['opensAt'] = firestoreCallableJsonValue(opensAt);
       }
       if (setClosesAt) {
-        availability['closesAt'] = formDefinitionWireDateTime(closesAt);
+        availability['closesAt'] = firestoreCallableJsonValue(closesAt);
       }
       if (setResponseLimit) availability['responseLimit'] = responseLimit;
       if (closedMessage != null || clearClosedMessage) {

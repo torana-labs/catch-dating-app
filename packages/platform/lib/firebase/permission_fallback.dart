@@ -1,9 +1,14 @@
 import 'dart:async';
 
+import 'package:catch_platform/errors/app_exception.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-bool _isPermissionDenied(Object error) =>
-    error is FirebaseException && error.code == 'permission-denied';
+/// Whether the rules refused this read, before or after the error is wrapped
+/// for people. The rules answer the same way for a record that is gone, so a
+/// screen opened from a link says it is unavailable, not to try again.
+bool isPermissionDenied(Object error) =>
+    (error is FirebaseException && error.code == 'permission-denied') ||
+    (error is AppException && error.code == 'backend-permission-denied');
 
 /// Listens to [primary]; if rules deny it, switches to [fallback] once.
 ///
@@ -21,7 +26,7 @@ Stream<T> watchWithPermissionFallback<T>({
     subscription = source.listen(
       controller.add,
       onError: (Object error, StackTrace stackTrace) {
-        if (canFallBack && _isPermissionDenied(error)) {
+        if (canFallBack && isPermissionDenied(error)) {
           unawaited(subscription?.cancel());
           listen(fallback(), canFallBack: false);
           return;
@@ -51,7 +56,7 @@ Future<T> fetchWithPermissionFallback<T>({
   try {
     return await primary();
   } on FirebaseException catch (error) {
-    if (!_isPermissionDenied(error)) rethrow;
+    if (!isPermissionDenied(error)) rethrow;
     return fallback();
   }
 }

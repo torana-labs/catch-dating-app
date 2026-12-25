@@ -150,6 +150,14 @@
         "notes": "Rows only: children share the width."
       },
       {
+        "name": "minShare",
+        "type": "number",
+        "required": false,
+        "dartType": "double?",
+        "tsType": "number | null",
+        "notes": "Equal rows only, without wrap: when an equal share of the row is narrower than this, the children stack into a column. In React a named gap counts as none when the row is measured."
+      },
+      {
         "name": "collapseBelow",
         "type": "enum",
         "required": false,

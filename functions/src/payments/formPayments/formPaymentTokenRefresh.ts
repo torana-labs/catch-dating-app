@@ -65,7 +65,7 @@ export const refreshOrganizerFormPaymentTokens = onSchedule({
   schedule: "every 60 minutes", timeZone: "Asia/Kolkata",
   timeoutSeconds: 300, maxInstances: 1,
 }, async () => {
-  if (!formPaymentsConfigured()) return;
+  if (!await formPaymentsConfigured()) return;
   try {
     const runtime = await formPaymentPlatform();
     const summary = await refreshOrganizerFormPaymentTokensHandler({

@@ -206,20 +206,21 @@ describe("private demo landing", () => {
       name: "Yes, add it as a draft"}));
     const link = await screen.findByRole("link", {name: "Or open it on the web"});
     expect(link.getAttribute("href")).toBe(
-      `${brand.web.appOrigin}/#/host/audience/forms/demo_123`);
+      `${brand.web.appOrigin}/#/host/audience/forms/demo_123?organizerId=organizer-1`);
     expect(api.prepareSetup).toHaveBeenCalledOnce();
   });
 });
 
 describe("Host Forms editor link", () => {
   afterEach(() => vi.unstubAllEnvs());
-  it("rejects arbitrary paths and unsafe origins", () => {
+  it("names the organizer, and rejects arbitrary paths and unsafe origins", () => {
     vi.stubEnv("VITE_CONSUMER_APP_URL", brand.web.appOrigin);
-    expect(salesDemoFormEditorUrl("https://example.com/x")).toBeNull();
-    expect(salesDemoFormEditorUrl("/host/audience/forms/demo_123"))
-      .toBe(`${brand.web.appOrigin}/#/host/audience/forms/demo_123`);
+    expect(salesDemoFormEditorUrl("https://example.com/x", "organizer-1")).toBeNull();
+    expect(salesDemoFormEditorUrl("/host/audience/forms/demo_123", "organizer-1"))
+      .toBe(`${brand.web.appOrigin}/#/host/audience/forms/demo_123?organizerId=organizer-1`);
+    expect(salesDemoFormEditorUrl("/host/audience/forms/demo_123", null)).toBeNull();
     vi.stubEnv("VITE_CONSUMER_APP_URL", "https://evil.test/path");
-    expect(salesDemoFormEditorUrl("/host/audience/forms/demo_123")).toBeNull();
+    expect(salesDemoFormEditorUrl("/host/audience/forms/demo_123", "organizer-1")).toBeNull();
   });
 
   it("shows the host their own page and form, skips the sample on request, and hands off to the Host app", async () => {
@@ -269,6 +270,6 @@ describe("Host Forms editor link", () => {
     expect((await screen.findByRole("link", {name: "App Store"})).getAttribute("href")).toBe(brand.stores.host.ios);
     expect(screen.getByRole("link", {name: "Google Play"}).getAttribute("href")).toBe(brand.stores.host.android);
     expect(screen.getByRole("link", {name: "Or open it on the web"}).getAttribute("href"))
-      .toBe("https://app.example.test/#/host/audience/forms/demo_123");
+      .toBe("https://app.example.test/#/host/audience/forms/demo_123?organizerId=organizer-1");
   });
 });

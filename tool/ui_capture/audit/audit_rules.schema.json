@@ -5,7 +5,7 @@
   "description": "Thresholds and piece lists the UI audit scores captures against. tool/ui_capture/audit/lib/rules.mjs validates audit_rules.json against this schema before every run.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["comment", "version", "pieces", "text", "corners", "heights", "outline", "shadow", "primary", "spotlight", "nesting", "header", "brandFont", "sections", "badgeSentence", "listInTile", "textMix", "ranking"],
+  "required": ["comment", "version", "pieces", "text", "corners", "heights", "outline", "shadow", "primary", "spotlight", "nesting", "header", "brandFont", "sections", "badgeSentence", "listInTile", "repeat", "textMix", "ranking"],
   "properties": {
     "$schema": {"type": "string"},
     "comment": {"type": "string", "minLength": 1},
@@ -114,9 +114,10 @@
     "brandFont": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["family", "allowedBars", "allowedOwners"],
+      "required": ["apps", "family", "allowedBars", "allowedOwners"],
       "properties": {
         "comment": {"type": "string"},
+        "apps": {"$ref": "#/$defs/names"},
         "family": {"type": "string", "minLength": 1},
         "allowedBars": {"$ref": "#/$defs/names"},
         "allowedOwners": {"$ref": "#/$defs/names"}
@@ -152,6 +153,22 @@
         "stopAt": {"$ref": "#/$defs/names"},
         "exemptWith": {"$ref": "#/$defs/names"},
         "minRows": {"type": "integer", "minimum": 1}
+      }
+    },
+    "repeat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["apps", "copyFiles", "records", "lists", "layers", "skipPieces", "minLetters", "maxWords"],
+      "properties": {
+        "comment": {"type": "string"},
+        "apps": {"$ref": "#/$defs/names"},
+        "copyFiles": {"$ref": "#/$defs/names"},
+        "records": {"$ref": "#/$defs/names"},
+        "lists": {"$ref": "#/$defs/names"},
+        "layers": {"$ref": "#/$defs/names"},
+        "skipPieces": {"$ref": "#/$defs/names"},
+        "minLetters": {"type": "integer", "minimum": 1},
+        "maxWords": {"type": "integer", "minimum": 1}
       }
     },
     "textMix": {
@@ -204,7 +221,7 @@
       "additionalProperties": false,
       "required": ["check"],
       "properties": {
-        "check": {"enum": ["size", "bar20", "weight", "corner", "btnH", "chipH", "badgeH", "outline", "shadow", "primary2", "primaryScreen", "spot2", "nest3", "nestSame", "header", "brandFont", "edge", "gap", "badgeSentence", "listInTile"]},
+        "check": {"enum": ["size", "bar20", "weight", "corner", "btnH", "chipH", "badgeH", "outline", "shadow", "primary2", "primaryScreen", "spot2", "nest3", "nestSame", "header", "brandFont", "edge", "gap", "badgeSentence", "listInTile", "repeat"]},
         "points": {"type": "number", "minimum": 0},
         "pieces": {"$ref": "#/$defs/names"},
         "variants": {"$ref": "#/$defs/names"},

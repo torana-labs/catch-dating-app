@@ -119,8 +119,8 @@ class CatchPhotoGridTile extends StatelessWidget {
 
     return Semantics(
       container: true,
-      label: label,
-      button: press != null,
+      // The press surface below carries the name when the tile can be pressed.
+      label: press == null ? label : null,
       enabled: press != null,
       image: hasPhoto,
       child: Tooltip(
@@ -196,6 +196,7 @@ class CatchPhotoGridTile extends StatelessWidget {
                 CatchSurface(
                   block: CatchSurfaceBlock.plain,
                   onPress: press,
+                  semanticLabel: label,
                   child: const SizedBox.expand(),
                 ),
                 if (!loading && onDelete != null)

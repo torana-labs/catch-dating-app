@@ -14,6 +14,7 @@ import {agentRateLimit, CONTACT_DETAILS_SCOPE, idInput, isoMillis,
   type AgentReadHandler, type Data} from
   "./readKit";
 import {AgentDoorRefusal} from "./refusal";
+import {privateFileLink} from "../../platform/privateFileLink";
 
 // The people an agent may look up: the Host app's own contact list, contact
 // page and contact export, run as the connected member. Phone numbers and
@@ -317,7 +318,7 @@ export async function exportPeople(context: AgentReadContext, input: Data,
     metadata: {cacheControl: "private, no-store", metadata: {organizerId}},
   });
   const expires = context.now.getTime() + EXPORT_LINK_MS;
-  const [downloadUrl] = await file.getSignedUrl({action: "read", expires});
+  const downloadUrl = await privateFileLink(file, expires);
   return {downloadUrl, expiresAt: isoMillis(expires),
     rowCount: result.rowCount, truncated: result.truncated};
 }

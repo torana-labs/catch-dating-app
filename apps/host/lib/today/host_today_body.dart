@@ -106,6 +106,8 @@ class HostTodayBody extends StatelessWidget {
       title: l10n.hostTodayNeedsYouTitle,
       note: needsYou.checking
           ? l10n.hostTodayNeedsYouChecking
+          : needsYou.failed
+          ? l10n.hostTodayNeedsYouFailed
           : needsYou.dueBeforeDoors > 0
           ? l10n.hostTodayNeedsYouBeforeDoors(count: needsYou.dueBeforeDoors)
           : null,

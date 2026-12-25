@@ -501,7 +501,7 @@ test("Flutter CI runs every package suite and Widgetbook in one job without mask
   const environment = {
     ...process.env, TEST_PLAN_RESULT: "success", GATES_RESULT: "success",
     APP_PACKAGES_RESULT: "success", COVERAGE_RESULT: "success", TESTS_RESULT: "success",
-    JOURNEYS_RESULT: "skipped",
+    JOURNEYS_RESULT: "skipped", SCREENS_RESULT: "skipped",
   };
   for (const variable of ["TEST_PLAN_RESULT", "GATES_RESULT", "APP_PACKAGES_RESULT", "TESTS_RESULT"]) {
     for (const [result, expected] of [["success", 0], ["failure", 1], ["skipped", 1], ["cancelled", 1]]) {
@@ -511,20 +511,25 @@ test("Flutter CI runs every package suite and Widgetbook in one job without mask
       assert.equal(check.status, expected, `${variable}=${result}: ${check.stderr}`);
     }
   }
-  // Pull requests must pass the app-shell journeys; queue groups and main run
-  // them in the visual lane, so the skipped job is fine there.
-  assert.match(namedStep(flutter, "Check Flutter CI results"),
-    /JOURNEYS_RESULT: \$\{\{ needs\['pr-headless-journeys'\]\.result \}\}/u);
-  for (const [event, result, expected] of [
-    ["pull_request", "success", 0], ["pull_request", "skipped", 1], ["pull_request", "failure", 1],
-    ["pull_request", "cancelled", 1], ["merge_group", "skipped", 0], ["push", "skipped", 0],
-    ["merge_group", "failure", 1],
+  // Pull requests must pass the app-shell journeys, and every app screen;
+  // queue groups and main skip both here.
+  for (const [variable, job, other] of [
+    ["JOURNEYS_RESULT", "pr-headless-journeys", "SCREENS_RESULT"],
+    ["SCREENS_RESULT", "app-screens", "JOURNEYS_RESULT"],
   ]) {
-    const check = spawnSync("bash", ["-e", "-c", aggregate.run], {
-      env: {...environment, EVENT_NAME: event, JOURNEYS_RESULT: result},
-      encoding: "utf8",
-    });
-    assert.equal(check.status, expected, `${event} journeys=${result}: ${check.stderr}`);
+    assert.ok(namedStep(flutter, "Check Flutter CI results")
+      .includes(`${variable}: \${{ needs['${job}'].result }}`), job);
+    for (const [event, result, expected] of [
+      ["pull_request", "success", 0], ["pull_request", "skipped", 1], ["pull_request", "failure", 1],
+      ["pull_request", "cancelled", 1], ["merge_group", "skipped", 0], ["push", "skipped", 0],
+      ["merge_group", "failure", 1],
+    ]) {
+      const check = spawnSync("bash", ["-e", "-c", aggregate.run], {
+        env: {...environment, EVENT_NAME: event, [other]: "success", [variable]: result},
+        encoding: "utf8",
+      });
+      assert.equal(check.status, expected, `${event} ${job}=${result}: ${check.stderr}`);
+    }
   }
 });
 
@@ -583,7 +588,7 @@ test("Flutter new-widget gate consumes the planner's exact reachable base", () =
 
 test("composed AsyncValue reads gate blocks in Flutter CI and owns its sources", () => {
   const flutter = workflow("flutter-ci.yml");
-  const gate = namedStep(flutter, "Composed AsyncValue reads may only shrink");
+  const gate = namedStep(flutter, "No raw AsyncValue reads while composing a screen");
   assert.match(
     gate,
     /dart run tool\/architecture\/check_async_value_reads\.dart --check/u,
@@ -593,7 +598,6 @@ test("composed AsyncValue reads gate blocks in Flutter CI and owns its sources",
   const tool = toolsManifest.tools.find(({id}) => id === "audit:async-value-reads");
   assert.ok(tool, "missing audit:async-value-reads manifest entry");
   for (const authority of [
-    "tool/architecture/async_value_reads_baseline.json",
     "test/tool/async_value_reads_test.dart",
     "apps/host/lib/**",
     "apps/consumer/lib/**",

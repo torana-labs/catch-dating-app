@@ -1,7 +1,6 @@
 import {
   createHash,
   createHmac,
-  randomBytes,
   timingSafeEqual,
 } from "node:crypto";
 import {defineSecret} from "firebase-functions/params";
@@ -29,6 +28,7 @@ import {
 } from
   "../shared/eventOrganizers";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
+import {randomId} from "../shared/randomId";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {
   EVENT_SELF_CHECK_IN_WINDOW_AFTER_MINUTES,
@@ -73,7 +73,7 @@ const defaultDeps: CreateEventVenueSessionDeps = {
   now: () => admin.firestore.Timestamp.now(),
   environment: process.env,
   checkRateLimit: defaultCheckRateLimit,
-  sessionId: () => randomBytes(24).toString("base64url"),
+  sessionId: () => randomId(24),
   signToken: signEventVenueSessionToken,
 };
 
@@ -357,7 +357,7 @@ export function assertEventCheckInWindow(
 function requireSigningKey(key: string): void {
   if (key.length < 32) {
     throw new HttpsError(
-      "internal",
+      "unavailable",
       "Live venue check-in is temporarily unavailable."
     );
   }

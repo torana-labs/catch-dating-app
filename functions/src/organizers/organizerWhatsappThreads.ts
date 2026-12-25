@@ -42,6 +42,7 @@ import {
   metaWhatsappConfigId,
   organizerWhatsappAccessTokens,
 } from "./organizerMessagingSetup";
+import {whatsappRefusal} from "./whatsappRefusal";
 import {
   MetaProviderError,
   MetaWhatsappProvider,
@@ -49,6 +50,7 @@ import {
   metaWhatsappGraphVersion,
 } from "../platform/delivery/organizerWhatsappProvider";
 import {BRAND} from "../shared/generated/brand";
+import {logHiddenCause} from "../shared/hiddenCause";
 
 const dayMillis = 24 * 60 * 60 * 1000;
 export const whatsappServiceWindowMillis = dayMillis;
@@ -359,7 +361,8 @@ export async function sendOrganizerWhatsappReplyHandler(
     accessToken = await deps.tokenStore.access(
       reservation.connection.secretVersionResource!
     );
-  } catch {
+  } catch (error) {
+    logHiddenCause("reading an organizer’s WhatsApp sign-in", error);
     await deletePendingReplyOperation(db, operationRef, bodyHash);
     throw new HttpsError(
       "internal",
@@ -384,7 +387,8 @@ export async function sendOrganizerWhatsappReplyHandler(
       );
     }
     await deletePendingReplyOperation(db, operationRef, bodyHash);
-    throw error;
+    throw whatsappRefusal(error, "WhatsApp didn’t send this reply. It may " +
+      "be more than 24 hours since they last wrote.");
   }
   const message: OrganizerWhatsappMessageDocument = {
     schemaVersion: 1,
@@ -447,7 +451,8 @@ export async function sendOrganizerWhatsappReplyHandler(
         updatedAt: deps.now(),
       });
     });
-  } catch {
+  } catch (error) {
+    logHiddenCause("saving a sent WhatsApp reply", error);
     await markReplyOperationUnknown(db, operationRef, bodyHash, deps.now());
     throw new HttpsError(
       "unavailable",

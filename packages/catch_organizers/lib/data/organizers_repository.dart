@@ -1,4 +1,3 @@
-import 'package:catch_events/events.dart';
 import 'package:catch_organizers/data/organizer_callable_responses.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_organizers/domain/organizer_host_defaults.dart';
@@ -10,6 +9,7 @@ import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:catch_platform/firebase/permission_fallback.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/firebase/watch_documents.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
     show
         AddOrganizerManagerCallableRequest,
@@ -191,6 +191,7 @@ class OrganizersRepository {
   }) => watchDocumentsOneByOne(
     ids: organizerIds,
     collection: _publicOrganizersRef,
+    read: (document) => document.data(),
     transform: _appDiscoverableOrganizers,
     context: const BackendErrorContext(
       service: BackendService.firestore,
@@ -209,6 +210,7 @@ class OrganizersRepository {
   }) => watchDocumentsOneByOne(
     ids: organizerIds,
     collection: _publicOrganizersRef,
+    read: (document) => document.data(),
     context: const BackendErrorContext(
       service: BackendService.firestore,
       action: 'watch organizers for messaging by ids',
@@ -491,18 +493,18 @@ Stream<List<Organizer>> watchOrganizersForMessagingByIds(
 AsyncValue<List<Organizer>> hostOperableOrganizers(Ref ref, String uid) {
   final hostedAsync = ref.watch(watchOrganizersHostedByProvider(uid));
   final ownedAsync = ref.watch(watchOrganizersOwnedByProvider(uid));
-  if (hostedAsync case AsyncError(:final error, :final stackTrace)) {
-    return AsyncError(error, stackTrace);
-  }
-  if (ownedAsync case AsyncError(:final error, :final stackTrace)) {
-    return AsyncError(error, stackTrace);
-  }
-  final hosted = hostedAsync.asData?.value;
-  final owned = ownedAsync.asData?.value;
-  if (hosted == null || owned == null) return const AsyncLoading();
-  return AsyncData(
-    mergeHostOperableOrganizers(hosted: hosted, owned: owned, uid: uid),
-  );
+  return switch ((hostedAsync, ownedAsync)) {
+    (AsyncError(:final error, :final stackTrace), _) ||
+    (
+      _,
+      AsyncError(:final error, :final stackTrace),
+    ) => AsyncError(error, stackTrace),
+    (AsyncData(value: final hosted), AsyncData(value: final owned)) =>
+      AsyncData(
+        mergeHostOperableOrganizers(hosted: hosted, owned: owned, uid: uid),
+      ),
+    _ => const AsyncLoading(),
+  };
 }
 
 /// The listeners [hostOperableOrganizersProvider] composes. A retry

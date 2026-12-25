@@ -246,13 +246,13 @@ test("a deleted follow edge recounts the organiser's followers", async () => {
     {organizerId: "club-1", uid: "runner-3", status: "inactive"},
   ];
   const organizer: Record<string, unknown> = {followerCount: 2};
-  const firestore = {collection: (name: string) => name === "organizers" ? {
-    doc: () => ({
-      get: async () => ({exists: true}),
-      set: async (data: Record<string, unknown>) => {
-        Object.assign(organizer, data);
-      },
-    }),
+  const firestore = {runTransaction: (run: (tx: unknown) => unknown) => run({
+    get: (from: {get: () => unknown}) => from.get(),
+    update: (_ref: unknown, data: Record<string, unknown>) => {
+      Object.assign(organizer, data);
+    },
+  }), collection: (name: string) => name === "organizers" ? {
+    doc: () => ({get: async () => ({exists: true})}),
   } : {
     where: (field: string, _op: string, value: unknown) => ({
       where: (field2: string, _op2: string, value2: unknown) => ({

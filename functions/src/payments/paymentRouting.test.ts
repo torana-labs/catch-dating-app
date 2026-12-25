@@ -35,11 +35,11 @@ test("disabled app choice never reopens legacy payments", () => {
   for (const disabled of [null, {route: "disabled" as const}]) {
     assert.throws(() => selectPaymentRoute({app: {...app, formFee: disabled},
       organizer: null, organizerId: "org", purpose: "formFee",
-      legacySelection: oauth}), /disabled/);
+      legacySelection: oauth}), /isn’t available/);
   }
   assert.throws(() => selectPaymentRoute({app,
     organizer: {...organizer, formFee: {route: "disabled"}},
-    organizerId: "org", purpose: "formFee"}), /disabled/);
+    organizerId: "org", purpose: "formFee"}), /isn’t available/);
   const legacy = selectPaymentRoute({app: null, organizer: null,
     organizerId: "org", purpose: "formFee", legacySelection: oauth});
   assert.equal(legacy.policySource, "legacy");

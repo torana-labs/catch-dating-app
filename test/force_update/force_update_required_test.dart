@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catch_account/data/app_version_config_provider.dart';
 import 'package:catch_account/data/force_update_provider.dart';
 import 'package:catch_account/domain/app_version_config.dart';
+import 'package:catch_platform/errors/provider_retry_policy.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -119,6 +120,8 @@ void main() {
       final completer = Completer<({String version, String buildNumber})>();
 
       final container = ProviderContainer(
+        // The app's own rule: this kind of failure is shown at once.
+        retry: catchProviderRetry,
         overrides: [
           appVersionConfigProvider.overrideWithValue(const AppVersionConfig()),
           appPackageInfoProvider.overrideWith((ref) => completer.future),

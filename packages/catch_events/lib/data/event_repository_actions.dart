@@ -6,18 +6,14 @@ Map<String, Object?> boundedEventPhotoAttachmentPayload({
   required String requestId,
   required String expectedMediaHash,
 }) {
-  Map<String, int> stamp(DateTime value) => {
-    '_seconds': value.microsecondsSinceEpoch ~/ 1000000,
-    '_nanoseconds': value.microsecondsSinceEpoch.remainder(1000000) * 1000,
-  };
   final fields = <String, Object?>{
     'photoUrl': event.eventPhotos.first.url,
     'eventPhotos': [
       for (final photo in event.eventPhotos)
         {
           ...photo.toJson(),
-          'createdAt': stamp(photo.createdAt),
-          'updatedAt': stamp(photo.updatedAt),
+          'createdAt': firestoreCallableJsonValue(photo.createdAt),
+          'updatedAt': firestoreCallableJsonValue(photo.updatedAt),
         },
     ],
   };

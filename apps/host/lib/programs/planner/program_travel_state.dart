@@ -16,6 +16,7 @@ class HostProgramTravelState {
     this.roster,
     this.plan,
     this.trips,
+    this.planError,
     this.error,
   });
 
@@ -25,6 +26,9 @@ class HostProgramTravelState {
   final ProgramArrivalsRoster? roster;
   final ProgramTransportPlan? plan;
   final ProgramTripList? trips;
+
+  /// Why the suggested cars could not be worked out; [plan] is null then.
+  final Object? planError;
 
   /// The first travel read that failed.
   final Object? error;

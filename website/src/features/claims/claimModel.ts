@@ -1,3 +1,4 @@
+import {errorText} from "../../shared/errors/errorText";
 import {websiteCopy} from "@content/generated";
 import type {OrganizerClaimRole} from "../../firebase";
 import type {DirectoryOrganizer} from "../organizers/types";
@@ -58,9 +59,7 @@ export function parseProofUrls(value: FormDataEntryValue | null): string[] {
 }
 
 export function readableError(error: unknown): string {
-  return error instanceof Error ?
-    error.message :
-    "Something went wrong. Please try again.";
+  return errorText(error, "Something went wrong. Please try again.");
 }
 
 export function claimContactValidationMessage({

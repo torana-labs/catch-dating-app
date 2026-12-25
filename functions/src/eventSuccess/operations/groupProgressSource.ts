@@ -123,5 +123,5 @@ export function projectGroupProgress(
 
 export function invalidSource(): HttpsError {
   return new HttpsError("failed-precondition",
-    "Event operating information is unavailable. Refresh the event setup.");
+    "This event’s details are out of date here. Refresh and try again.");
 }

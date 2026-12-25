@@ -8,6 +8,7 @@ import 'package:catch_host_app/programs/programs/presentation/program_stay_actio
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/program_access_repository.dart';
@@ -53,9 +54,9 @@ class _HostProgramRoomsScreenState
     final state = ref.watch(
       hostProgramRoomsControllerProvider(widget.programId, _hotelId),
     );
-    final access = ref
-        .watch(programAccessStateProvider(widget.programId))
-        .value;
+    final access = catchAsyncStateFromAsyncValue(
+      ref.watch(programAccessStateProvider(widget.programId)),
+    ).value;
     final canPlanStays =
         access?.view?.hasFullReach(access.evaluatedAt) ?? false;
     return CatchRoot(

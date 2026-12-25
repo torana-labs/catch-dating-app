@@ -232,6 +232,12 @@ void _registerEventSuccessCompanionFlowTests() {
     );
 
     expect(find.text('What to expect'), findsOneWidget);
+    // The ticket is the heading: it alone names the event and the place, and
+    // the plan's own name stays out of it.
+    expect(find.text(event.title), findsOneWidget);
+    expect(find.textContaining(event.locationName), findsOneWidget);
+    expect(find.textContaining(plan.playbook.title), findsNothing);
+    expect(find.text('Event companion'), findsOneWidget);
     expect(
       find.text('Timed partner rotations as the event unfolds.'),
       findsOneWidget,
@@ -241,6 +247,41 @@ void _registerEventSuccessCompanionFlowTests() {
     expect(find.text('Rotation reveal'), findsNothing);
     expect(find.text('Waiting for the host reveal'), findsNothing);
     expect(find.textContaining('Rhea'), findsNothing);
+  });
+
+  testWidgets('a live step is said once, under the event and its place', (
+    tester,
+  ) async {
+    final event = EventSuccessCompanionFixtures.racketEvent;
+    final plan = EventSuccessCompanionFixtures.liveStepContextPlan;
+    final step = plan.playbook.runOfShow[plan.activeStepIndex];
+
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: EventSuccessCompanionScreen(
+            event: event,
+            plan: plan,
+            userProfile: buildUser(),
+            participation: EventSuccessCompanionFixtures.attendedParticipation(
+              event: event,
+            ),
+            wingmanRequestCandidates: const [],
+            now: EventSuccessCompanionFixtures.racketStart.add(
+              const Duration(minutes: 25),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text(step.title), findsOneWidget);
+    expect(find.text(step.attendeeExperience), findsOneWidget);
+    expect(find.text(event.title), findsOneWidget);
+    expect(find.text(event.locationName), findsOneWidget);
+    expect(find.textContaining(plan.playbook.title), findsNothing);
   });
 
   testWidgets('companion screen shows assigned First Hello mission', (

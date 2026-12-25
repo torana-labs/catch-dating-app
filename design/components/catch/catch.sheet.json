@@ -228,6 +228,15 @@
         "tsType": "boolean",
         "default": true,
         "notes": "CatchSheet.contained only: dims the screen and docks to the edge; without it the sheet floats."
+      },
+      {
+        "name": "overMap",
+        "type": "bool",
+        "required": false,
+        "dartType": "bool",
+        "tsType": "boolean",
+        "default": false,
+        "notes": "CatchSheet.contained only: the sheet floats over a map, so its night fill is the ground, not the tile."
       }
     ],
     "states": [
@@ -241,6 +250,7 @@
       "filter",
       "contained",
       "contained-floating-success",
+      "contained-over-map",
       "page"
     ],
     "slots": [
@@ -323,7 +333,8 @@
       "Use flat first field groups and sheet choice rows; editors use a full-width footer action. Legacy geometry controls remain only on the default constructor.",
       "Native wheel pickers and capturable sharing keep their separate shared interaction contracts.",
       "Immediate filters use the filter recipe with no instructional subtitle and a persistent outlined Close action. Titled chip groups use CatchSection.fieldRows without color overrides, matching the muted ruled headings of action groups.",
-      "CatchSheet.contained draws the system Sheet in place, in the screen's overlay slot, rather than pushing a route: kicker, title, child and footer, docked over a scrim or floating without one, success in day colours on any theme."
+      "CatchSheet.contained draws the system Sheet in place, in the screen's overlay slot, rather than pushing a route: kicker, title, child and footer, docked over a scrim or floating without one, success in day colours on any theme.",
+      "A contained sheet over a map sets overMap: things floating over a map use the surface color, so at night the sheet's edge reads against the map."
     ]
   },
   "governance": {

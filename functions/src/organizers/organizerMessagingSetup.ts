@@ -1,4 +1,5 @@
 import * as admin from "firebase-admin";
+import {logger} from "firebase-functions";
 import {defineSecret, defineString, expr, projectID} from
   "firebase-functions/params";
 import {
@@ -49,6 +50,7 @@ import {
   metaTemplateFromDocument,
   metaWhatsappGraphVersion,
 } from "../platform/delivery/organizerWhatsappProvider";
+import {whatsappRefusal} from "./whatsappRefusal";
 import {assertOutboundContentAllowed} from
   "../communications/outboundContentPolicy";
 
@@ -109,12 +111,18 @@ export async function completeOrganizerWhatsappConnectionHandler(
   const provider = deps.provider();
   const accessToken = await provider.exchangeAuthorizationCode(
     data.authorizationCode
-  );
+  ).catch((error: unknown) => {
+    throw whatsappRefusal(error,
+      "This WhatsApp sign-in has expired. Start the connection again.");
+  });
   const phone = await provider.verifyAndSubscribe({
     accessToken,
     wabaId: data.wabaId,
     phoneNumberId: data.phoneNumberId,
     businessId: data.businessId,
+  }).catch((error: unknown) => {
+    throw whatsappRefusal(error, "WhatsApp didn’t let us use this number. " +
+      "Check that you manage it in WhatsApp Business, then connect again.");
   });
   const connectionId = organizerSenderConnectionId(
     data.organizerId, data.phoneNumberId
@@ -195,10 +203,13 @@ export async function syncOrganizerWhatsappTemplatesHandler(
   const templates = await deps.provider().listTemplates({
     accessToken,
     wabaId: requiredProviderId(connection.wabaId, "WhatsApp account"),
+  }).catch((error: unknown) => {
+    throw whatsappRefusal(error, "WhatsApp didn’t share your templates. " +
+      "Reconnect your number, then try again.");
   });
   const now = deps.now();
   const writer = db.bulkWriter();
-  for (const template of templates) {
+  const saves = templates.map((template) =>
     writer.set(db.collection("organizerMessageTemplates").doc(
       organizerMessageTemplateId(
         connectionId, template.providerTemplateId, template.language
@@ -208,9 +219,9 @@ export async function syncOrganizerWhatsappTemplatesHandler(
       connectionId,
       template,
       now,
-    }));
-  }
-  await writer.close();
+    })));
+  // Closing resolves even when a save failed, so wait for the saves too.
+  await Promise.all([...saves, writer.close()]);
   await db.collection("organizerSenderConnections").doc(connectionId).update({
     templateSyncStatus: "current",
     updatedAt: now,
@@ -266,10 +277,14 @@ export async function sendOrganizerWhatsappTestHandler(
     toE164: data.toE164,
     template: metaTemplateFromDocument(template),
     variables: data.templateVariables,
+  }).catch((error: unknown) => {
+    throw whatsappRefusal(error, "WhatsApp didn’t send this test. " +
+      "Check that the number is on WhatsApp, then try again.");
   });
   await db.collection("organizerSenderConnections")
     .doc(data.connectionId).update({
-      status: "testing",
+      // A number already in use stays in use while it is tested.
+      ...(connection.status !== "active" && {status: "testing" as const}),
       testStatus: "pending",
       testProviderMessageId: result.providerMessageId,
       testRecipientHash: hashEndpoint(data.toE164),
@@ -292,16 +307,16 @@ export async function disconnectOrganizerWhatsappConnectionHandler(
   );
   if (connection.status !== "disconnected" &&
       connection.secretVersionResource) {
-    const accessToken = await deps.tokenStore.access(
-      connection.secretVersionResource
-    );
-    if (connection.wabaId) {
-      await deps.provider().unsubscribe({
-        accessToken,
-        wabaId: connection.wabaId,
-      }).catch(() => undefined);
+    // Leaving works even when WhatsApp or the saved sign-in no longer does.
+    const {secretVersionResource, wabaId} = connection;
+    try {
+      const accessToken = await deps.tokenStore.access(secretVersionResource);
+      if (wabaId) await deps.provider().unsubscribe({accessToken, wabaId});
+    } catch (error) {
+      logger.warn("A WhatsApp number was disconnected here only.",
+        {connectionId, error});
     }
-    await deps.tokenStore.disable(connection.secretVersionResource);
+    await deps.tokenStore.disable(secretVersionResource);
   }
   const now = deps.now();
   await db.collection("organizerSenderConnections").doc(connectionId).update({

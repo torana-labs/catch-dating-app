@@ -34,6 +34,11 @@ function fakeFirestore(initialDocs: Record<string, Record<string, unknown>>) {
     get: (path: string) => docs[path],
     collection: (collectionPath: string) =>
       queryRef(collectionPath, []),
+    runTransaction: async (work: (tx: unknown) => Promise<void>) => work({
+      get: (ref: {get: () => Promise<unknown>}) => ref.get(),
+      update: (ref: ReturnType<typeof docRef>,
+        patch: Record<string, unknown>) => ref.update(patch),
+    }),
   };
 
   function docRef(path: string) {
@@ -42,11 +47,8 @@ function fakeFirestore(initialDocs: Record<string, Record<string, unknown>>) {
         exists: docs[path] !== undefined,
         data: () => docs[path],
       }),
-      set: async (
-        patch: Record<string, unknown>,
-        options: {merge: boolean}
-      ) => {
-        docs[path] = options.merge ? {...docs[path], ...patch} : patch;
+      update: (patch: Record<string, unknown>) => {
+        docs[path] = {...docs[path], ...patch};
       },
     };
   }

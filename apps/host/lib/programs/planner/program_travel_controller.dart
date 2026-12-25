@@ -1,5 +1,6 @@
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_travel_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_programmes/data/program_transport_views_repository.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -12,14 +13,21 @@ part 'program_travel_controller.g.dart';
 @riverpod
 HostProgramTravelState hostProgramTravelController(Ref ref, String programId) {
   final program = ref.watch(hostProgramControllerProvider(programId));
-  final roster = ref.watch(programArrivalsStreamProvider(programId, null));
-  final plan = ref.watch(programTransportPlanProvider(programId, null));
-  final trips = ref.watch(programTripsStreamProvider(programId));
+  final roster = catchAsyncStateFromAsyncValue(
+    ref.watch(programArrivalsStreamProvider(programId, null)),
+  );
+  final plan = catchAsyncStateFromAsyncValue(
+    ref.watch(programTransportPlanProvider(programId, null)),
+  );
+  final trips = catchAsyncStateFromAsyncValue(
+    ref.watch(programTripsStreamProvider(programId)),
+  );
   return HostProgramTravelState(
     program: program,
     roster: roster.value,
     plan: plan.value,
     trips: trips.value,
+    planError: plan.hasData ? null : plan.error,
     error: roster.error,
   );
 }

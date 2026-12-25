@@ -90,12 +90,12 @@
       "space.s2",
       "radius.pill",
       "theme.light.color.ink",
-      "theme.light.color.line2",
       "theme.light.color.surface"
     ],
     "dartRoles": [
       "CatchLayout.distanceRingDefaultSize",
       "CatchLayout.distanceRingStrokeWidth",
+      "CatchElevation.iconButtonFloat",
       "CatchTextStyles.control",
       "CatchPlatformTokens.minimumInteractiveExtent",
       "CatchSurface"
@@ -122,7 +122,8 @@
       "Use for Flutter-rendered radius visuals; native map overlays remain platform-specific but should match this visual grammar.",
       "Preserve caller-provided label casing and readable control typography; do not recreate the former tiny uppercase mono treatment.",
       "Use CatchDistanceOverlay.label when native geographic geometry owns the circle and projects its label. Both recipes share one label renderer; passive labels are annotations, not disabled actions.",
-      "Ring labels wrap within the resolved diameter at large text sizes; label-only annotations respect their map caller's width constraints."
+      "Ring labels wrap within the resolved diameter at large text sizes; label-only annotations respect their map caller's width constraints.",
+      "The label is a floating pill like a map's other controls: surface fill, soft shadow, no outline."
     ]
   },
   "governance": {

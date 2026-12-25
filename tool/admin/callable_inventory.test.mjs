@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {adminCallableNames} from "./callable_inventory.mjs";
+import {fileURLToPath} from "node:url";
+import {adminCallableNames, readAdminCallableSources} from "./callable_inventory.mjs";
 
 test("catalog and validator discovery cover central and feature-owned APIs", () => {
   assert.deepEqual(adminCallableNames(`
@@ -28,4 +29,10 @@ test("the validated boundary also covers callables without the admin prefix", ()
     httpsCallable(functions, "getOrganizerEntitlement");
     call("proposeSalesPartnerDemoWording", payload);
   `), ["manageCommercialTerms", "managePaymentRoutingPolicy"]);
+});
+
+test("the files are found however Admin imports its caller", () => {
+  // Every name lost here is an answer Admin stops checking, without a word.
+  const names = adminCallableNames(readAdminCallableSources(fileURLToPath(new URL("../..", import.meta.url))));
+  assert.ok(names.length > 150, `only ${names.length} calls were found in Admin`);
 });

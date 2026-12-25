@@ -351,6 +351,99 @@ jobs:
         if: ${{ inputs.surface == 'admin' }}
         run: npm --workspace catch-admin run test:storybook:a11y
 
+  # Opens every Admin or website page in a browser against the real Functions
+  # on an emulator, presses every control and makes every load fail once
+  # (docs/testing/screen_sweep.md). It runs beside the validate job on pull
+  # requests and in the CI nightly, and stays out of the merge queue and main
+  # pushes, as the visuals below do.
+  screens:
+    name: Open every page (${{ matrix.part }})
+    if: ${{ !inputs.update_visual_baselines && (github.event_name == 'pull_request' || inputs.visual_report) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(inputs.surface == 'admin' && '["1/4", "2/4", "3/4", "4/4"]' || '["1/3", "2/3", "3/3"]') }}
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/generate-contracts-cached
+
+      - id: toolchain
+        uses: ./.github/actions/load-toolchain
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: ${{ steps.toolchain.outputs.node-version }}
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: ${{ steps.toolchain.outputs.java-version }}
+
+      - run: npm ci
+      - run: npm --prefix functions ci
+      - run: npm --prefix functions run build
+      - if: ${{ inputs.surface == 'admin' }}
+        run: npm --workspace catch-admin run generate
+      - if: ${{ inputs.surface == 'marketing' }}
+        run: node functions/test/screens/buildWebsite.cjs
+
+      - name: Install the browser
+        run: npx playwright install chromium
+
+      - name: Restore the Firebase CLI and emulators
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            ~/.cache/firebase-tools
+            ~/.cache/firebase/emulators
+          key: firebase-tools-${{ runner.os }}-${{ steps.toolchain.outputs.firebase-tools-version }}
+
+      - name: Install the Firebase CLI
+        env:
+          FIREBASE_TOOLS_VERSION: ${{ steps.toolchain.outputs.firebase-tools-version }}
+        run: |
+          set -euo pipefail
+          prefix="$HOME/.cache/firebase-tools"
+          if [[ ! -x "$prefix/bin/firebase" ]]; then
+            npm install --global --prefix "$prefix" --no-audit --no-fund "firebase-tools@$FIREBASE_TOOLS_VERSION"
+          fi
+          echo "$prefix/bin" >> "$GITHUB_PATH"
+
+      - name: Open and use this part's Admin pages
+        if: ${{ inputs.surface == 'admin' }}
+        env:
+          PART: ${{ matrix.part }}
+        run: >-
+          firebase emulators:exec --project demo-catch-screens --only firestore
+          "node functions/test/screens/admin.cjs --shard=$PART --shots=build/ci/screens"
+
+      - name: Open and use this part's website pages
+        if: ${{ inputs.surface == 'marketing' }}
+        env:
+          PART: ${{ matrix.part }}
+        run: >-
+          firebase emulators:exec --project demo-catch-screens --only firestore
+          "node functions/test/screens/website.cjs --shard=$PART --shots=build/ci/screens"
+
+      - name: Keep pictures of the pages
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ${{ inputs.surface }}-screens-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}
+          path: build/ci/screens
+          if-no-files-found: ignore
+          retention-days: 7
+
   # The marketing and shared web UI Storybook visuals are a gate: a capture
   # over its threshold, a missing baseline or a stale one fails the marketing
   # lane, and so the required CI result. It runs on every pull request that

@@ -10,6 +10,7 @@ import {
 import {createFunctionsRequire} from "../lib/repo_paths.mjs";
 import {applyMigrationPlan, planMigration, writePlanBackup} from "./lib/copy_forward.mjs";
 
+const retiredOwnerField = "clubId";
 const scheduleLocks = MIGRATIONS.find((migration) => migration.name === "schedule-locks");
 
 test("schedule-locks copies both lock collections with prefixed ids", async () => {
@@ -99,6 +100,56 @@ test("event-policy stores the first-terms policy and cohort counts once", async 
   assert.deepEqual(db.data["events/stored"].eventPolicy, {version: 1});
   assert.equal(db.data["events/draft"].eventPolicy, undefined);
   assert.equal((await planMigration(db, eventPolicy)).totals.toCreate, 0);
+});
+
+test("current-record-shape drops retired fields once and keeps what they held", async () => {
+  const [migration] = migrationsByName(["current-record-shape"]);
+  const accountId = "aB3dEf6hIj9kLmNoPqRsTuVwXyZ1";
+  const db = fakeDb({
+    "eventSuccessPlans/old": {organizerId: "o1", [retiredOwnerField]: "o1", revealEndsAt: null,
+      privateCrushEnabled: true, status: "setup"},
+    "eventSuccessPlans/current": {organizerId: "o1", wingmanRequestsEnabled: false},
+    "participantSignalFacts/s1": {[retiredOwnerField]: "o1", uid: "u1"},
+    "eventBookings/b1": {organizerId: "o1", [retiredOwnerField]: "o1", status: "attended", cancelledAt: 5},
+    "eventAttendees/a1": {organizerId: "o1", linkedUid: "u1", displayName: "u1",
+      searchName: "u1", arrivalGroup: "table-1"},
+    "organizerContacts/c1": {organizerId: "o1", linkedUid: null, displayName: accountId,
+      searchName: accountId.toLowerCase()},
+    "organizerContacts/c2": {organizerId: "o1", linkedUid: null, displayName: "Asha Example",
+      searchName: "asha example"},
+  });
+  const plan = await planMigration(db, migration);
+  assert.equal(plan.totals.conflicts, 0);
+  assert.equal(plan.totals.toCreate, 5);
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "repair-")), "plan.json");
+  writePlanBackup(file, [plan]);
+  const saved = JSON.parse(fs.readFileSync(file, "utf8")).plans[0].steps
+    .flatMap((step) => step.toRepair);
+  assert.deepEqual(saved.find((write) => write.targetPath === "eventSuccessPlans/old").previous,
+    {[retiredOwnerField]: "o1", revealEndsAt: null, privateCrushEnabled: true});
+  await applyMigrationPlan(db, plan);
+  assert.deepEqual(db.data["eventSuccessPlans/old"],
+    {organizerId: "o1", status: "setup", wingmanRequestsEnabled: true});
+  assert.deepEqual(db.data["participantSignalFacts/s1"], {organizerId: "o1", uid: "u1"});
+  assert.deepEqual(db.data["eventBookings/b1"], {organizerId: "o1", status: "attended",
+    cancelledAt: 5, waitlistedAt: null, deletedAt: null, paymentId: null});
+  assert.equal(db.data["eventAttendees/a1"].displayName, "Guest");
+  assert.equal(db.data["eventAttendees/a1"].arrivalGroup, "table-1");
+  assert.equal(db.data["organizerContacts/c1"].searchName, "guest");
+  assert.equal(db.data["organizerContacts/c2"].displayName, "Asha Example");
+  assert.equal((await planMigration(db, migration)).totals.toCreate, 0);
+});
+
+test("current-record-shape stops when dropping a field would lose information", async () => {
+  const [migration] = migrationsByName(["current-record-shape"]);
+  const db = fakeDb({
+    "reviews/r1": {organizerId: "o1", [retiredOwnerField]: "o2"},
+    "eventSuccessPlans/p1": {organizerId: "o1", revealEndsAt: 5},
+  });
+  const plan = await planMigration(db, migration);
+  assert.equal(plan.totals.conflicts, 2);
+  await assert.rejects(applyMigrationPlan(db, plan), /Resolve them before applying/);
+  assert.equal(db.data["reviews/r1"][retiredOwnerField], "o2");
 });
 
 test("published-reveal-index fills only revealed plans missing the index", async () => {
@@ -1837,8 +1888,14 @@ function fakeDb(seed) {
             if (kind === "update" && data[docPath] === undefined) throw new Error(`NOT_FOUND ${docPath}`);
           }
           for (const [kind, docPath, value] of ops) {
+            const {FieldValue} = createFunctionsRequire()("firebase-admin").firestore;
+            const removed = Object.keys(value).filter((field) =>
+              value[field] instanceof FieldValue && value[field].isEqual(FieldValue.delete()));
+            const kept = Object.fromEntries(Object.entries(value)
+              .filter(([field]) => !removed.includes(field)));
             data[docPath] = kind === "create" ? clone(value) :
-              {...data[docPath], ...clone(value)};
+              {...data[docPath], ...clone(kept)};
+            for (const field of removed) delete data[docPath][field];
           }
         },
       };

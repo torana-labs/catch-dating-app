@@ -26,12 +26,12 @@ class HostEventReportState {
     this.currencyCode,
     this.payments,
     this.rating,
-    this.ratingCount = 0,
+    this.ratingCount,
     this.stayInTouch,
     this.coach,
     this.coachWithheld,
     this.people = const <String>[],
-    this.reviews = const <Review>[],
+    this.reviews,
     this.reviewCount = 0,
     this.nextEvent,
     this.tonight = false,
@@ -59,9 +59,10 @@ class HostEventReportState {
   /// Completed payments behind [ticketSalesMinor].
   final int? payments;
 
-  /// The average of the guests' star ratings, and how many rated.
+  /// The average of the guests' star ratings, and how many rated; null
+  /// until the reviews are read.
   final double? rating;
-  final int ratingCount;
+  final int? ratingCount;
 
   /// Pairs of guests who matched with each other after the event; null
   /// when the report does not carry any.
@@ -78,8 +79,9 @@ class HostEventReportState {
   /// The first names on the roster, for the faces.
   final List<String> people;
 
-  /// The newest reviews, and how many there are in all.
-  final List<Review> reviews;
+  /// The newest reviews, null until they are read, and how many there are in
+  /// all.
+  final List<Review>? reviews;
   final int reviewCount;
 
   /// The organizer's next coming event, which the spotlight invites to.

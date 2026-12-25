@@ -40,7 +40,7 @@ void main() {
           );
           expect(node.label, 'Inbox');
           expect(
-            find.byIcon(visual ? Icons.chat_bubble : Icons.chat_bubble_outline),
+            find.byIcon(visual ? CatchIcons.conversations : CatchIcons.chat),
             findsOneWidget,
           );
           // The bottom bar labels every destination.
@@ -65,8 +65,8 @@ void main() {
               CatchNavigationButton<String>.rail(
                 item: CatchTabBarItem(
                   id: 'inbox',
-                  icon: Icons.chat_bubble_outline,
-                  activeIcon: Icons.chat_bubble,
+                  icon: CatchIcons.chat,
+                  activeIcon: CatchIcons.conversations,
                   label: 'Inbox',
                   badgeCount: 104,
                   semanticValue: '104 unread messages',
@@ -182,13 +182,13 @@ void main() {
       try {
         await tester.pumpWidget(
           _wrap(
-            const CatchNavigationButton<String>.rail(
+            CatchNavigationButton<String>.rail(
               item: CatchTabBarItem(
                 id: 'account',
-                icon: Icons.person_outline,
+                icon: CatchIcons.person,
                 label: 'Account',
-                iconWidget: Text('inactive glyph'),
-                activeIconWidget: Text('active glyph'),
+                iconWidget: const Text('inactive glyph'),
+                activeIconWidget: const Text('active glyph'),
               ),
               selected: true,
               expanded: true,
@@ -217,7 +217,7 @@ void main() {
           _wrap(
             CatchCountBadge.navigationIcon(
               key: const ValueKey('navigation-icon'),
-              icon: Icons.chat_bubble_outline,
+              icon: CatchIcons.chat,
               color: Colors.black,
               count: count,
               child: const SizedBox(
@@ -246,10 +246,10 @@ void main() {
   );
 }
 
-const _item = CatchTabBarItem<String>(
+final _item = CatchTabBarItem<String>(
   id: 'inbox',
-  icon: Icons.chat_bubble_outline,
-  activeIcon: Icons.chat_bubble,
+  icon: CatchIcons.chat,
+  activeIcon: CatchIcons.conversations,
   label: 'Inbox',
 );
 

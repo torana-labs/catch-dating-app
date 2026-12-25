@@ -5,6 +5,7 @@ import 'package:catch_events/domain/event_meeting_location.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
+import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_platform/schema_contracts/field_value_validation.dart';
 import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.g.dart'
@@ -236,16 +237,8 @@ class PrivateEventDetailsPatch {
           .map(
             (photo) => {
               ...photo.toJson(),
-              'createdAt': {
-                '_seconds': photo.createdAt.millisecondsSinceEpoch ~/ 1000,
-                '_nanoseconds':
-                    (photo.createdAt.microsecondsSinceEpoch % 1000000) * 1000,
-              },
-              'updatedAt': {
-                '_seconds': photo.updatedAt.millisecondsSinceEpoch ~/ 1000,
-                '_nanoseconds':
-                    (photo.updatedAt.microsecondsSinceEpoch % 1000000) * 1000,
-              },
+              'createdAt': firestoreCallableJsonValue(photo.createdAt),
+              'updatedAt': firestoreCallableJsonValue(photo.updatedAt),
             },
           )
           .toList(),

@@ -127,6 +127,7 @@ const safetyController: SafetyTriageController = {
   generatedAt: overview.generatedAt,
   isDetailLoading: false,
   isLoading: false,
+  loadFailed: false,
   metrics: {
     eventReports: overview.metrics.find((metric) =>
       metric.id === "eventSafetyReports")?.value ?? 0,
@@ -239,6 +240,7 @@ const accessController: AccessReviewController = {
   generatedAt: "2026-07-03T08:00:00.000Z",
   isDetailLoading: false,
   isLoading: false,
+  loadFailed: false,
   pendingTotal: 41,
   query: "",
   rows: accessRows,

@@ -1,4 +1,4 @@
-import {httpsCallable} from "firebase/functions";
+import {httpsCallable} from "../../../shared/api/httpsCallable";
 import {functions} from "../../../shared/api/firebaseFunctions";
 import {dataMode} from "../../../shared/api/dataMode";
 import {getSalesAccount, listSalesEvidence, upsertSalesOpportunity} from "./salesRepository";

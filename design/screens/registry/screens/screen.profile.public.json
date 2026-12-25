@@ -9,7 +9,7 @@
     "role": "compact",
     "expression": "CatchTopBar",
     "owner": "PublicProfileScreen",
-    "reason": "A tool top bar: back, the person's name, Report as the text action and Block as an icon action."
+    "reason": "A tool top bar: back, the person's name once their photo card has scrolled away, Report as the text action and Block as an icon action."
   },
   "statePolicy": {
     "requiredStates": [
@@ -34,18 +34,18 @@
     }
   ],
   "source": {
-    "file": "apps/consumer/lib/public_profile/public_profile_screen.dart",
+    "file": "packages/catch_pages/lib/profile/public_profile_screen.dart",
     "symbol": "PublicProfileScreen"
   },
   "stateController": {
     "primary": "PublicProfileScreenState + watchPublicProfileProvider + PublicProfileController",
     "files": [
       {
-        "file": "apps/consumer/lib/public_profile/public_profile_screen.dart",
+        "file": "packages/catch_pages/lib/profile/public_profile_screen.dart",
         "symbol": "PublicProfileScreen"
       },
       {
-        "file": "apps/consumer/lib/public_profile/public_profile_screen_state.dart",
+        "file": "packages/catch_pages/lib/profile/public_profile_screen_state.dart",
         "symbol": "PublicProfileScreenState"
       },
       {
@@ -53,11 +53,11 @@
         "symbol": "watchPublicProfile"
       },
       {
-        "file": "apps/consumer/lib/public_profile/public_profile_controller.dart",
+        "file": "packages/catch_pages/lib/profile/public_profile_controller.dart",
         "symbol": "PublicProfileController"
       },
       {
-        "file": "apps/consumer/lib/catches/shared/profile_surface/profile_surface.dart",
+        "file": "packages/catch_pages/lib/profile/profile_surface/profile_surface.dart",
         "symbol": "ProfileSurface"
       },
       {
@@ -67,7 +67,7 @@
     ],
     "mutationOwners": [
       {
-        "file": "apps/consumer/lib/public_profile/public_profile_controller.dart",
+        "file": "packages/catch_pages/lib/profile/public_profile_controller.dart",
         "symbol": "PublicProfileController"
       },
       {
@@ -408,7 +408,7 @@
           "PublicProfileScreenState"
         ],
         "flutter": {
-          "file": "apps/consumer/lib/public_profile/public_profile_screen_state.dart",
+          "file": "packages/catch_pages/lib/profile/public_profile_screen_state.dart",
           "symbol": "PublicProfileScreenState"
         },
         "currentOwner": "PublicProfileScreen",
@@ -440,7 +440,7 @@
           "ProfileActionsMenu"
         ],
         "flutter": {
-          "file": "apps/consumer/lib/public_profile/public_profile_screen.dart",
+          "file": "packages/catch_pages/lib/profile/public_profile_screen.dart",
           "symbol": "PublicProfileScreen"
         },
         "currentOwner": "PublicProfileScreen",
@@ -472,7 +472,7 @@
           "PublicProfileBody"
         ],
         "flutter": {
-          "file": "apps/consumer/lib/catches/shared/profile_surface/profile_surface.dart",
+          "file": "packages/catch_pages/lib/profile/profile_surface/profile_surface.dart",
           "symbol": "ProfileSurface"
         },
         "currentOwner": "PublicProfileScreen",
@@ -503,7 +503,7 @@
           "BlockDialog"
         ],
         "flutter": {
-          "file": "apps/consumer/lib/public_profile/public_profile_screen.dart",
+          "file": "packages/catch_pages/lib/profile/public_profile_screen.dart",
           "symbol": "PublicProfileReportSheet"
         },
         "currentOwner": "PublicProfileScreen",
@@ -534,7 +534,7 @@
           "MutationLoadingOverlay"
         ],
         "flutter": {
-          "file": "apps/consumer/lib/public_profile/public_profile_screen.dart",
+          "file": "packages/catch_pages/lib/profile/public_profile_screen.dart",
           "symbol": "PublicProfileBody"
         },
         "currentOwner": "PublicProfileScreen",
@@ -563,7 +563,7 @@
           "ProfileErrorState"
         ],
         "flutter": {
-          "file": "apps/consumer/lib/public_profile/public_profile_screen.dart",
+          "file": "packages/catch_pages/lib/profile/public_profile_screen.dart",
           "symbol": "PublicProfileScreen"
         },
         "currentOwner": "PublicProfileScreen",

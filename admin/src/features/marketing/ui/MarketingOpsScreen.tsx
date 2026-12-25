@@ -121,10 +121,11 @@ export function MarketingOpsWorkspace({
         >
           <AlertRow
             icon={<AlertTriangle size={16} strokeWidth={1.9} />}
-            title={controller.bridgeError ?? "No dashboard bridge was returned"}
+            title={isLoading ? "Reading the marketing dashboard" :
+              controller.bridgeError ?? "The marketing dashboard couldn't be loaded"}
             tone="warning"
           >
-            No draft is available from the current source. Retry the source read.
+            {isLoading ? "This takes a few seconds." : "Try reading it again."}
           </AlertRow>
           <AdminButton
             disabled={isLoading}

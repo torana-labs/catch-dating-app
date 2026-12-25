@@ -3,21 +3,19 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// "Photos from {organizer}" on the after-event screen: the photos the host
-/// team shared with the guests who checked in, in a horizontal strip. A tap
-/// opens one full screen through [onOpen].
+/// The photos the host team shared with the guests who checked in, in a
+/// horizontal strip on the after-event screen. A tap opens one full screen
+/// through [onOpen].
 ///
 /// The caller leaves the section out when there are no photos. It binds the
 /// photos to library components and draws nothing itself.
 class EventRecapHostPhotosSection extends StatelessWidget {
   const EventRecapHostPhotosSection({
     super.key,
-    required this.organizerName,
     required this.photos,
     required this.onOpen,
   });
 
-  final String? organizerName;
   final List<EventHostPhoto> photos;
 
   /// Receives the index of the tapped photo.
@@ -28,10 +26,7 @@ class EventRecapHostPhotosSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final organizer = organizerName;
-    final title = organizer == null
-        ? l10n.afterEventPhotosTitleNoOrganizer
-        : l10n.afterEventPhotosTitle(organizer: organizer);
+    final title = l10n.afterEventPhotosTitle;
     return CatchSection.divided(
       key: const ValueKey<String>('after-event-host-photos'),
       title: title,

@@ -5,6 +5,7 @@ import * as admin from "firebase-admin";
 import {createRazorpayClient, razorpayKeyId, razorpayKeySecret} from
   "./razorpay";
 import {requireAuth} from "../shared/auth";
+import {fromOutside} from "../shared/outsideService";
 import {appCheckCallableOptionsWithSecrets} from "../shared/callableOptions";
 import {normalizePayloadStrings} from
   "../shared/callablePayloadNormalization";
@@ -98,6 +99,15 @@ const defaultDeps: RazorpayHostAccountDeps = {
   requireManager: requireOrganizerManager,
 };
 
+/** Razorpay says which detail it won't take, and only the host can fix it. */
+const fromRazorpay = <T>(work: () => Promise<T>) =>
+  fromOutside("Razorpay", work, (thrown) => {
+    const {statusCode, error} = (thrown ?? {}) as
+      {statusCode?: number; error?: {description?: unknown}};
+    return statusCode === 400 && typeof error?.description === "string" ?
+      `Razorpay didn't accept this: ${error.description}` : null;
+  });
+
 export async function createRazorpayHostPaymentAccountHandler(
   request: CallableRequest<unknown>,
   deps: RazorpayHostAccountDeps = defaultDeps
@@ -144,7 +154,7 @@ export async function createRazorpayHostPaymentAccountHandler(
   };
 
   if (!accountId) {
-    const account = await razorpay.accounts.create({
+    const account = await fromRazorpay(() => razorpay.accounts.create({
       email: payload.email,
       phone: payload.phone,
       type: "route",
@@ -155,15 +165,16 @@ export async function createRazorpayHostPaymentAccountHandler(
       profile: {business_model: payload.businessModel},
       legal_info: {pan: payload.businessPan},
       notes: {catch_organizer_id: organizerId, catch_host_uid: uid},
-    });
+    }));
     accountId = account.id;
     accountStatus = account.status;
     await write(pendingOnboarding(null));
   }
 
-  const stakeholders = await razorpay.stakeholders.all(accountId);
+  const stakeholders = await fromRazorpay(() =>
+    razorpay.stakeholders.all(accountId));
   if (stakeholders.items.length === 0) {
-    await razorpay.stakeholders.create(accountId, {
+    await fromRazorpay(() => razorpay.stakeholders.create(accountId, {
       name: payload.stakeholderName,
       email: payload.stakeholderEmail,
       phone: {primary: payload.stakeholderPhone},
@@ -173,14 +184,13 @@ export async function createRazorpayHostPaymentAccountHandler(
         director: payload.stakeholderIsDirector,
         executive: payload.stakeholderIsExecutive,
       },
-    });
+    }));
   }
 
   if (!productId) {
-    const product = await razorpay.products.requestProductConfiguration(
-      accountId,
-      {product_name: "route", tnc_accepted: true}
-    );
+    const product = await fromRazorpay(() =>
+      razorpay.products.requestProductConfiguration(accountId,
+        {product_name: "route", tnc_accepted: true}));
     productId = product.id;
     // Persist each provider-side identifier as soon as it exists. A retry after
     // a later settlement-details failure can then continue the same Route
@@ -191,14 +201,16 @@ export async function createRazorpayHostPaymentAccountHandler(
     });
   }
 
-  const product = await razorpay.products.edit(accountId, productId, {
-    settlements: {
-      account_number: payload.bankAccountNumber,
-      ifsc_code: payload.ifscCode,
-      beneficiary_name: payload.beneficiaryName,
-    },
-    tnc_accepted: true,
-  });
+  const settledProductId = productId;
+  const product = await fromRazorpay(() =>
+    razorpay.products.edit(accountId, settledProductId, {
+      settlements: {
+        account_number: payload.bankAccountNumber,
+        ifsc_code: payload.ifscCode,
+        beneficiary_name: payload.beneficiaryName,
+      },
+      tnc_accepted: true,
+    }));
   const next = await write(routeOnboarding({productId, accountStatus,
     product}));
   return {accountId, onboardingStatus: next.onboarding.status};
@@ -236,10 +248,10 @@ export async function refreshRazorpayHostPaymentAccountHandler(
     return {connection: previous};
   }
   const razorpay = deps.razorpay();
-  const [account, product] = await Promise.all([
+  const [account, product] = await fromRazorpay(() => Promise.all([
     razorpay.accounts.fetch(accountId),
     razorpay.products.fetch(accountId, productId),
-  ]);
+  ]));
   const next = routeConnectionDocument({organizerId, mode,
     connectedByUid: previous.connectedByUid, accountId,
     onboarding: routeOnboarding({productId, accountStatus: account.status,

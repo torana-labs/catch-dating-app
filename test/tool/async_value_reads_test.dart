@@ -22,6 +22,7 @@ void main() {
       expect(summary, [
         'composition:collapsedRead.value',
         'action:actionRead.value',
+        'composition:ref.watch(watched).value',
         'composition:widgetRead.asData',
         'action:widgetRead.requireValue',
         'action:listenRead.value',
@@ -31,36 +32,22 @@ void main() {
     },
   );
 
-  test(
-    'the baseline may only shrink, and a smaller count asks for --write',
-    () {
-      AsyncValueRead read(String path) =>
-          AsyncValueRead(path, 1, 'value', ReadKind.composition, 'x.value');
-      final reads = [read('a.dart'), read('a.dart'), read('b.dart')];
-      final counts = compositionCounts(reads);
+  test('only composition reads are refused', () {
+    const composed = AsyncValueRead(
+      'a.dart',
+      1,
+      'value',
+      ReadKind.composition,
+      'x.value',
+    );
+    const action = AsyncValueRead(
+      'a.dart',
+      2,
+      'asData',
+      ReadKind.action,
+      'x.asData',
+    );
 
-      expect(counts, {'a.dart': 2, 'b.dart': 1});
-      expect(
-        compareWithBaseline(counts, {'a.dart': 2, 'b.dart': 1}, reads),
-        isEmpty,
-      );
-
-      final grew = compareWithBaseline(counts, {
-        'a.dart': 1,
-        'b.dart': 1,
-      }, reads);
-      expect(grew.single, contains('a.dart has 2 composition read(s)'));
-
-      final added = compareWithBaseline(counts, {'a.dart': 2}, reads);
-      expect(added.single, contains('b.dart has 1 composition read(s)'));
-
-      final shrank = compareWithBaseline(counts, {
-        'a.dart': 3,
-        'b.dart': 1,
-        'gone.dart': 2,
-      }, reads);
-      expect(shrank, hasLength(2));
-      expect(shrank, everyElement(contains('run --write')));
-    },
-  );
+    expect(compositionReads(const [composed, action]), [composed]);
+  });
 }

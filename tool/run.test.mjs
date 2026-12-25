@@ -342,6 +342,7 @@ test("a bucket with two failing checks runs every tool and reports both failures
 const restoredProofOwners = [
   ["audit:mutation-error-surfaces", "tool/architecture/check_mutation_error_surfaces.test.mjs"],
   ["audit:route-string-literals", "tool/architecture/check_route_string_literals.test.mjs"],
+  ["audit:document-id-lists", "tool/architecture/check_document_id_lists.test.mjs"],
   ["web:admin-callable-validators", "tool/admin/callable_inventory.test.mjs"],
   ["demo:ops", "tool/demo/demo_seed_scenario_catalog.test.mjs"],
   ["design:component-enforcement-coverage", "tool/design/check_component_enforcement_coverage.test.mjs"],

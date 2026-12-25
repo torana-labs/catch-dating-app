@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {isDeepStrictEqual} from "node:util";
+import {createFunctionsRequire} from "../../lib/repo_paths.mjs";
 
 /**
  * Copy-forward Firestore migrations for collection consolidation.
@@ -39,10 +40,21 @@ import {isDeepStrictEqual} from "node:util";
  * holds is rewritten only when `fill` returns a different value, so a stale
  * copy is repaired and a current one is never touched; every other field
  * keeps the rule above.
+ *
+ * A repair step is {kind: "repair", collection, repair(data, id)}: `repair`
+ * returns {set, remove} for a document in an older shape, or null. `remove`
+ * lists fields the current contract no longer has, and `set` may replace a
+ * value. It is the only step that drops or replaces stored information, so
+ * the backup keeps every previous value and each update is preconditioned on
+ * the document's last update time. {conflict: reason} leaves the document
+ * alone and blocks the apply.
  */
 
 const PAGE_SIZE = 500;
 const WRITE_BATCH = 400;
+
+const deleteField = () => createFunctionsRequire()("firebase-admin")
+  .firestore.FieldValue.delete();
 
 export async function planMigration(db, migration) {
   const steps = [];
@@ -59,6 +71,7 @@ export async function planMigration(db, migration) {
 
 async function planStep(db, step) {
   if (step.kind === "fill") return planFillStep(db, step);
+  if (step.kind === "repair") return planRepairStep(db, step);
   const result = {
     source: step.source,
     target: step.targetLabel ?? step.target,
@@ -145,6 +158,40 @@ async function planFillStep(db, step) {
   return result;
 }
 
+async function planRepairStep(db, step) {
+  const result = {
+    kind: "repair",
+    source: step.collection,
+    target: step.collection,
+    scanned: 0,
+    toCreate: [],
+    toRepair: [],
+    alreadyCopied: 0,
+    conflicts: [],
+    skipped: [],
+  };
+  for await (const doc of pagedDocs(db.collection(step.collection))) {
+    result.scanned += 1;
+    const data = doc.data();
+    const change = await step.repair(data, doc.id, db);
+    if (!change) continue;
+    if (change.conflict) {
+      result.conflicts.push({sourcePath: doc.ref.path, targetPath: doc.ref.path,
+        reason: change.conflict});
+      continue;
+    }
+    const set = change.set ?? {};
+    const remove = (change.remove ?? []).filter((field) => field in data);
+    const fields = [...Object.keys(set), ...remove];
+    if (fields.length === 0) continue;
+    result.toRepair.push({targetPath: doc.ref.path, set, remove,
+      previous: Object.fromEntries(fields.filter((field) => field in data)
+        .map((field) => [field, data[field]])),
+      updateTime: doc.updateTime});
+  }
+  return result;
+}
+
 function isEmptyValue(value) {
   if (value === undefined || value === null) return true;
   if (Array.isArray(value)) return value.length === 0;
@@ -166,10 +213,15 @@ async function* pagedDocs(collectionRef) {
   }
 }
 
+function plannedWrites(step) {
+  return step.toCreate.length + (step.toFill?.length ?? 0) +
+    (step.toRepair?.length ?? 0);
+}
+
 function totals(steps) {
   return steps.reduce((sum, step) => ({
     scanned: sum.scanned + step.scanned,
-    toCreate: sum.toCreate + step.toCreate.length + (step.toFill?.length ?? 0),
+    toCreate: sum.toCreate + plannedWrites(step),
     alreadyCopied: sum.alreadyCopied + step.alreadyCopied,
     conflicts: sum.conflicts + step.conflicts.length,
     skipped: sum.skipped + step.skipped.length,
@@ -207,6 +259,18 @@ export async function applyMigrationPlan(db, plan) {
       await batch.commit();
       created += Math.min(WRITE_BATCH, step.toFill.length - i);
     }
+    const repairs = step.toRepair ?? [];
+    for (let i = 0; i < repairs.length; i += WRITE_BATCH) {
+      const batch = db.batch();
+      for (const write of repairs.slice(i, i + WRITE_BATCH)) {
+        const removed = Object.fromEntries(write.remove.map((field) =>
+          [field, deleteField()]));
+        batch.update(db.doc(write.targetPath), {...write.set, ...removed},
+          write.updateTime ? {lastUpdateTime: write.updateTime} : undefined);
+      }
+      await batch.commit();
+      created += Math.min(WRITE_BATCH, repairs.length - i);
+    }
   }
   return {migration: plan.migration, created};
 }
@@ -230,6 +294,12 @@ export function writePlanBackup(filePath, plans) {
         toFill: (step.toFill ?? []).map((write) => ({
           targetPath: write.targetPath,
           data: serializable(write.data),
+        })),
+        toRepair: (step.toRepair ?? []).map((write) => ({
+          targetPath: write.targetPath,
+          set: serializable(write.set),
+          remove: write.remove,
+          previous: serializable(write.previous),
         })),
         conflicts: step.conflicts,
         skipped: step.skipped,
@@ -256,7 +326,7 @@ export function summarizePlan(plan) {
       source: step.source,
       target: step.target,
       scanned: step.scanned,
-      toCreate: step.toCreate.length + (step.toFill?.length ?? 0),
+      toCreate: plannedWrites(step),
       alreadyCopied: step.alreadyCopied,
       conflicts: step.conflicts,
       skipped: step.skipped.length,

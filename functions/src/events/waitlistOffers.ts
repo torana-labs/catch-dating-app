@@ -411,8 +411,10 @@ export async function acceptEventWaitlistOfferHandler(
   const now = deps.timestampFromMillis(nowMillis);
   let requiresPayment = false;
   let alreadyBooked = false;
+  let expired = false;
 
   await db.runTransaction(async (tx) => {
+    expired = false;
     const offerRef = db
       .collection("eventWaitlistOffers")
       .doc(eventWaitlistOfferId(eventId, uid));
@@ -468,14 +470,13 @@ export async function acceptEventWaitlistOfferHandler(
         decidedAt: now,
         updatedAt: now,
       }, {merge: true});
-      tx.set(participationRef, {
-        waitlistOfferStatus: "expired",
-        updatedAt: now,
-      }, {merge: true});
-      throw new HttpsError(
-        "failed-precondition",
-        "This waitlist offer has expired."
-      );
+      const expiredOffer = {waitlistOfferStatus: "expired", updatedAt: now};
+      tx.set(participationRef, expiredOffer, {merge: true});
+      writeOfferRoster(db, tx, rosterSlot, participationSnap.data(),
+        expiredOffer);
+      // Refused below: throwing here would undo what was just written.
+      expired = true;
+      return;
     }
 
     const activeParticipations =
@@ -549,6 +550,13 @@ export async function acceptEventWaitlistOfferHandler(
     tx.set(participationRef, accepted, {merge: true});
     writeOfferRoster(db, tx, rosterSlot, participationSnap.data(), accepted);
   });
+
+  if (expired) {
+    throw new HttpsError(
+      "failed-precondition",
+      "This waitlist offer has expired."
+    );
+  }
 
   if (!requiresPayment && !alreadyBooked) {
     await deps.signUpForEvent(db, eventId, uid, undefined, {

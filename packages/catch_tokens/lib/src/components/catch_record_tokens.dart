@@ -10,7 +10,6 @@ abstract final class CatchRecordTokens {
   static const titleGap = GeneratedCatchLayoutTokens.recordTitleGap;
   static const bodyGap = GeneratedCatchLayoutTokens.recordBodyGap;
   static const largeTextBreakpoint = 1.5;
-  static const statusMaxWidthFraction = 0.45;
   static const statusHorizontalPadding =
       GeneratedCatchLayoutTokens.statusHorizontalPadding;
   static const statusVerticalPadding =

@@ -20,7 +20,6 @@ import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
 import 'package:catch_formats/domain/event_success_compatibility_response.dart';
-import 'package:catch_formats/domain/event_success_models.dart';
 import 'package:catch_formats/domain/event_success_playbooks.dart';
 import 'package:catch_formats/domain/event_success_structure.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
@@ -38,7 +37,7 @@ import 'package:catch_live/domain/event_success_presence.dart';
 import 'package:catch_live/domain/event_success_runtime.dart';
 import 'package:catch_live/domain/event_success_standings.dart';
 import 'package:catch_live/domain/event_success_wingman_request.dart';
-import 'package:catch_pages/check_in/event_check_in_qr_scanner.dart';
+import 'package:catch_pages/check_in/event_check_in_qr_viewport.dart';
 import 'package:catch_pages/live_room/event_success_conversation_cue_copy.dart';
 import 'package:catch_pages/live_room/event_success_room_map.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -104,7 +103,7 @@ class CompanionScaffold extends StatelessWidget {
     super.key,
     required this.body,
     this.title,
-    this.kicker,
+    this.place,
     this.dock,
     this.format,
     this.fixed = false,
@@ -118,9 +117,12 @@ class CompanionScaffold extends StatelessWidget {
   /// The event's format colour, for the spotlight and meters.
   final CatchFormat? format;
 
-  /// The event's title; null names the companion itself.
+  /// The event's title; null names the companion itself, for a body whose own
+  /// heading is the event.
   final String? title;
-  final String? kicker;
+
+  /// Where the event is, under its title.
+  final String? place;
   final CatchDock? dock;
 
   @override
@@ -133,7 +135,7 @@ class CompanionScaffold extends StatelessWidget {
           context
               .l10n
               .eventSuccessEventSuccessCompanionScreenTitleEventCompanion,
-      kicker: kicker,
+      status: place,
       back: canPop
           ? CatchTopBarBack(
               label: context

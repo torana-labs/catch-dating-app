@@ -484,16 +484,12 @@ class EventRecapReadyBody extends StatelessWidget {
         ),
         if (chat != null)
           CatchSection.divided(
-            title: l10n.afterEventChatTitle,
             first: true,
             children: [
               CatchIndexRow(
                 key: SwipeKeys.afterEventGroupChat,
-                leading: CatchAvatar.system(
-                  size: CatchAvatarSize.sm,
-                  name: chat.title,
-                ),
-                title: chat.title,
+                icon: CatchIcons.chat,
+                title: l10n.afterEventChatTitle,
                 subtitle: chat.subtitle,
                 chevron: true,
                 onTap: onOpenChat,
@@ -502,7 +498,6 @@ class EventRecapReadyBody extends StatelessWidget {
           ),
         if (hostPhotos.isNotEmpty)
           EventRecapHostPhotosSection(
-            organizerName: organizerName,
             photos: hostPhotos,
             onOpen: (index) => onOpenHostPhoto?.call(index),
           ),

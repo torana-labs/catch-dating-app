@@ -128,6 +128,7 @@ export function SupportScreen({
           {rows.length === 0 ? (
             <CatchLegacyText as="p" color="ink2" variant="bodyM">
               {inbox.loadState === "loading" ? "Loading conversations" :
+                inbox.loadState === "error" ? "Conversations couldn't be loaded." :
                 "No one is waiting."}
             </CatchLegacyText>
           ) : (

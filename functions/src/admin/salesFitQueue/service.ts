@@ -42,7 +42,7 @@ function currentPolicy(raw: FirebaseFirestore.DocumentData | undefined): Intelli
   if (raw?.classification !== "sales_private" ||
       raw.policyRecordId !== "current" ||
       !Number.isSafeInteger(raw.revision) || raw.revision < 1) {
-    failed("Current reviewed fit policy is unavailable.");
+    failed("Fit scoring isn't set up yet: the Owner hasn't saved a fit policy.");
   }
   const parsed = parsePolicy({policyId: raw!.policyId, version: raw!.version,
     status: raw!.status, factors: raw!.factors,

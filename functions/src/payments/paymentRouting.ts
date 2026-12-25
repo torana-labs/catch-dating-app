@@ -112,7 +112,8 @@ export function selectPaymentRoute(params: {
     (base ? base[purpose] ?? null : legacySelection);
   if (!selection || selection.route === "disabled") {
     throw new HttpsError("failed-precondition",
-      "Automatic payments are disabled for this purpose.");
+      "Online payment isn’t available for this yet. Ask the organizer how " +
+        "to pay.");
   }
   // A default is for organizers who can hold that merchant account. An
   // organizer override is an operator's deliberate choice and stands.

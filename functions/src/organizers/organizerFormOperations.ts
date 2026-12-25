@@ -56,6 +56,7 @@ import {genericFormApplicationId} from "./organizerApplicationAccess";
 import {organizerContactOriginId} from "../shared/organizerContactOrigins";
 import {matchesAnswerFilters, responseFilterOptions, validateResponseFilters}
   from "./organizerFormResponseFilters";
+import {privateFileLink} from "../platform/privateFileLink";
 
 type ResponseRow = ListOrganizerFormResponsesCallableResponse["items"][number];
 
@@ -353,9 +354,8 @@ export async function getOrganizerFormResponseDetailHandler(
   await Promise.all([...assets.entries()].map(async ([assetId, asset]) => {
     if (asset.organizerId !== data.organizerId ||
         asset.draftId !== response.draftId || asset.status !== "ready") return;
-    const [url] = await deps.storageBucket().file(asset.storagePath)
-      .getSignedUrl({action: "read", expires: expiresAtMillis});
-    signedUrls.set(assetId, url);
+    signedUrls.set(assetId, await privateFileLink(
+      deps.storageBucket().file(asset.storagePath), expiresAtMillis));
   }));
   const applicationId = genericFormApplicationId(data.responseId);
   const [applicationSnap, originSnap, payment] = await Promise.all([

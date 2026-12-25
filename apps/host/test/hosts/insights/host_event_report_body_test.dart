@@ -177,6 +177,21 @@ void main() {
     expect(find.text('Downloads'), findsOneWidget);
   });
 
+  testWidgets('reviews that did not load are not called none', (tester) async {
+    await _pump(
+      tester,
+      HostEventReportState(
+        status: HostEventReportStatus.content,
+        event: _event,
+        booked: 24,
+        came: 26,
+      ),
+    );
+
+    expect(find.text('No reviews yet.'), findsNothing);
+    expect(find.text('No ratings yet'), findsNothing);
+  });
+
   testWidgets('the post-event coach shows its figures and next steps', (
     tester,
   ) async {
@@ -230,6 +245,8 @@ void main() {
         event: _event,
         booked: 24,
         came: 20,
+        ratingCount: 0,
+        reviews: const [],
       ),
     );
 

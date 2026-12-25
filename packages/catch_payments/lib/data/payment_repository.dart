@@ -300,6 +300,7 @@ class PaymentRepository {
   AppException _normalizePaymentError(
     Object error, {
     required String fallbackMessage,
+    PaymentFailureReason reason = PaymentFailureReason.notCompleted,
     StackTrace? stackTrace,
   }) {
     return normalizeBackendError(
@@ -310,7 +311,10 @@ class PaymentRepository {
         action: 'process payment',
         resource: 'payments',
       ),
-      mapper: _paymentErrorMapper(fallbackMessage: fallbackMessage),
+      mapper: _paymentErrorMapper(
+        fallbackMessage: fallbackMessage,
+        reason: reason,
+      ),
     );
   }
 
@@ -377,7 +381,10 @@ final class _PaymentAttempt {
   bool verifying = false;
 }
 
-BackendErrorMapper _paymentErrorMapper({required String fallbackMessage}) {
+BackendErrorMapper _paymentErrorMapper({
+  required String fallbackMessage,
+  PaymentFailureReason reason = PaymentFailureReason.notCompleted,
+}) {
   return (error, stackTrace, context) {
     if (error is FirebaseFunctionsException) {
       final details = error.details;
@@ -397,6 +404,7 @@ BackendErrorMapper _paymentErrorMapper({required String fallbackMessage}) {
         error.message == null || error.message!.isEmpty
             ? fallbackMessage
             : error.message!,
+        reason: reason,
         debugMessage: '${error.plugin}/${error.code}: ${error.message}',
         cause: error,
         stackTrace: stackTrace,
@@ -407,6 +415,7 @@ BackendErrorMapper _paymentErrorMapper({required String fallbackMessage}) {
       // Unexpected SDK/runtime errors may contain implementation details or
       // user data. Keep those diagnostics off the user-facing message.
       fallbackMessage,
+      reason: reason,
       debugMessage: '${error.runtimeType}: $error',
       cause: error,
       stackTrace: stackTrace,
@@ -445,19 +454,15 @@ BackendErrorMapper _eventBookingErrorMapper({required String fallbackMessage}) {
 // for checkout and confirmation flows.
 @Riverpod(keepAlive: true)
 PaymentRepository paymentRepository(Ref ref) {
-  final auth = ref.watch(authenticatedSessionProvider);
-  final session = !auth.isLoading && !auth.hasError ? auth.asData?.value : null;
+  // Watched, so a new signed-in period gets its own repository.
+  ref.watch(authenticatedSessionProvider);
+  final session = ref.readSession();
   final repo = PaymentRepository(
     ref.watch(firebaseFunctionsProvider),
     razorpayFactory: ref.watch(razorpayCheckoutFactoryProvider),
     externalUrlLauncher: ref.watch(externalUrlLauncherProvider),
-    isSessionCurrent: () {
-      if (!ref.mounted || session == null) return false;
-      final current = ref.read(authenticatedSessionProvider);
-      return !current.isLoading &&
-          !current.hasError &&
-          identical(current.asData?.value, session);
-    },
+    isSessionCurrent: () =>
+        ref.mounted && session != null && identical(ref.readSession(), session),
   );
   ref.onDispose(repo.dispose);
   return repo;

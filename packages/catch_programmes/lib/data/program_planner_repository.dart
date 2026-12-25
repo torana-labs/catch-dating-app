@@ -212,15 +212,11 @@ ProgramPlannerRepository programPlannerRepository(Ref ref) =>
 Stream<ProgramPlannedMessages> programPlannedMessages(
   Ref ref,
   String programId,
-) {
-  final uid = ref.watch(uidProvider).asData?.value;
-  if (uid == null || uid.isEmpty) {
-    throw const SignInRequiredException('view the planned messages');
-  }
-  return ref
-      .watch(programPlannerRepositoryProvider)
-      .watchMessages(programId, uid);
-}
+) => ref.watchSignedIn(
+  'view the planned messages',
+  (uid) =>
+      ref.watch(programPlannerRepositoryProvider).watchMessages(programId, uid),
+);
 
 /// The WhatsApp sender new planned messages send through, or null: the
 /// organiser's first active sender, as `listOrganizerMoments` offered it.

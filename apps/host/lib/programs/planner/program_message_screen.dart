@@ -6,9 +6,11 @@ import 'package:catch_host_app/programs/planner/program_message_body.dart';
 import 'package:catch_host_app/programs/planner/program_planner_commands_controller.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart';
+import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/program_assistant_views_repository.dart';
 import 'package:catch_programmes/data/program_planner_repository.dart';
 import 'package:catch_programmes/data/program_transport_views_repository.dart';
@@ -134,7 +136,14 @@ class _HostProgramMessageScreenState
             ),
           );
       // The planned messages are a listener and show the saved one.
-      if (mounted) context.pop();
+      if (!mounted) return;
+      hostWorkspaceBack(
+        context,
+        fallback: context.namedLocation(
+          Routes.hostProgramWorkspaceScreen.name,
+          pathParameters: {'programId': widget.programId},
+        ),
+      );
     } on Object {
       if (mounted) {
         setState(() {
@@ -152,8 +161,8 @@ class _HostProgramMessageScreenState
     final messages = catchAsyncStateFromAsyncValue(
       ref.watch(programPlannedMessagesProvider(widget.programId)),
     );
-    final roster = ref.watch(
-      programArrivalsStreamProvider(widget.programId, null),
+    final roster = catchAsyncStateFromAsyncValue(
+      ref.watch(programArrivalsStreamProvider(widget.programId, null)),
     );
     final loaded = messages.value;
     final ready = program.status == HostProgramStatus.ready && loaded != null;
@@ -226,6 +235,10 @@ class _HostProgramMessageScreenState
                           ' · ${row.partyLabel ?? row.guestDisplayName}',
                     ),
                 ],
+                flightsError: roster.hasData ? null : roster.error,
+                onRetryFlights: () => ref.invalidate(
+                  programArrivalsStreamProvider(widget.programId, null),
+                ),
                 hostName: program.program?.title ?? '',
                 // Say there is no sender only once the read has answered.
                 hasSender: sender != null || senderRead.isLoading,

@@ -11,6 +11,7 @@ import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/program_guest_directory_repository.dart';
@@ -103,8 +104,12 @@ class _StaffGuestsScreenState extends ConsumerState<StaffGuestsScreen> {
     final l10n = context.l10n;
     final programId = widget.programId;
     final now = widget.now?.call() ?? DateTime.now();
-    final accessValue = ref.watch(programWorkEntryProvider(programId, null));
-    final guestsValue = ref.watch(programGuestListProvider(programId));
+    final accessValue = catchAsyncStateFromAsyncValue(
+      ref.watch(programWorkEntryProvider(programId, null)),
+    );
+    final guestsValue = catchAsyncStateFromAsyncValue(
+      ref.watch(programGuestListProvider(programId)),
+    );
     final access = accessValue.value?.value;
     final manages =
         access != null &&
@@ -121,10 +126,14 @@ class _StaffGuestsScreenState extends ConsumerState<StaffGuestsScreen> {
         page: guestsValue.value,
         now: now,
         groups: manages
-            ? ref.watch(programGuestGroupListProvider(programId)).value
+            ? catchAsyncStateFromAsyncValue(
+                ref.watch(programGuestGroupListProvider(programId)),
+              ).value
             : null,
         households: manages
-            ? ref.watch(programHouseholdListProvider(programId)).value
+            ? catchAsyncStateFromAsyncValue(
+                ref.watch(programHouseholdListProvider(programId)),
+              ).value
             : null,
       ),
       (null, null) => const StaffGuestsState(status: StaffGuestsStatus.loading),
@@ -171,7 +180,7 @@ class _StaffGuestsScreenState extends ConsumerState<StaffGuestsScreen> {
               context,
               programId: programId,
               households: state.allHouseholds,
-              groups: state.groups,
+              groups: state.groups ?? const <ProgramGuestGroupRow>[],
             ),
           ),
           onEditGroup: (group) => unawaited(

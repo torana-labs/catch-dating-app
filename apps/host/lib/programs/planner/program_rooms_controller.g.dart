@@ -81,7 +81,7 @@ final class HostProgramRoomsControllerProvider
 }
 
 String _$hostProgramRoomsControllerHash() =>
-    r'b314f50d1fab9120fedf44388c0d1d3af7c7d336';
+    r'bfd781352370e93a37aa068c3134e1796d72337d';
 
 /// Rooms at [hotelId] (or the program's first hotel): the program and
 /// the hotel's room board (a listener on its view).

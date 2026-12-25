@@ -33,21 +33,19 @@ Widget catchActivityMapPinCatalogStates(BuildContext context) {
     catalogId: 'core.widgets.activity_map_pin',
     children: [
       WidgetbookCatalogStateCard(
-        label: 'resting / selected / sized',
+        label: 'resting / selected / dot alone',
         child: WidgetbookContractWrap(
           children: [
-            ActivityMapPin(activityKind: ActivityKind.socialRun),
+            ActivityMapPin(
+              activityKind: ActivityKind.socialRun,
+              label: 'Social run · Sun',
+            ),
             ActivityMapPin(
               activityKind: ActivityKind.pickleball,
               selected: true,
-              label: '6 PM',
+              label: 'Pickleball · Sat',
             ),
-            ActivityMapPin(
-              activityKind: ActivityKind.dinner,
-              selected: true,
-              size: 54,
-              label: 'Tonight',
-            ),
+            ActivityMapPin(activityKind: ActivityKind.dinner),
           ],
         ),
       ),

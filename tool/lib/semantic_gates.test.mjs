@@ -21,6 +21,7 @@ const approvedAlways = [
   // STR-10 (#2532): no new raw onCall; 0.3 s.
   "audit:callable-policy",
   "audit:context-map",
+  "audit:document-id-lists",
   "audit:flutter-source-size",
   "audit:fn-rate-limits",
   "audit:fn-readme-inventory",

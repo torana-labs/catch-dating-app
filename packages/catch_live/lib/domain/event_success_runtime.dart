@@ -69,9 +69,6 @@ class EventSuccessAttendeeMoment {
   bool get showCompatibilityQuestionnaire =>
       kind == EventSuccessAttendeeMomentKind.compatibilityQuestionnaire;
 
-  bool get showLiveStepContext =>
-      kind == EventSuccessAttendeeMomentKind.liveStepContext;
-
   bool get showPrompt => kind == EventSuccessAttendeeMomentKind.socialPrompt;
 
   bool get showConversationCues =>

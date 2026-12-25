@@ -1,5 +1,4 @@
 import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -97,11 +96,9 @@ class CelebrationEffectsController {
   Future<void> _runSafely(String? asset, Future<void> Function() body) async {
     try {
       await body();
-    } catch (error) {
+    } on Object catch (_) {
+      // Only an enhancement: the celebration is complete without it.
       if (asset != null) _missingAssets.add(asset);
-      if (kDebugMode) {
-        debugPrint('CelebrationEffects: skipped ${asset ?? 'haptic'} ($error)');
-      }
     }
   }
 }

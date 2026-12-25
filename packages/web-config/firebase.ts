@@ -55,3 +55,16 @@ export function firebaseConfigFromEnvironment(
     measurementId: value("VITE_FIREBASE_MEASUREMENT_ID", fallback?.measurementId),
   };
 }
+
+/**
+ * A request without its empty fields. Firebase's own client sends a field set
+ * to undefined as null, and a contract that lets a field be left out refuses
+ * null, so every request to a Function goes through this first.
+ */
+export function withoutEmptyFields<T>(value: T): T {
+  if (Array.isArray(value)) return value.map(withoutEmptyFields) as T;
+  if (!value || Object.getPrototypeOf(value) !== Object.prototype) return value;
+  return Object.fromEntries(Object.entries(value)
+    .filter(([, field]) => field !== undefined)
+    .map(([key, field]) => [key, withoutEmptyFields(field)])) as T;
+}

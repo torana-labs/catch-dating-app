@@ -274,6 +274,7 @@ Widget catchScrimContractStates(BuildContext context) {
       'detail-hero',
       'photo-frame',
       'hero-tint',
+      'map-chrome',
       'bottom',
       'full',
       'none',
@@ -315,6 +316,17 @@ Widget catchScrimContractStates(BuildContext context) {
           child: DecoratedBox(
             decoration: BoxDecoration(color: t.ink),
             child: CatchMediaOverlay.heroTint(base: t.ink),
+          ),
+        ),
+      ),
+      WidgetbookContractStateCard(
+        label: 'map chrome',
+        child: SizedBox(
+          width: WidgetbookPreviewLayout.narrowComponentWidth,
+          height: WidgetbookPreviewLayout.thumbnailHeight,
+          child: DecoratedBox(
+            decoration: BoxDecoration(color: t.map),
+            child: CatchMediaOverlay.mapChrome(base: t.ground),
           ),
         ),
       ),

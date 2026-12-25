@@ -6,6 +6,7 @@ import {HttpsError} from "firebase-functions/v2/https";
 import {adminRolesFromToken} from "../platform/adminAuth";
 import {recordDoorActivity, type ActivityOutcome} from
   "../platform/agentAccess/activity";
+import {spend} from "../platform/agentAccess/budget";
 import {createAdminAuditLogInTransaction} from "../platform/adminAudit";
 import {
   assignedSalesAccountIds, SALES_STAFF_ACTIONS,
@@ -699,27 +700,21 @@ export async function chargeBudget(db: FirebaseFirestore.Firestore,
     .digest("hex").slice(0, 40);
   const minute = Math.floor(now.getTime() / 60_000);
   const day = now.toISOString().slice(0, 10);
-  const refs = [
-    db.collection("assistantGatewayBudgets").doc(`${digest}_m_${minute}`),
-    db.collection("assistantGatewayBudgets").doc(`${digest}_d_${day}`),
-  ];
-  await db.runTransaction(async (tx) => {
-    const snapshots = await Promise.all(refs.map((ref) => tx.get(ref)));
-    if (snapshots.some((snap, index) =>
-      (snap.data()?.count ?? 0) >=
-      (index === 0 ? limits.perMinute : limits.perDay))) {
-      throw new GatewayError(429, "Delegation budget reached.",
-        "budget_reached", "Wait a minute. If it still refuses, the day's " +
-        "budget is used up and opens again at midnight UTC.");
-    }
-    refs.forEach((ref, index) => tx.set(ref, {
+  const counter = (kind: "minute" | "day", window: string, limit: number) => {
+    const ref = db.collection("assistantGatewayBudgets")
+      .doc(`${digest}_${kind === "minute" ? "m" : "d"}_${window}`);
+    return {ref, amount: 1, limit, record: {
       schemaVersion: 1, classification: "sales_private",
-      budgetId: ref.id, windowKind: index === 0 ? "minute" : "day",
-      count: (snapshots[index].data()?.count ?? 0) + 1,
+      budgetId: ref.id, windowKind: kind,
       expiresAt: admin.firestore.Timestamp.fromMillis(now.getTime() +
-        (index === 0 ? 120_000 : 172_800_000)),
-    }));
-  });
+        (kind === "minute" ? 120_000 : 172_800_000))}};
+  };
+  if (!await spend([counter("minute", String(minute), limits.perMinute),
+    counter("day", day, limits.perDay)])) {
+    throw new GatewayError(429, "Delegation budget reached.",
+      "budget_reached", "Wait a minute. If it still refuses, the day's " +
+      "budget is used up and opens again at midnight UTC.");
+  }
 }
 
 /**

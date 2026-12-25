@@ -211,17 +211,19 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
             )
           : null;
       final trial = isOwner
-          ? ref.watch(hostOrganizerBillingStatusProvider(organizer.id)).value
+          ? catchAsyncStateFromAsyncValue(
+              ref.watch(hostOrganizerBillingStatusProvider(organizer.id)),
+            ).value
           : null;
       final sales = isOwner
-          ? ref
-                .watch(
-                  hostSalesSummaryProvider(
-                    organizerId: organizer.id,
-                    month: HostSalesMonth.of(now ?? DateTime.now()),
-                  ),
-                )
-                .value
+          ? catchAsyncStateFromAsyncValue(
+              ref.watch(
+                hostSalesSummaryProvider(
+                  organizerId: organizer.id,
+                  month: HostSalesMonth.of(now ?? DateTime.now()),
+                ),
+              ),
+            )
           : null;
       final refunds = isOwner
           ? catchAsyncStateFromAsyncValue(
@@ -244,7 +246,8 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
         billsError: bills?.error,
         trial: trial?.trial,
         plan: trial?.plan ?? HostPlanStatus.ticketing,
-        sales: sales,
+        sales: sales?.value,
+        salesFailed: sales?.hasError ?? false,
         refunds: refundsState?.refunds,
         refundsError: refundsState?.error ?? refunds?.error,
         confirmingRefundId: refundsState?.confirmingPaymentId,

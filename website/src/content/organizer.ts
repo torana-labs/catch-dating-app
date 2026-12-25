@@ -16,17 +16,17 @@ export const organizerListingCopy = {
   },
   claims: {
     runtimeUnavailable: "Claim submission needs the website Firebase/App Check config.",
-    introEyebrow: "For organisers",
+    introEyebrow: "For organizers",
     introTitle: "Help guests find the right details.",
-    introBody: `${brand.name} builds unclaimed profiles from public sources. The organiser can claim this page to manage what appears here.`,
+    introBody: `${brand.name} builds unclaimed profiles from public sources. The organizer can claim this page to manage what appears here.`,
   },
   detail: {
     aboutTitle: (name: string) => `About ${name}`,
     /** Public summary for a listing whose owner has not written one. */
     sourcedSummary: (name: string, category: string, city: string) => {
       const kind = category.charAt(0).toLowerCase() + category.slice(1);
-      const article = /^[aeiou]/iu.test(kind) ? "an" : "a";
-      return `${name} is ${article} ${kind} in ${city}. This profile is built from public sources and hasn’t been confirmed by the organiser yet.`;
+      // Some labels name one ("Supper club") and some the kind ("Run clubs").
+      return `${name} is listed under ${kind} in ${city}. This profile is built from public sources and hasn’t been confirmed by the organizer yet.`;
     },
     claimStateLabel: "Claim state",
     eventsEyebrow: "Events",

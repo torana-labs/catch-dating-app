@@ -1,5 +1,5 @@
 import 'package:catch_consumer_app/home/dashboard_home_body.dart';
-import 'package:catch_pages/check_in/event_check_in_qr_scanner.dart';
+import 'package:catch_pages/check_in/event_check_in_qr_viewport.dart';
 import 'package:catch_test_support/app_shell/app_shell_test_binding.dart';
 import 'package:catch_test_support/event_viewer_state_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart' as event_helpers;
@@ -82,8 +82,8 @@ void main() {
     expect(find.byKey(DashboardHomeBody.actionKey('checkIn')), findsOneWidget);
     await tester.tap(find.byKey(DashboardHomeBody.actionKey('checkIn')));
     await tester.pump();
-    final scanner = tester.widget<EventCheckInQrScanner>(
-      find.byType(EventCheckInQrScanner),
+    final scanner = tester.widget<EventCheckInQrViewport>(
+      find.byType(EventCheckInQrViewport),
     );
     scanner.onResult(
       const EventCheckInQrScan(

@@ -7,7 +7,7 @@ import type {DoorRequest, DoorResponse} from "../platform/agentAccess/oauth";
 import {BRAND} from "../shared/generated/brand";
 import {accessScope} from "./access";
 import {ASSISTANT_ACTIONS} from "./actions";
-import {owner} from "./assistantDoorTestSupport";
+import {merged, owner} from "./assistantDoorTestSupport";
 import type {AssistantGatewayDeps} from "./gateway";
 import {handleMcp, inToolNames, toolName, toolsFor} from "./mcp";
 import {salesAnswer} from "./redact";
@@ -36,8 +36,9 @@ class MemoryDb {
         if (this.docs.has(path)) throw new Error("duplicate");
         this.docs.set(path, value);
       },
-      set: async (value: Data) => {
-        this.docs.set(path, value);
+      set: async (value: Data, options?: {merge?: boolean}) => {
+        this.docs.set(path, options?.merge ?
+          merged(this.docs.get(path), value) : value);
       },
       update: async (value: Data) => {
         this.docs.set(path, {...this.docs.get(path), ...value});

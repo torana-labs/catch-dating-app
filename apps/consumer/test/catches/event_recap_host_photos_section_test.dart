@@ -42,15 +42,10 @@ Future<void> _pump(
   await tester.pump();
 }
 
-Widget _section({
-  String? organizerName = 'Saturday Supper Club',
-  int count = 3,
-  ValueChanged<int>? onOpen,
-}) => CatchRoot(
+Widget _section({int count = 3, ValueChanged<int>? onOpen}) => CatchRoot(
   child: CatchScreen(
     body: CatchPageBody(
       child: EventRecapHostPhotosSection(
-        organizerName: organizerName,
         photos: [for (var index = 0; index < count; index++) _photo(index)],
         onOpen: onOpen ?? (_) {},
       ),
@@ -59,11 +54,11 @@ Widget _section({
 );
 
 void main() {
-  testWidgets('names the organizer and opens the tapped photo', (tester) async {
+  testWidgets('opens the tapped photo', (tester) async {
     final opened = <int>[];
     await _pump(tester, _section(onOpen: opened.add));
 
-    expect(find.text('PHOTOS FROM SATURDAY SUPPER CLUB'), findsOneWidget);
+    expect(find.text('PHOTOS FROM THE HOST'), findsOneWidget);
     expect(find.text('Shared with everyone who came.'), findsOneWidget);
     expect(
       find.bySemanticsLabel('Photo 2 of 3. Opens full screen.'),
@@ -73,19 +68,12 @@ void main() {
     expect(opened, [1]);
   });
 
-  testWidgets('falls back to the host when the organizer is unknown', (
-    tester,
-  ) async {
-    await _pump(tester, _section(organizerName: null, count: 1));
-    expect(find.text('PHOTOS FROM THE HOST'), findsOneWidget);
-  });
-
   testWidgets('large text keeps the strip on one scrolling row', (
     tester,
   ) async {
     await _pump(tester, _section(count: 6), textScale: 2);
     expect(tester.takeException(), isNull);
-    expect(find.text('PHOTOS FROM SATURDAY SUPPER CLUB'), findsOneWidget);
+    expect(find.text('PHOTOS FROM THE HOST'), findsOneWidget);
   });
 
   testWidgets('the viewer starts on the tapped photo, swipes and closes', (

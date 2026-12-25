@@ -62,6 +62,16 @@ class CatchMediaOverlay extends StatelessWidget {
         CatchOpacity.profileHeroScrimBottom,
       ];
 
+  /// Floating controls over a map: the page's own ground, solid enough behind
+  /// the controls for a title to read on any tile, then clear.
+  const CatchMediaOverlay.mapChrome({super.key, required this.base})
+    : _stops = const [0.0, 0.6, 1.0],
+      _alphas = const [
+        CatchOpacity.mapOverlayChromeFill,
+        CatchOpacity.scrimFill,
+        CatchOpacity.none,
+      ];
+
   final List<double> _stops;
   final List<double> _alphas;
   final Color? base;

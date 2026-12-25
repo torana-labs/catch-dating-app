@@ -21,7 +21,7 @@ const safe = (value: unknown): value is number =>
   Number.isSafeInteger(value) && Number(value) >= 0;
 const digest = (value: unknown): string => createHash("sha256")
   .update(JSON.stringify(value)).digest("hex");
-function fail(code: SeatAuthorityError["code"], message: string): never {
+function fail(code: SeatAuthorityError["refusal"], message: string): never {
   throw new SeatAuthorityError(code, message);
 }
 

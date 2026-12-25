@@ -1,4 +1,4 @@
-import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:catch_profiles/data/image_upload_repository.dart';
@@ -11,8 +11,7 @@ part 'private_event_media_service.g.dart';
 PrivateEventMediaService privateEventMediaService(Ref ref) {
   return PrivateEventMediaService(
     images: ref.watch(imageUploadRepositoryProvider),
-    currentUserId: () =>
-        ref.mounted ? ref.read(uidProvider).asData?.value : null,
+    currentUserId: () => ref.mounted ? ref.readSignedInUid() : null,
   );
 }
 

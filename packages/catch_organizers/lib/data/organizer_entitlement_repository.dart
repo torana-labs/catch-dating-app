@@ -143,14 +143,10 @@ OrganizerEntitlementRepository organizerEntitlementRepository(Ref ref) =>
 Stream<OrganizerEntitlement> organizerEntitlementStream(
   Ref ref,
   String organizerId,
-) {
-  final auth = ref.watch(uidProvider);
-  final uid = !auth.isLoading && !auth.hasError ? auth.asData?.value : null;
-  if (uid == null || uid.isEmpty) {
-    return Stream.error(const SignInRequiredException('read organizer plan'));
-  }
-  return ref.watch(organizerEntitlementRepositoryProvider).watch(organizerId);
-}
+) => ref.watchSignedIn(
+  'read organizer plan',
+  (uid) => ref.watch(organizerEntitlementRepositoryProvider).watch(organizerId),
+);
 
 /// The signed-in manager's view of one organiser's plan grants.
 @riverpod

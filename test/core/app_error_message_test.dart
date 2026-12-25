@@ -216,6 +216,26 @@ void main() {
       expect(external.retryable, isFalse);
     });
 
+    test('a payment that may have gone through never invites a second', () {
+      const unconfirmed = PaymentFailedException(
+        'Your payment is being confirmed.',
+        reason: PaymentFailureReason.unconfirmed,
+      );
+      final shown = appErrorDescriptor(unconfirmed);
+      expect(shown.title, 'We’re still checking your payment');
+      expect(shown.message, contains('don’t pay again'));
+      for (final error in const [
+        unconfirmed,
+        PaymentVerificationFailedException(),
+      ]) {
+        expect(appErrorDescriptor(error).retryLabel, 'Check again');
+      }
+      expect(
+        appErrorDescriptor(const PaymentFailedException('Declined')).retryLabel,
+        'Try payment again',
+      );
+    });
+
     test('keeps payment and event booking product errors distinct', () {
       expect(
         appErrorDescriptor(const PaymentVerificationFailedException()).title,

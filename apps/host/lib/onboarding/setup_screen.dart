@@ -14,6 +14,8 @@ import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/device/external_links.dart';
 import 'package:catch_platform/errors/app_error_context.dart' as app_ops;
 import 'package:catch_platform/errors/error_logger.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -179,6 +181,7 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
         ),
         logError: logger,
       );
+      if (mounted) showCatchNoticeError(context, error);
       return;
     }
     if (!mounted || picked == null) return;
@@ -228,16 +231,19 @@ class _HostSetupScreenState extends ConsumerState<HostSetupScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(hostSetupControllerProvider);
     final organizerId = state.organizerId;
-    final candidates = state.step == HostSetupStep.start
-        ? (ref.watch(hostClaimableOrganizersProvider).value ??
-                  ClaimableOrganizers.none)
-              .candidatesToOffer
-        : const <ClaimableOrganizer>[];
+    final found = state.step == HostSetupStep.start
+        ? catchAsyncStateFromAsyncValue(
+            ref.watch(hostClaimableOrganizersProvider),
+          )
+        : null;
     return switch (state.step) {
       HostSetupStep.start => HostSetupFindScreen(
         onClose: _close,
         onNext: _next,
-        candidates: candidates,
+        candidates:
+            found?.value?.candidatesToOffer ?? const <ClaimableOrganizer>[],
+        searchError: found?.error,
+        onRetrySearch: () => ref.invalidate(hostClaimableOrganizersProvider),
         onSendClaim: () => unawaited(_sendClaim()),
         onVerifyClaim: _verifyClaim,
       ),

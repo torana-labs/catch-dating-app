@@ -1,5 +1,6 @@
 import 'package:catch_audience/parts/host_door_guest_row.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:flutter/foundation.dart';
 
 /// Which guests the door shows: still to come, in, waiting, or asking.
@@ -65,6 +66,7 @@ class DoorState {
     this.needsReview = 0,
     this.scannedAttendeeId,
     this.team = const <String>[],
+    this.requests = const CatchAsyncState.data(null),
     this.error,
     this.stackTrace,
   });
@@ -93,6 +95,14 @@ class DoorState {
   /// The names of the other managers and staff on the door now, from the
   /// presence listener.
   final List<String> team;
+
+  /// The read of who is waiting and who asked to join. Until it answers, or
+  /// when it fails, those two lists say so instead of looking empty.
+  final CatchAsyncState<void> requests;
+
+  /// Whether [filter] shows guests that come from [requests].
+  bool get filtersRequests =>
+      filter == DoorFilter.waitlist || filter == DoorFilter.asked;
   final Object? error;
   final StackTrace? stackTrace;
 
@@ -126,6 +136,7 @@ class DoorState {
     needsReview: needsReview,
     scannedAttendeeId: scannedAttendeeId,
     team: team,
+    requests: requests,
     error: error,
     stackTrace: stackTrace,
   );

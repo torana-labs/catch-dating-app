@@ -5,22 +5,26 @@ class _EventMapPinIconKey {
     required this.activityKindName,
     required this.selected,
     required this.label,
+    required this.maxLabelWidth,
   });
 
   final String activityKindName;
   final bool selected;
   final String? label;
+  final double maxLabelWidth;
 
   @override
   bool operator ==(Object other) {
     return other is _EventMapPinIconKey &&
         other.activityKindName == activityKindName &&
         other.selected == selected &&
-        other.label == label;
+        other.label == label &&
+        other.maxLabelWidth == maxLabelWidth;
   }
 
   @override
-  int get hashCode => Object.hash(activityKindName, selected, label);
+  int get hashCode =>
+      Object.hash(activityKindName, selected, label, maxLabelWidth);
 }
 
 class _MapMarkerGroup {
@@ -105,25 +109,44 @@ List<int> eventMapMarkerGroupSizes(
   cameraZoom,
 ).map((group) => group.items.length).toList(growable: false);
 
+/// Spreads the fallback map's pins down the canvas, one to a row, so their
+/// labels never meet. A row starts at its own point across the width and moves
+/// back when its label would pass the far edge.
 class _EventFixturePinLayoutDelegate extends MultiChildLayoutDelegate {
-  _EventFixturePinLayoutDelegate({required this.selected});
+  _EventFixturePinLayoutDelegate({
+    required this.pinCount,
+    required this.chromeTop,
+  });
 
-  final List<bool> selected;
+  final int pinCount;
+
+  /// What the screen's controls cover at the top.
+  final double chromeTop;
+
+  static const List<double> _rowStarts = [0.52, 0.34, 0.2, 0.56, 0.42];
+
+  /// Rows end here, above the picked event's card.
+  static const double _rowsEnd = 0.58;
 
   @override
   void performLayout(Size size) {
-    final markerTop = size.height * 0.32;
-    final markerLaneWidth = size.width / (selected.length + 1);
-    for (var index = 0; index < selected.length; index += 1) {
+    const gutter = CatchSpacing.s4;
+    final rowsTop = chromeTop + CatchSpacing.s6;
+    final rowHeight =
+        math.max(0, size.height * _rowsEnd - rowsTop) / math.max(1, pinCount);
+    final loose = BoxConstraints(
+      maxWidth: math.max(0, size.width - gutter * 2),
+      maxHeight: size.height,
+    );
+    for (var index = 0; index < pinCount; index += 1) {
       if (!hasChild(index)) continue;
-      layoutChild(index, CatchLayout.activityMapPinSlotConstraints);
+      final pin = layoutChild(index, loose);
+      final start = size.width * _rowStarts[index % _rowStarts.length];
       positionChild(
         index,
         Offset(
-          (markerLaneWidth * (index + 1)) - _placeholderPinSlotWidth / 2,
-          markerTop +
-              (index.isEven ? 0 : CatchSpacing.s6) -
-              _placeholderPinAnchorOffset(selected[index]),
+          math.max(gutter, math.min(start, size.width - gutter - pin.width)),
+          rowsTop + rowHeight * (index + 0.5) - pin.height / 2,
         ),
       );
     }
@@ -131,7 +154,7 @@ class _EventFixturePinLayoutDelegate extends MultiChildLayoutDelegate {
 
   @override
   bool shouldRelayout(covariant _EventFixturePinLayoutDelegate oldDelegate) =>
-      !listEquals(selected, oldDelegate.selected);
+      pinCount != oldDelegate.pinCount || chromeTop != oldDelegate.chromeTop;
 }
 
 @visibleForTesting
@@ -153,9 +176,6 @@ double _eventMapFixtureRequestedRingSize(double? radiusKm) {
     _ => 640.0,
   };
 }
-
-double _placeholderPinAnchorOffset(bool selected) =>
-    CatchLayout.activityMapPinAnchorOffset(selected);
 
 bool _canSelectMapItem(
   EventMapPinItem item, {
@@ -204,4 +224,49 @@ double _clusterCellDegrees(double zoom) {
   final clampedZoom = zoom.clamp(10.0, 14.0);
   final t = (clampedZoom - 10.0) / 4.0;
   return 0.045 - (0.033 * t);
+}
+
+@visibleForTesting
+LocationCoordinate eventMapCoordinateNorthOf(
+  LocationCoordinate center, {
+  required double distanceMeters,
+}) {
+  const earthRadiusMeters = 6371008.8;
+  final latitudeDeltaDegrees =
+      (distanceMeters / earthRadiusMeters) * (180 / math.pi);
+  return LocationCoordinate(
+    (center.latitude + latitudeDeltaDegrees).clamp(-90.0, 90.0),
+    center.longitude,
+  );
+}
+
+@visibleForTesting
+List<LocationCoordinate> eventMapRingBoundsCoordinates(
+  LocationCoordinate center, {
+  required double distanceMeters,
+}) {
+  const earthRadiusMeters = 6371008.8;
+  final latitudeRadians = center.latitude * math.pi / 180;
+  final latitudeDelta = (distanceMeters / earthRadiusMeters) * (180 / math.pi);
+  final longitudeScale = math.max(math.cos(latitudeRadians).abs(), 0.01);
+  final longitudeDelta =
+      (distanceMeters / (earthRadiusMeters * longitudeScale)) * (180 / math.pi);
+  return <LocationCoordinate>[
+    LocationCoordinate(
+      (center.latitude + latitudeDelta).clamp(-90.0, 90.0),
+      center.longitude,
+    ),
+    LocationCoordinate(
+      center.latitude,
+      (center.longitude + longitudeDelta).clamp(-180.0, 180.0),
+    ),
+    LocationCoordinate(
+      (center.latitude - latitudeDelta).clamp(-90.0, 90.0),
+      center.longitude,
+    ),
+    LocationCoordinate(
+      center.latitude,
+      (center.longitude - longitudeDelta).clamp(-180.0, 180.0),
+    ),
+  ];
 }

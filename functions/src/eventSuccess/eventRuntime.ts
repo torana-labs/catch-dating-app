@@ -82,6 +82,7 @@ import {
   linkApprovedRuntimeGuest,
   setRuntimeGuestArrivalGroup,
 } from "../domain/bookings/runtimeGuests";
+import {setBookingArrival} from "../domain/bookings/bookingAttendance";
 import {requireRuntimeVenueEvent,
   type RuntimeVenueEventDocument} from "../events/configuredEvent";
 import {
@@ -671,9 +672,11 @@ export async function checkInEventRuntimeHandler(
         "Guest check-in has no current reserved seat.");
     }
     const seats = new FirestoreSeatTransaction(db, tx);
-    const [ledger, reservation] = await Promise.all([
+    const [ledger, reservation, bookingSnap] = await Promise.all([
       seats.ledger(resolved.eventId),
       seats.reservation(resolved.eventId, identity.key),
+      tx.get(db.collection("eventBookings")
+        .doc(eventParticipationId(resolved.eventId, uid))),
     ]);
     requireRuntimeGuestSeatSnapshot({event, eventId: resolved.eventId,
       organizerId: event.organizerId, identity,
@@ -693,6 +696,7 @@ export async function checkInEventRuntimeHandler(
     });
     checkInRuntimeGuest({tx, eventRef, attendeeRef, attendee,
       checkedInBy: uid, now, touchEvent: true});
+    setBookingArrival({tx, bookingSnap, arrived: true, now});
     return {status: "checkedIn", alreadyCheckedIn: false};
   });
 }

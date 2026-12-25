@@ -53,6 +53,7 @@ import {recordTryItEvent} from "./guestListTarget";
 import {localDateTime} from "./importEventFromLink";
 import {readTryItWorkspace, type WorkspaceLookup} from "./workspace";
 import {BRAND} from "../shared/generated/brand";
+import {asHttps} from "./importGuestList";
 
 // Command sales.import-past (contracts/commands/catalog.json; #2062 C7). A
 // phone-verified visitor with a try-it workspace sends one past night's guest
@@ -379,7 +380,7 @@ async function apply(db: FirebaseFirestore.Firestore, deps: ImportPastSalesDeps,
 
   const intakeDeps = deps.intake();
   const excluded = reading.requestInput.excludedRowIds as string[];
-  const review = await asHttps(async () => {
+  const review = await saving(async () => {
     let draft = await startHostRosterIntake(intakeDeps, {hostUid: uid, organizerId: reading.organizerId, eventId,
       fileFingerprint: reading.fileFingerprint, fileName: String(reading.requestInput.fileName),
       format: reading.file.format === "xlsx" ? "xlsx" : "csv", headers: intake.headers, mapping: intake.mapping,
@@ -398,7 +399,7 @@ async function apply(db: FirebaseFirestore.Firestore, deps: ImportPastSalesDeps,
       {reason: "needs_review"});
   }
   const imported = review.draft.state === "applied" ? null :
-    await asHttps(() => applyHostRosterIntake({hostUid: uid, sessionId: review.draft.sessionId,
+    await saving(() => applyHostRosterIntake({hostUid: uid, sessionId: review.draft.sessionId,
       reviewHash: preview.reviewHash}, intakeDeps));
   const applied = respond(reading, "applied", hash, {receiptId, eventId,
     imported: imported ? {importId: imported.importId, createdCount: imported.createdCount,
@@ -515,11 +516,5 @@ function refusal(code: string): HttpsError {
   return new HttpsError("invalid-argument", FILE_ERRORS[code] ?? FILE_ERRORS.roster_unsupported_file, {reason: code});
 }
 
-async function asHttps<T>(work: () => Promise<T>): Promise<T> {
-  try {
-    return await work();
-  } catch (error) {
-    if (error instanceof HttpsError) throw error;
-    throw new HttpsError("failed-precondition", error instanceof Error ? error.message : "This import couldn't be saved.");
-  }
-}
+const saving = <T>(work: () => Promise<T>): Promise<T> =>
+  asHttps(work, "These sales can't be imported as they are.");

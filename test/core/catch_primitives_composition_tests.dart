@@ -713,7 +713,7 @@ void _registerCatchPrimitivesCompositionTests() {
     expect(find.text('+1'), findsOneWidget);
   });
 
-  testWidgets('ActivityMapPin renders selected flag and activity pigment pin', (
+  testWidgets('ActivityMapPin draws its label on the activity format colour', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -721,13 +721,18 @@ void _registerCatchPrimitivesCompositionTests() {
         const ActivityMapPin(
           activityKind: ActivityKind.socialRun,
           selected: true,
-          label: 'SOCIAL RUN · 6:30 AM',
+          label: 'Social run · Wed',
         ),
       ),
     );
 
-    expect(find.text('SOCIAL RUN · 6:30 AM'), findsOneWidget);
-    expect(find.byIcon(CatchIcons.location), findsOneWidget);
+    expect(find.text('Social run · Wed'), findsOneWidget);
+    expect(
+      tester.widget<CatchMapMarker>(find.byType(CatchMapMarker)).format,
+      CatchFormat.run,
+    );
+    // The old teardrop glyph is gone.
+    expect(find.byIcon(CatchIcons.location), findsNothing);
   });
 
   testWidgets('CatchDistanceOverlay renders tappable map radius label', (

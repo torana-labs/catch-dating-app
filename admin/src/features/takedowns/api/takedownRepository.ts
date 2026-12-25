@@ -1,4 +1,4 @@
-import {httpsCallable} from "firebase/functions";
+import {httpsCallable} from "../../../shared/api/httpsCallable";
 import type {AdminGetTakedownRequestCallableResponse} from
   "../../../generated/contracts/adminGetTakedownRequestCallableResponse";
 import type {AdminUpdateTakedownRequestCallablePayload} from

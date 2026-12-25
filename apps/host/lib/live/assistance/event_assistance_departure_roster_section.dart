@@ -80,8 +80,8 @@ class _EventAssistanceDepartureRosterSectionState
                       : const {},
                   leading: CatchIcon(
                     widget.selectedIds.contains(guest.id)
-                        ? CatchIcons.checkCircle
-                        : CatchIcons.circle,
+                        ? CatchIcons.success
+                        : CatchIcons.unselected,
                   ),
                   leadingExtent: CatchSpacing.s10,
                   onTap:

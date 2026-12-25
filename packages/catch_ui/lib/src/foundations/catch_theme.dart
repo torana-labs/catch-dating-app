@@ -67,6 +67,13 @@ abstract final class CatchTheme {
         labelStyle: textTheme.labelLarge?.copyWith(color: tokens.ink2),
       ),
 
+      // The picker's header has a fixed height, which only holds a headline of
+      // this size once the phone's text is made larger.
+      datePickerTheme: DatePickerThemeData(
+        headerHeadlineStyle: textTheme.headlineMedium,
+        toggleButtonTextStyle: textTheme.labelMedium,
+      ),
+
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: tokens.primary,

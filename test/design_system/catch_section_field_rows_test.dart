@@ -21,7 +21,7 @@ void main() {
                 copy: catchFieldCopy(AppLocalizationsEn()),
                 title: 'Display name',
                 valueText: 'Mira',
-                icon: Icons.person_outline,
+                icon: CatchIcons.person,
               ),
             ],
           ),

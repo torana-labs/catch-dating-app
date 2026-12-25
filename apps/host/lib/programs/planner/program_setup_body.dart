@@ -14,7 +14,7 @@ class HostProgramSetupBody extends StatelessWidget {
     required this.draft,
     required this.revision,
     required this.onChanged,
-    this.vendors = const [],
+    this.vendors,
   });
 
   final HostProgramSetupKind kind;
@@ -24,8 +24,9 @@ class HostProgramSetupBody extends StatelessWidget {
   final int revision;
   final ValueChanged<HostProgramSetupDraft> onChanged;
 
-  /// The vendors already on the program (vendor page only).
-  final List<ProgramVendorOption> vendors;
+  /// The vendors already on the program (vendor page only); null until they
+  /// are read.
+  final List<ProgramVendorOption>? vendors;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +41,7 @@ class HostProgramSetupBody extends StatelessWidget {
       TextInputType? keyboardType,
       int maxLength = 140,
       String? helper,
+      String? error,
     }) => CatchField.input(
       key: ValueKey<String>('host-programme-setup-$id-$revision'),
       copy: copy,
@@ -50,6 +52,7 @@ class HostProgramSetupBody extends StatelessWidget {
       keyboardType: keyboardType,
       maxLength: maxLength,
       helperText: helper,
+      errorText: error,
       onChanged: (text) => onChanged(update(text)),
     );
     final fields = switch (kind) {
@@ -112,6 +115,9 @@ class HostProgramSetupBody extends StatelessWidget {
                 draft.code,
                 (v) => draft.copyWith(code: v),
                 maxLength: 3,
+                error: draft.codeReady
+                    ? null
+                    : l10n.hostProgramSetupCodeInvalid,
               ),
               field(
                 'terminal',
@@ -169,7 +175,8 @@ class HostProgramSetupBody extends StatelessWidget {
     return CatchPageBody.screen(
       children: [
         CatchSection(dividers: CatchSectionPlacement.none, children: fields),
-        if (kind == HostProgramSetupKind.vendor)
+        if (vendors case final vendors?
+            when kind == HostProgramSetupKind.vendor)
           CatchSection(
             title: l10n.hostProgramSetupVendors,
             empty: l10n.hostProgramSetupVendorsEmpty,

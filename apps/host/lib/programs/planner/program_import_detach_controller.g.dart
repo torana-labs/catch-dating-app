@@ -81,7 +81,7 @@ final class HostProgramImportCanDetachProvider
 }
 
 String _$hostProgramImportCanDetachHash() =>
-    r'6d36644ed3b1050f1a9419ed117f0593a3c32545';
+    r'b21f4373149330f8babae01692772807c3b76aaa';
 
 /// Whether the viewer may detach a journey from its travel party: the
 /// coordinator duty or the program owner, as `detachProgramTravelLeg`

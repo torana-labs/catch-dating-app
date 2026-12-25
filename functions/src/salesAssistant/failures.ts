@@ -70,6 +70,8 @@ export function assistantFailure(error: unknown): AssistantFailure {
       code: known.code ?? usual.code, remedy: known.remedy ?? usual.remedy,
       ...salesErrorDetails(error)};
   }
-  return {status: 503, message: "The Sales service is unavailable.",
-    ...BY_STATUS[503]};
+  return {status: 503, message: "Something went wrong on our side.",
+    code: "unavailable", remedy: "Try again in a minute, with the same " +
+      "requestId if you sent one. If it fails again, stop and tell the " +
+      "person you act for which call failed."};
 }

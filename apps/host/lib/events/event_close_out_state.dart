@@ -1,6 +1,7 @@
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_live/domain/event_attendance_report.dart';
 import 'package:catch_live/domain/event_close_out.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where close-out is: reading the guest list, showing it, or unable to.
@@ -21,7 +22,9 @@ class HostEventCloseOutState {
     this.checked = const <EventAttendee>[],
     this.organizerId,
     this.closeOut = EventCloseOut.none,
+    this.closeOutRead = const CatchAsyncState.data(null),
     this.report,
+    this.reportError,
     this.error,
   });
 
@@ -50,9 +53,16 @@ class HostEventCloseOutState {
   /// first close-out.
   final EventCloseOut closeOut;
 
+  /// The read of [closeOut]. Until it answers the switches are unknown, not
+  /// off, and closing out would save over choices nobody has seen.
+  final CatchAsyncState<void> closeOutRead;
+
   /// The attendance report as the server last wrote it: who came, who was
   /// recorded as not coming and who is not marked yet. Null until written.
   final EventAttendanceReport? report;
+
+  /// Why the report could not be read, which is not the same as unwritten.
+  final Object? reportError;
   final Object? error;
 
   /// Whether the guest is recorded as not coming.

@@ -25,8 +25,6 @@ import 'package:catch_consumer_app/catches/event_recap_screen.dart';
 import 'package:catch_consumer_app/catches/event_recap_view_model.dart';
 import 'package:catch_consumer_app/catches/filters_controller.dart';
 import 'package:catch_consumer_app/catches/filters_screen.dart';
-import 'package:catch_consumer_app/catches/shared/profile_surface/profile_body.dart';
-import 'package:catch_consumer_app/catches/shared/profile_surface/profile_view.dart';
 import 'package:catch_consumer_app/chats/chat_inbox_screen.dart';
 import 'package:catch_consumer_app/chats/event_chat_directory_controller.dart';
 import 'package:catch_consumer_app/companion/event_success_companion_screen.dart';
@@ -52,8 +50,6 @@ import 'package:catch_consumer_app/profile/profile_edit_screen.dart';
 import 'package:catch_consumer_app/profile/profile_editor.dart';
 import 'package:catch_consumer_app/profile/profile_screen.dart';
 import 'package:catch_consumer_app/profile/shared/photo_upload_controller.dart';
-import 'package:catch_consumer_app/public_profile/public_profile_controller.dart';
-import 'package:catch_consumer_app/public_profile/public_profile_screen.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
 import 'package:catch_consumer_app/reviews/reviews_history_state.dart';
 import 'package:catch_consumer_app/routing/shell/consumer_tab_layout.dart';
@@ -118,6 +114,10 @@ import 'package:catch_pages/organizer/organizer_detail_screen.dart';
 import 'package:catch_pages/organizer/organizer_detail_screen_state.dart';
 import 'package:catch_pages/organizer/organizer_detail_view_model.dart';
 import 'package:catch_pages/organizer/widgets/organizer_detail_body.dart';
+import 'package:catch_pages/profile/profile_surface/profile_body.dart';
+import 'package:catch_pages/profile/profile_surface/profile_view.dart';
+import 'package:catch_pages/profile/public_profile_controller.dart';
+import 'package:catch_pages/profile/public_profile_screen.dart';
 import 'package:catch_pages/sign_in/auth_controller.dart';
 import 'package:catch_pages/sign_in/auth_form_keys.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
@@ -9838,12 +9838,12 @@ final _profileFixture = ProfileView(
     SwipeReactionTargetType.heroPhoto,
     'Main photo',
   ),
-  kicker: 'Was at - Sundowner 5K',
+  kicker: 'Was at · Sundowner 5K',
   kickerActivity: ActivityKind.socialRun,
   metaLine: 'Designer - Bandra',
   sections: <ProfileSectionData>[
     ProfileCompatibilitySectionData(
-      title: 'Why you might click',
+      title: 'What you have in common',
       reasons: const <String>[
         'You both run at dawn around Bandra',
         'Two mutual clubs',
@@ -9853,7 +9853,7 @@ final _profileFixture = ProfileView(
       reaction: _target(
         'compatibility',
         SwipeReactionTargetType.compatibility,
-        'Why you might click',
+        'What you have in common',
       ),
     ),
     ProfilePromptSectionData(

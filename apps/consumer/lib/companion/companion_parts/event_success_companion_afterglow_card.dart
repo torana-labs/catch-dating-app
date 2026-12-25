@@ -1,5 +1,7 @@
 part of '../event_success_companion_screen.dart';
 
+/// What the guest takes away from the event. The bar names the event and the
+/// spotlight above says who can see this, so the card says neither.
 class PrivateAfterglowRecapCard extends StatelessWidget {
   const PrivateAfterglowRecapCard({
     super.key,
@@ -28,19 +30,6 @@ class PrivateAfterglowRecapCard extends StatelessWidget {
             trailing: CatchPrivacyBadge(
               copy: catchPrivacyBadgeCopy(context.l10n),
             ),
-          ),
-          CatchText(
-            context.l10n
-                .eventSuccessEventSuccessCompanionAfterglowTextYourNightAtTitle(
-                  title: event.title,
-                ),
-            variant: CatchTextVariant.displaySm,
-          ),
-          CatchText(
-            context
-                .l10n
-                .eventSuccessEventSuccessCompanionAfterglowTextASmallRecapFor,
-            tone: CatchTextTone.secondary,
           ),
           AfterglowBeatGrid._(
             beats: [
@@ -100,12 +89,6 @@ class PrivateAfterglowRecapCard extends StatelessWidget {
                 countValue: feedback?.metNewPeopleCount,
               ),
             ],
-          ),
-          CatchNotice.inline(
-            body: context
-                .l10n
-                .eventSuccessEventSuccessCompanionAfterglowTextOnlyYouSeeThis,
-            icon: CatchIcons.locked,
           ),
         ],
       ),

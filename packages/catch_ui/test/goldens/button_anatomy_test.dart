@@ -24,9 +24,9 @@ void main() {
             spacing: 24,
             children: [
               const CatchButton(label: 'Continue', onPressed: _noop),
-              const CatchButton(
+              CatchButton(
                 label: 'Save changes',
-                leading: Icon(Icons.check),
+                leading: Icon(CatchIcons.check),
                 onPressed: _noop,
                 fullWidth: true,
               ),
@@ -46,7 +46,7 @@ void main() {
                 label: 'A longer label that must wrap without shrinking',
                 color: Theme.of(context).colorScheme.onSurface,
                 textStyle: CatchTextStyles.control(context),
-                leading: const Icon(Icons.check),
+                leading: Icon(CatchIcons.check),
                 fullWidth: true,
                 allowMultiline: true,
               ),

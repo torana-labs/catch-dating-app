@@ -120,7 +120,7 @@ class HostOfferBody extends StatelessWidget {
                       'A loading skeleton: it has no tap and writes no field.',
                 ),
               )
-            else if (state.events.isEmpty)
+            else if (state.events.isEmpty && !state.failed)
               CatchText(
                 l10n.hostFormsOfferNoEvents,
                 tone: CatchTextTone.secondary,

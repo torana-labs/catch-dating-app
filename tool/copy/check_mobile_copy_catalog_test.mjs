@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import {
   catalogRows,
+  fixedPluralCounts,
   validateMobileCopyCatalog,
 } from "./check_mobile_copy_catalog.mjs";
 
@@ -45,5 +46,20 @@ assert.deepEqual(
   }),
   [],
 );
+
+// A count keeps its one form: "1 people" must not reach a screen.
+const counts = {count: {type: "int"}, min: {type: "int"}, max: {type: "int"}, stop: {type: "int"}, name: {type: "String"}};
+assert.deepEqual(fixedPluralCounts("{count} people are waiting", counts), [["{count} people", "count"]]);
+assert.deepEqual(fixedPluralCounts("Search {count} people", {count: {type: "String"}}), [["{count} people", "count"]]);
+for (const fine of [
+  "{count, plural, =1{1 person} other{{count} people}} in line",
+  "Plays {min} to {max} minutes",
+  "Stop {stop} is now open",
+  "{name} hosts tonight",
+]) assert.deepEqual(fixedPluralCounts(fine, counts), [], fine);
+const uncounted = structuredClone(valid);
+uncounted.guests = "{count} guests";
+uncounted["@guests"] = {...valid["@greeting"], placeholders: {count: {type: "int"}}};
+assert.ok(validateMobileCopyCatalog(uncounted).some((error) => error.includes("reads wrong for one")));
 
 console.log("Mobile copy catalog checks passed.");

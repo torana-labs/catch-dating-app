@@ -34,6 +34,8 @@ guide that owns its area, not to this file.
 | Area | Guide |
 |---|---|
 | Functions unit, emulator and contract-fixture tests; pull request selection | [docs/testing/functions.md](docs/testing/functions.md) |
+| The sweep that calls every callable Function as every kind of person | [docs/testing/function_sweep.md](docs/testing/function_sweep.md) |
+| The sweep that opens every Admin page, presses everything and fails every load | [docs/testing/screen_sweep.md](docs/testing/screen_sweep.md) |
 | Flutter root test selection, including "Filesystem reads" and `// test-selection-reads:` | [docs/testing/flutter_selection.md](docs/testing/flutter_selection.md) |
 | Flutter package suites, iOS builds, goldens, native app-shell suites and Host journeys | [docs/testing/flutter_suites.md](docs/testing/flutter_suites.md) |
 | Coverage reports and the Flutter test-size ceiling | [docs/testing/coverage.md](docs/testing/coverage.md) |

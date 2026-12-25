@@ -48,7 +48,7 @@ void main() {
               emptyTitle: 'No guests yet',
               emptyMessage:
                   'Import a manifest or add guests to build the RSVP grid.',
-              emptyIcon: Icons.groups_outlined,
+              emptyIcon: CatchIcons.people,
               actionLabel: 'Add guest',
               onAction: () => activated = true,
               children: const [],

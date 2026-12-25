@@ -389,25 +389,18 @@ ProgramTransportViewsRepository programTransportViewsRepository(Ref ref) =>
       ref.watch(appClockProvider),
     );
 
-String _signedInUid(Ref ref, String action) {
-  final uid = ref.watch(uidProvider).asData?.value;
-  if (uid == null || uid.isEmpty) throw SignInRequiredException(action);
-  return uid;
-}
-
 /// The arrivals roster the account's routes reach, live.
 @riverpod
 Stream<ProgramArrivalsRoster> programArrivalsStream(
   Ref ref,
   String programId,
   String? pickupPointId,
-) => ref
-    .watch(programTransportViewsRepositoryProvider)
-    .watchArrivals(
-      programId,
-      _signedInUid(ref, 'view the arrivals'),
-      pickupPointId: pickupPointId,
-    );
+) => ref.watchSignedIn(
+  'view the arrivals',
+  (uid) => ref
+      .watch(programTransportViewsRepositoryProvider)
+      .watchArrivals(programId, uid, pickupPointId: pickupPointId),
+);
 
 /// One hotel's departures, live.
 @riverpod
@@ -415,19 +408,22 @@ Stream<ProgramDeparturesRoster> programDeparturesStream(
   Ref ref,
   String programId,
   String hotelId,
-) => ref
-    .watch(programTransportViewsRepositoryProvider)
-    .watchDepartures(
-      programId,
-      hotelId,
-      _signedInUid(ref, 'view the departures'),
-    );
+) => ref.watchSignedIn(
+  'view the departures',
+  (uid) => ref
+      .watch(programTransportViewsRepositoryProvider)
+      .watchDepartures(programId, hotelId, uid),
+);
 
 /// The trip ledger, live.
 @riverpod
-Stream<ProgramTripList> programTripsStream(Ref ref, String programId) => ref
-    .watch(programTransportViewsRepositoryProvider)
-    .watchTrips(programId, _signedInUid(ref, 'view the trip ledger'));
+Stream<ProgramTripList> programTripsStream(Ref ref, String programId) =>
+    ref.watchSignedIn(
+      'view the trip ledger',
+      (uid) => ref
+          .watch(programTransportViewsRepositoryProvider)
+          .watchTrips(programId, uid),
+    );
 
 /// One hotel's inbound board, live.
 @riverpod
@@ -435,19 +431,21 @@ Stream<ProgramHotelInbound> programHotelInboundStream(
   Ref ref,
   String programId,
   String hotelId,
-) => ref
-    .watch(programTransportViewsRepositoryProvider)
-    .watchHotelInbound(
-      programId,
-      hotelId,
-      _signedInUid(ref, 'view the hotel desk'),
-    );
+) => ref.watchSignedIn(
+  'view the hotel desk',
+  (uid) => ref
+      .watch(programTransportViewsRepositoryProvider)
+      .watchHotelInbound(programId, hotelId, uid),
+);
 
 /// The vendors bound to a program, live.
 @riverpod
 Stream<List<ProgramVendorOption>> programVendorsStream(
   Ref ref,
   String programId,
-) => ref
-    .watch(programTransportViewsRepositoryProvider)
-    .watchVendors(programId, _signedInUid(ref, 'view the vendors'));
+) => ref.watchSignedIn(
+  'view the vendors',
+  (uid) => ref
+      .watch(programTransportViewsRepositoryProvider)
+      .watchVendors(programId, uid),
+);

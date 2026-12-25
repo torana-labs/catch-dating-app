@@ -12,6 +12,9 @@ import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_platform/device/clipboard.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/errors/app_exception.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
+import 'package:catch_platform/riverpod_ui/catch_awaited_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/app_deep_links.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -50,17 +53,21 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final request = widget.request;
-    final event = ref.watch(watchEventProvider(request.eventId)).value;
+    final read = ref.watch(watchEventProvider(request.eventId));
+    final event = catchAsyncStateFromAsyncValue(read).value;
     final inviteOnly = event?.effectiveEventPolicy.usesInviteOnly ?? false;
-    final inviteCode = inviteOnly
-        ? ref
-              .watch(watchEventPrivateAccessProvider(request.eventId))
-              .value
-              ?.inviteCode
+    final access = inviteOnly
+        ? catchAsyncStateFromAsyncValue(
+            ref.watch(watchEventPrivateAccessProvider(request.eventId)),
+          )
         : null;
-    final inviteLinks = inviteOnly
-        ? ref.watch(watchEventInviteLinksProvider(request.eventId)).value
+    final inviteCode = access?.value?.inviteCode;
+    final linksRead = inviteOnly
+        ? catchAsyncStateFromAsyncValue(
+            ref.watch(watchEventInviteLinksProvider(request.eventId)),
+          )
         : null;
+    final inviteLinks = linksRead?.value;
     final mutations = [
       HostEventManageController.createInviteLinkMutation,
       HostEventManageController.copyInviteLinkMutation,
@@ -91,9 +98,11 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
           title: l10n.hostEventsLinkShare,
         ),
         body: event == null
-            ? const CatchPageBody.screen(child: CatchLoadingIndicator())
+            ? CatchAwaitedBody([read], errorContext: AppErrorContext.event)
             : HostEventShareBody(
                 link: link,
+                linkError: access?.error,
+                codeMissing: (access?.isSettledData ?? false) && link == null,
                 inviteOnly: inviteOnly,
                 onCopy: () => unawaited(_copy(link)),
                 onShare: () => unawaited(_share(event, link)),
@@ -101,6 +110,16 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
                     ? null
                     : ([...inviteLinks]
                         ..sort((a, b) => b.createdAt.compareTo(a.createdAt))),
+                inviteLinksError: linksRead?.error,
+                onRetry: () {
+                  ref
+                    ..invalidate(
+                      watchEventPrivateAccessProvider(request.eventId),
+                    )
+                    ..invalidate(
+                      watchEventInviteLinksProvider(request.eventId),
+                    );
+                },
                 newLabel: _newLabel,
                 labelController: _label,
                 onNewLabel: (value) => setState(() => _newLabel = value),
@@ -138,14 +157,17 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
           .shareText(text: link, origin: origin);
       return;
     }
-    final organizer = ref
-        .read(watchOrganizerProvider(widget.request.organizerId))
-        .value;
-    if (organizer == null) return;
     await _quietly(
-      HostEventManageController.sharePrivateLinkMutation.run(
-        ref,
-        (tx) => tx
+      HostEventManageController.sharePrivateLinkMutation.run(ref, (tx) async {
+        // Nothing on this screen reads the organizer, so wait for it: a tap
+        // must share or say why it could not.
+        final organizer = await tx.get(
+          watchOrganizerProvider(widget.request.organizerId).future,
+        );
+        if (organizer == null) {
+          throw const DocumentNotFoundException('this organizer');
+        }
+        return tx
             .get(hostEventManageActionsProvider)
             .sharePrivateLink(
               organizer: organizer,
@@ -153,8 +175,8 @@ class _HostEventShareScreenState extends ConsumerState<HostEventShareScreen> {
               inviteLink: link,
               l10n: l10n,
               origin: origin,
-            ),
-      ),
+            );
+      }),
     );
   }
 

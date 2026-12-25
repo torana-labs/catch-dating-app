@@ -434,8 +434,8 @@ void _dashboardFullHomeShellTests() {
 
       await tester.tap(find.byKey(DashboardHomeBody.actionKey('checkIn')));
       await tester.pump();
-      expect(find.byType(EventCheckInQrScanner), findsOneWidget);
-      Navigator.of(tester.element(find.byType(EventCheckInQrScanner))).pop();
+      expect(find.byType(EventCheckInQrViewport), findsOneWidget);
+      Navigator.of(tester.element(find.byType(EventCheckInQrViewport))).pop();
       await _pumpDashboardUi(tester);
 
       expect(events.selfCheckedInVenueSessionToken, isNull);
@@ -638,8 +638,8 @@ void _dashboardFullHomeShellTests() {
 
 Future<void> _completeDashboardVenueSessionScan(WidgetTester tester) async {
   await tester.pump();
-  final scanner = tester.widget<EventCheckInQrScanner>(
-    find.byType(EventCheckInQrScanner),
+  final scanner = tester.widget<EventCheckInQrViewport>(
+    find.byType(EventCheckInQrViewport),
   );
   scanner.onResult(
     const EventCheckInQrScan(

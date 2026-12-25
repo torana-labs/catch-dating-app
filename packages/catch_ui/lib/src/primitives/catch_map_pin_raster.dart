@@ -3,13 +3,12 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/foundations/catch_icons.g.dart';
-import 'package:catch_ui/src/foundations/catch_text_styles.dart';
+import 'package:catch_ui/src/primitives/catch_map_marker.dart';
 import 'package:flutter/widgets.dart';
 
 /// A map marker's picture for a native maps SDK, which takes PNG bytes, not
-/// widgets: the [bytes], the [logicalSize] they stand for on the map, and the
-/// [pixelRatio] they were painted at. catch_platform's maps adapter hands it
+/// widgets: the [bytes], the [logicalSize] they stand for on the map, the
+/// [anchor] that sits on the place, and the [pixelRatio] they were painted at. catch_platform's maps adapter hands it
 /// to the SDK; the picture is drawn here, with the rest of the system's
 /// drawing.
 @immutable
@@ -17,117 +16,115 @@ class CatchMapPinRaster {
   const CatchMapPinRaster._({
     required this.bytes,
     required this.logicalSize,
+    required this.anchor,
     required this.pixelRatio,
   });
 
   final Uint8List bytes;
   final Size logicalSize;
+
+  /// The point of the picture that sits on the place, as fractions of
+  /// [logicalSize].
+  final Offset anchor;
   final double pixelRatio;
 
-  /// A location pin in [activityColor] for a native map marker, with a pill
-  /// flag holding [label] above it when [selected].
+  /// A [CatchMapMarker] for a native map: the same dot, ring, shadow and
+  /// label pill, painted from the marker's own decorations.
+  ///
+  /// [ground] fills the ring and a resting pill. [textStyle] is the label's
+  /// type role; its colour comes from [ink], or the format's ink when
+  /// [selected]. The label keeps the standard text size, as a map's own
+  /// labels do. Its pill stops at [maxLabelWidth].
   static Future<CatchMapPinRaster> pin({
-    required Color activityColor,
-    required Color inkColor,
-    required Color shadowColor,
+    required CatchFormat format,
+    required Color ground,
+    required Color ink,
     required bool selected,
     required String? label,
+    double maxLabelWidth = CatchMapMarker.labelMaxWidth,
     required double pixelRatio,
     required TextStyle textStyle,
   }) async {
-    final flagLabel = label?.trim();
-    final hasFlag = selected && flagLabel != null && flagLabel.isNotEmpty;
-    final pinSize = selected
-        ? CatchLayout.activityMapPinSelectedSize
-        : CatchLayout.activityMapPinRestingSize;
-    final canvasPadding = CatchLayout.activityMapPinNativeCanvasPadding;
-    final flagHorizontalPadding = CatchSpacing.s2;
-    final flagVerticalPadding = CatchSpacing.s1;
-    final flagGap = CatchSpacing.micro2;
-    final maxFlagWidth = CatchLayout.activityMapPinFlagMaxWidth;
-    final iconData = CatchIcons.location;
+    final text = label?.trim() ?? '';
+    // Room for the shadow, which spreads past its blur by its drop.
+    const margin = CatchSpacing.s2;
+    final dotExtent = CatchMapMarker.dotExtent(selected: selected);
 
-    TextPainter? flagPainter;
-    double flagWidth = 0;
-    double flagHeight = 0;
-    if (hasFlag) {
-      flagPainter = TextPainter(
-        text: TextSpan(text: flagLabel, style: textStyle),
-        maxLines: 1,
-        ellipsis: '…',
-        textDirection: TextDirection.ltr,
-        textScaler: TextScaler.noScaling,
-      )..layout(maxWidth: maxFlagWidth - flagHorizontalPadding * 2);
-      flagWidth = math.min(
-        maxFlagWidth,
-        flagPainter.width + flagHorizontalPadding * 2,
-      );
-      flagHeight = flagPainter.height + flagVerticalPadding * 2;
+    final painter = text.isEmpty
+        ? null
+        : (TextPainter(
+            text: TextSpan(
+              text: text,
+              style: textStyle.copyWith(color: selected ? format.ink : ink),
+            ),
+            maxLines: 1,
+            ellipsis: '…',
+            textDirection: TextDirection.ltr,
+            textScaler: TextScaler.noScaling,
+          )..layout(
+            maxWidth: math.max(
+              0,
+              maxLabelWidth - CatchMapMarker.labelPadding * 2,
+            ),
+          ));
+    final pillSize = painter == null
+        ? Size.zero
+        : Size(
+            painter.width + CatchMapMarker.labelPadding * 2,
+            CatchMapMarker.labelHeight,
+          );
+    final markerHeight = math.max(dotExtent, pillSize.height);
+    // Whole pixels, so the bitmap covers exactly the size it stands for.
+    final logicalSize = Size(
+      (margin * 2 +
+              dotExtent +
+              (painter == null ? 0 : CatchMapMarker.labelGap + pillSize.width))
+          .ceilToDouble(),
+      (margin * 2 + markerHeight).ceilToDouble(),
+    );
+    final centerY = logicalSize.height / 2;
+
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder)..scale(pixelRatio);
+    void decorate(BoxDecoration decoration, Rect rect) {
+      final box = decoration.createBoxPainter();
+      box.paint(canvas, rect.topLeft, ImageConfiguration(size: rect.size));
+      box.dispose();
     }
 
-    final logicalWidth = math.max(pinSize, flagWidth) + canvasPadding * 2;
-    final logicalHeight =
-        pinSize + canvasPadding * 2 + (hasFlag ? flagHeight + flagGap : 0);
-    final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder);
-    canvas.scale(pixelRatio);
-
-    if (hasFlag && flagPainter != null) {
-      final flagRect = Rect.fromLTWH(
-        (logicalWidth - flagWidth) / 2,
-        canvasPadding,
-        flagWidth,
-        flagHeight,
-      );
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          flagRect,
-          const Radius.circular(CatchRadius.pill),
+    decorate(
+      CatchMapMarker.dotDecoration(format, ground: ground),
+      Rect.fromLTWH(margin, centerY - dotExtent / 2, dotExtent, dotExtent),
+    );
+    if (painter != null) {
+      final pill =
+          Offset(
+            margin + dotExtent + CatchMapMarker.labelGap,
+            centerY - pillSize.height / 2,
+          ) &
+          pillSize;
+      decorate(
+        CatchMapMarker.labelDecoration(
+          format,
+          ground: ground,
+          selected: selected,
         ),
-        Paint()..color = inkColor,
+        pill,
       );
-      flagPainter.paint(
+      painter.paint(
         canvas,
         Offset(
-          flagRect.left + flagHorizontalPadding,
-          flagRect.top + flagVerticalPadding,
+          pill.left + CatchMapMarker.labelPadding,
+          centerY - painter.height / 2,
         ),
       );
+      painter.dispose();
     }
-
-    final iconPainter = TextPainter(
-      text: TextSpan(
-        text: String.fromCharCode(iconData.codePoint),
-        // Native map marker bitmaps serialize the icon font into a PNG through
-        // the design-system's raster-art seam; this is not user-visible text.
-        style: CatchTextStyles.iconRasterGlyph(
-          icon: iconData,
-          size: pinSize,
-          color: activityColor,
-          shadows: [
-            Shadow(
-              color: shadowColor,
-              blurRadius: CatchLayout.activityMapPinShadowBlur,
-              offset: const Offset(0, CatchLayout.activityMapPinShadowDy),
-            ),
-          ],
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-      textScaler: TextScaler.noScaling,
-    )..layout(minWidth: pinSize, maxWidth: pinSize);
-    iconPainter.paint(
-      canvas,
-      Offset(
-        (logicalWidth - pinSize) / 2,
-        canvasPadding + (hasFlag ? flagHeight + flagGap : 0),
-      ),
-    );
 
     final picture = recorder.endRecording();
     final image = await picture.toImage(
-      (logicalWidth * pixelRatio).ceil(),
-      (logicalHeight * pixelRatio).ceil(),
+      (logicalSize.width * pixelRatio).ceil(),
+      (logicalSize.height * pixelRatio).ceil(),
     );
     final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
@@ -138,7 +135,12 @@ class CatchMapPinRaster {
     }
     return CatchMapPinRaster._(
       bytes: bytes,
-      logicalSize: Size(logicalWidth, logicalHeight),
+      logicalSize: logicalSize,
+      anchor: Offset(
+        (margin + CatchMapMarker.anchorX(selected: selected)) /
+            logicalSize.width,
+        0.5,
+      ),
       pixelRatio: pixelRatio,
     );
   }
@@ -188,6 +190,7 @@ class CatchMapPinRaster {
     return CatchMapPinRaster._(
       bytes: bytes,
       logicalSize: const Size.square(logicalSize),
+      anchor: const Offset(0.5, 0.5),
       pixelRatio: pixelRatio,
     );
   }

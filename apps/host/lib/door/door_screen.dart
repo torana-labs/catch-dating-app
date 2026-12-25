@@ -22,6 +22,7 @@ import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -175,9 +176,11 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
     // (choosing the guest) and Reject, through the existing runtime claim
     // review; none while nobody is waiting.
     final pendingClaims = access.reviewClaims
-        ? ref
-                  .watch(watchPendingEventRuntimeClaimsProvider(widget.eventId))
-                  .value ??
+        ? catchAsyncStateFromAsyncValue(
+                ref.watch(
+                  watchPendingEventRuntimeClaimsProvider(widget.eventId),
+                ),
+              ).value ??
               const <EventRuntimeClaimRequest>[]
         : const <EventRuntimeClaimRequest>[];
     final claims = pendingClaims.isEmpty
@@ -186,7 +189,9 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
             key: const ValueKey<String>('door-claims'),
             claims: pendingClaims,
             attendees:
-                ref.watch(watchEventAttendeesProvider(widget.eventId)).value ??
+                catchAsyncStateFromAsyncValue(
+                  ref.watch(watchEventAttendeesProvider(widget.eventId)),
+                ).value ??
                 const <EventAttendee>[],
             pendingUid: _reviewingClaim,
             onApprove: (claim, attendeeId) => unawaited(
@@ -224,6 +229,9 @@ class _DoorScreenState extends ConsumerState<DoorScreen> {
                 : null,
             onRetrySync: () => unawaited(_guard(_session.flushOutbox)),
             onDiscardRefused: () => unawaited(_guard(_session.discardRefused)),
+            onRetryReads: () => ref
+                .read(hostDoorReadActionsProvider)
+                .retryDoorReads(widget.eventId, manage: access.manage),
             claims: claims,
             access: access,
           );

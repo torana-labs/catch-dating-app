@@ -21,7 +21,8 @@ export const componentAxes = Object.freeze([
 export const widgetSlotNames = Object.freeze([
   "leading", "trailing", "title", "subtitle", "kicker", "meta", "body", "footer",
   "actions", "media", "mediaOverlay", "child", "children",
-  "navigation", "topBar", "dock", "overlay", "header", "summary", "next",
+  "navigation", "topBar", "dock", "floatingAction", "overlay", "header",
+  "summary", "next",
 ]);
 const sharedHomes = new Map([
   ["packages/catch_ui/lib/src/foundations/", "L1"],
@@ -106,6 +107,9 @@ export function roleNounRedirectAdvice(name, redirects) {
 export function reservedPrefixAllowed(file) {
   return file.startsWith("packages/catch_ui/") || file.startsWith("packages/catch_tokens/") ||
     file.startsWith("packages/platform/lib/riverpod_ui/") ||
+    // The plain value CatchAsyncBoundary draws. It sits outside riverpod_ui so
+    // screen state can hold a read without importing widgets.
+    file === "packages/platform/lib/catch_async_state.dart" ||
     // App bootstrap files carry the product name, as the grammar exempts them.
     /^lib\/[^/]+\.dart$/u.test(file) || /^apps\/(?:consumer|host)\/lib\/[^/]+\.dart$/u.test(file);
 }

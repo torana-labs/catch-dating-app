@@ -64,7 +64,7 @@ HostInsightsState hostInsightsController(Ref ref, HostInsightsRequest request) {
   final read = _read(ref, request.cityName, _query(request));
   if (read == null) return HostInsightsState.loading(request.range);
   final value = ref.watch(hostAnalyticsProvider(read));
-  final cached = value.value;
+  final cached = catchAsyncStateFromAsyncValue(value).value;
   final report = cached?.data;
   if (cached == null || report == null) {
     return switch (value) {
@@ -215,10 +215,14 @@ HostAnalyticsQuery _query(HostInsightsRequest request) => HostAnalyticsQuery(
 );
 
 HostAnalyticsRead? _read(Ref ref, String? cityName, HostAnalyticsQuery query) {
-  final session = ref.watch(authenticatedSessionProvider).value;
+  final session = catchAsyncStateFromAsyncValue(
+    ref.watch(authenticatedSessionProvider),
+  ).value;
   if (session == null) return null;
   final timezone =
-      ref.watch(hostAnalyticsDeviceTimezoneProvider).value ??
+      catchAsyncStateFromAsyncValue(
+        ref.watch(hostAnalyticsDeviceTimezoneProvider),
+      ).value ??
       marketForCityName(cityName).timeZone;
   return HostAnalyticsRead(session, _withTimezone(query, timezone));
 }
@@ -305,13 +309,13 @@ HostEventReportState hostEventReportController(
   HostEventReportRequest request,
 ) {
   final event = request.event;
-  final rosterValue = ref.watch(
-    watchEventParticipationRosterProvider(event.id),
+  final rosterValue = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventParticipationRosterProvider(event.id)),
   );
   final roster = rosterValue.value;
   if (roster == null) {
     return switch (rosterValue) {
-      AsyncValue(:final error?, :final stackTrace) => HostEventReportState(
+      CatchAsyncState(:final error?, :final stackTrace) => HostEventReportState(
         status: HostEventReportStatus.error,
         event: event,
         error: error,
@@ -323,19 +327,25 @@ HostEventReportState hostEventReportController(
       ),
     };
   }
-  final insights = ref.watch(hostEventRosterInsightsProvider(event.id)).value;
-  final attendees = ref.watch(watchEventAttendeesProvider(event.id)).value;
-  final reviews = ref.watch(watchReviewsForEventProvider(event.id)).value;
-  final coming = ref
-      .watch(
-        watchActiveEventsForOrganizerProvider(
-          ActiveOrganizerEventsQuery(
-            organizerId: event.organizerId,
-            day: request.now,
-          ),
+  final insights = catchAsyncStateFromAsyncValue(
+    ref.watch(hostEventRosterInsightsProvider(event.id)),
+  ).value;
+  final attendees = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventAttendeesProvider(event.id)),
+  ).value;
+  final reviews = catchAsyncStateFromAsyncValue(
+    ref.watch(watchReviewsForEventProvider(event.id)),
+  ).value;
+  final coming = catchAsyncStateFromAsyncValue(
+    ref.watch(
+      watchActiveEventsForOrganizerProvider(
+        ActiveOrganizerEventsQuery(
+          organizerId: event.organizerId,
+          day: request.now,
         ),
-      )
-      .value;
+      ),
+    ),
+  ).value;
   final read = _read(ref, request.cityName, request.query);
   final report = read == null
       ? null
@@ -383,17 +393,16 @@ HostEventReportState hostEventReportController(
     rating: rated.isEmpty
         ? null
         : rated.fold<int>(0, (sum, rating) => sum + rating) / rated.length,
-    ratingCount: rated.length,
+    ratingCount: reviews == null ? null : rated.length,
     stayInTouch: row == null || row.mutualMatchCount <= 0
         ? null
         : row.mutualMatchCount,
     coach: switch (coach?.scorecard) {
       final scorecard? => const EventSuccessCoach().analyze(
         playbook:
-            ref
-                .watch(watchEventSuccessPlanProvider(event.id))
-                .value
-                ?.playbook ??
+            catchAsyncStateFromAsyncValue(
+              ref.watch(watchEventSuccessPlanProvider(event.id)),
+            ).value?.playbook ??
             EventSuccessPlaybookLibrary.recommendedFor(
               activityType: event.activityKind,
             ),
@@ -408,7 +417,7 @@ HostEventReportState hostEventReportController(
       for (final attendee in (attendees ?? const []).take(3))
         attendee.displayName,
     ],
-    reviews: List.unmodifiable((reviews ?? const <Review>[]).take(2)),
+    reviews: reviews == null ? null : List.unmodifiable(reviews.take(2)),
     reviewCount: reviews?.length ?? 0,
     nextEvent: next.firstOrNull,
     tonight:

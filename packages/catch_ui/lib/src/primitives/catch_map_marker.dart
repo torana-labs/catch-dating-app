@@ -1,73 +1,168 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/components/catch_badge.dart';
-import 'package:catch_ui/src/foundations/catch_icons.g.dart';
+import 'package:catch_ui/src/primitives/catch_text.dart';
+import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A place on a map: a location glyph in [accent] that casts a soft ink
-/// shadow.
+/// A place on a map: a dot in its event [format] colour inside a ground ring,
+/// with its [label] in a pill to the right.
 ///
-/// A [selected] marker grows to the selected size and, given a [label],
-/// raises a solid flag above the glyph that holds the label in capitals.
-/// [size] overrides the glyph size for either state.
+/// A [selected] marker has a larger dot and its pill takes the format colour.
+/// A label longer than [maxLabelWidth] ends in an ellipsis; a blank or null
+/// one draws the dot alone.
 ///
-/// [onTap] makes the marker tappable; null leaves it inert. Only the flag and
-/// the glyph take the tap, not the gap between them, so markers set close
-/// together on a map stay apart. The marker reads nothing aloud itself:
-/// the map that places it names it for screen readers.
+/// The dot's centre is the place: it sits [anchorX] from the marker's left
+/// edge and halfway down, whatever the label.
 ///
-/// Native map SDKs take markers as bitmaps, painted from the same token
-/// metrics, so a marker drawn here and one on a live map match.
+/// [onTap] makes the dot and the pill tappable, over at least the platform's
+/// minimum target; null leaves the marker inert. The marker reads nothing
+/// aloud itself: the map that places it names it for screen readers.
+///
+/// Native map SDKs take markers as bitmaps. `CatchMapPinRaster` paints those
+/// from the same decorations and metrics, so a marker drawn here and one on a
+/// live map match.
 class CatchMapMarker extends StatelessWidget {
   const CatchMapMarker({
     super.key,
-    required this.accent,
+    required this.format,
     this.selected = false,
     this.label,
-    this.size,
+    this.maxLabelWidth = labelMaxWidth,
     this.onTap,
   });
 
-  /// The glyph color, such as an activity's pigment.
-  final Color accent;
+  /// The event format whose colour fills the dot, and the pill when
+  /// [selected].
+  final CatchFormat format;
   final bool selected;
 
-  /// The selected flag's text; blank or null shows no flag.
+  /// A short name beside the dot: "Trivia · Tue", "Carter Road gate".
   final String? label;
-  final double? size;
+
+  /// The widest the label's pill grows at the standard text size.
+  final double maxLabelWidth;
   final VoidCallback? onTap;
+
+  static const double _dot = 16;
+  static const double _dotSelected = 22;
+  static const double _ring = 3;
+
+  /// The default [maxLabelWidth].
+  static const double labelMaxWidth = 160;
+
+  /// Between the dot's ring and the pill.
+  static const double labelGap = CatchSpacing.micro6;
+
+  /// The pill's height, at every text size.
+  static const double labelHeight = GeneratedCatchSizeTokens.badgeMd;
+
+  /// Inside the pill, on each side of the label.
+  static const double labelPadding = CatchSpacing.micro10;
+
+  /// The dot's diameter with its ring.
+  static double dotExtent({required bool selected}) =>
+      _ring * 2 + (selected ? _dotSelected : _dot);
+
+  /// From the marker's left edge to the dot's centre, the place it marks.
+  static double anchorX({required bool selected}) =>
+      dotExtent(selected: selected) / 2;
+
+  /// The dot: the format colour inside a [ground] ring, over a soft shadow.
+  static BoxDecoration dotDecoration(
+    CatchFormat format, {
+    required Color ground,
+  }) => BoxDecoration(
+    shape: BoxShape.circle,
+    color: format.accent,
+    border: Border.all(
+      color: ground,
+      width: _ring,
+      strokeAlign: BorderSide.strokeAlignInside,
+    ),
+    boxShadow: CatchElevation.mapPin,
+  );
+
+  /// The label's pill: [ground] at rest, the format colour when [selected].
+  static BoxDecoration labelDecoration(
+    CatchFormat format, {
+    required Color ground,
+    required bool selected,
+  }) => BoxDecoration(
+    color: selected ? format.accent : ground,
+    borderRadius: BorderRadius.circular(CatchRadius.pill),
+    boxShadow: CatchElevation.mapPin,
+  );
 
   @override
   Widget build(BuildContext context) {
     final t = CatchTokens.of(context);
-    final glyphSize =
-        size ??
-        (selected
-            ? CatchLayout.activityMapPinSelectedSize
-            : CatchLayout.activityMapPinRestingSize);
-    final flagLabel = label?.trim().toUpperCase();
+    final label = this.label?.trim() ?? '';
+    final dotExtent = CatchMapMarker.dotExtent(selected: selected);
 
-    final marker = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (selected && flagLabel != null && flagLabel.isNotEmpty) ...[
-          CatchBadge.solidStatus(label: flagLabel),
-          const SizedBox(height: CatchSpacing.micro2),
-        ],
-        Icon(
-          CatchIcons.location,
-          size: glyphSize,
-          color: accent,
-          shadows: [
-            Shadow(
-              color: t.ink.withValues(alpha: CatchOpacity.activityMapPinShadow),
-              blurRadius: CatchLayout.activityMapPinShadowBlur,
-              offset: const Offset(0, CatchLayout.activityMapPinShadowDy),
+    final marker = ExcludeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: labelGap,
+        children: [
+          DecoratedBox(
+            decoration: dotDecoration(format, ground: t.ground),
+            child: SizedBox.square(dimension: dotExtent),
+          ),
+          if (label.isNotEmpty)
+            Flexible(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: labelHeight,
+                  maxHeight: labelHeight,
+                  maxWidth: MediaQuery.textScalerOf(
+                    context,
+                  ).scale(maxLabelWidth),
+                ),
+                child: DecoratedBox(
+                  decoration: labelDecoration(
+                    format,
+                    ground: t.ground,
+                    selected: selected,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: labelPadding,
+                    ),
+                    child: Center(
+                      widthFactor: 1,
+                      heightFactor: 1,
+                      child: DefaultTextStyle.merge(
+                        style: TextStyle(color: selected ? format.ink : t.ink),
+                        child: CatchText(
+                          label,
+                          variant: CatchTextVariant.labelBadge,
+                          maxLines: 1,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
-          ],
-        ),
-      ],
+        ],
+      ),
     );
     final tap = onTap;
-    return tap == null ? marker : GestureDetector(onTap: tap, child: marker);
+    if (tap == null) return marker;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: tap,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: CatchPlatformTokens.minimumInteractiveExtent,
+          minHeight: CatchPlatformTokens.minimumInteractiveExtent,
+        ),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          widthFactor: 1,
+          heightFactor: 1,
+          child: marker,
+        ),
+      ),
+    );
   }
 }

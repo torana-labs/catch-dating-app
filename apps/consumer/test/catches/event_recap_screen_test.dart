@@ -194,10 +194,12 @@ void main() {
     );
     expect(find.text('How was it?'), findsOneWidget);
     expect(
-      find.text('Only Lantern Lane Social sees this, as part of a summary.'),
+      find.text('Only the organizer sees this, as part of a summary.'),
       findsOneWidget,
     );
-    expect(find.text('GROUP CHAT'), findsOneWidget);
+    // The kicker is the one place the event is named.
+    expect(find.textContaining('Tuesday Trivia Night'), findsOneWidget);
+    expect(find.text('Group chat'), findsOneWidget);
     expect(find.byKey(SwipeKeys.afterEventGroupChat), findsOneWidget);
     expect(find.text('STAY IN TOUCH'), findsOneWidget);
     expect(find.text('Your team · Harbour Lights'), findsOneWidget);

@@ -97,7 +97,8 @@ export function assertPublicRegistrationPolicy(
         admission.format === "manualApproval") &&
       !hasWaitlistOfferAccess &&
       !(admission.approvedMembersSkipReview && hasActiveCommunityMembership)) {
-    registrationUnavailable("This event requires its reviewed admission flow.");
+    registrationUnavailable(
+      "This event reviews its guests, so a place can’t be booked directly.");
   }
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import type {HTMLAttributes} from "react";
+import {Children, type CSSProperties, type HTMLAttributes} from "react";
 import {
   catchSizeClasses,
   type CatchStackAlign,
@@ -35,6 +35,13 @@ export interface CatchStackProps extends HTMLAttributes<HTMLElement> {
   wrap?: boolean;
   /** Children share the width equally (rows only): an equal row is a grid. */
   equal?: boolean;
+  /**
+   * Equal rows only, without `wrap`: when an equal share of the row would be
+   * narrower than this many pixels, the children stack into a column instead
+   * (two buttons side by side until their labels stop fitting). A named gap
+   * counts as none when the row is measured.
+   */
+  minShare?: number | null;
   /** Rows only: stack into a column below this size class (a two-column web section on a phone). */
   collapseBelow?: "medium" | "expanded";
   /**
@@ -76,6 +83,7 @@ export function CatchStack({
   justify,
   wrap,
   equal,
+  minShare,
   collapseBelow,
   railWidth,
   railSide = "end",
@@ -84,6 +92,7 @@ export function CatchStack({
   as: Element = "div",
   className,
   children,
+  style,
   ...rest
 }: CatchStackProps) {
   const {sizeClass} = useCatch();
@@ -97,10 +106,18 @@ export function CatchStack({
     resolvedAlign = align === "center" || align === "end" ? align : undefined;
     resolvedRail = undefined;
   }
+  // The narrowest row that still gives every child its share: below it the
+  // children take a line each.
+  const count = Children.count(children);
+  const minRow = resolvedDirection === "row" && resolvedEqual && !wrap && minShare != null && count > 0
+    ? minShare * count + (typeof gap === "number" ? gap : 0) * (count - 1)
+    : undefined;
   return (
     <Element
       {...rest}
       className={className ? `${styles.stack} ${className}` : styles.stack}
+      data-min-share={minRow === undefined ? undefined : ""}
+      style={minRow === undefined ? style : {...style, "--catch-stack-min-row": `${minRow}px`} as CSSProperties}
       data-align={resolvedAlign}
       data-direction={resolvedDirection}
       data-divider-above={dividerAbove ? "" : undefined}

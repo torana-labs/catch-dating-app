@@ -126,7 +126,7 @@ export async function heartbeatEventSuccessPresenceHandler(
   if (participant?.status !== "attended") {
     throw new HttpsError(
       "failed-precondition",
-      "Presence starts after this attendee is checked in."
+      "Check in to the event first."
     );
   }
   const now = deps.serverTimestamp();

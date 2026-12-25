@@ -17,7 +17,7 @@ import type {MyNominationsController} from "../controllers/useMyNominationsContr
 
 export type MyNominationsModel = Pick<MyNominationsController,
   "filter" | "setFilter" | "rows" | "totals" | "hasNextPage" | "hasPreviousPage" | "nextPage" | "previousPage" |
-  "detail" | "detailError">;
+  "isLoading" | "error" | "retry" | "detail" | "detailError" | "retryDetail">;
 
 interface Row {
   key: string;
@@ -74,6 +74,9 @@ export function MyNominationsScreen({model, selectedItemId, onSelect, onNominate
           </>} />
         {rows.length ? <CatchTable columns={columns} rows={rows} label="My nominations" rowKey="key" selectedKey={selectedItemId}
           onRowPressed={(row) => onSelect(row.key)} density="compact" /> :
+          model.isLoading ? <CatchEmptyState title="Loading your nominations…" announce="polite" /> :
+          model.error ? <CatchEmptyState title="Your nominations could not be loaded"
+            actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retry} />} /> :
           <CatchEmptyState title="No nominations here" message={`Send a link to ${brand.name} on WhatsApp to nominate an organizer.`} />}
       </>}
       detail={selectedItemId === null ? <CatchEmptyState title="Pick a nomination" message="Every step it took opens here." /> : detail ? <>
@@ -87,7 +90,9 @@ export function MyNominationsScreen({model, selectedItemId, onSelect, onNominate
         <CatchSection title="How it got here" timeline={steps} dividers="none" />
         {detail.item.type === "stuck" ? <CatchDock recipe="pane" primary={{label: "Send another link", onPressed: onNominate}}
           next="You can't approve listings; ops and the owner do" /> : null}
-      </> : model.detailError ? <CatchEmptyState title="This nomination could not be opened" /> : null}
+      </> : model.detailError ? <CatchEmptyState title="This nomination could not be opened"
+        actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={model.retryDetail} />} /> :
+        <CatchEmptyState title="Loading this nomination…" announce="polite" />}
     />
   );
 }

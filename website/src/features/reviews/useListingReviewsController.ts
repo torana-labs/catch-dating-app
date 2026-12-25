@@ -1,3 +1,4 @@
+import {errorText} from "../../shared/errors/errorText";
 import {websiteCopy} from "@content/generated";
 import {organizerListingCopy} from "@content/organizer";
 import {useMutation} from "@tanstack/react-query";
@@ -202,7 +203,5 @@ function organizerReviewForListing(
 }
 
 function readableError(error: unknown): string {
-  return error instanceof Error ?
-    error.message :
-    "Something went wrong. Please try again.";
+  return errorText(error, "Something went wrong. Please try again.");
 }

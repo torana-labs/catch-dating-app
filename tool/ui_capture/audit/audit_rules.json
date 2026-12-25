@@ -46,6 +46,7 @@
   },
   "brandFont": {
     "comment": "Host speaks in the platform font (owner decision, 22 Dec 2026). The brand display font appears only on screens whose top bar kind is listed in allowedBars, or inside a piece listed in allowedOwners (previews of what guests see).",
+    "apps": ["host"],
     "family": "Archivo",
     "allowedBars": ["moment"],
     "allowedOwners": []
@@ -53,6 +54,17 @@
   "sections": {"piece": "CatchSection", "minWidthShare": 0.6, "pageEdge": 20, "gap": 28},
   "badgeSentence": {"piece": "CatchBadge", "minWords": 4},
   "listInTile": {"row": "CatchIndexRow", "tile": "CatchSurface", "stopAt": ["CatchSheet", "CatchMenu"], "exemptWith": ["CatchToggleInput"], "minRows": 2},
+  "repeat": {
+    "comment": "On a guest app screen a name, date or place is shown once (docs/ui_rules.md R2). Host is a tool: its tables and boards repeat values on purpose. Text found in copyFiles is the app's own wording, not a fact. A record is a row or card that may hold another event, with its own name and date; the rows of one list count once; a layer covers the page and is read on its own.",
+    "apps": ["consumer"],
+    "copyFiles": ["packages/l10n/lib/app_en.arb"],
+    "records": ["CatchIndexRow", "CatchEventCard", "CatchSurface"],
+    "lists": ["CatchListSection", "CatchSectionBody"],
+    "layers": ["CatchSheet", "CatchDialog", "CatchMenu", "CatchToast", "CatchNoticeOverlay"],
+    "skipPieces": ["CatchAvatar", "CatchSkeleton", "CatchButton", "CatchChip", "CatchFieldInput", "CatchTextInput", "CatchTabBar", "CatchPageTabBar"],
+    "minLetters": 4,
+    "maxWords": 8
+  },
   "textMix": {
     "greyColors": ["ff5a5450", "ffbdb3a7", "ff767069", "ff948a80"],
     "smallMaxSize": 14,
@@ -63,6 +75,7 @@
       {"check": "primaryScreen", "points": 3},
       {"check": "primary2", "points": 3},
       {"check": "spot2", "points": 3},
+      {"check": "repeat", "points": 3},
       {"check": "gap", "points": 2, "maxPageWidth": 500, "min": 0, "max": 80},
       {"check": "edge", "points": 2, "maxPageWidth": 500},
       {"check": "badgeSentence", "points": 1},

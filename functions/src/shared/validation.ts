@@ -1,4 +1,5 @@
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
+import * as logger from "firebase-functions/logger";
 import {ValidateFunction} from "ajv";
 
 /**
@@ -40,14 +41,14 @@ export function validateCallableWithAjv<T>(
 }
 
 /**
- * Extracts and validates data from a Firestore DocumentSnapshot.
+ * Reads a record the caller cannot go on without.
  *
- * Throws `internal` if the document is empty (data() returns undefined),
- * which indicates a data integrity issue — the document should always
- * exist and have data if the caller checked `.exists`.
+ * A record that is gone answers `not-found` in words a person can read: ids
+ * come from links, old screens and other people's deletions, so a missing one
+ * is an answer and not a fault. The label goes to the log only.
  *
  * @param {FirebaseFirestore.DocumentSnapshot} snap A Firestore doc snapshot.
- * @param {string} label Human-readable label for error messages.
+ * @param {string} label The record's kind, for the log.
  * @return {T} The document data cast to T.
  */
 export function requireDoc<T>(
@@ -56,10 +57,9 @@ export function requireDoc<T>(
 ): T {
   const data = snap.data();
   if (data === undefined) {
-    throw new HttpsError(
-      "internal",
-      `${label} document is empty or missing.`
-    );
+    logger.warn("Record missing", {label, path: snap.ref?.path});
+    throw new HttpsError("not-found",
+      "We couldn't find that. It may have been removed.");
   }
   return data as T;
 }

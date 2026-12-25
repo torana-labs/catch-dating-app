@@ -264,7 +264,7 @@ jobs:
         continue-on-error: true # sprint floor: advisory until the sprint ends
         run: dart run tool/architecture/check_ui_composition_contracts.dart --check --json /tmp/catch-ui-composition.json
 
-      - name: Composed AsyncValue reads may only shrink
+      - name: No raw AsyncValue reads while composing a screen
         run: dart run tool/architecture/check_async_value_reads.dart --check
 
       - name: Install scanner dependencies
@@ -631,6 +631,7 @@ jobs:
       - flutter-coverage
       - flutter-test-shards
       - pr-headless-journeys
+      - app-screens
     if: ${{ !cancelled() }}
     timeout-minutes: 5
 
@@ -643,6 +644,7 @@ jobs:
           COVERAGE_RESULT: ${{ needs['flutter-coverage'].result }}
           TESTS_RESULT: ${{ needs['flutter-test-shards'].result }}
           JOURNEYS_RESULT: ${{ needs['pr-headless-journeys'].result }}
+          SCREENS_RESULT: ${{ needs['app-screens'].result }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
           # Coverage is visibility-only and skipped for pull requests and queue groups.
@@ -663,7 +665,13 @@ jobs:
             journeys_ok=true
           fi
           echo "app-shell journeys (pull request): ${JOURNEYS_RESULT}"
-          if [[ "${TEST_PLAN_RESULT}" != "success" || "${GATES_RESULT}" != "success" || "${APP_PACKAGES_RESULT}" != "success" || "${coverage_ok}" != "true" || "${TESTS_RESULT}" != "success" || "${journeys_ok}" != "true" ]]; then
+          screens_ok=false
+          if [[ "${SCREENS_RESULT}" == "success" ]] ||
+            [[ "${SCREENS_RESULT}" == "skipped" && "${EVENT_NAME}" != "pull_request" ]]; then
+            screens_ok=true
+          fi
+          echo "every app screen (pull request): ${SCREENS_RESULT}"
+          if [[ "${TEST_PLAN_RESULT}" != "success" || "${GATES_RESULT}" != "success" || "${APP_PACKAGES_RESULT}" != "success" || "${coverage_ok}" != "true" || "${TESTS_RESULT}" != "success" || "${journeys_ok}" != "true" || "${screens_ok}" != "true" ]]; then
             exit 1
           fi
 
@@ -685,6 +693,78 @@ jobs:
       - run: flutter pub get
       - name: Deterministic app-shell integration suites
         run: bash tool/test_app_shell_integration.sh
+
+  # Opens every route of both apps against the real Functions, rules and indexes
+  # on an emulator, makes every load fail once and presses every control, then
+  # opens it again at twice the text size
+  # (docs/testing/screen_sweep.md). A new route is swept the day it is added.
+  app-screens:
+    name: Open every app screen (${{ matrix.name }})
+    if: ${{ github.event_name == 'pull_request' || inputs.full }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: consumer, app: consumer, tests: test/screens}
+          - {name: host 1 of 2, app: host, tests: test/screens/host_screens_1_test.dart test/screens/host_screens_2_test.dart test/screens/host_screens_3_test.dart}
+          - {name: host 2 of 2, app: host, tests: test/screens/host_screens_4_test.dart test/screens/host_screens_5_test.dart}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/generate-contracts
+
+      - id: toolchain
+        uses: ./.github/actions/load-toolchain
+
+      - uses: ./.github/actions/setup-flutter
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: ${{ steps.toolchain.outputs.node-version }}
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: ${{ steps.toolchain.outputs.java-version }}
+
+      - run: npm --prefix functions ci
+      - run: npm --prefix functions run build
+      - run: flutter pub get
+
+      - name: Restore the Firebase CLI and emulators
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            ~/.cache/firebase-tools
+            ~/.cache/firebase/emulators
+          key: firebase-tools-${{ runner.os }}-${{ steps.toolchain.outputs.firebase-tools-version }}
+
+      - name: Install the Firebase CLI
+        env:
+          FIREBASE_TOOLS_VERSION: ${{ steps.toolchain.outputs.firebase-tools-version }}
+        run: |
+          set -euo pipefail
+          prefix="$HOME/.cache/firebase-tools"
+          if [[ ! -x "$prefix/bin/firebase" ]]; then
+            npm install --global --prefix "$prefix" --no-audit --no-fund "firebase-tools@$FIREBASE_TOOLS_VERSION"
+          fi
+          echo "$prefix/bin" >> "$GITHUB_PATH"
+
+      - name: Open and use every screen
+        env:
+          APP: ${{ matrix.app }}
+          TESTS: ${{ matrix.tests }}
+          CATCH_SCREENS_DO: open,fail,press
+        run: >-
+          firebase emulators:exec --project demo-catch-screens --only firestore
+          "cd apps/$APP && flutter test --reporter expanded $TESTS &&
+          CATCH_SCREENS_TEXT=2 CATCH_SCREENS_DO=open flutter test --reporter expanded $TESTS"
 
   # build_runner output does not depend on the platform, so stale generated
   # code is caught here, on Linux, on every pull request and merge-queue entry

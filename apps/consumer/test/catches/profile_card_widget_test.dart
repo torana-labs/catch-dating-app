@@ -1,6 +1,6 @@
 import 'package:catch_connections/domain/swipe.dart';
-import 'package:catch_consumer_app/catches/shared/profile_surface/profile_body.dart';
-import 'package:catch_consumer_app/catches/shared/profile_surface/profile_surface.dart';
+import 'package:catch_pages/profile/profile_surface/profile_body.dart';
+import 'package:catch_pages/profile/profile_surface/profile_surface.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
@@ -324,8 +324,13 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('Why you might click'), findsOneWidget);
-      expect(find.text('You met at Thursday Morning Event'), findsOneWidget);
+      expect(find.text('What you have in common'), findsOneWidget);
+      expect(
+        find.textContaining(
+          RegExp('Thursday Morning Event', caseSensitive: false),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('You both speak English'), findsOneWidget);
       // Running preferences are not part of the profile: no run tags.
       expect(find.text('Social miles'), findsNothing);
@@ -418,8 +423,8 @@ void main() {
     );
     await tester.pump();
 
-    await tester.ensureVisible(findByTooltip('Like Why you might click'));
-    await tester.tap(findByTooltip('Like Why you might click'));
+    await tester.ensureVisible(findByTooltip('Like What you have in common'));
+    await tester.tap(findByTooltip('Like What you have in common'));
     await tester.pump();
 
     expect(reactedTarget?.id, 'compatibility');

@@ -294,9 +294,9 @@
       "id": "event_context_ready",
       "kind": "populated",
       "status": "captured",
-      "source": "ChatEventContextHeader renders activity-aware stamp and event date when event data is available.",
+      "source": "The first line of ChatMessageList says how the two people know each other, with the event date; the top bar names the event.",
       "tests": [
-        "test/pages/chat/widgets/chat_event_context_header_test.dart"
+        "test/pages/chat/widgets/chat_event_context_copy_test.dart"
       ],
       "nextAction": "Capture registered; continue with adapter extraction, interaction-specific mutation proof, design-reference export, and advisory pixel comparison.",
       "previewIds": [
@@ -310,9 +310,9 @@
       "id": "event_context_fallback",
       "kind": "loading",
       "status": "captured",
-      "source": "ChatEventContextHeader renders neutral fallback while event context is missing/loading.",
+      "source": "The first line of ChatMessageList reads \"You met at an event\" while event context is missing or loading.",
       "tests": [
-        "test/pages/chat/widgets/chat_event_context_header_test.dart"
+        "test/pages/chat/widgets/chat_event_context_copy_test.dart"
       ],
       "nextAction": "Capture registered; continue with adapter extraction, interaction-specific mutation proof, design-reference export, and advisory pixel comparison.",
       "previewIds": [
@@ -595,35 +595,6 @@
           "suvbot"
         ],
         "migration": "HostChatScreenState owns top-bar identity, action availability, pending-disabled action policy, safety target copy, and profile navigation availability. ChatThreadActionController executes typed profile/share/report/block actions through injected UI and safety runners. Add previews only when future action-set references require them.",
-        "previewIds": [
-          "ChatScreen/Route states"
-        ]
-      },
-      {
-        "id": "section.matches.chat_event_context",
-        "name": "Chat event context header",
-        "status": "implemented_local",
-        "layer": "section",
-        "claudeComponents": [
-          "EventContextPill",
-          "ActivityStamp"
-        ],
-        "flutter": {
-          "file": "packages/catch_pages/lib/chat/widgets/chat_event_context_header.dart",
-          "symbol": "ChatEventContextHeader"
-        },
-        "currentOwner": "ChatScreen",
-        "targetOwner": "provider-free event context section",
-        "dependencies": [
-          "catch.surface"
-        ],
-        "states": [
-          "event_ready",
-          "event_loading_fallback",
-          "activity_variants",
-          "long_event_title"
-        ],
-        "migration": "Pass activity/display context from chat adapter and add activity-stamp previews.",
         "previewIds": [
           "ChatScreen/Route states"
         ]

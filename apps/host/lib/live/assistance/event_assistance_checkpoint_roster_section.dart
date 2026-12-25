@@ -85,8 +85,8 @@ class _EventAssistanceCheckpointRosterSectionState
                       : const {},
                   leading: CatchIcon(
                     widget.selectedIds.contains(member.attendeeId)
-                        ? CatchIcons.checkCircle
-                        : CatchIcons.circle,
+                        ? CatchIcons.success
+                        : CatchIcons.unselected,
                   ),
                   leadingExtent: CatchSpacing.s10,
                   onTap:

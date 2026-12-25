@@ -83,12 +83,10 @@ export function resolveEffectiveInviteSet(
   if (fn.status === "cancelled") return invited;
   const mode = fn.invitationMode ?? "allGuests";
   if (mode === "allGuests") {
-    // Only "notInvited" keeps a program guest off the function list.
-    for (const guest of guests) {
-      if (guest.invitationStatus !== "notInvited") {
-        invited.add(guest.guestId);
-      }
-    }
+    // All of them. A guest's invitationStatus says how far their invitation
+    // has got, not whether they have one: every new guest is "notInvited"
+    // until they answer, and nobody has a way to change it.
+    for (const guest of guests) invited.add(guest.guestId);
     return invited;
   }
   // selectedGuests functions invite exactly the rows marked invited.

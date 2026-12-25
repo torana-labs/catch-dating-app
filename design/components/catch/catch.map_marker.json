@@ -13,7 +13,7 @@
     "PlaceMarker",
     "LocationMarker"
   ],
-  "summary": "A place on a map: a location glyph in a caller accent with a soft ink shadow, growing when selected and raising a capitalised label flag; optionally tappable on its glyph and flag.",
+  "summary": "A place on a map: a dot in its event format colour inside a ground ring, with its label in a pill to the right. Selecting it grows the dot and fills the label with the format colour; optionally tappable.",
   "dart": {
     "symbol": "CatchMapMarker",
     "file": "packages/catch_ui/lib/src/primitives/catch_map_marker.dart",
@@ -40,10 +40,17 @@
   "contract": {
     "props": [
       {
-        "name": "accent",
-        "type": "color",
+        "name": "format",
+        "type": "enum",
         "required": true,
-        "dartType": "Color"
+        "dartType": "CatchFormat",
+        "values": [
+          "run",
+          "dinner",
+          "games",
+          "courts",
+          "nightsOut"
+        ]
       },
       {
         "name": "selected",
@@ -59,10 +66,11 @@
         "dartType": "String?"
       },
       {
-        "name": "size",
+        "name": "maxLabelWidth",
         "type": "number",
         "required": false,
-        "dartType": "double?"
+        "default": 160,
+        "dartType": "double"
       },
       {
         "name": "onTap",
@@ -72,31 +80,25 @@
       }
     ],
     "states": [
+      "dot",
       "resting",
       "selected",
-      "selected-label",
-      "custom-size",
+      "long-label",
       "tappable",
-      "night"
+      "night",
+      "wide-label"
     ],
     "slots": [],
     "tokens": [
-      "space.s1",
       "space.s2",
       "radius.pill",
-      "layout.activityMapPinRestingSize",
-      "layout.activityMapPinSelectedSize",
-      "layout.activityMapPinFlagMaxWidth",
-      "layout.activityMapPinNativeCanvasPadding",
-      "layout.activityMapPinShadowBlur",
-      "layout.activityMapPinShadowDy",
-      "opacity.activityMapPinShadow",
       "theme.light.color.ink",
-      "theme.light.color.primaryInk"
+      "theme.light.color.ground"
     ],
     "dartRoles": [
-      "CatchIcons.location",
-      "CatchBadge.solidStatus"
+      "CatchFormat",
+      "CatchElevation.mapPin",
+      "CatchTextVariant.labelBadge"
     ],
     "goldens": [],
     "accessibility": {
@@ -116,8 +118,10 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "Feature maps compose it through a domain part, such as ActivityMapPin, which picks the accent; pages never draw their own pin glyphs.",
-      "Only the glyph and the flag take a tap. The map that places the marker names it for screen readers."
+      "Feature maps compose it through a domain part, such as ActivityMapPin, which picks the format; pages never draw their own pins.",
+      "The place is the dot's centre, anchorX from the left edge. The label hangs to its right, up to labelMaxWidth.",
+      "The dot and the label take a tap, over at least the platform's minimum target. The map that places the marker names it for screen readers.",
+      "CatchMap draws its pins with it, and CatchMapPinRaster paints the same decorations into a bitmap for native maps."
     ]
   },
   "governance": {
@@ -140,6 +144,6 @@
     "comparedWith": [
       "catch.marker"
     ],
-    "reason": "A tappable place glyph for a live map, in a caller accent, beside the Map use case. catch.marker is a decorative dot, ring, check or number beside the content that carries the meaning; it marks no place and takes no tap."
+    "reason": "A tappable, labelled place on a map, in its event's format colour, beside the Map use case. catch.marker is a decorative dot, ring, check or number beside the content that carries the meaning; it marks no place and takes no tap."
   }
 }

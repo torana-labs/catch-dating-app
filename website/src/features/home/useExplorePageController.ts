@@ -47,12 +47,12 @@ const hostsBandSize = 4;
 export function useExplorePageController(catalog: HomeCatalog, location: {pathname: string; search: string},
   navigate: (href: string, options?: {replace?: boolean}) => void) {
   const {plans, readAt, selected: city} = catalog;
-  const filters = exploreFiltersFromSearch(location.search);
+  const filters = useMemo(() => exploreFiltersFromSearch(location.search), [location.search]);
   const matchedPlans = useMemo(() => filterPlans(plans.plans, filters, readAt, city.timezone),
-    [plans.plans, filters.query, filters.format, filters.when, readAt, city.timezone]);
+    [plans.plans, filters, readAt, city.timezone]);
   // Only the organisers Settings → Discovery lets the city pages show.
   const matchedOrganizers = useMemo(() => filterOrganizers(cityOrganizers(plans), filters),
-    [plans, filters.query, filters.format]);
+    [plans, filters]);
   const thisWeek = useMemo(() => weekPlans(plans.plans, readAt), [plans.plans, readAt]);
   const update = (change: Partial<ExploreFilters>) => {
     const next = {...filters, ...change};

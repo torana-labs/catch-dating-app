@@ -206,3 +206,12 @@ it("shows the host's own form and saves it back unchanged", async () => {
   expect(vi.mocked(api.saveBlueprint).mock.calls[0][0].setupPlan).toEqual({
     mode: "imported", requirements: ["Check each question", "Publish when ready"], form});
 });
+
+it("says why there are no invitations instead of loading forever", async () => {
+  const {api, view} = fixture();
+  view(true);
+  await userEvent.click(await screen.findByRole("button", {name: "New example"}));
+  expect(await screen.findByText("Save this example to invite someone to try it.")).toBeTruthy();
+  expect(screen.queryByText("Loading invitations…")).toBeNull();
+  expect(api.listInvitations).not.toHaveBeenCalled();
+});

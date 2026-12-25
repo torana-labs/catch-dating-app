@@ -42,17 +42,17 @@ void main() {
                 trailing: const Text('View all'),
               ),
               const SizedBox(height: 24),
-              const CatchSheetHeader(
+              CatchSheetHeader(
                 title: 'Choose a time',
                 subtitle: 'Guests see your local time',
-                trailing: Icon(Icons.close),
+                trailing: Icon(CatchIcons.close),
               ),
               const SizedBox(height: 24),
-              const CatchSheetHeader.branded(
-                glyph: Icons.event,
+              CatchSheetHeader.branded(
+                glyph: CatchIcons.event,
                 title: 'Choose a time',
                 subtitle: 'Guests see your local time',
-                trailing: Icon(Icons.close),
+                trailing: Icon(CatchIcons.close),
               ),
               const SizedBox(height: 24),
               for (final extent in [64.0, 72.0, 128.0]) ...[
