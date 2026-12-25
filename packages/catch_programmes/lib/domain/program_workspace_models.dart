@@ -500,13 +500,12 @@ class ProgramGuestListPage {
   /// The page from `programGuestDirectoryViews` rows (#2306): [guests] in
   /// the directory's name order, and the [households] and [groups] those
   /// guests name, as `listProgramGuests` returned them. Rows of another
-  /// program or kind are ignored; [nextCursor] says more guests follow.
+  /// program or kind are ignored.
   factory ProgramGuestListPage.fromDirectoryRows({
     required String programId,
     required List<Map<Object?, Object?>> guests,
     required List<Map<Object?, Object?>> households,
     required List<Map<Object?, Object?>> groups,
-    String? nextCursor,
   }) {
     final guestRows = [
       for (final row in guests)
@@ -549,7 +548,6 @@ class ProgramGuestListPage {
               'groupId': row['sourceId'],
             }),
       ],
-      nextCursor: nextCursor,
     );
   }
 

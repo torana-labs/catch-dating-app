@@ -105,4 +105,4 @@ final class HostWorkAssignmentsProvider
 }
 
 String _$hostWorkAssignmentsHash() =>
-    r'4923cbd3c0fc6838e53e235a2fa37ded2238ae29';
+    r'8713c4563b877ad2e9aa03e1f90c87667763aa02';
