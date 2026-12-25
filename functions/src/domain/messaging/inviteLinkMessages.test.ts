@@ -7,8 +7,9 @@ import {issueLink, recordLinkOpen, type LinkMessageReaders} from "../../platform
 import {organizerCampaignRecipientId} from "../../organizers/organizerCampaignModel";
 import {broadcastLinkMessage, referralLinkMessage} from "./inviteLinkMessages";
 
+const unread = async () => ({record: false, sendState: "unconfirmed" as const, sentAt: null});
 const readers: LinkMessageReaders = {broadcast: broadcastLinkMessage, referral: referralLinkMessage,
-  salesOutreach: async () => ({record: false, sendState: "unconfirmed", sentAt: null})};
+  salesOutreach: unread, approval: unread};
 const phone = {method: "GET", purpose: null, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15"};
 const preview = {...phone, userAgent: "facebookexternalhit/1.1"};
 const at = (iso: string) => ({toDate: () => new Date(iso)});

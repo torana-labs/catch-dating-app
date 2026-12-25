@@ -38,7 +38,8 @@
     "purpose": {
       "enum": [
         "salesOutreach",
-        "broadcast"
+        "broadcast",
+        "approval"
       ],
       "description": "Which message the link was made for."
     },

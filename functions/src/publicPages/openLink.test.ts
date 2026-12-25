@@ -2,7 +2,8 @@
 import {strict as assert} from "node:assert";
 import {test} from "node:test";
 import {LINK_UNAVAILABLE_PATH, LOOKUP_FAILED_MESSAGE, RECORD_FAILED_MESSAGE, RECORD_SKIPPED_MESSAGE,
-  failureCode, followLink, type OpenLinkDeps} from "./openLink";
+  followLink, type OpenLinkDeps} from "./openLink";
+import {failureCode} from "../platform/links/linkFailure";
 
 const token = "Ab3dEf6hIj9k";
 const request = {method: "GET", userAgent: "Mozilla/5.0", purpose: null};
