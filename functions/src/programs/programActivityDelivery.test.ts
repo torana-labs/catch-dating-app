@@ -3,7 +3,8 @@ import test from "node:test";
 import type {Firestore} from "firebase-admin/firestore";
 import {dispatchMomentRun, runMomentSweep} from "../moments/momentRunner";
 import {buildMomentRunnerDeps} from "../moments/momentWiring";
-import {programActivityIntent, recoverProgramActivityJournals} from
+import {canRetryProgramActivityJournal, programActivityIntent,
+  recoverProgramActivityJournals} from
   "./programActivityDelivery";
 import {newProgramDeliveryRecord} from
   "./programDelivery";
@@ -293,6 +294,13 @@ test("paused pre-I/O claim can prove permit expiry and retry without duplicate",
     assert.equal(h.sends()[0][1].decision, "suppressed");
     assert.equal(h.sends()[0][1].deliveryState, "notDispatched");
     assert.equal(validateOrganizerMomentSendDocument(h.sends()[0][1]), true);
+    const {run} = activityRequest;
+    const journal = h.sends()[0][1];
+    const mayRetry = (now: number) => canRetryProgramActivityJournal(
+      h.db as unknown as Firestore, run, String(journal.recipientKey),
+      journal.deliveryMessageId, "prog", "org-1", now);
+    assert.equal(await mayRetry(h.clock.now), true);
+    assert.equal(await mayRetry(run.expiresAtMillis!), false);
     h.clock.now += 60_000;
     const sweep = await runMomentSweep(h.deps);
     assert.equal(sweep.runsFailed, 0);
