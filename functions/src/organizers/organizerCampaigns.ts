@@ -2,10 +2,10 @@ import * as admin from "firebase-admin";
 import {
   CallableRequest,
   HttpsError,
-  onCall,
 } from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
+import {callableWithLimits} from "../platform/callables/callable";
+import {organizerManagers} from "../platform/callables/policies";
 import type {
   EventDocument,
   OrganizerAudienceSummaryDocument,
@@ -1485,11 +1485,21 @@ const campaignCallableLimits = {
   concurrency: 40,
 };
 
-export const cancelOrganizerCampaign = onCall(
-  appCheckCallableOptionsWithLimits(campaignCallableLimits),
-  (request) => cancelOrganizerCampaignHandler(request),
+export const cancelOrganizerCampaign = callableWithLimits(
+  campaignCallableLimits,
+  {
+    name: "cancelOrganizerCampaign",
+    policy: organizerManagers,
+    input: validateOrganizerCampaignActionCallablePayload,
+    handler: (request) => cancelOrganizerCampaignHandler(request),
+  },
 );
-export const getOrganizerCampaignReport = onCall(
-  appCheckCallableOptionsWithLimits(campaignCallableLimits),
-  (request) => getOrganizerCampaignReportHandler(request),
+export const getOrganizerCampaignReport = callableWithLimits(
+  campaignCallableLimits,
+  {
+    name: "getOrganizerCampaignReport",
+    policy: organizerManagers,
+    input: validateOrganizerCampaignActionCallablePayload,
+    handler: (request) => getOrganizerCampaignReportHandler(request),
+  },
 );

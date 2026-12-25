@@ -13,20 +13,12 @@ import {repoRoot} from "../lib/repo_paths.mjs";
 const SOURCE = "functions/src";
 const WRAPPER = "functions/src/platform/callables/callable.ts";
 
-// The last callables without a policy, in files two open pull requests are
-// changing. Both checks compare this list exactly, so nothing can join it
-// unnoticed, and it goes with the last of them.
+// The last callables without a policy: PR 3343 is changing their file. Both
+// checks compare this list exactly, so nothing can join it unnoticed, and it
+// goes with them.
 export const waiting = {
-  "functions/src/commands/createPromotionKit.ts": ["createPromotionKit"],
   "functions/src/demoOps/suvbot.ts":
     ["listSuvbotDemoActions", "requestSuvbotDemoOperation"],
-  "functions/src/events/inviteLinks.ts": [
-    "createAttendeeInviteLink", "createEventInviteLink", "disableEventInviteLink",
-    "getEventInviteLinkToken", "recordEventInviteLinkOpen", "recordEventShareIntent",
-    "resolveEventInviteLanding"],
-  "functions/src/organizers/organizerCampaigns.ts":
-    ["cancelOrganizerCampaign", "getOrganizerCampaignReport"],
-  "functions/src/safety/wiring/accountDeletion.ts": ["requestAccountDeletion"],
 };
 
 function sourceFiles(root) {

@@ -1,8 +1,9 @@
 /* eslint-disable max-len */
 import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
-import {CallableRequest, onCall} from "firebase-functions/v2/https";
-import {appCheckCallableOptions} from "../shared/callableOptions";
+import {CallableRequest} from "firebase-functions/v2/https";
+import {callable} from "../platform/callables/callable";
+import {eventManagers, withPhone} from "../platform/callables/policies";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {BRAND} from "../shared/generated/brand";
@@ -113,7 +114,13 @@ export async function createPromotionKitHandler(request: CallableRequest<unknown
   });
 }
 
-export const createPromotionKit = onCall(appCheckCallableOptions, (request) => createPromotionKitHandler(request));
+export const createPromotionKit = callable({
+  name: "createPromotionKit",
+  // Checked in the transaction that reads the event.
+  policy: withPhone(eventManagers),
+  input: validateCreatePromotionKitCallablePayload,
+  handler: (request) => createPromotionKitHandler(request),
+});
 
 /** Trimmed labels and sources, so a retry with stray spaces matches. */
 function normalizedInput(input: Input): Input {

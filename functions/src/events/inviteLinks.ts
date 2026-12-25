@@ -4,11 +4,7 @@ import * as crypto from "crypto";
 import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import {isEventPubliclyAccessible} from "./eventPublicationAccess";
-import {
-  CallableRequest,
-  HttpsError,
-  onCall,
-} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import type {
   EventDocument,
   EventAttendeeDocument,
@@ -59,13 +55,15 @@ import {
   isEventOrganizerManager,
   requireEventOrganizer,
 } from "../shared/eventOrganizers";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {eventParticipationId} from "../shared/relationshipDocuments";
 import {eventAttendeeId, normalizeRosterPhone} from
   "../platform/rosterIdentity";
 import {BRAND} from "../shared/generated/brand";
+import {callable} from "../platform/callables/callable";
+import {confirmedPeople, eventGuests, eventManagers, linkHolder, publicCallable,
+  recordOwner} from "../platform/callables/policies";
 import {INVITE_SITE_LINKS_ENABLED, countInviteLinkOpen, inviteAddressToken,
   inviteLinkPeople, inviteLinkRecords, inviteSiteLinkRequest,
   stageEventInviteLink} from "../domain/events/inviteLinkStore";
@@ -837,25 +835,6 @@ export async function resolveInviteAttribution(params: {
   });
 }
 
-export async function resolveInviteAttributionInTransaction(params: {
-  tx: FirebaseFirestore.Transaction;
-  db: FirebaseFirestore.Firestore;
-  eventId: string;
-  inviteLinkId?: string | null;
-}): Promise<InviteAttribution | null> {
-  const inviteLinkId = stringOrNull(params.inviteLinkId);
-  if (!inviteLinkId) return null;
-  if (isVersionedInviteToken(inviteLinkId)) return null;
-  const snap = await params.tx.get(params.db.collection("eventInviteLinks")
-    .doc(inviteLinkId));
-  return inviteAttributionFromSnapshot({
-    eventId: params.eventId,
-    inviteLinkId,
-    validatedToken: inviteLinkId,
-    data: snap.data(),
-  });
-}
-
 /** Resolves a bearer token before callers enter their own transaction. */
 export async function resolveInviteAttributionToken(params: {
   db: FirebaseFirestore.Firestore;
@@ -1142,30 +1121,55 @@ function stringOrNull(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-export const createEventInviteLink = onCall(appCheckCallableOptions, (
-  request
-) => createEventInviteLinkHandler(request));
+/** A guest's own referral link opens to them as well as to the managers. */
+const linkManagers = confirmedPeople(
+  "the event's managers, and the guest whose referral link it is");
 
-export const createAttendeeInviteLink = onCall(appCheckCallableOptions, (
-  request
-) => createAttendeeInviteLinkHandler(request));
+export const createEventInviteLink = callable({
+  name: "createEventInviteLink",
+  policy: eventManagers,
+  input: validateCreateEventInviteLinkCallablePayload,
+  handler: (request) => createEventInviteLinkHandler(request),
+});
 
-export const getEventInviteLinkToken = onCall(appCheckCallableOptions, (
-  request
-) => getEventInviteLinkTokenHandler(request));
+export const createAttendeeInviteLink = callable({
+  name: "createAttendeeInviteLink",
+  policy: eventGuests,
+  input: validateCreateEventInviteLinkCallablePayload,
+  handler: (request) => createAttendeeInviteLinkHandler(request),
+});
 
-export const disableEventInviteLink = onCall(appCheckCallableOptions, (
-  request
-) => disableEventInviteLinkHandler(request));
+export const getEventInviteLinkToken = callable({
+  name: "getEventInviteLinkToken",
+  policy: linkManagers,
+  input: validateGetEventInviteLinkTokenCallablePayload,
+  handler: (request) => getEventInviteLinkTokenHandler(request),
+});
 
-export const recordEventInviteLinkOpen = onCall(appCheckCallableOptions, (
-  request
-) => recordEventInviteLinkOpenHandler(request));
+export const disableEventInviteLink = callable({
+  name: "disableEventInviteLink",
+  policy: linkManagers,
+  input: validateDisableEventInviteLinkCallablePayload,
+  handler: (request) => disableEventInviteLinkHandler(request),
+});
 
-export const resolveEventInviteLanding = onCall(appCheckCallableOptions, (
-  request
-) => resolveEventInviteLandingHandler(request));
+export const recordEventInviteLinkOpen = callable({
+  name: "recordEventInviteLinkOpen",
+  policy: publicCallable("counts invitation opens before a guest signs in"),
+  input: validateRecordEventInviteLinkOpenCallablePayload,
+  handler: (request) => recordEventInviteLinkOpenHandler(request),
+});
 
-export const recordEventShareIntent = onCall(appCheckCallableOptions, (
-  request
-) => recordEventShareIntentHandler(request));
+export const resolveEventInviteLanding = callable({
+  name: "resolveEventInviteLanding",
+  policy: linkHolder("invitation"),
+  input: validateResolveEventInviteLandingCallablePayload,
+  handler: (request) => resolveEventInviteLandingHandler(request),
+});
+
+export const recordEventShareIntent = callable({
+  name: "recordEventShareIntent",
+  policy: recordOwner,
+  input: validateRecordEventShareIntentCallablePayload,
+  handler: (request) => recordEventShareIntentHandler(request),
+});
