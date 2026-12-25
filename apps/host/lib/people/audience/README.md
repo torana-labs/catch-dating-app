@@ -110,7 +110,7 @@ These are schema declarations, not independent proof of runtime limits.
 - Source: [apps/host/lib/people/people_screen.dart](../people_screen.dart)
 - Source: [tool/architecture/check_host_crm_boundaries.mjs](../../../../../tool/architecture/check_host_crm_boundaries.mjs)
 - Example: [functions/src/organizers/organizerSavedAudienceMembership.test.ts](../../../../../functions/src/organizers/organizerSavedAudienceMembership.test.ts) — static lists reject foreign identities, cycles and mixed rules
-- Example: [apps/host/test/hosts/host_customers_screen_state_test.dart](../../../test/hosts/host_customers_screen_state_test.dart) — campaign bridge stays hidden for all customers and live search
+- Example: [functions/src/shared/contactPermissions.test.ts](../../../../../functions/src/shared/contactPermissions.test.ts) — a withdrawal is optedOut at every number
 
 </details>
 
@@ -173,7 +173,7 @@ Typed handoffs:
 | `HostPeopleScreen` | `apps/host/lib/people/people_screen.dart` | Actions: switch_customers_view, open_saved_audience_create, retry_directory, switch_organizer, search_customers, open_customer_filters, filter_customers, sort_customers, message_filtered_customers, review_whatsapp_sender_setup, open_customer, review_duplicate_customers. |
 | `HostSavedGroupScreen` | `apps/host/lib/people/saved_group_screen.dart` | Actions: search_saved_audiences, open_saved_audience_detail. |
 | `HostAddPersonScreen` | `apps/host/lib/people/add_person_screen.dart` | Structural owner. |
-| `HostCustomersDirectoryController` | `apps/host/lib/people/host_customers_controller.dart` | Actions: load_more. |
+| `HostPeopleDirectory` | `apps/host/lib/people/people_controller.dart` | Actions: load_more. |
 | `HostCustomersController` | `apps/host/lib/people/host_customers_controller.dart` | Actions: export_customers, create_customer, manage_customer, start_conversation. |
 | `HostPersonScreen` | `apps/host/lib/people/person_screen.dart` | Actions: open_customer_event, undo_customer_merge, retry_customer_detail, open_personal_whatsapp_handoff. |
 | `HostPeopleDuplicatesScreen` | `apps/host/lib/people/duplicates/duplicates_screen.dart` | Actions: review_duplicate_customers, merge_customers, mark_different_people, reopen_duplicate, undo_customer_merge. |

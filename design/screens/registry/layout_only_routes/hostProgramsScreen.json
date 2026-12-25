@@ -5,7 +5,7 @@
         "hostProgramsScreen"
       ],
       "file": "apps/host/lib/programs/planner/programs_home_screen.dart",
-      "symbol": "HostProgramsHomeScreen",
+      "symbol": "_HostProgramsHomeScreenState",
       "family": "pushed-route",
       "expression": "CatchScreen",
       "bodyGeometry": "standard",
