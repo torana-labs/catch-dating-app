@@ -28,7 +28,7 @@ abstract final class SettingsKeys {
   static const privacyPolicyRow = ValueKey('settings.privacyPolicy.row');
   static const helpSupportRow = ValueKey('settings.helpSupport.row');
   static const termsRow = ValueKey('settings.terms.row');
-  static const signOutRow = ValueKey('settings.signOut.row');
+  static const signOutButton = ValueKey('settings.signOut.button');
   static const deleteAccountRow = ValueKey('settings.deleteAccount.row');
 
   static Key unblockButton(String uid) => ValueKey('settings.unblock.$uid');

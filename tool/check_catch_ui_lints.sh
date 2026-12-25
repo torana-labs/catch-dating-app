@@ -1286,33 +1286,6 @@ Widget view() => CatchViewScreen<String>(
 DART
 expect_probe exact "catch_top_bar_button_uses_slot" 3
 
-# A Host list row names its one end. A row without one, or with a setting the
-# end replaced, is a step back.
-for row_end_scope in \
-  "apps/host/lib/events/row_end_probe_body.dart 3" \
-  "packages/catch_insights/lib/parts/row_end_probe.dart 3" \
-  "apps/host/lib/create/row_end_probe_body.dart 3" \
-  "packages/catch_forms/lib/parts/row_end_probe.dart 0"; do
-  probe_path="$probe_root/${row_end_scope% *}"
-  stage_probe "row without its one end (${row_end_scope% *})" <<'DART'
-import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/widgets.dart';
-
-List<Widget> rows(VoidCallback open) => [
-  CatchIndexRow(title: 'No end', onTap: open),
-  CatchIndexRow(title: 'Chevron', onTap: open, chevron: true),
-  CatchIndexRow(
-    title: 'Button',
-    onTap: open,
-    action: CatchIndexRowAction(label: 'Review', onPressed: open),
-  ),
-  CatchIndexRow(title: 'Opens', onTap: open, end: const CatchRowEnd.opens()),
-  const CatchIndexRow(title: 'Fact', onTap: null, end: CatchRowEnd.value('3')),
-];
-DART
-  expect_probe exact "catch_index_row_uses_end" "${row_end_scope##* }"
-done
-
 # Only the exact shared text-entry primitive owns the raw TextField. Its
 # package neighbor and a same-named app file remain ordinary consumers.
 for input_scope in \

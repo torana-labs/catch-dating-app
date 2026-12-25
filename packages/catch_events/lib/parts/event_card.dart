@@ -103,13 +103,15 @@ class EventCard extends StatelessWidget {
                 ),
                 gapW10,
                 Expanded(
-                  child: CatchMetadataText(
+                  child: CatchText(
                     context.l10n
                         .coreCatchEventActivityCardsVisiblecopyTimelabelCountdownlabel(
                           timeLabel: timeLabel,
                           countdownLabel: countdownLabel,
                         ),
-                    color: t.primary,
+                    variant: CatchTextVariant.labelKicker,
+                    tone: CatchTextTone.primary,
+                    maxLines: 1,
                   ),
                 ),
                 gapW8,
@@ -135,7 +137,12 @@ class EventCard extends StatelessWidget {
               maxLines: 1,
             ),
             gapH12,
-            CatchMetadataText(capacityLabel, color: t.ink2),
+            CatchText(
+              capacityLabel,
+              variant: CatchTextVariant.labelKicker,
+              tone: CatchTextTone.secondary,
+              maxLines: 1,
+            ),
           ],
         ),
       ),

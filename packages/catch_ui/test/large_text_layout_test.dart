@@ -177,8 +177,8 @@ void main() {
       tester,
       const CatchIndexRow(
         title: 'Member since',
-        value: 'December 25, 2025 (300 days)',
         onTap: null,
+        end: CatchRowEnd.value('December 25, 2025 (300 days)'),
       ),
     );
     expect(tester.takeException(), isNull);

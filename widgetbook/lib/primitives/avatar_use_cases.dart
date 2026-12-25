@@ -112,7 +112,12 @@ Widget avatarRowStates(BuildContext context) {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CatchMetadataText(state.$1, color: t.ink2),
+            CatchText(
+              state.$1,
+              variant: CatchTextVariant.labelKicker,
+              tone: CatchTextTone.secondary,
+              maxLines: 1,
+            ),
             gapH8,
             state.$2,
           ],

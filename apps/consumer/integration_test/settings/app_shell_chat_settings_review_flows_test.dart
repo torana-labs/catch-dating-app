@@ -282,10 +282,10 @@ void main() {
     await pumpAppShellFrames(tester);
 
     expect(find.text('Settings'), findsOneWidget);
-    expect(find.byKey(SettingsKeys.signOutRow), findsOneWidget);
-    await tester.ensureVisible(find.byKey(SettingsKeys.signOutRow));
+    expect(find.byKey(SettingsKeys.signOutButton), findsOneWidget);
+    await tester.ensureVisible(find.byKey(SettingsKeys.signOutButton));
     await pumpAppShellFrames(tester);
-    await tester.tap(find.byKey(SettingsKeys.signOutRow));
+    await tester.tap(find.byKey(SettingsKeys.signOutButton));
     await flushAppShellCallbacks(tester);
     await pumpAppShellFrames(tester);
 

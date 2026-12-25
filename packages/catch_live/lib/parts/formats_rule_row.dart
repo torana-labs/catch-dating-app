@@ -85,7 +85,7 @@ class FormatsRuleRow extends StatelessWidget {
       icon: CatchIcons.forms,
       onTap: onTap,
       density: CatchIndexRowSize.roomy,
-      chevron: onTap != null,
+      end: onTap == null ? const CatchRowEnd.none() : const CatchRowEnd.opens(),
     );
   }
 }

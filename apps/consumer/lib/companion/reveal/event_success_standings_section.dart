@@ -27,13 +27,15 @@ class EventSuccessStandingsSection extends StatelessWidget {
           CatchIndexRow(
             title: entry.unitLabel,
             rank: entry.position,
-            value: unitOutcome == EventSuccessUnitOutcome.score
-                ? l10n.eventSuccessLiveControlPointsValue(points: entry.value)
-                : l10n.eventSuccessLiveControlRankValue(
-                    rank: entry.value.toInt(),
-                  ),
             density: CatchIndexRowSize.compact,
             onTap: null,
+            end: CatchRowEnd.value(
+              unitOutcome == EventSuccessUnitOutcome.score
+                  ? l10n.eventSuccessLiveControlPointsValue(points: entry.value)
+                  : l10n.eventSuccessLiveControlRankValue(
+                      rank: entry.value.toInt(),
+                    ),
+            ),
           ),
       ],
     );

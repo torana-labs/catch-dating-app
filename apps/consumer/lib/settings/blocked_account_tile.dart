@@ -74,28 +74,27 @@ class SettingsPrivacySection extends StatelessWidget {
             title: l10n.settingsFiltersTitle,
             subtitle: l10n.settingsFiltersSubtitle,
             density: CatchIndexRowSize.regular,
-            chevron: true,
             onTap: enabled ? onOpenFilters : null,
+            end: const CatchRowEnd.opens(),
           ),
         if (hostAnalyticsValue != null)
           CatchIndexRow(
             key: const ValueKey('host-analytics-privacy'),
             title: l10n.hostAnalyticsPrivacyTitle,
-            value: hostAnalyticsValue,
             density: CatchIndexRowSize.regular,
-            chevron: true,
             onTap: onHostAnalytics,
+            end: CatchRowEnd.value(hostAnalyticsValue),
           ),
         CatchIndexRow(
           key: SettingsKeys.blockedRow,
           title: l10n.safetySettingsScreenTitleBlockedUsers,
-          value: switch (count) {
+          density: CatchIndexRowSize.regular,
+          onTap: null,
+          end: CatchRowEnd.value(switch (count) {
             null => null,
             0 => l10n.settingsBlockedNone,
             final count => '$count',
-          },
-          density: CatchIndexRowSize.regular,
-          onTap: null,
+          }),
         ),
         ...switch (blocked.status) {
           SettingsBlockedAccountsStatus.loading => const [
@@ -121,13 +120,13 @@ class SettingsPrivacySection extends StatelessWidget {
                 title: row.name,
                 subtitle: row.metaLine,
                 density: CatchIndexRowSize.regular,
-                action: CatchIndexRowAction(
+                onTap: null,
+                end: CatchRowEnd.action(
                   label: l10n.safetySettingsScreenLabelUnblock,
                   onPressed: enabled && !unblocking
                       ? () => onUnblock(row.uid)
                       : null,
                 ),
-                onTap: null,
               ),
           ],
         },
@@ -155,6 +154,7 @@ class BlockedAccountsSkeleton extends StatelessWidget {
               subtitle: context.l10n.safetySettingsScreenLabelUnblock,
               density: CatchIndexRowSize.regular,
               onTap: null,
+              end: const CatchRowEnd.none(),
             ),
         ],
       ),

@@ -151,7 +151,13 @@ void main() {
         CatchSection(
           title: 'Tell me when',
           kicker: 'On your phone.',
-          children: [CatchIndexRow(title: 'New booking', onTap: null)],
+          children: [
+            CatchIndexRow(
+              title: 'New booking',
+              onTap: null,
+              end: const CatchRowEnd.none(),
+            ),
+          ],
         ),
       ),
     );

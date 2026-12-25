@@ -182,15 +182,17 @@ class PaymentHistoryRowTile extends StatelessWidget {
         _ => CatchIndexRowTone.neutral,
       },
       badge: CatchIndexRowBadge(label: status.label, tone: status.tone),
-      value: EventFormatters.priceInPaise(
-        payment.amount,
-        currencyCode: payment.currency,
-      ),
       semanticLabel: l10n.paymentsPaymentHistoryScreenLabelPaymentForEventtitle(
         eventTitle: title,
       ),
       density: CatchIndexRowSize.regular,
       onTap: onTap,
+      end: CatchRowEnd.value(
+        EventFormatters.priceInPaise(
+          payment.amount,
+          currencyCode: payment.currency,
+        ),
+      ),
     );
   }
 }
@@ -210,10 +212,12 @@ class PaymentHistorySkeleton extends StatelessWidget {
             CatchIndexRow(
               title: l10n.paymentsHistoryTitle,
               subtitle: l10n.paymentsPaymentHistoryScreenTitleDate,
-              value: l10n.paymentsPaymentHistoryScreenLabelPaid,
               leading: const CatchMarker(tone: CatchMarkerTone.muted),
               density: CatchIndexRowSize.regular,
               onTap: null,
+              end: CatchRowEnd.value(
+                l10n.paymentsPaymentHistoryScreenLabelPaid,
+              ),
             ),
         ],
       ),

@@ -118,9 +118,9 @@
   "naming": {
     "useCase": "TimestampedMessage",
     "comparedWith": [
-      "catch.typography.mono_label"
+      "catch.text"
     ],
-    "reason": "Measures two caller-styled text runs at the active text scale to place a timestamp beside the last message line or below it. MetadataText styles one compact factual label; it does not own two-run fitting, baseline alignment or message wrapping."
+    "reason": "Measures two caller-styled text runs at the active text scale to place a timestamp beside the last message line or below it. catch.text styles one run of words; it does not own two-run fitting, baseline alignment or message wrapping."
   },
   "system": {
     "name": "ChatMessage",

@@ -111,16 +111,18 @@ class HostFormatsCourtsBody extends StatelessWidget {
               on: sitter.minutesOn,
               off: sitter.minutesOff,
             ),
-            status: expanded
-                ? null
+            end: expanded
+                ? const CatchRowEnd.none()
                 : switch (sitter.next) {
-                    HostFormatsSitOutNext.plays => l10n.hostFormatsPlaysNext,
-                    HostFormatsSitOutNext.outAgain => l10n.hostFormatsOutAgain,
+                    HostFormatsSitOutNext.plays => CatchRowEnd.value(
+                      l10n.hostFormatsPlaysNext,
+                      tone: CatchIndexRowTone.success,
+                    ),
+                    HostFormatsSitOutNext.outAgain => CatchRowEnd.value(
+                      l10n.hostFormatsOutAgain,
+                      tone: CatchIndexRowTone.warning,
+                    ),
                   },
-            statusTone: switch (sitter.next) {
-              HostFormatsSitOutNext.plays => CatchIndexRowTone.success,
-              HostFormatsSitOutNext.outAgain => CatchIndexRowTone.warning,
-            },
           ),
       ],
     );

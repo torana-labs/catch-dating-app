@@ -16,9 +16,11 @@ Widget bottomActionOverlayStates(BuildContext context) =>
       catalogId: 'catch.bottom_action.overlay',
       children: [
         for (final safeBottom in [0.0, 34.0]) ...[
-          CatchMetadataText(
+          CatchText(
             safeBottom == 0 ? 'No bottom inset' : 'Stacked + safe area',
-            color: CatchTokens.of(context).ink2,
+            variant: CatchTextVariant.labelKicker,
+            tone: CatchTextTone.secondary,
+            maxLines: 1,
           ),
           SizedBox(
             height: WidgetbookPreviewLayout.dockStageHeight,

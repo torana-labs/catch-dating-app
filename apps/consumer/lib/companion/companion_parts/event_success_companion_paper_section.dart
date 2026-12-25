@@ -349,6 +349,7 @@ class CompanionExpectationRow extends StatelessWidget {
       icon: _item.icon,
       density: CatchIndexRowSize.compact,
       onTap: null,
+      end: const CatchRowEnd.none(),
     );
   }
 }

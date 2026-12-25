@@ -57,7 +57,11 @@ Widget catchFloatingActionContractStates(BuildContext context) =>
                       'Pottery evening',
                       'Book swap',
                     ])
-                      CatchIndexRow(title: title, onTap: null),
+                      CatchIndexRow(
+                        title: title,
+                        onTap: null,
+                        end: const CatchRowEnd.none(),
+                      ),
                   ],
                 ),
               ),

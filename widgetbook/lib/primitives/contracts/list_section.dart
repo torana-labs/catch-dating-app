@@ -33,23 +33,23 @@ Widget catchListSectionContractStates(BuildContext context) {
                 title: '2 people want in',
                 subtitle: 'Ishaan and Zoya asked to join tonight',
                 marker: CatchIndexRowTone.warning,
-                action: CatchIndexRowAction(
+                density: CatchIndexRowSize.roomy,
+                onTap: null,
+                end: CatchRowEnd.action(
                   label: 'Review',
                   onPressed: widgetbookNoop,
                 ),
-                density: CatchIndexRowSize.roomy,
-                onTap: null,
               ),
               CatchIndexRow(
                 title: 'A place opened up',
                 subtitle: 'Offer it to Nikhil, first on the waitlist',
                 marker: CatchIndexRowTone.info,
-                action: CatchIndexRowAction(
+                density: CatchIndexRowSize.roomy,
+                onTap: null,
+                end: CatchRowEnd.action(
                   label: 'Offer',
                   onPressed: widgetbookNoop,
                 ),
-                density: CatchIndexRowSize.roomy,
-                onTap: null,
               ),
             ],
           ),
@@ -67,7 +67,6 @@ Widget catchListSectionContractStates(BuildContext context) {
               CatchIndexRow(
                 title: 'Salt Air Social Run',
                 meta: '6:30 AM · 32 of 40 booked',
-                status: '8 left',
                 progress: CatchIndexRowProgress(
                   value: 32,
                   max: 40,
@@ -80,12 +79,11 @@ Widget catchListSectionContractStates(BuildContext context) {
                 ),
                 density: CatchIndexRowSize.regular,
                 onTap: widgetbookNoop,
+                end: const CatchRowEnd.value('8 left'),
               ),
               CatchIndexRow(
                 title: 'Long Table Supper',
                 meta: '8:00 PM · 14 of 14 booked',
-                status: 'Full',
-                statusTone: CatchIndexRowTone.success,
                 progress: CatchIndexRowProgress(
                   value: 14,
                   max: 14,
@@ -98,6 +96,10 @@ Widget catchListSectionContractStates(BuildContext context) {
                 ),
                 density: CatchIndexRowSize.regular,
                 onTap: widgetbookNoop,
+                end: const CatchRowEnd.value(
+                  'Full',
+                  tone: CatchIndexRowTone.success,
+                ),
               ),
             ],
           ),

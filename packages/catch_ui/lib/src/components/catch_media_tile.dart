@@ -1,7 +1,7 @@
 import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_gap.dart';
 import 'package:catch_ui/src/primitives/catch_loading_indicator.dart';
-import 'package:catch_ui/src/primitives/catch_metadata_text.dart';
 import 'package:catch_ui/src/primitives/catch_surface.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -93,7 +93,14 @@ class CatchMediaStatusBanner extends StatelessWidget {
             ),
             gapW6,
           ],
-          Flexible(child: CatchMetadataText(label, color: t.surface)),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: CatchTextStyles.monoLabel(context, color: t.surface),
+            ),
+          ),
         ],
       ),
     );

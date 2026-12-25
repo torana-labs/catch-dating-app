@@ -52,9 +52,11 @@ Widget adaptiveSelectionMenuStates(BuildContext context) {
     catalogId: 'catch.menu.selection_menu',
     children: [
       for (final width in [599.0, 600.0, 840.0]) ...[
-        CatchMetadataText(
+        CatchText(
           '${width.toInt()} px window',
-          color: CatchTokens.of(context).ink2,
+          variant: CatchTextVariant.labelKicker,
+          tone: CatchTextTone.secondary,
+          maxLines: 1,
         ),
         MediaQuery(
           data: MediaQuery.of(context).copyWith(
@@ -88,9 +90,11 @@ Widget adaptiveSelectionControlStates(BuildContext context) {
     catalogId: 'catch.menu.selection_menu',
     children: [
       for (final width in [599.0, 600.0, 840.0]) ...[
-        CatchMetadataText(
+        CatchText(
           '${width.toInt()} px window',
-          color: CatchTokens.of(context).ink2,
+          variant: CatchTextVariant.labelKicker,
+          tone: CatchTextTone.secondary,
+          maxLines: 1,
         ),
         MediaQuery(
           data: MediaQuery.of(context).copyWith(

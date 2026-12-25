@@ -151,9 +151,9 @@ class HostFormatsPodsBody extends StatelessWidget {
                     ? l10n.hostFormatsCannotMove
                     : l10n.hostFormatsNoPaceYet,
                 density: CatchIndexRowSize.roomy,
-                action: target == null || !runner.movable
-                    ? null
-                    : CatchIndexRowAction(
+                end: target == null || !runner.movable
+                    ? const CatchRowEnd.none()
+                    : CatchRowEnd.action(
                         label: target.label,
                         onPressed: placing.contains(runner.attendeeId)
                             ? null

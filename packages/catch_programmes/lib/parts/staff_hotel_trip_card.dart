@@ -64,9 +64,9 @@ class StaffHotelTripCard extends StatelessWidget {
             metaTone: tone,
             density: CatchIndexRowSize.compact,
             onTap: null,
-            action: onArrived == null
-                ? null
-                : CatchIndexRowAction(
+            end: onArrived == null
+                ? const CatchRowEnd.none()
+                : CatchRowEnd.action(
                     label: l10n.hostStaffHotelMarkArrived,
                     onPressed: busy ? null : onArrived,
                   ),
@@ -74,9 +74,9 @@ class StaffHotelTripCard extends StatelessWidget {
           for (final name in trip.guestNames)
             CatchIndexRow(
               title: name,
-              value: rooms[name],
               density: CatchIndexRowSize.compact,
               onTap: null,
+              end: CatchRowEnd.value(rooms[name]),
             ),
         ],
       ),

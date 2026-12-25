@@ -110,8 +110,8 @@ void main() {
         );
         expect(
           tester
-              .widget<CatchIndexRow>(find.byKey(SettingsKeys.signOutRow))
-              .onTap,
+              .widget<CatchButton>(find.byKey(SettingsKeys.signOutButton))
+              .onPressed,
           isNotNull,
         );
         expect(
@@ -357,7 +357,9 @@ void main() {
       isNull,
     );
     expect(
-      tester.widget<CatchIndexRow>(find.byKey(SettingsKeys.signOutRow)).onTap,
+      tester
+          .widget<CatchButton>(find.byKey(SettingsKeys.signOutButton))
+          .onPressed,
       isNull,
     );
     expect(
@@ -449,11 +451,11 @@ void main() {
     ]) {
       expect(find.text(title), findsNothing, reason: title);
     }
-    expect(find.byKey(SettingsKeys.signOutRow), findsOneWidget);
+    expect(find.byKey(SettingsKeys.signOutButton), findsOneWidget);
 
-    await tester.ensureVisible(find.byKey(SettingsKeys.signOutRow));
+    await tester.ensureVisible(find.byKey(SettingsKeys.signOutButton));
     await tester.pump();
-    await tester.tap(find.byKey(SettingsKeys.signOutRow));
+    await tester.tap(find.byKey(SettingsKeys.signOutButton));
     await pumpFeatureUi(tester);
 
     expect(authRepository.signOutCallCount, 1);

@@ -34,14 +34,6 @@ class HostEventWeekRow extends StatelessWidget {
         booked: booked,
         capacity: capacity,
       ),
-      status: !counted
-          ? null
-          : event.isFull
-          ? l10n.hostTodayWeekFull
-          : l10n.hostTodayWeekLeft(count: event.spotsRemaining),
-      statusTone: counted && event.isFull
-          ? CatchIndexRowTone.success
-          : CatchIndexRowTone.neutral,
       progress: !counted
           ? null
           : CatchIndexRowProgress(
@@ -50,6 +42,16 @@ class HostEventWeekRow extends StatelessWidget {
               label: l10n.hostTodayCountBooked,
             ),
       density: CatchIndexRowSize.regular,
+      end: CatchRowEnd.value(
+        !counted
+            ? null
+            : event.isFull
+            ? l10n.hostTodayWeekFull
+            : l10n.hostTodayWeekLeft(count: event.spotsRemaining),
+        tone: counted && event.isFull
+            ? CatchIndexRowTone.success
+            : CatchIndexRowTone.neutral,
+      ),
     );
   }
 }

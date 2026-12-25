@@ -136,6 +136,7 @@ class _ChatsListScreenState extends ConsumerState<ChatsListScreen> {
                             subtitle: l.chatsEmptyStateNoCatchesTitle,
                             density: CatchIndexRowSize.regular,
                             onTap: null,
+                            end: const CatchRowEnd.none(),
                           ),
                       ],
                     ),
