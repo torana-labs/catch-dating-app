@@ -162,15 +162,15 @@ export const timestampMillis = (value: {
 /**
  * The approval email's body. The Catch app's store links follow once the
  * brand record has them; until then the email names none.
- * @param {string} eventId The approved event.
+ * @param {string} url The event page's address, or this message's own link.
  * @param {string[]} appLinks Store link lines (packages/brand/brand.json).
  * @return {string} Plain-text body.
  */
-export function approvalEmailText(eventId: string,
+export function approvalEmailText(url: string,
   appLinks: string[] = storeLinkLines("consumer")): string {
   return [
-    "Your application has been approved. Sign in to view your next steps: " +
-      eventUrl(eventId),
+    `Your application has been approved. Sign in to view your next steps: ${
+      url}`,
     "Approval is not a booking confirmation. You may still need to accept " +
       "an offer or complete payment.",
     ...(appLinks.length > 0 ? ["", "Get the app:", ...appLinks] : []),

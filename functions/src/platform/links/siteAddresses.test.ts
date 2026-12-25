@@ -1,0 +1,95 @@
+/* eslint-disable max-len */
+import assert from "node:assert/strict";
+import {readFileSync, readdirSync} from "node:fs";
+import {join, relative, resolve} from "node:path";
+import test from "node:test";
+
+type Listed = Record<string, [count: number, reason: string]>;
+
+/**
+ * Every place the backend writes an address on our public website without the
+ * shared link system. A message that sends someone to our site uses
+ * `issueLink` (siteLinks.ts). Anything else is listed here, with how many
+ * times the file names our site and why it isn't a tracked link.
+ */
+const SENT_UNWRAPPED: Listed = {
+  "domain/events/inviteLinkStore.ts": [1, "Builds the invitation's own address, which is a site link when INVITE_SITE_LINKS_ENABLED is on."],
+  "events/approvalNotifications/model.ts": [1, "The plain address an approval shows while its site links are off, or when one can't be made."],
+  "events/inviteLinks.ts": [2, "The page an older invitation address forwards to, after its open is counted."],
+  "commands/createPromotionKit.ts": [1, "An invitation the organizer shares themselves; the invite row counts its opens."],
+  "organizerEventOffers/callables.ts": [1, "A payment offer. The sign-in on the offer page is recorded instead."],
+  "organizerEventOffers/eventOfferService.ts": [1, "A placeholder that checks an offer message's length. It is never sent."],
+  "organizers/organizerFormResponses.ts": [1, "The form address an organizer copies. Its source code already counts where answers come from."],
+  "eventSuccess/operations/rcsProtocol.ts": [1, "A live event update. The address holds a private key, so nothing else may store it."],
+  "eventSuccess/operations/smsProtocol.ts": [1, "A live event update. The address holds a private key, so nothing else may store it."],
+  "eventSuccess/operations/whatsappTemplate.ts": [2, "A live event update. The address holds a private key, so nothing else may store it."],
+  "messaging/hostMembershipRenewals/renewalReminderMessage.ts": [1, "Opens the member's app. The app claims this address and not /go/."],
+  "money/billNotices.ts": [1, "A bill to an organizer. Knowing who opened it changes nothing we do."],
+  "commands/agentDoor/reads.ts": [1, "The billing page, given to an organizer's own assistant when it asks."],
+  "commands/agentDoor/mcp.ts": [1, "An approval page, given to an organizer's own assistant when it asks."],
+  "commands/eventReviewLink.ts": [1, "A Host page, given to the organizer who just drafted the event."],
+  "catchMessaging/inboundRouter.ts": [2, "Not yet: a reply to someone who nominated an organizer, naming our site and the new listing's page."],
+};
+
+/** Files that name our site for something other than sending someone there. */
+const NOT_SENT: Listed = {
+  "platform/links/siteLinks.ts": [2, "The shared link system itself."],
+  "admin/sales/outreachLinks.ts": [1, "Finds our own links in a draft's text."],
+  "payments/stripe.ts": [3, "Where the payment provider returns the browser."],
+  "payments/offerPayments/offerPaymentRuntime.ts": [2, "Where the payment provider returns the browser."],
+  "payments/formPayments/formPaymentRoutingRuntime.ts": [2, "Where the payment provider returns the browser."],
+  "hostMemberships/prepaidRuntime.ts": [2, "Where the payment provider returns the browser."],
+  "events/publicRegistration/runtime.ts": [1, "Our site, as payment providers ask for it."],
+  "events/publicRegistration/returnSurface.ts": [1, "Where the payment provider returns the browser."],
+  "commands/agentDoor/door.ts": [3, "The assistants' sign-in address and allowed hosts."],
+  "customDomains/domainPolicy.ts": [2, "Names an organizer's own domain may not use."],
+  "eventRehearsal/handlers.ts": [1, "The base address of a rehearsal's own pages."],
+  "takedownRequests/intake.ts": [1, "Checks a reported page is ours."],
+  "waitlist/joinWaitlist.ts": [4, "The sites allowed to call us, and the source we record."],
+};
+
+const OUR_SITE = /brandWebUrl\(|BRAND\.web\.(?:origin|wwwOrigin|domain)\b|https?:\/\/(?:www\.)?joinoutmore\.com/gu;
+
+const root = resolve(process.cwd(), "src");
+
+/** Handwritten files the Functions ship: no tests, helpers or generated code. */
+function sources(folder: string): string[] {
+  return readdirSync(folder, {withFileTypes: true}).flatMap((entry) => {
+    const path = join(folder, entry.name);
+    if (entry.isDirectory()) return entry.name === "generated" ? [] : sources(path);
+    return entry.name.endsWith(".ts") && !/\.test\.ts$|[tT]est(?:Fixtures?|Harness|Support|Db|Data|Validators)/u.test(entry.name) ? [path] : [];
+  });
+}
+
+/** What differs between the addresses found and the ones listed. */
+function differences(found: Map<string, number>, listed: Listed): string[] {
+  return [...new Set([...found.keys(), ...Object.keys(listed)])].sort().flatMap((file) => {
+    const now = found.get(file) ?? 0;
+    const [then] = listed[file] ?? [0];
+    return now === then ? [] : now > then ?
+      [`${file} names our site ${now} times, ${then} listed. If this address goes out in a message, make it with issueLink. If not, list it with the reason.`] :
+      [`${file} names our site ${now} times, ${then} listed. Lower the count, or remove the entry.`];
+  });
+}
+
+test("a new address fails, and so does an entry that matches no code", () => {
+  const listed: Listed = {"a.ts": [1, "Listed."]};
+  assert.deepEqual(differences(new Map([["a.ts", 1]]), listed), []);
+  assert.match(differences(new Map([["a.ts", 2]]), listed).join(), /^a\.ts names our site 2 times, 1 listed\. If this/u);
+  assert.match(differences(new Map([["a.ts", 1], ["b.ts", 1]]), listed).join(), /^b\.ts names our site 1 times, 0 listed\. If this/u);
+  assert.match(differences(new Map(), listed).join(), /^a\.ts names our site 0 times, 1 listed\. Lower/u);
+});
+
+test("every address on our site is a site link or has a reason not to be", () => {
+  const found = new Map<string, number>();
+  for (const path of sources(root)) {
+    // A comment can mention an address without anyone receiving it.
+    const code = readFileSync(path, "utf8").replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gmu, "");
+    const count = [...code.matchAll(OUR_SITE)].length;
+    if (count > 0) found.set(relative(root, path), count);
+  }
+  const listed = {...SENT_UNWRAPPED, ...NOT_SENT};
+  assert.equal(Object.keys(listed).length, Object.keys(SENT_UNWRAPPED).length + Object.keys(NOT_SENT).length,
+    "a file is in both lists");
+  assert.deepEqual(differences(found, listed), []);
+});

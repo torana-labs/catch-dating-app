@@ -461,7 +461,7 @@ test("a restricted host's link stops recording, so a cleanup leaves no history b
     expiresAt: "2026-12-01T00:00:00.000Z"});
   const open = () => recordLinkOpen(h.value.db, "link-a",
     {method: "GET", purpose: null, userAgent: "Mozilla/5.0 (iPhone)"},
-    {salesOutreach: outreachLinkMessage, broadcast: outreachLinkMessage, referral: outreachLinkMessage}, new Date(at));
+    {salesOutreach: outreachLinkMessage, broadcast: outreachLinkMessage, referral: outreachLinkMessage, approval: outreachLinkMessage}, new Date(at));
   const traces = () => [...h.db.docs.keys()].filter((path) => path.startsWith("trackedLinks/"));
   for (let index = 0; index < 25; index++) assert.equal(await open(), "recorded");
   assert.equal(traces().length, 26);
