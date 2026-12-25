@@ -31,7 +31,7 @@ function world() {
       channel: "message"}, change.at ?? minted, change.token ? () => change.token! : undefined));
   const open = (linkId: string, request = browser, at = "2026-12-22T12:00:00.000Z") =>
     recordLinkOpen(db.firestore, linkId, request, {salesOutreach: async () => state.message,
-      broadcast: async () => state.message, referral: async () => state.message},
+      broadcast: async () => state.message, referral: async () => state.message, approval: async () => state.message},
     new Date(at), () => `event-${++events}`);
   return {db, state, issue, open, link: (id: string) => db.docs.get(`trackedLinks/${id}`)!,
     history: () => db.under("trackedLinkEvents")};
@@ -70,13 +70,15 @@ test("a retry of the same message gets the same link, and each message its own",
   const second = await issue({messageKey: "draft-2"});
   assert.notEqual(second.url, first.url);
   assert.equal(db.under("trackedLinks").length, 2);
-  await assert.rejects(issue({destination: identifiedForm()}), /somewhere else/u);
+  await assert.rejects(issue({destination: eventDestination("event", "event-1")}), /somewhere else/u);
 });
 
-/** A form that identifies people, so its link is personal. */
-function identifiedForm() {
-  return formDestination("form-1", {definition: {identityPolicy: "phoneVerified"}});
-}
+test("a form that knows who answers gets no link, and leaves nothing behind", async () => {
+  const {db, issue} = world();
+  const identified = formDestination("form-1", {definition: {identityPolicy: "phoneVerified"}});
+  await assert.rejects(issue({destination: identified}), /can't have a link yet/u);
+  assert.equal(db.under("trackedLinks").length, 0);
+});
 
 test("the form decides whether its link is anonymous, and an unknown policy counts as anonymous", () => {
   for (const policy of ["emailVerified", "phoneVerified", "emailOrPhoneVerified", "catchAccount"]) {
@@ -240,10 +242,14 @@ test("a broadcast gets every recipient's link in one go, and a retry gets the sa
   assert.equal(forms[0].url, forms[1].url);
 });
 
-test("only an event page gets the token, after the #", async () => {
+test("only an invitation's event page gets the token, after the #", async () => {
   const {db} = world();
   await db.firestore.runTransaction((tx) => issueLink(tx, db.firestore, invitation("a"), minted, () => token));
   assert.equal((await findLink(db.firestore, `/go/${token}`))?.path, `/events/event-1/#i=${token}`);
+  const approval = "Ap3dEf6hIj9k";
+  await db.firestore.runTransaction((tx) => issueLink(tx, db.firestore, {...invitation("b"), purpose: "approval",
+    recipient: {kind: "appUser", id: "guest-1"}}, minted, () => approval));
+  assert.equal((await findLink(db.firestore, `/go/${approval}`))?.path, "/events/event-1/", "an approval isn't an invitation");
   assert.equal(destinationPath({kind: "eventRuntime", id: "run_1"}, token), `/join/run_1/#i=${token}`);
   assert.equal(destinationPath({kind: "eventInvite", id: "event-1"}, token), `/invite/link/#i=${token}`);
   assert.equal(destinationPath({kind: "hostHome", id: null}, token), "/host/");
