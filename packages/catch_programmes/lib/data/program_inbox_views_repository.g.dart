@@ -123,7 +123,7 @@ final class ProgramWhatsappThreadRowsStreamProvider
 }
 
 String _$programWhatsappThreadRowsStreamHash() =>
-    r'75213b9f597c22a6dfecfe11d571826d543573f6';
+    r'05f64d9b6f57da6df8dc099566313e29aa516e60';
 
 /// Every thread row of the program, live.
 
@@ -216,7 +216,7 @@ final class ProgramWhatsappThreadStreamProvider
 }
 
 String _$programWhatsappThreadStreamHash() =>
-    r'ca52cccc53baec46bdd8d2baf1defa43dcf304f3';
+    r'550821634a6b222260099c05c2eb6294db38e961';
 
 /// One conversation, live.
 
@@ -311,7 +311,7 @@ final class ProgramCannedRepliesStreamProvider
 }
 
 String _$programCannedRepliesStreamHash() =>
-    r'793fed2780541fdea5ce409827a4d9377d70a308';
+    r'e9a4f94cfe0bc9a005537b732ce57ac04b51ec4a';
 
 /// The program's saved replies, live.
 

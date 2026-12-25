@@ -90,16 +90,20 @@ HostFormPaymentSetup razorpaySetup({
   bool ready = true,
   bool connected = true,
   String? lastErrorCode,
+  HostFormPaymentConnectionStatus? status,
+  HostFormPaymentMode mode = HostFormPaymentMode.live,
 }) => HostFormPaymentSetup(
   available: true,
   connections: [
     if (connected)
       HostFormPaymentConnection(
         connectionId: 'conn-1',
-        status: ready
-            ? HostFormPaymentConnectionStatus.ready
-            : HostFormPaymentConnectionStatus.needsAttention,
-        mode: HostFormPaymentMode.live,
+        status:
+            status ??
+            (ready
+                ? HostFormPaymentConnectionStatus.ready
+                : HostFormPaymentConnectionStatus.needsAttention),
+        mode: mode,
         accountId: 'acc_LanternLane',
         webhookVerified: true,
         lastErrorCode: lastErrorCode,

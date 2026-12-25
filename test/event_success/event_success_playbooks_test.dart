@@ -753,12 +753,12 @@ void main() {
       );
     });
 
-    test('activity profiles bind all four unit outcome shapes', () {
+    test('activity profiles bind each format to its unit outcome', () {
       final profiles = {
         ActivityKind.socialRun: EventSuccessUnitOutcome.completion,
         ActivityKind.pubQuiz: EventSuccessUnitOutcome.score,
         ActivityKind.dinner: EventSuccessUnitOutcome.none,
-        ActivityKind.pickleball: EventSuccessUnitOutcome.rank,
+        ActivityKind.pickleball: EventSuccessUnitOutcome.score,
         ActivityKind.singlesMixer: EventSuccessUnitOutcome.none,
         ActivityKind.openActivity: EventSuccessUnitOutcome.none,
       };

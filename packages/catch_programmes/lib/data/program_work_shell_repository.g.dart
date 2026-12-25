@@ -122,7 +122,7 @@ final class ProgramWorkAccessStreamProvider
 }
 
 String _$programWorkAccessStreamHash() =>
-    r'2d6a9506f8ed7bf65092a9f3fb48ed2ef40a03bc';
+    r'424fa770d17d8b8db5b1131d5c9cf8938afd1a4e';
 
 /// The signed-in account's work access for a program, live.
 

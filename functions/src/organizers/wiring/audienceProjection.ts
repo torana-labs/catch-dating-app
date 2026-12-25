@@ -9,7 +9,7 @@ import {
   type AttendeeProjectionDeps,
   audienceProjectionDefaultDeps,
   projectContactPermissionWrite,
-  projectEventAttendeeToOrganizerAudience,
+  fileEventAttendee,
 } from "../organizerAudienceProjection";
 import {organizerContactIdentityKey} from "../organizerAudienceSecrets";
 import {formAdmissionContactId} from "../organizerFormAdmissionIdentity";
@@ -39,7 +39,7 @@ export const onEventAttendeeAudienceProjected = onDocumentWritten(
     retry: true,
   },
   async (event) => {
-    await projectEventAttendeeToOrganizerAudience(
+    await fileEventAttendee(
       event.params.attendeeId,
       event.data?.before.data() as EventAttendeeDocument | undefined,
       event.data?.after.data() as EventAttendeeDocument | undefined,

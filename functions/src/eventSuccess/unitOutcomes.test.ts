@@ -11,7 +11,7 @@ test("binds all four reviewed formats to their unit outcomes", () => {
   assert.equal(defaultUnitOutcomeFor("pacePods"), "completion");
   assert.equal(defaultUnitOutcomeFor("teamRotations"), "score");
   assert.equal(defaultUnitOutcomeFor("seatedTable"), "none");
-  assert.equal(defaultUnitOutcomeFor("pairedRotations"), "rank");
+  assert.equal(defaultUnitOutcomeFor("pairedRotations"), "score");
   assert.equal(defaultUnitOutcomeFor("freeFormMixer"), "none");
   assert.equal(defaultUnitOutcomeFor("hostLedProgram"), "none");
   assert.equal(defaultUnitOutcomeFor("openFormat"), "none");

@@ -9,13 +9,13 @@ import type {
   OrganizerTeamMembershipDocument,
   ProgramStaffGrantDocument,
 } from "../shared/generated/firestoreAdminTypes";
-import {staffTimestampMillis} from "../shared/eventOperatorAuthority";
+import {mapEventRoleToDuty, staffTimestampMillis} from
+  "../shared/eventOperatorAuthority";
 import {
   activeProgramDuties,
   programOwnerAuthorizationDeadline,
   programStaffGrantId,
 } from "../shared/programAuthority";
-import {mapEventRoleToDuty} from "./workDestinations";
 
 export const hostAssignmentViewsCollection = "hostAssignmentViews";
 

@@ -12,7 +12,6 @@ import type {EventApprovalNotificationDispatchDocument} from
 import {
   adapter,
   messages,
-  eventUrl,
   parseMessage,
   type Intent,
   type Attempt,
@@ -31,6 +30,8 @@ import {
   ApprovalNotificationTransports,
   type PrepareTransport,
 } from "./transports";
+import {APPROVAL_SITE_LINKS_ENABLED, approvalMessageUrl} from
+  "../../domain/messaging/approvalLinkMessages";
 export type Outbox = FirestoreDeliveryOutbox<
   Intent["context"],
   Binding,
@@ -52,6 +53,8 @@ export class ApprovalNotificationWorker {
     new ApprovalNotificationTransports()
       .prepare,
     private readonly now: () => number = Date.now,
+    /** Overrides APPROVAL_SITE_LINKS_ENABLED; tests only. */
+    private readonly siteLinks: boolean = APPROVAL_SITE_LINKS_ENABLED,
   ) {}
   async dispatch(messageId: string): Promise<Execution> {
     let snapshot: Snapshot | null = null;
@@ -159,6 +162,8 @@ export class ApprovalNotificationWorker {
     const route = attempt.binding.routeId;
     const frozen = snapshotHash(source);
     const transport = await this.prepare(route, source);
+    const url = await approvalMessageUrl(this.db, messageId,
+      reserved.record.intent, this.siteLinks, new Date(this.now()));
     const claim = await outbox.claimLiveDispatch<{
       endpoint: string;
       payloadHash: string;
@@ -189,7 +194,7 @@ export class ApprovalNotificationWorker {
         frozen,
         record.intent,
         endpoint,
-        eventUrl(record.intent.context.eventId),
+        url,
       ]);
       const wabaId = current.connection?.wabaId;
       const phoneNumberId = current.connection?.phoneNumberId;
@@ -251,6 +256,7 @@ export class ApprovalNotificationWorker {
         endpoint: claim.resource.endpoint,
         deadline: claim.permit.validUntil,
         payloadHash: claim.resource.payloadHash,
+        url,
       });
     } catch {
       return {status: "pending", reason: "providerUnknown"};

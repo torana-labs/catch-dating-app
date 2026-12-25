@@ -41,9 +41,18 @@ function seed(overrides: Record<string, FakeData | undefined> = {}): Record<stri
     "programAssistantSettings/program-1": {enabled: true, languages: ["en", "hi"],
       replyWithin: "sameDay", escalationStaffUids: ["manager-1"], neverDoes: [],
       tone: "warm", dailyTokenBudget: 100_000},
-    [`programWhatsappThreads/${THREAD}`]: {programId: "program-1", householdId: "hh-1",
-      handledBy: "assistant", state: "handled", language: "en",
-      serviceWindowExpiresAt: ts(NOW + 3_600_000)},
+    [`programWhatsappThreads/${THREAD}`]: {schemaVersion: 1,
+      threadId: THREAD, programId: "program-1", organizerId: "org-1",
+      householdId: "hh-1", guestId: "guest-1", connectionId: "connection-1",
+      endpointHash: "a".repeat(64), unknownSender: false,
+      handledBy: "assistant", state: "handled", language: null,
+      escalationReason: null, lastMessagePreview: "Hi",
+      lastMessageDirection: "inbound", lastMessageAuthor: "guest",
+      lastMessageAtMillis: NOW, lastInboundAtMillis: NOW,
+      lastInboundMessageId: "m0", serviceWindowExpiresAtMillis: NOW + 3_600_000,
+      unreadCount: 1, messageCount: 1, unknownSenderReplySentAtMillis: null,
+      takenOverByUid: null, createdAtMillis: NOW, updatedAtMillis: NOW - 1,
+      revision: 4},
     ...overrides,
   };
 }
@@ -113,6 +122,7 @@ test("a question in the itinerary is answered through W1's service and audited w
   assert.equal(ledger.consumedTokens, 830);
   assert.equal(ledger.reservedTokens, 0);
   assert.equal(db.getDoc(`programWhatsappThreads/${THREAD}`)!.state, "handled");
+  assert.equal(db.getDoc(`programWhatsappThreads/${THREAD}`)!.language, "en");
 });
 
 test("a retried trigger never calls the model or replies twice", async () => {
@@ -165,6 +175,10 @@ test("with the kill switch or the programme setting off, the thread needs the pl
     const thread = db.getDoc(`programWhatsappThreads/${THREAD}`)!;
     assert.equal(thread.state, "needsYou");
     assert.equal(thread.escalationReason, "assistantOff");
+    // The planner's screen reads the revision and picks replies by language.
+    assert.equal(thread.revision, 5);
+    assert.equal(thread.updatedAtMillis, NOW);
+    assert.equal(thread.language, "en");
     assert.equal((await db.collection("programAlerts").get()).size, 0);
   }
   // No settings document at all reads as off.
@@ -176,7 +190,7 @@ test("with the kill switch or the programme setting off, the thread needs the pl
 test("a closed 24-hour window passes the message on without any free text", async () => {
   const data = seed();
   data[`programWhatsappThreads/${THREAD}`] = {...data[`programWhatsappThreads/${THREAD}`]!,
-    serviceWindowExpiresAt: ts(NOW - 1000)};
+    serviceWindowExpiresAtMillis: NOW - 1000};
   const {db, calls, sent, run} = setup({seed: data});
   const result = await run("m1", inbound("m1", "What time is the haldi?"));
   assert.equal(result.status, "escalated");
@@ -200,6 +214,8 @@ test("media is passed to the planner with a holding reply, staff attention and a
   assert.ok(validateAlert(alert), JSON.stringify(validateAlert.errors));
   assert.equal(alert.assigneeUid, "manager-1");
   assert.equal(db.getDoc(`programWhatsappThreads/${THREAD}`)!.escalationReason, "media");
+  // A picture says nothing about the guest's language.
+  assert.equal(db.getDoc(`programWhatsappThreads/${THREAD}`)!.language, null);
   // The live board's alert view shows it, assigned to the planner.
   const shown = await db.runTransaction((tx) => readStaffAttentionAlertView(
     db as unknown as FirebaseFirestore.Firestore,

@@ -46,10 +46,15 @@ const TOKEN_PATTERN = /^[A-Za-z0-9]{12}$/u;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** What a personal or shared link was made for. */
-export type LinkPurpose = "salesOutreach" | "broadcast" | "referral";
+export type LinkPurpose = "salesOutreach" | "broadcast" | "referral" |
+  "approval";
 
 /** Links made to be passed on. Every other purpose is sent to one person. */
 const SHARED_PURPOSES: ReadonlySet<LinkPurpose> = new Set(["referral"]);
+
+/** Invitations: the page they lead to needs the token to credit one. */
+const INVITATION_PURPOSES: ReadonlySet<unknown> =
+  new Set<LinkPurpose>(["broadcast", "referral"]);
 
 /** Whose link it is, by the id of the record we hold. */
 export interface LinkSubject {
@@ -195,6 +200,11 @@ function standingDeleteAt(now: Date): Timestamp {
 function linkIdentity(request: LinkRequest):
   {linkId: string; audience: StoredLink["audience"]} {
   const {kind, id, anonymous} = request.destination;
+  // A form can become anonymous later, and nothing yet deletes the names and
+  // opens its personal links would leave behind.
+  if (kind === "form" && !anonymous) {
+    throw new Error("A form that knows who answers can't have a link yet.");
+  }
   // Everyone gets an anonymous destination's one link, so sending it to a
   // single person doesn't make it theirs.
   return anonymous ?
@@ -324,7 +334,9 @@ export async function findLink(db: FirebaseFirestore.Firestore,
   const found = await db.collection(LINKS).where("token", "==", token)
     .limit(1).get();
   const doc = found.docs[0];
-  const path = doc ? destinationPath(doc.data().destination, token) : null;
+  const link = doc?.data();
+  const path = link ? destinationPath(link.destination,
+    INVITATION_PURPOSES.has(link.purpose) ? token : undefined) : null;
   return doc && path ? {linkId: doc.id, path} : null;
 }
 

@@ -165,7 +165,7 @@
       "for": "staff",
       "state": "off",
       "why": "Links stay off until the owner approves.",
-      "next": "The owner says yes, then the constant flips.",
+      "next": "Finish the log exclusions and publish the privacy line, then the owner says yes and the constant flips.",
       "waitingOn": "owner",
       "review": "2027-01-15",
       "gates": [
@@ -178,12 +178,37 @@
       "for": "hosts",
       "state": "off",
       "why": "The owner approved merging them with the links off. Existing invitation links keep working.",
-      "next": "Move the people already attached to old links, then the owner says yes and the constant flips.",
+      "next": "Move the people already attached to old links, finish the log exclusions and publish the privacy line, then the owner says yes and the constant flips.",
       "waitingOn": "owner",
       "review": "2027-01-15",
       "gates": [
         "constant:functions/src/domain/events/inviteLinkStore.ts#INVITE_SITE_LINKS_ENABLED"
       ]
+    },
+    {
+      "id": "approval-site-links",
+      "title": "Approval messages use our own short links",
+      "for": "guests",
+      "state": "off",
+      "why": "Approval messages show the event page's plain address, as before.",
+      "next": "Finish the log exclusions and publish the privacy line, then the owner says yes and the constant flips.",
+      "waitingOn": "owner",
+      "review": "2027-01-15",
+      "gates": [
+        "constant:functions/src/domain/messaging/approvalLinkMessages.ts#APPROVAL_SITE_LINKS_ENABLED"
+      ]
+    },
+    {
+      "id": "offer-sign-in-shown",
+      "title": "A host sees when a guest signed in to their offer",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The sign-in is recorded, but no Host screen shows it.",
+      "next": "Show it on the offer, or decide hosts don't need it.",
+      "waitingOn": "engineering",
+      "review": "2027-01-31",
+      "gates": [],
+      "code": "functions/src/organizerEventOfferRecipients/recipientGrant.ts"
     },
     {
       "id": "host-usage-measurement",

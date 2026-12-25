@@ -454,12 +454,13 @@ class OrganizerPaymentsBody extends StatelessWidget {
                           HostPaymentConnectionState.ready
                       ? state.readyConnection?.accountId
                       : l10n.hostOrganizerSetUpPaymentAccountNote,
-                  end: CatchRowEnd.value(
-                    state.connectionOf(provider) ==
-                            HostPaymentConnectionState.ready
-                        ? l10n.hostOrganizerPaymentAccountConnected
-                        : l10n.hostOrganizerPaymentAccountNotConnected,
-                  ),
+                  // Until the account is read, the row says nothing about it.
+                  end: switch (state.connectionOf(provider)) {
+                    null => null,
+                    final connection => CatchRowEnd.value(
+                      paymentsConnectionLabel(l10n, connection),
+                    ),
+                  },
                   density: CatchIndexRowSize.regular,
                   onTap:
                       state.connectionPending || state.setup?.available != true

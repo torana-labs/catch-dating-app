@@ -3,6 +3,7 @@ import 'package:catch_bookings/bookings.dart' show watchSavedEventCardsProvider;
 import 'package:catch_consumer_app/calendar/saved_events_screen.dart';
 import 'package:catch_consumer_app/calendar/saved_events_state.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_organizers/data/organizer_name_lookup.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
@@ -151,6 +152,39 @@ void main() {
         tester.getTopLeft(find.textContaining('Future Park')).dy,
         lessThan(tester.getTopLeft(find.textContaining('Past Park')).dy),
       );
+    });
+
+    testWidgets('a price that moves with demand says From', (tester) async {
+      final now = DateTime.now();
+      await _pumpSavedEvents(
+        tester,
+        savedEvents: [
+          buildEvent(
+            id: 'moving',
+            startTime: now.add(const Duration(days: 1)),
+            meetingPoint: 'Moving Park',
+            priceInPaise: 50000,
+            eventPolicy: EventPolicyBundle.demandPricedBalancedSinglesEvent(
+              capacityLimit: 20,
+              basePriceInPaise: 50000,
+              stepAdjustmentInPaise: 5000,
+              maxAdjustmentInPaise: 20000,
+            ),
+          ),
+          buildEvent(
+            id: 'fixed',
+            startTime: now.add(const Duration(days: 2)),
+            meetingPoint: 'Fixed Park',
+            priceInPaise: 70000,
+          ),
+        ],
+        child: SavedEventsScreen(referenceNow: now),
+      );
+      await tester.pump();
+
+      expect(find.textContaining('From ₹500'), findsOneWidget);
+      expect(find.textContaining('₹700'), findsOneWidget);
+      expect(find.textContaining('From ₹700'), findsNothing);
     });
 
     testWidgets('opens saved event detail from the list', (tester) async {

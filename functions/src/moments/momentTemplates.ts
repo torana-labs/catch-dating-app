@@ -273,7 +273,7 @@ export function lateArrivalGateAlert(
   requireId(fn.programId, "programId");
   requireId(fn.functionId, "functionId");
   const display = fn.name ?? fn.functionId;
-  const duty = opts.duty ?? "gateGreeter";
+  const duty = opts.duty ?? "functionCheckIn";
   requireId(duty, "duty");
   return {
     momentId: `${fn.programId}_${fn.functionId}_late_arrival_gate_alert`,
@@ -325,7 +325,8 @@ export function flightDisruptionAlert(
     audience: {
       kind: "staffDuty",
       duty,
-      scopeIds: opts.scopeIds === undefined ? [leg.legId] : opts.scopeIds,
+      // No duty is held for one flight, so every dispatcher hears about it.
+      scopeIds: opts.scopeIds ?? null,
     },
     action: {
       kind: "staffAttention",

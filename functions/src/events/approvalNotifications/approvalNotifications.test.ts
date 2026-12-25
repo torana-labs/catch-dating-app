@@ -662,12 +662,46 @@ test("a fresh explicit event choice can supersede an earlier withdrawal",
     assert.deepEqual(h.sent, ["approvalWhatsapp"]);
   });
 
+for (const siteLinks of [false, true]) {
+  test(`the address sent is the ${siteLinks ? "message's own link, and " +
+    "the SMS fallback repeats it" : "event page's"}`, async () => {
+    const h = await fixture();
+    await h.optIn();
+    const [phoneId, emailId] = await h.enqueue();
+    const urls: string[] = [];
+    const worker = new ApprovalNotificationWorker(h.firestore,
+      async () => h.identity,
+      async () => ({
+        submit: async ({url}) => {
+          urls.push(url);
+          return {kind: "failed", classification: "technical"};
+        },
+      }), h.clock, siteLinks);
+    await worker.dispatch(phoneId);
+    h.tick();
+    await worker.dispatch(phoneId);
+    await worker.dispatch(emailId);
+    assert.equal(urls.length, 3);
+    const links = h.db.entries()
+      .filter(([path]) => path.startsWith("trackedLinks/"));
+    if (!siteLinks) {
+      assert.deepEqual(urls, Array(3).fill(eventUrl(eventId)));
+      assert.equal(links.length, 0);
+      return;
+    }
+    urls.forEach((url) => assert.match(url, /\/go\/[A-Za-z0-9]{12}$/u));
+    assert.equal(urls[0], urls[1]);
+    assert.notEqual(urls[2], urls[0], "the email is its own message");
+    assert.equal(links.length, 2);
+  });
+}
+
 test("the approval email names store links only once the app has them", () => {
-  const plain = approvalEmailText("event-1", []);
+  const plain = approvalEmailText(eventUrl("event-1"), []);
   assert.equal(plain, "Your application has been approved. Sign in to view " +
     `your next steps: ${eventUrl("event-1")}\nApproval is not a booking ` +
     "confirmation. You may still need to accept an offer or complete payment.");
   const ios = "Catch on the App Store: https://apps.apple.com/app/catch/id1";
-  assert.equal(approvalEmailText("event-1", [ios]),
+  assert.equal(approvalEmailText(eventUrl("event-1"), [ios]),
     `${plain}\n\nGet the app:\n${ios}`);
 });

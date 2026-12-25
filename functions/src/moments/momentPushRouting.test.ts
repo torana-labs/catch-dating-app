@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {resolve} from "node:path";
 import test from "node:test";
+import {Timestamp} from "firebase-admin/firestore";
 import type {Message} from "firebase-admin/messaging";
 import {FakeFirestore} from "../shared/testing/programFirestore";
 import {buildFcmMessage} from "../shared/notifications";
@@ -197,7 +198,8 @@ for (const kind of ["push", "staffAttention"] as const) {
       h.db.setDoc("users/staff/pushInstallations/device",
         {token: "token-staff", appRole: "host"});
       h.db.setDoc("eventStaffGrants/staff", {eventId: "evt", uid: "staff",
-        status: "active", duties: [{duty: "functionCheckIn"}]});
+        status: "active", role: "checkInOperator",
+        expiresAt: Timestamp.fromMillis(NOW + 60_000)});
       const staff: MomentDefinition = {
         momentId: kind === "push" ? "staff_push" : "staff_attention",
         scope: {kind: "event", eventId: "evt"}, name: "Staff reminder",

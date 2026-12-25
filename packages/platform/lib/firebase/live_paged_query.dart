@@ -244,6 +244,25 @@ class LivePagedQuery<T, R> implements LivePager<R> {
   }
 }
 
+/// Every row [pager] can show, live and whole: each next page opens as soon as
+/// the one before it arrives, and nothing is sent until the last one is in. A
+/// page that fails fails the list, since a list cut short looks complete.
+Stream<List<T>> watchWholeList<T>(LivePager<T> pager) => pager.pages
+    .where((pages) {
+      if (pages.nextPageError != null || !pages.hasMore) return true;
+      if (!pages.loadingMore) pager.loadMore();
+      return false;
+    })
+    .map((pages) {
+      if (pages.nextPageError case final error?) {
+        Error.throwWithStackTrace(
+          error,
+          pages.nextPageStackTrace ?? StackTrace.current,
+        );
+      }
+      return pages.items;
+    });
+
 class _LivePage<T, R> {
   _LivePage(this.start);
 

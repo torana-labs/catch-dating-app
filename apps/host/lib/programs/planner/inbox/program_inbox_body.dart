@@ -310,6 +310,12 @@ class HostProgramInboxThreadSection extends StatelessWidget {
             onTap: null,
             end: const CatchRowEnd.none(),
           ),
+        if (thread.truncated)
+          CatchText(
+            l10n.hostInboxHistoryCoverage,
+            variant: CatchTextVariant.bodyMeta,
+            tone: CatchTextTone.secondary,
+          ),
         for (final message in thread.messages)
           HostProgramInboxMessageBubble(
             message: message,

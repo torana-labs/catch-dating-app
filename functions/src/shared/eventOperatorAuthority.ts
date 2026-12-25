@@ -19,6 +19,23 @@ export const eventOperatorPermissions: EventOperatorPermission[] = [
   "publishLiveLocation",
 ];
 
+/**
+ * Event grants carry role names, not duty names. This is the only place they
+ * map onto duties; an unknown role is null, so callers drop it rather than
+ * grant anything.
+ */
+export function mapEventRoleToDuty(
+  role: string): "functionCheckIn" | "eventLead" | null {
+  switch (role) {
+  case "checkInOperator":
+    return "functionCheckIn";
+  case "eventOperator":
+    return "eventLead";
+  default:
+    return null;
+  }
+}
+
 export function eventStaffGrantId(eventId: string, uid: string): string {
   return `${eventId}__${uid}`;
 }

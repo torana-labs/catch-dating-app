@@ -194,6 +194,28 @@ void main() {
     ]);
   });
 
+  for (final error in [null, StateError('offline')]) {
+    testWidgets('an account ${error == null ? 'being' : 'that could not be'} '
+        'read is never called not connected', (tester) async {
+      await _pump(
+        tester,
+        OrganizerPaymentsState(
+          isOwner: true,
+          currencyCode: 'INR',
+          now: organizerNow,
+          connectionError: error,
+          bills: const [],
+        ),
+      );
+
+      expect(
+        find.byKey(const ValueKey('payments-row-razorpay')),
+        findsOneWidget,
+      );
+      expect(find.text('Not connected'), findsNothing);
+    });
+  }
+
   testWidgets('a broken connection offers Reconnect', (tester) async {
     final calls = await _pump(
       tester,
@@ -206,11 +228,59 @@ void main() {
       ),
     );
 
-    expect(find.text('Needs reconnecting'), findsOneWidget);
+    // The card and the Set up row agree.
+    expect(find.text('Needs reconnecting'), findsNWidgets(2));
+    expect(find.text('Not connected'), findsNothing);
+    expect(find.textContaining('new paid bookings'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('payments-razorpay-reconnect')));
+    await tester.tap(
+      find.byKey(const ValueKey('payments-razorpay-disconnect')),
+    );
     expect(calls.connections, [
       (CatalogPaymentProvider.razorpay, HostPaymentConnectionAction.reconnect),
+      (CatalogPaymentProvider.razorpay, HostPaymentConnectionAction.disconnect),
     ]);
+  });
+
+  testWidgets('an unfinished connection says how to finish or drop it', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      OrganizerPaymentsState(
+        isOwner: true,
+        currencyCode: 'INR',
+        now: organizerNow,
+        setup: razorpaySetup(
+          status: HostFormPaymentConnectionStatus.connecting,
+        ),
+        bills: const [],
+      ),
+    );
+
+    expect(find.text('Connecting'), findsNWidgets(2));
+    expect(find.textContaining('Didn’t finish approving'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('payments-razorpay-disconnect')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('an account in test mode says no real money moves', (
+    tester,
+  ) async {
+    OrganizerPaymentsState state(HostFormPaymentMode mode) =>
+        OrganizerPaymentsState(
+          isOwner: true,
+          currencyCode: 'INR',
+          now: organizerNow,
+          setup: razorpaySetup(mode: mode),
+          bills: const [],
+        );
+    await _pump(tester, state(HostFormPaymentMode.live));
+    expect(find.text(_l10n.hostFormPaymentTest), findsNothing);
+    await _pump(tester, state(HostFormPaymentMode.test));
+    expect(find.text(_l10n.hostFormPaymentTest), findsOneWidget);
   });
 
   testWidgets('an Indian organizer sees one Razorpay card and no other', (

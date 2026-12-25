@@ -183,13 +183,24 @@ class ImageUploadRepository {
     );
   }
 
+  /// Up to [limit] photos. The system picker refuses a limit below two and
+  /// some phones ignore any limit, so one free place opens the single picker
+  /// and extra photos are left out.
   Future<List<XFile>> pickImages({
     ImageUploadPurpose purpose = ImageUploadPurpose.profilePhoto,
     int? imageQuality,
     int? limit,
-  }) {
+  }) async {
+    if (limit != null && limit < 1) return const <XFile>[];
+    if (limit == 1) {
+      final image = await pickImage(
+        purpose: purpose,
+        imageQuality: imageQuality,
+      );
+      return [?image];
+    }
     final policy = policyForPurpose(purpose);
-    return withAppErrorContext(
+    final picked = await withAppErrorContext(
       () => _picker.pickMultiImage(
         maxWidth: policy.maxWidth,
         maxHeight: policy.maxHeight,
@@ -203,6 +214,7 @@ class ImageUploadRepository {
         resource: 'image_picker',
       ),
     );
+    return limit == null ? picked : picked.take(limit).toList();
   }
 
   // ── Generic upload ────────────────────────────────────────────────────────

@@ -7,7 +7,6 @@ import 'package:catch_host_app/live/live_scores_state.dart';
 import 'package:catch_host_app/live/live_screen.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/actions/event_success_controller.dart';
-import 'package:catch_live/domain/event_success_standings.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -63,7 +62,7 @@ class _HostLiveScoresSectionState extends ConsumerState<HostLiveScoresSection> {
       points: Map.unmodifiable(_points),
       saving: saving,
       revealing: revealing,
-      onPoints: (unitId, points) => setState(() => _points[unitId] = points),
+      onPoints: (sideId, points) => setState(() => _points[sideId] = points),
       onSave: () => unawaited(_save(state)),
       onReveal: () => unawaited(_reveal(state)),
       onStopCountdown: () => runHostLiveCommand(
@@ -90,14 +89,7 @@ class _HostLiveScoresSectionState extends ConsumerState<HostLiveScoresSection> {
             eventId: widget.event.id,
             expectedRevision: state.standingsRevision,
             roundIndex: state.roundIndex,
-            entries: [
-              for (final unit in state.units)
-                EventSuccessScoreOutcomeInput(
-                  unitId: unit.id,
-                  unitLabel: unit.label,
-                  score: _points[unit.id] ?? 0,
-                ),
-            ],
+            entries: state.outcomes(_points),
           ),
     );
     try {

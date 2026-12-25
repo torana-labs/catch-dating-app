@@ -137,7 +137,7 @@ void main() {
 
   test('the owner reads the page with the rows its guests name', () async {
     final firestore = await seeded(access(role: 'manager'));
-    final page = await repository(firestore).watchFirstPage('p1', 'u1').first;
+    final page = await repository(firestore).watchGuests('p1', 'u1').first;
     expect(page.programId, 'p1');
     expect(page.guests.map((guest) => guest.guestId), ['g-1', 'g-2']);
     final zoya = page.guests.last;
@@ -152,7 +152,6 @@ void main() {
     expect(page.groups.single.dimension, 'side');
     expect(page.functionGuests.map((row) => row.guestId), ['g-1', 'g-2']);
     expect(page.functionGuests.first.partySize, 2);
-    expect(page.nextCursor, isNull);
   });
 
   test(
@@ -165,13 +164,13 @@ void main() {
         ),
       );
       expect(
-        (await repository(desk).watchFirstPage('p1', 'u1').first).guests,
+        (await repository(desk).watchGuests('p1', 'u1').first).guests,
         hasLength(2),
       );
       // A guest relations duty scoped to one hotel is not the whole program.
       final scoped = await seeded(access(duties: {'guestRelations': hour}));
       await expectLater(
-        repository(scoped).watchFirstPage('p1', 'u1'),
+        repository(scoped).watchGuests('p1', 'u1'),
         emitsError(isA<PermissionException>()),
       );
     },
@@ -182,7 +181,7 @@ void main() {
     final seen = <int>[];
     final subscription = repository(
       firestore,
-    ).watchFirstPage('p1', 'u1').listen((page) => seen.add(page.guests.length));
+    ).watchGuests('p1', 'u1').listen((page) => seen.add(page.guests.length));
     await Future<void>.delayed(const Duration(milliseconds: 30));
     expect(seen.last, 2);
     await firestore
@@ -192,6 +191,31 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 30));
     expect(seen.last, 3);
     await subscription.cancel();
+  });
+
+  test('a big wedding lists every guest and household, not the first '
+      'page of them', () async {
+    final firestore = await seeded(access(role: 'manager'));
+    final rows = firestore.collection('programGuestDirectoryViews');
+    for (var index = 0; index < 520; index++) {
+      final name = index.toString().padLeft(3, '0');
+      await rows
+          .doc('guest__big-$name')
+          .set(guest('big-$name', 'Guest $name', householdId: 'big-$name'));
+      await rows
+          .doc('household__big-$name')
+          .set(
+            row('household', 'big-$name', {
+              'label': 'Household $name',
+              'memberGuestIds': ['big-$name'],
+              'revision': 1,
+            }),
+          );
+    }
+    final page = await repository(firestore).watchGuests('p1', 'u1').first;
+    expect(page.guests, hasLength(522));
+    expect(page.households, hasLength(521));
+    expect(page.guests.map((guest) => guest.guestId).toSet(), hasLength(522));
   });
 
   test('guest pages follow the cursor in name order', () async {
