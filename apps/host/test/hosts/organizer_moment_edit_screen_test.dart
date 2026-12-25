@@ -4,6 +4,7 @@ import 'package:catch_host_app/events/presentation/moments/organizer_moments_scr
 import 'package:catch_l10n/generated/app_localizations.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -85,7 +86,7 @@ Future<_Moments> _pump(WidgetTester tester, OrganizerMoment moment) async {
 Future<void> _pick(WidgetTester tester, String field, String duty) async {
   await tester.tap(find.byKey(ValueKey<String>(field)));
   await pumpFeatureUi(tester);
-  await tester.tap(find.text(duty).last);
+  await tester.tap(find.widgetWithText(CatchMenuRow<Object?>, duty));
   await pumpFeatureUi(tester);
 }
 

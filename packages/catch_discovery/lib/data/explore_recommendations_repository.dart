@@ -1,7 +1,7 @@
-import 'package:catch_platform/cache/cache_policy.dart';
 import 'package:catch_discovery/domain/explore_event_recommendation.dart';
 import 'package:catch_events/events.dart';
 import 'package:catch_kernel/location_coordinate.dart';
+import 'package:catch_platform/cache/cache_policy.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
 import 'package:catch_profiles/profiles.dart';
 import 'package:flutter/foundation.dart';

@@ -279,7 +279,9 @@ test("bookings complete a new organizer's audience once all are filed",
     for (const path of Object.keys(store.docs)) delete store.docs[path];
     const guests = ["attendee-1", "attendee-2", "attendee-3"].map((id) =>
       [id, attendee({linkedUid: `uid-${id}`})] as const);
-    for (const [id, guest] of guests) store.docs[`eventAttendees/${id}`] = guest;
+    for (const [id, guest] of guests) {
+      store.docs[`eventAttendees/${id}`] = guest;
+    }
     // Another organizer's guest is never waited for.
     store.docs["eventAttendees/other"] = attendee({organizerId: "org-2"});
     const file = (index: number) => fileEventAttendee(guests[index][0],

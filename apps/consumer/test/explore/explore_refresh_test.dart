@@ -123,7 +123,7 @@ void main() {
   /// The spinner settles in or out, frame by frame.
   Future<void> spin(WidgetTester tester) async {
     for (var frame = 0; frame < 10; frame++) {
-      await tester.pump(const Duration(milliseconds: 100));
+      await pumpFeatureUiFor(tester, const Duration(milliseconds: 100));
     }
   }
 
