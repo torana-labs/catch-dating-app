@@ -113,6 +113,20 @@ class RecordingImagePicker extends Fake implements ImagePicker {
   int? limit;
   bool? requestFullMetadata;
   List<XFile> result = const [];
+  int singlePicks = 0;
+
+  @override
+  Future<XFile?> pickImage({
+    required ImageSource source,
+    double? maxWidth,
+    double? maxHeight,
+    int? imageQuality,
+    CameraDevice preferredCameraDevice = CameraDevice.rear,
+    bool requestFullMetadata = true,
+  }) async {
+    singlePicks++;
+    return result.firstOrNull;
+  }
 
   @override
   Future<List<XFile>> pickMultiImage({
@@ -122,6 +136,10 @@ class RecordingImagePicker extends Fake implements ImagePicker {
     int? limit,
     bool requestFullMetadata = true,
   }) async {
+    // As the plugin does.
+    if (limit != null && limit < 2) {
+      throw ArgumentError.value(limit, 'limit', 'cannot be lower than 2');
+    }
     this.maxWidth = maxWidth;
     this.maxHeight = maxHeight;
     this.imageQuality = imageQuality;
@@ -246,6 +264,26 @@ void main() {
     expect(picker.imageQuality, ImageUploadRepository.eventPhotoPolicy.quality);
     expect(picker.limit, 4);
     expect(picker.requestFullMetadata, false);
+  });
+
+  test('pickImages fills one free place, and never more than asked', () async {
+    final picker = RecordingImagePicker()
+      ..result = [
+        for (final name in ['one.jpg', 'two.jpg', 'three.jpg'])
+          XFile.fromData(Uint8List.fromList(const [1]), name: name),
+      ];
+    final repository = ImageUploadRepository(
+      TestFirebaseStorage(),
+      picker: picker,
+    );
+
+    expect(await repository.pickImages(limit: 1), [picker.result.first]);
+    expect(picker.singlePicks, 1);
+    // Some phones ignore the limit.
+    expect(await repository.pickImages(limit: 2), hasLength(2));
+    expect(await repository.pickImages(limit: 0), isEmpty);
+    picker.result = const [];
+    expect(await repository.pickImages(limit: 1), isEmpty);
   });
 
   group('ImageUploadRepository storage contract preflight', () {

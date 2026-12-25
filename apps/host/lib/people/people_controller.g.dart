@@ -504,7 +504,7 @@ final class HostPeopleControllerProvider
 }
 
 String _$hostPeopleControllerHash() =>
-    r'7f876cd5cf05e1d3e3110b3bf677c63e518b7781';
+    r'd3d43ab672d579b43f0a3af8546cb45d0aa0ea8c';
 
 /// The People list, composed from the CRM summary (everyone), the segment
 /// counts, the saved group directory and the contact directory.

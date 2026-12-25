@@ -5,8 +5,26 @@ import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
+/// Where an organizer without an account opens one.
+// copy:allow-inline(The provider's own web address)
+const _providerWebsite = 'razorpay.com';
+
+/// What a sign-in connection reads as, on its card and its Set up row.
+String paymentsConnectionLabel(
+  AppLocalizations l10n,
+  HostPaymentConnectionState? connection,
+) => switch (connection) {
+  HostPaymentConnectionState.ready => l10n.hostOrganizerPaymentAccountConnected,
+  HostPaymentConnectionState.connecting =>
+    l10n.hostOrganizerPaymentAccountConnecting,
+  HostPaymentConnectionState.needsReconnect =>
+    l10n.hostOrganizerPaymentAccountNeedsReconnect,
+  HostPaymentConnectionState.notConnected ||
+  null => l10n.hostOrganizerPaymentAccountNotConnected,
+};
+
 /// The connection of the provider that connects by sign-in: whether guests
-/// can pay the organizer, and the one command that moves it on.
+/// can pay the organizer, and the commands that fit where it stands.
 class PaymentsSignInTile extends StatelessWidget {
   const PaymentsSignInTile({
     super.key,
@@ -49,23 +67,11 @@ class PaymentsSignInTile extends StatelessWidget {
               ),
             );
     }
-    final (label, tone) = switch (connection) {
-      HostPaymentConnectionState.ready => (
-        l10n.hostOrganizerPaymentAccountConnected,
-        CatchBadgeTone.success,
-      ),
-      HostPaymentConnectionState.connecting => (
-        l10n.hostOrganizerPaymentAccountConnecting,
-        CatchBadgeTone.warning,
-      ),
-      HostPaymentConnectionState.needsReconnect => (
-        l10n.hostOrganizerPaymentAccountNeedsReconnect,
-        CatchBadgeTone.warning,
-      ),
-      HostPaymentConnectionState.notConnected || null => (
-        l10n.hostOrganizerPaymentAccountNotConnected,
-        CatchBadgeTone.neutral,
-      ),
+    final tone = switch (connection) {
+      HostPaymentConnectionState.ready => CatchBadgeTone.success,
+      HostPaymentConnectionState.connecting ||
+      HostPaymentConnectionState.needsReconnect => CatchBadgeTone.warning,
+      HostPaymentConnectionState.notConnected || null => CatchBadgeTone.neutral,
     };
     final pending = state.connectionPending;
     final keyPrefix = 'payments-${provider.name}';
@@ -113,6 +119,48 @@ class PaymentsSignInTile extends StatelessWidget {
                   : () => send(HostPaymentConnectionAction.reconnect),
             ),
           };
+    // A ready account is disconnected from its Set up row; one that never
+    // became ready, or stopped working, can be let go of here.
+    final disconnect =
+        setup.available &&
+            (connection == HostPaymentConnectionState.connecting ||
+                connection == HostPaymentConnectionState.needsReconnect)
+        ? CatchButton(
+            key: ValueKey<String>('$keyPrefix-disconnect'),
+            label: l10n.hostOrganizerPaymentAccountDisconnect,
+            variant: CatchButtonVariant.quiet,
+            size: CatchButtonSize.sm,
+            onPressed: pending
+                ? null
+                : () => send(HostPaymentConnectionAction.disconnect),
+          )
+        : null;
+    final name = provider.label;
+    final body = !setup.available
+        ? [l10n.hostOrganizerPaymentAccountUnavailable(providerLabel: name)]
+        : switch (connection) {
+            HostPaymentConnectionState.ready => [
+              l10n.hostOrganizerPaymentAccountReadyBody(providerLabel: name),
+            ],
+            HostPaymentConnectionState.connecting => [
+              l10n.hostPayoutsProviderConnectingBody(providerLabel: name),
+            ],
+            HostPaymentConnectionState.needsReconnect => [
+              setup.authorizationRevoked
+                  ? l10n.hostOrganizerPaymentAccountRevokedBody(
+                      providerLabel: name,
+                    )
+                  : l10n.hostPayoutsProviderReconnectBody(providerLabel: name),
+            ],
+            HostPaymentConnectionState.notConnected || null => [
+              l10n.hostOrganizerPaymentAccountConnectBody(providerLabel: name),
+              l10n.hostPayoutsProviderConnectHelp(providerLabel: name),
+              l10n.hostPayoutsProviderNoAccountBody(
+                providerLabel: name,
+                providerWebsite: _providerWebsite,
+              ),
+            ],
+          };
     return CatchSurface(
       key: ValueKey<String>('$keyPrefix-card'),
       child: CatchStack(
@@ -127,29 +175,28 @@ class PaymentsSignInTile extends StatelessWidget {
                 l10n.hostOrganizerPaymentAccountTitle,
                 variant: CatchTextVariant.titleRow,
               ),
-              CatchBadge(label: label, tone: tone, dot: true),
+              CatchBadge(
+                label: paymentsConnectionLabel(l10n, connection),
+                tone: tone,
+                dot: true,
+              ),
             ],
           ),
-          CatchText(
-            !setup.available
-                ? l10n.hostOrganizerPaymentAccountUnavailable(
-                    providerLabel: provider.label,
-                  )
-                : connection == HostPaymentConnectionState.ready
-                ? l10n.hostOrganizerPaymentAccountReadyBody(
-                    providerLabel: provider.label,
-                  )
-                : setup.authorizationRevoked
-                ? l10n.hostOrganizerPaymentAccountRevokedBody(
-                    providerLabel: provider.label,
-                  )
-                : l10n.hostOrganizerPaymentAccountConnectBody(
-                    providerLabel: provider.label,
-                  ),
-            variant: CatchTextVariant.bodySmall,
-          ),
+          for (final line in body)
+            CatchText(line, variant: CatchTextVariant.bodySmall),
+          // Nobody is charged in test mode, so the organizer must know.
+          if (state.liveConnection?.mode == HostFormPaymentMode.test)
+            CatchNotice.inline(
+              key: ValueKey<String>('$keyPrefix-test-mode'),
+              body: l10n.hostFormPaymentTest,
+              tone: CatchNoticeTone.warning,
+            ),
           if (button != null)
-            CatchStack(direction: CatchStackDirection.row, children: [button]),
+            CatchStack(
+              direction: CatchStackDirection.row,
+              wrap: true,
+              children: [button, ?disconnect],
+            ),
           if (error != null)
             CatchNotice.inline(
               body: l10n.hostOrganizerPaymentAccountFailed(

@@ -100,6 +100,9 @@ class _Pager implements LivePager<HostAudienceContact> {
   final _controller = StreamController<LivePages<HostAudienceContact>>();
   var loadMoreCalls = 0;
 
+  /// The next page cannot be read.
+  bool failsNextPage = false;
+
   @override
   Stream<LivePages<HostAudienceContact>> get pages {
     _controller.add(
@@ -111,6 +114,16 @@ class _Pager implements LivePager<HostAudienceContact> {
   @override
   void loadMore() {
     loadMoreCalls++;
+    if (failsNextPage) {
+      _controller.add(
+        LivePages(
+          items: peopleContacts.take(2).toList(),
+          hasMore: true,
+          nextPageError: StateError('offline'),
+        ),
+      );
+      return;
+    }
     _controller
       ..add(
         LivePages(
@@ -310,6 +323,32 @@ void main() {
     container.listen(hostPeopleControllerProvider(request), (_, _) {});
     await _settle(container);
     expect(contacts.queries.single.segment, HostAudienceSegment.lapsedRegular);
+  });
+
+  test('a next page that fails keeps the people and is told', () async {
+    final contacts = _Contacts()..pager.failsNextPage = true;
+    final container = ProviderContainer.test(
+      overrides: [
+        hostContactsRepositoryProvider.overrideWithValue(contacts),
+        hostAllSavedAudienceSummariesProvider(_org).overrideWith(
+          (ref) => Stream.value(
+            const HostSavedAudienceSummaryPage(audiences: [], nextCursor: null),
+          ),
+        ),
+      ],
+    );
+    const request = HostPeopleRequest(organizerId: _org);
+    container.listen(hostPeopleControllerProvider(request), (_, _) {});
+    await _settle(container);
+    await container
+        .read(hostPeopleDirectoryProvider(request).notifier)
+        .loadMore();
+    await _settle(container);
+
+    final state = container.read(hostPeopleControllerProvider(request));
+    expect(state.status, HostPeopleStatus.ready);
+    expect(state.people, hasLength(2));
+    expect(state.loadMoreError, isA<StateError>());
   });
 
   test('a person reads their row, detail facts and newest note', () async {

@@ -455,10 +455,7 @@ class OrganizerPaymentsBody extends StatelessWidget {
                       ? state.readyConnection?.accountId
                       : l10n.hostOrganizerSetUpPaymentAccountNote,
                   end: CatchRowEnd.value(
-                    state.connectionOf(provider) ==
-                            HostPaymentConnectionState.ready
-                        ? l10n.hostOrganizerPaymentAccountConnected
-                        : l10n.hostOrganizerPaymentAccountNotConnected,
+                    paymentsConnectionLabel(l10n, state.connectionOf(provider)),
                   ),
                   density: CatchIndexRowSize.regular,
                   onTap:

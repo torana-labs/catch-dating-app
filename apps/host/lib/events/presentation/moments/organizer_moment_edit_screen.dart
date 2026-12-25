@@ -30,14 +30,18 @@ class _OrganizerMomentEditScreenState
   late final TextEditingController _offset;
   late final TextEditingController _triggerFunctionId;
   late final TextEditingController _audienceFunctionId;
-  late final TextEditingController _audienceDuty;
+
+  /// The duty a staff message goes to, by its stored name; null until picked.
+  String? _audienceDuty;
   late final TextEditingController _audienceScopeIds;
   late final TextEditingController _connectionId;
   late final TextEditingController _templateId;
   late final TextEditingController _variables;
   late final TextEditingController _notificationType;
   late final TextEditingController _preferenceKey;
-  late final TextEditingController _actionDuty;
+
+  /// The duty its attention item is for; null until picked.
+  String? _actionDuty;
   late final TextEditingController _titleTemplate;
 
   late OrganizerMomentInitiationKind _initiationKind;
@@ -95,7 +99,7 @@ class _OrganizerMomentEditScreenState
     _householdDedupe = moment?.audience.householdDedupe ?? true;
     _travelTimeLead = moment?.audience.travelTimeLead ?? false;
     _rsvpPendingOnly = moment?.audience.rsvpPendingOnly ?? false;
-    _audienceDuty = TextEditingController(text: moment?.audience.duty ?? '');
+    _audienceDuty = _knownDuty(moment?.audience.duty);
     _audienceScopeIds = TextEditingController(
       text: (moment?.audience.scopeIds ?? const []).join(', '),
     );
@@ -115,7 +119,7 @@ class _OrganizerMomentEditScreenState
     _preferenceKey = TextEditingController(
       text: moment?.action.preferenceKey ?? '',
     );
-    _actionDuty = TextEditingController(text: moment?.action.duty ?? '');
+    _actionDuty = _knownDuty(moment?.action.duty);
     _severity =
         moment?.action.severity ?? OrganizerMomentAttentionSeverity.info;
     _titleTemplate = TextEditingController(
@@ -131,14 +135,12 @@ class _OrganizerMomentEditScreenState
       _offset,
       _triggerFunctionId,
       _audienceFunctionId,
-      _audienceDuty,
       _audienceScopeIds,
       _connectionId,
       _templateId,
       _variables,
       _notificationType,
       _preferenceKey,
-      _actionDuty,
       _titleTemplate,
     ]) {
       controller.dispose();
@@ -433,28 +435,36 @@ class _OrganizerMomentEditScreenState
                         ),
                       if (_audienceKind ==
                           OrganizerMomentAudienceKind.staffDuty) ...[
-                        CatchField.input(
+                        CatchField<String>.select(
                           copy: catchFieldCopy(l),
                           key: const ValueKey('moment-audience-duty'),
                           title: l.hostMomentDuty,
                           contract: CatchContractConstraints
                               .upsertOrganizerMomentCallablePayloadAudienceDuty,
-                          controller: _audienceDuty,
+                          contractValueBuilder: (duty) => duty,
+                          values: _duties.toList(),
+                          itemLabelBuilder: (duty) => _dutyLabel(l, duty),
+                          value: _audienceDuty,
                           states: <WidgetState>{
                             if (_busy) WidgetState.disabled,
                           },
+                          onChanged: (duty) =>
+                              setState(() => _audienceDuty = duty),
                         ),
-                        CatchField.input(
-                          copy: catchFieldCopy(l),
-                          key: const ValueKey('moment-audience-scopes'),
-                          title: l.hostMomentScopeIds,
-                          contractExemption:
-                              'Comma-separated function/pickupPoint/hotel ids; blank sends to every holder of the duty.',
-                          controller: _audienceScopeIds,
-                          states: <WidgetState>{
-                            if (_busy) WidgetState.disabled,
-                          },
-                        ),
+                        // Event staff hold a role for the whole event, so
+                        // places narrow only a program's duties.
+                        if (_forProgram)
+                          CatchField.input(
+                            copy: catchFieldCopy(l),
+                            key: const ValueKey('moment-audience-scopes'),
+                            title: l.hostMomentScopeIds,
+                            contractExemption:
+                                'Comma-separated function/pickupPoint/hotel ids; blank sends to every holder of the duty.',
+                            controller: _audienceScopeIds,
+                            states: <WidgetState>{
+                              if (_busy) WidgetState.disabled,
+                            },
+                          ),
                       ],
                     ],
                   ),
@@ -538,16 +548,21 @@ class _OrganizerMomentEditScreenState
                       ],
                       if (_actionKind ==
                           OrganizerMomentActionKind.staffAttention) ...[
-                        CatchField.input(
+                        CatchField<String>.select(
                           copy: catchFieldCopy(l),
                           key: const ValueKey('moment-action-duty'),
                           title: l.hostMomentDuty,
                           contract: CatchContractConstraints
                               .upsertOrganizerMomentCallablePayloadActionDuty,
-                          controller: _actionDuty,
+                          contractValueBuilder: (duty) => duty,
+                          values: _duties.toList(),
+                          itemLabelBuilder: (duty) => _dutyLabel(l, duty),
+                          value: _actionDuty,
                           states: <WidgetState>{
                             if (_busy) WidgetState.disabled,
                           },
+                          onChanged: (duty) =>
+                              setState(() => _actionDuty = duty),
                         ),
                         CatchField<OrganizerMomentAttentionSeverity>.select(
                           copy: catchFieldCopy(l),
@@ -624,6 +639,23 @@ class _OrganizerMomentEditScreenState
     );
   }
 
+  bool get _forProgram => widget.scope.kind == OrganizerMomentScopeKind.program;
+
+  /// The duties staff can hold here, by their stored names. Event staff hold
+  /// one of two roles, which the server reads as these duties.
+  Iterable<String> get _duties => _forProgram
+      ? ProgramStaffDuty.values.map((duty) => duty.name)
+      : [HostWorkDuty.functionCheckIn.name, HostWorkDuty.eventLead.name];
+
+  /// A stored duty nobody can hold reached nobody, so it is picked again.
+  String? _knownDuty(String? duty) => _duties.contains(duty) ? duty : null;
+
+  String _dutyLabel(AppLocalizations l, String duty) => _forProgram
+      ? programDutyLabel(l, ProgramStaffDuty.values.byName(duty))
+      : duty == HostWorkDuty.eventLead.name
+      ? l.hostStaffDutyEventLead
+      : l.hostStaffDutyDoor;
+
   String? _requiredId(TextEditingController controller) {
     final value = controller.text.trim();
     return value.isEmpty ? null : value;
@@ -685,8 +717,8 @@ class _OrganizerMomentEditScreenState
     ),
     OrganizerMomentAudienceKind.staffDuty => OrganizerMomentAudience(
       kind: OrganizerMomentAudienceKind.staffDuty,
-      duty: _requiredId(_audienceDuty),
-      scopeIds: _audienceScopeIds.text
+      duty: _audienceDuty,
+      scopeIds: (_forProgram ? _audienceScopeIds.text : '')
           .split(',')
           .map((id) => id.trim())
           .where((id) => id.isNotEmpty)
@@ -708,7 +740,7 @@ class _OrganizerMomentEditScreenState
     ),
     OrganizerMomentActionKind.staffAttention => OrganizerMomentAction(
       kind: OrganizerMomentActionKind.staffAttention,
-      duty: _requiredId(_actionDuty),
+      duty: _actionDuty,
       severity: _severity,
       titleTemplate: _requiredId(_titleTemplate),
     ),
@@ -730,7 +762,11 @@ class _OrganizerMomentEditScreenState
       return l.hostMomentFunctionIdRequired;
     }
     if (_audienceKind == OrganizerMomentAudienceKind.staffDuty &&
-        _requiredId(_audienceDuty) == null) {
+        _audienceDuty == null) {
+      return l.hostMomentDutyRequired;
+    }
+    if (_actionKind == OrganizerMomentActionKind.staffAttention &&
+        _actionDuty == null) {
       return l.hostMomentDutyRequired;
     }
     if (_actionKind == OrganizerMomentActionKind.sendTemplate &&
