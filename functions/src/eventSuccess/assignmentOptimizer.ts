@@ -255,9 +255,6 @@ export interface AssignmentExclusionLedger {
   attendeeUidsAtOrAboveAlertThreshold: string[];
 }
 
-export type OptimizedAssignmentPlan<T extends AssignmentParticipant> =
-  AssignmentEngineResult<T>;
-
 type AssignmentPlanCore<T extends AssignmentParticipant> = Pick<
   AssignmentEngineResult<T>,
   "groups" | "groupRounds" | "rotationRounds"

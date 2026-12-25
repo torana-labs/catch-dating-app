@@ -1,5 +1,4 @@
 import {
-  OperationActionReceipt,
   OperationLease,
   OperationRun,
   OperationWorkItem,
@@ -53,13 +52,6 @@ export interface OperationWorkItemAdminReadRepository {
     Promise<AdminWorkItemPage>;
 }
 
-export interface ActionReceiptListQuery {
-  runId?: string;
-  workItemId?: string;
-  limit: number;
-  cursor?: string | null;
-}
-
 export interface OperationRunRepository {
   createRun(run: OperationRun): Promise<OperationRun>;
   getRun(runId: string): Promise<OperationRun | null>;
@@ -75,19 +67,6 @@ export interface OperationWorkItemRepository {
     Promise<OperationWorkItem>;
   listWorkItems(query: WorkItemListQuery):
     Promise<ListPage<OperationWorkItem>>;
-}
-
-export interface OperationActionReceiptRepository {
-  appendActionReceipt(receipt: OperationActionReceipt):
-    Promise<OperationActionReceipt>;
-  getActionReceipt(actionId: string): Promise<OperationActionReceipt | null>;
-  findActionReceiptByIdempotencyKey(
-    runId: string,
-    workItemId: string,
-    idempotencyKey: string
-  ): Promise<OperationActionReceipt | null>;
-  listActionReceipts(query: ActionReceiptListQuery):
-    Promise<ListPage<OperationActionReceipt>>;
 }
 
 export interface AcquireLeaseInput {
