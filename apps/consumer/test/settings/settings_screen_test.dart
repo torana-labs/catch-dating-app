@@ -95,7 +95,7 @@ void main() {
         expect(
           tester
               .widget<CatchToggleInput>(
-                find.byKey(SettingsKeys.weeklyDigestSwitch),
+                find.byKey(SettingsKeys.eventRemindersSwitch),
               )
               .onChanged,
           isNull,
@@ -103,7 +103,7 @@ void main() {
         expect(
           tester
               .widget<CatchToggleInput>(
-                find.byKey(SettingsKeys.showOnMapSwitch),
+                find.byKey(SettingsKeys.showInCrossPathsSwitch),
               )
               .onChanged,
           isNull,
@@ -143,8 +143,10 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.byKey(SettingsKeys.showOnMapSwitch), findsOneWidget);
-    expect(find.byKey(SettingsKeys.weeklyDigestSwitch), findsOneWidget);
+    expect(find.byKey(SettingsKeys.eventRemindersSwitch), findsOneWidget);
+    // Nothing reads these two yet, so a switch would change nothing.
+    expect(find.text('Email updates'), findsNothing);
+    expect(find.text('Show me on map'), findsNothing);
     expect(find.byKey(SettingsKeys.showInCrossPathsSwitch), findsOneWidget);
     expect(find.text('Edit profile'), findsNothing);
     expect(find.text('Privacy policy'), findsNothing);
@@ -260,18 +262,18 @@ void main() {
   ) async {
     final userRepository = _FakeSettingsUserProfileRepository();
     final container = _settingsContainer(
-      user: buildUser().copyWith(prefsWeeklyDigest: false),
+      user: buildUser().copyWith(prefsEventReminders: false),
       userRepository: userRepository,
       blockedUsers: const [],
     );
     addTearDown(container.dispose);
 
     await _pumpSettings(tester, container);
-    await tester.tap(find.byKey(SettingsKeys.weeklyDigestSwitch));
+    await tester.tap(find.byKey(SettingsKeys.eventRemindersSwitch));
     await pumpFeatureUi(tester);
 
     expect(userRepository.updatedUid, 'runner-1');
-    expect(userRepository.updatedFields, {'prefsWeeklyDigest': true});
+    expect(userRepository.updatedFields, {'prefsEventReminders': true});
   });
 
   testWidgets('profile answer switches live with the profile, not here', (
@@ -295,20 +297,20 @@ void main() {
       throwOnUpdate: true,
     );
     final container = _settingsContainer(
-      user: buildUser().copyWith(prefsWeeklyDigest: false),
+      user: buildUser().copyWith(prefsEventReminders: false),
       userRepository: userRepository,
       blockedUsers: const [],
     );
     addTearDown(container.dispose);
 
     await _pumpSettings(tester, container);
-    await tester.tap(find.byKey(SettingsKeys.weeklyDigestSwitch));
+    await tester.tap(find.byKey(SettingsKeys.eventRemindersSwitch));
     await pumpFeatureUi(tester);
 
-    final weeklyDigestField = tester.widget<CatchToggleInput>(
-      find.byKey(SettingsKeys.weeklyDigestSwitch),
+    final eventRemindersField = tester.widget<CatchToggleInput>(
+      find.byKey(SettingsKeys.eventRemindersSwitch),
     );
-    expect(weeklyDigestField.value, isFalse);
+    expect(eventRemindersField.value, isFalse);
     expect(
       find.text('Something went wrong. Please try again.'),
       findsOneWidget,
@@ -340,7 +342,9 @@ void main() {
 
     expect(
       tester
-          .widget<CatchToggleInput>(find.byKey(SettingsKeys.weeklyDigestSwitch))
+          .widget<CatchToggleInput>(
+            find.byKey(SettingsKeys.eventRemindersSwitch),
+          )
           .onChanged,
       isNull,
     );

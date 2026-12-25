@@ -109,12 +109,6 @@ class SettingsNotificationsSection extends StatelessWidget {
             l10n.safetySettingsScreenTitlePushNotifications,
             SettingsPreference.newCatches,
           ),
-          (
-            SettingsKeys.weeklyDigestSwitch,
-            CatchContractConstraints.updateUserProfilePatchPrefsWeeklyDigest,
-            l10n.safetySettingsScreenTitleEmailUpdates,
-            SettingsPreference.weeklyDigest,
-          ),
         ];
     return CatchSection(
       title: l10n.settingsNotificationsTitle,

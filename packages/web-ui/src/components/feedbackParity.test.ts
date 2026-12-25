@@ -77,7 +77,7 @@ describe("CatchEmptyState parity", () => {
     expect(emptyCss).toContain("gap: var(--catch-space-s2) var(--catch-space-s3);");
     expect(empty).toContain("Icon(iconData, size: CatchIconSize.md, color: t.ink3)");
     expect(emptyCss).toContain(`width: ${Number(icon.match(/static const double md = ([\d.]+);/)?.[1])}px;`);
-    expect(empty).toContain("CatchTextStyles.sectionTitle(context)");
+    expect(empty).toContain("CatchTextStyles.cardTitle(context)");
     expect(emptyTs).toContain('variant="sectionTitle"');
     expect(empty).toContain("CatchTextStyles.bodyS(context, color: t.ink2)");
     expect(emptyTs).toContain('variant={stacked ? "bodyS" : "supporting"}');

@@ -132,7 +132,7 @@ describe("CatchErrorState parity", () => {
     expect(errorCss).toContain("--catch-icon-tile-box: 48px;\n  --catch-icon-tile-glyph: 24px;");
     expect(errorState).toContain("SizedBox(height: isCompact ? CatchSpacing.s3 : CatchSpacing.s4)");
     expect(errorCss).toContain(".medallion + * { margin-top: var(--catch-space-s4); }");
-    expect(errorState).toContain("? CatchTextStyles.sectionTitle(context)\n              : CatchTextStyles.titleL(context)");
+    expect(errorState).toContain("? CatchTextStyles.cardTitle(context)\n              : CatchTextStyles.titleL(context)");
     expect(errorTs).toContain('variant={compact ? "sectionTitle" : "titleL"}');
     expect(errorState).toContain("maxLines: isCompact ? 4 : 8");
     expect(errorTs).toContain("maxLines={compact ? 4 : 8}");

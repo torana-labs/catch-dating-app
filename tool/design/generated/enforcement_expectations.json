@@ -33,9 +33,6 @@
     "catch_icon_button_requires_tooltip": [
       "catch.icon_button"
     ],
-    "catch_index_row_uses_end": [
-      "catch.index_row"
-    ],
     "catch_mutation_pending_requires_error": [
       "catch.async_value"
     ],

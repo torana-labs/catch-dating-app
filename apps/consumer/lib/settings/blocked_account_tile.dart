@@ -55,19 +55,6 @@ class SettingsPrivacySection extends StatelessWidget {
                   value: value,
                 ),
         ),
-        SettingsSwitchRow(
-          switchKey: SettingsKeys.showOnMapSwitch,
-          contract:
-              CatchContractConstraints.updateUserProfilePatchPrefsShowOnMap,
-          title: l10n.safetySettingsScreenTitleShowMeOnMap,
-          value: state.preferences.showOnMap,
-          onChanged: preferenceChangesBlocked
-              ? null
-              : (value) => onSave(
-                  preference: SettingsPreference.showOnMap,
-                  value: value,
-                ),
-        ),
         if (onOpenFilters case final onOpenFilters)
           CatchIndexRow(
             key: SettingsKeys.filtersRow,

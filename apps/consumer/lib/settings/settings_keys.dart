@@ -4,7 +4,6 @@ abstract final class SettingsKeys {
   static const showInCrossPathsSwitch = ValueKey(
     'settings.showInCrossPaths.switch',
   );
-  static const showOnMapSwitch = ValueKey('settings.showOnMap.switch');
   static const newCatchesSwitch = ValueKey('settings.newCatches.switch');
   static const crossPathsInvitationsSwitch = ValueKey(
     'settings.crossPathsInvitations.switch',
@@ -19,7 +18,6 @@ abstract final class SettingsKeys {
   static const organizerUpdatesSwitch = ValueKey(
     'settings.organizerUpdates.switch',
   );
-  static const weeklyDigestSwitch = ValueKey('settings.weeklyDigest.switch');
   static const whatsAppRow = ValueKey('settings.whatsApp.row');
   static const filtersRow = ValueKey('settings.filters.row');
   static const blockedRow = ValueKey('settings.blocked.row');

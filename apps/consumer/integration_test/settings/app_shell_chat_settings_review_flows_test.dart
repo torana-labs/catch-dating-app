@@ -297,7 +297,7 @@ void main() {
     (tester) async {
       final user = buildSocialReadyUser(
         name: 'Suvrat Garg',
-      ).copyWith(prefsWeeklyDigest: false);
+      ).copyWith(prefsEventReminders: false);
       final userProfileRepository = FakeShellUserProfileRepository();
       final safetyRepository = FakeShellSafetyRepository(
         blockedUsers: [
@@ -328,16 +328,18 @@ void main() {
       await tester.tap(findByTooltip('Settings'));
       await pumpAppShellFrames(tester);
       await tester.scrollUntilVisible(
-        find.byKey(SettingsKeys.weeklyDigestSwitch),
+        find.byKey(SettingsKeys.eventRemindersSwitch),
         240,
       );
       await pumpAppShellFrames(tester);
-      await tester.tap(find.byKey(SettingsKeys.weeklyDigestSwitch));
+      await tester.tap(find.byKey(SettingsKeys.eventRemindersSwitch));
       await flushAppShellCallbacks(tester);
       await pumpAppShellFrames(tester);
 
       expect(userProfileRepository.updatedUid, user.uid);
-      expect(userProfileRepository.updatedFields, {'prefsWeeklyDigest': true});
+      expect(userProfileRepository.updatedFields, {
+        'prefsEventReminders': true,
+      });
 
       await tester.scrollUntilVisible(find.text('Riya'), 240);
       await pumpAppShellFrames(tester);

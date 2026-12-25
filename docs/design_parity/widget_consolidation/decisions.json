@@ -8649,12 +8649,12 @@
         {
           "name": "CatchTextStyles.recordTitle",
           "action": "absorb",
-          "note": "CatchTextVariant.sectionTitle for supported Text calls; CatchTextStyles.sectionTitle for unchanged style carriers."
+          "note": "CatchTextVariant.sectionTitle for supported Text calls; CatchTextStyles.cardTitle for unchanged style carriers."
         },
         {
           "name": "CatchTextStyles.name",
           "action": "absorb",
-          "note": "CatchTextVariant.sectionTitle for supported Text calls; CatchTextStyles.sectionTitle for unchanged style carriers."
+          "note": "CatchTextVariant.sectionTitle for supported Text calls; CatchTextStyles.cardTitle for unchanged style carriers."
         }
       ],
       "rationale": "CAT-211 comment 5e573577-8360-4eb5-b8a3-63dee7477d49 records the owner-delegated:2026-10-24 -> claude decision to absorb recordTitle and name into existing sectionTitle and retire both aliases instead of exposing synonyms. Record approval as owner+claude under the goal handoff format. Complete TextStyle equality holds across six platforms, both themes and default/danger/transparent colors; the original thirteen variants are distinct. Retire all callers, methods and the two Flutter/React variants and catalog projections together, preserving colors and rendering. No new API or visual decision.",
@@ -8670,7 +8670,7 @@
         {
           "name": "CatchTextStyles.profileAnswer",
           "action": "absorb",
-          "note": "CatchTextVariant.sectionTitle for supported Text calls; CatchTextStyles.sectionTitle for unchanged style carriers."
+          "note": "CatchTextVariant.sectionTitle for supported Text calls; CatchTextStyles.cardTitle for unchanged style carriers."
         }
       ],
       "rationale": "The 2026-10-24 exact-identity coordinator rule in .claude/handoffs/codex_ui_consolidation_goal.md authorizes absorbing an identical style into its existing variant without exposing a synonym. profileAnswer equals the unique original sectionTitle recipe across six platforms, both themes and default/danger/transparent colors. Migrate its supported production Text call to CatchTextVariant.sectionTitle, rename unchanged specimen/test carriers and retire the alias and generated projection. Preserve all rendering and caller colors. This is the mechanical rule, not an additional Claude design approval.",
@@ -8813,7 +8813,7 @@
         {
           "name": "CatchTextStyles.fieldRowTitle",
           "action": "absorb",
-          "note": "CatchTextVariant.bodyLead for supported Text callers; CatchTextStyles.bodyLead for library carriers. Preserve the old ink fallback explicitly."
+          "note": "CatchTextVariant.bodyLead for supported Text callers; CatchTextStyles.bodyInput for library carriers. Preserve the old ink fallback explicitly."
         }
       ],
       "rationale": "The handoff exact-recipe rule authorizes absorbing the fieldValue typography recipe into the existing bodyLead variant. The aliases share metrics but default to different colors: every migrated caller preserves fieldRowTitle ink explicitly, including nullable overrides; fieldRowValue already requires a color. Retire the public alias and duplicate specimen/context entry and replace registry references without adding a variant or changing field value geometry.",

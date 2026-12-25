@@ -1,8 +1,8 @@
 {
   "id": "catch.index_row",
-  "enforcement": {
-    "code": "catch_index_row_uses_end",
-    "vehicle": "plugin"
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "The compiler refuses a CatchIndexRow without an end, so no lint is needed; its Widgetbook contract shows every ending."
   },
   "name": "CatchIndexRow",
   "status": "active",
@@ -88,10 +88,10 @@
       {
         "name": "end",
         "type": "object",
-        "required": false,
-        "dartType": "CatchRowEnd?",
+        "required": true,
+        "dartType": "CatchRowEnd",
         "tsType": "none",
-        "notes": "Flutter only for now. One of CatchRowEnd.none, opens (always a chevron), value (with a chevron when the row also opens; valueBadge for a status badge), action (one quiet 36 px chip for something other than opening the row, at most 12 characters, no chevron) and control (a kit switch, checkbox or stepper). It replaces trailing, status, statusTone, action, value and chevron, which stay for callers yet to move; React keeps those props."
+        "notes": "Flutter only for now, and required there, so a row that says nothing about its end does not compile. One of CatchRowEnd.none, opens (always a chevron, a spinner while busy), value (with a chevron when the row also opens; valueBadge for a status badge), action (one quiet 36 px chip for something other than opening the row, at most 12 characters, no chevron), control (a kit switch, checkbox, stepper, action menu or icon action) and choice (small chips that answer the row in place). React keeps trailing, status, statusTone, action, value and chevron."
       },
       {
         "name": "leading",
@@ -104,8 +104,8 @@
         "name": "trailing",
         "type": "widget",
         "required": false,
-        "dartType": "Widget?",
-        "tsType": "ReactNode"
+        "tsType": "ReactNode",
+        "notes": "Web only: Flutter takes end."
       },
       {
         "name": "selected",
@@ -178,15 +178,14 @@
         "name": "status",
         "type": "string",
         "required": false,
-        "dartType": "String?",
-        "tsType": "string"
+        "tsType": "string",
+        "notes": "Web only: Flutter takes end."
       },
       {
         "name": "statusTone",
         "type": "enum",
         "required": false,
         "default": "neutral",
-        "dartType": "CatchIndexRowTone",
         "tsType": "CatchIndexRowTone",
         "values": [
           "neutral",
@@ -195,7 +194,7 @@
           "danger",
           "info"
         ],
-        "notes": "neutral is the system's secondary."
+        "notes": "Web only: Flutter takes end."
       },
       {
         "name": "progress",
@@ -208,9 +207,8 @@
         "name": "action",
         "type": "object",
         "required": false,
-        "dartType": "CatchIndexRowAction?",
         "tsType": "{ label: string; onPressed?: () => void; }",
-        "notes": "Flutter: retiring, use end. The quiet row chip, which keeps its own semantics node; the row may stay non-navigating."
+        "notes": "Web only: Flutter takes end."
       },
       {
         "name": "density",
@@ -295,8 +293,8 @@
         "name": "value",
         "type": "string",
         "required": false,
-        "dartType": "String?",
-        "tsType": "string"
+        "tsType": "string",
+        "notes": "Web only: Flutter takes end."
       },
       {
         "name": "emphasis",
@@ -316,10 +314,9 @@
         "name": "chevron",
         "type": "bool",
         "required": false,
-        "dartType": "bool",
         "tsType": "boolean",
         "default": false,
-        "notes": "Flutter: retiring, the end decides it."
+        "notes": "Web only: Flutter takes end."
       }
     ],
     "states": [

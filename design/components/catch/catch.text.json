@@ -13,12 +13,12 @@
     "Paragraph",
     "BodyText",
     "HeadingText",
-    "TextBlock"
-  ],
-  "absorbs": [
-    "CatchKickerText",
+    "TextBlock",
     "CatchMetadataText",
     "CatchCountText"
+  ],
+  "absorbs": [
+    "CatchKickerText"
   ],
   "summary": "Every piece of text, in one of the 22 generated type roles or the three responsive ones, coloured by its ground unless a tone is set.",
   "dart": {
@@ -240,7 +240,7 @@
     "notes": [
       "Pick the role that says what the text is, never a size; colour comes from the ground unless a tone is set.",
       "Family and optical sizing follow CatchTextStyles: Archivo for the display roles through CatchFonts.voice, the platform function family through CatchFonts.sans for the rest.",
-      "CatchKickerText, CatchMetadataText and CatchCountText are absorbed and stay unchanged until their last caller is redrawn. The web-only as and htmlFor props have no Dart counterpart."
+      "CatchKickerText is absorbed and stays until its last caller is redrawn. A header count and a line of metadata are plain CatchText. The web-only as and htmlFor props have no Dart counterpart."
     ]
   },
   "governance": {
@@ -263,7 +263,7 @@
     "comparedWith": [
       "catch.typography"
     ],
-    "reason": "The base text role renders the function-family CatchTextStyles roles in sentence case. KickerText forces uppercase editorial eyebrows and MetadataText is single-line mono data; both stay specialised members of catch.typography."
+    "reason": "The base text role renders the function-family CatchTextStyles roles in sentence case. KickerText forces uppercase editorial eyebrows and stays a specialised member of catch.typography."
   },
   "surfaceComparisons": [
     {
