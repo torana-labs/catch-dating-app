@@ -6,7 +6,8 @@ import {CheckpointReporterStore} from "./checkpointReporterStore";
 import {eventTeam} from "../../platform/callables/policies";
 import {
   validateReassignEventAssistanceCheckpointReporterCallablePayload,
-} from "../../shared/generated/validators/reassignEventAssistanceCheckpointReporterInput";
+} from
+  "../../shared/generated/validators/reassignEventAssistanceCheckpointReporterInput"; // eslint-disable-line max-len
 import {callable} from "../../platform/callables/callable";
 
 interface Dependencies {

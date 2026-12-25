@@ -12,7 +12,8 @@ import {validateStartEventSuccessFirstHelloMissionCallablePayload} from
 import {callable, callableWithSecrets} from "../../platform/callables/callable";
 import {
   validateCompleteEventSuccessFirstHelloMissionCallablePayload,
-} from "../../shared/generated/validators/completeEventSuccessFirstHelloMissionInput";
+} from
+  "../../shared/generated/validators/completeEventSuccessFirstHelloMissionInput"; // eslint-disable-line max-len
 
 const firstHelloDeps: FirstHelloDeps = {
   ...firstHelloPlatformDeps,
