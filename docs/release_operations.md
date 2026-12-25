@@ -133,8 +133,6 @@ Catch's bounded deployment policy in
 Functions implemented and testable but excludes them from logical and exact
 Function deployment plans:
 
-- `dispatchPendingOrganizerFollowerUpdates`
-- `dispatchScheduledOrganizerCampaigns`
 - `expireCrossPathsInvitations`
 - `expireCrossPathsPairHolds`
 - `expireEventRehearsals`
@@ -150,7 +148,18 @@ minutes (Asia/Kolkata), warns guests an hour before an offer lapses and expires
 lapsed `active` and `accepted` offers, 200 of each per run, through the
 `eventWaitlistOffers (status, expiresAt)` index. Its four empty-or-small
 queries per run cost about 35,000 Firestore reads and one Scheduler job a
-month, well under a dollar. Re-enabling one is a deliberate source-policy change: prove the
+month, well under a dollar.
+
+`dispatchScheduledOrganizerCampaigns` and
+`dispatchPendingOrganizerFollowerUpdates` left it on 25 Dec 2026 (owner
+decision to switch on what is built). The Host app lets a host pick a send
+time, so with the first one undeployed a scheduled campaign was accepted and
+never sent. Both run every five minutes and read three small, indexed queries
+each: about 52,000 Firestore reads and two Scheduler jobs a month while there
+is nothing to send, well under a dollar.
+
+A job behind something a person can press may not be on this list. Re-enabling
+one is a deliberate source-policy change: prove the
 corresponding live workload, define its environment scope and monthly budget,
 run its focused Functions tests, deploy dev then production, and
 verify both the Function and Scheduler job after each environment. Do not use a

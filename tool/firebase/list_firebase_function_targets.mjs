@@ -32,8 +32,6 @@ export const dormantFirebaseFunctionTargets = Object.freeze([
   "functions:onAssistanceWhatsappSuppressionChanged",
   "functions:onAssistanceWorkChanged",
   "functions:evaluateDueEventAssistanceWork",
-  "functions:dispatchPendingOrganizerFollowerUpdates",
-  "functions:dispatchScheduledOrganizerCampaigns",
   "functions:expireCrossPathsInvitations",
   "functions:expireCrossPathsPairHolds",
   "functions:expireEventRehearsals",
