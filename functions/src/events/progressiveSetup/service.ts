@@ -16,6 +16,7 @@ import {
 import {createEventSeatLedgerInTransaction} from
   "../../domain/events/eventSeatLedgers";
 import {OrganizerSetupDefaults} from "./defaults";
+import type {PrepareNewEventPlan} from "../newEventPlan";
 import {projectManagerEventSetupDefaults} from
   "../../organizers/eventSetupDefaults/service";
 import {eventSetupDefaultsDependencies} from
@@ -50,6 +51,8 @@ export interface ProgressiveSetupDependencies {
     eventId: string;
     event: Record<string, unknown>;
   }) => Promise<void>;
+  /** Live: the plan a first publish gives the event; publishing needs it. */
+  prepareNewPlan?: PrepareNewEventPlan;
 }
 
 /** Creates one private canonical events/{id} document and durable receipt. */

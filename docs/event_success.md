@@ -3429,7 +3429,7 @@ The founding packs are:
 | Pack | Operating units | Live cadence | Outcome/accountability | Pilot boundary |
 |---|---|---|---|---|
 | Social run | Pace pods plus a composable route plan | Timed legs | Completion plus finish sweep | Static route operations only; no live GPS tracking |
-| Pickleball/padel/racket | Pair assignments and bounded resources | Timed rounds | Ranked outcomes | Existing pair-rotation engine; no bracket/tournament engine |
+| Pickleball/padel/racket | Pair assignments and bounded resources | Timed rounds | Points per player and standings reveal | Existing pair-rotation engine; no bracket/tournament engine |
 | Pub quiz | Balanced teams (arrival groups together, solo arrivals spread) or host/imported teams | Quiz rounds | Numeric points and standings reveal | Not a question authoring, answer validation, or buzzer system |
 | Dinner | Tables with seat order, re-seated by course | Courses | No competitive outcome | Seat adjacency is a ring order, not a floor plan; phones are continuous but kept away by norm |
 | Bar crawl | One moving group on a route with stops | Stops | No outcome; departure marking plus end-of-night sweep | No partner rotations or reveal by default; uses the movement layer |
@@ -3459,6 +3459,23 @@ Attendees see standings only through the existing reveal gate. Team balancing
 teams; Host-imported teams still work, and every team needs an arrival group
 or a score unit before points can be recorded. A live reveal that shows
 standings is ready without a pod or rotation tool.
+
+#### Court points
+
+Court games use the same recorder, Scores view and reveal as quiz points. What
+changes is who the points add up for: partners rotate every round, so the unit
+is one player (`player_<uid>`), not a team. The Host types points per side on
+court. In a one-on-one game a side is one player; in doubles it is a
+partnership, and both partners take the points it scores. The rows come from
+the rotation round with the same index, once that round is sent to phones.
+Someone sitting out has no entry for the round and keeps their total. Account
+deletion keeps the points and removes the name and the account from them.
+
+#### Every published event has a plan
+
+The first publish creates the event's plan from its saved format and turns the
+guest event-day page on, in the same transaction, for events made in Host and
+by an assistant alike. Publishing again keeps the plan and the page's address.
 
 #### Route-based event plan contract
 
@@ -3536,9 +3553,9 @@ combination.
 The saved format primitives also resolve `unitOutcome` independently from the
 assignment algorithm. `none` records no result, `completion` records done/not
 done units, `score` accumulates numeric round totals, and `rank` records a
-complete ordering. Pace pods default to `completion`, team rotations to
-`score`, pair rotations to `rank`, and dinner/seated-table formats to `none`;
-an explicit saved value wins. The Functions resolver enumerates this axis with
+complete ordering. Pace pods default to `completion`, team and pair
+rotations to `score`, and dinner/seated-table formats to `none`; an explicit
+saved value wins. The Functions resolver enumerates this axis with
 the other primitives rather than branching on an event name.
 
 `accountability` is another saved, format-neutral primitive with `none`,

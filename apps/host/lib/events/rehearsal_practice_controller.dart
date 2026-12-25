@@ -87,7 +87,6 @@ HostRehearsalPracticeState hostRehearsalPracticeState(
       boards: false,
     ),
     scores: hostLiveScoresState(
-      event: event,
       plan: plan,
       standings: projection.standings,
       assignments: projection.assignments,
