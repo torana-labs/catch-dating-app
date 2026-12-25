@@ -17,6 +17,8 @@ import {validateEventDocument} from
 import {preparePublishedEventPatch, publicationRegistrationPatch} from
   "./publicationReadiness";
 import {claimOrganizerScheduleInTransaction} from "../scheduleConflicts";
+import type {PrepareNewEventPlan} from "../newEventPlan";
+import {publishedRuntimeAccessPatch} from "../runtimeAccess";
 import {preparePrivateListingTerms} from "./listingTerms";
 import {admissionChoicesFromPreferences, admissionChoicesPatch} from
   "./admissionChoices";
@@ -53,7 +55,8 @@ export function guestAccessSettingsPatch(event: Record<string, unknown>,
  * The same transaction fences manager, revision, schedule and command replay.
  * Canonical event triggers own search and next-event projection retries.
  * Publishing also applies the booking and waitlist choices saved in the
- * event's preferences to its admission policy, with the seat ledger. The
+ * event's preferences to its admission policy, with the seat ledger, gives
+ * the event its live plan and turns its guest event-day page on. The
  * current publicationState with changed settings saves only the settings.
  */
 export async function setEventPublication(params: {
@@ -162,7 +165,8 @@ export async function setEventPublication(params: {
       }
       Object.assign(patch, admission ?? {}, preparePublishedEventPatch({
         event: {...admissionEvent, ...admission} as EventDocument, organizer,
-        nowMillis, timestampFromMillis: deps.timestampFromMillis}));
+        nowMillis, timestampFromMillis: deps.timestampFromMillis}),
+      publishedRuntimeAccessPatch(event as EventDocument));
     }
     // Validating the target enforces the complete published schema, and the
     // private schema when unpublishing. It never invents missing terms.
@@ -172,7 +176,17 @@ export async function setEventPublication(params: {
       throw new HttpsError("failed-precondition",
         "Complete the event details and admission terms before publishing.");
     }
-    // Reads only; the ledger is written with the event below.
+    // Reads only; the plan and the ledger are written with the event below.
+    let plan: Awaited<ReturnType<PrepareNewEventPlan>> = null;
+    if (!settingsOnly && operation === "publish") {
+      if (!deps.prepareNewPlan) {
+        throw new HttpsError("internal", "Publishing needs the live plan.");
+      }
+      plan = await deps.prepareNewPlan({db, tx, defaults: {enabled: true},
+        eventId: command.eventId, event: target as unknown as EventDocument,
+        organizerId: command.organizerId,
+        serverTimestamp: deps.serverTimestamp});
+    }
     const ledger = admission ? await preparePrivateListingTerms({db, tx,
       eventId: command.eventId, before: event as EventDocument,
       after: {...event, ...admission} as EventDocument}) : null;
@@ -184,6 +198,8 @@ export async function setEventPublication(params: {
         endTimeMillis: event.endTime.toMillis(),
       });
     }
+    // An event published before keeps the plan its host has worked on.
+    if (plan && !plan.exists) plan.create();
     if (ledger?.ledger) {
       putEventSeatLedgerInTransaction(tx, db, ledger.ledger);
     }

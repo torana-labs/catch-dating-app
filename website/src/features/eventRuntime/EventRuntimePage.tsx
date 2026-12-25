@@ -428,9 +428,10 @@ function LiveRuntime({controller, format}: {controller: EventRuntimeController; 
   );
 }
 
-/** The team, table or pod names that are yours, to find your row in the scores. */
+/** Your own name and your team, table or pod names, to find your row in the scores. */
 function yourUnitLabels(controller: EventRuntimeController): ReadonlySet<string> {
   return new Set([
+    controller.bootstrap?.participant?.runtimeProfile?.displayName ?? "",
     controller.bootstrap?.participant?.runtimeProfile?.teamName ?? "",
     ...controller.liveState.assignments.flatMap((assignment) => [assignment.unitLabel ?? "", assignment.displayTitle]),
   ].filter(Boolean));

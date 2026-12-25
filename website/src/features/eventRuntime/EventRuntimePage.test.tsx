@@ -157,6 +157,30 @@ describe("EventRuntimePage conversation graph", () => {
       .toBeTruthy();
   });
 
+  it("finds a player's own row where points add up by player", () => {
+    const base = controller();
+    const scoreEntry = (unitId: string, unitLabel: string, position: number, value: number) =>
+      ({position, roundsRecorded: 1, unitId, unitLabel, value});
+    const entries = [scoreEntry("player_a", "Asha", 1, 11), scoreEntry("player_b", "Bela", 2, 7)];
+    runtimeController.value = new Proxy({
+      bootstrap: {
+        ...base.bootstrap,
+        participant: {...base.bootstrap.participant, runtimeProfile: {displayName: "Bela"}},
+      },
+      liveState: {
+        ...base.liveState,
+        plan: {publishedRevealRoundIndex: 0, revealStatus: "revealed", status: "complete"},
+        standings: {rounds: [{entries, roundIndex: 0}], unitOutcome: "score"},
+      },
+    }, {get: (target, key) => key in target ? target[key as keyof typeof target] : base[key as keyof typeof base]});
+
+    render(<EventRuntimePage />);
+
+    expect(screen.getByText(eventRuntimeCopy.placeScore("Bela", 7))).toBeTruthy();
+    expect(screen.getByText(eventRuntimeCopy.yourRow("Bela"))).toBeTruthy();
+    expect(screen.queryByText(eventRuntimeCopy.yourRow("Asha"))).toBeNull();
+  });
+
   it("renders authored movement, pace groups, and a private route schematic", () => {
     const now = Date.now();
     runtimeController.value = controller();
