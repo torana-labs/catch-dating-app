@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import {test} from "node:test";
 import {eventSetupDefaultsDependencies} from "./dependencies";
 import {
-  EventSetupDefaultsDependencies, getManagerEventSetupDefaults,
-  updateManagerEventSetupDefaults,
+  EventSetupDefaultsDependencies, updateManagerEventSetupDefaults,
 } from "./service";
+import {reviewedDefaults} from "./testDefaults";
 import {defaultCollectionMethods} from "./collectionMethods";
 
 type Row = Record<string, unknown>;
@@ -63,8 +63,7 @@ function harness() {
 }
 
 const read = (deps: EventSetupDefaultsDependencies) =>
-  getManagerEventSetupDefaults({actorUid: "host1", organizerId: "org1",
-    deps});
+  reviewedDefaults(deps.db, deps);
 const update = async (deps: EventSetupDefaultsDependencies,
   overrides: Record<string, unknown> = {}) => {
   const current = await read(deps);
@@ -132,17 +131,15 @@ test("CAS, replay and mismatched reuse preserve later choices", async () => {
   assert.equal(h.writes, 4);
 });
 
-test("revoked or deleted manager cannot read or replay", async () => {
+test("revoked or deleted manager cannot replay", async () => {
   const h = harness();
   await update(h.deps);
   h.rows.set("organizers/org1", {...h.rows.get("organizers/org1")!,
     hostUserId: "other", ownerUserId: "other"});
-  await assert.rejects(read(h.deps), {code: "permission-denied"});
   await assert.rejects(update(h.deps), {code: "permission-denied"});
   h.rows.set("organizers/org1", {...h.rows.get("organizers/org1")!,
     hostUserId: "host1", ownerUserId: "host1"});
   h.rows.set("deletedUsers/host1", {uid: "host1"});
-  await assert.rejects(read(h.deps), {code: "permission-denied"});
   await assert.rejects(update(h.deps), {code: "permission-denied"});
   assert.equal(h.writes, 2);
 });

@@ -98,7 +98,7 @@ each one on main.
 | `event.draft` | `draftEvent` | no; agents only, and a person finishes on `/host/events/review/` | no (calls `createPrivateEventSetup`, which shares `progressiveSetup`) | no |
 | `message.event-update` | `prepareEventUpdate` | no; agents only preview it, and a person approves it on `/host/agents/` | no (sends through `sendEventBroadcast`, which Catch Host calls) | no |
 | `form.import-from-link` | `importFormFromLink` | owner preview only, until the staging check passes | no | yes |
-| `guests.import-list` | `importGuestList` | yes | preview only; revise and apply still go through `manageHostRosterIntake` | yes |
+| `guests.import-list` | `importGuestList` | yes | yes | yes |
 | `sales.import-past` | `importPastSales` | yes | no | yes |
 | `promotion.create-kit` | `createPromotionKit` | yes | no (calls `createEventInviteLink`, which shares `inviteLinks`) | yes |
 | `night.plan` | `planNight` | yes | no (calls `saveEventSuccessPlanSetup`, which shares `planSetup`) | yes |

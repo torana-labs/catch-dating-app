@@ -1,7 +1,3 @@
-import {validateReconcilePrivateEventSeatsCallablePayload} from
-  "../../shared/generated/validators/reconcilePrivateEventSeatsInput";
-import {validatePrivateSeatReconciliationCallableResponse} from
-  "../../shared/generated/validators/privateSeatReconciliationOutput";
 import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../../shared/auth";
@@ -207,35 +203,6 @@ export async function setEventPublicationHandler(
     await deps.armDefaultMoments({db, eventId: command.eventId,
       organizerId: command.organizerId, actorUid,
       nowMillis: (deps.nowMillis ?? Date.now)()});
-  }
-  return result;
-}
-
-/**
- * Kept for installed Host builds that send admission-terms saves here; the
- * current app calls updatePrivateEventDetails. Every event has its seat
- * ledger, so there is nothing to reconcile: a save is the ordinary details
- * save, and a discard applies nothing. Retire under D1 with the older-build
- * callables (#2174).
- */
-export async function reconcilePrivateEventSeatsHandler(
-  request: CallableRequest<unknown>, deps = setupCallableDependencies
-) {
-  const actorUid = requireAuth(request);
-  const command = validateCallableWithAjv(request,
-    validateReconcilePrivateEventSeatsCallablePayload);
-  const db = deps.firestore();
-  await deps.checkRateLimit(db, actorUid, "reconcilePrivateEventSeats", {
-    maxRequests: 30, windowMs: 60 * 1000,
-  });
-  const {discard, ...settings} = command;
-  const result = discard ?
-    {kind: "discarded" as const, eventId: settings.eventId,
-      requestId: settings.requestId} :
-    {kind: "complete" as const, receipt: await updateDetails({actorUid,
-      command: settings, deps: deps.service(db)})};
-  if (!validatePrivateSeatReconciliationCallableResponse(result)) {
-    throw new HttpsError("internal", "Invalid admission settings result.");
   }
   return result;
 }

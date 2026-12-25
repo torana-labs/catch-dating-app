@@ -15,9 +15,8 @@ import {
   listContactsMatchCountResult,
   manualContactDetailsEditable,
   manualContactHasIdentityEndpoint,
-  organizerContactReadCallableLimits,
   resolveManualTags,
-  summarizeContactRevenue,
+  contactPaymentRevenueFacts,
   summarizeContactRevenueFacts,
 } from "./organizerContacts";
 import {AudienceTestStore} from "./organizerAudienceTestStore";
@@ -205,17 +204,6 @@ test("customer timeline renders asserted outreach without note internals",
     assert.equal(result.coverage.outreach, "partial");
     assert.equal(result.truncated, true);
   });
-
-const callableResourceTestName =
-  "contact read callables reserve startup memory and bounded concurrency";
-test(callableResourceTestName, () => {
-  assert.deepEqual(organizerContactReadCallableLimits, {
-    timeoutSeconds: 60,
-    memory: "512MiB",
-    maxInstances: 20,
-    concurrency: 20,
-  });
-});
 
 test("contact cursors round trip every query plan", () => {
   for (const cursor of [
@@ -462,11 +450,12 @@ test("customer revenue includes completed organizer payments only", () => {
     signUpFailed: false,
     createdAt: timestamp,
   });
-  const revenue = summarizeContactRevenue([
+  const facts = contactPaymentRevenueFacts([
     payment("event-1", "completed", 25000),
     payment("event-1", "refunded", 25000),
     payment("other-event", "completed", 90000),
-  ], new Set(["event-1"]), "exact");
+  ], new Set(["event-1"]));
+  const {revenue} = summarizeContactRevenueFacts({facts, coverage: "exact"});
 
   assert.deepEqual(revenue, {
     coverage: "exact",

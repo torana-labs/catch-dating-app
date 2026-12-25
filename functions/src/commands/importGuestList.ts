@@ -17,7 +17,7 @@ import {
   reviewResponse,
   startHostRosterIntake,
   type HostRosterIntakeManageDeps,
-  type ManageHostRosterIntakeResponse,
+  type HostRosterIntakeReview,
 } from "../events/hostRosterIntakeApply";
 import {
   type HostRosterIntakePreview,
@@ -86,7 +86,7 @@ import {callable} from "../platform/callables/callable";
 //   from a file earlier, or a guest list forwarded by email or WhatsApp
 //   (eventRosterHandoffs.ts). Only row exclusions can change; a different
 //   mapping needs the file again. This is how Catch Host resumes, revises
-//   and saves every guest list, so it never needs manageHostRosterIntake.
+//   and saves every guest list.
 
 export const COMMAND_ID = "guests.import-list";
 const HOUR_MS = 60 * 60 * 1000;
@@ -313,7 +313,7 @@ async function applyReviewed(db: FirebaseFirestore.Firestore,
   deps: ImportGuestListDeps, uid: string, data: Payload, params: {
     requestInput: unknown;
     previewHash: string;
-    review: ManageHostRosterIntakeResponse;
+    review: HostRosterIntakeReview;
     preview: HostRosterIntakePreview;
     intakeDeps: HostRosterIntakeManageDeps;
     target: GuestListTarget;
@@ -466,7 +466,7 @@ function describeReviewSession(params: {
   status: "previewed" | "applied";
   previewHash: string;
   receiptId: string | null;
-  review: ManageHostRosterIntakeResponse;
+  review: HostRosterIntakeReview;
   preview: HostRosterIntakePreview;
   imported: EventAttendeeImportResult | null;
   receiptImportId: string | null;
@@ -582,7 +582,7 @@ function describe(params: {
   file: GuestFileRead;
   read: CanonicalGuestRead;
   shapes: ColumnShape[];
-  review: ManageHostRosterIntakeResponse;
+  review: HostRosterIntakeReview;
   preview: HostRosterIntakePreview;
   eventId: string;
   imported: EventAttendeeImportResult | null;
@@ -632,7 +632,7 @@ function describe(params: {
 function summaryLines(params: {
   status: "previewed" | "applied";
   preview: HostRosterIntakePreview;
-  review: ManageHostRosterIntakeResponse;
+  review: HostRosterIntakeReview;
   imported: EventAttendeeImportResult | null;
   skipped: number;
   truncatedCount: number;
@@ -688,7 +688,7 @@ function responseFrom(params: {
   status: "previewed" | "applied";
   previewHash: string;
   receiptId: string | null;
-  review: ManageHostRosterIntakeResponse;
+  review: HostRosterIntakeReview;
   preview: HostRosterIntakePreview;
   eventId: string;
   imported: EventAttendeeImportResult | null;

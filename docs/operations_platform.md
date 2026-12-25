@@ -1001,8 +1001,8 @@ policy are approved.
 
 ## Promotion, Publication, And Reconciliation
 
-The canonical `OperationPublicationPlan` schema and backend reducer exist, but
-the shipped local runtime does not create one. `promote` requires a completed,
+The canonical `OperationPublicationPlan` schema exists, but the shipped local
+runtime does not create one. `promote` requires a completed,
 inventory-hash-bound run and emits only a hash-bound, non-applicable review
 receipt with `applyAllowed: false`. It cannot publish or mutate an event,
 organizer, website, or app record.

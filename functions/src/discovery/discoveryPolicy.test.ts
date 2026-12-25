@@ -3,7 +3,6 @@ import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
 import {FakeFirestore} from "../shared/testing/programFirestore";
 import {
-  DEFAULT_DISCOVERY_SETTINGS,
   DISCOVERY_SETTINGS_PATH,
   allowedOn,
   defaultDiscoveryRules,
@@ -41,12 +40,9 @@ test("the defaults show only organisers on Catch, with no claim button",
     }
     assert.equal(rules.homeOrganizersMinimum, 1);
     assert.equal(rules.homeClaimAction, false);
-    assert.equal(DEFAULT_DISCOVERY_SETTINGS.updatedAtMillis, null);
-    assert.equal(DEFAULT_DISCOVERY_SETTINGS.updatedByUid, null);
     // Each call is a fresh copy, so a caller cannot change the defaults.
     rules.surfaces.plans.notOnCatch = true;
     assert.equal(defaultDiscoveryRules().surfaces.plans.notOnCatch, false);
-    assert.ok(Object.isFrozen(DEFAULT_DISCOVERY_SETTINGS));
   });
 
 test("nothing stored reads as the defaults", async () => {

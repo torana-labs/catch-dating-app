@@ -11,8 +11,12 @@ import {createCatchReplyHandlers, adminReviewCatchWhatsappInbound,
   adminSendCatchWhatsappReply} from "./whatsappReplyHandlers";
 import {catchEndpointHash, CATCH_SUPPORT_WINDOW_MS} from "./whatsappReply";
 import type {CatchReplyConfig} from "./whatsappReply";
-import {CATCH_RECEIPTS, CATCH_REPLY_READINESS, CATCH_REPLY_OPERATIONS,
-  catchReadinessId, persistCatchStopReceipt} from "./whatsappReplyStore";
+import {
+  CATCH_REPLY_READINESS,
+  CATCH_REPLY_OPERATIONS,
+  catchReadinessId,
+} from "./whatsappReplyStore";
+import {CATCH_RECEIPTS, persistCatchStopReceipt} from "./whatsappEndpointStops";
 import {parseCatchWhatsappWebhook, WEBHOOK_RETENTION_MILLIS} from
   "./whatsappWebhookProtocol";
 import {prepareCatchReplyProvider} from "./whatsappReplyProvider";

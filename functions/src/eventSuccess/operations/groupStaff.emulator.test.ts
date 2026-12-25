@@ -17,7 +17,8 @@ import {grantEventStaffHandler, revokeEventStaffHandler} from
 import {EventGroupStaffStore, STAFF_RECEIPT_COMMAND} from "./groupStaffStore";
 import {getEventAssistanceGroupStaffHandler,
   setEventAssistanceGroupStaffHandler} from "./groupStaffHandlers";
-import {GroupDuty, requireGroupPermission} from "./groupStaffAuthority";
+import {requireGroupPermission} from "./groupStaffAuthority";
+import {GroupDuty} from "./groupDutyPolicy";
 import {ProgressFirestore, seedJoiningProgress, progressFixtureManager} from
   "./groupProgressTestFixtures";
 import {EventGroupProgressStore, DEPARTURE_RECEIPT_COMMAND} from

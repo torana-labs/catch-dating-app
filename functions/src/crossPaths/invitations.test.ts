@@ -6,11 +6,10 @@ import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {
   cancelCrossPathsInvitationOrPlanHandler,
-  crossPathsEventPlanId,
-  crossPathsInvitationId,
   respondCrossPathsInvitationHandler,
   sendCrossPathsInvitationHandler,
 } from "./invitations";
+import {crossPathsEventPlanId, crossPathsInvitationId} from "./identifiers";
 import {crossPathsProfileFingerprint} from "./showcaseEligibility";
 import {publishedEventSetup} from "../domain/events/testing/eventSetupFixture";
 import {withEventSeatLedgers} from

@@ -14,7 +14,6 @@ import {
   effectiveFollowerWhatsappStatus,
   followerUpdateTemplateReady,
   followerUpdateTemplateText,
-  resolveFollowerWhatsappPlan,
 } from "./organizerFollowerWhatsapp";
 import {
   followByPhonePermissionReceipt,
@@ -67,22 +66,6 @@ test("campaign marketing consent never reads as follower consent", () => {
       now: at(2_000)})});
   assert.equal(effectiveFollowerWhatsappStatus(marketingOnly, phone),
     "unknown");
-});
-
-test("plan resolution names the first blocker", () => {
-  const base = {verifiedPhoneE164: phone, permission: permission(),
-    stoppedAtMillis: null, senderReady: true};
-  assert.deepEqual(resolveFollowerWhatsappPlan(base), {
-    routeId: "organizerFollowerWhatsapp", availability: "available",
-    blocker: null});
-  assert.equal(resolveFollowerWhatsappPlan({...base, senderReady: false})
-    .blocker, "senderUnavailable");
-  assert.equal(resolveFollowerWhatsappPlan({...base, verifiedPhoneE164: null})
-    .blocker, "missingPhone");
-  assert.equal(resolveFollowerWhatsappPlan({...base, permission: null})
-    .blocker, "permissionRequired");
-  assert.equal(resolveFollowerWhatsappPlan({...base, stoppedAtMillis: 9_000})
-    .blocker, "contactOptedOut");
 });
 
 test("the grant receipt carries reviewed copy, purpose and phone", () => {

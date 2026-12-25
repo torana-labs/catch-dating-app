@@ -480,24 +480,6 @@ export async function materializeResponseQuery(query: CompiledResponseQuery,
     fieldCatalog: responseQueryFieldCatalog(snapshot.definition)};
 }
 
-/** Resolves an ID selection only against the same current exact result. */
-export function resolveSelectedResponseIds(query: CompiledResponseQuery,
-  result: MaterializedResponseQuery, requestedIds: string[],
-  expectedResultHash: string): string[] {
-  if (result.queryHash !== query.hash ||
-      result.resultHash !== expectedResultHash) {
-    staleResponseQuery();
-  }
-  const selected = new Set(result.selectedIds);
-  if (!Array.isArray(requestedIds) || requestedIds.length > maxScanRows ||
-      new Set(requestedIds).size !== requestedIds.length ||
-      requestedIds.some((value) => typeof value !== "string" ||
-        !selected.has(value))) {
-    invalid("Selected responses are not in the current query.");
-  }
-  return requestedIds;
-}
-
 export function pageResponseQuery(query: CompiledResponseQuery,
   result: MaterializedResponseQuery): {items: ResponseQueryRow[];
   nextCursor: string | null; total: number} {

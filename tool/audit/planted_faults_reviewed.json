@@ -1,0 +1,4 @@
+{
+  "note": "Planted faults (tool/audit/planted_faults.mjs) that no test notices because they change nothing for anyone. Each says why. A line that changes drops out by itself.",
+  "faults": []
+}

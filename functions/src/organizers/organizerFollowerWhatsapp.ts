@@ -3,8 +3,6 @@ import type {
   OrganizerMessageTemplateDocument,
   OrganizerSenderConnectionDocument,
 } from "../shared/generated/firestoreAdminTypes";
-import {organizerFollowerWhatsappRoute} from
-  "../platform/delivery/communicationRoutes";
 import {type ContactPermission, contactPermissionStatus} from
   "../shared/contactPermissions";
 
@@ -18,7 +16,6 @@ import {type ContactPermission, contactPermissionStatus} from
  * connection, and that sender's approved organizer_follower_update template.
  */
 
-export const followerWhatsappRouteId = organizerFollowerWhatsappRoute.id;
 /** The Meta template each organiser submits on their own WABA. */
 export const organizerFollowerUpdateTemplateName = "organizer_follower_update";
 
@@ -59,39 +56,6 @@ export function effectiveFollowerWhatsappStatus(
       stoppedAtMillis >= grant.updatedAt.toMillis()) return "optedOut";
   return contactPermissionStatus(permission, "whatsapp:followerUpdates",
     endpointE164);
-}
-
-export type FollowerWhatsappBlocker =
-  | "missingPhone"
-  | "permissionRequired"
-  | "contactOptedOut"
-  | "senderUnavailable";
-
-/**
- * Plan resolution for one follower on this route: a momentary projection
- * over the same facts the send-time gate re-reads, using the shared route
- * blocker vocabulary.
- */
-export function resolveFollowerWhatsappPlan(facts: {
-  verifiedPhoneE164: string | null;
-  permission: Pick<ContactPermission, "grants" | "granted"> | null |
-    undefined;
-  stoppedAtMillis: number | null;
-  senderReady: boolean;
-}): {
-  routeId: typeof followerWhatsappRouteId;
-  availability: "available" | "unavailable";
-  blocker: FollowerWhatsappBlocker | null;
-} {
-  const status = effectiveFollowerWhatsappStatus(facts.permission,
-    facts.verifiedPhoneE164, facts.stoppedAtMillis);
-  const blocker: FollowerWhatsappBlocker | null =
-    !facts.senderReady ? "senderUnavailable" :
-      status === "optedOut" ? "contactOptedOut" :
-        !facts.verifiedPhoneE164 ? "missingPhone" :
-          status !== "optedIn" ? "permissionRequired" : null;
-  return {routeId: followerWhatsappRouteId,
-    availability: blocker === null ? "available" : "unavailable", blocker};
 }
 
 /**

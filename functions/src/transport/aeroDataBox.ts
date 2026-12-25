@@ -2,7 +2,7 @@ const endpoint = "https://api.aerodatabox.com/flights/number";
 
 import {FlightStatusSnapshot, TravelLegFlightStatus,
   normalizeFlightNumber} from "./flightIdentity";
-export {normalizeFlightNumber} from "./flightIdentity";
+
 export type {FlightStatusSnapshot} from "./flightIdentity";
 
 export type FetchImpl = (

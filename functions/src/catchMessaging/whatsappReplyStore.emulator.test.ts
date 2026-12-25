@@ -54,14 +54,16 @@ import type {
 } from "./whatsappReply";
 import {
   CatchWhatsappReplyStore,
-  CATCH_ENDPOINT_STOPS,
-  CATCH_RECEIPTS,
   CATCH_REPLY_OPERATIONS,
   CATCH_REPLY_READINESS,
   catchReadinessId,
-  persistCatchStopReceipt,
   readCatchOperation,
 } from "./whatsappReplyStore";
+import {
+  CATCH_ENDPOINT_STOPS,
+  CATCH_RECEIPTS,
+  persistCatchStopReceipt,
+} from "./whatsappEndpointStops";
 import {consumeCatchReplyStatus} from "./whatsappReceiptConsumer";
 import {prepareCatchReplyProvider} from "./whatsappReplyProvider";
 

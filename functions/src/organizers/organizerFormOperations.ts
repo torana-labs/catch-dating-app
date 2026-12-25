@@ -17,8 +17,6 @@ import type {GetOrganizerFormResponseDetailCallablePayload} from
   "../shared/generated/getOrganizerFormResponseDetailCallablePayload";
 import type {GetOrganizerFormResponseDetailCallableResponse} from
   "../shared/generated/getOrganizerFormResponseDetailCallableResponse";
-import type {GetOrganizerFormAnalyticsCallablePayload} from
-  "../shared/generated/getOrganizerFormAnalyticsCallablePayload";
 import type {GetOrganizerFormAnalyticsCallableResponse} from
   "../shared/generated/getOrganizerFormAnalyticsCallableResponse";
 import type {
@@ -33,10 +31,6 @@ import type {
   OrganizerFormShareLinkDocument,
   OrganizerFormVersionDocument,
 } from "../shared/generated/firestoreAdminTypes";
-import {
-  validateGetOrganizerFormAnalyticsCallablePayload,
-} from
-  "../shared/generated/validators/getOrganizerFormAnalyticsInput";
 import {
   validateGetOrganizerFormResponseDetailCallablePayload,
 } from
@@ -411,76 +405,13 @@ export async function getOrganizerFormResponseDetailHandler(
   };
 }
 
-/** Reads only precomputed version/question aggregates and source counters. */
-export async function getOrganizerFormAnalyticsHandler(
-  request: CallableRequest<unknown>,
-  deps: OrganizerFormOperationsDeps = defaultDeps
-): Promise<GetOrganizerFormAnalyticsCallableResponse> {
-  const actorUid = requireAuth(request);
-  const data = validateCallableWithAjv<
-    GetOrganizerFormAnalyticsCallablePayload
-  >(
-    request,
-    validateGetOrganizerFormAnalyticsCallablePayload,
-    (value) => normalizePayloadStrings(value, {
-      stringFields: ["organizerId", "formId"],
-      nullableStringFields: ["versionId"],
-    })
-  );
-  const db = deps.firestore();
-  await deps.checkRateLimit(db, actorUid, "getOrganizerFormAnalytics", {
-    maxRequests: 60, windowMs: 60 * 1000,
-  });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
-  const formSnap = await db.collection("organizerForms").doc(data.formId).get();
-  const form = requireOwnedForm(formSnap, data.organizerId);
-  const versionId = data.versionId ?? form.activeVersionId;
-  if (!versionId) {
-    throw new HttpsError(
-      "failed-precondition",
-      "Publish this form before viewing analytics."
-    );
-  }
-  const [versionSnap, aggregateSnap, sourceSnap] = await Promise.all([
-    db.collection("organizerFormVersions").doc(versionId).get(),
-    db.collection("organizerFormAggregates")
-      .where("organizerId", "==", data.organizerId)
-      .where("formId", "==", data.formId)
-      .where("versionId", "==", versionId)
-      .get(),
-    db.collection("organizerFormShareLinks")
-      .where("organizerId", "==", data.organizerId)
-      .where("formId", "==", data.formId)
-      .limit(200)
-      .get(),
-  ]);
-  const version = requireOwnedVersion(
-    versionSnap,
-    data.organizerId,
-    data.formId
-  );
-  return {
-    ...formVersionAnalytics({
-      organizerId: data.organizerId,
-      formId: data.formId,
-      versionId,
-      version,
-      aggregates: aggregateSnap.docs.map((doc) =>
-        doc.data() as OrganizerFormAggregateDocument),
-      now: deps.timestamp(),
-    }),
-    sources: formSourceFunnels(sourceSnap.docs),
-  };
-}
-
 type FormAnalytics = Omit<GetOrganizerFormAnalyticsCallableResponse,
   "sources">;
 
 /**
  * One published version's funnel and question aggregates, with the privacy
  * threshold applied: a question below it, sensitive, or free text keeps only
- * its response count. Shared by getOrganizerFormAnalytics and the
- * hostFormAnalyticsViews trigger, so both apply the same threshold.
+ * its response count.
  * @param {object} params The version and its stored aggregates.
  * @return {FormAnalytics} The analytics without the source links.
  */

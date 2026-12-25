@@ -1,7 +1,6 @@
 import {HttpsError} from "firebase-functions/v2/https";
 import type {OrganizerSupplyCapabilities} from
   "./generated/organizerSupplyCapabilities";
-import {BRAND} from "./generated/brand";
 
 export interface OrganizerCapabilityAuthority {
   ownershipState?: unknown;
@@ -70,30 +69,6 @@ export function verifiedOrganizerSupplyCapabilities(
     );
   }
   return expected;
-}
-
-/**
- * Rejects a booking, payment, waitlist, or host-contact action that exceeds
- * the organizer capability ceiling.
- * @param {OrganizerSupplyCapabilities} capabilities Verified capabilities.
- * @param {"booking"|"payment"|"waitlist"|"host_contact"} action Action.
- */
-export function assertOrganizerCapability(
-  capabilities: OrganizerSupplyCapabilities,
-  action: "booking" | "payment" | "waitlist" | "host_contact"
-) {
-  const allowed = {
-    booking: capabilities.bookable,
-    payment: capabilities.paymentsEnabled,
-    waitlist: capabilities.waitlistEnabled,
-    host_contact: capabilities.hostContactEnabled,
-  }[action];
-  if (!allowed) {
-    throw new HttpsError(
-      "failed-precondition",
-      `This unclaimed organizer is read-only on ${BRAND.name}.`
-    );
-  }
 }
 
 function sameCapabilities(

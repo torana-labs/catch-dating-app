@@ -9,7 +9,7 @@ import type {EventAssistanceDeliveryAttempt as Attempt} from
 import type {EventAssistanceGuestResponse as GuestResponse} from
   "../../shared/generated/eventAssistanceGuestResponse";
 import {
-  buildLateJoinMessageIntent, parseMessageIntent, parseDeliveryAttempt,
+  buildLateJoinInstructionIntent, parseMessageIntent, parseDeliveryAttempt,
   planMessageDelivery, prepareDeliveryAttempt, resolveGuestChoice,
   ResolvedGuestScope,
 } from "./messageProtocol";
@@ -78,8 +78,18 @@ function input(): EventAssistanceLateJoinInput {
   };
 }
 
+/** The live builder, bound to a setting that sends on these routes. */
+const joiningUpdate = (facts: EventAssistanceLateJoinInput, options: Parameters<
+  typeof buildLateJoinInstructionIntent>[1]) =>
+  buildLateJoinInstructionIntent(facts, options, {kind: "lateJoin",
+    policyVersion: "v1", groupId: "group-1", settingId: "setting-1",
+    settingRevision: 1, responseDeadline: null,
+    routes: options.permittedRoutes.map((routeId) =>
+      ({routeId, senderId: `sender-${routeId}`}))} as Parameters<
+    typeof buildLateJoinInstructionIntent>[2]);
+
 function message(): MessageIntent {
-  const result = buildLateJoinMessageIntent(input(), {
+  const result = joiningUpdate(input(), {
     occurrenceId: "late-join:episode-1",
     permittedRoutes: ["organizerEventWhatsapp", "catchEventRcs",
       "catchEventSms"],
@@ -167,11 +177,11 @@ test("late-join choices preserve the approved plan and attendance boundary",
     assert.equal(evaluateLateJoin(facts).kind, "update");
     const rejectedFacts = input();
     rejectedFacts.guest.intention = {kind: "notComing"};
-    assert.equal(buildLateJoinMessageIntent(rejectedFacts, {
+    assert.equal(joiningUpdate(rejectedFacts, {
       occurrenceId: "late-join:episode-1", permittedRoutes: ["catchEventSms"],
       deliveryPolicy: intent.deliveryPolicy,
     }), null);
-    assert.throws(() => buildLateJoinMessageIntent(input(), {
+    assert.throws(() => joiningUpdate(input(), {
       occurrenceId: "late-join:episode-1", permittedRoutes: ["catchEventSms"],
       deliveryPolicy: intent.deliveryPolicy,
       laterChoices: [{label: "Unapproved venue", target: {
@@ -340,6 +350,8 @@ test("invalid guest submissions cannot act", () => {
 
 test("rehearsal dispatch can never acquire a live sender binding", () => {
   const current = delivery();
+  // A practice message carries no automatic-send setting.
+  if (current.intent.kind === "joiningUpdate") delete current.intent.automation;
   current.intent.context = {mode: "rehearsal", rehearsalId: "rehearsal-1",
     virtualEventId: current.intent.eventId, clockId: "clock-1"};
   assert.throws(() => prepareDeliveryAttempt(current),

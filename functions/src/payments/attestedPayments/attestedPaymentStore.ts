@@ -11,11 +11,9 @@ import {
  * write is checked against the generated contract validator, and the id is
  * the deterministic one, so creating twice is creating once.
  *
- * Firestore needs every read in a transaction before its first write. The
- * transaction variants read, then write; a caller that shares a larger
- * transaction (the offer service) reads with readAttestedPaymentIn, decides
- * with the pure resolve functions, and writes last with
- * writeAttestedPaymentIn.
+ * Firestore needs every read in a transaction before its first write: a
+ * caller reads with readAttestedPaymentIn, decides with the pure resolve
+ * functions, and writes last with writeAttestedPaymentIn.
  */
 
 function unreadable(paymentId: string): never {
@@ -108,102 +106,4 @@ export function writeAttestedPaymentIn(db: FirebaseFirestore.Firestore,
   } else {
     tx.create(ref, payment);
   }
-}
-
-/**
- * Creates the record unless its id already holds one, inside a
- * transaction: reads, then writes. Returns the stored one unchanged when
- * there is one; a stored record for a different offer, generation or
- * organizer under the same id is refused.
- * @param {FirebaseFirestore.Firestore} db Firestore.
- * @param {FirebaseFirestore.Transaction} tx The transaction.
- * @param {string} paymentId The record's deterministic id.
- * @param {AttestedPayment} payment The new pending record.
- * @return {Promise<object>} Whether it was created, and the stored record.
- */
-export async function createAttestedPaymentIfAbsentIn(
-  db: FirebaseFirestore.Firestore, tx: FirebaseFirestore.Transaction,
-  paymentId: string, payment: AttestedPayment):
-  Promise<{created: boolean; payment: AttestedPayment}> {
-  const stored = await readAttestedPaymentIn(db, tx, paymentId);
-  const resolved = resolveAttestedPaymentCreate(stored, paymentId, payment);
-  if (resolved.created) {
-    writeAttestedPaymentIn(db, tx, paymentId, payment, false);
-  }
-  return resolved;
-}
-
-/**
- * The organizer's decision on a pending record, inside a transaction:
- * reads, then marks it received (attested) or rejected. A record of
- * another organizer reads as missing; one already decided is refused.
- * @param {FirebaseFirestore.Firestore} db Firestore.
- * @param {FirebaseFirestore.Transaction} tx The transaction.
- * @param {string} organizerId The deciding organizer.
- * @param {string} paymentId The record's id.
- * @param {AttestedDecisionInput} decision The decision.
- * @param {Timestamp} now The write time.
- * @return {Promise<AttestedPayment>} The decided record.
- */
-export async function decideStoredAttestedPaymentIn(
-  db: FirebaseFirestore.Firestore, tx: FirebaseFirestore.Transaction,
-  organizerId: string, paymentId: string, decision: AttestedDecisionInput,
-  now: Timestamp = Timestamp.now()): Promise<AttestedPayment> {
-  const stored = await readAttestedPaymentIn(db, tx, paymentId);
-  const decided = resolveAttestedPaymentDecision(stored, organizerId,
-    decision, now);
-  writeAttestedPaymentIn(db, tx, paymentId, decided, true);
-  return decided;
-}
-
-/**
- * Creates the record unless its id already holds one; then returns the
- * stored one unchanged. A stored record for a different offer, generation
- * or organizer under the same id is refused.
- * @param {FirebaseFirestore.Firestore} db Firestore.
- * @param {string} paymentId The record's deterministic id.
- * @param {AttestedPayment} payment The new pending record.
- * @return {Promise<object>} Whether it was created, and the stored record.
- */
-export async function createAttestedPaymentIfAbsent(
-  db: FirebaseFirestore.Firestore, paymentId: string,
-  payment: AttestedPayment):
-  Promise<{created: boolean; payment: AttestedPayment}> {
-  // Checked before the transaction, so a malformed record costs no read.
-  resolveAttestedPaymentCreate(null, paymentId, payment);
-  return db.runTransaction((tx) =>
-    createAttestedPaymentIfAbsentIn(db, tx, paymentId, payment));
-}
-
-/**
- * The record, or null when there is none.
- * @param {FirebaseFirestore.Firestore} db Firestore.
- * @param {string} paymentId The record's id.
- * @return {Promise<AttestedPayment|null>} The record.
- */
-export async function readAttestedPayment(db: FirebaseFirestore.Firestore,
-  paymentId: string): Promise<AttestedPayment | null> {
-  const snapshot = await paymentRef(db, paymentId).get();
-  if (!snapshot.exists) return null;
-  return parseAttestedPayment(snapshot.data(), paymentId) ??
-    unreadable(paymentId);
-}
-
-/**
- * The organizer's decision on a pending record, in one transaction: marks
- * it received (attested) or rejected. A record of another organizer reads
- * as missing; one already decided is refused.
- * @param {FirebaseFirestore.Firestore} db Firestore.
- * @param {string} organizerId The deciding organizer.
- * @param {string} paymentId The record's id.
- * @param {AttestedDecisionInput} decision The decision.
- * @param {Timestamp} now The write time.
- * @return {Promise<AttestedPayment>} The decided record.
- */
-export async function decideStoredAttestedPayment(
-  db: FirebaseFirestore.Firestore, organizerId: string, paymentId: string,
-  decision: AttestedDecisionInput, now: Timestamp = Timestamp.now()):
-  Promise<AttestedPayment> {
-  return db.runTransaction((tx) => decideStoredAttestedPaymentIn(db, tx,
-    organizerId, paymentId, decision, now));
 }

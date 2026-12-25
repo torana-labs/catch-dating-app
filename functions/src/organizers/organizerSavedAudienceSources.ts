@@ -195,12 +195,9 @@ export async function savedAudienceSourceMatches(
 }
 
 /**
- * Authoring labels come from immutable versions, never a mutable form draft.
- */
-/**
  * The forms, filterable questions, events and manual tags an organizer's
- * audiences and automations can name. Shared by listOrganizerSavedAudiences
- * and the hostAudienceSourceViews trigger, which reads in [tx].
+ * audiences and automations can name, for hostAudienceSourceViews. Question
+ * labels come from immutable versions, never a mutable form draft.
  * @param {FirebaseFirestore.Firestore} db Firestore.
  * @param {string} organizerId The organizer.
  * @param {FirebaseFirestore.Transaction} tx The transaction to read in.
@@ -209,7 +206,7 @@ export async function savedAudienceSourceMatches(
 export async function savedAudienceFilterOptions(
   db: FirebaseFirestore.Firestore,
   organizerId: string,
-  tx?: FirebaseFirestore.Transaction): Promise<Options> {
+  tx: FirebaseFirestore.Transaction): Promise<Options> {
   const scoped = (collection: string) => db.collection(collection)
     .where("organizerId", "==", organizerId);
   const tagRef = db.collection("organizerContactTagVocabularies")
@@ -219,7 +216,7 @@ export async function savedAudienceFilterOptions(
     bounded(scoped("organizerApplicationForms"), 200, tx),
     bounded(scoped("organizerFormVersions"), 200, tx),
     bounded(scoped("events"), 200, tx),
-    tx ? tx.get(tagRef) : tagRef.get(),
+    tx.get(tagRef),
   ]);
   const formRows = new Map<string, {formId: string; title: string}>();
   for (const doc of [...forms, ...legacyForms]) {

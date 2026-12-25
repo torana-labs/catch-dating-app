@@ -104,10 +104,6 @@ import {readEventWithCohortCounts} from
 import {eitherSide, eligibleGuests} from "../platform/callables/policies";
 import {callableWithSecrets} from "../platform/callables/callable";
 
-export {
-  crossPathsEventPlanId,
-  crossPathsInvitationId,
-} from "./identifiers";
 
 const minimumInvitationLeadMillis = 6 * 60 * 60 * 1000;
 const responseBufferMillis = 30 * 60 * 1000;

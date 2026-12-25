@@ -811,12 +811,3 @@ async function prepareVerifiedUidAttendeeEnrollmentInternal(params: Parameters<
       }
     }};
 }
-
-export async function linkVerifiedUidToGuestSeat(params: Parameters<
-  typeof prepareVerifiedUidGuestSeatLink>[0]): Promise<{
-  canonicalKey: string; ledgerRevision: number; replayed: boolean}> {
-  const prepared = await prepareVerifiedUidGuestSeatLink(params);
-  prepared.apply();
-  return {canonicalKey: prepared.canonicalKey,
-    ledgerRevision: prepared.ledgerRevision, replayed: prepared.replayed};
-}

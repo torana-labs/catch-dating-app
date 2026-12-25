@@ -5,7 +5,6 @@ import type {Firestore} from "firebase-admin/firestore";
 import {FakeFirestore} from "../../shared/testing/programFirestore";
 import {deps, now, request} from "../../shared/testing/programFixtures";
 import {
-  listProgramWhatsappThreadsHandler,
   markProgramWhatsappThreadReadHandler,
   sendProgramWhatsappReplyHandler,
 } from "./callables";
@@ -33,30 +32,6 @@ async function seeded() {
       atMillis: now.toMillis() - 1000}), now);
   return db;
 }
-
-test("the inbox lists threads with segment counts and the number",
-  async () => {
-    const db = await seeded();
-    const list = await listProgramWhatsappThreadsHandler(request({
-      programId: "program-1", filter: "all"}, "manager-1"), deps(db));
-    assert.deepEqual(list.counts, {needsYou: 2, handled: 0, all: 2});
-    assert.equal(list.threads[0].displayName, "The Mehra family");
-    assert.equal(list.threads[0].sideLabel, "Aditi");
-    assert.equal(list.threads[1].displayName, "Unknown number");
-    assert.equal(list.sender?.connectionId, "conn-1");
-    const page = await listProgramWhatsappThreadsHandler(request({
-      programId: "program-1", filter: "all", limit: 1}, "manager-1"),
-    deps(db));
-    assert.equal(page.threads.length, 1);
-    const next = await listProgramWhatsappThreadsHandler(request({
-      programId: "program-1", filter: "all", limit: 1,
-      cursor: page.nextCursor}, "manager-1"), deps(db));
-    assert.equal(next.threads[0].unknownSender, true);
-    assert.equal(next.nextCursor, null);
-    await assert.rejects(listProgramWhatsappThreadsHandler(request({
-      programId: "program-1", filter: "all"}, "stranger"), deps(db)),
-    code("permission-denied"));
-  });
 
 test("marking a thread read is a command with the inbox's access rules",
   async () => {
@@ -105,12 +80,12 @@ test("the planner's reply goes through the reservation path", async () => {
     expectedLastInboundAtMillis: now.toMillis()}, "manager-1"), replyDeps);
   assert.equal(result.replayed, false);
   assert.deepEqual(sent, ["Yes, at 6 from the lobby."]);
-  const list = await listProgramWhatsappThreadsHandler(request({
-    programId: "program-1", filter: "handled"}, "manager-1"), deps(db));
-  assert.equal(list.threads[0].handledBy, "planner");
+  const thread = db.getDoc("programWhatsappThreads/program-1_household-1")!;
+  assert.equal(thread.state, "handled");
+  assert.equal(thread.handledBy, "planner");
   await assert.rejects(sendProgramWhatsappReplyHandler(request({
     programId: "program-1",
-    threadId: list.threads[0].threadId.replace("household-1", "nope"),
+    threadId: "program-1_nope",
     text: "Hi", idempotencyKey: "reply-key-0002",
     expectedLastInboundAtMillis: now.toMillis()}, "manager-1"), replyDeps),
   code("not-found"));
@@ -139,9 +114,6 @@ test("guest relations staff use the inbox; door staff and saving saved " +
     db.setDoc(path, data);
   }
   const thread = {programId: "program-1", threadId: "program-1_household-1"};
-  const list = await listProgramWhatsappThreadsHandler(request({
-    programId: "program-1", filter: "all"}, "relations-1"), deps(db));
-  assert.equal(list.counts.all, 2);
   const read = await markProgramWhatsappThreadReadHandler(
     request(thread, "relations-1"), deps(db));
   const taken = await setProgramWhatsappThreadHandlingHandler(request({
@@ -154,9 +126,6 @@ test("guest relations staff use the inbox; door staff and saving saved " +
     expectedRevision: 0, requestId: "canned-cmd-9"}, "relations-1"),
   deps(db)), code("permission-denied"));
 
-  await assert.rejects(listProgramWhatsappThreadsHandler(request({
-    programId: "program-1", filter: "all"}, "door-1"), deps(db)),
-  code("permission-denied"));
   await assert.rejects(markProgramWhatsappThreadReadHandler(
     request(thread, "door-1"), deps(db)), code("permission-denied"));
   await assert.rejects(setProgramWhatsappThreadHandlingHandler(request({

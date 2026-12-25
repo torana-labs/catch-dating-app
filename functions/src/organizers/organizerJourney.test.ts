@@ -1,13 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type {CallableRequest} from "firebase-functions/v2/https";
-import type {OrganizerDocument} from
-  "../shared/generated/firestoreAdminTypes";
-import {
-  listMyOrganizerJourneysHandler,
-  organizerJourneyView,
-  type OrganizerJourneyDeps,
-} from "./organizerJourney";
+import {organizerJourneyView} from "./organizerJourney";
 
 const at = (millis: number) => ({
   toMillis: () => millis,
@@ -85,50 +78,3 @@ test("a claimed page moves on to its first event, then to nothing", () => {
   assert.deepEqual(ran.steps.slice(-2).map((step) => step.kind),
     ["firstEvent", "firstPaidBooking"]);
 });
-
-function deps(world: {
-  organizer?: Partial<OrganizerDocument>;
-  waiting?: Record<string, unknown>[];
-}): OrganizerJourneyDeps {
-  const query = (name: string, filters: Record<string, unknown> = {}) => ({
-    where: (field: string, _op: string, value: unknown) =>
-      query(name, {...filters, [field]: value}),
-    orderBy: () => query(name, filters),
-    limit: () => query(name, filters),
-    doc: () => ({get: async () => ({data: () =>
-      name === "organizers" ? world.organizer : undefined})}),
-    get: async () => ({docs: name === "organizerClaimRequests" &&
-      filters.requesterUid ?
-      (world.waiting ?? []).map((row) => ({data: () => row})) : []}),
-  });
-  return {
-    db: () => ({collection: (name: string) => query(name)}) as unknown as
-      FirebaseFirestore.Firestore,
-    checkRateLimit: async () => undefined,
-  };
-}
-
-const request = (uid: string, organizerId: string | null) =>
-  ({auth: {uid}, data: {organizerId}}) as unknown as CallableRequest<unknown>;
-
-test("only an organizer's hosts can read its journey", async () => {
-  const world = {organizer: {name: "Moonmoth", ownerUserId: "owner",
-    hostUserIds: ["owner"]} as Partial<OrganizerDocument>};
-  await assert.rejects(listMyOrganizerJourneysHandler(
-    request("stranger", "org"), deps(world)), {code: "permission-denied"});
-  const result = await listMyOrganizerJourneysHandler(
-    request("owner", "org"), deps(world));
-  assert.equal(result.journeys[0].organizerName, "Moonmoth");
-});
-
-test("with no organizer, the caller gets the pages they wait to claim",
-  async () => {
-    const result = await listMyOrganizerJourneysHandler(request("me", null),
-      deps({organizer: {name: "Moonmoth"},
-        waiting: [claim("me", "pending", 200)]}));
-    assert.deepEqual(result.journeys.map((item) => item.organizerName),
-      ["Moonmoth"]);
-    const none = await listMyOrganizerJourneysHandler(request("me", null),
-      deps({}));
-    assert.deepEqual(none.journeys, []);
-  });

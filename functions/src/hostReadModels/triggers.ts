@@ -6,6 +6,8 @@ import {onDocumentWritten} from "firebase-functions/v2/firestore";
 import {reconcileContactSummary} from "./contactStore";
 import {defineProjections} from "../platform/dispatch/runtime";
 
+// These load the contact projection and its schema validators in one process.
+// At 256 MiB they ran out of memory in production and restarted in a loop.
 const options = {retry: true, memory: "512MiB" as const};
 export const onHostContactTraitsSummaryChanged = onDocumentWritten({
   ...options, document: "organizerContactTraits/{contactId}",

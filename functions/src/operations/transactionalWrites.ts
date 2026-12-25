@@ -36,19 +36,6 @@ function workItemRef(db: Firestore, item: OperationWorkItem) {
 }
 
 /**
- * Stage creation of a new run in the caller's transaction. The commit fails
- * if a run with the same id already exists.
- * @param {Firestore} db Firestore instance that owns the transaction.
- * @param {Transaction} tx Transaction the write joins.
- * @param {OperationRun} run Complete run record, keyed by `run.runId`.
- */
-export function stageRunCreate(db: Firestore, tx: Transaction,
-  run: OperationRun): void {
-  assertValid(validateOperationRun(run), "run");
-  tx.create(runRef(db, run), run);
-}
-
-/**
  * Stage a full replacement of a run in the caller's transaction. The caller
  * owns revision checks; it must have read the run in the same transaction.
  * @param {Firestore} db Firestore instance that owns the transaction.
@@ -59,19 +46,6 @@ export function stageRunSet(db: Firestore, tx: Transaction,
   run: OperationRun): void {
   assertValid(validateOperationRun(run), "run");
   tx.set(runRef(db, run), run);
-}
-
-/**
- * Stage creation of a new work item in the caller's transaction. The commit
- * fails if a work item with the same id already exists.
- * @param {Firestore} db Firestore instance that owns the transaction.
- * @param {Transaction} tx Transaction the write joins.
- * @param {OperationWorkItem} item Complete work item, keyed by its id.
- */
-export function stageWorkItemCreate(db: Firestore, tx: Transaction,
-  item: OperationWorkItem): void {
-  assertValid(validateOperationWorkItem(item), "work item");
-  tx.create(workItemRef(db, item), item);
 }
 
 /**

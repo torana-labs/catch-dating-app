@@ -37,8 +37,7 @@ const nonEmpty = (value: unknown): value is string =>
 
 /**
  * Who has a journey view of an organizer: its current managers, and anyone
- * whose own claim on it is still being checked. Both are exactly the callers
- * listMyOrganizerJourneys answers for this organizer.
+ * whose own claim on it is still being checked.
  * @param {Partial<OrganizerDocument>} organizer The organizer.
  * @param {Claim[]} claims Its claim requests, as the journey reads them.
  * @return {string[]} The readers, managers first.
@@ -55,9 +54,8 @@ export function journeyReaders(organizer: Partial<OrganizerDocument>,
 /**
  * Reads every journey view one organizer should have from current sources
  * inside a transaction, without writing: one per manager and per waiting
- * claimant, keyed by view id. Each holds only what the callable returns to
- * that person: someone else's claim never shows. A missing organizer has
- * none.
+ * claimant, keyed by view id. Each holds only what that person may see:
+ * someone else's claim never shows. A missing organizer has none.
  * @param {FirebaseFirestore.Firestore} db Firestore.
  * @param {FirebaseFirestore.Transaction} tx The read transaction.
  * @param {string} organizerId The organizer.

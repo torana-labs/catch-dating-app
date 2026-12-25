@@ -5,7 +5,7 @@ import {
   detectRosterAdapter,
   guestListConverter,
   guestListConverters,
-  prepareRosterTable,
+  readGuestTable,
 } from "./registry";
 
 test("every converter is reachable from its provider hint", () => {
@@ -35,12 +35,12 @@ test("converter ids are unique and versioned", () => {
 });
 
 test("a table no converter knows is read with the generic mapping", () => {
-  const prepared = prepareRosterTable([
+  const prepared = readGuestTable([
     ["Guest Name", "Mobile", "Booking ID"],
     ["Mira Fictional", "9876543210", "bk-1"],
   ]);
   assert.equal(prepared.adapter.adapterId, "generic-v1");
-  assert.deepEqual(prepared.rows, [{rowId: "2",
+  assert.deepEqual(prepared.rows.map((row) => row.value), [{rowId: "2",
     displayName: "Mira Fictional", phone: "9876543210", email: null,
     externalReference: "bk-1", arrivalGroup: null, ticketType: null,
     status: "registered"}]);

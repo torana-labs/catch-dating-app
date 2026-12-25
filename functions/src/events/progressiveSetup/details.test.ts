@@ -2,10 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as admin from "firebase-admin";
 import {HttpsError} from "firebase-functions/v2/https";
-import {getManagerEventSetupDefaults} from
-  "../../organizers/eventSetupDefaults/service";
-import {eventSetupDefaultsDependencies} from
-  "../../organizers/eventSetupDefaults/dependencies";
+import {reviewedDefaults} from
+  "../../organizers/eventSetupDefaults/testDefaults";
 import {updatePrivateEventDetails, UpdatePrivateEventDetailsCommand} from
   "./details";
 import {ProgressiveSetupDependencies} from "./service";
@@ -133,8 +131,7 @@ async function setup() {
     updatedAt: admin.firestore.Timestamp.fromMillis(1),
   });
   const db = store.db();
-  const defaults = await getManagerEventSetupDefaults({actorUid: "host1",
-    organizerId: "org1", deps: eventSetupDefaultsDependencies(db)});
+  const defaults = await reviewedDefaults(db);
   const deps: ProgressiveSetupDependencies = {
     db,
     timestampFromMillis: admin.firestore.Timestamp.fromMillis,

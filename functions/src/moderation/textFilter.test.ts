@@ -3,7 +3,7 @@
  */
 import {describe, it} from "node:test";
 import assert from "node:assert/strict";
-import {moderateText, isBlocked} from "./textFilter";
+import {moderateText} from "./textFilter";
 
 describe("moderateText", () => {
   it("allows clean text", () => {
@@ -71,19 +71,5 @@ describe("moderateText", () => {
     const result = moderateText("I am from Pakistan and like classical music");
     assert.equal(result.action, "allow");
     assert.deepEqual(result.matches, []);
-  });
-});
-
-describe("isBlocked", () => {
-  it("returns true for block-list content", () => {
-    assert.equal(isBlocked("you are a nigger"), true);
-  });
-
-  it("returns false for flag-only content", () => {
-    assert.equal(isBlocked("holy shit"), false);
-  });
-
-  it("returns false for clean content", () => {
-    assert.equal(isBlocked("hello world"), false);
   });
 });

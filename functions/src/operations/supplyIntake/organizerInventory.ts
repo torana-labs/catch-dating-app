@@ -6,11 +6,6 @@ import {
 } from "../../organizers/organizerInventory";
 import type {SupplyIntakeRequest} from "./runtime";
 
-// The inventory read itself lives with organizers
-// (functions/src/organizers/organizerInventory.ts), which Sales import
-// matching also reads. Intake decides here when a request is compared.
-
-export {ORGANIZER_INVENTORY_FIELDS, ORGANIZER_INVENTORY_LIMIT} from "../../organizers/organizerInventory";
 export type {OrganizerInventory} from "../../organizers/organizerInventory";
 
 /**

@@ -6,6 +6,8 @@ import {publishedEventSetup} from
 import {deriveEventSeatPolicy} from "../../domain/events/eventSeatPolicy";
 import {seatIdentityAliasId, seatIdentityValueHash} from
   "../seatIdentityAuthority";
+import {applySeatPlan, CanonicalSeatIdentity, prepareSeatCommand, SeatCommand,
+  SeatTransaction} from "./seatAuthority";
 
 // One organizer, one manager, one two-place event and its seat ledger, in a
 // store with Firestore's read-before-write rule. Tests of every way into a
@@ -18,6 +20,15 @@ export const actorUid = "manager1";
 export const ts = (millis: number) => Timestamp.fromMillis(millis);
 export const hash = (...parts: string[]) => createHash("sha256")
   .update(parts.join("\u001f")).digest("hex");
+
+/** Plans one seat command and applies it in the same transaction. */
+export async function applySeatCommand<Subject>(params: {
+  tx: SeatTransaction;
+  command: SeatCommand<Subject>;
+  resolveIdentity: (subject: Subject) => Promise<CanonicalSeatIdentity>;
+}) {
+  return applySeatPlan(params.tx, await prepareSeatCommand(params));
+}
 
 export class Store {
   rows = new Map<string, Row>();

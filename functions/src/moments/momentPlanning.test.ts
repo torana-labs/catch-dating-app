@@ -5,7 +5,6 @@ import {
   replan,
   resolveAnchor,
   resolveFireDisposition,
-  selectDueRuns,
   shiftLocalCalendar,
 } from "./momentPlanning";
 import {buildTravelContext} from "./momentTravel";
@@ -205,23 +204,6 @@ test("unplannable replan supersedes all planned runs with a reason", () => {
     supersede: ["a", "b"], create: null, keep: [], reschedule: [],
     unplannableReason: "notArmed",
   });
-});
-
-test("selectDueRuns sorts by due time then id and caps at limit", () => {
-  const runs = [
-    run({runId: "b", dueAtMillis: 10}),
-    run({runId: "a", dueAtMillis: 10}),
-    run({runId: "c", dueAtMillis: 5}),
-    run({runId: "future", dueAtMillis: 100}),
-    run({runId: "done", dueAtMillis: 1, status: "dispatched"}),
-  ];
-  assert.deepEqual(selectDueRuns(runs, 50, 10).map((r) => r.runId),
-    ["c", "a", "b"]);
-  assert.deepEqual(selectDueRuns(runs, 50, 2).map((r) => r.runId),
-    ["c", "a"]);
-  for (const bad of [0, -1, 1.5, NaN]) {
-    assert.throws(() => selectDueRuns(runs, 50, bad), RangeError);
-  }
 });
 
 test("resolveFireDisposition checks each guard in order", () => {

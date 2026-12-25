@@ -134,52 +134,6 @@ export function assertOrganizerVisibilityDecisionAllowed(
   }
 }
 
-/**
- * Returns event visibility after applying the organizer's per-surface ceiling.
- * @param {SupplyVisibilityControls} event Requested event controls.
- * @param {SupplyVisibilityControls} organizer Organizer controls.
- * @return {SupplyVisibilityControls} Effective event visibility.
- */
-export function effectiveEventVisibility(
-  event: SupplyVisibilityControls,
-  organizer: SupplyVisibilityControls
-): SupplyVisibilityControls {
-  return {
-    publishStatus:
-      event.publishStatus === "published" &&
-      organizer.publishStatus === "published" ?
-        "published" :
-        event.publishStatus === "suppressed" ? "suppressed" : "draft",
-    indexStatus:
-      event.indexStatus === "indexed" &&
-      organizer.indexStatus === "indexed" ?
-        "indexed" :
-        "noindex",
-    appVisibility:
-      event.appVisibility === "discoverable" &&
-      organizer.appVisibility === "discoverable" ?
-        "discoverable" :
-        "hidden",
-  };
-}
-
-/**
- * Refuses event surface controls above the organizer ceiling.
- * @param {SupplyVisibilityControls} event Requested event controls.
- * @param {SupplyVisibilityControls} organizer Organizer controls.
- */
-export function assertEventVisibilityWithinOrganizerCeiling(
-  event: SupplyVisibilityControls,
-  organizer: SupplyVisibilityControls
-): void {
-  const effective = effectiveEventVisibility(event, organizer);
-  if (effective.publishStatus !== event.publishStatus ||
-      effective.indexStatus !== event.indexStatus ||
-      effective.appVisibility !== event.appVisibility) {
-    fail("An event cannot be more visible than its organizer.");
-  }
-}
-
 function controlsAreOff(
   controls: SupplyVisibilityControls,
   publishStatus: "draft" | "suppressed"

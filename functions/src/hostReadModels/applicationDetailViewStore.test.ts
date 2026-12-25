@@ -1,13 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
-import type {CallableRequest} from "firebase-functions/v2/https";
 import {genericApplicationSources} from
   "../organizers/genericApplicationFixture";
 import {genericFormApplicationId} from
   "../organizers/organizerApplicationAccess";
-import {getOrganizerApplicationDetailHandler} from
-  "../organizers/organizerApplications";
 import {AudienceTestStore} from "../organizers/organizerAudienceTestStore";
 import {organizerContactOriginId} from "../shared/organizerContactOrigins";
 import {
@@ -56,26 +53,22 @@ function world() {
   });
 }
 
-const callableDetail = (db: AudienceTestStore) =>
-  getOrganizerApplicationDetailHandler({auth: {uid: "host-1"},
-    data: {organizerId: "org-1", applicationId}} as CallableRequest<unknown>,
-  {firestore: () => db.asFirestore(), timestamp: () => now,
-    checkRateLimit: async () => undefined,
-    identitySecret: () => "test-secret-".repeat(4)});
-
-test("the view holds exactly the callable's application detail", async () => {
+test("the view holds the application as its managers see it", async () => {
   const db = world();
   await reconcileHostApplicationDetailView(db.asFirestore(), applicationId);
-  const detail = await callableDetail(db);
   assert.deepEqual(db.docs[viewPath], {organizerId: "org-1", applicationId,
-    detail, version: 1});
-  assert.equal(detail.dataAccessState, "submittedFormResponse");
-  assert.equal(detail.outreach.phoneE164, "+919876543210");
-  assert.equal(detail.outreach.instagramUrl,
-    "https://www.instagram.com/synthetic_demo/");
-  assert.equal(detail.answers.length, 2);
-  assert.deepEqual(detail.communityMembership,
-    {uid: "user-1", state: "none", revision: 0});
+    detail: {organizerId: "org-1", applicationId, contactId: null,
+      sourceResponseId: "response-1", formId: "form-1",
+      formVersionId: "version-1", targetKind: "organizer", targetId: null,
+      applicantDisplayName: "Ada", reviewStatus: "submitted",
+      dataAccessState: "submittedFormResponse", answers,
+      outreach: {phoneE164: "+919876543210", email: null,
+        instagramUrl: "https://www.instagram.com/synthetic_demo/",
+        linkedinUrl: null},
+      reviewNote: null, assignedReviewerUid: null,
+      submittedAtMillis: 1800000000000, reviewedAtMillis: null, revision: 1,
+      communityMembership: {uid: "user-1", state: "none", revision: 0}},
+    version: 1});
 });
 
 test("a withdrawn response masks the answers, outreach and membership",
@@ -94,7 +87,6 @@ test("a withdrawn response masks the answers, outreach and membership",
       instagramUrl: null, linkedinUrl: null});
     assert.equal(view.detail.communityMembership, null);
     assert.equal(JSON.stringify(view).includes("+919876543210"), false);
-    assert.deepEqual(view.detail, await callableDetail(db));
   });
 
 test("the view follows a merge and goes with its application", async () => {

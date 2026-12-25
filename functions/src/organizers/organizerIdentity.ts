@@ -2,8 +2,6 @@ import {createHash} from "node:crypto";
 import {HttpsError} from "firebase-functions/v2/https";
 
 const firestoreAutoIdPattern = /^[A-Za-z0-9]{20}$/;
-const organizerPublicSlugPattern =
-  /^[a-z0-9](?:[a-z0-9-]{1,62}[a-z0-9])?$/;
 
 /**
  * Accepts only ids produced by Firestore's auto-id generator.
@@ -48,26 +46,6 @@ export function defaultOrganizerPublicSlug(
     .slice(0, maximumBaseLength)
     .replace(/-+$/gu, "");
   return `${normalizedName || "organizer"}-${suffix}`;
-}
-
-/** Normalizes and validates an operator-supplied public route slug. */
-export function normalizeOrganizerPublicSlug(value: string): string {
-  const normalized = value
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/gu, "-")
-    .replace(/^-+|-+$/gu, "");
-  if (
-    normalized.length < 3 ||
-    normalized.length > 64 ||
-    !organizerPublicSlugPattern.test(normalized)
-  ) {
-    throw new HttpsError(
-      "invalid-argument",
-      "Public slug must be 3-64 lowercase letters, numbers, or hyphens."
-    );
-  }
-  return normalized;
 }
 
 /**

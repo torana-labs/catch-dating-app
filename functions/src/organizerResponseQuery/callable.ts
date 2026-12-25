@@ -9,7 +9,7 @@ import {requireAuth} from "../shared/auth";
 import {requireOrganizerManager} from
   "../shared/organizerManagerAuthority";
 import {checkRateLimit} from "../shared/rateLimit";
-import {resolveFirestoreResponseIds, runFirestoreResponseQuery} from
+import {runFirestoreResponseQuery} from
   "./firestoreAdapter";
 import type {ResponseQueryPage} from "./firestoreAdapter";
 import {organizerManagers} from "../platform/callables/policies";
@@ -91,36 +91,6 @@ export async function queryOrganizerFormResponsesHandler(
     throw new HttpsError("internal", "Response query returned invalid data.");
   }
   return result;
-}
-
-/**
- * Write boundaries call this with the reviewed query and selected IDs.
- * Returned IDs are only a current selection, not mutation authority: the
- * write must check its own source, identity, revision and destination policy.
- */
-export async function resolveOrganizerResponseSelectionHandler(
-  request: CallableRequest<unknown>,
-  deps: QueryCallableDeps = defaultDeps,
-): Promise<{responseIds: string[]; resultHash: string}> {
-  const actorUid = requireAuth(request);
-  const data = object(request.data);
-  if (Object.keys(data).some((key) => ![
-    "query", "requestedIds", "expectedResultHash"].includes(key)) ||
-      !Array.isArray(data.requestedIds) ||
-      data.requestedIds.length > 5_000 ||
-      data.requestedIds.some((id) => typeof id !== "string" ||
-        !/^[A-Za-z0-9_-]{1,128}$/u.test(id)) ||
-      typeof data.expectedResultHash !== "string" ||
-      !/^[a-f0-9]{64}$/u.test(data.expectedResultHash)) {
-    throw new HttpsError("invalid-argument",
-      "Response selection is invalid.");
-  }
-  const db = deps.firestore();
-  const scope = scopeOf(db, actorUid, data.query);
-  await authorizeAndRateLimit(deps, scope);
-  const responseIds = await resolveFirestoreResponseIds(scope, data.query,
-    data.requestedIds, data.expectedResultHash);
-  return {responseIds, resultHash: data.expectedResultHash};
 }
 
 export const queryOrganizerFormResponses = callableWithLimits(

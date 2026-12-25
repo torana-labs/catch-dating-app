@@ -1,4 +1,4 @@
-import {createHash, randomBytes} from "node:crypto";
+import {createHash} from "node:crypto";
 import type {Firestore, Transaction} from "firebase-admin/firestore";
 import {validateCatchWhatsappAppAuthorityDocument} from
   "../shared/generated/validators/catchWhatsappAppAuthorityDocument";
@@ -170,11 +170,10 @@ export async function withCatchFreshAuthContext<T>(
   return result;
 }
 /**
- * Legacy protected issuer shape retained for disconnected internal commands.
- * The production callable uses CatchFreshAuthContext below. In that context
- * assertHeld checks only the bounded observation window; it does not lock
- * Firebase Auth or exclude Console/Admin SDK changes. A hash is provenance,
- * never authorization by itself.
+ * What a write may ask of the sign-ins it depends on, as provided by
+ * withCatchFreshAuthContext. There, assertHeld checks only the bounded
+ * observation window; it does not lock Firebase Auth or exclude Console/Admin
+ * SDK changes. A hash is provenance, never authorization by itself.
  */
 export interface CatchAuditedAuthFence {
   projectId: string;
@@ -188,112 +187,6 @@ export interface CatchAuditedAuthFence {
    * grant.
    */
   authorizeDenial(actorUid: string, targetUid: string): Promise<void>;
-}
-/**
- * An independently operated issuer must exclude every relevant Firebase Auth
- * and role mutator, including console and Admin SDK access, until callback and
- * Firestore commit have completed. A Firestore lease, audit log, token check or
- * this interface alone cannot provide that exclusion. No issuer is configured
- * by this package; a missing issuer fails before the callback begins.
- */
-export interface CatchExternalAuthFenceIssuer {
-  withExclusiveFence<T>(
-    identity: { projectId: string; uids: readonly string[]; nonce: string },
-    callback: (
-      fence: CatchAuditedAuthFence & {
-        nonce: string;
-        expiresAtMillis: number;
-      },
-    ) => Promise<T>,
-  ): Promise<T>;
-}
-
-/** Validate the externally enforced fence at both sides of the full span. */
-export async function withCatchExternalAuthFence<T>(
-  issuer: CatchExternalAuthFenceIssuer | null,
-  identity: { projectId: string; uids: string[] },
-  callback: (fence: CatchAuditedAuthFence) => Promise<T>,
-  now: () => number = Date.now,
-): Promise<T> {
-  const exact = [...new Set(identity.uids)].sort();
-  const validUid = (value: string) => /^[A-Za-z0-9_-]{1,128}$/u.test(value);
-  if (
-    !issuer ||
-    typeof issuer.withExclusiveFence !== "function" ||
-    !/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/u.test(identity.projectId) ||
-    exact.length !== identity.uids.length ||
-    exact.length < 1 ||
-    exact.length > 3 ||
-    !exact.every(validUid)
-  ) {
-    unavailable();
-  }
-  const nonce = randomBytes(32).toString("hex");
-  return issuer.withExclusiveFence(
-    {projectId: identity.projectId, uids: exact, nonce},
-    async (fence) => {
-      const startedAt = now();
-      if (
-        !fence ||
-        fence.projectId !== identity.projectId ||
-        fence.nonce !== nonce ||
-        !Number.isSafeInteger(startedAt) ||
-        startedAt < 0 ||
-        !Number.isSafeInteger(fence.expiresAtMillis) ||
-        fence.expiresAtMillis <= startedAt ||
-        fence.expiresAtMillis - startedAt > 60000 ||
-        !Array.isArray(fence.uids) ||
-        JSON.stringify([...fence.uids].sort()) !== JSON.stringify(exact) ||
-        !/^[a-f0-9]{64}$/u.test(fence.provenanceSha256) ||
-        typeof fence.assertHeld !== "function" ||
-        typeof fence.readSession !== "function" ||
-        typeof fence.authorizeDenial !== "function"
-      ) {
-        unavailable();
-      }
-      const expiresAtMillis = fence.expiresAtMillis;
-      let lastObserved = startedAt;
-      const assertHeld = () => {
-        const observed = now();
-        if (
-          !Number.isSafeInteger(observed) ||
-          observed < lastObserved ||
-          observed >= expiresAtMillis
-        ) {
-          unavailable();
-        }
-        lastObserved = observed;
-        fence.assertHeld();
-      };
-      const guarded: CatchAuditedAuthFence = {
-        projectId: fence.projectId,
-        uids: [...exact],
-        provenanceSha256: fence.provenanceSha256,
-        assertHeld,
-        readSession: async (uid) => {
-          if (!exact.includes(uid)) unavailable();
-          assertHeld();
-          const value = await fence.readSession(uid);
-          assertHeld();
-          return value;
-        },
-        authorizeDenial: async (actorUid, targetUid) => {
-          if (!exact.includes(actorUid) || !exact.includes(targetUid)) {
-            unavailable();
-          }
-          assertHeld();
-          await fence.authorizeDenial(actorUid, targetUid);
-          assertHeld();
-        },
-      };
-      assertHeld();
-      const result = await callback(guarded);
-      // A loss after an uncertain commit propagates. Callers must reconcile;
-      // never interpret this as a definite abort or retry the mutation.
-      assertHeld();
-      return result;
-    },
-  );
 }
 export interface CatchAppAuthorityStoreDependencies {
   projectId: string;

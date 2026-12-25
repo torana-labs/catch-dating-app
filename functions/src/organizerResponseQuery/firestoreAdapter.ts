@@ -7,8 +7,12 @@ import type {OrganizerFormDocument, OrganizerFormResponseDocument,
 import {requireOrganizerManager} from
   "../shared/organizerManagerAuthority";
 import {requireDoc} from "../shared/validation";
-import {compileResponseQuery, materializeResponseQuery, pageResponseQuery,
-  resolveSelectedResponseIds, staleResponseQuery} from "./query";
+import {
+  compileResponseQuery,
+  materializeResponseQuery,
+  pageResponseQuery,
+  staleResponseQuery,
+} from "./query";
 import type {ResponseQueryRow, ResponseQuerySource} from "./query";
 
 interface Scope {
@@ -242,16 +246,6 @@ export async function runFirestoreResponseQuery(scope: Scope,
   fieldCatalog: result.fieldCatalog,
   selectedIds: result.selectedIds,
   queryHash: query.hash, resultHash: result.resultHash};
-}
-
-/** Re-evaluates current results before acting on explicit selected IDs. */
-export async function resolveFirestoreResponseIds(scope: Scope,
-  input: unknown, requestedIds: string[], expectedResultHash: string) {
-  const query = await prepare(scope, input);
-  const result = await materializeResponseQuery(query,
-    firestoreResponseQuerySource(scope));
-  return resolveSelectedResponseIds(query, result, requestedIds,
-    expectedResultHash);
 }
 
 /** Resolves ordered export rows from the same authorized query snapshot. */

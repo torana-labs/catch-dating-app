@@ -19,7 +19,7 @@ import {requireDocumentId} from "./guestRecords";
 
 import {GROUP_PERMISSIONS, GROUP_DUTY_PERMISSIONS, GroupPermission} from
   "./groupDutyPolicy";
-export {GROUP_DUTY_PERMISSIONS, GroupPermission, GroupDuty} from
+export {GROUP_DUTY_PERMISSIONS, GroupPermission} from
   "./groupDutyPolicy";
 
 /** Routine attendance, progress and schedule changes preserve a duty. */

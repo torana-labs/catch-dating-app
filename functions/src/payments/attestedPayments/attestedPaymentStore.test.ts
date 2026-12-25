@@ -13,12 +13,10 @@ import {
   ATTESTED_GUEST_PAYMENT_PURPOSE, GUEST_PAYMENT_PURPOSES, GUEST_PAYMENTS,
 } from "../guestPayments";
 import {
-  type AttestedPayment, pendingAttestedPayment,
+  type AttestedDecisionInput, type AttestedPayment, pendingAttestedPayment,
 } from "./attestedPayment";
 import {
-  createAttestedPaymentIfAbsent, createAttestedPaymentIfAbsentIn,
-  decideStoredAttestedPayment, decideStoredAttestedPaymentIn,
-  readAttestedPayment, readAttestedPaymentIn, resolveAttestedPaymentCreate,
+  readAttestedPaymentIn, resolveAttestedPaymentCreate,
   resolveAttestedPaymentDecision, writeAttestedPaymentIn,
 } from "./attestedPaymentStore";
 
@@ -40,16 +38,37 @@ function pending(overrides: {offerId?: string; organizerId?: string} = {}):
 
 const asDb = (db: FakeFirestore) =>
   db as unknown as FirebaseFirestore.Firestore;
+/** Creates a record as the offer service does: read, resolve, then write. */
+const create = (db: FakeFirestore, paymentId: string,
+  payment: AttestedPayment) => inTx(db, async (tx) => {
+  const resolved = resolveAttestedPaymentCreate(
+    await readAttestedPaymentIn(asDb(db), tx, paymentId), paymentId, payment);
+  if (resolved.created) {
+    writeAttestedPaymentIn(asDb(db), tx, paymentId, payment, false);
+  }
+  return resolved;
+});
+const read = (db: FakeFirestore, paymentId: string) => inTx(db, (tx) =>
+  readAttestedPaymentIn(asDb(db), tx, paymentId));
+/** Records the organizer's decision the same way. */
+const decide = (db: FakeFirestore, organizerId: string, paymentId: string,
+  decision: AttestedDecisionInput) => inTx(db, async (tx) => {
+  const decided = resolveAttestedPaymentDecision(
+    await readAttestedPaymentIn(asDb(db), tx, paymentId), organizerId,
+    decision, later);
+  writeAttestedPaymentIn(asDb(db), tx, paymentId, decided, true);
+  return decided;
+});
 const refusal = (code: string) => (error: unknown) =>
   (error as {code?: string}).code === code;
 
 test("creating twice stores one record and returns the first", async () => {
   const db = new FakeFirestore({});
   const {paymentId, payment} = pending();
-  const first = await createAttestedPaymentIfAbsent(asDb(db), paymentId,
+  const first = await create(db, paymentId,
     payment);
   assert.equal(first.created, true);
-  const retried = await createAttestedPaymentIfAbsent(asDb(db), paymentId,
+  const retried = await create(db, paymentId,
     {...payment, amountMinor: 60_000, note: "retried"});
   assert.equal(retried.created, false);
   assert.equal(retried.payment.amountMinor, 50_000);
@@ -57,51 +76,50 @@ test("creating twice stores one record and returns the first", async () => {
   assert.equal([...db.docs.keys()].length, 1);
   assert.equal(db.getDoc(`${GUEST_PAYMENTS}/${paymentId}`)?.amountMinor,
     50_000);
-  const read = await readAttestedPayment(asDb(db), paymentId);
-  assert.equal(read?.status, "pending");
-  assert.equal(await readAttestedPayment(asDb(db), "ap_missing"), null);
+  assert.equal((await read(db, paymentId))?.status, "pending");
+  assert.equal(await read(db, "ap_missing"), null);
 });
 
 test("a record is refused under an id it does not own", async () => {
   const db = new FakeFirestore({});
   const {paymentId, payment} = pending();
   const other = pending({offerId: "offer-lakeside-9"});
-  await assert.rejects(createAttestedPaymentIfAbsent(asDb(db),
+  await assert.rejects(create(db,
     other.paymentId, payment), refusal("failed-precondition"));
-  await assert.rejects(createAttestedPaymentIfAbsent(asDb(db), paymentId,
+  await assert.rejects(create(db, paymentId,
     {...payment, status: "received", attestedByUid: "host-meera",
       attestedAtMillis: nowMillis}), refusal("failed-precondition"));
-  await createAttestedPaymentIfAbsent(asDb(db), paymentId, payment);
-  await assert.rejects(createAttestedPaymentIfAbsent(asDb(db), paymentId,
+  await create(db, paymentId, payment);
+  await assert.rejects(create(db, paymentId,
     pending({organizerId: "org-hillside"}).payment),
   refusal("failed-precondition"));
   // A document under the id that is not an attested record is never read
   // as one.
   db.setDoc(`${GUEST_PAYMENTS}/${paymentId}`,
     {...payment, purpose: "offer"});
-  await assert.rejects(readAttestedPayment(asDb(db), paymentId),
+  await assert.rejects(read(db, paymentId),
     refusal("failed-precondition"));
 });
 
 test("the organizer marks a stored record received once", async () => {
   const db = new FakeFirestore({});
   const {paymentId, payment} = pending();
-  await createAttestedPaymentIfAbsent(asDb(db), paymentId, payment);
+  await create(db, paymentId, payment);
   const decision = {status: "received" as const, byUid: "host-meera",
     statementChecked: true};
-  await assert.rejects(decideStoredAttestedPayment(asDb(db), "org-hillside",
-    paymentId, decision, later), refusal("not-found"));
-  await assert.rejects(decideStoredAttestedPayment(asDb(db), "org-riverside",
-    "ap_missing", decision, later), refusal("not-found"));
-  const received = await decideStoredAttestedPayment(asDb(db),
-    "org-riverside", paymentId, decision, later);
+  await assert.rejects(decide(db, "org-hillside",
+    paymentId, decision), refusal("not-found"));
+  await assert.rejects(decide(db, "org-riverside",
+    "ap_missing", decision), refusal("not-found"));
+  const received = await decide(db,
+    "org-riverside", paymentId, decision);
   assert.equal(received.status, "received");
   assert.equal(db.getDoc(`${GUEST_PAYMENTS}/${paymentId}`)?.attestedByUid,
     "host-meera");
-  await assert.rejects(decideStoredAttestedPayment(asDb(db),
-    "org-riverside", paymentId, {...decision, status: "rejected"}, later),
+  await assert.rejects(decide(db,
+    "org-riverside", paymentId, {...decision, status: "rejected"}),
   refusal("failed-precondition"));
-  assert.equal((await readAttestedPayment(asDb(db), paymentId))?.status,
+  assert.equal((await read(db, paymentId))?.status,
     "received");
 });
 
@@ -149,37 +167,6 @@ test("a shared transaction creates and decides a record, reading first",
     await assert.rejects(inTx(db, async (tx) => writeAttestedPaymentIn(
       asDb(db), tx, "ap_missing", payment, false)),
     refusal("failed-precondition"));
-  });
-
-test("transaction variants read before they write and keep the rules",
-  async () => {
-    const db = new FakeFirestore({});
-    const {paymentId, payment} = pending();
-    const first = await inTx(db, (tx) => createAttestedPaymentIfAbsentIn(
-      asDb(db), tx, paymentId, payment));
-    assert.equal(first.created, true);
-    const again = await inTx(db, (tx) => createAttestedPaymentIfAbsentIn(
-      asDb(db), tx, paymentId, {...payment, amountMinor: 60_000}));
-    assert.equal(again.created, false);
-    assert.equal(again.payment.amountMinor, 50_000);
-    await assert.rejects(inTx(db, (tx) => createAttestedPaymentIfAbsentIn(
-      asDb(db), tx, paymentId,
-      pending({organizerId: "org-hillside"}).payment)),
-    refusal("failed-precondition"));
-    const decision = {status: "rejected" as const, byUid: "host-meera",
-      statementChecked: false};
-    await assert.rejects(inTx(db, (tx) => decideStoredAttestedPaymentIn(
-      asDb(db), tx, "org-hillside", paymentId, decision, later)),
-    refusal("not-found"));
-    const rejected = await inTx(db, (tx) => decideStoredAttestedPaymentIn(
-      asDb(db), tx, "org-riverside", paymentId, decision, later));
-    assert.equal(rejected.status, "rejected");
-    await assert.rejects(inTx(db, (tx) => decideStoredAttestedPaymentIn(
-      asDb(db), tx, "org-riverside", paymentId,
-      {...decision, status: "received"}, later)),
-    refusal("failed-precondition"));
-    assert.equal((await readAttestedPayment(asDb(db), paymentId))?.status,
-      "rejected");
   });
 
 /**

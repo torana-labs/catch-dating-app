@@ -5,7 +5,6 @@ import {
   createPrivateEventSeriesHandler,
   createPrivateEventSetupHandler,
   updatePrivateEventDetailsHandler, setEventPublicationHandler,
-  reconcilePrivateEventSeatsHandler,
   type PublicationCallableDependencies,
   SetupCallableDependencies,
   updatePrivateEventBasicsHandler,
@@ -43,8 +42,7 @@ test("callable auth and payload validation precede rate or database access",
       createPrivateEventSeriesHandler,
       updatePrivateEventBasicsHandler,
       updatePrivateEventPreferencesHandler,
-      updatePrivateEventDetailsHandler, setEventPublicationHandler,
-      reconcilePrivateEventSeatsHandler]) {
+      updatePrivateEventDetailsHandler, setEventPublicationHandler]) {
       await assert.rejects(handler(request({}), deps),
         (e) => e instanceof HttpsError && e.code === "unauthenticated");
       await assert.rejects(handler(request({}, "host1"), deps),

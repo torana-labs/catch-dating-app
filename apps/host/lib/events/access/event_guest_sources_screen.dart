@@ -22,7 +22,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Every control is the old event screen's own: [HostPublicRegistrationField]
 /// (`configureEventRegistration`), [HostGuestIntakeField]
-/// (`manageHostRosterIntake`, `importEventAttendees`, the Luma provider
+/// (`importGuestList`, `importEventAttendees`, the Luma provider
 /// callables, `createEventRosterHandoff`) and [HostEventCheckInQrSection]
 /// (`createEventVenueSession`).
 class HostEventGuestSourcesScreen extends ConsumerWidget {

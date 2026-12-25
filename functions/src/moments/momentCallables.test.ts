@@ -4,7 +4,6 @@ import * as admin from "firebase-admin";
 import {FakeFirestore} from "../shared/testing/programFirestore";
 import {
   armOrganizerMomentHandler,
-  listOrganizerMomentsHandler,
   pauseOrganizerMomentHandler,
   requireMomentManageAuthority,
   resumeOrganizerMomentHandler,
@@ -13,6 +12,7 @@ import {
   type MomentCallablesDeps,
 } from "./momentCallables";
 import {MOMENTS_COLLECTION} from "./momentDocuments";
+import {reconcileOrganizerMomentView} from "./organizerMomentViews";
 import {programMomentSends} from "../domain/programmes/momentSends";
 
 const ts = (millis: number) => admin.firestore.Timestamp.fromMillis(millis);
@@ -53,7 +53,7 @@ function makeDeps(db: FakeFirestore, authorized = true) {
   return {deps, calls};
 }
 
-test("upsert creates a draft; list returns it scoped", async () => {
+test("upsert creates a draft stored under its scope", async () => {
   const db = new FakeFirestore({});
   const {deps, calls} = makeDeps(db);
   const created = await upsertOrganizerMomentHandler(deps, {
@@ -65,14 +65,6 @@ test("upsert creates a draft; list returns it scoped", async () => {
   const doc = await db.doc(
     `${MOMENTS_COLLECTION}/${created.moment.momentId}`).get();
   assert.equal((doc.data() as Record<string, unknown>).scopeId, "prog");
-  const list = await listOrganizerMomentsHandler(deps, {
-    actorUid: "mgr", scope: programScope,
-  });
-  assert.equal(list.moments.length, 1);
-  const other = await listOrganizerMomentsHandler(deps, {
-    actorUid: "mgr", scope: {kind: "program", programId: "other"},
-  });
-  assert.equal(other.moments.length, 0);
 });
 
 test("a planner anchor is stored, kept on revise and listed", async () => {
@@ -101,34 +93,11 @@ test("a planner anchor is stored, kept on revise and listed", async () => {
       name: "Sangeet tonight"},
   });
   assert.deepEqual(revised.moment.anchor, {kind: "function", id: "sangeet"});
-  const list = await listOrganizerMomentsHandler(deps, {
-    actorUid: "mgr", scope: programScope,
-  });
-  assert.deepEqual(list.plans, [{
-    momentId: created.moment.momentId,
-    anchor: {kind: "function", id: "sangeet"},
-    sentCount: 0,
-    nextRunAtMillis: null,
-    state: "draft",
-  }]);
-});
-
-test("programme lists carry the active WhatsApp sender", async () => {
-  const db = new FakeFirestore({
-    "organizerSenderConnections/old": {organizerId: "org",
-      channel: "whatsapp", status: "disconnected"},
-    "organizerSenderConnections/live": {organizerId: "org",
-      channel: "whatsapp", status: "active"},
-  });
-  const deps: MomentCallablesDeps = {
-    firestore: () => db as never,
-    nowMillis: () => NOW,
-    authorizeManage: async () => ({program: {organizerId: "org"}}) as never,
-  };
-  const list = await listOrganizerMomentsHandler(deps, {
-    actorUid: "mgr", scope: programScope,
-  });
-  assert.equal(list.senderConnectionId, "live");
+  const id = created.moment.momentId;
+  await reconcileOrganizerMomentView(db as never, id);
+  assert.deepEqual(db.getDoc(`organizerMomentViews/${id}`)!.plan,
+    {anchor: {kind: "function", id: "sangeet"}, sentCount: 0,
+      nextRunAtMillis: null});
 });
 
 test("invalid axis combination is rejected at upsert", async () => {

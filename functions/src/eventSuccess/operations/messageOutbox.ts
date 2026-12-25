@@ -7,7 +7,8 @@ import {
   parseMessageIntent, planMessageDelivery,
 } from "./messageProtocol";
 import type {
-  DeliveryDecision, DeliveryEvaluationInput, DispatchCandidate,
+  DeliveryDecision,
+  DeliveryEvaluationInput,
 } from "./messagingPolicy";
 import {sameMessageContext} from "./messagingPolicy";
 
@@ -101,45 +102,3 @@ export type PermitResult<T = undefined> =
   | {kind: "withheld"; record: MessageRecord;
       reason: "notReserved" | "rehearsal" | "authorityChanged" |
         "authorizationExpired" | "deliveryConflict" | "resourceUnavailable"};
-
-/**
- * Remove just the unsent reservation when re-evaluating fresh authority. Its
- * immutable sender and permission must still be the selected route. A changed
- * channel never silently repurposes the old attempt id.
- */
-export function canClaimLiveAttempt(
-  record: MessageRecord, attemptId: string, facts: OutboxFacts, now: number
-): {kind: "allow"; attempt: LiveAttempt; validUntil: number} |
-  {kind: "withheld"; reason: Extract<PermitResult,
-    {kind: "withheld"}>["reason"]} {
-  const attempt = record.attempts.find((a) => a.attemptId === attemptId);
-  if (record.handoff) return {kind: "withheld", reason: "authorityChanged"};
-  if (!attempt || attempt.state.kind !== "reserved") {
-    return {kind: "withheld", reason: "notReserved"};
-  }
-  if (attempt.mode !== "live") {
-    return {kind: "withheld", reason: "rehearsal"};
-  }
-  if (record.deliveryConflict) {
-    return {kind: "withheld", reason: "deliveryConflict"};
-  }
-  if (attempt.authorization.validUntil <= now) {
-    return {kind: "withheld", reason: "authorizationExpired"};
-  }
-  const decision = planMessageDelivery({...facts,
-    intent: record.intent, lifecycle: record.lifecycle, now,
-    attempts: record.attempts.filter((a) => a.attemptId !== attemptId)});
-  const candidate: DispatchCandidate = {mode: "live", binding: attempt.binding};
-  if (decision.kind !== "dispatch" || decision.ordinal !== attempt.ordinal ||
-      operationContentHash(decision.candidate) !==
-        operationContentHash(candidate) ||
-      decision.authorization.permissionRevision !==
-        attempt.authorization.permissionRevision ||
-      decision.authorization.instructionRevision !==
-        attempt.authorization.instructionRevision) {
-    return {kind: "withheld", reason: "authorityChanged"};
-  }
-  return {kind: "allow", attempt,
-    validUntil: Math.min(attempt.authorization.validUntil,
-      decision.authorization.validUntil)};
-}

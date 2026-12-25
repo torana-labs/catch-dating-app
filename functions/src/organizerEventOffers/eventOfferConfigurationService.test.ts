@@ -5,10 +5,8 @@ import {readFileSync} from "node:fs";
 import {join} from "node:path";
 import {Timestamp} from "firebase-admin/firestore";
 import {HttpsError} from "firebase-functions/v2/https";
-import {getManagerEventSetupDefaults} from
-  "../organizers/eventSetupDefaults/service";
-import {eventSetupDefaultsDependencies} from
-  "../organizers/eventSetupDefaults/dependencies";
+import {reviewedDefaults} from
+  "../organizers/eventSetupDefaults/testDefaults";
 import {configureEventOfferPreferences,
   ConfigureEventOfferPreferencesCommand} from
   "./eventOfferConfigurationService";
@@ -79,8 +77,7 @@ async function setup(event = richEvent()) {
       return result;
     },
   } as unknown as FirebaseFirestore.Firestore;
-  const defaults = await getManagerEventSetupDefaults({actorUid: "host1",
-    organizerId: "org1", deps: eventSetupDefaultsDependencies(db)});
+  const defaults = await reviewedDefaults(db);
   const command: ConfigureEventOfferPreferencesCommand = {
     organizerId: "org1", eventId: "event1", requestId: "offer-settings-1",
     expectedPreferencesRevision: 0,
@@ -235,8 +232,7 @@ test("changed organizer defaults cannot rewrite an issued offer", async () => {
     revision: 2, eventSetup: {currency: "USD"}});
   await assert.rejects(h.save(), code("aborted"));
   assert.deepEqual(h.rows.get("organizerEventOffers/issued"), issuedOffer);
-  const current = await getManagerEventSetupDefaults({actorUid: "host1",
-    organizerId: "org1", deps: eventSetupDefaultsDependencies(h.deps.db)});
+  const current = await reviewedDefaults(h.deps.db);
   await h.save({requestId: "offer-settings-2",
     reviewedDefaultsHash: current.preferencesHash});
   assert.deepEqual(h.rows.get("organizerEventOffers/issued"), issuedOffer);
@@ -277,8 +273,7 @@ test("settings preview resolves inherited changes without writing or reissuing",
     h.rows.set("organizerEventSetupDefaults/org1", {organizerId: "org1",
       revision: 2, eventSetup: {currency: "INR", offerValidityMinutes: 90,
         paymentInstructions: "Use the new account"}});
-    const defaults = await getManagerEventSetupDefaults({actorUid: "host1",
-      organizerId: "org1", deps: eventSetupDefaultsDependencies(h.deps.db)});
+    const defaults = await reviewedDefaults(h.deps.db);
     const command = {...h.command, requestId: "preview-change-1",
       expectedPreferencesRevision: 1,
       reviewedDefaultsHash: defaults.preferencesHash};

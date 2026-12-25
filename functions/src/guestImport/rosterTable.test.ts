@@ -4,8 +4,9 @@ import test from "node:test";
 import {
   detectRosterAdapter,
   normalizeRosterMatrix,
-  prepareCsvRosterImport,
-} from "./rosterAdapters";
+  readGuestTable,
+} from "./registry";
+import {parseCsvMatrix} from "./table";
 
 test("detects a Luma guest export", () => {
   const result = detectRosterAdapter([
@@ -45,14 +46,13 @@ test("flags providers without reviewed export samples", () => {
 });
 
 test("prepares bounded normalized rows for the shared importer", () => {
-  const prepared = prepareCsvRosterImport(
+  const prepared = readGuestTable(parseCsvMatrix(
     "First Name,Last Name,Email,Order ID,Attendee ID,Ticket Type," +
       "Attendee Status\n" +
-      "Asha,Shah,asha@example.com,order-1,attendee-1,General,Attending",
-    "eventbrite"
-  );
+      "Asha,Shah,asha@example.com,order-1,attendee-1,General,Attending"
+  ), {providerHint: "eventbrite"});
   assert.equal(prepared.adapter.adapterId, "eventbrite-v1");
-  assert.deepEqual(prepared.rows[0], {
+  assert.deepEqual(prepared.rows[0].value, {
     rowId: "2",
     displayName: "Asha Shah",
     phone: null,
@@ -67,15 +67,14 @@ test("prepares bounded normalized rows for the shared importer", () => {
 test(
   "keeps Eventbrite group-ticket guests distinct with one arrival group",
   () => {
-    const prepared = prepareCsvRosterImport(
+    const prepared = readGuestTable(parseCsvMatrix(
       "First Name,Last Name,Email,Order ID,Attendee ID,Ticket Type," +
       "Attendee Status\n" +
       "Asha,Shah,buyer@example.com,order-7,attendee-7a,General,Attending\n" +
-      "Ravi,Rao,buyer@example.com,order-7,attendee-7b,General,Attending",
-      "eventbrite"
-    );
+      "Ravi,Rao,buyer@example.com,order-7,attendee-7b,General,Attending"
+    ), {providerHint: "eventbrite"});
 
-    assert.deepEqual(prepared.rows, [
+    assert.deepEqual(prepared.rows.map((row) => row.value), [
       {
         rowId: "2",
         displayName: "Asha Shah",

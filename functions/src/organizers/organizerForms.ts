@@ -24,8 +24,6 @@ import type {DuplicateOrganizerFormCallablePayload} from
   "../shared/generated/duplicateOrganizerFormCallablePayload";
 import type {DuplicateOrganizerFormCallableResponse} from
   "../shared/generated/duplicateOrganizerFormCallableResponse";
-import type {GetOrganizerFormEditorCallablePayload} from
-  "../shared/generated/getOrganizerFormEditorCallablePayload";
 import type {GetOrganizerFormEditorCallableResponse} from
   "../shared/generated/getOrganizerFormEditorCallableResponse";
 import type {PublishOrganizerFormCallablePayload} from
@@ -64,9 +62,6 @@ import {
   validateDuplicateOrganizerFormCallablePayload,
 } from "../shared/generated/validators/duplicateOrganizerFormInput";
 import {
-  validateGetOrganizerFormEditorCallablePayload,
-} from "../shared/generated/validators/getOrganizerFormEditorInput";
-import {
   validatePublishOrganizerFormCallablePayload,
 } from "../shared/generated/validators/publishOrganizerFormInput";
 import {
@@ -86,7 +81,6 @@ import {normalizePayloadStrings} from
 import {requireOrganizerManager} from
   "../shared/organizerManagerAuthority";
 import {checkRateLimit} from "../shared/rateLimit";
-import {checkInstanceRateLimit} from "../shared/instanceRateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {randomId} from "../shared/randomId";
 import {BRAND} from "../shared/generated/brand";
@@ -451,36 +445,6 @@ export async function updateOrganizerFormDraftHandler(
     tx.set(formRef, form);
     tx.set(draftRef, draft);
     return {form, draft};
-  });
-  return projectEditor(data.formId, result.form, result.draft);
-}
-
-/** Returns one manager-authorized form and its editable definition. */
-export async function getOrganizerFormEditorHandler(
-  request: CallableRequest<unknown>,
-  deps: OrganizerFormsDeps = defaultDeps
-): Promise<GetOrganizerFormEditorCallableResponse> {
-  const actorUid = requireAuth(request);
-  const data = validateCallableWithAjv<
-    GetOrganizerFormEditorCallablePayload
-  >(
-    request,
-    validateGetOrganizerFormEditorCallablePayload,
-    normalizeFormIdentityPayload
-  );
-  const db = deps.firestore();
-  checkInstanceRateLimit(actorUid, "getOrganizerFormEditor", {
-    maxRequests: 60, windowMs: 60 * 1000,
-  });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
-  const [formSnap, draftSnap] = await Promise.all([
-    db.collection("organizerForms").doc(data.formId).get(),
-    db.collection("organizerFormDrafts").doc(data.formId).get(),
-  ]);
-  const result = requireOwnedFormAndDraft({
-    formSnap,
-    draftSnap,
-    organizerId: data.organizerId,
   });
   return projectEditor(data.formId, result.form, result.draft);
 }
@@ -1470,9 +1434,8 @@ function remapDefinition(
 }
 
 /**
- * One form's editor state exactly as getOrganizerFormEditor returns it: the
- * summary, the draft definition and its validation issues. Shared with the
- * hostFormEditorViews trigger.
+ * One form's editor state: the summary, the draft definition and its
+ * validation issues. Form saves return it and hostFormEditorViews keeps it.
  * @param {string} formId The form.
  * @param {OrganizerFormDocument} form The form document.
  * @param {OrganizerFormDraftDocument} draft The form's draft.
@@ -1705,12 +1668,6 @@ function revisionConflict(): HttpsError {
 
 function invalidTransition(message: string): HttpsError {
   return new HttpsError("failed-precondition", message);
-}
-
-function normalizeFormIdentityPayload(value: unknown): unknown {
-  return normalizePayloadStrings(value, {
-    stringFields: ["organizerId", "formId"],
-  });
 }
 
 function normalizeFormMutationPayload(value: unknown): unknown {

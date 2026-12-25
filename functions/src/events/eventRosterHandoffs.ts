@@ -33,7 +33,7 @@ import {
   startHostRosterIntake,
   type HostRosterIntakeManageDeps,
 } from "./hostRosterIntakeApply";
-import {ExternalRosterProvider} from "./rosterAdapters";
+import {ExternalRosterProvider} from "../guestImport/canonical";
 import {eventManagers} from "../platform/callables/policies";
 import {callable} from "../platform/callables/callable";
 

@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {classifyOrganizerProfile, readOrganizerProfileClassification,
-  organizerProfileClassificationReadLimit} from
+import {classifyOrganizerProfile} from
   "./organizerProfileClassification";
 import {organizerTrackingPublicationPolicy as policy} from
   "./organizerTrackingPublicationPolicy";
@@ -139,21 +138,4 @@ test("blocked words are plain lowercase words", () => {
 
 test("a truncated read fails closed", () => {
   assert.equal(classify([run()], [], true), "unknown");
-});
-
-test("reads both collections by owner, one past the limit", async () => {
-  const calls: string[] = [];
-  const db = {collection: (name: string) => ({where: (field: string,
-    _op: string, value: string) => ({limit: (count: number) => ({
-    get: async () => {
-      calls.push(`${name}.${field}=${value}:${count}`);
-      const size = name === "events" ? count : 0;
-      return {size, docs: Array.from({length: size}, () => ({
-        data: () => run()}))};
-    }})})})} as unknown as FirebaseFirestore.Firestore;
-  assert.equal(await readOrganizerProfileClassification(db, "org-1"),
-    "unknown");
-  const limit = organizerProfileClassificationReadLimit + 1;
-  assert.deepEqual(calls.sort(), [`events.organizerId=org-1:${limit}`,
-    `externalEvents.canonicalHostId=org-1:${limit}`]);
 });

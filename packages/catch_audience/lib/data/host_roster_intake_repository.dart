@@ -15,8 +15,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'host_roster_intake_repository.g.dart';
 
 // Every call is the guests.import-list command (contracts/commands/catalog.json):
-// a file preview, or a review session named by id. manageHostRosterIntake stays
-// deployed only for older app builds.
+// a file preview, or a review session named by id.
 //
 // keepalive: account-free: one callable client owns guest-list preview, resume,
 // revise and apply across the event-scoped intake surface.

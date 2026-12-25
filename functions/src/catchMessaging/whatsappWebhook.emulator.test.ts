@@ -7,15 +7,14 @@ import {handleCatchWhatsappWebhook, MAX_WEBHOOK_BYTES, MAX_WEBHOOK_EVENTS,
   "./whatsappWebhookProtocol";
 import type {CatchWebhookConfig, CatchWebhookEvent} from
   "./whatsappWebhookProtocol";
-import {CATCH_WEBHOOK_COLLECTION, persistCatchWhatsappWebhookEvents} from
-  "./whatsappWebhook";
+import {persistCatchWhatsappWebhookEvents} from "./whatsappWebhook";
 import {validateCatchWhatsappWebhookEventDocument} from
   "../shared/generated/validators/catchWhatsappWebhookEventDocument";
 import {FormPaymentTestStore} from
   "../payments/formPayments/formPaymentTestStore";
 import {assertCatchIngressAccepted, CATCH_INGRESS_EVIDENCE} from
   "./whatsappIngressStore";
-import {readCatchReceipt} from "./whatsappEndpointStops";
+import {CATCH_RECEIPTS, readCatchReceipt} from "./whatsappEndpointStops";
 
 const config: CatchWebhookConfig = {wabaId: "123",
   phoneNumberId: "456", appSecret: "test-app-secret-keep-private",
@@ -221,14 +220,14 @@ test("concurrent retries preserve one receipt and its original TTL",
     await Promise.all([persistCatchWhatsappWebhookEvents(db.db, events, now),
       persistCatchWhatsappWebhookEvents(db.db, events, now + 1000)]);
     const receipts = [...db.docs].filter(([key]) =>
-      key.startsWith(CATCH_WEBHOOK_COLLECTION + "/"));
+      key.startsWith(CATCH_RECEIPTS + "/"));
     const evidence = [...db.docs].filter(([key]) =>
       key.startsWith(CATCH_INGRESS_EVIDENCE + "/"));
     assert.equal(receipts.length, 1);
     assert.equal(evidence.length, 1);
     assert.equal(db.docs.size, 2);
     const [key, document] = receipts[0];
-    assert.ok(key.startsWith(CATCH_WEBHOOK_COLLECTION + "/cwhe_"));
+    assert.ok(key.startsWith(CATCH_RECEIPTS + "/cwhe_"));
     assert.equal(document.receivedAtMillis, now);
     const expiresAt = document.expiresAt as FirebaseFirestore.Timestamp;
     assert.equal(expiresAt.toMillis(), now + WEBHOOK_RETENTION_MILLIS);
@@ -248,7 +247,7 @@ test("only existing receipts count as successful persistence retries",
     const original = new Map(duplicate.docs);
     await persistCatchWhatsappWebhookEvents(duplicate.db, events, now + 1000);
     assert.deepEqual(duplicate.docs, original);
-    const receiptKey = CATCH_WEBHOOK_COLLECTION + "/" + events[0].eventId;
+    const receiptKey = CATCH_RECEIPTS + "/" + events[0].eventId;
     const proofKey = CATCH_INGRESS_EVIDENCE + "/" + events[0].eventId;
     await duplicate.db.runTransaction((tx) => assertCatchIngressAccepted(tx,
       duplicate.db, readCatchReceipt(duplicate.docs.get(receiptKey))));
@@ -285,12 +284,12 @@ test("a non-text message is recorded blocked and acknowledged, and the " +
     .state, "blocked");
   // The receipt keeps a placeholder, so Support can show the photo arrived.
   assert.equal(blocked.text, "[photo]");
-  assert.equal(db.docs.get(CATCH_WEBHOOK_COLLECTION + "/" + blocked.eventId)!
+  assert.equal(db.docs.get(CATCH_RECEIPTS + "/" + blocked.eventId)!
     .text, "[photo]");
   assert.equal(db.docs.get(CATCH_INGRESS_EVIDENCE + "/" + text.eventId)!
     .state, "accepted");
   await db.db.runTransaction((tx) => assertCatchIngressAccepted(tx, db.db,
-    readCatchReceipt(db.docs.get(CATCH_WEBHOOK_COLLECTION + "/" +
+    readCatchReceipt(db.docs.get(CATCH_RECEIPTS + "/" +
       text.eventId))));
 });
 
@@ -322,7 +321,7 @@ test("Firestore deduplicates Catch callbacks atomically",
     const db = admin.firestore(app);
     const events = parseCatchWhatsappWebhook(payload([{...incoming,
       id: "wamid.emulator." + Date.now()}]), config);
-    const ref = db.collection(CATCH_WEBHOOK_COLLECTION).doc(events[0].eventId);
+    const ref = db.collection(CATCH_RECEIPTS).doc(events[0].eventId);
     const proofRef = db.collection(CATCH_INGRESS_EVIDENCE)
       .doc(events[0].eventId);
     const now = 1790854245000;

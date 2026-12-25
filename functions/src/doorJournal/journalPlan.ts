@@ -57,8 +57,7 @@ export type JournalIdInput = Pick<JournalRequest,
   "scope" | "functionId" | "guestId" | "action" | "occurredAtMillis" |
   "actorUid">;
 
-// Projected per-guest state produced by projectJournal and consumed by
-// planJournalWrite. Keyed by guestJournalKey(functionId, guestId).
+// One guest's current state, as planJournalWrite reads it.
 export interface GuestJournalState {
   attendanceStatus: JournalAttendanceStatus;
   // Null reads as 1, mirroring the contract.
@@ -95,38 +94,6 @@ export type JournalPlan = {
   reason: JournalRejectReason;
 };
 
-export interface FunctionJournalTotals {
-  // Head counts (partySize summed, null reads as 1) matching the
-  // expectedCount / checkedInCount rollup semantics.
-  checkedInCount: number;
-  noShowCount: number;
-  // Guests whose journal holds a walkInCreate — a count of walk-in
-  // guest records, not heads; their heads already ride inside the
-  // attendance counts. Origin survives a later undo or no-show.
-  walkInCount: number;
-}
-
-export interface JournalProjection {
-  // Keyed by guestJournalKey(functionId, guestId).
-  guests: ReadonlyMap<string, GuestJournalState>;
-  // Keyed by functionId. Program-level (functionId = null) entries
-  // update guest state but roll into no function totals.
-  functions: ReadonlyMap<string, FunctionJournalTotals>;
-}
-
-export interface DedupeJournalResult {
-  entries: JournalEntry[];
-  dropped: number;
-}
-
-// Internal fold record: the public guest state plus the walk-in origin
-// flag that feeds FunctionJournalTotals.walkInCount.
-interface GuestFold {
-  functionId: string | null;
-  state: GuestJournalState;
-  walkInOrigin: boolean;
-}
-
 // Deterministic journal id: a fixed-order serialization of the fields
 // that identify one logical door action, hashed with sha256. Two
 // requests that serialize identically are the same logical action, so
@@ -150,16 +117,6 @@ export function journalIdFor(input: JournalIdInput): string {
   return createHash("sha256").update(serialized, "utf8").digest("hex");
 }
 
-// Composite map key for one guest at one function (or at program level
-// when functionId is null). JSON keeps the pair unambiguous for any id
-// characters.
-export function guestJournalKey(
-  functionId: string | null,
-  guestId: string,
-): string {
-  return JSON.stringify([functionId, guestId]);
-}
-
 // Decide whether a requested door action may append to the journal.
 // Pure: the same projected state and request always yield the same
 // plan, and a replayed request always yields duplicateJournalId.
@@ -180,82 +137,6 @@ export function planJournalWrite(
   const reason = rejectionFor(requested.action, status, existing);
   if (reason !== null) return {kind: "reject", reason};
   return {kind: "append", entry: {...requested, journalId}};
-}
-
-// Fold one scope's journal into projected state. Order-insensitive:
-// entries sort by occurredAtMillis then journalId, duplicate
-// journalIds collapse (first in sorted order wins), and the function
-// totals derive from final guest states so input order can never
-// change the result. All entries must share one scope.
-export function projectJournal(
-  entries: ReadonlyArray<JournalEntry>,
-): JournalProjection {
-  let scope: JournalScope | null = null;
-  for (const entry of entries) {
-    requireEntry(entry);
-    if (scope === null) {
-      scope = entry.scope;
-    } else if (scope.kind !== entry.scope.kind ||
-        scope.id !== entry.scope.id) {
-      throw new RangeError(
-        "projectJournal entries must share one scope.");
-    }
-  }
-  const sorted = dedupeJournal(sortEntries(entries)).entries;
-  const folds = new Map<string, GuestFold>();
-  for (const entry of sorted) {
-    const key = guestJournalKey(entry.functionId, entry.guestId);
-    const fold = folds.get(key) ?? {
-      functionId: entry.functionId,
-      state: {
-        attendanceStatus: "expected" as JournalAttendanceStatus,
-        partySize: null,
-        lastJournalId: null,
-      },
-      walkInOrigin: false,
-    };
-    applyEntry(fold, entry);
-    folds.set(key, fold);
-  }
-  const guests = new Map<string, GuestJournalState>();
-  const functions = new Map<string, FunctionJournalTotals>();
-  for (const [key, fold] of folds) {
-    guests.set(key, fold.state);
-    if (fold.functionId === null) continue;
-    const totals = functions.get(fold.functionId) ?? {
-      checkedInCount: 0,
-      noShowCount: 0,
-      walkInCount: 0,
-    };
-    // Head counts sum party sizes; null reads as 1, matching the
-    // contract rollups.
-    const heads = fold.state.partySize ?? 1;
-    if (fold.state.attendanceStatus === "checkedIn") {
-      totals.checkedInCount += heads;
-    } else if (fold.state.attendanceStatus === "noShow") {
-      totals.noShowCount += heads;
-    }
-    if (fold.walkInOrigin) totals.walkInCount += 1;
-    functions.set(fold.functionId, totals);
-  }
-  return {guests, functions};
-}
-
-// Collapse duplicate journalIds; the first occurrence in the given
-// order wins and the rest drop. A replayed batch reduces to the
-// entries it actually adds.
-export function dedupeJournal(
-  entries: ReadonlyArray<JournalEntry>,
-): DedupeJournalResult {
-  const seen = new Set<string>();
-  const kept: JournalEntry[] = [];
-  for (const entry of entries) {
-    requireId(entry.journalId, "journalId");
-    if (seen.has(entry.journalId)) continue;
-    seen.add(entry.journalId);
-    kept.push(entry);
-  }
-  return {entries: kept, dropped: entries.length - kept.length};
 }
 
 // The per-action transition rules. status is the projected
@@ -299,37 +180,6 @@ function rejectionFor(
   }
 }
 
-function applyEntry(fold: GuestFold, entry: JournalEntry): void {
-  switch (entry.action) {
-  case "checkIn":
-  case "walkInCreate":
-    fold.state.attendanceStatus = "checkedIn";
-    break;
-  case "undoCheckIn":
-    fold.state.attendanceStatus = "expected";
-    break;
-  case "markNoShow":
-    fold.state.attendanceStatus = "noShow";
-    break;
-  case "partySizeAdjust":
-    break;
-  }
-  if (entry.action === "walkInCreate") fold.walkInOrigin = true;
-  // Only partySizeAdjust and walkInCreate may carry partySize (enforced
-  // by requireEntry), so a non-null value always applies.
-  if (entry.partySize !== null) fold.state.partySize = entry.partySize;
-  fold.state.lastJournalId = entry.journalId;
-}
-
-function sortEntries(
-  entries: ReadonlyArray<JournalEntry>,
-): JournalEntry[] {
-  return [...entries].sort((a, b) =>
-    a.occurredAtMillis - b.occurredAtMillis ||
-    (a.journalId < b.journalId ? -1 :
-      a.journalId > b.journalId ? 1 : 0));
-}
-
 function requireExisting(existing: JournalExisting): void {
   if (typeof existing.checkInEnabled !== "boolean") {
     throw new RangeError("checkInEnabled must be a boolean.");
@@ -346,11 +196,6 @@ function requireExisting(existing: JournalExisting): void {
       requireId(guest.lastJournalId, "lastJournalId");
     }
   }
-}
-
-function requireEntry(entry: JournalEntry): void {
-  requireId(entry.journalId, "journalId");
-  requireRequest(entry);
 }
 
 function requireRequest(requested: JournalRequest): void {

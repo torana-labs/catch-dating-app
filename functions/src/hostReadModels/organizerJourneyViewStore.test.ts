@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
+import {contractValidator} from "../shared/contractTestValidators";
 import {AudienceTestStore} from "../organizers/organizerAudienceTestStore";
 import {
   journeyReaders,
@@ -8,6 +9,7 @@ import {
   reconcileOrganizerJourneyViews,
 } from "./organizerJourneyViewStore";
 
+const validate = contractValidator("HostOrganizerJourneyViewDocument");
 const at = (millis: number) => Timestamp.fromMillis(millis);
 
 const claim = (uid: string, status: string, millis: number) => ({
@@ -51,6 +53,7 @@ test("managers and waiting claimants each get their own journey",
     const db = seed();
     await reconcileOrganizerJourneyViews(db.asFirestore(), "org");
     const owner = view(db, "owner")!;
+    assert.equal(validate(owner), true, JSON.stringify(validate.errors));
     assert.equal(owner.uid, "owner");
     assert.equal(owner.waitingClaim, false);
     assert.equal(owner.journey.organizerName, "Moonmoth");

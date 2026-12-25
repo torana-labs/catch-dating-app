@@ -45,12 +45,6 @@ export type GuestField = Exclude<keyof NormalizedRosterImportRow, "rowId">;
 /** Column index per field; null when the file has no such column. */
 export type GuestColumnMapping = Record<GuestField, number | null>;
 
-/** Rows read by one converter, with the detection that chose it. */
-export interface PreparedRosterImport {
-  adapter: RosterAdapterDetection;
-  rows: NormalizedRosterImportRow[];
-}
-
 /** Where one field of a canonical row came from in the source file. */
 export interface GuestFieldSource {
   column: number;

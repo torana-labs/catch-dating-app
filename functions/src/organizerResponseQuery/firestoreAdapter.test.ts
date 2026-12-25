@@ -3,8 +3,10 @@ import test from "node:test";
 import * as admin from "firebase-admin";
 import {AudienceTestStore} from
   "../organizers/organizerAudienceTestStore";
-import {firestoreResponseQuerySource, resolveFirestoreResponseIds,
-  runFirestoreResponseQuery} from
+import {
+  firestoreResponseQuerySource,
+  runFirestoreResponseQuery,
+} from
   "./firestoreAdapter";
 import type {ResponseScanMetrics} from "./firestoreAdapter";
 
@@ -79,13 +81,6 @@ test("Firestore adapter authorizes and uses one exact query for IDs/pages",
     assert.equal(second.items[0].identityKind, "anonymous");
     assert.equal(second.items[0].identity.origin, "organizerAcquired");
     assert.equal(second.nextCursor, null);
-    assert.deepEqual(await resolveFirestoreResponseIds(scope, input,
-      ["two"], first.resultHash), ["two"]);
-    await assert.rejects(resolveFirestoreResponseIds(scope, input,
-      ["other-version"], first.resultHash), {code: "invalid-argument"});
-    await assert.rejects(resolveFirestoreResponseIds(scope, input,
-      ["one"], "stale"), {code: "aborted", details: {
-      reason: "response-query-stale", action: "refresh"}});
     await assert.rejects(runFirestoreResponseQuery({...scope,
       actorUid: "outsider"}, input), {code: "permission-denied"});
     await assert.rejects(runFirestoreResponseQuery(scope,

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {CallableRequest} from "firebase-functions/v2/https";
-import {InMemoryOperationsRepository} from
-  "../operations/inMemoryRepository";
+import {FirestoreOperationsRepository} from
+  "../operations/firestoreRepository";
+import {FakeFirestore} from "../operations/testFirestore";
 import {operationRun, operationWorkItem} from
   "../operations/testFixtures";
 import {
@@ -13,7 +14,8 @@ import {
 const now = "2026-07-27T08:00:00.000Z";
 
 async function harness() {
-  const repository = new InMemoryOperationsRepository();
+  const repository = new FirestoreOperationsRepository(
+    new FakeFirestore() as unknown as FirebaseFirestore.Firestore);
   const rateLimitCalls: string[] = [];
   const deps = {
     firestore: () => ({}) as FirebaseFirestore.Firestore,
@@ -199,7 +201,7 @@ test("blocks viewer-only admins", async () => {
 });
 
 async function seedCompletedRun(
-  repository: InMemoryOperationsRepository,
+  repository: FirestoreOperationsRepository,
   {
     runId,
     market,

@@ -1,13 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
-import type {CallableRequest} from "firebase-functions/v2/https";
 import {contractValidator} from "../shared/contractTestValidators";
 import {AudienceTestStore} from "../organizers/organizerAudienceTestStore";
-import {
-  listOrganizerContactMergeCandidatesHandler,
-  organizerContactMergeCandidateId,
-} from "../organizers/organizerContactMergeReview";
+import {organizerContactMergeCandidateId} from
+  "../organizers/organizerContactMergeReview";
 import {
   reconcileContactMergeCandidates,
   reconcileContactMergeCandidateView,
@@ -63,14 +60,10 @@ function store() {
   });
 }
 
-const request = (uid: string) => ({auth: {uid, token: {}},
-  data: {organizerId: "org", cursor: null, limit: 50}}) as unknown as
-  CallableRequest<unknown>;
-
 const viewPath = (pair: [string, string]) => "hostContactMergeCandidateViews/" +
   organizerContactMergeCandidateId("org", pair);
 
-test("each pair's view is the callable's candidate, canReopen as a uid",
+test("each pair's view holds its evidence and who can reopen it",
   async () => {
     const fake = store();
     fake.docs["organizerContactMergeReviewDecisions/" +
@@ -90,30 +83,29 @@ test("each pair's view is the callable's candidate, canReopen as a uid",
     for (const [, view] of views) {
       assert.equal(validate(view), true, JSON.stringify(validate.errors));
     }
-    const deps = {firestore: () => db, now: () => at(10_000),
-      checkRateLimit: async () => undefined};
-    for (const reader of ["manager-1", "manager-2"]) {
-      const callable = await listOrganizerContactMergeCandidatesHandler(
-        request(reader), deps);
-      assert.equal(callable.candidates.length, 1);
-      assert.equal(callable.dismissedCandidates.length, 1);
-      for (const candidate of [...callable.candidates,
-        ...callable.dismissedCandidates]) {
-        const {canReopen, ...row} = candidate;
-        const view = fake.docs[viewPath(
-          candidate.contacts.map((item) => item.contactId) as
-            [string, string])];
-        const {organizerId, contactIds, reviewedByUid, version, ...rest} =
-          view as Record<string, unknown>;
-        assert.deepEqual(rest, row);
-        assert.equal(organizerId, "org");
-        assert.equal(version, 1);
-        assert.deepEqual(contactIds, row.contacts.map((item) =>
-          item.contactId));
-        assert.equal(canReopen, row.decisionState === "differentPeople" &&
-          reviewedByUid === reader);
-      }
-    }
+    const person = (id: string, extra: object = {}) => ({contactId: id,
+      displayName: `Guest ${id}`, phoneE164: null,
+      email: `${id}@example.com`, linkedAccount: false,
+      primarySource: "hostImport", revision: 3, ...extra});
+    assert.deepEqual(fake.docs[viewPath(["c1", "c2"])], {organizerId: "org",
+      candidateId: organizerContactMergeCandidateId("org", ["c1", "c2"]),
+      contactIds: ["c1", "c2"], contacts: [
+        person("c1", {linkedAccount: true}),
+        person("c2", {displayName: "Asha R", primarySource: "catchBooking"})],
+      matchKinds: ["sameVerifiedPhone"], confidence: "verified",
+      sourceKinds: ["catchBooking", "hostImport"],
+      sharedEventIds: ["event-1"], sharedEventCount: 1, updatedAtMillis: 2_000,
+      decisionState: "differentPeople", decisionRevision: 5_000,
+      reviewedByUid: "manager-1", version: 1});
+    assert.deepEqual(fake.docs[viewPath(["c3", "c4"])], {organizerId: "org",
+      candidateId: organizerContactMergeCandidateId("org", ["c3", "c4"]),
+      contactIds: ["c3", "c4"], contacts: [person("c3"), person("c4")],
+      matchKinds: ["sameEmail"], confidence: "proposed",
+      sourceKinds: ["hostForm", "hostImport"],
+      // Dated by the newest link that carries the email, here c9's.
+      sharedEventIds: [], sharedEventCount: 0, updatedAtMillis: 9_000,
+      decisionState: "none", decisionRevision: null,
+      reviewedByUid: null, version: 1});
     const json = JSON.stringify(Object.fromEntries(views));
     for (const hidden of ["hash-phone", "hash-mail", "uid-1"]) {
       assert.equal(json.includes(hidden), false, hidden);

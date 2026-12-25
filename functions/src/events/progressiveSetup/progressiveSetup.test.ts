@@ -1,10 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
-import {getManagerEventSetupDefaults} from
-  "../../organizers/eventSetupDefaults/service";
-import {eventSetupDefaultsDependencies} from
-  "../../organizers/eventSetupDefaults/dependencies";
+import {reviewedDefaults} from
+  "../../organizers/eventSetupDefaults/testDefaults";
 import {HttpsError} from "firebase-functions/v2/https";
 import {validateEventDocument} from
   "../../shared/generated/validators/eventDocument";
@@ -286,8 +284,7 @@ test("creation uses reviewed private defaults and preserves the event snapshot",
     const defaultsPath = "organizerEventSetupDefaults/org1";
     h.store.seed(defaultsPath, {organizerId: "org1", revision: 1,
       eventSetup: {timezone: "Asia/Kolkata"}});
-    const reviewed = await getManagerEventSetupDefaults({actorUid: "host1",
-      organizerId: "org1", deps: eventSetupDefaultsDependencies(h.deps.db)});
+    const reviewed = await reviewedDefaults(h.deps.db);
     const command = {organizerId: "org1", requestId: "request-private-tz",
       basics: {...basics, city: {mode: "inherit" as const},
         timezone: {mode: "inherit" as const},

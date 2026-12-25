@@ -143,18 +143,6 @@ export function moderateText(
 }
 
 /**
- * Returns true when text should be blocked (contains a block-list term).
- * Convenience wrapper around {@link moderateText}.
- * @param {string|null|undefined} text Input text.
- * @return {boolean} True if the text should be blocked.
- */
-export function isBlocked(
-  text: string | undefined | null
-): boolean {
-  return moderateText(text).action === "block";
-}
-
-/**
  * Normalizes text before matching moderation terms.
  * @param {string} text Input text.
  * @return {string} Lowercased text with compact whitespace.

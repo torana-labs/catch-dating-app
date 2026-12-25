@@ -364,6 +364,10 @@ test("partySizeAdjust rides only on expected or checked-in guests",
     assert.equal(db.getDoc("programFunctionGuests/fn-sangeet_g-1")!
       .partySize, 2);
     assert.equal(db.getDoc("programFunctions/fn-sangeet")!.checkedInCount, 4);
+    // A size set before the guest arrived counts when they check in.
+    await record(db, "door-1", {operations: [
+      op("g-1", "checkIn", {occurredAtMillis: T0 + 5})]});
+    assert.equal(db.getDoc("programFunctions/fn-sangeet")!.checkedInCount, 6);
   });
 
 test("replayed batch collapses to duplicates with alreadyApplied",

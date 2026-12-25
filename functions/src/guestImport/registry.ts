@@ -9,7 +9,6 @@ import type {
   GuestField,
   GuestListConverter,
   NormalizedRosterImportRow,
-  PreparedRosterImport,
   RosterAdapterDetection,
   RosterAdapterId,
   SkippedGuestRow,
@@ -32,7 +31,6 @@ import {
 import {
   normalizeHeader,
   nullableValueAt,
-  parseCsvMatrix,
   uniqueHeaders,
   valueAt,
   type GuestTable,
@@ -236,26 +234,4 @@ export function readGuestTable(
   }
   return {adapter, headers: normalized.headers, mapping, correctedFields,
     rows, skipped, truncatedCount: normalized.rows.length - index};
-}
-
-/**
- * The forwarded-roster reader: canonical values only, and an error when no
- * row has a name.
- * @return {PreparedRosterImport} The rows and the converter that read them.
- */
-export function prepareRosterTable(
-  matrix: string[][],
-  providerHint?: ExternalRosterProvider
-): PreparedRosterImport {
-  const read = readGuestTable(matrix, {providerHint});
-  if (read.rows.length === 0) throw new Error("roster_missing_guest_names");
-  return {adapter: read.adapter, rows: read.rows.map((row) => row.value)};
-}
-
-/** Reads a CSV file with the detected converter. */
-export function prepareCsvRosterImport(
-  source: string,
-  providerHint?: ExternalRosterProvider
-): PreparedRosterImport {
-  return prepareRosterTable(parseCsvMatrix(source), providerHint);
 }

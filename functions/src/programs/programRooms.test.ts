@@ -4,8 +4,8 @@ import * as admin from "firebase-admin";
 import {deps, request, now} from "../shared/testing/programFixtures";
 import {FakeFirestore, type FakeData} from
   "../shared/testing/programFirestore";
+import {readProgramHotelRoomView} from "./programHotelRoomViews";
 import {
-  getProgramHotelRoomsHandler,
   upsertProgramRoomBlockHandler,
   upsertProgramStayHandler,
 } from "./programRooms";
@@ -193,10 +193,11 @@ const seed = (): Record<string, FakeData> => ({
     grant("staff-other", [duty("guestRelations")]),
 });
 
-const view = (db: FakeFirestore, uid: string, hotelId = "hotel-haveli") =>
-  getProgramHotelRoomsHandler(request({
-    programId: "program-1", hotelId,
-  }, uid), deps(db));
+const board = async (db: FakeFirestore) => {
+  const store = db as unknown as FirebaseFirestore.Firestore;
+  return (await store.runTransaction((tx) =>
+    readProgramHotelRoomView(store, tx, "program-1", "hotel-haveli")))!;
+};
 
 const upsertStay = (db: FakeFirestore, uid: string,
   data: Record<string, unknown> = {}) =>
@@ -216,16 +217,14 @@ const upsertBlock = (db: FakeFirestore, uid: string,
 
 const denied = (err: unknown) =>
   (err as {code?: string}).code === "permission-denied";
-const notFound = (err: unknown) =>
-  (err as {code?: string}).code === "not-found";
 const precondition = (err: unknown) =>
   (err as {code?: string}).code === "failed-precondition";
 const aborted = (err: unknown) =>
   (err as {code?: string}).code === "aborted";
 
-test("hotel desk reads blocks, stays, and unplaced guests without PII",
+test("the room board has blocks, stays, and unplaced guests without PII",
   async () => {
-    const result = await view(new FakeFirestore(seed()), "desk-1");
+    const result = await board(new FakeFirestore(seed()));
     assert.equal(result.hotelName, "Hotel hotel-haveli");
     const general = result.roomBlocks.find((b) =>
       b.roomBlockId === "blk-general")!;
@@ -252,22 +251,6 @@ test("hotel desk reads blocks, stays, and unplaced guests without PII",
     // Least privilege: names only, no contact fields anywhere.
     assert.equal(JSON.stringify(result).includes("secret"), false);
   });
-
-test("scoped desk staff and non-desk duties are rejected", async () => {
-  await assert.rejects(
-    view(new FakeFirestore(seed()), "desk-1", "hotel-mirrorlake"), denied);
-  await assert.rejects(
-    view(new FakeFirestore(seed()), "staff-other"), denied);
-  const unscoped = await view(new FakeFirestore(seed()), "desk-all");
-  assert.equal(unscoped.hotelId, "hotel-haveli");
-  const manager = await view(new FakeFirestore(seed()), "manager-1");
-  assert.equal(manager.hotelId, "hotel-haveli");
-});
-
-test("cross-program or unknown hotels read as not-found", async () => {
-  const db = new FakeFirestore(seed());
-  await assert.rejects(view(db, "manager-1", "hotel-nope"), notFound);
-});
 
 test("stay upsert assigns a room and maintains the block rollup", async () => {
   const db = new FakeFirestore(seed());
@@ -363,8 +346,8 @@ test("explicit roommates use one room and keep identity after label edits",
     assert.equal(db.getDoc(`programStays/${joined.entityId}`)!.roomOccupancyId,
       "stay-1");
     assert.equal(db.getDoc("programRoomBlocks/blk-general")!.assignedCount, 1);
-    const board = await view(db, "desk-1");
-    assert.equal(board.roomBlocks.find((b) => b.roomBlockId ===
+    const rooms = await board(db);
+    assert.equal(rooms.roomBlocks.find((b) => b.roomBlockId ===
       "blk-general")!.remainingRooms, 0);
     await assert.rejects(upsertStay(db, "desk-1", {
       guestId: "g-3", roomBlockId: "blk-general", roomLabel: "301",

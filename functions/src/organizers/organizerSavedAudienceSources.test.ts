@@ -123,8 +123,9 @@ test("application status uses approved source evidence and follows " +
 
 test("authoring exposes immutable version choices and excludes private " +
   "questions", async () => {
-  const options = await savedAudienceFilterOptions(store().asFirestore(),
-    "org-1");
+  const db = store().asFirestore();
+  const options = await db.runTransaction((tx) =>
+    savedAudienceFilterOptions(db, "org-1", tx));
   assert.equal(options.questions.length, 2);
   assert.equal(options.questions[0].formTitle, "Published application");
   assert.equal(options.questions[0].versionId, "v1");

@@ -10,8 +10,11 @@ import {parseMessageRecord, newMessageRecord, MessageRecord} from
   "./messageOutbox";
 import {prepareDeliveryAttempt} from "./messageProtocol";
 import {EVENT_ASSISTANCE_MESSAGES} from "./firestoreMessageOutbox";
-import {projectLateJoinMessageHistory, readLateJoinMessageHistory,
-  MAX_LATE_JOIN_HISTORY} from "./lateJoinMessageHistory";
+import {readLateJoinMessageHistory} from "./lateJoinMessageHistory";
+import {
+  projectLateJoinMessageHistory,
+  MAX_LATE_JOIN_HISTORY,
+} from "./lateJoinHistoryProjection";
 import {readEventMessageContactability, EventMessageRouteSelection} from
   "./messageContactability";
 import {SmsPreferenceStore} from "./smsPreferenceStore";

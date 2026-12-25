@@ -31,7 +31,7 @@ import {attendanceBinding, DispositionSource, dispositionConflict as conflict,
 
 import {attendanceEventAuthority, attendanceDispositionStateFromSnapshots,
   dispositionCollections} from "./attendanceDispositionReader";
-export {dispositionCollections} from "./attendanceDispositionReader";
+
 
 /** Closeout annotations; check-in remains with the attendance owner. */
 export class EventAttendanceDispositionStore {

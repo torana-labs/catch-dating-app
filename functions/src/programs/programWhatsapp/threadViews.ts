@@ -12,7 +12,7 @@ export const programWhatsappThreadViewsCollection =
   "programWhatsappThreadViews";
 
 /** The thread's fields every inbox row carries (no clock, no phone data). */
-export type ProgramThreadSummary = Omit<ProgramWhatsappThreadViewDocument,
+type ProgramThreadSummary = Omit<ProgramWhatsappThreadViewDocument,
   "programId" | "organizerId" | "householdLabel" | "primaryContactName" |
   "guestCount" | "version">;
 
@@ -26,15 +26,14 @@ function sideLabel(program: Pick<OrganizerProgramDocument,
 
 /**
  * One thread's inbox summary without the service-window flag, which depends
- * on the reader's clock. listProgramWhatsappThreads and the thread view both
- * build their rows from this, so they cannot drift.
+ * on the reader's clock.
  * @param {ProgramThread} thread The thread.
  * @param {object} program The programme's side labels.
  * @param {ProgramHouseholdDocument|undefined} household The thread's
  *   household, when it has one that still exists.
  * @return {ProgramThreadSummary} The summary fields.
  */
-export function programThreadSummary(thread: ProgramThread,
+function programThreadSummary(thread: ProgramThread,
   program: Pick<OrganizerProgramDocument, "householdSideLabels">,
   household: ProgramHouseholdDocument | undefined): ProgramThreadSummary {
   return {

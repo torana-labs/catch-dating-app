@@ -3,7 +3,10 @@ import test from "node:test";
 import type {EventAssistanceLateJoinInput as LateJoinInput} from
   "../shared/generated/eventAssistanceLateJoinInput";
 import {evaluateLateJoin} from "../eventSuccess/operations/lateJoin";
-import {canClaimLiveAttempt, MessageRecord, OutboxFacts} from
+import {canClaimCoreAttempt} from "../delivery/deliveryCore";
+import {eventAssistanceDeliveryAdapter} from
+  "../eventSuccess/operations/eventAssistanceDelivery";
+import {MessageRecord, OutboxFacts} from
   "../eventSuccess/operations/messageOutbox";
 import {LateJoinMessageOptions, ResolvedGuestScope} from
   "../eventSuccess/operations/messageProtocol";
@@ -109,8 +112,9 @@ test("uncertain WhatsApp waits; confirmed failure permits one SMS fallback",
     const first = current.attempts[0];
     assert.equal(first.mode, "rehearsal");
     assert.equal("binding" in first, false);
-    assert.deepEqual(canClaimLiveAttempt(current, first.attemptId,
-      base.facts, base.now), {kind: "withheld", reason: "notReserved"});
+    assert.deepEqual(canClaimCoreAttempt(current, first.attemptId,
+      base.facts, base.now, eventAssistanceDeliveryAdapter),
+    {kind: "withheld", reason: "notReserved"});
     const waiting = dispatchRehearsalMessage({...base, record: current,
       now: 1120000, outcome: {kind: "delivered"}});
     assert.equal(waiting.decision.kind, "reconcile");

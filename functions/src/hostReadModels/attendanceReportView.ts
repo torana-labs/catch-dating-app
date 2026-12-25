@@ -18,11 +18,11 @@ export interface HostEventAttendanceReportView {
 }
 
 /**
- * Rebuilds one event's attendance report view from current sources: the
- * same report getEventAttendanceReport returns, read in a read-only
- * transaction so check-ins and bookings never wait on it. A view older than
- * the stored one is not written, so out-of-order triggers cannot roll it
- * back. An event that is gone, invalid or over the roster limit has no view.
+ * Rebuilds one event's attendance report view from current sources, read
+ * in a read-only transaction so check-ins and bookings never wait on it. A
+ * view older than the stored one is not written, so out-of-order triggers
+ * cannot roll it back. An event that is gone, invalid or over the roster
+ * limit has no view.
  * @param {Firestore} db Firestore.
  * @param {string} eventId The event id.
  * @param {function(): number} clock The report time in milliseconds.

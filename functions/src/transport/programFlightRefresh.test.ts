@@ -4,11 +4,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import * as admin from "firebase-admin";
 
-import {
-  fetchFlightStatus,
-  normalizeFlightNumber,
-  FlightStatusSnapshot,
-} from "./aeroDataBox";
+import {fetchFlightStatus, FlightStatusSnapshot} from "./aeroDataBox";
+import {normalizeFlightNumber} from "./flightIdentity";
 import {
   applyFlightSnapshot,
   refreshDueFlightLegs,

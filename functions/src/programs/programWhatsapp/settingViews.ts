@@ -37,11 +37,10 @@ async function readProgram(db: Db, tx: Tx, programId: string):
 
 /**
  * One programme's WhatsApp sender for display, read only: the number the
- * inbox header, the assistant settings and new planned messages show, as
- * listProgramWhatsappThreads, getProgramAssistantSettings and
- * listOrganizerMoments resolved it. The connection's provider ids (WABA,
- * phone number and business ids), its secret reference, test evidence and
- * connecting account never reach the view.
+ * inbox header, the assistant settings and new planned messages show. The
+ * connection's provider ids (WABA, phone number and business ids), its
+ * secret reference, test evidence and connecting account never reach the
+ * view.
  * @param {Db} db Firestore.
  * @param {Tx} tx The transaction to read in.
  * @param {string} programId The programme document id.
@@ -61,9 +60,8 @@ export async function readProgramSenderView(db: Db, tx: Tx,
 
 /**
  * One programme's assistant settings view, read only: the stored settings
- * or the defaults, exactly as getProgramAssistantSettings returned them,
- * and the staff who can take escalations with each grant's expiry instead
- * of the callable's clock filter, so the phone drops a grant when it ends.
+ * or the defaults, and the staff who can take escalations with each grant's
+ * expiry, so the phone drops a grant when it ends.
  * The settings' request ids and hashes and the editor's uid never reach it.
  * @param {Db} db Firestore.
  * @param {Tx} tx The transaction to read in.

@@ -41,7 +41,6 @@ export const rehearsalGuestMoments = [
   "complete",
 ] as const;
 
-type ActorStatus = EventRehearsalActorDocument["status"];
 type GuestMoment = EventRehearsalActorDocument["guestMoment"];
 type Behavior = NonNullable<
   InjectEventRehearsalBehaviorCallablePayload["behavior"]
@@ -449,20 +448,6 @@ function seededRandom(seed: number): () => number {
     state = (Math.imul(1664525, state) + 1013904223) >>> 0;
     return state / 0x100000000;
   };
-}
-
-export function statusAfterBehavior(behavior: Behavior): ActorStatus | null {
-  const statuses: Partial<Record<Behavior, ActorStatus>> = {
-    arrive: "present",
-    arriveLate: "late",
-    markNoShow: "noShow",
-    leaveEarly: "departed",
-    return: "returned",
-    walkIn: "walkIn",
-    ambiguousClaim: "ambiguousClaim",
-    resolveClaim: "present",
-  };
-  return statuses[behavior] ?? null;
 }
 
 /** Reconnect cannot restore attendance lost by legacy disconnection records. */

@@ -273,5 +273,5 @@ export const getProgramTransportPlan = callableWithLimits(
     handler: (request) => getProgramTransportPlanHandler(request),
   },
 );
-export {setProgramTravelReadiness, setProgramTravelReadinessHandler}
+export {setProgramTravelReadiness}
   from "./programReadiness";

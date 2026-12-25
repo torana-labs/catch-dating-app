@@ -5,7 +5,7 @@ import {
   validateEventAssistanceLateJoinInput,
 } from "../../shared/generated/validators/eventAssistanceLateJoinInput";
 import {assertLateJoinContext, evaluateLateJoinPolicy} from "./lateJoinPolicy";
-export {assertNever, destinationAllowed} from "./lateJoinPolicy";
+export {destinationAllowed} from "./lateJoinPolicy";
 
 /** Validate untrusted wire input before resolving any operational facts. */
 export function parseLateJoinInput(value: unknown): LateJoinInput {

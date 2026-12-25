@@ -532,17 +532,6 @@ export function affinityRepeatPairScoreAdjustment(
   ) ? HOST_AVOID_REPEAT_PAIR_SCORE * previousMeetingCount : 0;
 }
 
-/** Returns the persisted scope for one active affinity constraint. */
-export function affinityConstraintScopeForPair(
-  uidA: string,
-  uidB: string,
-  constraints: NormalizedAssignmentConstraints
-): AssignmentAffinityConstraintScope | null {
-  return constraints.affinityConstraintsByPair.get(
-    assignmentConstraintPairKey(uidA, uidB)
-  )?.scope ?? null;
-}
-
 /**
  * Evaluates host-authored constraints against generated assignments.
  * @param {object} params Evaluation inputs.

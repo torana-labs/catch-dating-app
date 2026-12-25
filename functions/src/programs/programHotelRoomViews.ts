@@ -36,7 +36,7 @@ import {peakRoomOccupancy} from "./programRoomOccupancy";
 
 export const programHotelRoomViewsCollection = "programHotelRoomViews";
 
-/** The complete-read caps getProgramHotelRooms refuses past. */
+/** A board reads its sources whole up to these many. */
 export const roomBlockCap = 500;
 export const roomRowCap = 2000;
 /** A board larger than this is written as overflowing, under 1 MiB. */
@@ -85,15 +85,14 @@ function blockRow(id: string, block: ProgramRoomBlockDocument):
 }
 
 /**
- * One hotel's room board, exactly as getProgramHotelRooms returns it without
- * the caller's access expiry and the read time: the room blocks with their
+ * One hotel's room board: the room blocks with their
  * peak occupancy and rooms left, every stay at the hotel with the guest's
  * display name and the stay revision `upsertProgramStay` fences on, and the
  * guests routed to the hotel (an inbound journey that is not a no-show, or a
  * stay here) with no live stay, each with the block the server would suggest.
  * Guest ids and block ids only: no phone number, email or other contact
- * field. A board past the callable's complete-read caps is written with
- * `overflow` and empty lists, as the callable refused it.
+ * field. A board past the complete-read caps is written with `overflow` and
+ * empty lists.
  * @param {string} programId The programme.
  * @param {string} hotelId The hotel.
  * @param {HotelRoomSources} sources The sources, already read.
@@ -175,7 +174,6 @@ export async function readProgramHotelRoomView(
   if (!program || !hotel || hotel.programId !== programId ||
       hotel.organizerId !== program.organizerId) return null;
   const organizerId = program.organizerId;
-  // The same three queries, and composite indexes, as getProgramHotelRooms.
   const [blocksSnap, staysSnap, legsSnap] = await Promise.all([
     tx.get(db.collection("programRoomBlocks")
       .where("programId", "==", programId)

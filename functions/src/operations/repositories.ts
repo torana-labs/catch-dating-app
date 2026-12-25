@@ -1,10 +1,6 @@
 import {
   OperationActionReceipt,
-  OperationDecision,
   OperationLease,
-  OperationPublicationPlan,
-  OperationRuleEvaluation,
-  OperationRuleProposal,
   OperationRun,
   OperationWorkItem,
   WorkItemLifecycleStatus,
@@ -64,14 +60,6 @@ export interface ActionReceiptListQuery {
   cursor?: string | null;
 }
 
-export interface DecisionListQuery {
-  runId?: string;
-  workItemId?: string;
-  status?: OperationDecision["status"];
-  limit: number;
-  cursor?: string | null;
-}
-
 export interface OperationRunRepository {
   createRun(run: OperationRun): Promise<OperationRun>;
   getRun(runId: string): Promise<OperationRun | null>;
@@ -100,13 +88,6 @@ export interface OperationActionReceiptRepository {
   ): Promise<OperationActionReceipt | null>;
   listActionReceipts(query: ActionReceiptListQuery):
     Promise<ListPage<OperationActionReceipt>>;
-}
-
-export interface OperationDecisionRepository {
-  appendDecision(decision: OperationDecision): Promise<OperationDecision>;
-  getDecision(decisionId: string): Promise<OperationDecision | null>;
-  listDecisions(query: DecisionListQuery):
-    Promise<ListPage<OperationDecision>>;
 }
 
 export interface AcquireLeaseInput {
@@ -140,36 +121,3 @@ export interface OperationLeaseRepository {
   releaseLease(input: ReleaseLeaseInput): Promise<OperationLease>;
   getLease(leaseId: string): Promise<OperationLease | null>;
 }
-
-export interface OperationPublicationPlanRepository {
-  createPublicationPlan(plan: OperationPublicationPlan):
-    Promise<OperationPublicationPlan>;
-  getPublicationPlan(publicationPlanId: string):
-    Promise<OperationPublicationPlan | null>;
-  savePublicationPlan(
-    plan: OperationPublicationPlan,
-    expectedRevision: number
-  ): Promise<OperationPublicationPlan>;
-}
-
-export interface OperationLearningRepository {
-  createRuleProposal(proposal: OperationRuleProposal):
-    Promise<OperationRuleProposal>;
-  getRuleProposal(ruleProposalId: string):
-    Promise<OperationRuleProposal | null>;
-  saveRuleProposal(proposal: OperationRuleProposal, expectedRevision: number):
-    Promise<OperationRuleProposal>;
-  appendRuleEvaluation(evaluation: OperationRuleEvaluation):
-    Promise<OperationRuleEvaluation>;
-  listRuleEvaluations(ruleProposalId: string):
-    Promise<OperationRuleEvaluation[]>;
-}
-
-export interface OperationsRepository extends
-  OperationRunRepository,
-  OperationWorkItemRepository,
-  OperationActionReceiptRepository,
-  OperationDecisionRepository,
-  OperationLeaseRepository,
-  OperationPublicationPlanRepository,
-  OperationLearningRepository {}

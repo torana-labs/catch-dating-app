@@ -21,14 +21,10 @@ import type {
   ProgramAssistantSettingsDocument,
   ProgramStaffGrantDocument,
 } from "../../shared/generated/firestoreAdminTypes";
-import type {GetProgramAssistantSettingsCallablePayload} from
-  "../../shared/generated/getProgramAssistantSettingsCallablePayload";
 import type {UpdateProgramAssistantSettingsCallablePayload} from
   "../../shared/generated/updateProgramAssistantSettingsCallablePayload";
 import type {ProgramAssistantSettingsCallableResponse} from
   "../../shared/generated/programAssistantSettingsCallableResponse";
-import {validateGetProgramAssistantSettingsCallablePayload} from
-  "../../shared/generated/validators/getProgramAssistantSettingsInput";
 import {validateUpdateProgramAssistantSettingsCallablePayload} from
   "../../shared/generated/validators/updateProgramAssistantSettingsInput";
 import {validateProgramAssistantSettingsCallableResponse} from
@@ -121,8 +117,8 @@ export async function resolveProgramSender(db: FirebaseFirestore.Firestore,
     doc.data() as OrganizerSenderConnectionDocument, false) : null;
 }
 
-/** The organiser's first active WhatsApp sender by id, the one
- *  listOrganizerMoments offers new planned messages. */
+/** The organiser's first active WhatsApp sender by id, the one new planned
+ *  messages are offered. */
 export async function firstActiveWhatsappConnection(
   db: FirebaseFirestore.Firestore, organizerId: string,
   tx?: FirebaseFirestore.Transaction):
@@ -178,24 +174,6 @@ async function settingsResponse(db: FirebaseFirestore.Firestore,
     programId, ...pickSettings(settings), revision: settings.revision,
     usesDefaults: settings.usesDefaults, sender, staff,
   }, "assistant settings");
-}
-
-export async function getProgramAssistantSettingsHandler(
-  request: CallableRequest<unknown>,
-  deps: ProgramInboxDeps = defaultProgramInboxDeps,
-): Promise<ProgramAssistantSettingsCallableResponse> {
-  const actorUid = requireAuth(request);
-  const data = validateCallableWithAjv<
-    GetProgramAssistantSettingsCallablePayload>(request,
-      validateGetProgramAssistantSettingsCallablePayload);
-  const db = deps.firestore();
-  await deps.checkRateLimit(db, actorUid, "getProgramAssistantSettings",
-    {maxRequests: 60, windowMs: 60 * 1000});
-  const access = await requireProgramAccess({db, programId: data.programId,
-    actorUid, now: deps.now()});
-  requireSettingsAccess(access);
-  return settingsResponse(db, data.programId, access.program,
-    deps.now().toMillis());
 }
 
 export async function updateProgramAssistantSettingsHandler(

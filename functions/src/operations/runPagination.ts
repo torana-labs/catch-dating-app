@@ -6,14 +6,6 @@ export interface RunCursorValue {
   runId: string;
 }
 
-export function compareRunsNewestFirst(
-  left: RunCursorValue,
-  right: RunCursorValue
-): number {
-  return right.updatedAt.localeCompare(left.updatedAt) ||
-    right.runId.localeCompare(left.runId);
-}
-
 export function encodeRunCursor(run: OperationRun): string {
   return Buffer.from(JSON.stringify({
     updatedAt: run.updatedAt,

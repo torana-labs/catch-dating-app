@@ -74,6 +74,7 @@ export const notCalledByCi = {
   ".github/workflows/app-check-watch.yml": "maintenance: daily schedule and dispatch, report-only, read-only on prod",
   ".github/workflows/booking-check.yml": "maintenance: daily schedule and dispatch, report-only, read-only on prod",
   ".github/workflows/feature-states.yml": "maintenance: daily schedule and dispatch, read-only on prod; keeps one issue when the on/off list and production disagree",
+  ".github/workflows/planted-faults.yml": "maintenance: weekly schedule and dispatch, report-only; keeps one issue of backend mistakes no test notices",
   ".github/workflows/city-interest-backfill.yml": "operations: dispatch only",
   ".github/workflows/data-validation.yml": "operations: schedule and dispatch",
   ".github/workflows/deck-era-purge.yml": "operations: dispatch only",

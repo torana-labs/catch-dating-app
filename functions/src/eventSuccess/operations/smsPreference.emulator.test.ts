@@ -13,8 +13,11 @@ import {
   SMS_CONSENT_TEXT, SMS_CONSENT_VERSION, parseSmsConsentReceipt,
   smsPermissionHasReceipt,
 } from "./smsConsent";
-import {parseSmsPermission, smsCollections, smsPermissionId} from
-  "./smsDispatchStore";
+import {
+  parseSmsPermission,
+  smsCollections,
+  smsPermissionId,
+} from "./smsPermissionRecords";
 import {SmsPreferenceStore, SmsPreferenceActor} from "./smsPreferenceStore";
 import {
   getEventAssistanceSmsPreferenceHandler,

@@ -13,7 +13,7 @@ import {validateEventAssistanceDeliveryCallableResponse} from
 import {DELIVERY_REPAIRS, EventAssistanceDeliveriesStore} from
   "./hostDeliveriesStore";
 import {repairEventAssistanceDeliveryHandler} from "./hostDeliveriesHandlers";
-import {hostDeliveryStatus} from "./hostDeliveryRecords";
+import {hostDeliveryStatus} from "./deliveryReviewPolicy";
 import type {HostDeliveryView} from "./hostDeliveryRecords";
 import {eventDeliveryViewsCollection, reconcileEventDeliveryView} from
   "../../hostReadModels/eventDeliveryViewStore";

@@ -54,8 +54,8 @@ function base(kind: ProgramGuestDirectoryKind, sourceId: string,
 }
 
 /**
- * One function row of a guest's directory entry, as listProgramGuests
- * returned it; null when the row belongs to another programme or organizer.
+ * One function row of a guest's directory entry; null when the row belongs
+ * to another programme or organizer.
  * @param {Data} data The programFunctionGuests document.
  * @param {string} programId The guest's programme.
  * @param {string} organizerId The guest's organizer.
@@ -72,11 +72,10 @@ function functionRow(data: Data, programId: string, organizerId: string) {
 
 /**
  * One guest's directory row from current sources, read only: the guest
- * fields listProgramGuests returned, with the name, phone and email resolved
- * from the workspace field assertions exactly as the callable resolves them,
- * and the guest's function rows. Null when the guest is gone or its name is
- * not disclosable (the callable skipped such guests). The assertions, their
- * ids and the field authority never reach the row.
+ * fields, with the name, phone and email resolved from the workspace field
+ * assertions, and the guest's function rows. Null when the guest is gone or
+ * its name is not disclosable. The assertions, their ids and the field
+ * authority never reach the row.
  * @param {FirebaseFirestore.Firestore} db Firestore.
  * @param {FirebaseFirestore.Transaction} tx The transaction to read in.
  * @param {string} guestId The guest document id.
@@ -123,8 +122,8 @@ export async function readGuestDirectoryRow(db: FirebaseFirestore.Firestore,
 }
 
 /**
- * One household's directory row, as listProgramGuests returned it: its
- * label, members and revision, never its primary contact.
+ * One household's directory row: its label, members and revision, never its
+ * primary contact.
  * @param {string} householdId The household document id.
  * @param {Data} data The household document.
  * @return {ProgramGuestDirectoryViewDocument|null} The row.
@@ -141,7 +140,7 @@ export function householdDirectoryRow(householdId: string, data: Data):
 }
 
 /**
- * One group's directory row, as listProgramGuests returned it.
+ * One group's directory row.
  * @param {string} groupId The group document id.
  * @param {Data} data The group document.
  * @return {ProgramGuestDirectoryViewDocument|null} The row.

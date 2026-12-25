@@ -3,7 +3,7 @@ import {RazorpayPaymentProvider, providerId, assertToken, assertHttps,
   "./razorpayPaymentProvider";
 import {PaymentProviderError} from "../providerPort";
 import {formWebhookEvents} from "./razorpayWebhookEvents";
-export {isCapturedProviderPayment} from "./razorpayPaymentProvider";
+
 
 export interface RazorpayPartnerConfig {
   clientId: string;

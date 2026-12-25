@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as admin from "firebase-admin";
-import {deps, request, now} from "../shared/testing/programFixtures";
+import {now} from "../shared/testing/programFixtures";
 import {FakeFirestore, type FakeData} from
   "../shared/testing/programFirestore";
-import {getProgramHotelRoomsHandler} from "./programRooms";
 import {
   programHotelRoomViewId,
   reconcileProgramHotelRoomView,
@@ -65,25 +64,44 @@ const seed = (): Record<string, FakeData> => ({
 const viewPath = `programHotelRoomViews/${programHotelRoomViewId(
   "program-1", "hotel-haveli")}`;
 
-test("a room board is the callable's board, with no contact or note",
+test("a room board has rooms, stays and unplaced guests, no contact or note",
   async () => {
     const db = new FakeFirestore(seed());
     await reconcileProgramHotelRoomView(db as never, "program-1",
       "hotel-haveli");
     const view = db.getDoc(viewPath) as Record<string, unknown>;
-    const board = await getProgramHotelRoomsHandler(request({
-      programId: "program-1", hotelId: "hotel-haveli"}, "manager-1"),
-    deps(db));
-    const rest: Record<string, unknown> = {...board};
-    delete rest.accessExpiresAtMillis;
-    delete rest.generatedAtMillis;
-    assert.deepEqual({...view}, {...rest, organizerId: "org-1",
-      overflow: false, version: 1});
-    const stays = view.stays as Array<Record<string, unknown>>;
-    assert.equal(stays.find((s) => s.stayId === "stay-1")!.revision, 4);
-    const unplaced = view.unplacedGuests as Array<Record<string, unknown>>;
-    assert.deepEqual(unplaced.map((u) => u.guestId), ["g-2", "g-3", "g-4"]);
-    assert.equal(unplaced[0].suggestedRoomBlockId, "blk-bride");
+    const window = {startsAtMillis: WINDOW_START, endsAtMillis: WINDOW_END};
+    const arrival = {roomReadyAtMillis: null, hotelArrivedAtMillis: null};
+    assert.deepEqual(view, {
+      programId: "program-1", organizerId: "org-1", hotelId: "hotel-haveli",
+      hotelName: "Haveli", overflow: false, version: 1,
+      roomBlocks: [
+        {roomBlockId: "blk-general", label: "blk-general", roomType: null,
+          totalRooms: 2, assignedCount: 1, remainingRooms: 1,
+          maxOccupantsPerRoom: 1, heldForGroupIds: [], ...window},
+        {roomBlockId: "blk-bride", label: "Bride family", roomType: null,
+          totalRooms: 1, assignedCount: 0, remainingRooms: 1,
+          maxOccupantsPerRoom: 1, heldForGroupIds: ["grp-bride"], ...window},
+      ],
+      stays: [
+        {stayId: "stay-1", guestId: "g-1", guestDisplayName: "Guest g-1",
+          roomBlockId: "blk-general", roomLabel: "301",
+          roomOccupancyId: "stay-1", status: "confirmed", ...window,
+          ...arrival, revision: 4},
+        {stayId: "stay-2", guestId: "g-4", guestDisplayName: "Guest g-4",
+          roomBlockId: null, roomLabel: null, roomOccupancyId: "stay-2",
+          status: "cancelled", ...window, ...arrival, revision: 1},
+      ],
+      // A cancelled stay leaves g-4 to place again; the held block goes to
+      // its own group first.
+      unplacedGuests: [
+        {guestId: "g-2", displayName: "Guest g-2",
+          suggestedRoomBlockId: "blk-bride"},
+        {guestId: "g-3", displayName: "Guest g-3",
+          suggestedRoomBlockId: "blk-general"},
+        {guestId: "g-4", displayName: "Guest g-4",
+          suggestedRoomBlockId: "blk-general"},
+      ]});
     const text = JSON.stringify(view);
     for (const secret of ["9800000000", "9811111111", "secret@", "mum",
       "AI 101"]) {

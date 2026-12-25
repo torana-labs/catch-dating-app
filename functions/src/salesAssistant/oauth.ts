@@ -3,7 +3,7 @@ import {adminRolesFromToken, type AdminRoleClaim} from
 import {createAdminAuditLogInTransaction} from "../platform/adminAudit";
 import {BRAND} from "../shared/generated/brand";
 import {
-  decideConnection, handleOAuth as handleDoorOAuth, issuerFor as doorIssuerFor,
+  decideConnection, handleOAuth as handleDoorOAuth,
   OAuthError, readPendingConnection, type DoorRequest, type DoorResponse,
   type OAuthDeps, type OAuthDoor,
 } from "../platform/agentAccess/oauth";
@@ -24,7 +24,7 @@ import {
 // authority: each MCP call still resolves the client's live delegation and
 // runs the same checks as the HTTP API.
 
-export {OAuthError, allowedRedirectUri}
+export {OAuthError}
   from "../platform/agentAccess/oauth";
 export type {OAuthDeps} from "../platform/agentAccess/oauth";
 
@@ -62,12 +62,6 @@ export const SALES_OAUTH_DOOR: OAuthDoor = {
   tokenPrefix: "sa",
   requestFields: {clientId: null},
 };
-
-/** The issuer: the Admin origin the request came through. */
-export function issuerFor(req: Pick<DoorRequest, "headers">,
-  allowedHosts: readonly string[] = defaultAllowedHosts()): string {
-  return doorIssuerFor(req, allowedHosts, BRAND.web.adminOrigin);
-}
 
 export interface ConnectionRequestView {
   requestId: string;
