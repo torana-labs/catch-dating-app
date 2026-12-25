@@ -9,10 +9,8 @@ import {projectPrivateEventSetupSummary} from "./readModel";
 import {privateEventBasicsShapeEditable} from "./commitments";
 import {createPrivateEventSetup} from "./service";
 import {updatePrivateEventDetails} from "./details";
-import {getManagerEventSetupDefaults} from
-  "../../organizers/eventSetupDefaults/service";
-import {eventSetupDefaultsDependencies} from
-  "../../organizers/eventSetupDefaults/dependencies";
+import {reviewedDefaults} from
+  "../../organizers/eventSetupDefaults/testDefaults";
 import {setEventPublication} from "./publication";
 import {validateEventDocument} from
   "../../shared/generated/validators/eventDocument";
@@ -261,8 +259,7 @@ test("fresh progressive event publishes after details", async () => {
         cityId: "in-mp-indore", marketId: "in-mp-indore"}},
       localDate: "2030-03-17", localStartTime: "19:00",
       timezone: {mode: "set", value: "Asia/Kolkata"}}}});
-  const defaults = await getManagerEventSetupDefaults({actorUid: "host1",
-    organizerId: "org1", deps: eventSetupDefaultsDependencies(db)});
+  const defaults = await reviewedDefaults(db);
   const saved = await updatePrivateEventDetails({actorUid: "host1", deps,
     command: {organizerId: "org1", eventId: created.eventId,
       requestId: "details-fresh", expectedSetupRevision: 1,
@@ -322,8 +319,7 @@ test("create's invite-only policy, age range and code survive publishing",
           cityId: "in-mp-indore", marketId: "in-mp-indore"}},
         localDate: "2030-03-17", localStartTime: "19:00",
         timezone: {mode: "set", value: "Asia/Kolkata"}}}});
-    const defaults = await getManagerEventSetupDefaults({actorUid: "host1",
-      organizerId: "org1", deps: eventSetupDefaultsDependencies(db)});
+    const defaults = await reviewedDefaults(db);
     const policy = {version: 2, admission: {format: "inviteOnly",
       capacityLimit: 12, waitlistPolicy: {mode: "rankedOffer",
         offerWindowMinutes: 20}, inviteRequired: true,

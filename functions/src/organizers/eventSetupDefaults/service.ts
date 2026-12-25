@@ -103,26 +103,6 @@ const fields = new Set<PreferenceField>([
 const legacyPageField: LegacyPageField = "reusablePaymentPage";
 const changeFields = new Set<ChangeField>([...fields, legacyPageField]);
 
-/** Current-manager read of one public organizer and its private suggestions. */
-export async function getManagerEventSetupDefaults(params: {
-  actorUid: string;
-  organizerId: string;
-  deps: EventSetupDefaultsDependencies;
-}): Promise<ManagerEventSetupDefaults> {
-  assertId(params.actorUid);
-  assertId(params.organizerId);
-  const {db} = params.deps;
-  return db.runTransaction(async (tx) => {
-    const refs = sourceRefs(db, params.actorUid, params.organizerId);
-    const [organizerSnap, deletedSnap, defaultsSnap] = await Promise.all([
-      tx.get(refs.organizer), tx.get(refs.deleted), tx.get(refs.defaults),
-    ]);
-    const organizer = authorize(organizerSnap, deletedSnap, params.actorUid);
-    return projectManagerEventSetupDefaults(params.organizerId, organizer,
-      defaultsSnap.data(), params.deps);
-  });
-}
-
 /** Revision-fenced private update and request receipt in one transaction. */
 export async function updateManagerEventSetupDefaults(params: {
   actorUid: string;
