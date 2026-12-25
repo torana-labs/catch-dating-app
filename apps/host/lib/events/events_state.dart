@@ -39,6 +39,9 @@ class HostEventsState {
     this.programs = const <OrganizerProgramListRow>[],
     this.historyLoading = false,
     this.historyFailed = false,
+    this.pastHasMore = false,
+    this.pastLoadingMore = false,
+    this.pastLoadMoreFailed = false,
     this.error,
   });
 
@@ -64,6 +67,15 @@ class HostEventsState {
 
   /// Drafts and past events could not be read.
   final bool historyFailed;
+
+  /// Older events follow the ones in [past].
+  final bool pastHasMore;
+
+  /// The next older events are being read.
+  final bool pastLoadingMore;
+
+  /// The next older events could not be read; the ones in [past] stay.
+  final bool pastLoadMoreFailed;
   final Object? error;
 
   int countFor(HostEventsView tab) => switch (tab) {

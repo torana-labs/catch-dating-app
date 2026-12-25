@@ -94,7 +94,6 @@ Widget eventSuccessCompanionScreenStates(BuildContext context) {
             now: EventSuccessCompanionFixtures.socialStart.add(
               const Duration(minutes: 30),
             ),
-            onSaveCompatibilityAnswers: (_) async {},
           ),
         ),
       ),
@@ -402,7 +401,6 @@ class _CompanionScope extends StatelessWidget {
     this.guidedRotationsOptedOut = false,
     this.arrivalMission,
     this.now,
-    this.onSaveCompatibilityAnswers,
     this.onStartArrivalMission,
     this.onCompleteArrivalMission,
     this.onSkipArrivalMission,
@@ -425,8 +423,6 @@ class _CompanionScope extends StatelessWidget {
   final bool guidedRotationsOptedOut;
   final EventSuccessArrivalMission? arrivalMission;
   final DateTime? now;
-  final Future<void> Function(List<String> answerIds)?
-  onSaveCompatibilityAnswers;
   final Future<void> Function()? onStartArrivalMission;
   final Future<void> Function(
     EventSuccessArrivalMission mission,
@@ -470,7 +466,7 @@ class _CompanionScope extends StatelessWidget {
         guidedRotationsOptedOut: guidedRotationsOptedOut,
         arrivalMission: arrivalMission,
         now: now,
-        onSaveCompatibilityAnswers: onSaveCompatibilityAnswers,
+        onSaveCompatibilityAnswers: (_) async {},
         onStartArrivalMission: onStartArrivalMission,
         onCompleteArrivalMission: onCompleteArrivalMission,
         onSkipArrivalMission: onSkipArrivalMission,

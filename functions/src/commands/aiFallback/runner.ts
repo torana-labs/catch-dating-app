@@ -144,9 +144,9 @@ export async function packagedModelModules(): Promise<ModelModules> {
     stepCeilingMicros: prices.stepCeilingMicros};
 }
 
-/** The deployed dependencies: off unless the policy and federation are. */
-export function defaultAiFallbackDeps(): AiFallbackDeps {
-  const db = admin.firestore();
+/** The deployed dependencies: off unless policy and federation are set. */
+export function defaultAiFallbackDeps(
+  db: FirebaseFirestore.Firestore = admin.firestore()): AiFallbackDeps {
   return {
     db,
     now: () => new Date(),
@@ -157,7 +157,10 @@ export function defaultAiFallbackDeps(): AiFallbackDeps {
       const ready = readyAiFallbackPolicy(undefined,
         await readAiFallbackOverride(db));
       if (ready && !anthropicFederationConfig()) {
-        throw new Error("ai_fallback_policy_not_ready");
+        // An environment without Anthropic access (the emulators, say) has
+        // the feature off: people get the ordinary "couldn't read" answer.
+        logger.warn("AI fallback is on but has no Anthropic access here.");
+        return null;
       }
       return ready;
     },

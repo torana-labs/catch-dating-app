@@ -10,6 +10,7 @@ import {
 } from "./policy";
 import {readerDayDocId} from "./ledger";
 import {
+  defaultAiFallbackDeps,
   packagedModelModules,
   runAiFallback,
   type AiFallbackDeps,
@@ -84,21 +85,28 @@ const inCollection = (db: FakeFirestore, collection: string) => db.entries()
   .filter(([path]) => path.startsWith(`${collection}/`)).map(([, data]) => data as Record<string, unknown>);
 const auditRows = (db: FakeFirestore) => inCollection(db, "aiFallbackAudit");
 
-test("the policy is off in code, and switching on needs the decision and the published privacy line", () => {
-  assert.equal(AI_FALLBACK_POLICY.enabled, false);
-  assert.equal(AI_FALLBACK_POLICY.privacyNoticeRef, null);
+test("the policy is on in code, and needs the decision and the published privacy line", () => {
+  assert.equal(AI_FALLBACK_POLICY.enabled, true);
+  assert.equal(AI_FALLBACK_POLICY.privacyNoticeRef, "website-legal-ai-reading-2231");
   assert.equal(AI_FALLBACK_POLICY.monthlyCapMicros, 50_000_000);
   assert.equal(AI_FALLBACK_POLICY.perUidDailyReads, 5);
-  assert.equal(readyAiFallbackPolicy(), null);
-  assert.throws(() => readyAiFallbackPolicy({...AI_FALLBACK_POLICY, enabled: true}), /ai_fallback_policy_not_ready/u);
+  assert.deepEqual(readyAiFallbackPolicy(), AI_FALLBACK_POLICY);
+  assert.equal(readyAiFallbackPolicy({...AI_FALLBACK_POLICY, enabled: false}), null);
+  assert.throws(() => readyAiFallbackPolicy({...AI_FALLBACK_POLICY, privacyNoticeRef: null}), /ai_fallback_policy_not_ready/u);
   assert.throws(() => readyAiFallbackPolicy({...READY, decisionId: null}), /ai_fallback_policy_not_ready/u);
   assert.deepEqual(readyAiFallbackPolicy(READY), READY);
   // The no-deploy override changes the numbers or switches off, never on.
   assert.equal(readyAiFallbackPolicy(READY, {disabled: true}), null);
-  assert.equal(readyAiFallbackPolicy(AI_FALLBACK_POLICY, {monthlyCapMicros: 1}), null);
+  assert.equal(readyAiFallbackPolicy({...AI_FALLBACK_POLICY, enabled: false}, {monthlyCapMicros: 1}), null);
   assert.equal(readyAiFallbackPolicy(READY, {monthlyCapMicros: 80_000_000})?.monthlyCapMicros, 80_000_000);
   assert.throws(() => readyAiFallbackPolicy(READY, {monthlyCapMicros: 5_000_000_000}), /ai_fallback_policy_not_ready/u);
   assert.throws(() => readyAiFallbackPolicy(READY, {perUidDailyReads: 0}), /ai_fallback_policy_not_ready/u);
+});
+
+test("an environment without Anthropic access has the fallback off, not broken", async () => {
+  const {db} = harness();
+  const {policy} = defaultAiFallbackDeps(db as never);
+  assert.equal(await policy(), null);
 });
 
 test("while off, nothing loads, reserves or calls", async () => {

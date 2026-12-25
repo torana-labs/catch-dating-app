@@ -199,6 +199,15 @@ class _HostEventsTabScreenState extends ConsumerState<HostEventsTabScreen> {
                             .retryHostEventsReads(request);
                       }
                     },
+                    onLoadMorePast: () {
+                      if (request != null) {
+                        unawaited(
+                          ref
+                              .read(hostEventsReadActionsProvider)
+                              .loadMorePastEvents(request),
+                        );
+                      }
+                    },
                   ),
             ),
         ],
