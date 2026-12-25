@@ -11,6 +11,12 @@ import {brand} from "@catch/brand";
 type ConsentChoice = "accepted" | "analytics" | "essential";
 type FormVariant = "member" | "host";
 
+// A page opened by invitation loads no ad tag, Catch's or an organizer's. The
+// address no longer shows the invitation, so the tags are held here, before
+// anything can start them, for as long as this page is open. The first script
+// on the page (`shared/eventInviteCapture.ts`) says whether one opened it.
+if (typeof window !== "undefined" && window.catchEventInvite) adTags.holdForPrivateSurface();
+
 export const marketingContentVersion = "website_copy_v2" as const;
 
 export interface MarketingConsent extends MeasurementConsent {

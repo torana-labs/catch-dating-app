@@ -19,7 +19,10 @@ import {
 import type {OrganizerAutomationEvent} from "./organizerAutomationSource";
 import {organizerAutomationDueMillis} from "./organizerAutomationSource";
 import {campaignVariables} from "./organizerCampaigns";
-import {eventInviteToken, inviteLinkTokenHash} from "../events/inviteLinks";
+import {INVITE_SITE_LINKS_ENABLED, inviteAddressToken, inviteLinkRecords,
+  inviteSiteLinkRequest} from "../domain/events/inviteLinkStore";
+import {issueLink, newLinkToken} from "../platform/links/siteLinks";
+import {eventInviteToken} from "../events/inviteLinks";
 import type {MomentDefinition, RunRecord} from "../moments/momentModel";
 import {
   momentFromDocument, momentToDocument, MOMENT_RUNS_COLLECTION,
@@ -213,6 +216,8 @@ export async function handoffAutomationMessage(params: {
   rule: OrganizerFormAutomationRuleDocument;
   action: AutomationAction;
   nowMillis: () => number;
+  /** Overrides INVITE_SITE_LINKS_ENABLED; tests only. */
+  siteLinks?: boolean;
 }): Promise<AutomationHandoffResult> {
   const {db, automationRunId, ruleId, event, rule, action, nowMillis} =
     params;
@@ -346,15 +351,15 @@ export async function handoffAutomationMessage(params: {
 
     // Invite link: mint once per occurrence; a retry reuses the stored
     // token so the rendered variable is stable across attempts.
-    let inviteToken: string | null = null;
-    if (recipe.eventId && eventDoc) {
-      const existingSecret = inviteSecretSnap?.data() as
-        | {token?: unknown}
-        | undefined;
-      inviteToken = typeof existingSecret?.token === "string" ?
-        existingSecret.token : eventInviteToken(inviteLinkId);
-    }
     const now = nowMillis();
+    // The site link is stored with the invitation, further down after the
+    // last read, so its token is chosen here.
+    const siteToken = params.siteLinks ?? INVITE_SITE_LINKS_ENABLED ?
+      newLinkToken() : null;
+    const ownToken = eventInviteToken(inviteLinkId);
+    const inviteToken = recipe.eventId && eventDoc ?
+      inviteAddressToken(inviteSecretSnap?.data()) ?? siteToken ?? ownToken :
+      null;
     const dueAtMillis = organizerAutomationDueMillis(event, liveRule);
     const intent: MessageIntent = {
       schemaVersion: 1,
@@ -443,55 +448,38 @@ export async function handoffAutomationMessage(params: {
       return {kind: "delegated" as const, momentRunId,
         deliveryMessageId: record.messageId, dueAtMillis: existingDue};
     }
+    const siteLink = recipe.eventId && eventDoc && siteToken &&
+      !inviteSecretSnap?.exists ?
+      await issueLink(tx, db, inviteSiteLinkRequest({
+        inviteLinkId, purpose: "broadcast",
+        recipient: {kind: "organizerContact", id: contactId},
+        eventId: recipe.eventId, event: eventDoc,
+        destinationKind: recipe.inviteDestinationKind,
+      }), new Date(now), () => siteToken) : null;
     if (momentNext) {
       tx.set(momentRef, momentToDocument(momentNext, now,
         !momentSnap.exists));
     }
     if (recipe.eventId && eventDoc && inviteToken) {
-      if (!inviteLinkSnap?.exists) {
-        tx.create(inviteLinkRef!, {
-          eventId: recipe.eventId,
-          organizerId: eventDoc.organizerId,
-          hostUid: liveRule.updatedByUid,
-          label: liveRule.name.slice(0, 80),
-          source: "formAutomation",
-          tokenHash: inviteLinkTokenHash(inviteToken),
-          contractVersion: 2,
-          linkKind: "directRecipient",
-          ownerContactId: null,
-          ownerUid: null,
-          intendedRecipientContactId: contactId,
-          campaignId: null,
-          issuanceChannel: "formAutomation",
-          destinationKind: recipe.inviteDestinationKind,
-          tokenVersion: 2,
-          attributionWindowEndsAt: admin.firestore.Timestamp.fromMillis(
-            now + INVITE_ATTRIBUTION_WINDOW_MS),
-          openCount: 0,
-          likelyHumanOpenCount: 0,
-          shareIntentCount: 0,
-          verifiedRegistrationCount: 0,
-          referredRegistrationCount: 0,
-          referredCheckedInCount: 0,
-          requestCount: 0,
-          confirmedCount: 0,
-          paidCount: 0,
-          checkedInCount: 0,
-          disabledAt: null,
-          createdAt: admin.firestore.Timestamp.fromMillis(now),
-          updatedAt: admin.firestore.Timestamp.fromMillis(now),
-        });
-      }
+      const records = inviteLinkRecords({
+        eventId: recipe.eventId,
+        organizerId: eventDoc.organizerId,
+        hostUid: liveRule.updatedByUid,
+        label: liveRule.name.slice(0, 80),
+        source: "formAutomation",
+        inviteToken: ownToken,
+        siteLink,
+        linkKind: "directRecipient",
+        issuanceChannel: "formAutomation",
+        destinationKind: recipe.inviteDestinationKind,
+        people: {intendedRecipientContactId: contactId},
+        attributionWindowEndsAt: admin.firestore.Timestamp.fromMillis(
+          now + INVITE_ATTRIBUTION_WINDOW_MS),
+        now: admin.firestore.Timestamp.fromMillis(now),
+      });
+      if (!inviteLinkSnap?.exists) tx.create(inviteLinkRef!, records.link);
       if (!inviteSecretSnap?.exists) {
-        tx.create(inviteSecretRef!, {
-          eventId: recipe.eventId,
-          organizerId: eventDoc.organizerId,
-          token: inviteToken,
-          tokenHash: inviteLinkTokenHash(inviteToken),
-          tokenVersion: 2,
-          createdAt: admin.firestore.Timestamp.fromMillis(now),
-          updatedAt: admin.firestore.Timestamp.fromMillis(now),
-        });
+        tx.create(inviteSecretRef!, records.secret);
       }
     }
     if (!outboxSnap.exists) {

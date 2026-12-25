@@ -5,6 +5,7 @@ import type {
   EventInviteLinkDocument,
   OrganizerContactEventEdgeDocument,
 } from "../shared/generated/firestoreAdminTypes";
+import {inviteLinkPeople} from "../domain/events/inviteLinkStore";
 import {
   isStaleSourceEvent,
   type SourceVersion,
@@ -102,6 +103,7 @@ async function projectAttributionTransition(
 ): Promise<void> {
   const db = deps.firestore();
   const linkRef = db.collection("eventInviteLinks").doc(inviteLinkId);
+  const secretRef = db.collection("eventInviteLinkSecrets").doc(inviteLinkId);
   const sourceFactId = `${eventEdge.attendeeId}:${factKind}`;
   const creditId = attributionId(sourceFactId, "credit");
   const creditRef = db.collection("eventInviteAttributions").doc(creditId);
@@ -109,8 +111,10 @@ async function projectAttributionTransition(
     .doc(attributionId(sourceFactId, "reversal"));
   let attributionIdValue = attributionId(sourceFactId, eventOperation);
   const advocateContactId = await db.runTransaction(async (tx) => {
-    const [linkSnap, creditSnap, reversalSnap, edgeSnap] = await Promise.all([
+    const [linkSnap, secretSnap, creditSnap, reversalSnap, edgeSnap] =
+    await Promise.all([
       tx.get(linkRef),
+      tx.get(secretRef),
       tx.get(creditRef),
       tx.get(reversalRef),
       edgeRef ? tx.get(edgeRef) : Promise.resolve(null),
@@ -133,15 +137,17 @@ async function projectAttributionTransition(
     const link = linkSnap.data() as EventInviteLinkDocument;
     if (link.eventId !== edge.eventId ||
         link.organizerId !== edge.organizerId) return null;
+    const people = inviteLinkPeople(link, secretSnap.data());
+    const advocate =
+      people.ownerContactId ?? people.intendedRecipientContactId;
     if (operation === "reversal" && !creditSnap.exists) return null;
     if (operation === "credit" && !withinAttributionWindow(edge, link)) {
       return null;
     }
     const referral = isReferralCredit({
       linkKind: link.linkKind ?? "hostChannel",
-      ownerContactId: link.ownerContactId ??
-        link.intendedRecipientContactId ?? null,
-      intendedRecipientContactId: link.intendedRecipientContactId ?? null,
+      ownerContactId: advocate,
+      intendedRecipientContactId: people.intendedRecipientContactId,
       subjectContactId: edge.contactId,
     });
     const now = deps.timestamp();
@@ -155,10 +161,8 @@ async function projectAttributionTransition(
       organizerId: edge.organizerId,
       inviteLinkId,
       linkKind: link.linkKind ?? "hostChannel",
-      ownerContactId: link.ownerContactId ??
-        link.intendedRecipientContactId ?? null,
-      intendedRecipientContactId:
-        link.intendedRecipientContactId ?? null,
+      ownerContactId: advocate,
+      intendedRecipientContactId: people.intendedRecipientContactId,
       subjectContactId: edge.contactId,
       subjectUid: edge.linkedUid,
       factKind,
@@ -199,8 +203,7 @@ async function projectAttributionTransition(
       } : {}),
       updatedAt: now,
     });
-    return referral ? link.ownerContactId ??
-      link.intendedRecipientContactId ?? null : null;
+    return referral ? advocate : null;
   });
   if (advocateContactId !== null) {
     await deps.rebuildContact(

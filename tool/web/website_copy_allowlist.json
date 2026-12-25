@@ -77,6 +77,11 @@
       "file": "website/src/server/robotsPolicy.ts",
       "text": "Claude-SearchBot",
       "reason": "Crawler user-agent token in the robots.txt allowlist, matched by crawlers and never shown to visitors."
+    },
+    {
+      "file": "website/src/shared/eventInviteCapture.ts",
+      "text": "(function () { var key = ${JSON.stringify(eventInviteStorageKey)}; function capture() { var at = window.location; var fragment = /^#i=(.*)$/.exec(at.hash); var query = new URLSearchParams(at.search); if (!fragment && !query.has(\"il\")) return; var token = query.get(\"il\") || \"\"; if (fragment) { try { token = decodeURIComponent(fragment[1]); } catch (error) { token = \"\"; } } query.delete(\"il\"); var rest = query.toString(); window.history.replaceState(window.history.state, \"\", at.pathname + (rest ? \"?\" + rest : \"\") + (fragment ? \"\" : at.hash)); token = token.trim(); if (!token || token.length > 180) return; var path = at.pathname.replace(/\\\\/+$/, \"\"); window.catchEventInvite = {path: path, token: token}; try { window.sessionStorage.setItem(key, \"1\"); window.sessionStorage.setItem(key + \":\" + path, token); } catch (error) { /* Without storage the invitation lasts until the page is reloaded. */ } } capture(); if (!window.catchEventInvite) { try { var here = window.location.pathname.replace(/\\\\/+$/, \"\"); var kept = window.sessionStorage.getItem(key + \":\" + here); if (kept) window.catchEventInvite = {path: here, token: kept}; } catch (error) { /* Nothing was kept. */ } } window.addEventListener(\"hashchange\", capture); })();",
+      "reason": "JavaScript that takes an invitation out of the page address before any page code runs, never shown to visitors."
     }
   ]
 }

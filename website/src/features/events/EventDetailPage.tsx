@@ -4,7 +4,7 @@ import {activeMarket, websiteCities, websiteCountries} from "@content/markets";
 import {trackEventPageViewed} from "../../analytics";
 import {eventPageCopy as copy, guestEventCopy} from "../../content/events";
 import {recordEventInviteLinkOpen} from "../../firebase";
-import {eventInviteSessionId, eventInviteTokenFromLocation} from "../../shared/eventInviteAttribution";
+import {eventInviteSessionId, eventInviteToken} from "../../shared/eventInviteAttribution";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../shared/site";
 import {observeOrganizerPageView, trackOrganizerAnalytics} from "../organizers/analytics";
 import {observeOrganizerProviders} from "../organizers/observeOrganizerProviders";
@@ -29,7 +29,7 @@ export function EventDetailPage({page, listing, mapImageUrl}: {
   useEffect(() => observeOrganizerPageView(listing, "eventView", "event_detail", eventId), [listing, eventId]);
   const tracking = page.tracking ?? null;
   useEffect(() => observeOrganizerProviders(listing, eventId, {tracking}), [listing, eventId, tracking]);
-  const inviteToken = eventInviteTokenFromLocation();
+  const inviteToken = eventInviteToken();
   useEffect(() => {
     if (!inviteToken) return;
     void recordEventInviteLinkOpen({

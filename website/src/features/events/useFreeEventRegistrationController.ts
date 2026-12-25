@@ -4,7 +4,7 @@ import {eventDetailCopy} from "../../content/events";
 import {beginPublicEventPhoneVerification, registerPublicEvent,
   watchPublicFormAuthState, type User, type PublicEventPhoneVerification} from "../../firebase";
 import type {FormStatus as FormStatusModel} from "../../shared/forms/types";
-import {eventInviteTokenFromLocation} from "../../shared/eventInviteAttribution";
+import {eventInviteToken} from "../../shared/eventInviteAttribution";
 import {catchPhoneE164} from "@catch/web-ui/phone";
 import {activePhoneCountry} from "@content/markets";
 
@@ -26,7 +26,7 @@ export function useFreeEventRegistrationController(eventId: string, inviteTokenO
     mutationFn: (action: () => Promise<void>) => action()});
   const [status, setStatus] = useState<FormStatusModel>({message: "", tone: ""});
   const copy = eventDetailCopy.hero.webRegistration;
-  const inviteToken = inviteTokenOverride ?? eventInviteTokenFromLocation();
+  const inviteToken = inviteTokenOverride ?? eventInviteToken();
 
   useEffect(() => {
     identity.current.mounted = true;

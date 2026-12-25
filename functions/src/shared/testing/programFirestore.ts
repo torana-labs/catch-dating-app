@@ -288,6 +288,9 @@ export class FakeFirestore {
       throw error;
     }
   }
+  async getAll(...refs: FakeDocRef[]) {
+    return Promise.all(refs.map((ref) => ref.get()));
+  }
   async runTransaction<T>(callback: (tx: FakeTransaction) => Promise<T>) {
     for (let attempt = 0; attempt < 20; attempt++) {
       const readVersion = this.version;
@@ -391,6 +394,10 @@ function matchWhere(data: FakeData, where: Where): boolean {
   if (where.op === "==") return value === where.value;
   if (where.op === "array-contains") {
     return Array.isArray(value) && value.includes(where.value);
+  }
+  if (where.op === "array-contains-any") {
+    return Array.isArray(value) && Array.isArray(where.value) &&
+      where.value.some((wanted) => value.includes(wanted));
   }
   if (where.op === "in") {
     return Array.isArray(where.value) && where.value.includes(value);

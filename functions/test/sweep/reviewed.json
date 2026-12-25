@@ -253,13 +253,6 @@
   ],
   "faults": [
     {
-      "why": "eventInviteLinks must have required property 'eventId'",
-      "only": [
-        "markEventAttendance"
-      ],
-      "reason": "A counter brings a deleted invite link back. The fix is in the tracked links change; remove this entry once it merges."
-    },
-    {
       "why": "users must have required property 'firstName'",
       "only": [
         "requestAccountDeletion"

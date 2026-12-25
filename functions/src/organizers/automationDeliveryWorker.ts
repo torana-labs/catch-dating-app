@@ -1,6 +1,7 @@
 import {
   WHATSAPP_DISPATCHES, prepareWhatsappDispatch,
 } from "../delivery/whatsappDispatches";
+import {inviteAddressToken} from "../domain/events/inviteLinkStore";
 import * as admin from "firebase-admin";
 import type {Firestore, Transaction} from "firebase-admin/firestore";
 import {operationContentHash} from "../operations/durableActions";
@@ -250,9 +251,7 @@ async function readAutomationFacts(
   const inviteLink = inviteLinkSnap?.data() as
     | EventInviteLinkDocument
     | undefined;
-  const inviteToken = typeof inviteSecretSnap?.data()?.token === "string" ?
-    (inviteSecretSnap!.data()!.token as string) :
-    null;
+  const inviteToken = inviteAddressToken(inviteSecretSnap?.data());
   const now = admin.firestore.Timestamp.fromMillis(nowMillis);
   const suppression = automationSuppressionReason({
     organizerId: context.organizerId,

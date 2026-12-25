@@ -41,7 +41,7 @@ import {
   type EventRuntimePaceBand,
   type EventRuntimeSkillBand,
 } from "./eventRuntimeModel";
-import {eventInviteSessionId, eventInviteTokenFromLocation} from
+import {eventInviteSessionId, eventInviteToken} from
   "../../shared/eventInviteAttribution";
 import {catchPhoneE164} from "@catch/web-ui/phone";
 import {activePhoneCountry} from "@content/markets";
@@ -135,7 +135,7 @@ export function useEventRuntimeController(
   });
   const pending = actionMutation.isPending;
   const attendeeInviteLink = attendeeLinkMutation.data ?? null;
-  const inviteToken = useMemo(eventInviteTokenFromLocation, []);
+  const inviteToken = useMemo(eventInviteToken, []);
   const recordedInviteOpenRef = useRef(false);
   const conversationGraphEventId = bootstrap?.participant?.eventId ?? "";
   const conversationGraphQuery = useQuery<EventSuccessConversationGraph>({

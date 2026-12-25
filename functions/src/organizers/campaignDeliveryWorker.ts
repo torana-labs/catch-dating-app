@@ -1,6 +1,7 @@
 import {
   WHATSAPP_DISPATCHES, prepareWhatsappDispatch,
 } from "../delivery/whatsappDispatches";
+import {inviteAddressToken} from "../domain/events/inviteLinkStore";
 import * as admin from "firebase-admin";
 import type {Firestore, Transaction} from "firebase-admin/firestore";
 import {operationContentHash} from "../operations/durableActions";
@@ -279,10 +280,7 @@ async function readCampaignFacts(
     | OrganizerMessageTemplateDocument
     | undefined;
   const event = related[4]?.data() as EventDocument | undefined;
-  const inviteToken =
-    typeof related[5]?.data()?.token === "string" ?
-      (related[5]!.data()!.token as string) :
-      null;
+  const inviteToken = inviteAddressToken(related[5]?.data());
   const endpointGuest = related[6]?.data() as
     | ProgramGuestDocument
     | undefined;
@@ -987,12 +985,11 @@ export class CampaignDeliveryWorker {
       | OrganizerCampaignRecipientDocument
       | undefined;
     const inviteToken = recipientDoc?.inviteLinkId ?
-      ((await this.db.collection("eventInviteLinkSecrets")
-        .doc(recipientDoc.inviteLinkId).get()).data() as
-        {token?: unknown} | undefined)?.token :
+      inviteAddressToken((await this.db.collection("eventInviteLinkSecrets")
+        .doc(recipientDoc.inviteLinkId).get()).data()) :
       null;
     const variables = campaignVariables(campaign,
-      typeof inviteToken === "string" ? inviteToken : null,
+      inviteToken,
       event ?? null, template?.variableNames ?? []);
     const messageId = campaignMessageIdFor(
       campaign.organizerId, campaignId, recipientId);

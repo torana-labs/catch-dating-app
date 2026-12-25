@@ -1,6 +1,7 @@
 import {catchOrganizerProfilePage, currentConsentVersion, organizerAdPage} from "../../analytics/catchMeasurement";
 import {admitCatchOrganizerProfile, getMarketingConsent, marketingConsentChangedEvent, setOrganizerAdDestinations,
   trackOrganizerPageViewed} from "../../analytics";
+import {openedEventInvite} from "../../shared/eventInviteAttribution";
 import {organizerPolicyForListing} from "./organizerPolicy";
 import {isPublicApiEnabled} from "./selectors";
 import type {HostListing, OrganizerPublicPageDocument} from "./types";
@@ -51,7 +52,8 @@ const choice = () => {
  * - The organiser's own IDs go into the first-party transport's separate
  *   organiser set (`adTags.setOrganizer`) only under a current marketing
  *   choice and only when the projection published them (`enabled: true`):
- *   under publication policy v1 there is none, so nothing loads.
+ *   under publication policy v1 there is none, so nothing loads. A tab that
+ *   opened an invitation never loads them.
  *
  * A fresh epoch fences every async response after navigation or a consent
  * change; leaving the page clears both, and the transport itself stops on any
@@ -63,7 +65,8 @@ export function observeOrganizerProviders(
   dependencies: ProviderObserverDependencies = {}
 ): () => void {
   const publicPath = window.location.pathname;
-  const organizerRoute = organizerAdPage(publicPath, window.location.search, window.location.hash) !== null;
+  const organizerRoute = !openedEventInvite() &&
+    organizerAdPage(publicPath, window.location.search, window.location.hash) !== null;
   const profilePath = eventId === null ? catchOrganizerProfilePage(publicPath) : null;
   const listingPublic = isPublicApiEnabled(listing) && organizerPolicyForListing(listing).isPubliclyReadable;
   let epoch = 0;

@@ -201,13 +201,14 @@ describe("EventDetailPage", () => {
 
   it("renders the same page for an invitation, whose token only the browser reads", () => {
     // The CDN keys on the full address, so a page's HTML must hold nothing
-    // from `il`: one guest's invitation is never cached for the next.
+    // from the invitation: one guest's invitation is never cached for the next.
     // Each render is its own React root, so useId values differ between them.
     const html = (page: HTMLElement) => page.innerHTML.replace(/_r_[0-9a-z]+_/gu, "_r_id_");
     const plain = html(render(<EventDetailPage listing={listing} page={fullEventPage} />).container);
     expect(recordEventInviteLinkOpen).not.toHaveBeenCalled();
     cleanup();
-    window.history.replaceState(null, "", "/events/salt-air-15k-training/?il=private-invite-proof");
+    window.history.replaceState(null, "", "/events/salt-air-15k-training/");
+    window.catchEventInvite = {path: "/events/salt-air-15k-training", token: "private-invite-proof"};
     try {
       const invited = html(render(<EventDetailPage listing={listing} page={fullEventPage} />).container);
       expect(invited).toBe(plain);
@@ -215,6 +216,7 @@ describe("EventDetailPage", () => {
       expect(recordEventInviteLinkOpen).toHaveBeenCalledWith(expect.objectContaining({
         eventId: fullEventPage.eventId, inviteLinkId: "private-invite-proof"}));
     } finally {
+      delete window.catchEventInvite;
       window.history.replaceState(null, "", "/");
     }
   });
