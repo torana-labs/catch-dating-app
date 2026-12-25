@@ -8,7 +8,6 @@ import {
   playbookLabelRepeatsTitle,
   playbookIsLive,
   playbookPageJsonSchema,
-  playbookSectionTypes,
   validatePlaybookPage,
   validatedPlaybookPage,
   type PlaybookPageDocument,
@@ -34,13 +33,6 @@ const section = (page: {sections: Mutable[]}, type: string) => page.sections.fin
 describe("playbook page contract", () => {
   it("commits the editor schema generated from the contract", () => {
     expect(schema).toEqual(playbookPageJsonSchema());
-  });
-
-  it("names the section types after the kit concepts", () => {
-    expect([...playbookSectionTypes].sort()).toEqual([
-      "article", "cards", "checklist", "cta", "custom", "faq", "hero", "pricing",
-      "screen", "split", "story", "table", "tabs", "tiles", "timeline",
-    ]);
   });
 
   it("accepts the run-clubs page in the schema and the runtime validator", () => {

@@ -63,6 +63,10 @@
         "!src/**/*.{test,stories}.*!", "!src/stories/**!", "!src/testing/**!"]
     },
     "packages/web-config": {"entry": ["*.{ts,js,mjs}!", "lint/*.{ts,js,mjs,cjs}!"]},
+    // Its generator and literal check run as commands (package.json, meta:brand-literals).
+    "packages/brand": {"entry": ["{generate,check_brand_literals}.mjs!"]},
+    // web-ui's React 18 tests load the hooks by path, with node --import.
+    "packages/web-ui-react18": {"entry": ["hooks.mjs!"]},
     "functions": {
       "entry": [
         "src/index.ts!",
@@ -121,7 +125,7 @@
     "tool/marketing/audit_website_imagery.mjs": ["unlisted"]
   },
   "ignoreExportsUsedInFile": true,
-  // Checked against the on/off list by check_unused_code.mjs.
+  // tool/firebase/feature_states.mjs checks each against the on/off list.
   "tags": ["-feature"],
   "ignoreBinaries": [
     "bq",
