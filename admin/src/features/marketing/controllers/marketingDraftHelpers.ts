@@ -7,15 +7,13 @@ import type {
 
 /** What the week needs next, before any one draft. */
 export function guideNextAction({summary}: Pick<MarketingOpsBridge, "summary">): string {
-  const reviewable = summary.reviewableCandidates ?? 0;
-  const missingSource = summary.sourceMissingCandidates ?? 0;
-  if (reviewable === 0) return "Add events that have a source link.";
-  if (missingSource > 0) {
-    return `${reviewable} ${reviewable === 1 ? "event is" : "events are"} ready to review. Add a source link to ${missingSource} more to make the post longer.`;
+  if (summary.eventCandidates === 0) {
+    return "No public events in the next 7 days. An event shows here once its page is public.";
   }
   if (summary.approvedCandidates === 0) {
     return "Review the events and approve the ones that are fine to post.";
   }
+  if (summary.contentDrafts === 0) return "Make a post from the approved events.";
   if (summary.exportReadyDrafts === 0) {
     return "Check the preview, edit the caption and slides, then mark a draft ready to export.";
   }
@@ -134,13 +132,18 @@ function boardStageForDraft(
   return "compliance";
 }
 
-/** Candidates a post may use: approved, or publishable once approved. */
+/** Events a post may use: public ones nobody has refused. */
 export function verifiedEventCandidates(candidates: MarketingEventCandidate[]): MarketingEventCandidate[] {
-  return candidates.filter((candidate) =>
+  return candidates.filter((candidate) => !isLeftOut(candidate)).filter((candidate) =>
     candidate.reviewState === "approved" ||
     candidate.latestDecision?.decision === "approve" ||
     candidate.publishability === "publishable_after_approval"
   );
+}
+
+/** Refused or on hold: still listed, so it can be undone, but never posted. */
+export function isLeftOut({reviewState}: Pick<MarketingEventCandidate, "reviewState">): boolean {
+  return reviewState === "rejected" || reviewState === "held";
 }
 
 /** A stored state such as `needs_changes`, in words. */

@@ -250,7 +250,7 @@ function MarketingPersistenceAlerts({controller}: {controller: MarketingOpsContr
     <>
       {controller.selectedDraftId && !controller.hasUnsavedChanges ? (
         <CatchNotice
-          body="This is the draft as it was last prepared. Recording a review keeps your decision; it does not save edits you make here."
+          body="Change the words or slides, then record a review to save them."
           recipe="inline"
           title="No unsaved edits"
           tone="neutral"
@@ -258,7 +258,7 @@ function MarketingPersistenceAlerts({controller}: {controller: MarketingOpsContr
       ) : null}
       {controller.hasUnsavedChanges ? (
         <CatchNotice
-          body="They stay only while this page is open. Export the post before you refresh, close or leave Marketing; you will be asked first."
+          body="Record a review to save them. If you leave first, you will be asked before they are lost."
           recipe="inline"
           title="Your edits are not saved"
           tone="warning"
@@ -266,18 +266,10 @@ function MarketingPersistenceAlerts({controller}: {controller: MarketingOpsContr
       ) : null}
       {controller.reviewReceiptRecorded ? (
         <CatchNotice
-          body="Your decision is kept. The edits to the draft are still only on this page."
+          body="Your decision is kept, with any edits you made before it."
           recipe="inline"
           title="Review recorded"
           tone="neutral"
-        />
-      ) : null}
-      {controller.bridgeIsStale ? (
-        <CatchNotice
-          body={`Last prepared ${formatDateTime(controller.bridgeGeneratedAt)}. Some of these events may be over or changed: check each one before you post it.`}
-          recipe="inline"
-          title="These events are more than a week old"
-          tone="warning"
         />
       ) : null}
       {controller.selectedEditTooLarge ? (
@@ -303,10 +295,6 @@ function MarketingDiagnostics({bridge, controller}: {
         <CatchMetaRow
           entries={[
             {label: "Last prepared", value: formatDateTime(controller.bridgeGeneratedAt)},
-            {
-              label: "Age",
-              value: controller.bridgeIsStale ? "More than a week old" : "Prepared this week",
-            },
             {label: "Unsaved edits", value: controller.hasUnsavedChanges ? "Yes" : "None"},
             {label: "Longest edit a review can hold", value: `${marketingEditSizeLimit.toLocaleString()} characters`},
             {label: "Automatic posting", value: "None: export the slides, then upload them by hand"},
