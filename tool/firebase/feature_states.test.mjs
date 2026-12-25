@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {callablesWithoutClient, compareLive, constantValue, evaluateFeatureStates, formatList,
-  hardCodedOff, issueBody} from "./feature_states.mjs";
+  hardCodedOff, issueBody, keptForFeatures} from "./feature_states.mjs";
 
 const off = {id: "text-help", title: "Help by text", for: "guests", state: "off", why: "No provider.",
   next: "Choose one.", waitingOn: "provider", review: "2027-01-31", gates: ["param:TEXT_ENABLED", "function:sendText"]};
@@ -12,7 +12,7 @@ const unfinished = {...off, id: "pay", state: "unfinished", gates: ["callable:as
 const state = (changes = {}) => ({
   list: {version: 1, notFeatures: {HELP_URL: "A page address."}, features: [off, on, unfinished]},
   switches: ["TEXT_ENABLED", "RECEIPT_ENABLED", "HELP_URL"], dormant: ["sendText"],
-  exports: ["sendText", "askToPay"], hardCodedOff: [], withoutClient: ["askToPay"],
+  exports: ["sendText", "askToPay"], hardCodedOff: [], withoutClient: ["askToPay"], keptFor: {pay: "b.ts"},
   readFile: (file) => ({"a.ts": "export const RECEIPTS_ENABLED = true;", "b.ts": ""})[file] ?? null,
   ...changes,
 });
@@ -52,6 +52,13 @@ test("hard-coded off values are found where they are declared", () => {
   assert.equal(constantValue("Object.freeze({\n  enabled: true,\n})", "enabled"), true);
   assert.equal(constantValue("let open = false;", "open"), false);
   assert.equal(constantValue("let open = read();", "open"), null);
+});
+
+test("code kept for a feature names one the list still has waiting", () => {
+  assert.deepEqual(keptForFeatures({"a.dart": "/// @feature pay\n", "b.ts": "/** Kept: @feature tips */ /* @feature pay */"}),
+    {pay: "a.dart", tips: "b.ts"});
+  assert.match(problems({keptFor: {tips: "b.ts"}}), /tips: b\.ts keeps unused code for it; add it/u);
+  assert.match(problems({keptFor: {receipts: "a.ts"}}), /receipts: it is on, so a\.ts no longer needs/u);
 });
 
 test("a callable is covered only when a client names it", () => {

@@ -8,8 +8,8 @@
  *   node tool/firebase/feature_states.mjs --live prod     against production
  *
  * --check runs on every change. It refuses a feature switch, a sleeping
- * Function, a hard-coded off value or a backend action no screen calls that
- * the list doesn't explain. --live also reports reviews that are overdue. It
+ * Function, a hard-coded off value, a backend action no screen calls or code
+ * marked `@feature <id>` that the list doesn't explain. --live also reports reviews that are overdue. It
  * reads names and switch values only. The daily workflow (feature-states.yml)
  * runs it with --issue, which keeps one GitHub issue in step: opened on the
  * first finding, updated while any remain, closed when none do.
@@ -69,6 +69,15 @@ export function callablesWithoutClient({clientSources, exports, functionSources}
   return exports.filter((name) => !words.has(name) && declared.has(name) && !background.test(declared.get(name))).sort();
 }
 
+/** Feature ids code is kept for: `@feature <id>` in a comment, with the first file that says so. */
+export function keptForFeatures(sources) {
+  const kept = {};
+  for (const [file, text] of Object.entries(sources)) {
+    for (const [, id] of text.matchAll(/@feature ([a-z][a-z0-9-]+)/gu)) kept[id] ??= file;
+  }
+  return kept;
+}
+
 export function loadFeatureState(repoRoot = defaultRepoRoot) {
   const read = (file) => fs.readFileSync(path.join(repoRoot, file), "utf8");
   const readAll = (roots) => Object.fromEntries(
@@ -85,6 +94,7 @@ export function loadFeatureState(repoRoot = defaultRepoRoot) {
     dormant: [...readDormantFirebaseFunctionTargets(repoRoot)].map(bare),
     exports,
     hardCodedOff: hardCodedOff({...functionSources, ...clientSources}),
+    keptFor: keptForFeatures({...functionSources, ...clientSources}),
     withoutClient: callablesWithoutClient({clientSources, exports, functionSources}),
     readFile: (file) => {
       const target = path.join(repoRoot, file);
@@ -175,6 +185,11 @@ export function evaluateFeatureStates(state) {
   need(state.dormant, ["function"], `a Function that is never released; ${add}`);
   need(state.hardCodedOff, ["constant"], `a feature off in the code; ${add}`);
   need(state.withoutClient, ["callable"], `a backend action no screen calls; ${add}`);
+  for (const [id, file] of Object.entries(state.keptFor)) {
+    const entry = list.features.find((candidate) => candidate.id === id);
+    if (!entry) violations.push(`${id}: ${file} keeps unused code for it; ${add}`);
+    else if (entry.state === "on") violations.push(`${id}: it is on, so ${file} no longer needs its @feature mark.`);
+  }
   return {ok: violations.length === 0, violations};
 }
 
