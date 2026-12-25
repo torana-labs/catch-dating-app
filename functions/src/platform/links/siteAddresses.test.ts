@@ -12,6 +12,10 @@ type Listed = Record<string, [count: number, reason: string]>;
  * shared link system. A message that sends someone to our site uses
  * `issueLink` (siteLinks.ts). Anything else is listed here, with how many
  * times the file names our site and why it isn't a tracked link.
+ *
+ * This finds code that builds an address. It doesn't notice a new message that
+ * imports a helper from a listed file, such as `eventUrl` in
+ * `events/approvalNotifications/model.ts`, and sends what it returns.
  */
 const SENT_UNWRAPPED: Listed = {
   "domain/events/inviteLinkStore.ts": [1, "Builds the invitation's own address, which is a site link when INVITE_SITE_LINKS_ENABLED is on."],
@@ -29,6 +33,8 @@ const SENT_UNWRAPPED: Listed = {
   "commands/agentDoor/reads.ts": [1, "The billing page, given to an organizer's own assistant when it asks."],
   "commands/agentDoor/mcp.ts": [1, "An approval page, given to an organizer's own assistant when it asks."],
   "commands/eventReviewLink.ts": [1, "A Host page, given to the organizer who just drafted the event."],
+  "admin/marketingOps.ts": [4, "Our domain, written in public social posts. A post has no single recipient, and staff upload it by hand."],
+  "admin/marketingWeek.ts": [1, "The event's page, which staff open from a button in Admin. It isn't put in a post."],
   "catchMessaging/inboundRouter.ts": [2, "Not yet: a reply to someone who nominated an organizer, naming our site and the new listing's page."],
 };
 
