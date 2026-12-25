@@ -16,6 +16,7 @@ import 'package:catch_pages/inbox/chats_list_view_model.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_profiles/data/public_profiles_lookup.dart';
+import 'package:catch_programmes/data/organizer_program_views_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -525,7 +526,7 @@ class HostConversationReadActions {
   ) {
     final organizerId = request.organizerId;
     if (request.scope?.programId case final programId?) {
-      _ref.invalidate(hostInboxProgramProvider(organizerId, programId));
+      _ref.invalidate(organizerProgramViewStreamProvider(programId));
       return;
     }
     final person = state.person;
