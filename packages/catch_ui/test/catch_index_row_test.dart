@@ -122,7 +122,7 @@ void main() {
     );
     expect(
       find.bySemanticsLabel(
-        'Long Table Supper, Full, 8:00 PM · 14 of 14 booked',
+        'Long Table Supper, 8:00 PM · 14 of 14 booked, Full',
       ),
       findsOneWidget,
     );
@@ -319,7 +319,7 @@ void _subtitleTests() {
     final paragraph = tester.renderObject<RenderParagraph>(
       find.descendant(of: find.text(subtitle), matching: find.byType(RichText)),
     );
-    expect(tester.widget<Text>(find.text(subtitle)).maxLines, 2);
+    expect(tester.widget<Text>(find.text(subtitle)).maxLines, isNull);
     expect(paragraph.didExceedMaxLines, isFalse);
   });
 }

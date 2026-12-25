@@ -238,6 +238,42 @@ class CatchIndexRow extends StatelessWidget {
       titleLine = titleText;
     }
     final lineGap = system ? gapH3 : gapH2;
+    // The meter runs the text's whole width under the end, so the meters of a
+    // list start and stop together whatever each row ends in.
+    final meter = progress == null
+        ? null
+        : Semantics(
+            label: progress.label,
+            value: '${progress.value} / ${progress.max}',
+            child: ExcludeSemantics(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(CatchRadius.pill),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: GeneratedCatchStrokeTokens.meterMd,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(color: t.track),
+                    child: FractionallySizedBox(
+                      alignment: AlignmentDirectional.centerStart,
+                      widthFactor: (progress.value / progress.max)
+                          .clamp(0, 1)
+                          .toDouble(),
+                      child: ColoredBox(color: t.primary),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+    final footer = this.footer;
+    final foot = meter == null || footer == null
+        ? meter ?? footer
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            spacing: CatchSpacing.micro6,
+            children: [meter, footer],
+          );
     final stacked =
         hasSubtitle || footer != null || hasMeta || hasBody || progress != null;
     final copy = !stacked
@@ -274,33 +310,6 @@ class CatchIndexRow extends StatelessWidget {
                   tone: metaTone == CatchIndexRowTone.neutral
                       ? CatchTextTone.secondary
                       : metaTone.textTone,
-                ),
-              ],
-              if (progress != null) ...[
-                gapH3,
-                gapH4,
-                Semantics(
-                  label: progress.label,
-                  value: '${progress.value} / ${progress.max}',
-                  child: ExcludeSemantics(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(CatchRadius.pill),
-                      child: SizedBox(
-                        width: double.infinity,
-                        height: GeneratedCatchStrokeTokens.meterMd,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(color: t.track),
-                          child: FractionallySizedBox(
-                            alignment: AlignmentDirectional.centerStart,
-                            widthFactor: (progress.value / progress.max)
-                                .clamp(0, 1)
-                                .toDouble(),
-                            child: ColoredBox(color: t.primary),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
                 ),
               ],
             ],
@@ -459,7 +468,7 @@ class CatchIndexRow extends StatelessWidget {
         Icon(CatchIcons.disclosure, size: CatchIconSize.xs, color: t.ink2),
     ];
     // A footer keeps the full width: the whole end sits above it.
-    final onTitle = footer != null && edge.isNotEmpty;
+    final onTitle = foot != null && edge.isNotEmpty;
     final pad = system
         ? switch (density) {
             CatchIndexRowSize.compact => CatchSpacing.micro10,
@@ -526,7 +535,7 @@ class CatchIndexRow extends StatelessWidget {
                     ],
                   )
                 : side,
-            footer: footer,
+            footer: foot,
           ),
         ),
         if (edge.isNotEmpty && !onTitle) ...[
