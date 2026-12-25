@@ -29,6 +29,9 @@ test("a declaration that leaves out a toolchain its commands run is reported", (
   assert.deepEqual(missingSetupRequirements(tool).map(({requirement}) => requirement), ["flutter", "ripgrep", "root-npm"]);
   assert.deepEqual(missingSetupRequirements(fixture(tool.checks, ["node", "flutter", "ripgrep", "root-npm"])), []);
   assert.deepEqual(invokedSetupRequirements(fixture(["npm --prefix functions run build", "node tool/rg.mjs"])), []);
+  assert.deepEqual(invokedSetupRequirements(fixture(["node --test tool/ci/local_pr_gates.test.mjs"])).map(({requirement}) => requirement),
+    ["root-npm"], "a test whose script imports a package needs that package installed");
+  assert.deepEqual(invokedSetupRequirements(fixture(["node --check tool/ci/local_pr_gates.mjs"])), []);
   assert.deepEqual(missingSetupRequirements({id: "fixture:undeclared", checks: ["dart x.dart"]}), []);
 });
 
