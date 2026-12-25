@@ -13,6 +13,7 @@ import {queueDeletedUserTombstone, queueProfileErasure} from
 import {safetyRetainUntil} from "./safetyPolicy";
 import {retainSafetyRecordsForDeletedAccount} from "./safetyRetention";
 import {queueEventDataCleanup} from "./accountDeletionEventData";
+import {queueInvitationLinkCleanup} from "./accountDeletionLinks";
 import {queueOrganizerRecordCleanup} from "./accountDeletionOrganizerRecords";
 import {queueSupportRecordCleanup} from "./accountDeletionSupportRecords";
 
@@ -49,6 +50,18 @@ export interface AccountDeletionContextSteps {
     db: FirebaseFirestore.Firestore,
     uid: string,
     now: FirebaseFirestore.FieldValue,
+    writer: DeletionWriter
+  ) => Promise<void>;
+  /** Events: takes the account's name off the invitation links it shares. */
+  queueInviteOwnerErasure: (
+    db: FirebaseFirestore.Firestore,
+    uid: string,
+    writer: DeletionWriter
+  ) => Promise<void>;
+  /** Events: ends the invitations sent to one of the account's contacts. */
+  queueSentInviteErasure: (
+    db: FirebaseFirestore.Firestore,
+    contactId: string,
     writer: DeletionWriter
   ) => Promise<void>;
   /** Organizers: deletes the account's Host profile. */
@@ -236,6 +249,7 @@ async function queueRelationshipCleanup(params: {
     queueContactPermissionCleanup(db, uid, writer),
     queueOrganizerRecordCleanup({db, uid, writer, bucket,
       nowMillis: Date.now()}),
+    queueInvitationLinkCleanup({db, uid, writer, contextSteps}),
     queueSupportRecordCleanup({db, uid, writer,
       contextSteps: params.contextSteps}),
     queueAccessCleanup(db, uid, writer),

@@ -8505,6 +8505,9 @@ Function follows it, uncached and noindex. Hosting sends `/go/**` to it.
   recipient, and a retry gets the same link. Its opens go in
   `trackedLinks/{linkId}/trackedLinkEvents/{eventId}` for 120 days, at most 100
   per link. Previews, scanners and prefetches are marked as automatic.
+- A shared link is one guest's referral link, made to be passed on. It names
+  its owner and keeps no history of its own; its opens are counted on the
+  invitation's row. It expires and is deleted as a personal link is.
 - An anonymous destination has one standing link that everyone shares. It
   keeps two totals and never a recipient, sender, message or time of use.
 - An open is someone opening the link, never proof of who. A link signs no one
@@ -8524,6 +8527,36 @@ Function follows it, uncached and noindex. Hosting sends `/go/**` to it.
   request. TTL deletes an open 180 days after it happened, a personal link 180
   days after it stops recording, and an anonymous link in the month at least
   400 days after its last use.
+
+### Event invitation links
+
+An invitation is two records with one id, made only by
+`functions/src/domain/events/inviteLinkStore.ts`. An event's managers can read
+`eventInviteLinks/{inviteLinkId}`. `eventInviteLinkSecrets/{inviteLinkId}` is
+closed to every client.
+- The row holds the label, the kind of link, and its totals. It never says who
+  shares the link or who it was sent to.
+- The secret holds the token, the guest who shares it (`ownerUid`,
+  `ownerContactId`), the contact it was sent to
+  (`intendedRecipientContactId`), the message it went out in, and its site
+  link when it has one.
+- Opens of a link sent to one person are counted on the secret, because that
+  number is about that person. The row and the event's total leave them out.
+  Opens of any other link are counted on the row.
+- Rows made before the split may still name people, so readers take the secret
+  first and then the row. `tool/data/move_invite_link_people.mjs` moves those
+  details across; it is a dry run unless told to apply.
+- An invitation's address is `<site>/invite/<token>`. While
+  `INVITE_SITE_LINKS_ENABLED` is on, broadcasts, automations and referral links
+  go out as site links instead. A guest reached through a program has no
+  contact record for a deletion to follow, so they always get the plain
+  address.
+- The invitation page passes the token to the event page after `#`, where no
+  server receives it, and a script removes it before page code runs. The older
+  `?il=` is still read, because released Host apps share it.
+- Deleting an account clears its name from links it shared, which keep working,
+  and ends invitations sent to it. Its site links go with their opens. Merged
+  contacts are followed, except one that belongs to another account.
 
 ### Reviewed demo setup
 

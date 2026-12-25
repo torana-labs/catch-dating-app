@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://catch.app/contracts/firestore/tracked_links.schema.json",
   "title": "TrackedLinkDocument",
-  "description": "One link to our site, `<site>/go/<token>`. A personal link belongs to one message to one recipient. An anonymous link is the single standing link of an anonymous destination: everyone shares it, and it keeps totals only, never a recipient, sender, message or time.",
+  "description": "One link to our site, `<site>/go/<token>`. A personal link belongs to one message to one recipient. A shared link is one guest's link for passing on: it keeps no history of its own. An anonymous link is the single standing link of an anonymous destination: everyone shares it, and it keeps totals only, never a recipient, sender, message or time.",
   "x-firestore-collection": "trackedLinks",
   "x-firestore-path": "trackedLinks/{linkId}",
   "x-document-id-field": "linkId",
@@ -24,6 +24,7 @@
     "audience": {
       "enum": [
         "personal",
+        "shared",
         "anonymous"
       ],
       "description": "Set from the destination's own record, never by the sender."
@@ -50,7 +51,10 @@
         "kind": {
           "enum": [
             "hostHome",
-            "form"
+            "form",
+            "event",
+            "eventRuntime",
+            "eventInvite"
           ]
         },
         "id": {
@@ -64,7 +68,9 @@
     },
     "purpose": {
       "enum": [
-        "salesOutreach"
+        "salesOutreach",
+        "broadcast",
+        "referral"
       ],
       "description": "Which message the link was made for."
     },
@@ -81,11 +87,13 @@
         "kind",
         "id"
       ],
-      "description": "Who the link was sent to. Someone else may open it.",
+      "description": "Who a personal link was sent to, or whose shared link it is. Someone else may open it.",
       "properties": {
         "kind": {
           "enum": [
-            "salesAccount"
+            "salesAccount",
+            "organizerContact",
+            "appUser"
           ]
         },
         "id": {
@@ -193,8 +201,7 @@
           "subject",
           "channel",
           "createdAt",
-          "expiresAt",
-          "recordedOpens"
+          "expiresAt"
         ],
         "not": {
           "anyOf": [
@@ -208,6 +215,27 @@
                 "automaticCount"
               ]
             }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "audience": {
+            "const": "personal"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "recordedOpens"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "recordedOpens"
           ]
         }
       }

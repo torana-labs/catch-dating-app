@@ -8,7 +8,7 @@
   "additionalProperties": false,
   "required": ["inviteToken"],
   "properties": {
-    "inviteToken": {"type": "string", "pattern": "^v2_[A-Za-z0-9_-]{1,180}_[A-Za-z0-9_-]{43}$", "maxLength": 230},
+    "inviteToken": {"type": "string", "pattern": "^(v2_[A-Za-z0-9_-]{1,180}_[A-Za-z0-9_-]{43}|[A-Za-z0-9]{12})$", "maxLength": 230},
     "sessionId": {"type": ["string", "null"], "minLength": 8, "maxLength": 128}
   }
 }

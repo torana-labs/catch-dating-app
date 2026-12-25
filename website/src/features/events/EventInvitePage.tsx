@@ -3,7 +3,7 @@ import {useEffect, useState} from "react";
 import {useParams} from "react-router";
 import {eventInviteCopy as copy} from "../../content/eventInvite";
 import {type EventInviteLanding, resolveEventInviteLanding} from "../../firebase";
-import {eventInviteSessionId} from "../../shared/eventInviteAttribution";
+import {eventInviteSessionId, eventInviteToken} from "../../shared/eventInviteAttribution";
 import {EventBookingFrame} from "../../shared/site/EventBookingFrame";
 
 const noop = () => undefined;
@@ -14,14 +14,17 @@ function replaceLocation(url: string) {
 
 /**
  * Where an invitation goes. A Catch event's invitation opens its event page
- * with the token as `il`, which records the open and carries the invitation
- * into registration. An external or event-mode invitation goes to the
+ * with the token after `#`, where only the browser sees it; that page records
+ * the open and carries the invitation into registration. An external or event-mode invitation goes to the
  * destination the server issued for it.
  */
 export function inviteDestination(landing: EventInviteLanding, inviteToken: string): string | null {
   if (landing.destinationKind !== "catchEvent") return landing.destinationUrl;
-  return `/events/${encodeURIComponent(landing.eventId)}/?il=${encodeURIComponent(inviteToken)}`;
+  return `/events/${encodeURIComponent(landing.eventId)}/#i=${encodeURIComponent(inviteToken)}`;
 }
+
+/** A shared site link's token, which `/go/` opens and counts. Invitations' own tokens are longer. */
+const siteLinkToken = /^[A-Za-z0-9]{12}$/u;
 
 /** What the page shows: the invitation loading, a link that cannot open, or a check that did not finish. */
 type InviteScreen = "loading" | "unavailable" | "unreachable";
@@ -51,7 +54,10 @@ export function EventInvitePage({resolve = resolveEventInviteLanding, redirect =
   resolve?: typeof resolveEventInviteLanding;
   redirect?: (url: string) => void;
 } = {}) {
-  const {inviteToken = ""} = useParams<{inviteToken: string}>();
+  const {inviteToken: address = ""} = useParams<{inviteToken: string}>();
+  // `/invite/link/` is where `/go/` sends an invitation whose event is hosted
+  // elsewhere, with the token after `#`.
+  const inviteToken = address === "link" ? eventInviteToken() ?? "" : address;
   const [screen, setScreen] = useState<InviteScreen>("loading");
   const [attempt, setAttempt] = useState(0);
 
@@ -59,6 +65,10 @@ export function EventInvitePage({resolve = resolveEventInviteLanding, redirect =
     let active = true;
     if (!inviteToken) {
       setScreen("unavailable");
+      return;
+    }
+    if (siteLinkToken.test(address)) {
+      redirect(`/go/${address}`);
       return;
     }
     setScreen("loading");
@@ -73,7 +83,7 @@ export function EventInvitePage({resolve = resolveEventInviteLanding, redirect =
     return () => {
       active = false;
     };
-  }, [attempt, inviteToken, redirect, resolve]);
+  }, [address, attempt, inviteToken, redirect, resolve]);
 
   // The LiveInvite board: an invitation that cannot resolve says why under its
   // headline and offers help; one on its way shows the invitation loading.
