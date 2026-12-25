@@ -78,8 +78,7 @@ enum CatchStackPlacement { start, end }
 ///
 /// [equal] (rows only) gives the children equal shares of the width; on a
 /// phone at large text it becomes a column, so no share cuts a word in half.
-/// [grid] ([equal] rows only) marks one line of a grid, such as photos or the
-/// badges under a header: it stays a row so it lines up with the other lines.
+/// One line of a grid is a [CatchStack.gridLine], which stays a row.
 /// [collapseBelow] (rows only, medium or expanded) stacks the row into a
 /// column below that size class, read from the nearest [CatchRootScope] (compact
 /// outside a root); a collapsed row drops [equal] and keeps [align] only when
@@ -104,7 +103,6 @@ class CatchStack extends StatelessWidget {
     this.justify,
     this.wrap = false,
     this.equal = false,
-    this.grid = false,
     this.minShare,
     this.collapseBelow,
     this.railWidth,
@@ -123,7 +121,26 @@ class CatchStack extends StatelessWidget {
          railWidth == null ||
              (direction == CatchStackDirection.row && !wrap && !equal),
          'A rail is a row, without wrap or equal.',
-       );
+       ),
+       _isGridLine = false;
+
+  /// One line of a grid, such as photos or the hours of a timetable: its
+  /// children share the width, and it stays a row at large text, where any
+  /// other equal row on a phone becomes a column.
+  const CatchStack.gridLine({
+    super.key,
+    this.gap = CatchStackGap.g12,
+    this.align,
+    required this.children,
+  }) : direction = CatchStackDirection.row,
+       justify = null,
+       wrap = false,
+       equal = true,
+       minShare = null,
+       collapseBelow = null,
+       railWidth = null,
+       railSide = CatchStackPlacement.end,
+       _isGridLine = true;
 
   /// From this text size on a phone, an equal share cuts words such as
   /// "Waitlist" and "Directions" in half.
@@ -135,7 +152,7 @@ class CatchStack extends StatelessWidget {
   final CatchStackJustify? justify;
   final bool wrap;
   final bool equal;
-  final bool grid;
+  final bool _isGridLine;
   final double? minShare;
   final CatchWindowSize? collapseBelow;
   final CatchStackSize? railWidth;
@@ -162,7 +179,7 @@ class CatchStack extends StatelessWidget {
     final textScale = MediaQuery.textScalerOf(context).scale(1);
     final largeText =
         sizeClass == CatchWindowSize.compact && textScale >= _largeText;
-    if (isEqual && !grid && largeText) {
+    if (isEqual && !_isGridLine && largeText) {
       return CatchStack(
         gap: gap,
         align: CatchStackAlign.stretch,
@@ -196,7 +213,6 @@ class CatchStack extends StatelessWidget {
                 gap: gap,
                 align: align,
                 equal: true,
-                grid: grid,
                 children: children.sublist(start, start + perLine),
               ),
           ];

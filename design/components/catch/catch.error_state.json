@@ -85,7 +85,7 @@
         "name": "icon",
         "type": "object",
         "required": false,
-        "default": "CatchIcons.errorOutlineRounded",
+        "default": "CatchIcons.error",
         "dartType": "IconData",
         "tsType": "ReactNode"
       },

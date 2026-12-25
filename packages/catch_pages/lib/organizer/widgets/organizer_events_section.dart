@@ -83,11 +83,8 @@ class OrganizerPhotosSection extends StatelessWidget {
           gap: CatchStackGap.g8,
           children: [
             for (var start = 0; start < photos.length; start += perRow)
-              CatchStack(
-                direction: CatchStackDirection.row,
+              CatchStack.gridLine(
                 gap: CatchStackGap.g8,
-                equal: true,
-                grid: true,
                 children: [
                   for (var index = start; index < start + perRow; index++)
                     index < photos.length

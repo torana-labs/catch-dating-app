@@ -312,11 +312,8 @@ class _HostProgramIdDetail extends StatelessWidget {
             ),
           ),
         if (images.isNotEmpty)
-          CatchStack(
-            direction: CatchStackDirection.row,
+          CatchStack.gridLine(
             gap: CatchStackGap.g8,
-            equal: true,
-            grid: true,
             children: [
               for (final url in images)
                 CatchNetworkImage(

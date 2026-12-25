@@ -76,10 +76,7 @@ class HostProgramPhotosBody extends StatelessWidget {
             title: l10n.hostProgramPhotosNoAlbums,
           ),
         for (var index = 0; index < tiles.length; index += 2)
-          CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
-            grid: true,
+          CatchStack.gridLine(
             children: [
               tiles[index],
               if (index + 1 < tiles.length)
@@ -98,11 +95,8 @@ class HostProgramPhotosBody extends StatelessWidget {
           empty: l10n.hostProgramPhotosEmpty,
           children: [
             for (var index = 0; index < photos.photos.length; index += 3)
-              CatchStack(
-                direction: CatchStackDirection.row,
+              CatchStack.gridLine(
                 gap: CatchStackGap.g8,
-                equal: true,
-                grid: true,
                 children: [
                   for (final photo in photos.photos.skip(index).take(3))
                     CatchNetworkImage(

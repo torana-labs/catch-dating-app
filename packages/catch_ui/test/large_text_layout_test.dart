@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'goldens/support/catch_test_fonts.dart';
+import 'support/pump_helpers.dart';
 
 /// Pumps [child] on a phone whose text is [scale] times its usual size.
 Future<void> _pump(
@@ -42,21 +43,21 @@ void main() {
   setUpAll(loadCatchTestFonts);
 
   const words = ['Households', 'Checked in', 'Waitlist'];
-  CatchStack equalRow({bool grid = false}) => CatchStack(
+  final children = [for (final word in words) CatchText(word)];
+  final equalRow = CatchStack(
     direction: CatchStackDirection.row,
     equal: true,
-    grid: grid,
-    children: [for (final word in words) CatchText(word)],
+    children: children,
   );
 
   testWidgets('an equal row is a row, and at large text a column', (
     tester,
   ) async {
-    await _pump(tester, equalRow(), scale: 1);
+    await _pump(tester, equalRow, scale: 1);
     final top = tester.getTopLeft(find.text(words.first)).dy;
     expect(tester.getTopLeft(find.text(words.last)).dy, top);
 
-    await _pump(tester, equalRow());
+    await _pump(tester, equalRow);
     expect(tester.getTopLeft(find.text(words.last)).dy, greaterThan(top));
     for (final word in words) {
       expect(_cutsAWord(tester, word), isFalse, reason: word);
@@ -64,7 +65,7 @@ void main() {
   });
 
   testWidgets('one line of a grid stays a row at large text', (tester) async {
-    await _pump(tester, equalRow(grid: true));
+    await _pump(tester, CatchStack.gridLine(children: children));
     expect(
       tester.getTopLeft(find.text(words.first)).dy,
       tester.getTopLeft(find.text(words.last)).dy,
@@ -256,7 +257,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.tap(find.text('Pick'));
-    await tester.pumpAndSettle();
+    await pumpUi(tester);
     expect(find.byType(DatePickerDialog), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
