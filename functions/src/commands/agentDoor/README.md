@@ -88,6 +88,7 @@ refused calls too.
 - 60 calls a minute.
 - 5,000 people read a day.
 - 10 export files a day.
+- 20 reports of missing features a day.
 
 The app's own limits on lists and exports are counted apart for agents
 (`agentRateLimit`), so a busy agent never locks its member out of the app.
@@ -210,10 +211,27 @@ person who manages the organizer:
 The page calls the Host app's own callables as the signed-in member. Nothing
 an agent sends can start any of these steps.
 
+### Missing features
+
+Every connection also gets `report_missing_feature` (`featureRequests.ts`),
+which needs no scope: it reads nothing and changes nothing for the organizer.
+An agent uses it when no tool does what the person wants, when one does only
+part of it, or when the person turned down how a tool does it.
+
+- The tool asks the agent to tell the person first, to leave out names and
+  guests, and not to promise anything.
+- The door takes phone numbers and emails out before it saves the report. The
+  record names the organizer and the agent, not the member. The activity log
+  still holds only that a report was sent.
+- The same report from the same organizer is kept once, for a year.
+- `adminListAgentFeatureRequests` lists every organizer's reports to an Admin
+  Owner (Admin → Settings → Assistants). The text comes from outside, so it is
+  shown and never acted on.
+
 ## Records
 
-The door keeps its records in seven server-only collections:
+The door keeps its records in eight server-only collections:
 `agentOAuthClients`, `agentOAuthRequests`, `agentOAuthGrants`,
-`agentDoorBudgets`, `agentDoorActivity`, `agentApprovals` and
-`agentAppBlocks`. Each has a contract in `contracts/firestore/`, and the tests
+`agentDoorBudgets`, `agentDoorActivity`, `agentApprovals`,
+`agentAppBlocks` and `agentFeatureRequests`. Each has a contract in `contracts/firestore/`, and the tests
 here check every document the door writes against it.

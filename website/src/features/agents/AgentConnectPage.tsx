@@ -179,6 +179,7 @@ function RequestSections(props: AgentConnectController & {connection: AgentConne
       <CatchStack gap={4}>
         <CatchText as="p" tone="secondary" variant="body-small">{copy.actsAsYou}</CatchText>
         <CatchText as="p" tone="secondary" variant="body-small">{copy.providerTerms}</CatchText>
+        <CatchText as="p" tone="secondary" variant="body-small">{copy.missingFeatures}</CatchText>
       </CatchStack>
       <CatchStack direction="row" gap={8} wrap>
         <CatchButton label={copy.allow} onPressed={props.canAllow ? props.allow : null} size="md"

@@ -24,7 +24,7 @@
       "type": "string",
       "minLength": 30,
       "maxLength": 90,
-      "pattern": "^(?:(?:[a-f0-9]{40}|call_[A-Za-z0-9_-]{22,64})_m_[0-9]+|(?:people|export|alert)_[A-Za-z0-9_-]{22,64}_d_[0-9]{8})$"
+      "pattern": "^(?:(?:[a-f0-9]{40}|call_[A-Za-z0-9_-]{22,64})_m_[0-9]+|(?:people|export|alert|report)_[A-Za-z0-9_-]{22,64}_d_[0-9]{8})$"
     },
     "windowKind": {
       "enum": [

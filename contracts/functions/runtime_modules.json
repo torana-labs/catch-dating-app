@@ -814,6 +814,7 @@
     "UpdateAgentConnectionCallablePayload",
     "AdminListAgentAppsCallablePayload",
     "AdminSetAgentAppBlockCallablePayload",
+    "AdminListAgentFeatureRequestsCallablePayload",
     "AdminListAssistantRequestsCallablePayload",
     "AdminListAssistantActivityCallablePayload",
     "AdminDecideAssistantRequestCallablePayload"
@@ -1054,6 +1055,7 @@
     "DisconnectAgentCallableResponse",
     "UpdateAgentConnectionCallableResponse",
     "AdminListAgentAppsCallableResponse",
-    "AdminSetAgentAppBlockCallableResponse"
+    "AdminSetAgentAppBlockCallableResponse",
+    "AdminListAgentFeatureRequestsCallableResponse"
   ]
 }

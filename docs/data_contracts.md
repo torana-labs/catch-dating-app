@@ -2140,7 +2140,7 @@ live state is still rejected. Old documents stay.
 ### Organizer Agent Door Records
 
 The organizer agent door (`functions/src/commands/agentDoor/README.md`) keeps
-its records in seven server-only collections. Rules deny every client
+its records in eight server-only collections. Rules deny every client
 read and write, and every collection but `agentAppBlocks` has a Firestore TTL
 policy on `expiresAt`.
 
@@ -2161,8 +2161,8 @@ policy on `expiresAt`.
   Leaving the team, or the organizer being suspended or deleted, revokes them
   through the `organizers` dispatcher.
 - `agentDoorBudgets/{budgetId}`: counters for agent registrations and tool
-  calls per minute, and for people read and export files per connection per
-  UTC day.
+  calls per minute, and for people read, export files and missing-feature
+  reports per connection per UTC day.
 - `agentDoorActivity/{activityId}`: one entry per agent call or approval
   answer: connection, member, organizer (none for a staff assistant), tool,
   scope, outcome, and counts of people and files. It never holds the input or the answer. Kept for a year;
@@ -2182,6 +2182,12 @@ policy on `expiresAt`.
   address scheme, or for one on the person's computer its own name), with the
   reason, who blocked it and when. It stays until someone unblocks the app,
   which deletes it; the admin audit log keeps both.
+- `agentFeatureRequests/{featureRequestId}`: something an agent's tools
+  couldn't do, as the agent described it, with the organizer, the agent's name,
+  how close our tools came and what the agent offered instead. Phone numbers
+  and emails are taken out before it is saved, and it never names the member.
+  Its id is the SHA-256 of the organizer and the report, so the same report is
+  kept once. It goes after a year; only an Admin Owner reads it.
 
 The Sales door's `assistantOAuth*` collections are separate and stay
 `sales_private`, so neither door ever reads the other's tokens.
