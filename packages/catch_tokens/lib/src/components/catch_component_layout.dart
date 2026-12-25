@@ -43,11 +43,6 @@ abstract final class CatchComponentLayout {
   /// and its label.
   static const double toolbarGap = CatchSpacing.s2;
 
-  /// What a toolbar button adds around its measured label: its icon, the gap
-  /// after it and its side padding.
-  static const double toolbarButtonChromeWidth =
-      CatchIconSize.md + toolbarGap + CatchSpacing.s3 * 2;
-
   /// How far a live marker's pulse spreads beyond the dot.
   static const double markerPulseSpread =
       CatchSpacing.micro6 + CatchStroke.hairline;

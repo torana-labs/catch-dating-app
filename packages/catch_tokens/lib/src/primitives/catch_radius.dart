@@ -9,9 +9,6 @@ abstract final class CatchRadius {
   static const double md = GeneratedCatchRadiusTokens.md;
   static const double lg = GeneratedCatchRadiusTokens.lg;
   static const double xl = GeneratedCatchRadiusTokens.xl;
-  static const double profileHeroBottom = CatchSpacing.s7;
-  static const double segmentedInner = CatchSpacing.micro18;
-  static const double segmentedOuter = 22.0;
   static const double infoTile = 10.0;
 
   /// Alias of [sm]; P7 deletes it.
@@ -28,7 +25,4 @@ abstract final class CatchRadius {
 
   /// Website panels and the footer card on wide pages (canvas-owned).
   static const double panel = GeneratedCatchRadiusTokens.panel;
-
-  /// Colour mats, mock cards and photos (canvas-owned).
-  static const double mat = GeneratedCatchRadiusTokens.mat;
 }

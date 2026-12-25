@@ -267,16 +267,8 @@ class CatchTokens extends ThemeExtension<CatchTokens> {
   Color get darkPillFill =>
       editorialBlack.withValues(alpha: CatchOpacity.darkPillFill);
 
-  /// Fixed dark scrim for text overlays on image/activity backdrops.
-  Color get darkScrimFill =>
-      editorialBlack.withValues(alpha: CatchOpacity.scrimFill);
-
   /// Foreground for fixed editorial dark pills.
   Color get darkPillInk => editorialWhite;
-
-  /// Muted foreground on fixed editorial dark overlays.
-  Color get darkMutedInk =>
-      editorialWhite.withValues(alpha: CatchOpacity.onDarkMuted);
 
   /// Opaque-looking surface treatment for labelled controls that float above
   /// scrollable content while still allowing a hint of the backdrop through.
