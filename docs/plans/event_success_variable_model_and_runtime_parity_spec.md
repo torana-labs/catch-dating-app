@@ -284,7 +284,7 @@ for the format.
 | `unitKind` | pods | teams | tables | pairs |
 | `topology` | set | set | adjacency | **sequence** |
 | `durationShape` | segments | **rounds** | **courses** | **rounds** |
-| `unitOutcome` | completion | **score** | none | **rank** |
+| `unitOutcome` | completion | **score** | none | **score** (per player) |
 | `resourceCapacity` | null | null | tables × seats | **courts** |
 | `accountability` | **sweep** | none | none | none |
 | `matchingObjective` | affinity (pace) | spread | affinity | balance |

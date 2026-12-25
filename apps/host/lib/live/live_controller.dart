@@ -11,6 +11,7 @@ import 'package:catch_host_app/live/assistance/event_assistance_cases_provider.d
 import 'package:catch_host_app/live/assistance/event_assistance_deliveries_provider.dart';
 import 'package:catch_host_app/live/assistance/event_success_presence_summary_provider.dart';
 import 'package:catch_host_app/live/assistance/host_live/event_success_outcome_units_state.dart';
+import 'package:catch_host_app/live/formats/formats_courts_controller.dart';
 import 'package:catch_host_app/live/live_scores_state.dart';
 import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
@@ -201,7 +202,10 @@ HostLiveState hostLiveState({
         ? event.signedUpCount
         : roster.bookedCount,
     places: event.capacityLimit,
-    teams: ranked.isNotEmpty ? ranked.length : units.length,
+    // Where partners rotate the scoreboard lists players, not teams.
+    teams: ranked.isNotEmpty && !_partnersRotate(event)
+        ? ranked.length
+        : units.length,
     leader: ranked.firstOrNull?.unitLabel,
     needs: List<HostLiveNeed>.unmodifiable([
       // Most urgent first: a guest asking, a guest waiting for a place,
@@ -245,11 +249,12 @@ HostLiveFormatView? hostLiveFormatView(Event event) =>
     };
 
 /// The scores screen, composed from the plan, the scoreboard, the teams and
-/// the checked-in guests (whose arrival groups are teams too).
+/// the checked-in guests (whose arrival groups are teams too). Where partners
+/// rotate, the court rotations say who is on each side.
 @riverpod
 HostLiveScoresState hostLiveScoresController(Ref ref, Event event) {
   // Every read is the screen: the first failure fails it, and it waits for
-  // all four. The scoreboard alone may answer with nothing before round one.
+  // all of them. The scoreboard alone may answer with nothing before round one.
   final planRead = catchAsyncStateFromAsyncValue(
     ref.watch(watchEventSuccessPlanProvider(event.id)),
   );
@@ -262,11 +267,17 @@ HostLiveScoresState hostLiveScoresController(Ref ref, Event event) {
   final attendeesRead = catchAsyncStateFromAsyncValue(
     ref.watch(watchEventAttendeesProvider(event.id)),
   );
+  final rotationsRead = _partnersRotate(event)
+      ? catchAsyncStateFromAsyncValue(
+          ref.watch(watchEventSuccessRotationAssignmentsProvider(event.id)),
+        )
+      : null;
   for (final read in <CatchAsyncState<Object?>>[
     planRead,
     standingsState,
     assignmentsRead,
     attendeesRead,
+    ?rotationsRead,
   ]) {
     if (read.hasError) {
       return HostLiveScoresState(
@@ -281,28 +292,46 @@ HostLiveScoresState hostLiveScoresController(Ref ref, Event event) {
   if (plan == null ||
       standingsState.isLoading ||
       assignments == null ||
-      attendees == null) {
+      attendees == null ||
+      (rotationsRead != null && rotationsRead.value == null)) {
     return const HostLiveScoresState.loading();
   }
   return hostLiveScoresState(
-    event: event,
     plan: plan,
     standings: standingsState.value,
     assignments: assignments,
+    rotationAssignments: rotationsRead?.value,
     attendees: attendees,
   );
 }
 
+/// Whether guests change partners every round, so points add up by player.
+bool _partnersRotate(Event event) =>
+    EventSuccessActivityProfile.forFormat(event.eventFormat).interactionModel ==
+    EventInteractionModel.pairedRotations;
+
 /// The scores screen from plain values: the plan, the scoreboard, the
-/// teams and the checked-in guests. The live listeners and the
-/// rehearsal's practice console both build it here.
+/// teams and the checked-in guests, or the [rotationAssignments] where
+/// partners rotate. The live listeners and the rehearsal's practice console
+/// both build it here; a rehearsal has no rotations and scores its groups.
 HostLiveScoresState hostLiveScoresState({
-  required Event event,
   required EventSuccessPlan plan,
   required EventSuccessStandings? standings,
   required List<EventSuccessAssignment> assignments,
   required List<EventAttendee> attendees,
+  List<EventSuccessAssignment>? rotationAssignments,
 }) {
+  final latest = standings?.latestRoundIndex ?? -1;
+  final round = latest + 1;
+  final courtSides = rotationAssignments == null
+      ? null
+      : round > plan.publishedRotationRoundIndex
+      ? const <HostLiveScoreSide>[]
+      : eventSuccessHostCourtSides(
+          roundIndex: round,
+          rotationAssignments: rotationAssignments,
+          names: hostFormatsNames(attendees),
+        );
   final totals = <String, num>{
     for (final entry
         in standings?.entries ?? const <EventSuccessStandingEntry>[])
@@ -322,14 +351,13 @@ HostLiveScoresState hostLiveScoresState({
         total: entry.value,
       ),
   };
-  for (final unit in eventSuccessHostOutcomeUnits(
-    event: event,
-    plan: plan,
-    assignments: assignments,
-    rotationAssignments: const [],
-    operationalAttendees: attendees,
-    profiles: const [],
-  )) {
+  final playing = courtSides == null
+      ? eventSuccessHostOutcomeUnits(
+          assignments: assignments,
+          operationalAttendees: attendees,
+        )
+      : [for (final side in courtSides) ...side.units];
+  for (final unit in playing) {
     units.putIfAbsent(
       unit.id,
       () => HostLiveScoreUnit(
@@ -346,12 +374,12 @@ HostLiveScoresState hostLiveScoresState({
       );
       return byPlace != 0 ? byPlace : a.label.compareTo(b.label);
     });
-  final latest = standings?.latestRoundIndex ?? -1;
   final revealNext = plan.publishedRevealRoundIndex + 1;
   return HostLiveScoresState(
     status: HostLiveScoresStatus.ready,
     units: List.unmodifiable(ordered),
-    roundIndex: latest + 1,
+    courtSides: courtSides,
+    roundIndex: round,
     standingsRevision: standings?.revision ?? 0,
     liveControlRevision: plan.liveControlRevision,
     revealRoundIndex: revealNext <= latest ? revealNext : null,

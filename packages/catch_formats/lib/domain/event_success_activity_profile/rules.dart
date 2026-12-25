@@ -337,8 +337,10 @@ EventSuccessUnitOutcome _unitOutcomeFor(
   if (override != null) return override;
   return switch (interactionModel) {
     EventInteractionModel.pacePods => EventSuccessUnitOutcome.completion,
-    EventInteractionModel.teamRotations => EventSuccessUnitOutcome.score,
-    EventInteractionModel.pairedRotations => EventSuccessUnitOutcome.rank,
+    // Teams add up points by team; court games add them up by player, since
+    // partners change every round.
+    EventInteractionModel.teamRotations ||
+    EventInteractionModel.pairedRotations => EventSuccessUnitOutcome.score,
     EventInteractionModel.seatedTable ||
     EventInteractionModel.freeFormMixer ||
     EventInteractionModel.routeStops ||

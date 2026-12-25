@@ -4,6 +4,7 @@ import 'package:catch_host_app/live/live_scores_body.dart';
 import 'package:catch_host_app/live/live_scores_state.dart';
 import 'package:catch_host_app/live/live_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_live/domain/event_success_standings.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -116,6 +117,92 @@ void main() {
     await tester.tap(find.text('Reveal to everyone'));
     expect(entered, [('qr', 1)]);
     expect(saved, 1);
+    expect(revealed, 1);
+  });
+
+  testWidgets('a court round takes points per side and previews each '
+      "player's total", (tester) async {
+    const asha = EventSuccessOutcomeUnit(id: 'player_a', label: 'Asha');
+    const bela = EventSuccessOutcomeUnit(id: 'player_b', label: 'Bela');
+    const chirag = EventSuccessOutcomeUnit(id: 'player_c', label: 'Chirag');
+    await _pump(
+      tester,
+      HostLiveScoresBody(
+        state: const HostLiveScoresState(
+          status: HostLiveScoresStatus.ready,
+          units: [
+            HostLiveScoreUnit(id: 'player_c', label: 'Chirag', total: 7),
+            HostLiveScoreUnit(id: 'player_a', label: 'Asha', total: 4),
+            HostLiveScoreUnit(id: 'player_b', label: 'Bela'),
+          ],
+          courtSides: [
+            HostLiveScoreSide(
+              id: 'ab',
+              label: 'Asha + Bela',
+              units: [asha, bela],
+              courtIndex: 1,
+            ),
+            HostLiveScoreSide(
+              id: 'c',
+              label: 'Chirag',
+              units: [chirag],
+              courtIndex: 1,
+            ),
+          ],
+          roundIndex: 1,
+        ),
+        points: const {'ab': 11},
+        onPoints: (_, _) {},
+        onSave: () {},
+        onReveal: () {},
+        onRetry: () {},
+      ),
+    );
+
+    expect(find.text('Asha + Bela'), findsOneWidget);
+    expect(find.text('Court 2'), findsNWidgets(2));
+    expect(find.text('15'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Asha')).dy,
+      lessThan(tester.getTopLeft(find.text('Bela')).dy),
+    );
+    expect(find.text('Save round 2'), findsOneWidget);
+  });
+
+  testWidgets('between court rounds the standings show and only the reveal '
+      'is offered', (tester) async {
+    var revealed = 0;
+    await _pump(
+      tester,
+      HostLiveScoresBody(
+        state: const HostLiveScoresState(
+          status: HostLiveScoresStatus.ready,
+          units: [HostLiveScoreUnit(id: 'player_a', label: 'Asha', total: 11)],
+          courtSides: [],
+          roundIndex: 1,
+          revealRoundIndex: 0,
+          standings: [
+            EventSuccessStandingEntry(
+              unitId: 'player_a',
+              unitLabel: 'Asha',
+              position: 1,
+              value: 11,
+              roundsRecorded: 1,
+            ),
+          ],
+        ),
+        points: const {},
+        onPoints: (_, _) {},
+        onSave: () {},
+        onReveal: () => revealed++,
+        onRetry: () {},
+      ),
+    );
+
+    expect(find.text('Scores after round 1'), findsOneWidget);
+    expect(find.text('Asha'), findsOneWidget);
+    expect(find.text('Save round 2'), findsNothing);
+    await tester.tap(find.text('Reveal to everyone'));
     expect(revealed, 1);
   });
 
