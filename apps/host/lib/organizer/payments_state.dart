@@ -170,9 +170,14 @@ class OrganizerPaymentsState {
         HostPaymentConnectPath.none => HostPaymentConnectionState.notConnected,
       };
 
-  /// The live connection that takes payments, for Disconnect.
+  /// The connection that takes payments.
   HostFormPaymentConnection? get readyConnection =>
       setup?.liveConnections.where((item) => item.ready).firstOrNull;
+
+  /// The connection Disconnect ends: the one that takes payments, or else
+  /// one still being set up or needing the organizer.
+  HostFormPaymentConnection? get liveConnection =>
+      readyConnection ?? setup?.liveConnections.firstOrNull;
 
   /// The bill the spotlight shows: the newest one.
   HostOrganizerBill? get currentBill => bills?.firstOrNull;

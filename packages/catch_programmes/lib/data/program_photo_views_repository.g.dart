@@ -123,7 +123,7 @@ final class ProgramPhotoFunctionsStreamProvider
 }
 
 String _$programPhotoFunctionsStreamHash() =>
-    r'eb621c700c3ea8787d11d2ce84e4229f746522f3';
+    r'926d78032603f4471c4cc81f867a0e26943ca5a2';
 
 /// The program's functions, soonest first, live, for the album names.
 
@@ -211,7 +211,7 @@ final class ProgramPhotoRowsStreamProvider
 }
 
 String _$programPhotoRowsStreamHash() =>
-    r'b27d97eb0791c9069bd9e87b31b6798f44e824a2';
+    r'2c13c232e819ff9422cb965d304a1fe8b324264b';
 
 /// The program's photo records, newest first, live.
 

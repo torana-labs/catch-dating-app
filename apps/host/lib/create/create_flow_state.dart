@@ -76,7 +76,7 @@ enum CreateProblem {
   /// Editing: the distance of a moving event is missing or not above zero.
   distance,
 
-  /// Editing: the new start is not in the future.
+  /// The start is not in the future.
   schedule,
 
   /// Editing: the place has no name guests will see.
@@ -292,6 +292,7 @@ class CreateFlowArgs {
     this.initialPrefill,
     this.initialSavedEventId,
     this.externalBookingMode = false,
+    this.now,
   });
 
   final Organizer organizer;
@@ -300,4 +301,7 @@ class CreateFlowArgs {
   final CreateEventPrefill? initialPrefill;
   final String? initialSavedEventId;
   final bool externalBookingMode;
+
+  /// A fixed clock for previews and tests.
+  final DateTime? now;
 }

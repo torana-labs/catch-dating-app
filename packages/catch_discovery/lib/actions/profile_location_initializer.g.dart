@@ -50,7 +50,7 @@ final class ProfileLocationInitializerProvider
 }
 
 String _$profileLocationInitializerHash() =>
-    r'f333c089d45ee816b9d5a7bbd830dba8b7d01e86';
+    r'9c8ce3356f446bed5d5ad0459e3a889a43b94c7b';
 
 /// Records the device location, and the nearest configured city, on a profile
 /// that has none. Discovery owns it because it turns a device position into a

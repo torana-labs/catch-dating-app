@@ -25,7 +25,7 @@ class HostSavedGroupBody extends StatelessWidget {
 
   final HostSavedGroupState state;
 
-  /// The draft's At least value.
+  /// The draft's At least value; 0 when the group has no such rule.
   final int atLeast;
   final ValueChanged<int> onAtLeast;
   final ValueChanged<HostSavedAudiencePreviewContact> onOpenPerson;
@@ -67,6 +67,9 @@ class HostSavedGroupBody extends StatelessWidget {
     );
     final eventTitle = state.eventTitle;
     final within = state.withinDays;
+    // A group made without this rule says so, rather than showing one that
+    // is not there.
+    final canBeUnset = state.audience != null && state.atLeast == null;
     final rules = CatchSurface(
       child: CatchStack(
         gap: CatchStackGap.g4,
@@ -103,7 +106,7 @@ class HostSavedGroupBody extends StatelessWidget {
               end: CatchRowEnd.control(
                 CatchStepper(
                   value: atLeast,
-                  min: fewest,
+                  min: canBeUnset ? 0 : fewest,
                   max: most,
                   enabled: !busy,
                   decreaseSemanticLabel: l10n.hostPeopleGroupFewer,

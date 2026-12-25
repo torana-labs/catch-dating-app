@@ -646,8 +646,8 @@ Future<OrganizerProgramDetail> organizerProgramDetail(
   return organizerProgramDetailFromView(view, counts);
 }
 
-/// The program's first guest page with its households, function rows and
-/// groups, from the trigger-kept guest directory (#2306) rather than the
+/// The program's guests with their households, function rows and groups,
+/// from the trigger-kept guest directory (#2306) rather than the
 /// `listProgramGuests` callable. It follows the live rows, so a guest or RSVP
 /// write shows once its trigger rewrites the row.
 @riverpod

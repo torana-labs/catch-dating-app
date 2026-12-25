@@ -60,16 +60,16 @@ final class ProgramGuestDirectoryRepositoryProvider
 String _$programGuestDirectoryRepositoryHash() =>
     r'2d9b615bde8a4517eb787e8694b281e694ef4909';
 
-/// The program's first guest page with its households, function rows and
-/// groups, live. `programGuestListProvider` reads it for the guest list, the
+/// The program's guests with their households, function rows and groups,
+/// live. `programGuestListProvider` reads it for the guest list, the
 /// guest desk and the planner.
 
 @ProviderFor(programGuestDirectoryStream)
 final programGuestDirectoryStreamProvider =
     ProgramGuestDirectoryStreamFamily._();
 
-/// The program's first guest page with its households, function rows and
-/// groups, live. `programGuestListProvider` reads it for the guest list, the
+/// The program's guests with their households, function rows and groups,
+/// live. `programGuestListProvider` reads it for the guest list, the
 /// guest desk and the planner.
 
 final class ProgramGuestDirectoryStreamProvider
@@ -82,8 +82,8 @@ final class ProgramGuestDirectoryStreamProvider
     with
         $FutureModifier<ProgramGuestListPage>,
         $StreamProvider<ProgramGuestListPage> {
-  /// The program's first guest page with its households, function rows and
-  /// groups, live. `programGuestListProvider` reads it for the guest list, the
+  /// The program's guests with their households, function rows and groups,
+  /// live. `programGuestListProvider` reads it for the guest list, the
   /// guest desk and the planner.
   ProgramGuestDirectoryStreamProvider._({
     required ProgramGuestDirectoryStreamFamily super.from,
@@ -131,10 +131,10 @@ final class ProgramGuestDirectoryStreamProvider
 }
 
 String _$programGuestDirectoryStreamHash() =>
-    r'8e69c11424db9bbd552eb9f855f619ae3be7e47d';
+    r'816c02aeadeb5e5eff2d31b1ee889cef48734c8b';
 
-/// The program's first guest page with its households, function rows and
-/// groups, live. `programGuestListProvider` reads it for the guest list, the
+/// The program's guests with their households, function rows and groups,
+/// live. `programGuestListProvider` reads it for the guest list, the
 /// guest desk and the planner.
 
 final class ProgramGuestDirectoryStreamFamily extends $Family
@@ -148,8 +148,8 @@ final class ProgramGuestDirectoryStreamFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The program's first guest page with its households, function rows and
-  /// groups, live. `programGuestListProvider` reads it for the guest list, the
+  /// The program's guests with their households, function rows and groups,
+  /// live. `programGuestListProvider` reads it for the guest list, the
   /// guest desk and the planner.
 
   ProgramGuestDirectoryStreamProvider call(String programId) =>

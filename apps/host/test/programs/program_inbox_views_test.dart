@@ -444,6 +444,25 @@ void main() {
     expect(replies.map((reply) => reply.cannedReplyId), ['early', 'late']);
   });
 
+  test('a long conversation shows its newest messages and says older ones '
+      'are left out', () async {
+    final firestore = await seeded(access(role: 'manager'));
+    final messages = firestore.collection('programWhatsappMessages');
+    Future<ProgramWhatsappThread> open() =>
+        repository(firestore).watchThread('p1', 'p1_h1', 'u1').first;
+    expect((await open()).truncated, isFalse);
+    for (var index = 0; index < programWhatsappThreadMessageWindow; index++) {
+      await messages
+          .doc('long-$index')
+          .set(message('long-$index', ms(Duration(seconds: index - 1000))));
+    }
+    final thread = await repository(
+      firestore,
+    ).watchThread('p1', 'p1_h1', 'u1').firstWhere((thread) => thread.truncated);
+    expect(thread.messages, hasLength(programWhatsappThreadMessageWindow));
+    expect(thread.messages.last.messageId, 'long-199');
+  });
+
   test('a new message arrives with no new subscription', () async {
     final firestore = await seeded(access(role: 'manager'));
     final seen = <int>[];

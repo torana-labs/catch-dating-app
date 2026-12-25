@@ -118,7 +118,7 @@ final class ProgramDoorViewStreamProvider
 }
 
 String _$programDoorViewStreamHash() =>
-    r'd5a49e787e972d58a059191dca0b7118e61ff6ac';
+    r'dbbb00a5d3571242ead686c443eb2ee955e0bf48';
 
 /// The door of one function, live.
 
@@ -207,7 +207,7 @@ final class ProgramLiveBoardStreamProvider
 }
 
 String _$programLiveBoardStreamHash() =>
-    r'a4ed6ab263a86ac1aa3e9b3c35784b43eb20c6e6';
+    r'd14d7a39697ed37a976136ab869b4a8ac17c62ba';
 
 /// The live board for the signed-in account, live.
 

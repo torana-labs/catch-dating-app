@@ -13,7 +13,8 @@ import {CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
 import {checkInstanceRateLimit} from "../shared/instanceRateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
-import {staffTimestampMillis} from "../shared/eventOperatorAuthority";
+import {mapEventRoleToDuty, staffTimestampMillis} from
+  "../shared/eventOperatorAuthority";
 import {activeProgramDuties, programOwnerAuthorizationDeadline,
   programStaffGrantId, requireActiveProgramActor} from
   "../shared/programAuthority";
@@ -31,10 +32,7 @@ import type {ListMyHostAssignmentsCallableResponse} from
 import {
   validateListMyHostAssignmentsCallablePayload,
 } from "../shared/generated/validators/listMyHostAssignmentsInput";
-import {
-  mapEventRoleToDuty,
-  type WorkDutyLike,
-} from "./workDestinations";
+import type {WorkDutyLike} from "./workDestinations";
 import {
   deriveShellEntry,
   resolveWorkAssignments,

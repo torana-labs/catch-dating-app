@@ -221,6 +221,17 @@ test("imported listings stay out of search and never show intake prose",
     assert.equal("missingEvidence" in claimed, false);
   });
 
+test("a claimed page marked noindex stays out of search whatever its robots " +
+  "field says", () => {
+  const data = organizerFixture();
+  data.ownership.state = "claimed";
+  data.claim.state = "claimed";
+  data.publicPage = {...data.publicPage, indexStatus: "noindex",
+    robots: "index, follow"};
+  assert.equal(projectPublicOrganizer("next-proof", data, markets)?.indexing,
+    "noindex, follow");
+});
+
 test("an approved listing with no description still reaches the site " +
   "(#1354)", () => {
   // What approval writes for a nomination whose profile could not be read.

@@ -251,16 +251,16 @@ final class OrganizerProgramDetailFamily extends $Family
   String toString() => r'organizerProgramDetailProvider';
 }
 
-/// The program's first guest page with its households, function rows and
-/// groups, from the trigger-kept guest directory (#2306) rather than the
+/// The program's guests with their households, function rows and groups,
+/// from the trigger-kept guest directory (#2306) rather than the
 /// `listProgramGuests` callable. It follows the live rows, so a guest or RSVP
 /// write shows once its trigger rewrites the row.
 
 @ProviderFor(programGuestList)
 final programGuestListProvider = ProgramGuestListFamily._();
 
-/// The program's first guest page with its households, function rows and
-/// groups, from the trigger-kept guest directory (#2306) rather than the
+/// The program's guests with their households, function rows and groups,
+/// from the trigger-kept guest directory (#2306) rather than the
 /// `listProgramGuests` callable. It follows the live rows, so a guest or RSVP
 /// write shows once its trigger rewrites the row.
 
@@ -274,8 +274,8 @@ final class ProgramGuestListProvider
     with
         $FutureModifier<ProgramGuestListPage>,
         $FutureProvider<ProgramGuestListPage> {
-  /// The program's first guest page with its households, function rows and
-  /// groups, from the trigger-kept guest directory (#2306) rather than the
+  /// The program's guests with their households, function rows and groups,
+  /// from the trigger-kept guest directory (#2306) rather than the
   /// `listProgramGuests` callable. It follows the live rows, so a guest or RSVP
   /// write shows once its trigger rewrites the row.
   ProgramGuestListProvider._({
@@ -324,8 +324,8 @@ final class ProgramGuestListProvider
 
 String _$programGuestListHash() => r'e9d14bc8ae09d991b52c4aefb28de914c2d97738';
 
-/// The program's first guest page with its households, function rows and
-/// groups, from the trigger-kept guest directory (#2306) rather than the
+/// The program's guests with their households, function rows and groups,
+/// from the trigger-kept guest directory (#2306) rather than the
 /// `listProgramGuests` callable. It follows the live rows, so a guest or RSVP
 /// write shows once its trigger rewrites the row.
 
@@ -340,8 +340,8 @@ final class ProgramGuestListFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The program's first guest page with its households, function rows and
-  /// groups, from the trigger-kept guest directory (#2306) rather than the
+  /// The program's guests with their households, function rows and groups,
+  /// from the trigger-kept guest directory (#2306) rather than the
   /// `listProgramGuests` callable. It follows the live rows, so a guest or RSVP
   /// write shows once its trigger rewrites the row.
 
