@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync, readdirSync} from "node:fs";
 import {join, relative, resolve} from "node:path";
 import test from "node:test";
+import {BRAND} from "../../shared/generated/brand";
 
 type Listed = Record<string, [count: number, reason: string]>;
 
@@ -48,7 +49,8 @@ const NOT_SENT: Listed = {
   "waitlist/joinWaitlist.ts": [4, "The sites allowed to call us, and the source we record."],
 };
 
-const OUR_SITE = /brandWebUrl\(|BRAND\.web\.(?:origin|wwwOrigin|domain)\b|https?:\/\/(?:www\.)?joinoutmore\.com/gu;
+const OUR_SITE = new RegExp("brandWebUrl\\(|BRAND\\.web\\.(?:origin|wwwOrigin|domain)\\b|" +
+  `https?://(?:www\\.)?${BRAND.web.domain.replaceAll(".", "\\.")}`, "gu");
 
 const root = resolve(process.cwd(), "src");
 
