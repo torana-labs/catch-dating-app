@@ -34,7 +34,7 @@ export function CatchPhotoTile({title, caption, figure, imageUrl, imageAlt, grou
       data-photo={photo || undefined}
       data-placeholder={placeholder || undefined}
     >
-      {photo ? <span className={styles.media}><CatchHeroImage imageUrl={imageUrl} semanticLabel={imageAlt} showScrim={words} /></span> : null}
+      {photo ? <span className={styles.media}><CatchHeroImage imageUrl={imageUrl} lazy semanticLabel={imageAlt} showScrim={words} /></span> : null}
       {words ? (
         <figcaption className={styles.copy}>
           {figure ? <><CatchLegacyText as="span" variant="displayXl">{figure}</CatchLegacyText>{" "}</> : null}

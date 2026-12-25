@@ -67,7 +67,7 @@ export function cityOrganizers(plans: HomeCityPlans): HomeOrganizer[] {
  * rules allow; a city built from the public catalog has no rules, so the
  * defaults leave out the plans of organisers not on Catch yet.
  */
-export function discoveryPlans(plans: HomeCityPlans): HomePlan[] {
+export function discoveryPlans(plans: Pick<HomeCityPlans, "discovery" | "organizers" | "plans">): HomePlan[] {
   if (plans.discovery) return plans.plans;
   const hidden = new Set(plans.organizers.filter((organizer) => !onCatch(organizer.claimState))
     .map((organizer) => organizer.organizerId));

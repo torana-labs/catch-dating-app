@@ -1,6 +1,6 @@
 "use client";
 
-import type {ReactNode} from "react";
+import {useState, type ReactNode} from "react";
 import {CatchAvatar} from "./CatchAvatar";
 import {CatchButton} from "./CatchButton";
 import type {CatchFormat} from "./catchCoreVocabulary";
@@ -66,10 +66,16 @@ export function CatchOrganizerCard(props: CatchOrganizerCardProps) {
   return props.monogramGround === undefined ? <SystemOrganizerCard {...props} /> : <PaperOrganizerCard {...props} />;
 }
 
+/** The organizer's logo, or their initials when there is none or it fails to load. */
+function Logo({logoUrl, initials}: {logoUrl?: string | null; initials: ReactNode}) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  return logoUrl && failedUrl !== logoUrl ? <img alt="" onError={() => setFailedUrl(logoUrl)} src={logoUrl} /> : initials;
+}
+
 function SystemOrganizerCard({name, initials, logoUrl, color = "games", meta, following, onFollow, followLabel = "Follow", followingLabel = "Following", href}: CatchOrganizerCardSystemProps) {
   const identity = (
     <>
-      <span className={styles.logo} data-format={color}>{logoUrl ? <img alt="" src={logoUrl} /> : initials}</span>
+      <span className={styles.logo} data-format={color}><Logo initials={initials} logoUrl={logoUrl} /></span>
       <span className={styles.text}>
         <CatchText maxLines={2} variant="title-row">{name}</CatchText>
         {meta ? <CatchText maxLines={2} tone="secondary" variant="body-small">{meta}</CatchText> : null}

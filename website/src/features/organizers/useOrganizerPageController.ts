@@ -1,3 +1,4 @@
+import {errorText} from "../../shared/errors/errorText";
 import {useMutation} from "@tanstack/react-query";
 import {useEffect, useEffectEvent, useId, useMemo, useRef, useState} from "react";
 import {accountCopy} from "../../content/account";
@@ -159,8 +160,8 @@ export function useOrganizerPageController({backends = organizerPageBackends, li
       if (current.current.uid !== identity.uid || current.current.id !== identity.id) return;
       await account.refresh();
       if (following) trackOrganizerAnalytics(listing, "organizerSave", "organizer_page");
-    } catch {
-      if (current.current.uid === identity.uid && current.current.id === identity.id) setFollowError(accountCopy.followFailed);
+    } catch (error) {
+      if (current.current.uid === identity.uid && current.current.id === identity.id) setFollowError(errorText(error, accountCopy.followFailed));
     } finally {followBusy.current = false;}
   }
   const followAsAsked = useEffectEvent(() => {void changeAccountFollow(true);});
@@ -192,7 +193,7 @@ export function useOrganizerPageController({backends = organizerPageBackends, li
         challenge.current = await phoneFollow.sendCode({phoneNumber: e164, recaptchaId});
       });
       setCode(""); setFollowStep("code");
-    } catch {setFollowError(copy.followSheet.failed);}
+    } catch (error) {setFollowError(errorText(error, copy.followSheet.failed));}
   }
 
   async function confirmCode() {
@@ -209,7 +210,7 @@ export function useOrganizerPageController({backends = organizerPageBackends, li
       followRequestId.current = newRequestId();
       setFollowStep("done");
       trackOrganizerAnalytics(listing, "organizerSave", "organizer_page");
-    } catch {setFollowError(copy.followSheet.failed);}
+    } catch (error) {setFollowError(errorText(error, copy.followSheet.failed));}
   }
 
   async function copyLink() {
@@ -235,7 +236,8 @@ export function useOrganizerPageController({backends = organizerPageBackends, li
       const outcome = await reviewMutation.mutateAsync(() => submit({organizerId: listing.id, rating: reviewStars,
         comment: reviewText.trim(), reviewerName: reviewName.trim(), submittedFromPath: page.path}));
       setReviewDone(outcome);
-    } catch {setReviewError(copy.reviewForm.failed);}
+      trackMarketingEvent("listing_public_review_submitted", {club_id: listing.id, anonymous: false, configured: true, moderation_status: outcome});
+    } catch (error) {setReviewError(errorText(error, copy.reviewForm.failed));}
   }
 
   const phoneE164 = catchPhoneE164(phone, activePhoneCountry);

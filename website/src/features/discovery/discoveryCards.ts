@@ -67,7 +67,7 @@ export function planGridItems(cards: readonly DiscoveryPlanCardView[]): (CatchPl
  */
 export function organizerGridItems(cards: readonly DiscoveryOrganizerCardView[]): (CatchOrganizerCardSystemProps & {id: string})[] {
   return cards.map((organizer) => ({
-    id: organizer.key, name: organizer.name, initials: organizer.initials, color: organizer.color,
+    id: organizer.key, name: organizer.name, initials: organizer.initials, color: organizer.color, logoUrl: organizer.logoUrl,
     meta: organizer.listing ? `${organizer.listing.label} · ${organizer.meta}` : organizer.meta,
     href: organizer.action.kind === "none" ? undefined : organizer.action.href,
   }));

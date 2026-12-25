@@ -29,6 +29,7 @@ type StudioTab = Exclude<MarketingStudioTab, "draft" | "new">;
 
 const studioTabs: Array<{value: StudioTab; label: string}> = [
   {value: "posts", label: "Posts"},
+  {value: "week", label: "This week"},
   {value: "events", label: "Events"},
   {value: "media", label: "Media"},
   {value: "activity", label: "Activity"},
@@ -207,9 +208,9 @@ function MarketingView({bridge, controller}: {
       }
       return controller.selectedDraftUnavailable ? (
         <CatchNotice
-          body="Return to Posts or refresh the bridge. Another draft has not been auto-selected."
+          body="Go back to Posts and pick one, or refresh."
           recipe="inline"
-          title="This draft is not in the saved dashboard snapshot"
+          title="This draft is no longer here"
           tone="warning"
         />
       ) : <CatchLoadingIndicator label="Loading draft" />;
@@ -225,6 +226,8 @@ function MarketingView({bridge, controller}: {
           onNoteChange={controller.setNote}
         />
       );
+    case "week":
+      return <marketingLibraryPanels.MarketingWeek bridge={bridge} />;
     case "media":
       return <marketingLibraryPanels.MarketingMediaLibrary media={bridge.appFeatureMedia ?? null} />;
     case "activity":
@@ -247,41 +250,33 @@ function MarketingPersistenceAlerts({controller}: {controller: MarketingOpsContr
     <>
       {controller.selectedDraftId && !controller.hasUnsavedChanges ? (
         <CatchNotice
-          body="This draft matches the last loaded dashboard snapshot. A review receipt records a decision separately and does not persist later session edits."
+          body="Change the words or slides, then record a review to save them."
           recipe="inline"
-          title="Saved dashboard snapshot"
+          title="No unsaved edits"
           tone="neutral"
         />
       ) : null}
       {controller.hasUnsavedChanges ? (
         <CatchNotice
-          body="These edits are not in the saved dashboard snapshot. Refreshing, closing, or leaving Marketing can discard them. A confirmation is required before leaving Marketing, and a browser unload warning is active."
+          body="Record a review to save them. If you leave first, you will be asked before they are lost."
           recipe="inline"
-          title="Unsaved session edits"
+          title="Your edits are not saved"
           tone="warning"
         />
       ) : null}
       {controller.reviewReceiptRecorded ? (
         <CatchNotice
-          body="The receipt records a decision; it does not save the dashboard draft edits."
+          body="Your decision is kept, with any edits you made before it."
           recipe="inline"
-          title="Review receipt recorded"
+          title="Review recorded"
           tone="neutral"
-        />
-      ) : null}
-      {controller.bridgeIsStale ? (
-        <CatchNotice
-          body={`Generated ${formatDateTime(controller.bridgeGeneratedAt)}. Refresh or regenerate the bridge before relying on source freshness.`}
-          recipe="inline"
-          title="Dashboard bridge is stale by the 7-day heuristic"
-          tone="warning"
         />
       ) : null}
       {controller.selectedEditTooLarge ? (
         <CatchNotice
-          body={`${controller.selectedEditSize.toLocaleString()} / ${marketingEditSizeLimit.toLocaleString()} serialized characters.`}
+          body={`${controller.selectedEditSize.toLocaleString()} / ${marketingEditSizeLimit.toLocaleString()} characters. Shorten the caption or slides, then record the review.`}
           recipe="inline"
-          title="Edited payload exceeds the decision limit"
+          title="The edits are too long to record"
           tone="danger"
         />
       ) : null}
@@ -299,14 +294,10 @@ function MarketingDiagnostics({bridge, controller}: {
       <CatchSection dividers="none" title="Dashboard source">
         <CatchMetaRow
           entries={[
-            {label: "Generated", value: formatDateTime(controller.bridgeGeneratedAt)},
-            {
-              label: "Source state",
-              value: controller.bridgeIsStale ? "Stale heuristic (>7 days)" : "Current by 7-day heuristic",
-            },
-            {label: "Unsaved session edits", value: controller.hasUnsavedChanges ? "Present" : "None"},
-            {label: "Decision edit limit", value: `${marketingEditSizeLimit.toLocaleString()} serialized characters`},
-            {label: "Automatic posting", value: "Unavailable; export and upload remain manual"},
+            {label: "Last prepared", value: formatDateTime(controller.bridgeGeneratedAt)},
+            {label: "Unsaved edits", value: controller.hasUnsavedChanges ? "Yes" : "None"},
+            {label: "Longest edit a review can hold", value: `${marketingEditSizeLimit.toLocaleString()} characters`},
+            {label: "Automatic posting", value: "None: export the slides, then upload them by hand"},
           ]}
         />
       </CatchSection>

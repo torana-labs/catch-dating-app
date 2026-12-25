@@ -171,6 +171,31 @@ describe("useOrganizerPageController", () => {
       comment: "A friendly crowd and a well paced loop.", reviewerName: "Asha", submittedFromPath: generatedOrganizerPage.path});
     expect(result.current.review!.done).toBe("pending");
     expect(result.current.review!.error).toBe("");
+    expect(trackMarketingEvent).toHaveBeenCalledWith("listing_public_review_submitted",
+      {club_id: listing.id, anonymous: false, configured: true, moderation_status: "pending"});
+  });
+
+  it("says why the server refused a review or a follow", async () => {
+    const refusal = (message: string) => Object.assign(new Error(message), {code: "functions/failed-precondition"});
+    const submitReview = vi.fn(async () => {throw refusal("You have already reviewed this event.");});
+    const page = renderController(generatedOrganizerPage, {followByPhone: null, submitReview}).result;
+    act(() => page.current.review!.setStars(4));
+    act(() => page.current.review!.setText("A friendly crowd and a well paced loop."));
+    act(() => page.current.review!.setName("Asha"));
+    await act(async () => page.current.review!.submit());
+    expect(page.current.review!.error).toBe("You have already reviewed this event.");
+
+    accountApi.watch.mockImplementation((callback) => {callback(null); return vi.fn();});
+    const challenge = {confirm: vi.fn(async () => undefined), clear: vi.fn()};
+    const {result} = renderController(claimedOrganizerPage, {submitReview: null, followByPhone: {sendCode: vi.fn(async () => challenge),
+      follow: vi.fn(async () => {throw refusal("This account cannot follow organizers.");})}});
+    await waitFor(() => expect(result.current.follow.byPhone).toBe(true));
+    act(() => result.current.follow.press());
+    act(() => result.current.follow.phone!.setNumber("98765 43210"));
+    await act(async () => result.current.follow.phone!.sendCode());
+    act(() => result.current.follow.phone!.setCode("123456"));
+    await act(async () => result.current.follow.phone!.confirm());
+    expect(result.current.follow.error).toBe("This account cannot follow organizers.");
   });
 
   it("sends link, event and claim clicks as organizer analytics", () => {

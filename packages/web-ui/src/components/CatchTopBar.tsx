@@ -24,6 +24,8 @@ export interface CatchTopBarAction {
   menu?: ReactNode;
   /** site: in the phone menu, a divider above this entry, such as the first page of a dropdown's column. */
   startsSection?: boolean;
+  /** site: marks the link as the page the visitor is on. */
+  current?: boolean;
 }
 
 /** site: the header's contact link, such as WhatsApp: a mark with a short label the phone drops. */
@@ -145,7 +147,7 @@ function TextAction({action}: {action: CatchTopBarAction}) {
 function SiteLink({action}: {action: CatchTopBarAction}) {
   const onPressed = action.onPressed ?? undefined;
   return action.href
-    ? <a className={styles.siteLink} href={action.href} onClick={onPressed}>{action.label}</a>
+    ? <a aria-current={action.current ? "page" : undefined} className={styles.siteLink} href={action.href} onClick={onPressed}>{action.label}</a>
     : <button className={styles.siteLink} onClick={onPressed} type="button">{action.label}</button>;
 }
 

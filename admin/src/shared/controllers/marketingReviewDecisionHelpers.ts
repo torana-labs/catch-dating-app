@@ -1,7 +1,6 @@
 import type {
   AdminRecordMarketingReviewDecisionPayload,
   AdminRecordMarketingReviewDecisionResponse,
-  MarketingEventCandidate,
   MarketingOpsBridge,
   MarketingOpsDecision,
   MarketingOpsReviewState,
@@ -52,10 +51,12 @@ export function checklistForDecision(
   };
 }
 
-export function applyLocalDecision(
+/** The bridge as the server will return it next time: the review, and the edits sent with it. */
+export function applyDecision(
   bridge: MarketingOpsBridge,
   response: AdminRecordMarketingReviewDecisionResponse,
-  note: string
+  note: string,
+  edits: Record<string, unknown> = {}
 ): MarketingOpsBridge {
   const reviewState = reviewStateFor(response.decision);
   const latestDecision = {
@@ -64,54 +65,61 @@ export function applyLocalDecision(
     reviewer: "local-admin",
     reviewedAt: new Date().toISOString(),
   };
-  if (response.targetType === "source_result") {
-    return {
-      ...bridge,
-      sourceResults: bridge.sourceResults.map((result) =>
-        result.id === response.targetId ? {
-          ...result,
-          status: reviewState,
-          latestDecision,
-        } : result
-      ),
-    };
-  }
-  if (response.targetType === "event_candidate") {
-    return {
-      ...bridge,
-      eventCandidates: bridge.eventCandidates.map((candidate) =>
-        candidate.id === response.targetId ? {
-          ...candidate,
-          reviewState,
-          latestDecision,
-        } : candidate
-      ),
-    };
-  }
   if (response.targetType === "recommendation_item") {
+    const reviewed = bridge.recommendationSets.flatMap((set) => set.items)
+      .find((item) => item.id === response.targetId);
+    const eventCandidates = bridge.eventCandidates.map((event) =>
+      event.id === reviewed?.eventCandidateId ? {...event, reviewState, latestDecision} : event);
+    const approved = eventCandidates.filter((event) => event.reviewState === "approved").length;
+    const settled = eventCandidates.filter((event) =>
+      ["approved", "held", "rejected"].includes(event.reviewState)).length;
     return {
       ...bridge,
+      eventCandidates,
       recommendationSets: bridge.recommendationSets.map((set) => ({
         ...set,
-        items: set.items.map((item) =>
-          item.id === response.targetId ? {...item, reviewState} : item
-        ),
+        items: set.items.map((item) => item.id === response.targetId ? {
+          ...item,
+          ...textEdits(edits, ["title", "inclusionReason"]),
+          reviewState,
+        } : item),
       })),
+      summary: {
+        ...bridge.summary,
+        approvedCandidates: approved,
+        reviewableCandidates: eventCandidates.length - settled,
+        candidatesNeedingReview: eventCandidates.length - settled,
+      },
     };
   }
   if (response.targetType === "content_draft") {
+    const contentDrafts = bridge.contentDrafts.map((draft) =>
+      draft.id === response.targetId ? {
+        ...draft,
+        ...textEdits(edits, ["caption"]),
+        ...(Array.isArray(edits.slides) ? {slides: edits.slides as typeof draft.slides} : {}),
+        ...(response.decision === "export_ready" ? {status: "export_ready"} : {}),
+        reviewState,
+        latestDecision,
+      } : draft);
     return {
       ...bridge,
-      contentDrafts: bridge.contentDrafts.map((draft) =>
-        draft.id === response.targetId ? {
-          ...draft,
-          reviewState,
-          latestDecision,
-        } : draft
-      ),
+      contentDrafts,
+      summary: {
+        ...bridge.summary,
+        exportReadyDrafts: contentDrafts.filter((draft) =>
+          draft.latestDecision?.decision === "export_ready").length,
+      },
     };
   }
   return bridge;
+}
+
+function textEdits(edits: Record<string, unknown>, fields: readonly string[]): Record<string, string> {
+  return Object.fromEntries(fields.flatMap((field) => {
+    const value = edits[field];
+    return typeof value === "string" ? [[field, value]] : [];
+  }));
 }
 
 export function reviewStateFor(
@@ -121,26 +129,4 @@ export function reviewStateFor(
   if (decision === "hold") return "held";
   if (decision === "reject") return "rejected";
   return "needs_changes";
-}
-
-export function publishabilityLabel(
-  value: MarketingEventCandidate["publishability"]
-): string {
-  if (value === "lead_needs_source") return "needs source";
-  if (value === "reviewable_needs_verification") return "reviewable";
-  if (value === "publishable_after_approval") {
-    return "marketing ready after approval";
-  }
-  return "unknown readiness";
-}
-
-export function sourceStatusLabel(
-  value: MarketingEventCandidate["sourceStatus"]
-): string {
-  if (value === "missing_source_url") return "missing source URL";
-  if (value === "manual_reference_needs_official_verification") {
-    return "manual reference";
-  }
-  if (value === "source_backed") return "source-backed";
-  return "source status unknown";
 }

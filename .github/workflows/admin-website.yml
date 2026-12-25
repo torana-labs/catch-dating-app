@@ -35,6 +35,9 @@ on:
       - "tool/env/check_web_hosting_env.mjs"
       - "tool/firebase/check_client_callable_dependencies.mjs"
       - "tool/lib/firebase_project.mjs"
+      # Lists Admin shows (sharedLists in check_import_boundaries.mjs).
+      - "tool/firebase/feature_states.json"
+      - "website/public/assets/app-screenshots/manifest.json"
       - "tool/firebase_with_env.sh"
       - "tool/design/check_component_lexicon.mjs"
       - "tool/web/check_shared_web_ui_adoption.mjs"
