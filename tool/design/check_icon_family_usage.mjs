@@ -2,10 +2,9 @@
 // Features name icon roles, never an icon family's glyphs.
 //
 // Flutter code draws through `CatchIcons.<role>` and React code through the
-// `@catch/web-ui` icon layer. Any Dart reference that bypasses the layer
-// (Material, Cupertino or Phosphor glyphs, icon-family package imports) fails.
-// React imports are still being moved: their count is recorded and may only
-// fall; `--update` records a fall.
+// `@catch/web-ui` icon layer. Any reference that bypasses the layer fails:
+// Material, Cupertino or Phosphor glyphs in Dart, and icon-family package
+// imports in either.
 import {execFileSync} from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -13,8 +12,6 @@ import {fileURLToPath} from "node:url";
 
 import {fromRepo, repoRoot} from "../lib/repo_paths.mjs";
 import {contextPackageRoots, pagesPackageRoots} from "../lib/catch_source_roots.mjs";
-
-export const baselinePath = "tool/design/icon_family_usage_baseline.json";
 
 // The icon layer itself, and vendored family packages awaiting removal.
 const iconLayer = [
@@ -47,7 +44,7 @@ function inIconLayer(file) {
   return iconLayer.some((entry) => entry.endsWith("/") ? file.startsWith(entry) : file === entry);
 }
 
-/** Counts icon-family references in Dart source. */
+/** Finds icon-family references in Dart source. */
 export function scanDart(text) {
   const findings = [];
   text.split("\n").forEach((line, index) => {
@@ -61,7 +58,7 @@ export function scanDart(text) {
   return findings;
 }
 
-/** Counts glyphs imported from an icon-family package in TypeScript source. */
+/** Finds glyphs imported from an icon-family package in TypeScript source. */
 export function scanReact(text) {
   const findings = [];
   const importPattern = /import\s+(type\s+)?([\s\S]*?)\s+from\s+["']([^"']+)["']/gu;
@@ -96,30 +93,6 @@ export function scanFiles(files) {
   return findings;
 }
 
-export function countByKind(findings) {
-  const counts = {
-    cupertinoGlyph: 0,
-    dartFamilyImport: 0,
-    materialGlyph: 0,
-    phosphorGlyph: 0,
-    reactFamilyImport: 0,
-  };
-  for (const finding of findings) counts[finding.kind] += 1;
-  return counts;
-}
-
-/** Compares counts with the baseline: growth fails, a fall must be recorded. */
-export function compare(counts, baseline) {
-  const grown = [];
-  const fallen = [];
-  for (const [kind, count] of Object.entries(counts)) {
-    const recorded = baseline[kind] ?? 0;
-    if (count > recorded) grown.push(`${kind}: ${count} (recorded ${recorded})`);
-    if (count < recorded) fallen.push(`${kind}: ${count} (recorded ${recorded})`);
-  }
-  return {grown, fallen};
-}
-
 function trackedSourceFiles() {
   const output = execFileSync("git", ["ls-files", "-z", "--", "*.dart", "*.ts", "*.tsx"], {
     cwd: repoRoot,
@@ -133,36 +106,17 @@ function trackedSourceFiles() {
 }
 
 function runCli(argv) {
-  const known = new Set(["--check", "--update", "--report"]);
-  const unknown = argv.filter((argument) => !known.has(argument));
+  const unknown = argv.filter((argument) => argument !== "--check");
   if (unknown.length) {
     console.error(`Unknown argument: ${unknown[0]}`);
     process.exit(64);
   }
   const findings = scanFiles(trackedSourceFiles());
-  const counts = countByKind(findings);
-  if (argv.includes("--report")) {
-    for (const finding of findings) console.log(`${finding.file}:${finding.line} ${finding.kind} ${finding.text}`);
-  }
-  const baselineFile = fromRepo(baselinePath);
-  const baseline = JSON.parse(fs.readFileSync(baselineFile, "utf8"));
-  const {grown, fallen} = compare(counts, baseline.counts);
-  if (grown.length) {
-    console.error("New icon-family references bypass the icon layer. Name a role from design/tokens/catch.icons.json");
+  if (findings.length) {
+    console.error("Icon-family references bypass the icon layer. Name a role from design/tokens/catch.icons.json");
     console.error("(Flutter: CatchIcons.<role>; React: the @catch/web-ui icon layer) instead:");
-    for (const line of grown) console.error(`- ${line}`);
-    console.error("Run with --report to list every reference.");
+    for (const finding of findings) console.error(`- ${finding.file}:${finding.line} ${finding.text}`);
     process.exit(1);
   }
-  if (argv.includes("--update")) {
-    fs.writeFileSync(baselineFile, `${JSON.stringify({...baseline, counts}, null, 2)}\n`);
-    console.log(`Recorded icon-family counts: ${JSON.stringify(counts)}`);
-    return;
-  }
-  if (fallen.length) {
-    console.error("Icon-family references fell; record the lower counts with --update:");
-    for (const line of fallen) console.error(`- ${line}`);
-    process.exit(1);
-  }
-  console.log(`Icon-family references are within the recorded counts: ${JSON.stringify(counts)}`);
+  console.log("No icon-family reference bypasses the icon layer.");
 }

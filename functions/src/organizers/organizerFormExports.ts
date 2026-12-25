@@ -3,10 +3,7 @@ import {exportFirestoreResponseQuery} from
 import {createHash} from "crypto";
 import * as admin from "firebase-admin";
 import {onDocumentCreated} from "firebase-functions/v2/firestore";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
-import {appCheckCallableOptionsWithLimits} from
-  "../shared/callableOptions";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {normalizePayloadStrings} from
   "../shared/callablePayloadNormalization";
 import {requireAuth} from "../shared/auth";
@@ -30,6 +27,8 @@ import {checkRateLimit} from "../shared/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {BRAND} from "../shared/generated/brand";
 import {privateFileLink} from "../platform/privateFileLink";
+import {organizerManagers} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 interface FormExportDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -567,13 +566,18 @@ function sanitizeError(error: unknown): string {
   return value.replace(/[\r\n\t]/gu, " ").slice(0, 500);
 }
 
-export const requestOrganizerFormExport = onCall(
-  appCheckCallableOptionsWithLimits({
+export const requestOrganizerFormExport = callableWithLimits(
+  {
     timeoutSeconds: 60,
     maxInstances: 20,
     concurrency: 20,
-  }),
-  (request) => requestOrganizerFormExportHandler(request)
+  },
+  {
+    name: "requestOrganizerFormExport",
+    policy: organizerManagers,
+    input: validateRequestOrganizerFormExportCallablePayload,
+    handler: (request) => requestOrganizerFormExportHandler(request),
+  },
 );
 
 export const onOrganizerFormExportRequested = onDocumentCreated(

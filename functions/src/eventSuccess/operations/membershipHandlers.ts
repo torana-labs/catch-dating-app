@@ -1,9 +1,12 @@
 import {getFirestore} from "firebase-admin/firestore";
-import {CallableRequest, onCall} from "firebase-functions/v2/https";
+import {CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../../shared/auth";
-import {appCheckCallableOptions} from "../../shared/callableOptions";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {EventMembershipStore} from "./membershipStore";
+import {eventTeam} from "../../platform/callables/policies";
+import {validateTransferEventAssistanceGroupCallablePayload} from
+  "../../shared/generated/validators/transferEventAssistanceGroupInput";
+import {callable} from "../../platform/callables/callable";
 interface Dependencies {
   db: typeof getFirestore;
   rateLimit: typeof checkRateLimit;
@@ -22,5 +25,9 @@ export async function transferEventAssistanceGroupHandler(
   });
   return deps.store(db).transfer(actor, request.data);
 }
-export const transferEventAssistanceGroup = onCall(appCheckCallableOptions,
-  (request) => transferEventAssistanceGroupHandler(request));
+export const transferEventAssistanceGroup = callable({
+  name: "transferEventAssistanceGroup",
+  policy: eventTeam,
+  input: validateTransferEventAssistanceGroupCallablePayload,
+  handler: (request) => transferEventAssistanceGroupHandler(request),
+});

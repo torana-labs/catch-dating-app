@@ -73,6 +73,12 @@ function secret(value: unknown, minimum: number): value is string {
     value.length < 16_384 && !/\s/u.test(value);
 }
 
+/**
+ * Where a provider sends flight alerts.
+ * @public Part of the inactive flight-alert pilot (docs/release_operations.md,
+ * Optional Flight Provider Configuration); nothing subscribes yet.
+ * @return {string} The configured or project-owned endpoint.
+ */
 export function defaultAlertBaseUrl(): string {
   const configured = flightWebhookBaseUrl.value().trim();
   if (configured) return configured.replace(/\/$/, "");

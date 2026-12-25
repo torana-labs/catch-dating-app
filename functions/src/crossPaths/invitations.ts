@@ -4,12 +4,9 @@ import * as admin from "firebase-admin";
 import * as logger from "firebase-functions/logger";
 import {onDocumentCreated, onDocumentWritten} from
   "firebase-functions/v2/firestore";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {onSchedule} from "firebase-functions/v2/scheduler";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithSecrets} from
-  "../shared/callableOptions";
 import {normalizePayloadStrings} from
   "../shared/callablePayloadNormalization";
 import type {
@@ -104,11 +101,12 @@ import {
 } from "./pilotPolicy";
 import {readEventWithCohortCounts} from
   "../domain/events/eventCohortCounts";
+import {eitherSide, eligibleGuests} from "../platform/callables/policies";
+import {callableWithSecrets} from "../platform/callables/callable";
 
 export {
   crossPathsEventPlanId,
   crossPathsInvitationId,
-  crossPathsPairHoldId,
 } from "./identifiers";
 
 const minimumInvitationLeadMillis = 6 * 60 * 60 * 1000;
@@ -1010,19 +1008,37 @@ export async function invalidateCrossPathsInvitations(params: {
   return count;
 }
 
-export const sendCrossPathsInvitation = onCall(
-  appCheckCallableOptionsWithSecrets([crossPathsSuggestionSigningKey]),
-  (request) => sendCrossPathsInvitationHandler(request)
+export const sendCrossPathsInvitation = callableWithSecrets(
+  [crossPathsSuggestionSigningKey],
+  {},
+  {
+    name: "sendCrossPathsInvitation",
+    policy: eligibleGuests,
+    input: validateSendCrossPathsInvitationCallablePayload,
+    handler: (request) => sendCrossPathsInvitationHandler(request),
+  },
 );
 
-export const respondCrossPathsInvitation = onCall(
-  appCheckCallableOptionsWithSecrets([crossPathsSuggestionSigningKey]),
-  (request) => respondCrossPathsInvitationHandler(request)
+export const respondCrossPathsInvitation = callableWithSecrets(
+  [crossPathsSuggestionSigningKey],
+  {},
+  {
+    name: "respondCrossPathsInvitation",
+    policy: eitherSide,
+    input: validateRespondCrossPathsInvitationCallablePayload,
+    handler: (request) => respondCrossPathsInvitationHandler(request),
+  },
 );
 
-export const cancelCrossPathsInvitationOrPlan = onCall(
-  appCheckCallableOptionsWithSecrets([crossPathsSuggestionSigningKey]),
-  (request) => cancelCrossPathsInvitationOrPlanHandler(request)
+export const cancelCrossPathsInvitationOrPlan = callableWithSecrets(
+  [crossPathsSuggestionSigningKey],
+  {},
+  {
+    name: "cancelCrossPathsInvitationOrPlan",
+    policy: eitherSide,
+    input: validateCancelCrossPathsInvitationOrPlanCallablePayload,
+    handler: (request) => cancelCrossPathsInvitationOrPlanHandler(request),
+  },
 );
 
 export const expireCrossPathsInvitations = onSchedule(

@@ -4,13 +4,12 @@ import {fileURLToPath} from "node:url";
 import {describe, expect, it} from "vitest";
 const read = (path: string) => fs.readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
 const native = read("../../../catch_ui/lib/src/primitives/catch_kicker_text.dart");
-const metadata = read("../../../catch_ui/lib/src/primitives/catch_metadata_text.dart");
 const styles = read("../../../catch_ui/lib/src/foundations/catch_text_styles.dart");
 const css = read("./CatchKickerText.module.css");
 const source = read("./CatchKickerText.tsx");
 const tokens = read("../../../web-config/generated/catch-tokens.css");
 const fonts = read("../../../catch_ui/lib/src/foundations/catch_fonts.dart");
-const roles = [["kicker", "kicker", ".kicker"], ["kickerLg", "kicker-lg", '.kicker[data-variant="lg"]'], ["fieldSectionKicker", "field-section-kicker", '.kicker[data-variant="fieldSection"]'], ["monoLabel", "mono-label", ".metadata"], ["monoCapsLabel", "mono-caps-label", ".metadata[data-uppercase]"]];
+const roles = [["kicker", "kicker", ".kicker"], ["kickerLg", "kicker-lg", '.kicker[data-variant="lg"]'], ["fieldSectionKicker", "field-section-kicker", '.kicker[data-variant="fieldSection"]']];
 function body(role: string) {
   const start = styles.indexOf(`static TextStyle ${role}(`);
   expect(start).toBeGreaterThan(-1);
@@ -44,13 +43,11 @@ describe("Typography atom source parity", () => {
       }
     });
   }
-  it("retains native defaults and fixed metadata clamping", () => {
+  it("retains native defaults and the tabular figures", () => {
     expect(body("kicker")).toContain("CatchTokens.of(context).ink2");
     expect(body("kickerLg")).toContain("CatchTokens.of(context).ink");
     expect(native).toContain("maxLines == null ? TextOverflow.clip : TextOverflow.ellipsis");
-    expect(metadata).toContain("maxLines: 1"); expect(metadata).toContain("overflow: TextOverflow.ellipsis");
     expect(fonts).toContain("const [FontFeature.tabularFigures()]");
     expect(css).toContain("font-variant-numeric: tabular-nums");
-    expect(css).toContain("white-space: nowrap"); expect(css).toContain("text-overflow: ellipsis");
   });
 });

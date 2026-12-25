@@ -1,7 +1,18 @@
 import {brand} from "@catch/brand";
 import {
-  CatchButton, CatchCheckboxInput, CatchEmptyState, CatchField, CatchFilePickerButton, CatchGap, CatchIndexRow, CatchLegacyIcon,
-  CatchLegacyText, CatchMetaRow, CatchNotice, CatchSection, CatchSheet,
+  CatchButton,
+  CatchCheckboxInput,
+  CatchEmptyState,
+  CatchField,
+  CatchFilePickerButton,
+  CatchStack,
+  CatchIndexRow,
+  CatchIcon,
+  CatchText,
+  CatchMetaRow,
+  CatchNotice,
+  CatchSection,
+  CatchSheet,
 } from "@catch/web-ui";
 import {useState} from "react";
 import {
@@ -35,13 +46,13 @@ function downloadTemplate() {
 function AcceptedColumns() {
   return (
     <CatchSection title="Columns you can include"
-      footer={<CatchGap size="inline" crossAxisAlignment="start">
-        <CatchLegacyText as="p" variant="supporting">
+      footer={<CatchStack gap={8} align="start">
+        <CatchText tone="secondary" as="p" variant="body-small">
           A new host needs a name, a city and at least one of Instagram, website, email, phone or contact details. Other columns are
           kept privately with each row.
-        </CatchLegacyText>
+        </CatchText>
         <CatchButton label="Download a CSV template" variant="secondary" size="sm" onPressed={downloadTemplate} />
-      </CatchGap>}>
+      </CatchStack>}>
       {salesImportColumns.map((column) => <CatchIndexRow key={column.key} title={column.title} titleVariant="bodyM" wrap
         subtitle={column.use} {...(column.required ? {status: "Required"} : {})} />)}
     </CatchSection>
@@ -76,13 +87,13 @@ function ImportSummary({c}: {c: SalesImportSheetController}) {
   if (!c.finished) return null;
   const waiting = salesHeldRowCount(c.finished.rows);
   return (
-    <CatchGap size="formField">
+    <CatchStack gap={16}>
       <CatchSection title={`${c.name} is imported`}>
         <CatchMetaRow columns={2} entries={[{label: "Rows in the file", value: c.rowCount}, ...appliedFacts(c.finished.counts)]} />
       </CatchSection>
       <SkippedRows groups={salesImportSkipGroups(c.finished.rows, c.nameOf)} />
       {waiting ? <CatchNotice recipe="inline" body={`${rowCount(waiting)} ${waiting === 1 ? "is" : "are"} kept in Leads to check, below Imports. Complete them there, or import the file again with the missing details.`} /> : null}
-    </CatchGap>
+    </CatchStack>
   );
 }
 
@@ -128,20 +139,20 @@ export function SalesImportSheetWorkspace({controller: c, isSaving, onClose}: {
       footer={c.finished ? <CatchButton label="Done" fullWidth onPressed={onClose} /> : <CatchButton fullWidth
         label={!c.rows.length ? "Apply" : `Apply batch ${c.batch + 1}: add ${counts.created ?? 0}, update ${counts.matched ?? 0}`}
         onPressed={preview && c.reviewed && !isSaving ? () => void c.apply() : null} />}>
-      {c.finished ? <ImportSummary c={c} /> : <CatchGap size="formField">
+      {c.finished ? <ImportSummary c={c} /> : <CatchStack gap={16}>
         {c.hasApplied ? <CatchMetaRow columns={1} entries={[{label: "Import", value: c.name}]} /> :
           <CatchField recipe="input" title="Name this import" value={c.name} onChanged={c.setName}
             inputMode={isSaving ? "inactive" : "editable"}
             helperText="Keeps batches from the same file together, so it can't change once a batch is applied." />}
-        <CatchGap size="inline" crossAxisAlignment="start">
-          <CatchFilePickerButton accept=".csv,text/csv" label="Choose CSV" leading={<CatchLegacyIcon icon="upload" size="sm" />}
+        <CatchStack gap={8} align="start">
+          <CatchFilePickerButton accept=".csv,text/csv" label="Choose CSV" leading={<CatchIcon name="upload" size={16} />}
             onChanged={isSaving ? null : (file) => void c.chooseFile(file)} />
-          {c.fileName ? <CatchLegacyText as="p" variant="supporting" role="status">
+          {c.fileName ? <CatchText tone="secondary" as="p" variant="body-small" role="status">
             {c.fileName} · {c.rowCount} rows, in {c.batchCount} batch{c.batchCount === 1 ? "" : "es"} of up to {salesImportBatchSize}.
             Nothing changes until you apply a batch.
-          </CatchLegacyText> : null}
-          {c.fileError ? <CatchLegacyText as="p" variant="supporting" role="alert">{c.fileError}</CatchLegacyText> : null}
-        </CatchGap>
+          </CatchText> : null}
+          {c.fileError ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{c.fileError}</CatchText> : null}
+        </CatchStack>
         {c.rows.length ? null : <AcceptedColumns />}
         {c.rows.length ? <>
           <ColumnMatches c={c} />
@@ -151,44 +162,44 @@ export function SalesImportSheetWorkspace({controller: c, isSaving, onClose}: {
             {column(`${brand.name} host ID (optional)`, "organizerId")}
             {column("Past research (optional)", "researchStatus")}
             <CatchSection title="Identity columns (optional)">
-              <CatchGap size="formField">
+              <CatchStack gap={16}>
                 {salesCsvIdentityColumns.map((key) => column(columnTitles[key], key))}
-              </CatchGap>
+              </CatchStack>
             </CatchSection>
-            <CatchLegacyText as="p" variant="supporting">
+            <CatchText tone="secondary" as="p" variant="body-small">
               A row without a {brand.name} host ID is matched by its phone, email, Instagram or site. A row that matches no host, or
               could be more than one, waits in Leads to check. A name alone never matches. New hosts start as Needs research; past
               research is kept as history and doesn't qualify anyone.
-            </CatchLegacyText>
+            </CatchText>
           </> : null}
           {mustChoose ? null : <CatchButton recipe="text" label={choosing ? "Hide the columns" : "Change columns"}
             onPressed={() => setChoosing(!choosing)} />}
           {c.canCreate ? <>
             <CatchCheckboxInput label="Add a new host for each row that matches none" value={c.createMissing}
               onChanged={c.hasApplied || isSaving ? null : c.setCreateMissing} />
-            <CatchLegacyText as="p" variant="supporting">
+            <CatchText tone="secondary" as="p" variant="body-small">
               A new host is private: no public page, hidden in the app, unclaimed, and checked against the do-not-list
               first. It needs a city and an Instagram, site, email or phone.
-            </CatchLegacyText>
+            </CatchText>
           </> : null}
           {c.batchCount > 1 ? <CatchField recipe="select" title="Batch to review" value={String(c.batch)}
             inputMode={isSaving ? "inactive" : "editable"} onChanged={(value) => c.setBatch(Number(value ?? 0))}
             {...selectChoices(Array.from({length: c.batchCount}, (_, index) => ({value: String(index),
               label: `Batch ${index + 1}${c.applied.includes(index) ? ", applied" : ""}`})))} /> : null}
         </> : null}
-        {c.packetError ? <CatchLegacyText as="p" variant="supporting" role="alert">{c.packetError}</CatchLegacyText> : null}
-        {c.rows.length && c.mapping.name < 0 ? <CatchLegacyText as="p" variant="supporting" role="status">
-          Choose the host name column to see this batch.</CatchLegacyText> : null}
+        {c.packetError ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{c.packetError}</CatchText> : null}
+        {c.rows.length && c.mapping.name < 0 ? <CatchText tone="secondary" as="p" variant="body-small" role="status">
+          Choose the host name column to see this batch.</CatchText> : null}
         {c.batchCount > 1 && (c.forecast.data || c.forecast.isFetching || c.forecast.isError || c.fileProblem) ?
           <CatchSection title={c.hasApplied ? "Whole file, as forecast before the first batch" : "Whole file"}>
-            {c.forecast.data ? <CatchGap size="related">
+            {c.forecast.data ? <CatchStack gap={12}>
               <CatchMetaRow columns={2} entries={[{label: "Rows", value: c.forecast.data.packetRowCount},
                 ...outcomeFacts(c.forecast.data.counts)]} />
-              <CatchLegacyText as="p" variant="supporting">
+              <CatchText tone="secondary" as="p" variant="body-small">
                 This counts rows that match a host an earlier batch adds. A later batch on its own can show more new hosts than it will
                 add, until the ones before it are applied.
-              </CatchLegacyText>
-            </CatchGap> : c.forecast.isFetching ? <CatchLegacyText as="p" variant="supporting" role="status">Checking the whole file…</CatchLegacyText> :
+              </CatchText>
+            </CatchStack> : c.forecast.isFetching ? <CatchText tone="secondary" as="p" variant="body-small" role="status">Checking the whole file…</CatchText> :
               <CatchEmptyState title="The whole file could not be forecast"
                 message={c.fileProblem || `${salesErrorMessage(c.forecast.error)} Each batch is still checked before you apply it.`}
                 {...(c.fileProblem ? {} : {actions: <CatchButton label="Try again" variant="secondary" size="sm"
@@ -203,7 +214,7 @@ export function SalesImportSheetWorkspace({controller: c, isSaving, onClose}: {
         {c.skippedForChoice ? <CatchNotice recipe="inline" tone="warning"
           body={`${rowCount(c.skippedForChoice)} will be skipped because adding new hosts is off.`}
           {...(c.hasApplied || isSaving ? {} : {action: {label: "Add them as new hosts", onPressed: () => c.setCreateMissing(true)}})} /> : null}
-        {c.preview.isFetching && !preview ? <CatchLegacyText as="p" variant="supporting" role="status">Checking this batch…</CatchLegacyText> : null}
+        {c.preview.isFetching && !preview ? <CatchText tone="secondary" as="p" variant="body-small" role="status">Checking this batch…</CatchText> : null}
         {c.preview.isError ? <CatchEmptyState title="This batch could not be checked" message={salesErrorMessage(c.preview.error)}
           actions={<CatchButton label="Try again" variant="secondary" size="sm" onPressed={() => void c.preview.refetch()} />} /> : null}
         {preview ? <>
@@ -225,7 +236,7 @@ export function SalesImportSheetWorkspace({controller: c, isSaving, onClose}: {
           <CatchCheckboxInput label="I reviewed every row in this batch" value={c.reviewed}
             onChanged={isSaving ? null : c.setReviewed} />
         </> : null}
-      </CatchGap>}
+      </CatchStack>}
     </CatchSheet>
   );
 }

@@ -200,6 +200,7 @@ export async function importShadowProjection({
   };
 }
 
+/** @public scripts/operations/import-shadow-projection.cjs loads it. */
 export class FirestoreShadowProjectionWriter implements
   ProjectionImportWriter {
   constructor(private readonly db: Firestore) {}

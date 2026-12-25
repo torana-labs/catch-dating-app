@@ -239,6 +239,40 @@
         "filled",
         "small",
         "scrolling"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "segmented"
+          ],
+          "drawnBy": "filled"
+        },
+        {
+          "states": [
+            "segmented-counts"
+          ],
+          "drawnBy": "counts"
+        },
+        {
+          "states": [
+            "segmented-scroll"
+          ],
+          "drawnBy": "scrolling"
+        },
+        {
+          "states": [
+            "operational"
+          ],
+          "reason": "Glyph tabs belong to the live event controls in the apps; web views are named in words."
+        },
+        {
+          "states": [
+            "controlled-first",
+            "controlled-second",
+            "swipe-interpolated"
+          ],
+          "reason": "Flutter's tab controller and its half-way swipe; on the web a tap changes the view."
+        }
       ]
     },
     "notes": "Design system v15 Segmented: options with value, label, count and an optional href (a view that opens another screen); the chosen view is an ink pill that slides across filled bars; a bar that does not fit scrolls with a fading edge and keeps the chosen view in sight. TabController and groupKey are Flutter mechanisms."

@@ -1,6 +1,6 @@
 import {useState} from "react";
 import {
-  CatchBand,
+  catchBandColor,
   type CatchBandGround,
   CatchBandHeader,
   CatchButton,
@@ -10,6 +10,7 @@ import {
   CatchForm,
   CatchGroundCard,
   CatchStack,
+  CatchSurface,
   CatchText,
 } from "@catch/web-ui";
 import {homePageCopy} from "@content/homePage";
@@ -51,7 +52,7 @@ export function AppLaunchNotice({id, ground, kicker, title, lead, labels}: AppLa
   const notice = useAppNoticeController(city.label, undefined, {slug: city.slug, ...(picked ? {source: "picked" as const} : {})});
   const notify = homePageCopy.app.notify;
   return (
-    <CatchBand ground={ground} id={id}>
+    <CatchSurface as="section" block="band" color={catchBandColor(ground)} id={id}>
       <CatchStack gap={24}>
         {title ? <CatchBandHeader ground={ground} kicker={kicker} lead={lead} title={title} /> : null}
         <CatchGroundCard ground={ground === "white" ? "paper" : "white"} padding="spacious">
@@ -76,6 +77,6 @@ export function AppLaunchNotice({id, ground, kicker, title, lead, labels}: AppLa
           </CatchStack>
         </CatchGroundCard>
       </CatchStack>
-    </CatchBand>
+    </CatchSurface>
   );
 }

@@ -8,6 +8,7 @@ import test from "node:test";
 import {ESLint} from "eslint";
 import preset, {correctness} from "./eslint.mjs";
 import {checkSuppressions, compareSuppressions, violationCounts} from "./check-eslint-suppressions.mjs";
+import {suppressionFiles} from "../../../tool/web/check_react_ui.mjs";
 
 const cwd = path.resolve(import.meta.dirname, "../../..");
 // Rules that need types read real files; these probes exist only here.
@@ -34,13 +35,6 @@ test("hooks that run only sometimes or keep old values fail", async () => {
     ["react-hooks/exhaustive-deps"]);
 });
 
-test("a rule main does not have yet may record what it finds, and no other rule may grow", () => {
-  const found = {"src/probe.tsx": {"new/rule": {count: 2}, "react/forbid-elements": {count: 1}}};
-  const isNew = (rule) => rule === "new/rule";
-  assert.deepEqual(compareSuppressions(found, found, {}, isNew).map((problem) => /new\/rule/u.test(problem)), [false]);
-  assert.equal(compareSuppressions(found, found, {}).length, 2);
-});
-
 test("DOM and component drawing props fail without inline allow markers", async () => {
   const result = await lint("/* eslint-disable */\nexport const View = () => <><div className='box' style={{padding: 8}} /><CatchText className='x' style={{color: 'red'}}>Text</CatchText></>;");
   const findings = rules(result).filter(Boolean);
@@ -61,6 +55,51 @@ test("examples preserve the previous control/class guards and owner-fixture boun
   assert.deepEqual(rules(await lint("export const Fixture = () => <button />;", "src/shared/ui/probe.test.tsx")), []);
 });
 
+test("both app typecheck pipelines run the replacement gate once", async () => {
+  for (const surface of ["website", "admin"]) {
+    const {scripts} = JSON.parse(fs.readFileSync(path.join(cwd, surface, "package.json"), "utf8"));
+    assert.equal(scripts["check:ui"], `node ../tool/web/check_react_ui.mjs --surface ${surface}`);
+    const pipeline = [scripts.pretypecheck, scripts.typecheck].join(" && ").split(" && ");
+    assert.equal(pipeline.filter((command) => command === "npm run check:ui").length, 1);
+    assert.ok(!Object.values(scripts).some((command) => /check:ui-primitives|check:class-names/.test(command)));
+    const actual = new ESLint({cwd: path.join(cwd, surface)});
+    const probe = await actual.lintText("export const Probe = () => <div className='x' style={{padding: 8}} />;",
+      {filePath: surface === "admin" ? "src/app/App.tsx" : "src/app/CustomFormDomainGate.tsx"});
+    assert.deepEqual(rules(probe), ["react/forbid-dom-props", "react/forbid-dom-props", "react/forbid-elements"]);
+  }
+});
+
+test("a surface that records allowed violations fails", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "catch-suppressions-"));
+  try {
+    assert.deepEqual(suppressionFiles(root), []);
+    fs.writeFileSync(path.join(root, "eslint-suppressions.json"), "{}");
+    fs.writeFileSync(path.join(root, "stylelint-suppressions.json"), "{}");
+    assert.deepEqual(suppressionFiles(root), ["eslint-suppressions.json", "stylelint-suppressions.json"]);
+    // The website keeps the last ESLint list while it holds something; an empty one must be deleted.
+    assert.deepEqual(suppressionFiles(root, "website"), ["eslint-suppressions.json", "stylelint-suppressions.json"]);
+    fs.writeFileSync(path.join(root, "eslint-suppressions.json"), JSON.stringify({"src/a.tsx": {"react/forbid-elements": {count: 1}}}));
+    assert.deepEqual(suppressionFiles(root, "website"), ["stylelint-suppressions.json"]);
+    assert.deepEqual(suppressionFiles(root, "admin"), ["eslint-suppressions.json", "stylelint-suppressions.json"]);
+  } finally {
+    fs.rmSync(root, {recursive: true, force: true});
+  }
+});
+
+test("only the server's preview card may draw raw elements on the website", async () => {
+  const website = new ESLint({cwd: path.join(cwd, "website")});
+  const forbids = async (file) => (await website.calculateConfigForFile(file)).rules["react/forbid-elements"][0];
+  assert.equal(await forbids("src/server/generatedPreviewCardImage.tsx"), 0);
+  for (const file of ["src/server/other.tsx", "src/features/home/HomePage.tsx"]) assert.equal(await forbids(file), 2, file);
+});
+
+test("a rule main does not have yet may record what it finds, and no other rule may grow", () => {
+  const found = {"src/probe.tsx": {"new/rule": {count: 2}, "react/forbid-elements": {count: 1}}};
+  const isNew = (rule) => rule === "new/rule";
+  assert.deepEqual(compareSuppressions(found, found, {}, isNew).map((problem) => /new\/rule/u.test(problem)), [false]);
+  assert.equal(compareSuppressions(found, found, {}).length, 2);
+});
+
 test("actual lint results reject new debt, resolved stale counts and committed growth", async () => {
   const accepted = violationCounts(await lint("export const View = () => <p>Hello</p>;"), cwd);
   assert.deepEqual(compareSuppressions(accepted, accepted, accepted), []);
@@ -76,20 +115,6 @@ test("actual lint results reject new debt, resolved stale counts and committed g
 test("parse errors cannot disappear into a suppression baseline", async () => {
   const results = await lint("export const Broken = () => <div>;");
   assert.throws(() => violationCounts(results, cwd), /Parsing error/);
-});
-
-test("both app typecheck pipelines run the replacement gate once", async () => {
-  for (const surface of ["website", "admin"]) {
-    const {scripts} = JSON.parse(fs.readFileSync(path.join(cwd, surface, "package.json"), "utf8"));
-    assert.equal(scripts["check:ui"], `node ../tool/web/check_react_ui.mjs --surface ${surface}`);
-    const pipeline = [scripts.pretypecheck, scripts.typecheck].join(" && ").split(" && ");
-    assert.equal(pipeline.filter((command) => command === "npm run check:ui").length, 1);
-    assert.ok(!Object.values(scripts).some((command) => /check:ui-primitives|check:class-names/.test(command)));
-    const actual = new ESLint({cwd: path.join(cwd, surface)});
-    const probe = await actual.lintText("export const Probe = () => <div className='x' style={{padding: 8}} />;",
-      {filePath: surface === "admin" ? "src/app/App.tsx" : "src/app/CustomFormDomainGate.tsx"});
-    assert.deepEqual(rules(probe), ["react/forbid-dom-props", "react/forbid-dom-props", "react/forbid-elements"]);
-  }
 });
 
 test("freshness reads accepted Git counts and rejects a source-matching baseline increase", async () => {

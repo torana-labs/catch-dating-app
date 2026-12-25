@@ -1,7 +1,5 @@
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
-import {appCheckCallableOptions} from "../shared/callableOptions";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {ADMIN_ACTION_CATALOG, AdminActionId} from
   "../shared/generated/adminActionCatalog";
 import type {AdminListActionExecutionsCallablePayload} from
@@ -420,10 +418,12 @@ function normalizeListPayload(value: unknown): unknown {
   };
 }
 
-export const adminRecordActionExecution = onCall(
-  appCheckCallableOptions,
-  (request) => adminRecordActionExecutionHandler(request)
-);
+export const adminRecordActionExecution = callable({
+  name: "adminRecordActionExecution",
+  policy: adminRoles(ADMIN_ROLE_CLAIMS),
+  input: validateAdminRecordActionExecutionCallablePayload,
+  handler: (request) => adminRecordActionExecutionHandler(request),
+});
 
 export const adminListActionExecutions = callable(
   adminListActionExecutionsSpec());

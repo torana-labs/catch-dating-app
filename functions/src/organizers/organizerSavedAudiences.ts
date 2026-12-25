@@ -2,12 +2,10 @@ import {contactFilterSelection,
   contactMatchesFilters} from "./organizerContactFilters";
 import {createHash} from "crypto";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {resolveIndividualCommunicationPlan} from
   "../domain/audience/organizerCommunicationPlan";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import type {ArchiveOrganizerSavedAudienceCallablePayload} from
   "../shared/generated/archiveOrganizerSavedAudienceCallablePayload";
 import type {
@@ -67,6 +65,8 @@ import {assertSavedAudienceSources, type ReadApplicationAccess,
 import {savedAudienceMemberPage} from "./organizerSavedAudienceMembers";
 import {organizerContactChannelStateId} from
   "../domain/audience/contactChannelState";
+import {organizerManagers} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 export const organizerSavedAudienceDefinitionVersion = 3;
 export const organizerSavedAudienceEvaluationLimit = 2500;
@@ -734,11 +734,21 @@ const savedAudienceCallableLimits = {
   concurrency: 40,
 };
 
-export const upsertOrganizerSavedAudience = onCall(
-  appCheckCallableOptionsWithLimits(savedAudienceCallableLimits),
-  (request) => upsertOrganizerSavedAudienceHandler(request),
+export const upsertOrganizerSavedAudience = callableWithLimits(
+  savedAudienceCallableLimits,
+  {
+    name: "upsertOrganizerSavedAudience",
+    policy: organizerManagers,
+    input: validateUpsertOrganizerSavedAudienceCallablePayload,
+    handler: (request) => upsertOrganizerSavedAudienceHandler(request),
+  },
 );
-export const archiveOrganizerSavedAudience = onCall(
-  appCheckCallableOptionsWithLimits(savedAudienceCallableLimits),
-  (request) => archiveOrganizerSavedAudienceHandler(request),
+export const archiveOrganizerSavedAudience = callableWithLimits(
+  savedAudienceCallableLimits,
+  {
+    name: "archiveOrganizerSavedAudience",
+    policy: organizerManagers,
+    input: validateArchiveOrganizerSavedAudienceCallablePayload,
+    handler: (request) => archiveOrganizerSavedAudienceHandler(request),
+  },
 );

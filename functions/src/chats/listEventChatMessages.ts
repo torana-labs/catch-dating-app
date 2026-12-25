@@ -1,7 +1,5 @@
-import {HttpsError, onCall, type CallableRequest} from
-  "firebase-functions/v2/https";
+import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {eventChatMembershipId, readEventChatAccess,
   requireEventChatMember} from "./eventChatAccess";
@@ -15,6 +13,8 @@ import {validateListEventChatMessagesCallablePayload} from
   "../shared/generated/validators/listEventChatMessagesInput";
 import type {ListEventChatMessagesCallableResponse as Result} from
   "../shared/generated/listEventChatMessagesCallableResponse";
+import {eventGuestsAndTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 export async function listEventChatMessagesHandler(
   request: CallableRequest<unknown>,
@@ -121,6 +121,12 @@ export async function listEventChatMessagesHandler(
       own.revision : 0, serverTimeMillis: now.toMillis()};
   });
 }
-export const listEventChatMessages = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 30, maxInstances: 20}),
-  (request) => listEventChatMessagesHandler(request));
+export const listEventChatMessages = callableWithLimits(
+  {timeoutSeconds: 30, maxInstances: 20},
+  {
+    name: "listEventChatMessages",
+    policy: eventGuestsAndTeam,
+    input: validateListEventChatMessagesCallablePayload,
+    handler: (request) => listEventChatMessagesHandler(request),
+  },
+);

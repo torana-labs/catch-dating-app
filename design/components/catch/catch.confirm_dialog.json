@@ -207,6 +207,42 @@
       "exportName": "Contract",
       "states": [
         "destructive"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "default",
+            "no-message",
+            "two-actions"
+          ],
+          "story": "Default"
+        },
+        {
+          "states": [
+            "short-form",
+            "multiline-form",
+            "actions"
+          ],
+          "story": "FormContent"
+        },
+        {
+          "states": [
+            "no-actions"
+          ],
+          "story": "Content"
+        },
+        {
+          "states": [
+            "multi-action-stack"
+          ],
+          "component": "catch.menu"
+        },
+        {
+          "states": [
+            "adaptive-material"
+          ],
+          "reason": "Flutter picks a Material or Cupertino dialog by phone; the web has one native dialog element."
+        }
       ]
     },
     "notes": "A native modal dialog. The confirmation recipe (the web default, Flutter's CatchDialog.confirmation) confirms a risky action: focus stays inside, Escape and the scrim close it, and the confirming action comes last. The content recipe is Flutter's default constructor: a title and subtitle beside a close button (closeLabel names it), slotted children that scroll inside the card when the window is short, and optional trailing actions."

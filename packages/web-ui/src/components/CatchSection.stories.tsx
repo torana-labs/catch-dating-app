@@ -41,6 +41,7 @@ export const Contract: Story = {
         <CatchSection container="tile" note="3 of 4" title="Checks">
           <CatchIndexRow title="One real organizer" />
           <CatchIndexRow title="Runs events in Mumbai" />
+          <CatchIndexRow subtitle="The organizer's own page and two ticket pages all name the same person, and the numbers match." title="Reachable at a published number or address" wrap />
         </CatchSection>
         <CatchSection
           timeline={[
@@ -51,7 +52,7 @@ export const Contract: Story = {
           ]}
           title="How it got here"
         />
-        <CatchSection columns={2} title="Guests">
+        <CatchSection columns={2} kicker="Everyone who booked by Friday" title="Guests">
           {["Aarav", "Meher", "Kabir", "Rhea", "Dev"].map((name) => <CatchIndexRow key={name} title={name} />)}
         </CatchSection>
         <CatchSection empty={<p>Nothing is waiting.</p>} title="Claims" />

@@ -1,6 +1,5 @@
 import {prepaidSalesOpen} from "./prepaidSales";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import type {
   HostMembershipCheckoutDocument,
   HostMembershipDocument,
@@ -17,7 +16,6 @@ import {validateManageHostMembershipCheckoutCallablePayload} from
 import {validateManageHostMembershipCheckoutCallableResponse} from
   "../shared/generated/validators/manageHostMembershipCheckoutOutput";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {validateCallableWithAjv} from "../shared/validation";
 import {
   defaultHostMembershipCallableDeps,
@@ -54,6 +52,8 @@ import {
   preparePrepaidRouting,
 } from "./prepaidRouting";
 import {prepaidRenewalOpensAtMillis} from "./stateMachine";
+import {signedInWithin} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 export const checkoutWindowMillis = 30 * 60 * 1000;
 const dayMillis = 24 * 60 * 60 * 1000;
@@ -493,7 +493,13 @@ export async function manageHostMembershipCheckoutHandler(
     refresh(deps, uid, data.checkoutId);
 }
 
-export const manageHostMembershipCheckout = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 60,
-    maxInstances: 20}),
-  (request) => manageHostMembershipCheckoutHandler(request));
+export const manageHostMembershipCheckout = callableWithLimits(
+  {timeoutSeconds: 60,
+    maxInstances: 20},
+  {
+    name: "manageHostMembershipCheckout",
+    policy: signedInWithin("starting or following their own membership"),
+    input: validateManageHostMembershipCheckoutCallablePayload,
+    handler: (request) => manageHostMembershipCheckoutHandler(request),
+  },
+);

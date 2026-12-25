@@ -6,9 +6,9 @@ import {
   CatchDock,
   CatchEmptyState,
   CatchField,
-  CatchGap,
+  CatchStack,
   CatchIndexRow,
-  CatchLegacyText,
+  CatchText,
   CatchMetaRow,
   CatchPaneLayout,
   CatchSection,
@@ -172,10 +172,10 @@ function ClaimChecks({evidence}: {evidence: ClaimEvidence}) {
   return (
     <>
       {evidence.proofUrls.length ? (
-        <CatchGap size="inline" direction="horizontal">
+        <CatchStack gap={8} direction="row">
           {evidence.proofUrls.map((url) => <CatchButton key={url} href={url} newTab label={url.replace(/^https?:\/\/(?:www\.)?/u, "").replace(/\/$/u, "")}
             onPressed={() => undefined} size="sm" variant="secondary" />)}
-        </CatchGap>
+        </CatchStack>
       ) : null}
       <CatchSection title="Checks" dividers="none">
         {claimChecks(evidence).map((check) => <CatchIndexRow key={check.title} title={check.title} titleVariant="bodyM" subtitle={check.detail}
@@ -346,17 +346,17 @@ function InboxInspector({controller, detail, uid, onClose, canFillIn}: {
       ) : null}
       <CatchSection title="How it got here" timeline={timeline(item, journey)} dividers="none" />
       {canWork && item.sourceKind === "salesInboundIntent" && (item.type === "lead" || item.type === "enquiry") ? (
-        <CatchGap size="related">
+        <CatchStack gap={12}>
           <CatchSection title="WhatsApp follow-up" dividers="none">
             <CatchIndexRow titleVariant="bodyM" titleMaxLines={4}
               title={`Sends the approved follow-up template from ${brand.name}'s WhatsApp number: hi by first name, sorry we missed you, would a 15-minute walkthrough help.`}
               subtitle="Only once they haven't written for 24 hours, and at most once a week to a number. It shows in their Support thread." />
           </CatchSection>
-          <CatchGap direction="horizontal" size="related" wrap>
+          <CatchStack direction="row" gap={12} wrap>
             <CatchButton label={controller.isSendingFollowUp ? "Sending" : "Send follow-up"} size="sm" variant="secondary"
               onPressed={busy ? null : () => void controller.sendFollowUp(item.sourceId)} />
-          </CatchGap>
-        </CatchGap>
+          </CatchStack>
+        </CatchStack>
       ) : null}
       {controller.listingReviewFailed || controller.eventReviewFailed ? <CatchEmptyState title="The review could not be opened" message="It may have been decided already. Try again." /> : null}
       {dock}
@@ -401,15 +401,15 @@ const programmaticChecklistItems: Array<[keyof Checklist, string]> = [
 /** One checkbox per format a listing Catch sources may carry; nightlife is never offered. */
 function formatChoices(label: string, formats: ReadonlySet<ListingFormat>, onChanged: (next: ReadonlySet<ListingFormat>) => void) {
   return <>
-    <CatchLegacyText as="span" variant="fieldLabel" color="ink2">{label}</CatchLegacyText>
-    <CatchGap size="inline" direction="horizontal" wrap>
+    <CatchText as="span" variant="label-action" tone="secondary">{label}</CatchText>
+    <CatchStack gap={8} direction="row" wrap>
       {listingFormats.map((format) => <CatchCheckboxInput key={format} label={listingFormatLabel(format)} value={formats.has(format)}
         onChanged={(on) => {
           const next = new Set(formats);
           if (on) next.add(format); else next.delete(format);
           onChanged(next);
         }} />)}
-    </CatchGap>
+    </CatchStack>
   </>;
 }
 const cohortPattern = /^[a-z0-9](?:[a-z0-9-]{1,62}[a-z0-9])$/u;
@@ -499,7 +499,7 @@ function ListingApprovalSheet({controller, requestId, review, canApprove, onClos
           ...(programmatic && cohort ? {cohortId: cohort, salesRecords: openSales} : {}),
           ...(duplicates.length ? {distinctFrom: {organizerIds: duplicates.map((candidate) => candidate.organizerId),
             reason: distinctReason.trim()}} : {})}, requestId) : null} /> : undefined}>
-      <CatchGap size="section">
+      <CatchStack gap={28}>
         <CatchSection title={`What ${brand.name} found`} dividers="none">
           <CatchMetaRow columns={2} entries={[
             ...(review.listing.description ? [{label: "About", value: review.listing.description, wide: true}] : []),
@@ -514,7 +514,7 @@ function ListingApprovalSheet({controller, requestId, review, canApprove, onClos
         </CatchSection>
         <DuplicateCheck review={review} />
         {canApprove ? (
-          <CatchGap size="related">
+          <CatchStack gap={12}>
             <CatchField recipe="input" title="Organizer name" maxLength={120} value={name} onChanged={setName} />
             <CatchField recipe="input" title="Public page slug" maxLength={64} value={publicSlug}
               onChanged={(value) => setPublicSlug(value.trim().toLowerCase())} />
@@ -546,9 +546,9 @@ function ListingApprovalSheet({controller, requestId, review, canApprove, onClos
               onChanged={(value) => setChecklist((current) => ({...current, [key]: value}))} />)}
             <CatchField recipe="input" title="Review note" maxLines={3} maxLength={500} value={note} onChanged={setNote}
               helperText="What you checked, in at least ten characters." />
-          </CatchGap>
+          </CatchStack>
         ) : <CatchEmptyState title="Approving needs an ops or owner role" />}
-      </CatchGap>
+      </CatchStack>
     </CatchSheet>
   );
 }
@@ -576,14 +576,14 @@ function FillInSheet({controller, item, onClose}: {
     <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={`Fill in ${item.title}`} subtitle="Inbox"
       footer={<CatchButton label={controller.isFillingIn ? "Saving" : "Build a new listing"}
         onPressed={ready && !controller.isFillingIn ? () => void submit() : null} />}>
-      <CatchGap size="related">
+      <CatchStack gap={12}>
         <CatchField recipe="input" title="Organizer name" maxLength={160} value={name} onChanged={setName} />
         <CatchField recipe="input" title="City" maxLength={80} value={city} onChanged={setCity} />
         {formatChoices(`What do they run? (at least one, at most ${maxListingFormats})`, formats, setFormats)}
         <CatchField recipe="input" title="Links, one per line" maxLines={4} value={links} onChanged={setLinks}
           helperText={badLink ? `Links start with https://. Check "${badLink}".` : `Optional. Leave out any page ${brand.name} could not read.`} />
         <CatchField recipe="input" title="What should the reviewer know?" maxLines={3} maxLength={2000} value={notes} onChanged={setNotes} />
-      </CatchGap>
+      </CatchStack>
     </CatchSheet>
   );
 }
@@ -609,7 +609,7 @@ function EventPublishSheet({controller, intakeRequestId, review, onClose}: {
     <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={title} subtitle={organizer.name ?? "Inbox"}
       footer={blocked ? undefined : <CatchButton label={controller.isPublishingEvent ? "Publishing" : "Publish on the organizer's page"}
         onPressed={request && !controller.isPublishingEvent ? () => void controller.publishEvent(request, title) : null} />}>
-      <CatchGap size="section">
+      <CatchStack gap={28}>
         <CatchSection title={`What ${brand.name} found`} dividers="none">
           <CatchMetaRow columns={2} entries={[
             {label: "When", value: eventWhen(event.startAt)},
@@ -627,9 +627,9 @@ function EventPublishSheet({controller, intakeRequestId, review, onClose}: {
           </CatchSection>
         ) : null}
         {blocked ? null : (
-          <CatchGap size="related">
+          <CatchStack gap={12}>
             {needsMapLocation(event) ? (
-              <CatchGap size="related">
+              <CatchStack gap={12}>
                 <CatchCheckboxInput label="It has no fixed place, like an online event" value={form.noFixedPlace}
                   onChanged={(noFixedPlace) => change({noFixedPlace})} />
                 {form.noFixedPlace ? null : (
@@ -641,7 +641,7 @@ function EventPublishSheet({controller, intakeRequestId, review, onClose}: {
                   <CatchField recipe="input" title="Venue" maxLength={240} value={form.venueName}
                     onChanged={(venueName) => change({venueName})} helperText="The place name guests will look for." />
                 )}
-              </CatchGap>
+              </CatchStack>
             ) : null}
             {listingEventChecklistItems.map(([key, label]) => <CatchCheckboxInput key={key} label={label} value={form.checklist[key]}
               onChanged={(value) => change({checklist: {...form.checklist, [key]: value}})} />)}
@@ -649,9 +649,9 @@ function EventPublishSheet({controller, intakeRequestId, review, onClose}: {
               onChanged={(value) => change({note: value})}
               helperText={reasons.length ? "What you checked, in at least ten characters. It covers each check above." :
                 "What you checked, in at least ten characters."} />
-          </CatchGap>
+          </CatchStack>
         )}
-      </CatchGap>
+      </CatchStack>
     </CatchSheet>
   );
 }

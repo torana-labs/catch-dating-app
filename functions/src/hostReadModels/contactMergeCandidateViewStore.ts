@@ -257,7 +257,10 @@ export async function mergeCandidateSourcePartners(db: Db,
   return [...partners].sort();
 }
 
-/** The view id of a pair, the candidate id the callables use. */
+/**
+ * The view id of a pair, the candidate id the callables use.
+ * @public tool/data/lib/firestore_consolidation_migrations.mjs loads it.
+ */
 export const organizerContactMergeCandidateViewId =
   organizerContactMergeCandidateId;
 

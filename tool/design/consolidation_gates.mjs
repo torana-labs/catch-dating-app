@@ -20,16 +20,9 @@ import {loadComponentRegistry} from "./lib/component_registry.mjs";
 const gatesPath = "design/components/consolidation_gates.json";
 const similarityOutput = "build/reports/consolidation_widget_similarity.json";
 
-const bareElementPattern =
-  /<(?:div|span|p|h[1-6]|section|article|header|footer|nav|main|aside|ul|ol|li|button|input|select|textarea|label|a|form|table|img|strong|small)[\s>/]/gu;
 const inlineTextStylePattern = /\bText\((?:(?!\bText\()[\s\S]){0,200}?\bstyle:/gu;
 const rawChromePattern =
   /\b(?:BoxDecoration|DecoratedBox|Container|ClipRRect|Material|InkWell|GestureDetector)\(/gu;
-
-/** Bare HTML elements in React source; library components start with a capital. */
-export function countBareMarkup(source) {
-  return source.match(bareElementPattern)?.length ?? 0;
-}
 
 /** `Text(..., style: ...)` call sites: text styled in place instead of by a text role. */
 export function countInlineTextStyles(source) {
@@ -41,35 +34,38 @@ export function countRawChrome(source) {
   return source.match(rawChromePattern)?.length ?? 0;
 }
 
-/** Stylelint and ESLint bulk suppressions share the {file: {rule: {count}}} shape. */
-export function sumSuppressions(suppressions, onlyRule = null) {
-  let total = 0;
-  for (const rules of Object.values(suppressions)) {
-    for (const [rule, entry] of Object.entries(rules)) {
-      if (onlyRule == null || rule === onlyRule) total += entry.count ?? 0;
-    }
-  }
-  return total;
-}
-
-export function parseRawColorDebt(source) {
-  const list = /export const rawColorDebt = \[([^\]]*)\]/u.exec(source);
-  if (!list) throw new Error("rawColorDebt export not found");
-  return [...list[1].matchAll(/"([^"]+)"/gu)].map((match) => match[1]);
-}
-
 /**
- * Catalog parity, state-coverage half: a T1 contract counts only when it has a
- * styled React component whose ready Storybook story exists and declares every
- * state its Widgetbook contract preview renders. Screenshot baselines for both
- * frameworks join the rule when Phase 7f lands them.
+ * Catalog parity: every state a T1 contract's Widgetbook preview renders has an
+ * answer on the web. A state of the same name in the ready Storybook story is
+ * one; for the rest `react.storybook.flutterStates` names the web state that
+ * draws it, another story in the same file, the component that owns it on the
+ * web, or why the web has none. The two frameworks draw some things in
+ * different parts on purpose, so equal names cannot be the rule; an unanswered
+ * state, or an answer that points at nothing, fails.
  */
-function hasCatalogParity(contract, widgetbookStates, storyExports) {
+export function flutterStateProblems(contract, flutterStates, {storyExports, styledIds}) {
   const story = contract.react?.storybook;
-  const flutterStates = widgetbookStates.get(contract.id) ?? [];
-  return contract.react?.api === "styled" && story?.status === "ready" &&
-    storyExports(story.story, story.exportName) && flutterStates.length > 0 &&
-    flutterStates.every((state) => story.states?.includes(state));
+  if (contract.react?.api !== "styled") return ["no styled React component"];
+  if (story?.status !== "ready" || !storyExports(story.story, story.exportName)) return ["no ready Storybook story"];
+  if (!flutterStates.length) return ["no Widgetbook contract preview"];
+  const problems = [];
+  const webStates = new Set(story.states);
+  const answered = new Set();
+  for (const answer of story.flutterStates ?? []) {
+    for (const state of answer.states) {
+      if (!flutterStates.includes(state)) problems.push(`flutterStates names '${state}', which Widgetbook does not render`);
+      else if (webStates.has(state)) problems.push(`flutterStates repeats '${state}', which the story already declares`);
+      else if (answered.has(state)) problems.push(`flutterStates answers '${state}' twice`);
+      answered.add(state);
+    }
+    if (answer.drawnBy && !webStates.has(answer.drawnBy)) problems.push(`'${answer.drawnBy}' is not a state of the story`);
+    if (answer.story && !storyExports(story.story, answer.story)) problems.push(`story '${answer.story}' was not found`);
+    if (answer.component && !styledIds.has(answer.component)) problems.push(`'${answer.component}' has no styled React component`);
+  }
+  for (const state of flutterStates) {
+    if (!webStates.has(state) && !answered.has(state)) problems.push(`Widgetbook state '${state}' has no answer on the web`);
+  }
+  return problems;
 }
 
 export function registryMeasures(registry, priorityIds, {widgetbookStates = new Map(), storyExports = () => false} = {}) {
@@ -81,13 +77,17 @@ export function registryMeasures(registry, priorityIds, {widgetbookStates = new 
   const byId = new Map(contracts.map((contract) => [contract.id, contract]));
   const unknown = priorityIds.filter((id) => !byId.has(id));
   if (unknown.length) throw new Error(`Unknown priority registry ids: ${unknown.join(", ")}`);
+  const styledIds = new Set(contracts.filter(styled).map((contract) => contract.id));
+  const parityProblems = Object.fromEntries(t1
+    .map((contract) => [contract.id, flutterStateProblems(contract, widgetbookStates.get(contract.id) ?? [], {storyExports, styledIds})])
+    .filter(([, found]) => found.length));
   return {
     t1WithoutStyledReact: t1.filter((contract) => !styled(contract)).map((contract) => contract.id),
     priorityWithoutStyledReact: priorityIds.filter((id) => !styled(byId.get(id))),
     headlessControls: contracts.filter((contract) => contract.react?.api === "headless-control")
       .map((contract) => contract.id),
-    t1WithoutCatalogParity: t1.filter((contract) => !hasCatalogParity(contract, widgetbookStates, storyExports))
-      .map((contract) => contract.id),
+    t1WithoutCatalogParity: Object.keys(parityProblems),
+    parityProblems,
   };
 }
 
@@ -114,20 +114,18 @@ function sumOver(root, files, count) {
   return files.reduce((total, file) => total + count(fs.readFileSync(path.join(root, file), "utf8")), 0);
 }
 
-const reactSkip = (file) => /\.(?:test|stories)\.tsx$/u.test(file) || file.includes("/generated/");
 const flutterSkip = (file) => /\.(?:g|freezed|mocks)\.dart$/u.test(file) ||
   ["packages/platform/lib/theme/", "packages/catch_test_support/lib/design_fixtures/"].some((prefix) => file.startsWith(prefix)) ||
   /^lib\/firebase_options/u.test(file);
 
-const bareElementRule = "react/forbid-elements";
+/** Raw elements the website's last ESLint list still records; Admin has none. */
+export function recordedBareElements(suppressions) {
+  return Object.values(suppressions).reduce((total, rules) => total + (rules["react/forbid-elements"]?.count ?? 0), 0);
+}
 
-/** The 7g ESLint rule's recorded suppressions once they exist; a source scan until then. */
-function bareMarkup(root, surface) {
-  const suppressions = path.join(root, surface, "eslint-suppressions.json");
-  if (fs.existsSync(suppressions)) {
-    return sumSuppressions(JSON.parse(fs.readFileSync(suppressions, "utf8")), bareElementRule);
-  }
-  return sumOver(root, listFiles(root, `${surface}/src`, ".tsx", reactSkip), countBareMarkup);
+function websiteBareMarkup(root) {
+  const file = path.join(root, "website/eslint-suppressions.json");
+  return fs.existsSync(file) ? recordedBareElements(JSON.parse(fs.readFileSync(file, "utf8"))) : 0;
 }
 
 const unusedCodeBaseline = "tool/audit/unused_code_baseline.json";
@@ -192,21 +190,17 @@ export function measureAll({root = repoRoot, priorityIds = [], similarity = fals
   const cssLines = (files) => sumOver(root, files, (source) => source.split("\n").length - 1);
   const measures = {
     flutterTokenLints: {enforced: true, note: "flutter analyze --fatal-infos fails CI on any catch_ui_lints finding"},
-    rawColorDebt: bySurface({website: parseRawColorDebt(read("website/stylelint.config.mjs")).length}),
-    rawValueSuppressions: bySurface({
-      website: sumSuppressions(JSON.parse(read("website/stylelint-suppressions.json"))),
-      admin: sumSuppressions(JSON.parse(read("admin/stylelint-suppressions.json"))),
-    }),
+    webTokenRules: {enforced: true, note: "stylelint fails CI on any raw value in website or Admin CSS; no suppression file is allowed"},
     t1WithoutStyledReact: {value: registry.t1WithoutStyledReact.length, ids: registry.t1WithoutStyledReact},
     priorityWithoutStyledReact: {value: registry.priorityWithoutStyledReact.length, ids: registry.priorityWithoutStyledReact},
     headlessControls: {value: registry.headlessControls.length, ids: registry.headlessControls},
-    t1WithoutCatalogParity: {value: registry.t1WithoutCatalogParity.length, ids: registry.t1WithoutCatalogParity},
+    t1WithoutCatalogParity: {value: registry.t1WithoutCatalogParity.length, ids: registry.t1WithoutCatalogParity, problems: registry.parityProblems},
     webAdapters: inventoryCount("adapter"),
     webDeadExports: fs.existsSync(path.join(root, unusedCodeBaseline))
       ? {...bySurface(knipUnusedByWorkspace(JSON.parse(read(unusedCodeBaseline)))), source: "knip"}
       : {...inventoryCount("delete"), source: "react-inventory"},
     webSingleUseShared: inventoryCount("t4-move"),
-    webBareMarkup: bySurface({website: bareMarkup(root, "website"), admin: bareMarkup(root, "admin")}),
+    webBareMarkup: bySurface({website: websiteBareMarkup(root), admin: 0}),
     webPageCssLines: bySurface({
       website: cssLines(listFiles(root, "website/src", ".css")),
       admin: cssLines(listFiles(root, "admin/src", ".css")),

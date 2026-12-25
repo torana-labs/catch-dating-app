@@ -128,7 +128,7 @@ export const EventInvite: Story = {
 export const Claim: Story = {
   name: "/claim/",
   parameters: {
-    a11y: {test: "todo"},
+    a11y: {test: "error"},
     catchRoute: {
       id: "claim",
       path: "/claim/",

@@ -1,7 +1,6 @@
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {checkInstanceRateLimit} from "../shared/instanceRateLimit";
 import {requireOrganizerManager} from "../shared/organizerManagerAuthority";
@@ -21,6 +20,8 @@ import {validateOrganizerTrackingSettingsDocument} from
 import {validateOrganizerTrackingSettingsCallableResponse} from
   "../shared/generated/validators/organizerTrackingSettingsOutput";
 import {BRAND} from "../shared/generated/brand";
+import {organizerManagers} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 export interface TrackingSettingsDependencies {
   firestore: () => FirebaseFirestore.Firestore;
@@ -133,5 +134,9 @@ export async function setOrganizerTrackingSettingsHandler(
   });
 }
 
-export const setOrganizerTrackingSettings = onCall(appCheckCallableOptions,
-  (request) => setOrganizerTrackingSettingsHandler(request));
+export const setOrganizerTrackingSettings = callable({
+  name: "setOrganizerTrackingSettings",
+  policy: organizerManagers,
+  input: validateSetOrganizerTrackingSettingsCallablePayload,
+  handler: (request) => setOrganizerTrackingSettingsHandler(request),
+});

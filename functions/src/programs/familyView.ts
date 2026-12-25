@@ -1,6 +1,4 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
-import {appCheckCallableOptionsWithSecrets} from "../shared/callableOptions";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {validateCallableWithAjv} from "../shared/validation";
 import {staffTimestampMillis} from "../shared/eventOperatorAuthority";
 import {householdRsvpSecret} from "../programRsvp/householdRsvp";
@@ -18,6 +16,8 @@ import {validateGetProgramFamilyViewCallablePayload} from
   "../shared/generated/validators/getProgramFamilyViewInput";
 import {validateProgramFamilyViewCallableResponse} from
   "../shared/generated/validators/programFamilyViewOutput";
+import {linkHolder} from "../platform/callables/policies";
+import {callableWithSecrets} from "../platform/callables/callable";
 
 // The family's view-only page (RbHostProgramShare on the web) through a
 // family link the planner shares. It is the in-app stakeholder view's
@@ -86,8 +86,13 @@ export async function getProgramFamilyViewHandler(
   }, "family view");
 }
 
-export const getProgramFamilyView = onCall(
-  appCheckCallableOptionsWithSecrets([householdRsvpSecret],
-    {timeoutSeconds: 60, maxInstances: 20}),
-  (request) => getProgramFamilyViewHandler(request),
+export const getProgramFamilyView = callableWithSecrets(
+  [householdRsvpSecret],
+  {timeoutSeconds: 60, maxInstances: 20},
+  {
+    name: "getProgramFamilyView",
+    policy: linkHolder("family link"),
+    input: validateGetProgramFamilyViewCallablePayload,
+    handler: (request) => getProgramFamilyViewHandler(request),
+  },
 );

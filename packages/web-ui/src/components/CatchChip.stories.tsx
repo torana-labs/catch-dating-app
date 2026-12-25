@@ -62,7 +62,7 @@ function SystemChips() {
           {row("colour-when-selected", <>{(["run", "dinner", "games", "courts", "nightsOut"] as const).map((format) => <CatchChip colourWhenSelected dot={format} key={format} kind="choice" label={format} onPressed={noop} selected />)}</>)}
           {row("input", <CatchChip kind="input" label="Bandra" onRemove={noop} />)}
           {row("link", <CatchChip href="#" kind="link" label="See all" leadingIcon="explore" />)}
-          {row("tag", <CatchChip kind="tag" label="Tonight" />)}
+          {row("tag", <><CatchChip kind="tag" label="Tonight" /><CatchChip dot="run" kind="tag" label="Run club" size="sm" /></>)}
           {row("sizes", <><CatchChip label="Medium" onPressed={noop} /><CatchChip label="Small" onPressed={noop} size="sm" /></>)}
           {row("on-tile", <CatchSurface padding="md"><CatchStack direction="row" gap={8} wrap>{set}</CatchStack></CatchSurface>)}
           {row("on-colour", <CatchSurface block="spotlight" color="courts"><CatchStack direction="row" gap={8} wrap>{set}</CatchStack></CatchSurface>)}

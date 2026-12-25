@@ -88,6 +88,7 @@ export interface CatchReadinessEvidenceSources {
  * rejection and no overwrite. It must preserve exact cloned bytes and evidence
  * identity, and revalidate protected-source provenance before publication.
  * Publication grants no readiness, Auth fence, deployment or send authority.
+ * @public Waits for that implementation.
  */
 export interface CatchReadinessEvidencePublisher {
   publishCreateOnly(evidence: CatchReadinessEvidencePublication): Promise<void>;

@@ -1,8 +1,6 @@
 import {FieldPath} from "firebase-admin/firestore";
-import {HttpsError, onCall, type CallableRequest} from
-  "firebase-functions/v2/https";
+import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import {hasBlockingRelationshipInTransaction} from "../safety/blocking";
 import type {EventChatMembershipDocument as Membership} from
@@ -15,6 +13,8 @@ import {eventChatMembershipId, requireEventChatActor,
   requireEventChatMember, readEventChatAccess} from "./eventChatAccess";
 import {messageDefaults, type EventChatMessageDeps} from
   "./eventChatMessageShared";
+import {eventGuestsAndTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 /** Membership rows are candidates, never an admission or profile grant.
  * One bounded transaction checks the viewer and every returned participant. */
@@ -82,7 +82,12 @@ export async function listEventChatParticipantsHandler(
   });
 }
 
-export const listEventChatParticipants = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 60, maxInstances: 20}),
-  (request) => listEventChatParticipantsHandler(request),
+export const listEventChatParticipants = callableWithLimits(
+  {timeoutSeconds: 60, maxInstances: 20},
+  {
+    name: "listEventChatParticipants",
+    policy: eventGuestsAndTeam,
+    input: validateListEventChatParticipantsCallablePayload,
+    handler: (request) => listEventChatParticipantsHandler(request),
+  },
 );

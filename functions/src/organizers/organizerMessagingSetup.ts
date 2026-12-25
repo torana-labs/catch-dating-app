@@ -1,15 +1,8 @@
 import * as admin from "firebase-admin";
 import {logger} from "firebase-functions";
-import {defineSecret, defineString, expr, projectID} from
-  "firebase-functions/params";
-import {
-  CallableRequest,
-  HttpsError,
-  onCall,
-} from "firebase-functions/v2/https";
+import {defineSecret, defineString} from "firebase-functions/params";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithSecrets} from
-  "../shared/callableOptions";
 import type {CompleteOrganizerWhatsappConnectionCallablePayload} from
   "../shared/generated/completeOrganizerWhatsappConnectionCallablePayload";
 import type {
@@ -53,6 +46,9 @@ import {
 import {whatsappRefusal} from "./whatsappRefusal";
 import {assertOutboundContentAllowed} from
   "../communications/outboundContentPolicy";
+import {organizerManagers} from "../platform/callables/policies";
+import {callableAsWhatsappReader, callableWithSecrets} from
+  "../platform/callables/callable";
 
 export const metaWhatsappAppId = defineString("META_WHATSAPP_APP_ID", {
   default: "",
@@ -553,50 +549,53 @@ const messagingCallableLimits = {
   concurrency: 20,
 };
 
-export const completeOrganizerWhatsappConnection = onCall(
-  appCheckCallableOptionsWithSecrets(
-    [metaWhatsappAppSecret, organizerWhatsappAccessTokens],
-    messagingCallableLimits
-  ),
-  (request) => completeOrganizerWhatsappConnectionHandler(request)
-);
-export const getOrganizerMessagingSetup = onCall(
+export const completeOrganizerWhatsappConnection = callableWithSecrets(
+  [metaWhatsappAppSecret, organizerWhatsappAccessTokens],
+  messagingCallableLimits,
   {
-    ...appCheckCallableOptionsWithSecrets(
-      [metaWhatsappAppSecret, organizerWhatsappAccessTokens],
-      messagingCallableLimits
-    ),
-    serviceAccount:
-      expr`catch-whatsapp-reader@${projectID}.iam.gserviceaccount.com`,
+    name: "completeOrganizerWhatsappConnection",
+    policy: organizerManagers,
+    input: validateCompleteOrganizerWhatsappConnectionCallablePayload,
+    handler: (request) => completeOrganizerWhatsappConnectionHandler(request),
   },
-  (request) => getOrganizerMessagingSetupHandler(request)
 );
-export const syncOrganizerWhatsappTemplates = onCall(
+export const getOrganizerMessagingSetup = callableAsWhatsappReader(
+  [metaWhatsappAppSecret, organizerWhatsappAccessTokens],
+  messagingCallableLimits,
   {
-    ...appCheckCallableOptionsWithSecrets(
-      [metaWhatsappAppSecret, organizerWhatsappAccessTokens],
-      messagingCallableLimits
-    ),
-    serviceAccount:
-      expr`catch-whatsapp-reader@${projectID}.iam.gserviceaccount.com`,
+    name: "getOrganizerMessagingSetup",
+    policy: organizerManagers,
+    input: validateOrganizerSenderConnectionActionCallablePayload,
+    handler: (request) => getOrganizerMessagingSetupHandler(request),
   },
-  (request) => syncOrganizerWhatsappTemplatesHandler(request)
 );
-export const sendOrganizerWhatsappTest = onCall(
+export const syncOrganizerWhatsappTemplates = callableAsWhatsappReader(
+  [metaWhatsappAppSecret, organizerWhatsappAccessTokens],
+  messagingCallableLimits,
   {
-    ...appCheckCallableOptionsWithSecrets(
-      [metaWhatsappAppSecret, organizerWhatsappAccessTokens],
-      messagingCallableLimits
-    ),
-    serviceAccount:
-      expr`catch-whatsapp-reader@${projectID}.iam.gserviceaccount.com`,
+    name: "syncOrganizerWhatsappTemplates",
+    policy: organizerManagers,
+    input: validateOrganizerSenderConnectionActionCallablePayload,
+    handler: (request) => syncOrganizerWhatsappTemplatesHandler(request),
   },
-  (request) => sendOrganizerWhatsappTestHandler(request)
 );
-export const disconnectOrganizerWhatsappConnection = onCall(
-  appCheckCallableOptionsWithSecrets(
-    [metaWhatsappAppSecret, organizerWhatsappAccessTokens],
-    messagingCallableLimits
-  ),
-  (request) => disconnectOrganizerWhatsappConnectionHandler(request)
+export const sendOrganizerWhatsappTest = callableAsWhatsappReader(
+  [metaWhatsappAppSecret, organizerWhatsappAccessTokens],
+  messagingCallableLimits,
+  {
+    name: "sendOrganizerWhatsappTest",
+    policy: organizerManagers,
+    input: validateSendOrganizerWhatsappTestCallablePayload,
+    handler: (request) => sendOrganizerWhatsappTestHandler(request),
+  },
+);
+export const disconnectOrganizerWhatsappConnection = callableWithSecrets(
+  [metaWhatsappAppSecret, organizerWhatsappAccessTokens],
+  messagingCallableLimits,
+  {
+    name: "disconnectOrganizerWhatsappConnection",
+    policy: organizerManagers,
+    input: validateOrganizerSenderConnectionActionCallablePayload,
+    handler: (request) => disconnectOrganizerWhatsappConnectionHandler(request),
+  },
 );

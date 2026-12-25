@@ -1,5 +1,7 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
+import {CatchButton} from "./CatchButton";
 import {CatchDialog} from "./CatchDialog";
+import {CatchField} from "./CatchField";
 import {CatchText} from "./CatchText";
 
 const meta = {
@@ -20,6 +22,28 @@ export const Contract: Story = {
       open
       title="Ban this account?"
     />
+  ),
+};
+
+/** A plain confirmation: a question, Cancel and the confirming action, with no message. */
+export const Default: Story = {
+  render: () => <CatchDialog confirm={{label: "Send now", onPressed: () => undefined}} onClose={() => undefined} open title="Send the update to 24 guests?" />,
+};
+
+/** A short form in the content recipe, with its action at the end. */
+export const FormContent: Story = {
+  render: () => (
+    <CatchDialog
+      actions={<CatchButton label="Create link" onPressed={() => undefined} />}
+      closeLabel="Close"
+      onClose={() => undefined}
+      open
+      recipe="content"
+      title="Create invite link"
+    >
+      <CatchField onChanged={() => undefined} recipe="input" title="Name" value="Regulars" />
+      <CatchField maxLines={3} onChanged={() => undefined} recipe="input" title="Note" value="For people who came last month." />
+    </CatchDialog>
   ),
 };
 

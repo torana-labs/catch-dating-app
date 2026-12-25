@@ -1,8 +1,6 @@
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {assertProgramGuestDirectoryCurrent, requireProgramAccess,
   requireProgramGuestDirectoryAccess, requireProgramMutable} from
@@ -35,6 +33,8 @@ import {buildManifestChunk, completedManifestRows} from
 import {permittedFieldPointers, readProgramGuestFields,
   readProgramHouseholdFields, type ScopedProgramGuest,
   type ScopedProgramHousehold} from "../workspaces/workspaceFieldAuthority";
+import {programTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 interface ImportDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -270,10 +270,12 @@ export async function importProgramManifestHandler(
   }
 }
 
-export const importProgramManifest = onCall(
-  appCheckCallableOptionsWithLimits(importCallableLimits),
-  async (request) => importProgramManifestHandler(request),
-);
+export const importProgramManifest = callableWithLimits(importCallableLimits, {
+  name: "importProgramManifest",
+  policy: programTeam,
+  input: validateImportProgramManifestCallablePayload,
+  handler: async (request) => importProgramManifestHandler(request),
+});
 
 /** Phone-import release control is scoped to this endpoint. The general
  * manifest-import callable retains its existing authorized workflows. */
@@ -285,7 +287,12 @@ export async function importWeddingPhoneContactsHandler(
   return importProgramManifestHandler(request, deps, true);
 }
 
-export const importWeddingPhoneContacts = onCall(
-  appCheckCallableOptionsWithLimits(importCallableLimits),
-  async (request) => importWeddingPhoneContactsHandler(request),
+export const importWeddingPhoneContacts = callableWithLimits(
+  importCallableLimits,
+  {
+    name: "importWeddingPhoneContacts",
+    policy: programTeam,
+    input: validateImportProgramManifestCallablePayload,
+    handler: async (request) => importWeddingPhoneContactsHandler(request),
+  },
 );

@@ -1,10 +1,8 @@
 import {hashRequest} from "../shared/programOperationHash";
 import {travelDestinationKey, validateTravelPartyMembership}
   from "./travelPartyPolicy";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {validateCallableWithAjv} from "../shared/validation";
 import {staffTimestampMillis} from "../shared/eventOperatorAuthority";
 import {programProjectionExpiresAt} from "../shared/programAuthority";
@@ -26,6 +24,8 @@ import {
 import {requireStationAccess} from "../shared/programStationAuthority";
 import {defaultProgramDataDeps} from "../shared/programDataDeps";
 import type {ProgramDataDeps} from "../shared/programDataDeps";
+import {programTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 const arrivalsCallableLimits = {timeoutSeconds: 60, maxInstances: 40};
 export async function getProgramTransportPlanHandler(
@@ -249,7 +249,6 @@ export async function getProgramTransportPlanHandler(
   };
 }
 
-
 function normalizePayload(value: unknown): unknown {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     return value;
@@ -265,9 +264,14 @@ function normalizePayload(value: unknown): unknown {
   return trimmed;
 }
 
-export const getProgramTransportPlan = onCall(
-  appCheckCallableOptionsWithLimits(arrivalsCallableLimits),
-  (request) => getProgramTransportPlanHandler(request)
+export const getProgramTransportPlan = callableWithLimits(
+  arrivalsCallableLimits,
+  {
+    name: "getProgramTransportPlan",
+    policy: programTeam,
+    input: validateProgramStationScopeCallablePayload,
+    handler: (request) => getProgramTransportPlanHandler(request),
+  },
 );
 export {setProgramTravelReadiness, setProgramTravelReadinessHandler}
   from "./programReadiness";

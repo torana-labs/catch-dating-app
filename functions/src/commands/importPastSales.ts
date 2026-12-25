@@ -2,8 +2,7 @@
 import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
 import {logger} from "firebase-functions";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
-import {appCheckCallableOptions} from "../shared/callableOptions";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import type {ImportPastSalesCallablePayload} from
@@ -54,6 +53,8 @@ import {localDateTime} from "./importEventFromLink";
 import {readTryItWorkspace, type WorkspaceLookup} from "./workspace";
 import {BRAND} from "../shared/generated/brand";
 import {asHttps} from "./importGuestList";
+import {signedInWithin, withPhone} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 // Command sales.import-past (contracts/commands/catalog.json; #2062 C7). A
 // phone-verified visitor with a try-it workspace sends one past night's guest
@@ -168,7 +169,12 @@ export async function importPastSalesHandler(request: CallableRequest<unknown>,
   return apply(db, deps, caller.uid, data, reading, hash);
 }
 
-export const importPastSales = onCall(appCheckCallableOptions, (request) => importPastSalesHandler(request));
+export const importPastSales = callable({
+  name: "importPastSales",
+  policy: withPhone(signedInWithin("saving to an organizer needs its managers")),
+  input: validateImportPastSalesCallablePayload,
+  handler: (request) => importPastSalesHandler(request),
+});
 
 /** Reads the file and builds the report; writes nothing. */
 async function readNight(db: FirebaseFirestore.Firestore, deps: ImportPastSalesDeps, uid: string,

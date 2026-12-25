@@ -1,6 +1,5 @@
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {isAccountReadyUserProfile} from "../shared/profileReadiness";
 import {requireAuth} from "../shared/auth";
 import type {
@@ -26,6 +25,8 @@ import {
 } from "../shared/relationshipDocuments";
 import {normalizeOrganizerIdPayload} from
   "./organizerPayloadNormalization";
+import {signedIn} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 interface OrganizerFollowDeps {
   firestore: () => FirebaseFirestore.Firestore;
@@ -206,15 +207,21 @@ function assertCanFollow(
   }
 }
 
-export const followOrganizer = onCall(
-  appCheckCallableOptions,
-  (request) => followOrganizerHandler(request)
-);
-export const unfollowOrganizer = onCall(
-  appCheckCallableOptions,
-  (request) => unfollowOrganizerHandler(request)
-);
-export const setOrganizerNotificationPreference = onCall(
-  appCheckCallableOptions,
-  (request) => setOrganizerNotificationPreferenceHandler(request)
-);
+export const followOrganizer = callable({
+  name: "followOrganizer",
+  policy: signedIn,
+  input: validateOrganizerFollowCallablePayload,
+  handler: (request) => followOrganizerHandler(request),
+});
+export const unfollowOrganizer = callable({
+  name: "unfollowOrganizer",
+  policy: signedIn,
+  input: validateOrganizerFollowCallablePayload,
+  handler: (request) => unfollowOrganizerHandler(request),
+});
+export const setOrganizerNotificationPreference = callable({
+  name: "setOrganizerNotificationPreference",
+  policy: signedIn,
+  input: validateSetOrganizerNotificationPreferenceCallablePayload,
+  handler: (request) => setOrganizerNotificationPreferenceHandler(request),
+});

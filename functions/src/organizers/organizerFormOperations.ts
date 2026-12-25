@@ -1,12 +1,7 @@
 import {createHash} from "crypto";
 import {readResponsePayment} from "../payments/formPayments/formPaymentLedger";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
-import {appCheckCallableOptionsWithLimits} from
-  "../shared/callableOptions";
-import {appCheckCallableOptionsForFormReview} from
-  "../shared/organizerFormUploadIdentity";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {normalizePayloadStrings} from
   "../shared/callablePayloadNormalization";
 import {requireAuth} from "../shared/auth";
@@ -57,6 +52,9 @@ import {organizerContactOriginId} from "../shared/organizerContactOrigins";
 import {matchesAnswerFilters, responseFilterOptions, validateResponseFilters}
   from "./organizerFormResponseFilters";
 import {privateFileLink} from "../platform/privateFileLink";
+import {organizerManagers} from "../platform/callables/policies";
+import {callableAsFormReviewer, callableWithLimits} from
+  "../platform/callables/callable";
 
 type ResponseRow = ListOrganizerFormResponsesCallableResponse["items"][number];
 
@@ -839,13 +837,23 @@ const managerCallableLimits = {
   timeoutSeconds: 60,
 } as const;
 
-export const listOrganizerFormResponses = onCall(
-  appCheckCallableOptionsWithLimits(managerCallableLimits),
-  (request) => listOrganizerFormResponsesHandler(request)
+export const listOrganizerFormResponses = callableWithLimits(
+  managerCallableLimits,
+  {
+    name: "listOrganizerFormResponses",
+    policy: organizerManagers,
+    input: validateListOrganizerFormResponsesCallablePayload,
+    handler: (request) => listOrganizerFormResponsesHandler(request),
+  },
 );
 
-export const getOrganizerFormResponseDetail = onCall(
-  appCheckCallableOptionsForFormReview(managerCallableLimits),
-  (request) => getOrganizerFormResponseDetailHandler(request)
+export const getOrganizerFormResponseDetail = callableAsFormReviewer(
+  managerCallableLimits,
+  {
+    name: "getOrganizerFormResponseDetail",
+    policy: organizerManagers,
+    input: validateGetOrganizerFormResponseDetailCallablePayload,
+    handler: (request) => getOrganizerFormResponseDetailHandler(request),
+  },
 );
 

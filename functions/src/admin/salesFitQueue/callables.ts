@@ -1,11 +1,13 @@
-/* eslint-disable max-len */
+
 import * as admin from "firebase-admin";
-import {CallableRequest, onCall} from "firebase-functions/v2/https";
-import {appCheckCallableOptionsWithLimits} from "../../shared/callableOptions";
+import {CallableRequest} from "firebase-functions/v2/https";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {currentSalesEmployee} from "../sales/callables";
 import {listFitQueue, refreshFitQueue, refreshFitQueueBatch,
   type FitQueueDeps} from "./service";
+import {salesManagers} from "../../platform/callables/policies";
+import {callableWithLimits, checkedByHandler} from
+  "../../platform/callables/callable";
 
 const limits = {concurrency: 10,
   maxInstances: 5, memory: "256MiB" as const, timeoutSeconds: 30};
@@ -23,15 +25,30 @@ async function context(request: CallableRequest<unknown>, action: string) {
   return {principal, deps};
 }
 
-export const adminListSalesFitQueue = onCall(appCheckCallableOptionsWithLimits(limits), async (request) => {
-  const {principal, deps} = await context(request, "list");
-  return listFitQueue(deps, principal, request.data);
+export const adminListSalesFitQueue = callableWithLimits(limits, {
+  name: "adminListSalesFitQueue",
+  policy: salesManagers,
+  input: checkedByHandler,
+  handler: async (request) => {
+    const {principal, deps} = await context(request, "list");
+    return listFitQueue(deps, principal, request.data);
+  },
 });
-export const adminRefreshSalesFitQueue = onCall(appCheckCallableOptionsWithLimits(limits), async (request) => {
-  const {principal, deps} = await context(request, "refresh");
-  return refreshFitQueue(deps, principal, request.data);
+export const adminRefreshSalesFitQueue = callableWithLimits(limits, {
+  name: "adminRefreshSalesFitQueue",
+  policy: salesManagers,
+  input: checkedByHandler,
+  handler: async (request) => {
+    const {principal, deps} = await context(request, "refresh");
+    return refreshFitQueue(deps, principal, request.data);
+  },
 });
-export const adminRefreshSalesFitQueueBatch = onCall(appCheckCallableOptionsWithLimits(limits), async (request) => {
-  const {principal, deps} = await context(request, "refresh.batch");
-  return refreshFitQueueBatch(deps, principal, request.data);
+export const adminRefreshSalesFitQueueBatch = callableWithLimits(limits, {
+  name: "adminRefreshSalesFitQueueBatch",
+  policy: salesManagers,
+  input: checkedByHandler,
+  handler: async (request) => {
+    const {principal, deps} = await context(request, "refresh.batch");
+    return refreshFitQueueBatch(deps, principal, request.data);
+  },
 });

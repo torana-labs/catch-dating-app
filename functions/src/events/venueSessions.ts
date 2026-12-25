@@ -4,12 +4,9 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 import {defineSecret} from "firebase-functions/params";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithSecrets} from
-  "../shared/callableOptions";
 import type {
   EventDocument,
   EventVenueSessionDocument,
@@ -35,6 +32,8 @@ import {
   EVENT_SELF_CHECK_IN_WINDOW_BEFORE_MINUTES,
 } from "../shared/businessRules";
 import {normalizeEventIdPayload} from "./eventPayloadNormalization";
+import {eventManagers} from "../platform/callables/policies";
+import {callableWithSecrets} from "../platform/callables/callable";
 
 export const eventVenueSessionSigningKey = defineSecret(
   "EVENT_VENUE_SESSION_SIGNING_KEY"
@@ -382,7 +381,13 @@ function boundedInteger(
     parsed : fallback;
 }
 
-export const createEventVenueSession = onCall(
-  appCheckCallableOptionsWithSecrets([eventVenueSessionSigningKey]),
-  (request) => createEventVenueSessionHandler(request)
+export const createEventVenueSession = callableWithSecrets(
+  [eventVenueSessionSigningKey],
+  {},
+  {
+    name: "createEventVenueSession",
+    policy: eventManagers,
+    input: validateCreateEventVenueSessionCallablePayload,
+    handler: (request) => createEventVenueSessionHandler(request),
+  },
 );

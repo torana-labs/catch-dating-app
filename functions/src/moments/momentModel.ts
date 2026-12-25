@@ -73,8 +73,6 @@ export type MomentInitiation = {
   automation?: MomentAutomationBinding | null;
 };
 
-export type MomentInitiationKind = MomentInitiation["kind"];
-
 export type MomentSense = "individual" | "audience";
 
 export type MomentAudience = {
@@ -121,8 +119,6 @@ export type MomentAction = {
   severity: "info" | "warning" | "urgent";
   titleTemplate: string;
 };
-
-export type MomentActionKind = MomentAction["kind"];
 
 export type MomentStatus = "draft" | "armed" | "paused" | "done";
 

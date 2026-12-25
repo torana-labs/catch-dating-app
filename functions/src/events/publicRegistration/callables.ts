@@ -1,15 +1,9 @@
 import {GUEST_PAYMENTS} from "../../payments/guestPayments";
 import {assertFollowersFirstAllows} from "../followersFirst";
 import * as admin from "firebase-admin";
-import {
-  HttpsError,
-  onCall,
-  type CallableRequest,
-} from "firebase-functions/v2/https";
+import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../../shared/auth";
 import {checkRateLimit} from "../../shared/rateLimit";
-import {appCheckCallableOptionsWithLimits} from
-  "../../shared/callableOptions";
 import {validateCallableWithAjv} from "../../shared/validation";
 import {validateManagePublicEventCheckoutCallablePayload as validateInput} from
   "../../shared/generated/validators/managePublicEventCheckoutInput";
@@ -61,6 +55,8 @@ import {type AdClientIdentity, adClientIdentity} from
   "../../platform/adClientIdentity";
 import type {ManagePublicEventCheckoutCallablePayload} from
   "../../shared/generated/managePublicEventCheckoutCallablePayload";
+import {eventManagers} from "../../platform/callables/policies";
+import {callableWithLimits} from "../../platform/callables/callable";
 
 /** Clients match `details.reason`, never the message text. */
 export const ORGANIZER_PAYMENTS_NOT_READY = "organizerPaymentsNotReady";
@@ -395,11 +391,16 @@ export async function configureEventRegistrationHandler(
   }
   return result;
 }
-export const configureEventRegistration = onCall(
-  appCheckCallableOptionsWithLimits({
+export const configureEventRegistration = callableWithLimits(
+  {
     timeoutSeconds: 120,
     maxInstances: 10,
     concurrency: 10,
-  }),
-  (request) => configureEventRegistrationHandler(request),
+  },
+  {
+    name: "configureEventRegistration",
+    policy: eventManagers,
+    input: validateConfigureEventRegistrationCallablePayload,
+    handler: (request) => configureEventRegistrationHandler(request),
+  },
 );

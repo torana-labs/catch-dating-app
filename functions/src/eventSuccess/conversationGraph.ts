@@ -1,5 +1,4 @@
-import {onCall, CallableRequest, HttpsError} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import type {
   EventDocument,
@@ -23,7 +22,6 @@ import {
 } from
   "../shared/generated/validators/submitEventSuccessConversationGraphInput";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {fetchUidsBlockedWithViewer} from "../shared/candidateVisibility";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
@@ -38,6 +36,8 @@ import {
   loadEventSuccessRoster,
   loadEventSuccessRosterParticipant,
 } from "./eventSuccessRoster";
+import {eventGuests} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 const ASSIGNMENT_MODULE_IDS = ["micro_pods", "guided_rotations"] as const;
 
@@ -324,12 +324,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-export const getEventSuccessConversationGraph = onCall(
-  appCheckCallableOptions,
-  (request) => getEventSuccessConversationGraphHandler(request)
-);
+export const getEventSuccessConversationGraph = callable({
+  name: "getEventSuccessConversationGraph",
+  policy: eventGuests,
+  input: validateEventIdCallablePayload,
+  handler: (request) => getEventSuccessConversationGraphHandler(request),
+});
 
-export const submitEventSuccessConversationGraph = onCall(
-  appCheckCallableOptions,
-  (request) => submitEventSuccessConversationGraphHandler(request)
-);
+export const submitEventSuccessConversationGraph = callable({
+  name: "submitEventSuccessConversationGraph",
+  policy: eventGuests,
+  input: validateSubmitEventSuccessConversationGraphCallablePayload,
+  handler: (request) => submitEventSuccessConversationGraphHandler(request),
+});

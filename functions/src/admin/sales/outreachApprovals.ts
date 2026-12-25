@@ -11,11 +11,6 @@ export interface OutreachWording {
   contentHash: string;
 }
 
-export interface OutreachEdit extends OutreachWording {
-  editedAt: string;
-  editedBy: string;
-}
-
 export const outreachWordingHash = (subject: string | null, text: string) =>
   hash({subject, text});
 

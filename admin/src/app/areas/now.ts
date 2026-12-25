@@ -9,7 +9,6 @@ export default defineArea({
   path: "/now",
   title: "Needs you",
   icon: "home",
-  frame: "redrawn",
   roles: allButSales,
   navigation: {
     owner: {order: 10, pinned: true},

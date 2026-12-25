@@ -1,9 +1,12 @@
 import {getFirestore} from "firebase-admin/firestore";
-import {CallableRequest, onCall} from "firebase-functions/v2/https";
+import {CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../../shared/auth";
-import {appCheckCallableOptions} from "../../shared/callableOptions";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {EventDepartureRosterStore} from "./departureRosterStore";
+import {eventTeam} from "../../platform/callables/policies";
+import {validateGetEventAssistanceDepartureRosterCallablePayload} from
+  "../../shared/generated/validators/getEventAssistanceDepartureRosterInput";
+import {callable} from "../../platform/callables/callable";
 
 interface Dependencies {
   db: typeof getFirestore;
@@ -25,5 +28,9 @@ export async function getEventAssistanceDepartureRosterHandler(
   return deps.store(db).get(uid, request.data);
 }
 
-export const getEventAssistanceDepartureRoster = onCall(appCheckCallableOptions,
-  (request) => getEventAssistanceDepartureRosterHandler(request));
+export const getEventAssistanceDepartureRoster = callable({
+  name: "getEventAssistanceDepartureRoster",
+  policy: eventTeam,
+  input: validateGetEventAssistanceDepartureRosterCallablePayload,
+  handler: (request) => getEventAssistanceDepartureRosterHandler(request),
+});

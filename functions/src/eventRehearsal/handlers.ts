@@ -20,16 +20,11 @@ import {publishRehearsalHostView, rehearsalHostViews,
   type RehearsalProjector, type RehearsalViewer} from "./hostView";
 import {createHash, timingSafeEqual} from "node:crypto";
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {onSchedule} from "firebase-functions/v2/scheduler";
 import {adminRolesFromToken} from "../platform/adminAuth";
 import {requireAuth} from "../shared/auth";
 import {requireScheduledEvent} from "../events/configuredEvent";
-import {
-  appCheckCallableOptions,
-  appCheckCallableOptionsWithLimits,
-} from "../shared/callableOptions";
 import type {
   EventDocument,
   OrganizerDocument,
@@ -151,6 +146,9 @@ import {practiceAllocationReview, preparePracticeAllocation,
 import {buildPracticeRosterSource, practiceRosterReview,
   preparePracticeRosterReconciliation} from "./rosterReconciliation";
 import {BRAND} from "../shared/generated/brand";
+import {linkHolder, organizerManagers, rehearsalHost} from
+  "../platform/callables/policies";
+import {callable, callableWithLimits} from "../platform/callables/callable";
 
 const sessions = "eventRehearsals";
 const actors = "eventRehearsalActors";
@@ -2287,54 +2285,81 @@ function delay(milliseconds: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
-export const createEventRehearsal = onCall(
-  appCheckCallableOptions,
-  (request) => createEventRehearsalHandler(request)
+export const createEventRehearsal = callable({
+  name: "createEventRehearsal",
+  policy: organizerManagers,
+  input: validateCreateEventRehearsalCallablePayload,
+  handler: (request) => createEventRehearsalHandler(request),
+});
+export const getEventRehearsalBootstrap = callableWithLimits(
+  {memory: "512MiB"},
+  {
+    name: "getEventRehearsalBootstrap",
+    policy: rehearsalHost,
+    input: validateGetEventRehearsalBootstrapCallablePayload,
+    handler: getEventRehearsalBootstrapHandler,
+  },
 );
-export const getEventRehearsalBootstrap = onCall(
-  appCheckCallableOptionsWithLimits({memory: "512MiB"}),
-  getEventRehearsalBootstrapHandler
-);
-export const updateEventRehearsalSetup = onCall(
-  appCheckCallableOptions,
-  (request) => updateEventRehearsalSetupHandler(request)
-);
-export const controlEventRehearsal = onCall(
-  appCheckCallableOptions,
-  (request) => controlEventRehearsalHandler(request)
-);
-export const injectEventRehearsalBehavior = onCall(
-  appCheckCallableOptions,
-  injectEventRehearsalBehaviorHandler
-);
-export const controlEventRehearsalSpatial = onCall(
-  appCheckCallableOptions,
-  controlEventRehearsalSpatialHandler
-);
-export const resetEventRehearsal = onCall(
-  appCheckCallableOptions,
-  (request) => resetEventRehearsalHandler(request)
-);
-export const rotateEventRehearsalGuestLink = onCall(
-  appCheckCallableOptions,
-  rotateEventRehearsalGuestLinkHandler
-);
-export const getEventRehearsalGuestBootstrap = onCall(
-  appCheckCallableOptions,
-  getEventRehearsalGuestBootstrapHandler
-);
-export const submitEventRehearsalGuestAction = onCall(
-  appCheckCallableOptions,
-  submitEventRehearsalGuestActionHandler
-);
-export const completeEventRehearsal = onCall(
-  appCheckCallableOptions,
-  completeEventRehearsalHandler
-);
-export const exportEventRehearsalReproduction = onCall(
-  appCheckCallableOptions,
-  exportEventRehearsalReproductionHandler
-);
+export const updateEventRehearsalSetup = callable({
+  name: "updateEventRehearsalSetup",
+  policy: rehearsalHost,
+  input: validateUpdateEventRehearsalSetupCallablePayload,
+  handler: (request) => updateEventRehearsalSetupHandler(request),
+});
+export const controlEventRehearsal = callable({
+  name: "controlEventRehearsal",
+  policy: rehearsalHost,
+  input: validateControlEventRehearsalCallablePayload,
+  handler: (request) => controlEventRehearsalHandler(request),
+});
+export const injectEventRehearsalBehavior = callable({
+  name: "injectEventRehearsalBehavior",
+  policy: rehearsalHost,
+  input: validateInjectEventRehearsalBehaviorCallablePayload,
+  handler: injectEventRehearsalBehaviorHandler,
+});
+export const controlEventRehearsalSpatial = callable({
+  name: "controlEventRehearsalSpatial",
+  policy: rehearsalHost,
+  input: validateControlEventRehearsalSpatialCallablePayload,
+  handler: controlEventRehearsalSpatialHandler,
+});
+export const resetEventRehearsal = callable({
+  name: "resetEventRehearsal",
+  policy: rehearsalHost,
+  input: validateResetEventRehearsalCallablePayload,
+  handler: (request) => resetEventRehearsalHandler(request),
+});
+export const rotateEventRehearsalGuestLink = callable({
+  name: "rotateEventRehearsalGuestLink",
+  policy: rehearsalHost,
+  input: validateRotateEventRehearsalGuestLinkCallablePayload,
+  handler: rotateEventRehearsalGuestLinkHandler,
+});
+export const getEventRehearsalGuestBootstrap = callable({
+  name: "getEventRehearsalGuestBootstrap",
+  policy: linkHolder("practice guest link"),
+  input: validateGetEventRehearsalGuestBootstrapCallablePayload,
+  handler: getEventRehearsalGuestBootstrapHandler,
+});
+export const submitEventRehearsalGuestAction = callable({
+  name: "submitEventRehearsalGuestAction",
+  policy: linkHolder("practice guest link"),
+  input: validateSubmitEventRehearsalGuestActionCallablePayload,
+  handler: submitEventRehearsalGuestActionHandler,
+});
+export const completeEventRehearsal = callable({
+  name: "completeEventRehearsal",
+  policy: rehearsalHost,
+  input: validateGetEventRehearsalBootstrapCallablePayload,
+  handler: completeEventRehearsalHandler,
+});
+export const exportEventRehearsalReproduction = callable({
+  name: "exportEventRehearsalReproduction",
+  policy: rehearsalHost,
+  input: validateGetEventRehearsalBootstrapCallablePayload,
+  handler: exportEventRehearsalReproductionHandler,
+});
 export const expireEventRehearsals = onSchedule(
   {schedule: "every 60 minutes", region: "asia-south1"},
   async () => {
@@ -2342,7 +2367,9 @@ export const expireEventRehearsals = onSchedule(
   }
 );
 
-export const getEventRehearsalMovement = onCall(
-  appCheckCallableOptions,
-  getEventRehearsalMovementHandler
-);
+export const getEventRehearsalMovement = callable({
+  name: "getEventRehearsalMovement",
+  policy: rehearsalHost,
+  input: validateGetEventRehearsalMovementCallablePayload,
+  handler: getEventRehearsalMovementHandler,
+});

@@ -2,11 +2,11 @@ import {brand} from "@catch/brand";
 import {
   CatchBarIndicator,
   CatchButton,
-  CatchGap,
+  CatchStack,
   CatchIndexRow,
   CatchMetaRow,
   CatchSection,
-  CatchLegacyText,
+  CatchText,
 } from "@catch/web-ui";
 import {
   billingPlanLabel,
@@ -24,8 +24,6 @@ import {
   type OrganizerBillsController,
 } from "../controllers/useOrganizerBillsController";
 
-const stateColor = {secondary: "ink2", success: "positiveText", warning: "attentionText", danger: "danger"} as const;
-
 function amountRow(title: string, amount: string, subtitle?: string) {
   return (
     <CatchIndexRow
@@ -33,7 +31,7 @@ function amountRow(title: string, amount: string, subtitle?: string) {
       subtitle={subtitle}
       title={title}
       titleVariant="bodyM"
-      trailing={<CatchLegacyText as="span" variant="supportingStrong">{amount}</CatchLegacyText>}
+      trailing={<CatchText as="span" variant="label-action">{amount}</CatchText>}
     />
   );
 }
@@ -52,10 +50,10 @@ export function OrganizerBillsWorkspace({
   onOpenBill: (billId: string) => void;
 }) {
   if (controller.loadState === "loading") {
-    return <CatchLegacyText as="p" color="ink2" variant="bodyM">Loading bills</CatchLegacyText>;
+    return <CatchText as="p" tone="secondary" variant="body-small">Loading bills</CatchText>;
   }
   if (controller.loadState === "error") {
-    return <CatchLegacyText as="p" color="danger" variant="bodyM">{controller.loadError ?? "Bills could not load."}</CatchLegacyText>;
+    return <CatchText as="p" tone="danger" variant="body-small">{controller.loadError ?? "Bills could not load."}</CatchText>;
   }
   const trial = trialLabel(controller.trial);
   const plan = billingPlanLabel(controller.billingPlan, nowMillis);
@@ -67,29 +65,29 @@ export function OrganizerBillsWorkspace({
   );
   const held = Boolean(controller.billReview?.hold);
   const holdControl = controller.billReview?.canHold ? (
-    <CatchGap size="related">
+    <CatchStack gap={12}>
       <CatchButton
         label={held ? "Release the hold on sending" : "Hold bills from sending automatically"}
         onPressed={controller.isActing ? null : () => void controller.setHold(held ? "releaseOrganizerHold" : "holdOrganizer", null)}
         size="sm"
         variant="secondary"
       />
-      {controller.actionError ? <CatchLegacyText as="p" color="danger" variant="bodyS">{controller.actionError}</CatchLegacyText> : null}
-    </CatchGap>
+      {controller.actionError ? <CatchText as="p" tone="danger" variant="body-meta">{controller.actionError}</CatchText> : null}
+    </CatchStack>
   ) : null;
   if (controller.bills.length === 0) {
     return (
-      <CatchGap size="majorSection">
+      <CatchStack gap={32}>
         {trialRow}
         {holdControl}
         <CatchSection dividers="none" empty="No bills yet." title="Bills" />
-      </CatchGap>
+      </CatchStack>
     );
   }
   const {bills, latest, summary} = controller;
   const oldestFirst = [...bills].reverse().slice(-12);
   return (
-    <CatchGap size="majorSection">
+    <CatchStack gap={32}>
       <CatchMetaRow entries={[
         {label: "Ticket sales, all time", value: `${billAmount(summary.salesMinor)} · ${summary.paymentCount.toLocaleString("en-IN")} tickets`},
         {label: `${brand.name} earned, all time`, value: billAmount(summary.earnedMinor)},
@@ -122,9 +120,9 @@ export function OrganizerBillsWorkspace({
               title={`${billPeriodName(bill)}: ${bill.status === "free" ? "free" : billAmount(bill.totalMinor)}`}
               titleVariant="bodyM"
               trailing={(
-                <CatchLegacyText as="span" color={state.tone ? stateColor[state.tone] : "ink"} variant="supportingStrong">
+                <CatchText as="span" tone={state.tone ?? "primary"} variant="label-action">
                   {state.text}
-                </CatchLegacyText>
+                </CatchText>
               )}
             />
           );
@@ -139,7 +137,7 @@ export function OrganizerBillsWorkspace({
           {amountRow("They kept", billAmount(latest.keptMinor))}
         </CatchSection>
       ) : null}
-    </CatchGap>
+    </CatchStack>
   );
 }
 

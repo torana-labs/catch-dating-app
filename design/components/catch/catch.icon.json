@@ -39,7 +39,7 @@
         "labelled"
       ]
     },
-    "notes": "React passes the role name as name, a size of 16, 18, 20 or 24 and an optional label; it takes the colour of the text around it, and direction roles mirror in right-to-left layouts. Both frameworks resolve roles through design/tokens/catch.icons.json. CatchLegacyIcon (icon, size step name, tone) is the pre-redesign icon, kept @deprecated for legacy callers until P7."
+    "notes": "React passes the role name as name, a size of 16, 18, 20 or 24 and an optional label; it takes the colour of the text around it, and direction roles mirror in right-to-left layouts. Both frameworks resolve roles through design/tokens/catch.icons.json. CatchLegacyIcon is the pre-redesign icon three library components still draw with; no app can import it."
   },
   "design": {
     "figma": {

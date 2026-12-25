@@ -1,5 +1,4 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import type {EventDocument} from "../shared/generated/firestoreAdminTypes";
 import type {ResolveEventSuccessLateArrivalCallablePayload} from
@@ -11,7 +10,6 @@ import {
 } from
   "../shared/generated/validators/resolveEventSuccessLateArrivalInput";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {
   eventOrganizerRef,
   isEventOrganizerManager,
@@ -24,6 +22,8 @@ import {
   deriveEventSuccessPresenceState,
   eventSuccessPresencePolicy,
 } from "./presence";
+import {eventManagers} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 type LateArrivalStatus = ResolveEventSuccessLateArrivalCallableResponse[
   "status"
@@ -475,10 +475,12 @@ export async function resolveEventSuccessLateArrivalHandler(
   });
 }
 
-export const resolveEventSuccessLateArrival = onCall(
-  appCheckCallableOptions,
-  (request) => resolveEventSuccessLateArrivalHandler(request)
-);
+export const resolveEventSuccessLateArrival = callable({
+  name: "resolveEventSuccessLateArrival",
+  policy: eventManagers,
+  input: validateResolveEventSuccessLateArrivalCallablePayload,
+  handler: (request) => resolveEventSuccessLateArrivalHandler(request),
+});
 
 function assignment(draft: LateArrivalDraft | undefined):
   Record<string, unknown> | null {

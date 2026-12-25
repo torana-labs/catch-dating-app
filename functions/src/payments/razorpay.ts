@@ -1,4 +1,3 @@
-import {RAZORPAY_MARKET} from "../platform/paymentRoutes";
 import * as crypto from "crypto";
 import {defineSecret, defineString} from "firebase-functions/params";
 import Razorpay from "razorpay";
@@ -6,8 +5,6 @@ import Razorpay from "razorpay";
 export const razorpayKeyId = defineString("RAZORPAY_PUBLIC_KEY_ID");
 export const razorpayKeySecret = defineSecret("RAZORPAY_KEY_SECRET");
 export const razorpayWebhookSecret = defineSecret("RAZORPAY_WEBHOOK_SECRET");
-
-export const razorpayCurrency = RAZORPAY_MARKET.currency;
 
 /**
  * Creates a Razorpay client from its public ID and server-only secret.
@@ -17,31 +14,6 @@ export function createRazorpayClient(): Razorpay {
   return new Razorpay({
     key_id: razorpayKeyId.value(),
     key_secret: razorpayKeySecret.value(),
-  });
-}
-
-/**
- * Verifies the Razorpay payment signature for an order/payment pair.
- * @param {object} params Signature verification parameters.
- * @param {string} params.orderId Razorpay order id.
- * @param {string} params.paymentId Razorpay payment id.
- * @param {string} params.signature Client-returned signature.
- * @return {boolean} Whether the signature matches.
- */
-export function verifyPaymentSignature({
-  orderId,
-  paymentId,
-  signature,
-}: {
-  orderId: string;
-  paymentId: string;
-  signature: string;
-}): boolean {
-  return verifyPaymentSignatureWithSecret({
-    orderId,
-    paymentId,
-    signature,
-    secret: razorpayKeySecret.value(),
   });
 }
 

@@ -44,8 +44,7 @@ export function useGuestEventController(eventId: string) {
       setUser(next);
     });
     return () => {
-      scope.current.mounted = false;
-      scope.current.epoch++;
+      scope.current = {...scope.current, mounted: false, epoch: scope.current.epoch + 1};
       challenge.current?.clear(); stop();
       cache.removeQueries({queryKey: ["guest-event", eventId]});
     };

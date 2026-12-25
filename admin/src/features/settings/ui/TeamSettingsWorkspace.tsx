@@ -3,10 +3,10 @@ import {
   CatchButton,
   CatchChoiceTile,
   CatchField,
-  CatchGap,
+  CatchStack,
   CatchIndexRow,
   CatchSheet,
-  CatchLegacyText,
+  CatchText,
   CatchWorkspaceHeader,
 } from "@catch/web-ui";
 import {useState} from "react";
@@ -34,15 +34,15 @@ export function TeamSettingsWorkspace({
   return (
     <>
       <CatchWorkspaceHeader kicker="Settings" title="Team and roles" />
-      <CatchGap size="section">
-        <CatchGap size="related">
-          <CatchLegacyText as="h2" variant="sectionTitle">
+      <CatchStack gap={28}>
+        <CatchStack gap={12}>
+          <CatchText as="h2" variant="title-row">
             {`People · ${team.members.length}`}
-          </CatchLegacyText>
+          </CatchText>
           {team.loadState === "loading" ? (
-            <CatchLegacyText as="p" color="ink2" variant="bodyM">
+            <CatchText as="p" tone="secondary" variant="body-small">
               Loading the team
-            </CatchLegacyText>
+            </CatchText>
           ) : team.members.map((member) => (
             <CatchIndexRow
               key={member.targetUid}
@@ -50,13 +50,13 @@ export function TeamSettingsWorkspace({
               subtitle={[jobTitle(jobOf(member.roles)), member.email]
                 .filter(Boolean).join(" · ")}
               title={member.displayName ?? member.email ?? member.targetUid}
-              trailing={<CatchLegacyText as="span" color="ink2"
-                variant="supporting">Change</CatchLegacyText>}
+              trailing={<CatchText as="span" tone="secondary"
+                variant="body-small">Change</CatchText>}
             />
           ))}
-        </CatchGap>
-        <CatchGap size="related">
-          <CatchLegacyText as="h2" variant="sectionTitle">Invite someone</CatchLegacyText>
+        </CatchStack>
+        <CatchStack gap={12}>
+          <CatchText as="h2" variant="title-row">Invite someone</CatchText>
           <CatchField
             helperText={`Their ${brand.name} user id. They sign in with their own phone.`}
             onChanged={setInviteUid}
@@ -71,17 +71,17 @@ export function TeamSettingsWorkspace({
             size="sm"
             variant="secondary"
           />
-        </CatchGap>
-        <CatchGap size="related">
-          <CatchLegacyText as="h2" variant="sectionTitle">
+        </CatchStack>
+        <CatchStack gap={12}>
+          <CatchText as="h2" variant="title-row">
             What each role can do
-          </CatchLegacyText>
+          </CatchText>
           {TEAM_JOBS.filter((job) => job.job !== "none").map((job) => (
             <CatchIndexRow key={job.job} subtitle={job.subtitle}
               title={job.title} />
           ))}
-        </CatchGap>
-      </CatchGap>
+        </CatchStack>
+      </CatchStack>
       <CatchSheet
         footer={
           <CatchButton
@@ -97,12 +97,12 @@ export function TeamSettingsWorkspace({
         title={person ? `${name}'s job` : team.personFailed ? "This person couldn't be opened" : "Loading"}
       >
         {team.personFailed ? (
-          <CatchLegacyText as="p" color="ink2" variant="bodyM">
+          <CatchText as="p" tone="secondary" variant="body-small">
             Check the user id and try again.
-          </CatchLegacyText>
+          </CatchText>
         ) : null}
-        <CatchGap size="section">
-          <CatchGap size="related">
+        <CatchStack gap={28}>
+          <CatchStack gap={12}>
             {TEAM_JOBS.map((job) => (
               <CatchChoiceTile
                 key={job.job}
@@ -112,7 +112,7 @@ export function TeamSettingsWorkspace({
                 title={job.title}
               />
             ))}
-          </CatchGap>
+          </CatchStack>
           <CatchField
             maxLength={1000}
             maxLines={3}
@@ -122,11 +122,11 @@ export function TeamSettingsWorkspace({
             value={team.note}
           />
           {team.validationIssue && team.note ? (
-            <CatchLegacyText as="p" color="danger" variant="bodyS">
+            <CatchText as="p" tone="danger" variant="body-meta">
               {team.validationIssue}
-            </CatchLegacyText>
+            </CatchText>
           ) : null}
-        </CatchGap>
+        </CatchStack>
       </CatchSheet>
     </>
   );

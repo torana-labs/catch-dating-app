@@ -1,7 +1,5 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {
   ADMIN_ROLE_CLAIMS,
   RETIRED_ADMIN_ROLE_CLAIMS,
@@ -19,6 +17,8 @@ import {
   validateAdminSetAdminUserRolesCallablePayload,
 } from "../shared/generated/validators/adminSetAdminUserRolesInput";
 import {validateCallableWithAjv} from "../shared/validation";
+import {adminRoles} from "../platform/callables/policies";
+import {callable, checkedByHandler} from "../platform/callables/callable";
 
 const adminUserRoleOwnerRoles = ["adminOwner"] as const;
 
@@ -540,17 +540,23 @@ function isoFromTimestamp(value: unknown): string | null {
   return null;
 }
 
-export const adminListAdminRoleAssignments = onCall(
-  appCheckCallableOptions,
-  (request) => adminListAdminRoleAssignmentsHandler(request)
-);
+export const adminListAdminRoleAssignments = callable({
+  name: "adminListAdminRoleAssignments",
+  policy: adminRoles(adminUserRoleOwnerRoles),
+  input: checkedByHandler,
+  handler: (request) => adminListAdminRoleAssignmentsHandler(request),
+});
 
-export const adminGetAdminUserRoles = onCall(
-  appCheckCallableOptions,
-  (request) => adminGetAdminUserRolesHandler(request)
-);
+export const adminGetAdminUserRoles = callable({
+  name: "adminGetAdminUserRoles",
+  policy: adminRoles(adminUserRoleOwnerRoles),
+  input: checkedByHandler,
+  handler: (request) => adminGetAdminUserRolesHandler(request),
+});
 
-export const adminSetAdminUserRoles = onCall(
-  appCheckCallableOptions,
-  (request) => adminSetAdminUserRolesHandler(request)
-);
+export const adminSetAdminUserRoles = callable({
+  name: "adminSetAdminUserRoles",
+  policy: adminRoles(adminUserRoleOwnerRoles),
+  input: validateAdminSetAdminUserRolesCallablePayload,
+  handler: (request) => adminSetAdminUserRolesHandler(request),
+});

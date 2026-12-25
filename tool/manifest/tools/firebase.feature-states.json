@@ -1,0 +1,40 @@
+{
+  "id": "firebase:feature-states",
+  "category": "firebase",
+  "path": "tool/firebase/feature_states.mjs",
+  "command": "node tool/firebase/feature_states.mjs",
+  "surface": "remote-read",
+  "status": "active",
+  "ciRequirements": {
+    "repositoryView": "full",
+    "setup": [
+      "node"
+    ]
+  },
+  "impactPaths": [
+    ".github/workflows/feature-states.yml",
+    "admin/src/**/*.ts",
+    "admin/src/**/*.tsx",
+    "apps/*/lib/**/*.dart",
+    "functions/src/**/*.ts",
+    "operations/src/**/*.mjs",
+    "packages/*/lib/**/*.dart",
+    "packages/*/src/**/*.ts",
+    "packages/*/src/**/*.tsx",
+    "tool/env/dart_defines/*.json",
+    "tool/firebase/environment_difference_policy.json",
+    "tool/firebase/feature_states.json",
+    "tool/firebase/feature_states.test.mjs",
+    "tool/firebase/list_firebase_function_targets.mjs",
+    "website/src/**/*.ts",
+    "website/src/**/*.tsx"
+  ],
+  "description": "The one list of what is switched on, in test, off, unfinished or parked. --check refuses a feature switch, never-released Function, hard-coded off value or backend action without a client that the list doesn't explain; --live compares the list with production and reports overdue reviews.",
+  "checks": [
+    "node --check tool/firebase/feature_states.mjs",
+    "node --test tool/firebase/feature_states.test.mjs",
+    "node tool/firebase/feature_states.mjs --check"
+  ],
+  "role": "gate",
+  "runbook": "docs/release_operations.md#what-is-on-and-what-is-off"
+}

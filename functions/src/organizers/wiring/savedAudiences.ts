@@ -1,12 +1,13 @@
-import {onCall} from "firebase-functions/v2/https";
-import {appCheckCallableOptionsWithLimits} from
-  "../../shared/callableOptions";
 import {organizerApplicationAccess} from "../organizerApplicationAccess";
 import {
   previewOrganizerSavedAudienceHandler,
   savedAudienceDefaultDeps,
   type SavedAudiencePreviewDeps,
 } from "../organizerSavedAudiences";
+import {organizerManagers} from "../../platform/callables/policies";
+import {validatePreviewOrganizerSavedAudienceCallablePayload} from
+  "../../shared/generated/validators/previewOrganizerSavedAudienceInput";
+import {callableWithLimits} from "../../platform/callables/callable";
 
 const savedAudienceCallableLimits = {
   timeoutSeconds: 60,
@@ -19,8 +20,13 @@ export const savedAudiencePreviewDeps: SavedAudiencePreviewDeps = {
   applicationAccess: organizerApplicationAccess,
 };
 
-export const previewOrganizerSavedAudience = onCall(
-  appCheckCallableOptionsWithLimits(savedAudienceCallableLimits),
-  (request) => previewOrganizerSavedAudienceHandler(request,
-    savedAudiencePreviewDeps),
+export const previewOrganizerSavedAudience = callableWithLimits(
+  savedAudienceCallableLimits,
+  {
+    name: "previewOrganizerSavedAudience",
+    policy: organizerManagers,
+    input: validatePreviewOrganizerSavedAudienceCallablePayload,
+    handler: (request) => previewOrganizerSavedAudienceHandler(request,
+      savedAudiencePreviewDeps),
+  },
 );

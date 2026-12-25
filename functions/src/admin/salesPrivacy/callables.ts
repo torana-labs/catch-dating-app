@@ -1,6 +1,8 @@
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
-import {appCheckCallableOptionsWithLimits} from "../../shared/callableOptions";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
+import {callableWithLimits, checkedByHandler} from
+  "../../platform/callables/callable";
+import {adminOwner} from "../../platform/callables/policies";
 import {checkRateLimit} from "../../shared/rateLimit";
 import {currentSalesEmployee} from "../sales/callables";
 import type {SalesPrincipal} from "../sales/types";
@@ -32,23 +34,32 @@ Promise<{principal: SalesPrincipal; deps: PrivacyDeps}> {
     }}};
 }
 
-function privacyCallable(action: string, handler: (deps: PrivacyDeps,
-  principal: SalesPrincipal, input: unknown) => Promise<unknown>) {
-  return onCall(appCheckCallableOptionsWithLimits(limits), async (request) => {
+const privacy = (name: string, action: string, run: (deps: PrivacyDeps,
+  principal: SalesPrincipal, input: unknown) => Promise<unknown>) => ({
+  name,
+  policy: adminOwner,
+  input: checkedByHandler,
+  handler: async (request: CallableRequest<unknown>) => {
     const {deps, principal} = await context(request, action);
-    return handler(deps, principal, request.data);
-  });
-}
+    return run(deps, principal, request.data);
+  },
+});
 
-export const adminReviewSalesPrivacyPolicy = privacyCallable("policy.review",
-  reviewSalesPrivacyPolicy);
-export const adminRestrictSalesOrganizer = privacyCallable("organizer.restrict",
-  restrictSalesOrganizer);
-export const adminPreviewSalesPrivacyPlan = privacyCallable("plan.preview",
-  previewSalesPrivacyPlan);
-export const adminReviewSalesPrivacyPlan = privacyCallable("plan.review",
-  reviewSalesPrivacyPlan);
-export const adminApplySalesPrivacyBatch = privacyCallable("batch.apply",
-  applySalesPrivacyBatch);
-export const adminGetSalesPrivacyCase = privacyCallable("case.get",
-  getSalesPrivacyCase);
+export const adminReviewSalesPrivacyPolicy = callableWithLimits(limits,
+  privacy("adminReviewSalesPrivacyPolicy", "policy.review",
+    reviewSalesPrivacyPolicy));
+export const adminRestrictSalesOrganizer = callableWithLimits(limits,
+  privacy("adminRestrictSalesOrganizer", "organizer.restrict",
+    restrictSalesOrganizer));
+export const adminPreviewSalesPrivacyPlan = callableWithLimits(limits,
+  privacy("adminPreviewSalesPrivacyPlan", "plan.preview",
+    previewSalesPrivacyPlan));
+export const adminReviewSalesPrivacyPlan = callableWithLimits(limits,
+  privacy("adminReviewSalesPrivacyPlan", "plan.review",
+    reviewSalesPrivacyPlan));
+export const adminApplySalesPrivacyBatch = callableWithLimits(limits,
+  privacy("adminApplySalesPrivacyBatch", "batch.apply",
+    applySalesPrivacyBatch));
+export const adminGetSalesPrivacyCase = callableWithLimits(limits,
+  privacy("adminGetSalesPrivacyCase", "case.get",
+    getSalesPrivacyCase));

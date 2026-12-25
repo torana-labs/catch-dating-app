@@ -2,8 +2,8 @@ import {brand} from "@catch/brand";
 import {
   CatchButton,
   CatchField,
-  CatchGap,
-  CatchLegacyText,
+  CatchStack,
+  CatchText,
   CatchTable,
   CatchToggleInput,
   CatchWorkspaceHeader,
@@ -71,17 +71,17 @@ function toUpdate(form: DiscoveryForm): DiscoverySettingsUpdate {
 function Section({title, children}: {title: string;
   children: React.ReactNode}) {
   return (
-    <CatchGap size="related">
-      <CatchLegacyText as="h2" variant="sectionTitle">{title}</CatchLegacyText>
+    <CatchStack gap={12}>
+      <CatchText as="h2" variant="title-row">{title}</CatchText>
       {children}
-    </CatchGap>
+    </CatchStack>
   );
 }
 
 function Supporting({children}: {children: React.ReactNode}) {
   return (
-    <CatchLegacyText as="p" color="ink2" variant="bodyS">{children}
-    </CatchLegacyText>
+    <CatchText as="p" tone="secondary" variant="body-meta">{children}
+    </CatchText>
   );
 }
 
@@ -112,10 +112,10 @@ export function DiscoverySettingsWorkspace({
     return (
       <>
         <CatchWorkspaceHeader kicker="Settings" title="Discovery" />
-        <CatchLegacyText as="p" color="ink2" variant="bodyM">
+        <CatchText as="p" tone="secondary" variant="body-small">
           {settings.loadState === "error" ?
             "Discovery settings didn't load." : "Loading discovery settings"}
-        </CatchLegacyText>
+        </CatchText>
       </>
     );
   }
@@ -186,17 +186,17 @@ export function DiscoverySettingsWorkspace({
           "Only the owner changes these"}
         title="Discovery"
       />
-      <CatchGap size="section">
-        <CatchLegacyText as="p" variant="bodyM">
+      <CatchStack gap={28}>
+        <CatchText as="p" variant="body-small">
           Where organisers appear, by whether they run their page on {brand.name}. A
           single organiser&apos;s page can still be hidden on its own page; it
           can never show somewhere these rules hide it.
-        </CatchLegacyText>
+        </CatchText>
         <Section title="Where organisers appear">
           {sizeClass === "compact" ? rows.map((row) => (
-            <CatchGap key={row.key} size="inline">
-              <CatchLegacyText as="h3" variant="bodyM">{row.title}
-              </CatchLegacyText>
+            <CatchStack key={row.key} gap={8}>
+              <CatchText as="h3" variant="body-small">{row.title}
+              </CatchText>
               <Supporting>{row.subtitle}</Supporting>
               {AUDIENCES.map(({key, label}) => (
                 <CatchField
@@ -207,7 +207,7 @@ export function DiscoverySettingsWorkspace({
                   value={row[key]}
                 />
               ))}
-            </CatchGap>
+            </CatchStack>
           )) : (
             <CatchTable columns={columns} label="Where organisers appear"
               rowKey="key" rows={rows} />
@@ -250,7 +250,7 @@ export function DiscoverySettingsWorkspace({
             value={current.homeClaimAction}
           />
         </Section>
-        <CatchGap size="inline">
+        <CatchStack gap={8}>
           {settings.canEdit ? null : (
             <Supporting>Only the owner can change discovery settings.
             </Supporting>
@@ -258,8 +258,8 @@ export function DiscoverySettingsWorkspace({
           <Supporting>Changes reach the website within a few minutes.
           </Supporting>
           <Supporting>{lastChanged}</Supporting>
-        </CatchGap>
-      </CatchGap>
+        </CatchStack>
+      </CatchStack>
     </>
   );
 }

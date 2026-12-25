@@ -1,0 +1,85 @@
+{
+  "id": "catch.form",
+  "verification": {
+    "vehicle": "widgetbook-contract",
+    "reason": "React only today: the React stories and tests cover it, and this check applies once the record has a Dart symbol."
+  },
+  "name": "CatchForm",
+  "status": "planned",
+  "kind": "composite",
+  "tier": "T2",
+  "summary": "A page form that never draws: it sends its submit and, while its request is in flight, disables every control in it.",
+  "design": {
+    "figma": {
+      "status": "unmapped",
+      "componentName": "Catch/Form",
+      "componentUrl": null
+    },
+    "codeConnect": {
+      "status": "planned",
+      "snippetLanguage": "dart",
+      "template": null
+    },
+    "claude": {
+      "handoffName": "Form",
+      "allowed": true
+    }
+  },
+  "contract": {
+    "props": [],
+    "states": [],
+    "slots": [],
+    "tokens": [],
+    "dartRoles": [],
+    "goldens": [],
+    "accessibility": {
+      "largeText": {
+        "minimumScale": 2,
+        "policy": "Reflow before truncation and preserve primary meaning and actions at supported viewports."
+      },
+      "reducedMotion": {
+        "policy": "Render the same stable resting state without requiring animation to understand or complete the interaction."
+      },
+      "themes": [
+        "light",
+        "dark"
+      ]
+    }
+  },
+  "handoff": {
+    "allowedChildren": [],
+    "notes": [
+      "Every website and Admin form. Flutter has no twin: its forms are lists of catch.field with their own controllers, and the browser's form element is what this record is about.",
+      "The app says when a request is in flight; the form owns what that does to its controls."
+    ]
+  },
+  "governance": {
+    "role": "composition",
+    "canonicalFamily": "catch.form",
+    "publicApi": true,
+    "stateOwnership": "slot-state-only",
+    "asyncOwnership": "none",
+    "layoutOwnership": "slot-layout",
+    "actionOwnership": "callbacks-only",
+    "allowedDependencyLevel": "primitives-and-slots",
+    "reviewPolicy": "contract-page-canonical",
+    "conceptRole": "concept",
+    "conceptId": "catch.form"
+  },
+  "react": {
+    "symbol": "CatchForm",
+    "file": "packages/web-ui/src/components/CatchForm.tsx",
+    "api": "styled",
+    "storybook": {
+      "status": "ready",
+      "story": "packages/web-ui/src/components/CatchForm.stories.tsx",
+      "exportName": "States",
+      "states": [
+        "idle",
+        "pending",
+        "locked"
+      ]
+    },
+    "notes": "One fieldset disables every control while pending, or while a CatchFormLockContext above it is locked, without changing the layout. A form never sits inside another form in the page."
+  }
+}

@@ -1,4 +1,4 @@
-import {CatchButton, CatchCheckboxInput, CatchChoiceTile, CatchField, CatchGap, CatchIndexRow, CatchSheet, CatchLegacyText} from "@catch/web-ui";
+import {CatchButton, CatchCheckboxInput, CatchChoiceTile, CatchField, CatchStack, CatchIndexRow, CatchSheet, CatchText} from "@catch/web-ui";
 import {useState} from "react";
 import {useAdminOperationPending} from "../../../shared/pendingOperation";
 import type {PartnerAccess} from "../api/salesPartnerAccess";
@@ -83,12 +83,12 @@ function OfferSheet({offer: c, organizerName, onClose}: {
     <CatchSheet recipe="standard" pinFooter open onClose={onClose} title="Offer to a referral partner" subtitle={organizerName}
       footer={c.ticket ? <CatchButton label="Retry the same offer" variant="secondary" onPressed={operationPending ? null : () => void c.retry()} /> :
         <CatchButton label={c.busy ? "Offering" : "Offer"} onPressed={ready ? () => void submit() : null} />}>
-      <CatchGap size="related">
-        <CatchLegacyText as="p" variant="supporting">
+      <CatchStack gap={12}>
+        <CatchText tone="secondary" as="p" variant="body-small">
           Nobody has {organizerName} now. The offer needs an active partner and a reviewed, unrestricted Sales account, and it
           never replaces a partner who has the host. The partner sees this organizer and the next action, then accepts or declines.
-        </CatchLegacyText>
-        {c.error ? <CatchLegacyText as="p" variant="supporting" role="alert">{c.error}</CatchLegacyText> : null}
+        </CatchText>
+        {c.error ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">{c.error}</CatchText> : null}
         <CatchField recipe="input" title="Partner's account id" value={partnerUid} onChanged={change(setPartnerUid)} inputMode={mode} />
         <CatchField recipe="input" title="What they should do next" maxLines={3} value={nextAction} onChanged={change(setNextAction)} inputMode={mode} />
         <CatchField recipe="input" title="Review on" keyboardType="datetime" value={reviewAt} onChanged={change(setReviewAt)} inputMode={mode}
@@ -98,7 +98,7 @@ function OfferSheet({offer: c, organizerName, onClose}: {
         <CatchField recipe="input" title="Why this partner" maxLines={2} value={reason} onChanged={change(setReason)} inputMode={mode} />
         <CatchCheckboxInput label={`I checked this organizer and the exact account ${partnerUid || "above"}`} value={reviewed}
           onChanged={locked ? null : setReviewed} />
-      </CatchGap>
+      </CatchStack>
     </CatchSheet>
   );
 }
@@ -127,21 +127,21 @@ function RevokeSheet({controller: c, access, organizerName, onClose}: {
       footer={c.ticket ? <CatchButton label="Retry the same revoke" variant="secondary" onPressed={operationPending ? null : () => void c.retry()} /> :
         <CatchButton label={c.busy ? "Revoking" : scope === "host" ? "Revoke this host" : "Revoke their partner account"}
           variant="danger" onPressed={ready ? () => void submit() : null} />}>
-      <CatchGap size="section">
-        <CatchGap size="related">
+      <CatchStack gap={28}>
+        <CatchStack gap={12}>
           <CatchChoiceTile title="Only this host" selected={scope === "host"} onTap={locked ? null : choose("host")}
             subtitle={`${name} stops working on ${organizerName}. Their other hosts and their partner account stay.`} />
           <CatchChoiceTile title="Their whole partner account" selected={scope === "partner"}
             onTap={locked || !membershipActive ? null : choose("partner")}
             subtitle={membershipActive ? `${name} loses every host and can't rejoin on their own.` :
               "Their partner account is already closed."} />
-        </CatchGap>
+        </CatchStack>
         <CatchField recipe="input" title="Why" maxLines={3} maxLength={1000} value={reason} onChanged={setReason}
           inputMode={locked ? "inactive" : "editable"} helperText="The partner isn't shown this." />
         <CatchCheckboxInput label={`I checked this is the right partner: account ${uid}`} value={reviewed}
           onChanged={locked ? null : setReviewed} />
-        {c.error ? <CatchLegacyText as="p" color="danger" variant="bodyS" role="alert">{c.error}</CatchLegacyText> : null}
-      </CatchGap>
+        {c.error ? <CatchText as="p" tone="danger" variant="body-meta" role="alert">{c.error}</CatchText> : null}
+      </CatchStack>
     </CatchSheet>
   );
 }

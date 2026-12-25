@@ -212,24 +212,6 @@ async function completeDraftJobCore(deps: Pick<IntelligenceDeps, "db" | "now">,
   });
 }
 
-export async function failDraftJob(deps: IntelligenceDeps,
-  principal: SalesPrincipal, job: DraftJob, reason: string): Promise<void> {
-  const ref = deps.db.collection("salesOutreachJobs").doc(job.jobId);
-  await deps.db.runTransaction(async (tx) => {
-    await deps.authorize(principal, false);
-    const raw = (await tx.get(ref)).data() as DraftJob | undefined;
-    const current = raw ? assertStoredJob(raw, ref.id) : undefined;
-    await assertSalesMaterialPrivacyOpen(deps.db, current, tx);
-    if (!current || current.actorUid !== principal.uid ||
-        current.leaseOwner !== job.leaseOwner || current.status !== "running") {
-      return;
-    }
-    const now = deps.now().toISOString();
-    tx.set(ref, {...current, status: "failed", leaseOwner: null,
-      leaseUntil: null, updatedAt: now, failure: reason, result: null});
-  });
-}
-
 export async function getDraftJob(deps: IntelligenceDeps,
   principal: SalesPrincipal, payload: unknown): Promise<Record<string, unknown>> {
   const input = object(payload, ["requestId"]);

@@ -9,11 +9,9 @@ import {commitOrganizerFormAdmission, previewOrganizerFormAdmission} from
   "../organizerFormAdmission/admissionService";
 import * as admin from "firebase-admin";
 import {stripeSecretKey} from "../payments/stripe";
-import {onCall, HttpsError, type CallableRequest} from
-  "firebase-functions/v2/https";
+import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
 import {checkRateLimit} from "../shared/rateLimit";
-import {appCheckCallableOptionsWithSecrets} from "../shared/callableOptions";
 import {validateCallableWithAjv} from "../shared/validation";
 import type {ManageEventOfferCheckoutCallablePayload as Input} from
   "../shared/generated/manageEventOfferCheckoutCallablePayload";
@@ -38,6 +36,8 @@ import {offerCancellationPolicy} from
   "../payments/offerPayments/offerCancellationPolicy";
 import {cancelPaidOfferForCancelledEvent} from
   "../payments/offerPayments/offerPaymentCancellation";
+import {recordOwner} from "../platform/callables/policies";
+import {callableWithSecrets} from "../platform/callables/callable";
 
 export const recipientCallableDefaults = {
   db: () => admin.firestore(), rateLimit: checkRateLimit,
@@ -224,7 +224,14 @@ function unavailable(): never {
     "This invitation is unavailable.");
 }
 // A checkout runs its saved route, which may be Stripe.
-export const manageEventOfferCheckout = onCall(
-  appCheckCallableOptionsWithSecrets([stripeSecretKey], {timeoutSeconds: 120,
-    maxInstances: 10, concurrency: 10}),
-  (request) => manageEventOfferCheckoutHandler(request));
+export const manageEventOfferCheckout = callableWithSecrets(
+  [stripeSecretKey],
+  {timeoutSeconds: 120,
+    maxInstances: 10, concurrency: 10},
+  {
+    name: "manageEventOfferCheckout",
+    policy: recordOwner,
+    input: validateInput,
+    handler: (request) => manageEventOfferCheckoutHandler(request),
+  },
+);

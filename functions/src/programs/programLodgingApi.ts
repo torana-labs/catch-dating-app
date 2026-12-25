@@ -1,8 +1,7 @@
-import {HttpsError, onCall} from "firebase-functions/v2/https";
+import {HttpsError} from "firebase-functions/v2/https";
 import type {CallableRequest} from "firebase-functions/v2/https";
 import {localStartMillis} from "../events/progressiveSetup/basics";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {defaultProgramDataDeps} from "../shared/programDataDeps";
 import type {ProgramDataDeps} from "../shared/programDataDeps";
 import {dutyAssignments, programProjectionExpiresAt, requireProgramAccess,
@@ -45,6 +44,8 @@ import {validateWorkspaceMembershipAssertionDocument} from
   "../shared/generated/validators/workspaceMembershipAssertionDocument";
 import {applyGroupMembershipWrites, readProgramGuestGroups} from
   "./programGuestGroups";
+import {programTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 /** One guest at a time: bounded pointer reads, no contact/actor/private notes
  * projection. Only selected evidence may explain canonical membership. */
@@ -356,7 +357,12 @@ export async function manageProgramLodgingHandler(
   return result;
 }
 
-export const manageProgramLodging = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 60, maxInstances: 10}),
-  (request) => manageProgramLodgingHandler(request)
+export const manageProgramLodging = callableWithLimits(
+  {timeoutSeconds: 60, maxInstances: 10},
+  {
+    name: "manageProgramLodging",
+    policy: programTeam,
+    input: validateManageProgramLodgingCallablePayload,
+    handler: (request) => manageProgramLodgingHandler(request),
+  },
 );

@@ -1,9 +1,7 @@
 import * as admin from "firebase-admin";
 import {Timestamp} from "firebase-admin/firestore";
-import {HttpsError, onCall, type CallableRequest} from
-  "firebase-functions/v2/https";
+import {HttpsError, type CallableRequest} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptionsWithLimits} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {requireDoc, validateCallableWithAjv} from "../shared/validation";
 import type {EventChatMembershipDocument as Membership,
@@ -22,6 +20,8 @@ import {
 } from "./eventChatReceipts";
 import {eventChatMembershipId, hasEventChatAdmission,
   readEventChatAccess, requireEventChatActor} from "./eventChatAccess";
+import {eventGuestsAndTeam} from "../platform/callables/policies";
+import {callableWithLimits} from "../platform/callables/callable";
 
 interface Deps {
   db: () => FirebaseFirestore.Firestore;
@@ -118,6 +118,12 @@ export async function manageEventChatMemberHandler(
   });
 }
 
-export const manageEventChatMember = onCall(
-  appCheckCallableOptionsWithLimits({timeoutSeconds: 30, maxInstances: 20}),
-  (request) => manageEventChatMemberHandler(request));
+export const manageEventChatMember = callableWithLimits(
+  {timeoutSeconds: 30, maxInstances: 20},
+  {
+    name: "manageEventChatMember",
+    policy: eventGuestsAndTeam,
+    input: validateManageEventChatMemberCallablePayload,
+    handler: (request) => manageEventChatMemberHandler(request),
+  },
+);

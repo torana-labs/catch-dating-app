@@ -15,19 +15,19 @@ const helperNames = new Map([
     "appCheckCallableOptionsWithSecrets"])],
   ["shared/organizerFormUploadIdentity.ts", new Set([
     "appCheckCallableOptionsForFormUpload", "appCheckCallableOptionsForFormReview"])],
-  // Takes secrets through to appCheckCallableOptionsWithSecrets; it is also
-  // an endpoint wrapper below, so its options resolve through its parameters.
-  ["platform/callables/callable.ts", new Set(["callableWithSecrets"])],
+  // These hand their limits and secrets to the helpers above and change
+  // neither; they are also endpoint wrappers below, so their options resolve
+  // through their parameters.
+  ["platform/callables/callable.ts", new Set(["callableWithLimits",
+    "callableWithSecrets", "callableAsWhatsappReader", "callableAsFormUploader",
+    "callableAsFormReviewer"])],
 ]);
 const endpointWrappers = new Map([
   ["eventSuccess/operations/liveWorkTriggers.ts", new Set(["sourceTrigger"])],
   ["admin/inbox/triggers.ts", new Set(["inboxTrigger"])],
-  ["admin/sales/callables.ts", new Set(["read", "write"])],
-  ["admin/salesIntelligence/callables.ts", new Set(["read", "write"])],
-  ["admin/salesPrivacy/callables.ts", new Set(["privacyCallable"])],
-  ["partners/callables.ts", new Set(["callable"])],
   ["platform/callables/callable.ts", new Set(["callable", "callableWithLimits",
-    "callableWithSecrets"])],
+    "callableWithSecrets", "callableAsWhatsappReader",
+    "callableAsFormUploader", "callableAsFormReviewer"])],
   ["platform/dispatch/runtime.ts", new Set(["dispatchTrigger"])],
 ]);
 const factories = new Map([

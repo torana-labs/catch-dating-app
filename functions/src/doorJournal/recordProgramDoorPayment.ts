@@ -4,7 +4,7 @@ import {
   prepareDoorPaymentIn,
 } from "../payments/attestedPayments/doorPaymentStore";
 import {callable, type CallableSpec} from "../platform/callables/callable";
-import {type SignedInActor, signedIn} from "../platform/callables/policies";
+import {programTeam, type SignedInActor} from "../platform/callables/policies";
 import type {ProgramFunctionDocument, ProgramFunctionGuestDocument} from
   "../shared/generated/firestoreAdminTypes";
 import type {RecordDoorPaymentCallableResponse} from
@@ -43,7 +43,7 @@ export function programDoorPaymentSpec(
   RecordDoorPaymentCallableResponse> {
   return {
     name: "recordProgramDoorPayment",
-    policy: signedIn,
+    policy: programTeam,
     input: validateRecordProgramDoorPaymentCallablePayload,
     handle: async ({data, actor}) => {
       const db = deps.firestore();

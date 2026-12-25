@@ -17,7 +17,7 @@ import {
 
 export type ProgramThread = ProgramWhatsappThreadDocument;
 export type ProgramMessage = ProgramWhatsappMessageDocument;
-export type ProgramEscalationReason =
+type ProgramEscalationReason =
   NonNullable<ProgramThread["escalationReason"]>;
 
 /** Where one inbound message lands: a household thread or an unknown one. */
@@ -158,6 +158,8 @@ export async function persistProgramInboundMessage(params: {
  * Lane W2's hook into a thread: record the guest's language, pass the
  * thread to the planner ("Passed to you": state needsYou plus a reason) or
  * mark it answered. Never changes who handles it; the planner owns that.
+ * @public Built, not switched on: the assistant passes threads on through
+ * markThreadNeedsYou, so nothing records the guest's language yet.
  */
 export async function annotateProgramWhatsappThread(params: {
   db: FirebaseFirestore.Firestore;

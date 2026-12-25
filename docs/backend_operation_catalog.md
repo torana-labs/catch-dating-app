@@ -59,30 +59,40 @@ should be repairable from edge/source documents.
 ### Callable authorisation policy
 
 Every callable states who may call it (STR-10, #2532). Build it with
-`callable(spec)` or `callableWithLimits(limits, spec)` from
-`functions/src/platform/callables/callable.ts`. The spec's `policy` and `input`
-validator are required, and the policies are in `policies.ts`:
+`callable(spec)`, or a sibling that adds limits, secrets or a service account,
+from `functions/src/platform/callables/callable.ts`. The spec's `name` (the
+Function's own), `policy` and `input` validator are required. Policies are in
+`policies.ts`:
 
 | Policy | Admits |
 |---|---|
-| `signedIn` | Any signed-in account; the handler owns further checks. |
-| `adminRoles(roles)` | A Catch admin with one of the listed role claims. |
-| `organizerManager(select)` | An owner or manager of the organiser named in the payload. |
-| `publicCallable(reason)` | Anyone; the reason says why the endpoint is open. |
-| `customPolicy(name, …)` | A named check with no shared policy yet (inside a transaction, a guest secret, a signed link). |
+| `signedIn`, `signedInWithin(limit)` | Any signed-in account, for its own things or within a limit the handler sets. |
+| `withPhone(policy)` | The people that policy admits, once their phone number is confirmed with a code. |
+| `organizerManagers`, `organizerOwner` | An owner or manager of the organizer; the owner alone. |
+| `eventManagers`, `eventTeam` | Managers of the organizer that runs the event; also its staff with a duty that covers the action. |
+| `programManagers`, `programTeam`, `momentTeam` | The same for a program, and for either kind's scheduled messages. |
+| `eventGuests`, `eventGuestsAndTeam`, `eligibleGuests` | People in the event; with its team; people its rules let in. |
+| `recordOwner`, `eitherSide` | The person a record belongs to; either side of an invitation. |
+| `linkHolder(link)`, `demoGuests` | Whoever holds the secret link, signed in or not; the same, signed in. |
+| `adminRoles(roles)`, `adminOwner`, `salesTeam`, `salesManagers`, `salesPartners` | Staff with a listed role, or an approved partner. |
+| `rehearsalHost` | The manager running a practice event. |
+| `publicCallable(reason)` | Anyone; the reason says why it is open. |
+| `organizerManager(select)`, `customPolicy(name, …)` | Checks the policy makes itself from the validated payload. |
+| `confirmedPeople(who)` | One callable's own group. Give it a name in `policies.ts` when a second callable needs it. |
 
-The wrapper runs the policy's request check before validating the payload, then
-the payload check, then the handler. Rate limits stay literal `checkRateLimit`
-calls inside the handler.
+A spec takes one of two forms. With `handle`, the wrapper validates the payload
+and the policy decides who gets in, so the handler starts with an actor. With
+`handler`, the wrapper checks only what the request alone can answer (signed in,
+admin role), and the handler validates the payload and reads the records itself,
+once and often inside its transaction. Use `handler` when something else also
+calls the handler directly, such as an assistant's door, so that no caller can
+skip its checks. Rate limits stay literal `checkRateLimit` calls inside the
+handler.
 
-#### Phase: every callable uses callable()
-
-`audit:callable-policy` (a merge-queue gate) lists every callable still built
-with a raw `onCall` by export name, in `tool/audit/callable_policy_baseline.json`.
-A new raw callable fails, and so does a listed name that is converted or gone,
-so the list only shrinks. The phase ends when the list is empty. Callables are
-converted one context at a time: admin callables first, then organiser-manager,
-then signed-in guest, then public ones.
+`audit:callable-policy` (a merge-queue gate) refuses `onCall` anywhere else in
+`functions/src`, and `functions/test/callable-app-check.test.cjs` loads every
+deployed Function and matches each callable to its policy. The few callables
+still without one are named in the check, which goes stale when they change.
 
 ## Product commands
 

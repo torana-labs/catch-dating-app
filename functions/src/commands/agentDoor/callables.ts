@@ -1,7 +1,14 @@
 import * as admin from "firebase-admin";
 import {rethrow} from "../../platform/agentAccess/callableErrors";
 import {callable, callableWithLimits} from "../../platform/callables/callable";
-import {signedIn, type SignedInActor} from "../../platform/callables/policies";
+import {
+  confirmedPeople,
+  recordOwner,
+  signedIn,
+  type SignedInActor,
+  signedInWithin,
+  withPhone,
+} from "../../platform/callables/policies";
 import type {DecideAgentApprovalCallablePayload} from
   "../../shared/generated/decideAgentApprovalCallablePayload";
 import type {DecideAgentConnectionCallablePayload} from
@@ -63,6 +70,9 @@ import {AGENT_COMMAND_HANDLERS} from "./handlers";
 
 const deps = () => ({db: admin.firestore(), now: () => new Date()});
 
+const connectorOrOwner = confirmedPeople(
+  "the member who connected the agent, or the organizer's owner");
+
 /**
  * A pending agent connection request, the scopes it asks for and the
  * organizers the member may connect it to.
@@ -70,7 +80,7 @@ const deps = () => ({db: admin.firestore(), now: () => new Date()});
 export const getAgentConnection = callable<GetAgentConnectionCallablePayload,
   SignedInActor, AgentConnectionView & {organizers: ManagedOrganizer[]}>({
     name: "getAgentConnection",
-    policy: signedIn,
+    policy: withPhone(signedIn),
     input: validateGetAgentConnectionCallablePayload,
     handle: async ({request, data, actor}) => {
       requirePhoneVerifiedCaller(request);
@@ -86,7 +96,8 @@ export const getAgentConnection = callable<GetAgentConnectionCallablePayload,
 export const decideAgentConnection = callable<
   DecideAgentConnectionCallablePayload, SignedInActor, {redirectUrl: string}>({
     name: "decideAgentConnection",
-    policy: signedIn,
+    policy: withPhone(
+      signedInWithin("approving needs a manager of that organizer")),
     input: validateDecideAgentConnectionCallablePayload,
     handle: ({request, data, actor}) => {
       requirePhoneVerifiedCaller(request);
@@ -114,7 +125,7 @@ export const updateAgentConnection = callable<
   UpdateAgentConnectionCallablePayload, SignedInActor,
   Awaited<ReturnType<typeof update>>>({
     name: "updateAgentConnection",
-    policy: signedIn,
+    policy: withPhone(recordOwner),
     input: validateUpdateAgentConnectionCallablePayload,
     handle: ({request, data, actor}) => {
       requirePhoneVerifiedCaller(request);
@@ -126,7 +137,7 @@ export const updateAgentConnection = callable<
 export const disconnectAgent = callable<DisconnectAgentCallablePayload,
   SignedInActor, {disconnected: true}>({
     name: "disconnectAgent",
-    policy: signedIn,
+    policy: connectorOrOwner,
     input: validateDisconnectAgentCallablePayload,
     handle: ({data, actor}) =>
       disconnect(deps(), actor.uid, data).catch(rethrow),
@@ -136,7 +147,7 @@ export const disconnectAgent = callable<DisconnectAgentCallablePayload,
 export const listAgentActivity = callable<ListAgentActivityCallablePayload,
   SignedInActor, AgentActivityPage>({
     name: "listAgentActivity",
-    policy: signedIn,
+    policy: connectorOrOwner,
     input: validateListAgentActivityCallablePayload,
     handle: ({data, actor}) =>
       activity(deps(), actor.uid, data).catch(rethrow),
@@ -159,7 +170,7 @@ export const decideAgentApproval = callableWithLimits<
   DecideAgentApprovalCallablePayload, SignedInActor, DecisionResult>(
     {concurrency: 2, maxInstances: 5, timeoutSeconds: 120}, {
       name: "decideAgentApproval",
-      policy: signedIn,
+      policy: withPhone(recordOwner),
       input: validateDecideAgentApprovalCallablePayload,
       handle: ({request, data, actor}) => {
         requirePhoneVerifiedCaller(request);

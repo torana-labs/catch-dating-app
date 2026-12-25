@@ -9,7 +9,6 @@ export default defineArea({
   path: "/sales/today",
   title: "Sales",
   icon: "partner",
-  frame: "redrawn",
   roles: ["admin", "adminOwner", "salesStaff"],
   navigation: {
     owner: {order: 50, section: "Work", pinned: true, alsoActive: ["sales-hosts", "sales-deals", "sales-messages"]},

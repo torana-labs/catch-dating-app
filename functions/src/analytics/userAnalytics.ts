@@ -1,7 +1,5 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {requireAuth} from "../shared/auth";
 import {requireAdminRole} from "../platform/adminAuth";
 import {writeAdminAuditLog} from "../platform/adminAudit";
@@ -25,6 +23,8 @@ import {
   UserAnalyticsMartRow,
 } from "./userAnalyticsBigQuery";
 import {BRAND} from "../shared/generated/brand";
+import {adminRoles, signedInWithin} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 type AnalyticsGranularity = "day" | "week" | "month";
 
@@ -148,14 +148,19 @@ export async function adminGetUserAnalyticsHandler(
   return response;
 }
 
-export const getUserAnalytics = onCall(appCheckCallableOptions, (request) =>
-  getUserAnalyticsHandler(request)
-);
+export const getUserAnalytics = callable({
+  name: "getUserAnalytics",
+  policy: signedInWithin("the caller's own numbers"),
+  input: validateUserAnalyticsQueryCallablePayload,
+  handler: (request) => getUserAnalyticsHandler(request),
+});
 
-export const adminGetUserAnalytics = onCall(
-  appCheckCallableOptions,
-  (request) => adminGetUserAnalyticsHandler(request)
-);
+export const adminGetUserAnalytics = callable({
+  name: "adminGetUserAnalytics",
+  policy: adminRoles(["adminOwner"]),
+  input: validateUserAnalyticsQueryCallablePayload,
+  handler: (request) => adminGetUserAnalyticsHandler(request),
+});
 
 /**
  * Resolves an analytics range from a callable payload.

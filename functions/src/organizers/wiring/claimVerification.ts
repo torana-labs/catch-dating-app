@@ -1,9 +1,7 @@
 import * as admin from "firebase-admin";
-import {onCall} from "firebase-functions/v2/https";
 import {prepareClaimSalesTransition} from
   "../../domain/sales/claimTransition";
 import {pageFetchEnabled, withPageSource} from "../../domain/supply/pageRead";
-import {appCheckCallableOptions} from "../../shared/callableOptions";
 import {lumaClaimPageReader} from "../lumaClaimPage";
 import {
   type ClaimVerificationDeps,
@@ -12,6 +10,14 @@ import {
   getOrganizerClaimVerificationOptionsHandler,
   startOrganizerClaimVerificationHandler,
 } from "../organizerClaimVerification";
+import {recordOwner, signedIn} from "../../platform/callables/policies";
+import {validateGetOrganizerClaimVerificationOptionsCallablePayload} from
+  "../../shared/generated/validators/getOrganizerClaimVerificationOptionsInput";
+import {callable} from "../../platform/callables/callable";
+import {validateStartOrganizerClaimVerificationCallablePayload} from
+  "../../shared/generated/validators/startOrganizerClaimVerificationInput";
+import {validateConfirmOrganizerClaimVerificationCallablePayload} from
+  "../../shared/generated/validators/confirmOrganizerClaimVerificationInput";
 
 export const claimVerificationDeps: ClaimVerificationDeps = {
   ...claimVerificationPlatformDeps,
@@ -25,18 +31,24 @@ export const claimVerificationDeps: ClaimVerificationDeps = {
   }),
 };
 
-export const getOrganizerClaimVerificationOptions = onCall(
-  appCheckCallableOptions,
-  (request) => getOrganizerClaimVerificationOptionsHandler(request,
-    claimVerificationDeps)
-);
-export const startOrganizerClaimVerification = onCall(
-  appCheckCallableOptions,
-  (request) => startOrganizerClaimVerificationHandler(request,
-    claimVerificationDeps)
-);
-export const confirmOrganizerClaimVerification = onCall(
-  appCheckCallableOptions,
-  (request) => confirmOrganizerClaimVerificationHandler(request,
-    claimVerificationDeps)
-);
+export const getOrganizerClaimVerificationOptions = callable({
+  name: "getOrganizerClaimVerificationOptions",
+  policy: signedIn,
+  input: validateGetOrganizerClaimVerificationOptionsCallablePayload,
+  handler: (request) => getOrganizerClaimVerificationOptionsHandler(request,
+    claimVerificationDeps),
+});
+export const startOrganizerClaimVerification = callable({
+  name: "startOrganizerClaimVerification",
+  policy: signedIn,
+  input: validateStartOrganizerClaimVerificationCallablePayload,
+  handler: (request) => startOrganizerClaimVerificationHandler(request,
+    claimVerificationDeps),
+});
+export const confirmOrganizerClaimVerification = callable({
+  name: "confirmOrganizerClaimVerification",
+  policy: recordOwner,
+  input: validateConfirmOrganizerClaimVerificationCallablePayload,
+  handler: (request) => confirmOrganizerClaimVerificationHandler(request,
+    claimVerificationDeps),
+});

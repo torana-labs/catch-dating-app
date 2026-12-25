@@ -1,13 +1,13 @@
 import {brand} from "@catch/brand";
 import type {ReactNode} from "react";
 import {
-  CatchGap,
+  CatchStack,
   CatchIndexRow,
   CatchMetaRow,
   CatchPageTabBar,
   CatchPaneLayout,
   CatchSection,
-  CatchLegacyText,
+  CatchText,
   CatchTopBar,
   CatchViewport,
   type CatchMetaEntry,
@@ -38,7 +38,7 @@ function organizerRow(name: string, onOpen: () => void) {
         onTap={onOpen}
         title={name}
         titleVariant="bodyM"
-        trailing={<CatchLegacyText as="span" color="primary" variant="supportingStrong">Open</CatchLegacyText>}
+        trailing={<CatchText as="span" tone="primary" variant="label-action">Open</CatchText>}
       />
     </CatchSection>
   );
@@ -61,16 +61,16 @@ function catchOverview(record: Extract<EventPageRecord, {source: "catch"}>, onOp
   ];
   const bookings = (
     <CatchSection title="Bookings">
-      <CatchIndexRow title="Booked" titleVariant="bodyM" trailing={<CatchLegacyText as="span" variant="supportingStrong">{eventBookedLabel(event)}</CatchLegacyText>} />
-      <CatchIndexRow title="Waitlist" titleVariant="bodyM" trailing={<CatchLegacyText as="span" variant="supportingStrong">{String(event.waitlistedCount)}</CatchLegacyText>} />
-      <CatchIndexRow title="Checked in" titleVariant="bodyM" trailing={<CatchLegacyText as="span" variant="supportingStrong">{String(event.checkedInCount)}</CatchLegacyText>} />
+      <CatchIndexRow title="Booked" titleVariant="bodyM" trailing={<CatchText as="span" variant="label-action">{eventBookedLabel(event)}</CatchText>} />
+      <CatchIndexRow title="Waitlist" titleVariant="bodyM" trailing={<CatchText as="span" variant="label-action">{String(event.waitlistedCount)}</CatchText>} />
+      <CatchIndexRow title="Checked in" titleVariant="bodyM" trailing={<CatchText as="span" variant="label-action">{String(event.checkedInCount)}</CatchText>} />
     </CatchSection>
   );
-  return {main: <CatchGap size="majorSection"><CatchMetaRow entries={facts} />{bookings}</CatchGap>,
+  return {main: <CatchStack gap={32}><CatchMetaRow entries={facts} />{bookings}</CatchStack>,
     organizer: organizerRow(event.organizerName ?? event.organizerId, () => onOpenOrganizer(event.organizerId)),
     aside: event.cancellationReason ? (
       <CatchSection dividers="none" title="Cancelled">
-        <CatchLegacyText as="p" variant="bodyM">{event.cancellationReason}</CatchLegacyText>
+        <CatchText as="p" variant="body-small">{event.cancellationReason}</CatchText>
       </CatchSection>
     ) : null};
 }
@@ -108,7 +108,7 @@ function importedOverview(record: Extract<EventPageRecord, {source: "imported"}>
       />
     </CatchSection>
   );
-  return {main: <CatchGap size="majorSection"><CatchMetaRow entries={facts} />{checks}</CatchGap>, aside: null,
+  return {main: <CatchStack gap={32}><CatchMetaRow entries={facts} />{checks}</CatchStack>, aside: null,
     organizer: organizerRow(event.canonicalHostId, () => onOpenOrganizer(event.canonicalHostId))};
 }
 
@@ -162,9 +162,9 @@ export function EventPageScreen({
       <>
         {top}
         <CatchPaneLayout
-          main={<CatchLegacyText as="p" color={loadError ? "danger" : "ink2"} variant="bodyM">
+          main={<CatchText as="p" tone={loadError ? "danger" : "secondary"} variant="body-small">
             {loadError ?? "Loading the event"}
-          </CatchLegacyText>}
+          </CatchText>}
           pattern="reading"
         />
       </>
@@ -187,7 +187,7 @@ export function EventPageScreen({
       <CatchViewport fill="parent" register="quiet" topBar={top}>
         <CatchPaneLayout
           aside={editor.aside}
-          main={<CatchGap size="section">{tabs}{editor.main}</CatchGap>}
+          main={<CatchStack gap={28}>{tabs}{editor.main}</CatchStack>}
           pattern="reading"
         />
       </CatchViewport>
@@ -208,8 +208,8 @@ export function EventPageScreen({
     <>
       {top}
       <CatchPaneLayout
-        aside={<CatchGap size="majorSection">{body.organizer}{body.aside}{pilots}</CatchGap>}
-        main={<CatchGap size="section">{tabs}{body.main}</CatchGap>}
+        aside={<CatchStack gap={32}>{body.organizer}{body.aside}{pilots}</CatchStack>}
+        main={<CatchStack gap={28}>{tabs}{body.main}</CatchStack>}
         pattern="reading"
       />
     </>

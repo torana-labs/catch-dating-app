@@ -1,5 +1,4 @@
-import {CallableRequest, HttpsError, onCall} from
-  "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import * as admin from "firebase-admin";
 import type {SaveEventPlanStepCallablePayload} from
   "../shared/generated/saveEventPlanStepCallablePayload";
@@ -10,7 +9,6 @@ import {validateSaveEventPlanStepCallablePayload} from
 import {validateSaveEventPlanStepCallableResponse} from
   "../shared/generated/validators/saveEventPlanStepOutput";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {checkRateLimit as defaultCheckRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {nextRevision, requireEventManager} from "./liveControl";
@@ -20,6 +18,8 @@ import {
   matchingLiveCommandReceipt,
   writeLiveCommandReceipt,
 } from "./liveCommandReceipts";
+import {eventManagers} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 /**
  * Run-of-show step edits. The run of show derives from the playbook until
@@ -230,10 +230,12 @@ export async function saveEventPlanStepHandler(
   return response;
 }
 
-export const saveEventPlanStep = onCall(
-  appCheckCallableOptions,
-  (request) => saveEventPlanStepHandler(request)
-);
+export const saveEventPlanStep = callable({
+  name: "saveEventPlanStep",
+  policy: eventManagers,
+  input: validateSaveEventPlanStepCallablePayload,
+  handler: (request) => saveEventPlanStepHandler(request),
+});
 
 function requireStep(step: PlanStep | undefined): PlanStep {
   if (step === undefined) {

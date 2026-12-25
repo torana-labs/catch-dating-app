@@ -1,13 +1,15 @@
-import {useMemo} from "react";
+import {useState} from "react";
 import {CatchButton, CatchGroundCard, CatchStack, CatchText} from "@catch/web-ui";
 import type {GetEventAssistanceSmsWithdrawalCallablePayload as Credential} from "../../shared/contracts/generated/getEventAssistanceSmsWithdrawalCallablePayload";
 import {eventMessageWithdrawalCopy} from "../../content/eventMessaging";
 import {useEventMessageWithdrawalController, type MessageWithdrawalState, type MessageWithdrawalChannel} from "./useEventMessageWithdrawalController";
 
 export function EventMessageWithdrawalPanel({credential, channel = "sms"}: {credential: Credential | null; channel?: MessageWithdrawalChannel}) {
-  // An opaque React key discards the prior scope without exposing its secret.
-  const scope = useMemo(() => crypto.randomUUID(), [credential?.linkId, credential?.secret, channel]);
-  return <ScopedMessageWithdrawalPanel key={scope} credential={credential} channel={channel} />;
+  // A counted React key discards the prior scope without exposing its secret.
+  const identity = JSON.stringify([channel, credential?.linkId, credential?.secret]);
+  const [scope, setScope] = useState({identity, key: 0});
+  if (scope.identity !== identity) setScope({identity, key: scope.key + 1});
+  return <ScopedMessageWithdrawalPanel key={scope.key} credential={credential} channel={channel} />;
 }
 function ScopedMessageWithdrawalPanel({credential, channel}: {credential: Credential | null; channel: MessageWithdrawalChannel}) {
   return <EventMessageWithdrawalCard channel={channel} {...useEventMessageWithdrawalController(credential, channel)} />;

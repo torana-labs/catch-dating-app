@@ -1,10 +1,9 @@
 import * as admin from "firebase-admin";
-import {CallableRequest, HttpsError, onCall} from "firebase-functions/v2/https";
+import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {SeatAuthorityError} from "../domain/events/eventSeatPolicy";
 import {SeatIdentityAuthorityError} from "../events/seatIdentityAuthority";
 import {OfferDomainError} from "../organizerEventOffers/eventOfferDomain";
 import {requireAuth} from "../shared/auth";
-import {appCheckCallableOptions} from "../shared/callableOptions";
 import {checkRateLimit} from "../shared/rateLimit";
 import {validateCallableWithAjv} from "../shared/validation";
 import {validateCommitOrganizerFormAdmissionCallablePayload} from
@@ -13,6 +12,8 @@ import {validateCommitOrganizerFormAdmissionCallableResponse} from
   "../shared/generated/validators/commitOrganizerFormAdmissionOutput";
 import {AdmissionPolicyError} from "./admissionPolicy";
 import {commitOrganizerFormAdmission as commit} from "./admissionService";
+import {organizerManagers} from "../platform/callables/policies";
+import {callable} from "../platform/callables/callable";
 
 export interface FormAdmissionCallableDependencies {
   firestore: () => FirebaseFirestore.Firestore;
@@ -57,5 +58,9 @@ export async function commitOrganizerFormAdmissionHandler(
   }
 }
 
-export const commitOrganizerFormAdmission = onCall(appCheckCallableOptions,
-  (request) => commitOrganizerFormAdmissionHandler(request));
+export const commitOrganizerFormAdmission = callable({
+  name: "commitOrganizerFormAdmission",
+  policy: organizerManagers,
+  input: validateCommitOrganizerFormAdmissionCallablePayload,
+  handler: (request) => commitOrganizerFormAdmissionHandler(request),
+});
