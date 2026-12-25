@@ -194,6 +194,28 @@ void main() {
     ]);
   });
 
+  for (final error in [null, StateError('offline')]) {
+    testWidgets('an account ${error == null ? 'being' : 'that could not be'} '
+        'read is never called not connected', (tester) async {
+      await _pump(
+        tester,
+        OrganizerPaymentsState(
+          isOwner: true,
+          currencyCode: 'INR',
+          now: organizerNow,
+          connectionError: error,
+          bills: const [],
+        ),
+      );
+
+      expect(
+        find.byKey(const ValueKey('payments-row-razorpay')),
+        findsOneWidget,
+      );
+      expect(find.text('Not connected'), findsNothing);
+    });
+  }
+
   testWidgets('a broken connection offers Reconnect', (tester) async {
     final calls = await _pump(
       tester,

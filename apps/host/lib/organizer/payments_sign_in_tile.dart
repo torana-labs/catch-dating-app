@@ -12,15 +12,15 @@ const _providerWebsite = 'razorpay.com';
 /// What a sign-in connection reads as, on its card and its Set up row.
 String paymentsConnectionLabel(
   AppLocalizations l10n,
-  HostPaymentConnectionState? connection,
+  HostPaymentConnectionState connection,
 ) => switch (connection) {
   HostPaymentConnectionState.ready => l10n.hostOrganizerPaymentAccountConnected,
   HostPaymentConnectionState.connecting =>
     l10n.hostOrganizerPaymentAccountConnecting,
   HostPaymentConnectionState.needsReconnect =>
     l10n.hostOrganizerPaymentAccountNeedsReconnect,
-  HostPaymentConnectionState.notConnected ||
-  null => l10n.hostOrganizerPaymentAccountNotConnected,
+  HostPaymentConnectionState.notConnected =>
+    l10n.hostOrganizerPaymentAccountNotConnected,
 };
 
 /// The connection of the provider that connects by sign-in: whether guests
@@ -42,7 +42,6 @@ class PaymentsSignInTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final setup = state.setup;
-    final connection = state.connectionOf(provider);
     final error = state.connectionError;
     void send(HostPaymentConnectionAction action) =>
         onConnection(provider, action);
@@ -67,11 +66,12 @@ class PaymentsSignInTile extends StatelessWidget {
               ),
             );
     }
+    final connection = setup.connectionState;
     final tone = switch (connection) {
       HostPaymentConnectionState.ready => CatchBadgeTone.success,
       HostPaymentConnectionState.connecting ||
       HostPaymentConnectionState.needsReconnect => CatchBadgeTone.warning,
-      HostPaymentConnectionState.notConnected || null => CatchBadgeTone.neutral,
+      HostPaymentConnectionState.notConnected => CatchBadgeTone.neutral,
     };
     final pending = state.connectionPending;
     final keyPrefix = 'payments-${provider.name}';
@@ -90,7 +90,7 @@ class PaymentsSignInTile extends StatelessWidget {
                   ? null
                   : () => send(HostPaymentConnectionAction.refresh),
             ),
-            HostPaymentConnectionState.notConnected || null => CatchButton(
+            HostPaymentConnectionState.notConnected => CatchButton(
               key: ValueKey<String>('$keyPrefix-connect'),
               label: l10n.hostOrganizerPaymentAccountConnect(
                 providerLabel: provider.label,
@@ -152,7 +152,7 @@ class PaymentsSignInTile extends StatelessWidget {
                     )
                   : l10n.hostPayoutsProviderReconnectBody(providerLabel: name),
             ],
-            HostPaymentConnectionState.notConnected || null => [
+            HostPaymentConnectionState.notConnected => [
               l10n.hostOrganizerPaymentAccountConnectBody(providerLabel: name),
               l10n.hostPayoutsProviderConnectHelp(providerLabel: name),
               l10n.hostPayoutsProviderNoAccountBody(
