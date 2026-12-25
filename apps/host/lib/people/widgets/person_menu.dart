@@ -14,7 +14,7 @@ enum HostPersonMenuAction { addNote, logCall, changeDetails, remove }
 /// details and remove them. The server takes each from the organizer's
 /// managers, who are also the only ones who can read [detail]; without it
 /// nothing can be picked.
-class HostPersonMenu extends StatefulWidget {
+class HostPersonMenu extends StatelessWidget {
   const HostPersonMenu({
     super.key,
     required this.detail,
@@ -31,19 +31,11 @@ class HostPersonMenu extends StatefulWidget {
   final VoidCallback onRemoved;
 
   @override
-  State<HostPersonMenu> createState() => _HostPersonMenuState();
-}
-
-class _HostPersonMenuState extends State<HostPersonMenu> {
-  final _menu = MenuController();
-
-  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final detail = widget.detail;
-    final ready = detail != null && !widget.removing;
+    final detail = this.detail;
+    final ready = detail != null && !removing;
     return CatchMenu<HostPersonMenuAction>.anchored(
-      controller: _menu,
       items: [
         CatchMenuItem(
           value: HostPersonMenuAction.addNote,
@@ -72,8 +64,6 @@ class _HostPersonMenuState extends State<HostPersonMenu> {
         ),
       ],
       onSelected: (action, _) {
-        // The menu stays open on its own, over whatever opens next.
-        _menu.close();
         if (detail == null) return;
         unawaited(switch (action) {
           HostPersonMenuAction.addNote => addHostPersonNote(context, detail),
@@ -85,7 +75,7 @@ class _HostPersonMenuState extends State<HostPersonMenu> {
           HostPersonMenuAction.remove => removeHostPerson(
             context,
             detail,
-            onRemoved: widget.onRemoved,
+            onRemoved: onRemoved,
           ),
         });
       },

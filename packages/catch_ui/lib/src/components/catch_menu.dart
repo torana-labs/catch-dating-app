@@ -22,6 +22,7 @@ class CatchMenu<T> extends StatefulWidget {
       controller = null,
       alignmentOffset = Offset.zero;
 
+  /// A menu that opens from [builder]'s control and closes on a pick.
   const CatchMenu.anchored({
     super.key,
     required this.items,
@@ -79,7 +80,11 @@ class _CatchMenuState<T> extends State<CatchMenu<T>> {
                               ? constraints.maxWidth
                               : null),
                       items: widget.items,
-                      onSelected: widget.onSelected,
+                      onSelected: (value, item) {
+                        // First, so it is not left over what opens next.
+                        MenuController.maybeOf(context)?.close();
+                        widget.onSelected?.call(value, item);
+                      },
                     ),
                   ),
                 );

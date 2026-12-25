@@ -162,10 +162,7 @@ class _CatchSelectionFieldState extends State<CatchSelectionField> {
                 variant: CatchMenuItemVariant.choice,
               ),
           ],
-          onSelected: (item, _) {
-            onChanged?.call(item);
-            widget.menuController.close();
-          },
+          onSelected: (item, _) => onChanged?.call(item),
           builder: (context, controller, child) {
             final selectHasLabel =
                 widget.showLabel && (widget.title?.trim().isNotEmpty ?? false);
