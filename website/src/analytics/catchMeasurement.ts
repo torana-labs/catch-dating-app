@@ -263,7 +263,6 @@ export interface CatchProviderSession {
   destroy(): void;
 }
 export type CatchProviderTransport = (provider: "google" | "meta") => CatchProviderSession;
-export const catchProviderDefaults = Object.freeze({google: false, meta: false});
 
 /** Only injected controlled transports can run. No diagnostic bus, arbitrary globals or replay queue. */
 export function createCatchMeasurementController(transport?: CatchProviderTransport) {

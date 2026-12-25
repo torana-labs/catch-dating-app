@@ -44,6 +44,11 @@ const motifBindings: Record<string, EventRuntimeVisualAssetId> = {
   afterglow: "sunrise",
 };
 
+/**
+ * The reveal animation a moment's motif plays.
+ *
+ * @feature event-reveal-animation
+ */
 export function eventRuntimeVisualAssetForMotif(
   motifId: string
 ): EventRuntimeVisualAssetId {

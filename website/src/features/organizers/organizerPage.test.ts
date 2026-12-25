@@ -1,6 +1,7 @@
 import {describe, expect, it} from "vitest";
 import {claimedOrganizerPage, organizerPageReadAt, organizerStoryListing} from "../../stories/fixtures/organizerPages";
 import {hostListings as demoListings} from "../../stories/fixtures/hostListings";
+import {hostListings} from "./data";
 import {atReadTime, organizerPageFromListing, organizerPageRecord} from "./organizerPage";
 import type {HostListing, OrganizerPublicPageDocument} from "./types";
 
@@ -74,5 +75,14 @@ describe("organizerPageFromListing", () => {
     const hidden = organizerPageFromListing({...readable, capabilities: {...readable.capabilities,
       publicReviews: {...readable.capabilities.publicReviews, readState: "disabled"}}}, organizerPageReadAt);
     expect(hidden).toMatchObject({latestReviews: [], reviewSummary: {readState: "disabled", count: 0, rating: null}});
+  });
+
+  it("reads an organizer who made their page, or whose ownership was checked, as verified, and a sourced listing as not", () => {
+    const listed = hostListings[0];
+    const verified = (authority: Partial<HostListing["authority"]>) =>
+      organizerPageFromListing({...listed, authority: {...listed.authority, ...authority}}, organizerPageReadAt).identity.verified;
+    expect(verified({claimState: "verified", ownershipState: "userCreated", verificationStatus: "ownerVerified"})).toBe(true);
+    expect(verified({ownershipState: "claimed", claimState: "claimed", verificationStatus: "ownerVerified"})).toBe(true);
+    expect(verified({})).toBe(false);
   });
 });

@@ -55,5 +55,3 @@ export function smsPreferenceOptions(value: unknown,
   scope: Omit<SmsPreferenceScope, "senderId">, after: string | null): Options {
   return senderPreferenceOptions(value, scope, after, "sms");
 }
-
-export {newerSenderPreference as newerSmsPreference} from "./senderPreferencePort";

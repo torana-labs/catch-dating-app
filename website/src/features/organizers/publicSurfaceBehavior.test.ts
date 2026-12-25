@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {createElement, Fragment} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import {describe, expect, it} from "vitest";
@@ -13,12 +14,12 @@ import {eventPageFromListing} from "../events/eventPageFromListing";
 import {buildEventPageView} from "../events/eventPageModel";
 import {EventBookingCard, EventPageMain} from "../events/sections/EventPageSections";
 import {hostListings} from "./data";
-import {
-  listingClaimPresentationFor,
-  listingReviewPresentationFor,
-} from "./listingPresentation";
+import {organizerPageCopy} from "../../content/organizerPage";
+import {HostListingPage} from "./HostListingPage";
+import {organizerPageFromListing} from "./organizerPage";
+import {organizerPageView} from "./organizerPageView";
 import {organizerPolicyForListing} from "./organizerPolicy";
-import {claimHrefForListing} from "./routing";
+import {getHostListingRouteForPath} from "./routing";
 import type {HostListing} from "./types";
 
 type MatrixExpectation = {
@@ -75,7 +76,7 @@ describe("public surface behavior contract", () => {
         verifyDiscovery(configuration, policy.isPubliclyReadable);
         break;
       case "web.organizerListing":
-        verifyListing(configuration, listing, policy);
+        verifyListing(configuration, listing);
         break;
       case "web.eventDetail":
         verifyEventDetail(configuration, listing, policy);
@@ -170,61 +171,55 @@ function verifyDiscovery(
     .toBe(isPubliclyReadable ? "visibleWeb" : "hidden");
 }
 
-function verifyListing(
-  configuration: MatrixConfiguration,
-  listing: HostListing,
-  policy: ReturnType<typeof organizerPolicyForListing>
-) {
+function verifyListing(configuration: MatrixConfiguration, organizer: HostListing) {
   const {expectations, values} = configuration;
-  const readable = policy.isPubliclyReadable;
-  const claimRuntime = values["website.claimRuntimeAvailability"] === "available";
-  const reviewRuntime = values["website.reviewRuntimeAvailability"] === "available";
-  const claimPresentation = listingClaimPresentationFor({
-    canRequestClaim: policy.canRequestClaim,
-    isPubliclyReadable: readable,
-    runtimeAvailable: claimRuntime,
-  });
-  const reviewPresentation = listingReviewPresentationFor({
-    canReadPublicReviews: policy.canReadPublicReviews,
-    canWritePublicReview: policy.canWritePublicReview,
-    isPubliclyReadable: readable,
-    runtimeAvailable: reviewRuntime,
-  });
-  expect(expectations["route.access"].disposition)
-    .toBe(readable ? "visibleWeb" : "hidden");
-  expect(expectations["organizer.claim"].disposition)
-    .toBe(claimPresentation.panel === "hidden" ? "hidden" : "visibleWeb");
-  if (claimPresentation.panel !== "hidden") {
-    expect(expectations["organizer.claim"].target).toBe("/claim/?listing=:id");
-    expect(claimHrefForListing(listing))
-      .toBe(`/claim/?listing=${encodeURIComponent(listing.id)}`);
-  }
-  expect(expectations["claim.submit"].disposition).toBe(
-    claimPresentation.panel === "form" ? "visibleWeb" : "hidden"
-  );
-  expect(expectations["claim.fallback"].disposition).toBe(
-    claimPresentation.panel === "runtimeFallback" ? "visibleWeb" : "hidden"
-  );
-  expect(expectations["review.read"].disposition).toBe({
-    content: "visibleReadOnly",
-    hidden: "hidden",
-    unavailable: "visibleDisabled",
-  }[reviewPresentation.read]);
-  expect(expectations["review.write"].disposition).toBe({
-    form: "visibleWeb",
-    hidden: "hidden",
-    unavailable: "visibleDisabled",
-  }[reviewPresentation.write]);
-  const catchSupply = readable && values["event.supply"] === "catchNative";
-  const externalSupply = readable && values["event.supply"] === "external";
-  expect(expectations["event.catchAction"].disposition)
-    .toBe(catchSupply ? "visibleExternal" : "hidden");
-  expect(expectations["event.externalAction"].disposition)
-    .toBe(externalSupply ? "visibleExternal" : "hidden");
-  expect(expectations["organizer.save"].disposition)
-    .toBe(readable ? "visibleWeb" : "hidden");
-  expect(expectations["organizer.share"].disposition)
-    .toBe(readable ? "visibleWeb" : "hidden");
+  const past = values["event.lifecycle"] === "past";
+  const external = values["event.supply"] === "external";
+  const eventId = "matrix-listing-event";
+  const when = past ? {startTime: "2020-01-01T10:00:00.000Z", endTime: "2020-01-01T12:00:00.000Z"} :
+    {startTime: "2099-01-01T10:00:00.000Z", endTime: "2099-01-01T12:00:00.000Z"};
+  const event = {id: eventId, title: eventId, activityKind: "socialRun", timezone: "Asia/Kolkata", date: "1 Jan", location: "Indore",
+    summary: "Matrix listing fixture.", priceLabel: "Free", ...when};
+  const sourceHref = "https://luma.com/matrix-event";
+  const listing = {
+    ...organizer,
+    reviews: [{id: "matrix-review", eventId: null, reviewerName: "Matrix guest", rating: 5, comment: "A welcoming run.",
+      createdAt: "2026-07-20T10:00:00.000Z", verificationStatus: "unverified", source: "publicListing", isAnonymous: false, ownerResponse: null}],
+    catchEvents: external ? [] : [{...event, role: "hostEventSetup", timeline: past ? "past" : "upcoming", capacityLimit: 20, bookedCount: 10,
+      checkedInCount: 0, waitlistedCount: 0}],
+    externalEvents: external ? [{...event, availability: "read_only_external", sourceLabel: "Luma", sourceHref, externalLinkCount: 1,
+      dedupeKey: "matrix-external-event"}] : [],
+  } as HostListing;
+  const readAt = Date.parse("2026-07-24T00:00:00.000Z");
+
+  // The route, then the page itself: what a visitor can press is what the row says.
+  const route = getHostListingRouteForPath(listing.path, [listing]);
+  expect(expectations["route.access"].disposition).toBe(route ? "visibleWeb" : "hidden");
+  const page = document.createElement("div");
+  page.innerHTML = route ? renderToStaticMarkup(createElement(QueryClientProvider, {client: new QueryClient()},
+    createElement(HostListingPage, {listing: route.listing, readAt, backends: {
+      followByPhone: null,
+      submitReview: values["website.reviewRuntimeAvailability"] === "available" ? async () => "pending" as const : null,
+    }}))) : "";
+  const main = page.querySelector("#profile");
+  const has = (selector: string) => Boolean(main?.querySelector(selector));
+  const button = (label: string) => [...main?.querySelectorAll("button") ?? []].some((item) => item.textContent === label);
+
+  const claimHref = `/claim/?listing=${encodeURIComponent(listing.id)}`;
+  expect(expectations["organizer.claim"]).toEqual(has(`a[href="${claimHref}"]`) ?
+    {disposition: "visibleWeb", target: "/claim/?listing=:id"} : {disposition: "hidden"});
+  expect(expectations["review.read"].disposition).toBe(main?.textContent?.includes("A welcoming run.") ? "visibleReadOnly" : "hidden");
+  expect(expectations["review.write"]).toEqual(button(organizerPageCopy.writeReview) ?
+    {disposition: "visibleWeb", target: "#reviews"} : {disposition: "hidden"});
+  expect(expectations["event.catchAction"].disposition).toBe(has(`a[href="/events/${eventId}/"]`) ? "visibleWeb" : "hidden");
+  expect(expectations["event.externalAction"].disposition).toBe(has(`a[href="${sourceHref}"]`) ? "visibleExternal" : "hidden");
+  expect(expectations["organizer.save"].disposition).toBe(button(organizerPageCopy.follow) ? "visibleWeb" : "hidden");
+  expect(expectations["organizer.share"].disposition).toBe(button(organizerPageCopy.share) ? "visibleWeb" : "hidden");
+
+  // The projection's own write switch does not decide it: the page's rule does.
+  const writable = (writeState: string) => organizerPageView(organizerPageFromListing({...listing, capabilities: {...listing.capabilities,
+    publicReviews: {...listing.capabilities.publicReviews, writeState}}} as HostListing, readAt), readAt).reviews.writable;
+  expect(writable("enabled")).toBe(writable("disabled"));
 }
 
 function verifyClaim(

@@ -12,7 +12,8 @@ vi.mock("../../firebase", () => ({
   uploadProgramAsset: upload,
   upsertProgramHamper: upsert,
 }));
-import {programmeFixtures, programmeHampersCopy} from "../../content/programmes";
+import {programmeHampersCopy} from "../../content/programmes";
+import {programmeFixtures} from "../../stories/fixtures/programmes";
 import {useProgrammeHampersController} from "./useProgrammeHampersController";
 
 const token = programmeFixtures.token;

@@ -1,7 +1,7 @@
 import {describe, expect, it} from "vitest";
 import meta from "./meta.json";
 import {interpolateContent} from "./interpolate";
-import {activeEventLiveCities, activeFeaturedCity, activeMarketCopy} from "./markets";
+import {activeEventLiveCities, activeFeaturedCity} from "./markets";
 import {validateWebsiteMeta, validatedWebsiteMeta} from "./metaContract";
 
 describe("website content contracts", () => {
@@ -19,10 +19,8 @@ describe("website content contracts", () => {
     );
   });
 
-  it("derives featured and live-city copy from one market source", () => {
+  it("takes the live and featured cities from one market source", () => {
     expect(activeEventLiveCities.length).toBeGreaterThan(0);
-    expect(activeMarketCopy.heroTicketLabel).toContain(
-      activeFeaturedCity.label.toLocaleUpperCase("en-IN")
-    );
+    expect(activeEventLiveCities).toContain(activeFeaturedCity);
   });
 });

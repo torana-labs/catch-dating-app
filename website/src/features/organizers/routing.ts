@@ -25,7 +25,3 @@ export function getHostListingRouteForPath(
     listing: legacyListing,
   } : null;
 }
-
-export function claimHrefForListing(listing: HostListing) {
-  return `/claim/?listing=${encodeURIComponent(listing.id)}`;
-}

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {publicDocumentId, organizerPath, publicJsonLd} from "../../src/server/publicReadPolicy.ts";
+import {publicDocumentId, organizerPath} from "../../src/server/publicReadPolicy.ts";
+import {publicJsonLd} from "../../src/shared/next/publicJsonLd.ts";
 
 // Publication itself is decided where the page read models are built
 // (functions/src/publicPages/projections.test.ts).

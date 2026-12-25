@@ -160,7 +160,12 @@ export function matchPlaybookRoute(pathname: string): PlaybookRouteMatch | null 
   return null;
 }
 
-/** The first path segment of a route as written: `host` for /host/run-clubs/, `prefix-` for /prefix-:name/. */
+/**
+ * The first path segment of a route as written: `host` for /host/run-clubs/,
+ * `prefix-` for /prefix-:name/.
+ *
+ * @public tool/marketing/check_website_routes.mjs
+ */
 export function playbookTopSegment(route: PlaybookFixedRoute | PlaybookFamilyRoute): string {
   const pattern = "path" in route ? route.path : route.pattern;
   return pattern.split("/")[1].split(":")[0];

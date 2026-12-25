@@ -33,7 +33,11 @@ export const tryItSessionDraft: NonNullable<TryItFlowDeps["remembered"]> = {
 export type TryItToolDeps = Omit<TryItFlowDeps, "client"> & Partial<Pick<TryItFlowDeps, "client">>;
 const tryItDepsContext = createContext<TryItToolDeps>({remembered: tryItSessionDraft});
 
-/** Gives every try-it tool inside `children` these dependencies (Storybook answers the commands itself). */
+/**
+ * Gives every try-it tool inside `children` these dependencies.
+ *
+ * @internal stories and tests answer the commands themselves
+ */
 export function provideTryItDeps(deps: TryItToolDeps, children: ReactNode): ReactNode {
   return createElement(tryItDepsContext.Provider, {value: deps}, children);
 }

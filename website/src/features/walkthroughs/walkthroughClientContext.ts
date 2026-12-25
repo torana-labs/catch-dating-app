@@ -10,7 +10,11 @@ export interface WalkthroughDeps {
 
 const walkthroughDepsContext = createContext<WalkthroughDeps>({});
 
-/** Gives the walkthrough booking and manage views inside `children` these dependencies. */
+/**
+ * Gives the walkthrough booking and manage views inside `children` these dependencies.
+ *
+ * @internal stories and tests answer the calls themselves
+ */
 export function provideWalkthroughDeps(deps: WalkthroughDeps, children: ReactNode): ReactNode {
   return createElement(walkthroughDepsContext.Provider, {value: deps}, children);
 }

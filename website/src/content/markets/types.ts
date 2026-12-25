@@ -43,9 +43,6 @@ export interface MarketPack {
   readonly cities: readonly MarketCity[];
   readonly featuredCityId: string;
   readonly otherCityOptionLabel: string;
-  readonly heroEyebrowTemplate: string;
-  readonly heroTicketLabelTemplate: string;
-  readonly downloadBodyTemplate: string;
   readonly comparisonColumns: readonly string[];
   readonly exampleEvent: {
     readonly name: string;

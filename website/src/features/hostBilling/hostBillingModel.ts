@@ -20,7 +20,6 @@ type RawPlanView = ManageOrganizerBillingPlanCallableResponse;
 type RawBill = ListOrganizerBillsCallableResponse["bills"][number];
 type RawRefundCredit = NonNullable<RawBill["refundCredit"]>;
 
-export type TrialState = RawTrial["state"];
 export type TrialStatus = Pick<RawTrial, "state" | "startsAtMillis" | "endsAtMillis" | "daysLeft">;
 export type PlanStatus = GetOrganizerBillingStatusCallableResponse["plan"];
 export type PlanPrices = NonNullable<RawPlanView["prices"]>;
@@ -70,16 +69,8 @@ const members = <T extends string>(all: Record<T, true>): readonly T[] => Object
 const oneOf = <T extends string>(values: readonly T[], value: unknown): T | undefined =>
   values.find((item) => item === value);
 
-const trialStates = members<TrialState>({notStarted: true, scheduled: true, active: true, ended: true, none: true,
-  unconfigured: true});
 const planStatuses = members<PlanStatus["status"]>({none: true, pendingPayment: true, active: true, ended: true});
 const billStatuses = members<BillStatus>({sent: true, paid: true, writtenOff: true, free: true});
-
-export function parseTrial(value: unknown): TrialStatus {
-  const raw = record<RawTrial>(value);
-  return {state: oneOf(trialStates, raw?.state) ?? "unconfigured", startsAtMillis: millis(raw?.startsAtMillis),
-    endsAtMillis: millis(raw?.endsAtMillis), daysLeft: millis(raw?.daysLeft)};
-}
 
 const dayMillis = 24 * 60 * 60 * 1000;
 

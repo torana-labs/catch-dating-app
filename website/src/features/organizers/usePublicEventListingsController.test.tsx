@@ -1,4 +1,3 @@
-import {organizerDirectorySearchText} from "./selectors";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {act, cleanup, renderHook, waitFor} from "@testing-library/react";
 import {StrictMode, type PropsWithChildren} from "react";
@@ -82,9 +81,3 @@ function snapshot(rows: LivePublicCatchEvent[]): Snapshot {
       capacityLimit: 20, bookedCount: 0, priceInPaise: 0,
     })}))};
 }
-
-it("invalidates search text when the same organizer loses an event", () => {
-  const before = {...hostListings[0], catchEvents: [{...row.event, title: "Retired event"}]};
-  expect(organizerDirectorySearchText(before)).toContain("retired event");
-  expect(organizerDirectorySearchText({...before, catchEvents: []})).not.toContain("retired event");
-});

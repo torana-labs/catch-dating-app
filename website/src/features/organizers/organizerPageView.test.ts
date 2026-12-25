@@ -78,6 +78,23 @@ describe("organizerPageView", () => {
     expect(unknown.accent).toEqual(own.accent);
   });
 
+  it("takes the color its category or formats describe when no event has one", () => {
+    const {activityKind: _named, ...identity} = {...claimedOrganizerPage.identity, category: "Community", formats: [] as string[]};
+    const accent = (over: Partial<typeof identity>, page: Partial<OrganizerPageRecord> = {}) =>
+      view({...claimedOrganizerPage, upcomingEvents: [], pastMoments: [], ...page, identity: {...identity, ...over}}).header.accent;
+    expect(accent({formats: ["Supper club"]})).toBe("pink");
+    expect(accent({category: "Trivia nights"})).toBe("yellow");
+    expect(accent({category: "Community", formats: ["Pickleball mornings"]})).toBe("mint");
+    expect(accent({formats: ["Table tennis"]})).toBe("mint");
+    expect(accent({category: "Progressive techno run club"})).toBe("coral");
+    // Nothing named: the first color.
+    expect(accent({})).toBe("coral");
+    // Its events speak first.
+    const court = claimedOrganizerPage.pastMoments.slice(0, 1).map((item) =>
+      ({...item, event: {...item.event, activityKind: "pickleball"}}) as typeof item);
+    expect(accent({formats: ["Supper club"]}, {pastMoments: court})).toBe("mint");
+  });
+
   it("shows the women-led label only when the record is women-led", () => {
     expect(view({...claimedOrganizerPage, womenLed: true}).header.labels).toEqual(["Women-led"]);
     expect(view(claimedOrganizerPage).header.labels).toEqual([]);

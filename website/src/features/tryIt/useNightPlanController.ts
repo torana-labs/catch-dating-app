@@ -7,7 +7,11 @@ import {createNightPlanFlow, siteNightRehearsal, type NightPlanFlow, type NightP
 export type NightPlanDeps = Partial<NightPlanFlowDeps>;
 const nightPlanDepsContext = createContext<NightPlanDeps>({});
 
-/** Gives the plan-a-night tool inside `children` these dependencies (Storybook and tests answer the calls themselves). */
+/**
+ * Gives the plan-a-night tool inside `children` these dependencies.
+ *
+ * @internal stories and tests answer the calls themselves
+ */
 export function provideNightPlanDeps(deps: NightPlanDeps, children: ReactNode): ReactNode {
   return createElement(nightPlanDepsContext.Provider, {value: deps}, children);
 }

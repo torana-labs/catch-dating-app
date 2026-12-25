@@ -44,13 +44,10 @@ export interface OrganizerListingPolicy {
   canJoinWaitlist: boolean;
   isPubliclyReadable: boolean;
   canRequestClaim: boolean;
-  canWritePublicReview: boolean;
   claimRequestReason: string;
   claimState: OrganizerClaimState;
   isCatchCreated: boolean;
   ownershipState: OrganizerOwnershipState;
-  publicReviewReason: string;
-  reviewPolicy: "after_event_end" | "attended_event_only" | "unavailable";
   trustState: OrganizerTrustState;
   verificationStatus: OrganizerVerificationStatus;
 }
@@ -73,9 +70,7 @@ interface PolicyAwareListing {
     };
     publicReviews?: {
       readState?: string;
-      reason?: string;
       targetState?: string;
-      writeState?: string;
     };
     supply?: {
       mode?: string;
@@ -84,7 +79,6 @@ interface PolicyAwareListing {
       waitlistEnabled?: boolean;
       hostContactEnabled?: boolean;
       claimable?: boolean;
-      reviewPolicy?: string;
     };
   };
 }
@@ -108,7 +102,10 @@ const verificationStatuses = new Set<OrganizerVerificationStatus>([
   "ownerVerified",
 ]);
 
-/** Derives fail-closed policy from the canonical listing projection. */
+/**
+ * Derives fail-closed policy from the canonical listing projection. Who may
+ * post a review is not here: organizerPageView's `reviews.writable` decides it.
+ */
 export function organizerPolicyForListing(listing: HostListing): OrganizerListingPolicy {
   const projected = listing as HostListing & PolicyAwareListing;
   const hasAuthorityProjection = projected.authority !== undefined;
@@ -156,18 +153,6 @@ export function organizerPolicyForListing(listing: HostListing): OrganizerListin
   const canReadPublicReviews = isPubliclyReadable &&
     publicReviewTargetEnabled &&
     capabilityEnabled(publicReviews?.readState);
-  const reviewPolicy = normalizedReviewPolicy(supply?.reviewPolicy);
-  const canWritePublicReview = canReadPublicReviews &&
-    reviewPolicy !== "after_event_end" &&
-    capabilityEnabled(publicReviews?.writeState);
-  const publicReviewReason = canWritePublicReview ? "" : firstReason([
-    !isPubliclyReadable ? "Reviews are unavailable for this organizer listing." : "",
-    !publicReviewTargetEnabled ?
-      "Reviews are unavailable until the canonical organizer target is ready." : "",
-    publicReviews?.reason,
-    listing.publicApi.reason,
-    "Public reviews are not available for this organizer.",
-  ]);
 
   return {
     badge: badgeFor(trustState),
@@ -176,26 +161,14 @@ export function organizerPolicyForListing(listing: HostListing): OrganizerListin
     canContactHost: supply?.hostContactEnabled === true,
     canJoinWaitlist: supply?.waitlistEnabled === true,
     canRequestClaim,
-    canWritePublicReview,
     claimRequestReason,
     claimState,
     isCatchCreated,
     isPubliclyReadable,
     ownershipState,
-    publicReviewReason,
-    reviewPolicy,
     trustState,
     verificationStatus,
   };
-}
-
-function normalizedReviewPolicy(
-  value: string | undefined
-): OrganizerListingPolicy["reviewPolicy"] {
-  if (value === "after_event_end" || value === "attended_event_only") {
-    return value;
-  }
-  return "unavailable";
 }
 
 function normalizedOwnershipState(

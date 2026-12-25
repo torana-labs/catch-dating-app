@@ -24,6 +24,13 @@ const trafficSourceStorageKey = "catch_host_analytics_traffic_source_v1";
 const pendingViews = new Map<string, symbol>();
 let consentEpoch = 0;
 
+/**
+ * Counts an organizer shown in search results, once per organizer and set of
+ * filters. Explore does not call it yet: the server accepts this event only
+ * from /organizers/ (functions/src/shared/publicOrganizerPage.ts), so both
+ * change together.
+ * @feature organizer-search-appearances
+ */
 export function trackOrganizerSearchAppearance(
   listing: HostListing,
   appearanceContext: string

@@ -12,7 +12,8 @@ vi.mock("../../firebase", () => ({
   uploadProgramAsset: upload,
   submitProgramGuestId: submit,
 }));
-import {programmeFixtures, programmeGuestIdsCopy} from "../../content/programmes";
+import {programmeGuestIdsCopy} from "../../content/programmes";
+import {programmeFixtures} from "../../stories/fixtures/programmes";
 import {programmeLinkCredential} from "./programmeLinkModel";
 import {useProgrammeGuestIdsController} from "./useProgrammeGuestIdsController";
 

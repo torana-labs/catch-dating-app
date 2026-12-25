@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {programmeFixtures} from "../content/programmes";
+import {programmeFixtures} from "./fixtures/programmes";
 import type {ProgramHouseholdRsvpViewCallableResponse as View} from "../firebase";
 import {ProgrammeItineraryView} from "../features/programmes/ProgrammeItineraryPage";
 

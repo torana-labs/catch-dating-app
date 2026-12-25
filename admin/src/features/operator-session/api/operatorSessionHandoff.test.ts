@@ -1,7 +1,8 @@
 import {webcrypto, createHash, generateKeyPairSync, privateDecrypt, createDecipheriv} from "node:crypto";
 import type {Auth, User, IdTokenResult} from "firebase/auth";
 import {beforeEach, describe, expect, it, vi} from "vitest";
-import {loopbackOrigin, sessionRequest, transferSession, type SessionRequest} from "./operatorSessionHandoff";
+import {transferSession, type SessionRequest} from "./operatorSessionHandoff";
+import {loopbackOrigin, sessionRequest} from "./operatorSessionTransport";
 import {sessionFailureCode} from "./operatorSessionTransport";
 const mocks = vi.hoisted(() => ({getIdTokenResult: vi.fn()}));
 vi.mock("firebase/auth", () => ({getIdTokenResult: mocks.getIdTokenResult}));

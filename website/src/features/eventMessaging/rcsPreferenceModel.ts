@@ -53,5 +53,3 @@ export function rcsPreferenceOptions(value: unknown,
   scope: Omit<RcsPreferenceScope, "senderId">, after: string | null): Options {
   return senderPreferenceOptions(value, scope, after, "rcs");
 }
-
-export {newerSenderPreference as newerRcsPreference} from "./senderPreferencePort";

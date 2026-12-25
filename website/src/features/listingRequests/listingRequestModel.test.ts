@@ -2,11 +2,11 @@ import Ajv from "ajv";
 import addFormats from "ajv-formats";
 import {readFileSync} from "node:fs";
 import {describe, expect, it} from "vitest";
+import {listingRequestHref} from "@content/listingRequest";
 import {
   declarationsFor,
   detailErrors,
   emptyDraft,
-  listingRequestHref,
   prefillFromSearch,
   requestBody,
   requestTypes,

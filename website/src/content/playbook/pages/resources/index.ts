@@ -31,6 +31,8 @@ export const resourcesPlaybookPages: PlaybookPageIndex = {
  * index above (docs/marketing_website_architecture.md, Shelved pages).
  * /stories/ waits for real host stories (content/stories/README.md): its
  * cards band draws nothing until content/stories/hostStories.ts has some.
+ *
+ * @feature host-stories
  */
 export const shelvedResourcesPlaybookPages: PlaybookPageIndex = {
   stories: {file: "stories.json", load: () => import("./stories.json")},

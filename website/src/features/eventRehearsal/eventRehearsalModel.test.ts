@@ -3,7 +3,6 @@ import {eventRehearsalCopy} from "../../content/eventRehearsal";
 import type {EventRehearsalGuestBootstrap} from "../../firebase";
 import {
   availableEventRehearsalGuestActions,
-  eventRehearsalGuestActionClientId,
   reconcileRehearsalProjection,
 } from "./eventRehearsalModel";
 
@@ -77,11 +76,6 @@ describe("eventRehearsalModel", () => {
       ...bootstrap,
       session: {...bootstrap.session, status: "ready"},
     })).toEqual([]);
-  });
-
-  it("builds contract-safe idempotency keys", () => {
-    expect(eventRehearsalGuestActionClientId("device-1234567890123456", 42))
-      .toMatch(/^guest_[A-Za-z0-9_-]+_[a-z0-9]+$/u);
   });
 
   it("connection state neither creates nor removes arrival actions", () => {

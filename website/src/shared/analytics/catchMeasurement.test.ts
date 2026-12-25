@@ -1,8 +1,52 @@
 import {describe, expect, it, vi} from "vitest";
-import {createCatchMeasurementController, safeAcquisitionEvent, catchProviderDefaults,
-  type CatchAcquisitionEvent, type MeasurementContext} from "../../analytics/catchMeasurement";
-import {createGoogleAcquisitionAdapter, createMetaAcquisitionAdapter} from "./catchProviders";
+import {createCatchMeasurementController, safeAcquisitionEvent, type CatchAcquisitionEvent,
+  type CatchProviderSession, type MeasurementContext, type SafeAcquisitionEvent} from "../../analytics/catchMeasurement";
 import {brand} from "@catch/brand";
+
+interface SyntheticDestinationMessage {
+  destination: "ga4_synthetic" | "google_ads_synthetic" | "meta_synthetic";
+  name: string;
+  consent: SafeAcquisitionEvent["consent"];
+  parameters: Readonly<Record<string, string | number>>;
+}
+type SyntheticDestination = (message: SyntheticDestinationMessage) => void;
+const googleNames = {
+  page_view: "page_view", cta_click: "cta_click", acquisition_start: "acquisition_start",
+  lead_accepted: "generate_lead", organizer_signup: "sign_up", claim_approved: "claim_approved",
+  organizer_activated: "organizer_activated", purchase: "purchase",
+} as const;
+const metaNames = {
+  page_view: "PageView", cta_click: "CatchCtaClick", acquisition_start: "CatchAcquisitionStart",
+  lead_accepted: "Lead", organizer_signup: "CompleteRegistration", claim_approved: "CatchClaimApproved",
+  organizer_activated: "CatchOrganizerActivated", purchase: "Purchase",
+} as const;
+const selectedGoogleOutcomes = new Set(["lead_accepted", "organizer_signup", "claim_approved", "purchase"]);
+
+/**
+ * Stand-ins for the Google and Meta tags. They show what a real adapter would
+ * be handed: only the rebuilt safe event, never a tag stack or a live ID.
+ */
+function createGoogleAcquisitionAdapter(destination: SyntheticDestination): CatchProviderSession {
+  return adapter((event) => {
+    destination({destination: "ga4_synthetic", name: googleNames[event.name], parameters: event.parameters, consent: event.consent});
+    if (event.consent.marketing && event.parameters.audience === "organizer" && selectedGoogleOutcomes.has(event.name)) {
+      destination({destination: "google_ads_synthetic", name: googleNames[event.name], parameters: event.parameters, consent: event.consent});
+    }
+  });
+}
+
+function createMetaAcquisitionAdapter(destination: SyntheticDestination): CatchProviderSession {
+  return adapter((event) => {
+    // Attendee waitlist/booking behavior is separate from organizer acquisition ads.
+    if (!event.consent.marketing || event.parameters.audience !== "organizer") return;
+    destination({destination: "meta_synthetic", name: metaNames[event.name], parameters: event.parameters, consent: event.consent});
+  });
+}
+
+function adapter(send: (event: SafeAcquisitionEvent) => void): CatchProviderSession {
+  let destroyed = false;
+  return {send(event) { if (!destroyed) send(event); }, destroy() { destroyed = true; }};
+}
 
 const id = (n = 1) => `catch_1790899200000_00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const context = (marketing = true): MeasurementContext => ({path: "/host/", consent: {
@@ -23,7 +67,6 @@ function fixture() {
 
 describe("Catch acquisition boundary", () => {
   it("defaults to no destinations, script stack or globals", () => {
-    expect(catchProviderDefaults).toEqual({google: false, meta: false});
     const controller = createCatchMeasurementController();
     controller.update(context());
     expect(controller.track(lead)).toBe(true);

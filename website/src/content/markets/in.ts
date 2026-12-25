@@ -17,10 +17,6 @@ export const inMarket = {
   cities: generatedWebsiteCities.filter((city) => city.countryIsoCode === india.isoCode),
   featuredCityId: india.defaultMarketId,
   otherCityOptionLabel: "Other",
-  heroEyebrowTemplate: "LIVE IN {cities}",
-  heroTicketLabelTemplate: "THIS WEEK IN {city}",
-  downloadBodyTemplate:
-    "Download the app to see this week's events in {cities}. More cities soon.",
   comparisonColumns: [
     brand.name,
     "Luma",

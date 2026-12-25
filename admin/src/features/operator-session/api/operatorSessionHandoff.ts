@@ -1,7 +1,6 @@
 import {getIdTokenResult, type Auth} from "firebase/auth";
 
 import {sessionRequest, sealSession, SessionHandoffError, type SessionRequest} from "./operatorSessionTransport";
-export {loopbackOrigin, sessionRequest} from "./operatorSessionTransport";
 export type {SessionRequest} from "./operatorSessionTransport";
 function unavailable(): never {throw new Error("Protected session handoff unavailable.");}
 

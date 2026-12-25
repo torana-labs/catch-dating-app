@@ -33,7 +33,6 @@ import {getFirebaseRuntime, invokeWebsiteCallable, isRecord} from "./runtime";
  */
 export {
   deriveEventSuccessMomentSeed,
-  eventSuccessMomentPresentationCatalog,
   eventSuccessMomentPresentationFor,
   eventSuccessSocialMissionPromptFor,
   resolveEventSuccessCeremonyTimeline,
@@ -438,6 +437,11 @@ export async function watchEventRuntimeLiveState(
   return () => subscriptions.forEach((unsubscribe) => unsubscribe());
 }
 
+/**
+ * A time from a listener document, in any of the shapes Firestore gives one.
+ *
+ * @internal its tests hold each shape; the listener above is its one caller
+ */
 export function eventRuntimeTimestampMillis(value: unknown): number | null {
   if (!isRecord(value)) return null;
   const toMillis = value.toMillis;

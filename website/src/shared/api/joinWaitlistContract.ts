@@ -13,6 +13,11 @@ export type {
   JoinWaitlistHTTPResponse,
 };
 
+/**
+ * Whether a value is a request the waitlist endpoint accepts.
+ *
+ * @internal tests hold every form that posts here to the contract
+ */
 export function isJoinWaitlistHttpRequest(
   value: unknown
 ): value is JoinWaitlistHTTPRequest {

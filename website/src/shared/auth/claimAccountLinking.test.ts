@@ -1,6 +1,6 @@
 import {describe, expect, it, vi} from "vitest";
 import type {ApplicationVerifier, Auth, User} from "firebase/auth";
-import {beginClaimPhoneLink, signInOrLinkClaimGoogle} from "../../firebase";
+import {beginClaimPhoneLink, signInOrLinkClaimGoogle} from "../../firebaseClaimAccountLinking";
 import {signInOrLinkEmailLink, verifyEmailOnCurrentAccount} from "../../firebaseClaimAccountLinking";
 import {claimAccountLinkingErrorMessage} from "./claimAccountLinking";
 import {brand} from "@catch/brand";

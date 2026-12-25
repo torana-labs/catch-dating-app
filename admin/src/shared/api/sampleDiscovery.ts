@@ -37,7 +37,11 @@ const seedSettings = (): Settings => ({
 
 let settings = seedSettings();
 
-/** Restores the seed state between tests and stories. */
+/**
+ * Restores the seed state.
+ *
+ * @internal each test starts from the seed
+ */
 export function resetSampleDiscovery(): void {
   settings = seedSettings();
 }

@@ -1,6 +1,7 @@
 import {describe, expect, it} from "vitest";
-import {householdRsvpViewFixture} from "../../content/householdRsvp";
-import {programmeFixtures, programmeLinkCopy} from "../../content/programmes";
+import {householdRsvpViewFixture} from "../../stories/fixtures/householdRsvp";
+import {programmeFixtures} from "../../stories/fixtures/programmes";
+import {programmeLinkCopy} from "../../content/programmes";
 import {itineraryOf, joinNames} from "./programmeItineraryModel";
 import {roomIdCount, roomIdLinks, roomingListCsv} from "./programmeHotelHandoverModel";
 import {programmeFormat, programmeMadeWith} from "./programmeBrandingModel";

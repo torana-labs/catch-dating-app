@@ -3,12 +3,12 @@ import {renderToString} from "react-dom/server";
 import {hydrateRoot} from "react-dom/client";
 import {afterEach, beforeEach, expect, test, vi} from "vitest";
 import {getMarketingConsent, marketingConsentChangedEvent} from "../../analytics";
-import {PrivacyChoicesButton} from "../../shared/site";
+import {PublicSiteFooter} from "../../shared/site";
 import {marketingConsentPreferencesCopy} from "../../content/marketingConsent";
 import {MarketingConsentBanner} from "./MarketingConsentBanner";
 
 // The page as visitors meet it: the banner, and the footer's "Privacy choices" that reopens it.
-const Page = () => <><MarketingConsentBanner /><footer><PrivacyChoicesButton /></footer></>;
+const Page = () => <><MarketingConsentBanner /><PublicSiteFooter /></>;
 const checkbox = (name: RegExp) => screen.getByRole("checkbox", {name}) as HTMLInputElement;
 afterEach(cleanup);
 beforeEach(() => {localStorage.clear(); window.dataLayer = [];});

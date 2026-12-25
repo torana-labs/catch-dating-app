@@ -11,9 +11,6 @@ export const organizerListingCopy = {
     suppressed: {compact: "Unavailable", label: "Listing unavailable"},
     unknown: {compact: "Unknown", label: "Status unavailable"},
   },
-  eventActions: {
-    readOrganizerReviews: "Read organizer reviews",
-  },
   claims: {
     runtimeUnavailable: "Claim submission needs the website Firebase/App Check config.",
     introEyebrow: "For organizers",
@@ -40,11 +37,5 @@ export const organizerListingCopy = {
     sourcesEyebrow: "Sources",
     viewEventsAction: "View events",
     viewSourcesAction: "View sources",
-  },
-  reviews: {
-    unavailableLabel: "Reviews unavailable",
-    unavailableTitle: "Public reviews are not available for this listing.",
-    pendingAcknowledgement: "Review submitted for moderation.",
-    runtimeUnavailable: "Review submission is unavailable in this website build.",
   },
 } as const;

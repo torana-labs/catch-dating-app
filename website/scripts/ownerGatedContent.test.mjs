@@ -5,7 +5,7 @@ import test from "node:test";
 import {fileURLToPath} from "node:url";
 import {brand} from "@catch/brand";
 import {publishedLegalContent} from "../src/content/legal.ts";
-import {ownerGatedSiteDestinations, siteFooterLegalLinks} from "../src/content/site.ts";
+import {siteFooterLegalLinks} from "../src/content/site.ts";
 
 const websiteRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -16,7 +16,6 @@ test("confirmed legal, help, and contact contracts are publication-ready", () =>
   );
   assert.equal(publishedLegalContent.operator.name, brand.operator.legalName);
   assert.equal(publishedLegalContent.operator.supportEmail, brand.support.email);
-  assert.equal(ownerGatedSiteDestinations.contactHref, `mailto:${brand.support.email}`);
   assert.deepEqual(
     siteFooterLegalLinks.map((link) => link.href).sort(),
     ["/contact/", "/help/", "/privacy/", "/refunds/", "/terms/"]
