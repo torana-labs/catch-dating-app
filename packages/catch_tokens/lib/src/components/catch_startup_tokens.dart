@@ -1,5 +1,4 @@
 import 'package:catch_tokens/src/primitives/catch_spacing.dart';
-import 'package:catch_tokens/src/semantic/catch_layout.dart';
 
 /// Shared native/Flutter launch and authentication presentation geometry.
 abstract final class CatchStartupTokens {

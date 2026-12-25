@@ -1,5 +1,4 @@
 import 'package:catch_tokens/generated/catch_design_tokens.g.dart';
-import 'package:catch_tokens/src/primitives/catch_spacing.dart';
 
 /// Corner radius constants from the design-system radius scale.
 abstract final class CatchRadius {
