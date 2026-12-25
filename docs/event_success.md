@@ -4417,12 +4417,10 @@ Web retains the metadata for parity and ships no per-attendee audio.
   one asset, and the catalog's idle-pulse period drives playback. The former
   stage, arrival-ring, and reveal `CustomPainter` implementations are deleted;
   they are not retained as a parallel path.
-- **Idle pulse + touch microinteractions.** `_StagePanel` breathes on a 6s
-  sine border-glow. `_StageGlyph` runs an entry spring tween then a
-  continuous 4s breath modulating scale + accent glow blur. `_StageBouncyPress`
-  + `_StageBouncyChip` give chips and tap targets a 220ms scale-down +
-  elastic spring-back + glow flare instead of Material's ink ripple.
-  Questionnaire and First Hello answer chips now use the kinetic variants.
+- **Idle pulse.** `CompanionStageMotifImage` plays the motif's vector art at the
+  catalog's idle-pulse period, and `CompanionStageTransitionViewport` fades,
+  lifts and scales one moment into the next. Answer choices are ordinary
+  `CatchChip` controls.
 - **Audio infrastructure.** `audioplayers ^6.6.0` ships a multi-channel
   controller in `event_success_live_effects_controller.dart`. One persistent
   ambient bed player (looped) and one reusable low-latency one-shot player
@@ -4432,7 +4430,7 @@ Web retains the metadata for parity and ships no per-attendee audio.
   assets are caught + memoized so the UI never blocks on the sound designer.
   Six curated stock sounds to source are documented in
   `assets/audio/event_success/README.md`.
-- **Reveal cinematic (the marquee).** `_RevealCinematicOverlay` composes the
+- **Reveal cinematic (the marquee).** `RevealCinematicOverlay` composes the
   portable vector assets with ordinary Flutter widgets over the full stage:
   anticipation (vignette darkens 0.18→0.6, 14 gold spokes rotate with
   acceleration `pow(anticipation, 1.4) × 2π × 1.8`, and the contracted particle
@@ -4442,26 +4440,23 @@ Web retains the metadata for parity and ships no per-attendee audio.
   transition and remains inside the 250ms cross-runtime gate.
 - **Co-presence layer.** Three surfaces wired off the existing
   `Event.checkedInCount` (denormalized + maintained by Cloud Functions — no
-  new Firestore listeners): `_LiveArrivalRing` on arrival moments (140×140
-  Lottie-backed ring with 24 anonymous dot slots, big tabular numeral in center,
-  scale-pulse on increment), `_LiveOthersInRoomLine` on the questionnaire
-  progress rail (pill with chip pulse on count climb), and a shared
-  anonymous-dot ring inside the reveal cinematic pulsing on the same
-  server-derived tick clock so every attendee's screen pulses on the *same* shared
-  rhythm during the countdown.
+  new Firestore listeners): `CompanionArrivalSection` on arrival moments (the
+  arrival count over its caption, with a short heartbeat when it climbs),
+  `CompanionOthersInRoomText` on the questionnaire, and the check-in dots inside
+  the reveal cinematic, which pulse on the same server-derived clock so every
+  guest's screen keeps one rhythm during the countdown.
 - **First Hello completion celebration.** When the answer submits, the
   card overlays a sunrise gradient sweep (triangle-wave alpha to 0.62 over
   800ms), `guideComplete` haptic + chime fires, and the animation runs in
   parallel with the network call so the gradient never snaps off
   mid-animation when the moment transitions.
-- **Afterglow paced reveal.** `_AfterglowBeatGrid` is Stateful: beats slide
+- **Afterglow paced reveal.** `AfterglowBeatGrid` is stateful: beats slide
   in from below + fade with a 1.4s stagger between rows. Beats can carry an
   optional `countValue` (the "X people remembered" beat uses it) — the
   first run of digits in the value string animates 0→countValue over 600ms
   on an easeOutCubic curve.
-- **Test-mode animation gate.** All repeating Tickers (portable motif playback,
-  panel pulse, glyph breath, cinematic tick, arrival ring pulse, others-in-
-  room pulse) check `_kStageAnimationsEnabled =
+- **Test-mode animation gate.** Repeating animations (motif playback, cinematic
+  tick, arrival and others-in-room heartbeats) check `_kStageAnimationsEnabled =
   !Platform.environment.containsKey('FLUTTER_TEST')` before `.repeat()`.
   Production runs fully kinetic; widget tests get a static surface and
   `pumpAndSettle` resolves.
