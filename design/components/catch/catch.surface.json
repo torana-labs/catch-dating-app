@@ -42,9 +42,6 @@
     "symbol": "CatchSurface",
     "file": "packages/web-ui/src/components/CatchSurface.tsx",
     "api": "styled",
-    "additionalSymbols": [
-      "CatchLegacySurface"
-    ],
     "storybook": {
       "status": "ready",
       "story": "packages/web-ui/src/components/CatchSurface.stories.tsx",
@@ -58,7 +55,7 @@
         "pressable"
       ]
     },
-    "notes": "React takes children, onPress (a button of type button) or href (a link), and as for the element; as and href are web-only. A band's padding is vertical; horizontally it keeps the size class's gutter and holds its content to --catch-website-content-max. CatchLegacySurface is the pre-redesign tone and emphasis surface, kept @deprecated for legacy callers until P7."
+    "notes": "React takes children, onPress (a button of type button) or href (a link), and as for the element; as and href are web-only. A band's padding is vertical; horizontally it keeps the size class's gutter and holds its content to --catch-website-content-max. compact and page are web-only band paddings: a short band, and a page that is one long band. Both also set the gap between the band's children. bandWidth profile holds a band to the organizer page's narrower column."
   },
   "design": {
     "figma": {
@@ -255,10 +252,6 @@
     {
       "entry": "website:shared_article_body",
       "reason": "A website guide or article body (the kit's article): headline, meta, a contents list of its sections with the one being read marked, paragraphs, lists and tips, with an aside. It sets text with catch.text and list marks with catch.marker in a catch.surface, and draws its contents links itself; it is a long-form reading layout, not any of those parts."
-    },
-    {
-      "entry": "website:shared_band",
-      "reason": "A full-width section of a web page, which CatchSurface does not draw today. The redesign folds it into Surface block band when its first redesigned consumer lands."
     },
     {
       "entry": "website:shared_card_grid",

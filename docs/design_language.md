@@ -1008,10 +1008,9 @@ is registered separately with shell, top-bar, and state policies and validated
 with analyzer resolution.
 
 Structural labels and status badges are separate semantic families. Use
-`catch.typography` (`CatchKickerText`, React `UiLabel`, website `UiLabel`,
-admin `AdminEyebrow`) for eyebrows and compact hierarchy context. Use
-`catch.badge` (`CatchBadge`, React `BadgeControl`, website `StatusBadge`, admin
-`StatusChip`) for status, state, counts, and alerts. The lexicon gate pins these mappings so a
+`catch.typography` (`CatchKickerText` in Flutter and React) for eyebrows and
+compact hierarchy context. Use `catch.badge` (`CatchBadge` in both) for status,
+state, counts, and alerts. The lexicon gate pins these mappings so a
 shared visual treatment cannot erase their different meanings.
 
 ---

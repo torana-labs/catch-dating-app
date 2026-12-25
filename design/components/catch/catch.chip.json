@@ -60,10 +60,61 @@
         "sizes",
         "on-tile",
         "on-colour",
-        "recipes"
+        "recipes",
+        "tag-sm-dot"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "selectable-resting",
+            "selectable-selected",
+            "selectable-disabled",
+            "selectable-accented",
+            "selectable-with-leading",
+            "removable",
+            "activity-soft",
+            "activity-solid",
+            "activity-tappable",
+            "truncated",
+            "choice-single",
+            "choice-multiple",
+            "choice-disabled"
+          ],
+          "drawnBy": "recipes"
+        },
+        {
+          "states": [
+            "choice-dot"
+          ],
+          "drawnBy": "dot"
+        },
+        {
+          "states": [
+            "choice-colour"
+          ],
+          "drawnBy": "colour-when-selected"
+        },
+        {
+          "states": [
+            "choice-sm"
+          ],
+          "drawnBy": "sizes"
+        },
+        {
+          "states": [
+            "choice-count"
+          ],
+          "drawnBy": "on-tile"
+        },
+        {
+          "states": [
+            "selectable-focused"
+          ],
+          "reason": "The browser moves focus and the pointer, so hover, press and focus are live states a reader triggers, not stills of the story."
+        }
       ]
     },
-    "notes": "Without a recipe the system Chip (kind filter, choice, input, link or tag; dot, colourWhenSelected, count, leadingIcon), ground-aware like the system's. The recipe prop keeps Flutter's five constructors for the callers that use them. ToggleButtonControl stays a headless primitive in primitives.tsx."
+    "notes": "Without a recipe the system Chip (kind filter, choice, input, link or tag; dot, colourWhenSelected, count, leadingIcon), ground-aware like the system's. The recipe prop keeps Flutter's five constructors for the callers that use them."
   },
   "design": {
     "figma": {

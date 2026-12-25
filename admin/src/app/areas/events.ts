@@ -13,7 +13,6 @@ export default defineArea({
   path: "/events",
   title: "Events",
   icon: "event",
-  frame: "redrawn",
   roles: opsAndOwner,
   navigation: {
     owner: {order: 80, section: "Records"},

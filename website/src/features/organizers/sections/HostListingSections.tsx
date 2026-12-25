@@ -1,4 +1,4 @@
-import {CatchBand, CatchStack} from "@catch/web-ui";
+import {CatchStack, CatchSurface} from "@catch/web-ui";
 import {Fragment, type ReactNode} from "react";
 import {organizerPageLayout, type OrganizerPageSection} from "../../../shared/pages/generated/publicPageLayout";
 import type {OrganizerPageController} from "../useOrganizerPageController";
@@ -39,18 +39,16 @@ export function HostListingSections({controller, owner, ownerFooter}: {
   };
   const draw = (names: readonly OrganizerPageSection[]) => names.map((name) => <Fragment key={name}>{sections[name]}</Fragment>);
   return (
-    <CatchStack gap={0}>
-      {owner ? <CatchBand as="div" pb="none" pt="compact" width="profile">{owner}</CatchBand> : null}
-      <CatchBand as="div" pb="none" pt="compact" width="profile">{draw(layout.hero)}</CatchBand>
-      <CatchBand as="div" pb="regular" pt="compact" width="profile">
-        <CatchStack collapseBelow="expanded" direction="row" gap={48} railSide="start" railWidth="wide" stickyRail>
-          <CatchStack aria-label={view.name} as="aside" gap={14}>
-            <OrganizerFollowPanels controller={controller} />
-            {draw(layout.rail)}
-          </CatchStack>
-          <CatchStack gap="profile">{draw(layout.main)}</CatchStack>
+    <CatchSurface bandWidth="profile" block="band" padding="page">
+      {owner}
+      {draw(layout.hero)}
+      <CatchStack collapseBelow="expanded" direction="row" gap={48} railSide="start" railWidth="wide" stickyRail>
+        <CatchStack aria-label={view.name} as="aside" gap={14}>
+          <OrganizerFollowPanels controller={controller} />
+          {draw(layout.rail)}
         </CatchStack>
-      </CatchBand>
-    </CatchStack>
+        <CatchStack gap="profile">{draw(layout.main)}</CatchStack>
+      </CatchStack>
+    </CatchSurface>
   );
 }

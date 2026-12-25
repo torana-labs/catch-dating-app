@@ -1,5 +1,5 @@
 import {brand} from "@catch/brand";
-import {CatchButton, CatchCheckboxInput, CatchField, CatchGap, CatchSheet, CatchLegacyText} from "@catch/web-ui";
+import {CatchButton, CatchCheckboxInput, CatchField, CatchStack, CatchSheet, CatchText} from "@catch/web-ui";
 import {useState} from "react";
 import {listingFormatLabel, listingFormats, maxListingFormats, type ListingFormat} from "../../../shared/config/listingFormats";
 import {selectChoices} from "../controllers/salesLabels";
@@ -65,35 +65,35 @@ export function SalesAddHostWorkspace({canAddExisting, onAdded, onClose, onError
     <CatchSheet recipe="standard" pinFooter open onClose={onClose} title={mode === "add" ? "Add a host" : "Nominate an organizer"} subtitle="Hosts"
       footer={mode === "add" ? <CatchButton label={c.isSaving ? "Adding" : "Add to Sales"} onPressed={selectedId && !c.isSaving ? () => void add() : null} /> :
         <CatchButton label={c.isSaving ? "Nominating" : "Nominate"} onPressed={!problem && !c.isSaving ? () => void nominate() : null} />}>
-      <CatchGap size="related">
+      <CatchStack gap={12}>
         {canAddExisting ? <CatchField recipe="select" title="What are you doing?" value={mode} onChanged={(value) => setMode(value === "nominate" ? "nominate" : "add")}
           {...selectChoices([{value: "add", label: `Adding an organizer ${brand.name} lists`}, {value: "nominate", label: "Nominating one it doesn't"}])} /> : null}
         {mode === "add" ? <>
-          <CatchLegacyText as="p" variant="supporting">Adding it to Sales creates a private record. It doesn't publish a listing or approve a claim.</CatchLegacyText>
+          <CatchText tone="secondary" as="p" variant="body-small">Adding it to Sales creates a private record. It doesn't publish a listing or approve a claim.</CatchText>
           <CatchField recipe="input" title="Search organizers" value={c.search} inputHint="Organizer name"
             onChanged={(value) => { c.setSearch(value); setSelectedId(""); }} />
-          {c.isSearching ? <CatchLegacyText as="p" variant="supporting">Searching organizers…</CatchLegacyText> : null}
-          {c.searchFailed ? <CatchLegacyText as="p" variant="supporting" role="alert">Organizer search failed. Try again.</CatchLegacyText> : null}
+          {c.isSearching ? <CatchText tone="secondary" as="p" variant="body-small">Searching organizers…</CatchText> : null}
+          {c.searchFailed ? <CatchText tone="secondary" as="p" variant="body-small" role="alert">Organizer search failed. Try again.</CatchText> : null}
           {c.matches.length ? <CatchField recipe="select" title="Organizer" value={selectedId} onChanged={(value) => setSelectedId(value ?? "")}
             {...selectChoices([{value: "", label: "Choose a match"}, ...c.matches.map((item) => ({value: item.organizerId,
               label: `${item.name} · ${item.cityName || "Location unknown"} · ${(item.publishStatus ?? "unknown").replaceAll("_", " ")}`}))])} /> : null}
         </> : <>
-          <CatchLegacyText as="p" variant="supporting">For an organizer {brand.name} doesn't list yet. {brand.name} reads their links, drafts a listing and finds their
-            upcoming events. Staff review the draft in the Inbox, and nothing is published before then.</CatchLegacyText>
+          <CatchText tone="secondary" as="p" variant="body-small">For an organizer {brand.name} doesn't list yet. {brand.name} reads their links, drafts a listing and finds their
+            upcoming events. Staff review the draft in the Inbox, and nothing is published before then.</CatchText>
           <CatchField recipe="input" title="Organizer name" maxLength={160} value={name} onChanged={setName} />
           <CatchField recipe="input" title="City" maxLength={80} value={city} onChanged={setCity} required />
-          <CatchLegacyText as="span" variant="fieldLabel" color="ink2">What do they run?</CatchLegacyText>
-          <CatchGap size="inline" direction="horizontal" wrap>
+          <CatchText as="span" variant="label-action" tone="secondary">What do they run?</CatchText>
+          <CatchStack gap={8} direction="row" wrap>
             {listingFormats.map((format) => <CatchCheckboxInput key={format} label={listingFormatLabel(format)} value={formats.has(format)}
               onChanged={(on) => setFormats((current) => toggled(current, format, on))} />)}
-          </CatchGap>
-          <CatchLegacyText as="p" variant="supporting">{`Pick up to ${maxListingFormats}. The approved page counts toward these formats' city pages.`}</CatchLegacyText>
+          </CatchStack>
+          <CatchText tone="secondary" as="p" variant="body-small">{`Pick up to ${maxListingFormats}. The approved page counts toward these formats' city pages.`}</CatchText>
           <CatchField recipe="input" title="Links, one per line" maxLines={4} value={links} onChanged={setLinks}
             helperText="Their website, Instagram, Luma, District or Urbanaut pages." />
           <CatchField recipe="input" title="What should the reviewer know?" maxLines={3} maxLength={2000} value={notes} onChanged={setNotes} />
-          {touched && problem ? <CatchLegacyText as="p" variant="supporting" role="status">{problem}</CatchLegacyText> : null}
+          {touched && problem ? <CatchText tone="secondary" as="p" variant="body-small" role="status">{problem}</CatchText> : null}
         </>}
-      </CatchGap>
+      </CatchStack>
     </CatchSheet>
   );
 }

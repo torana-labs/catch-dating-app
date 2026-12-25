@@ -4,13 +4,13 @@ import {
   CatchDialog,
   CatchDock,
   CatchEmptyState,
-  CatchGap,
+  CatchStack,
   CatchIndexRow,
   CatchMetaRow,
   CatchPaneLayout,
   CatchSection,
   CatchTable,
-  CatchLegacyText,
+  CatchText,
   CatchWorkspaceHeader,
   type CatchMetaEntry,
   type CatchTableColumn,
@@ -225,8 +225,8 @@ export function MoneyScreen({
 
 function issuesMain(issues: MoneyIssuesController, view: MoneyView, nowMillis: number,
   onSelect: (issueId: string) => void) {
-  if (issues.loadState === "loading") return <CatchLegacyText as="p" color="ink2" variant="bodyM">Loading payment issues</CatchLegacyText>;
-  if (issues.loadState === "error") return <CatchLegacyText as="p" color="danger" variant="bodyM">{issues.loadError ?? "Payment issues could not load."}</CatchLegacyText>;
+  if (issues.loadState === "loading") return <CatchText as="p" tone="secondary" variant="body-small">Loading payment issues</CatchText>;
+  if (issues.loadState === "error") return <CatchText as="p" tone="danger" variant="body-small">{issues.loadError ?? "Payment issues could not load."}</CatchText>;
   if (issues.rows.length === 0) {
     return view === "issues" && issues.data?.counts.all === 0 ?
       <CatchEmptyState kind="done" message="Every payment, refund and bill is where it should be." title="No payment issues" /> :
@@ -255,8 +255,8 @@ function issuesMain(issues: MoneyIssuesController, view: MoneyView, nowMillis: n
 }
 
 function billsMain(bills: BillsController, nowMillis: number, onSelect: (billId: string) => void) {
-  if (bills.loadState === "loading") return <CatchLegacyText as="p" color="ink2" variant="bodyM">Loading bills</CatchLegacyText>;
-  if (bills.loadState === "error") return <CatchLegacyText as="p" color="danger" variant="bodyM">{bills.loadError ?? "Bills could not load."}</CatchLegacyText>;
+  if (bills.loadState === "loading") return <CatchText as="p" tone="secondary" variant="body-small">Loading bills</CatchText>;
+  if (bills.loadState === "error") return <CatchText as="p" tone="danger" variant="body-small">{bills.loadError ?? "Bills could not load."}</CatchText>;
   if (bills.data && bills.data.counts.all === 0) {
     return (
       <CatchEmptyState
@@ -420,21 +420,21 @@ function MoneyIssueInspector({
         }}
         title={issue.title}
       />
-      <CatchGap size="section">
+      <CatchStack gap={28}>
         <CatchMetaRow columns={2} entries={facts} />
         {issue.kind === "bill" ? (
           <CatchButton label="Open the bill" onPressed={() => onOpenBill(issue.targetId)} size="sm" variant="secondary" />
         ) : null}
         <CatchSection timeline={steps} title="How it got here" />
-        {actionError ? <CatchLegacyText as="p" color="danger" variant="bodyS">{actionError}</CatchLegacyText> : null}
-      </CatchGap>
+        {actionError ? <CatchText as="p" tone="danger" variant="body-meta">{actionError}</CatchText> : null}
+      </CatchStack>
       {dock}
     </>
   );
 }
 
 function Amount({minor, empty}: {minor: number; empty?: boolean}) {
-  return <CatchLegacyText as="span" variant="supportingStrong">{empty ? "—" : billAmount(minor)}</CatchLegacyText>;
+  return <CatchText as="span" variant="label-action">{empty ? "—" : billAmount(minor)}</CatchText>;
 }
 
 /** One bill: what it charges and why, the organizer's own costs, how it got here, and its decision bar. */
@@ -517,7 +517,7 @@ function MoneyBillInspector({
         }}
         title={bill.organizerName}
       />
-      <CatchGap size="section">
+      <CatchStack gap={28}>
         <CatchMetaRow columns={2} entries={facts} />
         <CatchSection note={bill.invoiceNumber ?? "No invoice number until sent"} title="The bill">
           <CatchIndexRow
@@ -574,8 +574,8 @@ function MoneyBillInspector({
           />
         </CatchSection>
         <CatchSection timeline={billJourney(bill, nowMillis)} title="How it got here" />
-        {actionError ? <CatchLegacyText as="p" color="danger" variant="bodyS">{actionError}</CatchLegacyText> : null}
-      </CatchGap>
+        {actionError ? <CatchText as="p" tone="danger" variant="body-meta">{actionError}</CatchText> : null}
+      </CatchStack>
       {dock}
       <CatchDialog
         cancel={{label: "Keep the bill", onPressed: () => setConfirmingWriteOff(false)}}

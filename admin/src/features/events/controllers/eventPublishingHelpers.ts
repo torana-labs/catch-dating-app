@@ -197,7 +197,7 @@ export function hasBlockingEventIssues(
   return issues.some((issue) => issue.severity === "blocker");
 }
 
-export function eventIsFull(row: {
+function eventIsFull(row: {
   bookedCount: number;
   capacityLimit: number;
 }): boolean {

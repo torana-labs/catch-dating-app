@@ -1,4 +1,4 @@
-import {CatchButton, CatchField, CatchGrid, CatchPhotoTile, CatchSection, CatchStack, CatchText} from "@catch/web-ui";
+import {CatchButton, CatchField, CatchPhotoTile, CatchSection, CatchStack, CatchText} from "@catch/web-ui";
 import {ownerViewCopy} from "../../../content/ownerView";
 import {renderOwnerNotice} from "./OwnerInsightsPanel";
 import type {OwnerViewController} from "./useOwnerViewController";
@@ -30,7 +30,7 @@ export function OwnerPagePanel({controller}: {controller: OwnerViewController}) 
         <CatchSection dividers="none" note={photos.items.length ? copy.photosNote : undefined} title={copy.photosTitle}>
           <CatchStack gap={12}>
             {photos.items.length ? (
-              <CatchGrid columns={3} compactColumns={2} gap="related">
+              <CatchStack columns={3} compactColumns={2}>
                 {photos.items.map((photo, index) => (
                   <CatchStack gap={6} key={photo.id}>
                     <CatchPhotoTile imageAlt={copy.photoAlt(index + 1)} imageUrl={photo.thumbnailUrl ?? photo.url}
@@ -41,7 +41,7 @@ export function OwnerPagePanel({controller}: {controller: OwnerViewController}) 
                     ) : null}
                   </CatchStack>
                 ))}
-              </CatchGrid>
+              </CatchStack>
             ) : <CatchText as="p" tone="secondary" variant="body-small">{copy.photosEmpty}</CatchText>}
             <CatchText as="p" tone="secondary" variant="body-small">{copy.photosInHost}</CatchText>
           </CatchStack>

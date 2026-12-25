@@ -38,6 +38,40 @@
         "collapsed",
         "expanded",
         "large-text"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "field-empty"
+          ],
+          "drawnBy": "empty"
+        },
+        {
+          "states": [
+            "field-filled",
+            "clearable"
+          ],
+          "drawnBy": "filled"
+        },
+        {
+          "states": [
+            "expanding-collapsed"
+          ],
+          "drawnBy": "collapsed"
+        },
+        {
+          "states": [
+            "expanding-expanded"
+          ],
+          "drawnBy": "expanded"
+        },
+        {
+          "states": [
+            "filter",
+            "filter-applied"
+          ],
+          "component": "catch.workspace_header"
+        }
       ]
     },
     "notes": "Flutter's two constructors map to recipe=\"field\" | \"expanding\", in the same field corner. copy carries the localized search label, clear tooltip and close label that Flutter reads from its localizations. Explore, the claim page and the city picker use the field recipe."

@@ -26,9 +26,7 @@
       "owner": "features/marketplace",
       "source": "admin/src/features/marketplace/ui/MarketplaceRouteScreen.tsx",
       "exportName": "MarketplaceRouteScreen",
-      "css": [
-        "admin/src/styles.css"
-      ],
+      "css": [],
       "preview": {
         "status": "not-required",
         "states": [

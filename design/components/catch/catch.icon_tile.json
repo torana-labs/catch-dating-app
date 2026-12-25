@@ -212,6 +212,29 @@
         "empty",
         "bubble",
         "error"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "plain"
+          ],
+          "drawnBy": "empty"
+        },
+        {
+          "states": [
+            "custom-icon"
+          ],
+          "drawnBy": "error"
+        },
+        {
+          "states": [
+            "tinted",
+            "compact",
+            "sized",
+            "compact-error"
+          ],
+          "reason": "The web tile takes a color role and no raw color or size; every web screen draws it at the standard size."
+        }
       ]
     },
     "notes": "Flutter's CatchIconTile on the web; the empty and error states render it. Exported with its contract once Admin rendered it through CatchEmptyState, which ended its website-only T4 entry."

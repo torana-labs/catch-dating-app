@@ -29,6 +29,10 @@ function States() {
       trailing={<CatchLegacyText as="span" variant="supporting">2 sessions</CatchLegacyText>} />
     <CatchChoiceInput recipe="form" label="Preferred time" copy={copy} isOptional values={values} itemLabelBuilder={itemLabelBuilder}
       selected={new Set<string>()} mode="single" onChanged={noop} />
+    <CatchChoiceInput recipe="form" label={null} copy={copy} values={values} itemLabelBuilder={itemLabelBuilder}
+      selected={new Set(["Evening"])} mode="single" onChanged={noop} />
+    <CatchChoiceInput recipe="described" values={values.slice(0, 1)} itemLabelBuilder={itemLabelBuilder} selected={new Set<string>()}
+      itemSubtitleBuilder={() => "Not offered this week"} onChanged={null} />
   </CatchGap>;
 }
 export const Contract: Story = {render: () => <><States /><div data-catch-theme="dark" style={{background: "var(--catch-theme-bg)"}}><States /></div></>};

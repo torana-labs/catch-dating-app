@@ -869,12 +869,8 @@ framework rewrite. The largest current files are page assembly points:
    global Storybook preview now provides that runtime boundary for every story.
 
    Accessibility runs through the Storybook Vitest addon in Playwright
-   Chromium with axe failures blocking by default. Existing visual findings
-   are exact, reasoned `todo` entries under `WEB-A11Y-001` in
-   `design/website/a11y.todo.json`; the pretypecheck debt scanner rejects new,
-   missing, duplicate, or stale annotations. The CI runner therefore blocks
-   regressions while allowing the legacy set to shrink without silently
-   disabling accessibility analysis.
+   Chromium with axe failures blocking. The pretypecheck scanner
+   (`npm run check:storybook-a11y`) refuses a story that turns the check down.
 
 4. The app shell resolves routes and lifecycle only.
 
@@ -1315,9 +1311,11 @@ website/src/
 
    Website and admin share `node tool/run.mjs check web:react-ui-lint`.
    The ESLint preset owns production raw elements and JSX className/style
-   props. App suppressions must equal current source and never exceed accepted
-   main. Table/image families remain deferred under D17. Do not add inline
-   allow markers. Resolve debt, then run ESLint's `--prune-suppressions` CLI.
+   props, and refuses every one; an inline disable fails too. The one list left,
+   `website/eslint-suppressions.json`, must equal current source, may only
+   shrink and is deleted when empty. Table/image families remain deferred
+   under D17. The one scoped file is the server's preview-card image,
+   which next/og draws to a PNG (`website/eslint.config.mjs`).
 
 11. Keep React component-family enforcement active.
 
@@ -1496,8 +1494,8 @@ unchanged. Legal/help bodies and actual 404 policy remain authoritative.
 
 Marketing and admin already use React 19, TypeScript 6, Vite, TanStack Query,
 Firebase, generated Catch tokens and `@catch/web-ui`. Their step rails now consume
-the same `ButtonControl` non-submitting/disabled semantics, retaining surface
-callbacks/classes and selected `aria-current="step"`. Existing package controls
+the same `CatchButton` non-submitting/disabled semantics, retaining surface
+callbacks and selected `aria-current="step"`. Existing package controls
 own fields, toggles, tables, badges and empty states. Marketing `<dl>` facts,
 admin operational summaries, pending-operation leases and domain validation
 remain surface-owned because their contracts differ. No privileged admin imports

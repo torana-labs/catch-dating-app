@@ -1,5 +1,6 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {useState} from "react";
+import {CatchRoot} from "./CatchRoot";
 import {CatchTable, type CatchTableColumn} from "./CatchTable";
 import {CatchViewport} from "./CatchViewport";
 
@@ -55,12 +56,33 @@ function Queue({size}: {size: "compact" | "expanded"}) {
   );
 }
 
+/** Number columns line up on the right; long copy wraps outside the quiet register. */
+function Cities() {
+  return (
+    <CatchRoot size="expanded" theme="day">
+      <CatchTable
+        columns={[
+          {key: "city", label: "City", kind: "title"},
+          {key: "events", label: "Events a week", kind: "number"},
+          {key: "filled", label: "Places filled", kind: "number"},
+        ]}
+        label="Cities"
+        rows={[
+          {key: "mumbai", city: {title: "Mumbai", subtitle: "51 organizers live, and 12 more whose pages wait for their owner to claim them"}, events: 41, filled: "81%"},
+          {key: "indore", city: {title: "Indore", subtitle: "13 organizers live"}, events: 7, filled: "58%"},
+        ]}
+      />
+    </CatchRoot>
+  );
+}
+
 /** catch.table on the web: title, badge, marker and number cells, selection with the bulk bar, the selected row, sort and compact density; folded into rows on a phone. */
 export const Contract: Story = {
   render: () => (
     <div style={{display: "grid", gap: 24}}>
       <Queue size="expanded" />
       <Queue size="compact" />
+      <div style={{maxWidth: 560}}><Cities /></div>
     </div>
   ),
 };

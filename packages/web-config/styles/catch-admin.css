@@ -1,0 +1,17 @@
+@import "./catch-web.css";
+
+/*
+ * Admin's base text: working screens read at a looser line than the website,
+ * and any part that sets no line height of its own takes it from here.
+ */
+:root {
+  background: var(--catch-color-light-bg);
+  color: var(--catch-color-light-ink);
+  color-scheme: light;
+  font-weight: var(--catch-typography-web-body-weight);
+  line-height: var(--catch-typography-role-body-input-line-height);
+}
+
+body {
+  min-height: 100dvh;
+}

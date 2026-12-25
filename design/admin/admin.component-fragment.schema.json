@@ -79,23 +79,6 @@
             "minLength": 20,
             "description": "The responsibility that differs from every comparedWith T4 entry."
           },
-          "interactionContract": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "concept",
-              "mode"
-            ],
-            "properties": {
-              "concept": {
-                "const": "field_row"
-              },
-              "mode": {
-                "type": "string",
-                "pattern": "^[A-Za-z][A-Za-z0-9]*$"
-              }
-            }
-          },
           "css": {
             "type": "array",
             "items": {

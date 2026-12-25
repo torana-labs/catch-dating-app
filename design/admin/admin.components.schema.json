@@ -8,8 +8,7 @@
     "$schema",
     "owner",
     "sourceOfTruth",
-    "coverage",
-    "interactionContractAdoptions"
+    "coverage"
   ],
   "properties": {
     "$schema": {
@@ -48,42 +47,6 @@
             ]
           },
           "uniqueItems": true
-        }
-      }
-    },
-    "interactionContractAdoptions": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "concept",
-          "source",
-          "components"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^[a-z0-9_]+$"
-          },
-          "concept": {
-            "const": "field_row"
-          },
-          "source": {
-            "type": "string",
-            "pattern": "^admin/src/.+\\.tsx$"
-          },
-          "components": {
-            "type": "array",
-            "minItems": 1,
-            "uniqueItems": true,
-            "items": {
-              "type": "string",
-              "pattern": "^[A-Z][A-Za-z0-9_]*$"
-            }
-          }
         }
       }
     }

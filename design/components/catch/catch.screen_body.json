@@ -48,7 +48,7 @@
     "api": "styled",
     "additionalSymbols": [
       "CatchGap",
-      "CatchInset"
+      "CatchPageMain"
     ],
     "storybook": {
       "status": "ready",
@@ -61,9 +61,45 @@
         "custom-insets",
         "gap-roles",
         "inset-roles"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "scrolling-gutter"
+          ],
+          "drawnBy": "page-insets"
+        },
+        {
+          "states": [
+            "custom-padding"
+          ],
+          "drawnBy": "custom-insets"
+        },
+        {
+          "states": [
+            "screen-gap-section",
+            "screen-gap-tight"
+          ],
+          "drawnBy": "gap-roles"
+        },
+        {
+          "states": [
+            "screen-lane",
+            "screen-gutters"
+          ],
+          "component": "catch.pane_layout"
+        },
+        {
+          "states": [
+            "non-scroll",
+            "sliver-insets",
+            "form-step-insets"
+          ],
+          "reason": "The browser scrolls the page, so the web has no scroll view, sliver or fixed form step for a body to fill."
+        }
       ]
     },
-    "notes": "CatchGap and CatchInset carry the CatchGaps and CatchInsets roles on the web, with the same role names as prop values. Flutter composes Column/Row spacing and Padding with those constants, which catch_prefer_semantic_insets governs, so it has no widget of either name (Phase 7 decision, 2026-10-23). They are recorded here because a styled record must reuse its dart symbol, so a concept anchored on the CatchGaps or CatchInsets token class could not carry them."
+    "notes": "CatchPageMain is a page's one main region: a CatchPageBody with no gutter or inset, because its bands and bodies bring their own; a Flutter screen has no such element. The CatchGaps and CatchInsets roles have no component on the web: a parent sets its gap (catch.stack) or its padding (catch.surface). The story still shows the roles with the library's own retired parts."
   },
   "design": {
     "figma": {
@@ -254,6 +290,12 @@
   },
   "level": "L4",
   "roleNoun": "PageBody",
+  "surfaceComparisons": [
+    {
+      "entry": "website:event_booking_frame",
+      "reason": "The website's frame for a booking or guest step with no event page around it: the site header and footer, the event's identity card and the step's own form, inside the page's main region. It is a whole page layout, not a body that sets insets."
+    }
+  ],
   "naming": {
     "useCase": ""
   },

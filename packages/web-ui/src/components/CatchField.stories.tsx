@@ -56,6 +56,9 @@ function Fields() {
         values={cities} itemLabelBuilder={(item) => item} value={null} />
       <CatchField recipe="select" title="Home city" leading={<PinGlyph />} values={cities}
         itemLabelBuilder={(item) => item} value="Delhi" />
+      <CatchField recipe="select" title="Closed city" inputMode="inactive" values={cities} itemLabelBuilder={(item) => item} value="Delhi" />
+      <CatchField recipe="select" title="Event city" errorText="Choose a city" hintText="Choose a city" values={cities}
+        itemLabelBuilder={(item) => item} value={null} />
       <CatchField recipe="input" title="Search" labelMode="hidden" inputHint="Search hosts"
         value="" />
       <CatchField recipe="input" title="Your mobile number" prefixText="+91" keyboardType="phone"

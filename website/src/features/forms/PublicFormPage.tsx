@@ -22,7 +22,7 @@ import {
   useCatchPane,
 } from "@catch/web-ui";
 import {eventDetailCopy} from "../../content/events";
-import {useEffect, useId, useRef, type FormEvent, type ReactNode} from "react";
+import {useEffect, useId, type FormEvent, type ReactNode} from "react";
 import {useParams} from "react-router";
 import {PublicSiteFooter, PublicSiteHeader, WebsitePageMain} from "../../shared/site";
 import type {FormStatus as FormStatusModel} from "../../shared/forms/types";
@@ -62,13 +62,13 @@ export function PublicFormPage() {
 
 /** The form for one controller, as the route and the stories draw it. */
 export function PublicFormView({controller}: {controller: Controller}) {
-  const frameRef = useRef<HTMLDivElement>(null);
+  const frameId = useId();
   useEffect(() => {
-    if (!controller.embed || window.parent === window || !frameRef.current) return;
+    const frame = document.getElementById(frameId);
+    if (!controller.embed || window.parent === window || !frame) return;
     const embedId = new URLSearchParams(window.location.search).get("embedId") ?? "";
     const parentOrigin = embedParentOrigin(document.referrer);
     if (!parentOrigin) return;
-    const frame = frameRef.current;
     const sendHeight = () => {
       const payload = resizePayload(embedId, frame.getBoundingClientRect().height);
       if (payload) window.parent.postMessage(payload, parentOrigin);
@@ -77,7 +77,7 @@ export function PublicFormView({controller}: {controller: Controller}) {
     observer.observe(frame);
     sendHeight();
     return () => observer.disconnect();
-  }, [controller.embed]);
+  }, [controller.embed, frameId]);
   const hasProfileFields = controller.form?.definition.sections?.some((section) =>
     section.questions.some((question) => question.answerDestination === "catchProfile" ||
       question.answerDestination === "organizerCard")) ?? false;
@@ -89,7 +89,7 @@ export function PublicFormView({controller}: {controller: Controller}) {
   const organizer = <OrganizerRow controller={controller} />;
 
   return (
-    <div data-public-form="" ref={frameRef}>
+    <CatchPageBody data-public-form="" gutter={false} id={frameId} pb="s0" pt="s0">
       <CatchRoot format={catchFormatOf(controller.form?.definition.appearance?.activityKind ?? "") ?? undefined} theme="day">
         {controller.embed ? null : <PublicSiteHeader variant="minimal" />}
         <WebsitePageMain id="public-form">
@@ -109,7 +109,7 @@ export function PublicFormView({controller}: {controller: Controller}) {
         </WebsitePageMain>
         {controller.embed ? null : <PublicSiteFooter navLabel={publicFormsCopy.footerLabel} variant="minimal" />}
       </CatchRoot>
-    </div>
+    </CatchPageBody>
   );
 }
 
@@ -333,7 +333,7 @@ function IdentityStage({controller}: {controller: Controller}) {
           ) : null}
         </>
       )}
-      <div id={controller.recaptchaContainerId} />
+      <CatchStack id={controller.recaptchaContainerId} />
       <StatusLine status={controller.status} />
     </>
   );
@@ -560,7 +560,7 @@ function InlinePhoneVerification({controller, question}: {controller: Controller
           </Actions>
         </FormStep>
       )}
-      <div id={controller.recaptchaContainerId} />
+      <CatchStack id={controller.recaptchaContainerId} />
     </CatchStack>
   );
 }

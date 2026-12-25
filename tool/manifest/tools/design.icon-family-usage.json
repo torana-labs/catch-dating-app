@@ -5,7 +5,7 @@
   "command": "node tool/design/check_icon_family_usage.mjs --check",
   "surface": "local-writes-repo",
   "status": "active",
-  "description": "Refuses any Dart reference that bypasses CatchIcons, and ratchets direct React icon-family imports downward.",
+  "description": "Refuses any Dart or React reference that bypasses the icon layer and names an icon family directly.",
   "checks": [
     "node --check tool/design/check_icon_family_usage.mjs",
     "node --test tool/design/check_icon_family_usage.test.mjs",
@@ -13,7 +13,6 @@
   ],
   "impactPaths": [
     "tool/design/check_icon_family_usage.test.mjs",
-    "tool/design/icon_family_usage_baseline.json",
     "packages/catch_*/lib/domain/**/*.dart",
     "packages/catch_*/lib/data/**/*.dart",
     "packages/catch_*/lib/parts/**/*.dart",
@@ -37,10 +36,9 @@
       "node"
     ]
   },
-  "role": "ratchet",
+  "role": "gate",
   "alsoEnforces": [
     "ICON-ROLES-001"
   ],
-  "baseline": "tool/design/icon_family_usage_baseline.json",
   "queueGate": "always"
 }

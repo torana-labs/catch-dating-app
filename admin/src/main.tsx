@@ -4,7 +4,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import {App} from "./App";
 import {installStaleChunkRecovery} from "./app/staleChunkRecovery";
-import "./styles.css";
+import "@catch/web-config/styles/catch-admin.css";
 
 startErrorReporting({
   dsn: "https://c947bf20bcf8ddec0e0ff361c8d6e95a@o4512361461907456.ingest.de.sentry.io/4512361473638480",

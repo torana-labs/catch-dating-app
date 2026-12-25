@@ -4,7 +4,6 @@ import {
   CatchField,
   CatchFilePickerButton,
   CatchForm,
-  CatchGrid,
   CatchGroundCard,
   CatchIndexRow,
   CatchMetricTile,
@@ -184,14 +183,14 @@ function ReportView({report}: {report: PastSalesReport}) {
   const types = report.byTicketType.length > 1 || report.byTicketType.some((type) => type.ticketType) ? report.byTicketType : [];
   return (
     <CatchStack gap={16}>
-      <CatchGrid columns={2} compactColumns={1} gap="related">
+      <CatchStack columns={2}>
         <CatchMetricTile label={words.tickets} value={count(report.ticketsSold)} />
         <CatchMetricTile label={words.sales} note={salesNote} value={money(report.grossSalesMinor)} />
         <CatchMetricTile label={words.came} value={attendance ? formatPastSalesRate(attendance.showRate) : dash}
           note={attendance ? fill(words.cameNote, {came: count(attendance.came), sold: count(attendance.came + attendance.noShows)}) : words.attendanceMissing} />
         <CatchMetricTile label={words.guests} value={guests ? count(guests.firstTime) : dash}
           note={guests ? fill(words.guestsNote, {repeat: count(guests.repeat)}) : words.guestsMissing} />
-      </CatchGrid>
+      </CatchStack>
       {types.length ? (
         <CatchSection container="tile" title={words.byType}>
           {types.map((type) => (
@@ -201,13 +200,13 @@ function ReportView({report}: {report: PastSalesReport}) {
         </CatchSection>
       ) : null}
       <CatchText as="p" variant="title-row">{words.feesTitle}</CatchText>
-      <CatchGrid columns={2} compactColumns={1} gap="related">
+      <CatchStack columns={2}>
         <CatchMetricTile label={words.catchFee} value={catchFee ? money(catchFee.feeMinor) : dash}
           note={catchFee ? fill(words.catchFeeNote, {days: String(catchFee.freeTrialDays)}) :
             (fees.catchReason ? words.catchFeeReasons[fees.catchReason] : undefined) ?? words.catchFeeUnknown} />
         <CatchMetricTile label={words.currentFee} value={fees.current ? formatPastSalesMoney(fees.current.feeMinor, fees.current.currency) : dash}
           note={fees.current ? words.currentFeeNote : words.currentFeeMissing} />
-      </CatchGrid>
+      </CatchStack>
       <CatchMetricTile label={words.difference} value={difference === null ? dash : money(Math.abs(difference))}
         note={difference === null ? words.differenceMissing : difference > 0 ? words.differenceLess : difference < 0 ? words.differenceMore : words.differenceSame} />
       <CatchText as="p" tone="secondary" variant="body-meta">{fees.gatewayNote}</CatchText>

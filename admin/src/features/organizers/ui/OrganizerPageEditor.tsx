@@ -3,18 +3,17 @@ import {
   CatchCheckboxInput,
   CatchDialog,
   CatchField,
-  CatchGap,
   CatchIconAction,
   CatchIndexRow,
   CatchMenu,
   CatchMetaRow,
   CatchSection,
   CatchStack,
-  CatchLegacyText,
+  CatchText,
+  useCatchViewport,
   type CatchMenuItem,
   type CatchMetaEntry,
   type CatchTopBarProps,
-  useCatchViewport,
 } from "@catch/web-ui";
 import {useState, type ReactNode} from "react";
 import type {
@@ -24,7 +23,7 @@ import type {
   OrganizerType,
   OrganizerVerificationStatus,
 } from "../../../shared/types/adminTypes";
-import {selectOptions} from "../../../shared/ui/AdminPrimitives";
+import {selectOptions} from "../../../shared/ui/selectOptions";
 import {
   emptyOrganizerOwnerLinkDraft,
   maxOrganizerOwnerLinks,
@@ -78,7 +77,7 @@ function LinkDialog({link, index, count, onChange, onClose, onMove, onRemove}: {
       open
       title={link.label.trim() || "New link"}
     >
-      <CatchGap size="section">
+      <CatchStack gap={28}>
         <CatchField maxLength={80} onChanged={(value) => onChange({label: value})} recipe="input" title="Label" value={link.label} />
         <CatchField keyboardType="url" onChanged={(value) => onChange({url: value})} recipe="input" title="Address" value={link.url} />
         <CatchField maxLength={80} onChanged={(value) => onChange({subtitle: value})} recipe="input" title="Subtitle (optional)" value={link.subtitle} />
@@ -91,11 +90,11 @@ function LinkDialog({link, index, count, onChange, onClose, onMove, onRemove}: {
         />
         <CatchField keyboardType="datetime" onChanged={(value) => onChange({showUntil: value})} recipe="input" title="Show until (optional)" value={link.showUntil} />
         <CatchCheckboxInput label="Pin to the top" onChanged={(pinned) => onChange({pinned})} value={link.pinned} />
-        <CatchGap direction="horizontal" size="related">
+        <CatchStack direction="row" gap={12}>
           <CatchButton label="Move up" onPressed={index > 0 ? () => onMove(-1) : null} {...smallButton} />
           <CatchButton label="Move down" onPressed={index < count - 1 ? () => onMove(1) : null} {...smallButton} />
-        </CatchGap>
-      </CatchGap>
+        </CatchStack>
+      </CatchStack>
     </CatchDialog>
   );
 }
@@ -186,17 +185,17 @@ function OrganizerPageEditorForm({editor}: {editor: OrganizerPageEditorControlle
   // page's measured viewport says whether two fields fit side by side.
   const pairDirection = useCatchViewport().sizeClass === "compact" ? "column" : "row";
   if (!form || !organizer) {
-    return <CatchLegacyText as="p" color={loadFailed ? "danger" : "ink2"} variant="bodyM">
+    return <CatchText as="p" tone={loadFailed ? "danger" : "secondary"} variant="body-small">
       {loadFailed ? "This page couldn't be loaded." : "Loading the organizer"}
-    </CatchLegacyText>;
+    </CatchText>;
   }
   const update = <K extends keyof OrganizerPublishingFormState>(key: K, value: OrganizerPublishingFormState[K]) =>
     setForm({...form, [key]: value});
   const errorOf = (targetId: string) => issues.find((issue) => issue.targetId === targetId)?.detail;
   return (
-    <CatchGap size="majorSection">
+    <CatchStack gap={32}>
       <CatchSection dividers="none" title="Who they are">
-        <CatchGap size="section">
+        <CatchStack gap={28}>
           <CatchStack direction={pairDirection} equal={pairDirection === "row"} gap={12}>
             <CatchField errorText={errorOf("organizer-name")} onChanged={(value) => update("name", value)} recipe="input" title="Name" value={form.name} />
             <CatchField
@@ -247,17 +246,17 @@ function OrganizerPageEditorForm({editor}: {editor: OrganizerPageEditorControlle
             title="Tags"
             value={form.tagsText}
           />
-        </CatchGap>
+        </CatchStack>
       </CatchSection>
       <CatchSection dividers="none" note="Shown on the page only once they have claimed it" title="How to reach them">
-        <CatchGap size="section">
+        <CatchStack gap={28}>
           <CatchField onChanged={(value) => update("instagramHandle", value)} recipe="input" title="Instagram" value={form.instagramHandle} />
           <CatchField errorText={errorOf("organizer-email")} onChanged={(value) => update("email", value)} recipe="input" title="Email" value={form.email} />
           <CatchField keyboardType="phone" onChanged={(value) => update("phoneNumber", value)} recipe="input" title="Phone" value={form.phoneNumber} />
-        </CatchGap>
+        </CatchStack>
       </CatchSection>
       <CatchSection dividers="none" note="The app and the public page are separate" title="Where it shows">
-        <CatchGap size="section">
+        <CatchStack gap={28}>
           <CatchField
             onChanged={(value) => update("appVisibility", (value ?? "") as OrganizerAppVisibility)}
             recipe="select"
@@ -272,7 +271,7 @@ function OrganizerPageEditorForm({editor}: {editor: OrganizerPageEditorControlle
             {...selectOptions([...organizerPublishStatusOptions])}
             value={form.publishStatus}
           />
-        </CatchGap>
+        </CatchStack>
       </CatchSection>
       <CatchSection dividers="none" title="Pictures">
         <PictureRow onChange={(value) => update("imageUrl", value)} title="Cover photo" value={form.imageUrl} />
@@ -280,7 +279,7 @@ function OrganizerPageEditorForm({editor}: {editor: OrganizerPageEditorControlle
       </CatchSection>
       <LinksSection form={form} setForm={setForm} />
       <CatchSection dividers="none" title="Address and search">
-        <CatchGap size="section">
+        <CatchStack gap={28}>
           <CatchField
             errorText={errorOf("organizer-public-page-slug")}
             helperText={form.canonicalPath}
@@ -292,10 +291,10 @@ function OrganizerPageEditorForm({editor}: {editor: OrganizerPageEditorControlle
           />
           <CatchField onChanged={(value) => update("seoTitle", value)} recipe="input" title="Title in search results" value={form.seoTitle} />
           <CatchField maxLines={2} onChanged={(value) => update("seoDescription", value)} recipe="input" title="Description in search results" value={form.seoDescription} />
-        </CatchGap>
+        </CatchStack>
       </CatchSection>
       <CatchSection dividers="none" title="What we know and why">
-        <CatchGap size="section">
+        <CatchStack gap={28}>
           <CatchField
             onChanged={(value) => update("sourceConfidence", (value ?? "") as OrganizerSourceConfidence)}
             recipe="select"
@@ -322,9 +321,9 @@ function OrganizerPageEditorForm({editor}: {editor: OrganizerPageEditorControlle
             title="Note for the team"
             value={form.reviewNote}
           />
-        </CatchGap>
+        </CatchStack>
       </CatchSection>
-    </CatchGap>
+    </CatchStack>
   );
 }
 
@@ -336,7 +335,7 @@ function OrganizerPageEditorSide({editor}: {editor: OrganizerPageEditorControlle
   const publishOnly = publishIssues.filter((issue) =>
     !saveBlockers.some((blocker) => blocker.id === issue.id));
   return (
-    <CatchGap size="majorSection">
+    <CatchStack gap={32}>
       <CatchSection dividers="none" title="Checks">
         {saveBlockers.length === 0 ? <CatchIndexRow title="Ready to save" titleVariant="bodyM" /> : null}
         {saveBlockers.map((issue) => (
@@ -361,9 +360,9 @@ function OrganizerPageEditorSide({editor}: {editor: OrganizerPageEditorControlle
           {label: "Claim", value: organizerClaimLabel({claimState: organizer.claimState, claimedByName: null}).text},
           {label: "Address", value: form.canonicalPath || "—"},
         ]} />
-        <CatchLegacyText as="p" color="ink2" variant="supporting">In search only changes when you publish.</CatchLegacyText>
+        <CatchText as="p" tone="secondary" variant="body-small">In search only changes when you publish.</CatchText>
       </CatchSection>
-    </CatchGap>
+    </CatchStack>
   );
 }
 
@@ -424,7 +423,7 @@ function OrganizerPageEditorMenu({editor, publicPageHref}: {editor: OrganizerPag
         open={open}
         title="Publish this page?"
       >
-        <CatchGap size="related">
+        <CatchStack gap={12}>
           {publishChecklistItems.map((item) => (
             <CatchCheckboxInput
               description={item.detail}
@@ -434,7 +433,7 @@ function OrganizerPageEditorMenu({editor, publicPageHref}: {editor: OrganizerPag
               value={checklist[item.key]}
             />
           ))}
-        </CatchGap>
+        </CatchStack>
       </CatchDialog>
     </>
   );

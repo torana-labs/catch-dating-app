@@ -4,7 +4,7 @@
   "sourceOfTruth": {
     "architecture": "docs/web_surface_architecture.md",
     "catalogue": "docs/admin_dashboard_user_stories_and_component_catalogue.md",
-    "componentImports": "Use the family modules under admin/src/shared/ui/AdminPrimitives/ for reusable admin UI shells and admin/src/shared/feedback for app-level providers; admin/src/features/** may export only route/workspace entry components."
+    "componentImports": "Import every reusable component from @catch/web-ui and app-level providers from admin/src/shared/feedback; admin/src/features/** may export only route/workspace entry components."
   },
   "coverage": {
     "strategy": "route-workspace-plus-shared-primitives",
@@ -15,15 +15,5 @@
       "feature-component",
       "provider"
     ]
-  },
-  "interactionContractAdoptions": [
-    {
-      "id": "external_event_takedown_form",
-      "concept": "field_row",
-      "source": "admin/src/features/events/ui/eventPublishingSupplyPanels.tsx",
-      "components": [
-        "CheckboxField"
-      ]
-    }
-  ]
+  }
 }

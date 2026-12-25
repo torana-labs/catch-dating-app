@@ -5,6 +5,7 @@ import {CatchAvatar} from "./CatchAvatar";
 import {CatchButton} from "./CatchButton";
 import type {CatchFormat} from "./catchCoreVocabulary";
 import {CatchLegacyText} from "./CatchLegacyText";
+import {CatchGroundProvider} from "./CatchGroundProvider";
 import {CatchSurface} from "./CatchSurface";
 import {CatchText} from "./CatchText";
 import type {Ground, SharedGround} from "./palette";
@@ -103,7 +104,8 @@ function PaperOrganizerCard({action, footnote, ground = "paper", href, initials,
       {footnote || action ? (
         <div className={styles.foot}>
           {footnote ? <CatchLegacyText as="span" color="ink2" variant="supportingStrong">{footnote}</CatchLegacyText> : null}
-          {action}
+          {/* The card is the action's ground, so its button keeps its outline on a white card in a tile band. */}
+          <CatchGroundProvider ground="ground">{action}</CatchGroundProvider>
         </div>
       ) : null}
     </article>

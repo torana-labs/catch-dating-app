@@ -13,7 +13,7 @@ import {
   type CatchFormStepListStatus,
 } from "@catch/web-ui";
 import {interpolateContent as fill} from "@content/interpolate";
-import {useEffect, useRef} from "react";
+import {useEffect, useId} from "react";
 import { usePublicCheckoutController } from "./usePublicCheckoutController";
 import {
   eventDetailCopy,
@@ -132,10 +132,10 @@ export function PublicPaidRegistrationView(c: CheckoutView) {
   // Links hold while a booking or payment request is in flight.
   const go = usePendingRequestNavigationBlocked() ? null : noop;
   // A cancellation review opens on the choice that keeps the place.
-  const keep = useRef<HTMLDivElement>(null);
+  const keepId = useId();
   useEffect(() => {
-    if (cancellationReview) keep.current?.querySelector("button")?.focus();
-  }, [cancellationReview]);
+    if (cancellationReview) document.getElementById(keepId)?.querySelector("button")?.focus();
+  }, [cancellationReview, keepId]);
   const policy = payment?.cancellationPolicy ?? quote?.cancellationPolicy;
   const currency = payment?.currency ?? quote?.currency ?? "";
   const display = cancellationReview
@@ -205,7 +205,7 @@ export function PublicPaidRegistrationView(c: CheckoutView) {
                 />
               </>
             )}
-            <div id={c.recaptchaId} />
+            <CatchStack id={c.recaptchaId} />
             <CatchButton fullWidth label={phase === "phone" ? text.send : text.verify} type="submit"
               onPressed={phase === "otp" && c.code.length !== 6 ? null : noop} status={pending ? "loading" : "idle"} />
             {phase === "otp" ? (
@@ -305,10 +305,10 @@ export function PublicPaidRegistrationView(c: CheckoutView) {
               <>
                 <CatchButton fullWidth label={text.confirmCancellation} onPressed={() => void c.cancelAdmission()}
                   status={pending ? "loading" : "idle"} variant="danger" />
-                <div ref={keep}>
+                <CatchStack id={keepId}>
                   <CatchButton fullWidth label={text.keepAdmission} onPressed={pending ? null : c.dismissCancellation}
                     variant="secondary" />
-                </div>
+                </CatchStack>
               </>
             ) : (
               <>

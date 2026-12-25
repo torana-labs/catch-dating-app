@@ -41,15 +41,68 @@
         "disabled",
         "described",
         "segmented",
-        "long-copy"
+        "long-copy",
+        "described-disabled",
+        "label-free"
+      ],
+      "flutterStates": [
+        {
+          "states": [
+            "single-select",
+            "selected",
+            "wrapped"
+          ],
+          "drawnBy": "single"
+        },
+        {
+          "states": [
+            "multi-select"
+          ],
+          "drawnBy": "multiple"
+        },
+        {
+          "states": [
+            "described-selected",
+            "described-unselected"
+          ],
+          "drawnBy": "described"
+        },
+        {
+          "states": [
+            "segmented-label",
+            "segmented-mono",
+            "segmented-operational",
+            "segmented-selected",
+            "segmented-disabled",
+            "segmented-accented",
+            "segmented-trailing",
+            "segmented-summary"
+          ],
+          "drawnBy": "segmented"
+        },
+        {
+          "states": [
+            "segmented-overflow"
+          ],
+          "story": "LongCopy"
+        },
+        {
+          "states": [
+            "allow-empty-selection",
+            "retain-final-selection",
+            "form-validation"
+          ],
+          "reason": "Selection rules, not looks: CatchChoiceInput.test.tsx covers clearing, keeping the last choice and checking a form before it is sent."
+        },
+        {
+          "states": [
+            "semantic-keys"
+          ],
+          "reason": "Flutter's widget keys for tests; the web finds a choice by its role and name."
+        }
       ]
     },
-    "notes": "The styled choice group, as in Flutter: the choice, described, form and segmented recipes share cardinality and callbacks. ToggleGroupControl, ToggleButtonControl and SelectControl are its headless parts, which the admin segmented-control adapter renders, with the native select on narrow screens.",
-    "additionalSymbols": [
-      "SelectControl",
-      "ToggleButtonControl",
-      "ToggleGroupControl"
-    ]
+    "notes": "The styled choice group, as in Flutter: the choice, described, form and segmented recipes share cardinality and callbacks."
   },
   "design": {
     "figma": {

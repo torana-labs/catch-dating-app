@@ -1,4 +1,4 @@
-import {CatchButton, CatchCheckboxInput, CatchField, CatchForm, CatchGap, CatchLegacyText} from "@catch/web-ui";
+import {CatchButton, CatchCheckboxInput, CatchField, CatchForm, CatchStack, CatchText} from "@catch/web-ui";
 import {TermsLine} from "../account/TermsLine";
 import {useState} from "react";
 import {offerCodeSent} from "../../content/eventOffer";
@@ -55,32 +55,32 @@ export function GuestEventEntryView({eventId, controller: c, startLabel}: {
     <ApprovalNotifications eventId={eventId} key={`${eventId}:${uid}`} user={c.user} /> : null;
   const next = guest && mode ? guestEventAction(guest, eventId) : null;
   return (
-    <CatchGap size="section">
-      {!guest ? <CatchLegacyText as="p" color="ink2" role="status" variant="bodyM">{copy.unavailable}</CatchLegacyText> :
+    <CatchStack gap={28}>
+      {!guest ? <CatchText as="p" tone="secondary" role="status" variant="body-small">{copy.unavailable}</CatchText> :
         next && mode ? <Start label={next.label} note={next.status} onStart={() => setFlow({uid, mode})} /> :
           <GuestStatus eventId={eventId} guest={guest} />}
       {notifications}
-      <CatchGap direction="horizontal" size="inline" wrap>
+      <CatchStack direction="row" gap={8} wrap>
         <CatchButton label={copy.refresh} onPressed={() => c.refresh()} size="sm" variant="quiet" />
         <CatchButton label={copy.changeAccount} onPressed={() => void c.changeAccount()} size="sm" variant="quiet" />
-      </CatchGap>
-    </CatchGap>
+      </CatchStack>
+    </CatchStack>
   );
 }
 
 function Start({label, note, onStart}: {label: string; note: string; onStart: () => void}) {
   return (
-    <CatchGap size="related">
+    <CatchStack gap={12}>
       <CatchButton fullWidth label={label} onPressed={onStart} />
-      <CatchLegacyText as="p" color="ink2" role="status" variant="bodyS">{note}</CatchLegacyText>
-    </CatchGap>
+      <CatchText as="p" tone="secondary" role="status" variant="body-meta">{note}</CatchText>
+    </CatchStack>
   );
 }
 
 function PhoneStep({c}: {c: Controller}) {
   return (
     <CatchForm noValidate onSubmit={c.submit} pending={c.pending}>
-      <CatchGap size="related">
+      <CatchStack gap={12}>
         {c.codeSent ? (
           <CatchField
             autoComplete="one-time-code"
@@ -108,13 +108,13 @@ function PhoneStep({c}: {c: Controller}) {
             value={c.phone}
           />
         )}
-        <div id={c.recaptchaId} />
+        <CatchStack id={c.recaptchaId} />
         <CatchButton fullWidth label={c.codeSent ? copy.verify : copy.continue} onPressed={noop}
           status={c.pending ? "loading" : "idle"} type="submit" />
         {c.codeSent ? <CatchButton fullWidth label={copy.changePhone} onPressed={c.pending ? null : c.changePhone}
           variant="quiet" /> : null}
         <TermsLine />
-      </CatchGap>
+      </CatchStack>
     </CatchForm>
   );
 }
@@ -130,25 +130,25 @@ function GuestStatus({guest, eventId}: {guest: GuestEventState; eventId: string}
         undefined;
   const help = ["unsupported", "unavailable", "awaitingOffer", "declined"].includes(guest.action);
   return (
-    <CatchGap size="related">
-      <CatchLegacyText as="p" role="status" variant="bodyM">{action.status}</CatchLegacyText>
+    <CatchStack gap={12}>
+      <CatchText as="p" role="status" variant="body-small">{action.status}</CatchText>
       {action.href ? <CatchButton fullWidth href={action.href} label={action.label} onPressed={go} /> : null}
       {payment ? <CatchButton fullWidth href={payment} label={copy.payment} onPressed={go} variant="secondary" /> : null}
       {help ? <CatchButton fullWidth href="/help/" label={copy.help} onPressed={go} variant="secondary" /> : null}
-    </CatchGap>
+    </CatchStack>
   );
 }
 
 function ApprovalNotifications({eventId, user}: {eventId: string; user: User}) {
   const c = useApprovalNotificationsController(eventId, user);
-  if (c.loading) return <CatchLegacyText as="p" color="ink2" role="status" variant="bodyS">{notificationCopy.loading}</CatchLegacyText>;
+  if (c.loading) return <CatchText as="p" tone="secondary" role="status" variant="body-meta">{notificationCopy.loading}</CatchText>;
   return (
     <CatchForm noValidate onSubmit={c.save} pending={c.pending}>
-      <CatchGap size="related">
-        <CatchLegacyText as="h2" variant="titleS">{notificationCopy.title}</CatchLegacyText>
-        <CatchLegacyText as="p" color="ink2" variant="bodyS">{notificationCopy.explanation}</CatchLegacyText>
+      <CatchStack gap={12}>
+        <CatchText as="h2" variant="label-action">{notificationCopy.title}</CatchText>
+        <CatchText as="p" tone="secondary" variant="body-meta">{notificationCopy.explanation}</CatchText>
         {c.value && c.choices ? <>
-          {!c.value.available ? <CatchLegacyText as="p" variant="bodyS">{notificationCopy.unavailable}</CatchLegacyText> : null}
+          {!c.value.available ? <CatchText tone="secondary" as="p" variant="body-meta">{notificationCopy.unavailable}</CatchText> : null}
           <CatchCheckboxInput label={c.value.terms.phone} value={c.choices.phoneUpdates}
             onChanged={c.pending || !c.value.phoneVerified && !c.choices.phoneUpdates ? null :
               (value) => c.choose("phoneUpdates", value)} />
@@ -156,7 +156,7 @@ function ApprovalNotifications({eventId, user}: {eventId: string; user: User}) {
             onChanged={c.pending || !c.value.emailVerified && !c.choices.emailUpdates ? null :
               (value) => c.choose("emailUpdates", value)} />
           {!c.value.emailVerified ? <>
-            <CatchLegacyText as="p" color="ink2" variant="bodyS">{notificationCopy.verifyFirst}</CatchLegacyText>
+            <CatchText as="p" tone="secondary" variant="body-meta">{notificationCopy.verifyFirst}</CatchText>
             <CatchField autoComplete="email" id={`${c.id}-email`} keyboardType="emailAddress"
               inputMode={c.pending ? "inactive" : user.email ? "readOnly" : "editable"}
               onChanged={(value) => c.setEmail(value)} recipe="input" title={notificationCopy.email} value={c.email} />
@@ -166,8 +166,8 @@ function ApprovalNotifications({eventId, user}: {eventId: string; user: User}) {
           <CatchButton label={notificationCopy.save} onPressed={noop} status={c.pending ? "loading" : "idle"} type="submit" />
         </> : null}
         <CatchButton label={notificationCopy.refresh} onPressed={c.pending ? null : () => void c.refresh()} variant="quiet" />
-        <CatchLegacyText as="p" color="ink2" role="status" variant="bodyS">{c.message || (c.error ? notificationCopy.error : "")}</CatchLegacyText>
-      </CatchGap>
+        <CatchText as="p" tone="secondary" role="status" variant="body-meta">{c.message || (c.error ? notificationCopy.error : "")}</CatchText>
+      </CatchStack>
     </CatchForm>
   );
 }
