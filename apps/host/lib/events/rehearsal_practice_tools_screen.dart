@@ -20,6 +20,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_platform/riverpod_ui/catch_awaited_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/routing/route_contract.dart';
@@ -51,7 +52,7 @@ class HostRehearsalPracticeToolsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final read = ref.watch(eventRehearsalProvider(sessionId));
-    final rehearsal = read.value;
+    final rehearsal = catchAsyncStateFromAsyncValue(read).value;
     final staff = rehearsal?.staffReview;
     final role = staff == null
         ? null

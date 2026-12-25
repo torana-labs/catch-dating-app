@@ -493,18 +493,18 @@ Stream<List<Organizer>> watchOrganizersForMessagingByIds(
 AsyncValue<List<Organizer>> hostOperableOrganizers(Ref ref, String uid) {
   final hostedAsync = ref.watch(watchOrganizersHostedByProvider(uid));
   final ownedAsync = ref.watch(watchOrganizersOwnedByProvider(uid));
-  if (hostedAsync case AsyncError(:final error, :final stackTrace)) {
-    return AsyncError(error, stackTrace);
-  }
-  if (ownedAsync case AsyncError(:final error, :final stackTrace)) {
-    return AsyncError(error, stackTrace);
-  }
-  final hosted = hostedAsync.asData?.value;
-  final owned = ownedAsync.asData?.value;
-  if (hosted == null || owned == null) return const AsyncLoading();
-  return AsyncData(
-    mergeHostOperableOrganizers(hosted: hosted, owned: owned, uid: uid),
-  );
+  return switch ((hostedAsync, ownedAsync)) {
+    (AsyncError(:final error, :final stackTrace), _) ||
+    (
+      _,
+      AsyncError(:final error, :final stackTrace),
+    ) => AsyncError(error, stackTrace),
+    (AsyncData(value: final hosted), AsyncData(value: final owned)) =>
+      AsyncData(
+        mergeHostOperableOrganizers(hosted: hosted, owned: owned, uid: uid),
+      ),
+    _ => const AsyncLoading(),
+  };
 }
 
 /// The listeners [hostOperableOrganizersProvider] composes. A retry

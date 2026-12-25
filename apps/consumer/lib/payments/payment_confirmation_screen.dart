@@ -270,7 +270,7 @@ class PaymentPendingCheckoutBody extends StatelessWidget {
             : CatchDock(
                 primary: CatchDockAction(
                   label: checkoutLabel,
-                  icon: CatchIcons.openInNewRounded,
+                  icon: CatchIcons.openExternal,
                   onPressed: onOpenCheckout,
                 ),
                 secondary: historyAction,

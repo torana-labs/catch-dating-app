@@ -1,5 +1,6 @@
 import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_platform/catch_async_state.dart';
 import 'package:flutter/foundation.dart';
 
 /// Where the guests screen is: reading, showing the lists, or unable to.
@@ -42,6 +43,7 @@ class HostEventGuestsState {
     this.event,
     this.lists = const <HostEventGuestList, List<HostEventGuest>>{},
     this.firstTime,
+    this.requests = const CatchAsyncState.data(null),
     this.error,
   });
 
@@ -54,6 +56,10 @@ class HostEventGuestsState {
 
   /// Booked guests coming for the first time; null until counted.
   final int? firstTime;
+
+  /// The read of who asked to join and who holds an offer. Until it answers,
+  /// or when it fails, Asked and Waitlist say so instead of looking empty.
+  final CatchAsyncState<void> requests;
   final Object? error;
 
   List<HostEventGuest> listOf(HostEventGuestList list) =>

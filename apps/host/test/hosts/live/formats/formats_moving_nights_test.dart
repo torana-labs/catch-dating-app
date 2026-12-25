@@ -1,5 +1,4 @@
 import 'package:catch_bookings/domain/event_attendee.dart';
-import 'package:catch_formats/domain/event_success_structure.dart';
 import 'package:catch_host_app/live/formats/formats_crawl_body.dart';
 import 'package:catch_host_app/live/formats/formats_crawl_controller.dart';
 import 'package:catch_host_app/live/formats/formats_moving_night.dart';
@@ -90,26 +89,6 @@ void main() {
 
     test('a night in one room gets neither', () {
       expect(hostMovingNightView(courtsEvent), isNull);
-    });
-
-    test('a run with a saved room layout still gets the run console', () {
-      final plan = _runPlan().copyWith(
-        layoutId: 'layout-1',
-        structureConfig: const EventSuccessStructureConfig(
-          unitKind: EventSuccessUnitKind.tables,
-          unitSize: 6,
-          topology: EventSuccessTopology.sequence,
-          resourceCapacity: EventSuccessResourceCapacity(
-            concurrentUnits: 4,
-            resourceLabelId: EventSuccessResourceLabelId.table,
-            seatsPerUnit: 6,
-          ),
-        ),
-      );
-      expect(
-        hostMovingNightView(_runEvent, plan: plan),
-        HostMovingNightView.run,
-      );
     });
   });
 

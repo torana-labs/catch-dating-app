@@ -4,6 +4,8 @@ import 'package:catch_host_app/live/rehearsal/event_rehearsal_runtime_adapter.da
 import 'package:catch_live/data/event_rehearsal_repository.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_success_runtime.dart';
+import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'rehearsal_controller.g.dart';
@@ -13,11 +15,13 @@ part 'rehearsal_controller.g.dart';
 /// being practised. The rehearsal's own state machine moves the steps.
 @riverpod
 HostRehearsalState hostRehearsalController(Ref ref, String sessionId) {
-  final value = ref.watch(eventRehearsalProvider(sessionId));
+  final value = catchAsyncStateFromAsyncValue(
+    ref.watch(eventRehearsalProvider(sessionId)),
+  );
   final rehearsal = value.value;
   if (rehearsal == null) {
     return switch (value) {
-      AsyncValue(:final error?) => HostRehearsalState(
+      CatchAsyncState(:final error?) => HostRehearsalState(
         status: HostRehearsalStatus.error,
         error: error,
       ),

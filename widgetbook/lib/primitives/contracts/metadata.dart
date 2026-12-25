@@ -272,18 +272,18 @@ Widget catchCountBadgeContractStates(BuildContext context) {
           mainAxisSize: MainAxisSize.min,
           children: [
             CatchCountBadge.navigationIcon(
-              icon: Icons.explore_outlined,
+              icon: CatchIcons.explore,
               color: CatchTokens.of(context).ink,
             ),
             const SizedBox(width: CatchSpacing.s4),
             CatchCountBadge.navigationIcon(
-              icon: Icons.chat_bubble_outline,
+              icon: CatchIcons.chat,
               color: CatchTokens.of(context).ink,
               count: 7,
             ),
             const SizedBox(width: CatchSpacing.s4),
             CatchCountBadge.navigationIcon(
-              icon: Icons.chat_bubble_outline,
+              icon: CatchIcons.chat,
               color: CatchTokens.of(context).ink,
               count: 104,
             ),

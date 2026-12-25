@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:catch_account/data/auth_repository.dart';
+import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_events/data/manager_event_setup_defaults_repository.dart';
 import 'package:catch_events/data/private_event_details_journal.dart';
 import 'package:catch_events/data/private_event_details_repository.dart';
@@ -73,7 +74,7 @@ PrivateEventDetailsDependencies privateEventDetailsDependencies(Ref ref) {
   final media = ref.watch(privateEventMediaServiceProvider);
   return PrivateEventDetailsDependencies(
     write: details.update,
-    currentUserId: () => ref.read(uidProvider).asData?.value,
+    currentUserId: ref.readSignedInUid,
     pickAndUploadPhotos: (scope, position) => media.pickAndUpload(
       userId: scope.userId,
       eventId: scope.eventId,

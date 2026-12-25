@@ -79,13 +79,7 @@ void main() {
   });
 
   test('a seated night runs on the live console', () {
-    expect(
-      hostLiveConsoleFits(
-        liveEvent,
-        plan: _plan(layoutId: 'room-1', config: _tables),
-      ),
-      isTrue,
-    );
+    expect(hostLiveConsoleFits(liveEvent), isTrue);
   });
 
   test('the map shows rotation seats while a rotation step is on', () {

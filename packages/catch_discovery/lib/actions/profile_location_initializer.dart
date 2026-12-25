@@ -1,5 +1,6 @@
 import 'package:catch_discovery/data/city_repository.dart';
 import 'package:catch_platform/device/device_location.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_profiles/profiles.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -18,8 +19,13 @@ class ProfileLocationInitializer extends _$ProfileLocationInitializer {
   Future<void> build() async {
     // Watch so initialization resumes when the profile or passive device
     // location stream produces its first usable value.
-    final userProfile = ref.watch(watchUserProfileProvider).asData?.value;
-    final deviceLocation = ref.watch(deviceLocationProvider).asData?.value;
+    // Until both have answered there is nothing to write.
+    final userProfile = catchAsyncStateFromAsyncValue(
+      ref.watch(watchUserProfileProvider),
+    ).value;
+    final deviceLocation = catchAsyncStateFromAsyncValue(
+      ref.watch(deviceLocationProvider),
+    ).value;
     if (userProfile == null || _collected) return;
 
     if (userProfile.latitude != null && userProfile.longitude != null) {

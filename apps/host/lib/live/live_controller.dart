@@ -37,7 +37,7 @@ part 'live_controller.g.dart';
 /// moves (stops on a route, pace groups, live tracking or a sweep at the
 /// end) runs on its run or crawl board instead. The plan is not needed to
 /// decide; [plan] stays for callers that pass it.
-bool hostLiveConsoleFits(Event event, {EventSuccessPlan? plan}) {
+bool hostLiveConsoleFits(Event event) {
   final profile = EventSuccessActivityProfile.forFormat(event.eventFormat);
   final route = event.eventFormat.routePlan;
   return profile.accountability != EventSuccessAccountability.sweep &&

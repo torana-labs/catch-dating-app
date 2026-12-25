@@ -1,5 +1,6 @@
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/program_reports_state.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_programmes/data/program_staff_views_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -12,7 +13,9 @@ HostProgramReport<ProgramStaffList> hostProgramTeamController(
   Ref ref,
   String programId,
 ) {
-  final staff = ref.watch(programStaffStreamProvider(programId));
+  final staff = catchAsyncStateFromAsyncValue(
+    ref.watch(programStaffStreamProvider(programId)),
+  );
   return HostProgramReport(
     program: ref.watch(hostProgramControllerProvider(programId)),
     value: staff.value,

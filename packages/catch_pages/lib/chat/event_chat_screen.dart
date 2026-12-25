@@ -202,26 +202,30 @@ class _EventChatScreenState extends ConsumerState<EventChatScreen>
     BuildContext context,
   ) async {
     final now = DateTime.now();
-    final openDate = await showDatePicker(
+    final openDate = await showCatchDatePicker(
+      copy: catchDatePickerCopy(context.l10n),
       context: context,
       initialDate: now.add(const Duration(days: 1)),
       firstDate: now,
       lastDate: now.add(const Duration(days: 365)),
     );
     if (!context.mounted || openDate == null) return null;
-    final openTime = await showTimePicker(
+    final openTime = await showCatchTimePicker(
+      copy: catchTimePickerCopy(context.l10n),
       context: context,
       initialTime: TimeOfDay.fromDateTime(now),
     );
     if (!context.mounted || openTime == null) return null;
-    final closeDate = await showDatePicker(
+    final closeDate = await showCatchDatePicker(
+      copy: catchDatePickerCopy(context.l10n),
       context: context,
       initialDate: openDate,
       firstDate: openDate,
       lastDate: now.add(const Duration(days: 365)),
     );
     if (!context.mounted || closeDate == null) return null;
-    final closeTime = await showTimePicker(
+    final closeTime = await showCatchTimePicker(
+      copy: catchTimePickerCopy(context.l10n),
       context: context,
       initialTime: openTime,
     );

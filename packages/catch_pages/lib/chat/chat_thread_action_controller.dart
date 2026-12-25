@@ -5,6 +5,7 @@ import 'package:catch_pages/chat/host_chat_screen_state.dart';
 import 'package:catch_pages/chat/widgets/chat_share_card.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
+import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class ChatThreadActionController {
@@ -78,11 +79,7 @@ class ChatThreadActionController {
         final targetName = intent.targetName;
         if (targetUserId == null || targetName == null) return;
 
-        try {
-          await safetyRunner.reportUser(targetUserId: targetUserId);
-        } catch (_) {
-          return;
-        }
+        if (!await safetyRunner.reportUser(targetUserId: targetUserId)) return;
         ui.showFeedback('Report submitted for $targetName.');
         return;
       case HostChatActionIntentType.blockUser:
@@ -93,11 +90,7 @@ class ChatThreadActionController {
         final confirmed = await ui.confirmBlock(targetName);
         if (!confirmed) return;
 
-        try {
-          await safetyRunner.blockUser(targetUserId: targetUserId);
-        } catch (_) {
-          return;
-        }
+        if (!await safetyRunner.blockUser(targetUserId: targetUserId)) return;
         ui.closeAfterBlock();
         return;
     }
@@ -142,10 +135,12 @@ class ChatThreadActionUi {
   final void Function() closeAfterBlock;
 }
 
+/// Runs a safety action and says whether it went through. A failure is already
+/// on screen: the chat listens to both mutations.
 abstract class ChatSafetyActionRunner {
-  Future<void> reportUser({required String targetUserId});
+  Future<bool> reportUser({required String targetUserId});
 
-  Future<void> blockUser({required String targetUserId});
+  Future<bool> blockUser({required String targetUserId});
 }
 
 class RiverpodChatSafetyActionRunner implements ChatSafetyActionRunner {
@@ -158,20 +153,30 @@ class RiverpodChatSafetyActionRunner implements ChatSafetyActionRunner {
   final String matchId;
 
   @override
-  Future<void> reportUser({required String targetUserId}) async {
-    await ChatController.reportUserMutation.run(ref, (tx) async {
-      await tx
-          .get(chatControllerProvider.notifier)
-          .reportUser(targetUserId: targetUserId, matchId: matchId);
-    });
-  }
+  Future<bool> reportUser({required String targetUserId}) => _run(
+    ChatController.reportUserMutation,
+    (chat) => chat.reportUser(targetUserId: targetUserId, matchId: matchId),
+  );
 
   @override
-  Future<void> blockUser({required String targetUserId}) async {
-    await ChatController.blockUserMutation.run(ref, (tx) async {
-      await tx
-          .get(chatControllerProvider.notifier)
-          .blockUser(targetUserId: targetUserId);
-    });
+  Future<bool> blockUser({required String targetUserId}) => _run(
+    ChatController.blockUserMutation,
+    (chat) => chat.blockUser(targetUserId: targetUserId),
+  );
+
+  Future<bool> _run(
+    Mutation<void> mutation,
+    Future<void> Function(ChatController chat) action,
+  ) async {
+    try {
+      await mutation.run(
+        ref,
+        (tx) => action(tx.get(chatControllerProvider.notifier)),
+      );
+      return true;
+    } on Object catch (_) {
+      // The chat shows the mutation's own error.
+      return false;
+    }
   }
 }

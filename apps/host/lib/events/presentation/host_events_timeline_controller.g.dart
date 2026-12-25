@@ -207,7 +207,7 @@ final class HostEventsTimelineControllerProvider
 }
 
 String _$hostEventsTimelineControllerHash() =>
-    r'a611ac1975259fbfbaae8a50880a457536ca9244';
+    r'e4cd8ac121b17fe77b198b4a4caa788af56c6ac3';
 
 final class HostEventsTimelineControllerFamily extends $Family
     with

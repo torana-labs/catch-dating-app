@@ -113,8 +113,11 @@ CATCH_SCREENS_DO=open,fail,press CATCH_SCREENS_ONLY=/host/forms \
 ```
 
 `CATCH_SCREENS_DO` defaults to `open`. `CATCH_SCREENS_OUT=found.jsonl` collects
-what was found instead of failing. Without an emulator the tests are skipped.
-CI runs all of both apps on every pull request that touches Flutter.
+what was found instead of failing. `CATCH_SCREENS_TEXT=2` draws text at twice
+its size, which finds rows that run off the edge. Without an emulator the tests
+are skipped.
+CI runs all of both apps on every pull request that touches Flutter, and opens
+every screen once more at twice the text size. A word cut in two fails too.
 
 It cannot check the camera, push notifications, real payments, maps or how a
 screen looks.

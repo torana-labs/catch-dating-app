@@ -161,8 +161,8 @@ class _HostProgramMessageScreenState
     final messages = catchAsyncStateFromAsyncValue(
       ref.watch(programPlannedMessagesProvider(widget.programId)),
     );
-    final roster = ref.watch(
-      programArrivalsStreamProvider(widget.programId, null),
+    final roster = catchAsyncStateFromAsyncValue(
+      ref.watch(programArrivalsStreamProvider(widget.programId, null)),
     );
     final loaded = messages.value;
     final ready = program.status == HostProgramStatus.ready && loaded != null;
@@ -235,6 +235,10 @@ class _HostProgramMessageScreenState
                           ' · ${row.partyLabel ?? row.guestDisplayName}',
                     ),
                 ],
+                flightsError: roster.hasData ? null : roster.error,
+                onRetryFlights: () => ref.invalidate(
+                  programArrivalsStreamProvider(widget.programId, null),
+                ),
                 hostName: program.program?.title ?? '',
                 // Say there is no sender only once the read has answered.
                 hasSender: sender != null || senderRead.isLoading,

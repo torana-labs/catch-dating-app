@@ -33,7 +33,7 @@ void main() {
               ),
               _ => CatchIconAction.icon(
                 key: actionKey,
-                icon: Icons.more_horiz,
+                icon: CatchIcons.more,
                 tooltip: 'More',
                 onPressed: () => taps++,
               ),

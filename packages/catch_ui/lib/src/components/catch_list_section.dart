@@ -151,18 +151,16 @@ class CatchListSection extends StatelessWidget {
               note,
               variant: CatchTextVariant.labelKicker,
               tone: CatchTextTone.secondary,
-              maxLines: 1,
             )
           : null;
-      final Widget titleLine = trailing == null
-          ? heading
-          : largeText && action != null
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              spacing: CatchSpacing.s1,
-              children: [heading, trailing],
-            )
+      final under = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        spacing: CatchSpacing.s1,
+        children: [heading, ?trailing],
+      );
+      final Widget? beside = trailing == null
+          ? null
           : CatchOverhangStack(
               direction: Axis.horizontal,
               crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -172,6 +170,30 @@ class CatchListSection extends StatelessWidget {
                 Expanded(child: heading),
                 trailing,
               ],
+            );
+      final Widget titleLine = trailing == null || beside == null
+          ? heading
+          : largeText
+          ? under
+          : note == null || action != null
+          ? beside
+          // A long note drops under the title before it squeezes it.
+          : LayoutBuilder(
+              builder: (context, constraints) =>
+                  CatchText.lineWidth(
+                            context,
+                            title,
+                            CatchTextVariant.sectionTitle,
+                          ) +
+                          CatchSpacing.s3 +
+                          CatchText.lineWidth(
+                            context,
+                            note,
+                            CatchTextVariant.labelKicker,
+                          ) <=
+                      constraints.maxWidth
+                  ? beside
+                  : under,
             );
       header = kicker == null
           ? titleLine

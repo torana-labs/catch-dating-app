@@ -59,7 +59,7 @@ final class EventOfferPreferencesDependenciesProvider
 }
 
 String _$eventOfferPreferencesDependenciesHash() =>
-    r'8a5be242187150b7bafc0d8ed745866fbd8f72d1';
+    r'6e4ee498f7fb4c8702eb90b49640baa0ce0dcc60';
 
 @ProviderFor(EventOfferPreferencesController)
 final eventOfferPreferencesControllerProvider =

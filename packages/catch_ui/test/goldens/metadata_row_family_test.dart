@@ -24,9 +24,9 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 24,
               children: [
-                const CatchMetaRow(icon: Icons.place, label: 'Bandra West'),
+                CatchMetaRow(icon: CatchIcons.location, label: 'Bandra West'),
                 CatchMetaRow(
-                  icon: Icons.event,
+                  icon: CatchIcons.event,
                   label: 'Friday evening',
                   color: t.ink2,
                   labelColor: t.primary,
@@ -42,39 +42,45 @@ void main() {
                   child: CatchMetaRow.entry(
                     entry: CatchMetaEntry(
                       label: 'Bandra West',
-                      icon: Icons.place,
+                      icon: CatchIcons.location,
                       iconColor: t.primary,
                       color: t.ink,
                     ),
                     isStrong: true,
                   ),
                 ),
-                const CatchMetaRow.flow(
+                CatchMetaRow.flow(
                   entries: [
-                    CatchMetaEntry(label: 'Friday evening', icon: Icons.event),
+                    CatchMetaEntry(
+                      label: 'Friday evening',
+                      icon: CatchIcons.event,
+                    ),
                     CatchMetaEntry(label: 'Bandra West'),
                     CatchMetaEntry(label: 'Easy pace'),
                   ],
                 ),
-                const CatchMetaRow.flow(
+                CatchMetaRow.flow(
                   maxLines: 2,
                   entries: [
-                    CatchMetaEntry(label: 'Friday evening', icon: Icons.event),
+                    CatchMetaEntry(
+                      label: 'Friday evening',
+                      icon: CatchIcons.event,
+                    ),
                     CatchMetaEntry(label: 'A longer location label'),
                   ],
                 ),
-                const CatchMetaRow.group(
+                CatchMetaRow.group(
                   entries: [
-                    CatchMetaEntry(label: 'Tonight', icon: Icons.event),
+                    CatchMetaEntry(label: 'Tonight', icon: CatchIcons.event),
                     CatchMetaEntry(label: 'Bandra West'),
                   ],
                   trailing: CatchMetaEntry(label: '2.4 km'),
                 ),
-                const Directionality(
+                Directionality(
                   textDirection: TextDirection.rtl,
                   child: CatchMetaRow.group(
                     entries: [
-                      CatchMetaEntry(label: 'Tonight', icon: Icons.event),
+                      CatchMetaEntry(label: 'Tonight', icon: CatchIcons.event),
                       CatchMetaEntry(label: 'Bandra West'),
                     ],
                     trailing: CatchMetaEntry(label: '2.4 km'),

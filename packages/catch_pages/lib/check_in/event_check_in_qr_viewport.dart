@@ -61,8 +61,8 @@ EventCheckInQrScan parseEventCheckInQrCode(
   };
 }
 
-class EventCheckInQrScanner extends StatefulWidget {
-  const EventCheckInQrScanner({
+class EventCheckInQrViewport extends StatefulWidget {
+  const EventCheckInQrViewport({
     super.key,
     required this.eventId,
     required this.onResult,
@@ -72,10 +72,10 @@ class EventCheckInQrScanner extends StatefulWidget {
   final ValueChanged<EventCheckInQrScan> onResult;
 
   @override
-  State<EventCheckInQrScanner> createState() => _EventCheckInQrScannerState();
+  State<EventCheckInQrViewport> createState() => _EventCheckInQrViewportState();
 }
 
-class _EventCheckInQrScannerState extends State<EventCheckInQrScanner> {
+class _EventCheckInQrViewportState extends State<EventCheckInQrViewport> {
   bool _matched = false;
 
   /// The last ticket read, so a code held in front of the camera is handed

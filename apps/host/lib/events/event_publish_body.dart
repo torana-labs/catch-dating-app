@@ -1,5 +1,7 @@
 import 'package:catch_host_app/events/event_publish_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -122,6 +124,15 @@ class HostEventPublishBody extends StatelessWidget {
                 context.l10n.hostEventSettingsWhoCanBook,
                 variant: CatchTextVariant.labelAction,
               ),
+              if (state.bookingError case final error?)
+                CatchLocalizedErrorBanner(
+                  error,
+                  key: const ValueKey<String>(
+                    'host-event-publish-booking-error',
+                  ),
+                  context: AppErrorContext.event,
+                  onRetry: onRetry,
+                ),
               CatchChoiceTile(
                 key: const ValueKey<String>('host-event-publish-book-anyone'),
                 variant: CatchChoiceTileVariant.row,

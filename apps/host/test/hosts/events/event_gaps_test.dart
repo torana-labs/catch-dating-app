@@ -339,6 +339,23 @@ void main() {
       expect(copies, 1);
     });
 
+    testWidgets('an event with no invite code says so', (tester) async {
+      await _pump(
+        tester,
+        HostEventShareBody(
+          link: null,
+          codeMissing: true,
+          inviteOnly: true,
+          onCopy: () {},
+          onShare: () {},
+          inviteLinks: const [],
+        ),
+      );
+
+      expect(find.textContaining('has no invite code yet'), findsOneWidget);
+      expect(find.byType(CatchLoadingIndicator), findsNothing);
+    });
+
     testWidgets('making a link waits for a name', (tester) async {
       var created = 0;
       await _pump(

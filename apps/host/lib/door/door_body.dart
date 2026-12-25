@@ -2,7 +2,10 @@ import 'package:catch_audience/parts/host_door_guest_row.dart';
 import 'package:catch_events/domain/event_extensions.dart';
 import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
+import 'package:catch_platform/riverpod_ui/catch_localized_error_banner.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -27,6 +30,7 @@ class DoorBody extends StatelessWidget {
     required this.onScan,
     required this.onRetrySync,
     required this.onDiscardRefused,
+    this.onRetryReads,
     this.onGuestPayment,
     this.claims,
     this.format,
@@ -48,6 +52,9 @@ class DoorBody extends StatelessWidget {
 
   /// Drops the changes the server refused.
   final VoidCallback onDiscardRefused;
+
+  /// Reads the guests again after some of them did not load.
+  final VoidCallback? onRetryReads;
 
   /// Web guests asking to be matched to a name on the list, to approve or
   /// reject; null when nobody is waiting.
@@ -95,15 +102,19 @@ class DoorBody extends StatelessWidget {
       max: state.expected == 0 ? 1 : state.expected,
       label: l10n.doorMeterLabel,
     );
-    final sentence = CatchText(
-      l10n.doorSummary(
-        toCome: state.countOf(DoorFilter.arriving),
-        asked: state.countOf(DoorFilter.asked),
-        waiting: state.countOf(DoorFilter.waitlist),
-      ),
-      variant: CatchTextVariant.bodySmall,
-      tone: CatchTextTone.secondary,
-    );
+    final requests = state.requests;
+    // The sentence counts who asked and who waits, so it needs both.
+    final sentence = requests.hasData
+        ? CatchText(
+            l10n.doorSummary(
+              toCome: state.countOf(DoorFilter.arriving),
+              asked: state.countOf(DoorFilter.asked),
+              waiting: state.countOf(DoorFilter.waitlist),
+            ),
+            variant: CatchTextVariant.bodySmall,
+            tone: CatchTextTone.secondary,
+          )
+        : null;
     final team = state.team.isEmpty
         ? null
         : CatchText(
@@ -156,7 +167,11 @@ class DoorBody extends StatelessWidget {
               DoorFilter.waitlist => l10n.doorFilterWaitlist,
               DoorFilter.asked => l10n.doorFilterAsked,
             },
-            count: state.countOf(filter),
+            count: switch (filter) {
+              DoorFilter.waitlist ||
+              DoorFilter.asked when !requests.hasData => null,
+              _ => state.countOf(filter),
+            },
           ),
       ],
     );
@@ -200,9 +215,20 @@ class DoorBody extends StatelessWidget {
             variant: CatchTextVariant.bodySmall,
             tone: CatchTextTone.secondary,
           );
+    final requestsShown = state.filtersRequests
+        ? requests
+        : const CatchAsyncState<void>.data(null);
     final guests = CatchSection(
-      empty: l10n.doorEmpty,
+      empty: requestsShown.hasData ? l10n.doorEmpty : null,
       children: [
+        if (requestsShown.isLoading) const CatchLoadingIndicator(),
+        if (requestsShown.error case final error?)
+          CatchLocalizedErrorBanner(
+            error,
+            key: const ValueKey<String>('door-requests-error'),
+            context: AppErrorContext.event,
+            onRetry: onRetryReads,
+          ),
         for (final guest in state.shown)
           HostDoorGuestRow(
             key: ValueKey<String>('door-guest-${guest.attendeeId}'),
@@ -221,7 +247,7 @@ class DoorBody extends StatelessWidget {
           children: [
             CatchStack(
               gap: CatchStackGap.g8,
-              children: [headline, meter, sentence, ?team],
+              children: [headline, meter, ?sentence, ?team],
             ),
             ?accessLine,
             if (access.checkIn)
@@ -269,7 +295,7 @@ class DoorBody extends StatelessWidget {
                 children: [
                   CatchStack(
                     gap: CatchStackGap.g4,
-                    children: [headline, sentence],
+                    children: [headline, ?sentence],
                   ),
                   meter,
                   ?accessLine,
@@ -330,11 +356,15 @@ class DoorBody extends StatelessWidget {
                       ),
                       CatchMetricTile.stat(
                         label: l10n.doorStatAsked,
-                        value: '${state.countOf(DoorFilter.asked)}',
+                        value: requests.hasData
+                            ? '${state.countOf(DoorFilter.asked)}'
+                            : '—',
                       ),
                       CatchMetricTile.stat(
                         label: l10n.doorStatWaiting,
-                        value: '${state.countOf(DoorFilter.waitlist)}',
+                        value: requests.hasData
+                            ? '${state.countOf(DoorFilter.waitlist)}'
+                            : '—',
                       ),
                     ],
                   ),

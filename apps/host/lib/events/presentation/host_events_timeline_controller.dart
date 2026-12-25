@@ -8,6 +8,7 @@ import 'package:catch_events/data/read_models/host_event_summary_reads.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_platform/firebase/cursor_page.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -179,7 +180,7 @@ class HostEventsTimelineController extends _$HostEventsTimelineController {
       // family may briefly retain a listener, but must start no new reads.
       return Completer<HostEventsTimelineData>().future;
     }
-    final previous = state.value;
+    final previous = catchAsyncStateFromAsyncValue(state).value;
     final repository = ref.watch(eventRepositoryProvider);
     final active = _capture(
       () => repository.fetchActiveEventsPage(
@@ -203,10 +204,7 @@ class HostEventsTimelineController extends _$HostEventsTimelineController {
     final activePage = _valueOrThrow(await active);
     if (ref.mounted &&
         generation == _generation &&
-        identical(
-          request.session,
-          ref.read(authenticatedSessionProvider).asData?.value,
-        )) {
+        identical(request.session, ref.readSession())) {
       unawaited(_finishInitialHistory(generation, future, past, cancelled));
     }
     return _initialState(activePage, previous).copyWith(loadingMorePast: true);

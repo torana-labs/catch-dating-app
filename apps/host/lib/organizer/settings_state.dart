@@ -28,6 +28,8 @@ class OrganizerSettingsState {
     this.privacyAvailable = false,
     this.busy = false,
     this.hasProfile = false,
+    this.profileRead = true,
+    this.accountError,
   });
 
   /// The host profile name, else the account first name.
@@ -51,6 +53,13 @@ class OrganizerSettingsState {
 
   /// Whether the host has a professional profile to preview.
   final bool hasProfile;
+
+  /// Whether the host profile has been read. Until it has, editing would
+  /// start from an empty form and could save over the profile there is.
+  final bool profileRead;
+
+  /// Why the account or the host profile could not be read.
+  final Object? accountError;
 
   bool get hasHelp => guidesAvailable || termsAvailable || privacyAvailable;
 }

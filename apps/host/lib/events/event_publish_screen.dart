@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catch_events/data/read_models/host_event_setup_default_view_reads.dart';
 import 'package:catch_events/data/read_models/host_event_setup_view_reads.dart';
 import 'package:catch_host_app/events/event_commands_controller.dart';
 import 'package:catch_host_app/events/event_publish_body.dart';
@@ -106,12 +107,16 @@ class HostEventPublishScreen extends ConsumerWidget {
                 )
                 .then<void>((_) {}, onError: (Object _) {}),
           ),
-          onRetry: () => ref.invalidate(
-            privateEventSetupViewProvider(
-              organizerId: request.organizerId,
-              eventId: request.eventId,
+          onRetry: () => ref
+            ..invalidate(
+              privateEventSetupViewProvider(
+                organizerId: request.organizerId,
+                eventId: request.eventId,
+              ),
+            )
+            ..invalidate(
+              managerEventSetupDefaultsViewProvider(request.organizerId),
             ),
-          ),
         ),
       ),
     );

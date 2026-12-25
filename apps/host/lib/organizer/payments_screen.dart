@@ -211,7 +211,9 @@ class OrganizerPaymentsScreen extends ConsumerWidget {
             )
           : null;
       final trial = isOwner
-          ? ref.watch(hostOrganizerBillingStatusProvider(organizer.id)).value
+          ? catchAsyncStateFromAsyncValue(
+              ref.watch(hostOrganizerBillingStatusProvider(organizer.id)),
+            ).value
           : null;
       final sales = isOwner
           ? catchAsyncStateFromAsyncValue(

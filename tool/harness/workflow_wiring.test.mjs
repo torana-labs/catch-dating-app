@@ -588,7 +588,7 @@ test("Flutter new-widget gate consumes the planner's exact reachable base", () =
 
 test("composed AsyncValue reads gate blocks in Flutter CI and owns its sources", () => {
   const flutter = workflow("flutter-ci.yml");
-  const gate = namedStep(flutter, "Composed AsyncValue reads may only shrink");
+  const gate = namedStep(flutter, "No raw AsyncValue reads while composing a screen");
   assert.match(
     gate,
     /dart run tool\/architecture\/check_async_value_reads\.dart --check/u,
@@ -598,7 +598,6 @@ test("composed AsyncValue reads gate blocks in Flutter CI and owns its sources",
   const tool = toolsManifest.tools.find(({id}) => id === "audit:async-value-reads");
   assert.ok(tool, "missing audit:async-value-reads manifest entry");
   for (const authority of [
-    "tool/architecture/async_value_reads_baseline.json",
     "test/tool/async_value_reads_test.dart",
     "apps/host/lib/**",
     "apps/consumer/lib/**",

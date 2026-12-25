@@ -32,7 +32,7 @@ class _EventCheckInQrScannerSheetState
           CatchSurface(
             padding: CatchSurfacePadding.none,
             aspect: 1,
-            child: EventCheckInQrScanner(
+            child: EventCheckInQrViewport(
               eventId: widget.eventId,
               onResult: _handleScanResult,
             ),

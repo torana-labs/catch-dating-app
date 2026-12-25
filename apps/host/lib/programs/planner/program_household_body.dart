@@ -108,9 +108,7 @@ class HostProgramHouseholdBody extends StatelessWidget {
                   'host-programme-member-${member.guestId}',
                 ),
                 title: member.displayName,
-                footer: CatchStack(
-                  direction: CatchStackDirection.row,
-                  equal: true,
+                footer: CatchStack.gridLine(
                   gap: CatchStackGap.g4,
                   children: [
                     for (final function in functions)

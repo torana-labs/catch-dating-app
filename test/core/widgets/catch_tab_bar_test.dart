@@ -306,34 +306,34 @@ Future<void> _pumpTabBar(
             bottomNavigationBar: CatchTabBar<String>(
               active: active,
               items: [
-                const CatchTabBarItem(
+                CatchTabBarItem(
                   id: 'events',
-                  icon: Icons.confirmation_number_outlined,
-                  activeIcon: Icons.confirmation_number,
+                  icon: CatchIcons.ticket,
+                  activeIcon: CatchIcons.ticketConfirmed,
                   label: 'Events',
                 ),
-                const CatchTabBarItem(
+                CatchTabBarItem(
                   id: 'customers',
-                  icon: Icons.groups_outlined,
-                  activeIcon: Icons.groups,
+                  icon: CatchIcons.people,
+                  activeIcon: CatchIcons.addPerson,
                   label: 'Customers',
                 ),
-                const CatchTabBarItem(
+                CatchTabBarItem(
                   id: 'forms',
-                  icon: Icons.description_outlined,
-                  activeIcon: Icons.description,
+                  icon: CatchIcons.document,
+                  activeIcon: CatchIcons.forms,
                   label: 'Forms',
                 ),
-                const CatchTabBarItem(
+                CatchTabBarItem(
                   id: 'inbox',
-                  icon: Icons.chat_bubble_outline,
-                  activeIcon: Icons.chat_bubble,
+                  icon: CatchIcons.chat,
+                  activeIcon: CatchIcons.conversations,
                   label: 'Inbox',
                 ),
                 CatchTabBarItem(
                   id: 'organizer',
-                  icon: Icons.person_outline,
-                  activeIcon: Icons.person,
+                  icon: CatchIcons.person,
+                  activeIcon: CatchIcons.person,
                   label: 'Organizer',
                   onLongPress: onOrganizerLongPress,
                 ),

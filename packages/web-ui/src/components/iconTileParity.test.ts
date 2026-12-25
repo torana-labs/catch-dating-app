@@ -28,7 +28,7 @@ describe("CatchIconTile native recipe parity", () => {
   it("uses the same default error role and gives plain glyphs no outer material", () => {
     const icons = JSON.parse(read("../../../../design/tokens/catch.icons.json"));
     expect(icons.roles.error.glyph).toBe("circle-alert");
-    expect(read("../../../catch_ui/lib/src/foundations/catch_icons.g.dart")).toContain("get errorOutlineRounded => error");
+    expect(dart).toContain("icon ?? CatchIcons.error,");
     expect(ts).toContain('data-catch-icon-role="error"');
     expect(dart).toContain("if (variant == CatchIconTileVariant.plain) return glyph");
     expect(ts).toContain('variant === "plain" ? glyph');

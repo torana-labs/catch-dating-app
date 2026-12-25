@@ -21,7 +21,6 @@ import {loadComponentRecords, loadComponentRegistry} from "./lib/component_regis
 // requests that each add a Widget used to collide on one generated region.
 // docs/widget_catalog.md holds only the authored usage decisions.
 export const catalogOutputPath = "build/generated/widget_catalog.md";
-export const namingBaselinePath = "design/components/widget_naming_baseline.json";
 
 /** Preserve every public production Widget; registry metadata never filters it. */
 export function buildCatalogRows({declarations, components}) {
@@ -138,10 +137,7 @@ export function renderCatalogInventory(rows) {
   return output.join("\n");
 }
 
-/**
- * Feature-naming and reserved-prefix findings across production Dart. The
- * baseline may only shrink: new findings and fixed-but-listed findings fail.
- */
+/** Feature-naming and reserved-prefix findings across production Dart. */
 export function namingFindings({declarations, symbolDeclarations}) {
   const findings = new Map();
   const add = (file, name, issues) => {
@@ -160,36 +156,12 @@ export function namingFindings({declarations, symbolDeclarations}) {
   return [...findings.values()].sort((a, b) => compare(a.file, b.file) || compare(a.name, b.name));
 }
 
-// Debt is keyed by symbol so moving a file never turns recorded debt into new debt.
-export function namingRatchetProblems({findings, baseline, redirects = {}}) {
-  const allowed = new Map((baseline?.allowedFindings ?? []).map((entry) => [entry.name, entry]));
-  const current = new Map(findings.map((finding) => [finding.name, finding]));
-  const problems = [];
-  for (const [key, finding] of current) {
-    const added = finding.issues.filter((issue) => !(allowed.get(key)?.issues ?? []).includes(issue));
-    if (added.length === 0) continue;
+/** One line per finding, pointing at the noun to use where there is one. */
+export function namingProblems({findings, redirects = {}}) {
+  return findings.map((finding) => {
     const advice = roleNounRedirectAdvice(finding.name, redirects);
-    problems.push(`${finding.file}: ${finding.name} [${added.join(", ")}] is new naming debt` +
-      `${advice ? `; ${advice}` : ""}`);
-  }
-  for (const [key, entry] of allowed) {
-    const fixed = entry.issues.filter((issue) => !(current.get(key)?.issues ?? []).includes(issue));
-    if (fixed.length === 0) continue;
-    problems.push(`${entry.file}: ${entry.name} [${fixed.join(", ")}] is fixed; ` +
-      `run node tool/design/generate_widget_catalog.mjs --write to remove it from ${namingBaselinePath}`);
-  }
-  return problems.sort();
-}
-
-/** Write mode only removes fixed debt; it never admits a new finding. */
-export function prunedNamingBaseline({findings, baseline}) {
-  const current = new Map(findings.map((finding) => [finding.name, finding]));
-  const allowedFindings = (baseline?.allowedFindings ?? []).flatMap((entry) => {
-    const finding = current.get(entry.name);
-    const issues = entry.issues.filter((issue) => finding?.issues.includes(issue));
-    return issues.length > 0 ? [{...entry, file: finding.file, issues}] : [];
-  });
-  return {...baseline, allowedFindings};
+    return `${finding.file}: ${finding.name} [${finding.issues.join(", ")}]${advice ? `; ${advice}` : ""}`;
+  }).sort();
 }
 
 export function buildWidgetCatalog({repoRoot = fromRepo(".")} = {}) {
@@ -201,15 +173,15 @@ export function buildWidgetCatalog({repoRoot = fromRepo(".")} = {}) {
 
 /**
  * Check enforces what the inventory encodes against live source: every shared
- * Widget has an exact registry identity, reviewed level and role, and the
- * naming ratchet holds. Write also prunes fixed naming debt and writes the
- * inventory to the ignored catalogOutputPath.
+ * Widget has an exact registry identity, reviewed level and role, and every
+ * name follows the grammar. Write also writes the inventory to the ignored
+ * catalogOutputPath.
  */
 export function runCatalog({repoRoot = fromRepo("."), mode = "check"} = {}) {
   if (!["check", "write", "json"].includes(mode)) throw new Error(`Unknown catalog mode: ${mode}`);
   const rows = buildWidgetCatalog({repoRoot});
   if (mode === "json") return {rows};
-  runNamingRatchet({repoRoot, mode});
+  checkNaming({repoRoot});
   if (mode === "write") {
     const file = path.join(repoRoot, catalogOutputPath);
     fs.mkdirSync(path.dirname(file), {recursive: true});
@@ -218,24 +190,16 @@ export function runCatalog({repoRoot = fromRepo("."), mode = "check"} = {}) {
   return {count: rows.length, output: mode === "write" ? catalogOutputPath : null};
 }
 
-function runNamingRatchet({repoRoot, mode}) {
+function checkNaming({repoRoot}) {
   const registry = loadComponentRegistry(repoRoot);
   const findings = namingFindings({
     declarations: collectProductionWidgetClassificationDeclarations({repoRoot}),
     symbolDeclarations: productionDartFiles(repoRoot).flatMap((file) =>
       topLevelDeclarations(file, fs.readFileSync(path.join(repoRoot, file), "utf8"))),
   });
-  const baselineFile = path.join(repoRoot, namingBaselinePath);
-  const baseline = fs.existsSync(baselineFile) ? JSON.parse(fs.readFileSync(baselineFile, "utf8")) : null;
-  if (mode === "write" && baseline) {
-    const pruned = prunedNamingBaseline({findings, baseline});
-    const text = `${JSON.stringify(pruned, null, 2)}\n`;
-    if (text !== fs.readFileSync(baselineFile, "utf8")) fs.writeFileSync(baselineFile, text);
-  }
-  const current = fs.existsSync(baselineFile) ? JSON.parse(fs.readFileSync(baselineFile, "utf8")) : null;
-  const problems = namingRatchetProblems({findings, baseline: current, redirects: registry.roleNounRedirects});
+  const problems = namingProblems({findings, redirects: registry.roleNounRedirects});
   if (problems.length > 0) {
-    throw new Error(`Widget naming ratchet failed (${problems.length}):\n- ${problems.join("\n- ")}`);
+    throw new Error(`Widget names break the grammar (${problems.length}):\n- ${problems.join("\n- ")}`);
   }
 }
 

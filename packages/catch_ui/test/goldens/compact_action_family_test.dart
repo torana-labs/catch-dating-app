@@ -41,9 +41,9 @@ void main() {
                     ),
                   ],
                 ),
-              const CatchButton.text(
+              CatchButton.text(
                 label: 'Open a longer action',
-                leading: Icon(Icons.open_in_new),
+                leading: Icon(CatchIcons.openExternal),
                 onPressed: _noop,
               ),
               CatchButton.text(
@@ -59,27 +59,27 @@ void main() {
                   spacing: 24,
                   children: [
                     CatchIconAction.icon(
-                      icon: Icons.favorite,
+                      icon: CatchIcons.like,
                       tooltip: 'Save',
                       variant: variant,
                       onPressed: _noop,
                     ),
                     CatchIconAction.icon(
-                      icon: Icons.favorite,
+                      icon: CatchIcons.like,
                       tooltip: 'Saved',
                       variant: variant,
                       active: true,
                       onPressed: _noop,
                     ),
                     CatchIconAction.icon(
-                      icon: Icons.favorite,
+                      icon: CatchIcons.like,
                       tooltip: 'Save unavailable',
                       variant: variant,
                       status: CatchIconActionStatus.disabled,
                       onPressed: _noop,
                     ),
                     CatchIconAction.counted(
-                      icon: Icons.notifications,
+                      icon: CatchIcons.notifications,
                       tooltip: 'Notifications',
                       variant: variant,
                       count: 123,
@@ -87,23 +87,23 @@ void main() {
                     ),
                   ],
                 ),
-              const Wrap(
+              Wrap(
                 spacing: 24,
                 children: [
                   CatchIconAction.toolbar(
-                    icon: Icons.close,
+                    icon: CatchIcons.close,
                     tooltip: 'Close',
                     onPressed: _noop,
                   ),
                   CatchIconAction.toolbar(
-                    icon: Icons.close,
+                    icon: CatchIcons.close,
                     tooltip: 'Close unavailable',
                   ),
                   CatchIconAction(
                     tooltip: 'Close overlay',
                     variant: CatchIconActionVariant.float,
                     onPressed: _noop,
-                    child: Icon(Icons.close, size: CatchIconSize.md),
+                    child: Icon(CatchIcons.close, size: CatchIconSize.md),
                   ),
                 ],
               ),

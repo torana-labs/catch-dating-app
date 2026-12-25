@@ -100,15 +100,12 @@ OrganizerJourneyRepository organizerJourneyRepository(Ref ref) =>
 /// signed-in account is waiting to claim. A Firestore listener: a claim
 /// decided while the sheet is open shows without a reload.
 @riverpod
-Stream<List<OrganizerJourney>> organizerJourneys(Ref ref, String? organizerId) {
-  final auth = ref.watch(uidProvider);
-  final uid = auth.asData?.value;
-  if (uid == null || uid.isEmpty) {
-    if (auth.isLoading) return const Stream.empty();
-    throw const SignInRequiredException('read organizer journeys');
-  }
+Stream<List<OrganizerJourney>> organizerJourneys(
+  Ref ref,
+  String? organizerId,
+) => ref.watchSignedIn('read organizer journeys', (uid) {
   final repository = ref.watch(organizerJourneyRepositoryProvider);
   return organizerId == null
       ? repository.watchWaiting(uid)
       : repository.watchOrganizer(organizerId, uid);
-}
+});

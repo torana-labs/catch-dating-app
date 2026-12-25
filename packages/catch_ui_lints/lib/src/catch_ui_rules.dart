@@ -717,6 +717,12 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
   }
 }
 
+/// Flutter's own pickers and the shared ones that also draw the iOS wheel.
+const _catchPickers = {
+  'showDatePicker': 'showCatchDatePicker',
+  'showTimePicker': 'showCatchTimePicker',
+};
+
 class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
   _CatchUiLayoutVisitor(
     this.rule, {
@@ -1243,6 +1249,11 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
     }
     if (isFeaturePresentationPath && _isMediaQuerySizeRead(node)) {
       _reportAtNode(node, CatchUiLayoutRules.noShellLocalMeasurement);
+    }
+    if (_catchPickers[node.methodName.name] case final picker?
+        when !_isCatchUiLibraryPath) {
+      const code = CatchUiLayoutRules.noRawMaterialControl;
+      _reportAtNode(node, code, arguments: [picker]);
     }
   }
 

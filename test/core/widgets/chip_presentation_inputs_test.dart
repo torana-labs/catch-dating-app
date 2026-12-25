@@ -11,16 +11,16 @@ void main() {
   testWidgets('resolved chip data updates without replacing control state', (
     tester,
   ) async {
-    const first = CatchChipData(
+    final first = CatchChipData(
       label: 'First',
-      icon: Icons.star,
+      icon: CatchIcons.rating,
       accent: Colors.indigo,
       deep: Colors.indigoAccent,
       soft: Colors.blueGrey,
     );
-    const next = CatchChipData(
+    final next = CatchChipData(
       label: 'Next',
-      icon: Icons.favorite,
+      icon: CatchIcons.like,
       accent: Colors.purple,
       deep: Colors.deepPurple,
       soft: Colors.purpleAccent,
@@ -51,7 +51,7 @@ void main() {
     final chip = find.byType(CatchChip);
     final originalState = tester.state(chip);
     expect(find.text('First'), findsOneWidget);
-    expect(find.byIcon(Icons.star), findsOneWidget);
+    expect(find.byIcon(CatchIcons.rating), findsOneWidget);
     await tester.tap(chip);
     await pumpFeatureUi(tester);
     expect(taps, 1);
@@ -61,7 +61,7 @@ void main() {
     expect(tester.state(chip), same(originalState));
     expect(find.text('First'), findsNothing);
     expect(find.text('Next'), findsOneWidget);
-    expect(find.byIcon(Icons.favorite), findsOneWidget);
+    expect(find.byIcon(CatchIcons.like), findsOneWidget);
     expect(tester.widget<Text>(find.text('Next')).style?.color, next.deep);
     expect(tester.getSemantics(chip).label, 'Next');
     final decoration =

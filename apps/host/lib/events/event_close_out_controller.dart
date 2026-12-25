@@ -52,20 +52,21 @@ HostEventCloseOutState hostEventCloseOutController(
           )
           .toList()
         ..sort(byName);
-  // A close-out not read yet, or unreadable, shows every switch off.
-  final closeOut =
-      ref.watch(watchEventCloseOutProvider(request.eventId)).value ??
-      EventCloseOut.none;
-  // A report not written yet, or unreadable, records nobody as not coming.
-  final report = ref
-      .watch(watchEventAttendanceReportProvider(request.eventId))
-      .value;
+  final closeOut = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventCloseOutProvider(request.eventId)),
+  );
+  // A report not written yet records nobody as not coming.
+  final report = catchAsyncStateFromAsyncValue(
+    ref.watch(watchEventAttendanceReportProvider(request.eventId)),
+  );
   return HostEventCloseOutState(
     status: HostEventCloseOutStatus.ready,
     eventTitle: eventValue.value?.title,
     organizerId: request.organizerId,
-    closeOut: closeOut,
-    report: report,
+    closeOut: closeOut.value ?? EventCloseOut.none,
+    closeOutRead: closeOut.whenData((_) {}),
+    report: report.value,
+    reportError: report.hasData ? null : report.error,
     came: checked.length,
     booked: checked.length + unchecked.length,
     unchecked: List<EventAttendee>.unmodifiable(unchecked),

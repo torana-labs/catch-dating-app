@@ -75,10 +75,8 @@ class OrderedPhotoGrid extends StatelessWidget {
           gap: gap,
           children: [
             for (final row in tiles.slices(columns))
-              CatchStack(
-                direction: CatchStackDirection.row,
+              CatchStack.gridLine(
                 gap: gap,
-                equal: true,
                 children: [
                   for (final tile in row)
                     AspectRatio(

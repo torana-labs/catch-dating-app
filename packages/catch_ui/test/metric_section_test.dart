@@ -107,7 +107,7 @@ void main() {
         metrics: [
           for (final status in CatchMetricDataStatus.values)
             CatchMetricData(
-              icon: Icons.people,
+              icon: CatchIcons.people,
               value: '0',
               label: 'Profile and event views',
               caption:

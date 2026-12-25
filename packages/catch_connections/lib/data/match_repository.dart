@@ -8,6 +8,7 @@ import 'package:catch_platform/firebase/cursor_page.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
+import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -314,8 +315,13 @@ Stream<Match?> matchStream(Ref ref, String matchId) =>
 
 @riverpod
 int totalUnreadCount(Ref ref, String uid) {
+  // The badge stays hidden until the conversations have loaded; the chat list
+  // itself says when they did not.
   final matches =
-      ref.watch(watchMatchesForUserProvider(uid)).asData?.value ?? [];
+      catchAsyncStateFromAsyncValue(
+        ref.watch(watchMatchesForUserProvider(uid)),
+      ).value ??
+      const <Match>[];
   final roleMatches = AppConfig.appRole.isHost
       ? matches.where((match) => match.isOrganizerHostInquiry).toList()
       : matches;

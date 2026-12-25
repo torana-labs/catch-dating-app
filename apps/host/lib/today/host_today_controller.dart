@@ -77,13 +77,13 @@ Future<HostAttendanceOutboxSummary> hostTodayAttendanceOutbox(
 @riverpod
 HostTodayState hostTodayController(Ref ref, HostTodayRequest request) {
   final now = request.now;
-  final eventsValue = ref.watch(
-    watchActiveEventsForOrganizerProvider(request.eventsQuery),
+  final eventsValue = catchAsyncStateFromAsyncValue(
+    ref.watch(watchActiveEventsForOrganizerProvider(request.eventsQuery)),
   );
   final events = eventsValue.value;
   if (events == null) {
     return switch (eventsValue) {
-      AsyncValue(:final error?, :final stackTrace) => HostTodayState(
+      CatchAsyncState(:final error?, :final stackTrace) => HostTodayState(
         status: HostTodayStatus.error,
         error: error,
         stackTrace: stackTrace,
@@ -181,7 +181,9 @@ bool _isLive(Event event, DateTime now) =>
     !event.startTime.isAfter(now) && event.endTime.isAfter(now);
 
 HostTodayTonight _tonight(Ref ref, Event event, DateTime now) {
-  final roster = ref.watch(hostEventRosterInsightsProvider(event.id)).value;
+  final roster = catchAsyncStateFromAsyncValue(
+    ref.watch(hostEventRosterInsightsProvider(event.id)),
+  ).value;
   return HostTodayTonight(
     event: event,
     isLive: _isLive(event, now),
@@ -281,10 +283,14 @@ List<HostTodayRequestGroup> hostTodayRequestGroups(
 /// The thirty-day report as stats, or null while it is first read. A failed
 /// read gives no stats rather than an error, since the rest of Today stands.
 List<HostTodayStat>? _stats(Ref ref, HostTodayRequest request) {
-  final session = ref.watch(authenticatedSessionProvider).value;
+  final session = catchAsyncStateFromAsyncValue(
+    ref.watch(authenticatedSessionProvider),
+  ).value;
   if (session == null) return null;
   final timezone =
-      ref.watch(hostAnalyticsDeviceTimezoneProvider).value ??
+      catchAsyncStateFromAsyncValue(
+        ref.watch(hostAnalyticsDeviceTimezoneProvider),
+      ).value ??
       marketForCityName(request.cityName).timeZone;
   final report = catchAsyncStateFromAsyncValue(
     ref.watch(

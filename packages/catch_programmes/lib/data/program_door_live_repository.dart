@@ -346,24 +346,19 @@ Stream<ProgramDoorView> programDoorViewStream(
   Ref ref,
   String programId,
   String functionId,
-) {
-  final uid = ref.watch(uidProvider).asData?.value;
-  if (uid == null || uid.isEmpty) {
-    return Stream.error(const SignInRequiredException('view the door'));
-  }
-  return ref
+) => ref.watchSignedIn(
+  'view the door',
+  (uid) => ref
       .watch(programDoorLiveRepositoryProvider)
-      .watchDoorView(programId, functionId, uid);
-}
+      .watchDoorView(programId, functionId, uid),
+);
 
 /// The live board for the signed-in account, live.
 @riverpod
-Stream<ProgramLiveBoard> programLiveBoardStream(Ref ref, String programId) {
-  final uid = ref.watch(uidProvider).asData?.value;
-  if (uid == null || uid.isEmpty) {
-    return Stream.error(const SignInRequiredException('view the live board'));
-  }
-  return ref
-      .watch(programDoorLiveRepositoryProvider)
-      .watchLiveBoard(programId, uid);
-}
+Stream<ProgramLiveBoard> programLiveBoardStream(Ref ref, String programId) =>
+    ref.watchSignedIn(
+      'view the live board',
+      (uid) => ref
+          .watch(programDoorLiveRepositoryProvider)
+          .watchLiveBoard(programId, uid),
+    );

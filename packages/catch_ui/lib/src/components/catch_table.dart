@@ -224,6 +224,7 @@ class CatchTableRow extends StatelessWidget {
                   },
                   numeric: cell.variant == CatchTableCellVariant.number,
                   maxLines: 2,
+                  fitWords: true,
                 ),
           ];
     final row = DecoratedBox(

@@ -86,7 +86,7 @@ void main() {
     final seededDrift = CatchFormTextRow<Object?>(
       validationCopy: catchFormValidationCopy(l10n),
       id: 'displayName',
-      icon: Icons.person,
+      icon: CatchIcons.person,
       label: 'Display name',
       currentValue: 'Catch',
       patchForValue: (value) => value,
@@ -111,7 +111,7 @@ void main() {
     final rows = <CatchFormRowDescriptor<Object?>>[
       CatchFormSingleChoiceRow<Object?, int>(
         id: 'single',
-        icon: Icons.person,
+        icon: CatchIcons.person,
         label: 'Single',
         values: const [1],
         value: 1,
@@ -121,7 +121,7 @@ void main() {
       ),
       CatchFormMultiChoiceRow<Object?, int>(
         id: 'multiple',
-        icon: Icons.people,
+        icon: CatchIcons.people,
         label: 'Multiple',
         values: const [1],
         selected: const [1],

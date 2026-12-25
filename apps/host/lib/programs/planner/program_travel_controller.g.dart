@@ -85,7 +85,7 @@ final class HostProgramTravelControllerProvider
 }
 
 String _$hostProgramTravelControllerHash() =>
-    r'84810db13dac5718bd7788b8ebb3256d67e5c5b5';
+    r'1b01497d7d46a657b08b928658ef1e1857598eea';
 
 /// Travel across every pickup point: the program, the arrivals roster,
 /// the transport plan (a callable) and the trips, the arrivals and trips

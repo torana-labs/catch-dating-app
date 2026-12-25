@@ -233,20 +233,17 @@ ProgramInboxViewsRepository programInboxViewsRepository(Ref ref) =>
       ref.watch(appClockProvider),
     );
 
-String _signedInUid(Ref ref, String action) {
-  final uid = ref.watch(uidProvider).asData?.value;
-  if (uid == null || uid.isEmpty) throw SignInRequiredException(action);
-  return uid;
-}
-
 /// Every thread row of the program, live.
 @riverpod
 Stream<List<Map<Object?, Object?>>> programWhatsappThreadRowsStream(
   Ref ref,
   String programId,
-) => ref
-    .watch(programInboxViewsRepositoryProvider)
-    .watchThreadRows(programId, _signedInUid(ref, 'view the guest messages'));
+) => ref.watchSignedIn(
+  'view the guest messages',
+  (uid) => ref
+      .watch(programInboxViewsRepositoryProvider)
+      .watchThreadRows(programId, uid),
+);
 
 /// One conversation, live.
 @riverpod
@@ -254,19 +251,21 @@ Stream<ProgramWhatsappThread> programWhatsappThreadStream(
   Ref ref,
   String programId,
   String threadId,
-) => ref
-    .watch(programInboxViewsRepositoryProvider)
-    .watchThread(
-      programId,
-      threadId,
-      _signedInUid(ref, 'view the conversation'),
-    );
+) => ref.watchSignedIn(
+  'view the conversation',
+  (uid) => ref
+      .watch(programInboxViewsRepositoryProvider)
+      .watchThread(programId, threadId, uid),
+);
 
 /// The program's saved replies, live.
 @riverpod
 Stream<List<ProgramCannedReply>> programCannedRepliesStream(
   Ref ref,
   String programId,
-) => ref
-    .watch(programInboxViewsRepositoryProvider)
-    .watchCannedReplies(programId, _signedInUid(ref, 'view the saved replies'));
+) => ref.watchSignedIn(
+  'view the saved replies',
+  (uid) => ref
+      .watch(programInboxViewsRepositoryProvider)
+      .watchCannedReplies(programId, uid),
+);

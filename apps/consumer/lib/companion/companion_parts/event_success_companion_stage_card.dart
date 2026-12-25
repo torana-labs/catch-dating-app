@@ -30,7 +30,7 @@ class _StagePromptCardState extends State<StagePromptCard> {
       child: CatchStack(
         children: [
           StageSectionHeader(
-            icon: CatchIcons.chatBubbleOutlineRounded,
+            icon: CatchIcons.chat,
             label: widget.title ?? context.l10n.eventSuccessSocialMissionTitle,
           ),
           CatchText(widget.prompt, variant: CatchTextVariant.displaySm),
@@ -109,8 +109,8 @@ class _StageConversationCueCardState extends State<StageConversationCueCard> {
 
     final moment = cues.first.moment;
     final icon = switch (moment) {
-      EventSuccessConversationCueMoment.live => CatchIcons.forumOutlined,
-      EventSuccessConversationCueMoment.postEvent => CatchIcons.chatOutlined,
+      EventSuccessConversationCueMoment.live => CatchIcons.conversations,
+      EventSuccessConversationCueMoment.postEvent => CatchIcons.chat,
     };
     return CompanionStageSurface(
       child: CatchStack(
@@ -152,7 +152,7 @@ class StageCueCard extends StatelessWidget {
             ),
           ),
           CatchIconAction.icon(
-            icon: CatchIcons.contentCopyRounded,
+            icon: CatchIcons.copy,
             variant: CatchIconActionVariant.plain,
             tooltip: cue.moment == EventSuccessConversationCueMoment.postEvent
                 ? context
