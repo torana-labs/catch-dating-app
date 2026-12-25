@@ -119,15 +119,18 @@ typedef HostCustomerRemovalKey = ({
 class HostCustomersController {
   HostCustomersController(this._repository);
 
-  /// @feature person-actions
   static final removeMutation = Mutation<void>();
+  static final detailsMutation = Mutation<void>();
+  static final noteEditMutation = Mutation<HostCustomerNote>();
+  static final callMutation = Mutation<HostCustomerOutreach>();
 
   final HostContactsRepository _repository;
   final _removals =
       <HostCustomerRemovalKey, ({int revision, Future<void> future})>{};
 
-  /// Asking twice while a removal is saving joins the first request.
-  /// @feature person-actions
+  /// Hides the person from People, saved groups and group messages; the
+  /// server keeps the record. Asking twice while a removal is saving joins
+  /// the first request.
   Future<void> removeCustomer({
     required HostCustomerRemovalKey key,
     required int expectedRevision,
@@ -177,7 +180,6 @@ class HostCustomersController {
     HostAudienceQuery query = const HostAudienceQuery(),
   }) => _repository.exportContacts(organizerId, segment: segment, query: query);
 
-  /// @feature person-actions
   Future<void> mutateCustomer({
     required String organizerId,
     required String contactId,
@@ -206,7 +208,6 @@ class HostCustomersController {
     manualTags: manualTags,
   );
 
-  /// @feature person-actions
   Future<HostCustomerOutreach> recordOutreach({
     required String organizerId,
     required String contactId,
@@ -223,7 +224,6 @@ class HostCustomersController {
     occurredAt: occurredAt,
   );
 
-  /// @feature person-actions
   Future<HostCustomerNote> editNote({
     required String organizerId,
     required String contactId,

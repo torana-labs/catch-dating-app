@@ -53,7 +53,9 @@ import 'package:go_router/go_router.dart';
 /// to the share sheet. Add a guest, the guest groups and the answers of a
 /// guest with no household write through the shared guest commands. Team's
 /// Invite runs `inviteProgramStaff` with one job for up to 14 days (or to
-/// the day after the program). An archived program reads only.
+/// the day after the program), and its notice offers Cancel invite: the app
+/// cannot list invites nobody has accepted, so it knows one only then. An
+/// archived program reads only.
 class HostProgramScreen extends ConsumerStatefulWidget {
   const HostProgramScreen({
     super.key,
@@ -249,20 +251,23 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
       builder: (_) => const HostProgramInviteSheet(),
     );
     if (invite == null || !mounted) return;
-    final container = ProviderScope.containerOf(context, listen: false);
     final now = ref.read(appClockProvider).now();
     final latest = now.add(const Duration(days: 14));
     final after = endsAt.add(const Duration(days: 1));
     final expiresAt = after.isBefore(latest) && after.isAfter(now)
         ? after
         : latest;
+    // Kept here: the screen may be gone when the invite is sent.
+    final programId = _programId;
+    // The notice outlives this screen, and so does its Cancel invite.
+    final root = Navigator.of(context, rootNavigator: true).context;
+    ProgramMutationResult? sent;
     final ok = await runHostProgramCommand(
       context,
-      programId: _programId,
+      programId: programId,
       reason: 'invite programme staff',
-      done: context.l10n.hostProgramTeamInvited(name: invite.name),
-      run: (controller) => controller.inviteStaff(
-        programId: _programId,
+      run: (controller) async => sent = await controller.inviteStaff(
+        programId: programId,
         phoneNumber: invite.phone,
         displayName: invite.name,
         expiresAt: expiresAt,
@@ -277,7 +282,15 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
         ],
       ),
     );
-    if (ok) refreshHostProgramIn(container, _programId);
+    if (!ok) return;
+    final inviteId = sent?.entityId;
+    if (inviteId == null || !root.mounted) return;
+    showHostProgramInvited(
+      root,
+      programId: programId,
+      inviteId: inviteId,
+      name: invite.name,
+    );
   }
 
   @override

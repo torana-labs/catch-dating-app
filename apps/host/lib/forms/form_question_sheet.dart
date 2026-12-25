@@ -4,6 +4,7 @@ import 'package:catch_forms/parts/host_form_labels.dart';
 import 'package:catch_host_app/forms/form_rule_field.dart';
 import 'package:catch_host_app/forms/host_form_copy.dart';
 import 'package:catch_host_app/forms/host_forms_controller.dart';
+import 'package:catch_host_app/people/pending_copy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -60,8 +61,9 @@ Future<void> showHostFormQuestionSheet(
   return null;
 }
 
-/// Everything about one question past its wording, choices and Required:
-/// its answer type, help text, the person field it fills, where the answer
+/// Everything about one question past its wording and Required: removing a
+/// choice while enough are left, its answer type, help text, the person
+/// field it fills, where the answer
 /// goes and whether event members see it, its section and place, how it
 /// is classified, prefilled and shown to the host, and its answer rules.
 /// Each change goes straight to the draft through [editor].
@@ -235,6 +237,37 @@ class HostFormQuestionSheet extends StatelessWidget {
                 ),
             ],
           ),
+          if (question.canRemoveOption)
+            CatchSection(
+              title: l10n.hostFormsQuestionsAddChoices,
+              children: [
+                for (final (index, option) in question.options.indexed)
+                  CatchIndexRow(
+                    key: ValueKey<String>(
+                      'host-form-question-choice-${option.optionId}',
+                    ),
+                    title: option.label,
+                    titleMaxLines: 3,
+                    density: CatchIndexRowSize.compact,
+                    end: CatchRowEnd.action(
+                      key: ValueKey<String>(
+                        'host-form-question-choice-remove-${option.optionId}',
+                      ),
+                      label: l10n.hostResponseQueryRemove,
+                      semanticLabel:
+                          PendingHostCopy.hostFormsQuestionRemoveChoice(
+                            choice: option.label,
+                          ),
+                      onPressed: () => editor.removeOption(
+                        sectionIndex,
+                        questionIndex,
+                        index,
+                      ),
+                    ),
+                    onTap: null,
+                  ),
+              ],
+            ),
           CatchSection(
             title: l10n.hostFormsQuestionPlace,
             dividers: CatchSectionPlacement.none,

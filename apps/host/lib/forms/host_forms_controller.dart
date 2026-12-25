@@ -356,7 +356,13 @@ class HostFormEditorController extends _$HostFormEditorController
   void addOption(int sectionIndex, int questionIndex) => _mutate((definition) {
     final currentSection = definition.sections[sectionIndex];
     final currentQuestion = currentSection.questions[questionIndex];
-    final ordinal = currentQuestion.options.length + 1;
+    // Past any "Option 4" still there after another choice was removed.
+    var ordinal = currentQuestion.options.length + 1;
+    while (currentQuestion.options.any(
+      (option) => option.label == 'Option $ordinal',
+    )) {
+      ordinal++;
+    }
     final question = currentQuestion.addOption(
       HostFormQuestionOption.create(
         optionId: _newId('option'),
@@ -369,13 +375,13 @@ class HostFormEditorController extends _$HostFormEditorController
     );
   });
 
-  /// Takes a choice out of a question that has more than two.
-  /// @feature remove-form-choice
+  /// Takes a choice out of a question that has more than two. The draft
+  /// changes; people keep the choices of the version they answered.
   void removeOption(int sectionIndex, int questionIndex, int optionIndex) =>
       _mutate((definition) {
         final currentSection = definition.sections[sectionIndex];
         final currentQuestion = currentSection.questions[questionIndex];
-        if (currentQuestion.options.length <= 2) return definition;
+        if (!currentQuestion.canRemoveOption) return definition;
         final question = currentQuestion.removeOption(optionIndex);
         return definition.replaceSection(
           sectionIndex,

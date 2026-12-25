@@ -35,7 +35,6 @@ class ProgramSetupRepository {
 
   /// `unarchiveProgram`: restores the pre-archive status while the grace
   /// window is still open.
-  /// @feature wedding-restore-cancel
   Future<ProgramMutationResult> unarchiveProgram({
     required String programId,
     required int expectedRevision,
@@ -121,7 +120,6 @@ class ProgramSetupRepository {
   );
 
   /// Cancels a staff invite nobody has accepted yet.
-  /// @feature wedding-restore-cancel
   Future<ProgramMutationResult> revokeStaffInvite({
     required String programId,
     required String inviteId,

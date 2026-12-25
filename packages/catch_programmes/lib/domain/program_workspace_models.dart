@@ -101,7 +101,6 @@ class OrganizerProgramListRow {
   bool get isArchived => status == 'archived';
 
   /// Whether the program can still be restored at [now].
-  /// @feature wedding-restore-cancel
   bool canUnarchiveAt(DateTime now) =>
       canUnarchive &&
       isArchived &&
@@ -131,13 +130,6 @@ class OrganizerProgramSummary {
   final DateTime? anonymizedAt;
 
   bool get isArchived => status == ProgramStatus.archived;
-
-  /// Whether the program can still be restored at [now].
-  /// @feature wedding-restore-cancel
-  bool canUnarchiveAt(DateTime now) =>
-      isArchived &&
-      anonymizedAt == null &&
-      (anonymizeAt == null || anonymizeAt!.isAfter(now));
 }
 
 class OrganizerProgramSettings {

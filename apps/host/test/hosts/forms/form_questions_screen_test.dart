@@ -23,6 +23,11 @@ class _Editor extends Fake implements HostFormEditorController {
   final moves = <(int, int, int)>[];
   final sectionMoves = <(String, int)>[];
   final removed = <(int, int)>[];
+  final removedChoices = <(int, int, int)>[];
+
+  @override
+  void removeOption(int sectionIndex, int questionIndex, int optionIndex) =>
+      removedChoices.add((sectionIndex, questionIndex, optionIndex));
 
   @override
   void updateQuestion(
@@ -133,10 +138,12 @@ Future<_Editor> _pumpSheet(
   required int section,
   required int question,
   TextScaler textScaler = TextScaler.noScaling,
+  Size size = const Size(390, 3200),
+  HostFormDefinition? definition,
   VoidCallback? onRemoved,
 }) async {
   final editor = _Editor();
-  tester.view.physicalSize = const Size(390, 3200);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -151,7 +158,7 @@ Future<_Editor> _pumpSheet(
         child: CatchScreen(
           body: CatchPageBody.screen(
             child: HostFormQuestionSheet(
-              definition: _definition(),
+              definition: definition ?? _definition(),
               sectionIndex: section,
               questionIndex: question,
               editor: editor,
@@ -270,6 +277,74 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text('Profile use'), findsOneWidget);
+    });
+  });
+
+  group('Removing a choice', () {
+    HostFormDefinition withChoices(List<String> choices) =>
+        _definition().replaceSection(
+          0,
+          HostFormSection.create(
+            sectionId: 'about',
+            title: 'About you',
+          ).addQuestion(
+            formQuestion(
+              'pace',
+              'Your pace',
+              kind: HostFormQuestionKind.singleChoice,
+              choices: choices,
+            ),
+          ),
+        );
+    // The button's own label comes first; its visible word may follow it.
+    Finder remove(String choice) =>
+        find.bySemanticsLabel(RegExp('^Remove ${RegExp.escape(choice)}'));
+
+    testWidgets('each choice has a Remove that names it', (tester) async {
+      final editor = await _pumpSheet(
+        tester,
+        section: 0,
+        question: 0,
+        definition: withChoices(['Easy', 'Steady', 'Fast']),
+      );
+
+      expect(find.text('Choices'), findsOneWidget);
+      expect(remove('Fast'), findsOneWidget);
+      await tester.tap(remove('Steady'));
+      expect(editor.removedChoices, [(0, 0, 1)]);
+    });
+
+    testWidgets('two choices are the fewest, so neither can go', (
+      tester,
+    ) async {
+      await _pumpSheet(
+        tester,
+        section: 0,
+        question: 0,
+        definition: withChoices(['Easy', 'Steady']),
+      );
+
+      expect(remove('Easy'), findsNothing);
+      expect(remove('Steady'), findsNothing);
+    });
+
+    testWidgets('fits 320 wide at twice the text size', (tester) async {
+      final editor = await _pumpSheet(
+        tester,
+        section: 0,
+        question: 0,
+        size: const Size(320, 6400),
+        textScaler: const TextScaler.linear(2),
+        definition: withChoices([
+          'Easy',
+          'Steady for the whole route, with one stop',
+          'Fast',
+        ]),
+      );
+
+      expect(tester.takeException(), isNull);
+      await tester.tap(remove('Steady for the whole route, with one stop'));
+      expect(editor.removedChoices, [(0, 0, 1)]);
     });
   });
 

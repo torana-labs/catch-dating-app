@@ -114,7 +114,6 @@ class HostCustomerNote {
   final int revision;
 
   /// Whether the note was changed after it was written.
-  /// @feature person-actions
   bool get wasEdited => updatedAt.isAfter(createdAt);
 }
 

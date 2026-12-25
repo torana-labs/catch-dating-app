@@ -4,9 +4,13 @@ import 'package:catch_audience/domain/crm/host_audience_contact_detail.dart';
 import 'package:catch_connections/data/match_repository.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_controller.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_screen.dart';
+import 'package:catch_host_app/people/host_customers_controller.dart';
+import 'package:catch_host_app/people/person_actions.dart';
 import 'package:catch_host_app/people/person_body.dart';
 import 'package:catch_host_app/people/person_controller.dart';
+import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_host_app/people/widgets/people_text_sheet.dart';
+import 'package:catch_host_app/people/widgets/person_menu.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
@@ -20,8 +24,9 @@ import 'package:material_ui/material_ui.dart';
 /// tags, and their nights with the organizer.
 ///
 /// It watches [hostPersonControllerProvider] and turns the body's callbacks
-/// and the menu into the existing contact commands: start a conversation,
-/// set the tags, add a note and undo a merge into the person.
+/// into the existing contact commands: start a conversation, set the tags,
+/// edit the note and undo a merge into the person. [HostPersonMenu] has the
+/// rest.
 class HostPersonScreen extends ConsumerWidget {
   const HostPersonScreen({
     super.key,
@@ -51,10 +56,17 @@ class HostPersonScreen extends ConsumerWidget {
         HostPeopleCommands.noteMutation,
         HostPeopleCommands.tagsMutation,
         HostDuplicateCommands.undoMutation,
+        HostCustomersController.noteEditMutation,
+        HostCustomersController.callMutation,
+        HostCustomersController.detailsMutation,
+        HostCustomersController.removeMutation,
       ],
       errorContext: AppErrorContext.organizer,
     );
     final undoing = ref.watch(HostDuplicateCommands.undoMutation).isPending;
+    final removing = ref
+        .watch(HostCustomersController.removeMutation)
+        .isPending;
     final detail = state.detail;
     return CatchRoot(
       child: CatchScreen(
@@ -66,29 +78,21 @@ class HostPersonScreen extends ConsumerWidget {
             onPressed: onBack ?? () => Navigator.of(context).maybePop(),
           ),
           actions: [
-            CatchMenu<HostPersonMenuAction>.anchored(
-              items: [
-                CatchMenuItem(
-                  value: HostPersonMenuAction.addNote,
-                  label: l10n.hostPeopleAddNote,
-                  icon: CatchIcons.note,
-                  enabled: detail != null,
-                ),
-              ],
-              onSelected: (action, _) {
-                if (detail == null) return;
-                switch (action) {
-                  case HostPersonMenuAction.addNote:
-                    unawaited(addHostPersonNote(context, detail));
-                }
-              },
-              builder: (context, controller, _) => CatchIconAction.toolbar(
-                icon: CatchIcons.more,
-                tooltip: l10n.hostPeopleMoreActions,
-                onPressed: () =>
-                    controller.isOpen ? controller.close() : controller.open(),
+            // A person this account may not read has nothing to act on.
+            if (state.status != HostPersonStatus.error)
+              HostPersonMenu(
+                detail: detail,
+                removing: removing,
+                onRemoved: () {
+                  // They may have left, or opened something over this page.
+                  if (!context.mounted ||
+                      ModalRoute.isCurrentOf(context) != true) {
+                    return;
+                  }
+                  if (onBack case final back?) return back();
+                  Navigator.of(context).pop();
+                },
               ),
-            ),
           ],
         ),
         body: CatchPageBody(
@@ -96,6 +100,10 @@ class HostPersonScreen extends ConsumerWidget {
             state: state,
             messaging: messaging,
             undoing: undoing,
+            onEditNote: detail == null
+                ? null
+                : (note) =>
+                      unawaited(editHostPersonNote(context, detail, note)),
             onUndoMerge: (merge) => unawaited(
               confirmUndoHostMerge(
                 context,
@@ -123,9 +131,6 @@ class HostPersonScreen extends ConsumerWidget {
     );
   }
 }
-
-/// The person menu's actions.
-enum HostPersonMenuAction { addNote }
 
 /// Opens the Catch conversation with a person: the existing
 /// start-conversation command, then the conversation in Messages.
@@ -199,42 +204,6 @@ Future<void> addHostPersonTag(
             contactId: detail.contactId,
             expectedRevision: detail.revision,
             labels: labels,
-          ),
-    );
-  } on Object {
-    // The mutation is watched for errors, which the screen shows.
-  }
-}
-
-/// Asks for a note and adds it to the person's record.
-Future<void> addHostPersonNote(
-  BuildContext context,
-  HostAudienceContactDetail detail,
-) async {
-  // Captured before any await: the screen may close while the write runs.
-  final container = ProviderScope.containerOf(context, listen: false);
-  final l10n = context.l10n;
-  final body = await showCatchBottomSheet<String>(
-    context: context,
-    builder: (_) => HostPeopleTextSheet(
-      title: l10n.hostPeopleAddNote,
-      fieldTitle: l10n.hostPeopleNoteField,
-      placeholder: l10n.hostPeopleNotesNote,
-      saveLabel: l10n.hostPeopleAddNoteSave,
-      maxLength: 2000,
-      lines: 4,
-    ),
-  );
-  if (body == null || !context.mounted) return;
-  try {
-    await HostPeopleCommands.noteMutation.run(
-      container,
-      (tx) => tx
-          .get(hostPeopleCommandsProvider)
-          .addNote(
-            organizerId: detail.organizerId,
-            contactId: detail.contactId,
-            body: body,
           ),
     );
   } on Object {

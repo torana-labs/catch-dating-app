@@ -1,5 +1,7 @@
 import 'package:catch_audience/domain/crm/host_contact_merge.dart';
+import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_host_app/people/parts/people_night_row.dart';
+import 'package:catch_host_app/people/pending_copy.dart';
 import 'package:catch_host_app/people/person_state.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -24,6 +26,8 @@ class HostPersonBody extends StatelessWidget {
     required this.onRetry,
     this.pane = false,
     this.messaging = false,
+    this.menu,
+    this.onEditNote,
     this.onUndoMerge,
     this.undoing = false,
   });
@@ -38,6 +42,13 @@ class HostPersonBody extends StatelessWidget {
 
   /// A conversation is being opened.
   final bool messaging;
+
+  /// The person's other actions, beside Message in the pane header; a phone
+  /// has them in its top bar.
+  final Widget? menu;
+
+  /// Change the note shown; null shows it without Edit note.
+  final ValueChanged<HostCustomerNote>? onEditNote;
 
   /// Undo one merge into the person; null hides the merged records.
   final ValueChanged<HostActiveContactMerge>? onUndoMerge;
@@ -87,6 +98,7 @@ class HostPersonBody extends StatelessWidget {
       state: state,
       pane: pane,
       onAddTag: onAddTag,
+      onEditNote: onEditNote,
     );
     final undo = onUndoMerge;
     final merged = undo == null || state.merges.isEmpty
@@ -119,7 +131,14 @@ class HostPersonBody extends StatelessWidget {
           CatchPaneHeader(
             title: state.name,
             kicker: l10n.hostPeopleTitle,
-            trailing: message,
+            trailing: menu == null
+                ? message
+                : CatchStack(
+                    direction: CatchStackDirection.row,
+                    gap: CatchStackGap.g4,
+                    align: CatchStackAlign.center,
+                    children: [message, menu!],
+                  ),
           ),
           CatchStack(
             direction: CatchStackDirection.row,
@@ -264,11 +283,13 @@ class _HostPersonNotes extends StatelessWidget {
     required this.state,
     required this.pane,
     required this.onAddTag,
+    required this.onEditNote,
   });
 
   final HostPersonState state;
   final bool pane;
   final VoidCallback onAddTag;
+  final ValueChanged<HostCustomerNote>? onEditNote;
 
   @override
   Widget build(BuildContext context) {
@@ -276,6 +297,7 @@ class _HostPersonNotes extends StatelessWidget {
     final detail = state.detail;
     final tags = detail?.manualTags ?? const [];
     final note = detail?.notes.firstOrNull;
+    final edit = onEditNote;
     return CatchSection(
       title: l10n.hostPeopleNotesTitle,
       note: pane ? null : l10n.hostPeopleNotesNote,
@@ -305,13 +327,28 @@ class _HostPersonNotes extends StatelessWidget {
           CatchSurface(
             child: CatchStack(
               gap: CatchStackGap.g4,
+              align: CatchStackAlign.start,
               children: [
                 CatchText(note.body),
                 CatchText(
-                  AppTimeFormatters.weekdayDayMonth(note.updatedAt),
+                  note.wasEdited
+                      ? PendingHostCopy.hostPeopleNoteEdited(
+                          date: AppTimeFormatters.weekdayDayMonth(
+                            note.updatedAt,
+                          ),
+                        )
+                      : AppTimeFormatters.weekdayDayMonth(note.updatedAt),
                   variant: CatchTextVariant.bodyMeta,
                   tone: CatchTextTone.secondary,
                 ),
+                if (edit != null)
+                  CatchButton(
+                    key: const ValueKey<String>('host-person-edit-note'),
+                    label: PendingHostCopy.hostPeopleEditNote,
+                    variant: CatchButtonVariant.secondary,
+                    size: CatchButtonSize.sm,
+                    onPressed: () => edit(note),
+                  ),
               ],
             ),
           ),

@@ -438,43 +438,6 @@
       "code": "packages/catch_pages/lib/celebration/celebration_effects_controller.dart"
     },
     {
-      "id": "person-actions",
-      "title": "Edit a note, log a call, remove a person or change their details",
-      "for": "hosts",
-      "state": "unfinished",
-      "why": "The server side exists, but no screen uses it.",
-      "next": "Add the actions to the person page.",
-      "waitingOn": "engineering",
-      "review": "2027-01-31",
-      "issue": 2243,
-      "gates": [],
-      "code": "apps/host/lib/people/host_customers_controller.dart"
-    },
-    {
-      "id": "saved-venues",
-      "title": "Save a venue and reuse it",
-      "for": "hosts",
-      "state": "unfinished",
-      "why": "The server side exists, but no screen uses it.",
-      "next": "Add a picker when creating an event.",
-      "waitingOn": "engineering",
-      "review": "2027-02-28",
-      "gates": [],
-      "code": "apps/host/lib/create/saved_venue_controller.dart"
-    },
-    {
-      "id": "photo-retry",
-      "title": "Retry only the event photos that failed",
-      "for": "hosts",
-      "state": "unfinished",
-      "why": "The server side exists, but no screen uses it.",
-      "next": "Add a retry button.",
-      "waitingOn": "engineering",
-      "review": "2027-02-28",
-      "gates": [],
-      "code": "apps/host/lib/create/create_event_photo_recovery_controller.dart"
-    },
-    {
       "id": "wedding-setup-forms",
       "title": "Set up rooms, households, guest travel and saved replies",
       "for": "planners",
@@ -698,23 +661,23 @@
       "for": "hosts",
       "state": "unfinished",
       "why": "The server side exists, but no screen uses it.",
-      "next": "Add a create button in Sends.",
+      "next": "Add a one-person WhatsApp hand-off to the person page.",
       "waitingOn": "engineering",
       "review": "2027-02-28",
       "gates": [],
       "code": "apps/host/lib/people/host_audience_controller.dart"
     },
     {
-      "id": "wedding-restore-cancel",
-      "title": "Restore an archived wedding and cancel a staff invite",
+      "id": "wedding-staff-invites",
+      "title": "Invite someone to work on a wedding",
       "for": "planners",
       "state": "unfinished",
-      "why": "The server side exists, but no screen uses it.",
-      "next": "Add the two buttons.",
+      "why": "The invite is saved, but the person is never told and no link opens Host, so nobody can accept one.",
+      "next": "Show invites when the person signs in to Host with that number, and list pending ones for the planner (docs/plans/host_team_access_spec.md, phases 1 and 4).",
       "waitingOn": "engineering",
       "review": "2027-01-31",
       "gates": [],
-      "code": "apps/host/lib/programs/programs/presentation/program_workspace_controller.dart"
+      "code": "functions/src/programs/programStaffInvites.ts"
     },
     {
       "id": "host-stories",
@@ -861,18 +824,6 @@
       "code": "functions/src/partners/service.ts"
     },
     {
-      "id": "remove-form-choice",
-      "title": "Hosts can remove a choice from a form question",
-      "for": "hosts",
-      "state": "unfinished",
-      "why": "No screen has ever called it, so a mistaken choice stays until the whole question goes.",
-      "next": "Add a Remove button beside each choice.",
-      "waitingOn": "engineering",
-      "review": "2027-01-15",
-      "gates": [],
-      "code": "apps/host/lib/forms/host_forms_controller.dart"
-    },
-    {
       "id": "group-messages-in-thread",
       "title": "Group and automatic messages show in a guest's conversation",
       "for": "hosts",
@@ -944,6 +895,30 @@
       "review": "2027-02-28",
       "gates": [],
       "code": "functions/src/programs/programGuests.ts"
+    },
+    {
+      "id": "logged-calls",
+      "title": "See the calls logged on a person",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "Hosts can log a call, but only connected assistants can read it back.",
+      "next": "Show logged calls in the person history.",
+      "waitingOn": "engineering",
+      "review": "2027-01-31",
+      "gates": [],
+      "code": "apps/host/lib/people/person_actions.dart"
+    },
+    {
+      "id": "unhide-person",
+      "title": "Bring back a removed person",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "Removing a person hides them and the server can undo it, but no screen lists hidden people.",
+      "next": "Add a list of removed people with Restore.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "apps/host/lib/people/person_actions.dart"
     }
   ]
 }

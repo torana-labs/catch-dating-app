@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:catch_host_app/people/pending_copy.dart';
 import 'package:catch_host_app/programs/planner/program_controller.dart';
 import 'package:catch_host_app/programs/planner/widgets/program_function_sheet.dart';
 import 'package:catch_host_app/programs/programs/presentation/program_workspace_controller.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/errors/error_logger.dart';
+import 'package:catch_platform/riverpod_ui/catch_notice_controller.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -37,6 +39,66 @@ Future<bool> runHostProgramCommand(
   refreshHostProgramIn(container, programId);
   if (done != null && context.mounted) showCatchNotice(context, done);
   return true;
+}
+
+/// Says a staff invite was sent and offers to cancel it. The invite stops
+/// working once canceled; one accepted or canceled meanwhile stays as it is,
+/// and the notice says so. After a failure the offer comes back.
+void showHostProgramInvited(
+  BuildContext context, {
+  required String programId,
+  required String inviteId,
+  required String name,
+}) {
+  final container = ProviderScope.containerOf(context, listen: false);
+  final offer = 'programme.invite.$inviteId';
+  var canceling = false;
+  Future<void> cancel() async {
+    if (canceling || !context.mounted) return;
+    canceling = true;
+    // Notices wait their turn: the offer goes so what happened shows now.
+    container
+        .read(catchNoticeControllerProvider.notifier)
+        .dismissByDedupeKey(offer);
+    var changed = true;
+    final ok = await runHostProgramCommand(
+      context,
+      programId: programId,
+      reason: 'cancel a programme staff invite',
+      run: (controller) async {
+        final result = await controller.cancelStaffInvite(
+          programId: programId,
+          inviteId: inviteId,
+        );
+        changed = !result.alreadyApplied;
+        return result;
+      },
+    );
+    if (!context.mounted) return;
+    if (!ok) {
+      showHostProgramInvited(
+        context,
+        programId: programId,
+        inviteId: inviteId,
+        name: name,
+      );
+      return;
+    }
+    showCatchNotice(
+      context,
+      changed
+          ? PendingHostCopy.hostProgramTeamInviteCanceled(name: name)
+          : PendingHostCopy.hostProgramTeamInviteUsed(name: name),
+    );
+  }
+
+  showCatchNotice(
+    context,
+    context.l10n.hostProgramTeamInvited(name: name),
+    dedupeKey: offer,
+    actionLabel: PendingHostCopy.hostProgramTeamInviteCancel,
+    onAction: () => unawaited(cancel()),
+  );
 }
 
 /// Opens the function sheet and saves what it returns through

@@ -13,6 +13,48 @@ import 'package:catch_kernel/brand.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  group('removing a choice', () {
+    HostFormQuestion choices(int count) {
+      var question = HostFormQuestion.create(
+        questionId: 'pace',
+        kind: HostFormQuestionKind.multiChoice,
+      );
+      while (question.options.length < count) {
+        final ordinal = question.options.length + 1;
+        question = question.addOption(
+          HostFormQuestionOption.create(
+            optionId: 'extra-$ordinal',
+            ordinal: ordinal,
+          ),
+        );
+      }
+      return question;
+    }
+
+    test('a choice added later never takes the value of one removed', () {
+      final three = choices(3);
+      final removed = three.options.last.value;
+      final again = three
+          .removeOption(2)
+          .addOption(
+            HostFormQuestionOption.create(optionId: 'later', ordinal: 3),
+          );
+      expect(again.options.last.value, isNot(removed));
+      expect(again.options.map((o) => o.value).toSet(), hasLength(3));
+    });
+
+    test('the fewest to pick comes down with the choices left', () {
+      final three = choices(3);
+      final strict = three.copyWith(
+        validation: three.validation.copyWith(minSelections: 3),
+      );
+      expect(strict.canRemoveOption, isTrue);
+      final two = strict.removeOption(0);
+      expect(two.validation.minSelections, 2);
+      expect(two.canRemoveOption, isFalse);
+    });
+  });
+
   group('HostFormDefinition', () {
     test(
       'parses a versioned definition and preserves unknown contract fields',

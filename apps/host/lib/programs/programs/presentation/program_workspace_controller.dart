@@ -176,6 +176,12 @@ class ProgramWorkspaceController extends _$ProgramWorkspaceController {
     expiresAt: expiresAt,
   );
 
+  /// Cancels an invite nobody has accepted yet.
+  Future<ProgramMutationResult> cancelStaffInvite({
+    required String programId,
+    required String inviteId,
+  }) => _repository.revokeStaffInvite(programId: programId, inviteId: inviteId);
+
   Future<ProgramMutationResult> revokeStaff({
     required String programId,
     required ProgramStaffMember member,
@@ -190,7 +196,6 @@ class ProgramWorkspaceController extends _$ProgramWorkspaceController {
   );
 
   /// Restores an archived program while its grace period lasts.
-  /// @feature wedding-restore-cancel
   Future<ProgramMutationResult> unarchiveProgram({
     required String programId,
     required int expectedRevision,
