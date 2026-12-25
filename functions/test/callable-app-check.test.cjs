@@ -35,7 +35,7 @@ test("every deployed callable refuses a caller without App Check", async (t) => 
   assert.ok(names.length > 500, `only ${names.length} callables were loaded`);
   const app = require("express")();
   app.use(require("express").json());
-  app.post("/:name", (request, response) => deployed[request.params.name](request, response));
+  for (const name of names) app.post(`/${name}`, deployed[name]);
   const server = http.createServer(app).listen(0);
   t.after(() => server.close());
   const {port} = server.address();
