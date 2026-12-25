@@ -420,10 +420,12 @@ Widget startupAnimationScopeCatalogStates(BuildContext context) {
           child: StartupAnimationScope(
             handoff: StartupBrandHandoff()..begin(pose),
             child: Builder(
-              builder: (context) => CatchMetadataText(
+              builder: (context) => CatchText(
                 'Handover from: '
                 '${StartupAnimationScope.maybeOf(context)?.pose?.name}',
-                color: CatchTokens.of(context).ink2,
+                variant: CatchTextVariant.labelKicker,
+                tone: CatchTextTone.secondary,
+                maxLines: 1,
               ),
             ),
           ),

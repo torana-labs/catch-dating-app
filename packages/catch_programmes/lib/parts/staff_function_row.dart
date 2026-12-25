@@ -49,6 +49,7 @@ class StaffFunctionRow extends StatelessWidget {
           : CatchIndexRowEmphasis.regular,
       density: CatchIndexRowSize.compact,
       onTap: onTap,
+      end: const CatchRowEnd.opens(),
     );
   }
 }

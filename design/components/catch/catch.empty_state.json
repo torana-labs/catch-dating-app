@@ -172,7 +172,7 @@
       "CatchIconTileVariant",
       "CatchEmptyStateVariant",
       "CatchSurface",
-      "CatchTextStyles.sectionTitle",
+      "CatchTextStyles.cardTitle",
       "CatchTextStyles.bodyS",
       "CatchTextStyles.supporting"
     ],

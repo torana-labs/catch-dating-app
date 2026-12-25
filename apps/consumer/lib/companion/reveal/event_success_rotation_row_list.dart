@@ -81,6 +81,7 @@ class EventSuccessRotationRow extends StatelessWidget {
       ),
       density: CatchIndexRowSize.regular,
       onTap: null,
+      end: const CatchRowEnd.none(),
     );
   }
 }

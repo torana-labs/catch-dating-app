@@ -41,13 +41,14 @@ class HostFormRow extends StatelessWidget {
       metaTone: form.status == HostFormLifecycleStatus.published
           ? CatchIndexRowTone.success
           : CatchIndexRowTone.neutral,
-      trailing: newCount > 0
-          ? CatchBadge(
-              label: l10n.hostFormsRowNew(count: newCount),
-              emphasis: CatchBadgeEmphasis.solid,
+      end: newCount > 0
+          ? CatchRowEnd.valueBadge(
+              CatchIndexRowBadge(
+                label: l10n.hostFormsRowNew(count: newCount),
+                emphasis: CatchBadgeEmphasis.solid,
+              ),
             )
-          : null,
-      chevron: newCount <= 0,
+          : const CatchRowEnd.opens(),
     );
   }
 }

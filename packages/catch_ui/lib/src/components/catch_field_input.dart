@@ -272,7 +272,7 @@ class CatchFieldInput extends StatelessWidget {
             prefixText: configuration.prefixText,
             prefixStyle: _textStyle(context, color: t.ink2),
             suffixText: configuration.suffixText,
-            suffixStyle: CatchTextStyles.bodyLead(context, color: t.ink2),
+            suffixStyle: CatchTextStyles.bodyInput(context, color: t.ink2),
             prefixIconConstraints: _iconConstraints,
             prefixIcon: _usesRowPrefixIcon || configuration.leading == null
                 ? null
@@ -726,7 +726,7 @@ class CatchFieldInput extends StatelessWidget {
 
   TextStyle _textStyle(BuildContext context, {required Color color}) {
     final style = configuration.size == CatchFieldSize.floating
-        ? CatchTextStyles.bodyLead(context, color: color)
+        ? CatchTextStyles.bodyInput(context, color: color)
         : CatchTextStyles.bodyL(context, color: color);
 
     if (configuration.fontFeatures == null) return style;

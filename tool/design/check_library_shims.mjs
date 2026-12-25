@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Ratchet on library shims, and a gate that keeps them and lint ignores out of
+// Refuses library shims, and keeps deprecated symbols and lint ignores out of
 // the new roots.
 //
-// A library change may leave an absorbed component behind as a @Deprecated thin
-// wrapper while legacy screens still call it (redesign plan 5.8, blueprint D24).
+// A library change that absorbs a component moves its callers and deletes the
+// old one in the same change; nothing is left behind as a @Deprecated wrapper.
 //
 // A shim is a public symbol exported by package:catch_ui, marked @Deprecated,
 // whose declaration names another exported catch_ui symbol: a typedef of the new
@@ -18,20 +18,17 @@
 // status lives in the registry, not in @Deprecated. Each legacy member must be
 // exported by catch_ui, and the new roots may neither name nor import one.
 //
-// The count must match the baseline. It may fall: record that with --update. A
-// rise fails. A library PR that adds a shim raises `shims` by hand, so the rise
-// is in its diff. Nothing under apps/*/lib or packages/catch_pages/lib may use a deprecated
+// Nothing under apps/*/lib or packages/catch_pages/lib may use a deprecated
 // catch_ui symbol or silence a Catch lint.
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 
 import {appPackageSourceRoots} from "../lib/flutter_source_roots.mjs";
-import {fromRepo, repoRoot} from "../lib/repo_paths.mjs";
+import {repoRoot} from "../lib/repo_paths.mjs";
 import {hasComponentRegistry, loadComponentRegistry, registryPath} from "./lib/component_registry.mjs";
 import {packageSource} from "./generate_catch_ui_barrel.mjs";
 
-export const baselinePath = "tool/design/library_shims_baseline.json";
 export {registryPath};
 const barrelPath = "packages/catch_ui/lib/catch_ui.dart";
 const libraryRoot = "packages/catch_ui/lib";
@@ -366,7 +363,7 @@ export function scanRepository(root) {
 }
 
 function runCli(argv) {
-  const known = new Set(["--check", "--update", "--report"]);
+  const known = new Set(["--check", "--report"]);
   const unknown = argv.filter((argument) => !known.has(argument));
   if (unknown.length) {
     console.error(`Unknown argument: ${unknown[0]}`);
@@ -389,24 +386,12 @@ function runCli(argv) {
     for (const {file, line, text} of violations) console.error(`- ${file}:${line} ${text}`);
     process.exit(1);
   }
-  const baselineFile = fromRepo(baselinePath);
-  const baseline = JSON.parse(fs.readFileSync(baselineFile, "utf8"));
-  if (shims.length > baseline.shims) {
-    console.error(`catch_ui has ${shims.length} library shims; the baseline records ${baseline.shims}.`);
-    for (const symbol of shims) console.error(`- ${symbol.file}:${symbol.line} ${symbol.name}`);
-    console.error(`If this PR absorbs a component and legacy screens still call it, raise "shims" in ${baselinePath} by hand here, so the rise is in the diff. Otherwise delete the shim.`);
+  if (shims.length) {
+    console.error(`catch_ui keeps ${shims.length} old names for something it replaced. Move the callers and delete them:`);
+    for (const symbol of shims) console.error(`- ${symbol.file}${symbol.line ? `:${symbol.line}` : ""} ${symbol.name}`);
     process.exit(1);
   }
-  if (argv.includes("--update")) {
-    fs.writeFileSync(baselineFile, `${JSON.stringify({...baseline, shims: shims.length}, null, 2)}\n`);
-    console.log(`Recorded ${shims.length} library shims.`);
-    return;
-  }
-  if (shims.length < baseline.shims) {
-    console.error(`Library shims fell from ${baseline.shims} to ${shims.length}; record it with --update.`);
-    process.exit(1);
-  }
-  console.log(`catch_ui has ${shims.length} library shims, as recorded; none is used under the new roots.`);
+  console.log("catch_ui keeps no old name for something it replaced.");
 }
 
 const isCli = process.argv[1] &&

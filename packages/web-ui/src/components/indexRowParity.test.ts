@@ -29,7 +29,7 @@ describe("CatchIndexRow parity", () => {
     // Flutter's 8px step is only for an edge after a side part, already 12px from the copy.
     expect(row).toMatch(/if \(edge\.isNotEmpty && !onTitle\) \.\.\.\[\s*if \(side == null\) gapW12 else gapW8,/u);
     expect(row).toContain("endGap: CatchSpacing.s3,");
-    expect(row).toMatch(/final edge = <Widget>\[[\s\S]*?\?trailing,/u);
+    expect(row).toMatch(/final edge = <Widget>\[\s*if \(side != valueStack\) \?valueStack,[\s\S]*?CatchIcons\.disclosure/u);
     expect(css).toContain("margin-inline-start: var(--catch-space-s3);");
   });
 
@@ -39,11 +39,12 @@ describe("CatchIndexRow parity", () => {
     expect(rowLayout).toContain("contentHeight + pad * 2");
     expect(css).toContain(".row[data-stacked] { padding-block: var(--catch-space-s3); }");
     expect(row).toContain("final lineGap = system ? gapH3 : gapH2;");
-    expect(row).toMatch(/else\s*Text\(\s*subtitleText,\s*maxLines: 2,/);
+    expect(row).toMatch(/else\s*Text\(\s*subtitleText,\s*maxLines: largeText \? null : 2,/);
     expect(row).toContain("CatchTextStyles.supporting(context, color: t.ink2)");
     expect(ts).toContain('color="ink2" maxLines={2} variant="supporting"');
     expect(css).toContain("gap: var(--catch-space-micro2);");
-    expect(row).toContain("...[gapH6, footer!]");
+    // The footer spans the row under the end; the layout places it.
+    expect(row).toContain("footer: foot,");
     expect(row).toContain("footerGap: CatchSpacing.micro6,");
     expect(css).toContain("margin-top: calc(var(--catch-space-micro6) - var(--catch-space-micro2));");
     expect(row).toContain("final base = CatchTextVariant.titleRow.style(sizeClass);");

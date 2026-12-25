@@ -267,7 +267,7 @@ class CatchBanner extends StatelessWidget {
                   Expanded(
                     child: Text(
                       title!,
-                      style: CatchTextStyles.sectionTitle(context),
+                      style: CatchTextStyles.cardTitle(context),
                     ),
                   ),
                 ],

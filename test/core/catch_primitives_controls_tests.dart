@@ -115,7 +115,7 @@ void _registerCatchPrimitivesControlsTests() {
           child: Builder(
             builder: (context) {
               displays = [
-                CatchTextStyles.displayXs(context),
+                CatchTextStyles.displaySm(context),
                 CatchTextStyles.displayS(context),
                 CatchTextStyles.displayM(context),
                 CatchTextStyles.displayL(context),
@@ -125,7 +125,7 @@ void _registerCatchPrimitivesControlsTests() {
               styles = [
                 CatchTextStyles.headline(context),
                 CatchTextStyles.titleL(context),
-                CatchTextStyles.sectionTitle(context),
+                CatchTextStyles.cardTitle(context),
                 CatchTextStyles.bodyL(context),
                 CatchTextStyles.bodyS(context),
                 CatchTextStyles.titleS(

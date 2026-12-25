@@ -67,7 +67,7 @@ class WidgetbookPageStateCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: CatchTextStyles.sectionTitle(context)),
+            Text(label, style: CatchTextStyles.cardTitle(context)),
             if (description != null) ...[
               gapH6,
               Text(

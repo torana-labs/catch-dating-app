@@ -1,4 +1,3 @@
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -16,9 +15,11 @@ Widget bottomActionOverlayStates(BuildContext context) =>
       catalogId: 'catch.bottom_action.overlay',
       children: [
         for (final safeBottom in [0.0, 34.0]) ...[
-          CatchMetadataText(
+          CatchText(
             safeBottom == 0 ? 'No bottom inset' : 'Stacked + safe area',
-            color: CatchTokens.of(context).ink2,
+            variant: CatchTextVariant.labelKicker,
+            tone: CatchTextTone.secondary,
+            maxLines: 1,
           ),
           SizedBox(
             height: WidgetbookPreviewLayout.dockStageHeight,

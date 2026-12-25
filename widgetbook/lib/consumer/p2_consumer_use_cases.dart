@@ -353,7 +353,7 @@ class _StateCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: CatchTextStyles.sectionTitle(context)),
+            Text(label, style: CatchTextStyles.cardTitle(context)),
             gapH12,
             child,
           ],

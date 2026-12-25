@@ -1752,10 +1752,9 @@ because its glyph looks right.
 #### Phase Icon Role Adoption
 
 Flutter code names only `CatchIcons` roles, in tests and Widgetbook too:
-`check_icon_family_usage.mjs` refuses any Material, Cupertino or Phosphor glyph.
-React's direct imports are still counted in
-`tool/design/icon_family_usage_baseline.json`, which may only fall and goes when
-it reaches zero. Keep family-specific code inside the icon layer.
+`check_icon_family_usage.mjs` refuses any Material, Cupertino or Phosphor glyph,
+and any import of an icon family in React outside `packages/web-ui/src/icons/`.
+There is no list of exceptions. Keep family-specific code inside the icon layer.
 
 ### Sizing And Constraints
 
@@ -3315,21 +3314,19 @@ folders move into `apps/host` unchanged with the router.
 
 #### Phase library shims reach zero
 
-A library PR may leave an absorbed component as a `@Deprecated` wrapper while
-legacy screens still call it, raising `shims` in
-`tool/design/library_shims_baseline.json` by hand so the rise is in its diff.
-Each redrawn screen removes the shims whose last caller it was and records the
-fall with `--update`. The count reaches 0 in P7.
+Reached on 25 December 2026. A library change that absorbs a component moves
+its callers and deletes the old one in the same change.
+`tool/design/check_library_shims.mjs` refuses a `@Deprecated` wrapper left in
+`catch_ui`; there is no list of exceptions.
 
-A legacy member counts too: a component-registry record or contract member
+A legacy member is refused too: a component-registry record or contract member
 with the `legacy` qualifier, the retiring implementation of its record's
 responsibility (see the Naming Grammar). Legacy status lives in the registry,
 not in `@Deprecated`; each legacy member must be exported by `catch_ui`, and the
 new roots may neither name nor import one. P2.1 gave the system names to
 `CatchSurface`, `CatchText` and `CatchTextVariant`, and the pre-redesign
 surface, text and top bar lived on under `CatchLegacy*` names until P7 deleted
-them. `CatchMetadataText` and `CatchCountText`, which the system Text absorbs,
-carry the qualifier where they are recorded. A codemod renamed the callers and is
+them. A codemod renamed the callers and is
 retired (`node tool/run.mjs list --closed`); a branch cut before that rename
 recovers it with `git show <lastCommit>:tool/design/rename_legacy_library_symbols.mjs`.
 
@@ -3424,7 +3421,8 @@ retiring implementation of its record's responsibility, and it may lead its use
 case with `Legacy` when its parent record holds the canonical Dart symbol in the
 same role (`CatchLegacySheet` beside `CatchSheet`, say). A legacy member skips
 `naming.comparedWith`, its `naming.reason` names the PR that retired it, and
-`tool/design/check_library_shims.mjs` counts it until it is deleted.
+`tool/design/check_library_shims.mjs` refuses it, so nothing carries the
+qualifier today.
 
 - **Prefixes.** `Catch` is reserved for design-system symbols (L0–L4a).
   Public feature widgets are `<Feature><RoleNoun>`. Private widget classes

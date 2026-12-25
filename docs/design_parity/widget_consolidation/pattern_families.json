@@ -839,16 +839,15 @@
         },
         {
           "symbol": "CatchMetadataText",
-          "disposition": "register",
-          "preview": "required",
-          "rationale": "Name the compact factual-text responsibility rather than its mono font implementation; preserve sentence-case and optional uppercase metadata styles."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "Its last Flutter callers moved to CatchText with the kicker label role and it was deleted on 2026-12-25."
         },
         {
           "symbol": "CatchMonoLabel",
-          "disposition": "unify",
-          "target": "CatchMetadataText",
+          "disposition": "discard",
           "preview": "not-applicable",
-          "rationale": "Rename to the reviewed metadata Text use case without changing its style resolver."
+          "rationale": "Renamed to CatchMetadataText, which CatchText has since replaced."
         },
         {
           "symbol": "CatchSectionHeaderTitle",
@@ -1073,9 +1072,9 @@
         },
         {
           "symbol": "CatchCountText",
-          "disposition": "canonical",
-          "preview": "required",
-          "rationale": "Uncapped changing integer text for header totals; badge clamping would discard meaning."
+          "disposition": "discard",
+          "preview": "not-applicable",
+          "rationale": "A header total is plain text: CatchText shows the whole number, and the widget was deleted on 2026-12-25."
         },
         {
           "symbol": "CatchPrivacyBadge",

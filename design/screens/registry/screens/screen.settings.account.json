@@ -480,7 +480,7 @@
       "id": "sign_out_action",
       "kind": "mutation",
       "status": "captured",
-      "source": "Log out row delegates to AuthSessionController.signOutMutation and shows a pending spinner; sign-out pending freezes every settings action and route exit, while AuthSessionController returns the active session future to duplicate callers.",
+      "source": "The Log out button delegates to AuthSessionController.signOutMutation and shows a pending spinner; sign-out pending freezes every settings action and route exit, while AuthSessionController returns the active session future to duplicate callers.",
       "captureIds": [
         "settings_sign_out_pending",
         "settings_sign_out_error"
@@ -719,7 +719,7 @@
           "file": "apps/consumer/lib/settings/settings_screen.dart",
           "symbol": "SettingsHelpSection"
         },
-        "currentOwner": "SettingsHelpSection: CatchSection of CatchIndexRow",
+        "currentOwner": "SettingsHelpSection: CatchSection of CatchIndexRow; Log out is a danger CatchButton that SettingsScreen draws above the version line",
         "targetOwner": "provider-free settings about and sign-out sections",
         "dependencies": [
           "catch.surface"

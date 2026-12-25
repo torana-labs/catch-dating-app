@@ -59,6 +59,7 @@ class FormatsStopRow extends StatelessWidget {
       emphasis: status == LivePlanStepStatus.done
           ? CatchIndexRowEmphasis.done
           : CatchIndexRowEmphasis.regular,
+      end: const CatchRowEnd.none(),
     );
   }
 }

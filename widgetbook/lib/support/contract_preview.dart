@@ -85,7 +85,7 @@ class WidgetbookContractFrame extends StatelessWidget {
               children: [
                 CatchBadge.functional(label: contractId),
                 const SizedBox(height: CatchSpacing.s3),
-                Text(title, style: CatchTextStyles.displayXs(context)),
+                Text(title, style: CatchTextStyles.displaySm(context)),
                 const SizedBox(height: CatchSpacing.s3),
                 WidgetbookContractWrap(
                   crossAxisAlignment: _stateAlignment,

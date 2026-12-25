@@ -108,7 +108,7 @@ void main() {
         find.descendant(of: taking, matching: find.text('of 4 forms')),
         findsOneWidget,
       );
-      // A row with answers waiting trades its chevron for the badge.
+      // Every row opens its form, so each keeps its chevron beside the badge.
       final opens = [
         for (final row in find.byType(CatchIndexRow).evaluate())
           find
@@ -119,7 +119,7 @@ void main() {
               .evaluate()
               .length,
       ];
-      expect(opens, [0, 0, 0, 1]);
+      expect(opens, [1, 1, 1, 1]);
     });
 
     testWidgets('the new total waits until every form is counted', (

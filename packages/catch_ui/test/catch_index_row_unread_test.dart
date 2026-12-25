@@ -19,9 +19,9 @@ void main() {
       CatchIndexRow(
         title: 'Asha',
         subtitle: 'See you at seven',
-        value: '2m',
         emphasis: CatchIndexRowEmphasis.unread,
         onTap: () {},
+        end: const CatchRowEnd.value('2m'),
       ),
     );
     expect(find.byKey(_dot), findsOneWidget);
@@ -34,7 +34,11 @@ void main() {
   testWidgets('a read row has no dot', (tester) async {
     await _pump(
       tester,
-      CatchIndexRow(title: 'Asha', value: '2m', onTap: () {}),
+      CatchIndexRow(
+        title: 'Asha',
+        onTap: () {},
+        end: const CatchRowEnd.value('2m'),
+      ),
     );
     expect(find.byKey(_dot), findsNothing);
   });

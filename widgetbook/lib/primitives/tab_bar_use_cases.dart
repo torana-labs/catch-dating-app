@@ -19,7 +19,12 @@ Widget tabBarIndicatorStates(BuildContext context) => WidgetbookCatalogFrame(
       ('Focused', CatchOpacity.tabBarFocusFill, true, false),
       ('Reduced motion focus', CatchOpacity.tabBarFocusFill, true, true),
     ]) ...[
-      CatchMetadataText(state.$1, color: CatchTokens.of(context).ink2),
+      CatchText(
+        state.$1,
+        variant: CatchTextVariant.labelKicker,
+        tone: CatchTextTone.secondary,
+        maxLines: 1,
+      ),
       SizedBox(
         width: _tabsWidth(3),
         height: CatchLayout.tabBarIndicatorExtent,

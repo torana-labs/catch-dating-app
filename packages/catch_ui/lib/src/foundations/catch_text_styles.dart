@@ -100,7 +100,7 @@ abstract final class CatchTextStyles {
   // ===========================================================================
 
   /// 24px display (`display-sm`): compact brand headings, card and room titles.
-  static TextStyle displayXs(BuildContext context, {Color? color}) => _display(
+  static TextStyle displaySm(BuildContext context, {Color? color}) => _display(
     GeneratedCatchTypeRoleTokens.displaySm,
     context,
     quiet: CatchTextVariant.displaySm,
@@ -167,8 +167,10 @@ abstract final class CatchTextStyles {
         color: color ?? CatchTokens.of(context).ink,
       );
 
-  /// Canonical sans section/card title.
-  static TextStyle sectionTitle(BuildContext context, {Color? color}) =>
+  /// A card, notice or empty state's own title, in the platform font at 16.
+  ///
+  /// Not a section heading: that is [CatchTextVariant.sectionTitle].
+  static TextStyle cardTitle(BuildContext context, {Color? color}) =>
       _functionProfile(
         CatchPlatformTokens.typography.name,
         color: color ?? CatchTokens.of(context).ink,
@@ -183,14 +185,14 @@ abstract final class CatchTextStyles {
     BuildContext context, {
     required Color color,
     FontWeight? fontWeight,
-  }) => CatchTextStyles.bodyLead(context, color: color).copyWith(
+  }) => CatchTextStyles.bodyInput(context, color: color).copyWith(
     fontSize: CatchFieldTokens.valueFontSize,
     fontWeight: fontWeight,
     height: CatchFieldTokens.valueLineHeight,
   );
 
-  /// Lead-in supporting copy, at the field value size (`body-input`).
-  static TextStyle bodyLead(BuildContext context, {Color? color}) =>
+  /// Copy at the field value size (`body-input`).
+  static TextStyle bodyInput(BuildContext context, {Color? color}) =>
       _functionProfile(
         CatchPlatformTokens.typography.fieldValue,
         color: color ?? CatchTokens.of(context).ink2,

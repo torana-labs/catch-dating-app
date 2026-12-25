@@ -198,6 +198,7 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
             format: catchFormatForActivity(event.activityKind),
           ),
           onTap: () => _openEvent(event),
+          end: const CatchRowEnd.opens(),
         ),
       );
     } else if (selectedExternal != null) {
@@ -230,6 +231,7 @@ class _ExploreMapScreenState extends ConsumerState<ExploreMapScreen> {
             format: catchFormatForActivity(event.activityKind),
           ),
           onTap: null,
+          end: const CatchRowEnd.none(),
         ),
       );
     } else {

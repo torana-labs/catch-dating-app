@@ -18,5 +18,6 @@ class FormatsTableRow extends StatelessWidget {
     onTap: null,
     density: CatchIndexRowSize.compact,
     footer: FormatsPlayersRow(players: people),
+    end: const CatchRowEnd.none(),
   );
 }

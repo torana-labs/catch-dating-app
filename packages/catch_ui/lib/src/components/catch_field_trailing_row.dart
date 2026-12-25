@@ -30,7 +30,7 @@ class CatchFieldTrailingRow extends StatelessWidget {
         return IconTheme(
           data: IconThemeData(color: resolvedColor, size: CatchIconSize.md),
           child: DefaultTextStyle.merge(
-            style: CatchTextStyles.bodyLead(context, color: resolvedColor),
+            style: CatchTextStyles.bodyInput(context, color: resolvedColor),
             child: child,
           ),
         );
@@ -61,7 +61,7 @@ class CatchFieldTrailingRow extends StatelessWidget {
         fallback = IconTheme(
           data: IconThemeData(color: t.ink3, size: CatchIconSize.md),
           child: DefaultTextStyle.merge(
-            style: CatchTextStyles.bodyLead(context, color: t.ink3),
+            style: CatchTextStyles.bodyInput(context, color: t.ink3),
             child: child,
           ),
         );

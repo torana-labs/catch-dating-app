@@ -48,7 +48,7 @@ Widget _buildSectionModule(
   final tokens = CatchTokens.of(context);
   final heading = Semantics(
     header: true,
-    child: Text(title, style: CatchTextStyles.sectionTitle(context)),
+    child: Text(title, style: CatchTextStyles.cardTitle(context)),
   );
   return CatchPaintSurface(
     tone: CatchSurfaceTone.primarySoft,

@@ -117,7 +117,7 @@ void main() {
     final full = tester.widget<CatchIndexRow>(
       find.widgetWithText(CatchIndexRow, 'Long Table Supper'),
     );
-    final fullEnd = full.end! as CatchRowEndValue;
+    final fullEnd = full.end as CatchRowEndValue;
     expect(fullEnd.text, 'Full');
     expect(fullEnd.tone, CatchIndexRowTone.success);
     expect(full.meta, '14 of 14 · rated 4.9');
@@ -125,7 +125,7 @@ void main() {
     final open = tester.widget<CatchIndexRow>(
       find.widgetWithText(CatchIndexRow, 'Open Mic'),
     );
-    expect((open.end! as CatchRowEndValue).text, isNull);
+    expect((open.end as CatchRowEndValue).text, isNull);
     expect(open.progress, isNull);
     expect(open.meta, '9 booked');
   });

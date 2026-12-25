@@ -60,9 +60,11 @@ Widget fieldSurfaceStates(BuildContext context) {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            CatchMetadataText(
+            CatchText(
               focused ? 'focus-target-visible' : 'focus-target-hidden',
-              color: CatchTokens.of(context).ink2,
+              variant: CatchTextVariant.labelKicker,
+              tone: CatchTextTone.secondary,
+              maxLines: 1,
             ),
             gapH8,
             CatchFieldSurface.focusTarget(

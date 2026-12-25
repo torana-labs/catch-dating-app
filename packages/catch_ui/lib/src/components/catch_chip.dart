@@ -437,7 +437,7 @@ class _CatchChipState extends State<CatchChip> {
             : data.deep;
         border = Colors.transparent;
         leading = Icon(data.icon, color: !solid && dark ? data.accent : null);
-        textStyle = CatchTextStyles.bodyLead(context, color: foreground);
+        textStyle = CatchTextStyles.bodyInput(context, color: foreground);
         padding = const EdgeInsets.symmetric(
           horizontal: CatchSpacing.s4,
           vertical: CatchSpacing.micro10,

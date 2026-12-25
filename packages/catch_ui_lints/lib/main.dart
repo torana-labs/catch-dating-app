@@ -3,7 +3,6 @@ import 'package:analysis_server_plugin/registry.dart';
 
 import 'src/catch_architecture_rules.dart';
 import 'src/catch_page_scroll_owner_rule.dart';
-import 'src/catch_row_end_rule.dart';
 import 'src/catch_row_ownership_rules.dart';
 import 'src/catch_top_bar_button_rule.dart';
 import 'src/catch_ui_rules.dart';
@@ -20,7 +19,6 @@ class _CatchUiLintsPlugin extends Plugin {
     registry.registerWarningRule(CatchUiLayoutRules());
     registry.registerWarningRule(CatchFeedbackRules());
     registry.registerWarningRule(CatchRowOwnershipRules());
-    registry.registerWarningRule(CatchRowEndRule());
     registry.registerWarningRule(CatchArchitectureRules());
     registry.registerWarningRule(CatchViewSwitchRule());
     registry.registerWarningRule(CatchTopBarButtonRule());

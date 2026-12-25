@@ -1510,7 +1510,6 @@ function buildCandidates() {
       tags: ["typography", "sections"],
       names: [
         "CatchKickerText",
-        "CatchMetadataText",
         "CatchSectionHeaderTitle",
         "HostSectionLabel",
         "StageSectionHeader",
