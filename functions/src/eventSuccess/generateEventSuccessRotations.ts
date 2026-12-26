@@ -75,9 +75,11 @@ import {
 import {
   activityAttributesForRosterEntry,
   AssignmentPrimitiveStructureConfig,
-  engineInputsForStructureConfig,
+  engineInputsForPlan,
   type StructureConfigEngineInputs,
 } from "./assignmentPrimitiveControls";
+import type {EventRunSettings} from
+  "../domain/formats/eventRunSettings";
 import {loadEventSuccessRoster} from "./eventSuccessRoster";
 import {loadAuthorizedAssignmentFeatures,
   recheckAssignmentFeatureSnapshots} from "./assignmentFeatureConsent";
@@ -117,6 +119,7 @@ interface EventSuccessPlanDocument {
   eventId?: string;
   organizerId?: string;
   selectedModuleIds?: unknown;
+  runSettings?: EventRunSettings;
   assignmentFeatureRules?: AssignmentFeatureRule[];
   assignmentFeatureRevision?: number;
   assignmentFeatureConfigHash?: string;
@@ -669,7 +672,7 @@ async function loadRotationEventContext(
       "Guided rotations are not enabled for this event.");
   }
   assertPairRotationTopology(plan);
-  const structureInputs = engineInputsForStructureConfig(plan.structureConfig);
+  const structureInputs = engineInputsForPlan(plan, event.eventFormat);
 
   return {
     event,

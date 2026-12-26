@@ -51,8 +51,10 @@ import {
 import {
   activityAttributesForRosterEntry,
   AssignmentPrimitiveStructureConfig,
-  engineInputsForStructureConfig,
+  engineInputsForPlan,
 } from "./assignmentPrimitiveControls";
+import type {EventRunSettings} from
+  "../domain/formats/eventRunSettings";
 import type {PlannerArrivalGroupPolicy} from "./assignmentPlanner";
 import type {AssignmentAttributeObjectiveConfig} from "./assignmentOptimizer";
 import {loadEventSuccessRoster} from "./eventSuccessRoster";
@@ -85,6 +87,7 @@ interface EventSuccessPlanDocument {
   eventId?: string;
   organizerId?: string;
   selectedModuleIds?: unknown;
+  runSettings?: EventRunSettings;
   assignmentFeatureRules?: AssignmentFeatureRule[];
   assignmentFeatureRevision?: number;
   assignmentFeatureConfigHash?: string;
@@ -301,7 +304,7 @@ export async function generateEventSuccessPodsHandler(
   const roster = await loadEventSuccessRoster(db, eventId,
     plan.assignmentFeatureRules?.length ? 1000 : undefined);
   const optedOutUids = await fetchMicroPodsOptOutUids(db, eventId);
-  const structureInputs = engineInputsForStructureConfig(plan.structureConfig);
+  const structureInputs = engineInputsForPlan(plan, event.eventFormat);
   const ageReferenceMillis = optionalTimestampMillis(event.startTime) ??
     Date.now();
   const participants = roster

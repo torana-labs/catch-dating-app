@@ -13,8 +13,7 @@ const format = (
   interactionModel: EventFormatSnapshot["interactionModel"]
 ): EventFormatSnapshot =>
   ({version: 1, activityKind: "openActivity", interactionModel});
-const structureConfig = {unitKind: "teams" as const, unitSize: 4,
-  revealCountdownSeconds: 10};
+const structureConfig = {balanceActivityAttributes: [] as string[]};
 const formRule = (featureId: string, weight: number) => ({featureId,
   formId: "form-1", versionId: "version-1", questionId: "question-1",
   transformVersion: 1, kind: "category" as const,

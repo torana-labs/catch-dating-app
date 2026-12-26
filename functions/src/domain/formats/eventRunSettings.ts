@@ -16,14 +16,33 @@ export type EventRunSettings =
   NonNullable<EventSuccessPlanDocument["runSettings"]>;
 export type EventGroupingRule = EventRunSettings["rules"][number];
 
-type Plan = Pick<EventSuccessPlanDocument,
-  "runSettings" | "structureConfig" | "assignmentFeatureRules">;
 type GroupingMode = EventGroupingRule["mode"];
-/** The structure's three lists; the generated type leaves them unknown. */
-type AttributeLists = Partial<Record<"balanceActivityAttributes" |
-  "clusterActivityAttributes" | "coverActivityAttributes", string[]>>;
 
-const PROFILE_FACTS: ReadonlySet<string> = new Set(["gender", "ageBand"]);
+/** The parts of a plan that say how its event runs, as they were saved. */
+export interface EventRunSettingsPlan {
+  runSettings?: EventRunSettings;
+  structureConfig?: {
+    balanceActivityAttributes?: unknown;
+    clusterActivityAttributes?: unknown;
+    coverActivityAttributes?: unknown;
+  };
+  assignmentFeatureRules?: ReadonlyArray<{
+    featureId: string;
+    mode: keyof typeof FORM_MODES;
+    weight: number;
+  }>;
+}
+
+/** Facts the older attribute lists can name, and where each one lives. */
+const ATTRIBUTE_SOURCES: ReadonlyMap<unknown, "activity" | "profile"> =
+  new Map([
+    ["paceBand", "activity"],
+    ["skillBand", "activity"],
+    ["roleBand", "activity"],
+    // Private: read only when the event names them.
+    ["gender", "profile"],
+    ["ageBand", "profile"],
+  ] as const);
 const FORM_MODES = {
   preferSimilar: "together",
   preferDifferent: "split",
@@ -33,7 +52,7 @@ const FORM_MODES = {
 
 /** The settings an event runs with, saved or worked out from older fields. */
 export function eventRunSettingsFor(
-  plan: Plan,
+  plan: EventRunSettingsPlan,
   eventFormat: EventFormatSnapshot | undefined
 ): EventRunSettings {
   if (plan.runSettings) return plan.runSettings;
@@ -106,30 +125,49 @@ export function eventRunSettingsProblems(
   return problems;
 }
 
+/**
+ * What the engine cannot do with these settings yet. Callers refuse with the
+ * reason, so an event never quietly runs as something else.
+ */
+export function eventRunSettingsNotBuilt(settings: EventRunSettings):
+  string[] {
+  const {entry, progression, result, rules} = settings;
+  const reasons: string[] = [];
+  if (entry.kind !== "person") {
+    reasons.push("Pairs and teams can't enter together yet.");
+  }
+  if (progression.kind !== "continuous" && progression.kind !== "rounds") {
+    reasons.push("Pools, knockouts and stage turns can't run yet.");
+  }
+  if (result.kind === "match" || result.kind === "judged") {
+    reasons.push("Match results and judges' marks can't be recorded yet.");
+  }
+  if (rules.some(({fact, mode, strength}) => mode === "split" ||
+      strength !== "medium" ||
+      ATTRIBUTE_SOURCES.get(fact.key) !== fact.source)) {
+    reasons.push("One of the grouping rules can't be used yet.");
+  }
+  return reasons;
+}
+
 /** One rule list from the three attribute lists and the form rules. */
-function rulesFromOlderFields(plan: Plan): EventGroupingRule[] {
-  const structure = plan.structureConfig as AttributeLists | undefined;
-  const claimed = new Set<string>();
-  const lists: Array<[GroupingMode, string[] | undefined]> = [
-    ["balance", structure?.balanceActivityAttributes],
-    ["together", structure?.clusterActivityAttributes],
-    ["oneOfEach", structure?.coverActivityAttributes],
-  ];
-  const attributes = lists.flatMap(([mode, keys]) => (keys ?? [])
-    .flatMap((key) => {
-    // An attribute named twice counts once, in this order, as the engine does.
-      if (claimed.has(key)) return [];
+function rulesFromOlderFields(plan: EventRunSettingsPlan):
+  EventGroupingRule[] {
+  const structure = plan.structureConfig;
+  const claimed = new Set<unknown>();
+  const listed = (mode: GroupingMode, keys: unknown): EventGroupingRule[] =>
+    (Array.isArray(keys) ? keys : []).flatMap((key: unknown) => {
+      const source = ATTRIBUTE_SOURCES.get(key);
+      // A fact named twice counts once, in the order the lists are read.
+      if (source === undefined || claimed.has(key)) return [];
       claimed.add(key);
-      return [{
-        fact: {
-          source: PROFILE_FACTS.has(key) ?
-          "profile" as const : "activity" as const,
-          key,
-        },
-        mode,
-        strength: "medium" as const,
-      }];
-    }));
+      return [{fact: {source, key: String(key)}, mode, strength: "medium"}];
+    });
+  const attributes = [
+    ...listed("balance", structure?.balanceActivityAttributes),
+    ...listed("together", structure?.clusterActivityAttributes),
+    ...listed("oneOfEach", structure?.coverActivityAttributes),
+  ];
   const form = (plan.assignmentFeatureRules ?? [])
     // A rule with no weight changes nothing.
     .filter((rule) => rule.weight > 0)

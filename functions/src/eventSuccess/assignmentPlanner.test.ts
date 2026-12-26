@@ -8,7 +8,7 @@ import {
 import {resolveUnitSizes} from "./assignmentPlanner";
 import {
   ageBandAt,
-  optInProfileAttributesForStructureConfig,
+  engineInputsForPlan,
   withOptInProfileAttributes,
 } from "./assignmentPrimitiveControls";
 import type {AssignmentTopology} from "../domain/formats/assignmentTopology";
@@ -552,16 +552,16 @@ test("determinism: the same request yields the same plan", () => {
 test("opt-in profile attributes: absent unless the event names them", () => {
   const dateOfBirth = {toDate: () => new Date(Date.UTC(1995, 5, 15))};
   const atMillis = Date.UTC(2026, 10, 8);
-  const none = optInProfileAttributesForStructureConfig({
+  const none = engineInputsForPlan({structureConfig: {
     balanceActivityAttributes: ["skillBand"],
-  });
+  }}).optInProfileAttributes;
   assert.equal(none.size, 0);
   assert.deepEqual(withOptInProfileAttributes({attributes: {skillBand: "a"},
     optIn: none, gender: "woman", dateOfBirth, atMillis}), {skillBand: "a"});
-  const optIn = optInProfileAttributesForStructureConfig({
+  const optIn = engineInputsForPlan({structureConfig: {
     balanceActivityAttributes: ["gender"],
     clusterActivityAttributes: ["ageBand"],
-  });
+  }}).optInProfileAttributes;
   assert.deepEqual([...optIn].sort(), ["ageBand", "gender"]);
   assert.deepEqual(withOptInProfileAttributes({attributes: {},
     optIn, gender: "woman", dateOfBirth, atMillis}),
