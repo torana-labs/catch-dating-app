@@ -25,8 +25,6 @@ void main() {
             readiness: TravelLegReadiness.expected,
           ),
       ],
-      nextTripCursor: null,
-      nextExpectedCursor: null,
     );
   }
 

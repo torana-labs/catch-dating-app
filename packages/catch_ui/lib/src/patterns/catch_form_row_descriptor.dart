@@ -2,7 +2,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Type-preserving dispatch for the six form row descriptions.
+/// Type-preserving dispatch for the five form row descriptions.
 ///
 /// Callers choose the result type; row descriptions contain no render methods.
 typedef CatchFormRowVisitor<P, R> = ({
@@ -10,7 +10,6 @@ typedef CatchFormRowVisitor<P, R> = ({
   R Function(CatchFormTextRow<P> row) text,
   R Function<T>(CatchFormSingleChoiceRow<P, T> row) singleChoice,
   R Function<T>(CatchFormMultiChoiceRow<P, T> row) multiChoice,
-  R Function(CatchFormRangeRow<P> row) range,
   R Function(CatchFormCustomRow<P> row) custom,
 });
 
@@ -261,47 +260,6 @@ final class CatchFormMultiChoiceRow<P, T> extends CatchFormChoiceRow<P, T> {
   @override
   R accept<R>(CatchFormRowVisitor<P, R> visitor) =>
       visitor.multiChoice<T>(this);
-}
-
-final class CatchFormRangeRow<P> extends CatchFormRowDescriptor<P> {
-  const CatchFormRangeRow({
-    required super.id,
-    required super.icon,
-    required super.label,
-    required this.value,
-    required this.currentMin,
-    required this.currentMax,
-    required this.sliderMin,
-    required this.sliderMax,
-    required this.divisions,
-    required this.labelText,
-    required this.patchForRange,
-    this.contract,
-    this.maximumContract,
-    this.rangeLabel,
-  });
-
-  final String value;
-  final int currentMin;
-  final int currentMax;
-  final double sliderMin;
-  final double sliderMax;
-  final int divisions;
-  final String Function(double value) labelText;
-  final CatchContractFieldConstraints? contract;
-
-  /// A distinct schema constraint for the upper endpoint, when present.
-  final CatchContractFieldConstraints? maximumContract;
-
-  /// Localized summary for the pair; individual thumb labels use [labelText].
-  final String Function(double min, double max)? rangeLabel;
-  final P Function(int min, int max) patchForRange;
-
-  String formatRange(double min, double max) =>
-      rangeLabel?.call(min, max) ?? '${labelText(min)} - ${labelText(max)}';
-
-  @override
-  R accept<R>(CatchFormRowVisitor<P, R> visitor) => visitor.range(this);
 }
 
 final class CatchFormCustomRow<P> extends CatchFormRowDescriptor<P> {

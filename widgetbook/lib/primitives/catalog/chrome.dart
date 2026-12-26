@@ -52,21 +52,17 @@ Widget catchPageTabBarAppBarStates(BuildContext context) {
     children: [
       WidgetbookCatalogStateCard(
         label: 'inside CatchTopBar',
-        child: DefaultTabController(
-          length: 3,
-          child: Builder(
-            builder: (context) => CatchTopBar(
-              variant: CatchTopBarVariant.tool,
-              title: 'Explore',
-              navigation: CatchPageTabBar<int>.controlled(
-                controller: DefaultTabController.of(context),
-                options: const [
-                  CatchOption(value: 0, label: 'Tonight'),
-                  CatchOption(value: 1, label: 'Week'),
-                  CatchOption(value: 2, label: 'Saved'),
-                ],
-              ),
-            ),
+        child: CatchTopBar(
+          variant: CatchTopBarVariant.tool,
+          title: 'Explore',
+          navigation: CatchPageTabBar<int>.segmented(
+            selected: 0,
+            onChanged: (_) {},
+            options: const [
+              CatchOption(value: 0, label: 'Tonight'),
+              CatchOption(value: 1, label: 'Week'),
+              CatchOption(value: 2, label: 'Saved'),
+            ],
           ),
         ),
       ),

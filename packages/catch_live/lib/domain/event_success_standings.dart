@@ -157,6 +157,7 @@ sealed class EventSuccessUnitOutcomeEntryInput {
   Map<String, Object?> toJson();
 }
 
+/// @feature round-places
 final class EventSuccessCompletionOutcomeInput
     extends EventSuccessUnitOutcomeEntryInput {
   const EventSuccessCompletionOutcomeInput({
@@ -193,6 +194,7 @@ final class EventSuccessScoreOutcomeInput
   };
 }
 
+/// @feature round-places
 final class EventSuccessRankOutcomeInput
     extends EventSuccessUnitOutcomeEntryInput {
   const EventSuccessRankOutcomeInput({

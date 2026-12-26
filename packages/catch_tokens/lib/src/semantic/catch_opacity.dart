@@ -5,7 +5,6 @@ abstract final class CatchOpacity {
   static const double visible = 1.0;
   static const double none = 0.0;
   static const double onFillMuted = 0.76;
-  static const double avatarFallbackGlyph = 0.75;
 
   /// Filled-surface scrim for text/icons that need contrast on colored
   /// backgrounds — activity stamps, active date-marker text.
@@ -71,9 +70,6 @@ abstract final class CatchOpacity {
   /// Mid-light image scrim stop for hero/photo gradients.
   static const double photoScrimMedium = 0.16;
 
-  /// Bottom-edge alpha for photo-frame scrims.
-  static const double photoFrameEdge = 0.18;
-
   /// Hairline border on subtle-tint containers (date pills, soft badges).
   static const double subtleBorder = 0.22;
 
@@ -93,15 +89,6 @@ abstract final class CatchOpacity {
   /// Muted border on medium-contrast component shells (activity stamps).
   static const double mutedBorder = 0.54;
 
-  /// Disabled / muted content text.
-  static const double mutedContent = 0.36;
-
-  /// Gradient-stop band — muted background layer (action-card gradients).
-  static const double gradientBand = 0.62;
-
-  /// Dark-pill fill overlay — editorial status pill on the dark tone.
-  static const double darkPillFill = 0.68;
-
   /// Confirm-dialog backdrop alpha from the implementation handoff.
   static const double confirmDialogScrim = 0.46;
 
@@ -114,9 +101,6 @@ abstract final class CatchOpacity {
   /// Canonical light hairline for badges over dark, media, or art surfaces.
   static const double badgeOnDarkBorder = 0.18;
 
-  static const double activityAvatarPrint = 0.08;
-  static const double activityAvatarInnerRule = 0.16;
-  static const double activityAvatarDim = 0.20;
   static const double distanceRing = 0.28;
   static const double distanceRingLabelFill = 0.94;
 
@@ -152,13 +136,6 @@ abstract final class CatchOpacity {
 
   /// Event Success reveal cinematic particle peak.
   static const double revealCinematicParticle = 0.70;
-
-  /// Flagship profile hero scrim stops (design-system ProfileHero, at
-  /// 0/45/78/100% → 0.14 / 0 / 0.34 / 0.74). Legible name/meta without crushing
-  /// the portrait.
-  static const double profileHeroScrimTop = 0.14;
-  static const double profileHeroScrimMid = 0.34;
-  static const double profileHeroScrimBottom = 0.74;
 
   /// Loading scrim over profile-photo upload slots.
   static const double photoUploadLoadingScrim = 0.45;

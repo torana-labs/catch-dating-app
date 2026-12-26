@@ -360,6 +360,32 @@ void _leadTests() {
     expect(marker.center.dy, moreOrLessEquals(title.center.dy, epsilon: 1));
   });
 
+  testWidgets('the date tile keeps each word whole at large text', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pump(
+      tester,
+      CatchIndexRow(
+        title: 'A wedding in the hills',
+        date: const CatchIndexRowDate(day: '2025', date: 'Sept'),
+        onTap: () {},
+        end: CatchRowEnd.opens(),
+      ),
+    );
+    final month = tester.renderObject<RenderParagraph>(
+      find.descendant(of: find.text('Sept'), matching: find.byType(RichText)),
+    );
+    expect(
+      month.getBoxesForSelection(
+        const TextSelection(baseOffset: 0, extentOffset: 4),
+      ),
+      hasLength(1),
+    );
+    expect(tester.getRect(find.text('Sept')).width, lessThanOrEqualTo(56));
+  });
+
   testWidgets('a one-line row stays centred beside its icon tile', (
     tester,
   ) async {

@@ -475,7 +475,13 @@ void main() {
       final container = _container(
         _QueryRecordingRepository(_report()),
         overrides: reads(
-          roster: Stream.value(EventParticipationRoster.empty()),
+          roster: Stream.value(
+            const EventParticipationRoster(
+              bookedIds: [],
+              checkedInIds: [],
+              waitlistedIds: [],
+            ),
+          ),
         ),
       );
       container.listen(hostEventReportControllerProvider(request), (_, _) {});

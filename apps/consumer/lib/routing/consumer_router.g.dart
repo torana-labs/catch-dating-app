@@ -48,4 +48,4 @@ final class ConsumerGoRouterProvider
   }
 }
 
-String _$consumerGoRouterHash() => r'adaeaa22d549003d0babbade25ba76a6a1b89cef';
+String _$consumerGoRouterHash() => r'2cdd471cbf5225754cb332f27bf6f6b279306094';

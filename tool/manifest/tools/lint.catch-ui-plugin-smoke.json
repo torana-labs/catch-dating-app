@@ -74,7 +74,7 @@
         "packages/catch_pages/lib/**",
         "test/**"
       ],
-      "instruction": "When credible initial or fallback data is available (route extra, cached value, optimistic snapshot), render it ahead of blocking loading states. Known layouts use CatchSkeleton.content or the matching CatchSection loading constructor and real CatchFieldLayout. When fetched data determines the page structure, preserve its known chrome and center progress in CatchStateViewport.loading or .sliverLoading; unresolved sheet and inline sections use a bounded CatchLoadingIndicator. Initial provider loads must reach an actionable error state after the shared presentation deadline, and CatchAsyncBoundary and its sliver constructor call sites must supply onRetry that restarts the failing provider boundary."
+      "instruction": "When credible initial or fallback data is available (route extra, cached value, optimistic snapshot), render it ahead of blocking loading states. Known layouts use CatchSkeleton.content or the matching CatchSection loading constructor and real CatchFieldLayout. When fetched data determines the page structure, preserve its known chrome and center progress in CatchStateViewport.loading; unresolved sheet and inline sections use a bounded CatchLoadingIndicator. Initial provider loads must reach an actionable error state after the shared presentation deadline, and CatchAsyncBoundary call sites must supply onRetry that restarts the failing provider boundary."
     },
     {
       "id": "ERROR-UI-002",
@@ -83,7 +83,7 @@
         "packages/catch_*/lib/parts/**",
         "packages/catch_pages/lib/**"
       ],
-      "instruction": "AsyncValue/stream error branches must render CatchLocalizedErrorState (including inline/compact modes) or CatchLocalizedSliverErrorState with mapped copy. Provider failures use onRetry that invalidates the failing provider; terminal full-screen and sliver route errors use a truthful secondary action such as CatchErrorBackButton. Reserve CatchEmptyState for genuinely-empty success states; never route an error into an empty-state or a hand-rolled card that discards the error object."
+      "instruction": "AsyncValue/stream error branches must render CatchLocalizedErrorState (including inline/compact modes) with mapped copy. Provider failures use onRetry that invalidates the failing provider; terminal full-screen route errors use a truthful secondary action such as CatchErrorBackButton. Reserve CatchEmptyState for genuinely-empty success states; never route an error into an empty-state or a hand-rolled card that discards the error object."
     },
     {
       "id": "IMAGE-NETWORK-PRIMITIVE-001",

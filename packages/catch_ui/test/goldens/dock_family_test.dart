@@ -13,41 +13,6 @@ CatchThemeMode _themeOf(BuildContext context) =>
     ? CatchThemeMode.night
     : CatchThemeMode.day;
 
-/// A pane dock owns its note controller.
-class _PaneDock extends StatefulWidget {
-  const _PaneDock();
-
-  @override
-  State<_PaneDock> createState() => _PaneDockState();
-}
-
-class _PaneDockState extends State<_PaneDock> {
-  final _note = TextEditingController();
-
-  @override
-  void dispose() {
-    _note.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => CatchDock(
-    placement: CatchDockPlacement.pane,
-    primary: CatchDockAction(label: 'Approve', onPressed: () {}),
-    secondary: CatchDockAction(label: 'Ask', onPressed: () {}),
-    danger: CatchDockAction(label: 'Reject', onPressed: () {}),
-    note: CatchDockNote(
-      label: 'Why? Only your team sees this',
-      controller: _note,
-    ),
-    next: const CatchText(
-      'Then: Harbor Social · 3 left',
-      variant: CatchTextVariant.bodyMeta,
-      tone: CatchTextTone.secondary,
-    ),
-  );
-}
-
 void main() {
   testWidgets('bars on a phone and a pane dock', (tester) async {
     await matchCatchGolden(
@@ -86,7 +51,17 @@ void main() {
             const CatchDock(
               primary: CatchDockAction(label: 'Saving', loading: true),
             ),
-            const _PaneDock(),
+            CatchDock(
+              placement: CatchDockPlacement.pane,
+              primary: CatchDockAction(label: 'Approve', onPressed: () {}),
+              secondary: CatchDockAction(label: 'Ask', onPressed: () {}),
+              danger: CatchDockAction(label: 'Reject', onPressed: () {}),
+              next: const CatchText(
+                'Then: Harbor Social · 3 left',
+                variant: CatchTextVariant.bodyMeta,
+                tone: CatchTextTone.secondary,
+              ),
+            ),
           ],
         ),
       ),

@@ -35,14 +35,13 @@
     "CatchNavigationButton",
     "CatchChoiceButton"
   ],
-  "summary": "Canonical labelled action with CTA, command, current-selection, counted floating and native text-action recipes.",
+  "summary": "Canonical labelled action with CTA, command, counted floating and native text-action recipes.",
   "dart": {
     "symbol": "CatchButton",
     "file": "packages/catch_ui/lib/src/components/catch_button.dart",
     "constructors": [
       "CatchButton",
       "CatchButton.command",
-      "CatchButton.selection",
       "CatchButton.floating",
       "CatchButton.text",
       "CatchButton.sheet",
@@ -102,7 +101,7 @@
         }
       ]
     },
-    "notes": "The D20 styled twin with every recipe: the design canvas's pill (radius-button, D26) with a 1.5px stroke; sm 32px (a surface such as the site header may set its own small size), md 40px and lg 48px; primary, secondary, quiet, danger and light. Web additions: href draws a link with the button's look, type sets the native button type, and the default recipe takes a trailing glyph. Pressed, hovered and focused are pointer and keyboard states (the Interaction story presses by pointer and keyboard); large text and reduced motion follow the reader's settings, so the Contract story does not list them. The System story: it takes the system's ghost and accent variants, leadingIcon/trailingIcon (icon roles) and fill, and reads the ground from CatchRoot/CatchSurface: secondary turns white on a tile or format colour. A link button needs no onPressed."
+    "notes": "The D20 styled twin with every recipe, plus a selection recipe the apps no longer have: the design canvas's pill (radius-button, D26) with a 1.5px stroke; sm 32px (a surface such as the site header may set its own small size), md 40px and lg 48px; primary, secondary, quiet, danger and light. Web additions: href draws a link with the button's look, type sets the native button type, and the default recipe takes a trailing glyph. Pressed, hovered and focused are pointer and keyboard states (the Interaction story presses by pointer and keyboard); large text and reduced motion follow the reader's settings, so the Contract story does not list them. The System story: it takes the system's ghost and accent variants, leadingIcon/trailingIcon (icon roles) and fill, and reads the ground from CatchRoot/CatchSurface: secondary turns white on a tile or format colour. A link button needs no onPressed."
   },
   "design": {
     "figma": {
@@ -263,9 +262,8 @@
         "name": "tooltip",
         "type": "string",
         "required": false,
-        "dartType": "String?",
         "tsType": "string",
-        "notes": "Optional full-value tooltip for selection."
+        "notes": "Web only: the selection recipe's full value."
       },
       {
         "name": "backgroundColor",
@@ -398,7 +396,6 @@
       "large-text",
       "reduced-motion",
       "command",
-      "selection",
       "floating-label",
       "floating-label-with-icon",
       "floating-label-with-value",
@@ -501,16 +498,6 @@
         "trailing",
         "semanticsLabel"
       ],
-      "CatchButton.selection": [
-        "label",
-        "onPressed",
-        "leading",
-        "semanticsLabel",
-        "tooltip",
-        "backgroundColor",
-        "foregroundColor",
-        "borderColor"
-      ],
       "CatchButton.floating": [
         "icon",
         "label",
@@ -552,7 +539,7 @@
       "Every product action still needs action cardinality and controller ownership outside this visual contract.",
       "Use accentColor only for activity-scoped primary actions.",
       "Use CatchButton.text for text-only actions; do not create separate inline-action wrappers.",
-      "Command and CTA sizes and width modes reflow labels without a two-line cap or FittedBox shrinking. CatchButton.selection is only for a bounded current-value trigger in compact chrome: one visible line with ellipsis, full semantics and tooltip, and unchanged platform typography. One outer gesture/focus owner reserves the platform target around the compact visual; hover/press feedback is painted inside that visual.",
+      "Command and CTA sizes and width modes reflow labels without a two-line cap or FittedBox shrinking. One outer gesture/focus owner reserves the platform target around the compact visual; hover/press feedback is painted inside that visual.",
       "Use floating for raised labelled overlay actions with optional value copy and an integer count. Its callback and nonempty label are required. Counts render through CatchCountBadge, including zero hiding, 99+ clamping and preserved child constraints.",
       "Busy CTA state uses CatchButtonStatus.loading. Leading and trailing are media slots, while the floating recipe accepts an IconData glyph. A geometry mode chooses the standard pill or rounded CTA silhouette.",
       "CatchButton.text owns inline and dialog text actions, preserving native focus forwarding, disabled feedback, natural label wrapping and the platform target floor. It replaces the separate text-button Widget.",

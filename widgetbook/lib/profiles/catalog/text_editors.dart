@@ -19,10 +19,8 @@ Widget profileInlinePromptEntryEditorStates(BuildContext context) {
     return ProfileInlinePromptEntryEditor(
       saver: widgetbookProfileFieldSaver,
       icon: CatchIcons.quote,
-      label: profilePromptDefinition(prompt.promptId).title,
       currentAnswer: prompt.answer,
       currentPromptId: prompt.promptId,
-      currentPrompts: widgetbookProfileViewer.profilePrompts,
       promptIndex: 0,
       availablePromptIds: profilePromptCatalog
           .map((definition) => definition.id)

@@ -52,16 +52,6 @@ class ManagerEventSetupDefaultsView {
       evaluatedAt = null,
       incompleteSource = null;
 
-  /// A view with [defaults] as its complete projection.
-  ManagerEventSetupDefaultsView.complete(
-    ManagerEventSetupDefaults this.defaults, {
-    this.collectionMethods = OrganizerCollectionMethods.allOff,
-  }) : organizerId = defaults.organizerId,
-       sourceCoverage = ManagerEventSetupDefaultsCoverage.complete,
-       revision = null,
-       evaluatedAt = null,
-       incompleteSource = null;
-
   /// Parses the document; [data] is null when it does not exist yet. A
   /// document for another organizer is a [FormatException].
   ///

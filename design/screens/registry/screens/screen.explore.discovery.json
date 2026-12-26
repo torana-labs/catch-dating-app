@@ -272,7 +272,7 @@
       "id": "club_source_error",
       "kind": "error",
       "status": "captured",
-      "source": "AsyncError from exploreOrganizersViewModelProvider renders CatchLocalizedSliverErrorState for AppErrorContext.club with retry invalidation.",
+      "source": "AsyncError from exploreOrganizersViewModelProvider renders CatchLocalizedErrorState for AppErrorContext.club with retry invalidation.",
       "previewIds": [
         "ExploreScreen/Screen states"
       ],

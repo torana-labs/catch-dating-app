@@ -17,7 +17,6 @@ import 'package:catch_platform/persistence/command_journal_provider.dart';
 import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_scaffold.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_sliver_error_state.dart';
 import 'package:catch_platform/schema_contracts/generated/host_attention_policies.g.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/app_shell/app_shell_test_harness.dart';
@@ -755,10 +754,6 @@ void expectHostSurfaceLoaded(
     ))
       (widget as CatchLocalizedErrorState).error,
     for (final widget in tester.widgetList(
-      find.byType(CatchLocalizedSliverErrorState),
-    ))
-      (widget as CatchLocalizedSliverErrorState).error,
-    for (final widget in tester.widgetList(
       find.byType(CatchLocalizedErrorScaffold),
     ))
       (widget as CatchLocalizedErrorScaffold).error,
@@ -772,11 +767,6 @@ void expectHostSurfaceLoaded(
     find.byType(CatchErrorState),
     findsNothing,
     reason: '$surface rendered a Catch error state.',
-  );
-  expect(
-    find.byType(CatchSliverErrorState),
-    findsNothing,
-    reason: '$surface rendered a Catch sliver error state.',
   );
   expect(
     backend.functions.unanswered,

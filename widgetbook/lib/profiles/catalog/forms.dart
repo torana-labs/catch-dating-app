@@ -35,23 +35,13 @@ Widget catchFormChoiceFieldStates(BuildContext context) {
   return _catchFormDescriptorPreview(context);
 }
 
-@widgetbook.UseCase(
-  name: 'Typed descriptor prototype',
-  type: CatchFormRangeField,
-  path: '[P1 product surfaces]/Profiles/Inline Editors',
-)
-Widget catchFormRangeFieldStates(BuildContext context) {
-  return _catchFormDescriptorPreview(context);
-}
-
 Widget _catchFormDescriptorPreview(BuildContext context) {
   return WidgetbookProfileProfileCatalog(
     title: 'CatchFormList',
     contractId: 'catch.form.descriptors.prototype',
     children: [
       WidgetbookProfileStateCard(
-        label:
-            'read, explicit-confirm text, choice, multi-choice, and range rows',
+        label: 'read, explicit-confirm text, choice, and multi-choice rows',
         child: SizedBox(
           width: WidgetbookPreviewLayout.phoneChromeWidth,
           height: WidgetbookPreviewLayout.profileSheetPreviewHeight,
@@ -97,20 +87,6 @@ Widget _catchFormDescriptorPreview(BuildContext context) {
                 selected: const [_WidgetbookFormOption.mumbai],
                 patchForValues: (values) =>
                     _WidgetbookFormPatch('communities', values),
-              ),
-              CatchFormRangeRow<_WidgetbookFormPatch>(
-                id: 'pace',
-                icon: CatchIcons.activity,
-                label: 'Pace',
-                value: '5:00 - 6:00 min/km',
-                currentMin: 300,
-                currentMax: 360,
-                sliderMin: 240,
-                sliderMax: 540,
-                divisions: 20,
-                labelText: (value) => '${value.round()} sec/km',
-                patchForRange: (min, max) =>
-                    _WidgetbookFormPatch('pace', (min, max)),
               ),
             ],
             onSave: (_) async => true,

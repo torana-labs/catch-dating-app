@@ -1,21 +1,8 @@
-/// Where an organizer's free trial stands, computed by the server.
-enum HostTrialState {
-  notStarted,
-  scheduled,
-  active,
-  ended,
-  none,
-  unconfigured;
+/// Where an organizer's free trial stands, worked out from the billing view.
+enum HostTrialState { notStarted, scheduled, active, ended, none, unconfigured }
 
-  static HostTrialState fromWire(String value) => values.firstWhere(
-    (state) => state.name == value,
-    orElse: () => HostTrialState.unconfigured,
-  );
-}
-
-/// The free trial as `getOrganizerBillingStatus` returns it. Status only: it
-/// carries no prices, so the Host app can show it under App Store guideline
-/// 3.1.3(f).
+/// An organizer's free trial. Status only: it carries no prices, so the Host
+/// app can show it under App Store guideline 3.1.3(f).
 class HostTrialStatus {
   const HostTrialStatus({
     required this.state,
@@ -24,15 +11,6 @@ class HostTrialStatus {
     required this.daysLeft,
     this.days,
   });
-
-  factory HostTrialStatus.fromJson(Map<String, Object?> json) =>
-      HostTrialStatus(
-        state: HostTrialState.fromWire(json['state']! as String),
-        startsAt: _dateOf(json['startsAtMillis']),
-        endsAt: _dateOf(json['endsAtMillis']),
-        daysLeft: json['daysLeft'] as int?,
-        days: json['days'] as int?,
-      );
 
   /// The trial from a `hostOrganizerBillingViews` trial (#2306) at [now],
   /// exactly as the server's `computeTrialStatus` derives it: [days] null
@@ -117,7 +95,7 @@ enum HostPlanState {
   );
 }
 
-/// The plan as `getOrganizerBillingStatus` returns it.
+/// The plan as a `hostOrganizerBillingViews` document stores it.
 class HostPlanStatus {
   const HostPlanStatus({
     required this.kind,
@@ -126,13 +104,13 @@ class HostPlanStatus {
     required this.endsAt,
   });
 
-  factory HostPlanStatus.fromJson(Map<String, Object?>? json) => HostPlanStatus(
-    kind: json?['plan'] == 'toolsOnly'
+  factory HostPlanStatus.fromJson(Map<String, Object?> json) => HostPlanStatus(
+    kind: json['plan'] == 'toolsOnly'
         ? HostPlanKind.toolsOnly
         : HostPlanKind.ticketing,
-    state: HostPlanState.fromWire(json?['status']),
-    startsAt: HostTrialStatus._dateOf(json?['startsAtMillis']),
-    endsAt: HostTrialStatus._dateOf(json?['endsAtMillis']),
+    state: HostPlanState.fromWire(json['status']),
+    startsAt: HostTrialStatus._dateOf(json['startsAtMillis']),
+    endsAt: HostTrialStatus._dateOf(json['endsAtMillis']),
   );
 
   /// Ticketing by default, before any plan change.
@@ -155,19 +133,6 @@ class HostOrganizerBillingStatus {
     required this.trial,
     this.plan = HostPlanStatus.ticketing,
   });
-
-  factory HostOrganizerBillingStatus.fromJson(Map<String, Object?> json) =>
-      HostOrganizerBillingStatus(
-        trial: HostTrialStatus.fromJson(
-          Map<String, Object?>.from(json['trial']! as Map),
-        ),
-        // A server from before plans sends none: ticketing.
-        plan: HostPlanStatus.fromJson(
-          json['plan'] == null
-              ? null
-              : Map<String, Object?>.from(json['plan']! as Map),
-        ),
-      );
 
   /// The status from a `hostOrganizerBillingViews` document (#2306) at
   /// [now]: the trial derived from its facts, the plan as stored.

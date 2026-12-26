@@ -1,5 +1,4 @@
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
-import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
 import 'package:catch_bookings/data/event_attendee_repository.dart';
 import 'package:catch_bookings/data/event_participation_repository.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
@@ -146,16 +145,7 @@ HostEventGuestsState hostEventGuestsController(
       HostEventGuestList.waitlist: where({EventAttendeeStatus.waitlisted}),
       HostEventGuestList.cancelled: where({EventAttendeeStatus.cancelled}),
     },
-    firstTime:
-        insights == null ||
-            insights.sourceCoverage == HostRosterInsightCoverage.missing
-        ? null
-        : insights.rows
-              .where(
-                (row) =>
-                    row.signals.contains(HostRosterInsightSignal.firstTime),
-              )
-              .length,
+    firstTime: insights?.firstTimeCount,
   );
 }
 
@@ -176,5 +166,6 @@ class HostEventGuestsReadActions {
     _ref.invalidate(watchEventAttendeesProvider(request.eventId));
     _ref.invalidate(watchEventParticipationsForEventProvider(request.eventId));
     _ref.invalidate(hostEventGuestNamesProvider);
+    _ref.invalidate(hostEventRosterInsightsProvider(request.eventId));
   }
 }

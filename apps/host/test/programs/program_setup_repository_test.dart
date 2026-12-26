@@ -4,16 +4,6 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('staff list requires explicit continuation metadata', () {
-    expect(
-      () => ProgramStaffList.fromCallableData({
-        'programId': 'program',
-        'members': [],
-      }),
-      throwsFormatException,
-    );
-  });
-
   test('revoke accepts the committed mutation receipt', () async {
     final functions = _Functions()
       ..response = {

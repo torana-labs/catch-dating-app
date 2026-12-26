@@ -294,7 +294,7 @@
       "id": "club_events_error",
       "kind": "error",
       "status": "captured",
-      "source": "HostEventsOrganizerCard maps event errors into HostEventsWorkspaceState; HostEventsTimelineBody renders CatchLocalizedSliverErrorState in the canonical page viewport with AppErrorContext.event and a typed retry callback.",
+      "source": "HostEventsOrganizerCard maps event errors into HostEventsWorkspaceState; HostEventsTimelineBody renders CatchLocalizedErrorState in the canonical page viewport with AppErrorContext.event and a typed retry callback.",
       "nextAction": "Add nested event-list offline capture if event-specific offline copy diverges from club-load offline.",
       "previewIds": [
         "hostHomeRouteStates"
@@ -307,7 +307,7 @@
       "id": "club_events_offline",
       "kind": "offline",
       "status": "captured",
-      "source": "hostEventsTimelineControllerProvider offline errors render CatchLocalizedSliverErrorState with retryable connection issue copy inside the canonical page viewport.",
+      "source": "hostEventsTimelineControllerProvider offline errors render CatchLocalizedErrorState with retryable connection issue copy inside the canonical page viewport.",
       "captureIds": [
         "host_home_events_offline"
       ],

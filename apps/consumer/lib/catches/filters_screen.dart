@@ -167,7 +167,7 @@ class _FiltersScreenState extends ConsumerState<FiltersScreen> {
                 ),
               ],
             ),
-            _ when ready != null => FiltersBody.fromState(
+            _ when ready != null => FiltersBody(
               state: ready.content,
               onAgeRangeChanged: (values) =>
                   setState(() => _draftAgeRange = values),

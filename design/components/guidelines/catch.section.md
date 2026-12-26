@@ -25,26 +25,16 @@ Static; rows animate in.
 - `CatchSection.containedFieldGroups`
 - `CatchSection.contained`
 - `CatchSection.plain`
-- `CatchSection.horizontal`
 - `CatchSection.rows`
-- `CatchSection.loadingRows`
-- `CatchSection.controls`
 - `CatchSection.containedRows`
 - `CatchSection.containedLoadingRows`
-- `CatchSection.sliverRows`
-- `CatchSection.sliverLoadingRows`
 - `CatchSection.content`
 - `CatchSection.formRows`
-- `CatchSection.dependentFieldRows`
 - `CatchSection.action`
-- `CatchSection.collection`
-- `CatchSection.status`
 `catch.section_stack`:
 - `CatchSectionList`
 - `CatchSectionList.inset`
-- `CatchSectionList.sliver`
 - `CatchSectionList.responsive`
-- `CatchSectionList.panes`
 <!-- generated:flutter:end -->
 
 ## Replaces

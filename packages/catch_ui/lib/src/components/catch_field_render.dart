@@ -110,12 +110,9 @@ extension _CatchFieldRendering on _CatchFieldState {
           } else {
             rowAction = null;
           }
-          final hasInlineMetadata =
-              widget.inlineMetadata?.trim().isNotEmpty == true;
           final centerVertically =
               _showsInlineAddAtRest ||
               _isToggle ||
-              hasInlineMetadata ||
               (widget._contentRow &&
                   widget.emphasis == CatchFieldEmphasis.title);
           final leadingTopPadding =
@@ -313,7 +310,6 @@ extension _CatchFieldRendering on _CatchFieldState {
             boxTrailing = rawTrailingSlot;
           }
           final Widget rowBody;
-          final inlineMetadata = widget.inlineMetadata?.trim();
           if (widget._rowLayout case final layout?) {
             rowBody = layout._body(context);
           } else if (widget.add) {
@@ -370,33 +366,6 @@ extension _CatchFieldRendering on _CatchFieldState {
             );
           } else if (_isEdit) {
             rowBody = textEntry!;
-          } else if (inlineMetadata?.isNotEmpty == true) {
-            final title = _title?.trim() ?? '';
-            rowBody = Semantics(
-              label: '$title, $inlineMetadata',
-              excludeSemantics: true,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: CatchTextStyles.cardTitle(
-                      context,
-                      color: _toneColor(t, primaryFallback: t.ink),
-                    ),
-                  ),
-                  const SizedBox(height: CatchRecordTokens.titleGap),
-                  Text(
-                    inlineMetadata!,
-                    style: CatchTextStyles.bodyS(
-                      context,
-                      color: CatchTokens.of(context).ink2,
-                    ),
-                  ),
-                ],
-              ),
-            );
           } else if (widget._contentRow) {
             final hasError = _displayError?.trim().isNotEmpty == true;
             rowBody = CatchFieldContentRow(

@@ -14,12 +14,11 @@
     "ProgressBar",
     "MeterBar"
   ],
-  "summary": "One quantitative bar with bounded fractional height and rounded or square rendering.",
+  "summary": "Simple bars on one scale, each value above its bar and its label beneath, with a running period outlined. The web also draws one bar against a maximum.",
   "dart": {
     "symbol": "CatchBarIndicator",
     "file": "packages/catch_ui/lib/src/components/catch_bar_indicator.dart",
     "constructors": [
-      "CatchBarIndicator",
       "CatchBarIndicator.chart"
     ]
   },
@@ -44,83 +43,40 @@
       {
         "name": "value",
         "type": "number",
-        "required": true,
-        "dartType": "num",
-        "tsType": "number"
+        "required": false,
+        "tsType": "number",
+        "notes": "Web only: one bar's value against maxValue."
       },
       {
         "name": "maxValue",
         "type": "number",
-        "required": true,
-        "dartType": "num",
-        "tsType": "number"
-      },
-      {
-        "name": "variant",
-        "type": "enum",
         "required": false,
-        "dartType": "CatchBarIndicatorVariant",
-        "tsType": "CatchBarIndicatorVariant",
-        "values": [
-          "rounded",
-          "square"
-        ],
-        "default": "rounded"
-      },
-      {
-        "name": "minFilledHeightFactor",
-        "type": "number",
-        "required": false,
-        "dartType": "double",
         "tsType": "number",
-        "default": 0.06
-      },
-      {
-        "name": "emptyHeightFactor",
-        "type": "number",
-        "required": false,
-        "dartType": "double",
-        "tsType": "number",
-        "default": 0.02
-      },
-      {
-        "name": "filledColor",
-        "type": "color",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string"
-      },
-      {
-        "name": "emptyColor",
-        "type": "color",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string"
+        "notes": "Web only: the value that fills one bar."
       },
       {
         "name": "recipe",
         "type": "object",
         "required": false,
         "default": "default",
-        "dartType": "String",
         "tsType": "\"default\" | \"chart\"",
-        "notes": "React's switch; Flutter takes the CatchBarIndicator.chart constructor."
+        "notes": "Web only: the switch between one bar and the chart; Flutter has only CatchBarIndicator.chart."
       },
       {
         "name": "bars",
         "type": "list",
-        "required": false,
-        "dartType": "List<CatchBarIndicatorBar>?",
+        "required": true,
+        "dartType": "List<CatchBarIndicatorBar>",
         "tsType": "readonly CatchBarIndicatorBar[]",
-        "notes": "CatchBarIndicator.chart only: the system BarChart's bars."
+        "notes": "The system BarChart's bars; the web's default recipe draws one bar from value instead."
       },
       {
         "name": "label",
         "type": "string",
-        "required": false,
-        "dartType": "String?",
+        "required": true,
+        "dartType": "String",
         "tsType": "string",
-        "notes": "CatchBarIndicator.chart only: what the bars count, read aloud with every bar."
+        "notes": "What the bars count, read aloud with every bar."
       },
       {
         "name": "height",
@@ -129,15 +85,13 @@
         "default": 120,
         "dartType": "double",
         "tsType": "number",
-        "notes": "CatchBarIndicator.chart only: the plot height."
+        "notes": "The plot height."
       }
     ],
     "states": [
-      "default",
+      "partial-period",
       "zero-values",
-      "color-override",
-      "chart",
-      "partial-period"
+      "chart"
     ],
     "slots": [],
     "tokens": [
@@ -146,8 +100,6 @@
       "theme.light.color.line2"
     ],
     "dartRoles": [
-      "CatchBarIndicatorVariant",
-      "CatchSurface",
       "CatchRadius.xs"
     ],
     "goldens": [
@@ -170,8 +122,7 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "The parent layout supplies bounded width and height. Values clamp to the supported fractional range; zero and negative values use the empty color.",
-      "Compose separate bars when needed. The unused series wrapper is retired; callers own shared scales, layout and accessible chart descriptions.",
+      "The parent layout supplies the width; bars share one scale, so a zero draws no bar.",
       "CatchBarIndicator.chart is the system BarChart: bars on one scale with each value above and its label beneath, a partial (running) period outlined, read aloud as one image."
     ]
   },

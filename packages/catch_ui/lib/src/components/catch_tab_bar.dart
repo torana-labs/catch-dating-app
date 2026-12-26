@@ -25,15 +25,12 @@ part 'catch_tab_bar_selection.dart';
 /// or a 240 px sidebar.
 ///
 /// The bottom bar keeps one shared selection and contact indicator,
-/// drag-to-select and platform-adaptive chrome. When any item is [pinned]
-/// and [more] is set, the bottom bar shows only the pinned items, then More.
+/// drag-to-select and platform-adaptive chrome.
 /// The rail and the sidebar put [header] in the 56 px header row the top bar
 /// and pane headers share (a [CatchTabBarIdentity] draws compact in the
 /// rail), [primaryAction] under it (a filled square icon button in the rail,
 /// a full-width button in the sidebar), then the items with their section
 /// headings, and the sidebar ends with [footer].
-///
-/// [CatchTabBarItem.pinned]: CatchTabBarItem.pinned
 class CatchTabBar<T> extends StatefulWidget {
   const CatchTabBar({
     super.key,
@@ -45,7 +42,6 @@ class CatchTabBar<T> extends StatefulWidget {
     this.primaryAction,
     this.footer,
     this.label,
-    this.more,
   });
 
   final List<CatchTabBarItem<T>> items;
@@ -63,9 +59,6 @@ class CatchTabBar<T> extends StatefulWidget {
 
   /// The navigation's name for screen readers.
   final String? label;
-
-  /// Bottom bar with pinned items: the last destination.
-  final CatchTabBarMore? more;
 
   static bool floatsFor(BuildContext context) =>
       prefersCupertinoControls(platform: Theme.of(context).platform);
@@ -444,10 +437,7 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
     final duration = disabledAnimations == true
         ? Duration.zero
         : CatchMotion.standard;
-    final activeIndex = _activeIndex;
-    final visible = _visible;
-    final pinning = _pinning;
-    final more = widget.more;
+    final activeIndex = widget.activeIndex;
     CatchNavigationButtonStatus statusAt(int index, int visualIndex) =>
         switch ((index == activeIndex, index == visualIndex)) {
           (true, true) => CatchNavigationButtonStatus.selected,
@@ -470,10 +460,7 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                 final geometry = _CatchTabBarGeometry.calculate(
                   context: context,
                   width: constraints.maxWidth,
-                  labels: [
-                    for (final item in visible) item.label,
-                    if (more != null && pinning) more.label,
-                  ],
+                  labels: [for (final item in widget.items) item.label],
                   activeIndex: activeIndex,
                   compact: compactDestinations,
                 );
@@ -548,7 +535,7 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                             focused: _focusedIndex == secondaryIndex,
                           ),
                         ),
-                      for (final (index, item) in visible.indexed)
+                      for (final (index, item) in widget.items.indexed)
                         AnimatedPositionedDirectional(
                           key: ValueKey<Object>(
                             'catch_tab_bar.slot.${item.id}',
@@ -585,49 +572,6 @@ class _CatchTabBarState<T> extends State<CatchTabBar<T>>
                             onLongPress: item.onLongPress == null
                                 ? null
                                 : () => _handleLongPress(index),
-                          ),
-                        ),
-                      if (more != null && pinning)
-                        AnimatedPositionedDirectional(
-                          key: const ValueKey<Object>(
-                            'catch_tab_bar.more_slot',
-                          ),
-                          duration: duration,
-                          curve: CatchMotion.standardCurve,
-                          start: geometry.itemRects[visible.length].left,
-                          top: 0,
-                          width: geometry.itemWidths[visible.length],
-                          height: barExtent,
-                          child: CatchNavigationButton<String>.sharedIndicator(
-                            key: const ValueKey<Object>('catch_tab_bar.more'),
-                            item: CatchTabBarItem<String>(
-                              id: 'more',
-                              icon: CatchIcons.more,
-                              label: more.label,
-                              badgeCount: more.badge,
-                            ),
-                            status: statusAt(visible.length, visualIndex),
-                            showSelectedLabel:
-                                !compactDestinations &&
-                                visible.length == activeIndex &&
-                                visualIndex == activeIndex,
-                            onTap: !_enabled
-                                ? null
-                                : () => _handleTap(visible.length),
-                            onTapDown: !_enabled
-                                ? null
-                                : (_) => _handlePressStart(visible.length),
-                            onTapCancel: !_enabled
-                                ? null
-                                : () => _handlePressCancel(visible.length),
-                            onHoverChanged: !_enabled
-                                ? null
-                                : (hovered) =>
-                                      _handleHover(visible.length, hovered),
-                            onFocusChanged: !_enabled
-                                ? null
-                                : (focused) =>
-                                      _handleFocus(visible.length, focused),
                           ),
                         ),
                     ],

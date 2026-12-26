@@ -46,7 +46,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class DoorScreen extends ConsumerStatefulWidget {
   const DoorScreen({
     super.key,
-    required this.organizerId,
     required this.eventId,
     this.initialEvent,
     this.initialFilter,
@@ -54,7 +53,6 @@ class DoorScreen extends ConsumerStatefulWidget {
     this.access = const DoorAccess(),
   });
 
-  final String organizerId;
   final String eventId;
 
   /// The event the opener already had, shown until the listener delivers.

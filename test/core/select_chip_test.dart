@@ -1,7 +1,4 @@
-import 'package:catch_kernel/activity_taxonomy.dart';
-import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_platform/theme/app_theme.dart';
-import 'package:catch_test_support/activity_style_samples.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -104,70 +101,6 @@ void main() {
         1,
         reason: 'Selection must not permanently scale layout.',
       );
-    },
-  );
-
-  testWidgets(
-    'CatchChip.activity renders registry-backed soft and solid chips',
-    (tester) async {
-      var taps = 0;
-
-      await tester.pumpWidget(
-        _wrap(
-          Wrap(
-            children: [
-              CatchChip.activity(
-                data: ActivityPalette.light
-                    .getActivity(ActivityKind.socialRun)
-                    .chipData,
-              ),
-              CatchChip.activity(
-                data: ActivityPalette.light
-                    .getActivity(ActivityKind.pickleball)
-                    .chipData,
-                emphasis: CatchChipEmphasis.solid,
-                label: 'Primary court',
-                onTap: () => taps += 1,
-              ),
-            ],
-          ),
-        ),
-      );
-
-      final softChip = _chip('Social run');
-      final solidChip = _chip('Primary court');
-      final softActivity = ActivityPalette.resolve(
-        tester.element(softChip),
-        ActivityKind.socialRun,
-      );
-      final solidActivity = ActivityPalette.resolve(
-        tester.element(solidChip),
-        ActivityKind.pickleball,
-      );
-
-      expect(_chipDecoration(tester, softChip).color, softActivity.soft);
-      expect(_chipDecoration(tester, solidChip).color, solidActivity.deep);
-      expect(
-        find.descendant(
-          of: softChip,
-          matching: find.byIcon(softActivity.glyph),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: solidChip,
-          matching: find.byIcon(solidActivity.glyph),
-        ),
-        findsOneWidget,
-      );
-      expect(_chipSemantics(tester, softChip).properties.button, isNull);
-      expect(_chipSemantics(tester, solidChip).properties.button, isTrue);
-
-      await tester.tap(solidChip);
-      await tester.pump();
-
-      expect(taps, 1);
     },
   );
 
@@ -274,32 +207,6 @@ void main() {
     expect(decoration.color, tokens.primary);
     expect(label.style?.color, tokens.primaryInk);
     expect(label.style?.color, isNot(decoration.color));
-  });
-
-  testWidgets('CatchChip.activity lifts soft activity ink in dark mode', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        CatchChip.activity(
-          data: ActivityPalette.dark
-              .getActivity(ActivityKind.socialRun)
-              .chipData,
-        ),
-        themeMode: ThemeMode.dark,
-      ),
-    );
-
-    final chip = _chip('Social run');
-    final activity = ActivityPalette.resolve(
-      tester.element(chip),
-      ActivityKind.socialRun,
-    );
-    final label = tester.widget<Text>(find.text('Social run'));
-
-    expect(_chipDecoration(tester, chip).color, activity.soft);
-    expect(label.style?.color, CatchTokens.of(tester.element(chip)).ink);
-    expect(label.style?.color, isNot(activity.soft));
   });
 
   testWidgets('CatchChip.removable exposes one whole-chip removal action', (

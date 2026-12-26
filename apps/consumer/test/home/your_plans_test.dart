@@ -342,4 +342,4 @@ Future<void> _pumpCalendar(
   await tester.pump();
 }
 
-String _title(Event event) => GuestEventCard.fromEvent(event).title;
+String _title(Event event) => guestEventCardOf(event).title;

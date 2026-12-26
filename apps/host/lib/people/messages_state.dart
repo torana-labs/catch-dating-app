@@ -103,11 +103,6 @@ class HostMessagesState {
     this.program,
   });
 
-  const HostMessagesState.loading({
-    HostMessagesFilter filter = HostMessagesFilter.all,
-    HostInboxScope? scope,
-  }) : this(status: HostMessagesStatus.loading, filter: filter, scope: scope);
-
   final HostMessagesStatus status;
   final HostMessagesFilter filter;
 

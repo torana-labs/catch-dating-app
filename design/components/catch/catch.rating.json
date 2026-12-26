@@ -11,12 +11,11 @@
   "aliases": [
     "CatchRatingSummary"
   ],
-  "summary": "Stars out of five, to show a score or to give one: filled stars in ink, empty ones in the second line color.",
+  "summary": "Five stars for giving a score: filled stars in ink, empty ones in the second line color. The web also shows a score.",
   "dart": {
     "symbol": "CatchRating",
     "file": "packages/catch_ui/lib/src/primitives/catch_rating.dart",
     "constructors": [
-      "CatchRating",
       "CatchRating.input"
     ]
   },
@@ -67,28 +66,26 @@
         "required": true,
         "dartType": "int",
         "tsType": "number",
-        "notes": "Filled stars, clamped to 0 to 5; an input shows 0 before a choice."
+        "notes": "Filled stars, clamped to 0 to 5; 0 before a choice."
       },
       {
         "name": "label",
         "type": "string",
         "required": false,
-        "dartType": "String?",
         "tsType": "string",
-        "notes": "The score read aloud, such as \"4 out of 5\". Null leaves a read-only rating decorative. Read-only only."
+        "notes": "Web only: the score read aloud, such as \"4 out of 5\"; without it a read-only rating is decorative."
       },
       {
         "name": "size",
         "type": "enum",
         "required": false,
-        "default": "sm",
-        "dartType": "CatchRatingSize",
-        "tsType": "CatchRatingSize",
+        "default": "s",
+        "tsType": "\"s\" | \"m\"",
         "values": [
-          "sm",
-          "md"
+          "s",
+          "m"
         ],
-        "notes": "sm is 13 beside a review in a list row; md is 16 on its own line. An input always draws 40 stars in 48 targets."
+        "notes": "Web only: a read-only score's stars: s beside a review in a list row, m on its own line."
       },
       {
         "name": "onChanged",
@@ -146,9 +143,6 @@
       }
     ],
     "states": [
-      "score",
-      "labelled",
-      "empty",
       "input",
       "disabled",
       "night"
@@ -163,7 +157,6 @@
       "theme.dark.color.line2"
     ],
     "dartRoles": [
-      "CatchRatingSize",
       "CatchIcons.rating",
       "CatchTooltip",
       "CatchSurface"
@@ -186,10 +179,9 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "Show a score with CatchRating; take one with CatchRating.input.",
-      "Label a read-only score that stands alone; leave it unlabelled beside text that already reads the score.",
+      "Take a score with CatchRating.input.",
       "Stars are ink data: never tint them with an activity color.",
-      "React's CatchRating and CatchStarInput draw the same two recipes; the web port to one CatchRating is still to come."
+      "On the web CatchStarInput is this input and CatchRating shows a score; the apps have no read-only stars."
     ]
   },
   "governance": {

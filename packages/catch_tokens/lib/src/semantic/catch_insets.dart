@@ -54,19 +54,6 @@ abstract final class CatchInsets {
   // centralise that rhythm so screens stop tuning their own raw EdgeInsets.
   // The horizontal page gutter stays [CatchSpacing.screenPx] (s5) everywhere.
 
-  /// (3) Horizontal gutters for a pinned search/filter/tab control row when its
-  /// vertical rhythm is owned by the control's own height slot (Profile tab
-  /// bar, Chats host-filter row). Canonical = [pageHorizontal].
-  static const EdgeInsets screenControlRow = pageHorizontal;
-
-  /// Section header padding above compact horizontal rails or lists.
-  static const EdgeInsets sectionHeader = EdgeInsets.fromLTRB(
-    CatchSpacing.s5,
-    CatchSpacing.micro14,
-    CatchSpacing.s5,
-    CatchSpacing.s2,
-  );
-
   /// Default padding for multi-step creation/edit forms.
   static const EdgeInsets formStepBody = pageBody;
 

@@ -10,7 +10,8 @@ import 'package:analyzer/dart/element/element.dart';
 ///
 /// It starts at each app's `main` and follows every use through `lib/` of the
 /// apps and packages. Tests, the widget gallery and samples are not followed,
-/// so code only they use is unused.
+/// so code only they use is unused. A constructor nobody calls and a widget's
+/// field nobody reads are listed too, even when their class is used.
 ///
 /// Say why unreached code stays, in its doc comment:
 ///   @internal why      a door its own tests need (or `@visibleForTesting`)
@@ -154,7 +155,7 @@ String? _idOf(Element? element) {
     if (parent is InstanceElement) {
       final library = parent.library.uri;
       final owner = '$library#${parent.name ?? '-'}';
-      return current is ConstructorElement ? owner : '$owner.${current.name}';
+      return '$owner.${current.name}';
     }
     current = parent;
   }
@@ -277,16 +278,31 @@ final class _Collector extends RecursiveAstVisitor<void> {
           } else {
             own.add((member, method, member));
           }
-        case FieldDeclaration(isStatic: true):
+        case FieldDeclaration(:final isStatic, :final metadata)
+            when isStatic ||
+                // A field that implements a getter lives with its class.
+                _isDrawn(element) &&
+                    !metadata.any((note) => note.name.name == 'override'):
           for (final field in member.fields.variables) {
             own.add((member, field.declaredFragment?.element, field));
           }
+        case ConstructorDeclaration() when !_closesTheClass(member):
+          own.add((member, member.declaredFragment?.element, member));
         default:
       }
     }
+    own.removeWhere((entry) => _isCalledByGeneratedCode(entry.$1, declaration));
     final separate = {for (final (member, _, _) in own) member};
     current = type;
     if (element is InterfaceElement) _mixedIn(element);
+    // A class that writes no constructor calls its parent's.
+    if (element is InterfaceElement) {
+      for (final constructor in element.constructors) {
+        if (constructor.isOriginImplicitDefault) {
+          _use(constructor.superConstructor);
+        }
+      }
+    }
     for (final child in declaration.childEntities.whereType<AstNode>()) {
       _visitExcept(child, separate);
     }
@@ -294,6 +310,9 @@ final class _Collector extends RecursiveAstVisitor<void> {
       final node = _enter(memberElement, member, visit);
       node.uses.add(id);
       if (member is FieldDeclaration) member.fields.type?.accept(this);
+      if (memberElement case ConstructorElement(:final superConstructor?)) {
+        _use(superConstructor);
+      }
       // Generated classes are one piece; their parts are not looked at alone.
       if (generated) type.uses.add(node.id);
       if (type.isRoot) node.isRoot = true;
@@ -343,7 +362,41 @@ final class _Collector extends RecursiveAstVisitor<void> {
     }
   }
 
+  /// A widget's fields are what callers hand it, so each must be read. A data
+  /// class also mirrors fields the server sends that no screen shows.
+  bool _isDrawn(Element? element) =>
+      element is InterfaceElement &&
+      element.allSupertypes.any(
+        (type) => const {
+          'Widget',
+          'State',
+          'RenderObject',
+        }.contains(type.element.name),
+      );
+
+  /// Freezed turns each redirecting factory into a class, and a generated part
+  /// calls `fromJson`; neither call is written in the source.
+  bool _isCalledByGeneratedCode(ClassMember member, Declaration owner) {
+    if (member is! ConstructorDeclaration) return false;
+    final notes = {
+      for (final note in owner.metadata) note.name.name.toLowerCase(),
+    };
+    final frozen = notes.contains('freezed');
+    return frozen && member.redirectedConstructor != null ||
+        (frozen || notes.contains('jsonserializable')) &&
+            member.name?.lexeme == 'fromJson';
+  }
+
+  /// `const Name._();` only stops others from making one.
+  bool _closesTheClass(ConstructorDeclaration constructor) =>
+      constructor.name?.lexeme == '_' &&
+      constructor.parameters.parameters.isEmpty;
+
   void _use(Element? element) {
+    if (element case ConstructorElement(:final enclosingElement)) {
+      final owner = _idOf(enclosingElement);
+      if (owner != null) current.uses.add(owner);
+    }
     final id = _idOf(element);
     if (id != null && id != current.id) current.uses.add(id);
   }
@@ -366,6 +419,32 @@ final class _Collector extends RecursiveAstVisitor<void> {
   void visitConstructorName(ConstructorName node) {
     _use(node.element);
     super.visitConstructorName(node);
+  }
+
+  @override
+  void visitAnnotation(Annotation node) {
+    _use(node.element);
+    super.visitAnnotation(node);
+  }
+
+  @override
+  void visitEnumConstantDeclaration(EnumConstantDeclaration node) {
+    _use(node.constructorElement);
+    super.visitEnumConstantDeclaration(node);
+  }
+
+  @override
+  void visitRedirectingConstructorInvocation(
+    RedirectingConstructorInvocation node,
+  ) {
+    _use(node.element);
+    super.visitRedirectingConstructorInvocation(node);
+  }
+
+  @override
+  void visitSuperConstructorInvocation(SuperConstructorInvocation node) {
+    _use(node.element);
+    super.visitSuperConstructorInvocation(node);
   }
 
   @override

@@ -6,7 +6,6 @@ import {describe, expect, it} from "vitest";
 const read = (p: string) => fs.readFileSync(fileURLToPath(new URL(p, import.meta.url)), "utf8");
 const css = read("./CatchBadge.module.css");
 const generated = read("../../../web-config/generated/catch-tokens.css");
-const dart = read("../../../catch_ui/lib/src/components/catch_badge.dart");
 type RGB = number[];
 function token(name: string): RGB {
   const value = generated.match(new RegExp(`--catch-${name}: #([a-f0-9]{6});`, "i"))?.[1];
@@ -81,8 +80,6 @@ describe("CatchBadge AA small text", () => {
     expect(weight).toBe(0.75);
     expect(css).toContain("calc(var(--catch-opacity-badge-pigment-ink) * 100%), var(--catch-badge-pigment");
     expect(css).toContain("--catch-badge-fill: color-mix(in srgb, var(--catch-badge-pigment");
-    expect(dart).toContain("Color.alphaBlend(");
-    expect(dart).toContain("alpha: GeneratedCatchOpacityTokens.badgePigmentInk");
     let pairs = 0;
     for (const theme of themes) for (const ground of grounds(theme)) {
       const ink = token(`color-${theme}-ink`);

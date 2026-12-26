@@ -116,7 +116,6 @@ ProgramTripList programTripListFromViews({
     programId: programId,
     accessExpiresAt: access.expiresAt,
     trips: trips,
-    nextCursor: null,
   );
 }
 
@@ -151,8 +150,6 @@ ProgramHotelInbound programHotelInboundFromViews({
     trips: ([for (final row in trips) ProgramTripSummary.fromTripMap(row)]
       ..sort(_newestFirst)),
     expectedLegs: legs,
-    nextTripCursor: null,
-    nextExpectedCursor: null,
   );
 }
 

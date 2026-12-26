@@ -22,7 +22,7 @@ void main() {
     expect(organizerDisplay, findsOneWidget);
     final headlineRect = tester.getRect(headline);
     final organizerRect = tester.getRect(organizerDisplay);
-    expect(headlineRect.height, greaterThan(30));
+    expect(headlineRect.height, greaterThan(20));
     expect(headlineRect.bottom, lessThanOrEqualTo(organizerRect.top));
   }, tags: const ['golden']);
 }

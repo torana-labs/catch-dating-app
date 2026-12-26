@@ -62,11 +62,6 @@ void main() {
     ),
     'command': (activate) =>
         CatchButton.command(key: _controlKey, label: 'Go', onPressed: activate),
-    'selection trigger': (activate) => CatchButton.selection(
-      key: _controlKey,
-      label: 'Go',
-      onPressed: activate,
-    ),
     'explicit small icon': (activate) => CatchIconAction(
       key: _controlKey,
       size: 20,
@@ -216,54 +211,6 @@ void main() {
           debugDefaultTargetPlatformOverride = null;
         });
       }
-
-      testWidgets('rail target agrees with reserved slot at $scale $platform', (
-        tester,
-      ) async {
-        debugDefaultTargetPlatformOverride = platform;
-        addTearDown(() => debugDefaultTargetPlatformOverride = null);
-        for (final variant in [
-          CatchChoiceInputVariant.label,
-          CatchChoiceInputVariant.operational,
-        ]) {
-          await _pump(
-            tester,
-            SizedBox(
-              width: 300,
-              child: CatchPageTabBar<int>(
-                variant: variant,
-                selected: 1,
-                options: const [
-                  CatchOption(value: 1, label: 'Now'),
-                  CatchOption(value: 2, label: 'Guests'),
-                ],
-                onChanged: (_) {},
-              ),
-            ),
-            scale: scale,
-          );
-          final rail = find.byType(CatchPageTabBar<int>);
-          final widget = tester.widget<CatchPageTabBar<int>>(rail);
-          expect(
-            tester.getSize(rail).height,
-            widget.preferredSizeFor(tester.element(rail)).height,
-          );
-          final bounds = tester.getRect(rail);
-          for (final item in find.byType(CatchChoiceButton<int>).evaluate()) {
-            final rect = tester.getRect(find.byWidget(item.widget));
-            expect(
-              rect.height,
-              greaterThanOrEqualTo(
-                CatchPlatformTokens.minimumInteractiveExtent,
-              ),
-            );
-            expect(rect.top, greaterThanOrEqualTo(bounds.top));
-            expect(rect.bottom, lessThanOrEqualTo(bounds.bottom));
-          }
-          expect(tester.takeException(), isNull);
-        }
-        debugDefaultTargetPlatformOverride = null;
-      });
 
       testWidgets('buttons and chips reflow meaning at $scale $platform', (
         tester,

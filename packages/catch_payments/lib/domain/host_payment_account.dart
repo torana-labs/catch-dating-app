@@ -43,6 +43,7 @@ extension RazorpayHostBusinessTypeWireValue on RazorpayHostBusinessType {
   };
 }
 
+/// @feature payout-onboarding
 class RazorpayHostOnboardingDetails {
   const RazorpayHostOnboardingDetails({
     required this.legalBusinessName,

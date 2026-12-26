@@ -7,7 +7,6 @@ import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary_builders.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_boundary_policy.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_sliver_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,9 +23,8 @@ export 'catch_async_boundary_policy.dart';
 /// there is no deadline: a refetch that fails keeps the data when
 /// [retainDataOn] includes [CatchAsyncBoundaryMode.error].
 ///
-/// The default constructor builds boxes; [CatchAsyncBoundary.sliver] requires
-/// sliver-producing builders. The boundary supplies branded defaults and never
-/// adds geometry around caller-produced data or custom states.
+/// The boundary supplies branded defaults and never adds geometry around
+/// caller-produced data or custom states.
 ///
 /// The boundaries on one route share a [ScreenVisit]; the first to show data
 /// logs the screen's time to content through the app's analytics.
@@ -41,21 +39,7 @@ class CatchAsyncBoundary<T> extends StatefulWidget {
     this.onRetry,
     this.retainDataOn = defaultCatchAsyncRetainedData,
     this.initialLoadTimeout = CachePolicies.defaultFirstLoad,
-  }) : _sliver = false,
-       fillRemaining = true;
-
-  const CatchAsyncBoundary.sliver({
-    super.key,
-    required this.value,
-    required this.builder,
-    this.loadingBuilder,
-    this.errorBuilder,
-    this.errorContext = AppErrorContext.generic,
-    this.onRetry,
-    this.retainDataOn = defaultCatchAsyncRetainedData,
-    this.initialLoadTimeout = CachePolicies.defaultFirstLoad,
-    this.fillRemaining = true,
-  }) : _sliver = true;
+  });
 
   final AsyncValue<T> value;
   final CatchAsyncBoundaryDataBuilder<T> builder;
@@ -65,11 +49,6 @@ class CatchAsyncBoundary<T> extends StatefulWidget {
   final VoidCallback? onRetry;
   final Set<CatchAsyncBoundaryMode> retainDataOn;
   final Duration? initialLoadTimeout;
-
-  /// Applies to default sliver loading and error states, not caller-owned
-  /// builders.
-  final bool fillRemaining;
-  final bool _sliver;
 
   @override
   State<CatchAsyncBoundary<T>> createState() => _CatchAsyncBoundaryState<T>();
@@ -177,11 +156,7 @@ class _CatchAsyncBoundaryState<T> extends State<CatchAsyncBoundary<T>> {
         return widget.builder(context, value.requireValue);
       case CatchAsyncBoundaryStatus.loading:
         final custom = widget.loadingBuilder?.call(context);
-        if (custom != null) return custom;
-        if (!widget._sliver) return const CatchLoadingIndicator();
-        return widget.fillRemaining
-            ? const CatchStateViewport.sliverLoading()
-            : const SliverToBoxAdapter(child: CatchLoadingIndicator());
+        return custom ?? const CatchLoadingIndicator();
       case CatchAsyncBoundaryStatus.error:
         final error = _timedOut
             ? catchAsyncInitialLoadTimeoutException
@@ -191,19 +166,12 @@ class _CatchAsyncBoundaryState<T> extends State<CatchAsyncBoundary<T>> {
             : value.stackTrace ?? StackTrace.current;
         final retry = widget.onRetry == null ? null : _retry;
         final custom = widget.errorBuilder?.call(context, error, stack, retry);
-        if (custom != null) return custom;
-        return widget._sliver
-            ? CatchLocalizedSliverErrorState(
-                error,
-                context: widget.errorContext,
-                onRetry: retry,
-                fillRemaining: widget.fillRemaining,
-              )
-            : CatchLocalizedErrorState(
-                error,
-                context: widget.errorContext,
-                onRetry: retry,
-              );
+        return custom ??
+            CatchLocalizedErrorState(
+              error,
+              context: widget.errorContext,
+              onRetry: retry,
+            );
     }
   }
 }

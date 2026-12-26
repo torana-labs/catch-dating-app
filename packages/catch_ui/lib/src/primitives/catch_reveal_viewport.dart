@@ -1,12 +1,12 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum CatchRevealViewportVariant { content, stationaryMedia, flight }
+enum CatchRevealViewportVariant { content, stationaryMedia }
 
 /// Presents content from an external transition clock with owned curve lifetime.
 ///
 /// Stationary media reveals through a paper veil so native views are never
-/// transformed. Flight content uses the shared spring without an opacity fade.
+/// transformed.
 class CatchRevealViewport extends StatefulWidget {
   const CatchRevealViewport({
     super.key,
@@ -20,12 +20,6 @@ class CatchRevealViewport extends StatefulWidget {
     required this.animation,
     required this.child,
   }) : variant = CatchRevealViewportVariant.stationaryMedia;
-
-  const CatchRevealViewport.flight({
-    super.key,
-    required this.animation,
-    required this.child,
-  }) : variant = CatchRevealViewportVariant.flight;
 
   final Animation<double> animation;
   final Widget child;
@@ -56,18 +50,12 @@ class _CatchRevealViewportState extends State<CatchRevealViewport> {
   }
 
   void _configureAnimation() {
-    final flight = widget.variant == CatchRevealViewportVariant.flight;
     _curved = CurvedAnimation(
       parent: widget.animation,
-      curve: flight ? CatchMotion.springCurve : CatchMotion.standardCurve,
-      reverseCurve: flight
-          ? CatchMotion.standardCurve
-          : CatchMotion.easeInCubicCurve,
+      curve: CatchMotion.standardCurve,
+      reverseCurve: CatchMotion.easeInCubicCurve,
     );
-    _scale = Tween<double>(
-      begin: flight ? 0.98 : 0.985,
-      end: 1,
-    ).animate(_curved);
+    _scale = Tween<double>(begin: 0.985, end: 1).animate(_curved);
   }
 
   @override
@@ -87,9 +75,6 @@ class _CatchRevealViewportState extends State<CatchRevealViewport> {
         ),
         child: widget.child,
       );
-    }
-    if (widget.variant == CatchRevealViewportVariant.flight) {
-      return ScaleTransition(scale: _scale, child: widget.child);
     }
     if (widget.variant == CatchRevealViewportVariant.content) {
       return FadeTransition(

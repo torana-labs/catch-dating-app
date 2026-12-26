@@ -22,10 +22,9 @@ enum CatchBadgeTone {
 enum CatchBadgeSize { sm, action }
 
 /// [soft] is the pale tint. [solid] is the tone at full strength (ink for
-/// neutral, the event colour for a format); [strong] is the ticket recipe's
-/// dark pill and reads as [solid] on the default constructor. [outline] has
-/// no fill and a dashed edge, for something still waiting (no reply yet).
-enum CatchBadgeEmphasis { soft, strong, solid, outline }
+/// neutral, the event colour for a format). [outline] has no fill and a
+/// dashed edge, for something still waiting (no reply yet).
+enum CatchBadgeEmphasis { soft, solid, outline }
 
 enum _CatchBadgeRecipe {
   standard,
@@ -34,8 +33,6 @@ enum _CatchBadgeRecipe {
   onDark,
   privacy,
   status,
-  ticketSoft,
-  ticketStrong,
   optional,
 }
 
@@ -121,24 +118,6 @@ class CatchBadge extends StatelessWidget {
        semanticLabel = null,
        _recipe = _CatchBadgeRecipe.solid;
 
-  /// Fixed editorial solid treatment for compact functional status.
-  const CatchBadge.solidStatus({
-    super.key,
-    required this.label,
-    this.size = CatchBadgeSize.sm,
-    this.icon,
-  }) : tone = CatchBadgeTone.neutral,
-       _functional = true,
-       accentColor = null,
-       backgroundColor = null,
-       foregroundColor = null,
-       borderColor = null,
-       emphasis = CatchBadgeEmphasis.soft,
-       format = null,
-       dot = false,
-       semanticLabel = null,
-       _recipe = _CatchBadgeRecipe.solid;
-
   /// Canonical live-status treatment: live fill, status dot, functional copy.
   const CatchBadge.live({
     super.key,
@@ -172,21 +151,6 @@ class CatchBadge extends StatelessWidget {
       semanticLabel = null,
       _recipe = _CatchBadgeRecipe.onDark;
 
-  /// Fixed on-dark chrome with normalized functional-status typography.
-  const CatchBadge.onDarkStatus({super.key, required this.label, this.icon})
-    : tone = CatchBadgeTone.neutral,
-      size = CatchBadgeSize.sm,
-      _functional = true,
-      accentColor = null,
-      backgroundColor = null,
-      foregroundColor = null,
-      borderColor = null,
-      emphasis = CatchBadgeEmphasis.soft,
-      format = null,
-      dot = false,
-      semanticLabel = null,
-      _recipe = _CatchBadgeRecipe.onDark;
-
   /// Canonical trust/privacy chrome. Domain adapters own localized copy.
   const CatchBadge.privacy({
     super.key,
@@ -204,28 +168,6 @@ class CatchBadge extends StatelessWidget {
        dot = false,
        semanticLabel = null,
        _recipe = _CatchBadgeRecipe.privacy;
-
-  /// Uppercase ticket status with a caller-supplied pigment or dark emphasis.
-  const CatchBadge.ticketStatus({
-    super.key,
-    required this.label,
-    required Color color,
-    CatchBadgeEmphasis emphasis = CatchBadgeEmphasis.soft,
-  }) : tone = CatchBadgeTone.neutral,
-       size = CatchBadgeSize.sm,
-       icon = null,
-       accentColor = color,
-       backgroundColor = null,
-       foregroundColor = null,
-       borderColor = null,
-       _functional = true,
-       emphasis = CatchBadgeEmphasis.soft,
-       format = null,
-       dot = false,
-       semanticLabel = null,
-       _recipe = emphasis == CatchBadgeEmphasis.soft
-           ? _CatchBadgeRecipe.ticketSoft
-           : _CatchBadgeRecipe.ticketStrong;
 
   /// Compact optional-field annotation with the field's validation feedback.
   const CatchBadge.optional({
@@ -373,9 +315,6 @@ class CatchBadge extends StatelessWidget {
               ? Border.all(color: borderColor ?? palette.border)
               : null,
         );
-        final ticket =
-            _recipe == _CatchBadgeRecipe.ticketSoft ||
-            _recipe == _CatchBadgeRecipe.ticketStrong;
         if (outline) {
           return ConstrainedBox(
             constraints: BoxConstraints(minHeight: metrics.minHeight),
@@ -390,17 +329,7 @@ class CatchBadge extends StatelessWidget {
         }
         return ConstrainedBox(
           constraints: BoxConstraints(minHeight: metrics.minHeight),
-          child: ticket
-              ? AnimatedContainer(
-                  duration:
-                      MediaQuery.maybeOf(context)?.disableAnimations == true
-                      ? Duration.zero
-                      : CatchMotion.fast,
-                  curve: CatchMotion.standardCurve,
-                  decoration: decoration,
-                  child: content,
-                )
-              : DecoratedBox(decoration: decoration, child: content),
+          child: DecoratedBox(decoration: decoration, child: content),
         );
       },
     );
@@ -445,25 +374,6 @@ class _BadgeMetrics {
     required bool functional,
     required _CatchBadgeRecipe recipe,
   }) {
-    if (recipe == _CatchBadgeRecipe.ticketSoft ||
-        recipe == _CatchBadgeRecipe.ticketStrong) {
-      return _BadgeMetrics(
-        padding: EdgeInsets.symmetric(
-          horizontal: recipe == _CatchBadgeRecipe.ticketStrong
-              ? CatchSpacing.s3
-              : CatchSpacing.s2,
-          vertical: CatchSpacing.s1,
-        ),
-        minHeight: 0,
-        gap: 0,
-        iconSize: 0,
-        dotSize: 0,
-        centerContent: false,
-        bordered: false,
-        textStyle: (context, color) =>
-            CatchTextStyles.monoLabel(context, color: color),
-      );
-    }
     if (recipe == _CatchBadgeRecipe.optional) {
       return _BadgeMetrics(
         padding: const EdgeInsets.symmetric(
@@ -510,9 +420,8 @@ class _BadgeMetrics {
         iconSize: CatchIconSize.sm,
         dotSize: CatchSpacing.micro6,
         centerContent: false,
-        textStyle: functional
-            ? (context, color) => CatchTextStyles.kicker(context, color: color)
-            : (context, color) => CatchTextStyles.titleS(context, color: color),
+        textStyle: (context, color) =>
+            CatchTextStyles.titleS(context, color: color),
       );
     }
     if (recipe == _CatchBadgeRecipe.privacy) {
@@ -576,12 +485,6 @@ class _BadgePalette {
   final Color foreground;
   final Color border;
 
-  // Premultiplied sRGB mix, matching CSS color-mix even for alpha pigments.
-  static Color _pigmentInk(Color pigment, CatchTokens t) => Color.alphaBlend(
-    t.ink.withValues(alpha: GeneratedCatchOpacityTokens.badgePigmentInk),
-    pigment,
-  );
-
   /// The system's soft status pair: a pale tint under its deep ink (D22).
   static _BadgePalette? _tinted(CatchBadgeTone tone, CatchTokens t) =>
       switch (tone) {
@@ -627,19 +530,6 @@ class _BadgePalette {
     CatchFormat? format,
     CatchGround ground = CatchGround.ground,
   }) {
-    if (recipe == _CatchBadgeRecipe.ticketSoft ||
-        recipe == _CatchBadgeRecipe.ticketStrong) {
-      final strong = recipe == _CatchBadgeRecipe.ticketStrong;
-      return _BadgePalette(
-        background: strong
-            ? t.darkPillFill
-            : accentColor!.withValues(
-                alpha: accentColor.a * CatchOpacity.subtleFill,
-              ),
-        foreground: strong ? t.darkPillInk : _pigmentInk(accentColor!, t),
-        border: Colors.transparent,
-      );
-    }
     if (recipe == _CatchBadgeRecipe.optional) {
       final error = tone == CatchBadgeTone.danger;
       return _BadgePalette(
@@ -705,7 +595,7 @@ class _BadgePalette {
         border: Colors.transparent,
       );
     }
-    if (emphasis != CatchBadgeEmphasis.soft) {
+    if (emphasis == CatchBadgeEmphasis.solid) {
       // The system's solid badge: the tone at full strength, ink on colour.
       final fill = switch (tone) {
         CatchBadgeTone.neutral || CatchBadgeTone.brand => null,

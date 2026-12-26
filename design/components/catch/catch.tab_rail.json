@@ -14,13 +14,11 @@
     "PageTabs",
     "TabStrip"
   ],
-  "summary": "Scaled page-tab placement over the canonical inline selection renderer; value and controller recipes share geometry, targets and selection semantics.",
+  "summary": "The segmented control for two to five views of the same thing: a sliding ink pill over equal items, or items at their own widths that scroll.",
   "dart": {
     "symbol": "CatchPageTabBar",
     "file": "packages/catch_ui/lib/src/components/catch_page_tab_bar.dart",
     "constructors": [
-      "CatchPageTabBar",
-      "CatchPageTabBar.controlled",
       "CatchPageTabBar.segmented"
     ]
   },
@@ -48,7 +46,7 @@
         "required": true,
         "dartType": "T",
         "tsType": "T",
-        "notes": "Required for the value constructor; controlled derives the committed value from controller.index."
+        "notes": "The committed value; a followed position does not change it."
       },
       {
         "name": "onChanged",
@@ -65,43 +63,6 @@
         "tsType": "CatchOption<T>[]"
       },
       {
-        "name": "groupKey",
-        "type": "object",
-        "required": false,
-        "dartType": "Key?",
-        "tsType": null
-      },
-      {
-        "name": "variant",
-        "type": "enum",
-        "required": false,
-        "default": "label",
-        "dartType": "CatchChoiceInputVariant",
-        "tsType": "CatchChoiceInputVariant",
-        "values": [
-          "label",
-          "mono",
-          "operational"
-        ]
-      },
-      {
-        "name": "scrollable",
-        "type": "bool",
-        "required": false,
-        "default": false,
-        "dartType": "bool",
-        "tsType": "boolean",
-        "notes": "Forwards the canonical option-group scrolling policy; overflow can still scroll when false."
-      },
-      {
-        "name": "controller",
-        "type": "object",
-        "required": false,
-        "dartType": "TabController?",
-        "tsType": null,
-        "notes": "Required by controlled. Caller-owned and never disposed by the component; options length must match and be nonzero."
-      },
-      {
         "name": "size",
         "type": "enum",
         "required": false,
@@ -112,7 +73,7 @@
           "md",
           "sm"
         ],
-        "notes": "CatchPageTabBar.segmented only."
+        "notes": "The track's height, 40 or 32."
       },
       {
         "name": "fill",
@@ -121,7 +82,7 @@
         "default": true,
         "dartType": "bool",
         "tsType": "boolean",
-        "notes": "CatchPageTabBar.segmented only: equal items with a sliding pill, or items at their own widths that scroll."
+        "notes": "Equal items with a sliding pill, or items at their own widths that scroll."
       },
       {
         "name": "label",
@@ -129,16 +90,13 @@
         "required": false,
         "dartType": "String?",
         "tsType": "string",
-        "notes": "CatchPageTabBar.segmented only: the group label."
+        "notes": "The group label."
       }
     ],
     "states": [
       "two-option",
       "four-option",
       "selected-middle",
-      "operational",
-      "controlled-first",
-      "controlled-second",
       "swipe-interpolated",
       "segmented",
       "segmented-counts",
@@ -154,13 +112,8 @@
     ],
     "dartRoles": [
       "CatchPrimaryRail",
-      "CatchChoiceInput.segmented",
       "CatchOption",
-      "CatchLayout.tabRailHeight",
-      "CatchScaledPreferredSize",
-      "CatchPageTabBar.minimumHeight",
-      "CatchPageTabBar.minimumHeightFor",
-      "CatchPageTabBar.heightFor"
+      "CatchPageTabBarSize"
     ],
     "goldens": [
       "choice_board_family"
@@ -186,9 +139,8 @@
     ],
     "notes": [
       "Use for app-bar bottom tabs. Use CatchChoiceInput.segmented directly for inline scope controls that are not PreferredSizeWidget app-bar bottoms.",
-      "preferredSize reports the variant-specific unscaled minimum; preferredSizeFor(context) and rendering share heightFor(context, variant). Operational chrome includes its existing 8-point inner vertical inset. Root adapters must forward these values: root validation rejects inconsistent minimum or scaled declarations.",
-      "Use controlled for a caller-owned TabController. It preserves tap-to-page binding, continuous drag interpolation and committed selected semantics; changing controllers retains the same renderer and releases the old animation listener. The unused CatchTopBarTabBar and its label are retired.",
-      "CatchPageTabBar.segmented is the system Segmented; a count rides on each CatchOption. The unnamed and controlled constructors stay the underlined page tabs. On compact windows CatchViewScreen hands it a position, and the pill follows the swiped body; selected stays the committed value."
+      "preferredSize is the size's own height at every text scale, so an app bar or a pane header reserves exactly what the track draws.",
+      "CatchPageTabBar.segmented is the system Segmented; a count rides on each CatchOption. On compact windows CatchViewScreen hands it a position, and the pill follows the swiped body; selected stays the committed value."
     ]
   },
   "governance": {
@@ -215,7 +167,7 @@
       "catch.tab_bar",
       "catch.chip.field"
     ],
-    "reason": "Page peers occupy a text-scaled PreferredSize/root primary-rail slot and can track a pager. CatchTabBar owns product-level bottom destinations, drag contact, badges and safe-area chrome. The inline option parent supplies selection rendering without this placement protocol."
+    "reason": "Page peers switch views of the same thing and can track a pager. CatchTabBar owns product-level bottom destinations, drag contact, badges and safe-area chrome. The inline option parent picks a value and has no preferred size or pager position."
   },
   "surfaceComparisons": [
     {
@@ -261,21 +213,13 @@
         },
         {
           "states": [
-            "operational"
-          ],
-          "reason": "Glyph tabs belong to the live event controls in the apps; web views are named in words."
-        },
-        {
-          "states": [
-            "controlled-first",
-            "controlled-second",
             "swipe-interpolated"
           ],
           "reason": "Flutter's tab controller and its half-way swipe; on the web a tap changes the view."
         }
       ]
     },
-    "notes": "Design system v15 Segmented: options with value, label, count and an optional href (a view that opens another screen); the chosen view is an ink pill that slides across filled bars; a bar that does not fit scrolls with a fading edge and keeps the chosen view in sight. TabController and groupKey are Flutter mechanisms."
+    "notes": "Design system v15 Segmented: options with value, label, count and an optional href (a view that opens another screen); the chosen view is an ink pill that slides across filled bars; a bar that does not fit scrolls with a fading edge and keeps the chosen view in sight."
   },
   "system": {
     "name": "Segmented",

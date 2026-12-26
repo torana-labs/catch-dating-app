@@ -30,10 +30,10 @@ enum CatchButtonTone { primary, neutral, danger }
 /// Meaning determines footer emphasis; features do not choose its paint.
 enum CatchButtonEmphasis { dismiss, alternative, commit }
 
-/// Canonical labelled action with command, selection and floating recipes.
+/// Canonical labelled action with command, row, text and floating recipes.
 ///
 /// The default recipe owns CTA hierarchy, density, busy status and geometry.
-/// Named recipes keep toolbar, current-value and counted floating behavior
+/// Named recipes keep toolbar and counted floating behavior
 /// explicit while preserving one labelled-action owner. Labels retain platform
 /// text size; each recipe owns its wrapping and minimum interactive target.
 class CatchButton extends StatefulWidget {
@@ -54,9 +54,7 @@ class CatchButton extends StatefulWidget {
     this.backgroundColor,
     this.foregroundColor,
     this.borderColor,
-  }) : _selectionTooltip = null,
-       _selection = false,
-       _text = false,
+  }) : _text = false,
        tone = CatchButtonTone.primary,
        disabledForegroundColor = null,
        disabledBackgroundColor = null,
@@ -95,46 +93,6 @@ class CatchButton extends StatefulWidget {
          status: status,
        );
 
-  /// Bounded current-value trigger with a full-value tooltip and semantics.
-  const CatchButton.selection({
-    super.key,
-    required this.label,
-    required this.onPressed,
-    this.leading,
-    this.semanticsLabel,
-    String? tooltip,
-    this.backgroundColor,
-    this.foregroundColor,
-    this.borderColor,
-  }) : _selectionTooltip = tooltip,
-       _selection = true,
-       _text = false,
-       tone = CatchButtonTone.primary,
-       disabledForegroundColor = null,
-       disabledBackgroundColor = null,
-       side = null,
-       shape = null,
-       textStyle = null,
-       leadingGap = CatchSpacing.micro6,
-       focusNode = null,
-       tapTargetSize = null,
-       minimumSize = const Size.square(CatchSpacing.s10),
-       padding = const EdgeInsets.symmetric(horizontal: CatchSpacing.s2),
-       alignment = Alignment.center,
-       _command = false,
-       _row = false,
-       trailing = null,
-       _floatingIcon = null,
-       value = null,
-       count = null,
-       variant = CatchButtonVariant.secondary,
-       size = CatchButtonSize.md,
-       mode = CatchButtonMode.pill,
-       status = CatchButtonStatus.idle,
-       fullWidth = false,
-       isInteractive = true,
-       accentColor = null;
-
   /// Unboxed toolbar command with natural-height text and optional edge media.
   const CatchButton.command({
     super.key,
@@ -143,9 +101,7 @@ class CatchButton extends StatefulWidget {
     this.leading,
     this.trailing,
     this.semanticsLabel,
-  }) : _selectionTooltip = null,
-       _selection = false,
-       _text = false,
+  }) : _text = false,
        tone = CatchButtonTone.primary,
        disabledForegroundColor = null,
        disabledBackgroundColor = null,
@@ -181,9 +137,7 @@ class CatchButton extends StatefulWidget {
     required this.label,
     required this.onPressed,
     this.semanticsLabel,
-  }) : _selectionTooltip = null,
-       _selection = false,
-       _text = false,
+  }) : _text = false,
        _command = false,
        _row = true,
        _floatingIcon = null,
@@ -233,8 +187,6 @@ class CatchButton extends StatefulWidget {
        ),
        count = count,
        _floatingIcon = icon,
-       _selectionTooltip = null,
-       _selection = false,
        _text = false,
        tone = CatchButtonTone.primary,
        disabledForegroundColor = null,
@@ -285,8 +237,6 @@ class CatchButton extends StatefulWidget {
     this.alignment = Alignment.center,
     this.status = CatchButtonStatus.idle,
   }) : _text = true,
-       _selectionTooltip = null,
-       _selection = false,
        _command = false,
        _row = false,
        _floatingIcon = null,
@@ -303,8 +253,6 @@ class CatchButton extends StatefulWidget {
        borderColor = null;
 
   final bool _text;
-  final String? _selectionTooltip;
-  final bool _selection;
   final bool _command;
   final bool _row;
   final IconData? _floatingIcon;
@@ -657,7 +605,7 @@ class _CatchButtonState extends State<CatchButton> {
       trailing: widget.trailing,
       gap: CatchSpacing.micro6,
       fullWidth: widget.fullWidth,
-      allowMultiline: !widget._selection,
+      allowMultiline: true,
       textStyle: spec.textStyle(context),
       mode: widget.isLoading
           ? CatchButtonContentRowMode.loading
@@ -747,7 +695,7 @@ class _CatchButtonState extends State<CatchButton> {
       ),
     );
 
-    final interactive = Semantics(
+    return Semantics(
       button: widget.isInteractive,
       enabled: widget.isInteractive ? _enabled : null,
       label: widget.semanticsLabel ?? widget.label,
@@ -786,12 +734,5 @@ class _CatchButtonState extends State<CatchButton> {
           ? SizedBox(width: double.infinity, child: child)
           : child,
     );
-    return widget._selection
-        ? Tooltip(
-            message: widget._selectionTooltip ?? widget.label,
-            excludeFromSemantics: true,
-            child: interactive,
-          )
-        : interactive;
   }
 }

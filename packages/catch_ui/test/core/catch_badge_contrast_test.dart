@@ -47,36 +47,6 @@ void main() {
           CatchBadge.privacy(label: 'privacy', icon: CatchIcons.locked),
           const CatchBadge.optional(label: 'optional'),
           const CatchBadge.optional(label: 'optional error', hasError: true),
-          for (final pigment in [
-            GeneratedCatchActivityPigmentTokens.socialRun,
-            GeneratedCatchActivityPigmentTokens.walking,
-            GeneratedCatchActivityPigmentTokens.pickleball,
-            GeneratedCatchActivityPigmentTokens.padel,
-            GeneratedCatchActivityPigmentTokens.tennis,
-            GeneratedCatchActivityPigmentTokens.badminton,
-            GeneratedCatchActivityPigmentTokens.cycling,
-            GeneratedCatchActivityPigmentTokens.spinClass,
-            GeneratedCatchActivityPigmentTokens.yoga,
-            GeneratedCatchActivityPigmentTokens.strengthTraining,
-            GeneratedCatchActivityPigmentTokens.dinner,
-            GeneratedCatchActivityPigmentTokens.pubQuiz,
-            GeneratedCatchActivityPigmentTokens.barCrawl,
-            GeneratedCatchActivityPigmentTokens.singlesMixer,
-            GeneratedCatchActivityPigmentTokens.openActivity,
-            for (final r in [0, 128, 255])
-              for (final g in [0, 128, 255])
-                for (final b in [0, 128, 255]) Color.fromARGB(255, r, g, b),
-          ])
-            for (final alpha in [0.0, 0.5, 1.0])
-              CatchBadge.ticketStatus(
-                label: 'pigment ${pigment.toARGB32()} alpha $alpha',
-                color: pigment.withValues(alpha: alpha),
-              ),
-          CatchBadge.ticketStatus(
-            label: 'strong ticket',
-            color: t.gold,
-            emphasis: CatchBadgeEmphasis.strong,
-          ),
           const CatchBadge.solid(label: 'solid'),
           const CatchBadge.live(label: 'live'),
         ];
@@ -106,12 +76,6 @@ void main() {
                       )
                       .decoration
                   as BoxDecoration;
-          if (badge.label.startsWith('pigment ')) {
-            expect(
-              decoration.color!.a,
-              closeTo(badge.accentColor!.a * CatchOpacity.subtleFill, 0.000001),
-            );
-          }
           final fill = Color.alphaBlend(decoration.color!, entry.value);
           expect(
             contrast(text.style!.color!, fill),

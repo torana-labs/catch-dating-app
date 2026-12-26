@@ -23,18 +23,6 @@ void main() {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const CatchSectionHeader(
-                title: 'Your details',
-                subtitle: 'Visible to your guests',
-                trailing: Text('Edit'),
-              ),
-              const SizedBox(height: 24),
-              const CatchSectionHeader(
-                title: 'Schedule',
-                uppercase: true,
-                heavy: true,
-              ),
-              const SizedBox(height: 24),
               CatchSectionHeader.kicker(
                 title: 'Guests',
                 count: 24,

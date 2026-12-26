@@ -2,7 +2,6 @@ import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_awaited_body.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_scaffold.dart';
 import 'package:catch_platform/riverpod_ui/catch_localized_error_state.dart';
-import 'package:catch_platform/riverpod_ui/catch_localized_sliver_error_state.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -49,32 +48,6 @@ Widget localizedErrorScaffoldCases(BuildContext context) =>
             actions: [CatchErrorBackButton(onPressed: () {})],
           ),
         ),
-      ],
-    );
-
-@widgetbook.UseCase(
-  name: 'Mapped sliver placements',
-  type: CatchLocalizedSliverErrorState,
-  path: '[Core adapters]/Feedback',
-)
-Widget localizedSliverErrorStateCases(BuildContext context) =>
-    WidgetbookCatalogFrame(
-      title: 'Localized sliver error',
-      catalogId: 'catch.error_state.localized_sliver_error_state',
-      children: [
-        for (final fillRemaining in [true, false])
-          SizedBox(
-            height: WidgetbookPreviewLayout.feedbackViewportHeight,
-            child: CustomScrollView(
-              slivers: [
-                CatchLocalizedSliverErrorState(
-                  const NetworkException('timeout', 'Request timed out.'),
-                  fillRemaining: fillRemaining,
-                  onRetry: () {},
-                ),
-              ],
-            ),
-          ),
       ],
     );
 

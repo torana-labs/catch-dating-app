@@ -17,14 +17,13 @@
   "absorbs": [
     "CatchAvatarRow"
   ],
-  "summary": "Canonical avatar for photos, initials, activity identity, veils and localized overflow counts, with one clipping/ring owner and bounded labels.",
+  "summary": "Canonical avatar for photos, initials, monograms and localized overflow counts, with one clipping/ring owner and bounded labels.",
   "dart": {
     "symbol": "CatchAvatar",
     "file": "packages/catch_ui/lib/src/components/catch_avatar.dart",
     "constructors": [
       "CatchAvatar",
       "CatchAvatar.count",
-      "CatchAvatar.veiled",
       "CatchAvatar.monogram",
       "CatchAvatar.system"
     ]
@@ -57,7 +56,7 @@
         "system-colors"
       ]
     },
-    "notes": "CatchAvatar.count, .veiled and .monogram are recipe=\"count\" | \"veiled\" | \"monogram\" on the one component. Avatars render aria-hidden: the name beside them carries the identity, as in the board rows and review items. A photo that fails to load falls back to initials, as Flutter's errorBuilder does."
+    "notes": "CatchAvatar.count and .monogram are recipe=\"count\" | \"monogram\" on the one component; the veiled recipe and the activity colors are the web's alone. Avatars render aria-hidden: the name beside them carries the identity, as in the board rows and review items. A photo that fails to load falls back to initials, as Flutter's errorBuilder does."
   },
   "design": {
     "figma": {
@@ -160,17 +159,16 @@
         "name": "colors",
         "type": "object",
         "required": false,
-        "dartType": "CatchAvatarColors?",
         "tsType": "CatchAvatarColors",
-        "notes": "Caller-resolved accent/deep/soft colors; no app activity model is read by the renderer."
+        "notes": "Web only: the caller's accent, deep and soft activity colors."
       },
       {
         "name": "dim",
         "type": "bool",
         "required": false,
         "default": false,
-        "dartType": "bool",
-        "tsType": "boolean"
+        "tsType": "boolean",
+        "notes": "Web only: a muted activity avatar."
       },
       {
         "name": "countLabelBuilder",
@@ -228,15 +226,11 @@
     "states": [
       "photo",
       "fallback-initials",
-      "activity-context",
-      "activity-dim",
       "ring",
       "status-dot",
       "obscured",
       "square",
       "count",
-      "veiled-run",
-      "veiled-dinner",
       "monogram",
       "monogram-display",
       "status-checked-in",
@@ -256,7 +250,6 @@
     ],
     "dartRoles": [
       "CatchNetworkImage",
-      "CatchAvatarColors",
       "CatchTextStyles.avatarCount",
       "CatchLayout.avatarStatusDotExtent",
       "CatchAvatarRow"
@@ -283,10 +276,9 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "Do not reintroduce ActivityAvatar as a separate contract; activity-context fallback is part of CatchAvatar.",
+      "Do not reintroduce ActivityAvatar as a separate contract; an avatar without a photo falls back to initials, not to activity colors.",
       "Avatar stacks are composition members of catch.person_avatar rather than a separate avatar family.",
-      "Use CatchAvatar.veiled for anonymous roster slots; it shares the same clipping and ring renderer as all other avatar recipes.",
-      "CatchAvatar.system is the system Avatar: a photo or initials on a palette colour at the six system sizes, display initials from xl up. CatchAvatarColors stays for caller-resolved pigments."
+      "CatchAvatar.system is the system Avatar: a photo or initials on a palette colour at the six system sizes, display initials from xl up."
     ]
   },
   "governance": {

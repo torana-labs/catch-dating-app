@@ -21,7 +21,6 @@ Rest, hover, pressed (scale 0.97), focus, selected (fill eases 160 ms), disabled
 - `CatchChip.tag`
 - `CatchChip.selectable`
 - `CatchChip.choice`
-- `CatchChip.activity`
 - `CatchChip.removable`
 - `CatchChip.link`
 - `CatchChip.filter`

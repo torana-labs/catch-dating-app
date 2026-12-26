@@ -10,7 +10,7 @@ import 'support/golden_pump.dart';
 
 void main() {
   for (final direction in [AnimationStatus.forward, AnimationStatus.reverse]) {
-    testWidgets('reveal and flight curves preserve ${direction.name} poses', (
+    testWidgets('reveal curves preserve ${direction.name} poses', (
       tester,
     ) async {
       await matchCatchGolden(
@@ -28,7 +28,7 @@ void main() {
                 runSpacing: 12,
                 children: [
                   for (final progress in [0.0, 0.5, 1.0])
-                    for (final recipe in ['content', 'stationary', 'flight'])
+                    for (final recipe in ['content', 'stationary'])
                       SizedBox(
                         width: 124,
                         height: 140,
@@ -58,22 +58,7 @@ Widget _pose(BuildContext context, String recipe, Animation<double> animation) {
   if (recipe == 'content') {
     return CatchRevealViewport(animation: animation, child: child);
   }
-  if (recipe == 'stationary') {
-    return CatchRevealViewport.stationary(animation: animation, child: child);
-  }
-  final ticket = CatchHeroViewport.ticket(
-    prefix: 'test',
-    id: '1',
-    child: child,
-  );
-  final hero = ticket;
-  return hero.flightShuttleBuilder!(
-    context,
-    animation,
-    HeroFlightDirection.push,
-    context,
-    context,
-  );
+  return CatchRevealViewport.stationary(animation: animation, child: child);
 }
 
 class _SnapshotAnimation extends AlwaysStoppedAnimation<double> {

@@ -3384,6 +3384,19 @@ The first publish creates the event's plan from its saved format and turns the
 guest event-day page on, in the same transaction, for events made in Host and
 by an assistant alike. Publishing again keeps the plan and the page's address.
 
+The plan starts from the organizer's saved live guide when it is on: its goal,
+guest prompt and questions always, and its tools and groups when the guide is
+for the event's playbook. "Everyone together" and recommended table numbers
+follow the event's size; a number the host chose stays. Without a guide the
+plan takes the format's defaults from
+`contracts/catalogs/event_success_playbook_shapes.json`, the same catalog the
+Host app reads.
+
+`functions/scripts/backfill-event-plans.cjs` gives a plan to upcoming events
+published before that. With `--repair-since` it also writes again the plans one
+release made without the saved guide, court order or tables, and only those
+nobody has touched.
+
 #### Route-based event plan contract
 
 A route plan describes how an event moves, stops, and stays accounted for. It

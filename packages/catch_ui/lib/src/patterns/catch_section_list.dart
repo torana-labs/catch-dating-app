@@ -4,14 +4,13 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_divided_field_interaction_scope.dart';
 import 'package:catch_ui/src/components/catch_field_interaction_plane_scope.dart';
 import 'package:catch_ui/src/components/catch_responsive_field_interaction_policy.dart';
-import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
 import 'package:catch_ui/src/patterns/catch_section_list_item.dart';
 import 'package:catch_ui/src/patterns/catch_section_list_mode.dart';
 import 'package:catch_ui/src/patterns/catch_section_list_placement.dart';
 import 'package:catch_ui/src/patterns/catch_viewport.dart';
 import 'package:flutter/widgets.dart';
 
-/// Ordered section rhythm with inset, sliver, responsive and pane recipes.
+/// Ordered section rhythm with inset and responsive recipes.
 ///
 /// Sections retain their own delimiters and field geometry. Every constructor
 /// requires the caller to declare its empty-content policy. Responsive layouts
@@ -35,10 +34,8 @@ class CatchSectionList extends StatelessWidget {
          crossAxisAlignment: crossAxisAlignment,
          mainAxisSize: mainAxisSize,
          padding: null,
-         detailInsets: null,
        ),
-       _responsive = null,
-       _panes = null;
+       _responsive = null;
 
   const CatchSectionList.inset({
     super.key,
@@ -55,36 +52,8 @@ class CatchSectionList extends StatelessWidget {
          crossAxisAlignment: CrossAxisAlignment.stretch,
          mainAxisSize: MainAxisSize.max,
          padding: padding,
-         detailInsets: null,
        ),
-       _responsive = null,
-       _panes = null;
-
-  const CatchSectionList.sliver({
-    super.key,
-    required List<Widget> children,
-    required bool emptyStateOmitted,
-    WidgetBuilder? emptyBuilder,
-    double gap = 0,
-    double horizontalPadding = CatchLayout.detailScreenHorizontalPadding,
-    double topPadding = CatchLayout.detailScreenTopPadding,
-    double bottomPadding = CatchLayout.detailScreenBottomPadding,
-  }) : assert(emptyStateOmitted || emptyBuilder != null),
-       _sequence = (
-         children: children,
-         emptyBuilder: emptyBuilder,
-         gap: gap,
-         crossAxisAlignment: CrossAxisAlignment.stretch,
-         mainAxisSize: MainAxisSize.max,
-         padding: null,
-         detailInsets: (
-           horizontal: horizontalPadding,
-           top: topPadding,
-           bottom: bottomPadding,
-         ),
-       ),
-       _responsive = null,
-       _panes = null;
+       _responsive = null;
 
   const CatchSectionList.responsive({
     super.key,
@@ -113,46 +82,13 @@ class CatchSectionList extends StatelessWidget {
          sectionGap: sectionGap,
          columnGap: columnGap,
          fieldInteractionPolicy: fieldInteractionPolicy,
-       ),
-       _panes = null;
-
-  /// Co-scrolling page panes. Each pane owns its complete interaction width;
-  /// sections retain content gutters and the enclosing page retains scrolling.
-  const CatchSectionList.panes({
-    super.key,
-    required Widget body,
-    Widget? trailing,
-    double trailingWidth = CatchLayout.workspaceDirectoryWidth,
-  }) : _sequence = null,
-       _responsive = null,
-       _panes = (
-         primary: body,
-         secondary: trailing,
-         secondaryWidth: trailingWidth,
        );
-
-  final ({Widget primary, Widget? secondary, double secondaryWidth})? _panes;
 
   final _CatchSectionListSequence? _sequence;
   final _CatchSectionListResponsive? _responsive;
+
   @override
   Widget build(BuildContext context) {
-    final panes = _panes;
-    if (panes != null) {
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: CatchRowViewport(child: panes.primary)),
-          if (panes.secondary case final secondary?) ...[
-            const SizedBox(width: CatchGaps.section),
-            SizedBox(
-              width: panes.secondaryWidth,
-              child: CatchRowViewport(child: secondary),
-            ),
-          ],
-        ],
-      );
-    }
     final responsive = _responsive;
     if (responsive != null) {
       final sections = responsive.items;
@@ -277,18 +213,6 @@ class CatchSectionList extends StatelessWidget {
         ),
       );
     }
-    final detailInsets = sequence.detailInsets;
-    if (detailInsets != null) {
-      return SliverPadding(
-        padding: EdgeInsets.fromLTRB(
-          detailInsets.horizontal,
-          detailInsets.top,
-          detailInsets.horizontal,
-          detailInsets.bottom,
-        ),
-        sliver: SliverToBoxAdapter(child: content),
-      );
-    }
     return content;
   }
 }
@@ -300,7 +224,6 @@ typedef _CatchSectionListSequence = ({
   CrossAxisAlignment crossAxisAlignment,
   MainAxisSize mainAxisSize,
   EdgeInsetsGeometry? padding,
-  ({double horizontal, double top, double bottom})? detailInsets,
 });
 
 typedef _CatchSectionListResponsive = ({

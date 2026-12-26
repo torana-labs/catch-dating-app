@@ -6,6 +6,7 @@ import test from "node:test";
 import {
   isFirebaseProductionTarget,
   resolveFirebaseProjectId,
+  assertProdWriteAllowed,
 } from "./firebase_project.mjs";
 
 test("resolveFirebaseProjectId reads project aliases from .firebaserc", () => {
@@ -78,3 +79,12 @@ function writeFirebaseRc(projects) {
   );
   return firebaseRcPath;
 }
+
+test("a refused prod write names only the flags its tool takes", () => {
+  const refuse = (extra) => () => assertProdWriteAllowed({
+    env: "prod", apply: true, allowProd: false, ...extra,
+  });
+  assert.throws(refuse({}), /without --allow-prod\. Run a dry run/);
+  assert.throws(refuse({confirmProd: false}), /--allow-prod or --confirm-prod\./);
+  assert.doesNotThrow(refuse({allowProd: true}));
+});

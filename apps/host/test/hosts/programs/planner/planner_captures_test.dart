@@ -25,6 +25,7 @@ void main() {
     ('host_programme_guests_desktop', (_) => plannerGuestsCapture(), desktop),
     ('host_programme_household_phone', (_) => plannerHouseholdCapture(), phone),
     ('host_programme_travel_phone', (_) => plannerTravelCapture(), phone),
+    ('host_programme_team_phone', (_) => plannerTeamCapture(), phone),
     ('host_programme_rooms_desktop', (_) => plannerRoomsCapture(), desktop),
     ('host_programme_trips_desktop', (_) => plannerTripsCapture(), desktop),
     ('host_programme_create_phone', (_) => plannerCreateCapture(), phone),
@@ -74,6 +75,29 @@ void main() {
       expect(artifacts.single.file.existsSync(), isTrue);
       expect(tester.takeException(), isNull);
       if (directory.isEmpty) output.deleteSync(recursive: true);
+    });
+  }
+
+  const smallPhone = CaptureDevice(
+    id: 'planner-small-phone',
+    size: Size(320, 1400),
+  );
+  for (final (id, builder, device) in captures) {
+    if (device != phone) continue;
+    testWidgets('$id fits a small phone at double text', (tester) async {
+      final output = Directory.systemTemp.createTempSync('planner-capture-');
+      addTearDown(() => output.deleteSync(recursive: true));
+      await captureCatchWidget(
+        tester,
+        id: '${id}_small_large_text',
+        builder: builder,
+        outputDirectory: directory.isEmpty ? output : Directory(directory),
+        device: smallPhone,
+        textScale: 2,
+        themes: const [CaptureTheme.light],
+        providerOverrides: plannerCaptureOverrides(),
+      );
+      expect(tester.takeException(), isNull);
     });
   }
 

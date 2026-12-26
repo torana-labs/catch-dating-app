@@ -54,7 +54,6 @@ ProgramWhatsappInbox programWhatsappInboxFromViews({
         .length,
     all: all.length,
     threads: all.where(segment).toList(growable: false),
-    nextCursor: null,
     sender: sender,
   );
 }

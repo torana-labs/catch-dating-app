@@ -15,30 +15,26 @@ Widget catchMiniBarChartContractStates(BuildContext context) =>
     WidgetbookContractFrame(
       title: 'CatchBarIndicator',
       contractId: 'catch.mini_bar_chart',
-      states: const ['default', 'zero-values', 'color-override'],
+      states: const ['partial-period', 'zero-values'],
       children: [
-        for (final value in [0, 2, 8, 12])
+        for (final (label, values) in const [
+          ('partial-period', [4, 7, 12]),
+          ('zero-values', [0, 0, 0]),
+        ])
           WidgetbookContractStateCard(
-            label: value == 0 ? 'zero-values' : 'default',
-            child: SizedBox(
-              width: WidgetbookPreviewLayout.barMeterWidth,
-              height: WidgetbookPreviewLayout.barMeterHeight,
-              child: CatchBarIndicator(value: value, maxValue: 8),
+            label: label,
+            child: CatchBarIndicator.chart(
+              label: 'Bookings by week',
+              bars: [
+                for (final (index, value) in values.indexed)
+                  CatchBarIndicatorBar(
+                    label: 'Week ${index + 1}',
+                    value: value,
+                    partial: index == values.length - 1,
+                  ),
+              ],
             ),
           ),
-        WidgetbookContractStateCard(
-          label: 'color-override',
-          child: SizedBox(
-            width: WidgetbookPreviewLayout.barMeterWidth,
-            height: WidgetbookPreviewLayout.barMeterHeight,
-            child: CatchBarIndicator(
-              value: 4,
-              maxValue: 8,
-              filledColor: CatchTokens.of(context).primary,
-              emptyColor: CatchTokens.of(context).primarySoft,
-            ),
-          ),
-        ),
       ],
     );
 

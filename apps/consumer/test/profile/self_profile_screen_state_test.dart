@@ -2,6 +2,7 @@ import 'package:catch_consumer_app/profile/self_profile_screen_state.dart';
 import 'package:catch_platform/catch_async_state.dart';
 import 'package:catch_profiles/domain/photo_upload_state.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/photo_uploads.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const PhotoUploadState _idleUploadState = PhotoUploadState();
@@ -73,10 +74,7 @@ void main() {
       email: 'suvrat@example.com',
     ).copyWith(displayName: 'S.');
     final uploadError = StateError('upload failed');
-    final uploadState = PhotoUploadState.fromLegacy(
-      loadingIndices: {1},
-      uploadError: uploadError,
-    );
+    final uploadState = photosUploadingAt({1}, error: uploadError);
 
     final state = SelfProfileScreenState.fromAsync(
       profileState: CatchAsyncState.data(user),

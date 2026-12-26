@@ -17,10 +17,10 @@ library;
 import 'package:flutter/foundation.dart';
 
 /// The unit a [CacheTimeBucket] truncates to.
-enum CacheTimeBucketUnit { minute, hour, day }
+enum CacheTimeBucketUnit { minute, hour }
 
-/// A moment truncated to the start of its minute, hour or calendar day, so
-/// every read inside that span shares one cache key. The bucket keeps the
+/// A moment truncated to the start of its minute or hour, so every read
+/// inside that span shares one cache key. The bucket keeps the
 /// time zone of the moment it was built from.
 @immutable
 final class CacheTimeBucket {
@@ -37,10 +37,6 @@ final class CacheTimeBucket {
         _truncate(now, CacheTimeBucketUnit.hour),
         CacheTimeBucketUnit.hour,
       );
-
-  /// The calendar day that holds [now], in [now]'s time zone.
-  CacheTimeBucket.day(DateTime now)
-    : this._(_truncate(now, CacheTimeBucketUnit.day), CacheTimeBucketUnit.day);
 
   const CacheTimeBucket._(this.start, this.unit);
 
@@ -62,9 +58,8 @@ final class CacheTimeBucket {
 }
 
 DateTime _truncate(DateTime moment, CacheTimeBucketUnit unit) {
-  final hour = unit == CacheTimeBucketUnit.day ? 0 : moment.hour;
   final minute = unit == CacheTimeBucketUnit.minute ? moment.minute : 0;
   return moment.isUtc
-      ? DateTime.utc(moment.year, moment.month, moment.day, hour, minute)
-      : DateTime(moment.year, moment.month, moment.day, hour, minute);
+      ? DateTime.utc(moment.year, moment.month, moment.day, moment.hour, minute)
+      : DateTime(moment.year, moment.month, moment.day, moment.hour, minute);
 }

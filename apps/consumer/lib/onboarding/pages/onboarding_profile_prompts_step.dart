@@ -14,14 +14,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class OnboardingProfilePromptsBody extends ConsumerStatefulWidget {
-  const OnboardingProfilePromptsBody({
-    super.key,
-    required this.frame,
-    this.profileCompletionOnly = false,
-  });
+  const OnboardingProfilePromptsBody({super.key, required this.frame});
 
   final SetupStepFrame frame;
-  final bool profileCompletionOnly;
 
   @override
   ConsumerState<OnboardingProfilePromptsBody> createState() =>

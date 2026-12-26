@@ -4,16 +4,12 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_content_section.dart';
-import 'package:catch_ui/src/components/catch_dependent_row_section.dart';
 import 'package:catch_ui/src/components/catch_divided_field_interaction_scope.dart';
 import 'package:catch_ui/src/components/catch_divided_field_interaction_scope_mode.dart';
-import 'package:catch_ui/src/components/catch_empty_state.dart';
-import 'package:catch_ui/src/components/catch_empty_state_variant.dart';
 import 'package:catch_ui/src/components/catch_field.dart';
 import 'package:catch_ui/src/components/catch_field_geometry_scope.dart';
 import 'package:catch_ui/src/components/catch_field_geometry_scope_mode.dart';
 import 'package:catch_ui/src/components/catch_field_geometry_scope_variant.dart';
-import 'package:catch_ui/src/components/catch_horizontal_scroll_view.dart';
 import 'package:catch_ui/src/components/catch_list_section.dart';
 import 'package:catch_ui/src/components/catch_row_section.dart';
 import 'package:catch_ui/src/components/catch_section_body.dart';
@@ -22,7 +18,6 @@ import 'package:catch_ui/src/components/catch_section_field_group.dart';
 import 'package:catch_ui/src/components/catch_section_header.dart';
 import 'package:catch_ui/src/components/catch_section_header_placement.dart';
 import 'package:catch_ui/src/components/catch_section_surface.dart';
-import 'package:catch_ui/src/foundations/catch_icons.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_divider.dart';
 import 'package:catch_ui/src/primitives/catch_kicker_text.dart';
@@ -33,7 +28,6 @@ import 'package:material_ui/material_ui.dart';
 part 'catch_section_render.dart';
 part 'catch_section_configs.dart';
 part 'catch_action_module.dart';
-part 'catch_collection_section.dart';
 
 /// Design-system `Section`: the canonical primitive for grouping information.
 /// Compose these inside `CatchSectionList` with no ad-hoc gaps. Contained
@@ -104,8 +98,7 @@ class CatchSection extends StatelessWidget {
        _fieldRowsConfig = null,
        _containedFieldRowsConfig = null,
        _containedConfig = null,
-       _plainConfig = null,
-       _horizontalConfig = null;
+       _plainConfig = null;
 
   const CatchSection.fieldRows({
     super.key,
@@ -135,8 +128,7 @@ class CatchSection extends StatelessWidget {
        ),
        _containedFieldRowsConfig = null,
        _containedConfig = null,
-       _plainConfig = null,
-       _horizontalConfig = null;
+       _plainConfig = null;
 
   /// An always-visible group of wrapping choices within an inset content lane.
   /// Owns the muted heading, rule, and clearance above the chip surfaces.
@@ -194,8 +186,7 @@ class CatchSection extends StatelessWidget {
          headerPlacement: headerPlacement,
        ),
        _containedConfig = null,
-       _plainConfig = null,
-       _horizontalConfig = null;
+       _plainConfig = null;
 
   /// One outlined collection containing one or more labelled field groups.
   /// This is the grouped sibling of [containedFieldRows]. It preserves one
@@ -227,8 +218,7 @@ class CatchSection extends StatelessWidget {
          headerPlacement: CatchSectionHeaderPlacement.inside,
        ),
        _containedConfig = null,
-       _plainConfig = null,
-       _horizontalConfig = null;
+       _plainConfig = null;
 
   /// One quiet frame around a related interactive collection.
   /// Typography, padding, boundary and elevation are owned here.
@@ -260,8 +250,7 @@ class CatchSection extends StatelessWidget {
          showInternalDividers: showInternalDividers,
          states: states,
        ),
-       _plainConfig = null,
-       _horizontalConfig = null;
+       _plainConfig = null;
 
   const CatchSection.plain({
     super.key,
@@ -293,53 +282,6 @@ class CatchSection extends StatelessWidget {
          ),
          padding: padding,
          showInternalDividers: showInternalDividers,
-       ),
-       _horizontalConfig = null;
-
-  /// A titled horizontal collection, embedded or with page-owned gutters.
-  /// [footer] is the final scrollable item, such as a "More" action.
-  const CatchSection.horizontal({
-    super.key,
-    required String title,
-    required int itemCount,
-    required IndexedWidgetBuilder itemBuilder,
-    this.footer,
-    bool fullBleed = false,
-    bool? showDivider,
-    double? height = CatchLayout.horizontalRailHeight,
-    double spacing = CatchSpacing.s3,
-    CatchRailItemWidth? itemWidth,
-    EdgeInsets? headerPadding,
-    EdgeInsetsGeometry? listPadding,
-  }) : _rowSection = null,
-       trailing = null,
-       children = null,
-       child = null,
-       _dividedConfig = null,
-       _fieldRowsConfig = null,
-       _containedFieldRowsConfig = null,
-       _containedConfig = null,
-       _plainConfig = null,
-       _horizontalConfig = (
-         common: (
-           title: title,
-           subtitle: null,
-           count: null,
-           titleColor: null,
-           bodyGap: 0,
-         ),
-         itemCount: itemCount,
-         itemBuilder: itemBuilder,
-         height: height,
-         spacing: spacing,
-         itemWidth: itemWidth,
-         showDivider: showDivider ?? fullBleed,
-         headerPadding:
-             headerPadding ??
-             (fullBleed ? CatchInsets.sectionHeader : EdgeInsets.zero),
-         listPadding:
-             listPadding ??
-             (fullBleed ? CatchInsets.pageHorizontal : EdgeInsets.zero),
        );
 
   /// Full-plane ordinary rows. Child layouts supply no gestures or geometry.
@@ -359,118 +301,6 @@ class CatchSection extends StatelessWidget {
       children: children,
     ),
   );
-
-  /// Box placeholders with the same Field and Section geometry as [rows].
-  factory CatchSection.loadingRows({
-    Key? key,
-    String? title,
-    Object? count,
-    Widget? trailing,
-    required List<CatchFieldLayout> layouts,
-    bool navigable = true,
-  }) => CatchSection._rows(
-    key: key,
-    title: title,
-    rowSection: CatchRowSection(
-      title: title,
-      count: count,
-      trailing: trailing,
-      loading: true,
-      children: [
-        for (final layout in layouts)
-          CatchField.loading(content: layout, navigable: navigable),
-      ],
-    ),
-  );
-
-  /// A collection toolbar: ordering first, filters last, with owned boundaries.
-  /// No widget slots: callers cannot reverse the roles or insert unrelated actions.
-  factory CatchSection.controls({
-    Key? key,
-    required String sortLabel,
-    VoidCallback? onSort,
-    required String filtersLabel,
-    required VoidCallback? onFilters,
-    Key? sortKey,
-    Key? filtersKey,
-    String? activeFilters,
-    String? clearLabel,
-    VoidCallback? onClear,
-  }) {
-    assert((activeFilters == null) == (clearLabel == null));
-    assert((activeFilters == null) == (onClear == null));
-    return CatchSection._rows(
-      key: key,
-      rowSection: CatchContentSection(
-        child: Builder(
-          builder: (context) => Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const CatchDivider.section(),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: CatchSpacing.s3),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: CatchSpacing.s4,
-                      runSpacing: CatchSpacing.s2,
-                      children: [
-                        if (onSort == null)
-                          Text(
-                            sortLabel,
-                            key: sortKey,
-                            style: CatchTextStyles.supporting(context),
-                          )
-                        else
-                          CatchButton.command(
-                            key: sortKey,
-                            label: sortLabel,
-                            trailing: Icon(CatchIcons.expand),
-                            onPressed: onSort,
-                          ),
-                        CatchButton.command(
-                          key: filtersKey,
-                          label: filtersLabel,
-                          leading: Icon(CatchIcons.filters),
-                          onPressed: onFilters,
-                        ),
-                      ],
-                    ),
-                    if (activeFilters case final summary?)
-                      Padding(
-                        padding: const EdgeInsets.only(top: CatchSpacing.s2),
-                        child: Wrap(
-                          alignment: WrapAlignment.spaceBetween,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: CatchSpacing.s4,
-                          runSpacing: CatchSpacing.s2,
-                          children: [
-                            Text(
-                              summary,
-                              style: CatchTextStyles.supporting(context),
-                            ),
-                            CatchButton.command(
-                              label: clearLabel!,
-                              onPressed: onClear,
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const CatchDivider.section(),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 
   /// One rounded exterior containing full-width internal row bands.
   factory CatchSection.containedRows({
@@ -513,29 +343,6 @@ class CatchSection extends StatelessWidget {
         for (final layout in layouts)
           CatchField.loading(content: layout, navigable: navigable),
       ],
-    ),
-  );
-
-  /// A decision and its applicable configuration inside one rounded perimeter.
-  ///
-  /// The section occupies its form lane. The dependent area attaches with a
-  /// subtle tint, without sibling dividers, indentation, or another outline.
-  /// Callers provide only applicable fields; draft values and persistence stay
-  /// feature-owned. Unlike a disclosure, collapsing the control's editor does
-  /// not hide an applicable dependent branch.
-  factory CatchSection.dependentFieldRows({
-    Key? key,
-    required CatchField leading,
-    List<CatchField> children = const [],
-    Widget? footer,
-    Set<WidgetState> states = const {},
-  }) => CatchSection._rows(
-    key: key,
-    rowSection: CatchDependentRowSection(
-      leading: leading,
-      footer: footer,
-      states: states,
-      children: children,
     ),
   );
 
@@ -594,63 +401,6 @@ class CatchSection extends StatelessWidget {
     ),
   );
 
-  /// A content-sized collection. Section owns successful-empty presentation,
-  /// description, record separators and the optional full-width command.
-  factory CatchSection.collection({
-    Key? key,
-    required String title,
-    String? message,
-    String? emptyTitle,
-    required String emptyMessage,
-    IconData? emptyIcon,
-    required List<Widget> children,
-    Widget? leading,
-    String? actionLabel,
-    VoidCallback? onAction,
-    CatchButtonStatus actionStatus = CatchButtonStatus.idle,
-    Widget? footer,
-  }) => CatchSection._rows(
-    key: key,
-    title: title,
-    rowSection: Builder(
-      builder: (context) => _buildCollectionModule(
-        context,
-        title: title,
-        message: message,
-        emptyTitle: emptyTitle,
-        emptyMessage: emptyMessage,
-        emptyIcon: emptyIcon,
-        children: children,
-        leading: leading,
-        actionLabel: actionLabel,
-        onAction: onAction,
-        actionStatus: actionStatus,
-        footer: footer,
-      ),
-    ),
-  );
-
-  /// A quiet section-level status; it shares the action/collection anatomy.
-  factory CatchSection.status({
-    Key? key,
-    required String title,
-    required String message,
-    IconData? icon,
-    Widget? meta,
-  }) => CatchSection._rows(
-    key: key,
-    title: title,
-    rowSection: Builder(
-      builder: (context) => _buildSectionModule(
-        context,
-        title: title,
-        message: message,
-        icon: icon,
-        details: meta,
-      ),
-    ),
-  );
-
   /// Media, metrics or explanatory content with a canonical header boundary.
   /// Ordinary Fields belong in [CatchSection.rows] instead.
   factory CatchSection.content({
@@ -670,54 +420,6 @@ class CatchSection extends StatelessWidget {
     ),
   );
 
-  /// A lazy ordinary-row section for a full-width page or pane viewport.
-  factory CatchSection.sliverRows({
-    Key? key,
-    String? title,
-    Object? count,
-    Widget? trailing,
-    required int itemCount,
-    required CatchField Function(BuildContext, int) itemBuilder,
-    int? Function(Key)? indexForKeyBuilder,
-  }) => CatchSection._rows(
-    key: key,
-    title: title,
-    rowSection: CatchRowSection.sliver(
-      title: title,
-      count: count,
-      trailing: trailing,
-      itemCount: itemCount,
-      itemBuilder: itemBuilder,
-      indexForKeyBuilder: indexForKeyBuilder,
-    ),
-  );
-
-  /// Lazy placeholders rendered through the same Field and Section geometry
-  /// as [sliverRows]. Only the passive value layout is caller-configurable.
-  factory CatchSection.sliverLoadingRows({
-    Key? key,
-    String? title,
-    Object? count,
-    Widget? trailing,
-    int itemCount = 3,
-    required CatchFieldLayout Function(BuildContext, int) layoutBuilder,
-    bool navigable = true,
-  }) => CatchSection._rows(
-    key: key,
-    title: title,
-    rowSection: CatchRowSection.sliver(
-      title: title,
-      count: count,
-      trailing: trailing,
-      itemCount: itemCount,
-      loading: true,
-      itemBuilder: (context, index) => CatchField.loading(
-        content: layoutBuilder(context, index),
-        navigable: navigable,
-      ),
-    ),
-  );
-
   const CatchSection._rows({
     super.key,
     String? title,
@@ -731,7 +433,6 @@ class CatchSection extends StatelessWidget {
        _fieldRowsConfig = null,
        _containedFieldRowsConfig = null,
        _containedConfig = null,
-       _horizontalConfig = null,
        _plainConfig = (
          common: (
            title: title,
@@ -750,7 +451,6 @@ class CatchSection extends StatelessWidget {
   final _ContainedFieldRowsSectionConfig? _containedFieldRowsConfig;
   final _ContainedSectionConfig? _containedConfig;
   final _PlainSectionConfig? _plainConfig;
-  final _HorizontalSectionConfig? _horizontalConfig;
   String? get title => _common.title;
   String? get subtitle => _common.subtitle;
   final Widget? trailing;

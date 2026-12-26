@@ -194,7 +194,6 @@ Widget catchSectionListContractStates(BuildContext context) {
       'handoff-sections',
       'plain-sections',
       'zero-padding',
-      'detail-gutter',
       'section-owned-rhythm',
       'centered',
       'compact-fallback',
@@ -338,63 +337,6 @@ Widget catchSectionListContractStates(BuildContext context) {
         ),
       ),
 
-      WidgetbookContractStateCard(
-        label: 'detail-gutter',
-        child: WidgetbookContractBodyFrame(
-          child: CustomScrollView(
-            slivers: [
-              CatchSectionList.sliver(
-                emptyStateOmitted: true,
-                children: [
-                  CatchSection.divided(
-                    first: true,
-
-                    title: 'Overview',
-                    child: WidgetbookContractBodySpec(
-                      label: 'Detail body starts inset.',
-                    ),
-                  ),
-                  CatchSection.divided(
-                    title: 'Plan',
-                    child: WidgetbookContractBodySpec(
-                      label: 'Section owns its divider rhythm.',
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'custom-gap',
-        child: WidgetbookContractBodyFrame(
-          child: CustomScrollView(
-            slivers: [
-              CatchSectionList.sliver(
-                emptyStateOmitted: true,
-                gap: CatchSpacing.s4,
-                topPadding: CatchSpacing.s4,
-                bottomPadding: CatchSpacing.s4,
-                children: [
-                  CatchSection.contained(
-                    child: WidgetbookContractBodySpec(
-                      label: 'Contained card section',
-                    ),
-                  ),
-                  CatchSection.plain(
-                    title: 'Notes',
-                    child: WidgetbookContractBodySpec(
-                      label: 'Custom sliver gap.',
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-
       for (final setup in [
         (
           width: 760.0,
@@ -473,76 +415,6 @@ Widget catchSectionListContractStates(BuildContext context) {
       const WidgetbookContractStateCard(
         label: 'Explicit omission',
         child: CatchSectionList(emptyStateOmitted: true, children: []),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Sliver section insets',
-  type: CatchSectionList,
-  path: '[Core primitives]/Sections',
-)
-Widget catchSectionSliverStates(BuildContext context) {
-  return const WidgetbookCatalogFrame(
-    title: 'Sliver section insets',
-    catalogId: 'catch.section_stack',
-    children: [
-      WidgetbookContractStateCard(
-        label: 'detail-gutter',
-        child: WidgetbookContractBodyFrame(
-          child: CustomScrollView(
-            slivers: [
-              CatchSectionList.sliver(
-                emptyStateOmitted: true,
-                children: [
-                  CatchSection.divided(
-                    first: true,
-
-                    title: 'Overview',
-                    child: WidgetbookContractBodySpec(
-                      label: 'Detail body starts inset.',
-                    ),
-                  ),
-                  CatchSection.divided(
-                    title: 'Plan',
-                    child: WidgetbookContractBodySpec(
-                      label: 'Section owns its divider rhythm.',
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'custom-gap',
-        child: WidgetbookContractBodyFrame(
-          child: CustomScrollView(
-            slivers: [
-              CatchSectionList.sliver(
-                emptyStateOmitted: true,
-                gap: CatchSpacing.s4,
-                topPadding: CatchSpacing.s4,
-                bottomPadding: CatchSpacing.s4,
-                children: [
-                  CatchSection.contained(
-                    child: WidgetbookContractBodySpec(
-                      label: 'Contained card section',
-                    ),
-                  ),
-                  CatchSection.plain(
-                    title: 'Notes',
-                    child: WidgetbookContractBodySpec(
-                      label: 'Custom sliver gap.',
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
       ),
     ],
   );

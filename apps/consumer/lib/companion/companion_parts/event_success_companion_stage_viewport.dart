@@ -62,7 +62,6 @@ class CompanionStageScaffold extends StatelessWidget {
                 lane: CatchPageBodySize.reading,
                 child: CompanionMomentViewport._(
                   event: event,
-                  plan: plan,
                   presentation: presentation,
                   stageTheme: stageTheme,
                   attended: attended,
@@ -86,7 +85,6 @@ class CompanionStageScaffold extends StatelessWidget {
 class CompanionMomentViewport extends StatelessWidget {
   const CompanionMomentViewport._({
     required this.event,
-    required this.plan,
     required this.presentation,
     required this._stageTheme,
     required this.attended,
@@ -98,7 +96,6 @@ class CompanionMomentViewport extends StatelessWidget {
   });
 
   final Event event;
-  final EventSuccessPlan plan;
   final EventSuccessMomentPresentation presentation;
   final _CompanionStageTheme _stageTheme;
   final bool attended;
@@ -146,7 +143,6 @@ class CompanionMomentViewport extends StatelessWidget {
           children: [
             CompanionHeroSection._(
               event: event,
-              plan: plan,
               presentation: presentation,
               stageTheme: _stageTheme,
               attended: attended,
@@ -167,7 +163,6 @@ class CompanionMomentViewport extends StatelessWidget {
 class CompanionHeroSection extends StatelessWidget {
   const CompanionHeroSection._({
     required this.event,
-    required this.plan,
     required this.presentation,
     required this._stageTheme,
     required this.attended,
@@ -177,7 +172,6 @@ class CompanionHeroSection extends StatelessWidget {
   });
 
   final Event event;
-  final EventSuccessPlan plan;
   final EventSuccessMomentPresentation presentation;
   final _CompanionStageTheme _stageTheme;
   final bool attended;

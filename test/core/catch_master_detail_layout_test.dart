@@ -244,8 +244,8 @@ void main() {
                             variant: CatchTopBarVariant.tabHome,
                             title: id,
                           ),
-                          actions: CatchPageTabBar<int>(
-                            groupKey: ValueKey('$id-tabs'),
+                          actions: CatchPageTabBar<int>.segmented(
+                            key: ValueKey('$id-tabs'),
                             selected: 0,
                             options: const [
                               CatchOption(value: 0, label: 'One'),

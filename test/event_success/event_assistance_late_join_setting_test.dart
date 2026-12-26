@@ -60,13 +60,15 @@ void main() {
               AssistanceTemplateDisabled(reason),
           ]) {
             for (final unanswered in LateJoinUnansweredRule.values) {
-              final template = AssistanceLateJoinTemplate(
+              final template = AssistanceLateJoinTemplate.withRules(
                 setting: setting,
-                destination: destination,
-                cutoff: cutoff,
-                maxMessagesPerEpisode: 3,
-                minimumMinutesBetweenMessages: 10,
-                unanswered: unanswered,
+                rules: AssistanceLateJoinRules(
+                  destination: destination,
+                  cutoff: cutoff,
+                  maxMessagesPerEpisode: 3,
+                  minimumMinutesBetweenMessages: 10,
+                  unanswered: unanswered,
+                ),
               );
               final change = settingView().prepareChange(
                 requestId: 'setting:once',

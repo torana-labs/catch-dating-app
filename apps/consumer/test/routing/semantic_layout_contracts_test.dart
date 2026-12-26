@@ -31,15 +31,6 @@ void main() {
       const EdgeInsets.symmetric(horizontal: CatchSpacing.s5),
     );
     expect(
-      CatchInsets.sectionHeader,
-      const EdgeInsets.fromLTRB(
-        CatchSpacing.s5,
-        CatchSpacing.micro14,
-        CatchSpacing.s5,
-        CatchSpacing.s2,
-      ),
-    );
-    expect(
       CatchInsets.compactControlContent,
       const EdgeInsets.symmetric(
         horizontal: CatchSpacing.s3,
@@ -135,12 +126,9 @@ void main() {
             ),
             child: SafeArea(
               bottom: false,
-              child: CustomScrollView(
-                slivers: [
-                  CatchScrollTerminalGap.sliver(
-                    key: terminalPaddingKey,
-                    extra: 10,
-                  ),
+              child: Column(
+                children: [
+                  CatchScrollTerminalGap(key: terminalPaddingKey, extra: 10),
                 ],
               ),
             ),

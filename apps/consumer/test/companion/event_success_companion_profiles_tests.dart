@@ -700,7 +700,6 @@ void _registerEventSuccessCompanionProfilesTests() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: EventSuccessCompanionRouteScreen(
-            organizerId: event.organizerId,
             eventId: event.id,
             initialEvent: event,
           ),
@@ -786,7 +785,6 @@ void _registerEventSuccessCompanionProfilesTests() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: EventSuccessCompanionRouteScreen(
-            organizerId: event.organizerId,
             eventId: event.id,
             initialEvent: event,
           ),
@@ -881,7 +879,6 @@ void _registerEventSuccessCompanionProfilesTests() {
         child: MaterialApp(
           theme: AppTheme.light,
           home: EventSuccessCompanionRouteScreen(
-            organizerId: event.organizerId,
             eventId: event.id,
             initialEvent: event,
           ),

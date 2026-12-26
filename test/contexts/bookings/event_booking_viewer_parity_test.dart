@@ -26,9 +26,7 @@ void main() {
         final policy = EventPolicyBundle.fromJson(
           c['policy'] as Map<String, dynamic>,
         );
-        final roster = EventSignupRoster.fromJson(
-          c['roster'] as Map<String, Object?>,
-        );
+        final roster = _signupRoster(c['roster'] as Map<String, Object?>);
         final cohortId = c['cohortId'] as String;
         final expected = c['expected'] as Map<String, dynamic>;
         expect(
@@ -114,4 +112,17 @@ void main() {
       });
     }
   });
+}
+
+EventSignupRoster _signupRoster(Map<String, Object?> json) {
+  int count(String key) => (json[key] as num?)?.toInt() ?? 0;
+  Map<String, int> counts(String key) =>
+      Map<String, int>.from(json[key] as Map? ?? const {});
+  return EventSignupRoster(
+    bookedCountsByCohort: counts('bookedCountsByCohort'),
+    waitlistedCountsByCohort: counts('waitlistedCountsByCohort'),
+    totalBooked: count('totalBooked'),
+    crossPathsPairHeldCount: count('crossPathsPairHeldCount'),
+    crossPathsPairConfirmedCount: count('crossPathsPairConfirmedCount'),
+  );
 }

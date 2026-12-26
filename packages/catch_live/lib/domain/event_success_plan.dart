@@ -87,33 +87,6 @@ abstract class EventSuccessPlan with _$EventSuccessPlan {
     );
   }
 
-  /// Builds an event's plan from the format settings chosen for it, sized to
-  /// the event's capacity.
-  factory EventSuccessPlan.fromDefaults(
-    EventSuccessDefaults defaults,
-    Event event, {
-    required DateTime now,
-  }) {
-    final targetAttendeeCount = math.max(1, event.capacityLimit);
-    final normalized = defaults.normalizedForFormat(
-      event.eventFormat,
-      targetAttendeeCount: targetAttendeeCount,
-    );
-    final attendeePrompt = normalized.attendeePrompt?.trim();
-    return EventSuccessPlan.fromDraft(
-      id: event.id,
-      eventId: event.id,
-      organizerId: event.organizerId,
-      layoutId: normalized.layoutId,
-      draft: normalized.toDraft(targetAttendeeCount: targetAttendeeCount),
-      createdAt: now,
-      updatedAt: now,
-      attendeePrompt: attendeePrompt == null || attendeePrompt.isEmpty
-          ? null
-          : attendeePrompt,
-    );
-  }
-
   factory EventSuccessPlan.fromDraft({
     required String id,
     required String eventId,

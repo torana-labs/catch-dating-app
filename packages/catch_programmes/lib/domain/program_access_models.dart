@@ -415,20 +415,6 @@ class ProgramStaffMember {
     required this.revision,
   });
 
-  factory ProgramStaffMember.fromMap(Map<Object?, Object?> map) =>
-      ProgramStaffMember(
-        uid: requiredString(map, 'uid'),
-        displayName: requiredString(map, 'displayName'),
-        phoneLastFour: requiredString(map, 'phoneLastFour'),
-        duties: mapList(
-          map['duties'],
-          'duties',
-        ).map(ProgramDutyAssignment.fromMap).toList(growable: false),
-        status: ProgramStaffStatus.values.byName(requiredString(map, 'status')),
-        expiresAt: requiredDateTime(map, 'expiresAtMillis'),
-        revision: requiredInt(map, 'revision'),
-      );
-
   final String uid;
   final String displayName;
   final String phoneLastFour;
@@ -439,25 +425,8 @@ class ProgramStaffMember {
 }
 
 class ProgramStaffList {
-  const ProgramStaffList({
-    required this.programId,
-    required this.members,
-    required this.nextCursor,
-  });
-
-  factory ProgramStaffList.fromCallableData(Object? value) {
-    final map = requiredMap(value, 'program staff list');
-    return ProgramStaffList(
-      nextCursor: requiredNullableString(map, 'nextCursor'),
-      programId: requiredString(map, 'programId'),
-      members: mapList(
-        map['members'],
-        'members',
-      ).map(ProgramStaffMember.fromMap).toList(growable: false),
-    );
-  }
+  const ProgramStaffList({required this.programId, required this.members});
 
   final String programId;
   final List<ProgramStaffMember> members;
-  final String? nextCursor;
 }

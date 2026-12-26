@@ -3,11 +3,11 @@ import 'package:catch_bookings/bookings.dart'
     show watchOwnEventCardsForEventsProvider;
 import 'package:catch_consumer_app/reviews/reviews_history_screen.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_reviews/domain/review.dart';
+import 'package:catch_test_support/guest_event_cards.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -106,8 +106,7 @@ class _ReviewsHistoryFrame extends StatelessWidget {
             (ref, query) => _streamFor(
               events.whenData(
                 (values) => {
-                  for (final event in values)
-                    event.id: GuestEventCard.fromEvent(event),
+                  for (final event in values) event.id: guestEventCardOf(event),
                 },
               ),
             ),

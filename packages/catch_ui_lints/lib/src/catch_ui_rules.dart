@@ -522,19 +522,19 @@ class CatchUiLayoutRules extends MultiAnalysisRule {
 
   static const asyncRequiresRetry = LintCode(
     'catch_async_requires_retry',
-    'CatchAsyncBoundary and its sliver constructor must declare onRetry so both provider errors and initial-load timeouts have an actionable recovery path.',
+    'CatchAsyncBoundary must declare onRetry so both provider errors and initial-load timeouts have an actionable recovery path.',
     severity: DiagnosticSeverity.WARNING,
   );
 
   static const errorStateRequiresAction = LintCode(
     'catch_error_state_requires_action',
-    'Full-screen and sliver Catch error states must declare onRetry or nonempty actions so the user always has a recovery or exit path.',
+    'Full-screen Catch error states must declare onRetry or nonempty actions so the user always has a recovery or exit path.',
     severity: DiagnosticSeverity.WARNING,
   );
 
   static const noRawErrorSurface = LintCode(
     'catch_no_raw_error_surface',
-    'Use CatchErrorState with an appropriate mode, or CatchSliverErrorState, instead of a raw Center(Text(...)) failure surface.',
+    'Use CatchErrorState with an appropriate mode instead of a raw Center(Text(...)) failure surface.',
     severity: DiagnosticSeverity.INFO,
   );
 
@@ -963,7 +963,6 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
     }
 
     if (typeName == 'CatchSectionList' &&
-        constructorName != 'panes' &&
         !_hasNamedArgument(node, 'emptyBuilder') &&
         !_hasNamedArgument(node, 'emptyStateOmitted')) {
       _reportAtNode(node, CatchUiLayoutRules.sectionListRequiresEmptyPolicy);
@@ -978,10 +977,8 @@ class _CatchUiLayoutVisitor extends SimpleAstVisitor<void> {
     if (isFeaturePresentationPath &&
         (typeName == 'CatchErrorState' ||
             typeName == 'CatchErrorScaffold' ||
-            typeName == 'CatchSliverErrorState' ||
             typeName == 'CatchLocalizedErrorState' ||
-            typeName == 'CatchLocalizedErrorScaffold' ||
-            typeName == 'CatchLocalizedSliverErrorState') &&
+            typeName == 'CatchLocalizedErrorScaffold') &&
         !_isInlineErrorState(node, typeName) &&
         !_hasErrorRecovery(node)) {
       _reportAtNode(node, CatchUiLayoutRules.errorStateRequiresAction);

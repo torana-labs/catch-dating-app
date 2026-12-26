@@ -102,7 +102,6 @@ void main() {
   test('the owner reads the team, each status told from the facts', () async {
     final firestore = await seeded(access(role: 'manager'));
     final list = await repository(firestore).watchStaff('p1', 'u1').first;
-    expect(list.nextCursor, isNull);
     expect(list.members.map((member) => member.uid), [
       'a-pending',
       'b-expired',

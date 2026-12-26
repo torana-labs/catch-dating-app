@@ -13,35 +13,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  for (final fillRemaining in [true, false]) {
-    testWidgets('default sliver loading honors fillRemaining: $fillRemaining', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: CustomScrollView(
-              slivers: [
-                CatchAsyncBoundary<int>.sliver(
-                  value: const AsyncLoading<int>(),
-                  initialLoadTimeout: null,
-                  fillRemaining: fillRemaining,
-                  builder: (_, value) =>
-                      SliverToBoxAdapter(child: Text('$value')),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-      expect(
-        find.byType(CatchStateViewport),
-        fillRemaining ? findsOneWidget : findsNothing,
-      );
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    });
-  }
-
   test('retention conditions preserve each async branch independently', () {
     final error = StateError('Failed');
     const data = AsyncData<int>(7);
@@ -164,65 +135,47 @@ void main() {
     expect(find.text('Try again'), findsNothing);
   });
 
-  for (final sliver in [false, true]) {
-    testWidgets('disabling a pending timeout cancels it (sliver: $sliver)', (
-      tester,
-    ) async {
-      const deadline = Duration(milliseconds: 20);
-      var retries = 0;
-      final timeout = ValueNotifier<Duration?>(deadline);
-      addTearDown(timeout.dispose);
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: CatchTheme.light,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: ValueListenableBuilder<Duration?>(
-              valueListenable: timeout,
-              builder: (context, duration, _) => sliver
-                  ? CustomScrollView(
-                      slivers: [
-                        CatchAsyncBoundary<int>.sliver(
-                          value: const AsyncLoading<int>(),
-                          initialLoadTimeout: duration,
-                          onRetry: () => retries++,
-                          builder: (_, value) =>
-                              SliverToBoxAdapter(child: Text('$value')),
-                          loadingBuilder: (_) =>
-                              const SliverToBoxAdapter(child: Text('Loading')),
-                        ),
-                      ],
-                    )
-                  : CatchAsyncBoundary<int>(
-                      value: const AsyncLoading<int>(),
-                      initialLoadTimeout: duration,
-                      onRetry: () => retries++,
-                      builder: (_, value) => Text('$value'),
-                      loadingBuilder: (_) => const Text('Loading'),
-                    ),
+  testWidgets('disabling a pending timeout cancels it', (tester) async {
+    const deadline = Duration(milliseconds: 20);
+    var retries = 0;
+    final timeout = ValueNotifier<Duration?>(deadline);
+    addTearDown(timeout.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: CatchTheme.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: ValueListenableBuilder<Duration?>(
+            valueListenable: timeout,
+            builder: (context, duration, _) => CatchAsyncBoundary<int>(
+              value: const AsyncLoading<int>(),
+              initialLoadTimeout: duration,
+              onRetry: () => retries++,
+              builder: (_, value) => Text('$value'),
+              loadingBuilder: (_) => const Text('Loading'),
             ),
           ),
         ),
-      );
-      timeout.value = null;
-      await tester.pump();
-      await pumpFeatureUiFor(tester, deadline * 2);
-      expect(find.text('Loading'), findsOneWidget);
-      expect(find.text('Try again'), findsNothing);
-      timeout.value = deadline;
-      await tester.pump();
-      await pumpFeatureUiFor(tester, deadline * 2);
-      expect(find.text('Try again'), findsOneWidget);
-      await tester.tap(find.text('Try again'));
-      await tester.pump();
-      expect(retries, 1);
-      expect(find.text('Loading'), findsOneWidget);
-      await tester.pumpWidget(const SizedBox.shrink());
-      await pumpFeatureUiFor(tester, deadline * 2);
-      expect(tester.takeException(), isNull);
-    });
-  }
+      ),
+    );
+    timeout.value = null;
+    await tester.pump();
+    await pumpFeatureUiFor(tester, deadline * 2);
+    expect(find.text('Loading'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+    timeout.value = deadline;
+    await tester.pump();
+    await pumpFeatureUiFor(tester, deadline * 2);
+    expect(find.text('Try again'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    await tester.pump();
+    expect(retries, 1);
+    expect(find.text('Loading'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pumpFeatureUiFor(tester, deadline * 2);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 final class _RecordingClock extends AppClock {

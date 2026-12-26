@@ -8,7 +8,6 @@ class LiveRevealCoverageStates extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final event = EventSuccessCompanionFixtures.racketEvent;
     final now = EventSuccessCompanionFixtures.racketStart.subtract(
       const Duration(seconds: 1),
     );
@@ -17,7 +16,6 @@ class LiveRevealCoverageStates extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         EventSuccessAttendeeRevealSurface(
-          event: event,
           plan: EventSuccessCompanionFixtures.revealUnlockedPlan,
           kind: EventSuccessRevealAssignmentKind.rotations,
           assignment: EventSuccessCompanionFixtures.rotationAssignment,

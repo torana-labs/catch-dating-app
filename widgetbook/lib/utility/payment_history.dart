@@ -2,8 +2,8 @@ import 'package:catch_consumer_app/payments/payment_history_body.dart';
 import 'package:catch_consumer_app/payments/payment_history_screen.dart';
 import 'package:catch_consumer_app/payments/payment_history_state.dart';
 import 'package:catch_events/domain/event.dart';
-import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_payments/domain/payment.dart';
+import 'package:catch_test_support/guest_event_cards.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
@@ -270,7 +270,7 @@ PaymentHistoryViewModel _paymentHistoryViewModel(Iterable<Payment> payments) {
       for (final payment in payments)
         PaymentHistoryRow(
           payment: payment,
-          card: GuestEventCard.fromEvent(
+          card: guestEventCardOf(
             widgetbookUtilityEventFixture(
               id: payment.eventId,
               meetingPoint: widgetbookUtilityEventTitleForPayment(payment),

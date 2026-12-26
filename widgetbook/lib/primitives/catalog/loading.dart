@@ -119,72 +119,6 @@ Widget catchAsyncValueViewCatalogStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Sliver states',
-  type: CatchAsyncBoundary,
-  path: '[Core catalog]/Loading',
-)
-Widget catchAsyncValueSliverCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'Sliver async boundary',
-    catalogId: 'catch.async_value',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'inline states',
-        child: SizedBox(
-          height: MediaQuery.textScalerOf(
-            context,
-          ).scale(WidgetbookPreviewLayout.startupViewportHeight),
-          child: CustomScrollView(
-            slivers: [
-              CatchAsyncBoundary<String>.sliver(
-                value: const AsyncValue.data('Sliver data loaded'),
-                builder: (context, value) => SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.all(CatchSpacing.s4),
-                    child: WidgetbookFrame(child: Text(value)),
-                  ),
-                ),
-              ),
-              CatchAsyncBoundary<String>.sliver(
-                value: AsyncValue.loading(),
-                fillRemaining: false,
-                builder: (context, value) =>
-                    widgetbookCatalogSliverTextData(value),
-              ),
-              CatchAsyncBoundary<String>.sliver(
-                value: AsyncValue.error(
-                  Exception('Could not load sliver list'),
-                  StackTrace.current,
-                ),
-                builder: (context, value) =>
-                    widgetbookCatalogSliverTextData(value),
-                onRetry: widgetbookNoop,
-                fillRemaining: false,
-              ),
-            ],
-          ),
-        ),
-      ),
-      WidgetbookCatalogStateCard(
-        label: 'viewport loading',
-        child: SizedBox(
-          height: WidgetbookPreviewLayout.startupViewportHeight,
-          child: CustomScrollView(
-            slivers: [
-              CatchAsyncBoundary<String>.sliver(
-                value: const AsyncValue.loading(),
-                builder: (context, value) =>
-                    widgetbookCatalogSliverTextData(value),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
   name: 'Catalog states',
   type: CatchErrorScaffold,
   path: '[Core catalog]/Feedback',
@@ -203,44 +137,6 @@ Widget catchErrorScaffoldCatalogStates(BuildContext context) {
             title: 'Profile unavailable',
             message: 'We could not load this profile right now.',
             onRetry: widgetbookNoop,
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
-  type: CatchSliverErrorState,
-  path: '[Core catalog]/Feedback',
-)
-Widget catchSliverErrorStateCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CatchSliverErrorState',
-    catalogId: 'core.widgets.catch_sliver_error_state',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'fill remaining / inline sliver',
-        child: SizedBox(
-          height: WidgetbookPreviewLayout.feedbackViewportHeight,
-          child: CustomScrollView(
-            slivers: [
-              CatchSliverErrorState(
-                retryLabel: context.l10n.sharedActionTryAgain,
-                title: 'Feed unavailable',
-                message: 'Try refreshing the feed.',
-                onRetry: widgetbookNoop,
-                fillRemaining: false,
-              ),
-              const SliverToBoxAdapter(
-                child: SizedBox(height: CatchSpacing.s4),
-              ),
-              const CatchSliverErrorState(
-                title: 'No connection',
-                message: 'Reconnect to keep browsing.',
-              ),
-            ],
           ),
         ),
       ),
@@ -272,42 +168,6 @@ Widget catchStateViewportCatalogStates(BuildContext context) {
                 title: 'No upcoming events',
                 message: 'The optical center excludes floating chrome.',
               ),
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Sliver optical center',
-  type: CatchStateViewport,
-  path: '[Core catalog]/Feedback',
-)
-Widget catchStateViewportSliverCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'Sliver state viewport',
-    catalogId: 'catch.empty_state.state_viewport',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'floating-shell optical center',
-        child: SizedBox(
-          height: WidgetbookPreviewLayout.feedbackViewportHeight,
-          child: CatchTabViewportScope(
-            index: appShellHomeTabIndex,
-            bottomOverlayInset: 88,
-            bottomBarPlacement: CatchTabViewportScopePlacement.floating,
-            child: CustomScrollView(
-              slivers: [
-                CatchStateViewport.sliver(
-                  child: CatchEmptyState(
-                    icon: CatchIcons.date,
-                    title: 'No upcoming events',
-                    message: 'The optical center excludes floating chrome.',
-                  ),
-                ),
-              ],
             ),
           ),
         ),

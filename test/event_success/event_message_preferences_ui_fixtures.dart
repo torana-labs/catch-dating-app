@@ -14,22 +14,20 @@ class MessageIdentityRepository extends Fake
     required String subjectUid,
   }) async {
     reads++;
-    return EventParticipantContext.fromCallableData(
+    return EventParticipantContext.fromStatusRow(
       {
         'eventId': eventId,
-        'subjectUid': subjectUid,
-        'serverTime': 1000,
-        'resolution': {
-          'kind': resolution,
-          if (resolution == 'linked') ...{
-            'organizerId': 'organizer-1',
-            'attendeeId': 'attendee-1',
-            'sourceHash': 'a' * 64,
-          },
+        'uid': subjectUid,
+        'organizerId': 'organizer-1',
+        'rosterLink': switch (resolution) {
+          'linked' => {'kind': 'linked', 'attendeeId': 'attendee-1'},
+          'unlinked' => null,
+          final kind => {'kind': kind},
         },
       },
       eventId: eventId,
       subjectUid: subjectUid,
+      serverTime: 1000,
     );
   }
 }

@@ -127,6 +127,27 @@ void main() {
   }
 
   group('door', () {
+    test('the door of a large wedding lists every guest', () async {
+      final firestore = await seededDoor(
+        access(
+          duties: {'functionCheckIn': hour},
+          functionScoped: {'functionCheckIn__f1': hour},
+        ),
+      );
+      for (var index = 0; index < 616; index++) {
+        final id = 'x${'$index'.padLeft(3, '0')}';
+        await firestore
+            .collection('programDoorRows')
+            .doc('f1__$id')
+            .set(row(id, 'Guest $id'));
+      }
+      final door = await repository(
+        firestore,
+      ).watchDoorView('p1', 'f1', 'u1').first;
+      expect(door.guests, hasLength(620));
+      expect(door.counts.listedCount, 620);
+    });
+
     test('composes the header, roster, counts and journal tail', () async {
       final firestore = await seededDoor(
         access(

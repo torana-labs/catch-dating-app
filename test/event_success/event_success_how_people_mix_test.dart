@@ -116,8 +116,10 @@ void main() {
     });
 
     test('readiness flags a sensitive attribute on pods', () {
-      final draft = EventSuccessHostDraft.fromActivity(ActivityKind.socialRun)
-          .copyWith(
+      final draft =
+          EventSuccessHostDraft.fromFormat(
+            EventFormatSnapshot.fromActivityKind(ActivityKind.socialRun),
+          ).copyWith(
             structureConfig: const EventSuccessStructureConfig(
               unitKind: EventSuccessUnitKind.pods,
               unitSize: 4,
@@ -135,8 +137,10 @@ void main() {
     });
 
     test('readiness accepts a sensitive attribute on tables', () {
-      final draft = EventSuccessHostDraft.fromActivity(ActivityKind.dinner)
-          .copyWith(
+      final draft =
+          EventSuccessHostDraft.fromFormat(
+            EventFormatSnapshot.fromActivityKind(ActivityKind.dinner),
+          ).copyWith(
             structureConfig: const EventSuccessStructureConfig(
               unitKind: EventSuccessUnitKind.tables,
               unitSize: 6,

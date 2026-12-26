@@ -24,18 +24,10 @@ void main() {
             children: [
               const CatchDivider.section(),
               const CatchDivider.fieldRow(),
-              const CatchDivider.fieldSection(),
               CatchDivider.section(
                 indent: 16,
                 endIndent: 24,
                 color: CatchTokens.of(context).primary,
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  const CatchDivider.vertical(),
-                  CatchDivider.vertical(color: CatchTokens.of(context).primary),
-                ],
               ),
               const CatchTicketDivider(),
               CatchTicketDivider(

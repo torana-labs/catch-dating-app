@@ -31,16 +31,13 @@ Widget catchPageTabBarContractStates(BuildContext context) {
       'two-option',
       'four-option',
       'selected-middle',
-      'operational',
-      'controlled-first',
-      'controlled-second',
       'swipe-interpolated',
     ],
     children: [
       WidgetbookContractStateCard(
         label: 'two-option',
         child: WidgetbookContractFieldWidth(
-          child: CatchPageTabBar<String>(
+          child: CatchPageTabBar<String>.segmented(
             selected: 'edit',
             onChanged: widgetbookIgnoreString,
             options: settingsOptions,
@@ -50,7 +47,7 @@ Widget catchPageTabBarContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'four-option',
         child: WidgetbookContractFieldWidth(
-          child: CatchPageTabBar<String>(
+          child: CatchPageTabBar<String>.segmented(
             selected: 'organizer',
             onChanged: widgetbookIgnoreString,
             options: hostOptions,
@@ -60,7 +57,7 @@ Widget catchPageTabBarContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'selected-middle',
         child: WidgetbookContractFieldWidth(
-          child: CatchPageTabBar<String>(
+          child: CatchPageTabBar<String>.segmented(
             selected: 'insights',
             onChanged: widgetbookIgnoreString,
             options: hostOptions,
@@ -68,35 +65,16 @@ Widget catchPageTabBarContractStates(BuildContext context) {
         ),
       ),
       WidgetbookContractStateCard(
-        label: 'operational',
+        label: 'swipe-interpolated',
         child: WidgetbookContractFieldWidth(
-          child: CatchPageTabBar<String>(
-            selected: 'room',
+          child: CatchPageTabBar<String>.segmented(
+            selected: 'edit',
             onChanged: widgetbookIgnoreString,
-            variant: CatchChoiceInputVariant.operational,
-            options: [
-              CatchOption(value: 'now', label: 'Now', icon: CatchIcons.time),
-              CatchOption(
-                value: 'guests',
-                label: 'Guests',
-                icon: CatchIcons.people,
-              ),
-              CatchOption(value: 'room', label: 'Room', icon: CatchIcons.grid),
-            ],
+            position: const AlwaysStoppedAnimation<double>(0.5),
+            options: settingsOptions,
           ),
         ),
       ),
-      for (final (label, index, offset) in [
-        ('controlled-first', 0, 0.0),
-        ('controlled-second', 1, 0.0),
-        ('swipe-interpolated', 0, 0.5),
-      ])
-        WidgetbookContractStateCard(
-          label: label,
-          child: WidgetbookContractFieldWidth(
-            child: _PageTabBarControllerDemo(index: index, offset: offset),
-          ),
-        ),
     ],
   );
 }
@@ -130,7 +108,6 @@ Widget catchTabDockContractStates(BuildContext context) {
       'long-press-secondary-action',
       'rail',
       'sidebar',
-      'pinned-more',
     ],
     children: [
       WidgetbookContractStateCard(
@@ -323,21 +300,6 @@ Widget catchTabDockContractStates(BuildContext context) {
             ),
           ),
         ),
-      WidgetbookContractStateCard(
-        label: 'pinned-more',
-        description:
-            'Pinned items on the phone bar, then More, current while a folded destination is.',
-        child: WidgetbookShellWindow(
-          width: WidgetbookShellLayout.phone,
-          sizeClass: CatchWindowSize.compact,
-          child: CatchTabBar<String>(
-            items: widgetbookShellItems(pinned: true),
-            active: 'organizer',
-            onChanged: widgetbookIgnoreString,
-            more: const CatchTabBarMore(label: 'More', badge: 4),
-          ),
-        ),
-      ),
     ],
   );
 }
@@ -400,35 +362,3 @@ final _contractFourTabBarItems = [
   ),
   ...widgetbookContractTabItems,
 ];
-
-class _PageTabBarControllerDemo extends StatefulWidget {
-  const _PageTabBarControllerDemo({required this.index, required this.offset});
-  final int index;
-  final double offset;
-  @override
-  State<_PageTabBarControllerDemo> createState() =>
-      _PageTabBarControllerDemoState();
-}
-
-class _PageTabBarControllerDemoState extends State<_PageTabBarControllerDemo>
-    with SingleTickerProviderStateMixin {
-  late final TabController _controller = TabController(
-    length: 2,
-    initialIndex: widget.index,
-    vsync: this,
-  )..offset = widget.offset;
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => CatchPageTabBar<String>.controlled(
-    controller: _controller,
-    options: const [
-      CatchOption(value: 'edit', label: 'Edit'),
-      CatchOption(value: 'preview', label: 'Preview'),
-    ],
-  );
-}

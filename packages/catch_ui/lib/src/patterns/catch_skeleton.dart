@@ -35,7 +35,7 @@ class CatchSkeleton extends StatelessWidget {
   /// Derive placeholders from the real composition, restoring it when disabled.
   const CatchSkeleton.content({
     super.key,
-    required Widget this.child,
+    required this.child,
     this.enabled = true,
   }) : variant = CatchSkeletonVariant.content;
 
@@ -132,34 +132,8 @@ class CatchSkeleton extends StatelessWidget {
     );
   }
 
-  /// Circular avatar placeholder.
-  factory CatchSkeleton.circle({
-    double size = CatchLayout.skeletonCircleExtent,
-  }) {
-    return CatchSkeleton._(
-      child: Builder(
-        builder: (context) => Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: CatchTokens.of(context).tile,
-            shape: BoxShape.circle,
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// Freeform skeleton — wraps [child] in a shimmer overlay.
-  ///
-  /// Use when none of the named constructors match the content shape.
-  /// The child's painted shape receives the shared loading effect.
-  factory CatchSkeleton.custom({required Widget child}) {
-    return CatchSkeleton._(child: child);
-  }
-
   final CatchSkeletonVariant variant;
-  final Widget? child;
+  final Widget child;
   final bool enabled;
 
   @override
@@ -173,11 +147,11 @@ class CatchSkeleton extends StatelessWidget {
                 enabled: enabled,
                 effect: catchSkeletonEffect(context),
                 ignoreContainers: true,
-                child: child!,
+                child: child,
               )
             : Skeletonizer.zone(
                 effect: catchSkeletonEffect(context),
-                child: Skeleton.shade(child: child!),
+                child: Skeleton.shade(child: child),
               ),
       ),
     );

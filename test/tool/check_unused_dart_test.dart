@@ -63,24 +63,34 @@ void main() => GalleryOnly();
   test('a widget only its test and its gallery page draw is unused', () async {
     const drawsIt = '''
 import 'package:kit/kit.dart';
-void main() => const ShownOnlyInGallery();
+void main() => const [ShownOnlyInGallery(), Live.large()];
 ''';
     final unused = await _unusedIn({
       'apps/demo/lib/main.dart': '''
 import 'package:kit/kit.dart';
-void main() => Live.first;
+void main() => [Live.small(), Data(1)];
 ''',
       'packages/kit/lib/kit.dart': '''
-typedef Label = String;
-class Live { static const Label first = 'a'; }
-class ShownOnlyInGallery { const ShownOnlyInGallery(); }
+class Widget { const Widget(); }
+typedef Count = int;
+class Data { Data(this.neverRead); final int neverRead; }
+class Live extends Widget {
+  const Live(this.size, {this.note});
+  const Live.small() : this(1);
+  const Live.large() : this(9);
+  final Count size;
+  final String? note;
+  @override
+  String toString() => '\$size';
+}
+class ShownOnlyInGallery extends Widget { const ShownOnlyInGallery(); }
 ''',
       'packages/kit/test/kit_test.dart': drawsIt,
       'widgetbook/lib/main.dart': drawsIt,
       'packages/catch_test_support/lib/samples.dart': drawsIt,
       'packages/catch_test_support/pubspec.yaml': 'name: catch_test_support',
     });
-    expect(unused, ['ShownOnlyInGallery']);
+    expect(unused, ['Live.large', 'Live.note', 'ShownOnlyInGallery']);
   });
 
   test('a mixin member that keeps an interface promise is used', () async {
@@ -95,6 +105,39 @@ class Field with Values implements Settings {}
 ''',
     });
     expect(unused, ['Values.spare']);
+  });
+
+  test('a constructor another one runs is used', () async {
+    final unused = await _unusedIn({
+      'apps/demo/lib/main.dart': '''
+void main() => [Child(), Silent(), Tone.low];
+class Parent { Parent(); Parent.spare(); }
+class Child extends Parent { Child(); }
+class Quiet { Quiet(); }
+class Silent extends Quiet {}
+class Closed { const Closed._(); static const one = 1; }
+enum Tone { low(1); const Tone(this.level); final int level; }
+int read() => Tone.low.level;
+''',
+    });
+    expect(unused, ['Parent.spare', 'Closed', 'read']);
+  });
+
+  test('constructors only generated code calls are used', () async {
+    final unused = await _unusedIn({
+      'apps/demo/lib/main.dart': '''
+void main() => [Row(), Plain(), Answer];
+const freezed = Object();
+class JsonSerializable { const JsonSerializable(); }
+@JsonSerializable()
+class Row { Row(); factory Row.fromJson(Object json) => Row(); }
+class Plain { Plain(); factory Plain.fromJson(Object json) => Plain(); }
+@freezed
+abstract class Answer { const factory Answer.yes() = Yes; }
+class Yes implements Answer { const Yes(); }
+''',
+    });
+    expect(unused, ['Plain.fromJson']);
   });
 
   test('a stated reason keeps code and what it needs', () async {

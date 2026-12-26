@@ -453,8 +453,6 @@ final _noInbound = ProgramHotelInbound(
   generatedAt: staffDayNow,
   trips: const [],
   expectedLegs: const [],
-  nextTripCursor: null,
-  nextExpectedCursor: null,
 );
 
 List<Object> _functionDoor(AsyncValue<_Live<ProgramDoorView>> value) => [
@@ -640,7 +638,9 @@ final hostStatePageCaptures = <ScreenCaptureEntry>[
     routeIds: const <String>['hostAudienceScreen'],
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
-    providerOverrides: _people(const HostPeopleState.loading()),
+    providerOverrides: _people(
+      const HostPeopleState(status: HostPeopleStatus.loading),
+    ),
     builder: (context) => const HostPeopleScreen(),
   ),
   ScreenCaptureEntry(
@@ -767,7 +767,9 @@ final hostStatePageCaptures = <ScreenCaptureEntry>[
     routeIds: const <String>['hostAudienceAutomationsScreen'],
     device: CaptureDevice.claudePhone390,
     disableAnimations: true,
-    providerOverrides: _automations(const HostAutomationsState.loading()),
+    providerOverrides: _automations(
+      const HostAutomationsState(status: HostAutomationsStatus.loading),
+    ),
     builder: (context) =>
         HostAutomationsScreen(organizerId: peopleOrganizer.id, now: peopleNow),
   ),
@@ -1273,7 +1275,6 @@ final hostStatePageCaptures = <ScreenCaptureEntry>[
         programId: plannerProgramId,
         accessExpiresAt: null,
         trips: [],
-        nextCursor: null,
       ),
     ),
     builder: (context) =>

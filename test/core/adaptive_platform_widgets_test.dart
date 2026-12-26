@@ -269,35 +269,6 @@ void main() {
 
     expect(result, isTrue);
   });
-
-  testWidgets('page tabs use the canonical selection renderer on iOS', (
-    tester,
-  ) async {
-    await _withIosPlatform(() async {
-      final controller = TabController(length: 2, vsync: tester);
-      addTearDown(controller.dispose);
-
-      await tester.pumpWidget(
-        _wrap(
-          CatchPageTabBar<int>.controlled(
-            controller: controller,
-            options: const [
-              CatchOption(value: 0, label: 'Dashboard'),
-              CatchOption(value: 1, label: 'Activity'),
-            ],
-          ),
-        ),
-      );
-
-      expect(find.byType(CatchChoiceInput<int>), findsOneWidget);
-      expect(find.byType(TabBar), findsNothing);
-
-      await tester.tap(find.text('Activity'));
-      await pumpFeatureUi(tester);
-
-      expect(controller.index, 1);
-    });
-  });
 }
 
 Future<void> _withIosPlatform(Future<void> Function() body) async {

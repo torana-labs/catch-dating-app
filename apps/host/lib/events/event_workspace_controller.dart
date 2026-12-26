@@ -1,6 +1,5 @@
 import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_audience/data/crm/host_contacts_repository.dart';
-import 'package:catch_audience/domain/crm/host_event_roster_insights.dart';
 import 'package:catch_events/data/event_repository.dart';
 import 'package:catch_events/data/read_models/host_event_setup_view_reads.dart';
 import 'package:catch_events/domain/event.dart';
@@ -99,16 +98,7 @@ HostEventWorkspaceState hostEventWorkspaceController(
   return HostEventWorkspaceState(
     status: HostEventWorkspaceStatus.ready,
     event: event,
-    newFaces:
-        roster == null ||
-            roster.sourceCoverage == HostRosterInsightCoverage.missing
-        ? null
-        : roster.rows
-              .where(
-                (row) =>
-                    row.signals.contains(HostRosterInsightSignal.firstTime),
-              )
-              .length,
+    newFaces: roster?.firstTimeCount,
     plan: plan.whenData(
       (plan) => plan == null
           ? 0

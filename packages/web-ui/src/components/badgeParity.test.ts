@@ -49,7 +49,6 @@ describe("CatchBadge parity", () => {
       ["--catch-badge-subtle-border-alpha", "subtleBorder"],
       ["--catch-badge-on-dark-fill-alpha", "badgeOnDarkFill"],
       ["--catch-badge-on-dark-border-alpha", "badgeOnDarkBorder"],
-      ["--catch-badge-dark-pill-fill-alpha", "darkPillFill"],
     ];
     for (const [property, name] of alphas) {
       expect(Number(cssValue(property)), property).toBe(dartNumber(opacityDart, name));
@@ -131,7 +130,6 @@ it("shares the system's tint fills, quiet inks and pigment derivation with Flutt
   expect(badgeDart).toContain("foreground: error ? t.deepCoral : t.ink2,");
   expect(badgeDart).not.toContain("foreground: t.ink3");
   expect(badgeCss).not.toContain("--catch-badge-ink: var(--catch-theme-ink3)");
-  expect(badgeDart).toContain("alpha: GeneratedCatchOpacityTokens.badgePigmentInk");
   const weight = dartNumber(generatedDart, "badgePigmentInk");
   expect(generatedCss).toContain(`--catch-opacity-badge-pigment-ink: ${weight};`);
   expect(badgeCss).toContain("calc(var(--catch-opacity-badge-pigment-ink) * 100%)");

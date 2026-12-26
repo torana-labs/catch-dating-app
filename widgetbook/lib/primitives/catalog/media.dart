@@ -184,17 +184,9 @@ Widget eventVisualAtomsCatalogStates(BuildContext context) {
     catalogId: 'core.widgets.event_activity_badge',
     children: [
       WidgetbookCatalogStateCard(
-        label: 'stamp / status pill',
+        label: 'stamp',
         child: WidgetbookContractWrap(
-          children: [
-            EventActivityBadge(visual: visual),
-            CatchBadge.ticketStatus(label: 'Going', color: visual.accent),
-            CatchBadge.ticketStatus(
-              label: 'Full',
-              color: visual.accent,
-              emphasis: CatchBadgeEmphasis.strong,
-            ),
-          ],
+          children: [EventActivityBadge(visual: visual)],
         ),
       ),
     ],

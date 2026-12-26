@@ -13,11 +13,7 @@ ProgramStaffList programStaffListFromViews(
 ) {
   final members = [for (final row in rows) programStaffMemberFromView(row, now)]
     ..sort((a, b) => a.uid.compareTo(b.uid));
-  return ProgramStaffList(
-    programId: programId,
-    members: members,
-    nextCursor: null,
-  );
+  return ProgramStaffList(programId: programId, members: members);
 }
 
 ProgramStaffMember programStaffMemberFromView(

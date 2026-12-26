@@ -417,11 +417,7 @@
       "id": "try-it-band",
       "title": "How it works shows the free tools",
       "for": "hosts",
-      "state": "off",
-      "why": "The tools went live, but their section stayed hidden.",
-      "next": "Show it with the live tools after the website cleanup merges.",
-      "waitingOn": "engineering",
-      "review": "2027-01-08",
+      "state": "on",
       "gates": [],
       "code": "website/src/content/playbook/pages/product/how-it-works.json"
     },
@@ -931,6 +927,90 @@
       "review": "2027-02-28",
       "gates": [],
       "code": "apps/host/lib/people/person_actions.dart"
+    },
+    {
+      "id": "person-history",
+      "title": "A person's full history: where they came from, messages, notes and WhatsApp permission",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The old person page showed it; the new page in December 2026 left it out. The server still keeps the facts.",
+      "next": "Decide which parts return, then add them to the person page.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [],
+      "code": "packages/catch_audience/lib/domain/crm/host_customer_timeline.dart"
+    },
+    {
+      "id": "guest-list-labels",
+      "title": "Labels and filters on an event's guest list, such as Regular and Member",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The guest list that showed them was replaced; the server still works out every label, and only first-timers are shown.",
+      "next": "Put the labels and filters on the new guest list and the door.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [],
+      "code": "apps/host/lib/events/roster/host_operational_roster_section.dart"
+    },
+    {
+      "id": "people-tags-and-segments",
+      "title": "Filter People by tag and save groups",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The People page was rebuilt without them.",
+      "next": "Decide whether tags, combined filters and saved groups return.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [],
+      "code": "apps/host/lib/people/host_customers_screen_state.dart"
+    },
+    {
+      "id": "custom-event-kind",
+      "title": "Name your own kind of event and choose how it runs",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The old Create page had it; Other now saves a plain open activity.",
+      "next": "Decide whether hosts name their own kind of event, then add it to Create.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [],
+      "code": "packages/kernel/lib/activity_taxonomy.dart"
+    },
+    {
+      "id": "organizer-page-live-preview",
+      "title": "See the guest page beside the editor on wide screens",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The page editor moved to a new layout without the preview; View page opens it instead.",
+      "next": "Put the preview back on wide screens, or remove its layout.",
+      "waitingOn": "owner",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "apps/host/lib/routing/host_navigation_workspace.dart"
+    },
+    {
+      "id": "round-places",
+      "title": "Enter finishing places or completion for a round",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The live page enters scores only; the server also takes places and completion.",
+      "next": "Decide whether any event format needs places or completion.",
+      "waitingOn": "owner",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "packages/catch_live/lib/domain/event_success_standings.dart"
+    },
+    {
+      "id": "today-setup-steps",
+      "title": "Setup steps on Today for a new host",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The new Today page left them out.",
+      "next": "Decide whether Today shows a new host what to set up first.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [],
+      "code": "packages/catch_insights/lib/domain/host_today_preference.dart"
     }
   ]
 }

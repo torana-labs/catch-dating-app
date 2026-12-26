@@ -313,7 +313,6 @@ void main() {
           builder: (context, setState) => StaffAlertsBody(
             status: StaffAlertsStatus.content,
             board: staffLiveBoard(),
-            now: staffNightNow,
             onRetry: () {},
             filter: filter,
             onFilter: (value) => setState(() => filter = value),

@@ -253,7 +253,7 @@ final class HostEventReportControllerProvider
 }
 
 String _$hostEventReportControllerHash() =>
-    r'806b53fca81de99e63f8c04bfe4c4502b29f5f88';
+    r'7c8b7912816c345b17890d70a3875f347b2569e4';
 
 /// The report for one past event, composed from its read owners: the
 /// participation roster (who booked and came), the roster view (new faces),

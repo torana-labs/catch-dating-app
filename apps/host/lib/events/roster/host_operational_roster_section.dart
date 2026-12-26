@@ -206,6 +206,8 @@ class HostGuestIntakeSettingsField extends StatelessWidget {
 enum _HostOperationalRosterView { guestIntake, roster }
 
 class HostOperationalRosterSection extends ConsumerStatefulWidget {
+  /// The guest list with its labels and filters.
+  /// @feature guest-list-labels
   const HostOperationalRosterSection({
     super.key,
     required this.eventId,
@@ -544,6 +546,7 @@ class _HostOperationalRosterSectionState
   }
 }
 
+/// @feature guest-list-labels
 class HostRosterInsightRail extends StatelessWidget {
   const HostRosterInsightRail({
     super.key,

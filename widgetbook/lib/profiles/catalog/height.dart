@@ -24,7 +24,6 @@ Widget profileInlineHeightEditorStates(BuildContext context) {
           child: ProfileInlineHeightEditor(
             icon: CatchIcons.height,
             label: 'Height',
-            value: '172 cm',
             currentValue: 172,
             isExpanded: true,
             onTap: () {},

@@ -1,59 +1,50 @@
 import 'package:catch_bookings/domain/event_viewer_state.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
 import 'package:catch_pages/event/event_detail_screen_state.dart';
+import 'package:catch_payments/domain/host_membership.dart';
 import 'package:catch_payments/domain/host_membership_event_facts.dart';
 import 'package:catch_test_support/event_viewer_state_fixtures.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/host_membership_fixtures.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Map<String, Object?> _facts({
-  Map<String, Object?>? member,
-  int listPrice = 50000,
+EventHostMembershipFacts _facts({
+  bool member = false,
   bool applied = false,
-  String? blocked,
+  bool capReached = false,
   int savings = 0,
   bool membersOnly = false,
-  int? opensAt,
-  Map<String, Object?>? offer,
-}) => {
-  'member': member,
-  'listPriceInPaise': listPrice,
-  'memberPriceApplied': applied,
-  'memberPriceBlockedReason': blocked,
-  'savingsInPaise': savings,
-  'membersOnly': membersOnly,
-  'generalSaleOpensAtMillis': opensAt,
-  'offer': offer,
-};
+  DateTime? opensAt,
+  HostMembershipEventOffer? offer,
+}) => EventHostMembershipFacts(
+  memberPlanName: member ? 'Sunday Runners' : null,
+  memberStatus: member ? HostMembershipStatus.active : null,
+  entitled: member,
+  listPriceInPaise: 50000,
+  memberPriceApplied: applied,
+  bookingCapReached: capReached,
+  savingsInPaise: savings,
+  membersOnly: membersOnly,
+  generalSaleOpensAt: opensAt,
+  offer: offer,
+);
 
-const _member = {
-  'membershipId': testMembershipId,
-  'planId': testPlanId,
-  'planName': 'Sunday Runners',
-  'status': 'active',
-  'entitled': true,
-};
-
-const _offer = {
-  'planId': testPlanId,
-  'planName': 'Sunday Runners',
-  'interval': 'monthly',
-  'planPriceInPaise': 49900,
-  'memberPriceInPaise': 0,
-  'savingsInPaise': 50000,
-  'unlocksAccess': false,
-};
+HostMembershipEventOffer _offer({bool unlocksAccess = false}) =>
+    HostMembershipEventOffer(
+      planId: testPlanId,
+      planName: 'Sunday Runners',
+      interval: HostMembershipInterval.monthly,
+      planPriceInPaise: 49900,
+      memberPriceInPaise: 0,
+      savingsInPaise: 50000,
+      unlocksAccess: unlocksAccess,
+    );
 
 EventViewerState _viewer(
-  Map<String, Object?> facts, {
+  EventHostMembershipFacts facts, {
   String? reason,
   int price = 50000,
-}) => viewerFixture(
-  reason: reason,
-  price: price,
-  hostMembership: EventHostMembershipFacts.fromMap(facts),
-);
+}) => viewerFixture(reason: reason, price: price, hostMembership: facts);
 
 void main() {
   final now = DateTime(2026, 10, 2, 12);
@@ -78,7 +69,7 @@ void main() {
 
   test('an included member books free with an included note', () {
     final state = dock(
-      _viewer(_facts(member: _member, applied: true, savings: 50000), price: 0),
+      _viewer(_facts(member: true, applied: true, savings: 50000), price: 0),
     );
     expect(state.primaryAction, EventDetailBookingDockAction.book);
     expect(state.price, 'Free');
@@ -92,7 +83,7 @@ void main() {
   test('a discounted member sees the usual price beside the member price', () {
     final state = dock(
       _viewer(
-        _facts(member: _member, applied: true, savings: 10000),
+        _facts(member: true, applied: true, savings: 10000),
         price: 40000,
       ),
     );
@@ -102,7 +93,7 @@ void main() {
   });
 
   test('non-members get the upsell offer', () {
-    final state = dock(_viewer(_facts(offer: _offer)));
+    final state = dock(_viewer(_facts(offer: _offer())));
     expect(state.membershipOffer?.planName, 'Sunday Runners');
     expect(state.membershipOffer?.makesEventFree, isTrue);
   });
@@ -110,7 +101,7 @@ void main() {
   test('members-only and early access restrictions explain themselves', () {
     final membersOnly = dock(
       _viewer(
-        _facts(membersOnly: true, offer: {..._offer, 'unlocksAccess': true}),
+        _facts(membersOnly: true, offer: _offer(unlocksAccess: true)),
         reason: 'paidMembershipRequired',
       ),
     );
@@ -120,19 +111,14 @@ void main() {
 
     final opens = now.add(const Duration(days: 1));
     final early = dock(
-      _viewer(
-        _facts(opensAt: opens.millisecondsSinceEpoch),
-        reason: 'memberEarlyAccess',
-      ),
+      _viewer(_facts(opensAt: opens), reason: 'memberEarlyAccess'),
     );
     expect(early.label, startsWith('Members only until'));
     expect(early.primaryAction, EventDetailBookingDockAction.none);
   });
 
   test('the booking cap falls back to list price with a note', () {
-    final state = dock(
-      _viewer(_facts(member: _member, blocked: 'bookingCapReached')),
-    );
+    final state = dock(_viewer(_facts(member: true, capReached: true)));
     expect(state.membershipNote, contains('upcoming booking limit'));
   });
 }

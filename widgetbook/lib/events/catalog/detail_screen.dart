@@ -10,7 +10,6 @@ import 'package:catch_live/data/event_success_repository.dart';
 import 'package:catch_messaging/data/event_chat_repository.dart';
 import 'package:catch_messaging/domain/event_chat.dart';
 import 'package:catch_organizers/data/organizers_repository.dart';
-import 'package:catch_pages/event/event_detail_route_transition.dart';
 import 'package:catch_pages/event/event_detail_screen.dart';
 import 'package:catch_pages/event/event_detail_view_model.dart';
 import 'package:catch_payments/data/payment_repository.dart';
@@ -130,34 +129,6 @@ Widget eventDetailScreenStates(BuildContext context) {
             organizerId: widgetbookEventsOrganizerId,
             eventId: widgetbookEvent.id,
             enableMapNetworkTiles: false,
-          ),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'ticket presentation',
-        child: _RouteFrame(
-          value: AsyncData(
-            _eventVm(widgetbookEvent, participation: widgetbookEventsSignedUp),
-          ),
-          child: EventDetailScreen(
-            organizerId: widgetbookEventsOrganizerId,
-            eventId: widgetbookEvent.id,
-            enableMapNetworkTiles: false,
-            presentationMode: EventDetailPresentationMode.ticket,
-          ),
-        ),
-      ),
-      WidgetbookPageStateCard(
-        label: 'spotlight dark presentation',
-        child: _RouteFrame(
-          value: AsyncData(
-            _eventVm(widgetbookEvent, participation: widgetbookEventsSignedUp),
-          ),
-          child: EventDetailScreen(
-            organizerId: widgetbookEventsOrganizerId,
-            eventId: widgetbookEvent.id,
-            enableMapNetworkTiles: false,
-            presentationMode: EventDetailPresentationMode.spotlightDark,
           ),
         ),
       ),

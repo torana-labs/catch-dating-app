@@ -27,9 +27,7 @@ void main() {
         bottomNavigationBar: EventDetailDock(
           event: buildEvent(),
           userProfile: buildUser(),
-          organizerId: 'club-1',
           participation: null,
-          isOrganizerMember: true,
         ),
       ),
       overrides: [
@@ -72,7 +70,6 @@ void main() {
         bottomNavigationBar: EventDetailDock(
           event: buildEvent(),
           userProfile: buildUser(),
-          organizerId: 'club-1',
           participation: null,
         ),
       ),
@@ -97,7 +94,6 @@ void main() {
         bottomNavigationBar: EventDetailDock(
           event: buildEvent(),
           userProfile: buildUser(),
-          organizerId: 'club-1',
           participation: null,
         ),
       ),
@@ -130,7 +126,6 @@ void main() {
         bottomNavigationBar: EventDetailDock(
           event: buildEvent(),
           userProfile: buildUser(),
-          organizerId: 'club-1',
           participation: null,
         ),
       ),
@@ -184,7 +179,6 @@ void main() {
           builder: (context, user, child) => EventDetailDock(
             event: buildEvent(),
             userProfile: user,
-            organizerId: 'club-1',
             participation: null,
           ),
         ),
@@ -230,7 +224,6 @@ void main() {
         bottomNavigationBar: EventDetailDock(
           event: buildEvent(),
           userProfile: buildUser(),
-          organizerId: 'club-1',
           participation: null,
           organizerCapabilities:
               const OrganizerSupplyCapabilities.unclaimedReadOnly(),

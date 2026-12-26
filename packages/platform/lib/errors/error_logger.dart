@@ -67,6 +67,7 @@ enum LogLevel { fatal, error, warn, info, debug }
 
 typedef ErrorLogSink = void Function(String message);
 
+/// @internal For the logger tests use.
 void _discardErrorLogLine(String _) {}
 
 // ── ErrorLogger ───────────────────────────────────────────────────────────────
@@ -82,6 +83,7 @@ class ErrorLogger {
 
   /// Keeps expected failures observable through an optional [crashReporter]
   /// without writing expected stack traces into deterministic test/capture logs.
+  /// @internal The logger tests use.
   ErrorLogger.silent({
     CrashReporter? crashReporter,
     bool shouldReportErrors = false,
@@ -91,6 +93,7 @@ class ErrorLogger {
          _discardErrorLogLine,
        );
 
+  /// @internal For the logger tests use.
   ErrorLogger._configured(
     this._crashReporter,
     this._shouldReportErrors,

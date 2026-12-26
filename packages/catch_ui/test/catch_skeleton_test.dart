@@ -49,7 +49,7 @@ void main() {
         MaterialApp(
           theme: CatchTheme.light,
           home: Scaffold(
-            body: CatchSection.loadingRows(
+            body: CatchSection.containedLoadingRows(
               layouts: [
                 CatchRecordLayout.placeholder(
                   icon: CatchIcons.event,
@@ -83,23 +83,20 @@ void main() {
     final semantics = tester.ensureSemantics();
     var presses = 0;
     try {
-      for (final manual in [true, false]) {
-        final action = TextButton(
-          key: _actionKey,
-          onPressed: () => presses++,
-          child: const Text('Real action'),
-        );
-        await _mount(
-          tester,
-          child: manual
-              ? CatchSkeleton.custom(child: action)
-              : CatchSkeleton.content(child: action),
-        );
-        expect(find.bySemanticsLabel('Real action'), findsNothing);
-        await tester.tapAt(tester.getCenter(find.byKey(_actionKey)));
-        await tester.pump();
-        expect(presses, 0);
-      }
+      await _mount(
+        tester,
+        child: CatchSkeleton.content(
+          child: TextButton(
+            key: _actionKey,
+            onPressed: () => presses++,
+            child: const Text('Real action'),
+          ),
+        ),
+      );
+      expect(find.bySemanticsLabel('Real action'), findsNothing);
+      await tester.tapAt(tester.getCenter(find.byKey(_actionKey)));
+      await tester.pump();
+      expect(presses, 0);
 
       await _mount(
         tester,

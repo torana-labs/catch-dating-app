@@ -14,15 +14,12 @@
     "DetailRow",
     "FactRow"
   ],
-  "summary": "Passive factual metadata rows with single-label, compact-entry, dot-separated flow and strong-trailing group recipes.",
+  "summary": "One passive fact: an icon and its label. The web sets a record's facts in a grid or a dot-separated line.",
   "dart": {
     "symbol": "CatchMetaRow",
     "file": "packages/catch_ui/lib/src/components/catch_meta_row.dart",
     "constructors": [
-      "CatchMetaRow",
-      "CatchMetaRow.entry",
-      "CatchMetaRow.flow",
-      "CatchMetaRow.group"
+      "CatchMetaRow"
     ]
   },
   "design": {
@@ -72,37 +69,11 @@
         "tsType": "string"
       },
       {
-        "name": "entry",
-        "type": "object",
-        "dartType": "CatchMetaEntry",
-        "tsType": "CatchMetaEntry",
-        "required": false,
-        "notes": "Required by the entry constructor."
-      },
-      {
         "name": "entries",
         "type": "list",
-        "dartType": "List<CatchMetaEntry>",
         "tsType": "CatchMetaEntry[]",
         "required": false,
-        "notes": "Required by flow and group constructors."
-      },
-      {
-        "name": "trailing",
-        "type": "object",
-        "dartType": "CatchMetaEntry?",
-        "tsType": "CatchMetaEntry",
-        "required": false,
-        "notes": "Optional strong trailing fact in the group recipe."
-      },
-      {
-        "name": "iconSize",
-        "type": "number",
-        "dartType": "double",
-        "tsType": "number",
-        "required": false,
-        "default": "CatchIconSize.sm",
-        "notes": "Compact entry, flow and group icon extent."
+        "notes": "Web only: the facts, each with a label, value, tone, href and width."
       },
       {
         "name": "maxLines",
@@ -113,33 +84,24 @@
         "default": 1
       },
       {
-        "name": "isStrong",
-        "type": "bool",
-        "dartType": "bool",
-        "tsType": "boolean",
-        "required": false,
-        "default": false,
-        "notes": "Entry emphasis; group trailing entries use this recipe."
-      },
-      {
         "name": "recipe",
         "type": "enum",
         "required": false,
         "default": "grid",
-        "dartType": "CatchMetaRowVariant",
-        "tsType": "CatchMetaRowVariant",
+        "tsType": "\"grid\" | \"flow\"",
         "values": [
           "grid",
           "flow"
-        ]
+        ],
+        "notes": "Web only: label over value in columns, or one dot-separated line."
       },
       {
         "name": "columns",
         "type": "number",
         "required": false,
         "default": 2,
-        "dartType": "int",
-        "tsType": "number"
+        "tsType": "number",
+        "notes": "Web only: how many columns the grid takes."
       }
     ],
     "states": [
@@ -147,10 +109,6 @@
       "semantic-icon",
       "semantic-label",
       "truncated",
-      "entry",
-      "flow",
-      "group",
-      "strong",
       "rtl",
       "large-text"
     ],
@@ -160,10 +118,7 @@
       "theme.light.color.primary",
       "theme.light.color.ink2"
     ],
-    "dartRoles": [
-      "CatchMetaEntry",
-      "CatchMetaRowVariant"
-    ],
+    "dartRoles": [],
     "goldens": [],
     "accessibility": {
       "largeText": {
@@ -196,7 +151,7 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "Use the default recipe for a full-width icon and label with the standard label style. Use entry for a compact numeric-metadata treatment, flow for dot-separated entries, or group to reserve strong trailing metadata. All four share one rendering family. Records with headings, prose and navigation remain CatchRecordRow."
+      "Use for one full-width icon and label with the standard label style. Records with headings, prose and navigation remain CatchRecordRow."
     ]
   },
   "level": "L3",

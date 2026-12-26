@@ -19,9 +19,6 @@ Static.
 
 `catch.meta_row`:
 - `CatchMetaRow`
-- `CatchMetaRow.entry`
-- `CatchMetaRow.flow`
-- `CatchMetaRow.group`
 <!-- generated:flutter:end -->
 
 ## Replaces

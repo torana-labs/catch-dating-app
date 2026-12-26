@@ -27,7 +27,6 @@ void main() {
         home: Scaffold(
           body: SingleChildScrollView(
             child: EventSuccessAttendeeRevealSurface(
-              event: event,
               plan: plan,
               kind: EventSuccessRevealAssignmentKind.standings,
               assignment: null,

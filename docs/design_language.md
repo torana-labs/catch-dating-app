@@ -342,8 +342,7 @@ gutter/divider ownership, and the shell retains floating-navigation obstruction.
 Field caption and value extents derive from typography, so a scale change also
 updates disclosure and save-status alignment.
 
-Ordinary rows use `CatchSection.rows` (or `.sliverRows` for a growing list)
-and `CatchField.read` / `.navigate`. Supply `CatchPersonLayout` for people
+Ordinary rows use `CatchSection.rows` and `CatchField.read` / `.navigate`. Supply `CatchPersonLayout` for people
 or `CatchRecordLayout` for events and records. A conversation list draws
 `CatchIndexRow`. These are sealed passive values, not Widgets: they
 cannot own callbacks, gestures, padding, radii, or dividers. Record text has
@@ -361,10 +360,6 @@ This rule applies to hover, press, focus and selection, including legacy
 geometry adapters; missing context must never imply edge-to-edge geometry.
 
 Action and CTA labels wrap naturally at the selected platform font size.
-`CatchButton.selection` is the explicit compact-chrome exception for a current
-value (for example, the selected city): one visible line with ellipsis, full
-value in semantics and tooltip, and the same native target minimum. It never
-shrinks text. Do not use this constructor to truncate commands or form labels.
 Field trailing value plus custom metadata wraps inside its allocated lane;
 disclosure glyphs remain fixed and custom actions retain their full hit targets.
 
@@ -774,7 +769,7 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   inset boundaries, sibling dividers, clip, and rectangular active bands. Do
   not represent those groups as separate outlined sections or rebuild their
   headers and rules in feature or Widgetbook code.
-- `CatchSection.rows` and `.sliverRows` own full page/pane interaction bounds.
+- `CatchSection.rows` owns full page/pane interaction bounds.
   This default is identical on phone and in a split pane. Content has a semantic
   gutter and centered maximum reading width, while hover, press, selected, focus
   and hit testing reach both pane edges. Do not place an outer horizontal inset
@@ -795,29 +790,12 @@ not rebuild the family as local `Row`, `Stack`, padding, or divider recipes.
   A native text/choice control, message bubble, map canvas, media, chart or
   global navigation rail is not an ordinary row. Those keep their own semantic
   primitive, with non-row section content supplied through `.content`.
-- `CatchSection.controls` owns the content gutter and both full content-width
-  rules around collection sort/filter controls. Its semantic inputs own sorting
-  at the leading edge and Filters at the trailing edge; callers cannot supply
-  arbitrary widget slots or swap their roles. A fixed ordering has no dropdown
-  affordance. Active filters have one shared summary and Clear action. At narrow
-  widths or large text the controls wrap in reading order within the same rules.
-  Every People view uses this recipe under the People screen's own top bar,
-  which carries the title, primary creation action, overflow, search, and peer
-  navigation.
-  Their section-based page owner supplies top spacing once; quick-filter rails
-  use section content gutters without adding another page-padding wrapper.
-  Organizer-wide Automations belongs in the common overflow, not the Groups
-  result list. Omit repeated list titles when the selected tab supplies context.
-  Form purpose and submission status are filters, not sort orders. Neither a
-  feature nor a state branch may omit the upper boundary or add a mismatched
-  lower rule. The rules are distinct from row sibling dividers, which start at
-  the text lane.
-- `CatchSection.loadingRows` and `.sliverLoadingRows` render passive
+- `CatchSection.containedLoadingRows` renders passive
   `CatchFieldLayout` values through the same Field and Section as loaded rows.
   Loading cannot add a surrounding container, change row bleed, or expose
   placeholder actions or labels. `CatchSkeleton.content` wraps an actual
   content composition when a card or form is already known; only unknown leaf
-  assets use explicit box/text/circle skeleton shapes.
+  assets use explicit box/text skeleton shapes.
 - A section screen chooses its `CatchPageBody` recipe outside its async
   branches, so loaded, loading, empty, and error use the same horizontal
   plane and starting rhythm while ordinary rows remain full width.
@@ -922,7 +900,7 @@ that detaches the explanation from the options it describes.
   `package:catch_ui/catch_ui.dart`. Use `catchSelectionHaptic()` for
   discrete choices, `catchTransitionHaptic()` for map/sheet state changes,
   `CatchRevealViewport` for calm card-to-detail routes, and
-  `CatchHeroViewport`/`CatchHeroViewport.ticket` for ticket or polaroid flights. Avoid
+  `CatchHeroViewport` for hero flights. Avoid
   raw `Duration(...)`, ad-hoc `Hero`, and direct `HapticFeedback` in product UI
   unless a new named motion primitive is being introduced.
 
@@ -939,8 +917,8 @@ the booking is a separate prerequisite.
 Use these rules for a conditional configuration branch:
 
 1. Keep the controlling choice and applicable dependents in one visual group.
-   Use `CatchSection.dependentFieldRows` for a control with an attached,
-   subtly filled configuration area. Its rows stay flat inside one perimeter.
+   Use `CatchSection.containedFieldRows`, with the control as its first row.
+   The rows stay flat inside one perimeter.
    Equal dividers separate peers; they do not establish subordination.
 2. Give the control a short, prominent decision label. Explain its effect in
    supporting text, and name child inputs by what the person is changing.

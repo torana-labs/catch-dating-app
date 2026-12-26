@@ -170,6 +170,91 @@ void main() {
     expect(_cutsAWord(tester, 'Reconciled'), isFalse);
   });
 
+  testWidgets('a heading never cuts a word, and answers its natural size', (
+    tester,
+  ) async {
+    const title = 'Mehendi';
+    await _pump(
+      tester,
+      const IntrinsicHeight(
+        child: CatchText(title, variant: CatchTextVariant.displaySm),
+      ),
+      width: 90,
+    );
+    expect(tester.takeException(), isNull);
+    expect(_cutsAWord(tester, title), isFalse);
+    // One word, one line: the parent gave it exactly that height.
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(of: find.text(title), matching: find.byType(RichText)),
+    );
+    expect(tester.getSize(find.text(title)).height, paragraph.size.height);
+    expect(
+      paragraph.getBoxesForSelection(
+        const TextSelection(baseOffset: 0, extentOffset: title.length),
+      ),
+      hasLength(1),
+    );
+
+    // It takes its usual size back when the text does.
+    await _pump(
+      tester,
+      const IntrinsicHeight(
+        child: CatchText(title, variant: CatchTextVariant.displaySm),
+      ),
+      width: 90,
+      scale: 1,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a square tile grows when large text needs the room', (
+    tester,
+  ) async {
+    Widget tile() => const Align(
+      alignment: Alignment.topLeft,
+      heightFactor: 1,
+      child: CatchSurface(
+        key: ValueKey<String>('tile'),
+        block: CatchSurfaceBlock.spotlight,
+        color: CatchSurfaceColor.dinner,
+        aspect: 1,
+        child: CatchStack(
+          children: [
+            CatchText('Sangeet', variant: CatchTextVariant.displaySm),
+            CatchText('388 photos by 14 guests'),
+          ],
+        ),
+      ),
+    );
+    final size = find.byKey(const ValueKey<String>('tile'));
+    await _pump(
+      tester,
+      Column(mainAxisSize: MainAxisSize.min, children: [tile()]),
+      width: 170,
+      scale: 1,
+    );
+    expect(tester.getSize(size), const Size(170, 170));
+    await _pump(
+      tester,
+      Column(mainAxisSize: MainAxisSize.min, children: [tile()]),
+      width: 120,
+    );
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(size).height, greaterThan(120));
+  });
+
+  testWidgets('a top bar refuses a badge among its glyphs', (tester) async {
+    await _pump(
+      tester,
+      const CatchTopBar(
+        variant: CatchTopBarVariant.tool,
+        title: 'A wedding in the hills',
+        actions: [CatchBadge(label: '45 days to go')],
+      ),
+    );
+    expect(tester.takeException(), isAssertionError);
+  });
+
   testWidgets('a long value drops under its row title at large text', (
     tester,
   ) async {

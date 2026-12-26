@@ -12597,23 +12597,6 @@
     "x-owner": "product",
     "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
   },
-  "userProfileSelfProfileEditTabStateVisiblecopyHeightCm": "{height} cm",
-  "@userProfileSelfProfileEditTabStateVisiblecopyHeightCm": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
-    "placeholders": {
-      "height": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
-  "userProfileSelfProfileEditTabStateVisiblecopyHeight": "Height",
-  "@userProfileSelfProfileEditTabStateVisiblecopyHeight": {
-    "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.self_profile_edit_tab_state"
-  },
   "userProfileSelfProfileEditTabStateVisiblecopyCity": "city",
   "@userProfileSelfProfileEditTabStateVisiblecopyCity": {
     "description": "Product copy used by apps/consumer/lib/profile/self_profile_edit_tab_state.dart (visibleCopy).",
@@ -12707,17 +12690,6 @@
     "x-audience": "consumer",
     "x-owner": "product",
     "x-surface": "user_profile.presentation.widgets.inline_editor_height"
-  },
-  "userProfileInlineEditorRangeBodyLabeltextLabeltext2": "{labelText} - {labelText2}",
-  "@userProfileInlineEditorRangeBodyLabeltextLabeltext2": {
-    "description": "Product copy used by apps/consumer/lib/profile/widgets/inline_editor_range.dart (body).",
-    "placeholders": {
-      "labelText": {},
-      "labelText2": {}
-    },
-    "x-audience": "consumer",
-    "x-owner": "product",
-    "x-surface": "user_profile.presentation.widgets.inline_editor_range"
   },
   "userProfileProfileTabVisiblecopyCompletedpromptcountOfMaxprofilepromptanswersAnswered": "{completedPromptCount} of {maxProfilePromptAnswers} answered",
   "@userProfileProfileTabVisiblecopyCompletedpromptcountOfMaxprofilepromptanswersAnswered": {

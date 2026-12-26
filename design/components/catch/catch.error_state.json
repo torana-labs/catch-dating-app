@@ -47,7 +47,7 @@
         "dark"
       ]
     },
-    "notes": "mode is \"fullScreen\" | \"inline\" | \"compact\". The retry is a D20 CatchButton with a leading refresh glyph, md when compact and lg otherwise; actions follow it. Scaffold and sliver are Flutter placements; on the web the page places the full-screen or inline state."
+    "notes": "mode is \"fullScreen\" | \"inline\" | \"compact\". The retry is a D20 CatchButton with a leading refresh glyph, md when compact and lg otherwise; actions follow it. Scaffold is a Flutter placement; on the web the page places the full-screen or inline state."
   },
   "design": {
     "figma": {
@@ -141,7 +141,6 @@
       "with-retry",
       "secondary-action",
       "scaffold",
-      "sliver",
       "icon"
     ],
     "slots": [
@@ -207,7 +206,7 @@
       "Use this family for app-facing data-load failures with mapped copy and retry callbacks.",
       "Shared renderers require caller-resolved retryLabel whenever onRetry is supplied; CatchLocalized error adapters resolve the app descriptor during build.",
       "Recovery content is cardless; inherit any justified fill or outline from the owning route or section.",
-      "Use scaffold and sliver members for placement only; do not create separate error visual systems.",
+      "Use the scaffold member for placement only; do not create a separate error visual system.",
       "Framework crash surfaces mount through CatchFrameworkErrorState, which only places CatchErrorState; never draw a second error anatomy for them."
     ]
   },

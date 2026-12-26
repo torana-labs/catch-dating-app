@@ -2,7 +2,6 @@ import 'package:catch_consumer_app/home/dashboard_full_view_model.dart';
 import 'package:catch_consumer_app/home/dashboard_home_body.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
-import 'package:catch_events/domain/guest_event_card.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
@@ -83,7 +82,7 @@ void main() {
       );
       await _pumpBody(tester, viewModel: _viewModel(signedUp: [later]));
       expect(find.text('Next up'), findsOneWidget);
-      final card = GuestEventCard.fromEvent(later);
+      final card = guestEventCardOf(later);
       // Beyond the week the card carries the date as well as the time.
       expect(
         find.text('${card.longDateLabel} · ${card.timeRangeLabel}'),

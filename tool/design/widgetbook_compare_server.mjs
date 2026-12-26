@@ -1579,7 +1579,6 @@ function buildCandidates() {
       names: [
         "CatchErrorState",
         "CatchErrorState",
-        "CatchSliverErrorState",
         "CatchFrameworkErrorState",
         "CatchErrorScaffold",
         "CatchBanner",
@@ -1738,7 +1737,6 @@ function buildCandidates() {
       names: [
         "CatchField",
         "ProfileDirectTextEntryField",
-        "ProfileInlineRangeEditor",
         "ProfileInlineHeightEditor",
         "StructureNumberField",
       ],
@@ -1782,7 +1780,6 @@ function buildCandidates() {
       tags: ["sections", "lists"],
       names: [
         "CatchSectionList",
-        "CatchSectionList.sliver",
         "EventDetailOverviewSection",
         "EventDetailSocialSection",
         "OrganizerReviewsSection",
@@ -1894,7 +1891,7 @@ function buildCandidates() {
       recommended: "catch.section",
       tags: ["rail", "layout"],
       names: [
-        "CatchHorizontalScrollView",
+        "CatchRail",
         "CatchSection",
         "DashboardOrganizersRail",
         "EventFocusRail",

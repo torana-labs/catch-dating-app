@@ -1,5 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -129,7 +130,7 @@ void main() {
               alignment: Alignment.topLeft,
               child: SizedBox(
                 width: 390,
-                child: CatchSectionList.panes(body: child),
+                child: CatchRowViewport(child: child),
               ),
             ),
           ),
@@ -388,130 +389,29 @@ void main() {
     expect(details, 1);
   });
 
-  testWidgets('sliver rows build only the visible collection window', (
-    tester,
-  ) async {
-    final built = <int>{};
-    await tester.pumpWidget(
-      host(
-        CustomScrollView(
-          slivers: [
-            CatchSection.sliverRows(
-              title: 'May 2026',
-              itemCount: 1000,
-              itemBuilder: (context, index) {
-                built.add(index);
-                return record('event-$index', () {});
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-    await pumpUi(tester);
-    expect(built.length, lessThan(30));
-    expect(built, contains(0));
-    expect(built, isNot(contains(999)));
-  });
-
-  testWidgets('collection controls keep both content-width boundaries', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      host(
-        CatchSection.controls(
-          sortLabel: 'Sort: Last seen',
-          onSort: () {},
-          filtersLabel: 'Filters',
-          onFilters: () {},
-        ),
-      ),
-    );
-    final rules = find.byType(CatchDivider);
-    expect(rules, findsNWidgets(2));
-    final upper = tester.getRect(rules.first);
-    final lower = tester.getRect(rules.last);
-    expect(upper.left, 20);
-    expect(upper.right, 370);
-    expect(lower.left, upper.left);
-    expect(lower.right, upper.right);
-    expect(upper.bottom, lessThan(tester.getRect(find.text('Filters')).top));
-    expect(lower.top, greaterThan(tester.getRect(find.text('Filters')).bottom));
-  });
-
-  for (final scale in [1.0, 2.0]) {
-    for (final direction in TextDirection.values) {
-      testWidgets(
-        'collection controls own roles and wrap at $scale $direction',
-        (tester) async {
-          var sorts = 0;
-          var filters = 0;
-          var clears = 0;
-          await tester.pumpWidget(
-            host(
-              MediaQuery(
-                data: MediaQueryData(textScaler: TextScaler.linear(scale)),
-                child: CatchSection.controls(
-                  sortLabel: 'Sort: Recently checked',
-                  onSort: () => sorts++,
-                  filtersLabel: 'Filters',
-                  onFilters: () => filters++,
-                  activeFilters: 'Automatic groups',
-                  clearLabel: 'Clear',
-                  onClear: () => clears++,
-                ),
-              ),
-              direction: direction,
-            ),
-          );
-          final sort = tester.getRect(find.text('Sort: Recently checked'));
-          final filter = tester.getRect(find.text('Filters'));
-          if ((sort.center.dy - filter.center.dy).abs() < 10) {
-            expect(
-              direction == TextDirection.ltr
-                  ? sort.right <= filter.left
-                  : filter.right <= sort.left,
-              isTrue,
-            );
-          } else {
-            expect(sort.top, lessThan(filter.top));
-          }
-          await tester.tap(find.text('Sort: Recently checked'));
-          await tester.tap(find.text('Filters'));
-          await tester.tap(find.text('Clear'));
-          expect([sorts, filters, clears], [1, 1, 1]);
-          expect(find.byType(CatchDivider), findsNWidgets(2));
-          expect(tester.takeException(), isNull);
-        },
-      );
-    }
-  }
-
   testWidgets('loading rows reuse field and section geometry', (tester) async {
     Widget screen({required bool loading}) => host(
-      CustomScrollView(
-        slivers: [
-          if (loading)
-            CatchSection.sliverLoadingRows(
+      loading
+          ? CatchSection.containedLoadingRows(
               title: 'People',
-              itemCount: 2,
-              layoutBuilder: (_, _) =>
-                  const CatchPersonLayout.placeholder(hasSupportingText: true),
+              layouts: const [
+                CatchPersonLayout.placeholder(hasSupportingText: true),
+                CatchPersonLayout.placeholder(hasSupportingText: true),
+              ],
             )
-          else
-            CatchSection.sliverRows(
+          : CatchSection.containedRows(
               title: 'People',
-              itemCount: 2,
-              itemBuilder: (_, index) => CatchField.navigate(
-                content: CatchPersonLayout(
-                  name: 'Person $index',
-                  supportingText: 'One event',
-                ),
-                onActivate: () {},
-              ),
+              children: [
+                for (var index = 0; index < 2; index += 1)
+                  CatchField.navigate(
+                    content: CatchPersonLayout(
+                      name: 'Person $index',
+                      supportingText: 'One event',
+                    ),
+                    onActivate: () {},
+                  ),
+              ],
             ),
-        ],
-      ),
     );
     await tester.pumpWidget(screen(loading: false));
     await pumpUi(tester);
@@ -534,12 +434,12 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('box loading rows derive record slots through the Field', (
+  testWidgets('loading rows derive record slots through the Field', (
     tester,
   ) async {
     await tester.pumpWidget(
       host(
-        CatchSection.loadingRows(
+        CatchSection.containedLoadingRows(
           layouts: [
             CatchRecordLayout.placeholder(icon: CatchIcons.event, factCount: 2),
           ],
@@ -549,7 +449,6 @@ void main() {
     expect(find.byType(CatchField), findsOneWidget);
     expect(find.byType(CatchSkeleton), findsOneWidget);
     expect(find.bySemanticsLabel('Loading record'), findsNothing);
-    expect(tester.getRect(find.byType(CatchField)).width, 390);
     expect(tester.takeException(), isNull);
   });
 

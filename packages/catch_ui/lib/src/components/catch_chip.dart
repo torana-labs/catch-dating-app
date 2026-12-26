@@ -1,6 +1,4 @@
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/components/catch_chip_data.dart';
-import 'package:catch_ui/src/components/catch_chip_emphasis.dart';
 import 'package:catch_ui/src/components/catch_chip_mode.dart';
 import 'package:catch_ui/src/components/catch_contract_field_constraints.dart';
 import 'package:catch_ui/src/foundations/catch_icons.dart';
@@ -8,21 +6,12 @@ import 'package:catch_ui/src/foundations/catch_text_styles.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum _CatchChipVariant {
-  tag,
-  selectable,
-  choice,
-  activity,
-  removable,
-  link,
-  filter,
-}
+enum _CatchChipVariant { tag, selectable, choice, removable, link, filter }
 
 /// A choice chip's height: md 38 by default, sm 32 with 13 px type.
 enum CatchChipSize { md, sm }
 
-/// Canonical compact-label primitive for facts, choices, activities, and
-/// removable values.
+/// Canonical compact-label primitive for facts, choices and removable values.
 ///
 /// Choose the constructor that matches the chip's interaction contract:
 ///
@@ -35,7 +24,6 @@ enum CatchChipSize { md, sm }
 ///   member of a multi-select set. Scalar scope, lifecycle, and mode rows use
 ///   `CatchChoiceInput` or a selection sheet instead.
 /// - [CatchChip.choice] is a checked member of a form or disclosure input.
-/// - [CatchChip.activity] renders caller-resolved text, glyph, and pigments.
 /// - [CatchChip.removable] exposes one removal action across the whole chip.
 class CatchChip extends StatefulWidget {
   /// A [dot] puts an event format colour before the label; [size] sm is the
@@ -167,25 +155,6 @@ class CatchChip extends StatefulWidget {
          size: size,
        );
 
-  const CatchChip.activity({
-    Key? key,
-    required CatchChipData data,
-    CatchChipEmphasis emphasis = CatchChipEmphasis.soft,
-    String? label,
-    VoidCallback? onTap,
-    bool enabled = true,
-    String? semanticsLabel,
-  }) : this._(
-         key: key,
-         variant: _CatchChipVariant.activity,
-         data: data,
-         emphasis: emphasis,
-         label: label,
-         onTap: onTap,
-         enabled: enabled,
-         semanticsLabel: semanticsLabel,
-       );
-
   const CatchChip.removable({
     Key? key,
     required String label,
@@ -210,15 +179,13 @@ class CatchChip extends StatefulWidget {
   const CatchChip._({
     super.key,
     required this._variant,
-    this.label,
+    required this.label,
     this.leading,
     this.selected = false,
     this.enabled = true,
     this.accent,
     this._tintColor,
     this._inkColor,
-    this._data,
-    this._emphasis = CatchChipEmphasis.soft,
     this.mode,
     this._onChanged,
     this.onTap,
@@ -238,15 +205,13 @@ class CatchChip extends StatefulWidget {
   final CatchChipSize _size;
   final int? _count;
   final CatchChipMode? mode;
-  final String? label;
+  final String label;
   final Widget? leading;
   final bool selected;
   final bool enabled;
   final Color? accent;
   final Color? _tintColor;
   final Color? _inkColor;
-  final CatchChipData? _data;
-  final CatchChipEmphasis _emphasis;
   final ValueChanged<bool>? _onChanged;
   final VoidCallback? onTap;
   final VoidCallback? _onRemove;
@@ -271,7 +236,6 @@ class _CatchChipState extends State<CatchChip> {
     _CatchChipVariant.removable ||
     _CatchChipVariant.link ||
     _CatchChipVariant.filter => true,
-    _CatchChipVariant.activity => widget.onTap != null,
     _CatchChipVariant.tag => false,
   };
 
@@ -283,7 +247,6 @@ class _CatchChipState extends State<CatchChip> {
       _CatchChipVariant.selectable => () => widget._onChanged!(
         !widget.selected,
       ),
-      _CatchChipVariant.activity ||
       _CatchChipVariant.choice ||
       _CatchChipVariant.link ||
       _CatchChipVariant.filter => widget.onTap,
@@ -325,8 +288,7 @@ class _CatchChipState extends State<CatchChip> {
       'CatchChip.selectable value must be allowed by its contract.',
     );
     final t = CatchTokens.of(context);
-    final data = widget._data;
-    final label = widget.label ?? data!.label;
+    final label = widget.label;
     final radius = BorderRadius.circular(CatchRadius.pill);
     final duration = MediaQuery.maybeOf(context)?.disableAnimations == true
         ? Duration.zero
@@ -395,34 +357,11 @@ class _CatchChipState extends State<CatchChip> {
                 vertical: CatchSpacing.s2,
               );
         break;
-      case _CatchChipVariant.activity:
-        final solid = widget._emphasis == CatchChipEmphasis.solid;
-        final dark = Theme.of(context).brightness == Brightness.dark;
-        background = solid ? data!.deep : data!.soft;
-        foreground = solid
-            ? CatchTokens.editorialWhite
-            : dark
-            ? t.ink
-            : data.deep;
-        border = Colors.transparent;
-        leading = Icon(data.icon, color: !solid && dark ? data.accent : null);
-        textStyle = CatchTextStyles.bodyInput(context, color: foreground);
-        padding = const EdgeInsets.symmetric(
-          horizontal: CatchSpacing.s4,
-          vertical: CatchSpacing.micro10,
-        );
-        break;
     }
 
     final trailing = widget._variant == _CatchChipVariant.removable
         ? Icon(CatchIcons.close, color: foreground, size: CatchIconSize.sm)
         : null;
-    final iconSize = widget._variant == _CatchChipVariant.activity
-        ? CatchLayout.activityChipIconSize
-        : CatchIconSize.sm;
-    final iconGap = widget._variant == _CatchChipVariant.activity
-        ? CatchLayout.activityChipIconGap
-        : CatchSpacing.s2;
     final semanticBorder = _focused
         ? CatchBorder.resolve(t, CatchBorderRole.focus)
         : (widget._variant == _CatchChipVariant.selectable ||
@@ -453,10 +392,10 @@ class _CatchChipState extends State<CatchChip> {
         children: [
           if (leading != null) ...[
             IconTheme(
-              data: IconThemeData(color: foreground, size: iconSize),
+              data: IconThemeData(color: foreground, size: CatchIconSize.sm),
               child: leading,
             ),
-            SizedBox(width: iconGap),
+            const SizedBox(width: CatchSpacing.s2),
           ],
           Flexible(child: Text(label, style: textStyle)),
           if (widget._count case final count?) ...[

@@ -23,6 +23,7 @@ import 'package:catch_host_app/create/private_event_details_controller.dart';
 import 'package:catch_host_app/create/private_event_draft_restore.dart';
 import 'package:catch_host_app/create/private_event_preferences_controller.dart';
 import 'package:catch_host_app/forms/offer_settings_state.dart';
+import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/errors/app_error_context.dart' as app_ops;
 import 'package:catch_platform/errors/error_logger.dart';
@@ -147,12 +148,30 @@ class CreateController extends _$CreateController with CreatePolicyFields {
     );
   }
 
-  void setFormat(CreateFormat format) => edit(
-    (draft) => draft.copyWith(
-      activityKind: format.activityKind.name,
-      interactionModel: format.activityKind.defaultInteractionModel.name,
-    ),
-  );
+  /// Another format starts plain; the one already chosen keeps its own
+  /// activity, name and route.
+  void setFormat(CreateFormat format) {
+    if (format == state.format) return;
+    edit(
+      (draft) => draft.copyWith(
+        activityKind: format.activityKind.name,
+        interactionModel: format.activityKind.defaultInteractionModel.name,
+        customActivityLabel: null,
+        routePlan: null,
+      ),
+    );
+  }
+
+  /// The event's format as the server holds it.
+  EventFormatSnapshot? get _savedFormat {
+    final eventId = state.eventId;
+    if (eventId == null) return null;
+    return ref
+        .read(privateEventDetailsControllerProvider(_scope(eventId)))
+        .event
+        ?.eventDetails
+        .eventFormat;
+  }
 
   void setDate(DateTime date) =>
       edit((draft) => draft.copyWith(eventLocalDate: createLocalDate(date)));
@@ -300,13 +319,19 @@ class CreateController extends _$CreateController with CreatePolicyFields {
       switch (state.step) {
         case CreateStep.basics:
           if (state.eventId != null) {
-            await _saveDetails(createBasicsPatch(state.draft, state.format));
+            await _saveDetails(
+              createBasicsPatch(state.draft, saved: _savedFormat),
+            );
           }
           _advance(CreateStep.when);
         case CreateStep.when:
           await _saveBasics();
           await _saveDetails(
-            createBasicsPatch(state.draft, state.format, includeWhere: true),
+            createBasicsPatch(
+              state.draft,
+              saved: _savedFormat,
+              includeWhere: true,
+            ),
           );
           _advance(CreateStep.tickets);
         case CreateStep.tickets:

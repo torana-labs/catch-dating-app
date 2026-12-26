@@ -123,21 +123,11 @@ class EventDetailSocialState {
     required this.showMemberContext,
     required this.renderAsHost,
     required this.reviews,
-    this.isLoading = false,
   });
-
-  const EventDetailSocialState.loading()
-    : this(
-        showMemberContext: false,
-        renderAsHost: false,
-        reviews: const EventDetailReviewsState.hidden(),
-        isLoading: true,
-      );
 
   final bool showMemberContext;
   final bool renderAsHost;
   final EventDetailReviewsState reviews;
-  final bool isLoading;
 }
 
 enum EventDetailReviewsMode { hidden, content, emptyWritePrompt }

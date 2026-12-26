@@ -21,7 +21,7 @@ import 'planner_test_pump.dart';
 void main() {
   setUpAll(loadCatchTestFonts);
 
-  test('planned messages parse plans and fall back without them', () {
+  test('planned messages read each plan and which one is next', () {
     expect(plannerMessages.messages.map((m) => m.momentId), [
       'save-date',
       'reply-chase',
@@ -34,28 +34,9 @@ void main() {
       (message) => message.momentId == 'sangeet-reminder',
     );
     expect(reminder.offsetMinutes, -120);
-    final legacy = ProgramPlannedMessages.fromCallableData({
-      'moments': [
-        {
-          'momentId': 'm',
-          'name': 'Mehendi',
-          'revision': 2,
-          'status': 'armed',
-          'initiation': {
-            'kind': 'anchored',
-            'anchorKind': 'functionStart',
-            'anchorId': 'mehendi',
-            'offsetMinutes': 0,
-          },
-          'audience': {'kind': 'households', 'rsvpPendingOnly': false},
-          'action': {'kind': 'push'},
-        },
-      ],
-    });
-    final message = legacy.messages.single;
-    expect(message.anchorKind, ProgramMessageAnchorKind.function);
-    expect(message.anchorId, 'mehendi');
-    expect(message.state, ProgramMessageState.planned);
+    expect(reminder.anchorKind, ProgramMessageAnchorKind.function);
+    expect(reminder.anchorId, 'sangeet');
+    expect(plannerMessages.messages.first.state, ProgramMessageState.sent);
   });
 
   test('a draft becomes the upsert initiation, audience and anchor', () {

@@ -82,7 +82,7 @@ test("a listing awaiting approval comes with what a reviewer needs", async () =>
   valid(nearby);
   const row = nearby.review;
   assert.deepEqual([row.kind, row.submittedByRole, row.origin, row.suggestedSlug], ["nomination", "associate", "none", "moonmoth"]);
-  assert.deepEqual(row.market, {slug: "mumbai", marketId: "in-mh-mumbai", label: row.market.label, open: true});
+  assert.deepEqual(row.market, {slug: "mumbai", marketId: "in-mh-mumbai", label: "Mumbai", open: true});
   assert.match(row.listing.contentHash, /^[a-f0-9]{64}$/);
   // Fetching is off by policy here, so the seed page is a gap to research.
   assert.ok(row.listing.gaps.includes("seed_page_unreadable"));

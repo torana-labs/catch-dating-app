@@ -178,10 +178,7 @@ class _CompanionRouteScope extends StatelessWidget {
           (ref) => WidgetbookCompanionNoopEventSuccessLiveEffectsController(),
         ),
       ],
-      child: EventSuccessCompanionRouteScreen(
-        organizerId: event.organizerId,
-        eventId: event.id,
-      ),
+      child: EventSuccessCompanionRouteScreen(eventId: event.id),
     );
   }
 }

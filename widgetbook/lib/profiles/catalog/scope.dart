@@ -18,12 +18,12 @@ import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
-import 'package:catch_profiles/domain/photo_upload_state.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_safety/data/safety_repository.dart';
 import 'package:catch_test_support/design_fixtures/profile_surface_fixtures.dart';
 import 'package:catch_test_support/design_fixtures/utility_surface_fixtures.dart';
+import 'package:catch_test_support/photo_uploads.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/experimental/mutation.dart';
@@ -62,7 +62,7 @@ class WidgetbookProfileSelfProfileRouteScope extends StatelessWidget {
           ProfileFixtureUserProfileRepository(profile: widgetbookProfileViewer),
         ),
         photoUploadControllerProvider.overrideWithValue(
-          PhotoUploadState.fromLegacy(loadingIndices: uploadLoadingIndices),
+          photosUploadingAt(uploadLoadingIndices),
         ),
         userAnalyticsRepositoryProvider.overrideWithValue(
           ProfileFixtureUserAnalyticsRepository(

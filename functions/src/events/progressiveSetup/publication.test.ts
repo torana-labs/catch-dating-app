@@ -138,6 +138,22 @@ test("publishing gives the event a live plan and its guest page, once",
     assert.deepEqual(h.store.get("events/event1")!.runtimeAccess, access);
   });
 
+test("the plan starts from the live guide the organizer saved", async () => {
+  const h = setup();
+  Object.assign(h.event, {capacityLimit: 16, eventFormat: {version: 1,
+    activityKind: "pickleball", interactionModel: "pairedRotations"}});
+  h.store.put("organizers/org1", {...h.store.get("organizers/org1")!,
+    hostDefaults: {primaryActivityKind: "pickleball", eventSuccess: {
+      enabled: true, playbookId: "pickleball_rotations",
+      selectedModuleIds: ["host_script"], hostGoal: "Nobody waits long."}}});
+  await h.run();
+  const plan = h.store.get("eventSuccessPlans/event1")!;
+  assert.equal(validateEventSuccessPlanDocument(plan), true,
+    JSON.stringify(validateEventSuccessPlanDocument.errors));
+  assert.deepEqual(plan.selectedModuleIds, ["host_script"]);
+  assert.equal(plan.hostGoal, "Nobody waits long.");
+});
+
 test("a publish that cannot commit leaves no live plan", async () => {
   const h = setup();
   h.store.put("events/other", {...h.event});

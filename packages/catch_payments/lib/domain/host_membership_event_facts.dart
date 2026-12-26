@@ -1,5 +1,4 @@
 import 'package:catch_payments/domain/host_membership.dart';
-import 'package:catch_payments/domain/host_membership_fields.dart';
 
 /// A membership that would make one event cheaper or bookable.
 class HostMembershipEventOffer {
@@ -12,19 +11,6 @@ class HostMembershipEventOffer {
     required this.savingsInPaise,
     required this.unlocksAccess,
   });
-
-  factory HostMembershipEventOffer.fromMap(Map<Object?, Object?> map) =>
-      HostMembershipEventOffer(
-        planId: membershipString(map, 'planId'),
-        planName: membershipString(map, 'planName'),
-        interval: HostMembershipInterval.fromWire(
-          membershipString(map, 'interval'),
-        ),
-        planPriceInPaise: membershipInt(map, 'planPriceInPaise'),
-        memberPriceInPaise: membershipInt(map, 'memberPriceInPaise'),
-        savingsInPaise: membershipInt(map, 'savingsInPaise'),
-        unlocksAccess: membershipBool(map, 'unlocksAccess'),
-      );
 
   final String planId;
   final String planName;
@@ -40,8 +26,7 @@ class HostMembershipEventOffer {
 }
 
 /// Membership facts for one viewer and event. The event screen builds them
-/// on the device with `hostMembershipEventFacts`;
-/// [EventHostMembershipFacts.fromMap] reads the same fields from a map.
+/// on the device with `hostMembershipEventFacts`.
 class EventHostMembershipFacts {
   const EventHostMembershipFacts({
     required this.memberPlanName,
@@ -55,50 +40,6 @@ class EventHostMembershipFacts {
     required this.generalSaleOpensAt,
     required this.offer,
   });
-
-  static const keys = {
-    'member',
-    'listPriceInPaise',
-    'memberPriceApplied',
-    'memberPriceBlockedReason',
-    'savingsInPaise',
-    'membersOnly',
-    'generalSaleOpensAtMillis',
-    'offer',
-  };
-
-  factory EventHostMembershipFacts.fromMap(Map<Object?, Object?> map) {
-    if (map.length != keys.length || !keys.every(map.containsKey)) {
-      throw const FormatException('Invalid event membership facts.');
-    }
-    final member = map['member'] == null
-        ? null
-        : membershipMap(map['member'], 'member');
-    final blocked = membershipNullableString(map, 'memberPriceBlockedReason');
-    if (blocked != null && blocked != 'bookingCapReached') {
-      throw const FormatException('Invalid member price reason.');
-    }
-    return EventHostMembershipFacts(
-      memberPlanName: member == null
-          ? null
-          : membershipString(member, 'planName'),
-      memberStatus: member == null
-          ? null
-          : HostMembershipStatus.fromWire(membershipString(member, 'status')),
-      entitled: member != null && membershipBool(member, 'entitled'),
-      listPriceInPaise: membershipNullableInt(map, 'listPriceInPaise'),
-      memberPriceApplied: membershipBool(map, 'memberPriceApplied'),
-      bookingCapReached: blocked != null,
-      savingsInPaise: membershipInt(map, 'savingsInPaise'),
-      membersOnly: membershipBool(map, 'membersOnly'),
-      generalSaleOpensAt: membershipDateTime(map, 'generalSaleOpensAtMillis'),
-      offer: map['offer'] == null
-          ? null
-          : HostMembershipEventOffer.fromMap(
-              membershipMap(map['offer'], 'offer'),
-            ),
-    );
-  }
 
   final String? memberPlanName;
   final HostMembershipStatus? memberStatus;

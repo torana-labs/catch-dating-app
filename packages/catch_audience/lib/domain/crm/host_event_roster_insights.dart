@@ -234,9 +234,30 @@ class HostEventRosterInsights {
   /// When the server last evaluated the view.
   final DateTime? computedAt;
 
-  Map<String, HostEventRosterInsight> get byAttendeeId => {
-    for (final row in rows) row.attendeeId: row,
+  /// Whether the rows describe this roster: not before the server's first
+  /// evaluation, nor while a source record it reads is broken. Without it an
+  /// empty list would read as "nobody".
+  bool get isReadable => switch (sourceCoverage) {
+    HostRosterInsightCoverage.exact ||
+    HostRosterInsightCoverage.partial => true,
+    HostRosterInsightCoverage.invalidSource ||
+    HostRosterInsightCoverage.missing => false,
   };
+
+  /// Each guest's labels; none while the insights can't be read.
+  Map<String, HostEventRosterInsight> get byAttendeeId => {
+    if (isReadable)
+      for (final row in rows) row.attendeeId: row,
+  };
+
+  /// How many guests come for the first time; null while not known.
+  int? get firstTimeCount => isReadable
+      ? rows
+            .where(
+              (row) => row.signals.contains(HostRosterInsightSignal.firstTime),
+            )
+            .length
+      : null;
 }
 
 /// Adds `top_catch_spender` where a spend amount with at least two paid

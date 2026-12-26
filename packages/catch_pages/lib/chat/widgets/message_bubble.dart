@@ -19,7 +19,6 @@ class MessageBubble extends StatelessWidget {
     required this.sentAt,
     this.imageUrl,
     this.isFirstInGroup = true,
-    this.isLastInGroup = true,
     this.otherName = '',
     this.otherPhotoUrl,
   });
@@ -29,7 +28,6 @@ class MessageBubble extends StatelessWidget {
   final DateTime? sentAt;
   final String? imageUrl;
   final bool isFirstInGroup;
-  final bool isLastInGroup;
   final String otherName;
   final String? otherPhotoUrl;
 

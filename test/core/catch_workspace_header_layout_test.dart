@@ -44,8 +44,8 @@ void main() {
                       title: 'Audience',
                       navigation: subtitle == null ? null : CatchText(subtitle),
                     ),
-                    actions: CatchPageTabBar<int>(
-                      groupKey: const ValueKey('index-tabs'),
+                    actions: CatchPageTabBar<int>.segmented(
+                      key: const ValueKey('index-tabs'),
                       selected: 0,
                       options: const [CatchOption(value: 0, label: 'People')],
                       onChanged: (_) {},
@@ -61,8 +61,8 @@ void main() {
                       title: 'Person',
                       back: CatchTopBarBack(),
                     ),
-                    actions: CatchPageTabBar<int>(
-                      groupKey: const ValueKey('detail-tabs'),
+                    actions: CatchPageTabBar<int>.segmented(
+                      key: const ValueKey('detail-tabs'),
                       selected: 0,
                       options: const [CatchOption(value: 0, label: 'Overview')],
                       onChanged: (_) {},

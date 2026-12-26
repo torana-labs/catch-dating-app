@@ -16,7 +16,6 @@ class AssignmentOptOutActionState {
 class MicroPodCard extends StatelessWidget {
   const MicroPodCard({
     super.key,
-    required this.event,
     required this.assignment,
     required this.peerProfiles,
     required this.peersLoading,
@@ -24,7 +23,6 @@ class MicroPodCard extends StatelessWidget {
     required this.onIncludeChanged,
   });
 
-  final Event event;
   final EventSuccessAssignment? assignment;
   final List<PublicProfile> peerProfiles;
   final bool peersLoading;
@@ -100,7 +98,6 @@ class MicroPodCard extends StatelessWidget {
 class RotationScheduleCard extends StatelessWidget {
   const RotationScheduleCard({
     super.key,
-    required this.event,
     required this.assignment,
     required this.peerProfiles,
     required this.peersLoading,
@@ -108,7 +105,6 @@ class RotationScheduleCard extends StatelessWidget {
     required this.onIncludeChanged,
   });
 
-  final Event event;
   final EventSuccessAssignment? assignment;
   final List<PublicProfile> peerProfiles;
   final bool peersLoading;

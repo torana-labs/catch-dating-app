@@ -295,76 +295,6 @@ void _registerCatchPrimitivesCompositionTests() {
     );
   });
 
-  testWidgets('CatchPageTabBar aligns trailing actions with option labels', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        CatchPageTabBar<String>(
-          selected: 'all',
-          options: const [
-            CatchOption(value: 'all', label: 'All'),
-            CatchOption(value: 'saved', label: 'Saved'),
-          ],
-          trailing: SizedBox.square(
-            dimension: CatchLayout.iconButtonNavSize,
-            child: Icon(CatchIcons.filters),
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
-
-    final labelCenter = tester.getCenter(find.text('All'));
-    final iconCenter = tester.getCenter(find.byIcon(CatchIcons.filters));
-
-    expect((labelCenter.dy - iconCenter.dy).abs(), lessThan(8));
-  });
-
-  testWidgets(
-    'operational CatchPageTabBar keeps labels and actions at 2x text',
-    (tester) async {
-      var selected = 'now';
-      final options = [
-        CatchOption(value: 'now', label: 'Now', icon: CatchIcons.time),
-        CatchOption(value: 'guests', label: 'Guests', icon: CatchIcons.people),
-        CatchOption(value: 'room', label: 'Room', icon: CatchIcons.grid),
-      ];
-
-      await tester.pumpWidget(
-        _wrap(
-          CatchPageTabBar<String>(
-            selected: selected,
-            options: options,
-            variant: CatchChoiceInputVariant.operational,
-            onChanged: (value) => selected = value,
-          ),
-        ),
-      );
-      expect(find.byIcon(CatchIcons.grid), findsOneWidget);
-      await tester.tap(find.text('Room'));
-      expect(selected, 'room');
-
-      await tester.pumpWidget(
-        _wrap(
-          CatchPageTabBar<String>(
-            selected: selected,
-            options: options,
-            variant: CatchChoiceInputVariant.operational,
-            onChanged: (value) => selected = value,
-          ),
-          textScale: 2,
-        ),
-      );
-      await tester.pump();
-      expect(find.text('Now'), findsOneWidget);
-      expect(find.text('Guests'), findsOneWidget);
-      expect(find.text('Room'), findsOneWidget);
-      expect(find.byIcon(CatchIcons.grid), findsNothing);
-      expect(tester.takeException(), isNull);
-    },
-  );
-
   testWidgets('CatchChoiceButton renders mono uppercase label and tap', (
     tester,
   ) async {
@@ -562,78 +492,6 @@ void _registerCatchPrimitivesCompositionTests() {
     expect(find.byIcon(CatchIcons.check), findsOneWidget);
   });
 
-  testWidgets('CatchChip.activity renders soft and solid activity registers', (
-    tester,
-  ) async {
-    var taps = 0;
-
-    await tester.pumpWidget(
-      _wrap(
-        Wrap(
-          children: [
-            CatchChip.activity(
-              data: ActivityPalette.light
-                  .getActivity(ActivityKind.socialRun)
-                  .chipData,
-            ),
-            CatchChip.activity(
-              data: ActivityPalette.light
-                  .getActivity(ActivityKind.pickleball)
-                  .chipData,
-              emphasis: CatchChipEmphasis.solid,
-              label: 'Primary court',
-              onTap: () => taps++,
-            ),
-          ],
-        ),
-      ),
-    );
-
-    expect(find.text('Social run'), findsOneWidget);
-    expect(find.text('Primary court'), findsOneWidget);
-
-    await tester.tap(find.text('Primary court'));
-    await tester.pump();
-
-    expect(taps, 1);
-  });
-
-  testWidgets('CatchAvatar renders activity-context initials and dim states', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        Wrap(
-          children: [
-            CatchAvatar(
-              size: 48,
-              name: 'Social run',
-              colors: ActivityPalette.light
-                  .getActivity(ActivityKind.socialRun)
-                  .avatarColors,
-              initials: 'SR',
-              borderWidth: 2,
-            ),
-            CatchAvatar(
-              size: 44,
-              name: 'Pickleball',
-              colors: ActivityPalette.light
-                  .getActivity(ActivityKind.pickleball)
-                  .avatarColors,
-              initials: 'PB',
-              dim: true,
-            ),
-          ],
-        ),
-      ),
-    );
-
-    expect(find.text('SR'), findsOneWidget);
-    expect(find.text('PB'), findsOneWidget);
-    expect(find.byType(CatchAvatarViewport), findsNWidgets(4));
-    expect(find.byType(CatchAvatarInitialsSurface), findsNWidgets(2));
-  });
-
   testWidgets('CatchAvatar composes obscured initials fallback renderers', (
     tester,
   ) async {
@@ -655,40 +513,26 @@ void _registerCatchPrimitivesCompositionTests() {
     expect(find.byType(CatchAvatarInitialsSurface), findsOneWidget);
   });
 
-  testWidgets(
-    'CatchAvatar keeps activity fallback when a supplied logo fails',
-    (tester) async {
-      await tester.pumpWidget(
-        _wrap(
-          CatchAvatar(
-            size: 48,
-            name: 'Sea Face Social',
-            imageUrl: 'assets/fixtures/does-not-exist.png',
-            colors: ActivityPalette.light
-                .getActivity(ActivityKind.socialRun)
-                .avatarColors,
-            initials: 'SF',
-          ),
-        ),
-      );
-      await pumpFeatureUi(tester);
-
-      expect(find.byType(CatchAvatarInitialsSurface), findsOneWidget);
-      expect(
-        tester
-            .widget<CatchAvatarInitialsSurface>(
-              find.byType(CatchAvatarInitialsSurface),
-            )
-            .variant,
-        CatchAvatarInitialsSurfaceVariant.activity,
-      );
-      expect(find.text('SF'), findsOneWidget);
-    },
-  );
-
-  testWidgets('CatchAvatarRow renders initials, veils, and overflow', (
+  testWidgets('CatchAvatar keeps its initials when a supplied logo fails', (
     tester,
   ) async {
+    await tester.pumpWidget(
+      _wrap(
+        const CatchAvatar(
+          size: 48,
+          name: 'Sea Face Social',
+          imageUrl: 'assets/fixtures/does-not-exist.png',
+          initials: 'SF',
+        ),
+      ),
+    );
+    await pumpFeatureUi(tester);
+
+    expect(find.byType(CatchAvatarInitialsSurface), findsOneWidget);
+    expect(find.text('SF'), findsOneWidget);
+  });
+
+  testWidgets('CatchAvatarRow renders initials and overflow', (tester) async {
     await tester.pumpWidget(
       _wrap(
         CatchAvatarRow(
@@ -697,19 +541,14 @@ void _registerCatchPrimitivesCompositionTests() {
           totalCount: 4,
           size: 42,
           limit: 3,
-          veiledCount: 2,
-          veiledColors: ActivityPalette.light
-              .getActivity(ActivityKind.yoga)
-              .avatarColors,
         ),
       ),
     );
 
     expect(find.text('AS'), findsOneWidget);
-    expect(find.byIcon(CatchIcons.person), findsNWidgets(2));
-    expect(find.byType(CatchAvatar), findsNWidgets(4));
+    expect(find.byType(CatchAvatar), findsNWidgets(2));
     expect(find.byType(CatchAvatarInitialsSurface), findsOneWidget);
-    expect(find.text('+1'), findsOneWidget);
+    expect(find.text('+3'), findsOneWidget);
   });
 
   testWidgets('ActivityMapPin draws its label on the activity format colour', (

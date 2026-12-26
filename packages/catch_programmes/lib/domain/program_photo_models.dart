@@ -1,5 +1,3 @@
-import 'package:catch_programmes/domain/program_models.dart';
-
 /// Whether a program photo is shown in its album.
 enum ProgramPhotoStatus { visible, hidden }
 
@@ -12,15 +10,6 @@ class ProgramPhotoAlbum {
     required this.photoCount,
     required this.coverUrl,
   });
-
-  factory ProgramPhotoAlbum.fromMap(Map<Object?, Object?> map) =>
-      ProgramPhotoAlbum(
-        functionId: map['functionId'] as String?,
-        name: map['name'] as String?,
-        startsAt: nullableDateTime(map['startsAtMillis']),
-        photoCount: requiredInt(map, 'photoCount'),
-        coverUrl: map['coverUrl'] as String?,
-      );
 
   /// Null for photos filed under no function.
   final String? functionId;
@@ -43,15 +32,6 @@ class ProgramPhoto {
     required this.revision,
   });
 
-  factory ProgramPhoto.fromMap(Map<Object?, Object?> map) => ProgramPhoto(
-    photoId: requiredString(map, 'photoId'),
-    functionId: map['functionId'] as String?,
-    caption: map['caption'] as String?,
-    status: nullableEnum(map['status'], ProgramPhotoStatus.values)!,
-    url: map['url'] as String?,
-    revision: requiredInt(map, 'revision'),
-  );
-
   final String photoId;
   final String? functionId;
   final String? caption;
@@ -60,7 +40,7 @@ class ProgramPhoto {
   final int revision;
 }
 
-/// `listProgramPhotos`: albums, one album's photos and the cover.
+/// A program's albums, one album's photos and the cover.
 class ProgramPhotos {
   const ProgramPhotos({
     required this.programId,
@@ -69,23 +49,6 @@ class ProgramPhotos {
     required this.albums,
     required this.photos,
   });
-
-  factory ProgramPhotos.fromCallableData(Object? value) {
-    final map = requiredMap(value, 'programme photos');
-    return ProgramPhotos(
-      programId: requiredString(map, 'programId'),
-      functionId: map['functionId'] as String?,
-      coverUrl: map['coverUrl'] as String?,
-      albums: mapList(
-        map['albums'],
-        'albums',
-      ).map(ProgramPhotoAlbum.fromMap).toList(growable: false),
-      photos: mapList(
-        map['photos'],
-        'photos',
-      ).map(ProgramPhoto.fromMap).toList(growable: false),
-    );
-  }
 
   final String programId;
   final String? functionId;

@@ -31,7 +31,7 @@ void _registerOrganizerMediaReliabilityTests() {
             location: buildOrganizer().location,
             area: 'Bandra',
             description: 'Easy social club',
-            organizerPhotoInputs: [NewOrganizerPhotoInput(image)],
+            profileImage: image,
           ),
       throwsStateError,
     );
@@ -39,7 +39,7 @@ void _registerOrganizerMediaReliabilityTests() {
     expect(uploads.deletedStoragePaths, hasLength(1));
     expect(
       uploads.deletedStoragePaths.single,
-      startsWith('organizers/club-42/media/'),
+      startsWith('organizers/club-42/logo/'),
     );
   });
 

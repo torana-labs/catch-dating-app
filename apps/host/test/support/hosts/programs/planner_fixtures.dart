@@ -420,7 +420,6 @@ ProgramTripSummary _trip(
 final plannerTrips = ProgramTripList(
   programId: plannerProgramId,
   accessExpiresAt: null,
-  nextCursor: null,
   trips: [
     _trip(
       'T-041',

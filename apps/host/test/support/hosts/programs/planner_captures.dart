@@ -159,6 +159,11 @@ Widget plannerGuestsCapture() => const HostProgramScreen(
   view: HostProgramView.guests,
 );
 
+Widget plannerTeamCapture() => const HostProgramScreen(
+  programId: plannerProgramId,
+  view: HostProgramView.team,
+);
+
 Widget plannerHouseholdCapture() => const HostProgramHouseholdScreen(
   programId: plannerProgramId,
   householdId: 'mehra',

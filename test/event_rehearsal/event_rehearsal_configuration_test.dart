@@ -16,8 +16,8 @@ void main() {
   test('sample starts from organizer format and its configured guide', () {
     final configured = defaults.copyWithEventSuccessForActivity(
       activityKind: ActivityKind.pubQuiz,
-      defaults: EventSuccessDefaults.recommendedForActivity(
-        ActivityKind.pubQuiz,
+      defaults: EventSuccessDefaults.recommendedForFormat(
+        EventFormatSnapshot.fromActivityKind(ActivityKind.pubQuiz),
       ).copyWith(hostGoal: 'Make every team feel welcome'),
     );
     final draft = EventRehearsalConfiguration.defaults(

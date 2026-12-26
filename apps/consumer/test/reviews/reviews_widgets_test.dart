@@ -15,6 +15,7 @@ import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_reviews/data/reviews_repository.dart';
 import 'package:catch_reviews/domain/review.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
+import 'package:catch_test_support/guest_event_cards.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -256,8 +257,7 @@ void main() {
       repository: repository,
       providerOverrides: [
         watchOwnEventCardsForEventsProvider.overrideWith(
-          (ref, query) =>
-              Stream.value({event.id: GuestEventCard.fromEvent(event)}),
+          (ref, query) => Stream.value({event.id: guestEventCardOf(event)}),
         ),
       ],
     );

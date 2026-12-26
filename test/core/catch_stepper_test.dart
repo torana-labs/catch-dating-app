@@ -67,7 +67,7 @@ void main() {
     expect(find.text('0.7 km'), findsOneWidget);
   });
 
-  testWidgets('explicit actions use the same repeat and disable lifecycle', (
+  testWidgets('a held step repeats until the stepper is disabled', (
     tester,
   ) async {
     var increases = 0;
@@ -78,13 +78,13 @@ void main() {
         StatefulBuilder(
           builder: (context, setState) {
             update = setState;
-            return CatchStepper.actions(
+            return CatchStepper(
               value: 75,
+              min: 75,
               unit: 'min',
               decreaseSemanticLabel: 'Decrease',
               increaseSemanticLabel: 'Increase',
-              onDecrease: null,
-              onIncrease: () => increases++,
+              onChanged: (_) => increases++,
               enabled: enabled,
             );
           },

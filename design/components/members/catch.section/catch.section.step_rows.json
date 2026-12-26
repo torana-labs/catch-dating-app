@@ -1,0 +1,26 @@
+{
+  "id": "catch.section.step_rows",
+  "symbol": "CatchStepRowsLayout",
+  "file": "packages/catch_ui/lib/src/components/catch_step_rows_layout.dart",
+  "summary": "The rows of a section or a table and the lines between them, built 100 at a time as the page scrolls toward them, so a list of thousands of guests opens and updates quickly. Without a scrolling page it builds every row.",
+  "states": [
+    "whole",
+    "stepped"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.section",
+    "parentConceptId": "catch.section",
+    "qualifier": "layout",
+    "decisionRef": "contract-family:catch.section"
+  },
+  "level": "L3",
+  "roleNoun": "Layout",
+  "naming": {
+    "useCase": "StepRows",
+    "comparedWith": [
+      "catch.section"
+    ],
+    "reason": "Builds long lists in steps for CatchListSection and CatchTable; product code calls CatchSection() or CatchTable()."
+  }
+}

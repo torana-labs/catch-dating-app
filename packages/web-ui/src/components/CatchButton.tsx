@@ -74,7 +74,7 @@ export interface CatchButtonSheetProps extends CatchButtonAction {
   status?: CatchButtonStatus;
 }
 
-/** `CatchButton.selection`: a bounded current-value trigger with a tooltip. */
+/** Web only: a bounded current-value trigger with a tooltip. */
 export interface CatchButtonSelectionProps extends CatchButtonAction, CatchButtonColours {
   leading?: ReactNode;
   recipe: "selection";

@@ -49,8 +49,6 @@ describe("CatchSkeleton parity", () => {
     expect(skeletonCss).toContain("height: 120px;\n  border-radius: var(--catch-radius-md);");
     expect(layout).toContain("skeletonTextHeight = CatchIconSize.sm");
     expect(skeletonCss).toContain(`height: ${Number(icon.match(/static const double sm = ([\d.]+);/)?.[1])}px;`);
-    expect(layout).toContain("skeletonCircleExtent = CatchSpacing.s12");
-    expect(skeletonCss).toContain(`width: ${spacing("s12")}px;`);
     expect(skeleton).toContain("widthFactor: i == lines - 1 ? 0.6 : 1.0");
     expect(skeletonCss).toContain(".block > :last-child { width: 60%; }");
     expect(skeleton).toContain("bottom: i < lines - 1 ? CatchSpacing.s2 : CatchSpacing.s0");

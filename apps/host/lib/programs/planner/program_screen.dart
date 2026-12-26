@@ -341,6 +341,9 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
                     : context.goNamed(Routes.hostEventsScreen.name),
               ),
               title: program?.title,
+              status: days != null && days >= 0
+                  ? l10n.hostProgramDaysToGo(count: days)
+                  : null,
               actions: [
                 // The setup pages sit behind one More menu, after the guest
                 // grid's own actions while it shows.
@@ -378,8 +381,6 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
                         : controller.open(),
                   ),
                 ),
-                if (days != null && days >= 0)
-                  CatchBadge(label: l10n.hostProgramDaysToGo(count: days)),
               ],
             ),
             views: [
@@ -429,6 +430,7 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
                 button: CatchTopBarButton(
                   key: const ValueKey<String>('host-programme-team-invite'),
                   label: l10n.hostProgramTeamInviteShort,
+                  icon: CatchIcons.addPerson,
                   onPressed: program == null || archived
                       ? null
                       : () => unawaited(_invite(program.endsAt)),

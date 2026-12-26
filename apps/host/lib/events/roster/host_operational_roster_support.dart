@@ -1,5 +1,7 @@
 part of 'host_operational_roster_section.dart';
 
+/// The labels a guest shows: at most three, the most telling first.
+/// @feature guest-list-labels
 List<HostRosterInsightSignal> _displayInsightSignals(
   HostEventRosterInsight? insight,
 ) {
@@ -27,6 +29,7 @@ List<HostRosterInsightSignal> _displayInsightSignals(
       .toList(growable: false);
 }
 
+/// @feature guest-list-labels
 String _insightFilterLabel(
   BuildContext context,
   HostRosterInsightFilter filter,
@@ -56,6 +59,7 @@ String _insightFilterLabel(
   count: count,
 );
 
+/// @feature guest-list-labels
 String _insightSignalLabel(
   BuildContext context,
   HostRosterInsightSignal signal,
@@ -83,6 +87,7 @@ String _insightSignalLabel(
   HostRosterInsightSignal.member => context.l10n.membershipsBadgeMember,
 };
 
+/// @feature guest-list-labels
 CatchBadgeTone _insightSignalTone(HostRosterInsightSignal signal) =>
     switch (signal) {
       HostRosterInsightSignal.firstTime => CatchBadgeTone.brand,

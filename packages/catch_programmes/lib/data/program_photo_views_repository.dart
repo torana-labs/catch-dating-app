@@ -26,10 +26,10 @@ part 'program_photo_views_repository.g.dart';
 class ProgramPhotoViewsRepository {
   const ProgramPhotoViewsRepository(this._firestore, this._access);
 
-  /// Records are read a page of 100 at a time, up to this many (the callable
-  /// read 2,000; an album shows 60).
-  static const pageSize = 100;
-  static const maxRows = 1000;
+  /// Records are read this many at a time, up to [maxRows], as many as the
+  /// callable read; an album shows 60.
+  static const pageSize = 200;
+  static const maxRows = 2000;
 
   final FirebaseFirestore _firestore;
   final ProgramAccessRepository _access;
@@ -96,15 +96,7 @@ class ProgramPhotoViewsRepository {
       convert: (doc) => doc.data(),
       errorContext: _context,
     );
-    return pager.pages.map((pages) {
-      if (pages.hasMore &&
-          !pages.loadingMore &&
-          pages.nextPageError == null &&
-          pages.items.length < maxRows) {
-        pager.loadMore();
-      }
-      return pages.items;
-    });
+    return watchWholeList(pager);
   }
 
   // firestore-index: programPhotos(programId:ASCENDING, createdAtMillis:DESCENDING, __name__:DESCENDING)

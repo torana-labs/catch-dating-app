@@ -13,7 +13,7 @@ export function hostSectionCompositionProblems(source, file) {
   const failures = [];
   for (const match of code.matchAll(/\bCatchSection\s*\.\s*(contained|plain|divided)\s*\(/gu)) {
     const line = code.slice(0, match.index).split('\n').length;
-    failures.push(`${file}:${line}: use the owned action, collection, status or fieldRows recipe instead of ${match[1]}.`);
+    failures.push(`${file}:${line}: use the owned action or fieldRows recipe instead of ${match[1]}.`);
   }
   for (const match of code.matchAll(/\b(CatchEmptyState|EventSuccessReportEmptyState|CatchSurface|Card)(?:\s*\.\s*\w+)?\s*\(/gu)) {
     const line = code.slice(0, match.index).split('\n').length;

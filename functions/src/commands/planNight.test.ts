@@ -128,7 +128,7 @@ test("apply saves the plan on the workspace draft and replays", async () => {
   assert.equal(plan.organizerId, ORGANIZER_ID);
   // The topology is kept, not dropped (C4 PR 3).
   assert.deepEqual(plan.structureConfig, {unitKind: "wholeGroup", unitSize: 24, unitCount: 1, rotationIntervalMinutes: null,
-    revealCountdownSeconds: (plan.structureConfig as {revealCountdownSeconds: number}).revealCountdownSeconds, topology: "set"});
+    revealCountdownSeconds: 10, topology: "set"});
   const again = await planNightHandler(call(envelope("apply", {}, {confirm})), h.deps);
   assert.equal(again.status, "replayed");
 });

@@ -1,12 +1,10 @@
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/catalog_preview.dart';
 import 'package:widgetbook_workspace/support/contract_preview.dart';
 
-import '../../preview_layout_contracts.dart';
 import '../../support/widgetbook_harness.dart';
 
 @widgetbook.UseCase(
@@ -34,99 +32,6 @@ Widget catchStatColumnCatalogStates(BuildContext context) {
               label: 'Return rate',
               note: 'Up 4%',
               noteTone: CatchMetricTileTone.success,
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Group states',
-  type: CatchMetaRow,
-  path: '[Core catalog]/Data display',
-)
-Widget catchMetaRowGroupStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CatchMetaRow.group',
-    catalogId: 'core.widgets.catch_meta_dot_row',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'entries / trailing / truncation',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.standardContractWidth,
-          child: CatchMetaRow.group(
-            entries: [
-              CatchMetaEntry(label: 'Tonight', icon: CatchIcons.addToCalendar),
-              CatchMetaEntry(label: 'Bandra West', icon: CatchIcons.location),
-              CatchMetaEntry(label: 'Easy pace'),
-            ],
-            trailing: CatchMetaEntry(label: '2.4 km'),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Flow states',
-  type: CatchMetaRow,
-  path: '[Core catalog]/Data display',
-)
-Widget catchMetaRowFlowStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CatchMetaRow.flow',
-    catalogId: 'core.widgets.catch_meta_dot_row.flow',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'entries / truncation',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.compactComponentWidth,
-          child: CatchMetaRow.flow(
-            entries: [
-              CatchMetaEntry(label: 'Tonight', icon: CatchIcons.addToCalendar),
-              CatchMetaEntry(label: 'Bandra West', icon: CatchIcons.location),
-              CatchMetaEntry(label: 'Easy pace'),
-            ],
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Entry states',
-  type: CatchMetaRow,
-  path: '[Core catalog]/Data display',
-)
-Widget catchMetaRowEntryStates(BuildContext context) {
-  final t = CatchTokens.of(context);
-
-  return WidgetbookCatalogFrame(
-    title: 'CatchMetaRow.entry',
-    catalogId: 'core.widgets.catch_meta_dot_row.entry',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'plain / icon / strong',
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const CatchMetaRow.entry(entry: CatchMetaEntry(label: 'Tonight')),
-            const SizedBox(width: CatchSpacing.s4),
-            CatchMetaRow.entry(
-              entry: CatchMetaEntry(
-                label: 'Bandra',
-                icon: CatchIcons.location,
-                iconColor: t.primary,
-              ),
-            ),
-            const SizedBox(width: CatchSpacing.s4),
-            const CatchMetaRow.entry(
-              entry: CatchMetaEntry(label: '2.4 km'),
-              isStrong: true,
             ),
           ],
         ),

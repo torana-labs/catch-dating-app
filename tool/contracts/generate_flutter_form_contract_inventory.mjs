@@ -35,8 +35,6 @@ const EDITABLE_SYMBOLS = new Set([
   "formMultiChoiceRow",
   "formSingleChoiceRow",
   "formTextRow",
-  "selfProfileMultiChoiceDescriptor",
-  "selfProfileRangeDescriptor",
   "selfProfileSingleChoiceDescriptor",
 ]);
 
@@ -147,14 +145,6 @@ export function scanCatchFieldCalls({source, file = "fixture.dart"}) {
       expression: /SelfProfileSingleChoiceFieldRowDescriptor(?:<[^>]+>)?\s*\(/g,
       symbol: () => "selfProfileSingleChoiceDescriptor",
     },
-    {
-      expression: /SelfProfileMultiChoiceFieldRowDescriptor(?:<[^>]+>)?\s*\(/g,
-      symbol: () => "selfProfileMultiChoiceDescriptor",
-    },
-    {
-      expression: /SelfProfileRangeFieldRowDescriptor\s*\(/g,
-      symbol: () => "selfProfileRangeDescriptor",
-    },
   ];
   for (const pattern of patterns) {
     let match;
@@ -210,14 +200,10 @@ function isBound(entry) {
   if (entry.symbol === "rangeSlider") {
     return entry.minimumContract != null && entry.maximumContract != null;
   }
-  if (entry.symbol === "selfProfileRangeDescriptor") {
-    return entry.contract != null && entry.maximumContract != null;
-  }
   if (
     entry.symbol === "formSingleChoiceRow" ||
     entry.symbol === "formMultiChoiceRow" ||
-    entry.symbol === "selfProfileSingleChoiceDescriptor" ||
-    entry.symbol === "selfProfileMultiChoiceDescriptor"
+    entry.symbol === "selfProfileSingleChoiceDescriptor"
   ) {
     return entry.contract != null && entry.contractValue != null;
   }
@@ -481,8 +467,6 @@ function run() {
         `${entry.file}:${entry.line}: ${entry.symbol} is missing ` +
           (entry.symbol === "rangeSlider"
             ? "generated minimum/maximum contract bindings"
-            : entry.symbol === "selfProfileRangeDescriptor"
-            ? "generated minimum/maximum descriptor bindings"
             : entry.symbol.includes("Choice") ||
               entry.symbol.includes("ChoiceDescriptor")
             ? "a generated contract binding and contractValue serializer"

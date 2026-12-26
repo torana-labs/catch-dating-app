@@ -435,8 +435,6 @@
       "intents.admissionPreset.value"
     ],
     "updateUserProfilePatch": [
-      "activityPreferences.running.paceMaxSecsPerKm",
-      "activityPreferences.running.paceMinSecsPerKm",
       "activityPreferences.running.preferredDistances",
       "children",
       "city",

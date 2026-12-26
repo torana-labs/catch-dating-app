@@ -9,6 +9,7 @@ import 'package:catch_platform/firebase/live_paged_query.dart';
 import 'package:catch_platform/streams/clocked_listener.dart';
 import 'package:catch_platform/streams/combine_latest.dart';
 import 'package:catch_programmes/data/program_access_repository.dart';
+import 'package:catch_programmes/data/program_list_limits.dart';
 import 'package:catch_programmes/data/program_work_shell_repository.dart';
 import 'package:catch_programmes/domain/program_access_view.dart';
 import 'package:catch_programmes/domain/program_departures_models.dart';
@@ -35,10 +36,9 @@ class ProgramTransportViewsRepository {
     this._clock,
   );
 
-  /// Rows are read in pages of this many, each page its own listener, up to
-  /// [maxRows] a list (the departures callable capped at 500 journeys).
-  static const pageSize = 100;
-  static const maxRows = 500;
+  /// Rows are read in pages of this many, each page its own listener, and a
+  /// list is sent whole: the screens count and group every row.
+  static const pageSize = 200;
 
   final FirebaseFirestore _firestore;
   final ProgramAccessRepository _access;
@@ -344,21 +344,11 @@ class ProgramTransportViewsRepository {
       final pager = LivePagedQuery<Map<String, dynamic>, Map<Object?, Object?>>(
         query: query.orderBy(FieldPath.documentId),
         pageSize: pageSize,
-        maxRows: maxRows,
+        maxRows: programGuestRowLimit,
         convert: (doc) => doc.data(),
         errorContext: context,
       );
-      // The screens count and group every row, so each next page opens as
-      // soon as the one before it has arrived.
-      return pager.pages.map((pages) {
-        if (pages.hasMore &&
-            !pages.loadingMore &&
-            pages.nextPageError == null &&
-            pages.items.length < maxRows) {
-          pager.loadMore();
-        }
-        return pages.items;
-      });
+      return watchWholeList(pager);
     }
 
     var combined = one(queries.first);

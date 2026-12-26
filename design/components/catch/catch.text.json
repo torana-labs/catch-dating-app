@@ -159,7 +159,7 @@
         "default": false,
         "dartType": "bool",
         "tsType": "boolean",
-        "notes": "Flutter only. At enlarged text, the text grows only until its longest word fills the width, so no word is cut in two. Never smaller than its usual size."
+        "notes": "Flutter only. At enlarged text, the text grows only until its longest word fills the width, so no word is cut in two. Never smaller than its usual size. The display roles always do this."
       },
       {
         "name": "numeric",

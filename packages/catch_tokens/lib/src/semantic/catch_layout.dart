@@ -17,23 +17,12 @@ abstract final class CatchLayout {
   static const double workspaceEditorWidth = maxContentWidth;
 
   static const double pageBodyHorizontalGutters = CatchSpacing.screenPx * 2;
-  static const double screenPageMaxExtent =
-      maxContentWidth + pageBodyHorizontalGutters;
 
   /// Confirm-dialog max card width from the implementation handoff.
   static const double confirmDialogMaxWidth = 320.0;
 
   /// Full-screen confirm-dialog inset from the implementation handoff.
   static const double confirmDialogInset = CatchSpacing.s7;
-
-  /// Shared horizontal gutter for detail screens with sliver-native content.
-  static const double detailScreenHorizontalPadding = CatchSpacing.s5;
-
-  /// First content offset after a detail hero or pinned header.
-  static const double detailScreenTopPadding = CatchSpacing.s3;
-
-  /// Bottom breathing room inside sliver-native detail sections.
-  static const double detailScreenBottomPadding = CatchSpacing.s6;
 
   // The expanded club title is set in the S display step (D19): 30px at 1.05.
 
@@ -43,17 +32,12 @@ abstract final class CatchLayout {
       CatchSpacing.micro6 + CatchStroke.hairline;
   static const double badgeActionHeight = 33.0;
   static const double badgeActionIconSize = 15.0;
-  static const double activityAvatarInitialsScale = 0.32;
   static const double personAvatarInitialsScale = 0.34;
   static const double avatarCountFontScale = 0.30;
-  static const double avatarVeilGlyphScale = 0.38;
   static const double avatarObscuringBlurSigma = 3.5;
   static const double avatarObscuringScale = 1.16;
   // A label rectangle stays inside the circular frame, including its corners.
   static const double avatarLabelContentScale = 0.7;
-  static const double activityAvatarGradientRotationDegrees = 150.0;
-  static const double activityAvatarTextureStrokeWidth = 2.0;
-  static const double activityAvatarTextureStride = 13.0;
   static const double distanceRingDefaultSize = 170.0;
   static const double distanceRingStrokeWidth = 1.2;
   static const double distanceRingLabelOverhang = 10.0;
@@ -77,8 +61,6 @@ abstract final class CatchLayout {
   static const double menuRowIconSize = 20.0;
   static const double menuRowCheckSize = 16.0;
   static const double menuViewportInset = CatchSpacing.s4;
-  static const double activityChipIconSize = 15.0;
-  static const double activityChipIconGap = 7.0;
   static const double controlCompactMinHeight =
       CatchSpacing.s12 + CatchSpacing.s1;
   static const double controlMdMinHeight = CatchSpacing.s12 + CatchSpacing.s2;
@@ -105,7 +87,6 @@ abstract final class CatchLayout {
   static const double countryCodeSelectorWidth = 136.0;
   // Shared roster board (design-system components/hosting/RosterBoard).
 
-  static const double horizontalRailHeight = 92.0;
   static const int actionMenuMaxItems = 5;
   static const double actionMenuWidth = 280.0;
 
@@ -175,7 +156,6 @@ abstract final class CatchLayout {
   static const double sheetViewportMaxHeightFraction = 0.9;
   static const double skeletonCardHeight = 120.0;
   static const double skeletonTextHeight = CatchIconSize.sm;
-  static const double skeletonCircleExtent = CatchSpacing.s12;
   static const double avatarIdentityExtent = 64.0;
   static const double tabBarExtent = 64.0;
   static const double tabBarBlurSigma = 10.0;
@@ -211,10 +191,6 @@ abstract final class CatchLayout {
   static const double tabBarDragBottomLimit =
       tabBarExtent + tabBarDragCancelSlop;
   static const double workspaceDirectoryWidth = 360.0;
-
-  static const double appShellRailItemMinHeight = 64.0;
-  static const double appShellSidebarItemMinHeight = 48.0;
-  static const double tabRailHeight = 44.0;
 
   /// Leading glyph plus its readable separation inside an option label.
   static double get optionGroupIconSlotExtent =>

@@ -27,14 +27,7 @@ class WorkspacePane extends StatelessWidget {
       children: [
         CatchWorkspaceHeader(child: title),
         if (actions case final actions?)
-          SizedBox(
-            height: switch (actions) {
-              final CatchScaledPreferredSize scaled =>
-                scaled.preferredSizeFor(context).height,
-              _ => CatchPageTabBar.heightFor(context),
-            },
-            child: actions,
-          ),
+          SizedBox(height: actions.preferredSize.height, child: actions),
         Expanded(child: body),
       ],
     ),

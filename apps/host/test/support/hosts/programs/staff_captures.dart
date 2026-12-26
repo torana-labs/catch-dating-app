@@ -121,7 +121,7 @@ Widget hostStaffLeadCapture() =>
     StaffLeadScreen(programId: staffProgramId, now: () => staffNightNow);
 
 Widget hostStaffAlertsCapture() =>
-    StaffAlertsScreen(programId: staffProgramId, now: () => staffNightNow);
+    const StaffAlertsScreen(programId: staffProgramId);
 
 /// No work saved on the phone.
 const hostStaffCaptureOverridesEmptyOutbox = ProgramOperationOutboxSummary([]);

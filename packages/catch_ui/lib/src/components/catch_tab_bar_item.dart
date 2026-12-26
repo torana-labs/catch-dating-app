@@ -16,7 +16,6 @@ class CatchTabBarItem<T> {
     this.semanticValue,
     this.semanticHint,
     this.section,
-    this.pinned = false,
   });
 
   final T id;
@@ -37,10 +36,6 @@ class CatchTabBarItem<T> {
   /// Sidebar: a heading drawn above the first item of each section ("Work",
   /// "Records"); the rail draws a short rule instead.
   final String? section;
-
-  /// Bottom bar: when any item is pinned and the bar has More, only pinned
-  /// items show, followed by More.
-  final bool pinned;
 }
 
 /// Who a destination stands for, drawn as its avatar: a photo or logo, else
@@ -70,18 +65,5 @@ class CatchTabBarAction {
 
   /// Null draws the add icon.
   final IconData? icon;
-  final VoidCallback? onPressed;
-}
-
-/// Where More goes on a bottom bar whose items are pinned: a sheet or a page
-/// listing every destination.
-@immutable
-class CatchTabBarMore {
-  const CatchTabBarMore({required this.label, this.badge = 0, this.onPressed});
-
-  final String label;
-
-  /// A count that needs attention somewhere behind More.
-  final int badge;
   final VoidCallback? onPressed;
 }

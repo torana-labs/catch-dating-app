@@ -172,7 +172,7 @@
       "id": "matches_error",
       "kind": "error",
       "status": "captured",
-      "source": "ChatsListDisplayState maps match stream failures to ChatsListError before ChatsList renders CatchLocalizedSliverErrorState with AppErrorContext.chat and retry invalidation.",
+      "source": "ChatsListDisplayState maps match stream failures to ChatsListError before ChatsList renders CatchLocalizedErrorState with AppErrorContext.chat and retry invalidation.",
       "nextAction": "Capture registered; continue with adapter extraction, interaction-specific mutation proof, design-reference export, and advisory pixel comparison.",
       "previewIds": [
         "ChatsListScreen/Consumer route states"

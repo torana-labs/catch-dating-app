@@ -18,7 +18,6 @@ final class HostDirectoryWorkspace<T extends Object> extends HostWorkspaceSpec {
     required this.detailBuilder,
     required this.unselected,
     this.onBack,
-    this.descendants = const [],
     this.recordId,
   });
   final Widget index;
@@ -26,7 +25,6 @@ final class HostDirectoryWorkspace<T extends Object> extends HostWorkspaceSpec {
   final Widget Function(T) detailBuilder;
   final Widget unselected;
   final VoidCallback? onBack;
-  final List<HostWorkspaceRecord> descendants;
   final String Function(T)? recordId;
 
   @override
@@ -38,20 +36,16 @@ final class HostDirectoryWorkspace<T extends Object> extends HostWorkspaceSpec {
           : (recordId?.call(selection!) ?? 'record'),
       child: selection == null ? unselected : detailBuilder(selection!),
     ),
-    if (selection != null)
-      for (final record in descendants)
-        CatchWorkspacePane(id: record.id, child: record.content),
   ];
   @override
-  String get _compactPaneId => selection == null
-      ? 'index'
-      : descendants.isEmpty
-      ? (recordId?.call(selection!) ?? 'record')
-      : descendants.last.id;
+  String get _compactPaneId =>
+      selection == null ? 'index' : (recordId?.call(selection!) ?? 'record');
   @override
   VoidCallback? get _onBack => selection == null ? null : onBack;
 }
 
+/// A form with a live preview of the page it edits beside it.
+/// @feature organizer-page-live-preview
 final class HostEditorWorkspace extends HostWorkspaceSpec {
   const HostEditorWorkspace({
     required this.editor,
@@ -87,13 +81,6 @@ final class HostTaskWorkspace extends HostWorkspaceSpec {
   String get _compactPaneId => 'index';
   @override
   VoidCallback? get _onBack => null;
-}
-
-/// A descendant record contains no geometry or device-specific presentation.
-final class HostWorkspaceRecord {
-  const HostWorkspaceRecord({required this.id, required this.content});
-  final String id;
-  final Widget content;
 }
 
 /// Sole adapter from semantic workspaces and router ancestry to physical panes.
@@ -327,6 +314,7 @@ class HostWorkspaceRecordScope extends InheritedWidget {
 
 /// A routed editor contributes its preview to the enclosing strip. It never
 /// starts a second horizontal viewport inside an existing navigation pane.
+/// @feature organizer-page-live-preview
 class HostWorkspaceEditorLayout extends StatefulWidget {
   const HostWorkspaceEditorLayout({
     super.key,

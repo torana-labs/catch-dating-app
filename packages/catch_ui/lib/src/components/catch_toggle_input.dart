@@ -35,6 +35,8 @@ class CatchToggleInput extends StatefulWidget {
   final bool value;
   final ValueChanged<bool>? onChanged;
   final CatchContractFieldConstraints? contract;
+
+  /// @public the field-contract lint reads it where the field is built.
   final String? contractExemption;
   final String? semanticLabel;
   final bool _field;

@@ -1,12 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:catch_tokens/catch_tokens.dart';
-import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
-
-enum CatchBarIndicatorVariant { rounded, square }
 
 /// One bar of a [CatchBarIndicator.chart]: a week, a day.
 @immutable
@@ -25,41 +22,17 @@ class CatchBarIndicatorBar {
   final bool partial;
 }
 
-/// One quantitative bar, including empty stubs and bounded fractional values.
-///
-/// [CatchBarIndicator.chart] is the system BarChart: simple bars on one scale
+/// The system BarChart: simple bars on one scale
 /// with each value above its bar and its label beneath, the running period
 /// outlined, read aloud as one image through [label].
 class CatchBarIndicator extends StatelessWidget {
-  const CatchBarIndicator({
-    super.key,
-    required this.value,
-    required this.maxValue,
-    this.variant = CatchBarIndicatorVariant.rounded,
-    this.minFilledHeightFactor = 0.06,
-    this.emptyHeightFactor = 0.02,
-    this.filledColor,
-    this.emptyColor,
-  }) : assert(minFilledHeightFactor >= 0 && minFilledHeightFactor <= 1),
-       assert(emptyHeightFactor >= 0 && emptyHeightFactor <= 1),
-       bars = null,
-       label = null,
-       height = chartHeight;
-
   /// The system BarChart: [bars] on one scale in a plot [height] tall.
   const CatchBarIndicator.chart({
     super.key,
-    required List<CatchBarIndicatorBar> this.bars,
-    required String this.label,
+    required this.bars,
+    required this.label,
     this.height = chartHeight,
-  }) : assert(height > _chartValueBand),
-       value = 0,
-       maxValue = 1,
-       variant = CatchBarIndicatorVariant.rounded,
-       minFilledHeightFactor = 0,
-       emptyHeightFactor = 0,
-       filledColor = null,
-       emptyColor = null;
+  }) : assert(height > _chartValueBand);
 
   /// The chart's default plot height.
   static const double chartHeight =
@@ -68,51 +41,16 @@ class CatchBarIndicator extends StatelessWidget {
   /// The plot space each column keeps for the value above its bar.
   static const double _chartValueBand = CatchSpacing.s6;
 
-  /// The chart's bars, or null for a single bar.
-  final List<CatchBarIndicatorBar>? bars;
+  final List<CatchBarIndicatorBar> bars;
 
   /// The chart's spoken description: what the bars count.
-  final String? label;
+  final String label;
 
   /// The chart's plot height.
   final double height;
 
-  final num value;
-  final num maxValue;
-  final CatchBarIndicatorVariant variant;
-  final double minFilledHeightFactor;
-  final double emptyHeightFactor;
-  final Color? filledColor;
-  final Color? emptyColor;
-
   @override
   Widget build(BuildContext context) {
-    final bars = this.bars;
-    if (bars != null) return _chart(context, bars);
-    final ratio = maxValue <= 0
-        ? emptyHeightFactor
-        : (value / maxValue).clamp(minFilledHeightFactor, 1).toDouble();
-    final color = value <= 0
-        ? emptyColor ?? CatchTokens.of(context).line2
-        : filledColor ?? CatchTokens.of(context).ink;
-    return Align(
-      alignment: Alignment.bottomCenter,
-      child: FractionallySizedBox(
-        widthFactor: 1,
-        heightFactor: ratio,
-        child: switch (variant) {
-          CatchBarIndicatorVariant.rounded => CatchPaintSurface(
-            radius: CatchRadius.xs,
-            backgroundColor: color,
-            child: const SizedBox.expand(),
-          ),
-          CatchBarIndicatorVariant.square => ColoredBox(color: color),
-        },
-      ),
-    );
-  }
-
-  Widget _chart(BuildContext context, List<CatchBarIndicatorBar> bars) {
     final t = CatchTokens.of(context);
     final top = bars.fold<num>(
       1,

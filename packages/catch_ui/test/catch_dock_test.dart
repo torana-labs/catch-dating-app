@@ -91,29 +91,22 @@ void main() {
     expect(find.text('Later'), findsNothing);
   });
 
-  testWidgets('a pane puts the note above next and the three actions', (
+  testWidgets('a pane puts what comes next beside the three actions', (
     tester,
   ) async {
-    final note = TextEditingController();
-    addTearDown(note.dispose);
     await _pump(
       tester,
-      CatchDock(
+      const CatchDock(
         placement: CatchDockPlacement.pane,
-        primary: const CatchDockAction(label: 'Approve'),
-        secondary: const CatchDockAction(label: 'Ask'),
-        danger: const CatchDockAction(label: 'Reject'),
-        note: CatchDockNote(label: 'Why?', controller: note),
-        next: const Text('Then: Harbor Social'),
+        primary: CatchDockAction(label: 'Approve'),
+        secondary: CatchDockAction(label: 'Ask'),
+        danger: CatchDockAction(label: 'Reject'),
+        next: Text('Then: Harbor Social'),
       ),
       width: 900,
     );
     expect(find.byKey(const ValueKey('catch_dock.pane')), findsOneWidget);
-    expect(find.byType(CatchTextInput), findsOneWidget);
-    expect(
-      tester.getRect(find.byType(CatchTextInput)).bottom,
-      lessThanOrEqualTo(tester.getRect(find.text('Approve')).top),
-    );
+    expect(find.text('Then: Harbor Social'), findsOneWidget);
     final reject = tester.getRect(find.text('Reject'));
     final ask = tester.getRect(find.text('Ask'));
     final approve = tester.getRect(find.text('Approve'));
@@ -121,8 +114,6 @@ void main() {
     expect(ask.right, lessThan(approve.left));
     expect(_button(tester, 'Approve').size, CatchButtonSize.md);
     expect(_button(tester, 'Reject').variant, CatchButtonVariant.quiet);
-    await tester.enterText(find.byType(EditableText), 'Duplicate');
-    expect(note.text, 'Duplicate');
   });
 
   testWidgets('a loading primary shows the busy state', (tester) async {

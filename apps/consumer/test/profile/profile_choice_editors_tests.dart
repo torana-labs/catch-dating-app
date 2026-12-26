@@ -418,38 +418,6 @@ void _registerProfileChoiceEditorsTests() {
     expect(find.text(EducationLevel.masters.label), findsOneWidget);
   });
 
-  testWidgets('ProfileMultiEnumRow renders through the inline editor', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _profileWidgetHarness(
-        ProfileMultiEnumRow<Language>(
-          saver: _unusedProfileSaver,
-          icon: CatchIcons.web,
-          label: 'Languages',
-          contract: CatchContractConstraints.updateUserProfilePatchLanguages,
-          contractValue: (value) => value.name,
-          values: Language.values,
-          selected: const [Language.english, Language.hindi],
-          fieldName: 'languages',
-          patchForValues: (values) => UpdateUserProfilePatch(languages: values),
-          isExpanded: false,
-          onTap: () {},
-          onSaved: () {},
-          onCancel: () {},
-        ),
-      ),
-    );
-
-    expect(find.byType(ProfileMultiEnumRow<Language>), findsOneWidget);
-    expect(
-      find.byType(ProfileInlineMultiChoiceEntryEditor<Language>),
-      findsOneWidget,
-    );
-    expect(find.text('Languages'), findsOneWidget);
-    expect(find.text('English · Hindi'), findsOneWidget);
-  });
-
   testWidgets('single-choice chip saves only after Done', (tester) async {
     final repository = FakeProfileEditUserProfileRepository();
     final user = buildUser(name: 'Suvrat Garg');

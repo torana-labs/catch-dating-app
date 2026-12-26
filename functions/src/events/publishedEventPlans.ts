@@ -1,5 +1,5 @@
 import {FieldPath} from "firebase-admin/firestore";
-import type {EventDocument} from
+import type {EventDocument, OrganizerDocument} from
   "../shared/generated/firestoreAdminTypes";
 import type {PrepareNewEventPlan} from "./newEventPlan";
 import {publishedRuntimeAccessPatch} from "./runtimeAccess";
@@ -53,8 +53,10 @@ export async function backfillPublishedEventPlans(params: {
             (event.endTime ?? event.startTime).toMillis() <= nowMillis) {
           return null;
         }
+        const organizer = (await tx.get(db.collection("organizers")
+          .doc(event.organizerId))).data() as OrganizerDocument | undefined;
         const plan = await prepareNewPlan({db, tx,
-          defaults: {enabled: true}, eventId, event,
+          savedGuide: {hostDefaults: organizer?.hostDefaults}, eventId, event,
           organizerId: event.organizerId, serverTimestamp});
         const page = publishedRuntimeAccessPatch(event);
         const missing = {eventId, plan: plan?.exists === false,

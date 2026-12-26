@@ -12,7 +12,7 @@ export type CatchAvatarStatus = "none" | "online" | "checkedIn" | "away";
 /** Flutter `CatchAvatarVariant`. */
 export type CatchAvatarVariant = "circle" | "square";
 
-/** Flutter `CatchAvatarColors`: a caller-resolved pigment with its deep and soft tints. */
+/** Web only: a caller-resolved pigment with its deep and soft tints. */
 export interface CatchAvatarColors {
   accent: string;
   deep: string;
@@ -99,7 +99,7 @@ export interface CatchAvatarCountProps extends CatchAvatarFrame {
   recipe: "count";
 }
 
-/** `CatchAvatar.veiled`: a caller-coloured anonymous slot. */
+/** Web only: a caller-coloured anonymous slot. */
 export interface CatchAvatarVeiledProps extends CatchAvatarFrame {
   colors: CatchAvatarColors;
   recipe: "veiled";

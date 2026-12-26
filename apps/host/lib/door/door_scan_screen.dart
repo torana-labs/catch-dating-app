@@ -77,14 +77,10 @@ class _DoorScanScreenState extends State<DoorScanScreen> {
             close: true,
             onPressed: widget.onClose,
           ),
-          actions: [
-            CatchBadge(
-              label: l10n.doorHeadline(
-                checkedIn: widget.checkedIn,
-                expected: widget.expected,
-              ),
-            ),
-          ],
+          status: l10n.doorHeadline(
+            checkedIn: widget.checkedIn,
+            expected: widget.expected,
+          ),
         ),
         body: DoorScanBody(
           state: state,

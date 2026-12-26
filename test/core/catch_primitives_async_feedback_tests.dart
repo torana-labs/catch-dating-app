@@ -225,68 +225,6 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
     expect(compactWidths[1], closeTo(compactWidths[2], 0.5));
   });
 
-  testWidgets('CatchSection.horizontal is embedded and chromeless by default', (
-    tester,
-  ) async {
-    const railKey = ValueKey('embedded-rail');
-
-    await tester.pumpWidget(
-      _wrap(
-        SizedBox(
-          key: railKey,
-          width: 360,
-          child: CatchSection.horizontal(
-            title: 'Recommended',
-            itemCount: 1,
-            itemBuilder: (context, index) =>
-                const SizedBox(width: 48, height: 48, child: Text('Item 1')),
-          ),
-        ),
-      ),
-    );
-
-    final railLeft = tester.getTopLeft(find.byKey(railKey)).dx;
-
-    expect(tester.getTopLeft(find.text('Recommended')).dx, railLeft);
-    expect(tester.getTopLeft(find.text('Item 1')).dx, railLeft);
-    expect(find.byType(CatchDivider), findsNothing);
-  });
-
-  testWidgets(
-    'CatchSection.horizontal fullBleed owns rail gutters and divider',
-    (tester) async {
-      const railKey = ValueKey('full-bleed-rail');
-
-      await tester.pumpWidget(
-        _wrap(
-          SizedBox(
-            key: railKey,
-            width: 360,
-            child: CatchSection.horizontal(
-              title: 'Recommended',
-              itemCount: 1,
-              fullBleed: true,
-              itemBuilder: (context, index) =>
-                  const SizedBox(width: 48, height: 48, child: Text('Item 1')),
-            ),
-          ),
-        ),
-      );
-
-      final railLeft = tester.getTopLeft(find.byKey(railKey)).dx;
-
-      expect(
-        tester.getTopLeft(find.text('Recommended')).dx - railLeft,
-        CatchSpacing.screenPx,
-      );
-      expect(
-        tester.getTopLeft(find.text('Item 1')).dx - railLeft,
-        CatchSpacing.screenPx,
-      );
-      expect(find.byType(CatchDivider), findsOneWidget);
-    },
-  );
-
   testWidgets('CatchPageBody owns the page gutter in a pane scroll', (
     tester,
   ) async {
@@ -386,13 +324,7 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CatchMetaRow.group(
-                entries: [
-                  CatchMetaEntry(label: 'Tonight', icon: CatchIcons.date),
-                  const CatchMetaEntry(label: 'Bandra'),
-                ],
-                trailing: const CatchMetaEntry(label: '2.3 km'),
-              ),
+              CatchMetaRow(icon: CatchIcons.date, label: 'Tonight'),
               gapH12,
               CatchField.read(
                 copy: catchFieldCopy(AppLocalizationsEn()),
@@ -415,24 +347,7 @@ void _registerCatchPrimitivesAsyncFeedbackTests() {
     );
 
     expect(find.text('Tonight'), findsOneWidget);
-    expect(find.text('Bandra'), findsOneWidget);
-    expect(find.text('2.3 km'), findsOneWidget);
-    expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is CatchMetaRow &&
-            widget.variant == CatchMetaRowVariant.flow,
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is CatchMetaRow &&
-            widget.variant == CatchMetaRowVariant.entry,
-      ),
-      findsNWidgets(3),
-    );
+    expect(find.byIcon(CatchIcons.date), findsOneWidget);
     expect(find.text('Payment ID'), findsOneWidget);
     expect(find.text('pay_123'), findsOneWidget);
     expect(find.byType(ListTile), findsNothing);

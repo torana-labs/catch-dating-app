@@ -32,59 +32,6 @@ List<_Star> _stars(WidgetTester tester) => [
 ];
 
 void main() {
-  testWidgets('a score fills its stars in ink and outlines the rest', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_host(const CatchRating(value: 3)));
-
-    final t = CatchTokens.of(tester.element(find.byType(CatchRating)));
-    final stars = _stars(tester);
-    expect(stars, hasLength(CatchRating.starCount));
-    expect(stars.map((star) => star.color), [
-      t.ink,
-      t.ink,
-      t.ink,
-      t.line2,
-      t.line2,
-    ]);
-    expect(stars.map((star) => star.filled), [true, true, true, false, false]);
-    expect(stars.every((star) => star.extent == CatchIconSize.rating), isTrue);
-  });
-
-  testWidgets('a score is clamped to five stars and sized by its size', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _host(const CatchRating(value: 9, size: CatchRatingSize.md)),
-    );
-
-    final t = CatchTokens.of(tester.element(find.byType(CatchRating)));
-    final stars = _stars(tester);
-    expect(stars.every((star) => star.color == t.ink && star.filled), isTrue);
-    expect(stars.every((star) => star.extent == CatchIconSize.xs), isTrue);
-  });
-
-  testWidgets('a labelled score reads as one image; an unlabelled one is '
-      'silent', (tester) async {
-    final handle = tester.ensureSemantics();
-    await tester.pumpWidget(
-      _host(
-        const Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CatchRating(value: 4, label: '4 out of 5'),
-            CatchRating(key: ValueKey('silent'), value: 2),
-          ],
-        ),
-      ),
-    );
-
-    expect(find.bySemanticsLabel('4 out of 5'), findsOneWidget);
-    final silent = tester.getSemantics(find.byKey(const ValueKey('silent')));
-    expect(silent.label, isEmpty);
-    handle.dispose();
-  });
-
   testWidgets('an input reports the tapped star and names each choice', (
     tester,
   ) async {
@@ -113,9 +60,17 @@ void main() {
       isSemantics(isButton: true, isSelected: false),
     );
 
+    final t = CatchTokens.of(tester.element(find.byType(CatchRating)));
     final stars = _stars(tester);
     expect(stars.every((star) => star.extent == CatchSpacing.s10), isTrue);
-    expect(stars.where((star) => star.filled), hasLength(2));
+    expect(stars.map((star) => star.color), [
+      t.ink,
+      t.ink,
+      t.line2,
+      t.line2,
+      t.line2,
+    ]);
+    expect(stars.map((star) => star.filled), [true, true, false, false, false]);
     handle.dispose();
   });
 

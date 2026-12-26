@@ -33,7 +33,6 @@ void main() {
   }) async {
     final booking = EventDetailDock(
       event: event,
-      organizerId: event.organizerId,
       userProfile: buildUser(),
       now: now,
       participation: status == null

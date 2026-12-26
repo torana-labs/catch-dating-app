@@ -128,14 +128,13 @@ class _Fixture {
       uidProvider.overrideWithValue(const AsyncData('synthetic-account')),
       organizerProgramDetailProvider('p-1').overrideWith((ref) async => detail),
       programGuestListProvider('p-1').overrideWith(
-        (ref) async => ProgramGuestListPage.fromCallableData({
-          'programId': 'p-1',
-          'guests': <Map<String, Object?>>[],
-          'households': <Map<String, Object?>>[],
-          'functionGuests': <Map<String, Object?>>[],
-          'groups': <Map<String, Object?>>[],
-          'nextCursor': null,
-        }),
+        (ref) async => const ProgramGuestListPage(
+          programId: 'p-1',
+          guests: [],
+          households: [],
+          functionGuests: [],
+          groups: [],
+        ),
       ),
       programWorkEntryProvider('p-1', null).overrideWith((ref) {
         accessReads++;

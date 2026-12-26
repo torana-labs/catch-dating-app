@@ -2,9 +2,9 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_baseline_overhang_layout.dart';
 import 'package:catch_ui/src/components/catch_button.dart';
 import 'package:catch_ui/src/components/catch_index_row.dart';
+import 'package:catch_ui/src/components/catch_step_rows_layout.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/foundations/catch_text_styles.dart';
-import 'package:catch_ui/src/primitives/catch_divider.dart';
 import 'package:catch_ui/src/primitives/catch_text.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,6 +42,9 @@ class CatchSectionAction {
 /// [columns] flows the rows down into 2 or 3 columns 24 px apart (a
 /// scoreboard), which separate the rows instead of lines, and folds back to
 /// one column on compact windows.
+///
+/// A long list (a wedding's guests) builds its rows in steps as the page
+/// scrolls toward them, so opening it and changing it stay quick.
 class CatchListSection extends StatelessWidget {
   const CatchListSection({
     super.key,
@@ -81,9 +84,6 @@ class CatchListSection extends StatelessWidget {
     final split =
         columns != null &&
         CatchRootScope.sizeClassOf(context) != CatchWindowSize.compact;
-    final line = dividers == CatchSectionPlacement.none || columns != null
-        ? null
-        : const CatchDivider.section();
     final rows = timeline ? _joined() : children;
     final perColumn = split ? (rows.length / columns).ceil() : rows.length;
     // The kicker over the title, with the action or note on the title's
@@ -247,16 +247,9 @@ class CatchListSection extends StatelessWidget {
             ],
           )
         else if (rows.isNotEmpty)
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var index = 0; index < rows.length; index++) ...[
-                if (index > 0) ?line,
-                rows[index],
-              ],
-              if (dividers == CatchSectionPlacement.all) ?line,
-            ],
+          CatchStepRowsLayout(
+            dividers: columns != null ? CatchSectionPlacement.none : dividers,
+            children: rows,
           ),
       ],
     );

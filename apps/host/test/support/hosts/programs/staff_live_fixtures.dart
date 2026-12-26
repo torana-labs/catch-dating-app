@@ -3,7 +3,7 @@ import 'package:catch_programmes/domain/program_live_models.dart';
 
 import 'staff_fixtures.dart';
 
-Map<String, Object?> _alert(
+ProgramLiveAlert _alert(
   String id,
   String source,
   String severity,
@@ -13,7 +13,7 @@ Map<String, Object?> _alert(
   bool mine = false,
   String? assignee,
   int revision = 0,
-}) => {
+}) => ProgramLiveAlert.fromMap({
   'alertId': id,
   'source': source,
   'severity': severity,
@@ -24,26 +24,26 @@ Map<String, Object?> _alert(
   'assignedToMe': mine,
   'assigneeName': assignee,
   'revision': revision,
-};
+});
 
-Map<String, Object?> _function(
+ProgramLiveFunction _function(
   String id,
   String name,
   DateTime start,
   DateTime end,
-  String phase, {
+  ProgramLivePhase phase, {
   int? expected,
   int? checkedIn,
-}) => {
-  'functionId': id,
-  'name': name,
-  'venueName': 'Durbar hall, Lakeview Haveli',
-  'startsAtMillis': start.millisecondsSinceEpoch,
-  'endsAtMillis': end.millisecondsSinceEpoch,
-  'expectedCount': expected,
-  'checkedInCount': checkedIn,
-  'phase': phase,
-};
+}) => ProgramLiveFunction(
+  functionId: id,
+  name: name,
+  venueName: 'Durbar hall, Lakeview Haveli',
+  startsAt: start,
+  endsAt: end,
+  expectedCount: expected,
+  checkedInCount: checkedIn,
+  phase: phase,
+);
 
 /// The boards' Saturday night: the Sangeet on, two open alerts (one taken
 /// by me), one done.
@@ -53,21 +53,21 @@ ProgramLiveBoard staffLiveBoard() {
     'Sangeet',
     DateTime(2026, 12, 12, 20),
     DateTime(2026, 12, 12, 23, 30),
-    'now',
+    ProgramLivePhase.now,
     expected: 266,
     checkedIn: 184,
   );
-  return ProgramLiveBoard.fromCallableData({
-    'programId': staffProgramId,
-    'generatedAtMillis': staffNightNow.millisecondsSinceEpoch,
-    'now': sangeet,
-    'tonight': [
+  return ProgramLiveBoard(
+    programId: staffProgramId,
+    generatedAt: staffNightNow,
+    now: sangeet,
+    tonight: [
       _function(
         'haldi',
         'Haldi',
         DateTime(2026, 12, 12, 10),
         DateTime(2026, 12, 12, 13),
-        'done',
+        ProgramLivePhase.done,
       ),
       sangeet,
       _function(
@@ -75,11 +75,13 @@ ProgramLiveBoard staffLiveBoard() {
         'Dinner opens',
         DateTime(2026, 12, 12, 21, 15),
         DateTime(2026, 12, 12, 23),
-        'next',
+        ProgramLivePhase.next,
       ),
     ],
-    'travel': {'expected': 23, 'atCurb': 6, 'disrupted': 1},
-    'alerts': [
+    expected: 23,
+    atCurb: 6,
+    disrupted: 1,
+    alerts: [
       _alert(
         'flight_leg-1',
         'flight',
@@ -108,20 +110,20 @@ ProgramLiveBoard staffLiveBoard() {
         revision: 2,
       ),
     ],
-    'truncated': false,
-  });
+    truncated: false,
+  );
 }
 
 /// The Haveli's Tuesday departures: one late, one checked out, one gone.
 ProgramDeparturesRoster staffDepartures() {
-  Map<String, Object?> row(
+  ProgramDepartureRow row(
     String id,
     String name,
     String state,
     DateTime leaveBy, {
     String? room,
     String? party,
-  }) => {
+  }) => ProgramDepartureRow.fromMap({
     'legId': id,
     'guestId': 'g-$id',
     'guestDisplayName': name,
@@ -136,13 +138,13 @@ ProgramDeparturesRoster staffDepartures() {
     'roomLabel': room,
     'state': state,
     'revision': 1,
-  };
-  return ProgramDeparturesRoster.fromCallableData({
-    'programId': staffProgramId,
-    'hotelId': staffHotelId,
-    'hotelName': 'Lakeview Haveli',
-    'generatedAtMillis': DateTime(2026, 12, 15, 9, 40).millisecondsSinceEpoch,
-    'rows': [
+  });
+  return ProgramDeparturesRoster(
+    programId: staffProgramId,
+    hotelId: staffHotelId,
+    hotelName: 'Lakeview Haveli',
+    generatedAt: DateTime(2026, 12, 15, 9, 40),
+    rows: [
       row(
         'a',
         'Neha Mehra',
@@ -160,8 +162,8 @@ ProgramDeparturesRoster staffDepartures() {
       ),
       row('c', 'Sana Khan', 'left', DateTime(2026, 12, 15, 8)),
     ],
-    'checkedOut': 41,
-    'leavingSoon': 14,
-    'lateCheckouts': 3,
-  });
+    checkedOut: 41,
+    leavingSoon: 14,
+    lateCheckouts: 3,
+  );
 }

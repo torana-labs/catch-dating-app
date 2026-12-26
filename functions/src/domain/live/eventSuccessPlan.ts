@@ -1,8 +1,11 @@
 import * as admin from "firebase-admin";
-import {eventSuccessStructureDefaults} from
-  "../../shared/generated/eventSuccessPlaybookShapes";
-import type {EventDocument, EventFormatSnapshot} from
-  "../../shared/generated/firestoreAdminTypes";
+import {
+  eventSuccessPlaybookShapes, eventSuccessStructureDefaults,
+  type EventSuccessStructureDefault,
+} from "../../shared/generated/eventSuccessPlaybookShapes";
+import type {
+  EventDocument, EventFormatSnapshot, OrganizerDocument,
+} from "../../shared/generated/firestoreAdminTypes";
 import type {CreateEventCallablePayload} from
   "../../shared/generated/createEventCallablePayload";
 import {requireScheduledEvent} from "../../events/configuredEvent";
@@ -39,18 +42,16 @@ function normalizeEventSuccessStructureConfig(
   const source = isDeprecatedTeamRotationDefault(raw, interactionModel) ?
     undefined :
     raw;
+  if (!source) return fallback;
+  // Everything the host set is kept: the layout, court or table capacity,
+  // repeat rules and arrival groups, not only the group size.
   return {
-    unitKind: source?.unitKind ?? fallback.unitKind,
-    unitSize: source?.unitSize ?? fallback.unitSize,
-    unitCount: source?.unitCount ?? fallback.unitCount,
+    ...source,
+    unitCount: source.unitCount ?? fallback.unitCount,
     rotationIntervalMinutes:
-      source?.rotationIntervalMinutes ?? fallback.rotationIntervalMinutes,
+      source.rotationIntervalMinutes ?? fallback.rotationIntervalMinutes,
     revealCountdownSeconds:
-      source?.revealCountdownSeconds ?? fallback.revealCountdownSeconds,
-    // The host's topology and court or table capacity are kept, not dropped.
-    ...(source?.topology !== undefined ? {topology: source.topology} : {}),
-    ...(source?.resourceCapacity !== undefined ?
-      {resourceCapacity: source.resourceCapacity} : {}),
+      source.revealCountdownSeconds ?? fallback.revealCountdownSeconds,
   };
 }
 
@@ -160,8 +161,7 @@ function defaultEventSuccessPlaybookIdFor(
 ): string {
   // contracts/catalogs/event_success_playbook_shapes.json; an unknown model
   // falls back to the pace-pod run, as it always has.
-  const shape = eventSuccessStructureDefaults[interactionModel] ??
-    eventSuccessStructureDefaults.pacePods;
+  const shape = structureDefaultFor(interactionModel);
   return primitives.compatibilityPolicy === "mutualInterestOnly" &&
     shape.mutualInterestOnlyPlaybookId ?
     shape.mutualInterestOnlyPlaybookId :
@@ -211,12 +211,8 @@ function defaultEventSuccessModuleIdsFor(
 }
 
 /**
- * Resolves optional contract primitives from the event format.
- * @param {EventFormatSnapshot} eventFormat Persisted event format.
- * @return {ResolvedEventSuccessPrimitives} Resolved behavior primitives.
- */
-/**
- * Returns default event-success structure for an event format.
+ * Returns the interaction model's default structure from the catalog the
+ * Host app reads too (contracts/catalogs/event_success_playbook_shapes.json).
  * @param {string} interactionModel Event interaction model.
  * @param {number} targetAttendeeCount Event target size.
  * @return {object} Structure config.
@@ -225,44 +221,118 @@ function defaultEventSuccessStructureConfigFor(
   interactionModel: EventFormatSnapshot["interactionModel"],
   targetAttendeeCount: number
 ): EventSuccessStructureConfigPayload {
-  switch (interactionModel) {
-  case "pairedRotations":
-  case "freeFormMixer":
-    return {
-      unitKind: "pairs",
-      unitSize: 2,
-      unitCount: null,
-      rotationIntervalMinutes: 15,
-      revealCountdownSeconds: 10,
-    };
-  case "teamRotations":
-    return {
-      unitKind: "teams",
-      unitSize: 5,
-      unitCount: null,
-      rotationIntervalMinutes: null,
-      revealCountdownSeconds: 10,
-    };
-  case "seatedTable":
-    return {
-      unitKind: "tables",
-      unitSize: 4,
-      unitCount: null,
-      rotationIntervalMinutes: 30,
-      revealCountdownSeconds: 10,
-    };
-  case "pacePods":
-  case "hostLedProgram":
-  case "openFormat":
-  default:
-    return {
-      unitKind: "wholeGroup",
-      unitSize: targetAttendeeCount,
-      unitCount: 1,
-      rotationIntervalMinutes: null,
-      revealCountdownSeconds: 10,
-    };
+  const shape = structureDefaultFor(interactionModel);
+  const {resource} = shape;
+  return {
+    unitKind: shape.unitKind,
+    unitSize: shape.unitSize === "attendees" ?
+      targetAttendeeCount : shape.unitSize,
+    unitCount: shape.unitCount,
+    rotationIntervalMinutes: shape.rotationIntervalMinutes,
+    topology: shape.topology,
+    ...(resource ? {resourceCapacity: {
+      concurrentUnits: recommendedUnits(shape, targetAttendeeCount),
+      resourceLabelId: resource.labelId,
+      seatsPerUnit: resource.seatsPerUnit,
+    }} : {}),
+    revealCountdownSeconds: 10,
+  };
+}
+
+/** The model's catalog entry; an unknown model runs as pace pods. */
+function structureDefaultFor(
+  interactionModel: EventFormatSnapshot["interactionModel"]
+): EventSuccessStructureDefault {
+  return eventSuccessStructureDefaults[interactionModel] ??
+    eventSuccessStructureDefaults.pacePods;
+}
+
+/** Courts or tables the catalog recommends for this many guests. */
+function recommendedUnits(
+  shape: EventSuccessStructureDefault,
+  attendees: number
+): number | null {
+  const seats = shape.resource?.seatsPerUnit;
+  return shape.resource?.concurrentUnits === "attendeesPerSeat" && seats ?
+    Math.ceil(attendees / seats) : null;
+}
+
+/**
+ * The organizer's saved live event guide as this event's plan defaults. The
+ * Host app applies the same rules when a practice run starts from the guide
+ * (OrganizerHostDefaults.eventSuccessForFormat).
+ *
+ * Every published event has a plan, so a guide that is off or was never set
+ * gives the format's own defaults. Tools and groups come along only when the
+ * guide is for the event's playbook; the goal, guest prompt and questions
+ * always do.
+ * @param {object=} hostDefaults The organizer's saved defaults.
+ * @param {EventFormatSnapshot} eventFormat The event's format.
+ * @param {number} targetAttendeeCount The event's size.
+ * @return {object} Plan defaults.
+ */
+export function eventSuccessDefaultsFromGuide(
+  hostDefaults: OrganizerDocument["hostDefaults"],
+  eventFormat: EventFormatSnapshot,
+  targetAttendeeCount: number
+): EventSuccessPlanDefaults {
+  const byActivity = hostDefaults?.eventSuccessByActivityKind as
+    Record<string, EventSuccessPlanDefaults> | undefined;
+  const guide = byActivity?.[eventFormat.activityKind] ??
+    hostDefaults?.eventSuccess as EventSuccessPlanDefaults | undefined;
+  if (!guide?.enabled) return {enabled: true};
+  const primitives = eventSuccessPrimitivesFor(eventFormat);
+  const interactionModel = effectiveInteractionModelFor(
+    eventFormat.interactionModel, primitives.assignmentAlgorithm);
+  const playbookId = normalizeString(eventFormat.defaultPlaybookId) ??
+    defaultEventSuccessPlaybookIdFor(interactionModel, primitives);
+  const {structureConfig, selectedModuleIds, compatibilityAffectsRanking,
+    hostGoal, attendeePrompt, questionnaireConfig} = guide;
+  return {
+    enabled: true, playbookId,
+    ...(hostGoal !== undefined ? {hostGoal} : {}),
+    ...(attendeePrompt !== undefined ? {attendeePrompt} : {}),
+    ...(questionnaireConfig !== undefined ? {questionnaireConfig} : {}),
+    ...(guide.playbookId === playbookId ? {
+      ...(selectedModuleIds !== undefined ? {selectedModuleIds} : {}),
+      ...(compatibilityAffectsRanking !== undefined ?
+        {compatibilityAffectsRanking} : {}),
+      ...(structureConfig !== undefined ? {structureConfig:
+        structureForThisSize(structureConfig, structureDefaultFor(
+          interactionModel), playbookId, targetAttendeeCount)} : {}),
+    } : {}),
+  };
+}
+
+/**
+ * A guide is saved without a guest count, so the app sizes "everyone" and
+ * the number of tables for the playbook's typical event. Those follow this
+ * event's size; a number the host changed stays.
+ * @param {object} saved The guide's structure.
+ * @param {object} shape The interaction model's catalog entry.
+ * @param {string} playbookId The guide's playbook.
+ * @param {number} attendees This event's size.
+ * @return {object} The structure for this event.
+ */
+function structureForThisSize(
+  saved: EventSuccessStructureConfigPayload,
+  shape: EventSuccessStructureDefault,
+  playbookId: string,
+  attendees: number
+): EventSuccessStructureConfigPayload {
+  if (saved.unitKind === "wholeGroup") {
+    return {...saved, unitSize: attendees};
   }
+  const capacity = eventSuccessPlaybookShapes.find((playbook) =>
+    playbook.playbookId === playbookId)?.capacity;
+  const saveSize = capacity ?
+    Math.round((capacity.min + capacity.max) / 2) : null;
+  const units = saveSize === null ? null : recommendedUnits(shape, saveSize);
+  const resource = saved.resourceCapacity as
+    {concurrentUnits?: number | null} | null | undefined;
+  if (units === null || resource?.concurrentUnits !== units) return saved;
+  return {...saved, resourceCapacity: {...resource,
+    concurrentUnits: recommendedUnits(shape, attendees)}} as typeof saved;
 }
 
 /** Event-success defaults as createEvent takes them. */
@@ -293,12 +363,8 @@ export function buildEventSuccessPlanDoc(params: {
     eventFormat.interactionModel,
     primitives.assignmentAlgorithm
   );
-  const targetAttendeeCount = clampInteger(
-    params.targetAttendeeCount ?? params.event.capacityLimit,
-    1,
-    1000,
-    20
-  );
+  const targetAttendeeCount = planAttendeeCount(
+    params.targetAttendeeCount ?? params.event.capacityLimit);
   const playbookId =
     normalizeString(defaults.playbookId) ??
     normalizeString(eventFormat.defaultPlaybookId) ??
@@ -358,6 +424,11 @@ export function buildEventSuccessPlanDoc(params: {
   };
 }
 
+/** The head count a plan is made for. */
+function planAttendeeCount(capacity: unknown): number {
+  return clampInteger(capacity, 1, 1000, 20);
+}
+
 export interface NewEventSuccessPlan {
   /** Whether the event already has a plan, read in the transaction. */
   exists: boolean;
@@ -365,30 +436,52 @@ export interface NewEventSuccessPlan {
   create: () => void;
 }
 
-/**
- * createEvent's initial plan: builds it from the payload's defaults and
- * reads whether one exists. Null when the defaults are off.
- * @param {object} params The event, its defaults and the transaction.
- * @return {Promise<object|null>} The plan to create, or null.
- */
-export async function prepareNewEventSuccessPlan(params: {
+export interface NewEventSuccessPlanParams {
   db: FirebaseFirestore.Firestore;
   tx: FirebaseFirestore.Transaction;
-  defaults: EventSuccessPlanDefaults | null | undefined;
+  defaults?: EventSuccessPlanDefaults | null;
+  /** The organizer's saved defaults; their live guide starts the plan. */
+  savedGuide?: {hostDefaults: OrganizerDocument["hostDefaults"]};
   eventId: string;
   event: EventDocument;
   organizerId: string;
   serverTimestamp?: () => FirebaseFirestore.FieldValue;
-}): Promise<NewEventSuccessPlan | null> {
-  const {db, tx, defaults, eventId} = params;
+}
+
+/**
+ * Builds a new event's plan from the payload's defaults, or from the
+ * organizer's saved guide when publishing passes it.
+ * @param {object} params The event and its defaults.
+ * @return {object|null} The plan document, or null when defaults are off.
+ */
+export function newEventSuccessPlanDoc(
+  params: Omit<NewEventSuccessPlanParams, "db" | "tx">
+): Record<string, unknown> | null {
+  const {eventId, savedGuide, event} = params;
+  const defaults = savedGuide ? eventSuccessDefaultsFromGuide(
+    savedGuide.hostDefaults, requireScheduledEvent(event).eventFormat,
+    planAttendeeCount(event.capacityLimit)) : params.defaults;
   if (!defaults?.enabled) return null;
-  const plan = buildEventSuccessPlanDoc({defaults, eventId,
-    event: params.event, organizerId: params.organizerId,
+  return buildEventSuccessPlanDoc({defaults, eventId, event,
+    organizerId: params.organizerId,
     serverTimestamp: params.serverTimestamp});
-  const ref = db.collection("eventSuccessPlans").doc(eventId);
-  const snap = await tx.get(ref);
+}
+
+/**
+ * A new event's initial plan, and whether one exists already. Null when the
+ * defaults are off.
+ * @param {object} params The event, its defaults and the transaction.
+ * @return {Promise<object|null>} The plan to create, or null.
+ */
+export async function prepareNewEventSuccessPlan(
+  params: NewEventSuccessPlanParams
+): Promise<NewEventSuccessPlan | null> {
+  const plan = newEventSuccessPlanDoc(params);
+  if (!plan) return null;
+  const ref = params.db.collection("eventSuccessPlans").doc(params.eventId);
+  const snap = await params.tx.get(ref);
   return {exists: snap.exists, create: () => {
-    tx.create(ref, plan);
+    params.tx.create(ref, plan);
   }};
 }
 

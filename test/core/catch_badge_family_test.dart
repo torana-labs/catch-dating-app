@@ -45,7 +45,7 @@ void main() {
       _wrap(
         SizedBox(
           width: 160,
-          child: CatchBadge.onDarkStatus(
+          child: CatchBadge.onDark(
             label: 'Preview only',
             icon: CatchIcons.show,
           ),

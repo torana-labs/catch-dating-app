@@ -106,7 +106,6 @@ Future<_Payments> _pump(
         theme: AppTheme.light,
         builder: catchNoticeOverlayBuilder,
         home: DoorScreen(
-          organizerId: hostTodayOrganizer.id,
           eventId: doorEvent.id,
           initialEvent: _paidEvent,
           access: access,

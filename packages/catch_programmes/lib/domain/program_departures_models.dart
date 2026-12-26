@@ -44,7 +44,7 @@ class ProgramDepartureRow {
   final ProgramDepartureState state;
 }
 
-/// `getProgramDeparturesRoster`: one hotel's departures, soonest first.
+/// One hotel's departures, soonest first.
 class ProgramDeparturesRoster {
   const ProgramDeparturesRoster({
     required this.programId,
@@ -56,23 +56,6 @@ class ProgramDeparturesRoster {
     required this.leavingSoon,
     required this.lateCheckouts,
   });
-
-  factory ProgramDeparturesRoster.fromCallableData(Object? value) {
-    final map = requiredMap(value, 'departures roster');
-    return ProgramDeparturesRoster(
-      programId: requiredString(map, 'programId'),
-      hotelId: requiredString(map, 'hotelId'),
-      hotelName: map['hotelName'] as String? ?? '',
-      generatedAt: requiredDateTime(map, 'generatedAtMillis'),
-      rows: mapList(
-        map['rows'],
-        'rows',
-      ).map(ProgramDepartureRow.fromMap).toList(growable: false),
-      checkedOut: requiredInt(map, 'checkedOut'),
-      leavingSoon: requiredInt(map, 'leavingSoon'),
-      lateCheckouts: requiredInt(map, 'lateCheckouts'),
-    );
-  }
 
   final String programId;
   final String hotelId;

@@ -74,9 +74,16 @@ List<Object> _marketingAfterEventOverrides() {
   ];
   return <Object>[
     uidProvider.overrideWith((ref) => Stream.value(uid)),
-    eventHostPhotoAlbumProvider(
-      event.id,
-    ).overrideWith((ref) async => EventHostPhotoAlbum.empty(event.id)),
+    eventHostPhotoAlbumProvider(event.id).overrideWith(
+      (ref) async => EventHostPhotoAlbum(
+        eventId: event.id,
+        organizerName: null,
+        access: EventHostPhotoAccess.none,
+        maxPhotos: 0,
+        photos: const [],
+        urlsExpireAt: null,
+      ),
+    ),
     watchUserProfileProvider.overrideWith(
       (ref) => Stream<UserProfile?>.value(_marketingAfterEventViewer),
     ),

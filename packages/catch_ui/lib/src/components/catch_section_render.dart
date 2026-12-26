@@ -3,33 +3,6 @@ part of 'catch_section.dart';
 extension _CatchSectionRendering on CatchSection {
   Widget _renderSection(BuildContext context) {
     if (_rowSection case final rows?) return rows;
-    if (_horizontalConfig case final rail?) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CatchSectionHeader(
-            title: title!,
-            heavy: true,
-            padding: rail.headerPadding,
-          ),
-          CatchHorizontalScrollView(
-            itemCount: rail.itemCount,
-            itemBuilder: rail.itemBuilder,
-            footer: footer,
-            height: rail.height,
-            spacing: rail.spacing,
-            listPadding: rail.listPadding,
-            itemWidth: rail.itemWidth,
-          ),
-          if (rail.showDivider)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: CatchSpacing.screenPx),
-              child: CatchDivider.section(),
-            ),
-        ],
-      );
-    }
     final groups = fieldGroups;
     assert(
       groups == null ||

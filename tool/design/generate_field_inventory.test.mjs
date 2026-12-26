@@ -23,7 +23,7 @@ const {interactionContracts} = loadComponentRegistry();
 
 test("builds the live inventory from the package-owned status enum", () => {
   const inventory = buildFromRepo();
-  assert.equal(inventory.summary.facadeCount, 16);
+  assert.equal(inventory.summary.facadeCount, 14);
   assert.equal(inventory.summary.saveStateCount, 3);
   assert.equal(inventory.source.catchFieldStatus, statusPath);
   assert.match(inventory.source.catchFieldStatusApiSha256, /^[a-f0-9]{64}$/u);
@@ -62,7 +62,6 @@ test("extracts every current facade and semantic slot", () => {
       "content",
       "navigate",
       "nav",
-      "sortable",
       "action",
       "toggle",
       "input",
@@ -70,7 +69,6 @@ test("extracts every current facade and semantic slot", () => {
       "choices",
       "optionCards",
       "stepper",
-      "slider",
       "inputActions",
       "add",
       "select",
@@ -94,19 +92,11 @@ test("extracts every current facade and semantic slot", () => {
     "containedFieldGroups",
     "contained",
     "plain",
-    "horizontal",
     "rows",
-    "loadingRows",
-    "controls",
     "containedRows",
     "containedLoadingRows",
-    "dependentFieldRows",
     "action",
-    "collection",
-    "status",
     "content",
-    "sliverRows",
-    "sliverLoadingRows",
   ]);
   assert.deepEqual(extractCatchSectionContract(sectionSource).slots, [
     "title",
@@ -117,7 +107,6 @@ test("extracts every current facade and semantic slot", () => {
     "groups",
     "children",
     "child",
-    "leading",
     "message",
     "details",
     "action-label",
@@ -137,7 +126,7 @@ test("known-bad deleted facade changes generated inventory", () => {
   );
   const modes = extractCatchFieldFacades(deleted).map((entry) => entry.mode);
   assert.ok(!modes.includes("add"));
-  assert.equal(modes.length, 15);
+  assert.equal(modes.length, 13);
 });
 
 test("known-bad added slot parameter changes generated inventory", () => {
@@ -180,10 +169,10 @@ test("section factories preserve source order and omit package-internal adapters
     const CatchSection.content({required Widget child});
     @internal
     factory CatchSection.formRows({required List<Widget> children});
-    factory CatchSection.sliverRows({required CatchField Function(BuildContext, int) itemBuilder});
+    factory CatchSection.lazyRows({required CatchField Function(BuildContext, int) itemBuilder});
     const CatchSection._rows({required Widget child});
   `);
-  assert.deepEqual(contract.variants, ["content", "sliverRows"]);
+  assert.deepEqual(contract.variants, ["content", "lazyRows"]);
   assert.deepEqual(contract.slots, ["children", "child"]);
 });
 

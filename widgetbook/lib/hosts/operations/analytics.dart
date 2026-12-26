@@ -6,7 +6,6 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 
-import '../../preview_layout_contracts.dart';
 import '../../support/page_preview.dart';
 import 'preview.dart';
 
@@ -31,18 +30,13 @@ Widget _hostAnalyticsExactCatalog(BuildContext context, String focus) {
 
 Widget _hostAnalyticsPreviewFor(String focus) {
   return switch (focus) {
-    'CatchBarIndicator' => const SizedBox(
-      height: WidgetbookPreviewLayout.smallPreviewExtent,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(child: CatchBarIndicator(value: 18, maxValue: 42)),
-          gapW8,
-          Expanded(child: CatchBarIndicator(value: 32, maxValue: 42)),
-          gapW8,
-          Expanded(child: CatchBarIndicator(value: 42, maxValue: 42)),
-        ],
-      ),
+    'CatchBarIndicator' => const CatchBarIndicator.chart(
+      label: 'Bookings by week',
+      bars: [
+        CatchBarIndicatorBar(label: '27 Oct', value: 18),
+        CatchBarIndicatorBar(label: '3 Nov', value: 32),
+        CatchBarIndicatorBar(label: '10 Nov', value: 42, partial: true),
+      ],
     ),
     _ => Text('No exact preview registered for $focus.'),
   };

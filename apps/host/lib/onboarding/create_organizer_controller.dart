@@ -29,22 +29,6 @@ class PickedOrganizerProfileImage extends PickedOrganizerImage {
   });
 }
 
-sealed class OrganizerPhotoInput {
-  const OrganizerPhotoInput();
-}
-
-final class ExistingOrganizerPhotoInput extends OrganizerPhotoInput {
-  const ExistingOrganizerPhotoInput(this.photo);
-
-  final UploadedPhoto photo;
-}
-
-final class NewOrganizerPhotoInput extends OrganizerPhotoInput {
-  const NewOrganizerPhotoInput(this.image);
-
-  final XFile image;
-}
-
 /// **Pattern A: Action controller + static Mutations**
 ///
 /// Handles create and edit club submission. [submitMutation] tracks the
@@ -85,7 +69,6 @@ class CreateOrganizerController extends _$CreateOrganizerController {
     required String area,
     required String description,
     OrganizerType organizerType = OrganizerType.club,
-    List<OrganizerPhotoInput>? organizerPhotoInputs,
     String? instagramHandle,
     String? phoneNumber,
     String? email,
@@ -104,7 +87,6 @@ class CreateOrganizerController extends _$CreateOrganizerController {
           area: area,
           description: description,
           organizerType: organizerType,
-          organizerPhotoInputs: organizerPhotoInputs,
           instagramHandle: instagramHandle,
           phoneNumber: phoneNumber,
           email: email,
@@ -126,7 +108,6 @@ class CreateOrganizerController extends _$CreateOrganizerController {
     required String area,
     required String description,
     required OrganizerType organizerType,
-    required List<OrganizerPhotoInput>? organizerPhotoInputs,
     required String? instagramHandle,
     required String? phoneNumber,
     required String? email,
@@ -137,10 +118,7 @@ class CreateOrganizerController extends _$CreateOrganizerController {
     final uid = requireSignedInUid(ref, action: 'create an organizer');
 
     final organizersRepo = ref.read(organizersRepositoryProvider);
-    final selectedOrganizerPhotoInputs =
-        organizerPhotoInputs ?? const <OrganizerPhotoInput>[];
-    final reservedOrganizerId =
-        selectedOrganizerPhotoInputs.isNotEmpty || profileImage != null
+    final reservedOrganizerId = profileImage != null
         ? organizersRepo.generateId()
         : null;
     final reportCreated = ref
@@ -161,21 +139,8 @@ class CreateOrganizerController extends _$CreateOrganizerController {
     );
 
     reportCreated();
-    final newStoragePaths = <String>[];
+    String? logoStoragePath;
     try {
-      String? uploadedPrimaryPhoto;
-      String? uploadedProfile;
-      var organizerPhotos = <UploadedPhoto>[];
-      UploadedPhoto? logoPhoto;
-      if (selectedOrganizerPhotoInputs.isNotEmpty) {
-        organizerPhotos = await _resolveOrganizerPhotoInputs(
-          uid: uid,
-          organizerId: createdOrganizerId,
-          inputs: selectedOrganizerPhotoInputs,
-          newStoragePaths: newStoragePaths,
-        );
-        uploadedPrimaryPhoto = _primaryPhotoUrl(organizerPhotos);
-      }
       if (profileImage != null) {
         final upload = await ref
             .read(imageUploadRepositoryProvider)
@@ -184,36 +149,27 @@ class CreateOrganizerController extends _$CreateOrganizerController {
               organizerId: createdOrganizerId,
               image: profileImage,
             );
-        newStoragePaths.add(upload.storagePath);
-        logoPhoto = UploadedPhoto.fromUpload(
+        logoStoragePath = upload.storagePath;
+        final logoPhoto = UploadedPhoto.fromUpload(
           url: upload.url,
           storagePath: upload.storagePath,
           position: 0,
         );
-        uploadedProfile = logoPhoto.url;
-      }
-      if (uploadedPrimaryPhoto != null || uploadedProfile != null) {
-        final patch = <String, Object?>{};
-        if (uploadedPrimaryPhoto != null) {
-          patch['imageUrl'] = uploadedPrimaryPhoto;
-          patch['organizerPhotos'] = organizerPhotos
-              .map((photo) => photo.toJson())
-              .toList(growable: false);
-        }
-        if (uploadedProfile != null) {
-          patch['profileImageUrl'] = uploadedProfile;
-          patch['logoPhoto'] = logoPhoto?.toJson();
-        }
         await organizersRepo.updateOrganizer(
           organizerId: createdOrganizerId,
-          patch: UpdateOrganizerPatch.raw(patch),
+          patch: UpdateOrganizerPatch.raw({
+            'profileImageUrl': logoPhoto.url,
+            'logoPhoto': logoPhoto.toJson(),
+          }),
         );
       }
       return createdOrganizerId;
     } catch (_) {
-      for (final path in newStoragePaths) {
+      if (logoStoragePath != null) {
         try {
-          await ref.read(imageUploadRepositoryProvider).deleteByPath(path);
+          await ref
+              .read(imageUploadRepositoryProvider)
+              .deleteByPath(logoStoragePath);
         } catch (_) {
           // Preserve the create failure; cleanup is best effort.
         }
@@ -221,43 +177,4 @@ class CreateOrganizerController extends _$CreateOrganizerController {
       rethrow;
     }
   }
-
-  Future<List<UploadedPhoto>> _resolveOrganizerPhotoInputs({
-    required String uid,
-    required String organizerId,
-    required List<OrganizerPhotoInput> inputs,
-    required List<String> newStoragePaths,
-  }) async {
-    final photos = <UploadedPhoto>[];
-    for (final indexedInput in inputs.indexed) {
-      final position = indexedInput.$1;
-      switch (indexedInput.$2) {
-        case ExistingOrganizerPhotoInput(:final photo):
-          photos.add(
-            photo.copyWith(position: position, updatedAt: DateTime.now()),
-          );
-        case NewOrganizerPhotoInput(:final image):
-          final upload = await ref
-              .read(imageUploadRepositoryProvider)
-              .uploadOrganizerPhoto(
-                uid: uid,
-                organizerId: organizerId,
-                position: position,
-                image: image,
-              );
-          newStoragePaths.add(upload.storagePath);
-          photos.add(
-            UploadedPhoto.fromUpload(
-              url: upload.url,
-              storagePath: upload.storagePath,
-              position: position,
-            ),
-          );
-      }
-    }
-    return photos;
-  }
 }
-
-String? _primaryPhotoUrl(List<UploadedPhoto> photos) =>
-    photos.isEmpty ? null : photos.first.url;

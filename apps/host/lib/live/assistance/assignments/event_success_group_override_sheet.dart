@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:catch_events/domain/event.dart';
 import 'package:catch_host_app/live/assistance/assignments/event_success_assignment_profiles.dart';
 import 'package:catch_host_app/live/assistance/assignments/event_success_group_override_draft.dart';
 import 'package:catch_host_app/live/assistance/assignments/event_success_group_override_round_section.dart';
@@ -16,13 +15,11 @@ import 'package:material_ui/material_ui.dart';
 class EventSuccessGroupOverrideSheet extends StatefulWidget {
   const EventSuccessGroupOverrideSheet({
     super.key,
-    required this.event,
     required this.assignments,
     required this.participantProfiles,
     this.onOverride,
   });
 
-  final Event event;
   final List<EventSuccessAssignment> assignments;
   final List<PublicProfile> participantProfiles;
   final Future<void> Function(List<EventSuccessGroupOverrideRound> rounds)?

@@ -62,9 +62,7 @@ void main() {
       membershipRules: rules,
       hostMembership: member ? testMembership() : null,
       publishedPlans: [testPlan()],
-      scheduledEvents: [
-        for (final other in scheduled) GuestEventCard.fromEvent(other),
-      ],
+      scheduledEvents: [for (final other in scheduled) guestEventCardOf(other)],
     ),
   );
 

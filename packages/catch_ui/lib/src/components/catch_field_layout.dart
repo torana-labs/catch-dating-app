@@ -111,7 +111,6 @@ final class CatchPersonLayout extends CatchFieldLayout {
   const CatchPersonLayout({
     required this.name,
     this.imageUrl,
-    this.avatarColors,
     this.avatarShape = CatchAvatarVariant.circle,
     this.supportingText,
     this.context,
@@ -130,7 +129,6 @@ final class CatchPersonLayout extends CatchFieldLayout {
     this.avatarShape = CatchAvatarVariant.circle,
   }) : name = CatchSkeleton.samplePersonName,
        imageUrl = null,
-       avatarColors = null,
        supportingText = hasSupportingText
            ? CatchSkeleton.sampleSupportingText
            : null,
@@ -147,7 +145,6 @@ final class CatchPersonLayout extends CatchFieldLayout {
 
   final String name;
   final String? imageUrl;
-  final CatchAvatarColors? avatarColors;
   final CatchAvatarVariant avatarShape;
   final String? supportingText;
   final String? context;
@@ -165,7 +162,6 @@ final class CatchPersonLayout extends CatchFieldLayout {
     size: CatchRecordTokens.avatarExtent,
     name: name,
     imageUrl: imageUrl,
-    colors: avatarColors,
     variant: avatarShape,
   );
 

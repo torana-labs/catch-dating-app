@@ -450,8 +450,6 @@ class FakeImageUploadRepository implements ImageUploadRepository {
   String? lastUploadEventId;
   int? lastUploadPosition;
   XFile? lastUploadedImage;
-  final uploadedOrganizerPhotoPositions = <int>[];
-  final uploadedOrganizerPhotoImages = <XFile>[];
   final uploadedOrganizerMediaIds = <String>[];
   final failingOrganizerMediaIds = <String>{};
 
@@ -535,8 +533,6 @@ class FakeImageUploadRepository implements ImageUploadRepository {
     lastUploadOrganizerId = organizerId;
     lastUploadPosition = position;
     lastUploadedImage = image;
-    uploadedOrganizerPhotoPositions.add(position);
-    uploadedOrganizerPhotoImages.add(image);
     onProgress?.call(
       const ImageUploadProgress(
         stage: ImageUploadJobStage.uploading,

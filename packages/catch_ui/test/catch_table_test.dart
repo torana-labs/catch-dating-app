@@ -21,7 +21,12 @@ void main() {
           const CatchTable(
             columns: _columns,
             children: [
-              CatchTableRow(children: [Text('Venue deposit'), Text('Finance')]),
+              CatchTableRow.cells(
+                cells: [
+                  CatchTableCell.text('Venue deposit'),
+                  CatchTableCell.text('Finance'),
+                ],
+              ),
             ],
           ),
         ),
@@ -46,7 +51,12 @@ void main() {
           columns: _columns,
           emptyBuilder: (context) => const Text('Nothing to list'),
           children: const [
-            CatchTableRow(children: [Text('Hidden row'), Text('x')]),
+            CatchTableRow.cells(
+              cells: [
+                CatchTableCell.text('Hidden row'),
+                CatchTableCell.text('x'),
+              ],
+            ),
           ],
         ),
       ),

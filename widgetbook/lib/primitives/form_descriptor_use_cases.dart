@@ -50,14 +50,6 @@ Widget formChoiceFieldStates(BuildContext context) =>
 Widget formChoiceRowStates(BuildContext context) =>
     formDescriptorStates(context);
 
-@widgetbook.UseCase(
-  name: 'Typed rows and commit modes',
-  type: CatchFormRangeField,
-  path: '[Core patterns]/Form rows',
-)
-Widget formRangeFieldStates(BuildContext context) =>
-    formDescriptorStates(context);
-
 class _FormDescriptorFields extends StatefulWidget {
   const _FormDescriptorFields({required this.mode});
 
@@ -73,7 +65,6 @@ class _FormDescriptorFieldsState extends State<_FormDescriptorFields> {
   String? _nickname = 'Lex';
   int? _choice = 2;
   List<int> _choices = [1, 3];
-  RangeValues _range = const RangeValues(2, 4);
 
   @override
   void dispose() {
@@ -142,20 +133,6 @@ class _FormDescriptorFieldsState extends State<_FormDescriptorFields> {
         selected: _choices,
         patchForValues: (values) => ('multiple', values),
       ),
-      CatchFormRangeRow<(String, Object?)>(
-        id: 'range',
-        icon: CatchIcons.filters,
-        label: 'Range',
-        value: '${_range.start.round()} - ${_range.end.round()}',
-        currentMin: _range.start.round(),
-        currentMax: _range.end.round(),
-        sliderMin: 0,
-        sliderMax: 10,
-        divisions: 10,
-        labelText: (value) => value.round().toString(),
-        patchForRange: (min, max) =>
-            ('range', RangeValues(min.toDouble(), max.toDouble())),
-      ),
       CatchFormCustomRow<(String, Object?)>(
         id: 'custom',
         icon: CatchIcons.info,
@@ -179,8 +156,6 @@ class _FormDescriptorFieldsState extends State<_FormDescriptorFields> {
             _choice = patch.$2 as int?;
           case 'multiple':
             _choices = patch.$2 as List<int>;
-          case 'range':
-            _range = patch.$2 as RangeValues;
         }
       });
       return true;

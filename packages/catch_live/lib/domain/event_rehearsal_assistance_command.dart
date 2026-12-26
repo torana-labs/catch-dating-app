@@ -276,6 +276,7 @@ final class RehearsalTakeDelivery extends RehearsalAssistanceCommand {
   }
 }
 
+/// @feature practice-controls
 final class RehearsalRecordReceipt extends RehearsalAssistanceCommand {
   RehearsalRecordReceipt({
     required String actorId,

@@ -207,14 +207,6 @@
         "tsType": "string"
       },
       {
-        "name": "metadata",
-        "type": "string",
-        "required": false,
-        "dartType": "String?",
-        "tsType": "string",
-        "notes": "CatchField.sortable metadata rendered inline after the strong title, with two-line reflow at large text sizes."
-      },
-      {
         "name": "titleMaxLines",
         "type": "number",
         "required": false,
@@ -353,7 +345,7 @@
         "required": false,
         "dartType": "Widget?",
         "tsType": "ReactNode",
-        "notes": "Caller-owned leading content: semantic content for rows, the drag target for sortable rows, or a native input prefix. Row icon and custom leading content are mutually exclusive."
+        "notes": "Caller-owned leading content: semantic content for rows, or a native input prefix. Row icon and custom leading content are mutually exclusive."
       },
       {
         "name": "child",
@@ -767,7 +759,6 @@
       "row-value",
       "row-title",
       "custom-leading",
-      "sortable-inline-metadata",
       "content-row-2-3-clamp",
       "value-line",
       "chevron",
@@ -826,14 +817,13 @@
       "navigable",
       "multiline",
       "facts",
-      "edit-counter-always",
-      "slider"
+      "edit-counter-always"
     ],
     "slots": [
       {
         "name": "leading",
         "kind": "optional-leading-widget",
-        "notes": "Caller-owned leading content: semantic content for rows, the drag target for sortable rows, or a native input prefix. Row icon and custom leading content are mutually exclusive."
+        "notes": "Caller-owned leading content: semantic content for rows, or a native input prefix. Row icon and custom leading content are mutually exclusive."
       },
       {
         "name": "trailing",
@@ -956,7 +946,6 @@
       "CatchField.navigate",
       "CatchField.content",
       "CatchField.nav",
-      "CatchField.sortable",
       "CatchField.action",
       "CatchField.toggle",
       "CatchField.input",
@@ -965,7 +954,6 @@
       "CatchField.choices",
       "CatchField.optionCards",
       "CatchField.stepper",
-      "CatchField.slider",
       "CatchField.add",
       "CatchField.select"
     ]
@@ -1072,7 +1060,6 @@
             "row-value",
             "row-title",
             "custom-leading",
-            "sortable-inline-metadata",
             "content-row-2-3-clamp",
             "value-line",
             "chevron",
@@ -1113,12 +1100,6 @@
             "stepper-open"
           ],
           "component": "catch.number_stepper"
-        },
-        {
-          "states": [
-            "slider"
-          ],
-          "component": "catch.range_slider"
         },
         {
           "states": [

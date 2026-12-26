@@ -46,6 +46,8 @@ class HostAudienceContactDetail {
     required this.revision,
   });
 
+  /// The whole person record: origins, sends, permission proof and timeline.
+  /// @feature person-history
   factory HostAudienceContactDetail.fromCallableData(Object? data) {
     final map = crmRequiredMap(data, 'organizer contact detail');
     return HostAudienceContactDetail(

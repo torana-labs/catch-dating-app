@@ -231,12 +231,10 @@ class CompanionEmptyState extends StatelessWidget {
 class EventSuccessCompanionRouteScreen extends ConsumerWidget {
   const EventSuccessCompanionRouteScreen({
     super.key,
-    required this.organizerId,
     required this.eventId,
     this.initialEvent,
   });
 
-  final String organizerId;
   final String eventId;
   final Event? initialEvent;
 

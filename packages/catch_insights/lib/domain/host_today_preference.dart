@@ -4,6 +4,7 @@ enum HostTodayFocus { audience, rehearsal, organizerPresence }
 
 /// Device-local preference identity. Never share one organizer's choice with
 /// another organizer or with a different signed-in account on the same device.
+/// @feature today-setup-steps
 @immutable
 class HostTodayPreferenceScope {
   HostTodayPreferenceScope({

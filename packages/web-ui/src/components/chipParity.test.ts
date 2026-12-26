@@ -6,7 +6,6 @@ const read = (path: string) => fs.readFileSync(fileURLToPath(new URL(path, impor
 const dart = read("../../../catch_ui/lib/src/components/catch_chip.dart");
 const css = read("./CatchChip.module.css");
 const ts = read("./CatchChip.tsx");
-const layout = read("../../../catch_tokens/lib/src/semantic/catch_layout.dart");
 const icons = read("../../../catch_tokens/lib/src/primitives/catch_icon_size.dart");
 const tokens = read("../../../web-config/generated/catch-tokens.css");
 const opacity = read("../../../catch_tokens/lib/src/semantic/catch_opacity.dart");
@@ -16,8 +15,8 @@ function luminance(hex: string) {
   return channels.reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
 }
 describe("CatchChip Dart parity", () => {
-  it("maps exactly the five native constructors to typed recipes", () => {
-    for (const name of ["tag", "selectable", "choice", "activity", "removable"]) {
+  it("maps the four native constructors to typed recipes", () => {
+    for (const name of ["tag", "selectable", "choice", "removable"]) {
       expect(dart).toContain(`const CatchChip.${name}(`); expect(ts).toContain(`recipe: "${name}"`);
     }
     expect(ts).toContain('CatchChipMode = "single" | "multiple"');
@@ -26,15 +25,10 @@ describe("CatchChip Dart parity", () => {
   it("pins icon geometry to its actual native constants", () => {
     const icon = Number(icons.match(/static const double sm = ([\d.]+);/)?.[1]);
     expect(css).toContain(`--catch-chip-icon-size: ${icon}px;`);
-    for (const [native, web] of [["activityChipIconSize", "activity-icon-size"], ["activityChipIconGap", "activity-icon-gap"]]) {
-      const value = Number(layout.match(new RegExp(`static const double ${native} = ([\\d.]+);`))?.[1]);
-      expect(css).toContain(`--catch-chip-${web}: ${value}px;`);
-    }
     expect(css).toContain("--catch-chip-check-size: 12px;");
   });
   it("uses the native text roles and token padding instead of surface typography", () => {
     expect(dart).toMatch(/CatchTextStyles\.(labelL|titleS)\(context, color: foreground\)/);
-    expect(dart).toMatch(/CatchTextStyles\.bodyInput\(context, color: foreground\)/);
     expect(ts).toContain('variant={activity ? "bodyLead" : "titleS"}');
     expect(css).toContain("padding: var(--catch-space-s2) var(--catch-space-micro14)");
     expect(css).toContain("padding: var(--catch-space-micro10) var(--catch-space-s4)");
