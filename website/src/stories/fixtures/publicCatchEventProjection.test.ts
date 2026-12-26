@@ -1,5 +1,5 @@
 import {expect, it, vi} from "vitest";
-import {projectLivePublicCatchEvent as project, projectPublicCatchEventSnapshot as snapshot} from "./publicCatchEventProjection";
+import {projectLivePublicCatchEvent as project} from "./publicCatchEventProjection";
 const itineraryTitle = "Fixture stop";
 const base = () => ({organizerId: "host", publicationState: "published", status: "active",
   startTime: {toMillis: () => 9e12}, endTime: {toMillis: () => 9e12 + 3600000},
@@ -50,17 +50,6 @@ it("displays restricted events without an open checkout CTA", () => {
     {eventPolicy: {...policy, pricing: {basePriceInPaise: 0, demandPricingRules: [{}]}}}]) {
     expect(project("event", {...base(), ...change})?.event.registrationMode).toBe("closed");
   }
-});
-it("rejects cached, pending and oversized snapshots before decoding and handles removal", () => {
-  const data = vi.fn(() => base());
-  const source = {metadata: {fromCache: false, hasPendingWrites: false}, size: 1, docs: [{id: "event", data}]};
-  for (const change of [{metadata: {fromCache: true, hasPendingWrites: false}},
-    {metadata: {fromCache: false, hasPendingWrites: true}}, {size: 401}]) {
-    expect(snapshot({...source, ...change})).toBeNull();
-  }
-  expect(data).not.toHaveBeenCalled();
-  expect(snapshot(source)).toHaveLength(1);
-  expect(snapshot({...source, size: 0, docs: []})).toEqual([]);
 });
 it("projects canonical optional media, venues and itinerary without private metadata", () => {
   const venue = {name: "Park", latitude: 0, longitude: 0, notes: null};
@@ -136,12 +125,6 @@ it("reflects edited and cleared host guest notes without stale fallbacks", () =>
     expect(JSON.stringify(record)).not.toContain("Private marker");
   }
 });
-it("leaves link-only events out of the live listing feed", () => {
-  const source = {metadata: {fromCache: false, hasPendingWrites: false}, size: 2, docs: [
-    {id: "listed", data: () => base()}, {id: "secret", data: () => ({...base(), listing: "link"})}]};
-  expect(snapshot(source)?.map((row) => row.event.id)).toEqual(["listed"]);
-});
-
 it("keeps the running order off the page while the host hides the plan", () => {
   const itinerary = [{id: "gather", kind: "gather", offsetMinutes: 0, title: itineraryTitle}];
   expect(project("event", {...base(), itinerary})?.event.itinerary).toEqual(itinerary);

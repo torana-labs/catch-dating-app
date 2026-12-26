@@ -90,10 +90,10 @@ test("only a positive shared lifetime counts as a shared cache", async () => {
     "public", "max-age=600", "private, max-age=600, s-maxage=60"].map(sharedCacheSeconds), [0, 0, 0, 0, 0, 0, 0]);
   assert.deepEqual(["public, s-maxage=60", "s-maxage=60", "public, max-age=600", "Public, Max-Age=300, S-MaxAge=3600"].map(sharedCacheSeconds), [60, 60, 600, 3600]);
 });
-test("the preview proves private shell metadata; promotion and live stay release-neutral", async () => {
+test("the preview proves private page metadata; promotion and live stay release-neutral", async () => {
   const candidate = preview.replace("next-release", "next-candidate");
   const bare = (path, result) => {if (path.startsWith("/f/")) result.body = `<title>${brand.name}</title>`;};
-  await assert.rejects(verifyDeployedWebsite(candidate, sourceSha, {fetchImpl: responder(candidate, bare)}), /route-family title/u);
+  await assert.rejects(verifyDeployedWebsite(candidate, sourceSha, {fetchImpl: responder(candidate, bare)}), /its own title/u);
   await assert.rejects(verifyDeployedWebsite(candidate, sourceSha, {fetchImpl: responder(candidate,
     (path, result) => {if (path.startsWith("/f/")) result.body = `<title>Organizer form | ${brand.name}</title>`;})}), /canonical/u);
   await verifyDeployedWebsite(preview, sourceSha, {fetchImpl: responder(preview, bare)});

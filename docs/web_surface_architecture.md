@@ -48,7 +48,7 @@ the Consumer Flutter application.
 The public website is a Next.js 16 App Router render on Cloud Run. Production
 has served it since 20 October 2026, released through the train below.
 `npm run build --workspace catch-marketing` checks types and contracts, then
-builds the private page shell and the Next app. A bad release goes back to the
+builds the Next app, private pages included. A bad release goes back to the
 previous one
 ([release operations](release_operations.md#website-rollback-to-the-previous-release)).
 The consumer Flutter and admin applications are unchanged.
@@ -97,13 +97,13 @@ Only on the two named website runtime services, and only for their matching
 an existing Catch public domain. Forwarding never authorizes authentication,
 tenant ownership or document publication; those gates remain independent.
 Local, customer and unrelated runtime hosts ignore forwarding. Missing,
-ambiguous or unknown forwarded origins retain the private shell/noindex policy.
+ambiguous or unknown forwarded origins get the private custom-domain page and its noindex policy.
 Do not infer the visitor origin from Next's normalized URL.
-On Cloud Run the proxy's rewrite to the private shell is internal, and the
-shell handler sees the visitor's original URL without the rewrite's `?surface=`.
-The shell therefore takes its route family from the original path. Local and
-container runs proxy the rewrite back to themselves and keep the query, so only
-the deployed preview's smoke check proves the family metadata.
+The proxy's rewrite of a private address names the page in the path
+(`/private-page/<page>`), because Cloud Run drops a rewrite's query. Behind
+Hosting, Next can send that rewrite back through the proxy as its own request;
+the proxy then sets the same private headers and passes it on. The deployed
+preview's smoke check proves the page's metadata through that real path.
 An explicitly configured preview hostname only enables the public server surface;
 private/custom-form acceptance still needs a recognized Hosting preview origin.
 
@@ -276,8 +276,8 @@ integer, supportEmail: lowercase email}` with no additional fields. The server
 projects only `supportEmail` into rendered public pages, replacing the canonical
 address in source-controlled legal prose and using the same value for both
 mailto links. Legal wording, operator name, postal address and policy dates
-remain in source control. Other public routes make no contact-config read. The
-legacy Vite artifact uses the source-controlled fallback (`brand.support.email`).
+remain in source control. Other public routes make no contact-config read. Storybook
+uses the source-controlled fallback (`brand.support.email`).
 
 The existing `github-actions-web-reader` runtime identity is checked by the
 website preview workflow for its sole `roles/datastore.viewer` project role and
@@ -489,15 +489,13 @@ public projectors there (`publicReadPolicy`, `projectPublicOrganizer`,
 `functions/src/publicPages/projections.test.ts` holds their rules, and the
 golden output in `contracts/fixtures/public_pages` holds their result
 (`functions/src/publicPages/parity.test.ts`; rewrite it deliberately with
-`UPDATE_PUBLIC_PAGE_FIXTURES=1`). The website's live event list still projects
-`publicEvents` copies in the browser, and
-`website/src/server/publicCatchEventParity.test.ts` holds that
-projection to the same golden output. Catch is not a dating product (CAT-247),
+`UPDATE_PUBLIC_PAGE_FIXTURES=1`). Storybook draws demo events through its own
+copy of that projection, and
+`website/src/stories/fixtures/publicCatchEventParity.test.ts` holds it to the
+same golden output. Catch is not a dating product (CAT-247),
 so dating framing (the `balanced` label, the `rotations` experience, the
 `singlesMixer` activity and the Event Success scorecard) is dropped where
-events are arranged for a page: by the read models, and on the website by the
-live event listing (`website/src/features/organizers/model/publicDatingFraming.ts`).
-The reader refuses a read model that carries it
+the read models arrange events for a page. The website's reader refuses a read model that carries it
 (`website/src/server/publicDatingFraming.test.ts`). Readers treat an event that
 ended after its page was built as past.
 
@@ -641,8 +639,8 @@ modules import the generated callable types.
   set the same line with `CatchText`'s `label-kicker`. `catch.badge` binds
   `CatchBadge` in both. The lexicon test rejects future semantic collapse.
 - `website/` is a Next.js + React + TypeScript marketing app. Vite builds only
-  its private page shell, its Storybook and its unit tests.
-- `website/src/app/App.tsx` uses React Router for the client route shell and
+  its Storybook and its unit tests.
+- `website/src/app/next/` draws the page the server chose, with
   `website/src/app/routeRegistry.ts` for runtime route patterns; the route
   contract remains the public SEO source of truth.
 - `website/src/content/meta.json` is the validated static metadata source read
@@ -1029,8 +1027,8 @@ Run the route gate before component-first or visual-review work:
 node tool/run.mjs check marketing:website-routes
 ```
 
-The checker compares the route contract with `website/src/app/App.tsx`,
-`website/src/app/routeRegistry.ts`, `website/src/content/meta.json`,
+The checker compares the route contract with
+`website/src/app/next/PublicPage.tsx`, `website/src/content/meta.json`,
 `website/src/app/pageMeta.ts`, generated organizer listings, and source
 component paths. `website/src/server/routeContract.test.ts` then asks the live
 site's own code about every registered page: which page its address opens, its
@@ -1136,23 +1134,13 @@ The public sitemap, content destinations and retired URL redirects are owned by
 `docs/marketing_website_architecture.md#public-sitemap-and-conversion-ownership`.
 The real pilot form lives at `/host/apply/`; `/host/` owns product detail.
 
-Catch event discovery is live. `PublicEventListingsProvider` subscribes through
-`firebase.ts` to explicitly published events; `usePublicEventListingsController` owns the
-TanStack Query cache used by discovery, directory, organiser, and event-detail routes.
-Cache-only snapshots, pending writes, subscription failures, and oversized feeds
-withhold Catch rows. The current bounded feed supports at most 400 published
-records; overflow fails closed and requires a paginated discovery service before
-that scale. No cached Catch rows are used as an offline fallback. Restricted
-admission terms render without an open registration CTA; the server remains the
-booking authority. A missing static organizer profile still excludes its events.
-
-Production organizer generation reads organizer documents and external evidence
-only. Catch event details are absent from generated JSON, prerendered event HTML,
-Event JSON-LD, and sitemaps. Postbuild removes old generated event pages before
-writing external event pages and a generic noindex event shell; `/events/**`
-rewrites to that shell with `no-store`. Explicit synthetic Storybook data remains
-separate. Rollout requires replacing previously deployed static exports; this
-cannot retract historical browser caches or copies made while an event was public.
+Catch events reach the public pages through the server: each page reads the
+published page documents for its request, and the open page rechecks them through
+`/api/public-catalog` ([Next implementation](marketing_website_architecture.md)).
+The browser reads no public event list of its own. Restricted admission terms
+render without an open registration button; the server remains the booking
+authority. Generated organizer JSON holds organizer documents and external
+evidence only, never Catch events. Synthetic Storybook data stays separate.
 
 Deferred website decisions:
 

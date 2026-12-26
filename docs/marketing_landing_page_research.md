@@ -636,7 +636,7 @@ visual direction.
 
 Implemented surfaces:
 
-- `website/src/App.tsx`: member-facing homepage and host-specific conversion
+- `website/src/App.tsx`, since retired: member-facing homepage and host-specific conversion
   page with shared React components, waitlist handling, capture manifest loading,
   and route-specific metadata updates.
 - `website/src/styles.css`, since retired: responsive shared stylesheet using one React

@@ -1,18 +1,17 @@
 // @vitest-environment node
 import fs from "node:fs";
 import {describe, expect, it} from "vitest";
-import {projectLivePublicCatchEvent} from "../features/organizers/model/publicCatchEventProjection";
+import {projectLivePublicCatchEvent} from "./publicCatchEventProjection";
 
 /**
- * The live event list projects publicEvents copies in the browser with
- * projectLivePublicCatchEvent; Functions build the page read models with
- * their own projection (functions/src/publicPages/publicCatchEvent.ts),
+ * Stories draw demo-world events through projectLivePublicCatchEvent;
+ * Functions build the page read models with their own projection (functions/src/publicPages/publicCatchEvent.ts),
  * which owns the golden output in contracts/fixtures/public_pages. Every
  * event that golden output publishes must project the same here.
  */
 type Row = Record<string, unknown>;
 interface SourceDocument {id: string; data: Row}
-const fixtures = new URL("../../../contracts/fixtures/public_pages/", import.meta.url);
+const fixtures = new URL("../../../../contracts/fixtures/public_pages/", import.meta.url);
 const read = (name: string) => JSON.parse(fs.readFileSync(new URL(name, fixtures), "utf8"));
 const inputs = read("parity_inputs.json") as {now: number; cases: Array<{name: string; catchEvents: SourceDocument[]}>};
 const expected = read("parity_expected.json") as Array<{name: string; catchEvents: Record<string, unknown>}>;

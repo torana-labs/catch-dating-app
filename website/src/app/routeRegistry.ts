@@ -107,7 +107,3 @@ export const marketingRoutePaths = marketingRouteDefinitions.reduce(
   }),
   {} as Record<MarketingRouteId, string>
 );
-
-export function isOrganizerSearchPath(pathname: string) {
-  return pathname === "/organizers" || pathname === "/organizers/";
-}
