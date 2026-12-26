@@ -13,6 +13,7 @@ import 'package:catch_pages/organizer/organizer_share.dart';
 import 'package:catch_pages/organizer/widgets/organizer_detail_body.dart';
 import 'package:catch_pages/organizer/widgets/organizer_identity_section.dart';
 import 'package:catch_payments/data/host_membership_repository.dart';
+import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/app_config.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/catch_async_state.dart';
@@ -31,7 +32,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-class OrganizerDetailScreen extends ConsumerWidget {
+class OrganizerDetailScreen extends ConsumerStatefulWidget {
   const OrganizerDetailScreen({
     super.key,
     required this.organizerId,
@@ -42,7 +43,27 @@ class OrganizerDetailScreen extends ConsumerWidget {
   final Organizer? initialOrganizer;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OrganizerDetailScreen> createState() =>
+      _OrganizerDetailScreenState();
+}
+
+class _OrganizerDetailScreenState extends ConsumerState<OrganizerDetailScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // A host looking at their own page is not a guest finding an organizer.
+    if (AppConfig.appRole.isHost) return;
+    ref
+        .read(appAnalyticsProvider)
+        .logEvent(
+          AnalyticsEvents.organizerViewed,
+          parameters: {AnalyticsParameters.organizerId: widget.organizerId},
+        );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final OrganizerDetailScreen(:organizerId, :initialOrganizer) = widget;
     final vmAsync = ref.watch(organizerDetailViewModelProvider(organizerId));
 
     final currentUidAsync = ref.watch(uidProvider);

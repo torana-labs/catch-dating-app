@@ -53,6 +53,7 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -97,6 +98,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         _EventDetailScreenActions,
         EventBookingDockResolver<EventDetailScreen> {
   String? _recordedInviteLinkId;
+  String? _viewedEventId;
 
   @override
   void initState() {
@@ -341,6 +343,7 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
             : null,
       );
 
+      _logEventViewed(event);
       if (vm.isAuthenticated) _listenToBookingOutcomes(event);
       listenToCatchMutationErrors(
         context,
@@ -631,31 +634,48 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
   }
 
   void _listenToBookingOutcomes(Event event) {
-    ref.listen(EventBookingController.bookMutation, (prev, next) {
-      final attribution = widget.attribution;
-      final fromCrossPaths =
-          attribution?.source == EventDetailAttributionSource.crossPaths;
-      if (fromCrossPaths && prev?.isPending != true && next.isPending) {
+    void listen(Mutation<bool> mutation, {VoidCallback? onStarted}) {
+      ref.listen(mutation, (prev, next) {
+        if (prev?.isPending != true && next.isPending) {
+          _logEventStep(AnalyticsEvents.eventBookingStarted, event);
+          onStarted?.call();
+        }
+        if (prev?.isPending != true) return;
+        if (next.hasError) {
+          _logEventStep(AnalyticsEvents.eventBookingFailed, event);
+        }
+        // A guest who closed the payment step has no place to confirm.
+        if (next case MutationSuccess(value: true)) {
+          _logEventStep(AnalyticsEvents.eventBooked, event);
+          final attribution = _crossPathsAttribution;
+          if (attribution != null) {
+            _logCrossPathsBooking(
+              AnalyticsEvents.crossPathsBookingCompleted,
+              event,
+              attribution,
+            );
+          }
+          showCatchNotice(
+            context,
+            context.l10n.eventsEventDetailScreenVisiblecopyBookingConfirmed,
+          );
+        }
+      });
+    }
+
+    listen(
+      EventBookingController.bookMutation,
+      onStarted: () {
+        final attribution = _crossPathsAttribution;
+        if (attribution == null) return;
         _logCrossPathsBooking(
           AnalyticsEvents.crossPathsBookingStarted,
           event,
-          attribution!,
+          attribution,
         );
-      }
-      if (prev?.isPending == true && next.isSuccess) {
-        if (fromCrossPaths) {
-          _logCrossPathsBooking(
-            AnalyticsEvents.crossPathsBookingCompleted,
-            event,
-            attribution!,
-          );
-        }
-        showCatchNotice(
-          context,
-          context.l10n.eventsEventDetailScreenVisiblecopyBookingConfirmed,
-        );
-      }
-    });
+      },
+    );
+    listen(EventBookingController.acceptWaitlistOfferMutation);
     ref.listen(EventBookingController.cancelMutation, (prev, next) {
       if (prev?.isPending == true && next.isSuccess) {
         showCatchNotice(
@@ -664,6 +684,36 @@ class _EventDetailScreenState extends ConsumerState<EventDetailScreen>
         );
       }
     });
+  }
+
+  EventDetailAttribution? get _crossPathsAttribution =>
+      switch (widget.attribution) {
+        final attribution?
+            when attribution.source ==
+                EventDetailAttributionSource.crossPaths =>
+          attribution,
+        _ => null,
+      };
+
+  void _logEventStep(String name, Event event) {
+    // A host looking at their own page is not a guest finding an event.
+    if (AppConfig.appRole.isHost) return;
+    ref
+        .read(appAnalyticsProvider)
+        .logEvent(
+          name,
+          parameters: {
+            AnalyticsParameters.eventId: event.id,
+            AnalyticsParameters.activityKind: event.activityKind.name,
+          },
+        );
+  }
+
+  /// Once for each event this page shows, however often it rebuilds.
+  void _logEventViewed(Event event) {
+    if (_viewedEventId == event.id) return;
+    _viewedEventId = event.id;
+    _logEventStep(AnalyticsEvents.eventViewed, event);
   }
 
   void _logCrossPathsBooking(

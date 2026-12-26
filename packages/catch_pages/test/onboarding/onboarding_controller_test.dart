@@ -5,6 +5,7 @@ import 'package:catch_pages/onboarding/onboarding_controller.dart';
 import 'package:catch_pages/onboarding/onboarding_profile_draft.dart';
 import 'package:catch_pages/onboarding/onboarding_step.dart';
 import 'package:catch_pages/onboarding/setup_preferences.dart';
+import 'package:catch_platform/analytics/app_analytics.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_profiles/data/onboarding_draft_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
@@ -12,6 +13,7 @@ import 'package:catch_profiles/domain/onboarding_draft.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_profiles/profiles.dart' show UpdateUserProfilePatch;
+import 'package:catch_test_support/analytics_test_helpers.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
 import 'package:catch_test_support/onboarding_test_helpers.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
@@ -465,7 +467,9 @@ void main() {
           );
         final userProfileRepository = FakeOnboardingUserProfileRepository();
         final draftRepository = FakeOnboardingDraftRepository();
+        final analytics = RecordingAnalyticsReporter();
         final container = createOnboardingTestContainer(
+          appAnalytics: analytics.guestAnalytics,
           overrides: [
             authRepositoryProvider.overrideWithValue(repository),
             userProfileRepositoryProvider.overrideWith(
@@ -514,6 +518,7 @@ void main() {
           OnboardingStep.about,
         );
         expect(draftRepository.draft, isNull);
+        expect(analytics.names, contains(AnalyticsEvents.profileCompleted));
       },
     );
 
