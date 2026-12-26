@@ -106,8 +106,8 @@ export const CATCH_TEMPLATES: Readonly<Record<CatchTemplateName,
           "pay_link"], [], []),
       subject: "Payment request",
       text: (variables) => `Hi ${variables.first_name}, ` +
-        `${variables.organizer_name} is holding a spot for you at ` +
-        `${variables.event_name}. To keep it, pay them ` +
+        `${variables.organizer_name} is offering you a spot at ` +
+        `${variables.event_name}. To take it, pay them ` +
         `${variables.amount} by ${variables.pay_by}: ` +
         `${variables.pay_link}. ${BRAND.name} sends this request on their ` +
         "behalf.",

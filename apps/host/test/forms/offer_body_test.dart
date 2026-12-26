@@ -1,4 +1,5 @@
 import 'package:catch_forms/domain/forms/host_event_offer.dart';
+import 'package:catch_forms/domain/forms/host_offer_payment_request.dart';
 import 'package:catch_host_app/forms/offer_body.dart';
 import 'package:catch_host_app/forms/offer_state.dart';
 import 'package:catch_kernel/brand.dart';
@@ -29,6 +30,7 @@ class _Calls {
   int prepare = 0;
   int whatsapp = 0;
   int copy = 0;
+  int request = 0;
   int admit = 0;
   int retry = 0;
   int change = 0;
@@ -53,6 +55,7 @@ Future<_Calls> _pump(WidgetTester tester, HostOfferState state) async {
       onPrepareMessage: () => calls.prepare++,
       onOpenWhatsapp: () => calls.whatsapp++,
       onCopyMessage: () => calls.copy++,
+      onSendRequest: () => calls.request++,
       onReference: (_) {},
       onManualNote: (_) {},
       onBankChecked: (_) {},
@@ -97,10 +100,100 @@ void main() {
 
     expect(find.text('Who gets it'), findsOneWidget);
     expect(find.text('Tara Menon'), findsOneWidget);
-    expect(find.textContaining('The place is held until'), findsOneWidget);
+    expect(find.textContaining('The offer is open until'), findsOneWidget);
     expect(
       find.text('The place costs ₹499. Guests pay you directly.'),
       findsOneWidget,
+    );
+  });
+
+  HostOfferState offered(HostOfferRequestView? request) => HostOfferState(
+    stage: HostOfferStage.selected,
+    events: _events,
+    event: _events.first,
+    selected: HostOfferSelected(
+      name: 'Tara Menon',
+      status: HostOfferStatus.offered,
+      expiresAt: formsNow.add(const Duration(days: 2)),
+      paymentRequest: request,
+    ),
+  );
+  HostOfferRequestView request(
+    HostPaymentRequestStatus email,
+    HostPaymentRequestStatus whatsapp, {
+    bool sending = false,
+    bool failed = false,
+  }) => HostOfferRequestView(
+    sending: sending,
+    failed: failed,
+    request: HostOfferPaymentRequest(
+      message: 'Hi Tara, please pay ₹499.',
+      lanes: {
+        HostPaymentRequestLane.email: email,
+        HostPaymentRequestLane.whatsapp: whatsapp,
+      },
+    ),
+  );
+  final send = find.byKey(const ValueKey('host-offer-send-request'));
+
+  testWidgets('a payment request shows its words before it is sent', (
+    tester,
+  ) async {
+    const ready = HostPaymentRequestStatus.ready;
+    final calls = await _pump(tester, offered(request(ready, ready)));
+    expect(find.text('Hi Tara, please pay ₹499.'), findsOneWidget);
+    expect(find.textContaining('by email and WhatsApp'), findsOneWidget);
+    await tester.tap(send);
+    expect(calls.request, 1);
+
+    final sending = await _pump(
+      tester,
+      offered(request(ready, ready, sending: true)),
+    );
+    await tester.tapAt(tester.getCenter(send));
+    expect(sending.request, 0);
+  });
+
+  testWidgets('a sent payment request says where it went and cannot be sent '
+      'twice', (tester) async {
+    await _pump(
+      tester,
+      offered(
+        request(
+          HostPaymentRequestStatus.queued,
+          HostPaymentRequestStatus.unreachable,
+        ),
+      ),
+    );
+    expect(find.text('Sent by email.'), findsOneWidget);
+    expect(send, findsNothing);
+  });
+
+  testWidgets('a guest no payment request can reach is said so; a failed one '
+      'can be tried again', (tester) async {
+    const unreachable = HostPaymentRequestStatus.unreachable;
+    await _pump(tester, offered(request(unreachable, unreachable)));
+    expect(find.textContaining('no email address'), findsOneWidget);
+    expect(send, findsNothing);
+
+    final calls = await _pump(
+      tester,
+      offered(
+        request(HostPaymentRequestStatus.ready, unreachable, failed: true),
+      ),
+    );
+    expect(find.textContaining('didn’t send'), findsOneWidget);
+    await tester.tap(send);
+    expect(calls.request, 1);
+  });
+
+  testWidgets('without payment requests the offer says nothing about them', (
+    tester,
+  ) async {
+    await _pump(tester, offered(null));
+    expect(
+      find.byKey(const ValueKey('host-offer-payment-request')),
+      findsNothing,
     );
   });
 
@@ -161,12 +254,37 @@ void main() {
     );
 
     expect(find.text('Tara Menon gets this on WhatsApp'), findsOneWidget);
+    expect(find.byKey(const ValueKey('host-offer-signed-in')), findsNothing);
     expect(find.byType(CatchChatBubble), findsOneWidget);
     await tester.tap(find.text('Open WhatsApp'));
     await tester.tap(find.text('Copy'));
     await tester.ensureVisible(find.text('Check'));
     await tester.tap(find.text('Check'));
     expect([calls.whatsapp, calls.copy, calls.admit], [1, 1, 1]);
+  });
+
+  testWidgets('a guest who signed in to the offer shows when', (tester) async {
+    await _pump(
+      tester,
+      HostOfferState(
+        stage: HostOfferStage.selected,
+        events: _events,
+        event: _events.first,
+        selected: HostOfferSelected(
+          name: 'Tara Menon',
+          status: HostOfferStatus.offered,
+          expiresAt: formsNow.add(const Duration(days: 2)),
+          signedInAt: formsNow,
+        ),
+      ),
+    );
+
+    expect(
+      find.text(
+        'Tara Menon signed in to this offer ${hostOfferTime(formsNow)}.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a manual payment asks for the reference', (tester) async {

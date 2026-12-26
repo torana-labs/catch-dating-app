@@ -5,6 +5,8 @@ import 'package:catch_host_app/events/event_defaults_state.dart';
 import 'package:catch_kernel/business_rules.dart';
 import 'package:catch_kernel/country_markets.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_payments/domain/payments_catalog.dart';
+import 'package:catch_payments/domain/transfer_rails.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -96,6 +98,14 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
     final validity = preferences.offerValidityMinutes;
     final link = state.collectionMethods.paymentLink;
     final linkUrl = link.enabled ? link.url : null;
+    // The server takes the methods of the organizer's country, and only one
+    // of a country's methods has an address to save here.
+    final marketRail = onlyTransferRailForCurrency(marketCurrency);
+    final rail = marketRail?.payeeLabel == null ? null : marketRail;
+    final transfer = state.collectionMethods.localTransfer;
+    final payee = transfer.enabled && transfer.rail == rail?.name
+        ? transfer.payee
+        : null;
     return CatchPageBody.screen(
       child: CatchSectionList(
         emptyStateOmitted: true,
@@ -376,6 +386,35 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
                     ? null
                     : (value) => _submitPaymentLink(context, value),
               ),
+              if (rail != null)
+                CatchField.input(
+                  copy: copy,
+                  key: ValueKey<String>('event-defaults-payee-$payee'),
+                  title: rail.payeeLabel!,
+                  contractExemption:
+                      'The organizer transfer address; the whole collection '
+                      'methods value is saved by its command.',
+                  initialValue: payee ?? '',
+                  inputHint: rail.payeeExample,
+                  helperText: l10n.hostsEventDefaultsPayeeNote,
+                  inputMode: onCollectionMethods == null
+                      ? CatchTextInputMode.inactive
+                      : CatchTextInputMode.editable,
+                  keyboardType: TextInputType.emailAddress,
+                  maxLength: 256,
+                  onValidate: (value) {
+                    final trimmed = value?.trim() ?? '';
+                    return trimmed.isEmpty || isTransferPayee(rail, trimmed)
+                        ? null
+                        : l10n.hostsEventDefaultsPayeeInvalid(
+                            method: rail.payeeLabel!,
+                            example: rail.payeeExample!,
+                          );
+                  },
+                  onSubmitted: onCollectionMethods == null
+                      ? null
+                      : (value) => _submitPayee(context, rail, value),
+                ),
             ],
           ),
         ],
@@ -418,6 +457,52 @@ class HostEventDefaultsDetailsBody extends StatelessWidget {
     );
     if (!context.mounted || confirmed != true) return;
     save(methods.withPaymentLink(PaymentLink.on(trimmed)));
+  }
+
+  /// Saves the organizer's own address on [rail]. Guests' money goes there
+  /// and cannot be called back, so a new one is read back first.
+  Future<void> _submitPayee(
+    BuildContext context,
+    CatalogTransferRail rail,
+    String value,
+  ) async {
+    final save = onCollectionMethods;
+    if (save == null) return;
+    final l10n = context.l10n;
+    final methods = state.collectionMethods;
+    final current = methods.localTransfer;
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) {
+      if (current != LocalTransferMethod.off) {
+        save(methods.withLocalTransfer(LocalTransferMethod.off));
+      }
+      return;
+    }
+    if (!isTransferPayee(rail, trimmed)) return;
+    final next = LocalTransferMethod(
+      enabled: true,
+      rail: rail.name,
+      payee: trimmed,
+    );
+    if (current == next) return;
+    final confirmed = await showCatchAdaptiveDialog<bool>(
+      context: context,
+      title: l10n.hostsEventDefaultsPayeeConfirmTitle(method: rail.payeeLabel!),
+      message: l10n.hostsEventDefaultsPayeeConfirmBody(payee: trimmed),
+      actions: [
+        CatchDialogAction(
+          label: l10n.hostsEventDefaultsReusableConfirmCancel,
+          value: false,
+        ),
+        CatchDialogAction(
+          label: l10n.hostsEventDefaultsPayeeConfirmAccept,
+          value: true,
+        ),
+      ],
+      barrierDismissible: false,
+    );
+    if (!context.mounted || confirmed != true) return;
+    save(methods.withLocalTransfer(next));
   }
 
   CatchTextInputMode get _inputMode => onChange == null

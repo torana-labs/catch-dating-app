@@ -5,6 +5,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_message_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
@@ -19,6 +20,7 @@ class HostProgramBody extends StatelessWidget {
     required this.onAddFunction,
     required this.onWaiting,
     required this.onRetry,
+    this.daysToGo,
     this.messages,
     this.onMessages,
     this.onLiveBoard,
@@ -29,6 +31,9 @@ class HostProgramBody extends StatelessWidget {
   final VoidCallback? onAddFunction;
   final VoidCallback onWaiting;
   final VoidCallback onRetry;
+
+  /// Days until the program starts, for its header.
+  final int? daysToGo;
 
   /// The planned messages, once read; the tile waits for them.
   final ProgramPlannedMessages? messages;
@@ -49,7 +54,7 @@ class HostProgramBody extends StatelessWidget {
     return CatchPageBody.screen(
       gap: CatchPageBodyGap.tight,
       children: [
-        HostProgramSpotlightHeader(state: state),
+        HostProgramSpotlightHeader(state: state, daysToGo: daysToGo),
         if (waiting > 0)
           CatchSection(
             children: [
@@ -166,12 +171,20 @@ class HostProgramMessagesTile extends StatelessWidget {
   }
 }
 
-/// The program's spotlight: its dates and kind, its name and four
-/// numbers (guests, households, flying in, staff).
+/// The program's spotlight in the colour its planner picked: its dates and
+/// kind, its name, how soon it is and four numbers
+/// (guests, households, flying in, staff).
 class HostProgramSpotlightHeader extends StatelessWidget {
-  const HostProgramSpotlightHeader({super.key, required this.state});
+  const HostProgramSpotlightHeader({
+    super.key,
+    required this.state,
+    this.daysToGo,
+  });
 
   final HostProgramState state;
+
+  /// Days until the program starts; null or past shows nothing.
+  final int? daysToGo;
 
   @override
   Widget build(BuildContext context) {
@@ -179,7 +192,7 @@ class HostProgramSpotlightHeader extends StatelessWidget {
     final program = state.program!;
     return CatchSurface(
       block: CatchSurfaceBlock.spotlight,
-      color: CatchSurfaceColor.nightsOut,
+      color: programBrandSurface(program.branding.color),
       child: CatchStack(
         children: [
           CatchStack(
@@ -198,6 +211,11 @@ class HostProgramSpotlightHeader extends StatelessWidget {
             ],
           ),
           CatchText(program.title, variant: CatchTextVariant.displayLg),
+          if (daysToGo case final days? when days >= 0)
+            CatchText(
+              l10n.hostProgramDaysToGo(count: days),
+              variant: CatchTextVariant.bodySmall,
+            ),
           CatchStack(
             direction: CatchStackDirection.row,
             equal: true,
@@ -206,22 +224,22 @@ class HostProgramSpotlightHeader extends StatelessWidget {
               CatchMetricTile.stat(
                 label: l10n.hostProgramStatGuests,
                 value: '${state.count('guests')}',
-                mode: CatchMetricTileMode.plain,
+                mode: CatchMetricTileMode.tinted,
               ),
               CatchMetricTile.stat(
                 label: l10n.hostProgramStatHouseholds,
                 value: '${state.count('households')}',
-                mode: CatchMetricTileMode.plain,
+                mode: CatchMetricTileMode.tinted,
               ),
               CatchMetricTile.stat(
                 label: l10n.hostProgramStatFlying,
                 value: '${state.count('inboundLegs')}',
-                mode: CatchMetricTileMode.plain,
+                mode: CatchMetricTileMode.tinted,
               ),
               CatchMetricTile.stat(
                 label: l10n.hostProgramStatStaff,
                 value: '${state.count('activeStaff')}',
-                mode: CatchMetricTileMode.plain,
+                mode: CatchMetricTileMode.tinted,
               ),
             ],
           ),

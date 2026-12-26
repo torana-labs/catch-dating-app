@@ -31,6 +31,7 @@ import 'package:catch_programmes/data/program_snapshot_reader.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/phone_import_access.dart';
 import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
@@ -296,17 +297,16 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
   @override
   Widget build(BuildContext context) {
     final programId = _programId;
+    final state = ref.watch(hostProgramControllerProvider(programId));
     return CatchRoot(
-      format: CatchFormat.nightsOut,
+      format: programFormat(state.program),
       child: Builder(
         builder: (context) {
           final l10n = context.l10n;
           final expanded =
               CatchRootScope.sizeClassOf(context) == CatchWindowSize.expanded;
-          final state = ref.watch(hostProgramControllerProvider(programId));
           final program = state.program;
           final archived = program?.status == ProgramStatus.archived;
-          final days = state.daysToGo(ref.watch(appClockProvider).now());
           final guestReads = _guestsShown ? _watchGuests(state) : null;
           final guestActions = guestReads == null
               ? null
@@ -341,9 +341,6 @@ class _HostProgramScreenState extends ConsumerState<HostProgramScreen> {
                     : context.goNamed(Routes.hostEventsScreen.name),
               ),
               title: program?.title,
-              status: days != null && days >= 0
-                  ? l10n.hostProgramDaysToGo(count: days)
-                  : null,
               actions: [
                 // The setup pages sit behind one More menu, after the guest
                 // grid's own actions while it shows.
@@ -466,6 +463,7 @@ class HostProgramScheduleViewBody extends ConsumerWidget {
     );
     return HostProgramBody(
       state: state,
+      daysToGo: days,
       onOpenFunction: (function) => openHostProgramPage(
         context,
         programId,

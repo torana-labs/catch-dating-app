@@ -39,7 +39,10 @@ export function assertPublicOrganizerPageEligible(
   if (options.pagePath === undefined || options.pagePath === null) return;
   const submittedPath = normalizePublicWebsitePath(options.pagePath);
   const canonicalPath = normalizePublicWebsitePath(publicPage.canonicalPath);
-  const directorySearchPath = submittedPath === "/organizers/";
+  // Explore and every city page report "/explore/"; cached pages of the old
+  // directory still report "/organizers/".
+  const directorySearchPath = submittedPath === "/explore/" ||
+    submittedPath === "/organizers/";
   if (
     submittedPath !== canonicalPath &&
     !(options.allowDirectorySearchPath && directorySearchPath)

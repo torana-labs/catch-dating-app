@@ -185,6 +185,7 @@ HostInsightsState hostInsightsStateFor(
     ]),
     visits: report.discoverySummary.listingViews,
     linkClicks: report.discoverySummary.linkClicks,
+    searchAppearances: report.discoverySummary.searchAppearances,
     nights: List.unmodifiable([
       for (final event in nights.take(3))
         HostAnalyticsNight(

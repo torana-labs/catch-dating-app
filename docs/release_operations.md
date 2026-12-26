@@ -2651,7 +2651,7 @@ Production` promotes a build already in the store and rebuilds nothing. See
 The mobile package receipt intentionally reports two repository-controlled
 measurements: compressed bytes in the signed IPA/AAB and the sum of raw archive
 member lengths. `tool/platform/mobile_package_policy.json` records the signed
-integration baseline for each role/platform and permits at most 20% budget
+integration baseline for each role/platform and permits at most 25% budget
 headroom. Reports also expose remaining bytes and the remaining fraction of
 each budget, including negative values on overruns. App Store Connect and Play report processed download/install
 estimates; those values are not compared to either archive metric. Similar

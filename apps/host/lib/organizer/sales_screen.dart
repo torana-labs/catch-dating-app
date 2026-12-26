@@ -7,6 +7,7 @@ import 'package:catch_host_app/organizer/sales_body.dart';
 import 'package:catch_host_app/organizer/sales_state.dart';
 import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
+import 'package:catch_payments/data/host_membership_sales_repository.dart';
 import 'package:catch_payments/data/host_sales_repository.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -101,6 +102,11 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
                   ),
                 ).value,
       ];
+      final memberships = catchAsyncStateFromAsyncValue(
+        ref.watch(
+          hostMembershipSalesProvider(organizerId: organizerId, month: _month),
+        ),
+      );
       final currencyCode = currencyCodeForCityName(organizer.location);
       final state = HostSalesState(
         isOwner: true,
@@ -110,8 +116,9 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
         filter: _filter,
         summary: summary.value,
         history: history,
+        memberships: memberships.value,
         page: page.value,
-        error: page.error ?? summary.error,
+        error: page.error ?? summary.error ?? memberships.error,
       );
       body = HostSalesBody(
         state: state,
@@ -175,5 +182,8 @@ class _HostSalesScreenState extends ConsumerState<HostSalesScreen> {
     )
     ..invalidate(
       hostSalesSummaryProvider(organizerId: organizerId, month: _month),
+    )
+    ..invalidate(
+      hostMembershipSalesProvider(organizerId: organizerId, month: _month),
     );
 }

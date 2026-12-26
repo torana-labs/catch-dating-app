@@ -127,12 +127,19 @@ export async function claimOfferRecipientInvitation(params: {
       recipientUnavailable();
     }
     const nowMillis = (params.nowMillis ?? Date.now)();
-    const {grant} = await readGrant({db, tx, grantId, uid, currentAuth,
-      nowMillis, allowUnclaimed: true});
+    const {grant, source} = await readGrant({db, tx, grantId, uid,
+      currentAuth, nowMillis, allowUnclaimed: true});
     if (grant.recipientUid === null) {
       tx.update(db.collection(COLLECTION).doc(grantId), {
         recipientUid: uid, claimedAtMillis: nowMillis,
       });
+      // The host sees that the guest signed in. The revision stays: links
+      // already sent are bound to it.
+      if (source.offer.guestSignedInAtMillis === undefined) {
+        tx.update(db.collection("organizerEventOffers").doc(grant.offerId), {
+          guestSignedInAtMillis: nowMillis,
+        });
+      }
     }
     return {grantId, expiresAtMillis: grant.expiresAtMillis};
   });

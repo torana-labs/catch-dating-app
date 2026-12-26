@@ -25,7 +25,9 @@ import 'package:catch_organizers/data/organizers_repository.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/frame/routing/route_loading_screen.dart';
 import 'package:catch_pages/startup/splash_screen.dart';
+import 'package:catch_payments/data/host_membership_sales_repository.dart';
 import 'package:catch_payments/data/host_sales_repository.dart';
+import 'package:catch_payments/domain/host_membership_sales.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:catch_programmes/data/host_work_repository.dart';
 import 'package:catch_programmes/domain/host_work_assignment.dart';
@@ -214,6 +216,25 @@ List<Object> _salesReads(AsyncValue<HostSalesPage> page, {bool sold = true}) =>
         filter: HostSalesFilter.all,
         limit: HostSalesRepository.pageSize,
       ).overrideWithValue(page),
+      hostMembershipSalesProvider(
+        organizerId: _organizerId,
+        month: _december,
+      ).overrideWithValue(
+        page is AsyncData<HostSalesPage>
+            ? AsyncData([
+                if (sold)
+                  const HostMembershipSales(
+                    month: _december,
+                    currency: 'INR',
+                    paymentCount: 64,
+                    paidMinor: 3193600,
+                    receivedMinor: 3193600,
+                  ),
+              ])
+            : page is AsyncError<HostSalesPage>
+            ? AsyncError<List<HostMembershipSales>>(page.error, page.stackTrace)
+            : const AsyncLoading<List<HostMembershipSales>>(),
+      ),
       for (final (index, month) in _december.trailing(6).indexed)
         hostSalesSummaryProvider(
           organizerId: _organizerId,

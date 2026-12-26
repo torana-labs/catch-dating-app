@@ -124,7 +124,7 @@ class _ExploreBodyState extends State<ExploreBody> {
     // a wide window, stacked otherwise.
     final people = CatchSection(
       key: const ValueKey<String>('explore-people'),
-      dividers: CatchSectionPlacement.none,
+      dividers: CatchSectionPlacement.spaced,
       columns: expanded ? 2 : null,
       children: [
         for (final person in state.people)
@@ -273,7 +273,7 @@ class _ExploreBodyState extends State<ExploreBody> {
           CatchSkeleton.content(
             child: CatchSection(
               title: CatchSkeleton.sampleDateText,
-              dividers: CatchSectionPlacement.none,
+              dividers: CatchSectionPlacement.spaced,
               columns: 2,
               children: [
                 for (final format in [CatchFormat.games, CatchFormat.run])
@@ -372,7 +372,7 @@ class _ExploreBodyState extends State<ExploreBody> {
               CatchSection(
                 key: ValueKey<String>('explore-section-${section.kind.name}'),
                 title: _sectionTitle(l10n, section.kind, windowTitle),
-                dividers: CatchSectionPlacement.none,
+                dividers: CatchSectionPlacement.spaced,
                 empty: section.kind == ExploreSectionKind.tonight
                     ? (state.format == null
                           ? l10n.exploreTonightEmpty

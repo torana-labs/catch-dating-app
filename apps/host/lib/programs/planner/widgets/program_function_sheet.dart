@@ -1,10 +1,12 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/time/time_formatters.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_ui/catch_ui.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// What the function sheet saves: `upsertProgramFunction`'s name, venue
 /// and times.
@@ -23,8 +25,12 @@ class HostProgramFunctionDraft {
   final DateTime endsAt;
 }
 
-/// Adds or edits a function: its name, venue, day and times. The day is
-/// one of the program's days and the times are half-hour slots.
+const _timeExemption =
+    'Shows the picked time; the time picker sets it, not typing.';
+
+/// Adds or edits a function: its name, venue, day and times. The day is one
+/// of the program's days, and the times come from the time picker. An end at
+/// or before the start is the next morning, as a late reception's is.
 class HostProgramFunctionSheet extends StatefulWidget {
   const HostProgramFunctionSheet({
     super.key,
@@ -48,14 +54,16 @@ class _HostProgramFunctionSheetState extends State<HostProgramFunctionSheet> {
   late DateTime _day = _dayOf(
     widget.function?.startsAt ?? widget.program.startsAt,
   );
-  late int _start = _slotOf(widget.function?.startsAt) ?? 36;
-  late int _end = _slotOf(widget.function?.endsAt) ?? 44;
+  late TimeOfDay _start = _timeOf(widget.function?.startsAt, orHour: 18);
+  late TimeOfDay _end = _timeOf(widget.function?.endsAt, orHour: 22);
 
   static DateTime _dayOf(DateTime value) =>
       DateTime(value.year, value.month, value.day);
 
-  static int? _slotOf(DateTime? value) =>
-      value == null ? null : value.hour * 2 + (value.minute >= 30 ? 1 : 0);
+  static TimeOfDay _timeOf(DateTime? value, {required int orHour}) =>
+      value == null
+      ? TimeOfDay(hour: orHour, minute: 0)
+      : TimeOfDay.fromDateTime(value);
 
   List<DateTime> get _days {
     final first = _dayOf(widget.program.startsAt);
@@ -72,16 +80,52 @@ class _HostProgramFunctionSheetState extends State<HostProgramFunctionSheet> {
     return days;
   }
 
-  DateTime _at(int slot) =>
-      DateTime(_day.year, _day.month, _day.day, slot ~/ 2, slot.isOdd ? 30 : 0);
+  DateTime get _startsAt =>
+      DateTime(_day.year, _day.month, _day.day, _start.hour, _start.minute);
+
+  DateTime get _endsAt => DateTime(
+    _day.year,
+    _day.month,
+    _day.day + (_end.isAfter(_start) ? 0 : 1),
+    _end.hour,
+    _end.minute,
+  );
+
+  /// A new start keeps the function's length, as Create event's does.
+  void _moveStart(TimeOfDay start) {
+    final length = _endsAt.difference(_startsAt);
+    _start = start;
+    _end = TimeOfDay.fromDateTime(_startsAt.add(length));
+  }
+
+  Future<void> _pick({
+    required String title,
+    required TimeOfDay from,
+    required ValueChanged<TimeOfDay> onPicked,
+  }) async {
+    final picked = await showCatchTimePicker(
+      context: context,
+      copy: catchTimePickerCopy(context.l10n),
+      initialTime: from,
+      title: title,
+    );
+    if (picked != null && mounted) setState(() => onPicked(picked));
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final copy = catchFieldCopy(l10n);
-    final slots = [for (var slot = 12; slot < 48; slot++) slot];
+    final start = AppTimeFormatters.time(_startsAt);
+    final endsAt = _endsAt;
+    // An end past midnight names its day.
+    final end = endsAt.day == _day.day
+        ? AppTimeFormatters.time(endsAt)
+        : '${AppTimeFormatters.shortWeekday(endsAt)} '
+              '${AppTimeFormatters.time(endsAt)}';
     final ready =
-        _name.trim().isNotEmpty && _venue.trim().isNotEmpty && _end > _start;
+        _name.trim().isNotEmpty && _venue.trim().isNotEmpty && _start != _end;
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
     return CatchSheet.standard(
       title: widget.function == null
           ? l10n.hostProgramAddFunction
@@ -95,72 +139,107 @@ class _HostProgramFunctionSheetState extends State<HostProgramFunctionSheet> {
                 HostProgramFunctionDraft(
                   name: _name.trim(),
                   venue: _venue.trim(),
-                  startsAt: _at(_start),
-                  endsAt: _at(_end),
+                  startsAt: _startsAt,
+                  endsAt: endsAt,
                 ),
               )
             : null,
       ),
-      child: CatchSection(
-        dividers: CatchSectionPlacement.none,
+      child: CatchStack(
+        gap: CatchStackGap.g16,
         children: [
-          CatchField.input(
-            key: const ValueKey<String>('host-programme-function-name'),
-            copy: copy,
-            title: l10n.hostProgramFunctionName,
-            contractExemption: 'Function name the planner types.',
-            initialValue: _name,
-            placeholder: l10n.hostProgramFunctionNamePlaceholder,
-            maxLength: 80,
-            textCapitalization: TextCapitalization.words,
-            onChanged: (value) => setState(() => _name = value),
+          CatchFieldLanes.single(
+            child: CatchField.input(
+              key: const ValueKey<String>('host-programme-function-name'),
+              copy: copy,
+              title: l10n.hostProgramFunctionName,
+              contractExemption: 'Function name the planner types.',
+              initialValue: _name,
+              placeholder: l10n.hostProgramFunctionNamePlaceholder,
+              maxLength: 80,
+              textCapitalization: TextCapitalization.words,
+              onChanged: (value) => setState(() => _name = value),
+            ),
           ),
-          CatchField.input(
-            key: const ValueKey<String>('host-programme-function-venue'),
-            copy: copy,
-            title: l10n.hostProgramFunctionVenue,
-            contractExemption: 'Function venue the planner types.',
-            initialValue: _venue,
-            leading: CatchIcon(CatchIcons.location),
-            maxLength: 120,
-            onChanged: (value) => setState(() => _venue = value),
-          ),
-          CatchField.select(
-            copy: copy,
-            title: l10n.hostProgramFunctionDay,
-            contractExemption: 'One of the programme days.',
-            values: _days,
-            value: _day,
-            itemLabelBuilder: AppTimeFormatters.weekdayDayMonth,
-            onChanged: (value) {
-              if (value != null) setState(() => _day = value);
-            },
+          CatchFieldLanes.single(
+            child: CatchField.input(
+              key: const ValueKey<String>('host-programme-function-venue'),
+              copy: copy,
+              title: l10n.hostProgramFunctionVenue,
+              contractExemption: 'Function venue the planner types.',
+              initialValue: _venue,
+              leading: CatchIcon(CatchIcons.location),
+              maxLength: 120,
+              onChanged: (value) => setState(() => _venue = value),
+            ),
           ),
           CatchStack(
-            direction: CatchStackDirection.row,
-            equal: true,
+            gap: CatchStackGap.g8,
             children: [
-              CatchField.select(
-                copy: copy,
-                title: l10n.hostProgramFunctionStarts,
-                contractExemption: 'Half-hour start slot.',
-                values: slots,
-                value: _start,
-                itemLabelBuilder: (slot) => AppTimeFormatters.time(_at(slot)),
-                onChanged: (value) {
-                  if (value != null) setState(() => _start = value);
-                },
+              CatchText(
+                l10n.hostProgramFunctionDay,
+                variant: CatchTextVariant.labelAction,
               ),
-              CatchField.select(
-                copy: copy,
-                title: l10n.hostProgramFunctionEnds,
-                contractExemption: 'Half-hour end slot.',
-                values: [...slots, 48],
-                value: _end,
-                itemLabelBuilder: (slot) => AppTimeFormatters.time(_at(slot)),
-                onChanged: (value) {
-                  if (value != null) setState(() => _end = value);
-                },
+              CatchRail(
+                label: l10n.hostProgramFunctionDay,
+                // Days widen with large text; the strip scrolls.
+                itemWidth: 48 * math.max(1, textScale),
+                wrap: CatchRailMode.never,
+                children: [
+                  for (final day in _days)
+                    CatchChoiceTile(
+                      key: ValueKey<String>(
+                        'host-programme-function-day-${day.month}-${day.day}',
+                      ),
+                      variant: CatchChoiceTileVariant.day,
+                      contractExemption: 'One of the program days.',
+                      title: AppTimeFormatters.shortWeekday(day),
+                      subtitle: '${day.day}',
+                      selected: day == _day,
+                      onTap: () => setState(() => _day = day),
+                    ),
+                ],
+              ),
+            ],
+          ),
+          // Merged, so a screen reader hears each time and opens its picker
+          // from the one control.
+          CatchFieldLanes.paired(
+            values: [start, end],
+            children: [
+              MergeSemantics(
+                child: CatchField.input(
+                  key: const ValueKey<String>('host-programme-function-starts'),
+                  copy: copy,
+                  title: l10n.hostProgramFunctionStarts,
+                  contractExemption: _timeExemption,
+                  initialValue: start,
+                  inputMode: CatchTextInputMode.readOnlyWithoutSelection,
+                  onTap: () => unawaited(
+                    _pick(
+                      title: l10n.hostProgramFunctionStarts,
+                      from: _start,
+                      onPicked: _moveStart,
+                    ),
+                  ),
+                ),
+              ),
+              MergeSemantics(
+                child: CatchField.input(
+                  key: const ValueKey<String>('host-programme-function-ends'),
+                  copy: copy,
+                  title: l10n.hostProgramFunctionEnds,
+                  contractExemption: _timeExemption,
+                  initialValue: end,
+                  inputMode: CatchTextInputMode.readOnlyWithoutSelection,
+                  onTap: () => unawaited(
+                    _pick(
+                      title: l10n.hostProgramFunctionEnds,
+                      from: _end,
+                      onPicked: (time) => _end = time,
+                    ),
+                  ),
+                ),
               ),
             ],
           ),

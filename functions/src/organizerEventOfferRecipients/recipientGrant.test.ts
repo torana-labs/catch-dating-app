@@ -73,6 +73,12 @@ test("anonymous recipient claims by OTP without changing source identity",
       assert.equal((await h.consume(claim.grantId)).grant.recipientUid, uid);
       assert.deepEqual(h.store.get(`organizerFormResponses/${responseId}`),
         response);
+      // The host sees when they signed in; nothing else about the offer
+      // moves, so links already sent keep working.
+      const offer = h.store.get(`organizerEventOffers/${offerId}`)!;
+      assert.equal(offer.guestSignedInAtMillis, 2100);
+      assert.equal(offer.revision, 2);
+      delete offer.guestSignedInAtMillis;
       const otherRows = [...h.store.rows].filter(([path]) =>
         !path.startsWith("organizerEventOfferRecipients/"));
       assert.equal(JSON.stringify(otherRows), before);

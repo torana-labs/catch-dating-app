@@ -1,5 +1,6 @@
 import 'package:catch_audience/parts/host_event_guest_row.dart';
 import 'package:catch_bookings/parts/host_event_close_out_row.dart';
+import 'package:catch_host_app/events/widgets/events_programs_section.dart';
 import 'package:catch_host_app/programs/planner/parts/program_household_reply_row.dart';
 import 'package:catch_host_app/programs/planner/program_body.dart';
 import 'package:catch_host_app/programs/planner/program_guests_body.dart';
@@ -7,6 +8,7 @@ import 'package:catch_host_app/programs/planner/widgets/program_state_body.dart'
 import 'package:catch_host_app/programs/staff/widgets/staff_operations_notice_list.dart';
 import 'package:catch_live/parts/formats_court_row.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_programmes/parts/host_events_function_row.dart';
 import 'package:catch_programmes/parts/host_events_program_tile.dart';
 import 'package:catch_programmes/parts/staff_dispatch_car_card.dart';
 import 'package:catch_programmes/parts/staff_hotel_trip_card.dart';
@@ -27,7 +29,9 @@ void main() {
     (StaffOperationsNoticeList, staffOperationsNoticeListUseCase, 2),
     (HostEventCloseOutRow, hostEventCloseOutRowUseCase, 2),
     (HostEventGuestRow, hostEventGuestRowUseCase, 2),
-    (HostEventsProgramTile, hostEventsProgramTileUseCase, 1),
+    (HostEventsProgramTile, hostEventsProgramTileUseCase, 2),
+    (HostEventsFunctionRow, hostEventsFunctionRowUseCase, 2),
+    (HostEventsProgramsSection, hostEventsProgramsSectionUseCase, 1),
   ];
 
   for (final (type, builder, count) in cases) {

@@ -14,6 +14,7 @@ import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/event_rehearsal/event_rehearsal_settings_ui_fixtures.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -157,6 +158,10 @@ void main() {
         expect(repository.writes, isEmpty);
         // Switching to a rule with no deadline dependency remains an immediate
         // correction; the form does not erase the host's other choices.
+        // The row closes itself a moment after a pick, so open it again.
+        await tester.pump(CatchFieldTokens.singleChoiceCloseDelay);
+        await pumpFeatureUi(tester);
+        await tap(find.byKey(const ValueKey('lateJoin.unanswered')));
         await tap(find.text('Keep arrival unknown').hitTestable());
         expect(tester.widget<CatchButton>(save).onPressed, isNotNull);
         expect(find.text('Set a response deadline'), findsNothing);

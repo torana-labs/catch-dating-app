@@ -1,4 +1,5 @@
 import 'package:catch_kernel/country_markets.dart';
+import 'package:catch_payments/domain/host_membership_sales.dart';
 import 'package:catch_payments/domain/host_sales.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
@@ -25,6 +26,7 @@ class HostSalesState {
     required this.filter,
     this.summary,
     this.history = const [],
+    this.memberships,
     this.page,
     this.error,
   });
@@ -46,6 +48,10 @@ class HostSalesState {
   /// Up to six months ending with [month], oldest first; a month still
   /// being read is null.
   final List<HostSalesSummary?> history;
+
+  /// What members paid in the month, one total per currency, apart from the
+  /// sales above; null while first read.
+  final List<HostMembershipSales>? memberships;
 
   /// The month's payments, newest first; null while first read.
   final HostSalesPage? page;

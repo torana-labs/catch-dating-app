@@ -10,8 +10,10 @@ import 'package:catch_ui/src/primitives/catch_text_variant.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Where the lines of a system section go: between its rows, also under the
-/// last row, or nowhere (a row of stats, a map).
-enum CatchSectionPlacement { between, all, none }
+/// last row, or nowhere (a row of stats, a map, form fields, a timeline).
+/// [spaced] draws none and sets the children 12 px apart: separate cards, each
+/// with its own box, such as choice cards.
+enum CatchSectionPlacement { between, all, none, spaced }
 
 /// The quiet action at the end of a section's title: "All events", "Insights".
 @immutable
@@ -85,6 +87,7 @@ class CatchListSection extends StatelessWidget {
         columns != null &&
         CatchRootScope.sizeClassOf(context) != CatchWindowSize.compact;
     final rows = timeline ? _joined() : children;
+    final spaced = dividers == CatchSectionPlacement.spaced;
     final perColumn = split ? (rows.length / columns).ceil() : rows.length;
     // The kicker over the title, with the action or note on the title's
     // baseline. At large text the action takes its own line under the title,
@@ -238,6 +241,7 @@ class CatchListSection extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: spaced ? CatchStepRowsLayout.cardGap : 0,
                     children: rows.sublist(
                       start,
                       (start + perColumn).clamp(0, rows.length),
@@ -248,7 +252,9 @@ class CatchListSection extends StatelessWidget {
           )
         else if (rows.isNotEmpty)
           CatchStepRowsLayout(
-            dividers: columns != null ? CatchSectionPlacement.none : dividers,
+            dividers: columns != null && !spaced
+                ? CatchSectionPlacement.none
+                : dividers,
             children: rows,
           ),
       ],

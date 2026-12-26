@@ -81,6 +81,8 @@ export interface EventOffer {
   paymentSnapshot: EventOfferPaymentSnapshot;
   /** A withdrawn draft never became an offer and cannot receive evidence. */
   offeredAtMillis: number | null;
+  /** When the guest first signed in to this offer; absent until then. */
+  guestSignedInAtMillis?: number;
   manualPayment: ManualPaymentReview;
   createdAtMillis: number;
   updatedAtMillis: number;
@@ -358,7 +360,10 @@ export function applyEventOfferAction(params: {
     const terms = validatedTerms(action.terms, nowMillis,
       context.eventStartsAtMillis);
     const paymentSnapshot = requirePaymentSnapshot(context, terms);
-    next = {...current, applicationId: context.applicationId,
+    // The next offer has its own invitation, so nobody has opened it yet.
+    const reissued = {...current};
+    delete reissued.guestSignedInAtMillis;
+    next = {...reissued, applicationId: context.applicationId,
       sourceKind: context.sourceKind ?? "application",
       status: "draft", generation: current.generation + 1,
       expiresAtMillis: terms.expiresAtMillis,

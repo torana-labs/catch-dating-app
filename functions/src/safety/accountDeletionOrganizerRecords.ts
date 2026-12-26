@@ -60,6 +60,16 @@ export async function queueOrganizerRecordCleanup(params: {
     claimedAtMillis: null,
     revokedAtMillis: doc.data().revokedAtMillis ?? nowMillis,
   }));
+  // The offer stays with the organizer, without when the account signed in.
+  const signedInOffers = await Promise.all([...new Set(
+    recipientGrants.docs.map((doc) => doc.data().offerId as string))]
+    .map((offerId) => db.collection("organizerEventOffers").doc(offerId)
+      .get()));
+  signedInOffers.forEach((doc) => {
+    if (doc.data()?.guestSignedInAtMillis === undefined) return;
+    writer.update(doc.ref, {
+      guestSignedInAtMillis: admin.firestore.FieldValue.delete()});
+  });
   // A response and its derived application lose the uid together, so the
   // organiser still sees the answers (organizerApplicationAccess matches
   // respondentUid to linkedUid).

@@ -85,6 +85,9 @@ class HostProgramMessageRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final when = message.when;
+    // The page is drawn in the program's colour.
+    final format =
+        CatchRootScope.maybeOf(context)?.format ?? CatchFormat.nightsOut;
     return CatchIndexRow(
       title: message.name,
       onTap: onTap,
@@ -93,9 +96,9 @@ class HostProgramMessageRow extends StatelessWidget {
       // Every message keeps its place on the timeline: a ring for one still
       // to go, the program colour for the next, a muted dot once sent.
       leading: switch (message.state) {
-        ProgramMessageState.next => const CatchMarker(
+        ProgramMessageState.next => CatchMarker(
           tone: CatchMarkerTone.format,
-          format: CatchFormat.nightsOut,
+          format: format,
         ),
         ProgramMessageState.sent || ProgramMessageState.done =>
           const CatchMarker(tone: CatchMarkerTone.muted),
@@ -112,9 +115,7 @@ class HostProgramMessageRow extends StatelessWidget {
           ProgramMessageState.done => CatchBadgeTone.success,
           _ => CatchBadgeTone.neutral,
         },
-        format: message.state == ProgramMessageState.next
-            ? CatchFormat.nightsOut
-            : null,
+        format: message.state == ProgramMessageState.next ? format : null,
         dot: message.state == ProgramMessageState.next,
       ),
       subtitle: when == null

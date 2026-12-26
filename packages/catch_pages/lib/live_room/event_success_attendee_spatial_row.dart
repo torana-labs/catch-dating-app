@@ -8,6 +8,7 @@ class EventSuccessAttendeeSpatialRow extends StatelessWidget {
     required this.selected,
     required this.pending,
     required this.canDrag,
+    required this.unitLabel,
     required this.onSelect,
   });
   final EventSuccessAssignment assignment;
@@ -15,6 +16,9 @@ class EventSuccessAttendeeSpatialRow extends StatelessWidget {
   final bool selected;
   final bool pending;
   final bool canDrag;
+
+  /// The name on the map of where they are placed; null when nowhere.
+  final String? unitLabel;
   final Future<void> Function(EventSuccessAssignment assignment) onSelect;
   @override
   Widget build(BuildContext context) {
@@ -29,7 +33,7 @@ class EventSuccessAttendeeSpatialRow extends StatelessWidget {
           content: CatchPersonLayout(
             name: profile?.name ?? assignment.displayTitle,
             imageUrl: profile?.primaryPhotoThumbnailUrl,
-            supportingText: assignment.layoutUnitId,
+            supportingText: unitLabel,
             badges: [
               if (!(assignment.layoutUnitId == null))
                 CatchRowBadge(

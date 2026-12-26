@@ -1,6 +1,9 @@
+import 'package:catch_host_app/door/door_payment_payee_section.dart';
 import 'package:catch_host_app/door/door_payment_sheet.dart';
+import 'package:catch_host_app/door/door_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_payments/domain/door_payment.dart';
+import 'package:catch_payments/domain/payments_catalog.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,6 +25,7 @@ Future<_Opened> _open(
   WidgetTester tester, {
   int? paidMinor,
   String currency = 'NPR',
+  DoorPayee? payee,
 }) async {
   tester.view.physicalSize = const Size(390, 1200);
   tester.view.devicePixelRatio = 1;
@@ -43,6 +47,7 @@ Future<_Opened> _open(
                   paidMinor: paidMinor,
                   currency: currency,
                   suggestedMinor: 50000,
+                  payee: payee,
                   onRecord: (entry) async {
                     opened.sent.add(entry);
                     if (opened.failure case final failure?) throw failure;
@@ -71,7 +76,67 @@ Future<void> _save(WidgetTester tester) async {
   await pumpFeatureUi(tester);
 }
 
+const _payee = DoorPayee(
+  rail: CatalogTransferRail.upi,
+  payee: 'riverside@okbank',
+  payeeName: 'Riverside Runners',
+  note: 'Harbor run',
+);
+
+String? _qr(WidgetTester tester) {
+  final qr = find.byKey(const ValueKey<String>('door-payment-qr'));
+  if (qr.evaluate().isEmpty) return null;
+  return tester
+      .widget<DoorPaymentPayeeSection>(
+        find.ancestor(of: qr, matching: find.byType(DoorPaymentPayeeSection)),
+      )
+      .amountMinor
+      .toString();
+}
+
 void main() {
+  testWidgets('a transfer shows where to pay, for the amount as typed, and '
+      'still asks for the reference', (tester) async {
+    final opened = await _open(tester, currency: 'INR', payee: _payee);
+    expect(find.text('UPI ID: riverside@okbank'), findsNothing);
+
+    await tester.tap(find.text('UPI'));
+    await pumpFeatureUi(tester);
+    expect(find.text('UPI ID: riverside@okbank'), findsOneWidget);
+    expect(find.textContaining('Check their app'), findsOneWidget);
+    expect(_qr(tester), '50000');
+
+    await tester.enterText(_input('door-payment-amount'), '250');
+    await pumpFeatureUi(tester);
+    expect(_qr(tester), '25000');
+
+    // No amount, no code to scan; the address stays.
+    await tester.enterText(_input('door-payment-amount'), '');
+    await pumpFeatureUi(tester);
+    expect(_qr(tester), isNull);
+    expect(find.text('UPI ID: riverside@okbank'), findsOneWidget);
+
+    await _save(tester);
+    expect(opened.sent, isEmpty);
+  });
+
+  testWidgets('a PayID is shown without a code to scan', (tester) async {
+    await _open(
+      tester,
+      currency: 'AUD',
+      payee: const DoorPayee(
+        rail: CatalogTransferRail.payId,
+        payee: 'payments@riverside.example',
+        payeeName: 'Riverside Runners',
+        note: 'Harbor run',
+      ),
+    );
+    await tester.tap(find.text('PayID'));
+    await pumpFeatureUi(tester);
+    expect(find.text('PayID: payments@riverside.example'), findsOneWidget);
+    expect(_qr(tester), isNull);
+  });
+
   testWidgets('cash starts at the ticket price and asks for no reference', (
     tester,
   ) async {

@@ -26,6 +26,8 @@ class OrganizerProgramListRow {
     this.archivedAt,
     this.anonymizeAt,
     this.anonymizedAt,
+    this.brandColor = ProgramBrandColor.rani,
+    this.functions = const <OrganizerFunctionDetail>[],
   });
 
   factory OrganizerProgramListRow.fromMap(Map<Object?, Object?> map) {
@@ -69,6 +71,12 @@ class OrganizerProgramListRow {
               (map['anonymizedAtMillis']! as num).toInt(),
             )
           : null,
+      brandColor: ProgramBranding.fromMap(map['branding']).color,
+      functions: [
+        if (map['functions'] case final List<Object?> functions)
+          for (final function in functions)
+            OrganizerFunctionDetail.fromMap(requiredMap(function, 'function')),
+      ],
     );
   }
 
@@ -98,7 +106,17 @@ class OrganizerProgramListRow {
   final DateTime? anonymizeAt;
   final DateTime? anonymizedAt;
 
+  /// The colour the planner picked; rani until they pick one.
+  final ProgramBrandColor brandColor;
+
+  /// The program's functions as its view lists them, cancelled ones too.
+  final List<OrganizerFunctionDetail> functions;
+
   bool get isArchived => status == 'archived';
+
+  /// Whether the program's last day is before [now]'s day.
+  bool isOver(DateTime now) =>
+      endsAt?.isBefore(DateTime(now.year, now.month, now.day)) ?? false;
 
   /// Whether the program can still be restored at [now].
   bool canUnarchiveAt(DateTime now) =>

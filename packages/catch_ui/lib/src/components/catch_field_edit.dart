@@ -6,7 +6,8 @@ extension _CatchFieldEdit on _CatchFieldState {
   }
 
   EdgeInsets get _rowPadding {
-    final vertical = widget._outlinedTextEntry
+    final outlined = widget._outlinedTextEntry || widget._outlinedSelect;
+    final vertical = outlined
         ? CatchFieldTokens.boxRowVerticalPadding
         : CatchFieldTokens.rowVerticalPadding;
     final contentInsets = CatchFieldGeometryScope.contentInsetsOf(context);
@@ -18,7 +19,7 @@ extension _CatchFieldEdit on _CatchFieldState {
         CatchFieldGeometryScopeMode.container;
     // Outside every field section the parent pads the page, and an outlined
     // box has no band to bleed into that gutter, so it meets the content edge.
-    if (widget._outlinedTextEntry &&
+    if (outlined &&
         CatchFieldGeometryScope.maybeInteractionShapeOf(context) == null) {
       return EdgeInsets.symmetric(vertical: vertical);
     }

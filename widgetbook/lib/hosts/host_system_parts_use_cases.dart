@@ -1,6 +1,7 @@
 import 'package:catch_audience/parts/host_event_guest_row.dart';
 import 'package:catch_bookings/domain/event_attendee.dart';
 import 'package:catch_bookings/parts/host_event_close_out_row.dart';
+import 'package:catch_host_app/events/widgets/events_programs_section.dart';
 import 'package:catch_host_app/programs/planner/parts/program_household_reply_row.dart';
 import 'package:catch_host_app/programs/planner/program_body.dart';
 import 'package:catch_host_app/programs/planner/program_guests_body.dart';
@@ -10,6 +11,7 @@ import 'package:catch_host_app/programs/staff/widgets/staff_operations_notice_li
 import 'package:catch_live/parts/formats_court_row.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_programmes/domain/program_operations.dart';
+import 'package:catch_programmes/parts/host_events_function_row.dart';
 import 'package:catch_programmes/parts/host_events_program_tile.dart';
 import 'package:catch_programmes/parts/staff_dispatch_car_card.dart';
 import 'package:catch_programmes/parts/staff_hotel_trip_card.dart';
@@ -304,25 +306,85 @@ Widget hostEventGuestRowUseCase(BuildContext context) => CatchStack(
 );
 
 @widgetbook.UseCase(
-  name: 'A programme with its functions',
+  name: 'Two programs in their own colors',
   type: HostEventsProgramTile,
   path: _eventsPath,
 )
 Widget hostEventsProgramTileUseCase(BuildContext context) => CatchStack(
   children: [
-    HostEventsProgramTile(
-      program: OrganizerProgramListRow(
-        programId: 'aditi-kabir',
-        title: 'Aditi and Kabir’s wedding',
-        kind: 'wedding',
-        status: 'active',
-        timezone: 'Asia/Kolkata',
-        revision: 4,
-        startsAt: DateTime(2026, 12, 12),
-        endsAt: DateTime(2026, 12, 14, 23),
-        functionCount: 5,
-      ),
-      onTap: widgetbookNoop,
-    ),
+    HostEventsProgramTile(program: _wedding, onTap: widgetbookNoop),
+    HostEventsProgramTile(program: _offsite, onTap: widgetbookNoop),
   ],
+);
+
+@widgetbook.UseCase(
+  name: 'Functions on their own dates',
+  type: HostEventsFunctionRow,
+  path: _eventsPath,
+)
+Widget hostEventsFunctionRowUseCase(BuildContext context) =>
+    CatchSection.divided(
+      first: true,
+      children: [
+        HostEventsFunctionRow(
+          program: _wedding,
+          function: _sangeet,
+          tonight: true,
+          onTap: widgetbookNoop,
+        ),
+        HostEventsFunctionRow(
+          program: _offsite,
+          function: _sangeet,
+          onTap: widgetbookNoop,
+        ),
+      ],
+    );
+
+@widgetbook.UseCase(
+  name: 'Programs with New program',
+  type: HostEventsProgramsSection,
+  path: _eventsPath,
+)
+Widget hostEventsProgramsSectionUseCase(BuildContext context) =>
+    HostEventsProgramsSection(
+      programs: [_wedding, _offsite],
+      onOpen: (_) {},
+      onNew: widgetbookNoop,
+    );
+
+final _sangeet = OrganizerFunctionDetail(
+  functionId: 'sangeet',
+  name: 'Sangeet',
+  startsAt: DateTime(2026, 12, 12, 19),
+  endsAt: DateTime(2026, 12, 13, 0, 30),
+  venueName: 'Lakeview Haveli',
+  status: ProgramFunctionStatus.scheduled,
+  invitationMode: 'allGuests',
+  checkInEnabled: true,
+  revision: 1,
+);
+
+final _wedding = OrganizerProgramListRow(
+  programId: 'aditi-kabir',
+  title: 'Aditi and Kabir’s wedding',
+  kind: 'wedding',
+  status: 'active',
+  timezone: 'Asia/Kolkata',
+  revision: 4,
+  startsAt: DateTime(2026, 12, 12),
+  endsAt: DateTime(2026, 12, 14, 23),
+  functionCount: 5,
+);
+
+final _offsite = OrganizerProgramListRow(
+  programId: 'harbor-offsite',
+  title: 'Harbor team offsite',
+  kind: 'offsite',
+  status: 'active',
+  timezone: 'Asia/Kolkata',
+  revision: 1,
+  startsAt: DateTime(2027, 1, 20),
+  endsAt: DateTime(2027, 1, 22),
+  functionCount: 3,
+  brandColor: ProgramBrandColor.mehendi,
 );

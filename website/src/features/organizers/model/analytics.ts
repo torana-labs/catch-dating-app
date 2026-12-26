@@ -24,25 +24,22 @@ const trafficSourceStorageKey = "catch_host_analytics_traffic_source_v1";
 const pendingViews = new Map<string, symbol>();
 let consentEpoch = 0;
 
+/** Explore's address for these counts: its city pages are the same search. */
+const searchPagePath = "/explore/";
+
 /**
- * Counts an organizer shown in search results, once per organizer and set of
- * filters. Explore does not call it yet: the server accepts this event only
- * from /organizers/ (functions/src/shared/publicOrganizerPage.ts), so both
- * change together.
- * @feature organizer-search-appearances
+ * Counts the organizers a search showed, each once per search in a visit.
+ * Each count is one request. The search's words never leave the page.
  */
-export function trackOrganizerSearchAppearance(
-  listing: HostListing,
-  appearanceContext: string
-) {
+export function trackOrganizerSearchAppearances(organizerIds: readonly string[], search: string) {
   if (!hasOrganizerAnalyticsConsent()) return;
-  const key = `${listing.id}:${appearanceContext}`;
-  if (trackedOrganizerSearchAppearances.has(key)) return;
-  if (trackedOrganizerSearchAppearances.size > 2000) {
-    trackedOrganizerSearchAppearances.clear();
+  for (const organizerId of organizerIds) {
+    const key = `${organizerId}:${search}`;
+    if (trackedOrganizerSearchAppearances.has(key)) continue;
+    if (trackedOrganizerSearchAppearances.size > 2000) trackedOrganizerSearchAppearances.clear();
+    trackedOrganizerSearchAppearances.add(key);
+    sendOrganizerAnalytics(organizerId, "searchAppearance", {source: "directory_result", pagePath: searchPagePath});
   }
-  trackedOrganizerSearchAppearances.add(key);
-  trackOrganizerAnalytics(listing, "searchAppearance", "directory_result");
 }
 
 /**
@@ -60,14 +57,22 @@ export function trackOrganizerAnalytics(
   eventId?: string | null,
   linkId?: string
 ) {
-  if (!hasOrganizerAnalyticsConsent()) return;
   if (!isPublicApiEnabled(listing)) return;
-  const pagePath = window.location.pathname;
+  sendOrganizerAnalytics(listing.id, eventName, {source, eventId, linkId});
+}
+
+function sendOrganizerAnalytics(
+  organizerId: string,
+  eventName: OrganizerAnalyticsEventName,
+  {source, eventId, linkId, pagePath = window.location.pathname}:
+    {source?: string; eventId?: string | null; linkId?: string; pagePath?: string}
+) {
+  if (!hasOrganizerAnalyticsConsent()) return;
   const sessionId = hostAnalyticsSessionId();
   const link = eventName === "linkClick" && linkId ? {linkId, trafficSource: sessionTrafficSource()} : {};
   // Views describe rendered pages, once per consented tab session and UTC day.
   const viewKey = eventName === "listingView" || eventName === "eventView"
-    ? JSON.stringify([new Date().toISOString().slice(0, 10), listing.id, eventName, eventId ?? null])
+    ? JSON.stringify([new Date().toISOString().slice(0, 10), organizerId, eventName, eventId ?? null])
     : null;
   if (viewKey && (pendingViews.has(viewKey) || readViewedPages().includes(viewKey))) return;
   const requestEpoch = consentEpoch;
@@ -76,7 +81,7 @@ export function trackOrganizerAnalytics(
   void import("../../../shared/firebase/firebase")
     .then(({recordOrganizerAnalyticsEvent}) =>
       requestEpoch === consentEpoch && hasOrganizerAnalyticsConsent() ? recordOrganizerAnalyticsEvent({
-        organizerId: listing.id,
+        organizerId,
         eventId: eventId ?? null,
         eventName,
         pagePath,

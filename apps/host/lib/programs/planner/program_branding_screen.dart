@@ -12,7 +12,7 @@ import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/program_asset_upload.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
-import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -120,7 +120,7 @@ class _HostProgramBrandingScreenState
             ref.watch(programPhotosViewProvider(widget.programId, null)),
           ).value?.value.coverUrl;
     return CatchRoot(
-      format: CatchFormat.nightsOut,
+      format: programFormat(program),
       child: CatchScreen(
         key: const ValueKey<String>('host-programme-branding-screen'),
         topBar: CatchTopBar(

@@ -10,29 +10,29 @@ part of 'events_controller.dart';
 // ignore_for_file: type=lint, type=warning
 /// The organizer's programs for the Events tab, live from
 /// `organizerProgramViews` with their counts (#2306), archived ones left
-/// out. A failed read leaves the Programs section out rather than failing
-/// Events.
+/// out; null until they are read, so a failed read never says there are none
+/// and never fails Events.
 
 @ProviderFor(hostEventsPrograms)
 final hostEventsProgramsProvider = HostEventsProgramsFamily._();
 
 /// The organizer's programs for the Events tab, live from
 /// `organizerProgramViews` with their counts (#2306), archived ones left
-/// out. A failed read leaves the Programs section out rather than failing
-/// Events.
+/// out; null until they are read, so a failed read never says there are none
+/// and never fails Events.
 
 final class HostEventsProgramsProvider
     extends
         $FunctionalProvider<
-          List<OrganizerProgramListRow>,
-          List<OrganizerProgramListRow>,
-          List<OrganizerProgramListRow>
+          List<OrganizerProgramListRow>?,
+          List<OrganizerProgramListRow>?,
+          List<OrganizerProgramListRow>?
         >
-    with $Provider<List<OrganizerProgramListRow>> {
+    with $Provider<List<OrganizerProgramListRow>?> {
   /// The organizer's programs for the Events tab, live from
   /// `organizerProgramViews` with their counts (#2306), archived ones left
-  /// out. A failed read leaves the Programs section out rather than failing
-  /// Events.
+  /// out; null until they are read, so a failed read never says there are none
+  /// and never fails Events.
   HostEventsProgramsProvider._({
     required HostEventsProgramsFamily super.from,
     required String super.argument,
@@ -56,21 +56,21 @@ final class HostEventsProgramsProvider
 
   @$internal
   @override
-  $ProviderElement<List<OrganizerProgramListRow>> $createElement(
+  $ProviderElement<List<OrganizerProgramListRow>?> $createElement(
     $ProviderPointer pointer,
   ) => $ProviderElement(pointer);
 
   @override
-  List<OrganizerProgramListRow> create(Ref ref) {
+  List<OrganizerProgramListRow>? create(Ref ref) {
     final argument = this.argument as String;
     return hostEventsPrograms(ref, argument);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(List<OrganizerProgramListRow> value) {
+  Override overrideWithValue(List<OrganizerProgramListRow>? value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<List<OrganizerProgramListRow>>(
+      providerOverride: $SyncValueProvider<List<OrganizerProgramListRow>?>(
         value,
       ),
     );
@@ -88,15 +88,15 @@ final class HostEventsProgramsProvider
 }
 
 String _$hostEventsProgramsHash() =>
-    r'1ca3a744ed6f0b1fe0becb58e12d1387aa708f10';
+    r'ae22305c35110202aa67e411841b57458ba318a5';
 
 /// The organizer's programs for the Events tab, live from
 /// `organizerProgramViews` with their counts (#2306), archived ones left
-/// out. A failed read leaves the Programs section out rather than failing
-/// Events.
+/// out; null until they are read, so a failed read never says there are none
+/// and never fails Events.
 
 final class HostEventsProgramsFamily extends $Family
-    with $FunctionalFamilyOverride<List<OrganizerProgramListRow>, String> {
+    with $FunctionalFamilyOverride<List<OrganizerProgramListRow>?, String> {
   HostEventsProgramsFamily._()
     : super(
         retry: null,
@@ -108,8 +108,8 @@ final class HostEventsProgramsFamily extends $Family
 
   /// The organizer's programs for the Events tab, live from
   /// `organizerProgramViews` with their counts (#2306), archived ones left
-  /// out. A failed read leaves the Programs section out rather than failing
-  /// Events.
+  /// out; null until they are read, so a failed read never says there are none
+  /// and never fails Events.
 
   HostEventsProgramsProvider call(String organizerId) =>
       HostEventsProgramsProvider._(argument: organizerId, from: this);

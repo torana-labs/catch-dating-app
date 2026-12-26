@@ -4,16 +4,18 @@ import 'package:catch_events/domain/private_event_setup_inventory.dart';
 import 'package:catch_events/parts/host_events_draft_row.dart';
 import 'package:catch_events/parts/host_events_event_row.dart';
 import 'package:catch_host_app/events/events_state.dart';
+import 'package:catch_host_app/events/widgets/events_programs_section.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_programmes/domain/program_models.dart';
-import 'package:catch_programmes/parts/host_events_program_tile.dart';
+import 'package:catch_programmes/parts/host_events_function_row.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 
-/// One view of the Events screen in board order: on Upcoming the event
-/// tonight, the programs (only when the organizer has one), this week and
-/// each later month; on Drafts and Past one list each. The screen's header
-/// carries the switcher between them.
+/// One view of the Events screen in board order: on Upcoming everything
+/// tonight, the programs, this week and each later month, with every program
+/// function on its own date; on Drafts one list; on Past the finished
+/// programs and the past events. The screen's header carries the switcher
+/// between them.
 class HostEventsBody extends StatelessWidget {
   const HostEventsBody({
     super.key,
@@ -23,6 +25,7 @@ class HostEventsBody extends StatelessWidget {
     required this.onOpenEvent,
     required this.onOpenDraft,
     required this.onOpenProgram,
+    required this.onOpenFunction,
     required this.onNewProgram,
     required this.onRetry,
     required this.onLoadMorePast,
@@ -36,6 +39,7 @@ class HostEventsBody extends StatelessWidget {
   final ValueChanged<Event> onOpenEvent;
   final ValueChanged<PrivateEventSetupInventoryItem> onOpenDraft;
   final ValueChanged<OrganizerProgramListRow> onOpenProgram;
+  final ValueChanged<HostEventsFunctionEntry> onOpenFunction;
   final VoidCallback onNewProgram;
   final VoidCallback onRetry;
   final VoidCallback onLoadMorePast;
@@ -59,79 +63,94 @@ class HostEventsBody extends StatelessWidget {
         break;
     }
     final tonight = state.tonight(now);
-    final week = state.thisWeek(now);
     final later = state.later(now);
+    // The coming lists in order; the programs go before this week.
+    final programsAt = tonight.isEmpty ? 0 : 1;
+    final coming = [
+      if (tonight.isNotEmpty)
+        (
+          title: l10n.hostEventsTonightTitle,
+          empty: null,
+          group: 'tonight',
+          kind: HostEventsRowKind.tonight,
+          entries: tonight,
+        ),
+      (
+        title: l10n.hostEventsThisWeekTitle,
+        empty: later.isEmpty && tonight.isEmpty
+            ? l10n.hostEventsUpcomingEmpty
+            : l10n.hostEventsThisWeekEmpty,
+        group: 'week',
+        kind: HostEventsRowKind.coming,
+        entries: state.thisWeek(now),
+      ),
+      for (final group in later)
+        (
+          title: l10n.hostEventsLaterIn(
+            month: EventFormatters.longMonth(group.month),
+          ),
+          empty: null,
+          group: 'later',
+          kind: HostEventsRowKind.coming,
+          entries: group.entries,
+        ),
+    ];
+    final programs = state.currentPrograms(now);
+    final finished = state.pastPrograms(now);
     return CatchPageBody.screen(
       child: CatchStack(
         gap: CatchStackGap.section,
         children: [
           ...switch (view) {
             HostEventsView.upcoming => [
-              if (tonight != null)
+              for (final (index, list) in coming.indexed) ...[
+                if (index == programsAt && programs.isNotEmpty)
+                  HostEventsProgramsSection(
+                    programs: programs,
+                    onOpen: onOpenProgram,
+                    onNew: onNewProgram,
+                  ),
                 CatchSection(
-                  title: l10n.hostEventsTonightTitle,
+                  title: list.title,
+                  empty: list.empty,
                   children: [
-                    HostEventsEventRow(
-                      key: ValueKey<String>(
-                        'host-events-tonight-${tonight.id}',
-                      ),
-                      event: tonight,
-                      kind: HostEventsRowKind.tonight,
-                      onTap: () => onOpenEvent(tonight),
-                    ),
-                  ],
-                ),
-              if (state.programs.isNotEmpty)
-                Padding(
-                  padding: CatchInsets.hostEventsProgramsEnd,
-                  child: CatchSection(
-                    title: l10n.hostEventsProgramsTitle,
-                    action: CatchSectionAction(
-                      label: l10n.hostEventsNewProgram,
-                      onPressed: onNewProgram,
-                    ),
-                    dividers: CatchSectionPlacement.none,
-                    children: [
-                      for (final program in state.programs)
-                        HostEventsProgramTile(
-                          key: ValueKey<String>(
-                            'host-events-programme-${program.programId}',
+                    for (final entry in list.entries)
+                      switch (entry) {
+                        HostEventsEventEntry(:final event) =>
+                          HostEventsEventRow(
+                            key: ValueKey<String>(
+                              'host-events-${list.group}-${event.id}',
+                            ),
+                            event: event,
+                            kind: list.kind,
+                            onTap: () => onOpenEvent(event),
                           ),
-                          program: program,
-                          onTap: () => onOpenProgram(program),
-                        ),
-                    ],
-                  ),
-                ),
-              CatchSection(
-                title: l10n.hostEventsThisWeekTitle,
-                empty: later.isEmpty && tonight == null
-                    ? l10n.hostEventsUpcomingEmpty
-                    : l10n.hostEventsThisWeekEmpty,
-                children: [
-                  for (final event in week)
-                    HostEventsEventRow(
-                      key: ValueKey<String>('host-events-week-${event.id}'),
-                      event: event,
-                      kind: HostEventsRowKind.coming,
-                      onTap: () => onOpenEvent(event),
-                    ),
-                ],
-              ),
-              for (final group in later)
-                CatchSection(
-                  title: l10n.hostEventsLaterIn(
-                    month: EventFormatters.longMonth(group.month),
-                  ),
-                  children: [
-                    for (final event in group.events)
-                      HostEventsEventRow(
-                        key: ValueKey<String>('host-events-later-${event.id}'),
-                        event: event,
-                        kind: HostEventsRowKind.coming,
-                        onTap: () => onOpenEvent(event),
-                      ),
+                        final HostEventsFunctionEntry entry =>
+                          HostEventsFunctionRow(
+                            key: ValueKey<String>(
+                              'host-events-${list.group}-function-'
+                              '${entry.function.functionId}',
+                            ),
+                            program: entry.program,
+                            function: entry.function,
+                            tonight: list.kind == HostEventsRowKind.tonight,
+                            onTap: () => onOpenFunction(entry),
+                          ),
+                      },
                   ],
+                ),
+              ],
+              // With no program yet the offer to start one comes last, so it
+              // never pushes the events down.
+              if (programs.isEmpty)
+                HostEventsProgramsSection(
+                  programs: programs,
+                  onOpen: onOpenProgram,
+                  onNew: onNewProgram,
+                  // Unread programs are not none.
+                  empty: state.programs == null
+                      ? null
+                      : l10n.hostProgramsHomeEmpty,
                 ),
             ],
             HostEventsView.drafts => [
@@ -162,6 +181,11 @@ class HostEventsBody extends StatelessWidget {
               ),
             ],
             HostEventsView.past => [
+              if (finished.isNotEmpty)
+                HostEventsProgramsSection(
+                  programs: finished,
+                  onOpen: onOpenProgram,
+                ),
               CatchStack(
                 gap: CatchStackGap.g16,
                 children: [

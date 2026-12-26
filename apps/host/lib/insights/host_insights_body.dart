@@ -91,7 +91,7 @@ class HostInsightsBody extends StatelessWidget {
           ),
       ],
     );
-    final sources = !state.hasSources && !state.hasVisits
+    final sources = !state.hasSources && !state.hasVisits && !state.hasSearches
         ? null
         : CatchSection(
             title: l10n.hostInsightsSourcesTitle,
@@ -108,6 +108,15 @@ class HostInsightsBody extends StatelessWidget {
                   title: l10n.hostInsightsVisits(count: state.visits),
                   subtitle: l10n.hostInsightsLinkClicks(
                     count: state.linkClicks,
+                  ),
+                  onTap: null,
+                  end: const CatchRowEnd.none(),
+                ),
+              if (state.hasSearches)
+                CatchIndexRow(
+                  key: const ValueKey<String>('host-insights-searches'),
+                  title: l10n.hostInsightsSearches(
+                    count: state.searchAppearances,
                   ),
                   onTap: null,
                   end: const CatchRowEnd.none(),

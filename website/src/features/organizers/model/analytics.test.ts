@@ -2,7 +2,7 @@ import {beforeEach, describe, expect, it, vi} from "vitest";
 import {waitFor} from "@testing-library/react";
 import {setMarketingConsent} from "../../../shared/analytics/analytics";
 import {hostListings} from "./data";
-import {observeOrganizerPageView, trackOrganizerAnalytics, trackOrganizerLinkClick, trackOrganizerSearchAppearance, trafficSourceOf} from "./analytics";
+import {observeOrganizerPageView, trackOrganizerAnalytics, trackOrganizerLinkClick, trackOrganizerSearchAppearances, trafficSourceOf} from "./analytics";
 import {brand} from "@catch/brand";
 
 const record = vi.hoisted(() => vi.fn());
@@ -116,18 +116,19 @@ describe("first-party organizer presence", () => {
 
 describe("search appearances", () => {
   it("counts an organizer once per search, and only with analytics consent", async () => {
-    window.history.replaceState(null, "", "/organizers/");
-    trackOrganizerSearchAppearance(listing, "moon|run");
+    window.history.replaceState(null, "", "/mumbai/?q=lantern");
+    trackOrganizerSearchAppearances([listing.id], "?q=lantern");
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(record).not.toHaveBeenCalled();
     setMarketingConsent("accepted");
-    trackOrganizerSearchAppearance(listing, "moon|run");
-    trackOrganizerSearchAppearance(listing, "moon|run");
+    trackOrganizerSearchAppearances([listing.id, listing.id], "?q=lantern");
+    trackOrganizerSearchAppearances([listing.id], "?q=lantern");
     await waitFor(() => expect(record).toHaveBeenCalledTimes(1));
-    trackOrganizerSearchAppearance(listing, "moon|dinner");
+    trackOrganizerSearchAppearances([listing.id], "?q=dinner");
     await waitFor(() => expect(record).toHaveBeenCalledTimes(2));
     expect(record.mock.calls[0][0]).toMatchObject({organizerId: listing.id, eventName: "searchAppearance",
-      source: "directory_result", pagePath: "/organizers/"});
+      source: "directory_result", pagePath: "/explore/"});
+    expect(JSON.stringify(record.mock.calls)).not.toContain("lantern");
   });
 });
 

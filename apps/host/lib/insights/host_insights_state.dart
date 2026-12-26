@@ -47,6 +47,7 @@ class HostInsightsState {
     this.sources = const <HostAnalyticsSourceShare>[],
     this.visits = 0,
     this.linkClicks = 0,
+    this.searchAppearances = 0,
     this.nights = const <HostAnalyticsNight>[],
     this.refreshFailedMinutes,
     this.error,
@@ -60,6 +61,7 @@ class HostInsightsState {
       sources = const <HostAnalyticsSourceShare>[],
       visits = 0,
       linkClicks = 0,
+      searchAppearances = 0,
       nights = const <HostAnalyticsNight>[],
       refreshFailedMinutes = null,
       error = null,
@@ -81,6 +83,9 @@ class HostInsightsState {
   /// Clicks on the page's links in the period.
   final int linkClicks;
 
+  /// Times a search on the website showed the organizer in the period.
+  final int searchAppearances;
+
   /// The period's events, fullest first.
   final List<HostAnalyticsNight> nights;
 
@@ -98,4 +103,6 @@ class HostInsightsState {
   bool get hasSources => sources.any((share) => share.count > 0);
 
   bool get hasVisits => visits > 0 || linkClicks > 0;
+
+  bool get hasSearches => searchAppearances > 0;
 }

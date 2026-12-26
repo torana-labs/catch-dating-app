@@ -1,3 +1,4 @@
+import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/components/catch_list_section.dart';
 import 'package:catch_ui/src/primitives/catch_divider.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,9 +18,13 @@ class CatchStepRowsLayout extends StatefulWidget {
   /// Several phone screens of rows, so most lists are built whole.
   static const step = 100;
 
+  /// The room between the cards of [CatchSectionPlacement.spaced].
+  static const double cardGap = CatchSpacing.s3;
+
   final List<Widget> children;
 
-  /// Where the lines go: between the rows, also under the last, or nowhere.
+  /// Where the lines go: between the rows, also under the last, or nowhere,
+  /// with or without a gap.
   final CatchSectionPlacement dividers;
 
   @override
@@ -73,15 +78,20 @@ class _CatchStepRowsLayoutState extends State<CatchStepRowsLayout> {
   @override
   Widget build(BuildContext context) {
     final rows = widget.children;
-    final line = widget.dividers == CatchSectionPlacement.none
-        ? null
-        : const CatchDivider.section();
+    final line = switch (widget.dividers) {
+      CatchSectionPlacement.between ||
+      CatchSectionPlacement.all => const CatchDivider.section(),
+      CatchSectionPlacement.none || CatchSectionPlacement.spaced => null,
+    };
     final count = _hasMore ? _built : rows.length;
     // A step can still end in view: a short row, a tall window.
     _checkSoon();
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: widget.dividers == CatchSectionPlacement.spaced
+          ? CatchStepRowsLayout.cardGap
+          : 0,
       children: [
         for (var index = 0; index < count; index++) ...[
           if (index > 0) ?line,
