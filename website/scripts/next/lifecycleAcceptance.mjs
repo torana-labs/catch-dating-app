@@ -12,7 +12,7 @@ import {organizerFixture} from "./organizerFixture.mjs";
 import {rebuildPublicPages} from "./publicPagesEmulator.mjs";
 import {sharedCachePage} from "./deployedSmoke.mjs";
 import {PUBLIC_PAGE_CACHE_CONTROL} from "../../src/app/next/publicPageCache.ts";
-import {prepareStandalone} from "./prepareStandalone.mjs";
+import {loopbackServer, prepareStandalone} from "./prepareStandalone.mjs";
 
 if (process.env.FIRESTORE_EMULATOR_HOST !== "127.0.0.1:8765") throw new Error("Isolated emulator required");
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -43,7 +43,7 @@ async function request(origin, route, status, options) {
   return {response, body};
 }
 async function start(port, configured = true, production = false) {
-  const env = {...process.env, HOSTNAME: "127.0.0.1", PORT: String(port),
+  const env = {...process.env, ...loopbackServer.env, PORT: String(port),
     CATCH_WEBSITE_STAGE: "preview", CATCH_PUBLIC_FIRESTORE_PROJECT: "demo-catch-nextjs"};
   if (!configured) delete env.CATCH_PUBLIC_FIRESTORE_PROJECT;
   if (production) {
@@ -52,7 +52,7 @@ async function start(port, configured = true, production = false) {
     env.CATCH_NEXT_PRODUCTION_BUILD_READY = "true"; // Cannot override the compiled build decision.
     delete env.FIRESTORE_EMULATOR_HOST;
   }
-  const server = spawn(process.execPath, ["server.js"], {cwd: path.join(temporary, "website"), env,
+  const server = spawn(process.execPath, [...loopbackServer.args, "server.js"], {cwd: path.join(temporary, "website"), env,
     stdio: ["ignore", "pipe", "pipe"]});
   processes.push(server);
   server.stdout.on("data", value => output.push(value.toString()));

@@ -29,6 +29,7 @@ export function assertPrivateAnswer({id, path, title, canonical}, {status, heade
   assert.equal(headers.get("cache-control"), "private, no-store", `${id} must not be stored`);
   assert.equal(headers.get("x-robots-tag"), "noindex, nofollow", `${id} must stay out of search`);
   assert.equal(headers.get("referrer-policy"), "no-referrer", `${id} must not name itself to other sites`);
+  assert.doesNotMatch(headers.get("x-middleware-rewrite") ?? "", /^https?:/u, `${id} must be answered by the server itself, not fetched over the network`);
   assert.ok(!body.includes(privateMarker), `${id} put part of its address in the page`);
   assert.ok(!JSON.stringify([...headers]).includes(privateMarker), `${id} put part of its address in a header`);
   assert.ok(body.includes(`<title>${escaped(title)}</title>`), `${id} must carry its own title`);

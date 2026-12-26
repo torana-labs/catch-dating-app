@@ -30,6 +30,7 @@ These fail the check:
 | Fault | Usual cause |
 | --- | --- |
 | A crash or console error | |
+| The server answers with an error | For the website, its own words are printed under the list. |
 | A Function refuses what the page sent by itself | The page and the contract disagree, or it asks for a record that isn't there. |
 | "Loading" that never ends | A failed load has no message, or a load that is switched off counts as pending. Use `isLoading`, not `isPending`, for a query with `enabled`. |
 | It claims there is nothing before the answer came, or after it failed | `data ?? []` drawn without checking whether the load worked. |
