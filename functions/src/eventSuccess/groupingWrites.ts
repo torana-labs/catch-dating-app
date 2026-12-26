@@ -9,6 +9,9 @@ import {persistentSpatialPlanFields} from "./spatialLayout";
 /** The most records one save may touch when guest answers must be rechecked. */
 const MAX_CHECKED_WRITES = 400;
 
+/** Twice the most guests an event can hold; each has one record per kind. */
+const MAX_RECORDS = 2000;
+
 interface SavedAssignment {
   organizerId: string;
   uid: string;
@@ -30,7 +33,10 @@ interface GroupingSave<T extends SavedAssignment> {
   features?: GroupingFeatures;
 }
 
-/** Every saved record of one kind of grouping for an event. */
+/**
+ * One kind of grouping's saved records for an event. Pass what comes back
+ * through `wholeGrouping` wherever a missing record would do harm.
+ */
 export function groupingRecords(
   db: FirebaseFirestore.Firestore,
   collection: "eventSuccessAssignments" | "eventSuccessAssignmentDrafts",
@@ -39,7 +45,19 @@ export function groupingRecords(
 ): FirebaseFirestore.Query {
   return db.collection(collection)
     .where("eventId", "==", eventId)
-    .where("moduleId", "==", kind.moduleId);
+    .where("moduleId", "==", kind.moduleId)
+    .limit(MAX_RECORDS + 1);
+}
+
+/** The records read, or a refusal when there were too many to read them all. */
+export function wholeGrouping(
+  snap: FirebaseFirestore.QuerySnapshot
+): FirebaseFirestore.QueryDocumentSnapshot[] {
+  if (snap.docs.length > MAX_RECORDS) {
+    throw new HttpsError("failed-precondition",
+      "This event has too many saved groups to change at once.");
+  }
+  return snap.docs;
 }
 
 /** Replaces the groups guests can see. */
@@ -53,7 +71,7 @@ export async function showGroupingNow<T extends SavedAssignment>(
   const features = checkedFeatures(params);
   if (features === undefined) {
     const batch = db.batch();
-    for (const doc of (await existing.get()).docs) {
+    for (const doc of wholeGrouping(await existing.get())) {
       if (!assignments.has(doc.id)) batch.delete(doc.ref);
     }
     for (const [id, assignment] of assignments) {
@@ -103,7 +121,8 @@ export async function saveGroupingDraft<T extends SavedAssignment>(
         existing.limit(MAX_CHECKED_WRITES + 1)),
     ]);
     const stale = features === undefined ?
-      existingSnap.docs.filter((doc) => !assignments.has(doc.id)) :
+      wholeGrouping(existingSnap)
+        .filter((doc) => !assignments.has(doc.id)) :
       requireCheckableSize(existingSnap, assignments);
     if (!planSnap.exists) {
       throw new HttpsError("failed-precondition",

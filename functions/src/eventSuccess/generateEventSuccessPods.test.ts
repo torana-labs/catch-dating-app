@@ -1135,6 +1135,21 @@ test("groups are not published twice, unconfirmed or from an old screen",
     });
   });
 
+test("groups are left alone when not every saved record can be read",
+  async () => {
+    const {firestore, make} = draftHarness();
+    for (let index = 0; index <= 2000; index++) {
+      firestore.set(`${SHOWN}old-${index}`, {
+        eventId: "event-1", moduleId: "micro_pods", uid: `old-${index}`,
+      });
+    }
+    await assert.rejects(make(), (error) => {
+      isHttpsError(error, "failed-precondition", "too many saved groups");
+      return true;
+    });
+    assert.ok(firestore.get(`${SHOWN}left-early`));
+  });
+
 function callableRequest(uid: string): CallableRequest<unknown> {
   return {
     auth: {uid},

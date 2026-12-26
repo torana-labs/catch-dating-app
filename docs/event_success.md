@@ -3456,6 +3456,15 @@ through `functions/src/eventSuccess/groupingInputs.ts`; what differs between the
 is a named setting there. A guest's saved assignment holds at most 24 rounds, so
 a longer event is planned for its first 24.
 
+Every kind of grouping can be prepared as a draft that only the event's hosts
+can read (`eventSuccessAssignmentDrafts`), then published by
+`publishEventSuccessRotationRound`. Pairs are drafted and published one round at
+a time. Tables, teams and pods are drafted and published whole, as round 0, when
+the Host app sends `expectedRevision`; host edits to a draft work the same way.
+Without `expectedRevision`, which is what Host apps released before this step
+send, guests see the groups at once. Saving lives in `groupingWrites.ts`, and
+the engine request and matching-answer checks in `groupingPlan.ts`.
+
 Assignment generation is deliberately narrower than the format taxonomy. The
 format primitives now resolve a `matchingObjective` independently from
 `compatibilityPolicy`: the objective selects the product goal (`coverage`,

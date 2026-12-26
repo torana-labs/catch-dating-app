@@ -45,7 +45,7 @@ import {validateAssignmentFeatureRules} from
 import type {AssignmentFeatureRule, EventAssignmentFeatureSnapshot} from
   "./assignmentFeatureScoring";
 import {GROUPS_KIND, ROTATIONS_KIND} from "./groupingInputs";
-import {groupingRecords} from "./groupingWrites";
+import {groupingRecords, wholeGrouping} from "./groupingWrites";
 import {integerOr, nextRevision, nonNegativeInteger,
   staleLiveGuideError} from "./liveRevision";
 import {eventManagers} from "../platform/callables/policies";
@@ -567,7 +567,7 @@ export async function publishEventSuccessRotationRoundHandler(
         db, "eventSuccessAssignments", payload.eventId, kind)),
     ]);
     const assignmentRevision = nonNegativeInteger(plan.assignmentDraftRevision);
-    const drafts = draftSnap.docs.filter((doc) => {
+    const drafts = wholeGrouping(draftSnap).filter((doc) => {
       const data = doc.data();
       return data.roundIndex === payload.roundIndex &&
         (!kind.shownByRound ||
@@ -677,7 +677,7 @@ export async function publishEventSuccessRotationRoundHandler(
     if (shownSnap !== null) {
       // Anyone the new groups leave out must not keep an old place.
       const published = new Set(drafts.map((draft) => draft.id));
-      for (const doc of shownSnap.docs) {
+      for (const doc of wholeGrouping(shownSnap)) {
         if (!published.has(doc.id)) transaction.delete(doc.ref);
       }
       transaction.update(planRef, {
