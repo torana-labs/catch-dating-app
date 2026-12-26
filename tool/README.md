@@ -366,9 +366,14 @@ by the producer identities documented in
 `node tool/ci/check_flutter_workspace_analysis.mjs` is the one fail-closed
 repository analyzer command. It discovers every non-ignored `pubspec.yaml`,
 resolves the root Dart workspace once plus each standalone nested package, then
-analyzes root, Consumer, Host, Widgetbook, lint/plugin, icon-package, example,
-and tooling packages sequentially with info diagnostics fatal. Root analysis
-uses the deterministic `dart analyze --format machine` Catch-plugin path.
+analyzes every package with info diagnostics fatal, a few runs at a time.
+
+The root run covers every workspace member that uses the root options and that
+those options do not exclude: both apps and most of `packages/`. Those packages
+are not analyzed again on their own. The rest, which are Catch UI, its tokens
+and lints, Widgetbook and the widget-dedupe tool, each get their own run. The
+root run lists the files it analyzed, and the gate fails if a tracked Dart file
+it covers is missing from that list, so a package cannot drop out unnoticed.
 The token package uses `dart analyze lib --fatal-infos`: a seeded unresolved
 symbol proved that directory-wide `flutter analyze` can report success while
 skipping this root-excluded workspace package.
@@ -388,7 +393,7 @@ fail before the output can authorize a successful gate.
 
 The old UI/design shell scanners and their compatibility wrapper names are
 retired. Matching policy lives in `packages/catch_ui_lints`; CI collects one
-repository-root `dart analyze --format machine` census and
+repository-root census through `tool/ci/complete_dart_analysis.mjs` and
 `tool/check_catch_ui_lint_drift.sh` projects focused reports or enforces the
 complete zero-diagnostic invariant. In this workspace,
 `flutter analyze` and `dart analyze lib` do not load the Catch plugin; never

@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 import path from "node:path";
 import fs from "node:fs";
+import os from "node:os";
 import {spawn, spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 import {performance} from "node:perf_hooks";
 import {createRepositorySnapshot} from "../lib/repository_snapshot.mjs";
 import {contextPackageRoots} from "../lib/catch_source_roots.mjs";
 import {barrelProblem} from "../design/generate_catch_ui_barrel.mjs";
+import {globToRegExp, makeExcludedCheck, optionsExcludes} from "./complete_dart_analysis.mjs";
 
 const scriptPath = fileURLToPath(import.meta.url);
 
@@ -43,6 +45,58 @@ export function analysisOptionsLoadPlugins(snapshot, optionsPath, seen = new Set
   return analysisOptionsLoadPlugins(snapshot, included, seen);
 }
 
+/** Whether a package's options are the root's, or include them from the repository. */
+function usesRootOptions(snapshot, optionsPath, seen = new Set()) {
+  if (optionsPath === "analysis_options.yaml") return true;
+  if (!optionsPath || seen.has(optionsPath)) return false;
+  seen.add(optionsPath);
+  const source = snapshot.readText(optionsPath) ?? "";
+  if (/^plugins:/mu.test(source)) return false;
+  const include = source.match(/^include:\s*['"]?([^'"\s]+)/mu)?.[1];
+  if (!include || include.startsWith("package:")) return false;
+  return usesRootOptions(snapshot, path.posix.normalize(path.posix.join(path.posix.dirname(optionsPath), include)), seen);
+}
+
+const readSnapshot = (snapshot) => (file) => {
+  const text = snapshot.readText(path.relative(snapshot.root, file).split(path.sep).join("/"));
+  if (text === undefined || text === null) throw new Error(`Missing ${file}`);
+  return text;
+};
+
+/**
+ * Packages the root analysis already covers: workspace members that use the
+ * root options, plugins included, and that the root options do not exclude.
+ * Analyzing one again from its own folder repeats the same rules on the same
+ * files, at the cost of another server and plugin start.
+ */
+export function rootCoveredPackages(snapshot, packages) {
+  if (!analysisOptionsLoadPlugins(snapshot, analysisOptionsFor(snapshot, ""))) return [];
+  const excludes = optionsExcludes(path.join(snapshot.root, "analysis_options.yaml"), readSnapshot(snapshot))
+    .map(({glob}) => globToRegExp(glob));
+  return packages
+    .filter((entry) => entry.directory !== "" && entry.workspaceMember &&
+      usesRootOptions(snapshot, analysisOptionsFor(snapshot, entry.directory)) &&
+      !excludes.some((glob) => glob.test(`${entry.directory}/lib/library.dart`)))
+    .map((entry) => entry.directory);
+}
+
+/**
+ * Dart files the root analysis owes a result for and did not report. Coverage
+ * is read from what the run analyzed, so a package that drops out of the root
+ * analysis for any reason fails the gate instead of going unchecked.
+ */
+export function rootFilesNotAnalyzed(snapshot, plan, analyzed) {
+  const seen = new Set(analyzed);
+  const files = new Set(snapshot.listFiles());
+  const relative = (file) => path.relative(snapshot.root, file).split(path.sep).join("/");
+  const excluded = makeExcludedCheck({exists: (file) => files.has(relative(file)), read: readSnapshot(snapshot)});
+  const separate = plan.packages.map((entry) => entry.directory)
+    .filter((directory) => directory !== "" && !plan.rootCovered.includes(directory));
+  return [...files].filter((file) => file.endsWith(".dart") && !seen.has(file) &&
+    !separate.some((directory) => file.startsWith(`${directory}/`)) &&
+    !excluded(path.join(snapshot.root, file))).sort();
+}
+
 function completeAnalysisStep(directory, args) {
   const script = directory === "" ? completeAnalysisScript : path.posix.relative(directory, completeAnalysisScript);
   return {phase: "analyze", directory, command: "node", args: [script, ...args]};
@@ -68,8 +122,10 @@ export function buildWorkspaceAnalysisPlan(snapshot = createRepositorySnapshot()
       workspaceMember: /^resolution:\s*workspace\s*$/mu.test(source),
     };
   });
+  const rootCovered = rootCoveredPackages(snapshot, packages);
   return {
     packages,
+    rootCovered,
     steps: [
       ...packages
         .filter((entry) => entry.directory === "" || !entry.workspaceMember)
@@ -77,7 +133,7 @@ export function buildWorkspaceAnalysisPlan(snapshot = createRepositorySnapshot()
       ...packages
         .filter((entry) => untrackedCodegenPackages.includes(entry.directory))
         .map((entry) => ({phase: "generate", directory: entry.directory, command: "dart", args: ["run", "build_runner", "build"]})),
-      ...packages.map((entry) => {
+      ...packages.filter((entry) => !rootCovered.includes(entry.directory)).map((entry) => {
         const plugins = analysisOptionsLoadPlugins(snapshot, analysisOptionsFor(snapshot, entry.directory));
         if (entry.directory === "") {
           const args = ["--format", "machine", "--fatal-infos"];
@@ -99,10 +155,10 @@ export function buildWorkspaceAnalysisPlan(snapshot = createRepositorySnapshot()
   };
 }
 
-// Each package is analyzed by its own server, and most of a package's time is
-// fixed cost: starting the server and plugin isolate and building the plugin.
-// Packages therefore run a few at a time, the largest first. Three keeps a
-// 4-vCPU, 16 GB CI runner busy without contention swamping the gain.
+// Each step has its own server, and most of a small step's time is fixed cost:
+// starting the server and plugin isolate and building the plugin. Steps
+// therefore run a few at a time, the largest first. Three keeps a 4-vCPU,
+// 16 GB CI runner busy without contention swamping the gain.
 export const defaultAnalysisJobs = 3;
 
 /** Dart files a step analyzes, used only to start the largest packages first. */
@@ -154,7 +210,11 @@ export async function runWorkspaceAnalysis({
     }
   }
 
-  const packageDirectories = plan.packages.map((entry) => entry.directory);
+  // The root step's weight includes the packages it covers.
+  const packageDirectories = plan.packages.map((entry) => entry.directory)
+    .filter((directory) => !plan.rootCovered.includes(directory));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "catch-workspace-analysis-"));
+  const rootFilesPath = path.join(scratch, "root-files.json");
   const queue = plan.steps
     .filter((entry) => entry.phase === "analyze")
     .map((step) => ({step, weight: stepWeight(snapshot, step, packageDirectories)}))
@@ -164,7 +224,9 @@ export async function runWorkspaceAnalysis({
   const analyze = async (step) => {
     const label = step.directory || ".";
     const stepStartedAt = performance.now();
-    const result = await (runner ?? spawnCaptured)(step.command, step.args, optionsFor(step, ["inherit", "pipe", "pipe"]));
+    const reportsFiles = step.directory === "" && plan.rootCovered.length > 0;
+    const args = reportsFiles ? [...step.args, "--files-out", rootFilesPath] : step.args;
+    const result = await (runner ?? spawnCaptured)(step.command, args, optionsFor(step, ["inherit", "pipe", "pipe"]));
     const output = (result.stdout ?? "") + (result.stderr ?? "");
     const seconds = ((performance.now() - stepStartedAt) / 1000).toFixed(1);
     // Each package's output is printed whole when it finishes, so parallel
@@ -180,18 +242,31 @@ export async function runWorkspaceAnalysis({
         return;
       }
     }
+    if (reportsFiles && !result.error && [0, 1, 2, 3].includes(result.status)) {
+      const analyzed = fs.existsSync(rootFilesPath) ? JSON.parse(fs.readFileSync(rootFilesPath, "utf8")) : [];
+      const missing = rootFilesNotAnalyzed(snapshot, plan, analyzed);
+      if (missing.length > 0) {
+        failures.push(`The root analysis did not analyze ${missing.length} Dart file(s) it covers, such as:\n` +
+          missing.slice(0, 20).map((file) => `  ${file}`).join("\n"));
+      }
+    }
     if (result.error) failures.push(`analyze failed for ${label}: ${result.error.message}`);
     else if (result.status !== 0) failures.push(`analyze failed for ${label} with status ${result.status}.`);
   };
-  // Every package is analyzed even after one fails, so a run reports all of them.
+  // Every step runs even after one fails, so a run reports all of them.
   const workers = Array.from({length: Math.max(1, Math.min(jobs, queue.length))}, async () => {
     for (let step = queue.shift(); step; step = queue.shift()) await analyze(step);
   });
-  await Promise.all(workers);
+  try {
+    await Promise.all(workers);
+  } finally {
+    fs.rmSync(scratch, {recursive: true, force: true});
+  }
   if (failures.length > 0) throw new Error(failures.join("\n"));
 
   const seconds = ((performance.now() - startedAt) / 1000).toFixed(1);
-  console.log(`Flutter workspace analysis passed: ${plan.packages.length} packages in ${seconds}s, ${jobs} at a time.`);
+  console.log(`Flutter workspace analysis passed: ${plan.packages.length} packages in ${seconds}s, ` +
+    `${plan.rootCovered.length} of them in the root analysis, ${jobs} at a time.`);
   return plan;
 }
 

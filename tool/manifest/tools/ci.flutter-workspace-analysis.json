@@ -13,13 +13,14 @@
   },
   "impactPaths": [
     "tool/ci/check_flutter_workspace_analysis.test.mjs",
+    "tool/ci/complete_dart_analysis.mjs",
     ".github/workflows/flutter-ci.yml",
     "analysis_options.yaml",
     "**/analysis_options.yaml",
     "pubspec.yaml",
     "**/pubspec.yaml"
   ],
-  "description": "Discovers every tracked or untracked Dart and Flutter pubspec, resolves standalone packages plus the root workspace, and requires zero analyzer diagnostics across the root app, Consumer, Host, Widgetbook, and nested tooling packages.",
+  "description": "Discovers every tracked or untracked Dart and Flutter pubspec, resolves standalone packages plus the root workspace, and requires zero analyzer diagnostics in every package. The root run covers the packages that use the root options; it fails if any Dart file it covers went unanalyzed. The others are analyzed on their own.",
   "checks": [
     "node --check tool/ci/check_flutter_workspace_analysis.mjs",
     "node --test tool/ci/check_flutter_workspace_analysis.test.mjs",

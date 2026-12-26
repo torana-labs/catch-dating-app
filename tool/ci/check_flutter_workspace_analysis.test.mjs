@@ -3,7 +3,8 @@ import test from "node:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import {buildWorkspaceAnalysisPlan, runWorkspaceAnalysis} from "./check_flutter_workspace_analysis.mjs";
+import {spawnSync} from "node:child_process";
+import {buildWorkspaceAnalysisPlan, rootFilesNotAnalyzed, runWorkspaceAnalysis} from "./check_flutter_workspace_analysis.mjs";
 
 function snapshot(pubspecs) {
   return {
@@ -72,7 +73,7 @@ test("workspace plan fails closed without the root package", () => {
   );
 });
 
-test("every nested package is analyzed from its own package boundary", () => {
+test("every nested package is analyzed on its own when the root analysis loads no plugins", () => {
   const plan = buildWorkspaceAnalysisPlan(snapshot(repositoryPubspecs));
   const analyzedDirectories = plan.steps
     .filter((step) => step.phase === "analyze")
@@ -240,12 +241,34 @@ test("app packages reach the plugins through the root options, not a block of th
   }
 });
 
+test("the analysis job starts without the test plan, and the lint smoke check it selected stays required", () => {
+  const source = fs.readFileSync(new URL("../../.github/workflows/flutter-ci.yml", import.meta.url), "utf8");
+  const job = (id) => source.split(`\n  ${id}:\n`)[1].split(/\n  [a-z][a-z-]*:\n/u)[0];
+  assert.doesNotMatch(job("analysis-gates"), /^    needs:|needs[.[]/mu);
+  assert.match(job("ui-lint-smoke"), /^    needs: test-plan$/mu);
+  assert.match(job("ui-lint-smoke"), /run: bash tool\/check_catch_ui_lints\.sh/u);
+  const result = job("analyze-and-test");
+  assert.match(result, /^      - analysis-gates$/mu);
+  assert.match(result, /^      - ui-lint-smoke$/mu);
+  const step = result.split("- name: Check the Catch UI lint smoke result\n")[1];
+  const selected = "needs.test-plan.outputs.ui_lint_smoke == 'true' && !inputs.ui_lint_smoke_in_tools";
+  assert.ok(job("ui-lint-smoke").includes(`    if: \${{ ${selected} }}`) && step.includes(`SELECTED: \${{ ${selected} }}`),
+    "the job runs exactly when the result check expects it to");
+  const script = step.split("run: |\n")[1].split(/\n {0,8}\S/u)[0];
+  for (const [RESULT, SELECTED, passes] of [["success", "true", true], ["skipped", "false", true], ["skipped", "true", false],
+    ["failure", "true", false], ["cancelled", "true", false], ["", "false", false]]) {
+    const {status} = spawnSync("bash", ["-e", "-c", script], {env: {...process.env, RESULT, SELECTED}});
+    assert.equal(status === 0, passes, `${RESULT || "no result"}, selected ${SELECTED}`);
+  }
+});
+
 // `dart analyze` exits before analyzer plugins finish and drops their late
 // findings, so every package whose options load a plugin, directly or through
 // an include, is analyzed by the runner that waits for all plugin results.
 const pluginOptions = {
   ...repositoryPubspecs,
-  "analysis_options.yaml": "include: package:flutter_lints/flutter.yaml\n\nplugins:\n  catch_ui_lints:\n    path: packages/catch_ui_lints\n",
+  "analysis_options.yaml": "include: package:flutter_lints/flutter.yaml\n\nplugins:\n  catch_ui_lints:\n    path: packages/catch_ui_lints\n" +
+    "analyzer:\n  exclude:\n    - packages/catch_tokens/**\n    - packages/catch_ui/**\n    - tool/widget_dedupe/**\n    - widgetbook/**\n    - '**/*.g.dart'\n",
   "apps/host/analysis_options.yaml": "include: ../../analysis_options.yaml\n",
   "packages/catch_ui/analysis_options.yaml": "include: package:flutter_lints/flutter.yaml\nplugins:\n  catch_ui_lints:\n    path: ../catch_ui_lints\n",
   "packages/catch_tokens/analysis_options.yaml": "include: package:flutter_lints/flutter.yaml\n# plugins:\n#   catch_ui_lints:\n",
@@ -256,18 +279,60 @@ test("a package whose options load a plugin is analyzed by the complete-analysis
   const steps = Object.fromEntries(buildWorkspaceAnalysisPlan(snapshot(pluginOptions)).steps
     .filter((step) => step.phase === "analyze").map((step) => [step.directory, [step.command, ...step.args].join(" ")]));
   assert.equal(steps[""], "node tool/ci/complete_dart_analysis.mjs --format machine --fatal-infos");
-  assert.equal(steps["apps/host"], "node ../../tool/ci/complete_dart_analysis.mjs . --fatal-infos", "plugins through the root include");
   assert.equal(steps["packages/catch_ui"], "node ../../tool/ci/complete_dart_analysis.mjs lib test --fatal-infos");
-  assert.equal(steps["packages/kernel"], "node ../../tool/ci/complete_dart_analysis.mjs lib test --fatal-infos", "no options file: the root's apply");
   assert.equal(steps["packages/catch_tokens"], "dart analyze lib --fatal-infos", "a commented-out plugin block loads nothing");
   assert.equal(steps["tool/widget_dedupe"], "flutter analyze --fatal-infos --no-pub", "its own options, no plugin");
   assert.equal(steps.widgetbook, "node ../tool/ci/complete_dart_analysis.mjs . --fatal-infos");
 });
 
+test("a package the root analysis covers is not analyzed again", () => {
+  const plan = buildWorkspaceAnalysisPlan(snapshot(pluginOptions));
+  assert.deepEqual(plan.rootCovered, ["apps/host", "packages/catch_test_support", "packages/kernel", "packages/l10n", "packages/platform"]);
+  assert.deepEqual(plan.steps.filter((step) => step.phase === "analyze").map((step) => step.directory),
+    ["", "packages/catch_tokens", "packages/catch_ui", "tool/widget_dedupe", "widgetbook"]);
+});
+
+test("a package the root options exclude, or with its own rules or resolution, keeps its own analysis", () => {
+  const covered = (changes) => buildWorkspaceAnalysisPlan(snapshot({...pluginOptions, ...changes})).rootCovered;
+  const excluding = pluginOptions["analysis_options.yaml"].replace("  exclude:\n", "  exclude:\n    - packages/kernel/**\n");
+  assert.ok(!covered({"analysis_options.yaml": excluding}).includes("packages/kernel"));
+  assert.ok(!covered({"packages/kernel/analysis_options.yaml": "include: package:lints/recommended.yaml\n"}).includes("packages/kernel"));
+  assert.ok(!covered({"packages/kernel/analysis_options.yaml": "include: ../../analysis_options.yaml\nplugins:\n  other:\n    path: x\n"}).includes("packages/kernel"));
+  assert.ok(!covered({"packages/kernel/pubspec.yaml": "name: catch_kernel\n"}).includes("packages/kernel"));
+});
+
+test("every repository package is analyzed by the root or on its own, never both", () => {
+  const plan = buildWorkspaceAnalysisPlan();
+  const own = plan.steps.filter((step) => step.phase === "analyze").map((step) => step.directory);
+  assert.deepEqual([...own, ...plan.rootCovered].sort(), plan.packages.map((entry) => entry.directory).sort());
+  assert.deepEqual([...own].sort(), ["", "packages/catch_tokens", "packages/catch_ui", "packages/catch_ui_lints", "tool/widget_dedupe", "widgetbook"]);
+});
+
+test("a covered file the root analysis did not reach is reported; excluded and separate ones are not", () => {
+  const files = {...pluginOptions, "lib/a.dart": "", "apps/host/lib/b.dart": "", "apps/host/lib/b.g.dart": "",
+    "packages/kernel/lib/c.dart": "", "packages/catch_ui/lib/d.dart": "", "widgetbook/lib/e.dart": ""};
+  const plan = buildWorkspaceAnalysisPlan(snapshot(files));
+  assert.deepEqual(rootFilesNotAnalyzed(snapshot(files), plan, ["lib/a.dart", "packages/kernel/test/labelled_test.dart"]),
+    ["apps/host/lib/b.dart", "packages/kernel/lib/c.dart"]);
+});
+
+test("the gate fails when the root analysis skips a file it covers, even with no findings", async () => {
+  const run = (analyzed) => runWorkspaceAnalysis({snapshot: snapshot({...pluginOptions, "apps/host/lib/b.dart": ""}),
+    runner(command, args) {
+      const at = args.indexOf("--files-out");
+      if (at >= 0 && analyzed) fs.writeFileSync(args[at + 1], JSON.stringify(analyzed));
+      return {status: 0, stdout: "", stderr: ""};
+    }});
+  const kernelTest = "packages/kernel/test/labelled_test.dart";
+  await run([kernelTest, "apps/host/lib/b.dart"]);
+  await assert.rejects(run([kernelTest]), /did not analyze 1 Dart file\(s\) it covers, such as:\n {2}apps\/host\/lib\/b\.dart/u);
+  await assert.rejects(run(null), /did not analyze 2 Dart file/u, "a run that reports no files proves nothing");
+});
+
 test("the repository's plugin-enabled packages, the root included, use the complete-analysis runner", () => {
   const steps = buildWorkspaceAnalysisPlan().steps.filter((step) => step.phase === "analyze");
   const runner = (directory) => steps.find((step) => step.directory === directory).command === "node";
-  for (const directory of ["", "apps/consumer", "apps/host", "packages/catch_pages", "packages/catch_ui", "packages/platform", "widgetbook"]) {
+  for (const directory of ["", "packages/catch_ui", "widgetbook"]) {
     assert.ok(runner(directory), directory || ".");
   }
   for (const directory of ["packages/catch_tokens", "packages/catch_ui_lints", "tool/widget_dedupe"]) {
@@ -284,7 +349,7 @@ test("root diagnostics are captured from the complete-analysis runner", async (t
     runner(command, args, options) {
       if (options.cwd === "/repo" && command === "node") {
         rootCalls += 1;
-        assert.deepEqual(args, ["tool/ci/complete_dart_analysis.mjs", "--format", "machine", "--fatal-infos"]);
+        assert.deepEqual(args.slice(0, 4), ["tool/ci/complete_dart_analysis.mjs", "--format", "machine", "--fatal-infos"]);
         assert.deepEqual(options.stdio, ["inherit", "pipe", "pipe"]);
         return {status: 1, stdout: finding, stderr: ""};
       }

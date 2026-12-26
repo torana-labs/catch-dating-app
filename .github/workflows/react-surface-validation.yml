@@ -158,14 +158,12 @@ jobs:
       - name: Check React controller tests
         run: npm run web:controller-tests:check
 
-      - name: Run marketing unit tests with coverage
-        if: ${{ inputs.surface == 'marketing' }}
-        run: npm --workspace catch-marketing run test:unit:coverage
-
       - name: Check shared web UI adoption
         run: npm run web:shared-ui-adoption:check
 
+      # The marketing lane runs these in its unit-tests job below.
       - name: Run shared web UI tests and typecheck
+        if: ${{ inputs.surface == 'admin' }}
         run: npm run web:ui:test && npm run web:ui:typecheck
 
       - name: Validate admin build prerequisites without emitting a bundle
@@ -278,6 +276,40 @@ jobs:
       - name: Run admin Storybook accessibility gate
         if: ${{ inputs.surface == 'admin' }}
         run: npm --workspace catch-admin run test:storybook:a11y
+
+  # The website's unit tests and the shared web UI's, beside the validate job
+  # rather than inside it: they are about 6 of its 13 minutes and need neither
+  # Flutter nor the rendered captures. A website release requires this job by
+  # name (tool/ci/wait_main_marketing_validation.mjs).
+  unit-tests:
+    name: Run website unit tests
+    if: ${{ inputs.surface == 'marketing' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/generate-contracts-cached
+
+      - id: toolchain
+        uses: ./.github/actions/load-toolchain
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: ${{ steps.toolchain.outputs.node-version }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - run: npm ci
+
+      - name: Run marketing unit tests with coverage
+        run: npm --workspace catch-marketing run test:unit:coverage
+
+      - name: Run website shared web UI tests and typecheck
+        run: npm run web:ui:test && npm run web:ui:typecheck
 
   # Opens every Admin or website page in a browser against the real Functions
   # on an emulator, presses every control and makes every load fail once

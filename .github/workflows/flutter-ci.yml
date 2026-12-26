@@ -134,12 +134,13 @@ jobs:
           overwrite: true
           retention-days: 14
 
+  # Starts with the test plan, not after it: nothing here reads the plan, and
+  # waiting for it cost about 4 minutes a run. The one gate that does read it
+  # is ui-lint-smoke, below.
   analysis-gates:
-    needs: test-plan
     name: Flutter analysis and gates
     runs-on: ubuntu-latest
-    # Eight-package analysis and serial UI lint probes exceed 25 minutes on
-    # hosted Linux runners; retain every probe within a bounded job allowance.
+    # The workspace analysis and the serial UI lint probes share this allowance.
     timeout-minutes: 45
 
     steps:
@@ -240,10 +241,6 @@ jobs:
       - name: Riverpod lint plugin smoke check
         run: bash tool/check_riverpod_lint.sh
 
-      - name: Catch UI lint plugin smoke check
-        if: ${{ needs.test-plan.outputs.ui_lint_smoke == 'true' && !inputs.ui_lint_smoke_in_tools }}
-        run: bash tool/check_catch_ui_lints.sh
-
       - name: Reuse the verified root analyzer diagnostics
         run: |
           test "$(cat /tmp/catch-ui-root-analysis/analyze.status)" = "0"
@@ -288,6 +285,28 @@ jobs:
 
       # Schema/codegen drift is covered by Contracts CI, which installs the
       # Node dependencies required by the schema generator.
+
+  # Plants violations of every Catch UI lint and checks that each is reported.
+  # The test plan selects it, so it runs beside the analysis job.
+  ui-lint-smoke:
+    needs: test-plan
+    name: Catch UI lint smoke check
+    if: ${{ needs.test-plan.outputs.ui_lint_smoke == 'true' && !inputs.ui_lint_smoke_in_tools }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/generate-contracts
+      - uses: ./.github/actions/setup-flutter
+      - run: flutter pub get
+
+      - name: Catch UI lint plugin smoke check
+        if: ${{ needs.test-plan.outputs.ui_lint_smoke == 'true' && !inputs.ui_lint_smoke_in_tools }}
+        run: bash tool/check_catch_ui_lints.sh
 
   flutter-test-shards:
     name: Unit & widget tests shard ${{ matrix.shard_label }}/${{ matrix.shard_total }}
@@ -638,6 +657,7 @@ jobs:
     needs:
       - test-plan
       - analysis-gates
+      - ui-lint-smoke
       - app-package-tests
       - flutter-coverage
       - flutter-test-shards
@@ -685,6 +705,15 @@ jobs:
           if [[ "${TEST_PLAN_RESULT}" != "success" || "${GATES_RESULT}" != "success" || "${APP_PACKAGES_RESULT}" != "success" || "${coverage_ok}" != "true" || "${TESTS_RESULT}" != "success" || "${journeys_ok}" != "true" || "${screens_ok}" != "true" ]]; then
             exit 1
           fi
+
+      # Skipped counts only when the plan did not select it here.
+      - name: Check the Catch UI lint smoke result
+        env:
+          RESULT: ${{ needs['ui-lint-smoke'].result }}
+          SELECTED: ${{ needs.test-plan.outputs.ui_lint_smoke == 'true' && !inputs.ui_lint_smoke_in_tools }}
+        run: |
+          echo "Catch UI lint smoke check: ${RESULT} (selected here: ${SELECTED})"
+          [[ "${RESULT}" == "success" || ( "${RESULT}" == "skipped" && "${SELECTED}" == "false" ) ]]
 
   # The app-shell journeys also run in the queue-only visual lane, beside the
   # macOS goldens. On a pull request they run here, on Linux (~2.5 min), so a

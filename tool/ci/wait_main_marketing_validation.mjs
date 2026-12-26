@@ -43,7 +43,16 @@ export function selectSameSourceRun({runs, canonical, repository, sourceSha, eve
   return candidates.sort((a, b) => b.run_number - a.run_number || b.id - a.id)[0] ?? null;
 }
 
-export function inspectMarketingValidation({run, jobs, sourceSha}) {
+/** The website lane's unit tests, a job beside its validation job since 26 Dec 2026. */
+export const UNIT_TESTS_JOB = "marketing / Run website unit tests";
+
+/**
+ * `unitTestsListed` is whether the attempt had a unit test job at all, counting
+ * one that a newer merge cancelled and the caller left out of `jobs`. A source
+ * from before the job existed ran those tests inside its validation job.
+ */
+export function inspectMarketingValidation({run, jobs, sourceSha,
+  unitTestsListed = Array.isArray(jobs) && jobs.some(job => job.name === UNIT_TESTS_JOB)}) {
   assert.ok(Array.isArray(jobs), "Missing same-attempt jobs.");
   const named = name => {
     const matches = jobs.filter(job => job.name === name);
@@ -66,6 +75,7 @@ export function inspectMarketingValidation({run, jobs, sourceSha}) {
     return job;
   };
   const marketing = named("marketing / Validate marketing website");
+  const unitTests = named(UNIT_TESTS_JOB);
   const skipped = named("marketing");
   assert.ok(!(marketing && skipped), "Marketing has conflicting executed and skipped job records.");
   // The capture plan runs one producer, rendering or reusing; the other is
@@ -84,6 +94,8 @@ export function inspectMarketingValidation({run, jobs, sourceSha}) {
   assert.ok(!(capture && captureSkipped), "Capture has conflicting executed and skipped job records.");
   if (marketing?.status === "completed") {
     assert.equal(marketing.conclusion, "success", "Marketing validation did not execute successfully.");
+    // Validation alone is not evidence: its unit tests must have passed too.
+    if (unitTestsListed && unitTests?.conclusion !== "success") return null;
     // Reuse only the actual canonical producer and its consuming React job.
     // The artifact identity is resolved separately before publishing a binding.
     if (capture?.status === "completed") {
@@ -155,7 +167,8 @@ export async function waitMainMarketingValidation({repository, sourceSha, reques
       return {allJobs, decision: null};
     }
     const jobs = cancelled ? allJobs.filter(job => job.conclusion !== "cancelled") : allJobs;
-    return {allJobs, decision: inspectMarketingValidation({run: {...run, run_started_at: attempt.run_started_at}, jobs, sourceSha})};
+    return {allJobs, decision: inspectMarketingValidation({run: {...run, run_started_at: attempt.run_started_at}, jobs, sourceSha,
+      unitTestsListed: allJobs.some(job => job.name === UNIT_TESTS_JOB)})};
   };
   const bindingFor = async (run, allJobs) => {
     const artifactPages = await request(`repos/${repository}/actions/runs/${run.id}/artifacts?per_page=100`, {paginate: true});
