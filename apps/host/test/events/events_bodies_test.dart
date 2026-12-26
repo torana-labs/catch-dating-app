@@ -18,6 +18,9 @@ import 'package:catch_host_app/events/rehearsal_state.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/catch_async_state.dart';
+import 'package:catch_programmes/domain/program_models.dart';
+import 'package:catch_programmes/parts/host_events_function_row.dart';
+import 'package:catch_programmes/parts/host_events_program_tile.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -66,6 +69,7 @@ void main() {
           onOpenEvent: calls.add,
           onOpenDraft: calls.add,
           onOpenProgram: calls.add,
+          onOpenFunction: calls.add,
           onNewProgram: () => calls.add('new programme'),
           onRetry: () => calls.add('retry'),
           onLoadMorePast: () => calls.add('load more'),
@@ -86,7 +90,10 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Programs'), findsOneWidget);
-      expect(find.text("Aditi and Kabir's wedding"), findsOneWidget);
+      expect(
+        find.widgetWithText(HostEventsProgramTile, "Aditi and Kabir's wedding"),
+        findsOneWidget,
+      );
       expect(find.text('5 functions'), findsOneWidget);
       expect(find.text('This week'), findsOneWidget);
       expect(find.text('8 left'), findsOneWidget);
@@ -99,11 +106,109 @@ void main() {
       expect(calls.first, comingEvents[1]);
     });
 
-    testWidgets('an organizer with no program has no Programs section', (
+    testWidgets('with no program the section still offers a new one', (
       tester,
     ) async {
-      await pumpEvents(tester, eventsReady(programs: false));
-      expect(find.text('Programs'), findsNothing);
+      final calls = await pumpEvents(tester, eventsReady(programs: false));
+      expect(find.text('No programs yet.'), findsOneWidget);
+      await tester.tap(find.text('New program'));
+      expect(calls, ['new programme']);
+    });
+
+    testWidgets('programs that were never read are not called none', (
+      tester,
+    ) async {
+      await pumpEvents(
+        tester,
+        const HostEventsState(status: HostEventsStatus.ready),
+      );
+      expect(find.text('No programs yet.'), findsNothing);
+      expect(find.text('New program'), findsOneWidget);
+    });
+
+    testWidgets('each function is on its own date, names its program and '
+        'opens itself; a cancelled one is left out', (tester) async {
+      final calls = await pumpEvents(tester, eventsReady());
+      expect(find.text('Later in December'), findsOneWidget);
+      expect(find.byType(HostEventsFunctionRow), findsNWidgets(3));
+      expect(find.text('Brunch'), findsNothing);
+      expect(find.text('4:00 PM · Lakeview Haveli'), findsOneWidget);
+      await tester.tap(find.text('Sangeet'));
+      final entry = calls.single as HostEventsFunctionEntry;
+      expect(entry.program.programId, 'wedding');
+      expect(entry.function.functionId, 'sangeet');
+    });
+
+    testWidgets('program tiles stand apart in their own colours', (
+      tester,
+    ) async {
+      await pumpEvents(tester, eventsReady());
+      final tiles = find.byType(HostEventsProgramTile);
+      expect(tiles, findsNWidgets(2));
+      expect(
+        tester.getTopLeft(tiles.at(1)).dy -
+            tester.getBottomLeft(tiles.at(0)).dy,
+        greaterThanOrEqualTo(12),
+      );
+      final surfaces = tester
+          .widgetList<CatchSurface>(
+            find.descendant(of: tiles, matching: find.byType(CatchSurface)),
+          )
+          .map((surface) => surface.color)
+          .toSet();
+      expect(surfaces, {CatchSurfaceColor.dinner, CatchSurfaceColor.courts});
+    });
+
+    testWidgets('a finished program moves to Past', (tester) async {
+      final done = OrganizerProgramListRow(
+        programId: 'done',
+        title: 'Meera and Rohan’s wedding',
+        kind: 'wedding',
+        status: 'active',
+        timezone: 'Asia/Kolkata',
+        revision: 1,
+        startsAt: DateTime(2026, 10, 20),
+        endsAt: DateTime(2026, 10, 22),
+        functions: [weddingFunction('reception', DateTime(2026, 10, 22, 19))],
+      );
+      final state = HostEventsState(
+        status: HostEventsStatus.ready,
+        programs: [done],
+      );
+      await pumpEvents(tester, state);
+      expect(find.text(done.title), findsNothing);
+      await pumpEvents(tester, state, view: HostEventsView.past);
+      expect(find.text(done.title), findsOneWidget);
+      expect(state.countFor(HostEventsView.past, eventsNow), 1);
+      expect(state.countFor(HostEventsView.upcoming, eventsNow), 0);
+    });
+
+    test('everything today shows, and functions count as coming', () {
+      final state = HostEventsState(
+        status: HostEventsStatus.ready,
+        upcoming: comingEvents,
+        programs: [
+          OrganizerProgramListRow(
+            programId: 'wedding',
+            title: 'Wedding',
+            kind: 'wedding',
+            status: 'active',
+            timezone: 'Asia/Kolkata',
+            revision: 1,
+            functions: [
+              weddingFunction('haldi', DateTime(2026, 10, 27, 17)),
+              weddingFunction('sangeet', DateTime(2026, 10, 27, 21)),
+              // Over by now.
+              weddingFunction('pooja', DateTime(2026, 10, 27, 8)),
+            ],
+          ),
+        ],
+      );
+      expect(state.tonight(eventsNow), hasLength(3));
+      expect(
+        state.countFor(HostEventsView.upcoming, eventsNow),
+        comingEvents.length + 2,
+      );
     });
 
     testWidgets('drafts and past list their events', (tester) async {

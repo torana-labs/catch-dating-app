@@ -18,6 +18,8 @@ dependencies:
     path: ../catch_live
   catch_platform:
     path: ../platform
+  catch_tokens:
+    path: ../catch_tokens
   catch_ui:
     path: ../catch_ui
   cloud_firestore: ^6.10.2

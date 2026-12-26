@@ -110,6 +110,33 @@ const draftItem = PrivateEventSetupInventoryItem(
   detailsConfigured: false,
 );
 
+OrganizerFunctionDetail weddingFunction(
+  String id,
+  DateTime startsAt, {
+  ProgramFunctionStatus status = ProgramFunctionStatus.scheduled,
+}) => OrganizerFunctionDetail(
+  functionId: id,
+  name: '${id[0].toUpperCase()}${id.substring(1)}',
+  startsAt: startsAt,
+  endsAt: startsAt.add(const Duration(hours: 4)),
+  venueName: 'Lakeview Haveli',
+  status: status,
+  invitationMode: 'allGuests',
+  checkInEnabled: true,
+  revision: 1,
+);
+
+final weddingFunctions = [
+  weddingFunction('mehndi', DateTime(2026, 12, 12, 16)),
+  weddingFunction('sangeet', DateTime(2026, 12, 12, 21)),
+  weddingFunction('reception', DateTime(2026, 12, 14, 19)),
+  weddingFunction(
+    'brunch',
+    DateTime(2026, 12, 14, 11),
+    status: ProgramFunctionStatus.cancelled,
+  ),
+];
+
 HostEventsState eventsReady({
   bool programs = true,
   bool historyLoading = false,
@@ -130,6 +157,20 @@ HostEventsState eventsReady({
             startsAt: DateTime(2026, 12, 12),
             endsAt: DateTime(2026, 12, 14),
             functionCount: 5,
+            brandColor: ProgramBrandColor.marigold,
+            functions: weddingFunctions,
+          ),
+          OrganizerProgramListRow(
+            programId: 'offsite',
+            title: 'Harbor team offsite',
+            kind: 'offsite',
+            status: 'active',
+            timezone: 'Asia/Kolkata',
+            revision: 1,
+            startsAt: DateTime(2027, 1, 20),
+            endsAt: DateTime(2027, 1, 22),
+            functionCount: 0,
+            brandColor: ProgramBrandColor.mehendi,
           ),
         ]
       : const [],
