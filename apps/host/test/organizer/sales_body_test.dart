@@ -157,7 +157,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Memberships'), findsOneWidget);
+    expect(find.text('MEMBERSHIPS'), findsOneWidget);
     expect(find.text('₹998'), findsOneWidget);
     expect(
       find.text('2 payments · before provider fees, not in the net above'),
@@ -180,7 +180,7 @@ void main() {
         memberships: const [],
       ),
     );
-    expect(find.text('Memberships'), findsNothing);
+    expect(find.text('MEMBERSHIPS'), findsNothing);
   });
 
   testWidgets('the current month cannot step forward; a past month can', (
