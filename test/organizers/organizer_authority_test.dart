@@ -41,9 +41,7 @@ void main() {
       );
 
       expect(sourceBacked.trustState, OrganizerTrustState.sourceBacked);
-      expect(sourceBacked.isOwnerVerified, isFalse);
       expect(ownerVerified.trustState, OrganizerTrustState.ownerVerified);
-      expect(ownerVerified.isOwnerVerified, isTrue);
     });
 
     test('keeps first-party origin distinct from owner verification', () {
@@ -59,7 +57,6 @@ void main() {
       );
 
       expect(authority.trustState, OrganizerTrustState.firstParty);
-      expect(authority.isOwnerVerified, isFalse);
     });
 
     test('first-party creation wins for the canonical verified payload', () {
@@ -75,7 +72,6 @@ void main() {
       );
 
       expect(authority.trustState, OrganizerTrustState.firstParty);
-      expect(authority.isOwnerVerified, isFalse);
     });
 
     test('claim suppression overrides otherwise verified authority', () {
@@ -105,7 +101,7 @@ void main() {
 
       expect(authority.trustState, OrganizerTrustState.crawledUnclaimed);
       expect(authority.blocksPublicRead, isFalse);
-      expect(publicPage.blocksPublicRead, isTrue);
+      expect(publicPage.isPublicWebsiteEnabled, isFalse);
     });
 
     test('legacy records retain conservative compatibility states', () {
@@ -113,7 +109,6 @@ void main() {
       final unowned = OrganizerAuthority.resolve(hasLegacyOwner: false);
 
       expect(owned.trustState, OrganizerTrustState.claimedUnverified);
-      expect(owned.isOwnerVerified, isFalse);
       expect(unowned.trustState, OrganizerTrustState.crawledUnclaimed);
     });
   });

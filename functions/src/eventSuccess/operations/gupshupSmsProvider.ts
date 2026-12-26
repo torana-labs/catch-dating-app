@@ -19,8 +19,7 @@ import {
 
 export type {SmsSubmissionOutcome} from
   "../../platform/delivery/gupshupSmsTransport";
-export {parseGupshupSubmission} from
-  "../../platform/delivery/gupshupSmsTransport";
+
 
 /** Exact numbered secret version; no token is stored in an outbox or error. */
 export class SmsCredentialStore {

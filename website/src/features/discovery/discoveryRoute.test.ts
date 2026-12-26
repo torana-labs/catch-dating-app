@@ -1,6 +1,6 @@
 import {brand} from "@content/brand";
 import {describe, expect, it} from "vitest";
-import {mumbaiDiscoveryCatalog, puneDiscoveryCatalog} from "./discoveryCatalogFixtures";
+import {mumbaiDiscoveryCatalog, puneDiscoveryCatalog} from "../../stories/fixtures/discoveryCatalogFixtures";
 import {discoveryPlansOf, matchDiscoveryRoute, type DiscoveryRoute} from "./discoveryModel";
 import {
   cityFormatPageMeta,

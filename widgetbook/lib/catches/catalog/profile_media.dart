@@ -1,6 +1,5 @@
 import 'package:catch_pages/profile/profile_surface/profile_body.dart';
 import 'package:catch_pages/profile/profile_surface/profile_view.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -53,14 +52,14 @@ Widget profileHeroWidgetStates(BuildContext context) {
       WidgetbookPageStateCard(
         label: 'read only',
         child: WidgetbookCatchesSectionFrame(
-          height: CatchLayout.maxContentWithDockHeight,
+          height: WidgetbookPreviewLayout.contentWithDockHeight,
           child: ProfileHeader(data: data),
         ),
       ),
       WidgetbookPageStateCard(
         label: 'reactable',
         child: WidgetbookCatchesSectionFrame(
-          height: CatchLayout.maxContentWithDockHeight,
+          height: WidgetbookPreviewLayout.contentWithDockHeight,
           child: ProfileHeader(
             data: data,
             onReact: widgetbookCatchesNoopReaction,

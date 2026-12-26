@@ -4,7 +4,6 @@ import {expect, userEvent, within} from "storybook/test";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
 import {CatchAccordion, type CatchAccordionItem} from "./CatchAccordion";
-import {CatchBand} from "./CatchBand";
 import {CatchLegacyText} from "./CatchLegacyText";
 import {CatchRoot} from "./CatchRoot";
 import {CatchStack} from "./CatchStack";
@@ -37,18 +36,18 @@ export const States: Story = {
   parameters: {catchComponent: {id: "shared_accordion", routeIds: storyRoutes, states: ["closed", "open", "exclusive", "multiple", "on-ink"]}},
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Exclusive" pb="compact" pt="compact">
+      <CatchSurface aria-label="Exclusive" as="section" block="band" padding="compact">
         <CatchAccordion defaultOpen={["alone"]} items={questions} name="faq-exclusive" />
-      </CatchBand>
-      <CatchBand aria-label="Several open" pb="compact" pt="compact">
+      </CatchSurface>
+      <CatchSurface aria-label="Several open" as="section" block="band" padding="compact">
         <CatchAccordion defaultOpen={["app", "free"]} exclusive={false} items={questions.slice(0, 4)} />
-      </CatchBand>
-      <CatchBand aria-label="On ink" ground="ink" pb="compact" pt="compact">
+      </CatchSurface>
+      <CatchSurface aria-label="On ink" as="section" block="band" color="ink" padding="compact">
         <CatchAccordion
           items={[{answer: <CatchLegacyText as="p" color="ink2" variant="bodyL">Answers can carry links and lists.</CatchLegacyText>, id: "rich", question: "Can an answer hold more than text?"}]}
           name="faq-ink"
         />
-      </CatchBand>
+      </CatchSurface>
     </StoryPage>
   ),
   play: async ({canvasElement}) => {

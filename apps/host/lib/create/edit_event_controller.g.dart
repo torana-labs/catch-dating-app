@@ -12,8 +12,9 @@ part of 'edit_event_controller.dart';
 /// what bookings lock is worked out once, when editing starts; Save checks
 /// the draft and hands back the update the backend checks again.
 ///
-/// It reads the event's private access for an invite-only event's code;
-/// it writes nothing itself.
+/// It reads the event's private access for an invite-only event's code. It
+/// uploads picked photos, which join the event with the rest on Save; it
+/// changes nothing on the event itself.
 
 @ProviderFor(EditEventController)
 final editEventControllerProvider = EditEventControllerFamily._();
@@ -22,16 +23,18 @@ final editEventControllerProvider = EditEventControllerFamily._();
 /// what bookings lock is worked out once, when editing starts; Save checks
 /// the draft and hands back the update the backend checks again.
 ///
-/// It reads the event's private access for an invite-only event's code;
-/// it writes nothing itself.
+/// It reads the event's private access for an invite-only event's code. It
+/// uploads picked photos, which join the event with the rest on Save; it
+/// changes nothing on the event itself.
 final class EditEventControllerProvider
     extends $NotifierProvider<EditEventController, CreateFlowState> {
   /// Editing a saved event with the create editor. The event fills the draft;
   /// what bookings lock is worked out once, when editing starts; Save checks
   /// the draft and hands back the update the backend checks again.
   ///
-  /// It reads the event's private access for an invite-only event's code;
-  /// it writes nothing itself.
+  /// It reads the event's private access for an invite-only event's code. It
+  /// uploads picked photos, which join the event with the rest on Save; it
+  /// changes nothing on the event itself.
   EditEventControllerProvider._({
     required EditEventControllerFamily super.from,
     required EditEventArgs super.argument,
@@ -77,14 +80,15 @@ final class EditEventControllerProvider
 }
 
 String _$editEventControllerHash() =>
-    r'5b0ba6f1da954759b29a1dcf6f27e3f43fb09581';
+    r'0835a4b8979bb8b45fdfeacabf8c72ad4b496e1a';
 
 /// Editing a saved event with the create editor. The event fills the draft;
 /// what bookings lock is worked out once, when editing starts; Save checks
 /// the draft and hands back the update the backend checks again.
 ///
-/// It reads the event's private access for an invite-only event's code;
-/// it writes nothing itself.
+/// It reads the event's private access for an invite-only event's code. It
+/// uploads picked photos, which join the event with the rest on Save; it
+/// changes nothing on the event itself.
 
 final class EditEventControllerFamily extends $Family
     with
@@ -108,8 +112,9 @@ final class EditEventControllerFamily extends $Family
   /// what bookings lock is worked out once, when editing starts; Save checks
   /// the draft and hands back the update the backend checks again.
   ///
-  /// It reads the event's private access for an invite-only event's code;
-  /// it writes nothing itself.
+  /// It reads the event's private access for an invite-only event's code. It
+  /// uploads picked photos, which join the event with the rest on Save; it
+  /// changes nothing on the event itself.
 
   EditEventControllerProvider call(EditEventArgs args) =>
       EditEventControllerProvider._(argument: args, from: this);
@@ -122,8 +127,9 @@ final class EditEventControllerFamily extends $Family
 /// what bookings lock is worked out once, when editing starts; Save checks
 /// the draft and hands back the update the backend checks again.
 ///
-/// It reads the event's private access for an invite-only event's code;
-/// it writes nothing itself.
+/// It reads the event's private access for an invite-only event's code. It
+/// uploads picked photos, which join the event with the rest on Save; it
+/// changes nothing on the event itself.
 
 abstract class _$EditEventController extends $Notifier<CreateFlowState> {
   late final _$args = ref.$arg as EditEventArgs;

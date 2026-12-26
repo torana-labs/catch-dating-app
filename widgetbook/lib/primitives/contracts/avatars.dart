@@ -1,7 +1,6 @@
 import 'package:catch_kernel/activity_taxonomy.dart';
-import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
+import 'package:catch_test_support/activity_style_samples.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -106,7 +105,7 @@ Widget catchPersonAvatarContractStates(BuildContext context) {
       WidgetbookContractStateCard(
         label: 'count',
         child: CatchAvatar.count(
-          countLabelBuilder: catchAvatarCountLabelBuilder(context.l10n),
+          countLabelBuilder: ((count) => '+$count'),
           size: 48,
           count: 19,
         ),

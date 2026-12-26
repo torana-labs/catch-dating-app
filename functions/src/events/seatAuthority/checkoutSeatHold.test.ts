@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {applyCheckoutHold, CheckoutHoldCommand,
   prepareCheckoutHold} from "./checkoutSeatHold";
-import {applySeatCommand, SeatReceipt, SeatReservation, SeatTransaction} from
+import {SeatReceipt, SeatReservation, SeatTransaction} from
   "./seatAuthority";
+import {applySeatCommand} from "./seatTestFixture";
 import {CHECKOUT_HOLD_MILLIS} from "../../domain/payments/checkoutHold";
 import {prepareSeatBatch} from "./seatBatch";
 import {SeatLedger} from "../../domain/events/eventSeatPolicy";

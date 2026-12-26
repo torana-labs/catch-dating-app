@@ -139,7 +139,7 @@ void main() {
               widget.label == PreferredDistance.tenK.label,
         ),
       );
-      tester.widget<CatchChip>(tenK).onPressed!();
+      tester.widget<CatchChip>(tenK).onTap!();
       await pumpFeatureUi(tester);
       await _tapAndSettle(tester, find.byKey(EventBookSheetKeys.runContinue));
 

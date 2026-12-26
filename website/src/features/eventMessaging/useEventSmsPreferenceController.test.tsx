@@ -15,7 +15,7 @@ vi.mock("../../firebase", () => ({
 }));
 import {useEventSmsPreferenceController} from "./useEventSmsPreferenceController";
 import {EventSmsPreferencePanel, EventSmsPreferenceCard} from "./EventSmsPreferencePanel";
-import {newerSmsPreference, type SmsPreferenceView} from "./smsPreferenceModel";
+import type {SmsPreferenceView} from "./smsPreferenceModel";
 import {newerSenderPreference} from "./senderPreferencePort";
 import type {EventAssistanceSmsPreferenceCallableResponse as Response} from "../../shared/contracts/generated/eventAssistanceSmsPreferenceCallableResponse";
 import {eventMessagingCopy as copy} from "../../content/eventMessaging";
@@ -253,10 +253,6 @@ describe("verified event SMS controller", () => {
 });
 
 describe("production SMS preference ordering within one validated scope", () => {
-  it("uses the same primitive as the sender preference controller", () => {
-    expect(newerSmsPreference).toBe(newerSenderPreference);
-  });
-
   const stopped: Response = {...enabled, view: {...enabled.view,
     revision: 2, preference: "disabled"}};
   const newerRead: Response = {...stopped, outcome: "read",
@@ -283,6 +279,6 @@ describe("production SMS preference ordering within one validated scope", () => 
     {name: "orders unrecorded reads by clock", previous: initial, incoming: newerUnrecordedRead, expected: newerUnrecordedRead},
     {name: "rejects an older unrecorded read", previous: newerUnrecordedRead, incoming: initial, expected: newerUnrecordedRead},
   ])("$name", ({previous, incoming, expected}) => {
-    expect(newerSmsPreference(previous, incoming)).toBe(expected);
+    expect(newerSenderPreference(previous, incoming)).toBe(expected);
   });
 });

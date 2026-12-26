@@ -50,9 +50,6 @@ final class CacheTimeBucket {
   /// The span the bucket covers.
   final CacheTimeBucketUnit unit;
 
-  /// Whether [moment] falls inside this bucket.
-  bool contains(DateTime moment) => _truncate(moment, unit) == start;
-
   @override
   bool operator ==(Object other) =>
       other is CacheTimeBucket && other.unit == unit && other.start == start;

@@ -11,14 +11,10 @@ const read = (relative: string) =>
 const gapsDart = read("../../../catch_tokens/lib/src/semantic/catch_gaps.dart");
 const generatedTokensDart = read("../../../catch_tokens/lib/generated/catch_design_tokens.g.dart");
 const generatedTokensCss = read("../../../web-config/generated/catch-tokens.css");
-const insetsDart = read("../../../catch_tokens/lib/src/semantic/catch_insets.dart");
 const textStylesDart = read("../../../catch_ui/lib/src/foundations/catch_text_styles.dart");
 const fontsDart = read("../../../catch_ui/lib/src/foundations/catch_fonts.dart");
 const textVariantTs = read("./CatchLegacyText.tsx");
 const textStoriesTs = read("./foundations.stories.tsx");
-const gapCss = read("./CatchGap.module.css");
-const sectionListCss = read("./CatchSectionList.module.css");
-const insetCss = read("./CatchInset.module.css");
 const textCss = read("./CatchLegacyText.module.css");
 
 const kebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
@@ -80,76 +76,6 @@ describe("CatchGaps parity", () => {
         .toContain(`--catch-gap-${kebab(role)}: ${generatedValues[role]}px;`);
     }
   });
-
-  it("binds every Flutter gap role to its generated token", () => {
-    for (const role of roles) {
-      const token = `var(--catch-gap-${kebab(role)})`;
-      expect(declaration(cssRule(gapCss, `.gap[data-size="${role}"]`), "gap"), role).toBe(token);
-      expect(declaration(cssRule(sectionListCss, `.list[data-gap="${role}"]`), "gap"), role)
-        .toBe(token);
-    }
-  });
-
-  it("offers exactly the Flutter gap roles on CatchGap and CatchSectionList", () => {
-    expect(selectorValues(gapCss, "size").sort()).toEqual(roles);
-    expect(selectorValues(sectionListCss, "gap").sort()).toEqual(roles);
-  });
-});
-
-describe("CatchInsets parity", () => {
-  type Edges = [string, string, string, string];
-  const step = (token: string) => {
-    const trimmed = token.trim();
-    if (trimmed === "CatchSpacing.screenPx") return "pageGutter";
-    const match = trimmed.match(/^CatchSpacing\.(\w+)$/);
-    expect(match, `unsupported inset value ${trimmed}`).not.toBeNull();
-    return match![1];
-  };
-
-  function dartEdges(role: string): Edges {
-    const match = insetsDart.match(
-      new RegExp(`static const EdgeInsets ${role} = EdgeInsets\\.(\\w+)\\(([^;]*)\\);`),
-    );
-    expect(match, `missing CatchInsets.${role}`).not.toBeNull();
-    const [, kind, rawArgs] = match!;
-    const args = rawArgs.split(",").map((arg) => arg.trim()).filter(Boolean);
-    if (kind === "all") {
-      const value = step(args[0]);
-      return [value, value, value, value];
-    }
-    if (kind === "fromLTRB") {
-      const [left, top, right, bottom] = args.map(step);
-      return [top, right, bottom, left];
-    }
-    if (kind === "symmetric") {
-      const named = Object.fromEntries(args.map((arg) => arg.split(":").map((part) => part.trim())));
-      const vertical = named.vertical ? step(named.vertical) : "s0";
-      const horizontal = named.horizontal ? step(named.horizontal) : "s0";
-      return [vertical, horizontal, vertical, horizontal];
-    }
-    throw new Error(`unsupported EdgeInsets.${kind} for ${role}`);
-  }
-
-  function cssEdges(role: string): Edges {
-    const value = declaration(cssRule(insetCss, `.inset[data-padding="${role}"]`), "padding");
-    expect(value, `missing padding for ${role}`).toBeDefined();
-    const parts = value!
-      .split(" ")
-      .map((part) => part === "0"
-        ? "s0"
-        : part.replace("var(--catch-layout-page-gutter)", "pageGutter")
-          .replace(/^var\(--catch-space-(\w+)\)$/, "$1"));
-    const [top, right = top, bottom = top, left = right] = parts;
-    return [top, right, bottom, left];
-  }
-
-  it("resolves every CatchInset role to its Flutter CatchInsets value", () => {
-    const roles = selectorValues(insetCss, "padding");
-    expect(roles.length).toBeGreaterThan(0);
-    for (const role of roles) {
-      expect(cssEdges(role), role).toEqual(dartEdges(role));
-    }
-  });
 });
 
 describe("CatchTextStyles parity", () => {
@@ -188,19 +114,13 @@ describe("CatchTextStyles parity", () => {
     return {profile: base.profile, color: color ?? base.color, weight: weight ?? base.weight};
   }
 
-  // The six older display names read a system role (D22) rather than a platform
-  // profile; the web reads typography.brand.display* tokens, and these tests pin
-  // each one to the typography.role token its Flutter name reads.
-  const displaySteps: Record<string, string> = Object.fromEntries(
-    [...textStylesDart.matchAll(/static TextStyle display(Sm|S|M|L|Xl|Xxl)\([^)]*\) => _display\(\s*GeneratedCatchTypeRoleTokens\.(\w+),/g)]
-      // Flutter calls the smallest step displaySm, as the role token does.
-      .map((match) => [match[1] === "Sm" ? "xs" : match[1].toLowerCase(), match[2]]),
-  );
+  // Each display name reads a typography.brand.display* token; these tests pin
+  // it to the system type role it stands for (D22).
+  const displaySteps: Record<string, string> = {xs: "displaySm", s: "displaySection", m: "displayTitle", xl: "displayXl"};
   const tokenValue = (name: string) => generatedTokensCss.match(new RegExp(`${name}: ([^;]+);`))?.[1];
   const displayWeight = textStylesDart.match(/_displayWeight = FontWeight\((\d+)\);/)?.[1];
 
   it("sets the display steps in Archivo at the Flutter width and weight", () => {
-    expect(Object.keys(displaySteps).sort()).toEqual(["l", "m", "s", "xl", "xs", "xxl"]);
     expect(displayWeight).toBe("760");
     const rule = cssRule(textCss, '.text[data-variant^="display"]');
     const width = fontsDart.match(/static const double archivoWidth = (\d+);/)?.[1];
@@ -210,13 +130,12 @@ describe("CatchTextStyles parity", () => {
     expect(declaration(rule, "font-variation-settings")).toBe(`"wdth" ${width}`);
   });
 
-  // D19 (blueprint): "Below 640px wide, displayXxl and displayXl render two
-  // steps down."
-  it("steps the two hero sizes down two steps below 640px, as D19 specifies", () => {
+  // D19 (blueprint): below 640px wide, displayXl renders two steps down.
+  it("steps displayXl down two steps below 640px, as D19 specifies", () => {
     const block = textCss.replace(/\/\*[\s\S]*?\*\//g, "")
       .match(/@container catch-page \(width < 640px\) \{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/)?.[1];
     expect(block, "missing @container catch-page (width < 640px)").toBeDefined();
-    const steps = {displayXxl: "l", displayXl: "m"};
+    const steps = {displayXl: "m"};
     const rules = [...block!.matchAll(/\.text\[data-variant="(\w+)"\]\s*\{([^{}]*)\}/g)];
     expect(rules.map((rule) => rule[1]).sort()).toEqual(Object.keys(steps).sort());
     for (const [, variant, body] of rules) {
@@ -249,7 +168,7 @@ describe("CatchTextStyles parity", () => {
       if (variant.startsWith("display")) {
         const stepName = variant.slice("display".length).toLowerCase();
         const step = displaySteps[stepName];
-        expect(step, `missing Flutter display step for ${variant}`).toBeDefined();
+        expect(step, `missing type role for ${variant}`).toBeDefined();
         const token = `--catch-typography-brand-display-${stepName}`;
         for (const property of ["size", "line-height", "weight", "tracking"]) {
           expect(declaration(rule, `--catch-text-${property}`), variant)

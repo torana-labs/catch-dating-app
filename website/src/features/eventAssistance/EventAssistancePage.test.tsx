@@ -2,7 +2,8 @@ import {cleanup, fireEvent, render, screen} from "@testing-library/react";
 import {afterEach, expect, it, vi} from "vitest";
 import {EventAssistanceView} from "./EventAssistancePage";
 import type {AssistanceScreen} from "./eventAssistanceModel";
-import {guestUpdateFixture as view, eventAssistanceCopy as copy} from "../../content/eventAssistance";
+import {eventAssistanceCopy as copy} from "../../content/eventAssistance";
+import {guestUpdateFixture as view} from "../../stories/fixtures/eventAssistance";
 
 afterEach(cleanup);
 const ready: Extract<AssistanceScreen, {kind: "ready"}> = {kind: "ready", view, fresh: true,

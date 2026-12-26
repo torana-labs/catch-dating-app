@@ -3,10 +3,9 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import type {ReactNode} from "react";
 import {expect, userEvent, within} from "storybook/test";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
+import {CatchSurface} from "./CatchSurface";
 import {CatchButton} from "./CatchButton";
-import {CatchGap} from "./CatchGap";
-import {CatchGrid} from "./CatchGrid";
+import {CatchStack} from "./CatchStack";
 import {CatchNotice, type CatchNoticeData, type CatchNoticeFloatingProps, type CatchNoticeInlineProps} from "./CatchNotice";
 import {CatchNoticeRegion} from "./CatchNoticeRegion";
 import {CatchLegacyText} from "./CatchLegacyText";
@@ -25,10 +24,10 @@ const noop = () => undefined;
 
 function State({children, label}: {children: ReactNode; label: string}) {
   return (
-    <CatchGap size="related">
+    <CatchStack gap={12}>
       <CatchLegacyText as="span" color="ink2" variant="bodyS">{label}</CatchLegacyText>
       {children}
-    </CatchGap>
+    </CatchStack>
   );
 }
 
@@ -56,10 +55,10 @@ const inlineNotices: {label: string; notice: CatchNoticeInlineProps}[] = [
     notice: {
       body: "Flight 214 is on the ground. No car is there yet.",
       footer: (
-        <CatchGap direction="horizontal" size="inline" wrap>
+        <CatchStack direction="row" gap={8} wrap>
           <CatchButton label="Call them" onPressed={noop} size="sm" variant="secondary" />
           <CatchButton label="Tell the planner" onPressed={noop} size="sm" variant="quiet" />
-        </CatchGap>
+        </CatchStack>
       ),
       recipe: "inline",
       title: "Kabir landed early",
@@ -70,14 +69,14 @@ const inlineNotices: {label: string; notice: CatchNoticeInlineProps}[] = [
 
 function States() {
   return (
-    <CatchGrid columns={2} compactColumns={1}>
+    <CatchStack columns={2}>
       {notices.map(({dismiss, label, notice}) => (
         <State key={label} label={label}><CatchNotice dismissLabel="Dismiss" notice={notice} onDismiss={dismiss ? noop : undefined} /></State>
       ))}
       {inlineNotices.map(({label, notice}) => (
         <State key={label} label={label}><CatchNotice {...notice} /></State>
       ))}
-    </CatchGrid>
+    </CatchStack>
   );
 }
 
@@ -92,8 +91,8 @@ function States() {
 export const Contract: Story = {
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Light" pb="compact" pt="compact"><States /></CatchBand>
-      <CatchBand aria-label="Dark" ground="ink" pb="compact" pt="compact"><States /></CatchBand>
+      <CatchSurface aria-label="Light" as="section" block="band" padding="compact"><States /></CatchSurface>
+      <CatchSurface aria-label="Dark" as="section" block="band" color="ink" padding="compact"><States /></CatchSurface>
     </StoryPage>
   ),
   play: async ({canvasElement}) => {
@@ -110,9 +109,9 @@ export const Contract: Story = {
 export const Region: Story = {
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Page" pb="spacious" pt="compact">
+      <CatchSurface aria-label="Page" as="section" block="band" padding="page">
         <CatchLegacyText as="p" variant="bodyM">The region sits fixed above the bottom edge and safe area.</CatchLegacyText>
-      </CatchBand>
+      </CatchSurface>
       <CatchNoticeRegion label="Notifications">
         <CatchNotice dismissLabel="Dismiss" notice={{id: "copied", title: "Link copied"}} onDismiss={noop} />
       </CatchNoticeRegion>

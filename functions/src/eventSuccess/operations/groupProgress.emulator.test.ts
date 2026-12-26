@@ -15,8 +15,11 @@ import {validateEventSuccessPlanDocument} from
   "../../shared/generated/validators/eventSuccessPlanDocument";
 import type {EventAssistanceGroupProgressCallableResponse as Response} from
   "../../shared/generated/eventAssistanceGroupProgressCallableResponse";
-import {DEPARTURE_RECEIPT_COMMAND, EventGroupProgressStore, GROUP_PROGRESS} from
-  "./groupProgressStore";
+import {
+  DEPARTURE_RECEIPT_COMMAND,
+  EventGroupProgressStore,
+} from "./groupProgressStore";
+import {GROUP_PROGRESS} from "./groupProgressReader";
 import {progressIdentity} from "./groupProgressSource";
 import {evaluateLateJoin} from "./lateJoin";
 import {

@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  applySeatCommand,
   applySeatPlan,
   CanonicalSeatIdentity,
   prepareSeatCommand,
@@ -10,6 +9,7 @@ import {
   SeatReservation,
   SeatTransaction,
 } from "./seatAuthority";
+import {applySeatCommand} from "./seatTestFixture";
 import {SeatAuthorityError, SeatLedger} from
   "../../domain/events/eventSeatPolicy";
 

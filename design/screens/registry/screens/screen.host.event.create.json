@@ -54,12 +54,12 @@
         "symbol": "createRouteStatus"
       },
       {
-        "file": "apps/host/lib/create/create_event_policy_state.dart",
-        "symbol": "CreateEventPolicyState"
+        "file": "apps/host/lib/create/create_policy_fields.dart",
+        "symbol": "CreatePolicyFields"
       },
       {
-        "file": "apps/host/lib/presentation/event_management/create/create_event_controller.dart",
-        "symbol": "CreateEventController"
+        "file": "apps/host/lib/create/create_controller.dart",
+        "symbol": "CreateController"
       },
       {
         "file": "apps/host/lib/create/create_event_draft_controller.dart",
@@ -72,8 +72,8 @@
     ],
     "mutationOwners": [
       {
-        "file": "apps/host/lib/presentation/event_management/create/create_event_controller.dart",
-        "symbol": "CreateEventController"
+        "file": "apps/host/lib/create/create_controller.dart",
+        "symbol": "CreateController"
       },
       {
         "file": "apps/host/lib/create/create_event_draft_controller.dart",
@@ -88,7 +88,7 @@
         "symbol": "EventDraftRepository"
       }
     ],
-    "notes": "createRouteStatus resolves route branches/retry before CreateRouteScreen renders CreateEventScreen. CreateEventWizardStep owns canonical step order, titles, form-key specs, and schedule-validation metadata. CreateEventWizardValidationPlan owns current form-key selection and schedule validation policy. CreateEventWizardState owns current step display, header/footer labels, submit/save pending state, mutation error copy, success event/invite display state, and typed back/primary/save-draft intents. CreateEventSuccessNavigationEffect owns success destination, manage-event route parameters, and route extra payload. CreateEventDraftSnapshot, CreateEventDraftActionState, CreateEventDraftRestoreState, and CreateEventDraftSideEffectState own draft serialization, dirty/save policy, restore mapping, and load/delete intent policy. CreateEventScreen keeps local form controllers, PageController step changes, platform picker execution, controller mutation triggers, and Navigator/context side effects."
+    "notes": "createRouteStatus resolves route branches and retry before CreateRouteScreen renders the Create flow. CreateController owns the draft as the form, the create command and the details, preferences and publication commands after it; CreateFlowState holds the step, the format and every problem that stops a step. CreatePolicyFields owns the admission and pricing fields. CreateEventDraftController owns saving, loading and deleting drafts."
   },
   "designRefs": [
     {
@@ -102,15 +102,15 @@
       "id": "repo.host-create-event-state-tests",
       "kind": "repo",
       "status": "available",
-      "path": "apps/host/test/hosts/host_create_event_state_test.dart",
-      "notes": "Plain state tests cover createRouteStatus initial/fetch branches and CreateEventWizardState step/footer/mutation/success display mapping."
+      "path": "apps/host/test/hosts/create/create_controller_policy_test.dart",
+      "notes": "Tests of the admission and pricing choices CreateController sends."
     },
     {
       "id": "repo.host-create-event-controller-tests",
       "kind": "repo",
       "status": "available",
-      "path": "apps/host/test/hosts/host_create_event_controller_test.dart",
-      "notes": "Controller tests cover submit validation, repository writes, invite-only policy, event photos, upload cleanup, and signed-in upload requirements."
+      "path": "apps/host/test/hosts/create/create_controller_test.dart",
+      "notes": "Controller tests cover the draft, the create command, photo upload, publication and resuming a saved event."
     },
     {
       "id": "claude.host-create-event",
@@ -211,7 +211,7 @@
       "id": "initial_club_extra",
       "kind": "populated",
       "status": "captured",
-      "source": "CreateRouteScreen immediately renders CreateEventScreen when navigation supplies a Club extra.",
+      "source": "CreateRouteScreen immediately renders the Create flow when navigation supplies a Club extra.",
       "tests": [
         "apps/host/test/hosts/create/create_route_screen_test.dart"
       ],
@@ -265,14 +265,15 @@
     {
       "id": "event_photos",
       "kind": "populated",
-      "status": "captured",
-      "source": "CreateEventScreen supports an ordered Host cover-and-gallery collection with no product-level photo cap through CreateEventController.pickEventPhotos and the scalable OrderedPhotoPicker manager; the organizer logo remains separate and inherited.",
-      "nextAction": "Captures cover seeded picked-photo previews without platform picker calls and Widgetbook covers a 24-photo gallery. Remaining route variants are reorder/remove, picker cancel, and picker failure.",
+      "status": "tested",
+      "source": "CreateController adds photos once the event exists. Tapping one makes it the cover, moves it or takes it off, and a line under the photos retries what did not go through.",
+      "nextAction": "Capture the photo options sheet and the retry line.",
       "previewIds": [
         "CreateRouteScreen/Route and wizard states"
       ],
-      "captureIds": [
-        "host_media_gallery_manager"
+      "tests": [
+        "apps/host/test/hosts/create/create_photos_and_times_test.dart",
+        "apps/host/test/hosts/create/event_photos_test.dart"
       ]
     },
     {
@@ -305,9 +306,8 @@
       "id": "unauthorized_host",
       "kind": "permission",
       "status": "tested",
-      "source": "createRouteStatus watches uid state and returns forbidden when the signed-in user is missing or is not on the club host team, before CreateEventScreen is built.",
+      "source": "createRouteStatus watches uid state and returns forbidden when the signed-in user is missing or is not on the club host team, before the Create flow is built.",
       "tests": [
-        "apps/host/test/hosts/host_create_event_state_test.dart",
         "apps/host/test/hosts/create/create_route_screen_test.dart"
       ],
       "nextAction": "Host-access route state is implemented, tested, and captured; add a dedicated design reference only if design exports an unauthorized-state variant.",

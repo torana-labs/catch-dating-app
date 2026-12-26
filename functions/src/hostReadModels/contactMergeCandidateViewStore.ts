@@ -93,9 +93,8 @@ async function eventsOf(db: Db, reader: Reader, organizerId: string,
 }
 
 /**
- * One duplicate pair's view, read only: the candidate exactly as
- * listOrganizerContactMergeCandidates returned it, with the reviewing
- * manager's uid in place of the reader-specific canReopen. Null when the
+ * One duplicate pair's view, read only: the candidate and, for a dismissed
+ * pair, the uid of the one manager who can reopen it. Null when the
  * pair is no longer a candidate: a contact gone, hidden or merged, or no
  * conflicted claim or proposed phone or email link joins them.
  * @param {Db} db Firestore.

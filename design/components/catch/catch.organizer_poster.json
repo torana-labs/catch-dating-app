@@ -4,7 +4,7 @@
     "vehicle": "widgetbook-contract",
     "reason": "Canonical states are exercised through the generated Widgetbook contract."
   },
-  "name": "CatchPoster",
+  "name": "CatchPosterImage",
   "status": "active",
   "kind": "composite",
   "tier": "T2",
@@ -15,12 +15,12 @@
     "PosterCard",
     "OrganizerPoster"
   ],
-  "summary": "Canonical organizer material with editorial, photo, split, and minimal layouts plus paper, ink, and signal treatments.",
+  "summary": "A poster picture: the event or organizer image filling a frame with the poster radius, with an optional overlay on it.",
   "dart": {
-    "symbol": "CatchPoster",
-    "file": "packages/catch_ui/lib/src/components/catch_poster.dart",
+    "symbol": "CatchPosterImage",
+    "file": "packages/catch_ui/lib/src/components/catch_poster_image.dart",
     "constructors": [
-      "CatchPoster"
+      "CatchPosterImage"
     ]
   },
   "design": {
@@ -49,41 +49,6 @@
         "tsType": "ReactNode"
       },
       {
-        "name": "kicker",
-        "type": "string",
-        "required": true,
-        "dartType": "String",
-        "tsType": "string"
-      },
-      {
-        "name": "title",
-        "type": "string",
-        "required": true,
-        "dartType": "String",
-        "tsType": "string"
-      },
-      {
-        "name": "tagline",
-        "type": "string",
-        "required": false,
-        "dartType": "String?",
-        "tsType": "string"
-      },
-      {
-        "name": "meta",
-        "type": "string",
-        "required": false,
-        "dartType": "String?",
-        "tsType": "string"
-      },
-      {
-        "name": "footer",
-        "type": "widget",
-        "required": false,
-        "dartType": "Widget?",
-        "tsType": "ReactNode"
-      },
-      {
         "name": "mediaOverlay",
         "type": "widget",
         "required": false,
@@ -91,88 +56,25 @@
         "tsType": "ReactNode"
       },
       {
-        "name": "onTap",
-        "type": "callback",
+        "name": "radius",
+        "type": "number",
         "required": false,
-        "dartType": "VoidCallback?",
-        "tsType": "() => void"
-      },
-      {
-        "name": "variant",
-        "type": "enum",
-        "required": false,
-        "default": "editorial",
-        "dartType": "CatchPosterVariant",
-        "tsType": "CatchPosterVariant",
-        "values": [
-          "editorial",
-          "photo",
-          "split",
-          "minimal"
-        ]
-      },
-      {
-        "name": "tone",
-        "type": "enum",
-        "required": false,
-        "default": "paper",
-        "dartType": "CatchPosterTone",
-        "tsType": "CatchPosterTone",
-        "values": [
-          "paper",
-          "ink",
-          "signal"
-        ]
-      },
-      {
-        "name": "showArrow",
-        "type": "bool",
-        "required": false,
-        "default": true,
-        "dartType": "bool",
-        "tsType": "boolean"
+        "dartType": "double?",
+        "tsType": "number",
+        "notes": "The poster radius when absent; 0 is square."
       }
     ],
     "states": [
-      "editorial-paper",
-      "photo-ink",
-      "split-signal",
-      "minimal-paper",
-      "photo",
-      "fallback-artwork",
-      "with-footer",
-      "long-copy"
+      "rounded",
+      "square",
+      "with-overlay"
     ],
     "slots": [
-      {
-        "name": "media",
-        "kind": "required-media-widget"
-      },
-      {
-        "name": "mediaOverlay",
-        "kind": "optional-overlay-widget"
-      },
-      {
-        "name": "footer",
-        "kind": "optional-footer-widget"
-      }
+      "media",
+      "mediaOverlay"
     ],
-    "tokens": [
-      "space.s2",
-      "space.s3",
-      "space.s4",
-      "theme.light.color.primary",
-      "theme.light.color.surface",
-      "theme.light.color.raised",
-      "theme.light.color.ink"
-    ],
-    "dartRoles": [
-      "CatchPosterVariant",
-      "CatchPosterTone",
-      "OrganizerPlaceholderCover",
-      "OrganizerCover",
-      "CatchSurface"
-    ],
+    "tokens": [],
+    "dartRoles": [],
     "goldens": [],
     "members": [],
     "accessibility": {
@@ -191,12 +93,11 @@
   },
   "handoff": {
     "allowedChildren": [
-      "catch.club_cover",
       "catch.surface"
     ],
     "notes": [
-      "Organizer identity uses this poster family; do not rebuild poster layouts in Explore, Club Detail, Host, or share surfaces.",
-      "Host customization may select only the registered layout and treatment enums until a broader recipe contract is approved."
+      "Use it for the framed picture on event pages and share cards.",
+      "The caller loads the image and gives it its label; the frame adds neither."
     ]
   },
   "governance": {
@@ -213,10 +114,21 @@
     "conceptId": "catch.organizer_poster"
   },
   "level": "L3",
-  "roleNoun": "Poster",
+  "roleNoun": "Image",
   "naming": {
-    "useCase": ""
+    "useCase": "Poster",
+    "comparedWith": [
+      "catch.network_image",
+      "catch.graded_image"
+    ],
+    "reason": "Frames a picture at the poster radius with an optional overlay. NetworkImage loads the picture and GradedImage tints it; neither rounds or layers it."
   },
+  "surfaceComparisons": [
+    {
+      "entry": "website:shared_event_backdrop_image",
+      "reason": "Draws an event's activity artwork, which catch.pattern_cover owns in the apps. catch.organizer_poster only frames a picture it is given."
+    }
+  ],
   "system": {
     "name": "OrganiserCard",
     "states": [

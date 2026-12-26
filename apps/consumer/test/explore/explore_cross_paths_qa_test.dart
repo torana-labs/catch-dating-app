@@ -126,13 +126,6 @@ class _FakeEventDiscoveryRepository extends Fake
 class _FakeExternalEventRepository extends Fake
     implements ExternalEventRepository {
   @override
-  Future<List<ExternalEvent>> fetchDiscoverableExternalEvents(
-    ExternalEventDiscoveryQuery query,
-  ) async {
-    return const [];
-  }
-
-  @override
   Future<CursorPage<ExternalEvent, PageCursor<ExternalEvent>>>
   fetchDiscoverableExternalEventsPage(
     ExternalEventDiscoveryQuery query, {

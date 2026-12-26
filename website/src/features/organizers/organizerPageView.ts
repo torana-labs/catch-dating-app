@@ -407,13 +407,28 @@ function habitsOf(record: OrganizerPageRecord): OrganizerFactView[] {
   ];
 }
 
-// The read model names the activity the organizer hosts most; pages built before it did fall back to their events.
+// The read model names the activity the organizer hosts most; pages built before it did fall back to their events,
+// and an organizer with no events that have a color takes the one its category or formats describe.
 function organizerAccent({identity}: OrganizerPageRecord, events: readonly OrganizerPageEvent[]): Accent {
   const named = identity.activityKind ? catchFormatAccentOf(identity.activityKind) : null;
   if (named) return named;
   const accents = events.flatMap((item) => catchFormatAccentOf(item.event.activityKind) ?? []);
-  return (mostCommon(accents) as Accent | null) ?? "coral";
+  const text = [identity.category, ...identity.formats].join(" ").toLowerCase();
+  const described = activityWords.find(([pattern]) => pattern.test(text))?.[1];
+  return (mostCommon(accents) as Accent | null) ?? (described ? catchFormatAccentOf(described) : null) ?? "coral";
 }
+
+/** Words that name an activity in a category or format, for the activities that have a color. */
+const activityWords: ReadonlyArray<readonly [RegExp, string]> = [
+  [/dinner|supper|\btable(?! tennis)/u, "dinner"],
+  [/quiz|trivia/u, "pubQuiz"],
+  [/crawl/u, "barCrawl"],
+  [/pickle/u, "pickleball"],
+  [/padel/u, "padel"],
+  [/tennis/u, "tennis"],
+  [/badminton/u, "badminton"],
+  [/\brun/u, "socialRun"],
+];
 
 function placeOf(record: OrganizerPageRecord): string {
   const {area, city} = record.identity;

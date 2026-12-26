@@ -150,16 +150,10 @@ class ProgramCreateController {
   OrganizerProgramListRow? _confirmedRow;
   ProgramCreateError? _error;
 
-  ProgramCreateValues get values => _values;
   bool get saving => _saving;
-  bool get showErrors => _showErrors;
   bool get actorChanged => _actorChanged;
-  bool get confirmed => _confirmed;
   bool get commandPending => _submittedValues != null || _programId != null;
   bool get fieldsLocked => saving || commandPending || actorChanged;
-  String? get programId => _programId;
-  OrganizerProgramListRow? get confirmedRow => _confirmedRow;
-  ProgramCreateError? get error => _error;
 
   ProgramCreateView get view => ProgramCreateView(
     requestId: requestId,

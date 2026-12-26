@@ -8,6 +8,7 @@ import 'package:catch_discovery/domain/explore_event_recommendation.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_formatters.dart';
 import 'package:catch_events/parts/event_catch_format.dart';
+import 'package:catch_kernel/city_catalog.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/event/event_price_copy.dart';
@@ -698,6 +699,7 @@ String _joined(Iterable<String?> parts) => parts
 List<String> _organizerTags(Organizer organizer) {
   final places = {
     organizer.location.trim().toLowerCase(),
+    cityLabel(organizer.location.trim()).toLowerCase(),
     organizer.area.trim().toLowerCase(),
   };
   return organizer.tags

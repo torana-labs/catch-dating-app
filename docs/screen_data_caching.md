@@ -16,20 +16,20 @@ this text is adapted to it.
 
 Redesigned screens read through Firestore listeners by default, and the read
 models they need are built first (#1488). Cloud Functions stay for commands
-and for eight reads that cannot move: `previewEventOfferPreferences`,
-`createEventVenueSession`, `listOrganizerLumaEvents`, `manageHostRosterIntake`,
-`getEventInviteLinkToken`, `getEventAssistanceDepartureRoster`,
-`getEventAssistanceRuntimeConfig` and `getHostAnalytics`.
+and for seven reads that cannot move: `previewEventOfferPreferences`,
+`createEventVenueSession`, `listOrganizerLumaEvents`, `getEventInviteLinkToken`,
+`getEventAssistanceDepartureRoster`, `getEventAssistanceRuntimeConfig` and
+`getHostAnalytics`.
 
 Decision S (2 November) settles what the cache serves: the timed policies,
-`ref.callableRead` and tags serve those eight callables and the one-shot gets
+`ref.callableRead` and tags serve those seven callables and the one-shot gets
 that survive wave 1, and nothing else. Legacy screens that P3, P5 and P6
 replace are not migrated; their findings leave the baseline with the screen
 (see Rollout). Listeners need little more than a 60-second window after
 leaving: they render from the on-device cache on re-open and deliver their own
 updates.
 
-Of the eight, a command (create, manage, preview, token issue) stays a plain
+Of the seven, a command (create, manage, preview, token issue) stays a plain
 callable and declares what its write makes stale; a read goes through
 `ref.callableRead` with its freshness-table policy. `getHostAnalytics`
 (`hostReports`) is on the contract. The departure roster review, the runtime

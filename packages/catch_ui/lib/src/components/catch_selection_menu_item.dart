@@ -16,11 +16,3 @@ class CatchSelectionMenuItem<T> {
   final IconData? icon;
   final bool enabled;
 }
-
-typedef CatchSelectionMenuTriggerBuilder<T> =
-    Widget Function(
-      BuildContext context,
-      CatchSelectionMenuItem<T> selectedItem,
-      bool open,
-      VoidCallback toggle,
-    );

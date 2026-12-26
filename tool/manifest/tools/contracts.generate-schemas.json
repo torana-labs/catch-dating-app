@@ -8,7 +8,8 @@
   "ciRequirements": {
     "repositoryView": "full",
     "setup": [
-      "node"
+      "node",
+      "root-npm"
     ]
   },
   "description": "Generates isolated Functions schemas, validators and catalogs plus test/tool inventories, paths and cross-runtime contracts.",

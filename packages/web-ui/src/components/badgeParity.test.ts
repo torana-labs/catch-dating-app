@@ -97,8 +97,7 @@ describe("CatchBadge parity", () => {
     expect(badgeCss).toContain("--catch-badge-dot-size: var(--catch-badge-md-dot-extent);");
   });
 
-  it("pads the md badge by CatchLayout.badgeMdVerticalPadding", () => {
-    expect(dartValue(layoutDart, "badgeMdVerticalPadding")).toBe("CatchSpacing.micro6 + CatchStroke.hairline");
+  it("pads the md badge by micro6 and a hairline", () => {
     expect(badgeCss).toContain(
       "--catch-badge-padding: calc(var(--catch-space-micro6) + var(--catch-stroke-hairline))",
     );

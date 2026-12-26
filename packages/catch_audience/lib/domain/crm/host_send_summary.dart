@@ -14,7 +14,6 @@ sealed class HostSendSummary {
       };
 
   final DateTime activityAt;
-  String get id;
 }
 
 final class HostCampaignSendSummary extends HostSendSummary {
@@ -72,9 +71,6 @@ final class HostCampaignSendSummary extends HostSendSummary {
   final HostCampaignCounts deliveryCounts;
   final DateTime? scheduledAt;
   final DateTime? dispatchedAt;
-
-  @override
-  String get id => campaignId;
 }
 
 final class HostAnnouncementSendSummary extends HostSendSummary {
@@ -108,9 +104,6 @@ final class HostAnnouncementSendSummary extends HostSendSummary {
   final int recipientCount;
   final DateTime sentAt;
   final bool partialFailure;
-
-  @override
-  String get id => broadcastId;
 }
 
 final class HostFollowerUpdateSendSummary extends HostSendSummary {
@@ -171,9 +164,6 @@ final class HostFollowerUpdateSendSummary extends HostSendSummary {
   bool get hasTrackedDelivery => deliveryStatus != 'unknown';
 
   bool get deliveryCompleted => deliveryStatus == 'completed';
-
-  @override
-  String get id => postId;
 }
 
 /// A follower update's WhatsApp leg (route organizerFollowerWhatsapp).

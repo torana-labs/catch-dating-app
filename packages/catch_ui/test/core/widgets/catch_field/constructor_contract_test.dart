@@ -75,7 +75,6 @@ void main() {
     expect(field.inputFormatters, isNull);
     expect(field.maxLines, 1);
     expect(field.enabled, isTrue);
-    expect(field.floatingLabel, isTrue);
     expect(field.fieldDividerLeadingInset, 0);
     expect(field.key, key);
   });

@@ -39,10 +39,6 @@ import {validateCatchWhatsappReadinessAuditDocument} from
   "../shared/generated/validators/catchWhatsappReadinessAuditDocument";
 import {validateCatchWhatsappReplyReadinessDocument} from
   "../shared/generated/validators/catchWhatsappReplyReadinessDocument";
-import {verifyCatchWhatsappHistoryArchive} from
-  "./whatsappHistoryArchiveVerifier";
-import type {TrustedCatchHistoryArchivePin} from
-  "./whatsappHistoryArchiveVerifier";
 
 export const operatorEmailHash = (email: string): string =>
   setupHash(email.trim().toLowerCase());
@@ -237,48 +233,6 @@ export function createProtectedOperatorSetupSources(options: {
   };
 }
 
-/** Generation-pinned GCS-shaped loader; callers inject an authorized bucket,
- * not a URL or arbitrary archive path. Independent completeness/source audit
- * must authenticate the pin; storage hash alone is not historical truth. */
-export function createPinnedOperatorHistoryLoader(options: {
-  scope: OperatorSetupScope;
-  now: () => number;
-  loadAuthenticatedPin: (approvalId: string) => Promise<{
-    objectPath: string; generation: string; archiveSha256: string;
-    trustedPin: TrustedCatchHistoryArchivePin;
-  } | null>;
-  bucket: {file(name: string, options: {generation: string}): {
-    download(options: {validation: "crc32c"}): Promise<[Uint8Array]>;
-  }};
-}) {
-  const scope = structuredClone(options.scope);
-  validateSetupScope(scope);
-  return async (approval: ReadinessApproval) => {
-    try {
-      approval = structuredClone(approval);
-      assertOperatorReadinessScope(scope, approval);
-      const pin = structuredClone(await options.loadAuthenticatedPin(
-        approval.approvalId));
-      if (!pin || !/^[1-9][0-9]{0,19}$/u.test(pin.generation) ||
-          !/^catch-whatsapp-history\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.json$/u
-            .test(pin.objectPath) ||
-          pin.archiveSha256 !== approval.scope.evidenceSha256) {
-        setupUnavailable();
-      }
-      const [raw] = await options.bucket.file(pin.objectPath,
-        {generation: pin.generation}).download({validation: "crc32c"});
-      const archiveBytes = Uint8Array.from(raw);
-      if (archiveBytes.byteLength > 512 * 1024 ||
-          createHash("sha256").update(archiveBytes).digest("hex") !==
-          pin.archiveSha256) setupUnavailable();
-      verifyCatchWhatsappHistoryArchive({archiveBytes,
-        trustedPin: pin.trustedPin, approval, nowMillis: options.now()});
-      return {archiveBytes, trustedPin: pin.trustedPin};
-    } catch {
-      setupUnavailable();
-    }
-  };
-}
 export function assertOperatorReadinessScope(scope: OperatorSetupScope,
   approval: ReadinessApproval) {
   if (approval.reviewerUid !== scope.actorUid ||

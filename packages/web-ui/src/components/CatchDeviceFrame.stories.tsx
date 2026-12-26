@@ -1,9 +1,8 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {referenceScreenUrl} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
 import {CatchDeviceFrame} from "./CatchDeviceFrame";
-import {CatchGap} from "./CatchGap";
+import {CatchStack} from "./CatchStack";
 import {CatchSurface} from "./CatchSurface";
 
 const meta = {
@@ -36,8 +35,8 @@ export const Kinds: Story = {
   },
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Device frames on white" pb="compact" pt="compact">
-        <CatchGap crossAxisAlignment="start" direction="horizontal" size="section" wrap>
+      <CatchSurface aria-label="Device frames on white" as="section" block="band" padding="compact">
+        <CatchStack align="start" direction="row" gap={28} wrap>
           <div style={{width: 240}}>
             <CatchDeviceFrame kind="phone" tilt="left">{screenImage("An organiser's page", phoneScreen)}</CatchDeviceFrame>
           </div>
@@ -50,18 +49,18 @@ export const Kinds: Story = {
           <div style={{width: 240}}>
             <CatchDeviceFrame kind="tablet" orientation="portrait">{screenImage("An event page, held upright", portraitScreen)}</CatchDeviceFrame>
           </div>
-        </CatchGap>
-      </CatchBand>
-      <CatchBand aria-label="Device frames on ink" ground="ink" pb="compact" pt="compact">
-        <CatchGap crossAxisAlignment="start" direction="horizontal" size="section" wrap>
+        </CatchStack>
+      </CatchSurface>
+      <CatchSurface aria-label="Device frames on ink" as="section" block="band" color="ink" padding="compact">
+        <CatchStack align="start" direction="row" gap={28} wrap>
           <div style={{width: 240}}>
             <CatchDeviceFrame kind="android">{screenImage("An event page on ink", androidScreen)}</CatchDeviceFrame>
           </div>
           <div style={{width: 96}}>
             <CatchDeviceFrame kind="phone">{screenImage("A small phone", phoneScreen)}</CatchDeviceFrame>
           </div>
-        </CatchGap>
-      </CatchBand>
+        </CatchStack>
+      </CatchSurface>
     </StoryPage>
   ),
 };

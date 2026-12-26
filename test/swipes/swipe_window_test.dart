@@ -14,7 +14,7 @@ void main() {
       expect(swipeWindowClosesAt(event), DateTime(2026, 4, 21, 8));
     });
 
-    test('filters events with an active swipe window', () {
+    test('is open only from the end of an event until the window closes', () {
       final now = DateTime(2026, 4, 22, 12);
       final openEvent = buildEvent(
         id: 'open',
@@ -32,33 +32,9 @@ void main() {
         endTime: now.subtract(const Duration(hours: 29)),
       );
 
-      expect(
-        eventsWithOpenSwipeWindow([
-          openEvent,
-          upcomingRun,
-          closedRun,
-        ], now: now).map((event) => event.id).toList(),
-        ['open'],
-      );
-    });
-
-    test('selects the most recent event with an active swipe window', () {
-      final now = DateTime(2026, 4, 22, 12);
-      final olderRun = buildEvent(
-        id: 'older',
-        startTime: now.subtract(const Duration(hours: 6)),
-        endTime: now.subtract(const Duration(hours: 5)),
-      );
-      final latestRun = buildEvent(
-        id: 'latest',
-        startTime: now.subtract(const Duration(hours: 3)),
-        endTime: now.subtract(const Duration(hours: 2)),
-      );
-
-      expect(
-        latestEventWithOpenSwipeWindow([olderRun, latestRun], now: now)?.id,
-        'latest',
-      );
+      expect(hasOpenSwipeWindow(openEvent, now: now), isTrue);
+      expect(hasOpenSwipeWindow(upcomingRun, now: now), isFalse);
+      expect(hasOpenSwipeWindow(closedRun, now: now), isFalse);
     });
   });
 }

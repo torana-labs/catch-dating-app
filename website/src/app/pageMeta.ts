@@ -117,7 +117,7 @@ export function pageMetaForEvent(event: EventDetailRecord): PageMeta {
   return {
     title: interpolateContent(websiteMeta.event.titleTemplate, {
       title: event.title,
-      city: event.listing.city,
+      city: event.city,
     }),
     description,
     canonicalPath: event.path,

@@ -1,5 +1,3 @@
-import {isDeepStrictEqual} from "node:util";
-import * as logger from "firebase-functions/logger";
 import type {
   OrganizerProgramDocument,
   ProgramStaffGrantDocument,
@@ -61,51 +59,4 @@ export function programStaffView(program: OrganizerProgramDocument,
     ownerApproved: deadline !== null, activeFromMillis, activeUntilMillis,
     expiresAtMillis: staffTimestampMillis(grant.expiresAt),
     revision: grant.revision, version: 1};
-}
-
-/** One staff view from current sources, read only. */
-export async function readProgramStaffView(db: FirebaseFirestore.Firestore,
-  tx: FirebaseFirestore.Transaction, programId: string, uid: string,
-  nowMillis: number): Promise<ProgramStaffViewDocument | null> {
-  const programSnap = await tx.get(
-    db.collection("organizerPrograms").doc(programId));
-  const program = programSnap.data() as OrganizerProgramDocument | undefined;
-  if (!program) return null;
-  const grantSnap = await tx.get(db.collection("programStaffGrants")
-    .doc(programStaffGrantId(programId, uid)));
-  if (!grantSnap.exists) return null;
-  return programStaffView(program, programId,
-    grantSnap.data() as ProgramStaffGrantDocument, nowMillis);
-}
-
-/**
- * Rewrites one staff member's row from current sources inside a transaction,
- * writing only on change. A source that fails its contract is logged and
- * keeps the previous row.
- * @param {FirebaseFirestore.Firestore} db Firestore.
- * @param {string} programId The programme document id.
- * @param {string} uid The staff member.
- * @param {number} nowMillis The evaluation time.
- * @return {Promise<void>} Resolves once the row matches its sources.
- */
-export async function reconcileProgramStaffView(
-  db: FirebaseFirestore.Firestore, programId: string, uid: string,
-  nowMillis = Date.now()): Promise<void> {
-  await db.runTransaction(async (tx) => {
-    const ref = db.collection(programStaffViewsCollection)
-      .doc(programStaffViewId(programId, uid));
-    const old = await tx.get(ref);
-    let next: ProgramStaffViewDocument | null;
-    try {
-      next = await readProgramStaffView(db, tx, programId, uid, nowMillis);
-    } catch (error) {
-      logger.warn("Programme staff view kept a source that fails its " +
-        "contract.", {programId, uid,
-        reason: error instanceof Error ? error.message : String(error)});
-      return;
-    }
-    if (isDeepStrictEqual(old.data() ?? null, next)) return;
-    if (next) tx.set(ref, next);
-    else if (old.exists) tx.delete(ref);
-  });
 }

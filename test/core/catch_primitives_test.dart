@@ -1,6 +1,4 @@
-import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/parts/activity_map_pin.dart';
-import 'package:catch_events/parts/event_thumbnail.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_kernel/brand.dart';
 import 'package:catch_kernel/city_catalog.dart';
@@ -17,6 +15,7 @@ import 'package:catch_platform/riverpod_ui/catch_notice_feedback.dart';
 import 'package:catch_platform/riverpod_ui/catch_notice_overlay.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/activity_style_samples.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
 import 'package:catch_tokens/catch_tokens.dart';

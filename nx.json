@@ -371,6 +371,7 @@
                   "{workspaceRoot}/lib/hosts/*/README.md",
                   "{workspaceRoot}/apps/host/lib/**/README.md",
                   "{workspaceRoot}/copy/notifications_en.json",
+                  "{workspaceRoot}/copy/structured_domain_copy_en.json",
                   "{workspaceRoot}/firestore.indexes.json",
                   "!{workspaceRoot}/tool/**/*.md",
                   "!{workspaceRoot}/analytics/**/*.md",

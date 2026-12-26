@@ -6,7 +6,7 @@ import {mumbaiLiveCatalog} from "../../stories/fixtures/homeCatalogs";
 import {defaultHomeDiscovery} from "../home/homeDiscovery";
 import type {HomeCatalog} from "../home/homeTypes";
 import {CityFormatPage} from "./CityFormatPage";
-import {mumbaiDiscoveryCatalog, mumbaiEmptyMonthCatalog, puneDiscoveryCatalog} from "./discoveryCatalogFixtures";
+import {mumbaiDiscoveryCatalog, mumbaiEmptyMonthCatalog, puneDiscoveryCatalog} from "../../stories/fixtures/discoveryCatalogFixtures";
 import type {DiscoveryFormatKey} from "./discoveryTypes";
 
 vi.mock("../../analytics", async (original) => ({...await original<typeof import("../../analytics")>(), trackMarketingEvent: vi.fn()}));

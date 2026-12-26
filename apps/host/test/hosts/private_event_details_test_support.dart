@@ -4,9 +4,10 @@ import 'package:catch_events/data/private_event_details_journal.dart';
 import 'package:catch_events/data/private_event_details_repository.dart';
 import 'package:catch_events/data/private_event_setup_repository.dart';
 import 'package:catch_host_app/create/private_event_details_controller.dart';
-import 'package:catch_platform/media/uploaded_photo.dart';
+import 'package:catch_host_app/create/private_event_media_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../support/hosts/read_model_feeds.dart';
 import 'event_controller_test_support.dart';
@@ -71,7 +72,8 @@ TestPrivateEventDetailsController createDetailsController({
   required WritePrivateEventDetails write,
   PrivateEventDetailsJournal journal = const PrivateEventDetailsJournal(),
   String? Function()? currentUserId,
-  Future<List<UploadedPhoto>> Function(int)? pickAndUploadPhotos,
+  Future<List<XFile>> Function()? pickPhotos,
+  Future<EventPhotoUploads> Function(List<XFile>)? uploadPhotos,
 }) {
   final notifier = _SeededDetailsController();
   final scope = (userId: userId, organizerId: organizerId, eventId: eventId);
@@ -97,9 +99,10 @@ TestPrivateEventDetailsController createDetailsController({
           write: refreshingAfter(write, [eventFeed]),
           journal: journal,
           currentUserId: currentUserId,
-          pickAndUploadPhotos: pickAndUploadPhotos == null
+          pickPhotos: pickPhotos == null ? null : (_) => pickPhotos(),
+          uploadPhotos: uploadPhotos == null
               ? null
-              : (_, position) => pickAndUploadPhotos(position),
+              : (_, photos) => uploadPhotos(photos),
         ),
       ),
       provider.overrideWith(() => notifier),

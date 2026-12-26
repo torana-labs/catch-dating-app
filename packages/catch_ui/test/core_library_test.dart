@@ -527,7 +527,10 @@ void main() {
         'danger',
         'info',
       ]);
-      expect(CatchTextVariant.values.where((variant) => variant.isResponsive), [
+      bool isResponsive(CatchTextVariant variant) =>
+          variant.metrics(CatchWindowSize.compact) !=
+          variant.metrics(CatchWindowSize.expanded);
+      expect(CatchTextVariant.values.where(isResponsive), [
         CatchTextVariant.pageTitle,
         CatchTextVariant.sectionTitle,
         CatchTextVariant.hero,

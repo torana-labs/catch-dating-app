@@ -11,25 +11,15 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_departure_controller.g.dart';
 
-typedef EventDepartureMutationKey = ({
-  EventDepartureAccount account,
-  EventAssistanceGroupScope scope,
-});
-
 final class EventDeparturePendingAction {
   const EventDeparturePendingAction._(this.session, this.change);
   final EventDepartureSession session;
   final EventAssistanceDepartureChange change;
-
-  EventDepartureMutationKey get mutationKey =>
-      (account: session.account, scope: session.view.scope);
 }
 
 @riverpod
 class EventAssistanceDepartureController
     extends _$EventAssistanceDepartureController {
-  static final confirmMutation = Mutation<EventAssistanceGroupProgressResult>();
-
   /// The event lead's route change, keyed by group like a departure.
   static final routeMutation = Mutation<EventAssistanceGroupProgressResult>();
 

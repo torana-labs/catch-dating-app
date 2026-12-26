@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 
 abstract final class SwipeKeys {
-  static const passButton = ValueKey('catches.profile.pass');
   static const applyFiltersButton = ValueKey('swipes.filters.apply');
   static const ageRangeSlider = ValueKey('swipes.filters.age_range');
   static const afterEventGroupChat = ValueKey('after_event.group_chat');

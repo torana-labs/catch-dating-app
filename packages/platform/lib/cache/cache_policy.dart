@@ -118,6 +118,8 @@ final class CacheLease {
   bool _sessionEnded = false;
 
   /// When the data this build holds was fetched.
+  ///
+  /// @internal Tests check when a kept read is fetched again.
   DateTime get fetchedAt => _fetchedAt;
 
   /// Records when the data this build holds was fetched.

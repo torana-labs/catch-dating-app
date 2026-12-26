@@ -1,11 +1,3 @@
-/* firestore-index: programGuests (
-  programId:ASCENDING,
-  displayName:ASCENDING
-) */
-/* firestore-index: programFunctionGuests (
-  programId:ASCENDING,
-  guestId:ASCENDING
-) */
 import {planManualMembership} from "../workspaces/programMembershipPersistence";
 import * as admin from "firebase-admin";
 import {householdMemberIds, planHouseholdMembership} from
@@ -15,7 +7,7 @@ import {applyGroupMembershipWrites, readProgramGuestGroups} from
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
 import {checkRateLimit} from "../shared/rateLimit";
-import {requireDoc, validateCallableWithAjv} from "../shared/validation";
+import {validateCallableWithAjv} from "../shared/validation";
 import {
   assertRevision,
   assertProgramGuestDirectoryCurrent,
@@ -28,15 +20,11 @@ import {
   requireProgramGuestDirectoryAccess,
 } from "../shared/programAuthority";
 import type {
-  ProgramFunctionGuestDocument,
   ProgramGuestDocument,
-  ProgramGuestGroupDocument,
   ProgramHouseholdDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import type {UpsertProgramGuestCallablePayload} from
   "../shared/generated/upsertProgramGuestCallablePayload";
-import type {ListProgramGuestsCallablePayload} from
-  "../shared/generated/listProgramGuestsCallablePayload";
 import type {UpsertProgramHouseholdCallablePayload} from
   "../shared/generated/upsertProgramHouseholdCallablePayload";
 import type {ProgramIdCallablePayload} from
@@ -48,9 +36,6 @@ import type {ProgramMutationCallableResponse} from
 import {
   validateUpsertProgramGuestCallablePayload,
 } from "../shared/generated/validators/upsertProgramGuestInput";
-import {
-  validateListProgramGuestsCallablePayload,
-} from "../shared/generated/validators/listProgramGuestsInput";
 import {
   validateUpsertProgramHouseholdCallablePayload,
 } from "../shared/generated/validators/upsertProgramHouseholdInput";
@@ -80,7 +65,6 @@ const defaultDeps: ProgramGuestDeps = {
 };
 
 const guestCallableLimits = {timeoutSeconds: 60, maxInstances: 20};
-const guestPageCap = 200;
 
 export async function upsertProgramGuestHandler(
   request: CallableRequest<unknown>,
@@ -218,181 +202,6 @@ export async function upsertProgramGuestHandler(
   });
   return {entityId: ref.id, revision: committedRevision,
     alreadyApplied: false};
-}
-
-export async function listProgramGuestsHandler(
-  request: CallableRequest<unknown>,
-  deps: ProgramGuestDeps = defaultDeps
-): Promise<ProgramGuestListCallableResponse> {
-  const actorUid = requireAuth(request);
-  const data = validateCallableWithAjv<ListProgramGuestsCallablePayload>(
-    request, validateListProgramGuestsCallablePayload, normalizePayload);
-  const db = deps.firestore();
-  await deps.checkRateLimit(db, actorUid, "listProgramGuests", {
-    maxRequests: 60, windowMs: 60 * 1000,
-  });
-  return db.runTransaction(async (tx) => {
-    const access = await requireProgramAccess({
-      db, programId: data.programId, actorUid, now: deps.now(), transaction: tx,
-    });
-    requireProgramGuestDirectoryAccess(access);
-    const limit = data.limit ?? guestPageCap;
-    let query = db.collection("programGuests")
-      .where("programId", "==", data.programId)
-      .orderBy("displayName")
-      .limit(limit + 1);
-    if (data.cursor) {
-      const cursorRef = db.collection("programGuests").doc(data.cursor);
-      const cursorSnap = await tx.get(cursorRef);
-      const cursorDoc = cursorSnap.data() as ProgramGuestDocument | undefined;
-      if (!cursorDoc || cursorDoc.programId !== data.programId ||
-          cursorDoc.organizerId !== access.program.organizerId) {
-        throw new HttpsError("invalid-argument", "Unknown page cursor.");
-      }
-      query = query.startAfter(cursorSnap);
-    }
-    const snap = await tx.get(query);
-    const rawPage = snap.docs.slice(0, limit);
-    const permitted = await Promise.all(rawPage.map(async (doc) => {
-      const guest = requireDoc<ScopedProgramGuest>(doc, "ProgramGuestDocument");
-      const fields = await readProgramGuestFields({db, tx,
-        programId: data.programId, organizerId: access.program.organizerId,
-        guestId: doc.id, guest});
-      return fields.values.displayName === null ? null : {doc, guest, fields};
-    }));
-    const visible = permitted.filter((entry) => entry !== null);
-    const page = visible.map((entry) => entry.doc);
-    const nextCursor = snap.docs.length > limit ?
-      rawPage[rawPage.length - 1].id : null;
-    const householdIds = [...new Set(page
-      .map((doc) =>
-        (doc.data() as ProgramGuestDocument).householdId)
-      .filter((id): id is string => id !== null))];
-    const households = await Promise.all(householdIds.map(async (id) => {
-      const snap = await tx.get(db.collection("programHouseholds").doc(id));
-      const doc = snap.data() as ProgramHouseholdDocument | undefined;
-      if (!doc || doc.programId !== data.programId ||
-          doc.organizerId !== access.program.organizerId) {
-        throw new HttpsError("failed-precondition",
-          "Guest household ownership needs reconciliation.");
-      }
-      return {
-        householdId: id,
-        label: doc.label,
-        memberGuestIds: doc.memberGuestIds,
-        revision: doc.revision,
-      };
-    }));
-    const functionGuests = await listFunctionGuestRows(
-      db, access.program.organizerId, data.programId,
-      page.map((doc) => doc.id), tx,
-    );
-    const groups = await listReferencedGroups(
-      db, access.program.organizerId, data.programId, page, tx);
-    assertProgramGuestDirectoryCurrent(access, deps.now().toMillis());
-    return {
-      programId: data.programId,
-      guests: visible.map(({doc, guest, fields}) => ({
-        guestId: doc.id,
-        displayName: fields.values.displayName!,
-        householdId: guest.householdId,
-        contactId: guest.contactId,
-        phoneE164: fields.values.phoneE164,
-        email: fields.values.email,
-        fieldAuthority: fields.authority,
-        externalReference: guest.externalReference,
-        groupIds: guest.groupIds ?? [],
-        invitationStatus: guest.invitationStatus,
-        rsvpStatus: guest.rsvpStatus,
-        revision: guest.revision,
-      })),
-      households: households.filter((h) => h !== null),
-      functionGuests,
-      groups,
-      nextCursor,
-    };
-  });
-}
-
-/**
- * Group documents referenced by the page's guest groupIds. Ids dangling after
- * a group delete are skipped — the delete scrub clears them asynchronously.
- */
-async function listReferencedGroups(
-  db: FirebaseFirestore.Firestore,
-  organizerId: string,
-  programId: string,
-  page: FirebaseFirestore.QueryDocumentSnapshot[],
-  tx: FirebaseFirestore.Transaction,
-): Promise<ProgramGuestListCallableResponse["groups"]> {
-  const groupIds = [...new Set(page.flatMap((doc) =>
-    (doc.data() as ProgramGuestDocument).groupIds ?? []))];
-  const groups = await Promise.all(groupIds.map(async (id) => {
-    const snap = await tx.get(db.collection("programGuestGroups").doc(id));
-    const doc = snap.data() as ProgramGuestGroupDocument | undefined;
-    if (!doc) return null;
-    if (doc.programId !== programId || doc.organizerId !== organizerId) {
-      throw new HttpsError("failed-precondition",
-        "Guest group ownership needs reconciliation.");
-    }
-    return {
-      groupId: id,
-      label: doc.label,
-      dimension: doc.dimension,
-      sortOrder: doc.sortOrder,
-      memberCount: doc.memberCount,
-      revision: doc.revision,
-    };
-  }));
-  return groups.filter((group) => group !== null);
-}
-
-interface FunctionGuestRow {
-  guestId: string;
-  functionId: string;
-  invited: boolean;
-  rsvpStatus: ProgramFunctionGuestDocument["rsvpStatus"];
-  attendanceStatus: ProgramFunctionGuestDocument["attendanceStatus"];
-  partySize: number | null;
-}
-
-/**
- * Function-guest join rows covering one guest page, loaded in chunks of the
- * Firestore `in` limit so the organizer grid needs a single read per page.
- * Rows belong only to this program and organizer; anything else is corrupt
- * and fails closed.
- */
-async function listFunctionGuestRows(
-  db: FirebaseFirestore.Firestore,
-  organizerId: string,
-  programId: string,
-  guestIds: string[],
-  tx: FirebaseFirestore.Transaction,
-): Promise<FunctionGuestRow[]> {
-  const rows: FunctionGuestRow[] = [];
-  for (let i = 0; i < guestIds.length; i += 30) {
-    const chunk = guestIds.slice(i, i + 30);
-    const snap = await tx.get(db.collection("programFunctionGuests")
-      .where("programId", "==", programId)
-      .where("guestId", "in", chunk));
-    for (const doc of snap.docs) {
-      const row = doc.data() as ProgramFunctionGuestDocument;
-      if (row.organizerId !== organizerId ||
-          row.programId !== programId) {
-        throw new HttpsError("failed-precondition",
-          "Function guest ownership needs reconciliation.");
-      }
-      rows.push({
-        guestId: row.guestId,
-        functionId: row.functionId,
-        invited: row.invited,
-        rsvpStatus: row.rsvpStatus,
-        attendanceStatus: row.attendanceStatus,
-        partySize: row.partySize ?? null,
-      });
-    }
-  }
-  return rows;
 }
 
 export async function upsertProgramHouseholdHandler(

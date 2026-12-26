@@ -1,11 +1,4 @@
-import * as admin from "firebase-admin";
-import {HttpsError, type CallableRequest} from
-  "firebase-functions/v2/https";
 import {journeyOf} from "../domain/organizers/organizerJourneySteps";
-import {requireAuth} from "../shared/auth";
-import {isOrganizerManager} from "../shared/organizerHosts";
-import {checkRateLimit} from "../shared/rateLimit";
-import {validateCallableWithAjv} from "../shared/validation";
 import type {
   EventDocument,
   OrganizerClaimRequestDocument,
@@ -13,31 +6,13 @@ import type {
   OrganizerGrowthFactsDocument,
   SupplyIntakeRequestsDocument,
 } from "../shared/generated/firestoreAdminTypes";
-import type {ListMyOrganizerJourneysCallablePayload as Payload} from
-  "../shared/generated/listMyOrganizerJourneysCallablePayload";
 import type {ListMyOrganizerJourneysCallableResponse as Result} from
   "../shared/generated/listMyOrganizerJourneysCallableResponse";
-import {validateListMyOrganizerJourneysCallablePayload} from
-  "../shared/generated/validators/listMyOrganizerJourneysInput";
-import {validateListMyOrganizerJourneysCallableResponse} from
-  "../shared/generated/validators/listMyOrganizerJourneysOutput";
 
 type Db = FirebaseFirestore.Firestore;
 export type Journey = Result["journeys"][number];
 type Step = Journey["steps"][number];
 export type Claim = Partial<OrganizerClaimRequestDocument>;
-
-const maxWaitingClaims = 5;
-
-export interface OrganizerJourneyDeps {
-  db: () => Db;
-  checkRateLimit: typeof checkRateLimit;
-}
-
-const defaultDeps: OrganizerJourneyDeps = {
-  db: () => admin.firestore(),
-  checkRateLimit,
-};
 
 const visibleKinds: ReadonlySet<string> = new Set<Step["kind"]>(["nominated",
   "listed", "claimRequested", "claimRejected", "claimed", "firstEvent",
@@ -46,8 +21,8 @@ const visibleKinds: ReadonlySet<string> = new Set<Step["kind"]>(["nominated",
 /**
  * Someone else's request or rejection stays with Catch's staff.
  * @param {Claim[]} claims The organizer's claim requests.
- * @param {string} uid The caller.
- * @return {Claim[]} The ones the caller may see.
+ * @param {string} uid The reader.
+ * @return {Claim[]} The ones the reader may see.
  */
 export function visibleClaims(claims: Claim[], uid: string): Claim[] {
   return claims.filter((claim) => claim.requesterUid === uid);
@@ -88,7 +63,7 @@ export function organizerJourneyView(input: {
   };
 }
 
-/** The records one organizer's journey is read from, for every caller. */
+/** The records one organizer's journey is read from, for every reader. */
 export interface OrganizerJourneySources {
   claims: Claim[];
   intake: Array<Partial<SupplyIntakeRequestsDocument>>;
@@ -96,13 +71,13 @@ export interface OrganizerJourneySources {
   growth: Partial<OrganizerGrowthFactsDocument> | undefined;
 }
 
-/** Reads cap the sources the same way for the callable and the view. */
+/** The most claims and intake requests one journey reads. */
 export const organizerJourneyClaimCap = 20;
 export const organizerJourneyIntakeCap = 10;
 
 /**
- * The source queries of one organizer's journey. The callable reads them
- * directly; the view trigger reads them inside its transaction.
+ * The source queries of one organizer's journey, read inside the view
+ * trigger's transaction.
  * @param {Db} db Firestore.
  * @param {string} organizerId The organizer.
  * @return {object} The four reads.
@@ -121,12 +96,12 @@ export function organizerJourneySourceRefs(db: Db, organizerId: string) {
 }
 
 /**
- * The journey one caller sees from already-read sources.
+ * The journey one reader sees from already-read sources.
  * @param {string} organizerId The organizer.
  * @param {Partial<OrganizerDocument>} organizer The organizer document.
  * @param {OrganizerJourneySources} sources The other records.
- * @param {string} uid The caller.
- * @return {Journey} The caller's journey.
+ * @param {string} uid The reader.
+ * @return {Journey} The reader's journey.
  */
 export function organizerJourneyFromSources(organizerId: string,
   organizer: Partial<OrganizerDocument>, sources: OrganizerJourneySources,
@@ -139,70 +114,3 @@ export function organizerJourneyFromSources(organizerId: string,
     firstPaidBookingAt: sources.growth?.milestones?.firstPaidBookingAt ?? null,
   });
 }
-
-async function readJourney(db: Db, organizerId: string,
-  organizer: Partial<OrganizerDocument>, uid: string): Promise<Journey> {
-  const refs = organizerJourneySourceRefs(db, organizerId);
-  const [claims, intake, firstEvent, growth] = await Promise.all([
-    refs.claims.get()
-      .then((snap) => snap.docs.map((doc) => doc.data() as Claim)),
-    refs.intake.get()
-      .then((snap) => snap.docs.map((doc) =>
-        doc.data() as Partial<SupplyIntakeRequestsDocument>)),
-    refs.firstEvent.get()
-      .then((snap) => snap.docs[0]?.data() as Partial<EventDocument> |
-        undefined),
-    refs.growth.get()
-      .then((snap) => snap.data() as
-        Partial<OrganizerGrowthFactsDocument> | undefined),
-  ]);
-  return organizerJourneyFromSources(organizerId, organizer,
-    {claims, intake, firstEvent, growth}, uid);
-}
-
-/**
- * How a page got here: one organizer's for its hosts, or, with no organizer,
- * each page the caller is waiting to claim.
- * @param {CallableRequest<unknown>} request Callable request.
- * @param {OrganizerJourneyDeps} deps Dependencies.
- * @return {Promise<Result>} The journeys.
- */
-export async function listMyOrganizerJourneysHandler(
-  request: CallableRequest<unknown>,
-  deps: OrganizerJourneyDeps = defaultDeps): Promise<Result> {
-  const uid = requireAuth(request);
-  const {organizerId} = validateCallableWithAjv<Payload>(request,
-    validateListMyOrganizerJourneysCallablePayload);
-  const db = deps.db();
-  await deps.checkRateLimit(db, uid, "listMyOrganizerJourneys",
-    {maxRequests: 60, windowMs: 60 * 1000});
-  const organizers = db.collection("organizers");
-  let journeys: Journey[];
-  if (organizerId !== null) {
-    const organizer = (await organizers.doc(organizerId).get()).data() as
-      OrganizerDocument | undefined;
-    if (!organizer || !isOrganizerManager(organizer, uid)) {
-      throw new HttpsError("permission-denied",
-        "Only this organizer's hosts can see how its page got here.");
-    }
-    journeys = [await readJourney(db, organizerId, organizer, uid)];
-  } else {
-    const waiting = await db.collection("organizerClaimRequests")
-      .where("requesterUid", "==", uid).where("status", "==", "pending")
-      .limit(maxWaitingClaims).get();
-    const ids = [...new Set(waiting.docs.map((doc) =>
-      (doc.data() as Claim).organizerId as string))];
-    const read = await Promise.all(ids.map(async (id) => {
-      const organizer = (await organizers.doc(id).get()).data() as
-        OrganizerDocument | undefined;
-      return organizer ? readJourney(db, id, organizer, uid) : null;
-    }));
-    journeys = read.filter((journey) => journey !== null);
-  }
-  const result: Result = {journeys};
-  if (!validateListMyOrganizerJourneysCallableResponse(result)) {
-    throw new HttpsError("internal", "Invalid journey.");
-  }
-  return result;
-}
-

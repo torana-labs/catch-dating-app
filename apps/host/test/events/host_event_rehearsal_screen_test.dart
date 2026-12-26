@@ -365,10 +365,14 @@ EventRehearsalBootstrap _bootstrap({
 
 EventRehearsalBootstrap _scoreBootstrap() {
   final base = _bootstrap();
-  final setup = base.session.setup.copyWith(
-    modules: [EventRehearsalModule.pods, EventRehearsalModule.reveal],
-    unitOutcome: RehearsalOutcomeKind.score,
-  );
+  final setup = EventRehearsalSetup.fromMap({
+    ...base.session.setup.toJson(),
+    'moduleIds': [
+      EventRehearsalModule.pods.name,
+      EventRehearsalModule.reveal.name,
+    ],
+    'unitOutcome': RehearsalOutcomeKind.score.name,
+  });
   return EventRehearsalBootstrap(
     session: EventRehearsalSession(
       id: base.session.id,

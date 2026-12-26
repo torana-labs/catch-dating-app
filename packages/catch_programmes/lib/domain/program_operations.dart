@@ -254,19 +254,6 @@ class ProgramOperationOutboxEntry {
       payload['functionId'] == functionId &&
       payload['guestId'] == guestId;
 
-  ProgramOperationOutboxEntry copyWith({
-    ProgramOperationOutboxStatus? status,
-    String? lastErrorCode,
-  }) => ProgramOperationOutboxEntry._(
-    kind: kind,
-    programId: programId,
-    clientOperationId: clientOperationId,
-    createdAt: createdAt,
-    status: status ?? this.status,
-    payload: payload,
-    lastErrorCode: lastErrorCode ?? this.lastErrorCode,
-  );
-
   Map<String, Object?> toJson() => {
     'kind': kind.name,
     'programId': programId,

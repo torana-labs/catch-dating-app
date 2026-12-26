@@ -11,6 +11,9 @@ import {
   getEventDetailForPath,
 } from "./eventDetailModel";
 
+const samplePlan = "Sample supper";
+const sampleRun = "Sample river run";
+
 const now = Date.parse("2026-07-24T00:00:00.000Z");
 
 describe("event detail records", () => {
@@ -40,6 +43,17 @@ describe("event detail records", () => {
     expect(getEventDetailForPath("/events/catch-future", records)?.eventId)
       .toBe("catch-future");
     expect(getEventDetailForPath("/events/missing/", records)).toBeNull();
+  });
+
+  it("names the event's own city, and the organizer's only when it has none", () => {
+    const listing = eventReadyListing();
+    const [catchEvent] = listing.catchEvents ?? [];
+    const cityOf = (event: HostListingCatchEvent) =>
+      buildPublicEventDetailRecords([{...listing, catchEvents: [event]}], now)[0].city;
+
+    expect(listing.city).not.toBe("Kathmandu");
+    expect(cityOf({...catchEvent, city: "Kathmandu"})).toBe("Kathmandu");
+    expect(cityOf({...catchEvent, city: undefined})).toBe(listing.city);
   });
 
   it("shows only reviews explicitly scoped to the event id", () => {
@@ -158,7 +172,7 @@ function catchEvent(): HostListingCatchEvent {
   return {
     id: "catch-future",
     role: "hostEventSetup",
-    title: eventDetailCopy.hero.catchActionHeading,
+    title: samplePlan,
     activityKind: "dinner",
     timeline: "upcoming",
     startTime: "2026-08-01T13:30:00.000Z",
@@ -180,7 +194,7 @@ function catchEvent(): HostListingCatchEvent {
 function externalEvent(): HostListingExternalEvent {
   return {
     id: "external-future",
-    title: eventDetailCopy.hero.externalActionHeading,
+    title: sampleRun,
     activityKind: "socialRun",
     availability: "read_only_external",
     startTime: "2026-08-02T01:30:00.000Z",

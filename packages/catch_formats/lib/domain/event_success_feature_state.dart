@@ -1,20 +1,10 @@
 import 'package:catch_formats/domain/event_success_activity_profile.dart';
-import 'package:catch_formats/domain/event_success_coach.dart';
 import 'package:catch_formats/domain/event_success_compatibility_response.dart';
 import 'package:catch_formats/domain/event_success_models.dart';
 import 'package:catch_formats/domain/event_success_playbooks.dart';
 import 'package:catch_formats/domain/event_success_structure.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/generated/structured_domain_copy.g.dart';
-
-enum EventSuccessSetupStatus {
-  needsWork(StructuredDomainCopy.eventSuccessSetupNeedsWork),
-  readyForLaunch(StructuredDomainCopy.eventSuccessSetupReadyForLaunch);
-
-  const EventSuccessSetupStatus(this.label);
-
-  final String label;
-}
 
 enum EventSuccessConversationGraphConsentMode { optIn, optOut }
 
@@ -108,26 +98,8 @@ class EventSuccessHostDraft {
   Set<String> get effectiveSelectedModuleIds =>
       playbook.effectiveModuleSelection(selectedModuleIds);
 
-  List<EventSuccessModule> get selectedModules => playbook.modules
-      .where((module) => effectiveSelectedModuleIds.contains(module.id))
-      .toList(growable: false);
-
-  List<EventSuccessModule> get livePhoneModules => selectedModules
-      .where((module) => module.requiresLivePhoneUse)
-      .toList(growable: false);
-
-  EventSuccessSetupStatus get status => readinessIssues.isEmpty
-      ? EventSuccessSetupStatus.readyForLaunch
-      : EventSuccessSetupStatus.needsWork;
-
   bool isModuleSelected(String moduleId) =>
       effectiveSelectedModuleIds.contains(moduleId);
-
-  EventSuccessHostDraft toggleModule(String moduleId) {
-    final nextIds = {...selectedModuleIds};
-    if (!nextIds.remove(moduleId)) nextIds.add(moduleId);
-    return copyWith(selectedModuleIds: nextIds);
-  }
 
   EventSuccessHostDraft withModuleSelection(String moduleId, bool selected) {
     final nextIds = {...selectedModuleIds};
@@ -140,12 +112,6 @@ class EventSuccessHostDraft {
     return selected && moduleId == EventSuccessModuleCatalog.guidedRotations.id
         ? next.normalizedForSelectedModules()
         : next;
-  }
-
-  EventSuccessHostDraft normalizeForActivity(ActivityKind activityKind) {
-    return normalizeForFormat(
-      EventFormatSnapshot.fromActivityKind(activityKind),
-    );
   }
 
   EventSuccessHostDraft normalizeForFormat(EventFormatSnapshot format) {
@@ -309,6 +275,7 @@ class EventSuccessHostDraft {
   }
 }
 
+/// @internal Waiting for the owner: should the group-size choice in setup also turn the pods or rotations tool on and off?
 extension EventSuccessHostDraftPeopleMix on EventSuccessHostDraft {
   /// Reconciles the legacy grouping module ids with the visible structure.
   ///
@@ -381,128 +348,4 @@ extension EventSuccessHostDraftPeopleMix on EventSuccessHostDraft {
     }
     return copyWith(selectedModuleIds: selectedIds, structureConfig: structure);
   }
-}
-
-class EventSuccessLivePlan {
-  const EventSuccessLivePlan({
-    required this.playbook,
-    required this.durationShape,
-    required this.steps,
-    required this.activeStepIndex,
-    required this.checkedInCount,
-    required this.bookedCount,
-  }) : assert(activeStepIndex >= 0),
-       assert(checkedInCount >= 0),
-       assert(bookedCount >= 0);
-
-  factory EventSuccessLivePlan.fromDraft(
-    EventSuccessHostDraft draft, {
-    int activeStepIndex = 1,
-    int checkedInCount = 18,
-    int bookedCount = 24,
-  }) {
-    return EventSuccessLivePlan(
-      playbook: draft.playbook,
-      durationShape: draft.playbook.durationShape,
-      steps: draft.playbook.runOfShow,
-      activeStepIndex: activeStepIndex.clamp(
-        0,
-        draft.playbook.runOfShow.length - 1,
-      ),
-      checkedInCount: checkedInCount,
-      bookedCount: bookedCount,
-    );
-  }
-
-  final EventSuccessPlaybook playbook;
-  final EventSuccessDurationShape durationShape;
-  final List<EventRunOfShowStep> steps;
-  final int activeStepIndex;
-  final int checkedInCount;
-  final int bookedCount;
-
-  EventRunOfShowStep get activeStep => steps[activeStepIndex];
-
-  double get checkInProgress {
-    if (bookedCount == 0) return 0;
-    return (checkedInCount / bookedCount).clamp(0, 1);
-  }
-
-  double get runOfShowProgress {
-    if (steps.isEmpty) return 0;
-    return ((activeStepIndex + 1) / steps.length).clamp(0, 1);
-  }
-}
-
-class EventSuccessAttendeeState {
-  const EventSuccessAttendeeState({
-    required this.eventTitle,
-    required this.attendeeName,
-    required this.podLabel,
-    required this.prompt,
-    required this.wingmanRequestCandidates,
-    this.checkedIn = true,
-    this.followUpOpen = true,
-  });
-
-  final String eventTitle;
-  final String attendeeName;
-  final String podLabel;
-  final String prompt;
-  final List<WingmanRequestCandidate> wingmanRequestCandidates;
-  final bool checkedIn;
-  final bool followUpOpen;
-}
-
-class WingmanRequestCandidate {
-  const WingmanRequestCandidate({
-    required this.displayName,
-    required this.context,
-    this.marked = false,
-  });
-
-  final String displayName;
-  final String context;
-  final bool marked;
-}
-
-abstract final class EventSuccessFeatureSamples {
-  static final hostDraft = EventSuccessHostDraft.fromPlaybook(
-    EventSuccessPlaybookLibrary.socialRun,
-    targetAttendeeCount: 28,
-  );
-
-  static final livePlan = EventSuccessLivePlan.fromDraft(
-    hostDraft,
-    activeStepIndex: 2,
-    checkedInCount: 22,
-    bookedCount: 28,
-  );
-
-  static const attendeeState = EventSuccessAttendeeState(
-    eventTitle: 'Saturday Social 5K',
-    attendeeName: 'Aarav',
-    podLabel: 'Pace pod B · 6:15-6:45/km',
-    prompt: StructuredDomainCopy.eventSuccessSampleRaceTrainingPrompt,
-    wingmanRequestCandidates: [
-      WingmanRequestCandidate(
-        displayName: 'Naina',
-        context: 'Ran in your pace pod',
-        marked: true,
-      ),
-      WingmanRequestCandidate(
-        displayName: 'Rhea',
-        context: 'Met during cooldown coffee',
-      ),
-      WingmanRequestCandidate(
-        displayName: 'Meera',
-        context: 'Answered the same race prompt',
-      ),
-    ],
-  );
-
-  static final postEventBrief = const EventSuccessCoach().analyze(
-    playbook: EventSuccessPlaybookLibrary.socialRun,
-    scorecard: EventSuccessSampleScorecards.needsStructure,
-  );
 }

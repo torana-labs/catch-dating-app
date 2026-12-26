@@ -1,18 +1,16 @@
 import {validateCatchWhatsappOperatorSetupAuditDocument} from
   "../shared/generated/validators/catchWhatsappOperatorSetupAuditDocument";
 import assert from "node:assert/strict";
-import {createHash} from "node:crypto";
 import {test} from "node:test";
 import type {Auth} from "firebase-admin/auth";
 import type {Firestore} from "firebase-admin/firestore";
-import {createPinnedOperatorHistoryLoader, createProtectedOperatorSetupSources,
+import {createProtectedOperatorSetupSources,
   operatorEmailHash} from "./whatsappOperatorSetupSources";
 import {desiredOperatorClaims, planOperatorSetup, setupHash} from
   "./whatsappOperatorSetup";
 import type {OperatorSetupPlan} from "./whatsappOperatorSetup";
 import {OPERATOR_SETUP_OPERATIONS, OPERATOR_SETUP_AUDITS} from
   "./whatsappOperatorSetupFirestore";
-import type {ReadinessApproval} from "./whatsappReadinessProvisioning";
 import {catchEndpointHash} from "./whatsappReply";
 
 function fixture() {
@@ -225,81 +223,6 @@ async () => {
     await sources.authorizeApply?.("0".repeat(64));
   });
 });
-test("pinned archive loader uses exact generation and " +
-  "rejects missing/false history",
-async () => {
-  const f = fixture();
-  const scope = f.options.scope;
-  const identity = {projectId: scope.projectId, wabaId: scope.wabaId,
-    phoneNumberId: scope.phoneNumberId, recipientUid: scope.recipientUid,
-    endpointHash: scope.endpointHash};
-  const root = {schema: "catch.whatsapp-history-archive/v1", identity,
-    atomicIngressStartedAtMillis: 2000, segments: [{fromMillis: 0,
-      throughMillis: 2000, records: [{messageId: "synthetic-message",
-        receivedAtMillis: 1000, endpointHash: scope.endpointHash,
-        messageType: "text", text: "hello", textTruncated: false}]}]};
-  const bytes = Buffer.from(JSON.stringify(root));
-  const archiveSha256 = createHash("sha256").update(bytes).digest("hex");
-  const approval: ReadinessApproval = {approvalId: "review-create",
-    action: "create", scope: {...identity, evidenceSha256: archiveSha256},
-    reviewerUid: scope.actorUid, reviewedAtMillis: f.options.now(),
-    expiresAtMillis: f.options.now() + 60000,
-    atomicIngressStartedAtMillis: 2000,
-    expectedRecordSha256: null};
-  const pin = {objectPath: "catch-whatsapp-history/synthetic/archive.json",
-    generation: "12345", archiveSha256, trustedPin: {
-      schema: "catch.whatsapp-history-audit-pin/v1" as const,
-      approvalId: approval.approvalId, scope: {...approval.scope},
-      sourceAuditSha256: "a".repeat(64), atomicIngressStartedAtMillis: 2000,
-      coveredThroughMillis: 2000}};
-  let downloads = 0;
-  let currentPin: typeof pin | null = pin;
-  let currentBytes: Uint8Array = bytes;
-  let onPin: (() => void) | undefined;
-  const loader = createPinnedOperatorHistoryLoader({scope, now: f.options.now,
-    loadAuthenticatedPin: async () => {
-      onPin?.();
-      return currentPin;
-    },
-    bucket: {file: (name, options) => {
-      assert.equal(name, pin.objectPath);
-      assert.deepEqual(options, {generation: "12345"});
-      return {download: async (downloadOptions) => {
-        downloads++;
-        assert.deepEqual(downloadOptions, {validation: "crc32c"});
-        return [currentBytes];
-      }};
-    }}});
-  assert.equal(downloads, 0);
-  const loaded = await loader(approval);
-  assert.deepEqual(Buffer.from(loaded.archiveBytes), bytes);
-  const mutableApproval = structuredClone(approval);
-  onPin = () => {
-    mutableApproval.scope.phoneNumberId = "99999";
-  };
-  const detached = await loader(mutableApproval);
-  assert.deepEqual(Buffer.from(detached.archiveBytes), bytes);
-  onPin = undefined;
-  currentPin = null;
-  await assert.rejects(loader(approval));
-  assert.equal(downloads, 2);
-  currentPin = pin;
-  for (const mutate of [() => {
-    currentBytes = new Uint8Array();
-  }, () => {
-    root.segments[0].fromMillis = 1;
-    currentBytes = Buffer.from(JSON.stringify(root));
-  }, () => {
-    root.segments[0].records[0].textTruncated = true;
-    currentBytes = Buffer.from(JSON.stringify(root));
-  }]) {
-    mutate();
-    await assert.rejects(loader(approval));
-  }
-  await assert.rejects(loader({...approval, scope: {...approval.scope,
-    phoneNumberId: "99999"}}));
-});
-
 for (const outcome of ["before", "after", "receipt"]) {
   test(`direct Auth writer ${outcome} unknown cannot consume another permit`,
     async () => {

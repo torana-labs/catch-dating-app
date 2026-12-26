@@ -108,14 +108,14 @@ void main() {
       );
       final page = casesPage(rows: rows, hasMore: true);
       expect(page.cases, hasLength(50));
-      expect(page.nextQuery, caseQuery(cursor: 'case:49'));
+      expect(page.nextCursor, 'case:49');
       expect(() => page.cases.clear(), throwsUnsupportedError);
       rows.clear();
       expect(page.cases, hasLength(50));
-      expect(casesPage(rows: []).nextQuery, isNull);
+      expect(casesPage(rows: []).nextCursor, isNull);
       expect(casesPage(rows: []).serverTime, 0);
       expect(page.serverTime, 2000);
-      final next = page.nextQuery!;
+      final next = caseQuery(cursor: page.nextCursor);
       expect(
         casesPage(
           query: next,
@@ -255,7 +255,11 @@ void main() {
     final change = caseChange();
     expect(change.command, {
       'kind': 'resolveAssistance',
-      'context': caseQuery().context,
+      'context': {
+        'mode': 'live',
+        'organizerId': caseQuery().organizerId,
+        'eventId': caseQuery().eventId,
+      },
       'eventId': 'event-1',
       'operationId': 'case-action:fixture',
       'payload': {

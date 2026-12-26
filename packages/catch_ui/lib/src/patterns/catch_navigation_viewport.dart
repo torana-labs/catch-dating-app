@@ -1,6 +1,6 @@
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/patterns/catch_row_viewport.dart';
-import 'package:catch_ui/src/patterns/catch_workspace_pane_scaffold.dart';
+import 'package:catch_ui/src/patterns/catch_workspace_header_layout.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -365,10 +365,6 @@ class CatchWorkspacePaneScope extends InheritedWidget {
           .dependOnInheritedWidgetOfExactType<CatchWorkspacePaneScope>()
           ?.participatesInHeaderAlignment ??
       true;
-
-  static bool? isSinglePaneOf(BuildContext context) => context
-      .dependOnInheritedWidgetOfExactType<CatchWorkspacePaneScope>()
-      ?.isSinglePane;
 
   @override
   bool updateShouldNotify(CatchWorkspacePaneScope oldWidget) =>

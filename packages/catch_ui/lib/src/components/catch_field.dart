@@ -1037,8 +1037,6 @@ final class CatchField<T> extends StatefulWidget
     helperTone: helperTone,
   );
 
-  static const double compactControlHeight =
-      CatchControlMetrics.compactMinHeight;
   static const double mdControlHeight = CatchControlMetrics.mdMinHeight;
 
   /// Canonical at-rest copy for an empty editable row.

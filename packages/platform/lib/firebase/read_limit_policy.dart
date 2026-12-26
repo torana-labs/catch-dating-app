@@ -4,9 +4,6 @@
 /// but growing lists must not invent a larger value at the call site. Pair
 /// every capped growing list with a cursor path (see `cursor_page.dart`).
 abstract final class ReadLimitPolicy {
-  /// Discovery feeds and other high-density, chronological browse surfaces.
-  static const int feedPage = 40;
-
   /// A larger first window for the mixed internal Explore feed.
   static const int exploreInternalFeedPage = 80;
 
@@ -43,9 +40,6 @@ abstract final class ReadLimitPolicy {
 
   /// Deterministic edge and latest-record lookups.
   static const int lookup = 1;
-
-  /// The fixed provider-account set for one Host organizer.
-  static const int hostPaymentProviders = 2;
 
   /// Open Host Today attention rows for one organizer. This is the server
   /// evaluator's cap (`maxAttentionSourceRows` in

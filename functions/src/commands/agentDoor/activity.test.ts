@@ -1,7 +1,8 @@
 /* eslint-disable max-len */
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {AGENT_ACTIVITY, listAgentActivity} from "./activity";
+import {listAgentActivity} from "./activity";
+import {AGENT_ACTIVITY} from "../../platform/agentAccess/activity";
 import {listAgentConnections} from "./connections";
 import {connect, fixture, mcp, NOW, toolText, type Data} from
   "./doorTestFixtures";

@@ -11,7 +11,10 @@
     "EMIT_OBSERVABILITY_SMOKE_EVENT": "A test event for developers.",
     "ENABLE_OBSERVABILITY_COLLECTION": "Error collection outside production.",
     "VITE_ADMIN_DATA_MODE": "Sample or live data in Admin.",
-    "WEBSITE_AUTO_ROLLBACK": "A release safeguard."
+    "WEBSITE_AUTO_ROLLBACK": "A release safeguard.",
+    "grantProgramStaff": "Staff invites replaced it. Kept for older installed Host apps.",
+    "markEventAttendance": "The guest list's check-in replaced it. Kept for older installed Host apps.",
+    "markEventAttendeeAttendance": "The guest list's check-in replaced it. Kept for older installed Host apps."
   },
   "features": [
     {
@@ -435,43 +438,6 @@
       "code": "packages/catch_pages/lib/celebration/celebration_effects_controller.dart"
     },
     {
-      "id": "person-actions",
-      "title": "Edit a note, log a call, remove a person or change their details",
-      "for": "hosts",
-      "state": "unfinished",
-      "why": "The server side exists, but no screen uses it.",
-      "next": "Add the actions to the person page.",
-      "waitingOn": "engineering",
-      "review": "2027-01-31",
-      "issue": 2243,
-      "gates": [],
-      "code": "apps/host/lib/people/host_customers_controller.dart"
-    },
-    {
-      "id": "saved-venues",
-      "title": "Save a venue and reuse it",
-      "for": "hosts",
-      "state": "unfinished",
-      "why": "The server side exists, but no screen uses it.",
-      "next": "Add a picker when creating an event.",
-      "waitingOn": "engineering",
-      "review": "2027-02-28",
-      "gates": [],
-      "code": "apps/host/lib/presentation/event_management/create/create_event_controller.dart"
-    },
-    {
-      "id": "photo-retry",
-      "title": "Retry only the event photos that failed",
-      "for": "hosts",
-      "state": "unfinished",
-      "why": "The server side exists, but no screen uses it.",
-      "next": "Add a retry button.",
-      "waitingOn": "engineering",
-      "review": "2027-02-28",
-      "gates": [],
-      "code": "apps/host/lib/create/create_event_photo_recovery_controller.dart"
-    },
-    {
       "id": "wedding-setup-forms",
       "title": "Set up rooms, households, guest travel and saved replies",
       "for": "planners",
@@ -591,6 +557,18 @@
       "code": "functions/src/acquisition/responseCalendar.ts"
     },
     {
+      "id": "web-loading-shapes",
+      "title": "Grey shapes while a website or Admin page loads",
+      "for": "everyone",
+      "state": "unfinished",
+      "why": "The apps show them. The web part is built, but both sites still show a spinner.",
+      "next": "Use the shapes on the pages that wait longest, then the rest.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "packages/web-ui/src/components/CatchSkeleton.tsx"
+    },
+    {
       "id": "public-page-video-notes",
       "title": "Video and organizer notes on public pages",
       "for": "hosts",
@@ -695,23 +673,23 @@
       "for": "hosts",
       "state": "unfinished",
       "why": "The server side exists, but no screen uses it.",
-      "next": "Add a create button in Sends.",
+      "next": "Add a one-person WhatsApp hand-off to the person page.",
       "waitingOn": "engineering",
       "review": "2027-02-28",
       "gates": [],
       "code": "apps/host/lib/people/host_audience_controller.dart"
     },
     {
-      "id": "wedding-restore-cancel",
-      "title": "Restore an archived wedding and cancel a staff invite",
+      "id": "wedding-staff-invites",
+      "title": "Invite someone to work on a wedding",
       "for": "planners",
       "state": "unfinished",
-      "why": "The server side exists, but no screen uses it.",
-      "next": "Add the two buttons.",
+      "why": "The invite is saved, but the person is never told and no link opens Host, so nobody can accept one.",
+      "next": "Show invites when the person signs in to Host with that number, and list pending ones for the planner (docs/plans/host_team_access_spec.md, phases 1 and 4).",
       "waitingOn": "engineering",
       "review": "2027-01-31",
       "gates": [],
-      "code": "apps/host/lib/programs/programs/presentation/program_workspace_controller.dart"
+      "code": "functions/src/programs/programStaffInvites.ts"
     },
     {
       "id": "host-stories",
@@ -808,6 +786,151 @@
       "review": "2027-03-31",
       "gates": [],
       "code": "packages/catch_programmes/lib/data/program_hampers_repository.dart"
+    },
+    {
+      "id": "sales-paid-drafts",
+      "title": "A paid AI model writes sales drafts",
+      "for": "staff",
+      "state": "unfinished",
+      "why": "The budget and call records exist, but nothing asks the model.",
+      "next": "The owner decides whether to use one.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [],
+      "code": "functions/src/admin/salesIntelligence/providerAttempt.ts"
+    },
+    {
+      "id": "payment-change-preview",
+      "title": "Hosts see who is affected before payment terms change",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The server can work it out, but no screen asks.",
+      "next": "The owner decides whether Host shows it.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [],
+      "code": "functions/src/domain/formats/eventSetupPreferences/payment.ts"
+    },
+    {
+      "id": "event-assistance-plan",
+      "title": "Hosts choose what event-day help does at each step",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The steps and rules exist, but no screen or worker uses them.",
+      "next": "The owner decides whether to finish it.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [],
+      "code": "functions/src/eventSuccess/operations/catalog.ts"
+    },
+    {
+      "id": "partner-name-permission",
+      "title": "Partners get permission to use an organizer in a campaign",
+      "for": "staff",
+      "state": "unfinished",
+      "why": "The review steps exist, but no screen calls them.",
+      "next": "Add them to the Partners area in Admin.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "functions/src/partners/service.ts"
+    },
+    {
+      "id": "group-messages-in-thread",
+      "title": "Group and automatic messages show in a guest's conversation",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The message bubble exists, but the server does not say which ones a guest got.",
+      "next": "Add the server read, then show them.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "apps/host/lib/people/group_thread_body.dart"
+    },
+    {
+      "id": "payout-onboarding",
+      "title": "Hosts open a payout account from their business and bank details",
+      "for": "hosts",
+      "state": "parked",
+      "why": "Hosts connect their own Razorpay account instead.",
+      "next": "The owner keeps or removes it.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "issue": 1125,
+      "gates": [],
+      "code": "packages/catch_payments/lib/data/host_payment_account_repository.dart"
+    },
+    {
+      "id": "app-funnel",
+      "title": "The guest app measures the steps to a booking",
+      "for": "staff",
+      "state": "unfinished",
+      "why": "The names exist, but the app never records them.",
+      "next": "Record them before the app is advertised.",
+      "waitingOn": "engineering",
+      "review": "2027-01-31",
+      "gates": [],
+      "code": "packages/platform/lib/analytics/app_analytics.dart"
+    },
+    {
+      "id": "event-reveal-animation",
+      "title": "Reveal moments play an animation on the live event page",
+      "for": "guests",
+      "state": "unfinished",
+      "why": "The animations exist, but the page does not play them.",
+      "next": "The owner decides whether to use them.",
+      "waitingOn": "owner",
+      "review": "2027-01-31",
+      "gates": [],
+      "code": "website/src/features/eventRuntime/eventRuntimeMotion.ts"
+    },
+    {
+      "id": "organizer-search-appearances",
+      "title": "Organizers see how often search showed them",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The website can count it, but Explore never does.",
+      "next": "Change Explore and the server rule together.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "website/src/features/organizers/analytics.ts"
+    },
+    {
+      "id": "guest-import-conflicts",
+      "title": "Planners settle a phone, name or email that changed between two guest lists",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "The server finds the differences and accepts answers, but no screen shows them.",
+      "next": "Add a review step to the guest list import.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "functions/src/programs/programGuests.ts"
+    },
+    {
+      "id": "logged-calls",
+      "title": "See the calls logged on a person",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "Hosts can log a call, but only connected assistants can read it back.",
+      "next": "Show logged calls in the person history.",
+      "waitingOn": "engineering",
+      "review": "2027-01-31",
+      "gates": [],
+      "code": "apps/host/lib/people/person_actions.dart"
+    },
+    {
+      "id": "unhide-person",
+      "title": "Bring back a removed person",
+      "for": "hosts",
+      "state": "unfinished",
+      "why": "Removing a person hides them and the server can undo it, but no screen lists hidden people.",
+      "next": "Add a list of removed people with Restore.",
+      "waitingOn": "engineering",
+      "review": "2027-02-28",
+      "gates": [],
+      "code": "apps/host/lib/people/person_actions.dart"
     }
   ]
 }

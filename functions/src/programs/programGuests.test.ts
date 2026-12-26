@@ -6,8 +6,7 @@ import * as admin from "firebase-admin";
 import {baseSeed, deps, request, now} from "../shared/testing/programFixtures";
 import {FakeFirestore, type FakeData} from
   "../shared/testing/programFirestore";
-import {listProgramGuestsHandler, listProgramHouseholdsHandler,
-  upsertProgramGuestHandler,
+import {listProgramHouseholdsHandler, upsertProgramGuestHandler,
   upsertProgramHouseholdHandler} from "./programGuests";
 import {importProgramManifestHandler} from "./programManifestImport";
 import {contractValidator} from "../shared/contractTestValidators";
@@ -214,86 +213,6 @@ test("imports use the same membership move and retain an empty old household",
     assertHouseholdContracts(db);
   });
 
-const functionGuest = (guestId: string, patch: object = {}): FakeData => ({
-  programId: "program-1", organizerId: "org-1",
-  functionId: "fn-sangeet", guestId,
-  invited: true, rsvpStatus: "attending", attendanceStatus: "expected",
-  partySize: 2, createdAt: now, updatedAt: now, revision: 1,
-  ...patch,
-});
-
-test("guest pages carry per-function invitation and RSVP rows", async () => {
-  const db = new FakeFirestore(seed());
-  db.setDoc("programFunctionGuests/fn-sangeet_guest-1",
-    functionGuest("guest-1"));
-  db.setDoc("programFunctionGuests/fn-mehndi_guest-1",
-    functionGuest("guest-1",
-      {functionId: "fn-mehndi", rsvpStatus: "declined", partySize: null}));
-  db.setDoc("programFunctionGuests/fn-sangeet_other",
-    functionGuest("guest-other-program"));
-  const page = await listProgramGuestsHandler(request({
-    programId: "program-1",
-  }, "manager-1"), deps(db));
-  assert.deepEqual(
-    page.functionGuests.map((row) => `${row.functionId}:${row.guestId}`)
-      .sort(),
-    ["fn-mehndi:guest-1", "fn-sangeet:guest-1"],
-  );
-  const sangeet = page.functionGuests
-    .find((row) => row.functionId === "fn-sangeet")!;
-  assert.equal(sangeet.rsvpStatus, "attending");
-  assert.equal(sangeet.partySize, 2);
-});
-
-test("function guest rows follow the guest page, not the program", async () => {
-  const db = new FakeFirestore(seed());
-  db.setDoc("programFunctionGuests/fn-sangeet_guest-1",
-    functionGuest("guest-1"));
-  db.setDoc("programFunctionGuests/fn-sangeet_guest-2",
-    functionGuest("guest-2"));
-  const first = await listProgramGuestsHandler(request({
-    programId: "program-1", limit: 1,
-  }, "manager-1"), deps(db));
-  assert.equal(first.functionGuests.length, 1);
-  const second = await listProgramGuestsHandler(request({
-    programId: "program-1", limit: 1, cursor: first.nextCursor!,
-  }, "manager-1"), deps(db));
-  assert.equal(second.functionGuests.length, 1);
-  assert.notEqual(first.functionGuests[0].guestId,
-    second.functionGuests[0].guestId);
-});
-
-test("corrupt function guest rows fail closed on ownership", async () => {
-  const db = new FakeFirestore(seed());
-  db.setDoc("programFunctionGuests/fn-sangeet_guest-1",
-    functionGuest("guest-1", {organizerId: "foreign"}));
-  await assert.rejects(listProgramGuestsHandler(request({
-    programId: "program-1",
-  }, "manager-1"), deps(db)), /ownership needs reconciliation/);
-});
-
-test("equal-name guests remain visible across every page boundary",
-  async () => {
-    const equalSeed = baseSeed();
-    equalSeed["programGuests/guest-1"].displayName = "Same Name";
-    equalSeed["programGuests/guest-2"].displayName = "Same Name";
-    equalSeed["programGuests/guest-3"] =
-      {...equalSeed["programGuests/guest-1"]};
-    const db = new FakeFirestore(seedWorkspaceFieldAssertions(equalSeed));
-    const seen: string[] = [];
-    let cursor: string | null = null;
-    do {
-      const page = await listProgramGuestsHandler(request({
-        programId: "program-1", limit: 1, ...(cursor ? {cursor} : {}),
-      }, "manager-1"), deps(db));
-      seen.push(...page.guests.map((guest) => guest.guestId));
-      cursor = page.nextCursor;
-      assert.ok(seen.length <= 3);
-    } while (cursor);
-    assert.deepEqual(seen, ["guest-1", "guest-2", "guest-3"]);
-  });
-
-
 test("household inventory reports overflow instead of silently dropping rows",
   async () => {
     const db = new FakeFirestore(baseSeed());
@@ -318,7 +237,8 @@ const guestDeskGrant = (uid: string, duty: string): FakeData => ({
   revokedBy: null, revokedAt: null, updatedAt: now, revision: 1,
 });
 
-for (const read of [listProgramGuestsHandler, listProgramHouseholdsHandler]) {
+{
+  const read = listProgramHouseholdsHandler;
   test(`${read.name} retries a revoked grant before returning private rows`,
     async () => {
       const db = new FakeFirestore({...seed(),
@@ -389,7 +309,7 @@ for (const read of [listProgramGuestsHandler, listProgramHouseholdsHandler]) {
     });
 }
 
-test("guestRelations staff read the guest desk while greeters stay locked out",
+test("guestRelations staff read households while greeters stay locked out",
   async () => {
     const db = new FakeFirestore({...seed(),
       "programStaffGrants/program-1__desk-1": guestDeskGrant(
@@ -397,32 +317,13 @@ test("guestRelations staff read the guest desk while greeters stay locked out",
       "programStaffGrants/program-1__greeter-1": guestDeskGrant(
         "greeter-1", "airportGreeter"),
     });
-    const page = await listProgramGuestsHandler(request({
-      programId: "program-1",
-    }, "desk-1"), deps(db));
-    assert.equal(page.guests.length, 2);
     const households = await listProgramHouseholdsHandler(request({
       programId: "program-1",
     }, "desk-1"), deps(db));
     assert.equal(households.households.length, 2);
-    await assert.rejects(listProgramGuestsHandler(request({
-      programId: "program-1",
-    }, "greeter-1"), deps(db)), /guestRelations/);
     await assert.rejects(listProgramHouseholdsHandler(request({
       programId: "program-1",
     }, "greeter-1"), deps(db)), /guestRelations/);
-  });
-
-test("guest inventory rejects foreign ownership and cursor references",
-  async () => {
-    const db = new FakeFirestore(seed());
-    db.updateDoc("programGuests/guest-2", {organizerId: "foreign"});
-    await assert.rejects(listProgramGuestsHandler(request({
-      programId: "program-1",
-    }, "manager-1"), deps(db)), /ownership needs reconciliation/);
-    await assert.rejects(listProgramGuestsHandler(request({
-      programId: "program-1", cursor: "guest-2",
-    }, "manager-1"), deps(db)), /Unknown page cursor/);
   });
 
 test("missing previous households cannot be silently replaced by guest edits",

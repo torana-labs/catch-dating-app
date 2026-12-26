@@ -230,10 +230,6 @@ class OrganizerDetailBodyState {
     OrganizerPageSection.photos => page.moments.isNotEmpty,
     OrganizerPageSection.reviews => page.latestReviews.isNotEmpty,
   };
-
-  bool canMessageHost(String hostUid) {
-    return messageableHostUids.contains(hostUid) && !isMessageHostPending;
-  }
 }
 
 sealed class HostOrganizerDetailScreenState {

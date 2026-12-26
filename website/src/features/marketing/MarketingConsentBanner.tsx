@@ -21,7 +21,7 @@ const choiceFor = (ticks: readonly string[]): Choice =>
 
 /**
  * The consent banner. It shows until a current choice exists; afterwards the
- * footer's "Privacy choices" (shared/site `PrivacyChoicesButton`) reopens it
+ * footer's "Privacy choices" (shared/site `PublicSiteFooter`) reopens it
  * through `marketingConsentOpenEvent`, so no control floats over the page.
  *
  * Allow is the one filled button and Reject sits under it at the same size,

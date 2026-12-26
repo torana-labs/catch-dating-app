@@ -18,7 +18,6 @@ import {assertDeliveryMessage, readDeliveryWorkRecords} from
 import {hostDeliveryStatus, manualDeliveryActions} from
   "./deliveryReviewPolicy";
 
-export {hostDeliveryStatus} from "./deliveryReviewPolicy";
 
 export type HostDeliveryView = Response["view"];
 export type DeliveryCoordination = ReturnType<typeof readDeliveryWorkRecords>;

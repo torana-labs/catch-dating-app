@@ -7,7 +7,7 @@ import {checkScreenTopBarContracts} from "./check_screen_top_bar_contracts.mjs";
 import {splitInlineEntries} from "../lib/split_registry.mjs";
 import {topBarRegistrySpec, topBarStems} from "./lib/screen_registries.mjs";
 
-test("accepts registered app-bar, root-screen, geometry, and hero contracts", () => {
+test("accepts registered app-bar, root-screen, and hero contracts", () => {
   const root = fixtureRoot({
     source: screenBar("July 2026"),
     contract: screenContract(),
@@ -265,19 +265,6 @@ test("flags raw sliver chrome until a durable hero exception is registered", () 
   const result = checkScreenTopBarContracts({root});
 
   assert.ok(hasFinding(result, "unregistered-raw-chrome"));
-});
-
-test("flags an aliased or non-zero canonical screen-title inset", () => {
-  const root = fixtureRoot({
-    source: screenBar("Calendar"),
-    contract: screenContract(),
-    tokenSource:
-      "static const EdgeInsets screenTitleBlock = pageHeaderCompact;",
-  });
-
-  const result = checkScreenTopBarContracts({root});
-
-  assert.ok(hasFinding(result, "screen-geometry-not-owned"));
 });
 
 test("accepts an app-bar-only ownership manifest", () => {
@@ -656,7 +643,7 @@ test("flags a tracked root Screen that drops its canonical owner", () => {
         source: `
           class DashboardHomeScreen extends StatelessWidget {
             Widget build(BuildContext context) =>
-              CatchStepHeader(title: 'Home');
+              CatchSection(title: 'Home');
           }
         `,
       },
@@ -839,20 +826,11 @@ function fixtureRoot({
   manualSource,
   manualHeaders = [],
   trackedRootSources = [],
-  tokenSource = `
-    static const EdgeInsets screenTitleBlock = EdgeInsets.fromLTRB(
-      CatchSpacing.s5,
-      CatchSpacing.s0,
-      CatchSpacing.s5,
-      CatchSpacing.s3,
-    );
-  `,
 }) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "catch-screen-chrome-"));
   write(root, contract?.path ?? compactContract().path, source);
   if (includeRootContracts) {
     write(root, configuredRootSurface.path, rootSource);
-    write(root, "packages/catch_tokens/lib/src/semantic/catch_insets.dart", tokenSource);
   }
   if (extraSource != null) {
     write(root, "lib/new/new_screen.dart", extraSource);
@@ -902,11 +880,6 @@ function fixtureRoot({
   if (includeRootContracts) {
     manifest.rootScreenManifestPath =
       "tool/design/root_screen_composition_contracts.json";
-    manifest.screenGeometry = {
-      tokenPath: "packages/catch_tokens/lib/src/semantic/catch_insets.dart",
-      token: "screenTitleBlock",
-      topInset: "CatchSpacing.s0",
-    };
     manifest.rootHeaders = configuredRootHeaders;
   }
   write(
@@ -924,16 +897,3 @@ function write(root, relativePath, contents) {
   fs.mkdirSync(path.dirname(absolutePath), {recursive: true});
   fs.writeFileSync(absolutePath, contents);
 }
-
-
-test("screen geometry rejects app-local and escaped token sources", (t) => {
-  for (const tokenPath of ["lib/core/theme/local.dart", "packages/catch_tokens/lib/../../local.dart"]) {
-    const root = fixtureRoot({source: screenBar("Review"), contract: screenContract()});
-    t.after(() => fs.rmSync(root, {recursive: true, force: true}));
-    const file = path.join(root, "tool/design/screen_top_bar_contracts.json");
-    const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
-    manifest.screenGeometry.tokenPath = tokenPath;
-    fs.writeFileSync(file, JSON.stringify(manifest));
-    assert.ok(checkScreenTopBarContracts({root}).findings.some((finding) => finding.code === "invalid-screen-geometry-path"));
-  }
-});

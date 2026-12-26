@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:catch_events/data/event_repository.dart';
+import 'package:catch_events/data/organizer_event_venue_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
+import 'package:catch_events/domain/organizer_event_venue.dart';
 import 'package:catch_host_app/create/create_basics_screen.dart';
 import 'package:catch_host_app/create/create_controller.dart';
 import 'package:catch_host_app/create/create_editor_screen.dart';
@@ -12,12 +14,16 @@ import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_handlers.dart';
 import 'package:catch_host_app/create/create_plan_body.dart';
 import 'package:catch_host_app/create/create_plan_screen.dart';
+import 'package:catch_host_app/create/create_saved_places.dart';
 import 'package:catch_host_app/create/create_share_screen.dart';
 import 'package:catch_host_app/create/create_tickets_screen.dart';
 import 'package:catch_host_app/create/create_when_screen.dart';
 import 'package:catch_host_app/create/private_event_draft_restore.dart';
+import 'package:catch_host_app/create/saved_venue_controller.dart';
 import 'package:catch_host_app/create/widgets/create_calendar_sheet.dart';
 import 'package:catch_host_app/create/widgets/create_plan_step_sheet.dart';
+import 'package:catch_host_app/create/widgets/create_saved_places_sheet.dart';
+import 'package:catch_host_app/create/widgets/event_photo_sheet.dart';
 import 'package:catch_host_app/create/widgets/host_draft_exit_dialog.dart';
 import 'package:catch_host_app/events/location_picker_screen.dart'
     show LocationPickerResult, LocationPickerScreen;
@@ -37,6 +43,7 @@ import 'package:catch_platform/routing/app_deep_links.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -125,7 +132,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
             ref.watch(hostOrganizerBillingStatusProvider(organizer.id)),
           ).value?.trial
         : null;
-    final state = ref.watch(provider).copyWith(trial: trial);
+    final state = _withSavedPlaces(ref.watch(provider).copyWith(trial: trial));
     final today = _today;
     final handlers = _handlers(state);
     final Widget? overlay = switch (state.step) {
@@ -221,6 +228,36 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     );
   }
 
+  /// The where step's saved places. Nothing is offered while they are read,
+  /// or when they cannot be: the map picker works without them.
+  CreateFlowState _withSavedPlaces(CreateFlowState state) {
+    if (state.step != CreateStep.when) return state;
+    final saving = ref.watch(SavedVenueController.saveMutation);
+    listenToCatchMutationErrors(
+      context,
+      ref,
+      mutations: [
+        SavedVenueController.saveMutation,
+        SavedVenueController.archiveMutation,
+      ],
+    );
+    final venues = catchAsyncStateFromAsyncValue(
+      ref.watch(watchOrganizerEventVenuesProvider(widget.organizer.id)),
+    ).value;
+    return state.copyWith(
+      hasSavedPlaces: venues?.isNotEmpty ?? false,
+      placeSave: createPlaceSave(
+        place: createDraftPlace(state.draft),
+        venues: venues,
+        saving: saving.isPending,
+        justSaved: switch (saving) {
+          MutationSuccess(:final value) => value,
+          _ => null,
+        },
+      ),
+    );
+  }
+
   CreateHandlers _handlers(CreateFlowState state) {
     final controller = _controller;
     return CreateHandlers(
@@ -236,6 +273,8 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
           controller.edit((d) => d.copyWith(distance: value.trim())),
       onPace: (value) => controller.edit((d) => d.copyWith(paceName: value)),
       onAddPhoto: () => unawaited(controller.addPhotos()),
+      onPhoto: (url) => unawaited(_photoOptions(state, url)),
+      onRetryPhotos: () => unawaited(controller.retryPhotos()),
       onDate: controller.setDate,
       onPickDate: () => setState(() {
         _calendarPick = DateTime.tryParse(state.draft.eventLocalDate ?? '');
@@ -244,6 +283,8 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
       onStart: () => unawaited(_pickStart(state)),
       onEnd: () => unawaited(_pickEnd(state)),
       onPlace: () => unawaited(_pickPlace(state)),
+      onSavedPlaces: () => unawaited(_chooseSavedPlace()),
+      onSavePlace: () => unawaited(_savePlace(state)),
       onDirections: (value) =>
           controller.edit((d) => d.copyWith(locationDetails: value)),
       onSellElsewhere: (value) =>
@@ -426,6 +467,74 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
       title: context.l10n.hostCreateEnds,
     );
     if (time != null && mounted) _controller.setEnd(time.hour, time.minute);
+  }
+
+  Future<void> _photoOptions(CreateFlowState state, String url) async {
+    final action = await showEventPhotoSheet(
+      context,
+      index: state.photoUrls.indexOf(url),
+      count: state.photoUrls.length,
+    );
+    if (action != null && mounted) await _controller.changePhoto(url, action);
+  }
+
+  /// Chooses from the saved places as they are now: a removed one leaves the
+  /// open sheet, and the sheet closes after the last.
+  Future<void> _chooseSavedPlace() async {
+    final provider = watchOrganizerEventVenuesProvider(widget.organizer.id);
+    final venue = await showCatchBottomSheet<OrganizerEventVenue>(
+      context: context,
+      builder: (_) => Consumer(
+        builder: (context, ref, _) {
+          ref.listen(provider, (_, next) {
+            final venues = catchAsyncStateFromAsyncValue(next).value;
+            if (venues != null && venues.isEmpty) {
+              unawaited(Navigator.of(context).maybePop());
+            }
+          });
+          final removing = ref
+              .watch(SavedVenueController.archiveMutation)
+              .isPending;
+          return CreateSavedPlacesSheet(
+            venues:
+                catchAsyncStateFromAsyncValue(ref.watch(provider)).value ??
+                const [],
+            onRemove: removing
+                ? null
+                : (venue) => unawaited(_removePlace(venue)),
+          );
+        },
+      ),
+    );
+    if (venue != null && mounted) _controller.setPlace(venue.meetingLocation);
+  }
+
+  Future<void> _removePlace(OrganizerEventVenue venue) async {
+    // A place just saved can be offered again once it is off the list.
+    SavedVenueController.saveMutation.reset(ref);
+    try {
+      await SavedVenueController.archiveMutation.run(
+        ref,
+        (tx) => tx.get(savedVenueControllerProvider.notifier).archive(venue),
+      );
+    } on Object {
+      // The mutation listener shows the error; the place stays listed.
+    }
+  }
+
+  Future<void> _savePlace(CreateFlowState state) async {
+    final place = createDraftPlace(state.draft);
+    if (place == null) return;
+    try {
+      await SavedVenueController.saveMutation.run(
+        ref,
+        (tx) => tx
+            .get(savedVenueControllerProvider.notifier)
+            .save(organizerId: widget.organizer.id, meetingLocation: place),
+      );
+    } on Object {
+      // The mutation listener shows the error; the place can be saved again.
+    }
   }
 
   Future<void> _pickPlace(CreateFlowState state) async {

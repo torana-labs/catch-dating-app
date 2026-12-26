@@ -17,9 +17,8 @@ export const maxApplicationDetailFanOut = 100;
 
 /**
  * Reads one application's manager view from current sources inside a
- * transaction, without writing: exactly what getOrganizerApplicationDetail
- * returns, every source read in the transaction so a delayed trigger cannot
- * bring back answers a withdrawal masked.
+ * transaction, without writing: every source is read in the transaction so a
+ * delayed trigger cannot bring back answers a withdrawal masked.
  * @param {FirebaseFirestore.Firestore} db Firestore.
  * @param {FirebaseFirestore.Transaction} tx The read transaction.
  * @param {string} applicationId The organizerApplications document id.

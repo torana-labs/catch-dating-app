@@ -36,7 +36,7 @@ import {prepareDepartureDecision, prepareRouteDecision,
   "./movementDecisions";
 import {assistanceReceiptRef, isMillis, isRevision, replayAssistanceReceipt,
   writeAssistanceReceipt} from "./assistanceReceipts";
-export {GROUP_PROGRESS} from "./groupProgressReader";
+
 export const DEPARTURE_RECEIPT_COMMAND = "eventAssistanceDeparture";
 export const ROUTE_RECEIPT_COMMAND = "eventAssistanceRoute";
 

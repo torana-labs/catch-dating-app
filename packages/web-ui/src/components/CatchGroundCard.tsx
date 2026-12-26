@@ -24,7 +24,7 @@ export interface CatchGroundCardProps
  * A Website v2 card: a rounded block on one ground that holds whatever the
  * page arranges in it, such as a share panel, a form step or a pitch. Library
  * text inside takes the ground's inks, and the ink ground resolves components
- * through the dark theme, as `CatchBand` does for a full-width section.
+ * through the dark theme, as a `CatchSurface` band does for a full-width section.
  * A `CatchField` in the card draws the boards' boxed input at rest (a white
  * fill and a stroke in the ground's ink), so a form step reads on any ground.
  */

@@ -105,23 +105,4 @@ void main() {
     expect(pages.nextPageError, isA<StateError>());
     expect(pages.hasMore, isTrue);
   });
-
-  test('Messages reads the threads opened so far', () async {
-    final subscription = container.listen(
-      hostWhatsappThreadsProvider('org'),
-      (_, _) {},
-    );
-    addTearDown(subscription.close);
-    repository.pager.controller.add(
-      LivePages(items: [wa('one', 'person')], hasMore: false),
-    );
-    await flushTestEventQueue();
-    expect(
-      container
-          .read(hostWhatsappThreadsProvider('org'))
-          .requireValue
-          .map((thread) => thread.threadId),
-      ['one'],
-    );
-  });
 }

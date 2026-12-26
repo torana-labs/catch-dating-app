@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:catch_connections/data/swipe_candidate_callable_response.dart';
 import 'package:catch_discovery/data/explore_search_repository.dart';
-import 'package:catch_events/data/event_callable_responses.dart';
 import 'package:catch_events/data/generated/create_event_callable_request.g.dart'
     show CreateEventCallableRequest, CreateEventPrivateAccess;
 import 'package:catch_events/data/places_callable_requests.dart';
@@ -347,12 +346,6 @@ void main() {
       );
 
       _expectValid('MarkEventAttendanceCallableResponse', attendanceResponse);
-      expect(
-        MarkEventAttendanceCallableResponse.fromCallableData(
-          attendanceResponse,
-        ).attended,
-        isTrue,
-      );
       _expectValid(
         'PlacesAutocompleteCallableResponse',
         placesAutocompleteResponse,
@@ -441,10 +434,6 @@ void main() {
       // Wrong root shape (non-Map).
       expect(
         () => CreateOrganizerCallableResponse.fromCallableData('not-a-map'),
-        throwsStateError,
-      );
-      expect(
-        () => MarkEventAttendanceCallableResponse.fromCallableData(null),
         throwsStateError,
       );
       expect(

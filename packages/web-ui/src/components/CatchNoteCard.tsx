@@ -32,6 +32,7 @@ export interface CatchNoteCardProps {
  * Proposal WebOrgNote: one note from an organiser on their page, on a tile:
  * when it was posted (and whether it is pinned), the note, an optional photo
  * in a 2:1 crop and an optional link.
+ * @feature public-page-video-notes
  */
 export function CatchNoteCard({when, body, pinned = false, pinnedLabel = "Pinned", photo, action, as: Element = "article"}: CatchNoteCardProps) {
   return (

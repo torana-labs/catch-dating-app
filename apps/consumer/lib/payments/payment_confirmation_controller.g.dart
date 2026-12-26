@@ -58,4 +58,4 @@ final class PaymentConfirmationControllerProvider
 }
 
 String _$paymentConfirmationControllerHash() =>
-    r'9ba8d00bd1a8a90f8b11d974e8df3b23ca66c372';
+    r'78ca4a34c6574acc0116ea8fdbf094b423f6769d';

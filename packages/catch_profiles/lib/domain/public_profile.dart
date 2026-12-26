@@ -106,10 +106,6 @@ extension PublicProfilePhotos on PublicProfile {
   }
 }
 
-extension PublicProfileRunPreferences on PublicProfile {
-  RunningPreferences get runningPreferences => activityPreferences.running;
-}
-
 void _migrateActivityPreferences(Map<String, dynamic> migrated) {
   final activityPreferences = _stringKeyedMap(migrated['activityPreferences']);
   final running = _stringKeyedMap(activityPreferences['running']);

@@ -14,22 +14,6 @@ class ProgramWorkspaceController extends _$ProgramWorkspaceController {
   ProgramSetupRepository get _repository =>
       ref.read(programSetupRepositoryProvider);
 
-  Future<ProgramMutationResult> createProgram({
-    required String organizerId,
-    required String kind,
-    required String title,
-    required String timezone,
-    required DateTime startsAt,
-    required DateTime endsAt,
-  }) => _repository.createProgram(
-    organizerId: organizerId,
-    kind: kind,
-    title: title,
-    timezone: timezone,
-    startsAt: startsAt,
-    endsAt: endsAt,
-  );
-
   Future<ProgramMutationResult> upsertFunction({
     required String programId,
     required String name,
@@ -192,17 +176,11 @@ class ProgramWorkspaceController extends _$ProgramWorkspaceController {
     expiresAt: expiresAt,
   );
 
-  Future<ProgramMutationResult> grantStaff({
+  /// Cancels an invite nobody has accepted yet.
+  Future<ProgramMutationResult> cancelStaffInvite({
     required String programId,
-    required String phoneNumber,
-    required List<ProgramDutyAssignment> duties,
-    required DateTime expiresAt,
-  }) => _repository.grantStaff(
-    programId: programId,
-    phoneNumber: phoneNumber,
-    duties: duties,
-    expiresAt: expiresAt,
-  );
+    required String inviteId,
+  }) => _repository.revokeStaffInvite(programId: programId, inviteId: inviteId);
 
   Future<ProgramMutationResult> revokeStaff({
     required String programId,
@@ -217,6 +195,7 @@ class ProgramWorkspaceController extends _$ProgramWorkspaceController {
     expectedRevision: expectedRevision,
   );
 
+  /// Restores an archived program while its grace period lasts.
   Future<ProgramMutationResult> unarchiveProgram({
     required String programId,
     required int expectedRevision,

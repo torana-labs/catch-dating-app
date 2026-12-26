@@ -16,7 +16,6 @@ import {
   organizerManagers,
   ownerProgramAccessView,
   programAccessViewFor,
-  programWriteChangesStaffViews,
   reconcileOrganizerManagerViews,
   reconcileProgramAccessView,
   staffProgramAccessView,
@@ -364,14 +363,3 @@ test("a manager change reaches every programme of the organizer",
     assert.equal(store.getDoc("programAccessViews/program-other__host-2"),
       undefined);
   });
-
-test("only a new, removed or re-owned program rewrites staff views", () => {
-  assert.equal(programWriteChangesStaffViews(undefined, {createdBy: "a"}),
-    true);
-  assert.equal(programWriteChangesStaffViews({createdBy: "a"}, undefined),
-    true);
-  assert.equal(programWriteChangesStaffViews({createdBy: "a",
-    organizerId: "o"}, {createdBy: "a", organizerId: "o", title: "x"}), false);
-  assert.equal(programWriteChangesStaffViews({createdBy: "a",
-    organizerId: "o"}, {createdBy: "b", organizerId: "o"}), true);
-});

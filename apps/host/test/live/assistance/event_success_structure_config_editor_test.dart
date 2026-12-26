@@ -228,7 +228,7 @@ Future<void> _pumpEditor(
 }
 
 void _invokeChoice(WidgetTester tester, String label, {String? field}) {
-  tester.widgetList<CatchChip>(_choice(label, field: field)).last.onPressed!();
+  tester.widgetList<CatchChip>(_choice(label, field: field)).last.onTap!();
 }
 
 Future<void> _openField(WidgetTester tester, String title) async {

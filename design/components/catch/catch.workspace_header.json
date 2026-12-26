@@ -175,15 +175,15 @@
   "naming": {
     "useCase": "Workspace",
     "comparedWith": [
-      "catch.step_header",
+      "catch.pane_header",
       "catch.screen_body"
     ],
-    "reason": "Heads one pane of the screen body beside sibling panes, with views, filters and position as data; the step header heads one step of a flow with its progress."
+    "reason": "Heads one pane of the screen body beside sibling panes, with views, filters and position as data; the pane header is the plain 56 px row that heads one pane of a list and detail layout."
   },
   "surfaceComparisons": [
     {
       "entry": "website:shared_band_header",
-      "reason": "The opening of a website band: an optional kicker, a page-title headline as an h1 or h2 and an optional lead, stacked or with the lead across from the headline, in the inks of the band's ground. It lays its parts out with catch.stack and sets them with catch.text; it is neither a general stack nor a text style, and it draws no box. Its name shares the header role noun with catch.step_header and catch.workspace_header, but it heads a marketing band: no step position, back action, filters or workspace views."
+      "reason": "The opening of a website band: an optional kicker, a page-title headline as an h1 or h2 and an optional lead, stacked or with the lead across from the headline, in the inks of the band's ground. It lays its parts out with catch.stack and sets them with catch.text; it is neither a general stack nor a text style, and it draws no box. Its name shares the header role noun with catch.pane_header and catch.workspace_header, but it heads a marketing band: no step position, back action, filters or workspace views."
     },
     {
       "entry": "website:shared_public_site_header",

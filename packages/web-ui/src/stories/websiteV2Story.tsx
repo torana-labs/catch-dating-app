@@ -1,5 +1,6 @@
 import type {CSSProperties, ReactNode} from "react";
-import {CatchGap} from "../components/CatchGap";
+import {CatchRoot} from "../components/CatchRoot";
+import {CatchStack} from "../components/CatchStack";
 import {CatchLegacyText} from "../components/CatchLegacyText";
 import type {Ground} from "../components/palette";
 import {PageFrame} from "./referenceScreens";
@@ -42,46 +43,6 @@ export function StoryTile({
       <CatchLegacyText as="h3" color="inherit" variant="displayXs">{title}</CatchLegacyText>
       {body ? <CatchLegacyText as="p" color="inherit" variant="bodyM">{body}</CatchLegacyText> : null}
     </div>
-  );
-}
-
-/** A section opening: eyebrow, display headline and lead. */
-export function StoryHeading({eyebrow, lead, title}: {eyebrow?: string; lead?: string; title: string}) {
-  return (
-    <CatchGap size="related">
-      {eyebrow ? <CatchLegacyText as="span" variant="supportingStrong">{eyebrow}</CatchLegacyText> : null}
-      <CatchLegacyText as="h2" variant="displayL">{title}</CatchLegacyText>
-      {lead ? <CatchLegacyText as="p" color="ink2" variant="bodyL">{lead}</CatchLegacyText> : null}
-    </CatchGap>
-  );
-}
-
-/** A photo filling its cell at the given aspect ratio. */
-export function StoryPhoto({alt, aspectRatio = "4 / 3", src}: {alt: string; aspectRatio?: string; src: string}) {
-  return (
-    <img
-      alt={alt}
-      src={src}
-      style={{aspectRatio, borderRadius: "var(--catch-radius-lg)", display: "block", objectFit: "cover", width: "100%"}}
-    />
-  );
-}
-
-/** An app capture in a plain device outline. */
-export function StoryPhone({alt, src}: {alt: string; src: string}) {
-  return (
-    <span
-      style={{
-        background: "var(--catch-palette-night-surface)",
-        borderRadius: "var(--catch-space-s9)",
-        boxShadow: "var(--catch-elevation-overlay)",
-        display: "block",
-        overflow: "hidden",
-        padding: "var(--catch-space-micro10)",
-      }}
-    >
-      <img alt={alt} src={src} style={{borderRadius: "var(--catch-space-s7)", display: "block", width: "100%"}} />
-    </span>
   );
 }
 
@@ -202,5 +163,5 @@ export function StoryGlyph({name}: {name: keyof typeof glyphs}) {
 
 /** Full-width story canvas: a page frame that fills the story viewport. */
 export function StoryPage({children}: {children: ReactNode}) {
-  return <PageFrame width="fill">{children}</PageFrame>;
+  return <CatchRoot theme="day"><PageFrame width="fill">{children}</PageFrame></CatchRoot>;
 }

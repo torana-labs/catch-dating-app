@@ -2,7 +2,7 @@
  * Website v2 ground card (CAT-251): radius lg, 20px inside, 12px for a card
  * inside a card and 28px for a pitch, which steps down to 20px below 840px.
  * The card stacks what it holds with no gap of its own; the caller arranges
- * the contents with CatchGap. An outlined card draws the emphasis stroke in
+ * the contents with CatchStack. An outlined card draws the emphasis stroke in
  * its ground's ink at opacity.groundCardOutline.
  *
  * Field contract: a card gives the CatchFields it holds the boards' boxed input

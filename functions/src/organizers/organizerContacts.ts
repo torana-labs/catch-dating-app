@@ -145,18 +145,6 @@ const maxOrganizerManualTags = 20;
 const maxContactManualTags = 5;
 const maxSortedCandidateScan = 2500;
 
-/**
- * Contact reads load the CRM projection and its schema validators in the same
- * Functions process. Keep enough startup headroom and cap per-instance work so
- * a transient traffic burst cannot reproduce the 256 MiB production OOM loop.
- */
-export const organizerContactReadCallableLimits = {
-  timeoutSeconds: 60,
-  memory: "512MiB" as const,
-  maxInstances: 20,
-  concurrency: 20,
-};
-
 type ContactSort = NonNullable<ListOrganizerContactsCallablePayload["sort"]>;
 
 interface OrganizerContactsDeps {
@@ -1581,7 +1569,11 @@ function reportedRevenueFact(
   };
 }
 
-function contactPaymentRevenueFacts(
+/**
+ * What each completed payment for these events left the organizer.
+ * @internal Exported so tests can check refunds come off what a guest spent.
+ */
+export function contactPaymentRevenueFacts(
   payments: PaymentDocument[],
   eventIds: Set<string>,
 ): RevenueFact[] {
@@ -1604,18 +1596,6 @@ function contactPaymentRevenueFacts(
     });
   }
   return facts;
-}
-
-/** Aggregates completed Catch payments and organizer-reported event facts. */
-export function summarizeContactRevenue(
-  payments: PaymentDocument[],
-  eventIds: Set<string>,
-  coverage: "exact" | "partial"
-): GetOrganizerContactDetailCallableResponse["revenue"] {
-  return summarizeContactRevenueFacts({
-    facts: contactPaymentRevenueFacts(payments, eventIds),
-    coverage,
-  }).revenue;
 }
 
 export function summarizeContactRevenueFacts(params: {
@@ -3389,4 +3369,3 @@ function normalizeNullableString(value: unknown): unknown {
   const normalized = value.trim();
   return normalized.length === 0 ? null : normalized;
 }
-

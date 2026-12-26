@@ -8,8 +8,8 @@
  *   node tool/firebase/feature_states.mjs --live prod     against production
  *
  * --check runs on every change. It refuses a feature switch, a sleeping
- * Function, a hard-coded off value or a backend action no screen calls that
- * the list doesn't explain. --live also reports reviews that are overdue. It
+ * Function, a hard-coded off value, a backend action no screen calls or code
+ * marked `@feature <id>` that the list doesn't explain. --live also reports reviews that are overdue. It
  * reads names and switch values only. The daily workflow (feature-states.yml)
  * runs it with --issue, which keeps one GitHub issue in step: opened on the
  * first finding, updated while any remain, closed when none do.
@@ -21,6 +21,7 @@ import path from "node:path";
 import process from "node:process";
 import {fileURLToPath} from "node:url";
 
+import {githubIssueApi, keepIssue} from "../lib/github_issues.mjs";
 import {listFirebaseFunctionExports, readDormantFirebaseFunctionTargets} from
   "./list_firebase_function_targets.mjs";
 import {readFirebaseProjectAliases} from "../lib/firebase_project.mjs";
@@ -68,6 +69,15 @@ export function callablesWithoutClient({clientSources, exports, functionSources}
   return exports.filter((name) => !words.has(name) && declared.has(name) && !background.test(declared.get(name))).sort();
 }
 
+/** Feature ids code is kept for: `@feature <id>` in a comment, with the first file that says so. */
+export function keptForFeatures(sources) {
+  const kept = {};
+  for (const [file, text] of Object.entries(sources)) {
+    for (const [, id] of text.matchAll(/@feature\b[ \t]*([\w-]*)/gu)) kept[id || "(no id)"] ??= file;
+  }
+  return kept;
+}
+
 export function loadFeatureState(repoRoot = defaultRepoRoot) {
   const read = (file) => fs.readFileSync(path.join(repoRoot, file), "utf8");
   const readAll = (roots) => Object.fromEntries(
@@ -84,6 +94,7 @@ export function loadFeatureState(repoRoot = defaultRepoRoot) {
     dormant: [...readDormantFirebaseFunctionTargets(repoRoot)].map(bare),
     exports,
     hardCodedOff: hardCodedOff({...functionSources, ...clientSources}),
+    keptFor: keptForFeatures({...functionSources, ...clientSources}),
     withoutClient: callablesWithoutClient({clientSources, exports, functionSources}),
     readFile: (file) => {
       const target = path.join(repoRoot, file);
@@ -164,8 +175,8 @@ export function evaluateFeatureStates(state) {
     }
   };
   for (const [name, reason] of Object.entries(list.notFeatures)) {
-    if (!state.switches.includes(name) || !reason?.trim()) {
-      violations.push(`${name}: notFeatures needs a real switch and a reason.`);
+    if (![...state.switches, ...state.withoutClient].includes(name) || !reason?.trim()) {
+      violations.push(`${name}: notFeatures needs a real switch, or a backend action no screen calls, and a reason.`);
     }
   }
   const add = `add it to ${listPath}.`;
@@ -173,7 +184,12 @@ export function evaluateFeatureStates(state) {
     `a switch no feature explains; ${add}`);
   need(state.dormant, ["function"], `a Function that is never released; ${add}`);
   need(state.hardCodedOff, ["constant"], `a feature off in the code; ${add}`);
-  need(state.withoutClient, ["callable"], `a backend action no screen calls; ${add}`);
+  need(state.withoutClient.filter((name) => !(name in list.notFeatures)), ["callable"], `a backend action no screen calls; ${add}`);
+  for (const [id, file] of Object.entries(state.keptFor)) {
+    const entry = list.features.find((candidate) => candidate.id === id);
+    if (!entry) violations.push(`${id}: ${file} keeps unused code for it; ${add}`);
+    else if (entry.state === "on") violations.push(`${id}: it is on, so ${file} no longer needs its @feature mark.`);
+  }
   return {ok: violations.length === 0, violations};
 }
 
@@ -244,26 +260,12 @@ function readLive(env, repoRoot) {
 
 export const issueTitle = "What is on and off needs a look";
 
-/** What to do with the one open issue about the list. */
-export function decideIssue({findings, openIssue}) {
-  const body = ["The on/off list disagrees with production, or a review is overdue:", "",
+/** The text of the one open issue about the list, or null when it can close. */
+export function issueBody(findings) {
+  if (!findings.length) return null;
+  return ["The on/off list disagrees with production, or a review is overdue:", "",
     ...findings.map((finding) => `- ${finding}`), "",
     `Update \`${listPath}\` in the change that fixes each one.`].join("\n");
-  if (!findings.length) return openIssue ? {action: "close", number: openIssue.number} : {action: "none"};
-  if (!openIssue) return {action: "open", body};
-  return openIssue.body?.trim() === body.trim() ? {action: "none"} : {action: "update", body, number: openIssue.number};
-}
-
-function keepIssue(findings) {
-  const issues = `repos/${process.env.GITHUB_REPOSITORY}/issues`;
-  const openIssue = JSON.parse(run("gh", ["api",
-    `${issues}?state=open&creator=github-actions%5Bbot%5D&per_page=100`]))
-    .find((issue) => issue.title === issueTitle && !issue.pull_request) ?? null;
-  const {action, body, number} = decideIssue({findings, openIssue});
-  if (action === "open") run("gh", ["api", "-X", "POST", issues, "-f", `title=${issueTitle}`, "-F", "body=@-"], body);
-  if (action === "update") run("gh", ["api", "-X", "PATCH", `${issues}/${number}`, "-F", "body=@-"], body);
-  if (action === "close") run("gh", ["api", "-X", "PATCH", `${issues}/${number}`, "-f", "state=closed"]);
-  console.log(`Issue: ${action}.`);
 }
 
 function main(argv) {
@@ -287,7 +289,8 @@ function main(argv) {
     console.log(findings.length ? findings.map((finding) => `- ${finding}`).join("\n") :
       `The on/off list matches ${value}, and no review is overdue.`);
     if (wantsIssue) {
-      keepIssue(findings);
+      const api = githubIssueApi((args, input) => run("gh", args, input), process.env.GITHUB_REPOSITORY);
+      console.log(`Issue: ${keepIssue(api, {title: issueTitle, body: issueBody(findings)})}.`);
       return 0;
     }
     return findings.length ? 1 : 0;

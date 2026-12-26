@@ -47,79 +47,6 @@ class PhotoUploadController extends _$PhotoUploadController {
     return const PhotoUploadState();
   }
 
-  Future<void> pickAndUpload(int index) async {
-    RangeError.checkValueInInterval(
-      index,
-      0,
-      maximumProfilePhotoCount - 1,
-      'index',
-    );
-    if (_isPickingImage || state.loadingIndices.contains(index)) return;
-
-    final repo = ref.read(imageUploadRepositoryProvider);
-    final userProfileRepository = ref.read(userProfileRepositoryProvider);
-
-    _updateJob(index, stage: ImageUploadJobStage.picking, progress: 0);
-
-    final XFile? photo;
-    try {
-      photo = await _pickImage(repo);
-    } catch (e, st) {
-      if (!ref.mounted) return;
-      _failUploading(index, e, st);
-      return;
-    }
-    if (!ref.mounted) return;
-    if (photo == null) {
-      _updateJob(index, stage: ImageUploadJobStage.cancelled, progress: 0);
-      return;
-    }
-
-    final cancellationToken = ImageUploadCancellationToken();
-    _cancellationTokens[index] = cancellationToken;
-    UploadedImage? upload;
-    try {
-      final uid = requireSignedInUid(ref, action: 'upload photos');
-      upload = await repo.uploadUserProfilePhoto(
-        uid: uid,
-        index: index,
-        image: photo,
-        cancellationToken: cancellationToken,
-        onProgress: (progress) => _handleProgress(
-          index,
-          cancellationToken: cancellationToken,
-          progress: progress,
-        ),
-      );
-      _updateJob(index, stage: ImageUploadJobStage.attaching, progress: 1);
-      try {
-        await _persistUploadedPhoto(
-          userProfileRepository: userProfileRepository,
-          uid: uid,
-          index: index,
-          upload: upload,
-        );
-      } catch (_) {
-        await repo.deleteByPath(upload.storagePath);
-        rethrow;
-      }
-
-      if (!ref.mounted) return;
-      _finishUploading(index);
-    } catch (e, st) {
-      if (!ref.mounted) return;
-      if (cancellationToken.isCancellationRequested) {
-        _updateJob(index, stage: ImageUploadJobStage.cancelled, progress: 0);
-      } else {
-        _failUploading(index, e, st);
-      }
-    } finally {
-      if (identical(_cancellationTokens[index], cancellationToken)) {
-        _cancellationTokens.remove(index);
-      }
-    }
-  }
-
   Future<XFile?> pickPhoto() async {
     if (_isPickingImage) return null;
     return _pickImage(ref.read(imageUploadRepositoryProvider));
@@ -196,6 +123,7 @@ class PhotoUploadController extends _$PhotoUploadController {
     }
   }
 
+  /// @internal Waiting for the owner: should a guest be able to stop a slow photo upload?
   Future<void> cancelUpload(int index) async {
     final cancellationToken = _cancellationTokens[index];
     if (cancellationToken == null) return;

@@ -1,8 +1,8 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import type {ReactNode} from "react";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
-import {CatchGap} from "./CatchGap";
+import {CatchSurface} from "./CatchSurface";
+import {CatchStack} from "./CatchStack";
 import {CatchLegacyIcon, catchIconSizes, type CatchIconTone} from "./CatchLegacyIcon";
 import {CatchLegacyText} from "./CatchLegacyText";
 
@@ -19,10 +19,10 @@ const tones: CatchIconTone[] = ["inherit", "ink", "muted", "primary", "success",
 
 function Row({label, children}: {label: string; children: ReactNode}) {
   return (
-    <CatchGap size="inline">
+    <CatchStack gap={8}>
       <CatchLegacyText as="span" color="ink2" variant="bodyS">{label}</CatchLegacyText>
-      <CatchGap crossAxisAlignment="center" direction="horizontal" size="related" wrap>{children}</CatchGap>
-    </CatchGap>
+      <CatchStack align="center" direction="row" gap={12} wrap>{children}</CatchStack>
+    </CatchStack>
   );
 }
 
@@ -33,7 +33,7 @@ function Row({label, children}: {label: string; children: ReactNode}) {
 export const Contract: Story = {
   render: () => {
     const states = (
-      <CatchGap size="section">
+      <CatchStack gap={28}>
         <Row label="Sizes">
           {Object.keys(catchIconSizes).map((size) => (
             <CatchLegacyIcon icon="event" key={size} size={size as keyof typeof catchIconSizes} />
@@ -45,12 +45,12 @@ export const Contract: Story = {
         <Row label="Labelled">
           <CatchLegacyIcon icon="search" semanticLabel="Search" size="lg" tone="ink" />
         </Row>
-      </CatchGap>
+      </CatchStack>
     );
     return (
       <StoryPage>
-        <CatchBand aria-label="Light" pb="compact" pt="compact">{states}</CatchBand>
-        <CatchBand aria-label="Dark" ground="ink" pb="compact" pt="compact">{states}</CatchBand>
+        <CatchSurface aria-label="Light" as="section" block="band" padding="compact">{states}</CatchSurface>
+        <CatchSurface aria-label="Dark" as="section" block="band" color="ink" padding="compact">{states}</CatchSurface>
       </StoryPage>
     );
   },

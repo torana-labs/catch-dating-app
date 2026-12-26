@@ -54,14 +54,12 @@ import {
   readPlanAnchor,
   readScope,
 } from "./momentDocuments";
-import {loadMomentPlans, type MomentPlanSummary} from "./momentPlans";
 import {
   armMoment,
   pauseMoment,
   resumeMoment,
   reviseMoment,
   sameScope,
-  scopeId,
   validateMomentDefinition,
   type LifecycleResult,
   type MomentDefinition,
@@ -267,7 +265,7 @@ interface MomentRefParams extends ActorParams {
 }
 
 /** Moment mutations write run/send state, so a program scope must be
- *  mutable; archived programs stay readable through listOrganizerMoments. */
+ *  mutable; archived programs stay readable through organizerMomentViews. */
 async function requireScopeMutable(
   deps: MomentCallablesDeps,
   db: Firestore,
@@ -398,53 +396,6 @@ export async function runOrganizerMomentHandler(
     throw new HttpsError("failed-precondition", result.rejected);
   }
   return result;
-}
-
-/** Lists moments for one scope with their board summaries; the caller
- *  already holds manage access. */
-export async function listOrganizerMomentsHandler(
-  deps: MomentCallablesDeps,
-  params: ActorParams & {scope: MomentScope},
-): Promise<{
-  moments: MomentDefinition[];
-  plans: MomentPlanSummary[];
-  senderConnectionId?: string | null;
-}> {
-  const db = deps.firestore();
-  const access = await deps.authorizeManage(db, params.scope, params.actorUid);
-  const snap = await db.collection(MOMENTS_COLLECTION)
-    .where("scopeKind", "==", params.scope.kind)
-    .where("scopeId", "==", scopeId(params.scope))
-    .get();
-  const moments: MomentDefinition[] = [];
-  for (const doc of snap.docs) {
-    const moment = momentFromDocument(doc.data());
-    if (moment !== null) moments.push(moment);
-  }
-  moments.sort((a, b) => a.momentId.localeCompare(b.momentId));
-  const plans = await loadMomentPlans(db, moments);
-  if (params.scope.kind !== "program") return {moments, plans};
-  const organizerId = access ? access.program.organizerId : null;
-  return {
-    moments,
-    plans,
-    senderConnectionId: organizerId ?
-      await activeWhatsappConnectionId(db, organizerId) : null,
-  };
-}
-
-/** The organiser's active WhatsApp sender connection, if any. */
-async function activeWhatsappConnectionId(
-  db: Firestore,
-  organizerId: string,
-): Promise<string | null> {
-  const snap = await db.collection("organizerSenderConnections")
-    .where("organizerId", "==", organizerId)
-    .where("channel", "==", "whatsapp")
-    .where("status", "==", "active")
-    .limit(1)
-    .get();
-  return snap.docs[0]?.id ?? null;
 }
 
 function readSense(raw: unknown): MomentDefinition["sense"] {

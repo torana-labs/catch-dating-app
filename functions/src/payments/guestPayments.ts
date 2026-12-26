@@ -11,6 +11,7 @@ export const GUEST_PAYMENTS = "guestPayments";
 
 export type GuestPaymentPurpose = "publicEvent" | "form" | "offer";
 
+/** @internal A test checks every purpose is handled. */
 export const GUEST_PAYMENT_PURPOSES: readonly GuestPaymentPurpose[] =
   ["publicEvent", "form", "offer"];
 

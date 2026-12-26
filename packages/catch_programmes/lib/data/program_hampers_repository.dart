@@ -3,6 +3,7 @@ part of 'program_work_repository.dart';
 /// Welcome hampers from the hotel desk: mark a room's hamper placed. The
 /// porters' own list and photos are the hamperPorter web link (P4.10),
 /// minted with `ProgramPlannerRepository.issueWebLink`.
+/// @feature app-hampers
 extension ProgramHampersRepositoryApi on ProgramWorkRepository {
   /// Marks the hamper in [stayId]'s room placed (or not yet). [requestId]
   /// makes a retried tap return the stored result.

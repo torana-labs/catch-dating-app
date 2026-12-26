@@ -4,11 +4,12 @@ import {Timestamp} from "firebase-admin/firestore";
 import {CallableRequest} from "firebase-functions/v2/https";
 import type {OrganizerApplicationDocument} from
   "../shared/generated/firestoreAdminTypes";
+import {readHostApplicationDetailView} from
+  "../hostReadModels/applicationDetailViewStore";
 import {genericApplicationSources} from "./genericApplicationFixture";
 import {genericFormApplicationId, organizerApplicationAccess} from
   "./organizerApplicationAccess";
-import {getOrganizerApplicationDetailHandler,
-  reviewOrganizerApplicationHandler} from "./organizerApplications";
+import {reviewOrganizerApplicationHandler} from "./organizerApplications";
 import {AudienceTestStore} from "./organizerAudienceTestStore";
 
 const now = Timestamp.fromMillis(1800000000000);
@@ -63,15 +64,21 @@ function harness() {
     request({expectedRevision, reviewStatus: "approved",
       reviewNote: "Welcome"}),
     deps);
-  return {store, deps, request, approve, application};
+  const detail = async () => {
+    const db = store.asFirestore();
+    const view = await db.runTransaction((tx) =>
+      readHostApplicationDetailView(db, tx, applicationId));
+    assert.ok(view);
+    return view.detail;
+  };
+  return {store, deps, request, approve, application, detail};
 }
 
 test("generic application access uses the submitted form, without a " +
   "legacy grant",
 async () => {
   const h = harness();
-  const result = await getOrganizerApplicationDetailHandler(h.request({}),
-    h.deps);
+  const result = await h.detail();
   assert.equal(result.dataAccessState, "submittedFormResponse");
   assert.equal(result.answers.length, 2);
   assert.equal(result.sourceResponseId, "response-1");
@@ -80,13 +87,11 @@ async () => {
 test("detail shows where the applicant stands as a community member",
   async () => {
     const h = harness();
-    const result = await getOrganizerApplicationDetailHandler(h.request({}),
-      h.deps);
+    const result = await h.detail();
     assert.deepEqual(result.communityMembership,
       {uid: "user-1", state: "none", revision: 0});
     h.store.docs[appPath].linkedUid = null;
-    const unlinked = await getOrganizerApplicationDetailHandler(
-      h.request({}), h.deps);
+    const unlinked = await h.detail();
     assert.equal(unlinked.communityMembership, null);
   });
 
@@ -166,8 +171,7 @@ for (const invalid of ["withdrawn", "foreign-form", "foreign-response",
         delete h.store.docs["organizerFormResponses/response-1"];
       }
       if (invalid === "wrong-version") response.versionId = "other-version";
-      const result = await getOrganizerApplicationDetailHandler(h.request({}),
-        h.deps);
+      const result = await h.detail();
       assert.deepEqual(result.answers, []);
       assert.equal(result.applicantDisplayName, "Withdrawn applicant");
       await assert.rejects(h.approve(), {code: "failed-precondition"});
@@ -221,8 +225,7 @@ test("application detail follows a merged source origin",
     h.store.docs["organizerContacts/survivor"] = {
       ...h.store.docs[`organizerContacts/${accepted.contactId}`],
     };
-    const detail = await getOrganizerApplicationDetailHandler(h.request({}),
-      h.deps);
+    const detail = await h.detail();
     assert.equal(detail.contactId, "survivor");
     assert.equal(h.store.docs[appPath].contactId, accepted.contactId);
   });
@@ -235,14 +238,12 @@ test("review contact actions use authorized identity endpoints before approval",
     h.store.docs["organizerFormResponses/response-1"].identity = {
       phoneE164: "+919876543210", email: "ADA@example.com",
     };
-    const detail = await getOrganizerApplicationDetailHandler(h.request({}),
-      h.deps);
+    const detail = await h.detail();
     assert.equal(detail.outreach.phoneE164, "+919876543210");
     assert.equal(detail.outreach.email, "ada@example.com");
     assert.equal(detail.contactId, null);
     h.store.docs["organizerFormResponses/response-1"].status = "withdrawn";
-    const withdrawn = await getOrganizerApplicationDetailHandler(h.request({}),
-      h.deps);
+    const withdrawn = await h.detail();
     assert.equal(withdrawn.outreach.phoneE164, null);
     assert.equal(withdrawn.outreach.email, null);
   });

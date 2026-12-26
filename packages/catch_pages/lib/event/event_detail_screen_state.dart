@@ -591,6 +591,7 @@ EventSignUpStatus eventSignUpStatusForViewerAvailability(
   ViewerEventAvailabilityStatus.cancelled => EventSignUpStatus.ineligible,
 };
 
+/// @internal Waiting for the owner: should the event page hide the live companion when the event has no plan?
 EventDetailCompanionState eventDetailCompanionStateFrom<T>({
   required EventParticipation? participation,
   required bool showConsumerActions,

@@ -171,8 +171,8 @@ function checkStateViewportOwnership({root, findings}) {
         code: "raw-sliver-state-viewport",
         path: relativePath,
         message:
-          "Empty and error slivers must use CatchStateViewport.sliver, " +
-          "CatchSliverEmptyState, or CatchSliverErrorState so shell overlay " +
+          "Empty and error slivers must use CatchStateViewport.sliver " +
+          "or CatchSliverErrorState so shell overlay " +
           "geometry is applied consistently.",
       });
     }

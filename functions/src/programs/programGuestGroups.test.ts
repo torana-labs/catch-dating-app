@@ -12,8 +12,8 @@ import {
   listProgramGuestGroupsHandler,
   upsertProgramGuestGroupHandler,
 } from "./programGuestGroups";
-import {listProgramGuestsHandler, upsertProgramGuestHandler} from
-  "./programGuests";
+import {upsertProgramGuestHandler} from "./programGuests";
+import {reconcileProgramGuestDirectoryRow} from "./programGuestDirectoryViews";
 import {contractValidator} from "../shared/contractTestValidators";
 
 const validateProgramGuestGroupDocument =
@@ -158,17 +158,23 @@ test("group deletion retires choice pointers before the next guest edit",
     assert.deepEqual(db.getDoc("programGuests/guest-1")!.groupIds, []);
   });
 
-test("guest lists embed the referenced group labels", async () => {
-  const db = new FakeFirestore(seed());
-  db.updateDoc("programGuests/guest-1",
-    {groupIds: ["side-a", "deleted-group"]});
-  const response = await listProgramGuestsHandler(request({
-    programId: "program-1"}, "manager-1"), deps(db));
-  const guest = response.guests.find((g) => g.guestId === "guest-1")!;
-  assert.deepEqual(guest.groupIds, ["side-a", "deleted-group"]);
-  assert.deepEqual(response.groups.map((g) => g.groupId), ["side-a"]);
-  assert.equal(response.groups[0].label, "Groom side");
-});
+test("the directory labels a guest's groups and skips deleted ones",
+  async () => {
+    const db = new FakeFirestore(seed());
+    db.updateDoc("programGuests/guest-1",
+      {groupIds: ["side-a", "deleted-group"]});
+    const store = db as unknown as FirebaseFirestore.Firestore;
+    await reconcileProgramGuestDirectoryRow(store, "guest", "guest-1");
+    for (const id of ["side-a", "deleted-group"]) {
+      await reconcileProgramGuestDirectoryRow(store, "group", id);
+    }
+    const row = (id: string) => db.getDoc(`programGuestDirectoryViews/${id}`);
+    assert.deepEqual((row("guest__guest-1")!.guest as FakeData).groupIds,
+      ["side-a", "deleted-group"]);
+    assert.equal((row("group__side-a")!.group as FakeData).label,
+      "Groom side");
+    assert.equal(row("group__deleted-group"), undefined);
+  });
 
 test("groups pin a hotel, clear it, and preserve it when omitted",
   async () => {

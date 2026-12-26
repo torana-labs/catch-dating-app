@@ -1,13 +1,3 @@
-Map<String, Object?> crmEmptyAudiencePageData() => {
-  'organizerId': 'organizer-1',
-  'contacts': const <Object?>[],
-  'nextCursor': null,
-  'matchCount': 0,
-  'matchCountCoverage': 'exact',
-  'sourceCoverage': 'exact',
-  'projectionVersion': 1,
-};
-
 Map<String, Object?> crmSavedAudienceData() => {
   'organizerId': 'organizer-1',
   'audienceId': 'audience-1',

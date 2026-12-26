@@ -284,6 +284,7 @@ class ProgramWorkRepository {
 
   /// Coordinator-only room-block inventory write; the server refuses to
   /// shrink a block below its live occupancy.
+  /// @feature wedding-setup-forms
   Future<ProgramMutationResult> upsertRoomBlock({
     required String programId,
     required String hotelId,

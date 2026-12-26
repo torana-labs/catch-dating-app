@@ -58,12 +58,6 @@ export async function readParticipantFormResponseProof(params: {
   return params.tx ? read(params.tx) : db.runTransaction(read);
 }
 
-export async function readParticipantFormActivitySource(
-  params: Parameters<typeof readParticipantFormResponseProof>[0]
-): Promise<ParticipantFormActivitySource | null> {
-  return (await readParticipantFormResponseProof(params))?.source ?? null;
-}
-
 /** Bounded internal page; deleted subjects are unavailable. */
 export async function readParticipantFormActivityPageSource(params: {
   db: FirebaseFirestore.Firestore;

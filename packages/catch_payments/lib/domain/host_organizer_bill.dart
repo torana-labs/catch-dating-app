@@ -148,17 +148,10 @@ class HostOrganizerBill {
     HostOrganizerBillStatus.writtenOff || HostOrganizerBillStatus.free => 0,
   };
 
-  /// Ticket sales less what Razorpay took and what Catch billed.
-  int get keptMinor => salesMinor - providerFeeMinor - billMinor;
-
   bool isOverdueAt(DateTime now) =>
       status == HostOrganizerBillStatus.sent &&
       dueAt != null &&
       dueAt!.isBefore(now);
-
-  /// The bill can be paid from its Razorpay link.
-  bool get canPay =>
-      status == HostOrganizerBillStatus.sent && paymentUrl != null;
 
   static Map<String, Object?> _map(Object? value) =>
       Map<String, Object?>.from(value! as Map);

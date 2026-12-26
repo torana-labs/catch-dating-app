@@ -3,9 +3,8 @@ import type {ReactNode} from "react";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
 import {CatchAvatar, catchAvatarColors, catchAvatarSizes, type CatchAvatarColors, type CatchAvatarSize} from "./CatchAvatar";
-import {CatchAvatarRow} from "./CatchAvatarRow";
-import {CatchBand} from "./CatchBand";
-import {CatchGap} from "./CatchGap";
+import {CatchSurface} from "./CatchSurface";
+import {CatchStack} from "./CatchStack";
 import {CatchLegacyText} from "./CatchLegacyText";
 
 const meta = {
@@ -32,17 +31,17 @@ const systemSizes = Object.keys(catchAvatarSizes) as CatchAvatarSize[];
 
 function State({children, label}: {children: ReactNode; label: string}) {
   return (
-    <CatchGap crossAxisAlignment="center" size="inline">
+    <CatchStack align="center" gap={8}>
       {children}
       <CatchLegacyText as="span" color="ink2" variant="bodyS">{label}</CatchLegacyText>
-    </CatchGap>
+    </CatchStack>
   );
 }
 
 function States() {
   return (
-    <CatchGap size="section">
-      <CatchGap direction="horizontal" size="section" wrap>
+    <CatchStack gap={28}>
+      <CatchStack direction="row" gap={28} wrap>
         <State label="photo"><CatchAvatar imageUrl="/assets/events/social-run-music-hero-960.jpg" name="Aanya Rao" size={56} /></State>
         <State label="fallback-initials"><CatchAvatar name="Dev Malhotra" size={56} /></State>
         <State label="activity-context"><CatchAvatar colors={run} initials="RC" name="Run club" size={56} /></State>
@@ -59,43 +58,35 @@ function States() {
         <State label="monogram-display">
           <CatchAvatar borderColor="var(--catch-palette-white)" borderWidth={4} ground="coral" initials="CR" recipe="monogram" size={88} />
         </State>
-      </CatchGap>
-      <CatchGap direction="horizontal" size="section" wrap>
+      </CatchStack>
+      <CatchStack direction="row" gap={28} wrap>
         <State label="system-sizes">
-          <CatchGap crossAxisAlignment="center" direction="horizontal" size="inline" wrap>
+          <CatchStack align="center" direction="row" gap={8} wrap>
             {systemSizes.map((size) => <CatchAvatar key={size} name="Rhea Kapoor" recipe="system" size={size} />)}
-          </CatchGap>
+          </CatchStack>
         </State>
         <State label="system-colors">
-          <CatchGap crossAxisAlignment="center" direction="horizontal" size="inline" wrap>
+          <CatchStack align="center" direction="row" gap={8} wrap>
             {catchAvatarColors.map((color) => <CatchAvatar color={color} initials="LL" key={color} name="Lantern Lane" recipe="system" size="lg" />)}
             <CatchAvatar color="games" name="Lantern Lane" recipe="system" size="lg" variant="square" />
-          </CatchGap>
+          </CatchStack>
         </State>
-      </CatchGap>
-      <CatchGap direction="horizontal" size="section" wrap>
-        <State label="row">
-          <CatchAvatarRow countLabelBuilder={countLabel} items={[{name: "Aanya Rao"}, {name: "Kabir Mehta"}, {name: "Isha Sen"}, {name: "Neha Kapoor"}]} totalCount={24} />
-        </State>
-        <State label="row-veiled">
-          <CatchAvatarRow borderColor="var(--catch-ground-paper-fill)" borderWidth={3} countLabelBuilder={countLabel} items={[]} overlap={10} size={40} totalCount={27} veiledColors={run} veiledCount={4} />
-        </State>
-      </CatchGap>
-    </CatchGap>
+      </CatchStack>
+    </CatchStack>
   );
 }
 
-/** catch.person_avatar on the web: every Flutter contract state, the monograms, and rows. Light and dark. */
+/** catch.person_avatar on the web: every Flutter contract state and the monograms. Light and dark. */
 export const Contract: Story = {
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Light" pb="compact" pt="compact"><States /></CatchBand>
-      <CatchBand aria-label="Dark" ground="ink" pb="compact" pt="compact"><States /></CatchBand>
+      <CatchSurface aria-label="Light" as="section" block="band" padding="compact"><States /></CatchSurface>
+      <CatchSurface aria-label="Dark" as="section" block="band" color="ink" padding="compact"><States /></CatchSurface>
     </StoryPage>
   ),
 };
 
-/** The organiser's mark on the page cover, and the event page's private attendee stack. */
+/** The organiser's mark on the page cover. */
 export const Reference: Story = {
   render: () => (
     <>
@@ -104,13 +95,6 @@ export const Reference: Story = {
         label="Organiser monogram"
         phone={{capture: "organizer/guest/390", height: 96, width: 100, x: 32, y: 240}}
         render={() => <CatchAvatar borderColor="var(--catch-palette-white)" borderWidth={4} ground="coral" initials="CR" recipe="monogram" size={88} />}
-      />
-      <ReferenceComparison
-        desktop={{capture: "event/catch_full/1280", height: 52, width: 170, x: 116, y: 2542}}
-        label="Attendee stack"
-        render={() => (
-          <CatchAvatarRow borderColor="var(--catch-ground-paper-fill)" borderWidth={3} countLabelBuilder={countLabel} items={[]} overlap={10} size={40} totalCount={4} veiledColors={run} veiledCount={4} />
-        )}
       />
     </>
   ),

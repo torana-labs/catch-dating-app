@@ -4,9 +4,9 @@ import {HttpsError} from "firebase-functions/v2/https";
 import type {SalesPrincipal} from "../sales/types";
 import {
   appendOpportunityStageHistory,
-  commercialQuoteId,
   executeCommercialActionInTransaction,
 } from "./service";
+import {commercialQuoteId} from "./ids";
 
 type Doc = Record<string, unknown>;
 class Ref {

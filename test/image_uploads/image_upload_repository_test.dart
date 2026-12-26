@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:catch_platform/errors/app_exception.dart';
@@ -167,80 +166,14 @@ class UploadCase {
 }
 
 void main() {
-  test(
-    'recovery rejects PNG decoder fallback before any Storage upload',
-    () async {
-      final storage = TestFirebaseStorage();
-      final repository = ImageUploadRepository(storage);
-      final directory = await Directory.systemTemp.createTemp('cat58-png-');
-      addTearDown(() => directory.delete(recursive: true));
-      final file = await File(
-        '${directory.path}/undecodable.png',
-      ).writeAsBytes([137, 80, 78, 71]);
-      await expectLater(
-        repository.uploadEventPhotoForRecovery(
-          eventId: 'saved-event',
-          position: 0,
-          mediaId: 'photo-0001',
-          image: XFile(file.path, mimeType: 'image/png'),
-        ),
-        throwsA(
-          isA<ValidationException>().having(
-            (error) => error.code,
-            'code',
-            'event-photo-preparation-failed',
-          ),
-        ),
-      );
-      expect(storage.putDataCallCount, 0);
-      expect(storage.refs, isEmpty);
-    },
-  );
-
-  group('observable compensation', () {
-    test('checked deletion confirms success and skips an empty path', () async {
-      final storage = TestFirebaseStorage();
-      final repository = ImageUploadRepository(storage);
-      await repository.deleteByPathChecked(
-        'events/event-1/media/photo-0001/original.jpg',
-      );
-      expect(storage.refs.values.single.deleteCalls, 1);
-      await repository.deleteByPathChecked('');
-      expect(storage.refs, hasLength(1));
-    });
-
-    test('checked deletion treats confirmed absence as success', () async {
-      final storage = TestFirebaseStorage();
-      (storage.ref('already-deleted') as TestReference).deleteFailure =
-          FirebaseException(
-            plugin: 'firebase_storage',
-            code: 'object-not-found',
-          );
-      await ImageUploadRepository(
-        storage,
-      ).deleteByPathChecked('already-deleted');
-      expect(storage.refs.values.single.deleteCalls, 1);
-    });
-
-    for (final failure in [
-      FirebaseException(plugin: 'firebase_storage', code: 'unauthorized'),
-      StateError('transport failed'),
-    ]) {
-      test(
-        'checked deletion exposes ${failure.runtimeType} while best-effort deletion retains its behavior',
-        () async {
-          final storage = TestFirebaseStorage();
-          (storage.ref('unattached') as TestReference).deleteFailure = failure;
-          final repository = ImageUploadRepository(storage);
-          await expectLater(
-            repository.deleteByPathChecked('unattached'),
-            throwsA(isA<AppException>()),
-          );
-          await repository.deleteByPath('unattached');
-          expect(storage.refs.values.single.deleteCalls, 2);
-        },
-      );
-    }
+  test('deleting an upload never fails and skips an empty path', () async {
+    final storage = TestFirebaseStorage();
+    (storage.ref('unattached') as TestReference).deleteFailure =
+        FirebaseException(plugin: 'firebase_storage', code: 'unauthorized');
+    final repository = ImageUploadRepository(storage);
+    await repository.deleteByPath('unattached');
+    await repository.deleteByPath('');
+    expect(storage.refs.values.single.deleteCalls, 1);
   });
 
   test('pickImages applies purpose policy and requested limit', () async {
@@ -380,7 +313,7 @@ void main() {
         mimeType: 'image/jpeg',
       );
 
-      await repository.uploadChatImage(
+      await repository.uploadChatImageWithMetadata(
         matchId: 'match-1',
         messageId: 'message-1',
         uploaderUid: 'user-1',
@@ -470,13 +403,6 @@ void main() {
 
 final _uploadCases = <UploadCase>[
   UploadCase(
-    name: 'uploadUserPhoto',
-    schemaFileName: 'profile_photos.schema.json',
-    expectedPathPrefix: 'users/user-1/photos/0_',
-    invoke: (repository, image) =>
-        repository.uploadUserPhoto(uid: 'user-1', index: 0, image: image),
-  ),
-  UploadCase(
     name: 'uploadUserProfilePhoto',
     schemaFileName: 'profile_photos.schema.json',
     expectedPathPrefix: 'users/user-1/photos/0_',
@@ -487,33 +413,29 @@ final _uploadCases = <UploadCase>[
     ),
   ),
   UploadCase(
-    name: 'uploadOrganizerCover',
+    name: 'uploadOrganizerPhoto',
     schemaFileName: 'organizer_media_objects.schema.json',
     expectedPathPrefix: 'organizers/club-1/media/',
-    invoke: (repository, image) => repository.uploadOrganizerCover(
-      uid: 'user-1',
+    invoke: (repository, image) => repository.uploadOrganizerPhoto(
       organizerId: 'club-1',
+      position: 0,
       image: image,
     ),
   ),
   UploadCase(
-    name: 'uploadOrganizerProfileImage',
+    name: 'uploadOrganizerLogo',
     schemaFileName: 'organizer_logo_media_objects.schema.json',
     expectedPathPrefix: 'organizers/club-1/logo/',
-    invoke: (repository, image) => repository.uploadOrganizerProfileImage(
-      uid: 'user-1',
-      organizerId: 'club-1',
-      image: image,
-    ),
+    invoke: (repository, image) =>
+        repository.uploadOrganizerLogo(organizerId: 'club-1', image: image),
   ),
   UploadCase(
-    name: 'uploadEventPhoto',
+    name: 'uploadEventPhotoWithMetadata',
     schemaFileName: 'event_photos.schema.json',
     expectedPathPrefix: 'events/event-1/media/',
-    invoke: (repository, image) => repository.uploadEventPhoto(
-      uid: 'user-1',
-      organizerId: 'club-1',
+    invoke: (repository, image) => repository.uploadEventPhotoWithMetadata(
       eventId: 'event-1',
+      position: 0,
       image: image,
     ),
   ),
@@ -530,10 +452,10 @@ final _uploadCases = <UploadCase>[
     ),
   ),
   UploadCase(
-    name: 'uploadChatImage',
+    name: 'uploadChatImageWithMetadata',
     schemaFileName: 'match_chat_images.schema.json',
     expectedPathPrefix: 'matches/match-1/images/message-1_',
-    invoke: (repository, image) => repository.uploadChatImage(
+    invoke: (repository, image) => repository.uploadChatImageWithMetadata(
       matchId: 'match-1',
       messageId: 'message-1',
       uploaderUid: 'user-1',

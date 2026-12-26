@@ -9,7 +9,7 @@ vi.mock("../../firebase", () => ({
   submitProgramHouseholdRsvp: submitRsvp,
 }));
 import {useHouseholdRsvpController} from "./useHouseholdRsvpController";
-import {householdRsvpViewFixture} from "../../content/householdRsvp";
+import {householdRsvpViewFixture} from "../../stories/fixtures/householdRsvp";
 import {draftFor, draftsFromView, householdRsvpCredential,
   householdRsvpOnwardLinks, travelDraftFor} from "./householdRsvpModel";
 import type {ProgramHouseholdRsvpViewCallableResponse} from "../../shared/contracts/generated/programHouseholdRsvpViewCallableResponse";

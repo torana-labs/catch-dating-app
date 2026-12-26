@@ -119,8 +119,6 @@ class RenderCatchRowEndLayout extends RenderBox
     markNeedsLayout();
   }
 
-  /// Whether the end dropped under the text in the last layout.
-  bool get endIsBelow => _endIsBelow;
   bool _endIsBelow = false;
 
   @override

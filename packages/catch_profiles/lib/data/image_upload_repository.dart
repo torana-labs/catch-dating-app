@@ -219,20 +219,6 @@ class ImageUploadRepository {
 
   // ── Generic upload ────────────────────────────────────────────────────────
 
-  /// Uploads [image] to [storagePath] and returns the download URL.
-  ///
-  /// The extension is derived from the file name and appended to [storagePath],
-  /// so pass a path without an extension (e.g. `'users/abc/photos/0_1234'`).
-  Future<String> upload({
-    required String storagePath,
-    required XFile image,
-    ImageUploadPurpose purpose = ImageUploadPurpose.profilePhoto,
-  }) async => (await uploadWithMetadata(
-    storagePath: storagePath,
-    image: image,
-    purpose: purpose,
-  )).url;
-
   /// Uploads [image] and returns both the download URL and final Storage path.
   Future<UploadedImage> uploadWithMetadata({
     required String storagePath,
@@ -241,7 +227,6 @@ class ImageUploadRepository {
     Map<String, String>? customMetadata,
     ValueChanged<ImageUploadProgress>? onProgress,
     ImageUploadCancellationToken? cancellationToken,
-    bool requireJpeg = false,
     bool resolveDownloadUrl = true,
   }) async {
     final context = _storageContextForPath(storagePath);
@@ -256,12 +241,6 @@ class ImageUploadRepository {
         ),
       );
       final prepared = await _prepareUpload(image: image, purpose: purpose);
-      if (requireJpeg && prepared.extension != 'jpg') {
-        throw const ValidationException(
-          'This photo could not be prepared. Select another photo.',
-          code: 'event-photo-preparation-failed',
-        );
-      }
       if (cancellationToken?.isCancellationRequested ?? false) {
         throw _cancelledUpload(context);
       }
@@ -326,16 +305,6 @@ class ImageUploadRepository {
 
   // ── Path helpers ──────────────────────────────────────────────────────────
 
-  Future<String> uploadUserPhoto({
-    required String uid,
-    required int index,
-    required XFile image,
-  }) => upload(
-    storagePath:
-        'users/$uid/photos/${index}_${DateTime.now().millisecondsSinceEpoch}',
-    image: image,
-  );
-
   Future<UploadedImage> uploadUserProfilePhoto({
     required String uid,
     required int index,
@@ -371,20 +340,6 @@ class ImageUploadRepository {
     );
   }
 
-  Future<String> uploadOrganizerCover({
-    required String uid,
-    required String organizerId,
-    required XFile image,
-  }) async {
-    final upload = await uploadOrganizerPhoto(
-      uid: uid,
-      organizerId: organizerId,
-      position: 0,
-      image: image,
-    );
-    return upload.url;
-  }
-
   Future<UploadedImage> uploadOrganizerLogo({
     String? uid,
     required String organizerId,
@@ -403,31 +358,6 @@ class ImageUploadRepository {
     );
   }
 
-  Future<String> uploadOrganizerProfileImage({
-    required String uid,
-    required String organizerId,
-    required XFile image,
-  }) async {
-    final upload = await uploadOrganizerLogo(
-      uid: uid,
-      organizerId: organizerId,
-      image: image,
-    );
-    return upload.url;
-  }
-
-  Future<String> uploadEventPhoto({
-    String? uid,
-    String? organizerId,
-    required String eventId,
-    int position = 0,
-    required XFile image,
-  }) async => (await uploadEventPhotoWithMetadata(
-    eventId: eventId,
-    position: position,
-    image: image,
-  )).url;
-
   Future<UploadedImage> uploadEventPhotoWithMetadata({
     required String eventId,
     required int position,
@@ -445,20 +375,6 @@ class ImageUploadRepository {
       cancellationToken: cancellationToken,
     );
   }
-
-  /// Recovery records this immutable JPEG path before bytes may be uploaded.
-  /// A failed decoder must not silently change it to an unrecorded PNG path.
-  Future<UploadedImage> uploadEventPhotoForRecovery({
-    required String eventId,
-    required int position,
-    required XFile image,
-    required String mediaId,
-  }) => uploadWithMetadata(
-    storagePath: 'events/$eventId/media/$mediaId/original',
-    image: image,
-    purpose: ImageUploadPurpose.eventPhoto,
-    requireJpeg: true,
-  );
 
   /// Stages one original the host team is sharing with checked-in guests.
   /// The object is private: Storage rules deny every read, so no download
@@ -479,18 +395,6 @@ class ImageUploadRepository {
     cancellationToken: cancellationToken,
     resolveDownloadUrl: false,
   )).storagePath;
-
-  Future<String> uploadChatImage({
-    required String matchId,
-    required String messageId,
-    required String uploaderUid,
-    required XFile image,
-  }) async => (await uploadChatImageWithMetadata(
-    matchId: matchId,
-    messageId: messageId,
-    uploaderUid: uploaderUid,
-    image: image,
-  )).url;
 
   /// Uploads a chat image and returns both the URL and the final Storage path
   /// so the caller can compensate (delete the object) if the dependent message
@@ -519,31 +423,13 @@ class ImageUploadRepository {
   /// treated as success, and any other failure is swallowed — the caller is
   /// already handling the primary error and must not be derailed by cleanup.
   Future<void> deleteByPath(String storagePath) async {
+    if (storagePath.isEmpty) return;
     try {
-      await deleteByPathChecked(storagePath);
+      await _storage.ref(storagePath).delete();
     } catch (_) {
-      // Best-effort callers already surface the primary failure. Durable media
-      // recovery uses the checked boundary and retains failed compensation.
+      // The caller already shows the primary failure.
     }
   }
-
-  /// Idempotent compensation with observable failure. A recovery journal must
-  /// retain this path until deletion succeeds or Storage confirms absence.
-  Future<void> deleteByPathChecked(String storagePath) =>
-      withBackendErrorContext(
-        () async {
-          if (storagePath.isEmpty) return;
-          try {
-            await _storage.ref(storagePath).delete();
-          } on FirebaseException catch (error) {
-            if (error.code != 'object-not-found') rethrow;
-          }
-        },
-        context: const BackendErrorContext(
-          service: BackendService.storage,
-          action: 'delete uploaded image',
-        ),
-      );
 
   // ── Internal ──────────────────────────────────────────────────────────────
 

@@ -88,10 +88,10 @@ class ProgramPlannedMessages {
   }
 
   /// The program's `organizerMomentViews` rows: each moment and its plan
-  /// summary. The board state that compares moments is worked out here, as
-  /// `listOrganizerMoments` did: the armed moment with the soonest planned
-  /// run is next (ties by id), an armed moment with sends and nothing
-  /// planned has sent, and a done moment that sent anything has sent.
+  /// summary. The board state that compares moments is worked out here: the
+  /// armed moment with the soonest planned run is next (ties by id), an armed
+  /// moment with sends and nothing planned has sent, and a done moment that
+  /// sent anything has sent.
   factory ProgramPlannedMessages.fromViews(List<Map<Object?, Object?>> rows) {
     String? nextId;
     int? nextAt;
@@ -155,14 +155,6 @@ class ProgramPlannedMessages {
   ProgramPlannedMessage? get next => messages
       .where((message) => message.state == ProgramMessageState.next)
       .firstOrNull;
-
-  /// The messages tied to [functionId].
-  List<ProgramPlannedMessage> forFunction(String functionId) => [
-    for (final message in messages)
-      if (message.anchorKind == ProgramMessageAnchorKind.function &&
-          message.anchorId == functionId)
-        message,
-  ];
 }
 
 ProgramPlannedMessage _message(

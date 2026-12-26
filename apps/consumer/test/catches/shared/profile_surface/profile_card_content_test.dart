@@ -76,7 +76,7 @@ void main() {
 
       final content = ProfileCardContent.fromProfile(profile, l10n: _l10n);
 
-      expect(content.primaryPhotoUrl, 'https://img.example/1.jpg');
+      expect(content.primaryPhoto?.url, 'https://img.example/1.jpg');
       expect(content.additionalPhotos.map((photo) => photo.url), [
         'https://img.example/2.jpg',
         'https://img.example/3.jpg',
@@ -89,7 +89,7 @@ void main() {
         content.profilePrompts.single.answer,
         'Long events and filter coffee.',
       );
-      expect(content.hasProfilePrompts, isTrue);
+      expect(content.profilePrompts, isNotEmpty);
       expect(content.attributes.map((fact) => fact.text), [
         '170 cm',
         'Designer at Catch',
@@ -178,7 +178,7 @@ void main() {
 
       final content = ProfileCardContent.fromProfile(profile, l10n: _l10n);
 
-      expect(content.hasProfilePrompts, isFalse);
+      expect(content.profilePrompts, isEmpty);
       expect(content.attributes, isEmpty);
     });
   });

@@ -102,12 +102,4 @@ final class EventAssistanceDeliveriesPage {
       nextLapse,
     );
   }
-
-  EventAssistanceDeliveryQuery? get nextQuery => nextCursor == null
-      ? null
-      : EventAssistanceDeliveryQuery(
-          organizerId: query.organizerId,
-          eventId: query.eventId,
-          cursor: nextCursor,
-        );
 }

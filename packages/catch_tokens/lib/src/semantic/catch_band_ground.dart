@@ -63,7 +63,4 @@ enum CatchBandGround {
 
   /// Supporting text on the ground.
   final Color secondaryInkColor;
-
-  /// The ink ground carries light text; every other ground carries dark text.
-  bool get isDark => this == CatchBandGround.ink;
 }

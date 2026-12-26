@@ -1,7 +1,7 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
-import {CatchGap} from "./CatchGap";
+import {CatchSurface} from "./CatchSurface";
+import {CatchStack} from "./CatchStack";
 import {CatchRating} from "./CatchRating";
 import {CatchLegacyText} from "./CatchLegacyText";
 
@@ -23,17 +23,17 @@ export const Ratings: Story = {
   render: () => (
     <StoryPage>
       {(["white", "paper", "ink"] as const).map((ground) => (
-        <CatchBand aria-label={`Ratings on ${ground}`} ground={ground} key={ground} pb="compact" pt="compact">
-          <CatchGap size="related">
+        <CatchSurface aria-label={`Ratings on ${ground}`} as="section" block="band" padding="compact" color={ground === "ink" ? "ink" : ground === "paper" ? "tile" : undefined} key={ground}>
+          <CatchStack gap={12}>
             {[0, 1, 2, 3, 4, 5].map((value) => (
-              <CatchGap crossAxisAlignment="center" direction="horizontal" key={value} size="related">
+              <CatchStack align="center" direction="row" key={value} gap={12}>
                 <CatchRating label={`${value} out of 5`} value={value} />
                 <CatchRating label={`${value} out of 5`} size="m" value={value} />
                 <CatchLegacyText as="span" color="ink2" variant="bodyS">{`${value} out of 5`}</CatchLegacyText>
-              </CatchGap>
+              </CatchStack>
             ))}
-          </CatchGap>
-        </CatchBand>
+          </CatchStack>
+        </CatchSurface>
       ))}
     </StoryPage>
   ),
@@ -44,16 +44,16 @@ export const Rounding: Story = {
   parameters: {catchComponent: {id: "shared_star_rating", routeIds: storyRoutes, states: ["rounding", "clamped"]}},
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Rounding" pb="compact" pt="compact">
-        <CatchGap size="related">
+      <CatchSurface aria-label="Rounding" as="section" block="band" padding="compact">
+        <CatchStack gap={12}>
           {[4.4, 4.5, 6, -1].map((value) => (
-            <CatchGap crossAxisAlignment="center" direction="horizontal" key={value} size="related">
+            <CatchStack align="center" direction="row" key={value} gap={12}>
               <CatchRating label={`Rated ${value}`} value={value} />
               <CatchLegacyText as="span" color="ink2" variant="bodyS">{`value ${value}`}</CatchLegacyText>
-            </CatchGap>
+            </CatchStack>
           ))}
-        </CatchGap>
-      </CatchBand>
+        </CatchStack>
+      </CatchSurface>
     </StoryPage>
   ),
 };

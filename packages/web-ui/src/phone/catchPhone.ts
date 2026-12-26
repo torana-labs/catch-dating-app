@@ -49,11 +49,6 @@ export interface CatchPhoneCountry {
   readonly dialCode: string;
 }
 
-/** Whether a code names a country with mobile numbers the check knows. */
-export function catchPhoneSupportsCountry(countryCode: string): countryCode is CatchPhoneCountryCode {
-  return coreSupportsCountry(countryCode as CountryCode, mobileMetadata);
-}
-
 /** "00" is how most of the world dials out; treat it as the plus. */
 function international(typed: string): string {
   const trimmed = typed.trim();

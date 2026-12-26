@@ -43,8 +43,6 @@ class HostAutomationsState {
 
   int get onCount =>
       [...aroundEvents, ...keepingPeople].where((rule) => rule.enabled).length;
-
-  bool get isEmpty => aroundEvents.isEmpty && keepingPeople.isEmpty;
 }
 
 /// Whether a rule runs around a night rather than on a form answer.

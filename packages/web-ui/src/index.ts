@@ -19,10 +19,7 @@ export type {
   CatchAvatarVeiledProps,
   CatchMonogramGround,
 } from "./components/CatchAvatar";
-export {CatchAvatarRow} from "./components/CatchAvatarRow";
-export type {CatchAvatarRowProps, CatchPersonAvatarItem} from "./components/CatchAvatarRow";
 export {CatchBandHeader} from "./components/CatchBandHeader";
-export {useCatchBandKicker} from "./components/CatchBandHeader";
 export type {CatchBandHeaderAlign, CatchBandHeaderDirection, CatchBandHeaderProps, CatchBandHeaderSize, CatchKickerAccent} from "./components/CatchBandHeader";
 // The playbook section components (website-playbook kit), with the vocabulary they share.
 export type {CatchBandAction, CatchBandFootnote, CatchBandLink} from "./components/catchBandParts";
@@ -81,7 +78,6 @@ export type {
   CatchSplitSectionMetric,
   CatchSplitSectionProps,
 } from "./components/CatchSplitSection";
-export {CatchStoryCard} from "./components/CatchStoryCard";
 export type {CatchStoryCardProps, CatchStoryCardStat} from "./components/CatchStoryCard";
 export {CatchPricingSection} from "./components/CatchPricingSection";
 export type {
@@ -133,19 +129,14 @@ export type {
 export {catchFormatAccentOf, catchFormatOf} from "./components/palette";
 /** A Website v2 activity format: run, dinner, games, courts or nightsOut. */
 export type {Format as CatchFormat, Ground as CatchBandGround} from "./components/palette";
-export {CatchSiteHeader} from "./components/CatchSiteHeader";
-export type {CatchSiteHeaderLink, CatchSiteHeaderProps} from "./components/CatchSiteHeader";
 export {CatchSiteFooter} from "./components/CatchSiteFooter";
 export type {CatchSiteFooterColumns, CatchSiteFooterGroup, CatchSiteFooterLink, CatchSiteFooterProps} from "./components/CatchSiteFooter";
 export {CatchSiteDock} from "./components/CatchSiteDock";
 export type {CatchSiteDockAction, CatchSiteDockProps} from "./components/CatchSiteDock";
-export {CatchDeviceFrame, catchDeviceFrameVariables} from "./components/CatchDeviceFrame";
+export {CatchDeviceFrame} from "./components/CatchDeviceFrame";
 export type {CatchDeviceFrameKind, CatchDeviceFrameOrientation, CatchDeviceFrameProps, CatchDeviceFrameTilt, CatchDeviceFrameWindowKind} from "./components/CatchDeviceFrame";
 export {CatchHeroShowcase} from "./components/CatchHeroShowcase";
 export type {CatchHeroShowcaseProps, CatchHeroShowcaseSticker} from "./components/CatchHeroShowcase";
-export {CatchFormatTile} from "./components/CatchFormatTile";
-export type {CatchFormatTileProps} from "./components/CatchFormatTile";
-export {CatchPlanCard} from "./components/CatchPlanCard";
 export type {CatchPlanCardProps} from "./components/CatchPlanCard";
 export {CatchOrganizerCard} from "./components/CatchOrganizerCard";
 export type {CatchOrganizerCardLegacyProps, CatchOrganizerCardProps, CatchOrganizerCardSystemProps} from "./components/CatchOrganizerCard";
@@ -172,23 +163,13 @@ export type {CatchToggleInputProps} from "./components/CatchToggleInput";
 export {CatchFilePickerButton} from "./components/CatchFilePickerButton";
 export type {CatchFilePickerButtonProps} from "./components/CatchFilePickerButton";
 export {CatchChip} from "./components/CatchChip";
-export {catchChipKinds} from "./components/CatchChip";
 export type {CatchChipData, CatchChipEmphasis, CatchChipKind, CatchChipMode, CatchChipProps, CatchChipSize, CatchChipSystemProps} from "./components/CatchChip";
 export {CatchChoiceInput} from "./components/CatchChoiceInput";
 export {CatchSearchField} from "./components/CatchSearchField";
 export type {CatchSearchFieldCopy, CatchSearchFieldProps} from "./components/CatchSearchField";
 export type {CatchChoiceInputProps, CatchChoiceInputVariant, CatchOption} from "./components/CatchChoiceInput";
 export * from "./artwork";
-export {OrganizerCover} from "./components/OrganizerCover";
-export type {OrganizerCoverProps} from "./components/OrganizerCover";
-export {OrganizerPlaceholderCover} from "./components/OrganizerPlaceholderCover";
-export type {OrganizerPlaceholderCoverProps} from "./components/OrganizerPlaceholderCover";
-export {EventBackdropImage} from "./components/EventBackdropImage";
 export type {EventBackdropImageProps} from "./components/EventBackdropImage";
-export {CatchEventPoster} from "./components/CatchEventPoster";
-export type {CatchEventPosterProps} from "./components/CatchEventPoster";
-export {EventThumbnail} from "./components/EventThumbnail";
-export type {EventThumbnailProps} from "./components/EventThumbnail";
 export {MapPreview} from "./components/MapPreview";
 export type {MapPreviewCoordinate, MapPreviewProps} from "./components/MapPreview";
 export {CatchChoiceTile} from "./components/CatchChoiceTile";
@@ -199,7 +180,6 @@ export type {
   CatchCodeInputStatus,
   CatchContractFieldConstraints,
 } from "./components/CatchCodeInput";
-export {CatchDateTile} from "./components/CatchDateTile";
 export type {CatchDateTileProps} from "./components/CatchDateTile";
 export {CatchDock} from "./components/CatchDock";
 export type {
@@ -218,8 +198,6 @@ export type {
   CatchBarIndicatorDefaultProps,
   CatchBarIndicatorProps,
 } from "./components/CatchBarIndicator";
-export {CatchControlSurface} from "./components/CatchControlSurface";
-export {CatchKickerText} from "./components/CatchKickerText";
 export {CatchDialog} from "./components/CatchDialog";
 export type {CatchDialogAction, CatchDialogConfirmationProps, CatchDialogContentProps, CatchDialogProps} from "./components/CatchDialog";
 export {CatchBadge} from "./components/CatchBadge";
@@ -261,15 +239,11 @@ export {CatchRouteTrace} from "./components/CatchRouteTrace";
 export type {CatchRouteTracePoint, CatchRouteTraceProps} from "./components/CatchRouteTrace";
 export {CatchSignatureInput} from "./components/CatchSignatureInput";
 export type {CatchSignatureInputProps} from "./components/CatchSignatureInput";
-export {CatchFactTile} from "./components/CatchFactTile";
-export type {CatchFactTileEmphasis, CatchFactTileNoteTone, CatchFactTileProps} from "./components/CatchFactTile";
 export {CatchFeatureTile} from "./components/CatchFeatureTile";
 export type {CatchFeatureTileProps} from "./components/CatchFeatureTile";
 export {CatchField} from "./components/CatchField";
-export {CatchFieldCountryList} from "./components/CatchFieldCountryList";
 export type {CatchFieldCountryListProps} from "./components/CatchFieldCountryList";
 // The phone lane CatchField loads on first use; importing it here is for direct use only.
-export {CatchFieldPhone} from "./components/CatchFieldPhone";
 export type {CatchFieldPhoneCopy, CatchFieldPhoneLaneProps} from "./components/CatchFieldPhone";
 export type {
   CatchFieldInputProps,
@@ -287,26 +261,18 @@ export {CatchGroundCard} from "./components/CatchGroundCard";
 export type {CatchGroundCardElement, CatchGroundCardPadding, CatchGroundCardProps} from "./components/CatchGroundCard";
 export {CatchHeroImage} from "./components/CatchHeroImage";
 export type {CatchHeroImageProps} from "./components/CatchHeroImage";
-export {CatchIcon, catchIconStrokeFor, catchMirroredIconNames} from "./components/CatchIcon";
+export {CatchIcon} from "./components/CatchIcon";
 export type {CatchIconProps} from "./components/CatchIcon";
-export {catchIconStrokeWidth} from "./icons/catchIconRoles";
 export type {CatchActivityKind, CatchIconName} from "./icons/catchIconRoles";
-export {loadCatchIconGlyphs} from "./icons/catchIconGlyphLoader";
 export type {CatchIconGlyphs} from "./icons/catchIconGlyphLoader";
-export {catchIconNodes} from "./icons/catchIconNodes";
 export type {CatchIconNode, CatchIconNodeName} from "./icons/catchIconNodes";
-export {activityIconName, catchIconSvgMarkup} from "./icons/catchIcons";
-export {CatchIconTile} from "./components/CatchIconTile";
 export type {CatchIconTileProps} from "./components/CatchIconTile";
 export {CatchIndexRow} from "./components/CatchIndexRow";
-export {catchIndexRowDensities, catchIndexRowStatusTones} from "./components/CatchIndexRow";
 export type {CatchIndexRowAction, CatchIndexRowDensity, CatchIndexRowIconTone, CatchIndexRowProps, CatchIndexRowStatusTone} from "./components/CatchIndexRow";
 export {CatchLoadingIndicator} from "./components/CatchLoadingIndicator";
 export type {CatchLoadingIndicatorProps, CatchLoadingIndicatorVariant} from "./components/CatchLoadingIndicator";
 export {CatchLinkedText} from "./components/CatchLinkedText";
 export type {CatchLinkedTextLink, CatchLinkedTextPart, CatchLinkedTextProps} from "./components/CatchLinkedText";
-export {CatchLinkTile} from "./components/CatchLinkTile";
-export type {CatchLinkTileProps} from "./components/CatchLinkTile";
 export {CatchMenu} from "./components/CatchMenu";
 export type {
   CatchMenuAnchoredProps,
@@ -323,7 +289,7 @@ export type {CatchMetricData, CatchMetricSectionProps} from "./components/CatchM
 export {CatchNavMenu} from "./components/CatchNavMenu";
 export type {CatchNavMenuLink, CatchNavMenuProps, CatchNavMenuSection} from "./components/CatchNavMenu";
 export {CatchNotice} from "./components/CatchNotice";
-export type {CatchNoticeData, CatchNoticeProps, CatchNoticeTone} from "./components/CatchNotice";
+export type {CatchNoticeData, CatchNoticeProps, CatchNoticeTone, CatchPersonAvatarItem} from "./components/CatchNotice";
 export {CatchNoticeRegion} from "./components/CatchNoticeRegion";
 export type {CatchNoticeRegionProps} from "./components/CatchNoticeRegion";
 export {CatchPageBody} from "./components/CatchPageBody";
@@ -336,28 +302,12 @@ export type {
 } from "./components/CatchPageBody";
 export {CatchPhotoTile} from "./components/CatchPhotoTile";
 export type {CatchPhotoTileProps} from "./components/CatchPhotoTile";
-export {CatchPreviewCard} from "./components/CatchPreviewCard";
-export type {CatchPreviewCardProps, CatchPreviewCardSize} from "./components/CatchPreviewCard";
 export {CatchProfileHeader} from "./components/CatchProfileHeader";
 export type {CatchProfileHeaderLayout, CatchProfileHeaderProps, CatchProfileHeaderStat} from "./components/CatchProfileHeader";
 export {CatchQrCode} from "./components/CatchQrCode";
 export type {CatchQrCodeErrorCorrection, CatchQrCodeProps, CatchQrCodeSize} from "./components/CatchQrCode";
-export {CatchRatingSummary} from "./components/CatchRatingSummary";
-export type {CatchRatingSummaryProps, CatchRatingSummaryRow} from "./components/CatchRatingSummary";
 export {CatchReviewItem} from "./components/CatchReviewItem";
 export type {CatchReviewItemProps, CatchReviewItemVariant, CatchReviewReply} from "./components/CatchReviewItem";
-export {CatchScrollStory} from "./components/CatchScrollStory";
-export type {
-  CatchScrollStoryChapter,
-  CatchScrollStoryMediaSide,
-  CatchScrollStoryProps,
-} from "./components/CatchScrollStory";
-export {CatchScroller} from "./components/CatchScroller";
-export type {
-  CatchScrollerEdge,
-  CatchScrollerItemWidth,
-  CatchScrollerProps,
-} from "./components/CatchScroller";
 export {CatchSection} from "./components/CatchSection";
 export type {CatchSectionAction, CatchSectionProps, CatchSectionStep} from "./components/CatchSection";
 export {CatchSectionTopBar} from "./components/CatchSectionTopBar";
@@ -368,11 +318,8 @@ export {CatchStarInput} from "./components/CatchStarInput";
 export type {CatchStarInputProps} from "./components/CatchStarInput";
 export {CatchRating} from "./components/CatchRating";
 export type {CatchRatingProps, CatchRatingSize} from "./components/CatchRating";
-export {CatchShareBar} from "./components/CatchShareBar";
-export {CatchSkeleton} from "./components/CatchSkeleton";
 export type {CatchSkeletonProps} from "./components/CatchSkeleton";
-export type {CatchShareBarProps, CatchShareBarSegment} from "./components/CatchShareBar";
-export {CatchAdaptiveSheet, catchAdaptiveSheetWideMin, useCatchAdaptiveSheetAnchor, useCatchAdaptiveSheetSurface} from "./components/CatchAdaptiveSheet";
+export {CatchAdaptiveSheet, useCatchAdaptiveSheetAnchor} from "./components/CatchAdaptiveSheet";
 export type {CatchAdaptiveSheetProps, CatchAdaptiveSheetSurface, CatchAdaptiveSheetWide} from "./components/CatchAdaptiveSheet";
 export {CatchSheet} from "./components/CatchSheet";
 export type {
@@ -390,7 +337,6 @@ export {CatchStickyAside} from "./components/CatchStickyAside";
 export type {CatchStickyAsideProps} from "./components/CatchStickyAside";
 export {CatchStoreButton} from "./components/CatchStoreButton";
 export type {CatchStoreButtonProps, CatchStoreButtonSize, CatchStoreButtonStore} from "./components/CatchStoreButton";
-export {catchStoreBadgeAspect} from "./components/CatchStoreButton";
 export {CatchPaneLayout} from "./components/CatchPaneLayout";
 export type {CatchPaneLayoutMode, CatchPaneLayoutProps} from "./components/CatchPaneLayout";
 export {useCatchPane} from "./components/catchPaneLayoutContext";
@@ -441,46 +387,18 @@ export type {
   CatchTableColumn,
   CatchTableProps,
 } from "./components/CatchTable";
-export {CatchText, catchWebTextVariants} from "./components/CatchText";
+export {CatchText} from "./components/CatchText";
 export type {CatchTextAs, CatchTextProps, CatchWebTextVariant} from "./components/CatchText";
 // Core library (redesign P2.1): Root, Surface and their shared vocabulary.
 export {CatchRoot} from "./components/CatchRoot";
 export type {CatchRootProps} from "./components/CatchRoot";
-export {CatchGroundProvider, useGround} from "./components/CatchGroundProvider";
 export type {CatchGroundProviderProps} from "./components/CatchGroundProvider";
 export {useCatch} from "./components/catchRootContext";
 export type {CatchContextValue} from "./components/catchRootContext";
 export {catchBandColor} from "./components/catchBandParts";
 /** Legacy: only the event page and the free-event registration still import these three. */
 export {CatchSurface} from "./components/CatchSurface";
-export {catchWebBandColors, catchWebBandPaddings} from "./components/CatchSurface";
 export type {CatchSurfaceBandWidth, CatchSurfaceElement, CatchSurfaceProps, CatchWebBandColor, CatchWebBandPadding} from "./components/CatchSurface";
-export {
-  catchFormatTokenName,
-  catchFormats,
-  catchGroundIsNight,
-  catchGrounds,
-  catchIconSizeSteps,
-  catchRegisters,
-  catchSizeClassForWidth,
-  catchSizeClassMinWidths,
-  catchSizeClasses,
-  catchStackAligns,
-  catchStackDirections,
-  catchStackGaps,
-  catchStackJustifies,
-  catchSurfaceBlocks,
-  catchSurfaceColors,
-  catchSurfacePaddingPixels,
-  catchSurfacePaddings,
-  catchTextResponsiveRoles,
-  catchTextResponsiveVariants,
-  catchTextRoleFor,
-  catchTextRoles,
-  catchTextTones,
-  catchTextVariants,
-  catchThemeModes,
-} from "./components/catchCoreVocabulary";
 export type {
   CatchGround,
   CatchIconSizeStep,
@@ -499,26 +417,47 @@ export type {
   CatchTextVariant,
   CatchThemeMode,
 } from "./components/catchCoreVocabulary";
-export {LottieAnimationControl} from "./motion";
 export type {LottieAnimationControlProps} from "./motion";
 // The components the website boards pull (redesign P4): the system's Marker,
 // Meter, Slider (CatchRangeInput), EventCard, IconButton (CatchIconAction),
 // Ticket and Stat (CatchMetricTile).
-export {CatchMarker, catchMarkerKinds, catchMarkerSizes, catchMarkerTones} from "./components/CatchMarker";
 export type {CatchMarkerKind, CatchMarkerProps, CatchMarkerSize, CatchMarkerTone} from "./components/CatchMarker";
-export {CatchMeter, catchMeterFills, catchMeterKinds, catchMeterThicknesses} from "./components/CatchMeter";
+export {CatchMeter} from "./components/CatchMeter";
 export type {CatchMeterFill, CatchMeterKind, CatchMeterPart, CatchMeterProps, CatchMeterThickness} from "./components/CatchMeter";
 export {CatchRangeInput} from "./components/CatchRangeInput";
 export type {CatchRangeInputProps, CatchRangeInputValue} from "./components/CatchRangeInput";
-export {CatchEventCard, catchEventCardStatuses, catchEventCardVariants} from "./components/CatchEventCard";
-export type {CatchEventCardCount, CatchEventCardProps, CatchEventCardStatus, CatchEventCardVariant} from "./components/CatchEventCard";
-export {CatchIconAction, catchIconActionShapes, catchIconActionSizes, catchIconActionVariants} from "./components/CatchIconAction";
+export {CatchIconAction} from "./components/CatchIconAction";
 export type {CatchIconActionProps, CatchIconActionShape, CatchIconActionSize, CatchIconActionVariant} from "./components/CatchIconAction";
-export {CatchTicket, catchTicketStatuses} from "./components/CatchTicket";
-export type {CatchTicketFact, CatchTicketProps, CatchTicketStatus} from "./components/CatchTicket";
-export {CatchMetricTile, catchMetricTileLayouts, catchMetricTileTones} from "./components/CatchMetricTile";
+export {CatchMetricTile} from "./components/CatchMetricTile";
 export type {CatchMetricTileLayout, CatchMetricTileProps, CatchMetricTileTone} from "./components/CatchMetricTile";
-export {CatchVideoEmbed} from "./components/CatchVideoEmbed";
 export type {CatchVideoEmbedProps, CatchVideoEmbedStill} from "./components/CatchVideoEmbed";
-export {CatchNoteCard} from "./components/CatchNoteCard";
 export type {CatchNoteCardAction, CatchNoteCardPhoto, CatchNoteCardProps} from "./components/CatchNoteCard";
+export {
+  /** @internal The website's playbook test measures the phone's fold with it. */
+  catchDeviceFrameVariables,
+} from "./components/CatchDeviceFrame";
+// Parts the other parts draw with, public because the design canvas uses them too.
+export {
+  /** @public The design canvas draws with it. */
+  CatchFieldCountryList,
+} from "./components/CatchFieldCountryList";
+export {
+  /** @public The design canvas draws with it. */
+  CatchFieldPhone,
+} from "./components/CatchFieldPhone";
+export {
+  /** @public The design canvas draws with it. */
+  CatchGroundProvider,
+} from "./components/CatchGroundProvider";
+export {
+  /** @public The design canvas draws with it. */
+  CatchIconTile,
+} from "./components/CatchIconTile";
+export {
+  /** @public The design canvas draws with it. */
+  CatchMarker,
+} from "./components/CatchMarker";
+export {
+  /** @public The design canvas draws with it. */
+  CatchSkeleton,
+} from "./components/CatchSkeleton";

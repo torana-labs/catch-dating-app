@@ -15,14 +15,16 @@ import {
   approveEventRuntimeClaimHandler,
   checkInEventRuntimeHandler,
   claimEventRuntimeAccessHandler,
-  completedRuntimeFieldIds,
   eventRuntimeParticipantId,
   getEventRuntimeBootstrapHandler,
-  optionalRuntimeFieldIds,
   publicRuntimeInteractionModel,
-  requiredRuntimeFieldIds,
   submitEventRuntimeProfileHandler,
 } from "./eventRuntime";
+import {
+  completedRuntimeFieldIds,
+  optionalRuntimeFieldIds,
+  requiredRuntimeFieldIds,
+} from "./runtimeProfile";
 import {withEventSeatLedgers} from
   "../events/seatAuthority/eventSeatLedgerTestSupport";
 import {eventAttendeeId} from "../platform/rosterIdentity";

@@ -1386,8 +1386,8 @@ class TokenConsumerProbe extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const SizedBox(
-    width: CatchFormWorkspaceTokens.formBuilderOutlineWidth,
-    height: CatchWelcomeTokens.welcomeReelRowHeight,
+    width: CatchFieldTokens.leadingIconExtent,
+    height: CatchFieldTokens.boxMinHeight,
   );
 }
 DART

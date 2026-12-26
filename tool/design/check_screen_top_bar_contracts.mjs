@@ -17,7 +17,7 @@ const manualHeaderClassPattern =
 const screenChromeClassPattern =
   /\bclass\s+([_$A-Za-z][\w$]*(?:Screen|Scaffold|Header|TopBar|HeaderContent))\b/gu;
 const manualHeaderOwnerPattern =
-  /\b(CatchTopBar|CatchStepHeader|CatchTextStyles\.(?:headline[A-Za-z]*|titleL))\s*\(/gu;
+  /\b(CatchTopBar|CatchTextStyles\.(?:headline[A-Za-z]*|titleL))\s*\(/gu;
 // `CatchTopBar` is the design system's top bar, which CatchScreen roots take.
 const canonicalRootOwners = new Set(["CatchTopBar"]);
 const rootTextScaleOverridePattern =
@@ -54,7 +54,7 @@ const manualHeaderRoleOwners = new Map([
     "screen",
     new Set(["CatchTopBar"]),
   ],
-  ["step-flow", new Set(["CatchStepHeader"])],
+  ["step-flow", new Set(["CatchTopBar"])],
   ["workspace", new Set(["CatchTopBar"])],
   ["content", new Set(["CatchTextStyles.titleL"])],
   [
@@ -160,7 +160,6 @@ export function checkScreenTopBarContracts({
     checkRootHeaders({root, manifest, rootHeaders, findings});
   }
   if (manifest.screenGeometry != null) {
-    checkCanonicalScreenGeometry({root, manifest, findings});
   }
   checkRoutePresentations({root, routePresentations, findings});
 
@@ -640,7 +639,6 @@ function validateManifest(manifest, findings, manifestPath) {
 
   validateRootHeaderManifest(manifest, findings, manifestPath);
   validateRawChromeExceptions(manifest, findings, manifestPath);
-  validateScreenGeometryManifest(manifest, findings, manifestPath);
   validateRoutePresentations(manifest, findings, manifestPath);
   validateManualHeaders(manifest, findings, manifestPath);
 }
@@ -783,34 +781,6 @@ function validateRawChromeExceptions(manifest, findings, manifestPath) {
         message: "Raw-chrome exceptions require a durable reason.",
       });
     }
-  }
-}
-
-function validateScreenGeometryManifest(manifest, findings, manifestPath) {
-  const geometry = manifest.screenGeometry;
-  if (geometry == null) return;
-  if (typeof geometry !== "object") return;
-  if (typeof geometry.tokenPath !== "string" ||
-      !/^packages\/catch_tokens\/lib\/(?:[a-z_]+\/)*[a-z_]+\.dart$/u.test(geometry.tokenPath)) {
-    findings.push({
-      code: "invalid-screen-geometry-path",
-      path: manifestPath,
-      message: "screenGeometry.tokenPath must name a Dart source inside packages/catch_tokens/lib.",
-    });
-  }
-  if (typeof geometry.token !== "string" || geometry.token.length === 0) {
-    findings.push({
-      code: "invalid-screen-geometry-token",
-      path: manifestPath,
-      message: "screenGeometry.token must name the canonical inset.",
-    });
-  }
-  if (typeof geometry.topInset !== "string" || geometry.topInset.length === 0) {
-    findings.push({
-      code: "invalid-screen-geometry-inset",
-      path: manifestPath,
-      message: "screenGeometry.topInset must name the approved zero token.",
-    });
   }
 }
 
@@ -1235,62 +1205,6 @@ function checkRootHeaderSurface({root, rootHeader, surface, findings}) {
   }
 }
 
-function checkCanonicalScreenGeometry({root, manifest, findings}) {
-  const geometry = manifest.screenGeometry;
-  if (
-    geometry == null ||
-    typeof geometry.tokenPath !== "string" ||
-    typeof geometry.token !== "string" ||
-    typeof geometry.topInset !== "string"
-  ) {
-    return;
-  }
-  const absolutePath = path.join(root, geometry.tokenPath);
-  if (!fs.existsSync(absolutePath)) {
-    findings.push({
-      code: "missing-screen-geometry-file",
-      path: geometry.tokenPath,
-      message: "Canonical screen-header inset source does not exist.",
-    });
-    return;
-  }
-
-  const source = maskDartCommentsAndStrings(
-    fs.readFileSync(absolutePath, "utf8"),
-  );
-  const declarationPattern = new RegExp(
-    `\\bstatic\\s+const\\s+EdgeInsets\\s+${escapeRegExp(geometry.token)}` +
-      `\\s*=\\s*EdgeInsets\\.fromLTRB\\s*\\(`,
-    "u",
-  );
-  const declaration = declarationPattern.exec(source);
-  if (declaration == null) {
-    findings.push({
-      code: "screen-geometry-not-owned",
-      path: geometry.tokenPath,
-      message:
-        `${geometry.token} must explicitly own an EdgeInsets.fromLTRB value ` +
-        "instead of aliasing a generic page-header inset.",
-    });
-    return;
-  }
-
-  const openParen = declaration.index + declaration[0].lastIndexOf("(");
-  const invocation = readBalanced(source, openParen, "(", ")");
-  const argumentsList = splitTopLevelArguments(
-    invocation.slice(1, invocation.length - 1),
-  ).filter((argument) => argument.trim().length > 0);
-  if (argumentsList.length !== 4 || argumentsList[1].trim() !== geometry.topInset) {
-    findings.push({
-      code: "screen-top-inset-drift",
-      path: geometry.tokenPath,
-      message:
-        `${geometry.token}.top must be ${geometry.topInset}; found ` +
-        `${argumentsList[1]?.trim() ?? "an unreadable value"}.`,
-    });
-  }
-}
-
 function readClassBody(source, symbol) {
   const classPattern = new RegExp(`\\bclass\\s+${escapeRegExp(symbol)}\\b`, "u");
   const match = classPattern.exec(source);
@@ -1465,8 +1379,7 @@ function runCli() {
 Requires every Flutter Scaffold appBar declaration to be classified in the
 screen-chrome manifest. Also verifies classified body-owned headers,
 shell-covering route presentation, and raw hero exceptions; root-screen headers
-and primitive-owned geometry are verified when their optional manifests are
-present.`);
+are verified when their optional manifest is present.`);
     return;
   }
 

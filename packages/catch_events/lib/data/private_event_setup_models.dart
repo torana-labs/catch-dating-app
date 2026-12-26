@@ -353,8 +353,6 @@ class PrivateEventSettings {
   /// is the event's booking preference.
   final String? publishedBookingMode;
 
-  bool get linkOnly => listing == 'link';
-
   factory PrivateEventSettings.fromView(Object? raw) {
     if (raw == null) return const PrivateEventSettings();
     if (raw is! Map) throw const FormatException('Invalid event settings');

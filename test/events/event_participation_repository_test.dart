@@ -70,38 +70,6 @@ void main() {
       },
     );
 
-    test(
-      'fetchParticipationsForEvent returns only roster-visible statuses',
-      () async {
-        await _seedParticipation(
-          firestore,
-          eventId: 'event-1',
-          uid: 'runner-1',
-          status: 'signedUp',
-        );
-        await _seedParticipation(
-          firestore,
-          eventId: 'event-1',
-          uid: 'runner-2',
-          status: 'cancelled',
-        );
-        await _seedParticipation(
-          firestore,
-          eventId: 'event-2',
-          uid: 'runner-3',
-          status: 'signedUp',
-        );
-
-        final participations = await repository.fetchParticipationsForEvent(
-          eventId: 'event-1',
-        );
-
-        expect(participations, hasLength(1));
-        expect(participations.single.uid, 'runner-1');
-        expect(participations.single.status, EventParticipationStatus.signedUp);
-      },
-    );
-
     test('watchParticipationsForUser lists only open bookings; a booking that '
         'left them reads once by id', () async {
       for (final (eventId, status) in [

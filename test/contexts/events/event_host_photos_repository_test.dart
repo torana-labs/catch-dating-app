@@ -50,7 +50,7 @@ void main() {
       'photos': <Object?>[],
       'urlsExpireAtMillis': 1800000900000,
     });
-    expect(album.isEmpty, isTrue);
+    expect(album.photos, isEmpty);
     expect(album.canManage, isFalse);
     expect(album.organizerName, isNull);
   });

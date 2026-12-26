@@ -57,7 +57,7 @@ final class PrivateEventSetupTimelineRepositoryProvider
 }
 
 String _$privateEventSetupTimelineRepositoryHash() =>
-    r'47f8d1ad7c283aa746b3bbb67a595c047ea82fdb';
+    r'27810c64397dabe7dc4b30e35e53e1bf711b1891';
 
 /// The organizer's unpublished events starting on or after [from], soonest
 /// first, as a listener: a draft saved, published or cancelled in Create or
@@ -207,7 +207,7 @@ final class HostEventsTimelineControllerProvider
 }
 
 String _$hostEventsTimelineControllerHash() =>
-    r'e4cd8ac121b17fe77b198b4a4caa788af56c6ac3';
+    r'803418da3b5d2ba753ab2c4a14240a89becf81c5';
 
 final class HostEventsTimelineControllerFamily extends $Family
     with

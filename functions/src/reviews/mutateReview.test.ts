@@ -252,6 +252,10 @@ function assertHttpsCode(error: unknown, code: string): boolean {
 function baseDocs(overrides: Record<string, FakeData | undefined> = {}) {
   return {
     "organizers/club-1": organizerDoc(),
+    "organizerPublicPage/club-1": {pastMoments: [{event: {
+      startTime: "2020-01-01T10:00:00.000Z",
+      endTime: "2020-01-01T12:00:00.000Z",
+    }}], upcomingEvents: []},
     "users/runner-1": {
       name: "Runner One",
       firstName: "Runner",
@@ -482,6 +486,35 @@ test("ineligible canonical organizer rejects public reviews",
       (error) => assertHttpsCode(error, "failed-precondition")
     );
   });
+
+for (const [what, docs, reason] of [
+  ["a claimed organizer", {"organizers/club-1": {
+    ...organizerDoc(),
+    ownership: {state: "claimed"},
+    claim: {state: "claimed", claimHref: null, lastClaimRequestId: null},
+  }}, /Only people who went/u],
+  ["an organizer with no finished event", {
+    "organizerPublicPage/club-1": {pastMoments: [], upcomingEvents: [{
+      event: {startTime: "2999-01-01T10:00:00.000Z", endTime: null},
+    }]},
+  }, /has finished/u],
+  ["an organizer with no public page", {
+    "organizerPublicPage/club-1": undefined,
+  }, /has finished/u],
+] as const) {
+  test(`${what} takes no open reviews`, async () => {
+    const h = harness(baseDocs(docs as Record<string, FakeData>));
+    await assert.rejects(() => createPublicOrganizerReviewHandler(
+      request(null, {
+        organizerId: "club-1", rating: 1, comment: "Posted past the page.",
+        reviewerName: "Visitor", isAnonymous: false,
+        submittedFromPath: "/organizers/club-one/",
+      }), h.deps),
+    (error) => assertHttpsCode(error, "failed-precondition") &&
+      reason.test((error as Error).message));
+    assert.equal(h.firestore.get("reviews/auto-1"), undefined);
+  });
+}
 
 test("createPublicOrganizerReviewHandler rejects noncanonical paths",
   async () => {

@@ -214,8 +214,6 @@ class HostEventMemberPriceOverride {
   final int? priceInPaise;
   final int? percentOff;
 
-  bool get included => priceInPaise == 0 || percentOff == 100;
-
   Map<String, Object?> toPayload() => {
     'planId': planId,
     if (priceInPaise != null) 'priceInPaise': priceInPaise,

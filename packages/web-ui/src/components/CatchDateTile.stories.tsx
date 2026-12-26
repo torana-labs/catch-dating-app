@@ -1,9 +1,9 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
+import {CatchSurface} from "./CatchSurface";
 import {CatchDateTile, type CatchDateTileProps} from "./CatchDateTile";
-import {CatchGap} from "./CatchGap";
+import {CatchStack} from "./CatchStack";
 import {grounds} from "./palette";
 
 const meta = {
@@ -23,13 +23,13 @@ export const Grounds: Story = {
   parameters: {catchComponent: {id: "shared_date_tile", routeIds: storyRoutes, states: ["grounds", "phone-size"]}},
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Date tiles" pb="compact" pt="compact">
-        <CatchGap direction="horizontal" size="related" wrap>
+      <CatchSurface aria-label="Date tiles" as="section" block="band" padding="compact">
+        <CatchStack direction="row" gap={12} wrap>
           {grounds.map((ground, index) => (
             <CatchDateTile dateTime={`2026-11-${String(index + 2).padStart(2, "0")}`} day={String(index + 2)} ground={ground} key={ground} month="Nov" weekday="Sun" />
           ))}
-        </CatchGap>
-      </CatchBand>
+        </CatchStack>
+      </CatchSurface>
     </StoryPage>
   ),
 };
@@ -51,9 +51,9 @@ export const Reference: Story = {
       label="Date tiles"
       phone={{capture: "organizer/guest/390", height: 625, width: 64, x: 12, y: 1365}}
       render={(pageWidth) => (
-        <CatchGap size={pageWidth < 840 ? "majorSection" : "section"}>
+        <CatchStack gap={pageWidth < 840 ? 32 : 28}>
           {upcoming.map((tile) => <CatchDateTile key={tile.dateTime} {...tile} />)}
-        </CatchGap>
+        </CatchStack>
       )}
     />
   ),

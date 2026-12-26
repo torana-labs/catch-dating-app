@@ -9,11 +9,13 @@ import {
 } from "../shared/testing/programFixtures";
 import {FakeFirestore} from "../shared/testing/programFirestore";
 import {
-  listProgramGuestsHandler,
   upsertProgramGuestHandler,
   upsertProgramHouseholdHandler,
 } from "./programGuests";
 import {importProgramManifestHandler} from "./programManifestImport";
+import {readGuestDirectoryRow} from "./programGuestDirectoryViews";
+import {readProgramGuestFields, type ScopedProgramGuest} from
+  "../workspaces/workspaceFieldAuthority";
 import {contractValidator} from "../shared/contractTestValidators";
 
 const validateWorkspaceFieldDecisionDocument =
@@ -43,11 +45,21 @@ const edit = (db: FakeFirestore, extra: Record<string, unknown> = {},
     ),
     deps(db),
   );
-const list = (db: FakeFirestore, extra: Record<string, unknown> = {}) =>
-  listProgramGuestsHandler(
-    request({programId: "program-1", ...extra}, "manager-1"),
-    deps(db),
-  );
+/** One guest's directory row with the evidence behind each field. */
+const directoryGuest = async (db: FakeFirestore, id?: string) => {
+  const guestId = id ?? [...db.docs.keys()].find((path) =>
+    path.startsWith("programGuests/") &&
+    db.getDoc(path)!.programId === "program-1")!.split("/")[1];
+  const store = db as unknown as FirebaseFirestore.Firestore;
+  return store.runTransaction(async (tx) => {
+    const row = await readGuestDirectoryRow(store, tx, guestId);
+    const {authority} = await readProgramGuestFields({db: store, tx,
+      programId: "program-1", organizerId: "org-1", guestId,
+      guest: db.getDoc(`programGuests/${guestId}`) as never as
+        ScopedProgramGuest});
+    return {...row!.guest!, fieldAuthority: authority};
+  });
+};
 
 test("manual acquisition, omission and explicit clearing preserve evidence",
   async () => {
@@ -58,15 +70,15 @@ test("manual acquisition, omission and explicit clearing preserve evidence",
     });
     const initialFacts = facts(db);
     assert.equal(initialFacts.length, 3);
-    const first = (await list(db)).guests[0];
+    const first = await directoryGuest(db);
     assert.equal(first.phoneE164, "+919900000001");
-    assert.equal(first.fieldAuthority!.phoneE164.state, "available");
+    assert.equal(first.fieldAuthority.phoneE164.state, "available");
     const omitted = await edit(db, {
       guestId: created.entityId,
       expectedRevision: created.revision,
       displayName: "Updated name",
     });
-    assert.equal((await list(db)).guests[0].phoneE164, "+919900000001");
+    assert.equal((await directoryGuest(db)).phoneE164, "+919900000001");
     assert.equal(facts(db).length, 4); // Only the supplied name changed.
     await edit(db, {
       guestId: created.entityId,
@@ -74,9 +86,9 @@ test("manual acquisition, omission and explicit clearing preserve evidence",
       displayName: "Updated name",
       phoneE164: null,
     });
-    const cleared = (await list(db)).guests[0];
+    const cleared = await directoryGuest(db);
     assert.equal(cleared.phoneE164, null);
-    assert.equal(cleared.fieldAuthority!.phoneE164.state, "cleared");
+    assert.equal(cleared.fieldAuthority.phoneE164.state, "cleared");
     for (const [path, fact] of initialFacts) {
       assert.deepEqual(db.getDoc(path), fact);
     }
@@ -93,8 +105,8 @@ test("import conflicts require reviewed selection and retain original values",
   async () => {
     const db = new FakeFirestore(seed());
     const created = await edit(db, {phoneE164: "+919900000001"});
-    const before = (await list(db)).guests[0];
-    const oldId = before.fieldAuthority!.phoneE164.assertionId!;
+    const before = await directoryGuest(db);
+    const oldId = before.fieldAuthority.phoneE164.assertionId!;
     await importProgramManifestHandler(
       request(
         {
@@ -113,10 +125,10 @@ test("import conflicts require reviewed selection and retain original values",
       ),
       deps(db),
     );
-    const pending = (await list(db)).guests[0];
+    const pending = await directoryGuest(db);
     assert.equal(pending.phoneE164, "+919900000001");
     assert.equal(pending.displayName, "Synthetic guest");
-    const alternative = pending.fieldAuthority!.phoneE164.alternatives[0];
+    const alternative = pending.fieldAuthority.phoneE164.alternatives[0];
     assert.equal(alternative.value, "+919900000002");
     assert.equal(alternative.sourceId, "synthetic-conflict:0");
     assert.equal(alternative.sourceKind, "manifestRow");
@@ -127,13 +139,13 @@ test("import conflicts require reviewed selection and retain original values",
         phoneE164: alternative.assertionId,
       },
     });
-    const selected = (await list(db)).guests[0];
+    const selected = await directoryGuest(db);
     assert.equal(selected.phoneE164, "+919900000002");
     assert.equal(
-    selected.fieldAuthority!.phoneE164.assertionId,
-    alternative.assertionId,
+      selected.fieldAuthority.phoneE164.assertionId,
+      alternative.assertionId,
     );
-    assert.equal(selected.fieldAuthority!.phoneE164.alternatives.length, 0);
+    assert.equal(selected.fieldAuthority.phoneE164.alternatives.length, 0);
     const decisions = [...db.docs].filter(([path]) =>
       path.startsWith("workspaceFieldDecisions/"),
     );
@@ -183,7 +195,7 @@ test("same organizer and contact pointer do not permit cross-program choices",
       /workspace, guest and field/,
     );
     assert.deepEqual(db.docs, before);
-    assert.equal((await list(db)).guests[0].phoneE164, "+919900000001");
+    assert.equal((await directoryGuest(db)).phoneE164, "+919900000001");
   });
 
 test("raw old fields are not assigned evidence by a name-only edit",
@@ -194,32 +206,15 @@ test("raw old fields are not assigned evidence by a name-only edit",
       expectedRevision: 1,
       displayName: "Explicitly acquired name",
     });
-    const page = await list(db);
-    assert.equal(page.guests.length, 1);
-    assert.equal(page.guests[0].phoneE164, null);
-    assert.equal(page.guests[0].fieldAuthority!.phoneE164.state, "unknown");
+    const guest = await directoryGuest(db, "guest-1");
+    assert.equal(guest.displayName, "Explicitly acquired name");
+    assert.equal(guest.phoneE164, null);
+    assert.equal(guest.fieldAuthority.phoneE164.state, "unknown");
     assert.equal(
     db.getDoc("programGuests/guest-1")!.phoneE164,
     "+919999900001",
     );
     assert.equal(facts(db).length, 1);
-  });
-
-test("unknown rows advance pagination without disclosing their name",
-  async () => {
-    const db = new FakeFirestore(seed());
-    const known = await edit(db, {displayName: "Zed"});
-    db.setDoc("programGuests/unknown", {
-      ...db.getDoc(`programGuests/${known.entityId}`)!,
-      displayName: "Amy",
-      fieldSelections: {},
-      fieldConflicts: {},
-    });
-    const first = await list(db, {limit: 1});
-    assert.deepEqual(first.guests, []);
-    assert.equal(first.nextCursor, "unknown");
-    const second = await list(db, {limit: 1, cursor: first.nextCursor});
-    assert.equal(second.guests[0].displayName, "Zed");
   });
 
 test("projection tampering hides the field instead of using the raw value",
@@ -229,9 +224,9 @@ test("projection tampering hides the field instead of using the raw value",
     db.updateDoc(`programGuests/${guest.entityId}`, {
       phoneE164: "+919900000099",
     });
-    const row = (await list(db)).guests[0];
+    const row = await directoryGuest(db);
     assert.equal(row.phoneE164, null);
-    assert.equal(row.fieldAuthority!.phoneE164.state, "restricted");
+    assert.equal(row.fieldAuthority.phoneE164.state, "restricted");
   });
 
 test("revoked writer contention leaves no new guest or assertion",

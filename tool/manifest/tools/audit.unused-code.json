@@ -5,7 +5,7 @@
   "command": "node tool/audit/check_unused_code.mjs --check --workspace . --workspace admin --workspace website --workspace packages/web-ui --workspace packages/web-config --workspace functions",
   "surface": "local-writes-repo",
   "status": "active",
-  "description": "Shrink-only Knip ratchet over unused files, exports, types and dependencies, and imports of undeclared packages. The Admin and Marketing lanes check their app plus packages/web-ui and packages/web-config on every change. This entry checks every JavaScript workspace, Functions included, in the merge queue, in the local gates before a pull request, and when the Knip config, baseline or ratchet changes. Root tool/ and operations/ files are Knip entry points, so they can only add undeclared or broken imports and duplicate exports; full runs catch those. An export that only a tool or an unfinished feature uses carries a @public note saying which.",
+  "description": "Knip refuses unused files, exports, types and dependencies, and imports of undeclared packages; there is no list of allowed ones. The Admin and Marketing lanes check their app plus packages/web-ui and packages/web-config on every change. This entry checks every JavaScript workspace, Functions included, in the merge queue, in the local gates before a pull request, and when the Knip config or this check changes. Root tool/ and operations/ files are Knip entry points, so they can only add undeclared or broken imports and duplicate exports; full runs catch those. It runs Knip twice: the second run reads only what ships, so code that only tests or stories use fails. A piece kept on purpose says why: @public <tool> loads it, @feature <id> waits for a switch in tool/firebase/feature_states.json, or @internal <why> is a door its tests need.",
   "checks": [
     "node --check tool/audit/check_unused_code.mjs",
     "node --test tool/audit/check_unused_code.test.mjs",
@@ -13,11 +13,9 @@
   ],
   "impactPaths": [
     "tool/audit/knip.jsonc",
-    "tool/audit/unused_code_baseline.json",
     "tool/audit/check_unused_code.test.mjs"
   ],
-  "role": "ratchet",
-  "baseline": "tool/audit/unused_code_baseline.json",
+  "role": "gate",
   "ciRequirements": {
     "repositoryView": "full",
     "setup": [

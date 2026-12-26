@@ -131,7 +131,6 @@ const SPECS = [
   "schema": "shared/event_common.schema.json",
   "pointer": "/definitions/eventItineraryItem",
   "output": "packages/catch_events/lib/domain/event_itinerary.dart",
-  "extensionFile": "packages/catch_events/lib/domain/event_itinerary_extensions.dart",
   "imports": [
     "import 'package:catch_events/domain/event_meeting_location.dart';"
   ],

@@ -7,12 +7,6 @@ export interface LodgingGuest extends LodgingWindow {
   beds: number;
 }
 export interface LodgingGroup {id: string; parentIds: string[]}
-export interface MembershipSuggestion {
-  guestId: string;
-  groupId: string;
-  sourceId: string;
-  sourceLabel: string;
-}
 export interface MembershipDecision {
   guestId: string;
   groupId: string;

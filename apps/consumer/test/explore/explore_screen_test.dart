@@ -674,13 +674,13 @@ void main() {
       final list = find.byKey(const ValueKey('explore-organizers'));
       await tester.ensureVisible(list);
       await tester.pump();
-      expect(find.text('Organisers near you'), findsOneWidget);
+      expect(find.text('Organizers near you'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('explore-organizer-club-3')),
         findsNothing,
       );
 
-      final showAll = find.text('Show all 5 organisers');
+      final showAll = find.text('Show all 5 organizers');
       await tester.ensureVisible(showAll);
       await tester.tap(showAll);
       await tester.pump();

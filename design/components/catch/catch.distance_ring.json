@@ -145,8 +145,8 @@
     "useCase": "Distance",
     "comparedWith": [
       "catch.detail_media.scrim",
-      "catch.bottom_action.overlay"
+      "catch.celebration_overlay"
     ],
-    "reason": "Annotates a map radius and its edge label. MediaOverlay only paints photo readability; BottomActionOverlay measures page actions and body clearance. Native maps own geographic circle geometry and use the label recipe. The label shares CatchSurface interaction, but remains a passive annotation when no action is supplied; a general Button owns command hierarchy and disabled/busy states."
+    "reason": "Annotates a map radius and its edge label. MediaOverlay only paints photo readability; CelebrationOverlay plays over a whole screen for a moment. Native maps own geographic circle geometry and use the label recipe. The label shares CatchSurface interaction, but remains a passive annotation when no action is supplied; a general Button owns command hierarchy and disabled/busy states."
   }
 }

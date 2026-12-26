@@ -106,14 +106,17 @@ test("canonical projection -> authenticated claim -> pending review, with approv
 });
 
 test("enabled canonical review target -> moderated submission, without attendance verification", async () => {
-  const data = organizer(true);
+  const data = organizer();
   const h = harness(data);
   const listing = await project(data);
-  assert.equal(listing.capabilities.claimRequest.state, "disabled");
+  assert.equal(listing.capabilities.supply.reviewPolicy, "after_event_end");
   assert.equal(listing.capabilities.publicReviews.readState, "enabled");
-  assert.equal(listing.capabilities.publicReviews.writeState, "enabled");
   const payload = {organizerId: listing.id, rating: 4, reviewerName: "Synthetic reviewer",
     isAnonymous: false, comment: "A friendly synthetic event.", submittedFromPath: listing.path};
+  await assert.rejects(createPublicOrganizerReviewHandler(request(payload), h.deps),
+    {code: "failed-precondition", message: /has finished/u});
+  h.docs.set(`organizerPublicPage/${listing.id}`, {upcomingEvents: [],
+    pastMoments: [{event: {startTime: "2026-01-02T10:00:00Z", endTime: "2026-01-02T12:00:00Z"}}]});
   const published = await createPublicOrganizerReviewHandler(request(payload), h.deps);
   assert.equal(published.review.verificationStatus, "unverified");
   assert.equal(published.review.source, "publicListing");
@@ -129,6 +132,19 @@ test("enabled canonical review target -> moderated submission, without attendanc
   await assert.rejects(createEventReviewHandler(request({organizerId: listing.id,
     eventId: "synthetic-event", rating: 5, comment: "Identity is not attendance."}), h.deps),
   {code: "failed-precondition"});
+});
+
+test("a claimed organizer takes reviews from guests only, finished events or not", async () => {
+  const data = organizer(true);
+  const h = harness(data);
+  const listing = await project(data);
+  assert.equal(listing.capabilities.claimRequest.state, "disabled");
+  h.docs.set(`organizerPublicPage/${listing.id}`, {upcomingEvents: [],
+    pastMoments: [{event: {startTime: "2026-01-02T10:00:00Z", endTime: null}}]});
+  await assert.rejects(createPublicOrganizerReviewHandler(request({organizerId: listing.id,
+    rating: 4, reviewerName: "Synthetic reviewer", isAnonymous: false,
+    comment: "A friendly synthetic event.", submittedFromPath: listing.path}), h.deps),
+  {code: "failed-precondition", message: /went to one of this organizer's events/u});
 });
 
 test("legacy clubs-only document cannot satisfy current canonical callables", async () => {

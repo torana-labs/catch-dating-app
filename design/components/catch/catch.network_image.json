@@ -170,7 +170,6 @@
       "Image.network",
       "Image.asset",
       "ImageCache",
-      "CatchIcons.imageOutlined",
       "CatchIconSize.md"
     ],
     "goldens": [

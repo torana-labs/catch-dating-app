@@ -136,18 +136,10 @@ class OrganizerPublicPage {
 
   bool get hasCanonicalRoute => canonicalPath != null;
 
-  bool get blocksPublicRead =>
-      publishStatus == OrganizerPublicPagePublishStatus.suppressed ||
-      publishStatus == OrganizerPublicPagePublishStatus.removed;
-
   bool get allowsPublicWebRead =>
       publishStatus == OrganizerPublicPagePublishStatus.published;
 
   bool get isPublicWebsiteEnabled => allowsPublicWebRead && hasCanonicalRoute;
-
-  bool get allowsPublicWebReviewWrite =>
-      allowsPublicWebRead &&
-      indexStatus != OrganizerPublicPageIndexStatus.noindex;
 
   @override
   bool operator ==(Object other) =>
@@ -287,10 +279,6 @@ class OrganizerAuthority {
   final OrganizerPublicPagePublishStatus publishStatus;
   final OrganizerPublicPageIndexStatus indexStatus;
   final OrganizerTrustState trustState;
-
-  bool get isOwnerVerified => trustState == OrganizerTrustState.ownerVerified;
-
-  bool get isClaimable => claimState == OrganizerClaimState.unclaimed;
 
   bool get blocksPublicRead => trustState == OrganizerTrustState.suppressed;
 }

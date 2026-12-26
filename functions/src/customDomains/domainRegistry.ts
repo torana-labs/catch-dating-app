@@ -331,7 +331,10 @@ export async function activateCustomDomain(
   });
 }
 
-/** active -> lapsed: DNS stopped proving the domain. It stops serving now. */
+/**
+ * active -> lapsed: DNS stopped proving the domain. It stops serving now.
+ * @feature organizer-web-address
+ */
 export async function lapseCustomDomain(
   db: firestore.Firestore,
   input: {fence: CustomDomainFence; actor: RegistryActor; reason: string},
@@ -345,7 +348,10 @@ export async function lapseCustomDomain(
         consecutiveProbeFailures: current.consecutiveProbeFailures + 1}));
 }
 
-/** lapsed -> active within the grace, without a new challenge. */
+/**
+ * lapsed -> active within the grace, without a new challenge.
+ * @feature organizer-web-address
+ */
 export async function restoreCustomDomain(
   db: firestore.Firestore,
   input: {fence: CustomDomainFence; probe: DomainProbe | null;
@@ -367,7 +373,10 @@ export async function restoreCustomDomain(
   });
 }
 
-/** lapsed -> removed once the 14-day grace has passed. */
+/**
+ * lapsed -> removed once the 14-day grace has passed.
+ * @feature organizer-web-address
+ */
 export async function removeLapsedCustomDomain(
   db: firestore.Firestore,
   input: {fence: CustomDomainFence; actor: RegistryActor},
@@ -384,7 +393,10 @@ export async function removeLapsedCustomDomain(
   });
 }
 
-/** pendingDns -> expired once the lease ends. */
+/**
+ * pendingDns -> expired once the lease ends.
+ * @feature organizer-web-address
+ */
 export async function expireCustomDomainLease(
   db: firestore.Firestore,
   input: {fence: CustomDomainFence; actor: RegistryActor},
@@ -418,7 +430,10 @@ export async function removeCustomDomain(
         context(input.actor, nowMillis, input.reason ?? null)));
 }
 
-/** Any live status -> failed on a provider error the owner may retry. */
+/**
+ * Any live status -> failed on a provider error the owner may retry.
+ * @feature organizer-web-address
+ */
 export async function failCustomDomain(
   db: firestore.Firestore,
   input: {fence: CustomDomainFence; actor: RegistryActor; reason: string;
@@ -434,7 +449,10 @@ export async function failCustomDomain(
         {providerStatus: input.providerStatus} : {})}));
 }
 
-/** failed -> pendingDns with a fresh lease and the same challenge. */
+/**
+ * failed -> pendingDns with a fresh lease and the same challenge.
+ * @feature organizer-web-address
+ */
 export async function retryCustomDomain(
   db: firestore.Firestore,
   input: {fence: CustomDomainFence; actor: RegistryActor},
@@ -449,7 +467,10 @@ export async function retryCustomDomain(
         consecutiveProbeFailures: 0}));
 }
 
-/** Admin suspension: routing stops within the website's 60-second cache. */
+/**
+ * Admin suspension: routing stops within the website's 60-second cache.
+ * @feature organizer-web-address
+ */
 export async function suspendCustomDomain(
   db: firestore.Firestore,
   input: {fence: CustomDomainFence; byUid: string; reason: string},
@@ -469,6 +490,7 @@ export async function suspendCustomDomain(
  * Lifts a suspension back to the status it interrupted. When the bounded
  * history no longer shows it, the record becomes failed: retryable, never
  * serving without fresh proof.
+ * @feature organizer-web-address
  */
 export async function unsuspendCustomDomain(
   db: firestore.Firestore,
@@ -488,7 +510,10 @@ export async function unsuspendCustomDomain(
     });
 }
 
-/** Admin clears a review hold; the status is unchanged. */
+/**
+ * Admin clears a review hold; the status is unchanged.
+ * @feature organizer-web-address
+ */
 export async function approveCustomDomainReview(
   db: firestore.Firestore,
   input: {fence: CustomDomainFence; byUid: string},

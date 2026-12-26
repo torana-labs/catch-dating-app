@@ -46,7 +46,8 @@ async function shown({lib, db, backstage}, file, reconcile, path) {
 
 /** Turns on texts to latecomers through the platform's own number. */
 async function textLatecomers({step, lib, db, put}, {context, groupId, setting}) {
-  const {smsBudgetId, smsBudgetScopes, smsCollections} = lib("eventSuccess/operations/smsDispatchStore.js");
+  const {smsBudgetId, smsBudgetScopes} = lib("eventSuccess/operations/smsDispatchStore.js");
+  const {smsCollections} = lib("eventSuccess/operations/smsPermissionRecords.js");
   const now = Date.now();
   const [sample] = (await db.collection(smsCollections.senders).where("status", "==", "ready").get()).docs;
   await put(`${smsCollections.senders}/${SMS_SENDER}`, {...sample.data(), senderId: SMS_SENDER});

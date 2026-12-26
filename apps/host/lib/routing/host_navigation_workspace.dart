@@ -1,5 +1,4 @@
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -382,15 +381,6 @@ Uri hostWorkspaceIndexUri(Uri uri) => uri.replace(
       if (!const {'eventId', 'section', 'setting'}.contains(entry.key))
         entry.key: entry.value,
   },
-);
-
-void openHostOrganizerSetting(
-  BuildContext context,
-  Routes setting,
-  String organizerId,
-) => context.pushNamed(
-  setting.name,
-  queryParameters: {'organizerId': organizerId},
 );
 
 /// A route can be loaded directly, without a Navigator page for its parent.

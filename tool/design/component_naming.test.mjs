@@ -229,6 +229,13 @@ test("a comparison must resolve to the same responsibility or the parent concept
   assert.match(problems([...family, button]).join("\n"), /must share its role or own its parent/u);
 });
 
+test("a part alone in its role compares itself with its nearest part", () => {
+  const button = component("CatchButton", "Button");
+  const cover = component("CatchPatternCover", "Cover",
+    {naming: {useCase: "Pattern", comparedWith: [button.id], reason: "Draws a pattern."}});
+  assert.deepEqual(problems([button, cover]), []);
+});
+
 test("complementary image loading and grading may retain separate concepts", () => {
   const image = component("CatchImage", "Image");
   const grading = component("CatchGradedImage", "Image", {

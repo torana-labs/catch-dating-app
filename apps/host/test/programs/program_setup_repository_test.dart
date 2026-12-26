@@ -14,60 +14,35 @@ void main() {
     );
   });
 
-  for (final grant in [true, false]) {
-    test(
-      '${grant ? "grant" : "revoke"} accepts the committed mutation receipt',
-      () async {
-        final functions = _Functions()
-          ..response = {
-            'entityId': 'staff',
-            'revision': 8,
-            'alreadyApplied': false,
-          };
-        final repository = ProgramSetupRepository(functions);
-        final expiry = DateTime(2030);
-        final receipt = grant
-            ? await repository.grantStaff(
-                programId: 'program',
-                phoneNumber: '+919900001111',
-                duties: const [
-                  ProgramDutyAssignment(
-                    duty: ProgramStaffDuty.hotelDesk,
-                    pickupPointIds: {},
-                    hotelIds: {'hotel'},
-                    functionIds: {},
-                  ),
-                ],
-                expiresAt: expiry,
-              )
-            : await repository.revokeStaff(
-                programId: 'program',
-                member: ProgramStaffMember(
-                  uid: 'staff',
-                  displayName: 'Staff',
-                  phoneLastFour: '1111',
-                  duties: const [],
-                  status: ProgramStaffStatus.active,
-                  expiresAt: expiry,
-                  revision: 7,
-                ),
-              );
-        expect(receipt.entityId, 'staff');
-        expect(receipt.revision, 8);
-        expect(receipt.alreadyApplied, isFalse);
-        expect(functions.calls, [
-          grant ? 'grantProgramStaff' : 'revokeProgramStaff',
-        ]);
-        if (!grant) {
-          expect(functions.payload, {
-            'programId': 'program',
-            'uid': 'staff',
-            'expectedRevision': 7,
-          });
-        }
-      },
+  test('revoke accepts the committed mutation receipt', () async {
+    final functions = _Functions()
+      ..response = {
+        'entityId': 'staff',
+        'revision': 8,
+        'alreadyApplied': false,
+      };
+    final receipt = await ProgramSetupRepository(functions).revokeStaff(
+      programId: 'program',
+      member: ProgramStaffMember(
+        uid: 'staff',
+        displayName: 'Staff',
+        phoneLastFour: '1111',
+        duties: const [],
+        status: ProgramStaffStatus.active,
+        expiresAt: DateTime(2030),
+        revision: 7,
+      ),
     );
-  }
+    expect(receipt.entityId, 'staff');
+    expect(receipt.revision, 8);
+    expect(receipt.alreadyApplied, isFalse);
+    expect(functions.calls, ['revokeProgramStaff']);
+    expect(functions.payload, {
+      'programId': 'program',
+      'uid': 'staff',
+      'expectedRevision': 7,
+    });
+  });
 
   group('guest pickers', () {
     test(

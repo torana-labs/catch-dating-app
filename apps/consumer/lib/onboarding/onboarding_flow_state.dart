@@ -32,10 +32,6 @@ class OnboardingFlowState {
   final OnboardingTopBarState? topBar;
   final bool operationPending;
 
-  bool get showsWelcome => step == OnboardingStep.welcome;
-
-  bool get showsProgressShell => !showsWelcome;
-
   factory OnboardingFlowState.from({
     required AppLocalizations l10n,
     required OnboardingData data,

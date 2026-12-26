@@ -20,6 +20,7 @@ import {
  */
 export type ProgrammaticListingFormat = Exclude<DiscoveryFormat, "nightlife">;
 
+/** @internal A test checks every format is either offered or listed here. */
 export const excludedProgrammaticFormats = ["nightlife"] as const satisfies
   readonly DiscoveryFormat[];
 

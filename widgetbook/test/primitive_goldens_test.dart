@@ -33,7 +33,6 @@ const _precachedImages = <String, List<ImageProvider>>{
 const _referenceCases = <String, String>{
   'Core catalog/Menus/CatchMenuRow/Catalog states': 'menu_row',
   'Core catalog/Inputs/CatchControlSurface/Catalog states': 'control_shell',
-  'Core catalog/Navigation/CatchPageIndicator/Catalog states': 'page_dots',
   'Core catalog/Data display/CatchMetricTile/Catalog states': 'stat_column',
   'Core catalog/Data display/CatchMetaRow/Group states': 'meta_dot_row',
   'Core catalog/Sheets and footers/CatchSheetDragIndicator/Catalog states':

@@ -25,27 +25,6 @@ mixin _EventSuccessPlanRepository on _EventSuccessRepositoryCore {
         ),
       );
 
-  Future<EventSuccessPlan> ensurePlanForEvent(Event event) =>
-      withBackendErrorContext(
-        () async {
-          final ref = _planRef(event.id);
-          final now = DateTime.now();
-          return _db.runTransaction((tx) async {
-            final snapshot = await tx.get(ref);
-            final existing = snapshot.data();
-            if (snapshot.exists && existing != null) return existing;
-            final plan = EventSuccessPlan.defaultForEvent(event, now: now);
-            tx.set(ref, plan);
-            return plan;
-          });
-        },
-        context: const BackendErrorContext(
-          service: BackendService.firestore,
-          action: 'create live event guide',
-          resource: _plansPath,
-        ),
-      );
-
   /// Saves the plan's setup fields through `saveEventSuccessPlanSetup`,
   /// fenced on the plan's [expectedUpdatedAt]. The server refuses once the
   /// event has started or has guests, or the plan is locked, and when the

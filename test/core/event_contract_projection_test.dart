@@ -1,7 +1,11 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:catch_events/data/private_event_details_repository.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_content_validation.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
+import 'package:catch_events/domain/private_event_setup_basics.dart';
 import 'package:catch_platform/schema_contracts/field_value_validation.dart';
 import 'package:catch_platform/schema_contracts/generated/field_constraints.g.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,10 +43,6 @@ void main() {
       expect(json['durationMinutes'], isNull);
       expect(EventItineraryItem.fromJson(json), item);
       expect(isValidEventItinerary([item]), isTrue);
-      expect(
-        item.startsAt(DateTime(2026)),
-        DateTime(2026).add(const Duration(minutes: 30)),
-      );
     },
   );
 
@@ -134,4 +134,30 @@ void main() {
       expect(acceptsContractValue(description, null), isFalse);
     },
   );
+
+  test('a booking page elsewhere is sent as the callable accepts it', () {
+    final accepted =
+        jsonDecode(
+              File(
+                'contracts/fixtures/valid/'
+                'update_private_event_details_external_booking.json',
+              ).readAsStringSync(),
+            )
+            as Map<String, Object?>;
+    final details = PrivateEventDetailsPatch(
+      externalBooking: EventSetupValue.set(
+        PrivateEventExternalBooking.forUrl('https://lu.ma/tuesday-trivia'),
+      ),
+    );
+    expect(details.toJson(), accepted['details']);
+    expect(PrivateEventDetailsPatch.fromJson(details.toJson()).isValid, isTrue);
+    expect(
+      const PrivateEventDetailsPatch(
+        externalBooking: EventSetupValue.clear(),
+      ).toJson(),
+      {
+        'externalBooking': {'mode': 'clear'},
+      },
+    );
+  });
 }

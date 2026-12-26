@@ -117,7 +117,6 @@ class EventHostPhotoAlbum {
   final DateTime? urlsExpireAt;
 
   bool get canManage => access == EventHostPhotoAccess.host;
-  bool get isEmpty => photos.isEmpty;
   int get remainingSlots =>
       (maxPhotos - photos.length).clamp(0, maxPhotos).toInt();
 

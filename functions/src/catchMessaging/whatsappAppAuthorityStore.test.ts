@@ -6,7 +6,6 @@ import {FormPaymentTestStore} from
 import {createSyntheticCatchAuthority} from "./whatsappAuthorityTestHarness";
 import {
   CATCH_APP_AUTHORITIES,
-  withCatchExternalAuthFence,
   withCatchFreshAuthContext,
 } from "./whatsappAppAuthorityStore";
 
@@ -129,123 +128,6 @@ function fixture() {
     now: () => now,
   };
 }
-test("external Auth fence rejects missing issuer and lost lease", async () => {
-  const f = fixture();
-  const identity = {
-    projectId: "demo-catch-authority",
-    uids: ["participant", "owner"],
-  };
-  let calls = 0;
-  await assert.rejects(
-    withCatchExternalAuthFence(null, identity, async () => {
-      calls++;
-    }),
-  );
-  const issuer = {
-    withExclusiveFence: async <T>(
-      scope: {
-        projectId: string;
-        uids: readonly string[];
-        nonce: string;
-      },
-      callback: (
-        fence: ReturnType<typeof f.auth.fence> & {
-          nonce: string;
-          expiresAtMillis: number;
-        },
-      ) => Promise<T>,
-    ) => {
-      assert.deepEqual(scope.uids, ["owner", "participant"]);
-      return callback({
-        ...f.auth.fence(scope.uids, () => undefined),
-        nonce: scope.nonce,
-        expiresAtMillis: f.now() + 10000,
-      });
-    },
-  };
-  await withCatchExternalAuthFence(
-    issuer,
-    identity,
-    async () => {
-      calls++;
-    },
-    f.now,
-  );
-  assert.equal(calls, 1);
-  await assert.rejects(
-    withCatchExternalAuthFence(
-      issuer,
-      identity,
-      (fence) => fence.readSession("outsider"),
-      f.now,
-    ),
-  );
-  const wrongNonce = {
-    withExclusiveFence: async <T>(
-      scope: {
-        projectId: string;
-        uids: readonly string[];
-        nonce: string;
-      },
-      callback: (
-        fence: ReturnType<typeof f.auth.fence> & {
-          nonce: string;
-          expiresAtMillis: number;
-        },
-      ) => Promise<T>,
-    ) =>
-      issuer.withExclusiveFence(scope, async (fence) =>
-        callback({...fence, nonce: "wrong"}),
-      ),
-  };
-  await assert.rejects(
-    withCatchExternalAuthFence(
-      wrongNonce,
-      identity,
-      async () => {
-        calls++;
-      },
-      f.now,
-    ),
-  );
-  assert.equal(calls, 1);
-  await assert.rejects(
-    withCatchExternalAuthFence(
-      issuer,
-      identity,
-      async () => {
-        calls++;
-        f.tick(10001);
-      },
-      f.now,
-    ),
-  );
-  assert.equal(calls, 2, "postcallback loss is uncertain");
-  await assert.rejects(
-    withCatchExternalAuthFence(
-      issuer,
-      identity,
-      async () => {
-        calls++;
-      },
-      () => NaN,
-    ),
-  );
-  assert.equal(calls, 2);
-  let readClock = f.now() + 1;
-  await assert.rejects(
-    withCatchExternalAuthFence(
-      issuer,
-      identity,
-      async (fence) => {
-        calls++;
-        readClock--;
-        fence.assertHeld();
-      },
-      () => readClock,
-    ),
-  );
-});
 test(
   "authority CAS denial and grant require exact current issuer and " +
     "target generation",

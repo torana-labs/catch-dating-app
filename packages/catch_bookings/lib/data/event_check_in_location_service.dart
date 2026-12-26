@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_check_in_location_service.g.dart';
 
+/// @feature location-check-in
 // keepalive: account-free: check-in location service is a shared platform
 // facade for event arrival actions.
 @Riverpod(keepAlive: true)
@@ -18,6 +19,7 @@ class EventCheckInLocation {
   final double longitude;
 }
 
+/// @feature location-check-in
 abstract interface class EventCheckInLocationService {
   Future<EventCheckInLocation> getCurrentLocation();
 }

@@ -8,7 +8,6 @@ import 'package:catch_live/domain/event_assistance_checkpoint.dart';
 import 'package:catch_live/domain/event_assistance_checkpoint_request.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_checkpoint_request_controller.g.dart';
@@ -20,11 +19,6 @@ enum CheckpointRequestPhase {
   refreshRequired,
   saved,
 }
-
-typedef CheckpointRequestMutationKey = ({
-  EventAssistanceCheckpointScope scope,
-  AuthenticatedSession account,
-});
 
 sealed class CheckpointRequestEditorState {
   const CheckpointRequestEditorState();
@@ -83,11 +77,6 @@ final class CheckpointRequestForm extends CheckpointRequestEditorState {
 @riverpod
 class EventAssistanceCheckpointRequestController
     extends _$EventAssistanceCheckpointRequestController {
-  static final changeMutation = Mutation<EventAssistanceCheckpointResult>();
-  static CheckpointRequestMutationKey mutationKey(
-    EventAssistanceCheckpointRequestSession review,
-  ) => (scope: review.view.scope, account: review.account);
-
   int _epoch = 0;
   AuthenticatedSession? _account;
   Future<EventAssistanceCheckpointResult>? _inFlight;

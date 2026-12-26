@@ -15,6 +15,7 @@ void main() {
     Map<String, int>? duties,
     Map<String, int>? pickupScoped,
     Map<String, int>? hotelAll,
+    Map<String, int>? hotelScoped,
     Map<String, int>? workFunction,
   }) => {
     'programId': 'p1',
@@ -29,7 +30,7 @@ void main() {
     'pickupAll': <String, int>{},
     'pickupScoped': pickupScoped ?? {'airportGreeter__pp1': ms(at(60))},
     'hotelAll': hotelAll ?? <String, int>{},
-    'hotelScoped': <String, int>{},
+    'hotelScoped': hotelScoped ?? <String, int>{},
     'functionAll': <String, int>{},
     'functionScoped': <String, int>{},
     'workPickup': {'pp1': ms(at(60))},
@@ -54,18 +55,12 @@ void main() {
       expect(staff.holdsDuty(ProgramStaffDuty.hotelDesk, at(1)), isFalse);
     });
 
-    test('a scoped duty covers only its named station', () {
-      final staff = view();
-      expect(
-        staff.coversPickup(ProgramStaffDuty.airportGreeter, 'pp1', at(1)),
-        isTrue,
-      );
-      expect(
-        staff.coversPickup(ProgramStaffDuty.airportGreeter, 'pp2', at(1)),
-        isFalse,
-      );
-      expect(staff.listsPickup('pp1', at(1)), isTrue);
-      expect(staff.listsPickup('pp2', at(1)), isFalse);
+    test('a scoped duty covers only its named hotel', () {
+      final staff = view(raw(hotelScoped: {'hotelDesk__h1': ms(at(60))}));
+      const desk = ProgramStaffDuty.hotelDesk;
+      expect(staff.coversHotel(desk, 'h1', at(1)), isTrue);
+      expect(staff.coversHotel(desk, 'h2', at(1)), isFalse);
+      expect(staff.coversHotel(desk, 'h1', at(60)), isFalse);
     });
 
     test('an all-scope assignment covers any id until it ends', () {
@@ -109,7 +104,6 @@ void main() {
         owner.coversFunction(ProgramStaffDuty.functionLead, 'any', at(5000)),
         isTrue,
       );
-      expect(owner.listsHotel('any', at(5000)), isTrue);
     });
 
     test('an organizer manager holds setup authority, never a duty', () {

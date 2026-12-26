@@ -159,7 +159,7 @@ class _ForceUpdatePassThrough extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: Padding(
-            padding: CatchInsets.contentSpacious,
+            padding: const EdgeInsets.all(CatchSpacing.s6),
             child: Text(
               'App content',
               style: CatchTextStyles.titleL(context, color: t.ink),

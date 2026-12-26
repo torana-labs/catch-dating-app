@@ -754,7 +754,7 @@ void main() {
 
       expect(
         tester.widget<Text>(find.text('Languages')).style?.color,
-        CatchTokens.editorialDark.ink,
+        CatchTokens.dark.ink,
       );
     },
   );

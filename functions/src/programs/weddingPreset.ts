@@ -1,3 +1,4 @@
+// @feature wedding-shortcuts
 const MINUTE_MILLIS = 60 * 1000;
 const DAY_MILLIS = 24 * 60 * MINUTE_MILLIS;
 

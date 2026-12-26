@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {compileResponseQuery, materializeResponseQuery,
-  pageResponseQuery, resolveSelectedResponseIds,
-  responseQueryFieldCatalog} from "./query";
+import {
+  compileResponseQuery,
+  materializeResponseQuery,
+  pageResponseQuery,
+  responseQueryFieldCatalog,
+} from "./query";
 import type {ResponseQueryRow} from "./query";
 
 type Definition = Parameters<typeof compileResponseQuery>[1];
@@ -64,13 +67,6 @@ test("ALL/ANY typed filters share exact page and selected IDs", async () => {
   assert.deepEqual(first.items.map((item) => item.id), ["b", "c"]);
   assert.equal(first.total, 3);
   assert.ok(first.nextCursor);
-  assert.deepEqual(resolveSelectedResponseIds(query, result, ["b", "a"],
-    result.resultHash), ["b", "a"]);
-  assert.throws(() => resolveSelectedResponseIds(query, result,
-    ["z"], result.resultHash), {code: "invalid-argument"});
-  assert.throws(() => resolveSelectedResponseIds(query, result,
-    ["b"], "stale"), {code: "aborted", details: {
-    reason: "response-query-stale", action: "refresh"}});
   const next = compileResponseQuery({...input, limit: 1,
     cursor: first.nextCursor}, definition);
   assert.equal(next.hash, query.hash, "page size does not change selection");

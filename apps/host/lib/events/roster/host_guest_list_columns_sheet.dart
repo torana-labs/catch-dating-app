@@ -163,9 +163,7 @@ class _HostGuestListColumnsSheetState extends State<HostGuestListColumnsSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CatchBanner(
-            message: [preview.headline, ...preview.lines.take(3)].join('\n'),
-          ),
+          CatchBanner(message: [preview.headline, ...preview.lines].join('\n')),
           if (preview.needsMapping) ...[
             gapH8,
             CatchBanner.error(message: context.l10n.hostsGuestListNeedsName),

@@ -8,10 +8,10 @@ import {
   isOverdue,
   parseBills,
   parsePlanView,
-  parseTrial,
   percent,
   planActions,
   rupees,
+  trialFromView,
 } from "./hostBillingModel";
 
 const start = Date.parse("2026-11-09T00:00:00+05:30");
@@ -66,8 +66,13 @@ describe("host billing model", () => {
   });
 
   it("reads an unknown trial as unconfigured", () => {
-    expect(parseTrial({state: "weird"}).state).toBe("unconfigured");
-    expect(parseTrial({state: "active", daysLeft: 12, endsAtMillis: start}).daysLeft).toBe(12);
+    for (const unreadable of [undefined, null, "weird", {}, {days: "90"}, {days: 1.5}]) {
+      expect(trialFromView(unreadable, start).state).toBe("unconfigured");
+    }
+    // A readable one counts its days, and a malformed date never counts as a start.
+    expect(trialFromView({days: 90, startsAtMillis: start, endsAtMillis: start + 12 * day}, start))
+      .toMatchObject({state: "active", daysLeft: 12});
+    expect(trialFromView({days: 90, startsAtMillis: "soon", endsAtMillis: null}, start).state).toBe("notStarted");
   });
 
   it("decides the plan actions", () => {

@@ -12,11 +12,12 @@ import {InstantClaimPanel} from "../features/claims/sections/InstantClaimSection
 import type {InstantClaimController} from "../features/claims/useInstantClaimController";
 import {directoryOrganizerOf} from "./fixtures/directoryOrganizers";
 import {hostListings} from "./fixtures/hostListings";
-import {isUnclaimedListing, isVerifiedListing} from "../features/organizers/selectors";
+import {organizerPolicyForListing} from "../features/organizers/organizerPolicy";
 import type {DirectoryOrganizer, HostListing} from "../features/organizers/types";
 
-const claimableListing = directoryOrganizerOf(hostListings.find(isUnclaimedListing) ?? requireListing("moonmoth"));
-const claimedListing = directoryOrganizerOf(hostListings.find(isVerifiedListing) ?? requireListing("club-sales-sunday-table"), "owned");
+const claimableListing = directoryOrganizerOf(hostListings.find((listing) => organizerPolicyForListing(listing).claimState === "unclaimed") ?? requireListing("moonmoth"));
+const claimedListing = directoryOrganizerOf(hostListings.find((listing) =>
+  ["firstParty", "ownerVerified"].includes(organizerPolicyForListing(listing).trustState)) ?? requireListing("club-sales-sunday-table"), "owned");
 
 /** The boards' frames: the phone boards at 390 and the desktop board at 1280. */
 const viewports = {

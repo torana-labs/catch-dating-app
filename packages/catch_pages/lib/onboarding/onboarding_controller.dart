@@ -65,13 +65,7 @@ abstract class OnboardingData with _$OnboardingData {
 /// or an explicit reset, and never outlives the signed-in period.
 @riverpod
 class OnboardingController extends _$OnboardingController {
-  static const welcomeStep = OnboardingStep.welcome;
-  static const youStep = OnboardingStep.you;
   static const aboutStep = OnboardingStep.about;
-  static const likesStep = OnboardingStep.likes;
-  static const cityStep = OnboardingStep.city;
-  static const photosStep = OnboardingStep.photos;
-  static const promptsStep = OnboardingStep.prompts;
 
   static final saveProfileMutation = Mutation<void>();
 

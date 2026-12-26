@@ -52,11 +52,7 @@ export const catchReadinessId = (config: CatchReplyConfig): string =>
   ]);
 
 export const CATCH_REPLY_OPERATIONS = "catchWhatsappReplyOperations";
-export {
-  CATCH_ENDPOINT_STOPS,
-  CATCH_RECEIPTS,
-  persistCatchStopReceipt,
-} from "./whatsappEndpointStops";
+
 import {
   CATCH_ENDPOINT_STOPS,
   CATCH_RECEIPTS,

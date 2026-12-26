@@ -255,9 +255,6 @@ export interface AssignmentExclusionLedger {
   attendeeUidsAtOrAboveAlertThreshold: string[];
 }
 
-export type OptimizedAssignmentPlan<T extends AssignmentParticipant> =
-  AssignmentEngineResult<T>;
-
 type AssignmentPlanCore<T extends AssignmentParticipant> = Pick<
   AssignmentEngineResult<T>,
   "groups" | "groupRounds" | "rotationRounds"
@@ -455,102 +452,6 @@ export function runAssignmentEngine<
       requestedRotationRoundCount: params.rotationRoundCount ?? 0,
     }),
   };
-}
-
-/**
- * Optimizes event-success units from shared topology and format primitives.
- * The wrappers below exist for legacy callers; `runAssignmentEngine` is the
- * canonical primitive-driven path.
- * @param {object} params Assignment optimization inputs.
- * @return {OptimizedAssignmentPlan<T>} Optimized group or rotation plan.
- */
-export function optimizeEventSuccessAssignments<
-  T extends AssignmentParticipant
->(params: AssignmentEngineContext<T>): OptimizedAssignmentPlan<T> {
-  return runAssignmentEngine(params);
-}
-
-/**
- * Builds mutual-interest pair rotations with safety, fairness, and fallback
- * tiers.
- * @param {object} params Rotation optimizer inputs.
- * @param {Array<AssignmentParticipant>} params.participants Eligible people.
- * @param {Set<string>} params.blockedPairs Safety-blocked undirected pairs.
- * @param {number} params.roundCount Maximum rotation rounds to generate.
- * @param {QuestionnaireScoringMode} params.questionnaireMode Answer weighting.
- * @param {boolean} params.allowOrientationFallback Allow fallback social pairs.
- * @return {Array<OptimizedRotationRound<T>>} Optimized rotation rounds.
- */
-export function buildOptimizedRotationRounds<
-  T extends AssignmentParticipant
->(params: {
-  participants: T[];
-  blockedPairs: Set<string>;
-  roundCount: number;
-  questionnaireMode?: QuestionnaireScoringMode;
-  compatibilityPolicy?: EventSuccessCompatibilityPolicy;
-  allowOrientationFallback?: boolean;
-}): Array<OptimizedRotationRound<T>> {
-  return optimizeEventSuccessAssignments({
-    participants: params.participants,
-    blockedPairs: params.blockedPairs,
-    topology: {
-      unitKind: "pairs",
-      unitSize: 2,
-      groupCount: Math.max(1, Math.floor(params.participants.length / 2)),
-      maxGroupSize: 2,
-      rotationIntervalMinutes: 15,
-      rotationsEnabled: true,
-    },
-    assignmentAlgorithm: "pairRotations",
-    compatibilityPolicy: params.compatibilityPolicy ?? "mutualInterestOnly",
-    matchingObjective: "romantic",
-    questionnaireMode: params.questionnaireMode,
-    rotationRoundCount: params.roundCount,
-    allowOrientationFallback: params.allowOrientationFallback,
-  }).rotationRounds;
-}
-
-/**
- * Builds mutual-interest group units by maximizing mutual interest inside
- * each unit.
- * @param {object} params Group optimizer inputs.
- * @param {Array<AssignmentParticipant>} params.participants Eligible people.
- * @param {Set<string>} params.blockedPairs Safety-blocked undirected pairs.
- * @param {number} params.groupCount Target number of groups.
- * @param {number} params.maxGroupSize Hard group size cap when safe.
- * @param {QuestionnaireScoringMode} params.questionnaireMode Answer weighting.
- * @return {Array<Array<T>>} Optimized groups.
- */
-export function buildOptimizedGroups<
-  T extends AssignmentParticipant
->(params: {
-  participants: T[];
-  blockedPairs: Set<string>;
-  groupCount: number;
-  maxGroupSize?: number;
-  questionnaireMode?: QuestionnaireScoringMode;
-  compatibilityPolicy?: EventSuccessCompatibilityPolicy;
-}): T[][] {
-  const groupCount = Math.max(1, params.groupCount);
-  const maxGroupSize = params.maxGroupSize ??
-    Math.max(1, Math.ceil(params.participants.length / groupCount));
-  return optimizeEventSuccessAssignments({
-    participants: params.participants,
-    blockedPairs: params.blockedPairs,
-    topology: {
-      unitKind: "pods",
-      unitSize: maxGroupSize,
-      groupCount,
-      maxGroupSize,
-      rotationIntervalMinutes: null,
-      rotationsEnabled: false,
-    },
-    assignmentAlgorithm: "socialPods",
-    compatibilityPolicy: params.compatibilityPolicy ?? "mutualInterestOnly",
-    matchingObjective: "romantic",
-    questionnaireMode: params.questionnaireMode,
-  }).groups.map((group) => group.participants);
 }
 
 /**

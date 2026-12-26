@@ -63,7 +63,6 @@ void main() {
                     CatchTextStyles.buttonMd(context),
                     profile.control,
                   ),
-                  ('buttonLg', CatchTextStyles.buttonLg(context), profile.body),
                   ('bodyL', CatchTextStyles.bodyL(context), profile.body),
                   (
                     'supporting',
@@ -75,18 +74,13 @@ void main() {
                     CatchTextStyles.supportingStrong(context),
                     profile.secondary,
                   ),
-                  (
-                    'statCompact',
-                    CatchTextStyles.statCompact(context),
-                    profile.secondary,
-                  ),
                 ]);
                 return const SizedBox.shrink();
               },
             ),
           ),
         );
-        expect(pairs, hasLength(15));
+        expect(pairs, hasLength(13));
         for (final (name, actual, expected) in pairs) {
           expect(actual.fontSize, expected.fontSize, reason: name);
           expect(actual.height, expected.height, reason: name);

@@ -1,5 +1,4 @@
 import {createHash} from "node:crypto";
-import {isDeepStrictEqual} from "node:util";
 import * as admin from "firebase-admin";
 import {
   Timestamp,
@@ -283,13 +282,6 @@ export function dispatcherConcurrency(sets: readonly ProjectionSet[]): number {
   const memoryShare = MEMORY_MIB[dispatcherMemory(sets)] / 512;
   return Math.min(SINGLE_TRIGGER_CONCURRENCY, Math.max(1,
     Math.floor(SINGLE_TRIGGER_CONCURRENCY * memoryShare / specCount)));
-}
-
-/** True when any of `fields` differs between before and after. */
-export function fieldsChanged(change: DispatchChange,
-  fields: readonly string[]): boolean {
-  return fields.some((field) =>
-    !isDeepStrictEqual(change.before?.[field], change.after?.[field]));
 }
 
 /** The dead letter's document id: `{specId}_{eventId}`, bounded. */

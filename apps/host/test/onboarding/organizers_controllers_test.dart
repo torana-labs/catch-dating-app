@@ -460,7 +460,6 @@ void main() {
       expect(emailAction.uri.path, 'hello@stridesocial.test');
       expect(emailAction.openExternally, isFalse);
       expect(state.messageableHostUids, {'owner-1', 'host-2'});
-      expect(state.canMessageHost('runner-1'), isFalse);
       expect(
         state.eventRouteTarget,
         OrganizerDetailEventRouteTarget.consumerEventDetail,
@@ -570,31 +569,6 @@ void main() {
         description: 'New request after completion',
       );
       expect(fakeRepository.createOrganizerCallCount, 2);
-    });
-
-    test('picks multiple club photos and reads preview bytes', () async {
-      final images = [
-        XFile.fromData(Uint8List.fromList(const [1]), name: 'club-a.png'),
-        XFile.fromData(Uint8List.fromList(const [2]), name: 'club-b.png'),
-      ];
-      final fakeImageUploadRepository = FakeImageUploadRepository(
-        pickedImages: images,
-      );
-      final container = ProviderContainer(
-        overrides: [
-          imageUploadRepositoryProvider.overrideWith(
-            (ref) => fakeImageUploadRepository,
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
-
-      final picked = await container
-          .read(createOrganizerControllerProvider.notifier)
-          .pickOrganizerPhotos();
-
-      expect(picked.map((photo) => photo.image), images);
-      expect(picked.map((photo) => photo.bytes.single), [1, 2]);
     });
 
     test(

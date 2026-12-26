@@ -16,10 +16,6 @@ import type {
   OrganizerContactTraitDocument,
   OrganizerSavedAudienceDocument,
 } from "../shared/generated/firestoreAdminTypes";
-import type {ListOrganizerSavedAudiencesCallablePayload} from
-  "../shared/generated/listOrganizerSavedAudiencesCallablePayload";
-import type {ListOrganizerSavedAudiencesCallableResponse} from
-  "../shared/generated/listOrganizerSavedAudiencesCallableResponse";
 import type {OrganizerSavedAudienceCallableResponse} from
   "../shared/generated/organizerSavedAudienceCallableResponse";
 import type {PreviewOrganizerSavedAudienceCallablePayload} from
@@ -32,10 +28,6 @@ import {
   validateArchiveOrganizerSavedAudienceCallablePayload,
 } from
   "../shared/generated/validators/archiveOrganizerSavedAudienceInput";
-import {
-  validateListOrganizerSavedAudiencesCallablePayload,
-} from
-  "../shared/generated/validators/listOrganizerSavedAudiencesInput";
 import {
   validatePreviewOrganizerSavedAudienceCallablePayload,
 } from
@@ -60,8 +52,7 @@ import {resolveOrganizerAudienceCoverage} from
   "./organizerAudienceCoverage";
 
 import {assertSavedAudienceSources, type ReadApplicationAccess,
-  savedAudienceSourceMatches, savedAudienceFilterOptions} from
-  "./organizerSavedAudienceSources";
+  savedAudienceSourceMatches} from "./organizerSavedAudienceSources";
 import {savedAudienceMemberPage} from "./organizerSavedAudienceMembers";
 import {organizerContactChannelStateId} from
   "../domain/audience/contactChannelState";
@@ -70,7 +61,6 @@ import {callableWithLimits} from "../platform/callables/callable";
 
 export const organizerSavedAudienceDefinitionVersion = 3;
 export const organizerSavedAudienceEvaluationLimit = 2500;
-const savedAudienceListDefaultLimit = 25;
 const getAllChunkSize = 250;
 
 type AudienceDefinition = OrganizerSavedAudienceDocument["definition"];
@@ -173,62 +163,6 @@ export async function upsertOrganizerSavedAudienceHandler(
   return savedAudienceResponse(
     (await ref.get()).data() as OrganizerSavedAudienceDocument,
   );
-}
-
-export async function listOrganizerSavedAudiencesHandler(
-  request: CallableRequest<unknown>,
-  deps: SavedAudienceDeps = savedAudienceDefaultDeps,
-): Promise<ListOrganizerSavedAudiencesCallableResponse> {
-  const actorUid = requireAuth(request);
-  const data =
-    validateCallableWithAjv<ListOrganizerSavedAudiencesCallablePayload>(
-      request,
-      validateListOrganizerSavedAudiencesCallablePayload,
-      normalizeSavedAudiencePayload,
-    );
-  const db = deps.firestore();
-  await deps.checkRateLimit(db, actorUid, "listOrganizerSavedAudiences", {
-    maxRequests: 60, windowMs: 60 * 1000,
-  });
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
-  const limit = data.limit ?? savedAudienceListDefaultLimit;
-  const cursor = decodeSavedAudienceCursor(data.cursor ?? null);
-  if (
-    cursor &&
-    (cursor.organizerId !== data.organizerId ||
-      cursor.status !== (data.status ?? "active"))
-  ) {
-    throw new HttpsError("invalid-argument", "Saved audience cursor mismatch.");
-  }
-  let query = db.collection("organizerSavedAudiences")
-    .where("organizerId", "==", data.organizerId)
-    .where("status", "==", data.status ?? "active")
-    .orderBy("updatedAt", "desc")
-    .orderBy(admin.firestore.FieldPath.documentId(), "desc");
-  if (cursor) {
-    query = query.startAfter(
-      admin.firestore.Timestamp.fromMillis(cursor.updatedAtMillis),
-      cursor.audienceId,
-    );
-  }
-  const snap = await query.limit(limit + 1).get();
-  const visible = snap.docs.slice(0, limit);
-  const final = visible.at(-1);
-  return {
-    organizerId: data.organizerId,
-    ...(data.includeFilterOptions ? {filterOptions:
-      await savedAudienceFilterOptions(db, data.organizerId)} : {}),
-    audiences: visible.map((doc) =>
-      savedAudienceResponse(doc.data() as OrganizerSavedAudienceDocument),
-    ),
-    nextCursor: snap.size > limit && final ? encodeSavedAudienceCursor({
-      organizerId: data.organizerId,
-      status: data.status ?? "active",
-      updatedAtMillis:
-        (final.data() as OrganizerSavedAudienceDocument).updatedAt.toMillis(),
-      audienceId: final.id,
-    }) : null,
-  };
 }
 
 export async function previewOrganizerSavedAudienceHandler(
@@ -649,36 +583,6 @@ function savedAudienceId(
     .digest("hex")
     .slice(0, 48);
   return `osa_${digest}`;
-}
-
-interface SavedAudienceCursor {
-  organizerId: string;
-  status: "active" | "archived";
-  updatedAtMillis: number;
-  audienceId: string;
-}
-
-function encodeSavedAudienceCursor(cursor: SavedAudienceCursor): string {
-  return Buffer.from(JSON.stringify(cursor), "utf8").toString("base64url");
-}
-
-function decodeSavedAudienceCursor(value: string | null):
-  SavedAudienceCursor | null {
-  if (!value) return null;
-  try {
-    const decoded = JSON.parse(
-      Buffer.from(value, "base64url").toString("utf8"),
-    ) as SavedAudienceCursor;
-    if (
-      typeof decoded.organizerId !== "string" ||
-      !["active", "archived"].includes(decoded.status) ||
-      !Number.isSafeInteger(decoded.updatedAtMillis) ||
-      typeof decoded.audienceId !== "string"
-    ) throw new Error("invalid");
-    return decoded;
-  } catch {
-    throw new HttpsError("invalid-argument", "Invalid saved audience cursor.");
-  }
 }
 
 async function getAllChunked(

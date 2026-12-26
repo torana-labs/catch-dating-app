@@ -6,8 +6,12 @@ import {createFormPaymentFixture} from
   "../payments/formPayments/formPaymentTestStore";
 import {requireResponseIdentity, submitOrganizerFormResponseHandler} from
   "../organizers/organizerFormResponses";
-import {readParticipantFormActivitySource as read} from
+import {readParticipantFormResponseProof} from
   "./participantFormActivitySource";
+
+const read = async (params: Parameters<
+  typeof readParticipantFormResponseProof>[0]) =>
+  (await readParticipantFormResponseProof(params))?.source ?? null;
 
 async function fixture(policy: "phoneVerified" | "emailVerified" |
   "emailOrPhoneVerified" | "catchAccount" = "phoneVerified",

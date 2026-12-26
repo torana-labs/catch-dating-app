@@ -9,7 +9,7 @@ import {deleteApp, initializeApp} from "firebase-admin/app";
 import {syncOrganizerHostProfile} from "./syncPublicProfile";
 import {addOrganizerManagerHandler, removeOrganizerManagerHandler,
   transferOrganizerOwnershipHandler} from "../organizers/manageOrganizerTeam";
-import {getManagerEventSetupDefaults} from
+import {updateManagerEventSetupDefaults} from
   "../organizers/eventSetupDefaults/service";
 import {eventSetupDefaultsDependencies} from
   "../organizers/eventSetupDefaults/dependencies";
@@ -82,10 +82,19 @@ test("removal and transfer fence stale sync and callable/rules access",
     const deps = {firestore: () => db, checkRateLimit: async () => undefined};
     const request = (uid: string, target: string) => ({auth: {uid},
       data: {organizerId, uid: target}} as never);
-    // The authorized defaults read probes current manager authority.
-    const view = (uid: string) => getManagerEventSetupDefaults({
-      actorUid: uid, organizerId, deps: eventSetupDefaultsDependencies(db),
-    });
+    // Saving setup defaults checks the manager before the revision, so with a
+    // stale revision a manager is told to reload and nothing is written.
+    const canManage = async (uid: string) => {
+      const error = await updateManagerEventSetupDefaults({
+        actorUid: uid, deps: eventSetupDefaultsDependencies(db),
+        command: {organizerId, requestId: "authority-probe",
+          expectedRevision: 999, reviewedDefaultsHash: "0".repeat(64),
+          changes: {offerValidityMinutes: {mode: "set", value: 30}}}})
+        .then(() => null, (reason: {code?: string}) => reason);
+      if (error?.code === "aborted") return true;
+      assert.equal(error?.code, "permission-denied");
+      return false;
+    };
     const directRead = (uid: string) => getDoc(doc(
       env.authenticatedContext(uid).firestore(), venueRef.path));
     const seed = async () => {
@@ -129,7 +138,7 @@ test("removal and transfer fence stale sync and callable/rules access",
     try {
       for (const syncingUid of [manager, owner]) {
         await seed();
-        await view(manager);
+        assert.equal(await canManage(manager), true);
         await assertSucceeds(directRead(manager));
         await runDelayed(syncingUid, () => removeOrganizerManagerHandler(
           request(owner, manager), deps));
@@ -137,27 +146,27 @@ test("removal and transfer fence stale sync and callable/rules access",
         assert.equal((await teamRef(manager).get()).data()?.status, "removed");
         assert.deepEqual(organizer.hostUserIds, [owner]);
         await assertFails(directRead(manager));
-        await assert.rejects(view(manager), {code: "permission-denied"});
+        assert.equal(await canManage(manager), false);
         assert.equal(isOrganizerManager(organizer as never, manager), false);
         assert.equal(isOrganizerManager(organizer as never, manager), false);
         const profileIds = organizer.hostProfiles
           .map((p: {uid: string}) => p.uid);
         assert.deepEqual(profileIds, [owner]);
-        await view(owner);
+        assert.equal(await canManage(owner), true);
         await assertSucceeds(directRead(owner));
 
         // Even a pre-existing stale projection must grant no callable access.
         await organizerRef.update({hostProfiles: [...organizer.hostProfiles,
           {uid: manager, displayName: "Stale", avatarUrl: null,
             role: "host"}]});
-        await assert.rejects(view(manager), {code: "permission-denied"});
+        assert.equal(await canManage(manager), false);
         await assertFails(directRead(manager));
         await assert.rejects(transferOrganizerOwnershipHandler(
           request(owner, manager), deps), {code: "failed-precondition"});
         // A deliberate team add still restores the seat through its writer.
         await addOrganizerManagerHandler(request(owner, manager), deps);
         assert.equal((await teamRef(manager).get()).data()?.status, "active");
-        await view(manager);
+        assert.equal(await canManage(manager), true);
         await assertSucceeds(directRead(manager));
       }
       await seed();
@@ -172,9 +181,9 @@ test("removal and transfer fence stale sync and callable/rules access",
       assert.equal((await teamRef(owner).get()).data()?.role, "manager");
       await runDelayed(owner, () => removeOrganizerManagerHandler(
         request(manager, owner), deps));
-      await assert.rejects(view(owner), {code: "permission-denied"});
+      assert.equal(await canManage(owner), false);
       await assertFails(directRead(owner));
-      await view(manager);
+      assert.equal(await canManage(manager), true);
       await assertSucceeds(directRead(manager));
     } finally {
       await Promise.all([

@@ -1,6 +1,7 @@
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_platform/theme/activity_palette.dart';
 import 'package:catch_platform/theme/app_theme.dart';
+import 'package:catch_test_support/activity_style_samples.dart';
 import 'package:catch_test_support/test_pump_helpers.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -95,7 +96,7 @@ void main() {
       );
       // The fill alone shows the choice: no shadow.
       expect(selectedDecoration.boxShadow, isEmpty);
-      expect(label.style?.color, tokens.onFill(accent));
+      expect(label.style?.color, CatchTokens.editorialWhite);
       expect(label.overflow, isNull);
       expect(label.maxLines, isNull);
       expect(

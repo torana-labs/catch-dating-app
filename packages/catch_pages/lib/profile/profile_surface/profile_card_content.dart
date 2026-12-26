@@ -101,10 +101,6 @@ class ProfileCardContent {
   final RelationshipGoal? relationshipGoal;
   final List<ProfilePromptAnswer> profilePrompts;
   final ProfileCardInsights insights;
-
-  String? get primaryPhotoUrl => primaryPhoto?.url;
-
-  bool get hasProfilePrompts => profilePrompts.isNotEmpty;
 }
 
 String? _trimToNull(String? value) {

@@ -8,7 +8,8 @@ import 'package:flutter/widgets.dart';
 enum HostProgramsHomeStatus { loading, ready, error }
 
 /// The planner home (RbProgHome): totals across the organiser's
-/// programs and one row per program with its replies bar.
+/// programs, one row per program with its replies bar, then the archived
+/// ones, each with Restore for its creator while its details still exist.
 class HostProgramsHomeBody extends StatelessWidget {
   const HostProgramsHomeBody({
     super.key,
@@ -18,6 +19,8 @@ class HostProgramsHomeBody extends StatelessWidget {
     required this.onOpen,
     required this.onNew,
     required this.onRetry,
+    this.onRestore,
+    this.restoringId,
   });
 
   final HostProgramsHomeStatus status;
@@ -27,9 +30,16 @@ class HostProgramsHomeBody extends StatelessWidget {
   final VoidCallback? onNew;
   final VoidCallback onRetry;
 
+  /// Brings an archived program back; null offers no Restore.
+  final ValueChanged<OrganizerProgramListRow>? onRestore;
+
+  /// The program being restored.
+  final String? restoringId;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final restore = onRestore;
     switch (status) {
       case HostProgramsHomeStatus.loading:
         return const CatchPageBody.screen(child: CatchLoadingIndicator());
@@ -48,6 +58,10 @@ class HostProgramsHomeBody extends StatelessWidget {
     final active = [
       for (final row in programs)
         if (!row.isArchived) row,
+    ];
+    final archived = [
+      for (final row in programs)
+        if (row.isArchived) row,
     ];
     final guests = active.fold<int>(0, (sum, r) => sum + (r.guestCount ?? 0));
     final flying = active.fold<int>(
@@ -85,7 +99,7 @@ class HostProgramsHomeBody extends StatelessWidget {
                 ),
           empty: l10n.hostProgramsHomeEmpty,
           children: [
-            for (final row in programs)
+            for (final row in active)
               HostProgramsHomeRow(
                 key: ValueKey<String>('host-programmes-home-${row.programId}'),
                 program: row,
@@ -94,24 +108,51 @@ class HostProgramsHomeBody extends StatelessWidget {
               ),
           ],
         ),
+        if (archived.isNotEmpty)
+          CatchSection(
+            key: const ValueKey<String>('host-programmes-home-archived'),
+            title: l10n.hostProgramsHomeArchived,
+            children: [
+              for (final row in archived)
+                HostProgramsHomeRow(
+                  key: ValueKey<String>(
+                    'host-programmes-home-${row.programId}',
+                  ),
+                  program: row,
+                  now: now,
+                  onTap: () => onOpen(row),
+                  restoring: restoringId == row.programId,
+                  onRestore: restore != null && row.canUnarchiveAt(now)
+                      ? () => restore(row)
+                      : null,
+                ),
+            ],
+          ),
       ],
     );
   }
 }
 
 /// One program: its date, name, guests and flights, how soon it is, and
-/// how many guests replied.
+/// how many guests replied. An archived one says until when it can come
+/// back and ends in Restore, or only opens when it cannot.
 class HostProgramsHomeRow extends StatelessWidget {
   const HostProgramsHomeRow({
     super.key,
     required this.program,
     required this.now,
     required this.onTap,
+    this.onRestore,
+    this.restoring = false,
   });
 
   final OrganizerProgramListRow program;
   final DateTime now;
   final VoidCallback onTap;
+
+  /// Null when this account cannot restore the program.
+  final VoidCallback? onRestore;
+  final bool restoring;
 
   @override
   Widget build(BuildContext context) {
@@ -121,6 +162,7 @@ class HostProgramsHomeRow extends StatelessWidget {
     final today = DateTime(now.year, now.month, now.day);
     final days = startsAt?.difference(today).inDays;
     final replied = program.repliedShare;
+    final restorable = onRestore != null;
     return CatchIndexRow(
       title: program.title,
       onTap: onTap,
@@ -136,15 +178,32 @@ class HostProgramsHomeRow extends StatelessWidget {
         if (program.flyingInCount case final flying? when flying > 0)
           l10n.hostEventsProgramFlying(count: flying),
       ].join(' · '),
-      end: CatchRowEnd.value(
-        program.isArchived
-            ? l10n.hostProgramsHomeArchived
-            : endsAt != null && endsAt.isBefore(today)
-            ? l10n.hostProgramsHomeEnded
-            : days != null && days > 0
-            ? l10n.hostProgramsHomeLiveIn(count: days)
-            : l10n.hostProgramsHomeLiveNow,
-      ),
+      meta: switch (program.anonymizeAt) {
+        final until? when restorable => context.l10n.hostProgramsHomeRestoreBy(
+          date: AppTimeFormatters.weekdayDayMonth(until),
+        ),
+        _ => null,
+      },
+      end: restorable
+          ? CatchRowEnd.action(
+              key: ValueKey<String>(
+                'host-programmes-home-restore-${program.programId}',
+              ),
+              label: context.l10n.hostProgramsHomeRestore,
+              semanticLabel: context.l10n.hostProgramsHomeRestoreNamed(
+                name: program.title,
+              ),
+              onPressed: restoring ? null : onRestore,
+            )
+          : program.isArchived
+          ? const CatchRowEnd.opens()
+          : CatchRowEnd.value(
+              endsAt != null && endsAt.isBefore(today)
+                  ? l10n.hostProgramsHomeEnded
+                  : days != null && days > 0
+                  ? l10n.hostProgramsHomeLiveIn(count: days)
+                  : l10n.hostProgramsHomeLiveNow,
+            ),
       progress: replied == null
           ? null
           : CatchIndexRowProgress(

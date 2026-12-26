@@ -8,7 +8,7 @@
       "MenuAnchor",
       "PopupMenuButton"
     ],
-    "replacement": "CatchMenu.anchored, CatchActionMenu, or CatchSelectionMenu",
+    "replacement": "CatchMenu.anchored or CatchActionMenu",
     "steeringGroup": "button",
     "steeringCode": "catch_no_raw_button_control",
     "probeSeed": "PopupMenuButton<void>(itemBuilder: (_) => const [])"
@@ -25,10 +25,9 @@
     "SelectMenu"
   ],
   "absorbs": [
-    "CatchActionMenu",
-    "CatchSelectionMenu"
+    "CatchActionMenu"
   ],
-  "summary": "Canonical menu family with separate command overflow and adaptive mutually-exclusive selection contracts.",
+  "summary": "The menu family: command overflow, anchored menus and the selection sheet.",
   "dart": {
     "symbol": "CatchMenu",
     "file": "packages/catch_ui/lib/src/components/catch_menu.dart",
@@ -64,7 +63,7 @@
           "states": [
             "compact-selection-sheet"
           ],
-          "reason": "CatchSelectionMenu's sheet for phones in the apps; on the web the menu opens beside its trigger at every width."
+          "reason": "The selection sheet for phones in the apps; on the web the menu opens beside its trigger at every width."
         }
       ]
     },
@@ -166,7 +165,6 @@
       "CatchSelectionMenuItem",
       "CatchMenuRow",
       "CatchActionMenu",
-      "CatchSelectionMenu",
       "CatchSelectionSheet",
       "CatchSurface",
       "CatchIconAction",
@@ -213,11 +211,11 @@
     ],
     "notes": [
       "Use CatchActionMenu only for short command lists. Keep sort, filter, and other selected choices out of overflow.",
-      "Use CatchSelectionMenu.control when the current choice should remain visible or mutually-exclusive choices are too numerous, long, or dynamic for an inline CatchChoiceInput.segmented; use CatchSelectionMenu.adaptive with a custom trigger when needed.",
+      "Use CatchSelectionSheet when mutually-exclusive choices are too numerous, long, or dynamic for an inline CatchChoiceInput.segmented.",
       "Informational status belongs on the owning page, not as a disabled menu row. Disabled commands must explain why they are unavailable.",
       "Use explicit section boundaries instead of drawing a divider after every row.",
       "CatchMenu.anchored pairs the trigger and panel, carries shell obstruction into the overlay, flips above low triggers and constrains long menus. Direct top/bottom anchored previews and geometry tests cover the same closed/open, flipped and scrolling states as the former anchor wrapper.",
-      "CatchSelectionMenu.adaptive accepts the existing trigger builder; .control owns the standard visible button and its labelBuilder. Both keep the same selection state and callback contract and reuse CatchSelectionSheet on compact windows."
+      "An anchored menu closes itself when a row is chosen, whatever the choice opens."
     ]
   },
   "governance": {

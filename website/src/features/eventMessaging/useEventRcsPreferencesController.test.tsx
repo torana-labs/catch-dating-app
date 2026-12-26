@@ -13,7 +13,8 @@ vi.mock("../../firebase", () => ({listEventRcsPreferences: api.list,
 }));
 import {useEventRcsPreferencesController} from "./useEventRcsPreferencesController";
 import {EventRcsPreferencesPanel} from "./EventRcsPreferencesPanel";
-import {rcsPreferenceOptions, rcsPreferenceResponse, newerRcsPreference} from "./rcsPreferenceModel";
+import {rcsPreferenceOptions, rcsPreferenceResponse} from "./rcsPreferenceModel";
+import {newerSenderPreference} from "./senderPreferencePort";
 import {rcsOptionsFixture as options, rcsPreferenceFixture as initial,
   rcsEnabledFixture as enabled} from "../../stories/fixtures/rcsPreferences";
 import {eventRcsMessagingCopy as copy} from "../../content/eventMessaging";
@@ -249,8 +250,8 @@ it("validates the closed preference projection and request scope before caching"
       {contact: "private"}].map((patch) => ({...initial, view: {...initial.view, ...patch}}))];
   for (const value of bad) expect(() => rcsPreferenceResponse(value, initial.view, "read")).toThrow();
   expect(() => rcsPreferenceResponse(initial, initial.view, "mutation")).toThrow();
-  expect(newerRcsPreference(enabled, initial)).toBe(enabled);
-  expect(newerRcsPreference(initial, {...initial, view: {...initial.view, serverTime: 999}})).toBe(initial);
+  expect(newerSenderPreference(enabled, initial)).toBe(enabled);
+  expect(newerSenderPreference(initial, {...initial, view: {...initial.view, serverTime: 999}})).toBe(initial);
 });
 
 it("validates bounded discovery pages, duplicate IDs and forward-only cursors", () => {

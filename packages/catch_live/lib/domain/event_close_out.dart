@@ -41,6 +41,4 @@ class EventCloseOut {
   final String? thankYouAtLocal;
   final bool openStayInTouchPicks;
   final bool noShowNote;
-
-  bool get closedOut => revision > 0;
 }

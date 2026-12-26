@@ -50,7 +50,11 @@ const siteDeps: ReferralAccountDeps = {
 
 const referralAccountDepsContext = createContext<ReferralAccountDeps>(siteDeps);
 
-/** Gives the referral form inside `children` these dependencies (Storybook and tests answer them). */
+/**
+ * Gives the referral form inside `children` these dependencies.
+ *
+ * @internal stories and tests answer the calls themselves
+ */
 export function provideReferralAccountDeps(deps: ReferralAccountDeps, children: ReactNode): ReactNode {
   return createElement(referralAccountDepsContext.Provider, {value: deps}, children);
 }

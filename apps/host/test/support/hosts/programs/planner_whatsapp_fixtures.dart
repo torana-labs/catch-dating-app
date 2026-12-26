@@ -140,26 +140,23 @@ final plannerWhatsappThread = ProgramWhatsappThread.fromCallableData({
   'messagesTruncated': false,
 });
 
-final plannerCannedReplies = ProgramCannedReply.listFromCallableData({
-  'programId': plannerProgramId,
-  'cannedReplies': [
-    for (final (index, (id, label)) in [
-      ('staff-rate', 'Yes, at the staff rate'),
-      ('driver-lodge', 'The driver’s lodge next door'),
-      ('check-hotel', 'I’ll check with the hotel'),
-    ].indexed)
-      {
-        'cannedReplyId': id,
-        'label': label,
-        'variants': [
-          {'language': 'en', 'text': '$label.'},
-        ],
-        'sortOrder': index,
-        'archived': false,
-        'revision': 1,
-      },
-  ],
-});
+final plannerCannedReplies = [
+  for (final (index, (id, label)) in [
+    ('staff-rate', 'Yes, at the staff rate'),
+    ('driver-lodge', 'The driver’s lodge next door'),
+    ('check-hotel', 'I’ll check with the hotel'),
+  ].indexed)
+    ProgramCannedReply.fromMap({
+      'cannedReplyId': id,
+      'label': label,
+      'variants': [
+        {'language': 'en', 'text': '$label.'},
+      ],
+      'sortOrder': index,
+      'archived': false,
+      'revision': 1,
+    }),
+];
 
 final plannerAssistantSettings = ProgramAssistantSettings.fromCallableData({
   'programId': plannerProgramId,

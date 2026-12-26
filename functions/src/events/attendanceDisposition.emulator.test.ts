@@ -13,8 +13,9 @@ import {validateEventAttendeeDocument} from
   "../shared/generated/validators/eventAttendeeDocument";
 import {validateEventAssistanceCommand} from
   "../shared/generated/validators/eventAssistanceCommand";
-import {dispositionCollections as collections} from
-  "../domain/live/attendanceDispositionStore";
+import {
+  dispositionCollections as collections,
+} from "../domain/live/attendanceDispositionReader";
 import {dispositionIdentity, dispositionReceiptIdentity} from
   "../domain/live/attendanceDispositionPolicy";
 import {getEventAttendanceDispositionHandler, recordEventNoShowHandler} from

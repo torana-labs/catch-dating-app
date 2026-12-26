@@ -4,7 +4,7 @@
     "vehicle": "widgetbook-contract",
     "reason": "Canonical states are exercised through the generated Widgetbook contract."
   },
-  "name": "CatchMetricSection",
+  "name": "CatchMetricTile",
   "status": "active",
   "kind": "composite",
   "tier": "T2",
@@ -15,14 +15,12 @@
     "KpiStrip",
     "MetricGrid"
   ],
-  "summary": "Caller-formatted metrics with a compact context rail and adaptive independent-measurement grids.",
+  "summary": "The system Stat: a caller-formatted value with its label and an optional toned note, as a tile, inline or tinted on a format colour. On the web CatchMetricSection sets several in a strip.",
   "dart": {
-    "symbol": "CatchMetricSection",
-    "file": "packages/catch_ui/lib/src/components/catch_metric_section.dart",
+    "symbol": "CatchMetricTile",
+    "file": "packages/catch_ui/lib/src/components/catch_metric_tile.dart",
     "constructors": [
-      "CatchMetricSection",
-      "CatchMetricSection.grid",
-      "CatchMetricSection.dataQuality"
+      "CatchMetricTile.stat"
     ]
   },
   "design": {
@@ -44,138 +42,73 @@
   "contract": {
     "props": [
       {
-        "name": "items",
-        "type": "list",
-        "required": false,
-        "dartType": "List<CatchMetricValue>",
-        "tsType": "CatchMetricValue[]",
-        "notes": "Required by the default rail and grid constructors."
-      },
-      {
-        "name": "padding",
-        "type": "object",
-        "required": false,
-        "default": "EdgeInsets.symmetric(vertical: CatchSpacing.s4, horizontal: CatchSpacing.s3)",
-        "dartType": "EdgeInsetsGeometry",
-        "tsType": "CSSProperties[\"padding\"]"
-      },
-      {
-        "name": "backgroundColor",
-        "type": "object",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string"
-      },
-      {
-        "name": "borderColor",
-        "type": "object",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string"
-      },
-      {
-        "name": "dividerColor",
-        "type": "object",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string"
-      },
-      {
-        "name": "valueColor",
-        "type": "object",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string"
-      },
-      {
-        "name": "unitColor",
-        "type": "object",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string"
-      },
-      {
-        "name": "labelColor",
-        "type": "object",
-        "required": false,
-        "dartType": "Color?",
-        "tsType": "string"
-      },
-      {
-        "name": "metrics",
-        "type": "list",
-        "required": false,
-        "dartType": "List<CatchMetricData>",
-        "tsType": "CatchMetricData[]",
-        "notes": "Required by dataQuality; ordered caller-formatted metric payloads."
-      },
-      {
-        "name": "maxItems",
-        "type": "number",
-        "required": false,
-        "dartType": "int?",
-        "tsType": "number",
-        "notes": "Optional visible prefix in the dataQuality recipe."
-      },
-      {
-        "name": "recipe",
-        "type": "enum",
-        "required": false,
-        "default": "tile",
-        "dartType": "CatchMetricSectionVariant",
-        "tsType": "CatchMetricSectionVariant",
-        "values": [
-          "tile",
-          "inline"
-        ]
-      },
-      {
         "name": "label",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string"
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "dartType": "String",
+        "tsType": "string"
+      },
+      {
+        "name": "note",
         "type": "string",
         "required": false,
         "dartType": "String?",
         "tsType": "string"
+      },
+      {
+        "name": "noteTone",
+        "type": "enum",
+        "required": false,
+        "default": "secondary",
+        "dartType": "CatchMetricTileTone",
+        "tsType": "CatchMetricTileTone",
+        "values": [
+          "secondary",
+          "success",
+          "warning",
+          "danger"
+        ]
+      },
+      {
+        "name": "mode",
+        "type": "enum",
+        "required": false,
+        "default": "surface",
+        "dartType": "CatchMetricTileMode",
+        "tsType": "CatchMetricTileMode",
+        "values": [
+          "plain",
+          "surface",
+          "tinted"
+        ]
       }
     ],
     "states": [
-      "default",
-      "with-unit",
-      "four-items",
-      "long-copy",
-      "surface-overrides",
-      "large-text-reflow",
-      "empty-grid",
-      "two-column",
-      "limited-items",
-      "large-text-grid",
-      "independent-grid",
-      "independent-large-text"
+      "stat",
+      "stat-note-tone",
+      "stat-inline"
     ],
     "slots": [],
     "tokens": [
       "space.s2",
-      "space.s3",
-      "space.s4",
-      "space.s9",
       "radius.md",
       "theme.light.color.surface",
-      "theme.light.color.line",
-      "theme.light.color.ink",
-      "theme.light.color.ink3"
+      "theme.light.color.ink"
     ],
     "dartRoles": [
-      "CatchMetricValue",
-      "CatchMetricData",
-      "CatchMetricSectionVariant",
-      "CatchMetricTile",
-      "CatchDataQualityMetricTile",
-      "CatchDivider",
-      "CatchSurface"
+      "CatchMetricTileMode",
+      "CatchMetricTileTone",
+      "CatchSurface",
+      "CatchText"
     ],
-    "goldens": [
-      "stat_tile_family",
-      "sheet_scan_result_board"
-    ],
+    "goldens": [],
     "members": [],
     "accessibility": {
       "largeText": {
@@ -189,34 +122,15 @@
         "light",
         "dark"
       ]
-    },
-    "constructorProps": {
-      "CatchMetricSection": [
-        "items",
-        "padding",
-        "backgroundColor",
-        "borderColor",
-        "dividerColor",
-        "valueColor",
-        "unitColor",
-        "labelColor"
-      ],
-      "CatchMetricSection.dataQuality": [
-        "metrics",
-        "maxItems"
-      ],
-      "CatchMetricSection.grid": [
-        "items"
-      ]
     }
   },
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "Use the default rail for compact quantitative or short factual data pairs. Keep labels concise and supply a separate unit through CatchMetricValue.unit.",
-      "Use grid for independent measurements and dataQuality for source-completeness-aware measurements. Both use 12 pt gutters, equal paired tiles and single-column reflow at large text or narrow widths; never wrap either in another surface.",
-      "CatchMetricTile owns standalone value/label rendering, with a compact recipe for rail cells. Data-quality warnings, status labels and captions remain CatchDataQualityMetricTile.",
-      "The system Stat is CatchMetricTile.stat; put two or four in a CatchStack row with equal set."
+      "Give a stat a short label and a value the caller has already formatted, unit included.",
+      "Put two or four in a CatchStack row with equal set, so they share a height and reflow together.",
+      "plain is the inline layout for strips inside spotlights and sheets; tinted sits on a format colour.",
+      "CatchMetricValue is the value and label pair the event cards take for their counts."
     ]
   },
   "governance": {
@@ -226,37 +140,41 @@
     "stateOwnership": "local-ui-only",
     "asyncOwnership": "none",
     "layoutOwnership": "internal-only",
-    "actionOwnership": "callbacks-only",
+    "actionOwnership": "none",
     "allowedDependencyLevel": "tokens-and-primitives",
     "reviewPolicy": "contract-page-canonical",
     "conceptRole": "concept",
     "conceptId": "catch.metric_strip"
   },
   "level": "L3",
-  "roleNoun": "Section",
+  "roleNoun": "Tile",
   "naming": {
     "useCase": "Metric",
     "comparedWith": [
-      "catch.section"
+      "catch.icon_tile"
     ],
-    "reason": "Arranges typed metric values in a compact context rail or adaptive independent-measurement tiles. Generic Section owns headings and page gutters; MetricSection owns only the local metric collection."
+    "reason": "A label, a value and an optional note: one number a person reads. IconTile frames a glyph and says nothing by itself."
   },
   "surfaceComparisons": [
     {
-      "entry": "website:shared_cta_section",
-      "reason": "The closing call to action of a website page (the kit's final band): heading, actions, store badges, a capture slot for the page's own phone form, and a media column. It stacks its parts with catch.stack in a catch.surface band; it is a page band, not a stack or a surface. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
+      "entry": "website:shared_date_tile",
+      "reason": "A calendar date on a palette ground, read as one time element. It sets its weekday and day with catch.text roles (or, small, in the canvas's own date-square type) and is not a text role; it shares the tile role noun with catch.metric_strip, catch.icon_tile and catch.option_card but shows no figure or trend, no icon and no choice, so it implements none of them."
     },
     {
-      "entry": "website:shared_faq_section",
-      "reason": "A website questions band (the kit's FAQ): a heading and a footer line beside a catch.accordion of questions, in a catch.surface band. It frames the accordion as a page band and does not reimplement it. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
+      "entry": "website:shared_feature_tile",
+      "reason": "One feature in a grid of features: an optional figure and note, an h3 title, a body, ticked lines and a foot with a fix line, an afterwards line and a link's words and arrow, filled with a Website v2 ground. It sets its copy with catch.text, ticks with catch.marker and, when it has a link, becomes that link across its whole face with a catch.icon arrow at its foot, and re-provides its ground to its children as catch.root's ground does; it is not an icon, a marker or a root. Its name shares the tile role noun with catch.metric_strip, catch.icon_tile and catch.option_card, but it is an authored feature in a marketing grid: no measured value, no icon-only tile and no selectable option."
     },
     {
-      "entry": "website:shared_hero_section",
-      "reason": "The opening band of a website page (the playbook kit's hero and photo hero): kicker, h1, lead, tag chips, footnoted proof lines, band actions, a side link, and a screen beside it with the plan chip or up to three cut-outs of that screen (fragment captures, never a drawn card) floating over it, or a full-bleed photo. It composes catch.chip, catch.icon (the side link's arrow), catch.detail_media, catch.stack, catch.surface and catch.text inside its own ground (catch.root's ground provider); it is a page band, not any of those parts, and implements none of their contracts. It is a whole page band with its own ground and heading, not a catch.section module (a quiet in-page group with a collection's empty content and separators) and not a catch.metric_strip of caller-formatted metrics."
+      "entry": "website:shared_photo_tile",
+      "reason": "A past-moment or hamper photo tile: it draws its photo through CatchHeroImage (catch.detail_media) and its figure, title and caption through CatchLegacyText (catch.text), and both of those still render on their own elsewhere. It adds the fixed tile height, the ground fallback and the figure layout, so it is neither the detail hero nor a text style. Its figure is marketing copy, not a caller-formatted metric with missing-data states (catch.metric_strip); it shows no icon (catch.icon_tile) and is not a choice target (catch.option_card); its ground is a fixed v2 palette fill for a photo-less tile, not one of the catch.surface roles that tell children what they sit on."
     },
     {
       "entry": "website:shared_pricing_section",
       "reason": "A website pricing band (the kit's pricing): the rate as one giant figure, the headline that completes it, cap and trial lines and actions, beside worked examples as metric tiles, with a calculator slot and footnotes. It uses catch.metric_strip tiles, catch.text and catch.stack in a catch.surface band; it is a pricing band, not a metric strip."
+    },
+    {
+      "entry": "website:shared_review_item",
+      "reason": "One review as an article named by the reviewer: stars, a verification badge slot, the text, the organiser's reply and a footer slot. Its stars are a catch.rating it renders, not a rating it draws. It sets its lines in CatchLegacyText and implements no text contract itself. Its name shares the item role noun with catch.index_row, catch.metric_strip, catch.event_card, catch.icon_tile, catch.meta_row and catch.option_card, but it is one reviewer's article: no list row's leading and trailing slots, no metric, event, icon tile, meta line or selectable option."
     },
     {
       "entry": "website:shared_split_section",
@@ -268,11 +186,11 @@
     }
   ],
   "react": {
-    "symbol": "CatchMetricSection",
-    "file": "packages/web-ui/src/components/CatchMetricSection.tsx",
+    "symbol": "CatchMetricTile",
+    "file": "packages/web-ui/src/components/CatchMetricTile.tsx",
     "api": "styled",
     "additionalSymbols": [
-      "CatchMetricTile"
+      "CatchMetricSection"
     ],
     "storybook": {
       "status": "ready",

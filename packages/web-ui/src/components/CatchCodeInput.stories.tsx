@@ -2,9 +2,9 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {useState} from "react";
 import {expect, userEvent, within} from "storybook/test";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
+import {CatchSurface} from "./CatchSurface";
 import {CatchCodeInput, type CatchCodeInputProps} from "./CatchCodeInput";
-import {CatchGap} from "./CatchGap";
+import {CatchStack} from "./CatchStack";
 import {CatchLegacyText} from "./CatchLegacyText";
 
 const meta = {
@@ -20,10 +20,10 @@ const noop = () => undefined;
 
 function Labelled({label, ...props}: Partial<CatchCodeInputProps> & {label: string}) {
   return (
-    <CatchGap size="inline">
+    <CatchStack gap={8}>
       <CatchLegacyText as="span" color="ink2" variant="bodyS">{label}</CatchLegacyText>
       <CatchCodeInput onChanged={noop} onSubmitted={noop} semanticsLabel={label} {...props} />
-    </CatchGap>
+    </CatchStack>
   );
 }
 
@@ -34,19 +34,19 @@ function Labelled({label, ...props}: Partial<CatchCodeInputProps> & {label: stri
 export const Contract: Story = {
   render: () => {
     const states = (
-      <CatchGap size="section">
+      <CatchStack gap={28}>
         <Labelled label="Empty code" />
         <Labelled label="Partly typed code" value="482" />
         <Labelled label="Complete code" value="482913" />
         <Labelled label="4-digit code" length={4} value="12" />
         <Labelled caret={false} label="Code without caret" value="4" />
         <Labelled label="Code that did not match" status="error" value="482913" />
-      </CatchGap>
+      </CatchStack>
     );
     return (
       <StoryPage>
-        <CatchBand aria-label="Light" pb="compact" pt="compact">{states}</CatchBand>
-        <CatchBand aria-label="Dark" ground="ink" pb="compact" pt="compact">{states}</CatchBand>
+        <CatchSurface aria-label="Light" as="section" block="band" padding="compact">{states}</CatchSurface>
+        <CatchSurface aria-label="Dark" as="section" block="band" color="ink" padding="compact">{states}</CatchSurface>
       </StoryPage>
     );
   },
@@ -55,16 +55,16 @@ export const Contract: Story = {
 function Verify() {
   const [submitted, setSubmitted] = useState<string | null>(null);
   return (
-    <CatchGap size="related">
+    <CatchStack gap={12}>
       <CatchCodeInput onChanged={noop} onSubmitted={setSubmitted} semanticsLabel="Enter the 6-digit code" />
       <CatchLegacyText as="p" color="ink2" variant="bodyS">{submitted ? `Submitted ${submitted}` : "Not submitted"}</CatchLegacyText>
-    </CatchGap>
+    </CatchStack>
   );
 }
 
 /** Typing keeps digits only, fills the cells and submits on Enter. */
 export const Typing: Story = {
-  render: () => <StoryPage><CatchBand aria-label="Verify" pb="compact" pt="compact"><Verify /></CatchBand></StoryPage>,
+  render: () => <StoryPage><CatchSurface aria-label="Verify" as="section" block="band" padding="compact"><Verify /></CatchSurface></StoryPage>,
   play: async ({canvasElement}) => {
     const canvas = within(canvasElement);
     const input = canvas.getByRole("textbox", {name: "Enter the 6-digit code"});

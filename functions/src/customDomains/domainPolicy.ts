@@ -178,6 +178,7 @@ export type RequestedHostname = ServedHostname & {
  * Turns what an owner typed into the host Catch serves. A bare registrable
  * domain becomes www.<domain> with a registrar redirect from the apex; any
  * other subdomain is served as typed.
+ * @feature organizer-web-address
  */
 export function normalizeRequestedHostname(raw: string): RequestedHostname {
   let host = raw.trim().toLowerCase();

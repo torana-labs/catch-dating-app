@@ -20,6 +20,7 @@ export interface LottieAnimationControlProps
  *
  * The player is loaded only when a motion surface mounts, keeping it out of
  * unrelated route chunks. Surface adapters own sizing and visual treatment.
+ * @feature event-reveal-animation
  */
 export function LottieAnimationControl({
   autoplay = true,

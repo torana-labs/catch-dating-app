@@ -136,15 +136,6 @@ export interface LateJoinMessageOptions {
   laterChoices?: readonly LaterChoice[];
 }
 
-/** Produces a proposal only when the shared event policy permits outreach. */
-export function buildLateJoinMessageIntent(
-  input: LateJoinInput, options: LateJoinMessageOptions
-): MessageIntent | null {
-  const decision = evaluateLateJoin(input);
-  if (decision.kind !== "update" || !decision.shouldSend) return null;
-  return buildJoiningIntent(input, options, decision);
-}
-
 export type LateJoinAutomation = NonNullable<Extract<MessageIntent,
   {kind: "joiningUpdate"}>["automation"]>;
 

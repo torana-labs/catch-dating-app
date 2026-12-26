@@ -58,11 +58,11 @@ import {applyFirestoreSeatBatch, FirestoreSeatBatchPreparation,
 import {normalizeEventIdPayload} from "./eventPayloadNormalization";
 import {
   assertPolicyAllowsSignup,
+  attendeeRefundInPaise,
   cohortIdForUser,
   decrementCount,
   eventPolicyFromEvent,
   incrementCount,
-  quoteAttendeeCancellation,
   quotePriceInPaise,
   rosterFromEvent,
 } from "./eventPolicy";
@@ -257,9 +257,9 @@ export async function cancelEventSignUpHandler(
       reason: event.status === "cancelled" ?
         "eventCancelled" : "guestCancelled",
       targetAmountMinor: event.status === "cancelled" ? payment.amount :
-        quoteAttendeeCancellation({policy, paidAmountInPaise: payment.amount,
+        attendeeRefundInPaise({policy, paidAmountInPaise: payment.amount,
           startTimeMillis: event.startTime.toMillis(),
-          nowMillis: deps.nowMillis()}).refundAmountInPaise,
+          nowMillis: deps.nowMillis()}),
       nowMillis: deps.nowMillis(),
       razorpayAuthorization: refundPreflight?.authorization}) : null;
     if (refundIntent?.state === "pending") refundPaymentId = paymentDoc.id;

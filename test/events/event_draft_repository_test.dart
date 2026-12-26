@@ -190,27 +190,6 @@ void main() {
       });
     });
 
-    group('deleteAllDrafts', () {
-      test('clears all drafts for the club/user', () async {
-        await repo.saveDraft(
-          userId: 'user-1',
-          draft: buildDraft(id: 'd-1'),
-        );
-        await repo.saveDraft(
-          userId: 'user-1',
-          draft: buildDraft(id: 'd-2'),
-        );
-
-        await repo.deleteAllDrafts(organizerId: 'club-1', userId: 'user-1');
-
-        final drafts = await repo.loadDrafts(
-          organizerId: 'club-1',
-          userId: 'user-1',
-        );
-        expect(drafts, isEmpty);
-      });
-    });
-
     group('isolation', () {
       test('different organizerIds produce isolated lists', () async {
         await repo.saveDraft(

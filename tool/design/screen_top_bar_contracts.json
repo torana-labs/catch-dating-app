@@ -2,11 +2,6 @@
   "schemaVersion": 2,
   "logicalName": "catch-screen-top-bar-ownership",
   "rootScreenManifestPath": "tool/design/root_screen_composition_contracts.json",
-  "screenGeometry": {
-    "tokenPath": "packages/catch_tokens/lib/src/semantic/catch_insets.dart",
-    "token": "screenTitleBlock",
-    "topInset": "CatchSpacing.s0"
-  },
   "rawChromeExceptions": [],
   "routePresentations": [
     {

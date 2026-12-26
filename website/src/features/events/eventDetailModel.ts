@@ -29,6 +29,8 @@ export interface EventDetailRecord {
   accessibility: string;
   activityKind: string;
   capacityLimit: number | null;
+  /** Where the event is held; the organizer's city when the event names none. */
+  city: string;
   date: string;
   endTime: string | null;
   eventId: string;
@@ -134,6 +136,7 @@ function catchEventRecord(
     accessibility: event.accessibility ?? "",
     activityKind: event.activityKind,
     capacityLimit: event.capacityLimit,
+    city: event.city ?? listing.city,
     date: event.date,
     endTime: event.endTime,
     eventId: event.id,
@@ -170,6 +173,7 @@ function externalEventRecord(
     accessibility: event.accessibility ?? "",
     activityKind: event.activityKind,
     capacityLimit: null,
+    city: listing.city,
     date: event.date,
     endTime: event.endTime,
     eventId: event.id,

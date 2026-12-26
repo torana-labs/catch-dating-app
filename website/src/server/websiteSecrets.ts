@@ -47,7 +47,11 @@ async function fetchSecret(name: string, access: SecretAccess): Promise<string |
   return value || null;
 }
 
-/** Tests only: forget cached values. */
+/**
+ * Forgets cached values.
+ *
+ * @internal a test starts with nothing cached
+ */
 export function forgetWebsiteSecrets(): void {
   cache.clear();
 }

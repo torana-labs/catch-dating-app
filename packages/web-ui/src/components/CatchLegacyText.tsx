@@ -3,7 +3,7 @@ import styles from "./CatchLegacyText.module.css";
 
 /**
  * Text roles, named after the matching `CatchTextStyles` roles in Flutter.
- * The six display steps set Archivo (blueprint D19); every other role binds
+ * The display steps set Archivo (blueprint D19); every other role binds
  * the platform typography profile the Flutter role reads.
  * @deprecated Legacy: use CatchText's CatchTextVariant (the 22 type roles); deleted in P7.
  */
@@ -11,10 +11,7 @@ export type CatchLegacyTextVariant =
   | "displayXs"
   | "displayS"
   | "displayM"
-  | "displayL"
   | "displayXl"
-  | "displayXxl"
-  | "headline"
   | "titleL"
   | "sectionTitle"
   | "titleS"
@@ -25,8 +22,7 @@ export type CatchLegacyTextVariant =
   | "supporting"
   | "supportingStrong"
   | "fieldLabel"
-  | "statusLabel"
-  | "metric";
+  | "statusLabel";
 
 /**
  * Theme color roles, named after the Flutter `CatchTokens` fields.

@@ -75,7 +75,7 @@ void main() {
       '  See you there  ',
     );
     await tester.pump();
-    await tester.tap(find.byKey(ChatInput.sendButtonKey));
+    await tester.tap(find.byKey(CatchComposerInput.sendButtonKey));
     await flushAppShellCallbacks(tester);
     await pumpAppShellFrames(tester);
 

@@ -1,4 +1,5 @@
 import 'package:catch_bookings/domain/event_participation.dart';
+import 'package:catch_formats/domain/event_success_models.dart';
 import 'package:catch_formats/domain/event_success_playbooks.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_l10n/generated/app_localizations_en.dart';
@@ -31,16 +32,12 @@ void main() {
         now: event.startTime,
       );
 
-      expect(runtime.checkInEnabled, isTrue);
       expect(runtime.attendeePromptEnabled, isTrue);
       expect(runtime.wingmanRequestsEnabled, isTrue);
       expect(runtime.contextualOpenersConfigured, isTrue);
       expect(runtime.liveRevealEnabled, isFalse);
       expect(runtime.compatibilityQuestionnaireEnabled, isFalse);
-      expect(runtime.compatibilityCanAffectRanking, isFalse);
-      expect(runtime.hostReportEnabled, isTrue);
       expect(runtime.canShowSelfCheckIn(checkInOpen: true), isTrue);
-      expect(runtime.canShowLiveReveal(attended: true), isFalse);
       expect(
         runtime.canShowWingmanRequest(attended: true, eventEnded: false),
         isTrue,
@@ -68,7 +65,7 @@ void main() {
       );
 
       expect(runtime.compatibilityQuestionnaireEnabled, isTrue);
-      expect(runtime.compatibilityCanAffectRanking, isTrue);
+      expect(runtime.plan.compatibilityAffectsRanking, isTrue);
       expect(
         runtime.canUseCompatibilityQuestionnaire(
           participationStatus: EventParticipationStatus.signedUp,
@@ -246,49 +243,27 @@ void main() {
       expect(moment.kind, EventSuccessAttendeeMomentKind.liveReveal);
     });
 
-    test('gates live reveal behind assignment modules', () {
-      final event = buildEvent(
-        eventFormat: EventFormatSnapshot.fromActivityKind(
-          ActivityKind.pickleball,
-        ),
-      );
-      final plan = EventSuccessPlan.defaultForEvent(event, now: event.startTime)
-          .copyWith(
-            selectedModuleIds: [
-              EventSuccessModuleCatalog.liveReveal.id,
-              EventSuccessModuleCatalog.guidedRotations.id,
-            ],
-          );
-      final runtime = EventSuccessRuntime(
-        plan: plan,
-        event: event,
-        now: event.startTime,
-      );
+    test('a reveal step needs groups to reveal', () {
+      bool revealsWith(List<EventSuccessModule> modules) =>
+          _hasRevealStep(ActivityKind.pickleball, modules);
 
-      expect(runtime.liveRevealEnabled, isTrue);
-      expect(runtime.canShowLiveReveal(attended: true), isTrue);
-      expect(runtime.canShowLiveReveal(attended: false), isFalse);
+      expect(
+        revealsWith([
+          EventSuccessModuleCatalog.liveReveal,
+          EventSuccessModuleCatalog.guidedRotations,
+        ]),
+        isTrue,
+      );
+      expect(revealsWith([EventSuccessModuleCatalog.liveReveal]), isFalse);
     });
 
-    test('allows quiz standings reveal without generated assignments', () {
-      final event = buildEvent(
-        eventFormat: EventFormatSnapshot.fromActivityKind(ActivityKind.pubQuiz),
+    test('a quiz reveals its standings without groups', () {
+      expect(
+        _hasRevealStep(ActivityKind.pubQuiz, [
+          EventSuccessModuleCatalog.liveReveal,
+        ]),
+        isTrue,
       );
-      final plan = EventSuccessPlan.defaultForEvent(
-        event,
-        now: event.startTime,
-      ).copyWith(selectedModuleIds: [EventSuccessModuleCatalog.liveReveal.id]);
-      final runtime = EventSuccessRuntime(
-        plan: plan,
-        event: event,
-        now: event.startTime,
-      );
-
-      expect(runtime.liveRevealEnabled, isTrue);
-      expect(runtime.guidedRotationsEnabled, isFalse);
-      expect(runtime.microPodsEnabled, isFalse);
-      expect(runtime.canShowLiveReveal(attended: true), isTrue);
-      expect(runtime.canShowLiveReveal(attended: false), isFalse);
     });
 
     test('keeps booked attendees in pre-arrival planning state', () {
@@ -316,9 +291,6 @@ void main() {
         runtime.canShowAttendeePrompt(attended: false, eventEnded: false),
         isFalse,
       );
-      expect(runtime.canShowPodAssignment(attended: false), isFalse);
-      expect(runtime.canShowGuidedRotations(attended: false), isFalse);
-      expect(runtime.canShowLiveReveal(attended: false), isFalse);
       expect(
         runtime
             .attendeeMoment(
@@ -419,10 +391,6 @@ void main() {
         'Run in pace pods',
         'Host-help last call',
       ]);
-      expect(
-        runtime.livePlan(bookedCount: 12, checkedInCount: 8)?.steps,
-        hasLength(3),
-      );
     });
 
     test('keeps platform-owned live steps when host tools are absent', () {
@@ -440,10 +408,6 @@ void main() {
       expect(runtime.runOfShowSteps.map((step) => step.title), [
         'Host-help last call',
       ]);
-      expect(
-        runtime.livePlan(bookedCount: 12, checkedInCount: 8)?.steps,
-        hasLength(1),
-      );
     });
 
     test('gates live prompts and post-match openers separately', () {
@@ -563,4 +527,21 @@ void main() {
       expect(withSurface.showFeedback, isTrue);
     });
   });
+}
+
+/// Whether a night of [kind] with only [modules] on has a reveal step.
+bool _hasRevealStep(ActivityKind kind, List<EventSuccessModule> modules) {
+  final event = buildEvent(
+    eventFormat: EventFormatSnapshot.fromActivityKind(kind),
+  );
+  return EventSuccessRuntime(
+    plan: EventSuccessPlan.defaultForEvent(
+      event,
+      now: event.startTime,
+    ).copyWith(selectedModuleIds: [for (final module in modules) module.id]),
+    event: event,
+    now: event.startTime,
+  ).runOfShowSteps.any(
+    (step) => step.moduleIds.contains(EventSuccessModuleCatalog.liveReveal.id),
+  );
 }

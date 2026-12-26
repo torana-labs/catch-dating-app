@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import {callablesWithoutClient, compareLive, constantValue, decideIssue, evaluateFeatureStates, formatList,
-  hardCodedOff} from "./feature_states.mjs";
+import {callablesWithoutClient, compareLive, constantValue, evaluateFeatureStates, formatList,
+  hardCodedOff, issueBody, keptForFeatures} from "./feature_states.mjs";
 
 const off = {id: "text-help", title: "Help by text", for: "guests", state: "off", why: "No provider.",
   next: "Choose one.", waitingOn: "provider", review: "2027-01-31", gates: ["param:TEXT_ENABLED", "function:sendText"]};
@@ -12,7 +12,7 @@ const unfinished = {...off, id: "pay", state: "unfinished", gates: ["callable:as
 const state = (changes = {}) => ({
   list: {version: 1, notFeatures: {HELP_URL: "A page address."}, features: [off, on, unfinished]},
   switches: ["TEXT_ENABLED", "RECEIPT_ENABLED", "HELP_URL"], dormant: ["sendText"],
-  exports: ["sendText", "askToPay"], hardCodedOff: [], withoutClient: ["askToPay"],
+  exports: ["sendText", "askToPay"], hardCodedOff: [], withoutClient: ["askToPay"], keptFor: {pay: "b.ts"},
   readFile: (file) => ({"a.ts": "export const RECEIPTS_ENABLED = true;", "b.ts": ""})[file] ?? null,
   ...changes,
 });
@@ -28,6 +28,10 @@ test("anything off that the list doesn't explain is refused", () => {
   assert.match(problems({dormant: ["sendText", "sweep"]}), /sweep: a Function that is never released/u);
   assert.match(problems({hardCodedOff: ["c.ts#LINKS_ENABLED"]}), /LINKS_ENABLED: a feature off in the code/u);
   assert.match(problems({withoutClient: ["askToPay", "lost"]}), /lost: a backend action no screen calls/u);
+  const explained = (reason) => problems({withoutClient: ["askToPay", "lost"],
+    list: {version: 1, notFeatures: {HELP_URL: "A page address.", lost: reason}, features: [off, on, unfinished]}});
+  assert.equal(explained("Older installed apps call it."), "");
+  assert.match(explained(" "), /lost: notFeatures needs a real switch/u);
 });
 
 test("a feature that is not on says why, what is next, who it waits on and when to look again", () => {
@@ -52,6 +56,13 @@ test("hard-coded off values are found where they are declared", () => {
   assert.equal(constantValue("Object.freeze({\n  enabled: true,\n})", "enabled"), true);
   assert.equal(constantValue("let open = false;", "open"), false);
   assert.equal(constantValue("let open = read();", "open"), null);
+});
+
+test("code kept for a feature names one the list still has waiting", () => {
+  assert.deepEqual(keptForFeatures({"a.dart": "/// @feature pay\n", "b.ts": "/** Kept: @feature tips */ /* @feature pay */",
+    "c.ts": "// @feature"}), {pay: "a.dart", tips: "b.ts", "(no id)": "c.ts"});
+  assert.match(problems({keptFor: {tips: "b.ts"}}), /tips: b\.ts keeps unused code for it; add it/u);
+  assert.match(problems({keptFor: {receipts: "a.ts"}}), /receipts: it is on, so a\.ts no longer needs/u);
 });
 
 test("a callable is covered only when a client names it", () => {
@@ -86,13 +97,9 @@ test("production disagreeing with the list, and an overdue review, are reported"
   assert.equal(ads("off").length, 1);
 });
 
-test("one issue follows the findings", () => {
-  const opened = decideIssue({findings: ["A is off."], openIssue: null});
-  assert.equal(opened.action, "open");
-  assert.equal(decideIssue({findings: ["A is off."], openIssue: {number: 7, body: opened.body}}).action, "none");
-  assert.deepEqual(decideIssue({findings: ["B is off."], openIssue: {number: 7, body: opened.body}}).number, 7);
-  assert.deepEqual(decideIssue({findings: [], openIssue: {number: 7}}), {action: "close", number: 7});
-  assert.deepEqual(decideIssue({findings: [], openIssue: null}), {action: "none"});
+test("the issue lists the findings, and closes when there are none", () => {
+  assert.match(issueBody(["A is off.", "B is off."]), /\n- A is off\.\n- B is off\.\n/u);
+  assert.equal(issueBody([]), null);
 });
 
 test("the printed list groups by state and names who acts", () => {

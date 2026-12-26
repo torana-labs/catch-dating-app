@@ -119,7 +119,6 @@ mixin _CatchFieldProperties implements CatchFieldDividerGeometry {
       _controlConfig?.onOpenChanged ?? _editConfig?.onOpenChanged;
   bool get _explicitSaveInput => _editConfig?.explicitSave ?? false;
 
-  bool get usesExplicitSave => _explicitSaveInput;
   bool get add => _rowConfig?.add ?? false;
   bool get addable => _controlConfig?.addable ?? false;
   String? get error => switch (_config) {
@@ -157,7 +156,6 @@ mixin _CatchFieldProperties implements CatchFieldDividerGeometry {
   Iterable<String>? get autofillHints => _inputConfig?.autofillHints;
   CatchTextInputVariant get inputVariant =>
       _inputConfig?.inputVariant ?? CatchTextInputVariant.plain;
-  bool get obscureText => inputVariant == CatchTextInputVariant.obscured;
   int? get maxLines => _inputConfig == null ? 1 : _inputConfig!.maxLines;
   int? get minLines => _inputConfig?.minLines;
   int? get maxLength => CatchContractFieldPolicy.effectiveMaxLength(
@@ -221,7 +219,6 @@ mixin _CatchFieldProperties implements CatchFieldDividerGeometry {
   bool get showClearButton => _inputConfig?.showClearButton ?? false;
   CatchFieldSupportRowMode get counter =>
       _inputConfig?.counter ?? CatchFieldSupportRowMode.whileFocused;
-  bool get floatingLabel => !_explicitSaveInput;
 
   List<Object?>? get _selectValues => _selectConfig?.values;
   String Function(Object? item)? get _selectItemLabel =>

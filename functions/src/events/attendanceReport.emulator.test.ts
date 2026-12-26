@@ -3,14 +3,14 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {randomUUID} from "node:crypto";
 import {deleteApp, initializeApp} from "firebase-admin/app";
-import {Firestore, Timestamp, Transaction} from
+import {DocumentReference, Firestore, Timestamp, Transaction} from
   "firebase-admin/firestore";
 import type {CallableRequest} from "firebase-functions/v2/https";
-import type {EventAttendanceReportCallableResponse as Response} from
-  "../shared/generated/eventAttendanceReportCallableResponse";
-import {EventAttendanceReportStore, classifyAttendance} from
+import {classifyAttendance, type Report} from
   "../domain/live/attendanceReport";
-import {getEventAttendanceReportHandler} from "./attendanceReportHandlers";
+import {hostEventAttendanceReportsCollection,
+  reconcileHostEventAttendanceReport, type HostEventAttendanceReportView} from
+  "../hostReadModels/attendanceReportView";
 import {harness, command, decline, manager, start, end} from
   "../domain/live/attendanceDispositionTestFixtures";
 import {setEventAttendeeAttendanceHandler} from "./eventAttendees";
@@ -62,54 +62,28 @@ test("attendance and admission override old decisions", async () => {
     {kind: "notExpected", reason: "eventCancelled"});
 });
 
-test("report rejects invalid scope and unauthorized callers before roster read",
-  async () => {
-    const h = await harness();
-    const store = new EventAttendanceReportStore(h.db, () => end);
-    for (const input of [{}, {context: {mode: "rehearsal"}},
-      {context: h.scope.context, attendeeId: h.scope.attendeeId}]) {
-      await assert.rejects(store.get(manager, input),
-        {code: "invalid-argument"});
-    }
-    for (const uid of ["guest-1", "door-staff", "stranger"]) {
-      await assert.rejects(store.get(uid, {context: h.scope.context}),
-        {code: "permission-denied"});
-    }
-  });
-
-test("report handler authenticates and rate-limits before data access",
-  async () => {
-    const calls: string[] = [];
-    const deps = {db: () => ({}) as Firestore,
-      rateLimit: async (_db: Firestore, uid: string, action: string) => {
-        assert.equal(uid, manager);
-        assert.equal(action, "getEventAttendanceReport");
-        calls.push("limit");
-      }, store: () => ({get: async () => {
-        calls.push("get"); return {} as Response;
-      }})};
-    const request = {data: {}, auth: {uid: manager}} as CallableRequest;
-    await assert.rejects(getEventAttendanceReportHandler(
-      {data: {}} as CallableRequest, deps), {code: "unauthenticated"});
-    assert.deepEqual(calls, []);
-    await getEventAttendanceReportHandler(request, deps);
-    assert.deepEqual(calls, ["limit", "get"]);
-    calls.length = 0;
-    await assert.rejects(getEventAttendanceReportHandler(request,
-      {...deps, rateLimit: async () => {
-        throw new Error("rate limited");
-      }}), /rate limited/);
-    assert.deepEqual(calls, []);
-  });
-
-function reportStore(h: Awaited<ReturnType<typeof harness>>,
+/** Rebuilds the event's report view and reads it back; undefined if gone. */
+function rebuild(h: Awaited<ReturnType<typeof harness>>,
   db: Firestore = h.db) {
-  const store = new EventAttendanceReportStore(db, () => h.clock.now);
-  return async () => (await store.get(manager,
-    {context: h.scope.context})).view;
+  const {eventId} = h.scope.context;
+  return async () => {
+    await reconcileHostEventAttendanceReport(db, eventId, () => h.clock.now);
+    const snap = await h.db.collection(hostEventAttendanceReportsCollection)
+      .doc(eventId).get();
+    return (snap.data() as HostEventAttendanceReportView | undefined)?.view;
+  };
 }
 
-function verifyTotals(view: Response["view"]) {
+function reportOf(...args: Parameters<typeof rebuild>) {
+  const get = rebuild(...args);
+  return async () => {
+    const view = await get();
+    assert.ok(view, "The event has a report view");
+    return view;
+  };
+}
+
+function verifyTotals(view: Report) {
   const c = view.counts;
   assert.equal(c.attended + [...Object.values(c.recordedNoShow),
     ...Object.values(c.unresolved), ...Object.values(c.notExpected)]
@@ -119,13 +93,17 @@ function verifyTotals(view: Response["view"]) {
     view.rosterCount);
 }
 
-/** Keep the SDK snapshot while forcing a concurrent mutation. */
+/**
+ * Fails a report read that is not read-only, and can force a concurrent
+ * mutation after the roster is read. The view's own write passes through.
+ */
 function observeReadOnly(db: Firestore,
   afterRoster?: () => Promise<void>): Firestore {
   return new Proxy(db, {get(target, key) {
     if (key === "runTransaction") {
       return (update: (tx: Transaction) => Promise<unknown>,
-        options: unknown) => {
+        options?: unknown) => {
+        if (options === undefined) return target.runTransaction(update);
         assert.deepEqual(options, {readOnly: true});
         return target.runTransaction((tx) => update(new Proxy(tx, {
           get(transaction, member) {
@@ -137,7 +115,9 @@ function observeReadOnly(db: Firestore,
               return async (...args: unknown[]) => {
                 const result = await Reflect.apply(transaction.get,
                   transaction, args);
-                await afterRoster?.();
+                if (!(args[0] instanceof DocumentReference)) {
+                  await afterRoster?.();
+                }
                 return result;
               };
             }
@@ -165,7 +145,7 @@ test("canonical attendance reports use complete, consistent SDK snapshots", {
       async () => {
         const h = await harness(db);
         await db.doc(h.attendeePath).delete();
-        const get = reportStore(h, observeReadOnly(db));
+        const get = reportOf(h, observeReadOnly(db));
         const empty = await get();
         assert.equal(empty.coverage, "emptyRoster");
         assert.equal(empty.source, "eventAttendees");
@@ -196,7 +176,7 @@ test("canonical attendance reports use complete, consistent SDK snapshots", {
             {...h.attendee, linkedUid: null, status});
         }
         const foreign = await harness(db);
-        const get = reportStore(h, observeReadOnly(db));
+        const get = reportOf(h, observeReadOnly(db));
         h.clock.now = end + 1;
         const live = await get();
         assert.equal(live.closure.kind, "open");
@@ -210,6 +190,7 @@ test("canonical attendance reports use complete, consistent SDK snapshots", {
         verifyTotals(live);
         await h.finish();
         await h.store.recordNoShow(manager, command(await h.view()));
+        h.clock.now = end + 2;
         const recorded = await get();
         assert.equal(recorded.counts.recordedNoShow.hostConfirmed, 1);
         assert.equal(recorded.counts.unresolved.unreviewed, 0);
@@ -227,7 +208,7 @@ test("canonical attendance reports use complete, consistent SDK snapshots", {
         const h = await harness(db);
         await h.finish();
         await h.store.recordNoShow(manager, command(await h.view()));
-        const get = reportStore(h, observeReadOnly(db, async () => {
+        const get = reportOf(h, observeReadOnly(db, async () => {
           await setEventAttendeeAttendanceHandler({auth: {uid: manager}, data: {
             eventId: h.scope.context.eventId, attendeeId: h.scope.attendeeId,
             expectedRevision: 7, desiredCheckedIn: true,
@@ -240,7 +221,7 @@ test("canonical attendance reports use complete, consistent SDK snapshots", {
         const before = await get();
         assert.equal(before.counts.recordedNoShow.hostConfirmed, 1);
         assert.equal(before.counts.unresolved.cleared, 0);
-        const after = await reportStore(h)();
+        const after = await reportOf(h)();
         assert.equal(after.counts.attended, 1);
         assert.equal(after.counts.recordedNoShow.hostConfirmed, 0);
         assert.notEqual(before.sourceHash, after.sourceHash);
@@ -250,23 +231,20 @@ test("canonical attendance reports use complete, consistent SDK snapshots", {
     await t.test("invalid facts fail without partial totals",
       async () => {
         const h = await harness(db);
-        const get = reportStore(h);
+        const get = rebuild(h);
         for (const row of [{...h.attendee, status: "unexpected"},
           {...h.attendee, organizerId: "foreign"}]) {
+          await h.put(h.attendeePath, h.attendee);
+          assert.equal((await get())?.rosterCount, 1);
           await h.put(h.attendeePath, row);
-          await assert.rejects(get(), {code: "failed-precondition"});
+          assert.equal(await get(), undefined);
         }
         await h.put(h.attendeePath, h.attendee);
         await h.finish();
+        assert.equal((await get())?.rosterCount, 1);
         await h.put(h.planPath, {...h.progress.plan, status: "complete",
           completedAt: Timestamp.fromMillis(end + 1)});
-        await assert.rejects(get(), {code: "failed-precondition"});
-        await h.finish();
-        const organizerPath = "organizers/" + h.scope.context.organizerId;
-        const organizer = (await db.doc(organizerPath).get()).data()!;
-        await h.put(organizerPath, {...organizer, hostUserIds: [],
-          ownerUserId: "other", hostUserId: "other", hostProfiles: []});
-        await assert.rejects(get(), {code: "permission-denied"});
+        assert.equal(await get(), undefined);
       });
 
     await t.test("overflow fails; a bounded roster is never truncated",
@@ -280,10 +258,11 @@ test("canonical attendance reports use complete, consistent SDK snapshots", {
           }
           await batch.commit();
         }
-        const get = reportStore(h, observeReadOnly(db));
-        await assert.rejects(get(), {code: "resource-exhausted"});
+        const get = rebuild(h, observeReadOnly(db));
+        assert.equal(await get(), undefined);
         await db.doc(h.attendeePath).delete();
         const full = await get();
+        assert.ok(full);
         assert.equal(full.coverage, "completeRoster");
         assert.equal(full.rosterCount, 1000);
         assert.equal(full.counts.unresolved.unreviewed, 1000);

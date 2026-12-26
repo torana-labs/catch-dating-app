@@ -43,14 +43,6 @@ class FiltersPreferencesState {
   final bool resetEnabled;
   final bool applyEnabled;
 
-  bool get requestControlsEnabled => !content.saving;
-
-  bool get isDirty {
-    return content.ageRange.start.round() != savedAgeRange.start.round() ||
-        content.ageRange.end.round() != savedAgeRange.end.round() ||
-        !_sameGenderSet(content.interestedIn, savedInterestedIn);
-  }
-
   FiltersSaveRequest get saveRequest {
     return FiltersSaveRequest(
       uid: user.uid,
@@ -102,9 +94,4 @@ RangeValues filtersAgeRangeValues(UserProfile user) {
         .clamp(minimumProfileAge, preferredMatchAgeOpenEndedDisplayAge)
         .toDouble(),
   );
-}
-
-bool _sameGenderSet(Set<Gender> left, Set<Gender> right) {
-  if (left.length != right.length) return false;
-  return left.containsAll(right);
 }

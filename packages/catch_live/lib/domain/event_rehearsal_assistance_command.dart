@@ -172,6 +172,7 @@ final class RehearsalResolveAssistance extends RehearsalAssistanceCommand {
   }
 }
 
+/// @feature practice-controls
 final class RehearsalDispatchMessage extends RehearsalAssistanceCommand {
   RehearsalDispatchMessage({
     required String actorId,

@@ -16,7 +16,7 @@
   "name": "CatchKickerText",
   "status": "active",
   "kind": "primitive",
-  "tier": "T1",
+  "tier": "T3",
   "aliases": [
     "Eyebrow",
     "EyebrowText",
@@ -31,24 +31,6 @@
     "constructors": [
       "CatchKickerText"
     ]
-  },
-  "react": {
-    "symbol": "CatchKickerText",
-    "file": "packages/web-ui/src/components/CatchKickerText.tsx",
-    "api": "styled",
-    "storybook": {
-      "status": "ready",
-      "story": "packages/web-ui/src/components/CatchKickerText.stories.tsx",
-      "exportName": "Contract",
-      "states": [
-        "kicker-md",
-        "kicker-lg",
-        "kicker-field-section",
-        "tinted",
-        "truncated"
-      ]
-    },
-    "notes": "Flutter's uppercase kicker on the web, with the same three sizes, theme colors and line limits."
   },
   "design": {
     "figma": {
@@ -72,15 +54,13 @@
         "name": "label",
         "type": "string",
         "required": true,
-        "dartType": "String",
-        "tsType": "string"
+        "dartType": "String"
       },
       {
         "name": "color",
         "type": "color",
         "required": false,
-        "dartType": "Color?",
-        "tsType": "string"
+        "dartType": "Color?"
       },
       {
         "name": "variant",
@@ -88,7 +68,6 @@
         "required": false,
         "default": "md",
         "dartType": "CatchKickerTextVariant",
-        "tsType": "CatchKickerTextVariant",
         "values": [
           "md",
           "lg",
@@ -100,8 +79,7 @@
         "type": "number",
         "required": false,
         "default": 1,
-        "dartType": "int",
-        "tsType": "number"
+        "dartType": "int"
       }
     ],
     "states": [
@@ -125,12 +103,7 @@
       "CatchTextStyles.kickerLg",
       "CatchTextStyles.fieldSectionKicker",
       "CatchTextStyles.monoLabel",
-      "CatchTextStyles.displaySm",
-      "CatchTextStyles.displayS",
-      "CatchTextStyles.displayM",
-      "CatchTextStyles.displayL",
-      "CatchTextStyles.displayXl",
-      "CatchTextStyles.displayXxl"
+      "CatchTextStyles.displaySm"
     ],
     "goldens": [
       "text_roles"
@@ -154,8 +127,7 @@
     "allowedChildren": [],
     "notes": [
       "Use these widgets for repeated text-role atoms; keep raw text-style definitions centralized in CatchTextStyles.",
-      "Do not create feature-local typography wrappers for kicker or mono metadata labels.",
-      "CatchKickerText keeps the non-interactive eyebrow role on both frameworks."
+      "Do not create feature-local typography wrappers for kicker or mono metadata labels."
     ]
   },
   "governance": {
@@ -181,12 +153,6 @@
     ],
     "reason": "Editorial eyebrows force uppercase and use dedicated kicker size, weight and tracking recipes; every other line of text is catch.text. Both share the existing text-style resolver instead of inventing another type scale."
   },
-  "surfaceComparisons": [
-    {
-      "entry": "website:shared_linked_text",
-      "reason": "A sentence set in a text role with links drawn inside it and an optional catch.icon arrow; it composes CatchText, so it is not a text role, a typography token or an icon. catch.linked_text is the app's contract for the same idea, with tap callbacks instead of hrefs and the legal line's quieter ink; the two share the parts naming and are not yet one cross-framework contract."
-    }
-  ],
   "system": {
     "name": "Text",
     "states": [

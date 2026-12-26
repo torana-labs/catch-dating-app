@@ -639,10 +639,9 @@ modules import the generated callable types.
   feature composition. `ToggleGroupControl`/`ToggleButtonControl` remain the
   reference implementation for this split.
 - Cross-stack labels deliberately separate hierarchy from status:
-  `catch.typography` binds `CatchKickerText`, React `UiLabel`, website
-  `UiLabel`, and admin `AdminEyebrow`; `catch.badge` binds `CatchBadge`, React
-  `BadgeControl`, and the website `StatusBadge` and admin `StatusChip`
-  adapters. The lexicon test rejects future semantic collapse.
+  `catch.typography` binds Flutter's `CatchKickerText`; the website and Admin
+  set the same line with `CatchText`'s `label-kicker`. `catch.badge` binds
+  `CatchBadge` in both. The lexicon test rejects future semantic collapse.
 - `website/` is a Vite + React + TypeScript marketing app.
 - `website/src/app/App.tsx` uses React Router for the client route shell and
   `website/src/app/routeRegistry.ts` for runtime route patterns; the route
@@ -788,7 +787,7 @@ through `docs/agent_skills/catch-react-surface-refactor.md`.
   `docs/plans/ui_system_blueprint_and_conformance_audit.md`). Anything that
   decides how something looks belongs in `@catch/web-ui`, even when one
   feature uses it. Feature and app-shell code arranges library components
-  with `CatchGap`, `CatchInset`, `CatchPageBody` and `CatchSectionList`, and
+  with `CatchStack`, `CatchSurface` and `CatchPageBody`, and
   passes data and callbacks to their props. A one-off is a T4 component under
   `packages/web-ui/src/components/`, registered in the registry of the one
   surface that renders it. It never stays private inside a feature.
@@ -1339,23 +1338,13 @@ remediation table above.
    the website now draws only from `@catch/web-ui`, with neutral site chrome in
    `website/src/shared/site/**` and domain adapters in their feature folders.
 
-10. Controller seams are missing for complex flows.
+10. Controller seams were missing for complex flows.
 
-    No external state manager is needed at this point. The right next step is
-    feature-owned hooks/controllers, matching the admin direction:
-
-    - `useOrganizerDirectoryController`
-    - `useClaimFlowController`
-    - `useListingClaimController`
-    - `useListingReviewsController`
-    - `useHostApplicationController`
-    - `useWaitlistFormController`
-    - `organizerAnalyticsService`
-    - `savedOrganizerStorage`
-
-    These should own URL parsing, validation decisions, mutation orchestration,
-    analytics side effects, and local persistence. UI components should render
-    controller state and dispatch explicit actions.
+    Closed. Each flow with state of its own has a hook in its feature folder,
+    such as `useClaimFlowController` and `useOrganizerPageController`. It owns
+    URL parsing, validation, mutations, analytics and local persistence;
+    components render its state and dispatch explicit actions. No external
+    state manager is needed.
 
 11. Search and listing selectors are fine at 3 listings but need scalable
     selectors before the directory grows.

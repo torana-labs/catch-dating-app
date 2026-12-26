@@ -1,6 +1,6 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {householdRsvpViewFixture} from "../content/householdRsvp";
-import {programmeFixtures as fixtures} from "../content/programmes";
+import {householdRsvpViewFixture} from "./fixtures/householdRsvp";
+import {programmeFixtures as fixtures} from "./fixtures/programmes";
 import {ProgrammeDriverTripView} from "../features/programmes/ProgrammeDriverTripPage";
 import {ProgrammeFamilyView} from "../features/programmes/ProgrammeFamilyPage";
 import {ProgrammeGuestIdsView} from "../features/programmes/ProgrammeGuestIdsPage";

@@ -752,7 +752,10 @@ function marketingTimeFence(deps: PartnerDeps, deadline: string): void {
   }
 }
 
-/** Campaign is a reviewed capability scope, not another CRM or delivery job. */
+/**
+ * Campaign is a reviewed capability scope, not another CRM or delivery job.
+ * @feature partner-name-permission
+ */
 export async function previewPartnerMarketingGrant(
   deps: PartnerDeps, actor: PartnerActor,
   payload: unknown): Promise<Record<string, unknown>> {
@@ -777,6 +780,7 @@ export async function previewPartnerMarketingGrant(
   });
 }
 
+/** @feature partner-name-permission */
 export async function reviewPartnerMarketingGrant(
   deps: PartnerDeps, actor: PartnerActor,
   payload: unknown): Promise<Record<string, unknown>> {
@@ -871,7 +875,10 @@ export async function reviewPartnerMarketingGrant(
     }, () => marketingTimeFence(deps, deadline));
 }
 
-/** Revocation works after expiry, suppression or membership revocation too. */
+/**
+ * Revocation works after expiry, suppression or membership revocation too.
+ * @feature partner-name-permission
+ */
 export async function revokePartnerMarketingGrant(
   deps: PartnerDeps, actor: PartnerActor,
   payload: unknown): Promise<Record<string, unknown>> {
@@ -935,6 +942,7 @@ export async function revokePartnerMarketingGrant(
 /**
  * Grants return exact approved wording only; no recipients, guests or live
  * authority.
+ * @feature partner-name-permission
  */
 export async function getPartnerMarketingAssets(
   deps: PartnerDeps, actor: PartnerActor,

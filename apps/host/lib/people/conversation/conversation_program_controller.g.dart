@@ -8,46 +8,78 @@ part of 'conversation_program_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// The program an Inbox scope names, once its own view says it belongs to
+/// this organizer.
+///
+/// The latest-50 program menu is a navigation convenience, not authority.
+/// This reads the exact program's view, which rules admit only its setup
+/// readers to. Only its identity and title are watched, so a setup-list
+/// change does not run it again.
 
-@ProviderFor(HostInboxProgramAudiencePages)
-final hostInboxProgramAudiencePagesProvider =
-    HostInboxProgramAudiencePagesFamily._();
+@ProviderFor(hostInboxProgram)
+final hostInboxProgramProvider = HostInboxProgramFamily._();
 
-final class HostInboxProgramAudiencePagesProvider
+/// The program an Inbox scope names, once its own view says it belongs to
+/// this organizer.
+///
+/// The latest-50 program menu is a navigation convenience, not authority.
+/// This reads the exact program's view, which rules admit only its setup
+/// readers to. Only its identity and title are watched, so a setup-list
+/// change does not run it again.
+
+final class HostInboxProgramProvider
     extends
-        $AsyncNotifierProvider<
-          HostInboxProgramAudiencePages,
-          HostInboxProgramAudiencePageState
-        > {
-  HostInboxProgramAudiencePagesProvider._({
-    required HostInboxProgramAudiencePagesFamily super.from,
+        $FunctionalProvider<
+          AsyncValue<OrganizerProgramSummary>,
+          OrganizerProgramSummary,
+          FutureOr<OrganizerProgramSummary>
+        >
+    with
+        $FutureModifier<OrganizerProgramSummary>,
+        $FutureProvider<OrganizerProgramSummary> {
+  /// The program an Inbox scope names, once its own view says it belongs to
+  /// this organizer.
+  ///
+  /// The latest-50 program menu is a navigation convenience, not authority.
+  /// This reads the exact program's view, which rules admit only its setup
+  /// readers to. Only its identity and title are watched, so a setup-list
+  /// change does not run it again.
+  HostInboxProgramProvider._({
+    required HostInboxProgramFamily super.from,
     required (String, String) super.argument,
   }) : super(
          retry: null,
-         name: r'hostInboxProgramAudiencePagesProvider',
+         name: r'hostInboxProgramProvider',
          isAutoDispose: true,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
 
   @override
-  String debugGetCreateSourceHash() => _$hostInboxProgramAudiencePagesHash();
+  String debugGetCreateSourceHash() => _$hostInboxProgramHash();
 
   @override
   String toString() {
-    return r'hostInboxProgramAudiencePagesProvider'
+    return r'hostInboxProgramProvider'
         ''
         '$argument';
   }
 
   @$internal
   @override
-  HostInboxProgramAudiencePages create() => HostInboxProgramAudiencePages();
+  $FutureProviderElement<OrganizerProgramSummary> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<OrganizerProgramSummary> create(Ref ref) {
+    final argument = this.argument as (String, String);
+    return hostInboxProgram(ref, argument.$1, argument.$2);
+  }
 
   @override
   bool operator ==(Object other) {
-    return other is HostInboxProgramAudiencePagesProvider &&
-        other.argument == argument;
+    return other is HostInboxProgramProvider && other.argument == argument;
   }
 
   @override
@@ -56,69 +88,45 @@ final class HostInboxProgramAudiencePagesProvider
   }
 }
 
-String _$hostInboxProgramAudiencePagesHash() =>
-    r'f387dde0bbfaccee06125a37ae9be9626b0ee2e2';
+String _$hostInboxProgramHash() => r'dee38cd4dba62d9b0127b58b4004570097a2180e';
 
-final class HostInboxProgramAudiencePagesFamily extends $Family
+/// The program an Inbox scope names, once its own view says it belongs to
+/// this organizer.
+///
+/// The latest-50 program menu is a navigation convenience, not authority.
+/// This reads the exact program's view, which rules admit only its setup
+/// readers to. Only its identity and title are watched, so a setup-list
+/// change does not run it again.
+
+final class HostInboxProgramFamily extends $Family
     with
-        $ClassFamilyOverride<
-          HostInboxProgramAudiencePages,
-          AsyncValue<HostInboxProgramAudiencePageState>,
-          HostInboxProgramAudiencePageState,
-          FutureOr<HostInboxProgramAudiencePageState>,
+        $FunctionalFamilyOverride<
+          FutureOr<OrganizerProgramSummary>,
           (String, String)
         > {
-  HostInboxProgramAudiencePagesFamily._()
+  HostInboxProgramFamily._()
     : super(
         retry: null,
-        name: r'hostInboxProgramAudiencePagesProvider',
+        name: r'hostInboxProgramProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
         isAutoDispose: true,
       );
 
-  HostInboxProgramAudiencePagesProvider call(
-    String organizerId,
-    String programId,
-  ) => HostInboxProgramAudiencePagesProvider._(
-    argument: (organizerId, programId),
-    from: this,
-  );
+  /// The program an Inbox scope names, once its own view says it belongs to
+  /// this organizer.
+  ///
+  /// The latest-50 program menu is a navigation convenience, not authority.
+  /// This reads the exact program's view, which rules admit only its setup
+  /// readers to. Only its identity and title are watched, so a setup-list
+  /// change does not run it again.
+
+  HostInboxProgramProvider call(String organizerId, String programId) =>
+      HostInboxProgramProvider._(
+        argument: (organizerId, programId),
+        from: this,
+      );
 
   @override
-  String toString() => r'hostInboxProgramAudiencePagesProvider';
-}
-
-abstract class _$HostInboxProgramAudiencePages
-    extends $AsyncNotifier<HostInboxProgramAudiencePageState> {
-  late final _$args = ref.$arg as (String, String);
-  String get organizerId => _$args.$1;
-  String get programId => _$args.$2;
-
-  FutureOr<HostInboxProgramAudiencePageState> build(
-    String organizerId,
-    String programId,
-  );
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref =
-        this.ref
-            as $Ref<
-              AsyncValue<HostInboxProgramAudiencePageState>,
-              HostInboxProgramAudiencePageState
-            >;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<
-                AsyncValue<HostInboxProgramAudiencePageState>,
-                HostInboxProgramAudiencePageState
-              >,
-              AsyncValue<HostInboxProgramAudiencePageState>,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, () => build(_$args.$1, _$args.$2));
-  }
+  String toString() => r'hostInboxProgramProvider';
 }

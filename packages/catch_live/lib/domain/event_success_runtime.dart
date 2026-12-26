@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:catch_bookings/bookings.dart';
 import 'package:catch_events/events.dart';
 import 'package:catch_formats/formats.dart';
@@ -119,10 +117,6 @@ class EventSuccessRuntime {
     activityUnderway: eventSuccessStepIsActivity(step ?? activeRunOfShowStep),
   );
 
-  /// Attendance check-in is an event-platform primitive, not an optional
-  /// Event Success module. Old plans may still carry the legacy module id.
-  bool get checkInEnabled => true;
-
   bool get firstHelloCheckInEnabled =>
       moduleEnabled(EventSuccessModuleCatalog.firstHelloCheckIn.id);
 
@@ -144,9 +138,6 @@ class EventSuccessRuntime {
   bool get compatibilityQuestionnaireEnabled =>
       moduleEnabled(EventSuccessModuleCatalog.compatibilityQuestionnaire.id);
 
-  bool get compatibilityCanAffectRanking =>
-      compatibilityQuestionnaireEnabled && plan.compatibilityAffectsRanking;
-
   bool get wingmanRequestsEnabled =>
       moduleEnabled(EventSuccessModuleCatalog.wingmanRequests.id);
 
@@ -158,11 +149,6 @@ class EventSuccessRuntime {
 
   bool get decomposedFeedbackEnabled =>
       moduleEnabled(EventSuccessModuleCatalog.decomposedFeedback.id);
-
-  bool get hostAnalyticsEnabled =>
-      moduleEnabled(EventSuccessModuleCatalog.hostAnalytics.id);
-
-  bool get hostReportEnabled => hostAnalyticsEnabled;
 
   bool get attendeePromptEnabled => hostScriptEnabled || socialMissionsEnabled;
 
@@ -248,17 +234,6 @@ class EventSuccessRuntime {
     required bool attended,
     required bool eventEnded,
   }) => contextualOpenersConfigured && attended && eventEnded;
-
-  bool canShowPodAssignment({required bool attended}) =>
-      microPodsEnabled && attended;
-
-  bool canShowGuidedRotations({required bool attended}) =>
-      guidedRotationsEnabled && attended;
-
-  bool canShowLiveReveal({required bool attended}) =>
-      liveRevealEnabled &&
-      attended &&
-      (_usesStandingsReveal || guidedRotationsEnabled || microPodsEnabled);
 
   EventSuccessAttendeeMoment attendeeMoment({
     required EventParticipationStatus? participationStatus,
@@ -421,25 +396,6 @@ class EventSuccessRuntime {
     return EventSuccessAttendeeMoment(
       kind: EventSuccessAttendeeMomentKind.liveStepContext,
       activeStep: step,
-    );
-  }
-
-  EventSuccessLivePlan? livePlan({
-    required int bookedCount,
-    required int checkedInCount,
-  }) {
-    final steps = runOfShowSteps;
-    if (steps.isEmpty) return null;
-    return EventSuccessLivePlan(
-      playbook: plan.playbook,
-      durationShape: _profile.durationShape,
-      steps: steps,
-      activeStepIndex: math.min(
-        math.max(plan.activeStepIndex, 0),
-        steps.length - 1,
-      ),
-      checkedInCount: checkedInCount,
-      bookedCount: bookedCount,
     );
   }
 

@@ -188,6 +188,7 @@ class HostGroupMessageBubble extends StatelessWidget {
 ///
 /// Not drawn in a conversation yet: the app cannot read which of these a
 /// guest received.
+/// @feature group-messages-in-thread
 class HostReceivedMessageBubble extends StatelessWidget {
   const HostReceivedMessageBubble.toGroup({
     super.key,

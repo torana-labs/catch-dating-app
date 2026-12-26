@@ -21,8 +21,7 @@ export interface MomentRunTally {
 }
 
 /**
- * Sums one moment's sends and finds its earliest planned run, exactly as
- * listOrganizerMoments tallies `organizerMomentRuns`.
+ * Sums one moment's sends and finds its earliest planned run.
  * @param {ReadonlyArray<FirebaseFirestore.DocumentData>} runs The runs.
  * @return {MomentRunTally} The tally.
  */
@@ -41,10 +40,10 @@ export function tallyRuns(
 }
 
 /**
- * One moment's Moments board row: the moment exactly as listOrganizerMoments
- * returns it, and its plan summary (anchor, sent count, the next planned run
- * while armed). The board state that compares the scope's moments is left to
- * the reader. Organiser-scope automation moments get no row.
+ * One moment's Moments board row: the moment, and its plan summary (anchor,
+ * sent count, the next planned run while armed). The board state that
+ * compares the scope's moments is left to the reader. Organiser-scope
+ * automation moments get no row.
  * @param {MomentDefinition} moment The stored moment.
  * @param {MomentRunTally} tally Its runs' tally.
  * @return {OrganizerMomentViewDocument|null} The row, or null.

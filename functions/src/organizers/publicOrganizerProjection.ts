@@ -39,6 +39,7 @@ export const PUBLIC_ORGANIZER_FIELDS = [
  * publicPagePath is the published website page's canonical path, so a
  * guest's own lists (the website account page) can link the page without
  * reading the canonical document.
+ * @internal A test checks every public field is copied or listed here.
  */
 export const PUBLIC_ORGANIZER_DERIVED_FIELDS =
   ["womenLed", "publicPagePath"] as const;

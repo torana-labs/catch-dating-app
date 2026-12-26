@@ -62,13 +62,6 @@ export function defaultDiscoveryRules(): DiscoveryRules {
   };
 }
 
-export const DEFAULT_DISCOVERY_SETTINGS: Readonly<DiscoverySettings> =
-  Object.freeze({
-    ...defaultDiscoveryRules(),
-    updatedAtMillis: null,
-    updatedByUid: null,
-  });
-
 /**
  * Whether an organiser is on Catch: claimed or verified. Every other claim
  * state, including one this code does not know, reads as not on Catch, so

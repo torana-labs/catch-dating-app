@@ -541,6 +541,12 @@ describe("question-aware review and reuse displays", () => {
     await screen.findByRole("heading", {name: publicFormsCopy.reviewTitle});
   }
 
+  it("says when a question takes several answers", async () => {
+    await load();
+    const hint = screen.getByText("Choose all that apply");
+    expect(hint.closest("[role='group']")?.textContent).toContain("Activities");
+  });
+
   it("keeps corrected edit/Review/Back values serialized as ids with fresh consent", async () => {
     await load();
     fireEvent.change(screen.getByRole("combobox", {name: "Home city"}),

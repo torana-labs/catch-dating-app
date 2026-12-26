@@ -52,7 +52,6 @@ class FoundationStrokeMotionTokens extends StatelessWidget {
           child: _DurationStack(
             rows: [
               _DurationSpec('fast', CatchMotion.fast),
-              _DurationSpec('micro', CatchMotion.micro),
               _DurationSpec('chatScroll', CatchMotion.chatScroll),
               _DurationSpec('base', CatchMotion.base),
               _DurationSpec('pageStep', CatchMotion.pageStep),
@@ -71,7 +70,6 @@ class FoundationStrokeMotionTokens extends StatelessWidget {
               _CurveSpec('easeInOutCurve', CatchMotion.easeInOutCurve),
               _CurveSpec('easeOutCubicCurve', CatchMotion.easeOutCubicCurve),
               _CurveSpec('easeOutBackCurve', CatchMotion.easeOutBackCurve),
-              _CurveSpec('elasticOutCurve', CatchMotion.elasticOutCurve),
               _CurveSpec(
                 'launchReelJoinCurve',
                 CatchMotion.launchReelJoinCurve,

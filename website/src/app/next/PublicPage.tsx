@@ -83,7 +83,7 @@ export function PublicPage({page, readAt, contact, home, discovery}: {
     const shown = event && eventRoute?.page.eventId === event.eventId ? eventRoute.page : null;
     // Where the event sits in the site, for search only: What's on, the open city, the event.
     if (structured !== null && shown) structured = [structured, eventBreadcrumbJsonLd(
-      eventBreadcrumbs({city: shown.organizer.city, title: shown.item.event.title}), {origin: brand.web.origin, path: shown.path})];
+      eventBreadcrumbs({city: event!.city, title: shown.item.event.title}), {origin: brand.web.origin, path: shown.path})];
     content = event && shown ?
       <Event listing={event.listing} mapImageUrl={eventRoute!.mapImageUrl} page={shown} /> : <Missing />;
   } else if (page === "claim") {

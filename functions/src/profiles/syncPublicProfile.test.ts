@@ -7,7 +7,7 @@ import {
 } from "./syncPublicProfile";
 import {addOrganizerManagerHandler, removeOrganizerManagerHandler,
   transferOrganizerOwnershipHandler} from "../organizers/manageOrganizerTeam";
-import {getManagerEventSetupDefaults} from
+import {updateManagerEventSetupDefaults} from
   "../organizers/eventSetupDefaults/service";
 import {eventSetupDefaultsDependencies} from
   "../organizers/eventSetupDefaults/dependencies";
@@ -593,13 +593,14 @@ for (const syncingUid of ["manager", "owner"]) {
       const organizer = db.get("organizers/org-1")!;
       assert.deepEqual(organizer.hostUserIds, ["owner"]);
       assert.equal(isOrganizerManager(organizer as never, "manager"), false);
-      assert.equal(isOrganizerManager(organizer as never, "manager"), false);
       assert.deepEqual((organizer.hostProfiles as Array<{uid: string}>)
         .map((host) => host.uid), ["owner"]);
-      // The removed manager loses the authorized defaults read.
-      await assert.rejects(getManagerEventSetupDefaults({actorUid: "manager",
-        organizerId: "org-1",
-        deps: eventSetupDefaultsDependencies(db as never)}),
+      // The removed manager can no longer save the organizer's defaults.
+      await assert.rejects(updateManagerEventSetupDefaults({
+        actorUid: "manager", deps: eventSetupDefaultsDependencies(db as never),
+        command: {organizerId: "org-1", requestId: "authority-probe",
+          expectedRevision: 999, reviewedDefaultsHash: "0".repeat(64),
+          changes: {offerValidityMinutes: {mode: "set", value: 30}}}}),
       {code: "permission-denied"});
     });
 }

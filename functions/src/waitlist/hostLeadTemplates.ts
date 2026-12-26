@@ -149,28 +149,6 @@ function leadMessageId(prefix: string, template: string,
 }
 
 /**
- * The Support message id of a lead's one app link send.
- * @param {object} scope Catch's WhatsApp account and number.
- * @param {string} intentId The lead.
- * @return {string} Message id.
- */
-export function hostAppLinkMessageId(
-  scope: {wabaId: string; phoneNumberId: string}, intentId: string): string {
-  return leadMessageId("cwapplink_", "host_app_link", scope, intentId);
-}
-
-/**
- * The Support message id of a lead's one welcome.
- * @param {object} scope Catch's WhatsApp account and number.
- * @param {string} intentId The lead.
- * @return {string} Message id.
- */
-export function hostLeadWelcomeMessageId(
-  scope: {wabaId: string; phoneNumberId: string}, intentId: string): string {
-  return leadMessageId("cwwelcome_", "host_lead_welcome", scope, intentId);
-}
-
-/**
  * Whether a new salesInboundIntents row is a host app link request Catch
  * should answer: a website app_link lead for the Host app, with this
  * consent, still awaiting review, not an internal test, and with a number.

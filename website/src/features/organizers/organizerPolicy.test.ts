@@ -85,7 +85,6 @@ describe("organizerPolicyForListing", () => {
       },
       canReadPublicReviews: true,
       canRequestClaim: true,
-      canWritePublicReview: false,
       canBook: false,
       canContactHost: false,
       canJoinWaitlist: false,
@@ -101,7 +100,6 @@ describe("organizerPolicyForListing", () => {
     }));
 
     expect(policy.canRequestClaim).toBe(false);
-    expect(policy.canWritePublicReview).toBe(false);
     expect(policy.badge).toMatchObject({
       label: organizerListingCopy.badges.claimPending.label,
       tone: "claimed",
@@ -133,7 +131,6 @@ describe("organizerPolicyForListing", () => {
 
     expect(policy.canRequestClaim).toBe(false);
     expect(policy.canReadPublicReviews).toBe(false);
-    expect(policy.canWritePublicReview).toBe(false);
     expect(policy.badge.label).toBe(organizerListingCopy.badges.suppressed.label);
   });
 
@@ -151,7 +148,6 @@ describe("organizerPolicyForListing", () => {
     expect(policy.canRequestClaim).toBe(false);
     expect(policy.claimRequestReason).toBe("Claim target is syncing.");
     expect(policy.canReadPublicReviews).toBe(true);
-    expect(policy.canWritePublicReview).toBe(false);
   });
 
   it("denies public access when authority and capabilities are missing", () => {
@@ -177,7 +173,6 @@ describe("organizerPolicyForListing", () => {
       canJoinWaitlist: false,
       canRequestClaim: false,
       canReadPublicReviews: false,
-      canWritePublicReview: false,
     });
   });
 
@@ -190,7 +185,6 @@ describe("organizerPolicyForListing", () => {
     expect(policy.isPubliclyReadable).toBe(false);
     expect(policy.canRequestClaim).toBe(false);
     expect(policy.canReadPublicReviews).toBe(false);
-    expect(policy.canWritePublicReview).toBe(false);
   });
 
   it("requires a canonical target before projected review capabilities", () => {
@@ -204,8 +198,6 @@ describe("organizerPolicyForListing", () => {
     }));
 
     expect(policy.canReadPublicReviews).toBe(false);
-    expect(policy.canWritePublicReview).toBe(false);
-    expect(policy.publicReviewReason).toContain("canonical organizer target");
   });
 
   it("fails closed for incomplete authority and capability projections", () => {
@@ -221,7 +213,6 @@ describe("organizerPolicyForListing", () => {
     expect(policy.ownershipState).toBe("unknown");
     expect(policy.canRequestClaim).toBe(false);
     expect(policy.canReadPublicReviews).toBe(false);
-    expect(policy.canWritePublicReview).toBe(false);
   });
 
   it("keeps first-party creation distinct from owner verification", () => {
@@ -261,6 +252,5 @@ describe("organizerPolicyForListing", () => {
     expect(policy.isPubliclyReadable).toBe(false);
     expect(policy.canRequestClaim).toBe(false);
     expect(policy.canReadPublicReviews).toBe(false);
-    expect(policy.canWritePublicReview).toBe(false);
   });
 });

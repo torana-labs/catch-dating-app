@@ -19,17 +19,16 @@ export const hostFormEditorViewsCollection = "hostFormEditorViews";
 export const hostFormAnalyticsViewsCollection = "hostFormAnalyticsViews";
 export const hostFormSourceViewsCollection = "hostFormSourceViews";
 
-/** The most share links a source view holds, as the callable read. */
+/** The most share links a source view holds. */
 export const formSourceViewLimit = 200;
 
 type Db = FirebaseFirestore.Firestore;
 type Tx = FirebaseFirestore.Transaction;
 
 /**
- * One form's editor view, read only: the summary, the draft definition and
- * its validation issues exactly as getOrganizerFormEditor returns them (the
- * availability instants as Firestore timestamps), or
- * null when the form or its draft is gone or they disagree on the owner.
+ * One form's editor view, read only: the summary, the draft definition (its
+ * availability instants as Firestore timestamps) and its validation issues,
+ * or null when the form or its draft is gone or they disagree on the owner.
  * @param {Db} db Firestore.
  * @param {Tx} tx The transaction to read in.
  * @param {string} formId The organizerForms document id.
@@ -49,7 +48,7 @@ export async function readFormEditorView(db: Db, tx: Tx, formId: string):
     return null;
   }
   const editor = projectEditor(formId, form, draft);
-  // The definition keeps Firestore timestamps; the callable sent them in its
+  // The definition keeps Firestore timestamps; form saves return them in the
   // wire shape, which the app rebuilds from these.
   return {organizerId: form.organizerId, formId, form: editor.form,
     definition: draft.definition, validationIssues: editor.validationIssues,
@@ -58,9 +57,9 @@ export async function readFormEditorView(db: Db, tx: Tx, formId: string):
 
 /**
  * One published version's analytics view, read only: the funnel and the
- * question aggregates exactly as getOrganizerFormAnalytics returns them for
- * the version, with the privacy threshold applied here, so a thresholded
- * question's counts never reach the view. Null when the version is gone.
+ * question aggregates with the privacy threshold applied here, so a
+ * thresholded question's counts never reach the view. Null when the version
+ * is gone.
  * @param {Db} db Firestore.
  * @param {Tx} tx The transaction to read in.
  * @param {string} versionId The organizerFormVersions document id.
@@ -94,8 +93,8 @@ export async function readFormAnalyticsView(db: Db, tx: Tx,
 
 /**
  * One form's share-link funnel view, read only: each link's label and
- * counters, at most 200, exactly the sources getOrganizerFormAnalytics
- * returns; never a link token. Null when the form is gone or has no links.
+ * counters, at most 200, never a link token. Null when the form is gone or
+ * has no links.
  * @param {Db} db Firestore.
  * @param {Tx} tx The transaction to read in.
  * @param {string} formId The organizerForms document id.

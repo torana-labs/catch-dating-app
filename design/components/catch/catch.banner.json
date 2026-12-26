@@ -146,7 +146,6 @@
       "AppErrorContext",
       "MutationState",
       "Mutation",
-      "showCatchErrorSnackBar",
       "CatchBannerTone",
       "CatchBannerVariant",
       "CatchSurface",

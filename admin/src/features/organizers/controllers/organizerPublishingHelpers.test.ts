@@ -2,13 +2,14 @@ import {describe, expect, it} from "vitest";
 import {sampleOrganizerDetails} from "../../../shared/api/sampleData";
 import {
   buildOrganizerSavePayload,
-  countIncompletePublishChecklist,
+  completePublishChecklist,
   diffOrganizerProfile,
   emptyOrganizerOwnerLinkDraft,
   emptyPublishChecklist,
   formFromOrganizerProfile,
   organizerOwnerLinkFieldId,
   organizerPublishingFieldIds,
+  publishChecklistItems,
   type OrganizerPublishingFormState,
   updateOrganizerLaunchMarket,
   validateOrganizerPublishingForm,
@@ -135,7 +136,15 @@ describe("organizerPublishingHelpers", () => {
       organizerPublishingFieldIds.summary,
       organizerPublishingFieldIds.sourceConfidence,
     ]);
-    expect(countIncompletePublishChecklist(emptyPublishChecklist)).toBe(4);
+  });
+
+  it("starts with nothing confirmed and needs every item confirmed", () => {
+    const keys = Object.keys(emptyPublishChecklist) as (keyof typeof emptyPublishChecklist)[];
+    expect(publishChecklistItems.map((item) => item.key).sort()).toEqual([...keys].sort());
+    expect(keys.some((key) => emptyPublishChecklist[key])).toBe(false);
+    const confirmed = Object.fromEntries(keys.map((key) => [key, true])) as unknown as typeof emptyPublishChecklist;
+    expect(completePublishChecklist(confirmed)).toBe(true);
+    for (const key of keys) expect(completePublishChecklist({...confirmed, [key]: false})).toBe(false);
   });
 
   it("blocks invalid market, route, URL, and email combinations", () => {

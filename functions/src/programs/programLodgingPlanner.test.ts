@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {effectiveMemberships, replaceMembershipSuggestions}
+import {effectiveMemberships}
   from "./programLodgingGroups";
 import {assertLodgingProposalCurrent, immutableLodgingProposal,
   lodgingScore, planLodging} from "./programLodgingPlanner";
@@ -51,20 +51,15 @@ test("overlapping groups never duplicate demand or imply sharing", () => {
   assert.throws(() => planLodging(s), /cycle/);
 });
 
-test("reimports preserve manual membership decisions", () => {
+test("a manual membership decision beats an accepted suggestion", () => {
   const suggestion = {guestId: "guest0", groupId: "family", sourceId: "aunt",
     sourceLabel: "Aunt's guest list"};
-  let suggestions = replaceMembershipSuggestions([], "aunt", [suggestion]);
-  suggestions = replaceMembershipSuggestions(suggestions, "aunt", [suggestion]);
-  assert.equal(suggestions.length, 1);
   const decisions: MembershipDecision[] = [{guestId: "guest0",
     groupId: "family",
     included: false, authority: "manual", sourceId: null},
   {...suggestion, included: true, authority: "acceptedSuggestion"}];
-  replaceMembershipSuggestions(suggestions, "aunt", []);
   assert.equal(effectiveMemberships([{id: "family", parentIds: []}], decisions)
     .get("guest0")!.size, 0);
-  assert.equal(decisions[0].included, false);
 });
 
 test("confirmed roommates count actual overlapping occupants and beds", () => {

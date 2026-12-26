@@ -15,7 +15,7 @@ void main() {
       admission: 'nativeParticipation',
     );
     expect(v.hasAdmission, isTrue);
-    expect(v.canBook, isFalse);
+    expect(v.allowed, isFalse);
     expect(v.membership, EventViewerMembership.revoked);
     expect(v.attendance, EventViewerAttendance.notRecorded);
   });
@@ -23,7 +23,6 @@ void main() {
   test('an owned offer permits acceptance rather than direct booking', () {
     final v = viewerFixture(route: 'catchWaitlistOffer', waitlisted: true);
     expect(v.canAcceptOffer, isTrue);
-    expect(v.canBook, isFalse);
     expect(v.hasAdmission, isFalse);
   });
 
@@ -62,7 +61,7 @@ void main() {
       throwsStateError,
     );
     expect(
-      build(route: EventViewerRoute.catchFreeBooking, price: 0).canBook,
+      build(route: EventViewerRoute.catchFreeBooking, price: 0).allowed,
       isTrue,
     );
   });

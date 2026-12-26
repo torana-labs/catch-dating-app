@@ -5,7 +5,6 @@ import {getFirebaseRuntime} from "./runtime";
 /**
  * Website sign-in: auth state watchers, the phone and Google steps, and sign-out.
  */
-export {beginClaimPhoneLink, signInOrLinkClaimGoogle} from "../../firebaseClaimAccountLinking";
 
 export interface PublicEventPhoneVerification {
   clear: () => void;

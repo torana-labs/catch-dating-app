@@ -2,7 +2,6 @@ import {render} from "@testing-library/react";
 import {beforeAll, describe, expect, it} from "vitest";
 import {loadCatchIconGlyphs} from "../icons/catchIconGlyphLoader";
 import {catchIconStrokeWidth} from "../icons/catchIconRoles";
-import {activityIconName, catchIconSvgMarkup} from "../icons/catchIcons";
 import {CatchLegacyIcon} from "./CatchLegacyIcon";
 
 // The glyph map is a lazy chunk; catchIconGlyphLoader.test covers the wait.
@@ -37,20 +36,5 @@ describe("CatchLegacyIcon", () => {
   it("exposes its tone for the token color", () => {
     const svg = render(<CatchLegacyIcon icon="error" tone="danger" />).container.querySelector("svg");
     expect(svg?.getAttribute("data-tone")).toBe("danger");
-  });
-});
-
-describe("activity and Playbook artwork", () => {
-  it("names the role for each activity kind", () => {
-    expect(activityIconName("dinner")).toBe("activityDinner");
-    expect(activityIconName("socialRun")).toBe("activitySocialRun");
-  });
-
-  it("renders a currentColor stroke group in the 24 x 24 box", () => {
-    const markup = catchIconSvgMarkup("activityDinner");
-    expect(markup).toMatch(/^<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">/u);
-    expect(markup).toMatch(/<path d="[^"]+"\/>/u);
-    expect(markup.endsWith("</g>")).toBe(true);
-    expect(catchIconSvgMarkup("playbookBadge", {strokeWidth: 1.5})).toContain('stroke-width="1.5"');
   });
 });

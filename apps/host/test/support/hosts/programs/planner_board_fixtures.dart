@@ -159,8 +159,8 @@ Map<String, Object?> _row(
 };
 
 /// Meher's programs with their overview numbers.
-final plannerOverview = OrganizerProgramInventoryPage.fromCallableData({
-  'programs': [
+final plannerOverview = [
+  for (final row in [
     _row(
       plannerProgramId,
       'Aditi and Kabir’s wedding',
@@ -178,5 +178,6 @@ final plannerOverview = OrganizerProgramInventoryPage.fromCallableData({
       replied: 0.4,
     ),
     _row('bain', 'Bain & Co offsite', DateTime(2027, 2, 6)),
-  ],
-});
+  ])
+    OrganizerProgramListRow.fromMap(row),
+];

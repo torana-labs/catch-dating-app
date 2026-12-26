@@ -6,6 +6,10 @@ import 'package:catch_tokens/catch_tokens.dart';
 /// a preview canvas or deliberately exercise truncation at a named width; they
 /// must not leak into application UI as a second design-token scale.
 abstract final class WidgetbookPreviewLayout {
+  static const double activityArtHeight = 180;
+  static const double wideTicketHeight = 360;
+  static const double tabBarExtent = 48;
+  static const double contentWithDockHeight = 664;
   static const double compactLabelWidth = 152;
   static const double compactBadgeWidth = 124;
   static const double scaledStatusWidth = 220;

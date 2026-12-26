@@ -186,10 +186,6 @@ class HostMembership {
   /// when the document names none or one this app does not know.
   final CatalogPaymentProvider? provider;
 
-  /// The provider's brand name, or null when [provider] is unknown: copy
-  /// then uses neutral words, never a guessed provider.
-  String? get providerLabel => provider?.label;
-
   /// Members keep their badge while paused; only expiry ends membership.
   bool get isCurrent => status != HostMembershipStatus.expired;
 

@@ -4,7 +4,7 @@ import {createHash} from "crypto";
 import {Timestamp} from "firebase-admin/firestore";
 import {FirestoreSeatIdentityAuthority, seatIdentityAliasId,
   seatVerifiedPhoneProofId, SeatIdentityAuthorityError,
-  linkVerifiedUidToGuestSeat, prepareCrmOriginSeatIdentity,
+  prepareCrmOriginSeatIdentity, prepareVerifiedUidGuestSeatLink,
   prepareVerifiedUidAttendeeEnrollment} from
   "./seatIdentityAuthority";
 import {eventAttendeeId} from "../platform/rosterIdentity";
@@ -458,11 +458,13 @@ function guestSeatStore(options: {externalReference?: string} = {}) {
     revision: 1});
   const link = async (uid = "uid1", tokenPhone = phone) => {
     const prepared = store.writeTx();
-    const result = await linkVerifiedUidToGuestSeat({db: store.db(),
+    const result = await prepareVerifiedUidGuestSeatLink({db: store.db(),
       tx: prepared.tx, eventId, organizerId, attendeeId, uid,
       authTokenPhoneNumber: tokenPhone, now: Timestamp.fromMillis(1000)});
+    result.apply();
     prepared.commit();
-    return result;
+    return {canonicalKey: result.canonicalKey,
+      ledgerRevision: result.ledgerRevision, replayed: result.replayed};
   };
   return {store, attendeeId, key, link};
 }

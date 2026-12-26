@@ -21,15 +21,27 @@ import type {GuestLinkSigningKeys} from
   "../../platform/guestLinkSigningKeys";
 import {assistanceMessageId} from "./messageOutbox";
 import {
-  SmsDispatchStore, smsCollections, smsBudgetScopes, smsBudgetId,
-  smsPermissionId, Budget, parseSmsBudget, parseSmsPermission,
+  SmsDispatchStore,
+  smsBudgetScopes,
+  smsBudgetId,
+  Budget,
+  parseSmsBudget,
 } from "./smsDispatchStore";
+import {
+  smsCollections,
+  smsPermissionId,
+  parseSmsPermission,
+} from "./smsPermissionRecords";
 import {parseSmsConfig, renderEventSms, SmsConfig} from "./smsProtocol";
 import {smsSegments} from "../../platform/delivery/smsSegments";
 import {
-  GupshupSmsProvider, parseGupshupSubmission, parseSmsCredentials,
+  GupshupSmsProvider,
+  parseSmsCredentials,
   SmsCredentials,
 } from "./gupshupSmsProvider";
+import {
+  parseGupshupSubmission,
+} from "../../platform/delivery/gupshupSmsTransport";
 import {EventSmsWorker} from "./smsWorker";
 import {smsProviderCorrelation, smsReportTokenMatches} from
   "../../platform/delivery/smsReportCredentials";

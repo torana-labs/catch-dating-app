@@ -30,7 +30,10 @@ void main() {
     ]);
     expect(plannerMessages.next?.momentId, 'itinerary');
     expect(plannerMessages.plannedCount, 2);
-    expect(plannerMessages.forFunction('sangeet').single.offsetMinutes, -120);
+    final reminder = plannerMessages.messages.singleWhere(
+      (message) => message.momentId == 'sangeet-reminder',
+    );
+    expect(reminder.offsetMinutes, -120);
     final legacy = ProgramPlannedMessages.fromCallableData({
       'moments': [
         {
@@ -232,7 +235,7 @@ void main() {
       tester,
       HostProgramsHomeBody(
         status: HostProgramsHomeStatus.ready,
-        programs: plannerOverview.programs,
+        programs: plannerOverview,
         now: plannerNow,
         onOpen: (row) => opened = row.programId,
         onNew: () {},
@@ -251,7 +254,7 @@ void main() {
   ) async {
     await pumpPlannerBody(
       tester,
-      HostEventsProgramTile(program: plannerOverview.programs.first),
+      HostEventsProgramTile(program: plannerOverview.first),
     );
     expect(
       find.text('5 functions · 312 guests · 196 flying in'),

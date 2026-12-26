@@ -37,7 +37,7 @@ void main() {
         final credentialA = _otpCredential('A');
         repository.attempts.first.verificationCompleted(credentialA);
         expect(repository.credentials, [same(credentialA)]);
-        notifier.reset();
+        notifier.goToStep(AuthStep.phone);
         final requestB = notifier.sendOtp('8888888888', '+91');
         await requestA;
         credentialGate.complete();
@@ -77,49 +77,43 @@ void main() {
       expect(container.read(authControllerProvider).verificationId, 'B');
     });
 
-    for (final resetFlow in [true, false]) {
-      testWidgets(
-        '${resetFlow ? 'reset' : 'Change number'} releases pending A without clearing replacement B',
-        (tester) async {
-          final repository = _RetainedAuthRepository();
-          final container = _authControllerContainer(repository);
-          addTearDown(repository.dispose);
-          addTearDown(container.dispose);
-          final notifier = container.read(authControllerProvider.notifier);
-          final requestA = notifier.sendOtp('9999999999', '+91');
-          if (resetFlow) {
-            notifier.reset();
-          } else {
-            notifier.goToStep(AuthStep.phone);
-          }
-          // B starts before A's whenComplete runs; old cleanup must not
-          // release B's deduplication lease or expire its callbacks.
-          final requestB = notifier.sendOtp('8888888888', '+91');
-          await requestA;
-          final before = container.read(authControllerProvider);
-          final attemptA = repository.attempts.first;
-          attemptA.codeSent('late-A', 41);
-          attemptA.verificationFailed(_otpFailure);
-          attemptA.verificationCompleted(_otpCredential('A'));
-          await tester.pump(Duration.zero);
+    testWidgets(
+      'Change number releases pending A without clearing replacement B',
+      (tester) async {
+        final repository = _RetainedAuthRepository();
+        final container = _authControllerContainer(repository);
+        addTearDown(repository.dispose);
+        addTearDown(container.dispose);
+        final notifier = container.read(authControllerProvider.notifier);
+        final requestA = notifier.sendOtp('9999999999', '+91');
+        notifier.goToStep(AuthStep.phone);
+        // B starts before A's whenComplete runs; old cleanup must not
+        // release B's deduplication lease or expire its callbacks.
+        final requestB = notifier.sendOtp('8888888888', '+91');
+        await requestA;
+        final before = container.read(authControllerProvider);
+        final attemptA = repository.attempts.first;
+        attemptA.codeSent('late-A', 41);
+        attemptA.verificationFailed(_otpFailure);
+        attemptA.verificationCompleted(_otpCredential('A'));
+        await tester.pump(Duration.zero);
 
-          expect(repository.attempts, hasLength(2));
-          expect(container.read(authControllerProvider), before);
-          expect(repository.credentials, isEmpty);
-          expect(notifier.sendOtp('7777777777', '+1'), same(requestB));
-          final attemptB = repository.attempts.last;
-          expect(attemptB.forceResendingToken, isNull);
-          attemptB.codeSent('B', 51);
-          await requestB;
-          await tester.pump(CatchMotion.authOtpResendCooldown);
-          final credentialB = _otpCredential('B');
-          attemptB.verificationCompleted(credentialB);
-          await tester.pump();
-          expect(repository.credentials, [same(credentialB)]);
-          expect(container.read(authControllerProvider).verificationId, 'B');
-        },
-      );
-    }
+        expect(repository.attempts, hasLength(2));
+        expect(container.read(authControllerProvider), before);
+        expect(repository.credentials, isEmpty);
+        expect(notifier.sendOtp('7777777777', '+1'), same(requestB));
+        final attemptB = repository.attempts.last;
+        expect(attemptB.forceResendingToken, isNull);
+        attemptB.codeSent('B', 51);
+        await requestB;
+        await tester.pump(CatchMotion.authOtpResendCooldown);
+        final credentialB = _otpCredential('B');
+        attemptB.verificationCompleted(credentialB);
+        await tester.pump();
+        expect(repository.credentials, [same(credentialB)]);
+        expect(container.read(authControllerProvider).verificationId, 'B');
+      },
+    );
 
     testWidgets(
       'pending disposal settles A and ignores every retained callback',
@@ -199,52 +193,58 @@ void main() {
       });
     }
 
-    testWidgets('reset ignores all retained A callbacks after B codeSent', (
-      tester,
-    ) async {
-      final repository = _RetainedAuthRepository();
-      final container = _authControllerContainer(repository);
-      addTearDown(repository.dispose);
-      addTearDown(container.dispose);
-      final notifier = container.read(authControllerProvider.notifier);
-      final requestA = notifier.sendOtp('9999999999', '+91');
-      final attemptA = repository.attempts.single;
-      attemptA.codeSent('A', 41);
-      await requestA;
+    testWidgets(
+      'Change number ignores all retained A callbacks after B codeSent',
+      (tester) async {
+        final repository = _RetainedAuthRepository();
+        final container = _authControllerContainer(repository);
+        addTearDown(repository.dispose);
+        addTearDown(container.dispose);
+        final notifier = container.read(authControllerProvider.notifier);
+        final requestA = notifier.sendOtp('9999999999', '+91');
+        final attemptA = repository.attempts.single;
+        attemptA.codeSent('A', 41);
+        await requestA;
 
-      notifier.reset();
-      final requestB = notifier.sendOtp('8888888888', '+91');
-      repository.attempts.last.codeSent('B', 51);
-      await requestB;
-      final before = container.read(authControllerProvider);
-      attemptA.codeSent('late-A', 41);
-      attemptA.verificationFailed(_otpFailure);
-      attemptA.verificationCompleted(_otpCredential('A'));
-      // Mutation.reset schedules Riverpod's zero-duration disposal timer.
-      await tester.pump(Duration.zero);
+        notifier.goToStep(AuthStep.phone);
+        final requestB = notifier.sendOtp('8888888888', '+91');
+        repository.attempts.last.codeSent('B', 51);
+        await requestB;
+        final before = container.read(authControllerProvider);
+        attemptA.codeSent('late-A', 41);
+        attemptA.verificationFailed(_otpFailure);
+        attemptA.verificationCompleted(_otpCredential('A'));
+        // Mutation.reset schedules Riverpod's zero-duration disposal timer.
+        await tester.pump(Duration.zero);
 
-      expect(container.read(authControllerProvider), before);
-      expect(repository.credentials, isEmpty);
-      expect(repository.attempts.last.forceResendingToken, isNull);
-    });
+        expect(container.read(authControllerProvider), before);
+        expect(repository.credentials, isEmpty);
+        expect(repository.attempts.last.forceResendingToken, isNull);
+      },
+    );
 
-    testWidgets('reset settles an abandoned pending send on a stale callback', (
-      tester,
-    ) async {
-      final repository = _RetainedAuthRepository();
-      final container = _authControllerContainer(repository);
-      addTearDown(repository.dispose);
-      addTearDown(container.dispose);
-      final notifier = container.read(authControllerProvider.notifier);
-      final request = notifier.sendOtp('9999999999', '+91');
-      notifier.reset();
-      repository.attempts.single.verificationFailed(_otpFailure);
-      await request;
-      await tester.pump(Duration.zero);
+    testWidgets(
+      'Change number settles an abandoned pending send on a stale callback',
+      (tester) async {
+        final repository = _RetainedAuthRepository();
+        final container = _authControllerContainer(repository);
+        addTearDown(repository.dispose);
+        addTearDown(container.dispose);
+        final notifier = container.read(authControllerProvider.notifier);
+        final request = notifier.sendOtp('9999999999', '+91');
+        notifier.goToStep(AuthStep.phone);
+        repository.attempts.single.verificationFailed(_otpFailure);
+        await request;
+        await tester.pump(Duration.zero);
 
-      expect(container.read(authControllerProvider), const AuthScreenState());
-      expect(repository.credentials, isEmpty);
-    });
+        // The typed number stays, ready to correct.
+        expect(
+          container.read(authControllerProvider),
+          const AuthScreenState(phoneNumber: '9999999999'),
+        );
+        expect(repository.credentials, isEmpty);
+      },
+    );
 
     testWidgets('disposal makes retained codeSent a harmless no-op', (
       tester,
@@ -588,33 +588,40 @@ void main() {
       },
     );
 
-    test('reset ignores callbacks from an abandoned OTP request', () async {
-      final requestGate = Completer<void>();
-      final repository = FakeAuthRepository()
-        ..onVerifyPhoneNumber =
-            ({
-              required verificationCompleted,
-              required verificationFailed,
-              required codeSent,
-              required codeAutoRetrievalTimeout,
-            }) async {
-              await requestGate.future;
-              codeSent('stale-verification-id', 11);
-            };
-      final container = _authControllerContainer(repository);
-      addTearDown(repository.dispose);
-      addTearDown(container.dispose);
-      final notifier = container.read(authControllerProvider.notifier);
+    test(
+      'Change number ignores callbacks from an abandoned OTP request',
+      () async {
+        final requestGate = Completer<void>();
+        final repository = FakeAuthRepository()
+          ..onVerifyPhoneNumber =
+              ({
+                required verificationCompleted,
+                required verificationFailed,
+                required codeSent,
+                required codeAutoRetrievalTimeout,
+              }) async {
+                await requestGate.future;
+                codeSent('stale-verification-id', 11);
+              };
+        final container = _authControllerContainer(repository);
+        addTearDown(repository.dispose);
+        addTearDown(container.dispose);
+        final notifier = container.read(authControllerProvider.notifier);
 
-      final request = notifier.sendOtp('9999999999', '+91');
-      await flushTestEventQueue();
-      notifier.reset();
-      requestGate.complete();
-      await request;
+        final request = notifier.sendOtp('9999999999', '+91');
+        await flushTestEventQueue();
+        notifier.goToStep(AuthStep.phone);
+        requestGate.complete();
+        await request;
 
-      expect(repository.verifyPhoneNumberCallCount, 1);
-      expect(container.read(authControllerProvider), const AuthScreenState());
-    });
+        expect(repository.verifyPhoneNumberCallCount, 1);
+        // The typed number stays, ready to correct.
+        expect(
+          container.read(authControllerProvider),
+          const AuthScreenState(phoneNumber: '9999999999'),
+        );
+      },
+    );
 
     test(
       'rejects invalid phone numbers before calling Firebase Auth',
@@ -840,40 +847,6 @@ void main() {
       container.read(authControllerProvider.notifier).goToStep(AuthStep.otp);
 
       expect(container.read(authControllerProvider).step, AuthStep.otp);
-    });
-
-    test('reset clears all state', () {
-      final repository = FakeAuthRepository();
-      final container = _authControllerContainer(repository);
-      addTearDown(repository.dispose);
-      addTearDown(container.dispose);
-
-      container.read(authControllerProvider.notifier)
-        ..goToStep(AuthStep.otp)
-        ..setCountryCode('+1');
-      container.read(authControllerProvider.notifier).reset();
-
-      expect(container.read(authControllerProvider), const AuthScreenState());
-    });
-
-    test('reset restores the locale-derived country code', () {
-      final repository = FakeAuthRepository();
-      final container = _authControllerContainer(
-        repository,
-        defaultCountryCode: '+977',
-      );
-      addTearDown(repository.dispose);
-      addTearDown(container.dispose);
-
-      container.read(authControllerProvider.notifier)
-        ..goToStep(AuthStep.otp)
-        ..setCountryCode('+1');
-      container.read(authControllerProvider.notifier).reset();
-
-      expect(
-        container.read(authControllerProvider),
-        const AuthScreenState(countryCode: '+977'),
-      );
     });
   });
 

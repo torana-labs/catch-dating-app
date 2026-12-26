@@ -43,18 +43,6 @@ class ImageUploadJobState {
 
   bool get isActive => stage.isActive;
   bool get canRetry => stage == ImageUploadJobStage.failed;
-
-  ImageUploadJobState copyWith({
-    ImageUploadJobStage? stage,
-    double? progress,
-    Object? error = _unset,
-  }) {
-    return ImageUploadJobState(
-      stage: stage ?? this.stage,
-      progress: (progress ?? this.progress).clamp(0, 1),
-      error: identical(error, _unset) ? this.error : error,
-    );
-  }
 }
 
 class ImageUploadCancellationToken {
@@ -74,5 +62,3 @@ class ImageUploadCancellationToken {
     return cancel == null ? false : cancel();
   }
 }
-
-const Object _unset = Object();

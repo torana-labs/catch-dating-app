@@ -77,20 +77,6 @@ class HostAttendanceOutboxEntry {
   final HostAttendanceOutboxStatus status;
   final String? lastErrorCode;
 
-  HostAttendanceOutboxEntry copyWith({
-    HostAttendanceOutboxStatus? status,
-    String? lastErrorCode,
-  }) => HostAttendanceOutboxEntry(
-    eventId: eventId,
-    attendeeId: attendeeId,
-    desiredCheckedIn: desiredCheckedIn,
-    expectedRevision: expectedRevision,
-    clientOperationId: clientOperationId,
-    createdAt: createdAt,
-    status: status ?? this.status,
-    lastErrorCode: lastErrorCode ?? this.lastErrorCode,
-  );
-
   Map<String, Object?> toJson() => {
     'eventId': eventId,
     'attendeeId': attendeeId,

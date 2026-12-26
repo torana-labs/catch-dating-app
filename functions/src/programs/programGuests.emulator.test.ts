@@ -10,11 +10,13 @@ import test from "node:test";
 import {randomUUID} from "node:crypto";
 import {initializeApp, deleteApp} from "firebase-admin/app";
 import {baseSeed, request, now} from "../shared/testing/programFixtures";
-import {listProgramGuestsHandler, upsertProgramGuestHandler,
-  upsertProgramHouseholdHandler} from "./programGuests";
+import {upsertProgramGuestHandler, upsertProgramHouseholdHandler} from
+  "./programGuests";
+import {reconcileProgramGuestDirectoryRow} from "./programGuestDirectoryViews";
 
-import {upsertProgramStayHandler, upsertProgramRoomBlockHandler,
-  getProgramHotelRoomsHandler} from "./programRooms";
+import {upsertProgramStayHandler, upsertProgramRoomBlockHandler} from
+  "./programRooms";
+import {readProgramHotelRoomView} from "./programHotelRoomViews";
 
 import {Timestamp} from "firebase-admin/firestore";
 import type {ProgramDataDeps} from "../shared/programDataDeps";
@@ -58,10 +60,12 @@ test("Firestore paginates equal names and serializes household moves",
           displayName: "Same Name",
         })));
       // Raw fixture values have no acquisition proof and stay restricted.
-      const unassigned = await listProgramGuestsHandler(request({programId,
-        limit: 1}, "manager-1"), deps);
-      assert.deepEqual(unassigned.guests, []);
-      assert.equal(unassigned.nextCursor, guestIds[0]);
+      const rows = db.collection("programGuestDirectoryViews")
+        .where("programId", "==", programId).where("kind", "==", "guest");
+      const reconcileRows = () => Promise.all(guestIds.map((guestId) =>
+        reconcileProgramGuestDirectoryRow(db, "guest", guestId)));
+      await reconcileRows();
+      assert.equal((await rows.get()).size, 0);
       for (const guestId of guestIds) {
         const existing = (await db.doc(`programGuests/${guestId}`).get())
           .data()!;
@@ -69,15 +73,18 @@ test("Firestore paginates equal names and serializes household moves",
           displayName: "Same Name", expectedRevision: existing.revision,
         }, "manager-1"), deps);
       }
+      await reconcileRows();
+      // The guest list's order and cursor: the last row's name and id.
       const seen: string[] = [];
-      let cursor: string | null = null;
-      do {
-        const page = await listProgramGuestsHandler(request({programId,
-          limit: 1, ...(cursor ? {cursor} : {})}, "manager-1"), deps);
-        seen.push(...page.guests.map((guest) => guest.guestId));
-        cursor = page.nextCursor;
+      for (;;) {
+        let page = rows.orderBy("guest.displayName").orderBy("sourceId")
+          .limit(1);
+        if (seen.length) page = page.startAfter("Same Name", seen.at(-1));
+        const [row] = (await page.get()).docs;
+        if (!row) break;
+        seen.push(row.get("sourceId"));
         assert.ok(seen.length <= guestIds.length);
-      } while (cursor);
+      }
       assert.deepEqual(seen, guestIds);
       const makeHousehold = (householdId: string, memberGuestIds: string[]) =>
         upsertProgramHouseholdHandler(request({programId, householdId,
@@ -111,7 +118,9 @@ test("Firestore paginates equal names and serializes household moves",
           .where("programId", "==", programId).limit(100).get();
         await Promise.all(rows.docs.map((row) => row.ref.delete()));
       }
-      await Promise.all(refs.map((ref) => ref.delete()));
+      await Promise.all([...refs, ...guestIds.map((guestId) =>
+        db.doc(`programGuestDirectoryViews/guest__${guestId}`))]
+        .map((ref) => ref.delete()));
       await db.terminate();
       await deleteApp(app);
     }
@@ -170,8 +179,8 @@ test("Firestore serializes room sharing and cross-hotel assignments",
           shareWithStayId: first.entityId,
           shareWithStayRevision: first.revision})));
       assert.equal(join.filter((r) => r.status === "fulfilled").length, 1);
-      const board = await getProgramHotelRoomsHandler(request({programId,
-        hotelId: hotels[0]}, "manager-1"), deps);
+      const board = (await db.runTransaction((tx) =>
+        readProgramHotelRoomView(db, tx, programId, hotels[0])))!;
       const occupied = board.roomBlocks.find((b) =>
         b.roomBlockId === block.entityId)!;
       assert.equal(occupied.assignedCount, 1);

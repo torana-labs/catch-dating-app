@@ -26,19 +26,7 @@ void main() {
     );
   });
 
-  test('next alert delay includes time until event tracking starts', () {
-    final start = DateTime(2026, 8, 13, 18);
-    final ledger = buildEventSuccessExclusionLedger(
-      attendeeUids: const ['guest-1'],
-      assignments: const [],
-      trackingStartedAt: start,
-      now: start.subtract(const Duration(minutes: 10)),
-    );
-
-    expect(ledger.nextAlertDelay, const Duration(minutes: 50));
-  });
-
-  test('next alert delay pauses while a timed assignment is active', () {
+  test('time alone stops growing while a timed assignment is active', () {
     final start = DateTime(2026, 8, 13, 18);
     final assignment = _timedAssignment(
       uid: 'guest-1',
@@ -61,8 +49,6 @@ void main() {
       ledger.entries.single.cumulativeExclusion,
       const Duration(minutes: 10),
     );
-    expect(ledger.entries.single.isAccumulating, isFalse);
-    expect(ledger.nextAlertDelay, const Duration(minutes: 40));
   });
 
   test('ledger starts at check-in and unions overlapping engagement', () {
@@ -93,7 +79,6 @@ void main() {
       ledger.entries.single.cumulativeExclusion,
       const Duration(minutes: 10),
     );
-    expect(ledger.entries.single.isAccumulating, isTrue);
   });
 
   test('static peer assignment does not accrue exclusion', () {
@@ -122,10 +107,6 @@ void main() {
     expect(
       ledger.entries.map((entry) => entry.cumulativeExclusion),
       everyElement(Duration.zero),
-    );
-    expect(
-      ledger.entries.map((entry) => entry.isAccumulating),
-      everyElement(isFalse),
     );
   });
 
@@ -156,10 +137,6 @@ void main() {
     expect(
       ledger.entries.map((entry) => entry.cumulativeExclusion),
       everyElement(const Duration(minutes: 20)),
-    );
-    expect(
-      ledger.entries.map((entry) => entry.isAccumulating),
-      everyElement(isFalse),
     );
   });
 }

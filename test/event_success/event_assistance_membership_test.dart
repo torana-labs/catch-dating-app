@@ -78,8 +78,8 @@ void main() {
       );
       final proposed = membershipResult(membershipAppliedWire(initial));
       initial.requireResult(proposed);
-      expect(proposed.view.accepted, isNull);
-      expect(proposed.view.transfer!.proposal.from, isNull);
+      expect(proposed.view.facts.accepted, isNull);
+      expect(proposed.view.facts.transfer!.proposal.from, isNull);
       final stale = membershipWire(state: 'pending');
       body(stale).addAll({
         'freshness': 'sourceChanged',
@@ -91,9 +91,9 @@ void main() {
       );
       final result = membershipResult(membershipAppliedWire(cancelled));
       cancelled.requireResult(result);
-      expect(result.view.accepted, isNull);
+      expect(result.view.facts.accepted, isNull);
       expect(
-        (result.view.transfer! as AssistanceClosedTransfer).state,
+        (result.view.facts.transfer! as AssistanceClosedTransfer).state,
         AssistanceClosedTransferState.cancelled,
       );
       final currentCancel = membershipChange(
@@ -108,7 +108,10 @@ void main() {
       );
       final left = membershipResult(membershipAppliedWire(leave));
       leave.requireResult(left);
-      expect(left.view.transfer!.proposal, leave.snapshot.transfer!.proposal);
+      expect(
+        left.view.facts.transfer!.proposal,
+        leave.snapshot.facts.transfer!.proposal,
+      );
     },
   );
 
@@ -118,26 +121,29 @@ void main() {
       final wire = membershipWire(state: 'pending');
       expect(responseSchema.validate(wire).isValid, isTrue);
       final view = membershipResult(wire).view;
-      expect(view.accepted?.groupId, 'easy');
-      expect(view.accepted?.responsibleOperatorId, 'host-1');
-      final transfer = view.transfer! as AssistancePendingTransfer;
+      expect(view.facts.accepted?.groupId, 'easy');
+      expect(view.facts.accepted?.responsibleOperatorId, 'host-1');
+      final transfer = view.facts.transfer! as AssistancePendingTransfer;
       expect(transfer.proposal.to, 'tempo');
       expect(transfer.proposal.receivingOperatorId, 'host-2');
       expect(transfer.state, AssistancePendingTransferState.pending);
       body(wire)['groups'] = <Object>[];
-      expect(view.groups.length, 2);
-      expect(() => view.groups.clear(), throwsUnsupportedError);
-      expect(() => view.actions.clear(), throwsUnsupportedError);
+      expect(view.facts.groups.length, 2);
+      expect(() => view.facts.groups.clear(), throwsUnsupportedError);
+      expect(() => view.facts.actions.clear(), throwsUnsupportedError);
       final missing = membershipWire();
       body(
         missing,
       ).addAll({'episodeId': null, 'ready': false, 'actions': <Object>[]});
       final noEpisode = membershipResult(missing).view;
-      expect(noEpisode.membership, isA<AssistanceUninitializedMembership>());
-      expect(noEpisode.accepted, isNull);
+      expect(
+        noEpisode.facts.membership,
+        isA<AssistanceUninitializedMembership>(),
+      );
+      expect(noEpisode.facts.accepted, isNull);
       expect(noEpisode.episodeId, isNull);
       expect(membershipView().episodeId, 'episode-1');
-      expect(membershipView().participationRevision, 0);
+      expect(membershipView().facts.participationRevision, 0);
     },
   );
 
@@ -146,10 +152,10 @@ void main() {
     body(expired).addAll({'serverTime': 5000, 'transferState': 'expired'});
     final expiredView = membershipResult(expired).view;
     expect(
-      (expiredView.transfer! as AssistancePendingTransfer).state,
+      (expiredView.facts.transfer! as AssistancePendingTransfer).state,
       AssistancePendingTransferState.expired,
     );
-    expect(expiredView.accepted?.groupId, 'easy');
+    expect(expiredView.facts.accepted?.groupId, 'easy');
     final changed = membershipWire(state: 'pending');
     body(changed).addAll({
       'freshness': 'sourceChanged',
@@ -158,14 +164,14 @@ void main() {
       'ready': false,
     });
     final stale = membershipResult(changed).view;
-    expect(stale.accepted, isNull);
+    expect(stale.facts.accepted, isNull);
     expect(
-      (stale.membership as AssistanceChangedMembership)
+      (stale.facts.membership as AssistanceChangedMembership)
           .previousAccepted
           ?.groupId,
       'easy',
     );
-    expect(stale.actions, {
+    expect(stale.facts.actions, {
       AssistanceMembershipAction.cancel,
       AssistanceMembershipAction.leave,
     });
@@ -223,15 +229,15 @@ void main() {
         final result = membershipResult(wire);
         change.requireResult(result);
         if (decision is AssistanceProposeGroup) {
-          expect(result.view.accepted?.groupId, 'easy');
-          expect(result.view.accepted?.responsibleOperatorId, 'host-1');
+          expect(result.view.facts.accepted?.groupId, 'easy');
+          expect(result.view.facts.accepted?.responsibleOperatorId, 'host-1');
         }
         if (decision is AssistanceAcceptGroup) {
-          expect(result.view.accepted?.groupId, 'tempo');
-          expect(result.view.accepted?.responsibleOperatorId, 'host-2');
+          expect(result.view.facts.accepted?.groupId, 'tempo');
+          expect(result.view.facts.accepted?.responsibleOperatorId, 'host-2');
         }
         if (decision is AssistanceLeaveGroup) {
-          expect(result.view.accepted, isNull);
+          expect(result.view.facts.accepted, isNull);
         }
       }
     },
@@ -421,7 +427,7 @@ void main() {
       change.requireResult(replay);
       expect(replay.operationRevision, 1);
       expect(replay.view.revision, 5);
-      expect(replay.view.accepted, isNull);
+      expect(replay.view.facts.accepted, isNull);
       body(wire)['episodeId'] = 'new-episode';
       expect(
         () => change.requireResult(membershipResult(wire)),

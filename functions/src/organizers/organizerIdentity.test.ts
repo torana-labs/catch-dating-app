@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   defaultOrganizerPublicSlug,
-  normalizeOrganizerPublicSlug,
   requireFirestoreAutoId,
 } from "./organizerIdentity";
 
@@ -28,8 +27,4 @@ test("derives stable public slugs independently from document ids", () => {
   );
   assert.match(first, /^courtside-mumbai-[a-f0-9]{12}$/);
   assert.notEqual(first, second);
-  assert.equal(
-    normalizeOrganizerPublicSlug(" Courtside Mumbai "),
-    "courtside-mumbai"
-  );
 });

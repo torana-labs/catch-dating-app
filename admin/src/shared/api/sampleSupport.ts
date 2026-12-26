@@ -127,7 +127,11 @@ let threads = seedThreads();
 let replies = seedReplies();
 let counter = 0;
 
-/** Restores the seed state between tests and stories. */
+/**
+ * Restores the seed state.
+ *
+ * @internal each test starts from the seed
+ */
 export function resetSampleSupport(): void {
   threads = seedThreads();
   replies = seedReplies();

@@ -218,16 +218,6 @@ export class RazorpayPaymentProvider implements WebhookProvider {
   }
 }
 
-/** A signature or an authorized payment alone never completes a submission. */
-export function isCapturedProviderPayment(payment: ProviderPayment,
-  expected: {orderId: string; amount: number; currency: string}): boolean {
-  return payment.orderId === expected.orderId &&
-    payment.amount === expected.amount &&
-    payment.currency === expected.currency &&
-    payment.status === "captured" && payment.captured &&
-    payment.amountRefunded === 0;
-}
-
 function parseOrder(body: Record<string, unknown>): ProviderCheckout {
   if (body.entity !== "order" || !isCurrencyCode(body.currency) ||
       !["created", "attempted", "paid"].includes(String(body.status)) ||

@@ -193,7 +193,7 @@ class TestHostEventOfferWorkspaceController {
   HostOfferWorkspaceStage get stage => snapshot.stage;
   bool get preparing => snapshot.preparing;
   bool get canCancelPreparation => snapshot.canCancelPreparation;
-  bool get hasError => snapshot.hasError;
+  bool get hasError => snapshot.error != null;
   bool get selectionStale => snapshot.selectionStale;
   List<String> get ids => snapshot.ids;
   List<HostOfferEventTarget> get events => snapshot.events;

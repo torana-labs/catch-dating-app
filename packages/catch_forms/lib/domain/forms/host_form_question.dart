@@ -175,6 +175,12 @@ class HostFormQuestion {
           )
           .toList(growable: false);
 
+  /// The fewest choices a choice question can publish with.
+  static const int minOptions = 2;
+
+  /// Whether a choice can go and leave enough to publish.
+  bool get canRemoveOption => options.length > minOptions;
+
   Map<String, Object?> toJson() => formDefinitionDeepStringMap(_json);
 
   HostFormQuestion copyWith({
@@ -298,10 +304,18 @@ class HostFormQuestion {
     return HostFormQuestion.fromMap(next);
   }
 
+  /// Takes the choice at [index] out. A rule asking for more choices than
+  /// are left comes down with them, or nobody could answer.
   HostFormQuestion removeOption(int index) {
     final next = toJson();
     final options = formDefinitionJsonList(next['options'])..removeAt(index);
     next['options'] = options;
+    final fewest = validation.minSelections;
+    if (fewest != null && fewest > options.length) {
+      next['validation'] = validation
+          .copyWith(minSelections: options.length)
+          .toJson();
+    }
     return HostFormQuestion.fromMap(next);
   }
 }
@@ -390,13 +404,15 @@ class HostFormQuestionOption {
   HostFormQuestionOption._(Map<String, Object?> json)
     : _json = Map.unmodifiable(formDefinitionDeepStringMap(json));
 
+  /// The value answers are stored under is [optionId], never the ordinal: a
+  /// question that lost a choice would hand its value to the next one added.
   factory HostFormQuestionOption.create({
     required String optionId,
     required int ordinal,
   }) => HostFormQuestionOption._({
     'optionId': optionId,
     'label': 'Option $ordinal',
-    'value': 'option_$ordinal',
+    'value': optionId,
   });
 
   final Map<String, Object?> _json;

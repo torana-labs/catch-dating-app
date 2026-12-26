@@ -2,21 +2,22 @@
 import fs from "node:fs";
 import {fileURLToPath} from "node:url";
 import {describe, expect, it} from "vitest";
-import {groundRoles, groundVar, websiteGrounds} from "./palette";
 
 // The Website v2 layouts (CAT-248) draw only with generated tokens. These
 // tests read the stylesheets so a literal or a misspelt token cannot ship.
 const read = (relative: string) => fs.readFileSync(fileURLToPath(new URL(relative, import.meta.url)), "utf8");
 const tokens = read("../../../web-config/generated/catch-tokens.css");
 const sheets = Object.fromEntries(
-  ["CatchBand", "CatchSplit", "CatchGrid", "CatchScroller", "CatchScrollStory"]
+  ["CatchSurface", "CatchStack"]
     .map((name) => [name, read(`./${name}.module.css`).replace(/\/\*[\s\S]*?\*\//g, "")]),
 );
 const declared = (css: string) => new Set([...css.matchAll(/(--catch-[\w-]+)\s*:/g)].map((match) => match[1]));
 const tokenNames = declared(tokens);
-// Private layout variables a stylesheet declares for itself or that CatchBand
+// Private layout variables a stylesheet declares for itself or that CatchSurface
 // passes down to the layouts inside it.
-const layoutVariables = new Set(Object.values(sheets).flatMap((css) => [...declared(css)]));
+const layoutVariables = new Set([...Object.values(sheets).flatMap((css) => [...declared(css)]),
+  // Set inline or by the page around them.
+  "--catch-section-gap", "--catch-stack-min-row"]);
 
 /**
  * A part steps either on the page (`catch-page width < 840px`, the expanded
@@ -55,7 +56,7 @@ describe("Website v2 layout tokens", () => {
         }
       }
     }
-    expect(sheets.CatchBand).toContain("container: catch-page / inline-size");
+    expect(sheets.CatchSurface).toContain("container: catch-page / inline-size");
   });
 
   it("steps page parts on the site frame, never the window", () => {
@@ -73,15 +74,5 @@ describe("Website v2 layout tokens", () => {
       .filter((file) => /@media\s*\([^)]*width/.test(read(`./${file}`)))
       .map((file) => file.replace(".module.css", ""));
     expect(widthMedia.filter((name) => !windowParts.has(name))).toEqual([]);
-  });
-
-  it("styles every palette ground and no other", () => {
-    const styled = [...sheets.CatchBand.matchAll(/\.band\[data-ground="(\w+)"\]/g)].map((match) => match[1]);
-    expect(styled).toEqual([...websiteGrounds]);
-    for (const ground of websiteGrounds) {
-      for (const role of groundRoles) {
-        expect(sheets.CatchBand).toContain(`var(${groundVar(ground, role)})`);
-      }
-    }
   });
 });

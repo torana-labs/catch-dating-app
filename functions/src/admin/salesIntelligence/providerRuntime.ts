@@ -1,3 +1,4 @@
+// @feature sales-paid-drafts
 /* eslint-disable max-len */
 import path from "node:path";
 import {pathToFileURL} from "node:url";

@@ -28,8 +28,6 @@ class ChatInput extends StatelessWidget {
 
   static const Key fieldLaneKey = ValueKey('chat_input.composer');
   static const Key imageButtonKey = ValueKey('chat_input.image_button');
-  static const Key sendButtonKey = CatchComposerInput.sendButtonKey;
-
   final TextEditingController controller;
   final bool sending;
   final VoidCallback? onSend;

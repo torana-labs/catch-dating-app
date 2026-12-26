@@ -1,3 +1,4 @@
+// @feature organizer-web-address
 import type {CheckOrganizerDomainCallablePayload} from
   "../shared/generated/checkOrganizerDomainCallablePayload";
 import type {GetOrganizerDomainCallablePayload} from

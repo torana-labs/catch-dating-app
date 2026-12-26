@@ -615,7 +615,7 @@ function QuestionField({
     question.answerDestination === "organizerCard" ?
       publicFormsCopy.organizerCardFieldDisclosure : undefined;
   const common = {
-    help: question.helpText ?? undefined,
+    help: question.helpText ?? (question.kind === "multiChoice" ? publicFormsCopy.chooseAny : undefined),
     disclosure,
     label: question.label,
     requiredLabel,

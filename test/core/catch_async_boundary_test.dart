@@ -129,7 +129,10 @@ void main() {
               builder: (context, current, _) => CatchAsyncBoundary<int>(
                 value: current,
                 initialLoadTimeout: CachePolicies.liveOperations.firstLoad,
-                retainDataOn: catchCachedReadRetainedData,
+                retainDataOn: const {
+                  CatchAsyncBoundaryMode.refresh,
+                  CatchAsyncBoundaryMode.error,
+                },
                 onRetry: () => retries++,
                 builder: (_, data) => Text('Data $data'),
                 loadingBuilder: (_) => const Text('Loading'),

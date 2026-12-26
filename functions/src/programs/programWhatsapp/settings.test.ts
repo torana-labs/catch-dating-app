@@ -5,7 +5,6 @@ import {FakeFirestore} from "../../shared/testing/programFirestore";
 import {deps, now, request} from "../../shared/testing/programFixtures";
 import {contractValidator} from "../../shared/contractTestValidators";
 import {
-  getProgramAssistantSettingsHandler,
   readProgramAssistantSettings,
   updateProgramAssistantSettingsHandler,
 } from "./assistantSettings";
@@ -14,6 +13,7 @@ import {
 } from "./cannedReplies";
 import {setProgramWhatsappThreadHandlingHandler} from "./handling";
 import {routeProgramWhatsappInbound} from "./inbound";
+import {readProgramAssistantSettingView} from "./settingViews";
 import {inboundEvent, whatsappSeed} from "./testFixtures";
 
 const validateSettings = contractValidator("ProgramAssistantSettingsDocument");
@@ -61,13 +61,12 @@ test("saved replies are added, replayed, fenced and listed in order",
 test("assistant settings start from the defaults and keep never-does fixed",
   async () => {
     const db = new FakeFirestore(whatsappSeed());
-    const initial = await getProgramAssistantSettingsHandler(request({
-      programId: "program-1"}, "manager-1"), deps(db));
+    const store = db as unknown as Firestore;
+    const initial = (await store.runTransaction((tx) =>
+      readProgramAssistantSettingView(store, tx, "program-1")))!;
     assert.equal(initial.usesDefaults, true);
     assert.equal(initial.enabled, false);
     assert.deepEqual(initial.languages, ["en", "hi"]);
-    assert.equal(initial.sender?.connectionId, "conn-1");
-    assert.equal(initial.sender?.boundToProgramme, true);
     const updated = await updateProgramAssistantSettingsHandler(request({
       programId: "program-1", enabled: true, languages: ["hi", "en", "gu"],
       replyWithin: "hour", expectedRevision: 0,
@@ -75,6 +74,8 @@ test("assistant settings start from the defaults and keep never-does fixed",
     assert.equal(updated.revision, 1);
     assert.equal(updated.replyWithin, "hour");
     assert.equal(updated.neverDoes.length, 4);
+    assert.equal(updated.sender?.connectionId, "conn-1");
+    assert.equal(updated.sender?.boundToProgramme, true);
     assert.equal(validateSettings(
       db.getDoc("programAssistantSettings/program-1")), true,
     JSON.stringify(validateSettings.errors));

@@ -12,6 +12,7 @@ import 'package:catch_test_support/ui_captures/support/capture_device.dart';
 import 'package:catch_test_support/ui_captures/support/capture_fragment.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -537,7 +538,9 @@ class CaptureStatusBar extends StatelessWidget {
                         textScaler: TextScaler.noScaling,
                         style: TextStyle(
                           color: color,
-                          fontFamily: CatchFonts.functionFamily,
+                          fontFamily: CatchFonts.functionFamilyForPlatform(
+                            defaultTargetPlatform,
+                          ),
                           fontSize: 17,
                           fontWeight: FontWeight.w600,
                           letterSpacing: -0.2,
@@ -660,9 +663,11 @@ Widget _captureScaffold(WidgetBuilder builder) {
 
 ThemeData _captureTheme(ThemeData theme) {
   return theme.copyWith(
-    textTheme: theme.textTheme.apply(fontFamily: CatchFonts.functionFamily),
+    textTheme: theme.textTheme.apply(
+      fontFamily: CatchFonts.functionFamilyForPlatform(defaultTargetPlatform),
+    ),
     primaryTextTheme: theme.primaryTextTheme.apply(
-      fontFamily: CatchFonts.functionFamily,
+      fontFamily: CatchFonts.functionFamilyForPlatform(defaultTargetPlatform),
     ),
   );
 }

@@ -52,10 +52,9 @@ void main() {
       included: 'Equipment',
     );
     final authored = event.copyWith(eventFormat: format);
-    final create = createEventCallableRequestFromEvent(authored).toJson();
-    expect((create['eventFormat'] as Map)['activityDetails'], {
-      ...format.activityDetails,
-    });
+    final saved = updateEventCallableRequestFromEvent(authored).toJson();
+    final savedFormat = (saved['fields'] as Map)['eventFormat'] as Map;
+    expect(savedFormat['activityDetails'], {...format.activityDetails});
     final cleared = authored.copyWith(
       eventFormat: format.withPublicDetails(accessibility: '', included: ''),
     );

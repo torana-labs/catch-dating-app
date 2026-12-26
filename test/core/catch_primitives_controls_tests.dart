@@ -1,11 +1,6 @@
 part of 'catch_primitives_test.dart';
 
 void _registerCatchPrimitivesControlsTests() {
-  final stepLabel = catchStepHeaderLabelBuilder(AppLocalizationsEn());
-  final compactStepLabel = catchStepHeaderCompactLabelBuilder(
-    AppLocalizationsEn(),
-  );
-
   testWidgets('CatchField sortable owns inline hierarchy and handle lane', (
     tester,
   ) async {
@@ -105,7 +100,6 @@ void _registerCatchPrimitivesControlsTests() {
     late final List<TextStyle> displays;
     late final TextStyle kicker;
     late final TextStyle kickerLarge;
-    late final TextStyle monoCapsLabel;
     late final TextStyle badgeCaps;
 
     await tester.pumpWidget(
@@ -114,16 +108,8 @@ void _registerCatchPrimitivesControlsTests() {
           style: const TextStyle(decoration: TextDecoration.underline),
           child: Builder(
             builder: (context) {
-              displays = [
-                CatchTextStyles.displaySm(context),
-                CatchTextStyles.displayS(context),
-                CatchTextStyles.displayM(context),
-                CatchTextStyles.displayL(context),
-                CatchTextStyles.displayXl(context),
-                CatchTextStyles.displayXxl(context),
-              ];
+              displays = [CatchTextStyles.displaySm(context)];
               styles = [
-                CatchTextStyles.headline(context),
                 CatchTextStyles.titleL(context),
                 CatchTextStyles.cardTitle(context),
                 CatchTextStyles.bodyL(context),
@@ -139,7 +125,6 @@ void _registerCatchPrimitivesControlsTests() {
               ];
               kicker = CatchTextStyles.kicker(context);
               kickerLarge = CatchTextStyles.kickerLg(context);
-              monoCapsLabel = CatchTextStyles.monoCapsLabel(context);
               badgeCaps = CatchTextStyles.badgeCaps(context);
               return const Text('Typography sample');
             },
@@ -155,14 +140,7 @@ void _registerCatchPrimitivesControlsTests() {
     // Blueprint D22: the six older names read display-sm to display-hero, at
     // weight 760, with line height and em tracking tightening as the size grows.
     // D26: the hero takes the design canvas's 80px, 0.98 line height, -0.03em.
-    const d22 = [
-      (24.0, 1.10, -0.010),
-      (30.0, 1.05, -0.020),
-      (38.0, 1.00, -0.030),
-      (48.0, 1.00, -0.030),
-      (64.0, 0.95, -0.040),
-      (80.0, 0.98, -0.030),
-    ];
+    const d22 = [(24.0, 1.10, -0.010)];
     for (final (index, (size, height, trackingEm)) in d22.indexed) {
       final style = displays[index];
       expect(style.fontSize, size);
@@ -172,7 +150,6 @@ void _registerCatchPrimitivesControlsTests() {
     }
     expect(kicker.letterSpacing, 0);
     expect(kickerLarge.letterSpacing, 0);
-    expect(monoCapsLabel.letterSpacing, 0);
     expect(badgeCaps.letterSpacing, 0);
   });
 
@@ -299,64 +276,6 @@ void _registerCatchPrimitivesControlsTests() {
       greaterThan(confirm.bottom),
     );
   });
-
-  testWidgets(
-    'CatchBottomActionOverlay pins controls over a soft scroll fade',
-    (tester) async {
-      tester.view.physicalSize = const Size(320, 640);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      await tester.pumpWidget(
-        _wrap(
-          SizedBox.expand(
-            child: CatchBottomActionOverlay(
-              body: ListView(
-                padding: CatchInsets.formStepBodyWithBottomActions,
-                children: const [
-                  SizedBox(height: 560),
-                  Text('Last form field'),
-                ],
-              ),
-              actions: CatchButton(label: 'Next', onPressed: () {}),
-            ),
-          ),
-        ),
-      );
-
-      expect(find.byType(BackdropFilter), findsOneWidget);
-      final scrim = tester.widget<DecoratedBox>(
-        find.byKey(const ValueKey('catch_bottom_action_overlay.scrim')),
-      );
-      final gradient = (scrim.decoration as BoxDecoration).gradient;
-      expect(gradient, isA<LinearGradient>());
-      final colors = (gradient! as LinearGradient).colors;
-      expect(colors.first.a, CatchOpacity.none);
-      expect(colors.last.a, CatchOpacity.visible);
-
-      final bodyRect = tester.getRect(
-        find.byKey(const ValueKey('catch_bottom_action_overlay.body')),
-      );
-      final scrimRect = tester.getRect(
-        find.byKey(const ValueKey('catch_bottom_action_overlay.scrim')),
-      );
-      final actionsRect = tester.getRect(
-        find.byKey(const ValueKey('catch_bottom_action_overlay.actions')),
-      );
-      final overlayRect = tester.getRect(find.byType(CatchBottomActionOverlay));
-      expect(scrimRect.top, lessThan(bodyRect.bottom));
-      expect(actionsRect.top, greaterThan(scrimRect.top));
-      expect(actionsRect.top, bodyRect.bottom);
-      expect(actionsRect.bottom, lessThanOrEqualTo(overlayRect.bottom));
-      expect(actionsRect.left, greaterThanOrEqualTo(CatchSpacing.screenPx));
-      expect(actionsRect.right, lessThanOrEqualTo(320 - CatchSpacing.screenPx));
-
-      await tester.drag(find.byType(ListView), const Offset(0, -160));
-      await tester.pump();
-      expect(find.text('Last form field').hitTestable(), findsOneWidget);
-    },
-  );
 
   testWidgets('CatchIconAction renders handoff icon button variants', (
     tester,
@@ -703,216 +622,6 @@ void _registerCatchPrimitivesControlsTests() {
     expect(iconSurface.borderSpec?.role, CatchBorderRole.control);
   });
 
-  testWidgets('CatchStepHeader renders canonical title/context and progress', (
-    tester,
-  ) async {
-    var backTaps = 0;
-
-    await tester.pumpWidget(
-      _wrap(
-        CatchStepHeader(
-          stepLabelBuilder: stepLabel,
-          compactStepLabelBuilder: compactStepLabel,
-          title: 'Basics',
-          subtitle: 'Harbour Line Runners',
-          kicker: 'Create event',
-          step: 2,
-          total: 5,
-          onBack: () => backTaps++,
-        ),
-      ),
-    );
-
-    const contextLabel = 'Create event · Harbour Line Runners';
-    expect(find.text('CREATE EVENT'), findsNothing);
-    expect(find.text('Basics'), findsOneWidget);
-    expect(find.text(contextLabel), findsOneWidget);
-    expect(find.text('Step 2 of 5'), findsOneWidget);
-    expect(find.byIcon(CatchIcons.back), findsOneWidget);
-
-    // The step top bar carries the counter, the meter and the title.
-    final bar = tester.widget<CatchTopBar>(
-      find.descendant(
-        of: find.byType(CatchStepHeader),
-        matching: find.byType(CatchTopBar),
-      ),
-    );
-    expect(bar.variant, CatchTopBarVariant.step);
-    expect(bar.step?.index, 2);
-    expect(bar.step?.total, 5);
-    expect(bar.step?.label, 'Step 2 of 5');
-
-    // Counter above the title, the context line under the bar.
-    final counterRect = tester.getRect(find.text('Step 2 of 5'));
-    final titleRect = tester.getRect(find.text('Basics'));
-    final subtitleRect = tester.getRect(find.text(contextLabel));
-    final barRect = tester.getRect(find.byType(CatchTopBar));
-    expect(counterRect.bottom, lessThanOrEqualTo(titleRect.top));
-    expect(subtitleRect.top, greaterThanOrEqualTo(barRect.bottom));
-    final titleStyle = tester.widget<Text>(find.text('Basics')).style!;
-    final subtitleStyle = tester.widget<Text>(find.text(contextLabel)).style!;
-    expect(titleStyle.fontSize, greaterThan(subtitleStyle.fontSize!));
-    expect(tester.takeException(), isNull);
-
-    await tester.tap(find.byIcon(CatchIcons.back));
-    await tester.pump();
-
-    expect(backTaps, 1);
-  });
-
-  testWidgets('CatchStepHeader displays one-based progress copy', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        CatchStepHeader(
-          stepLabelBuilder: stepLabel,
-          compactStepLabelBuilder: compactStepLabel,
-          title: 'Schedule',
-          step: 1,
-          total: 3,
-        ),
-      ),
-    );
-
-    expect(find.text('Schedule'), findsOneWidget);
-    expect(find.text('Step 1 of 3'), findsOneWidget);
-    final bar = tester.widget<CatchTopBar>(find.byType(CatchTopBar));
-    expect(bar.step?.index, 1);
-    expect(bar.step?.total, 3);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets(
-    'CatchStepHeader grows its context lane at accessible text scale',
-    (tester) async {
-      const subtitle = "We'll send you a one-time code to verify.";
-      final heights = <double>[];
-      for (final scale in [1.0, 2.0]) {
-        await tester.pumpWidget(
-          _wrap(
-            SizedBox(
-              width: 350,
-              child: CatchStepHeader(
-                stepLabelBuilder: stepLabel,
-                compactStepLabelBuilder: compactStepLabel,
-                title: "What's your number?",
-                subtitle: subtitle,
-                showBack: false,
-                gutter: false,
-              ),
-            ),
-            textScale: scale,
-          ),
-        );
-
-        final headerRect = tester.getRect(find.byType(CatchStepHeader));
-        final titleRect = tester.getRect(find.text("What's your number?"));
-        final subtitleRect = tester.getRect(find.text(subtitle));
-        heights.add(headerRect.height);
-        expect(titleRect.top, greaterThanOrEqualTo(headerRect.top));
-        expect(subtitleRect.top, greaterThanOrEqualTo(titleRect.bottom));
-        expect(subtitleRect.bottom, lessThanOrEqualTo(headerRect.bottom));
-        // The context line wraps rather than truncating.
-        expect(tester.widget<Text>(find.text(subtitle)).maxLines, isNull);
-        expect(tester.takeException(), isNull);
-      }
-      expect(heights.last, greaterThan(heights.first));
-    },
-  );
-
-  testWidgets('CatchStepHeader exposes its step overview as a 44px action', (
-    tester,
-  ) async {
-    var overviewTaps = 0;
-    await tester.pumpWidget(
-      _wrap(
-        CatchStepHeader(
-          stepLabelBuilder: stepLabel,
-          compactStepLabelBuilder: compactStepLabel,
-          title: 'Schedule',
-          step: 1,
-          total: 3,
-          onStepOverview: () => overviewTaps += 1,
-          stepOverviewSemanticsLabel: 'Open event section overview',
-        ),
-      ),
-    );
-
-    final action = find.bySemanticsLabel('Open event section overview');
-    expect(action, findsOneWidget);
-    expect(tester.getSize(action).height, greaterThanOrEqualTo(44));
-    await tester.tap(action);
-    expect(overviewTaps, 1);
-  });
-
-  testWidgets(
-    'CatchStepHeader compacts only the visual counter at large text',
-    (tester) async {
-      await tester.pumpWidget(
-        _wrap(
-          CatchStepHeader(
-            stepLabelBuilder: stepLabel,
-            compactStepLabelBuilder: compactStepLabel,
-            title: 'Meeting location',
-            step: 2,
-            total: 5,
-            onStepOverview: () {},
-            stepOverviewSemanticsLabel: 'Step 2 of 5. Open section overview.',
-          ),
-          textScale: 2,
-        ),
-      );
-
-      expect(find.text('2/5'), findsOneWidget);
-      expect(find.text('Step 2 of 5'), findsNothing);
-      expect(
-        find.bySemanticsLabel('Step 2 of 5. Open section overview.'),
-        findsOneWidget,
-      );
-    },
-  );
-
-  testWidgets('CatchFormStepList renders status and opens a section', (
-    tester,
-  ) async {
-    int? selectedStep;
-    await tester.pumpWidget(
-      _wrap(
-        CatchFormStepList(
-          fieldCopy: catchFieldCopy(AppLocalizationsEn()),
-          statusLabelBuilder: catchFormStepStatusLabelBuilder(
-            AppLocalizationsEn(),
-          ),
-          items: const [
-            CatchFormStepReviewItem(
-              index: 0,
-              title: 'Event basics',
-              status: CatchFormStepListStatus.complete,
-            ),
-            CatchFormStepReviewItem(
-              index: 1,
-              title: 'Meeting location',
-              status: CatchFormStepListStatus.needsInformation,
-            ),
-            CatchFormStepReviewItem(
-              index: 2,
-              title: 'Live event guide',
-              status: CatchFormStepListStatus.optional,
-            ),
-          ],
-          onStepSelected: (index) => selectedStep = index,
-        ),
-      ),
-    );
-
-    expect(find.text('Complete'), findsOneWidget);
-    expect(find.text('Needs information'), findsOneWidget);
-    expect(find.text('Optional'), findsOneWidget);
-    await tester.tap(find.text('Meeting location'));
-    expect(selectedStep, 1);
-  });
-
   testWidgets('CatchButton light variant stays legible in dark mode', (
     tester,
   ) async {
@@ -951,7 +660,7 @@ void _registerCatchPrimitivesControlsTests() {
     final label = tester.widget<Text>(find.text('Primary action'));
 
     expect(taps, 1);
-    expect(label.style?.color, CatchTokens.editorialDark.primaryInk);
+    expect(label.style?.color, CatchTokens.dark.primaryInk);
   });
 
   testWidgets('CatchButton applies token color and tap semantics', (

@@ -8,6 +8,7 @@ import type {
   EventBookingDocument,
   UserProfileDocument,
   OrganizerDocument,
+  OrganizerPublicPageDocument,
 } from "../shared/generated/firestoreAdminTypes";
 import {
   checkIpRateLimit,
@@ -55,6 +56,8 @@ import {isOrganizerManager, organizerHostProfiles} from
   "../shared/organizerHosts";
 import {assertPublicOrganizerPageEligible} from
   "../shared/publicOrganizerPage";
+import {organizerSupplyCapabilitiesFor} from
+  "../shared/organizerSupplyCapabilities";
 import {eventGuests, organizerManagers, publicCallable, recordOwner} from
   "../platform/callables/policies";
 import {callable} from "../platform/callables/callable";
@@ -225,14 +228,18 @@ async function createPublicOrganizerReviewFromData(
   }
 
   const organizerRef = db.collection("organizers").doc(data.organizerId);
+  const pageRef = db.collection("organizerPublicPage").doc(data.organizerId);
   const reviewRef = db.collection("reviews").doc();
   const createdAt = new Date().toISOString();
   const reviewerName = publicReviewerName(data);
   const moderationStatus = reviewModerationStatus(data.comment, reviewerName);
 
   await db.runTransaction(async (tx) => {
-    const organizerSnap = await tx.get(organizerRef);
+    const [organizerSnap, pageSnap] = await Promise.all([
+      tx.get(organizerRef), tx.get(pageRef),
+    ]);
     assertCanReceivePublicReview(organizerSnap, data.submittedFromPath);
+    assertHasFinishedEvent(pageSnap, Date.parse(createdAt));
     tx.create(reviewRef, {
       organizerId: data.organizerId,
       eventId: null,
@@ -511,6 +518,41 @@ function assertCanReceivePublicReview(
     "OrganizerDocument"
   );
   assertPublicOrganizerPageEligible(organizer, {pagePath: submittedFromPath});
+  const {reviewPolicy} = organizerSupplyCapabilitiesFor({
+    ownershipState: organizer.ownership?.state,
+    claimState: organizer.claim?.state,
+  });
+  if (reviewPolicy !== "after_event_end") {
+    throw new HttpsError(
+      "failed-precondition",
+      "Only people who went to one of this organizer's events can review them."
+    );
+  }
+}
+
+/**
+ * An open review needs an event that is over (supply rule R7), read from the
+ * same page the visitor is on.
+ * @param {FirebaseFirestore.DocumentSnapshot} pageSnap Public organizer page.
+ * @param {number} now Current time in milliseconds.
+ * @return {void}
+ */
+function assertHasFinishedEvent(
+  pageSnap: FirebaseFirestore.DocumentSnapshot,
+  now: number
+) {
+  const page = pageSnap.data() as
+    OrganizerPublicPageDocument | undefined;
+  const finished = [
+    ...page?.pastMoments ?? [], ...page?.upcomingEvents ?? [],
+  ].some((item) =>
+    Date.parse(item.event.endTime ?? item.event.startTime) < now);
+  if (!finished) {
+    throw new HttpsError(
+      "failed-precondition",
+      "Reviews open once one of this organizer's events has finished."
+    );
+  }
 }
 
 function assertOwnsReview(

@@ -1,3 +1,4 @@
+// @feature event-assistance-plan
 import type {
   EventAssistancePolicy,
 } from "../../shared/generated/eventAssistancePolicy";
@@ -12,7 +13,7 @@ import {
   type Authority,
   type CommandKind,
 } from "./commands";
-import {assertNever} from "./lateJoin";
+import {assertNever} from "./lateJoinPolicy";
 
 export type WorkflowKind = EventAssistancePolicy["kind"];
 export const workflowDefinitions = eventAssistanceWorkflowCatalog.definitions;

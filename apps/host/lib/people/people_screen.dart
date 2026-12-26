@@ -14,9 +14,11 @@ import 'package:catch_host_app/people/people_controller.dart';
 import 'package:catch_host_app/people/people_desktop_body.dart';
 import 'package:catch_host_app/people/people_filter_sheet.dart';
 import 'package:catch_host_app/people/people_state.dart';
+import 'package:catch_host_app/people/person_actions.dart';
 import 'package:catch_host_app/people/person_controller.dart';
 import 'package:catch_host_app/people/person_screen.dart';
 import 'package:catch_host_app/people/widgets/people_scope_body.dart';
+import 'package:catch_host_app/people/widgets/person_menu.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/device/external_share.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
@@ -153,6 +155,13 @@ class _HostPeopleScreenState extends ConsumerState<HostPeopleScreen> {
                 }),
                 onSelectPerson: (contact) =>
                     setState(() => _selectedContactId = contact.contactId),
+                onPersonRemoved: (removed, next) {
+                  // Another person may be open by the time it saved.
+                  if (!mounted || (_selectedContactId ?? removed) != removed) {
+                    return;
+                  }
+                  setState(() => _selectedContactId = next);
+                },
               );
           final messagesButton = organizerId == null
               ? null
@@ -348,6 +357,7 @@ class HostPeopleListBody extends ConsumerWidget {
     required this.onFilters,
     required this.onSearch,
     required this.onSelectPerson,
+    required this.onPersonRemoved,
   });
 
   final String organizerId;
@@ -361,6 +371,10 @@ class HostPeopleListBody extends ConsumerWidget {
   final ValueChanged<String> onSearch;
   final ValueChanged<HostAudienceContact> onSelectPerson;
 
+  /// The person shown beside the list was removed; the next one to show is
+  /// somebody else, as the list may still hold them for a moment.
+  final void Function(String removed, String? next) onPersonRemoved;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     listenToCatchMutationErrors(
@@ -372,7 +386,15 @@ class HostPeopleListBody extends ConsumerWidget {
     listenToCatchMutationErrors(
       context,
       ref,
-      mutations: [HostDuplicateCommands.undoMutation],
+      mutations: [
+        HostDuplicateCommands.undoMutation,
+        HostCustomersController.noteEditMutation,
+        HostCustomersController.callMutation,
+        HostCustomersController.detailsMutation,
+        HostCustomersController.removeMutation,
+        HostPeopleCommands.noteMutation,
+        HostPeopleCommands.tagsMutation,
+      ],
       errorContext: AppErrorContext.organizer,
     );
     final request = HostPeopleRequest(
@@ -411,12 +433,32 @@ class HostPeopleListBody extends ConsumerWidget {
       );
     }
     final selectedId = selectedContactId ?? state.people.firstOrNull?.contactId;
+    final person = selectedId == null
+        ? null
+        : ref.watch(hostPersonControllerProvider(organizerId, selectedId));
+    final detail = person?.detail;
     return HostPeopleDesktopBody(
       state: state,
       selectedContactId: selectedId,
-      person: selectedId == null
+      person: person,
+      personMenu: detail == null
           ? null
-          : ref.watch(hostPersonControllerProvider(organizerId, selectedId)),
+          : HostPersonMenu(
+              detail: detail,
+              removing: ref
+                  .watch(HostCustomersController.removeMutation)
+                  .isPending,
+              onRemoved: () => onPersonRemoved(
+                detail.contactId,
+                state.people
+                    .where((person) => person.contactId != detail.contactId)
+                    .firstOrNull
+                    ?.contactId,
+              ),
+            ),
+      onEditNote: detail == null
+          ? null
+          : (note) => unawaited(editHostPersonNote(context, detail, note)),
       messaging: ref.watch(HostPeopleCommands.messageMutation).isPending,
       undoing: ref.watch(HostDuplicateCommands.undoMutation).isPending,
       duplicates: duplicates,

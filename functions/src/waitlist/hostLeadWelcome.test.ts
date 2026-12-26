@@ -9,7 +9,6 @@ import type {CatchTemplateName} from "../catchMessaging/catchTemplates";
 import {CATCH_TEMPLATES} from "../catchMessaging/catchTemplates";
 import {
   META_LEAD_FORM_WHATSAPP_CONSENT,
-  hostLeadWelcomeMessageId,
   hostLeadWelcomeRecipient,
   sendHostAppLinkForLead,
   sendHostLeadWelcomeForLead,
@@ -122,12 +121,12 @@ test("a website guide, demo or venue lead gets the welcome once, with the " +
   assert.equal(await sendHostLeadWelcomeForLead(h.deps, LEAD), "accepted");
   assert.deepEqual(h.sent, [{to: PHONE, template: "host_lead_welcome",
     variables: {first_name: "Ira"}}]);
-  const messageId = hostLeadWelcomeMessageId(scope, LEAD);
   const sent = record(h.intent().welcomeWhatsapp);
   assert.equal(sent.templateName, "host_lead_welcome");
   assert.equal(sent.state, "accepted");
   assert.equal(sent.providerMessageId, "wamid.wel1");
-  assert.equal(sent.messageId, messageId);
+  const messageId = String(sent.messageId);
+  assert.match(messageId, /^cwwelcome_[\w-]+$/u);
   assert.equal(sent.conversationId, conversationId);
   const message = h.message(messageId)!;
   assert.equal(message.authorUid, null);

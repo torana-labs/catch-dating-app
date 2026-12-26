@@ -83,6 +83,10 @@ class LocalHostTodayPreferenceRepository
   );
 }
 
+/// The part of Today a host chose to work on first, or that they skipped the
+/// question.
+/// @internal Waiting for the owner: should Today show a new host setup steps
+/// again?
 @riverpod
 HostTodayPreferenceRepository hostTodayPreferenceRepository(Ref ref) =>
     LocalHostTodayPreferenceRepository();

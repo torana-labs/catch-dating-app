@@ -18,16 +18,10 @@
   organizerId:ASCENDING,
   roomBlockId:ASCENDING
 ) */
-/* firestore-index: programTravelLegs (
-  programId:ASCENDING,
-  organizerId:ASCENDING,
-  destinationHotelId:ASCENDING,
-  kind:ASCENDING
-) */
-/* Hotel desk room board: room blocks, live stays, and unplaced guests (R5/E).
- * Reads follow programTripReads conventions; mutations are transactional with
- * revision fences. Block capacity rollups are recomputed from live stays on
- * every write so a stale counter can never overbook.
+/* Hotel desk stays and room blocks (R5/E): the commands behind the room board
+ * in programHotelRoomViews. Writes are transactional with revision fences,
+ * and block capacity rollups are recomputed from live stays on every write so
+ * a stale counter can never overbook.
  */
 import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
@@ -39,20 +33,12 @@ import {
   dutyAssignments,
   dutyCoversHotel,
   nextRevision,
-  programProjectionExpiresAt,
   requireProgramAccess,
   requireProgramMutable,
   requireProgramDuty,
 } from "../shared/programAuthority";
-import type {ProgramAccess, ProgramDutyAssignment} from
-  "../shared/programAuthority";
 import {defaultProgramDataDeps} from "../shared/programDataDeps";
 import type {ProgramDataDeps} from "../shared/programDataDeps";
-import {
-  blockRemainingRooms,
-  suggestStayBlock,
-  unplacedGuests,
-} from "./programStayAllocation";
 import {consumesRoom, occupancyId, peakRoomOccupancy,
   validateRoomOccupancy} from "./programRoomOccupancy";
 import type {RoomBlockRow, StayRow} from "./programStayAllocation";
@@ -61,21 +47,13 @@ import type {
   ProgramHotelDocument,
   ProgramRoomBlockDocument,
   ProgramStayDocument,
-  ProgramTravelLegDocument,
 } from "../shared/generated/firestoreAdminTypes";
-import type {GetProgramHotelRoomsCallablePayload} from
-  "../shared/generated/getProgramHotelRoomsCallablePayload";
-import type {ProgramHotelRoomsCallableResponse} from
-  "../shared/generated/programHotelRoomsCallableResponse";
 import type {UpsertProgramStayCallablePayload} from
   "../shared/generated/upsertProgramStayCallablePayload";
 import type {UpsertProgramRoomBlockCallablePayload} from
   "../shared/generated/upsertProgramRoomBlockCallablePayload";
 import type {ProgramMutationCallableResponse} from
   "../shared/generated/programMutationCallableResponse";
-import {
-  validateGetProgramHotelRoomsCallablePayload,
-} from "../shared/generated/validators/getProgramHotelRoomsInput";
 import {
   validateUpsertProgramStayCallablePayload,
 } from "../shared/generated/validators/upsertProgramStayInput";
@@ -85,136 +63,9 @@ import {
 import {programTeam} from "../platform/callables/policies";
 import {callableWithLimits} from "../platform/callables/callable";
 
-// Stays per hotel are bounded by the property's room count, so the board
-// reads the full set in one shot with a hard safety cap.
+// A hotel's stays are bounded by its rooms; past this many a write is refused.
 const roomsReadCap = 2000;
 const roomsCallableLimits = {timeoutSeconds: 60, maxInstances: 20};
-export async function getProgramHotelRoomsHandler(
-  request: CallableRequest<unknown>,
-  deps: ProgramDataDeps = defaultProgramDataDeps
-): Promise<ProgramHotelRoomsCallableResponse> {
-  const actorUid = requireAuth(request);
-  const data =
-    validateCallableWithAjv<GetProgramHotelRoomsCallablePayload>(
-      request, validateGetProgramHotelRoomsCallablePayload,
-      normalizePayload);
-  const db = deps.firestore();
-  await deps.checkRateLimit(db, actorUid, "getProgramHotelRooms", {
-    maxRequests: 120, windowMs: 60 * 1000,
-  });
-  const access = await requireProgramAccess({
-    db, programId: data.programId, actorUid, now: deps.now(),
-  });
-  const hotelDuties = dutyAssignments(access, "hotelDesk");
-  const hotel = await requireHotel(
-    db, access, data.programId, data.hotelId, hotelDuties);
-  const [blocksSnap, staysSnap, legsSnap] = await Promise.all([
-    db.collection("programRoomBlocks")
-      .where("programId", "==", data.programId)
-      .where("organizerId", "==", access.program.organizerId)
-      .where("hotelId", "==", data.hotelId)
-      .limit(501)
-      .get(),
-    db.collection("programStays")
-      .where("programId", "==", data.programId)
-      .where("organizerId", "==", access.program.organizerId)
-      .where("hotelId", "==", data.hotelId)
-      .limit(roomsReadCap + 1)
-      .get(),
-    db.collection("programTravelLegs")
-      .where("programId", "==", data.programId)
-      .where("organizerId", "==", access.program.organizerId)
-      .where("destinationHotelId", "==", data.hotelId)
-      .where("kind", "==", "inbound")
-      .limit(roomsReadCap + 1)
-      .get(),
-  ]);
-  if (staysSnap.size > roomsReadCap || legsSnap.size > roomsReadCap ||
-      blocksSnap.size > 500) {
-    throw new HttpsError("resource-exhausted",
-      "Room board exceeds the supported complete-read limit.");
-  }
-  const timezone = access.program.timezone;
-  const blocks: ProgramRoomBlockDocument[] = [];
-  for (const doc of blocksSnap.docs) {
-    blocks.push(doc.data() as ProgramRoomBlockDocument);
-  }
-  blocks.sort((a, b) => a.label.localeCompare(b.label));
-  const stayDocs = staysSnap.docs.map((doc) =>
-    ({id: doc.id, doc: doc.data() as ProgramStayDocument}));
-  const stayRows = stayDocs.map(({id, doc}) => stayRow(id, doc));
-  const blockRows = blocksSnap.docs.map((doc) =>
-    blockRow(doc.id, doc.data() as ProgramRoomBlockDocument));
-  // Guests expected at this hotel: inbound legs that did not no-show, plus
-  // anyone with a stay row here (cancelled stays re-appear for re-placement).
-  const routedGuestIds = new Set<string>();
-  for (const doc of legsSnap.docs) {
-    const leg = doc.data() as ProgramTravelLegDocument;
-    if (leg.readiness !== "noShow") routedGuestIds.add(leg.guestId);
-  }
-  for (const {doc} of stayDocs) routedGuestIds.add(doc.guestId);
-  const guestSnaps = await readGuestDocuments(db, [...routedGuestIds]);
-  const guests = new Map<string, ProgramGuestDocument>();
-  for (const snap of guestSnaps) {
-    const guest = snap.data() as ProgramGuestDocument | undefined;
-    if (guest && guest.programId === data.programId &&
-        guest.organizerId === access.program.organizerId) {
-      guests.set(snap.id, guest);
-    }
-  }
-  const guestRows = [...guests.entries()].map(([guestId, guest]) => ({
-    guestId, groupIds: guest.groupIds,
-  }));
-  const unplaced = unplacedGuests(guestRows, stayRows);
-  const now = deps.now();
-  return {
-    programId: data.programId,
-    hotelId: data.hotelId,
-    hotelName: hotel.name,
-    accessExpiresAtMillis: programProjectionExpiresAt(access,
-      hotelDuties.filter((duty) => dutyCoversHotel([duty], data.hotelId))),
-    generatedAtMillis: now.toMillis(),
-    roomBlocks: blocksSnap.docs.map((doc) => {
-      const row = blockRows.find((r) => r.roomBlockId === doc.id)!;
-      return {
-        roomBlockId: doc.id,
-        label: row.label,
-        roomType: (doc.data() as ProgramRoomBlockDocument).roomType,
-        totalRooms: row.totalRooms,
-        assignedCount: peakRoomOccupancy(stayRows.filter((stay) =>
-          stay.roomBlockId === row.roomBlockId), timezone),
-        remainingRooms: blockRemainingRooms(row, stayRows, timezone),
-        maxOccupantsPerRoom: row.maxOccupantsPerRoom ?? 1,
-        heldForGroupIds: [...row.heldForGroupIds],
-        startsAtMillis: staffTimestampMillis(
-          (doc.data() as ProgramRoomBlockDocument).startsAt),
-        endsAtMillis: staffTimestampMillis(
-          (doc.data() as ProgramRoomBlockDocument).endsAt),
-      };
-    }).sort((a, b) => a.label.localeCompare(b.label)),
-    stays: stayDocs.map(({id, doc}) => ({
-      stayId: id,
-      guestId: doc.guestId,
-      guestDisplayName: guests.get(doc.guestId)?.displayName ?? "Guest",
-      roomBlockId: doc.roomBlockId,
-      roomLabel: doc.roomLabel,
-      roomOccupancyId: doc.roomOccupancyId ?? id,
-      status: doc.status,
-      startsAtMillis: millisOrNull(doc.startsAt),
-      endsAtMillis: millisOrNull(doc.endsAt),
-      roomReadyAtMillis: millisOrNull(doc.roomReadyAt),
-      hotelArrivedAtMillis: millisOrNull(doc.hotelArrivedAt),
-      revision: doc.revision,
-    })).sort((a, b) => a.guestDisplayName
-      .localeCompare(b.guestDisplayName)),
-    unplacedGuests: unplaced.map((row) => ({
-      guestId: row.guestId,
-      displayName: guests.get(row.guestId)?.displayName ?? "Guest",
-      suggestedRoomBlockId: suggestStayBlock(
-        row, data.hotelId, blockRows, stayRows, timezone)?.roomBlockId ?? null,
-    })).sort((a, b) => a.displayName.localeCompare(b.displayName)),
-  };
-}
 
 export async function upsertProgramStayHandler(
   request: CallableRequest<unknown>,
@@ -590,45 +441,6 @@ function assertOccupancy(stays: StayRow[], blocks: RoomBlockRow[],
       "Room allocation conflicts with current inventory or stays.",
       {violations});
   }
-}
-
-async function requireHotel(
-  db: FirebaseFirestore.Firestore,
-  access: ProgramAccess,
-  programId: string,
-  hotelId: string,
-  hotelDuties: ProgramDutyAssignment[],
-): Promise<ProgramHotelDocument> {
-  if (access.role !== "manager") {
-    if (hotelDuties.length === 0) {
-      throw new HttpsError("permission-denied",
-        "This account lacks the hotelDesk duty for this program.");
-    }
-    if (!dutyCoversHotel(hotelDuties, hotelId)) {
-      throw new HttpsError("permission-denied",
-        "This hotel is outside your assigned scope.");
-    }
-  }
-  const snap = await db.collection("programHotels").doc(hotelId).get();
-  const hotel = snap.data() as ProgramHotelDocument | undefined;
-  if (!hotel || hotel.programId !== programId ||
-      hotel.organizerId !== access.program.organizerId) {
-    throw new HttpsError("not-found", "Hotel not found in this program.");
-  }
-  return hotel;
-}
-
-/** Deduplicate references and bound concurrent RPCs for large boards. */
-async function readGuestDocuments(db: FirebaseFirestore.Firestore,
-  ids: string[],
-): Promise<FirebaseFirestore.DocumentSnapshot[]> {
-  const unique = [...new Set(ids)];
-  const snapshots: FirebaseFirestore.DocumentSnapshot[] = [];
-  for (let offset = 0; offset < unique.length; offset += 32) {
-    snapshots.push(...await Promise.all(unique.slice(offset, offset + 32)
-      .map((id) => db.collection("programGuests").doc(id).get())));
-  }
-  return snapshots;
 }
 
 function normalizePayload(value: unknown): unknown {

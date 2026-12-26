@@ -16,15 +16,6 @@ HostEventAttendanceState hostEventAttendanceStateFor({
   return HostEventAttendanceState.closed;
 }
 
-bool isPastHostedEventForOperations({
-  required Event event,
-  required HostEventAttendanceState attendanceState,
-  required DateTime now,
-}) {
-  return attendanceState == HostEventAttendanceState.closed &&
-      event.endTime.isBefore(now);
-}
-
 bool isHostAttendanceOpen({required Event event, required DateTime now}) {
   final startsAt = hostAttendanceWindowStartsAt(event);
   final endsAt = event.endTime.add(

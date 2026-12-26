@@ -192,10 +192,6 @@ void main() {
         expect(repository.writes.length, 1);
         expect(repository.reads, 1);
         expect(permissions.reads, 1);
-        expect(
-          EventAssistanceCheckpointRequestController.mutationKey(session),
-          (scope: checkpointScope, account: session.account),
-        );
       },
     );
   }

@@ -111,7 +111,10 @@ export function adminDecideSafetyAppealSpec(
   };
 }
 
-/** The deployed path of adminDecideSafetyAppeal, for tests. */
+/**
+ * The deployed path of adminDecideSafetyAppeal, for tests.
+ * @internal Its tests call the deployed path here.
+ */
 export function adminDecideSafetyAppealHandler(
   request: CallableRequest<unknown>,
   deps: AccountActionDeps):

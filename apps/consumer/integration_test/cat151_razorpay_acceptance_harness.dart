@@ -10,6 +10,7 @@ import 'package:catch_consumer_app/auth/auth_screen.dart';
 import 'package:catch_consumer_app/consumer_platform_app.dart';
 import 'package:catch_events/data/event_stream_utils.dart';
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_policy.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_organizers/domain/organizer.dart';
 import 'package:catch_pages/frame/app_bootstrap.dart';
@@ -274,7 +275,8 @@ class _Cat151AcceptanceScreenState
       bookingAuthority: event.eventOrigin?.bookingAuthority,
       inviteRequired: policy.admissionPolicy.inviteRequired,
       privateInviteRequired:
-          policy.admissionPolicy.privateAccessPolicy.requiresInviteCode,
+          policy.admissionPolicy.privateAccessPolicy.mode ==
+          EventPrivateAccessMode.inviteCode,
       inviteCode: inviteCode,
       eventId: event.id,
       organizerId: event.organizerId,

@@ -76,7 +76,6 @@ abstract class CityData with _$CityData {
       _$CityDataFromJson(json);
 
   String get effectiveMarketId => marketId.isNotEmpty ? marketId : name;
-  String get effectiveCityId => cityId.isNotEmpty ? cityId : effectiveMarketId;
   String get effectiveSlug => slug.isNotEmpty ? slug : name;
 
   /// The lifecycle, inferred from [launchStatus] when config predates it.

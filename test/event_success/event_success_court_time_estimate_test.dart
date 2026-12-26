@@ -18,7 +18,6 @@ void main() {
     expect(estimate.minMinutes, 30);
     expect(estimate.maxMinutes, 45);
     expect(estimate.aboutMinutes, 36);
-    expect(estimate.hasBench, isTrue);
   });
 
   test('a doubles court runs only full', () {
@@ -46,7 +45,6 @@ void main() {
     expect(estimate.benchPerRound, 0);
     expect(estimate.minMinutes, 60);
     expect(estimate.maxMinutes, 60);
-    expect(estimate.hasBench, isFalse);
   });
 
   test('nothing to estimate without a full court or a whole game', () {

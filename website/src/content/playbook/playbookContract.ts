@@ -440,8 +440,6 @@ export interface PlaybookPageEntry {
 }
 export type PlaybookPageIndex = {readonly [contentKey: string]: PlaybookPageEntry};
 
-export const playbookSectionTypes = Object.keys(sectionSpec.variants) as PlaybookSectionType[];
-
 // ---------------------------------------------------------------------------
 // Text rules.
 
@@ -788,7 +786,10 @@ export function validatedPlaybookPage(value: unknown, context?: PlaybookValidati
 
 type JsonSchema = {[key: string]: unknown};
 
-/** The JSON Schema (2020-12) playbookPage.schema.json must equal. */
+/**
+ * The JSON Schema (2020-12) playbookPage.schema.json must equal.
+ * @internal The contract test compares it with the file editors check pages against.
+ */
 export function playbookPageJsonSchema(): JsonSchema {
   const defs: {[name: string]: JsonSchema} = {};
   const toSchema = (spec: Spec): JsonSchema => {

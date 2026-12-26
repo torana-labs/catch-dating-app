@@ -297,9 +297,7 @@ Widget catchCountBadgeContractStates(BuildContext context) {
             for (final count in [1, 12, 118])
               CatchCountBadge.label(
                 count: count,
-                semanticsLabel: catchPersonRowCopy(
-                  context.l10n,
-                ).unreadCountLabel(count),
+                semanticsLabel: '$count unread chats',
               ),
           ],
         ),
@@ -349,65 +347,6 @@ Widget catchCountBadgeContractStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Contract states',
-  type: CatchStatusRow,
-  path: '[Core primitives]/Status',
-)
-Widget catchInlineStatusContractStates(BuildContext context) {
-  return WidgetbookContractFrame(
-    title: 'CatchStatusRow',
-    contractId: 'catch.badge.inline_status',
-    states: const ['neutral', 'success', 'warning', 'danger', 'live', 'scaled'],
-    children: [
-      const WidgetbookContractStateCard(
-        label: 'semantic tones',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CatchStatusRow(label: 'Draft saved locally'),
-            gapH8,
-            CatchStatusRow(
-              label: 'Changes saved',
-              tone: CatchStatusRowTone.success,
-            ),
-            gapH8,
-            CatchStatusRow(
-              label: 'Unsaved changes',
-              tone: CatchStatusRowTone.warning,
-            ),
-            gapH8,
-            CatchStatusRow(
-              label: 'Connection lost',
-              tone: CatchStatusRowTone.danger,
-            ),
-            gapH8,
-            CatchStatusRow(
-              label: 'Updating live',
-              tone: CatchStatusRowTone.live,
-            ),
-          ],
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: '2x text / wrapped copy',
-        child: MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: const TextScaler.linear(2)),
-          child: const SizedBox(
-            width: WidgetbookPreviewLayout.scaledStatusWidth,
-            child: CatchStatusRow(
-              label: 'Unsaved changes with longer localized supporting copy',
-              tone: CatchStatusRowTone.warning,
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Contract states',
   type: CatchStatusIndicator,
   path: '[Core primitives]/Status',
 )
@@ -430,7 +369,7 @@ Widget catchStatusDotContractStates(BuildContext context) {
         label: 'spoken-status / localized new-match semantics',
         child: CatchStatusIndicator(
           size: CatchSpacing.s2,
-          semanticsLabel: catchPersonRowCopy(context.l10n).newMatchLabel,
+          semanticsLabel: 'New connection',
         ),
       ),
       WidgetbookContractStateCard(

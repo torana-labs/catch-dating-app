@@ -15,6 +15,7 @@ enum OrganizerKeyPaymentProvider {
 
   /// The key-based providers an organizer in [countryIsoCode] can connect,
   /// in display order.
+  /// @feature payment-method-suggestions
   static List<OrganizerKeyPaymentProvider> forCountry(String countryIsoCode) =>
       [
         for (final provider in values)

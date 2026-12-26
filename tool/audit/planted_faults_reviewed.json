@@ -1,0 +1,11 @@
+{
+  "note": "Planted faults (tool/audit/planted_faults.mjs) that no test notices because they change nothing for anyone. Each says why. A line that changes drops out by itself.",
+  "faults": [
+    {
+      "file": "organizers/organizerContacts.js",
+      "was": "const pastOnly = groups.some((group) => group.length === 1 && group[0] === \"past_attendee\");",
+      "now": "const pastOnly = groups.some((group) => group.length === 1 || group[0] === \"past_attendee\");",
+      "why": "Every attendance category listed after past_attendee already means the person has attended, so both ways of finding people give the same answer."
+    }
+  ]
+}

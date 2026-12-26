@@ -13,7 +13,6 @@ import {
   dispatcherConcurrency,
   dispatcherMemory,
   dispatcherTimeoutSeconds,
-  fieldsChanged,
   registeredSpecs,
   type DispatchContext,
   type DispatchEventInput,
@@ -160,11 +159,12 @@ test("when filters which specs run, and sees the derived operation",
         ran.push("nameView");
       }, (change) => {
         operations.push(change.operation);
-        return fieldsChanged(change, ["name"]);
+        return change.before?.name !== change.after?.name;
       }),
       projection("photoView", () => {
         ran.push("photoView");
-      }, (change) => fieldsChanged(change, ["organizerPhotos"])),
+      }, (change) =>
+        change.before?.organizerPhotos !== change.after?.organizerPhotos),
     ];
     const outcome = await dispatchEvent("organizers", specs, event(),
       {db, nowMillis: () => NOW, log: logs().log});

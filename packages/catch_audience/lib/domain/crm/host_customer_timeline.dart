@@ -35,13 +35,6 @@ class HostCustomerTimelineCoverage {
   final HostCustomerTimelineCoverageValue sends;
   final HostCustomerTimelineCoverageValue replies;
   final HostCustomerTimelineCoverageValue outreach;
-
-  bool get isComplete =>
-      forms == HostCustomerTimelineCoverageValue.exact &&
-      events == HostCustomerTimelineCoverageValue.exact &&
-      sends == HostCustomerTimelineCoverageValue.exact &&
-      replies == HostCustomerTimelineCoverageValue.exact &&
-      outreach == HostCustomerTimelineCoverageValue.exact;
 }
 
 HostCustomerTimelineCoverageValue _timelineCoverageValue(

@@ -257,14 +257,6 @@ void main() {
     final first = h.editor(current)..select(const AssistancePlaceGroup('easy'));
     final second = h.editor(current, 1)
       ..select(const AssistancePlaceGroup('tempo'));
-    expect(EventRehearsalMembershipController.mutationKey(current, one), (
-      scope: one.scope,
-      account: current.account,
-    ));
-    expect(
-      EventRehearsalMembershipController.mutationKey(current, one),
-      isNot(EventRehearsalMembershipController.mutationKey(current, two)),
-    );
     final a = first.submit();
     expect(h.form(two.scope).canSubmit, isTrue);
     final b = second.submit();

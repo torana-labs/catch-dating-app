@@ -15,9 +15,10 @@ import 'package:flutter/widgets.dart';
 /// and [onAccessibility] it adds the guest details shown on the event: what
 /// is included and how accessible it is.
 ///
-/// Editing a saved event keeps its format and photos as they are, checks
-/// the distance of a moving event, and adds [trailing] fields under the
-/// guest details.
+/// Tapping a photo gives its options, and a line under the photos offers
+/// Retry for what did not go through. Editing a saved event keeps its format,
+/// checks the distance of a moving event, and adds [trailing] fields under
+/// the guest details.
 class CreateBasicsBody extends StatelessWidget {
   const CreateBasicsBody({
     super.key,
@@ -28,6 +29,8 @@ class CreateBasicsBody extends StatelessWidget {
     required this.onDistance,
     required this.onPace,
     required this.onAddPhoto,
+    this.onPhoto,
+    this.onRetryPhotos,
     this.onIncluded,
     this.onAccessibility,
     this.maxPhotos,
@@ -42,6 +45,12 @@ class CreateBasicsBody extends StatelessWidget {
   final ValueChanged<String> onDistance;
   final ValueChanged<String> onPace;
   final VoidCallback onAddPhoto;
+
+  /// The options of the photo at this address; null leaves photos untappable.
+  final ValueChanged<String>? onPhoto;
+
+  /// Sends the photos, or the photo change, that did not go through.
+  final VoidCallback? onRetryPhotos;
   final ValueChanged<String>? onIncluded;
   final ValueChanged<String>? onAccessibility;
 
@@ -72,9 +81,10 @@ class CreateBasicsBody extends StatelessWidget {
     final moving =
         edit?.event.eventFormat.activityKind.isDistanceBased ??
         format == CreateFormat.run;
-    final addPhoto = state.canAddPhotos && !state.uploadingPhotos
-        ? onAddPhoto
-        : null;
+    final photosBusy = state.uploadingPhotos || state.working;
+    final photosOpen = state.canAddPhotos && !photosBusy;
+    final onPhoto = photosOpen ? this.onPhoto : null;
+    final photosMissing = state.photosNotAdded;
     return CatchStack(
       gap: CatchStackGap.g24,
       children: [
@@ -95,10 +105,25 @@ class CreateBasicsBody extends StatelessWidget {
               addLabel: context.l10n.hostCreateAddPhoto,
               addKey: const ValueKey<String>('create-add-photo'),
               contract: _photoContract,
-              // Editing keeps the photos as they are.
-              showAdd: edit == null,
-              onAdd: addPhoto,
+              // A cancelled event shows its photos and takes no more.
+              showAdd: !(edit?.cancelled ?? false),
+              onAdd: photosOpen ? onAddPhoto : null,
+              onPhoto: onPhoto == null ? null : (photo) => onPhoto(photo.id),
             ),
+            if (photosMissing > 0 || state.photoChangeUnsaved)
+              CatchNotice.inline(
+                key: const ValueKey<String>('create-photos-retry'),
+                tone: CatchNoticeTone.danger,
+                body: photosMissing > 0
+                    ? context.l10n.hostCreatePhotosNotAdded(
+                        count: photosMissing,
+                      )
+                    : context.l10n.hostCreatePhotoChangeNotSaved,
+                action: CatchNoticeAction(
+                  label: context.l10n.coreOrderedPhotoPickerActionRetry,
+                  onPressed: photosBusy ? null : onRetryPhotos,
+                ),
+              ),
             if (state.eventId == null)
               CatchText(
                 context.l10n.hostCreateAddPhotoLater,

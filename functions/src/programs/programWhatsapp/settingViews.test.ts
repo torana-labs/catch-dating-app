@@ -3,10 +3,9 @@ import test from "node:test";
 import type {Firestore} from "firebase-admin/firestore";
 import {Timestamp} from "firebase-admin/firestore";
 import {FakeFirestore} from "../../shared/testing/programFirestore";
-import {deps, now, request} from "../../shared/testing/programFixtures";
+import {now} from "../../shared/testing/programFixtures";
 import {contractValidator} from "../../shared/contractTestValidators";
 import {whatsappSeed} from "./testFixtures";
-import {getProgramAssistantSettingsHandler} from "./assistantSettings";
 import {
   reconcileOrganizerSenderViews,
   reconcileProgramAssistantSettingView,
@@ -19,16 +18,13 @@ const validateSettings = contractValidator(
 const hour = 3_600_000;
 const dbOf = (store: FakeFirestore) => store as unknown as Firestore;
 
-test("the sender view is the callable's sender with nothing secret",
+test("the sender view is the number to show, with nothing secret",
   async () => {
     const store = new FakeFirestore(whatsappSeed());
     await reconcileProgramSenderView(dbOf(store), "program-1");
     const view = store.getDoc("programSenderViews/program-1")!;
     assert.equal(validateSender(view), true,
       JSON.stringify(validateSender.errors));
-    const callable = await getProgramAssistantSettingsHandler(request({
-      programId: "program-1"}, "manager-1"), deps(store));
-    assert.deepEqual(view.sender, callable.sender);
     assert.deepEqual(view.sender, {connectionId: "conn-1",
       displayPhoneNumber: "+91 98765 00000", verifiedName: "Aditi & Kabir",
       status: "active", boundToProgramme: true});
@@ -78,7 +74,7 @@ test("a bound number of another organizer shows no sender", async () => {
   assert.equal(view.organizerActiveConnectionId, null);
 });
 
-test("the settings view is the callable's settings with staff expiries",
+test("the settings view is the settings with staff expiries",
   async () => {
     const store = new FakeFirestore(whatsappSeed({
       "programStaffGrants/program-1__revoked-1": {programId: "program-1",
@@ -90,20 +86,22 @@ test("the settings view is the callable's settings with staff expiries",
     const view = store.getDoc("programAssistantSettingViews/program-1")!;
     assert.equal(validateSettings(view), true,
       JSON.stringify(validateSettings.errors));
-    const callable = await getProgramAssistantSettingsHandler(request({
-      programId: "program-1"}, "manager-1"), deps(store));
-    for (const field of ["enabled", "languages", "replyWithin",
-      "escalationStaffUids", "neverDoes", "tone", "dailyTokenBudget",
-      "answerTopics", "attachmentReads", "revision", "usesDefaults"]) {
-      const expected = callable as unknown as Record<string, unknown>;
-      assert.deepEqual(view[field], expected[field], field);
-    }
-    const staff = view.staff as Array<{uid: string; expiresAtMillis: number}>;
-    // Every unrevoked active grant, the callable's list before expiry.
-    assert.deepEqual(staff.map((row) => row.uid).sort(),
-      callable.staff.map((row) => row.uid).sort());
-    assert.equal(staff.some((row) => row.uid === "revoked-1"), false);
-    assert.ok(staff.every((row) => row.expiresAtMillis > 0));
+    const until = 1_800_000_000_000 + 24 * hour;
+    // Every unrevoked active grant, by name.
+    assert.deepEqual(view, {
+      programId: "program-1", organizerId: "org-1", version: 1,
+      enabled: false, languages: ["en", "hi"], replyWithin: "fourHours",
+      escalationStaffUids: [], neverDoes: ["changesBookings",
+        "sharesOtherGuests", "guesses", "promisesForPlanner"],
+      tone: "warm", dailyTokenBudget: 200000, answerTopics: ["schedule",
+        "venues", "dressCode", "travel", "stay", "rsvp"],
+      attachmentReads: [], revision: 0, usesDefaults: true,
+      staff: [
+        {uid: "greeter-1", displayName: "Arjun", expiresAtMillis: until},
+        {uid: "hotelier-1", displayName: "Dev", expiresAtMillis: until},
+        {uid: "dispatcher-1", displayName: "Meera", expiresAtMillis: until},
+        {uid: "greeter-2", displayName: "Sana", expiresAtMillis: until},
+      ]});
     const text = JSON.stringify(view);
     for (const hidden of ["lastRequestId", "lastRequestHash",
       "updatedByUid", "sender", "phoneLastFour"]) {

@@ -437,7 +437,7 @@ and reject cross-field contradictions as well as schema-invalid values. They
 use generated request DTOs, retain the reviewed source and revisions for exact
 retries, and distinguish an operation's receipt revision from the latest view.
 No schema or generated contract change is needed for this native binding.
-The same shared schema now defines `getEventAttendanceReport` and its closed
+The attendance report (`hostEventAttendanceReports/{eventId}`) has a closed
 attendance classification/count projection. The current unified Host roster
 is read in a single SDK read-only snapshot with the same per-guest validation
 and decision policy. Imported or unlinked rows are included. Empty roster,
@@ -448,15 +448,13 @@ The aggregate cannot submit a decision or update legacy scorecard caches.
 Native report parsing checks exact field sets, closed variants, unique members,
 coverage and each count against the member classifications. It shares the
 individual closeout closure parser and exposes immutable per-guest scopes,
-without turning report evidence labels into mutation authority. The repository
-uses the generated live request; unavailable, unauthorized, oversized and
-malformed reads remain errors. Account-scoped providers discard prior reports
-on reload or auth change. Successful individual decisions invalidate only the
-matching event/account aggregate and fetch fresh totals.
+without turning report evidence labels into mutation authority. Unavailable,
+unauthorized and malformed reads remain errors, and account-scoped providers
+discard prior reports on reload or auth change.
 The Host close-out screen reads the report from the server-written
 `hostEventAttendanceReports/{eventId}` view (organizerId, eventId, the report as
 `view`, version 1), rebuilt by triggers on `eventAttendees`,
-`eventAttendanceDispositions` and `events` with the callable's own builder.
+`eventAttendanceDispositions` and `events`.
 Current managers get it by id; a view not written yet reads as missing. Didn't
 come for a booked guest nobody checked in records a no-show through
 `getEventAttendanceDisposition` then `recordEventNoShow`.
@@ -2654,8 +2652,8 @@ local time, is refused, as a published edit refuses it. Seeds, the demo
 tooling and the Suvbot demo worlds create published events the same way. An
 event's source revision for offer settings, offer plans and admission is its
 `setupRevision`; a missing or malformed revision is an invalid event, never a
-fallback to the document's update time. Rich edits, cancellation, deletion and
-create-photo recovery act on published events whatever created them, raise
+fallback to the document's update time. Rich edits, cancellation and
+deletion act on published events whatever created them, raise
 `setupRevision` (deletion removes the event) and refuse private events, which
 belong to the progressive setup commands; an event without a publication
 state or setup revision is refused as invalid. Dev and prod are reseeded after
@@ -2681,7 +2679,8 @@ tracked as an imported event's outbound link. The public catch-event
 projection carries `showGuestList: false`, `priceHidden: true` and
 `externalBooking` only when they differ from the defaults. The details
 command sets `planVisibleToGuests`, which the `eventSuccessPlans` read rule
-enforces for guests, and `externalBooking`, which keeps Catch registration
+enforces for guests and which leaves `itinerary` out of the public event copy,
+and `externalBooking`, which keeps Catch registration
 closed and lets publishing skip Catch admission terms. Event preferences take
 two optional intents, `bookingMode` (`anyone` | `followersFirst` |
 `askFirst`) and `waitlistEnabled`; an omitted one keeps the saved choice, and
@@ -3511,12 +3510,12 @@ replaces `eventBookings`:
 - `eventAttendeeImports` records actor, event, client idempotency key, format,
   canonical payload hash, counts, bounded row errors and terminal state. It is
   not a copy of the uploaded file.
-- the Host upload mapper retains invalid and ambiguous source rows for the
+- the Host import (`importGuestList`) retains invalid and ambiguous source rows for the
   saved intake review and blocks any batch above the callable's 250-row limit;
   it does not silently import a first page.
   A host import that targets an existing Catch-booking attendee fails before
   writing roster rows or a receipt; booking status and financial authority stay
-  with Catch. `manageHostRosterIntake` stores private, server-only sessions and
+  with Catch. `importGuestList` stores private, server-only sessions and
   nested apply receipts. Each session binds the manager, organizer, event, file
   fingerprint, mapping, complete row evidence, explicit exclusions and revision.
   Preview labels additions, updates, unchanged rows, exclusions and identity
@@ -5715,7 +5714,7 @@ work list: a row per programme staff grant (`program`), event staff grant
 (`event`) and organiser team membership (`team`), kept by triggers on those
 three sources and on programme titles and status, event names and organiser
 names, and created for existing sources by the `host-assignment-views`
-copy-forward migration. A row carries what `listMyHostAssignments` listed (the
+copy-forward migration. A row carries the staff work list's facts (the
 title, the organiser's name, the duties with their scopes) and the facts its
 clock filtering used: `status` (inactive when the grant is revoked, its
 programme archived or gone, its event gone, or no duty can be live again),

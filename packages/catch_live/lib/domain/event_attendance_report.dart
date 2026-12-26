@@ -1,8 +1,7 @@
 import 'package:meta/meta.dart';
 
 /// One event's attendance report as `hostEventAttendanceReports/{eventId}`
-/// holds it: the roster report `getEventAttendanceReport` returns, kept by
-/// the server's triggers. A report not written yet reads as null.
+/// holds it, kept by the server's triggers. A report not written yet reads as null.
 @immutable
 class EventAttendanceReport {
   const EventAttendanceReport({

@@ -33,9 +33,6 @@
     "symbol": "CatchAvatar",
     "file": "packages/web-ui/src/components/CatchAvatar.tsx",
     "api": "styled",
-    "additionalSymbols": [
-      "CatchAvatarRow"
-    ],
     "storybook": {
       "status": "ready",
       "story": "packages/web-ui/src/components/CatchAvatar.stories.tsx",
@@ -54,15 +51,13 @@
         "veiled-dinner",
         "monogram",
         "monogram-display",
-        "row",
-        "row-veiled",
         "dark",
         "status-checked-in",
         "system-sizes",
         "system-colors"
       ]
     },
-    "notes": "CatchAvatar.count, .veiled and .monogram are recipe=\"count\" | \"veiled\" | \"monogram\" on the one component; CatchAvatarRow is the stack member. Avatars render aria-hidden: the name beside them carries the identity, as in the board rows and review items. A photo that fails to load falls back to initials, as Flutter's errorBuilder does."
+    "notes": "CatchAvatar.count, .veiled and .monogram are recipe=\"count\" | \"veiled\" | \"monogram\" on the one component. Avatars render aria-hidden: the name beside them carries the identity, as in the board rows and review items. A photo that fails to load falls back to initials, as Flutter's errorBuilder does."
   },
   "design": {
     "figma": {

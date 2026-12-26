@@ -1,10 +1,7 @@
 import {cleanup, render, screen} from "@testing-library/react";
 import {afterEach, describe, expect, it} from "vitest";
-import {CatchGap} from "./CatchGap";
-import {CatchInset} from "./CatchInset";
 import {CatchPageBody} from "./CatchPageBody";
 import {CatchPageMain} from "./CatchPageMain";
-import {CatchSectionList} from "./CatchSectionList";
 import {CatchLegacyText} from "./CatchLegacyText";
 
 afterEach(cleanup);
@@ -47,58 +44,6 @@ describe("CatchLegacyText", () => {
   });
 });
 
-describe("CatchGap", () => {
-  it("defaults to a vertical, stretched flow", () => {
-    render(<CatchGap data-testid="gap" size="related"><span>A</span><span>B</span></CatchGap>);
-
-    const gap = screen.getByTestId("gap");
-    expect(gap.tagName).toBe("DIV");
-    expect(gap.dataset).toMatchObject({
-      crossAxis: "stretch",
-      direction: "vertical",
-      mainAxis: "start",
-      size: "related",
-    });
-    expect(gap.hasAttribute("data-wrap")).toBe(false);
-  });
-
-  it("carries direction, alignment, wrap and element", () => {
-    render(
-      <CatchGap
-        as="ul"
-        crossAxisAlignment="center"
-        data-testid="gap"
-        direction="horizontal"
-        mainAxisAlignment="spaceBetween"
-        size="inline"
-        wrap
-      >
-        <li>One</li>
-      </CatchGap>,
-    );
-
-    const gap = screen.getByTestId("gap");
-    expect(gap.tagName).toBe("UL");
-    expect(gap.dataset).toMatchObject({
-      crossAxis: "center",
-      direction: "horizontal",
-      mainAxis: "spaceBetween",
-      size: "inline",
-      wrap: "true",
-    });
-  });
-});
-
-describe("CatchInset", () => {
-  it("pads by a semantic inset role", () => {
-    render(<CatchInset as="section" data-testid="inset" padding="contentRelaxed">Body</CatchInset>);
-
-    const inset = screen.getByTestId("inset");
-    expect(inset.tagName).toBe("SECTION");
-    expect(inset.dataset.padding).toBe("contentRelaxed");
-  });
-});
-
 describe("CatchPageBody", () => {
   it("applies the page gutter and default insets", () => {
     render(<CatchPageBody data-testid="body">Page</CatchPageBody>);
@@ -132,35 +77,5 @@ describe("CatchPageMain", () => {
     expect(main.id).toBe("top");
     expect(main.hasAttribute("data-gutter")).toBe(false);
     expect(main.dataset).toMatchObject({pb: "s0", pt: "s0"});
-  });
-});
-
-describe("CatchSectionList", () => {
-  it("separates sections by the section gap by default", () => {
-    render(
-      <CatchSectionList data-testid="list" emptyStateOmitted>
-        <section>First</section>
-        <section>Second</section>
-      </CatchSectionList>,
-    );
-
-    expect(screen.getByTestId("list").dataset.gap).toBe("section");
-  });
-
-  it("renders the caller's empty state when there are no sections", () => {
-    render(
-      <CatchSectionList emptyBuilder={() => <p>No sections yet</p>} emptyStateOmitted={false}>
-        {[]}
-        {null}
-      </CatchSectionList>,
-    );
-
-    expect(screen.getByText("No sections yet")).toBeTruthy();
-  });
-
-  it("renders nothing when empty content is explicitly omitted", () => {
-    const {container} = render(<CatchSectionList emptyStateOmitted>{false}</CatchSectionList>);
-
-    expect(container.childElementCount).toBe(0);
   });
 });

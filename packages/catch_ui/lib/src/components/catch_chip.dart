@@ -33,7 +33,7 @@ enum CatchChipSize { md, sm }
 ///   with [CatchChipMode.multiple].
 /// - [CatchChip.selectable] is a parent-owned independent binary choice or one
 ///   member of a multi-select set. Scalar scope, lifecycle, and mode rows use
-///   `CatchChoiceInput` or `CatchSelectionMenu.control` instead.
+///   `CatchChoiceInput` or a selection sheet instead.
 /// - [CatchChip.choice] is a checked member of a form or disclosure input.
 /// - [CatchChip.activity] renders caller-resolved text, glyph, and pigments.
 /// - [CatchChip.removable] exposes one removal action across the whole chip.
@@ -109,6 +109,8 @@ class CatchChip extends StatefulWidget {
     required ValueChanged<bool> onChanged,
     CatchContractFieldConstraints? contract,
     String? contractValue,
+    // Why the choice has no contract. The form inventory reads it where the
+    // chip is written; nothing draws it.
     String? contractExemption,
     bool enabled = true,
     Widget? leading,
@@ -123,7 +125,6 @@ class CatchChip extends StatefulWidget {
          onChanged: onChanged,
          contract: contract,
          contractValue: contractValue,
-         contractExemption: contractExemption,
          enabled: enabled,
          accent: accent,
          semanticsLabel: semanticsLabel,
@@ -209,23 +210,22 @@ class CatchChip extends StatefulWidget {
   const CatchChip._({
     super.key,
     required this._variant,
-    this._label,
+    this.label,
     this.leading,
-    this._selected = false,
-    this._enabled = true,
-    this._accent,
+    this.selected = false,
+    this.enabled = true,
+    this.accent,
     this._tintColor,
     this._inkColor,
     this._data,
     this._emphasis = CatchChipEmphasis.soft,
-    this._mode,
+    this.mode,
     this._onChanged,
-    this._onTap,
+    this.onTap,
     this._onRemove,
     this._semanticsLabel,
     this._contract,
     this._contractValue,
-    this._contractExemption,
     this._dot,
     this._colourWhenSelected = false,
     this._size = CatchChipSize.md,
@@ -237,53 +237,22 @@ class CatchChip extends StatefulWidget {
   final bool _colourWhenSelected;
   final CatchChipSize _size;
   final int? _count;
-  final CatchChipMode? _mode;
-  final String? _label;
+  final CatchChipMode? mode;
+  final String? label;
   final Widget? leading;
-  final bool _selected;
-  final bool _enabled;
-  final Color? _accent;
+  final bool selected;
+  final bool enabled;
+  final Color? accent;
   final Color? _tintColor;
   final Color? _inkColor;
   final CatchChipData? _data;
   final CatchChipEmphasis _emphasis;
   final ValueChanged<bool>? _onChanged;
-  final VoidCallback? _onTap;
+  final VoidCallback? onTap;
   final VoidCallback? _onRemove;
   final String? _semanticsLabel;
   final CatchContractFieldConstraints? _contract;
   final String? _contractValue;
-  final String? _contractExemption;
-
-  /// Visible label for tag, selectable, and removable chips, or the optional
-  /// label override for an activity chip.
-  String? get label => _label;
-
-  /// Parent-owned selection state. This is meaningful only for
-  /// [CatchChip.selectable] and [CatchChip.choice].
-  bool get selected => _selected;
-
-  bool get enabled => _enabled;
-  CatchChipMode? get mode => _mode;
-  VoidCallback? get onPressed => _enabled ? _onTap : null;
-  Color? get accent => _accent;
-  Color? get tintColor => _tintColor;
-  Color? get inkColor => _inkColor;
-  CatchChipData? get data => _data;
-  CatchChipEmphasis get emphasis => _emphasis;
-  ValueChanged<bool>? get onChanged => _onChanged;
-  VoidCallback? get onTap => _onTap;
-  VoidCallback? get onRemove => _onRemove;
-  String? get semanticsLabel => _semanticsLabel;
-  String? get contractExemption => _contractExemption;
-
-  /// The format whose colour dot leads a choice chip.
-  CatchFormat? get dot => _dot;
-  bool get colourWhenSelected => _colourWhenSelected;
-  CatchChipSize get size => _size;
-
-  /// The muted number after the label of a choice or link chip.
-  int? get count => _count;
 
   @override
   State<CatchChip> createState() => _CatchChipState();
@@ -302,22 +271,22 @@ class _CatchChipState extends State<CatchChip> {
     _CatchChipVariant.removable ||
     _CatchChipVariant.link ||
     _CatchChipVariant.filter => true,
-    _CatchChipVariant.activity => widget._onTap != null,
+    _CatchChipVariant.activity => widget.onTap != null,
     _CatchChipVariant.tag => false,
   };
 
-  bool get _interactive => _hasControlRole && widget._enabled;
+  bool get _interactive => _hasControlRole && widget.enabled;
 
   VoidCallback? get _onPressed {
     if (!_interactive) return null;
     return switch (widget._variant) {
       _CatchChipVariant.selectable => () => widget._onChanged!(
-        !widget._selected,
+        !widget.selected,
       ),
       _CatchChipVariant.activity ||
       _CatchChipVariant.choice ||
       _CatchChipVariant.link ||
-      _CatchChipVariant.filter => widget._onTap,
+      _CatchChipVariant.filter => widget.onTap,
       _CatchChipVariant.removable => widget._onRemove,
       _CatchChipVariant.tag => null,
     };
@@ -357,7 +326,7 @@ class _CatchChipState extends State<CatchChip> {
     );
     final t = CatchTokens.of(context);
     final data = widget._data;
-    final label = widget._label ?? data!.label;
+    final label = widget.label ?? data!.label;
     final radius = BorderRadius.circular(CatchRadius.pill);
     final duration = MediaQuery.maybeOf(context)?.disableAnimations == true
         ? Duration.zero
@@ -396,15 +365,15 @@ class _CatchChipState extends State<CatchChip> {
       case _CatchChipVariant.choice:
         final dot = widget._dot;
         final formatFill =
-            widget._colourWhenSelected && dot != null && widget._selected;
-        final accent = formatFill ? dot.accent : widget._accent ?? t.primary;
-        background = widget._selected ? accent : t.surface;
+            widget._colourWhenSelected && dot != null && widget.selected;
+        final accent = formatFill ? dot.accent : widget.accent ?? t.primary;
+        background = widget.selected ? accent : t.surface;
         foreground = formatFill
             ? dot.ink
-            : widget._selected
+            : widget.selected
             ? _inkForFill(t, accent)
             : t.ink;
-        border = widget._selected ? Colors.transparent : t.line2;
+        border = widget.selected ? Colors.transparent : t.line2;
         // A selected chip shows by its fill alone, as the system draws it:
         // no tick and no shadow. A chip filled with its format's colour would
         // hide the dot, so a check takes the dot's place.
@@ -413,7 +382,7 @@ class _CatchChipState extends State<CatchChip> {
             : dot != null
             ? _ChipDot(
                 color: dot.accent,
-                ring: widget._selected ? foreground : null,
+                ring: widget.selected ? foreground : null,
               )
             : widget.leading;
         textStyle = small
@@ -458,18 +427,18 @@ class _CatchChipState extends State<CatchChip> {
         ? CatchBorder.resolve(t, CatchBorderRole.focus)
         : (widget._variant == _CatchChipVariant.selectable ||
                   widget._variant == _CatchChipVariant.choice) &&
-              widget._selected
+              widget.selected
         ? CatchBorder.resolve(
             t,
             CatchBorderRole.selected,
             color: widget._colourWhenSelected
-                ? widget._dot?.accent ?? widget._accent
-                : widget._accent,
+                ? widget._dot?.accent ?? widget.accent
+                : widget.accent,
           )
         : _hasControlRole && border != Colors.transparent
         ? CatchBorder.interactive(
             t,
-            !widget._enabled
+            !widget.enabled
                 ? CatchInteractiveBorderState.disabled
                 : _pressed
                 ? CatchInteractiveBorderState.pressed
@@ -543,7 +512,7 @@ class _CatchChipState extends State<CatchChip> {
       duration: duration,
       curve: CatchMotion.standardCurve,
       child: AnimatedOpacity(
-        opacity: _hasControlRole && !widget._enabled
+        opacity: _hasControlRole && !widget.enabled
             ? CatchOpacity.disabledControl
             : CatchOpacity.visible,
         duration: duration,
@@ -561,15 +530,15 @@ class _CatchChipState extends State<CatchChip> {
       excludeSemantics: true,
       button: _hasControlRole ? true : null,
       selected: widget._variant == _CatchChipVariant.selectable
-          ? widget._selected
+          ? widget.selected
           : null,
       checked: widget._variant == _CatchChipVariant.choice
-          ? widget._selected
+          ? widget.selected
           : null,
       inMutuallyExclusiveGroup: widget._variant == _CatchChipVariant.choice
-          ? widget._mode == CatchChipMode.single
+          ? widget.mode == CatchChipMode.single
           : null,
-      enabled: _hasControlRole ? widget._enabled : null,
+      enabled: _hasControlRole ? widget.enabled : null,
       label:
           widget._semanticsLabel ??
           (widget._count == null

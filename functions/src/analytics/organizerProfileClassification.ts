@@ -25,9 +25,6 @@ import {organizerTrackingEventPolicyReason, organizerTrackingPublicationPolicy,
 export type OrganizerProfileClassification = "eligible" | "sensitive" |
   "unknown";
 
-/** The most events read per collection; more than this fails closed. */
-export const organizerProfileClassificationReadLimit = 200;
-
 export interface OrganizerProfileEvents {
   /** The organiser's native events (`events` where `organizerId` matches). */
   native: readonly Record<string, unknown>[];
@@ -101,24 +98,4 @@ export function classifyOrganizerProfile(
   // organiser at least one captured upcoming listing.
   if (native.length === 0 && upcoming.length === 0) return "unknown";
   return "eligible";
-}
-
-/** Reads the organiser's events within the limit and classifies the profile. */
-export async function readOrganizerProfileClassification(
-  db: FirebaseFirestore.Firestore, organizerId: string,
-  policy: OrganizerTrackingPublicationPolicy =
-  organizerTrackingPublicationPolicy
-): Promise<OrganizerProfileClassification> {
-  const limit = organizerProfileClassificationReadLimit;
-  const [native, external] = await Promise.all([
-    db.collection("events").where("organizerId", "==", organizerId)
-      .limit(limit + 1).get(),
-    db.collection("externalEvents")
-      .where("canonicalHostId", "==", organizerId).limit(limit + 1).get(),
-  ]);
-  return classifyOrganizerProfile({
-    native: native.docs.map((doc) => doc.data()),
-    external: external.docs.map((doc) => doc.data()),
-    truncated: native.size > limit || external.size > limit,
-  }, policy);
 }

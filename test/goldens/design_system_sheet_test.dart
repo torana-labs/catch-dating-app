@@ -54,7 +54,7 @@ Widget _sheet(BuildContext context) {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Catch — design system', style: CatchTextStyles.headline(context)),
+        Text('Catch — design system', style: CatchTextStyles.titleL(context)),
         const SizedBox(height: CatchSpacing.s5),
 
         _section(context, 'COLOR'),
@@ -68,8 +68,8 @@ Widget _sheet(BuildContext context) {
 
         _section(context, 'TYPE'),
         const SizedBox(height: CatchSpacing.s3),
-        Text('Tonight in Bandra.', style: CatchTextStyles.headline(context)),
-        Text('Sundowner Run Club', style: CatchTextStyles.displayS(context)),
+        Text('Tonight in Bandra.', style: CatchTextStyles.titleL(context)),
+        Text('Sundowner Run Club', style: CatchTextStyles.displaySm(context)),
         Text(
           'Long table, short questions',
           style: CatchTextStyles.displaySm(context),
@@ -92,7 +92,7 @@ Widget _sheet(BuildContext context) {
             color: CatchTokens.of(context).primary,
           ),
         ),
-        Text('7/10 · ₹1,400', style: CatchTextStyles.numericLarge(context)),
+        Text('7/10 · ₹1,400', style: CatchTextStyles.numericMeta(context)),
         Text('5.2 KM · 24 MIN', style: CatchTextStyles.mono(context)),
         const SizedBox(height: CatchSpacing.s6),
 

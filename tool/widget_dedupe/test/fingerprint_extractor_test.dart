@@ -37,7 +37,7 @@ void main() {
       containsAll([
         'CatchSpacing',
         'CatchTokens',
-        'CatchWelcomeTokens',
+        'CatchFieldTokens',
         'CatchTextStyles',
       ]),
     );

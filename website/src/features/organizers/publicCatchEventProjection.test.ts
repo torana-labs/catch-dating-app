@@ -142,6 +142,11 @@ it("leaves link-only events out of the live listing feed", () => {
   expect(snapshot(source)?.map((row) => row.event.id)).toEqual(["listed"]);
 });
 
+it("keeps the running order off the page while the host hides the plan", () => {
+  const itinerary = [{id: "gather", kind: "gather", offsetMinutes: 0, title: itineraryTitle}];
+  expect(project("event", {...base(), itinerary})?.event.itinerary).toEqual(itinerary);
+  expect(project("event", {...base(), itinerary, planVisibleToGuests: false})?.event).not.toHaveProperty("itinerary");
+});
 it("projects the host's guest settings only when they differ from the defaults", () => {
   expect(project("event", base())?.event).not.toHaveProperty("showGuestList");
   const settings = project("event", {...base(), showGuestList: false, priceHiddenUntilBookingOpens: true,

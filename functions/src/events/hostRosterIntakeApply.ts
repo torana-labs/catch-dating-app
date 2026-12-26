@@ -1,9 +1,6 @@
 import * as admin from "firebase-admin";
 import type {Firestore, Transaction} from "firebase-admin/firestore";
-import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
-import {requireAuth} from "../shared/auth";
-import {validateManageHostRosterIntakeCallablePayload} from
-  "../shared/generated/validators/manageHostRosterIntakeInput";
+import {HttpsError} from "firebase-functions/v2/https";
 import type {
   EventAttendeeDocument,
   EventDocument,
@@ -15,7 +12,7 @@ import {
   isEventOrganizerManager,
   requireEventOrganizer,
 } from "../shared/eventOrganizers";
-import {requireDoc, validateCallableWithAjv} from "../shared/validation";
+import {requireDoc} from "../shared/validation";
 import {checkRateLimit} from "../shared/rateLimit";
 import {
   EventAttendeeImportResult,
@@ -25,7 +22,6 @@ import {
   approveHostRosterIntakeApply,
   HostRosterCurrentRow,
   HostRosterIntakeDraft,
-  HostRosterIntakeRow,
   previewHostRosterIntake,
 } from "./hostRosterIntakeCore";
 import {
@@ -144,102 +140,6 @@ export function defaultHostRosterIntakeApplyDeps():
     importCanonical: (input) => importEventAttendeesForHost(input)};
 }
 
-export type ManageHostRosterIntakeResponse = {
-  draft: HostRosterIntakeDraft;
-  preview: ReturnType<typeof previewHostRosterIntake> | null;
-  receipt: HostRosterAppliedReview | null;
-  result: EventAttendeeImportResult | null;
-};
-
-/**
- * Legacy Host entrypoint for the saved review workflow. Current Catch Host
- * builds resume, revise and apply every guest list through the
- * guests.import-list command (commands/importGuestList.ts: input.sessionId,
- * or input.eventId alone for the newest waiting list), which shares this
- * module's session store and applyHostRosterIntake. This callable stays
- * deployed only for older app builds; it can be removed once they are below
- * the support floor.
- */
-export async function manageHostRosterIntakeHandler(
-  request: CallableRequest<unknown>,
-  deps: HostRosterIntakeManageDeps = defaultHostRosterIntakeApplyDeps()
-): Promise<ManageHostRosterIntakeResponse> {
-  const hostUid = requireAuth(request);
-  await deps.rateLimit(hostUid);
-  const data = validateCallableWithAjv(request,
-    validateManageHostRosterIntakeCallablePayload) as unknown as
-    Record<string, unknown>;
-  const action = data.action;
-  if (!["start", "get", "latest", "revise", "preview", "apply"].includes(
-    typeof action === "string" ? action : "")) {
-    throw new HttpsError("invalid-argument", "Invalid roster intake action.");
-  }
-  if (action === "start") {
-    const draft = await startHostRosterIntake(deps, {
-      hostUid,
-      organizerId: stringValue(data.organizerId, "organizerId"),
-      eventId: stringValue(data.eventId, "eventId"),
-      fileFingerprint: stringValue(data.fileFingerprint, "fileFingerprint"),
-      fileName: stringValue(data.fileName, "fileName"),
-      format: enumValue(data.format, ["csv", "xlsx"], "format"),
-      headers: stringArray(data.headers, "headers"),
-      mapping: numberMap(data.mapping, "mapping"),
-      rows: objectArray(data.rows, "rows") as unknown as
-        HostRosterIntakeRow[],
-    });
-    return reviewResponse(draft, deps);
-  }
-  if (action === "latest") {
-    // The newest draft waiting in review for this event, such as a roster
-    // the host forwarded by email or WhatsApp.
-    if (!deps.store.latestInReview) {
-      throw new HttpsError("internal", "Roster intake lookup is missing.");
-    }
-    const latest = await deps.store.latestInReview({hostUid,
-      organizerId: stringValue(data.organizerId, "organizerId"),
-      eventId: stringValue(data.eventId, "eventId")}, deps.authorize);
-    if (!latest) {
-      throw new HttpsError("not-found", "No guest list is waiting for review.",
-        {reason: "no_draft_in_review"});
-    }
-    return reviewResponse(latest, deps);
-  }
-  const sessionId = stringValue(data.sessionId, "sessionId");
-  const draft = await deps.store.get({sessionId, hostUid}, deps.authorize);
-  if (!draft) throw new HttpsError("not-found", "Roster intake not found.");
-  if (action === "get") {
-    const receipt = draft.state === "applied" ?
-      await deps.store.getAppliedReview({sessionId, hostUid},
-        deps.authorize) : null;
-    return {draft, preview: null, receipt, result: null};
-  }
-  if (action === "revise") {
-    const revised = await deps.store.revise({sessionId, hostUid,
-      expectedRevision: integerValue(data.expectedRevision,
-        "expectedRevision"),
-      rows: objectArray(data.rows, "rows") as unknown as
-        HostRosterIntakeRow[],
-      excludedRowIds: stringArray(data.excludedRowIds, "excludedRowIds"),
-      mapping: data.mapping === undefined ? undefined :
-        numberMap(data.mapping, "mapping"),
-    }, deps.authorize);
-    return reviewResponse(revised, deps);
-  }
-  if (action === "apply") {
-    const reviewHash = stringValue(data.reviewHash, "reviewHash");
-    const result = await applyHostRosterIntake({hostUid, sessionId,
-      reviewHash}, deps);
-    const applied = await deps.store.get({sessionId, hostUid}, deps.authorize);
-    const receipt = await deps.store.getAppliedReview({sessionId, hostUid},
-      deps.authorize);
-    if (!applied || !receipt) {
-      throw new HttpsError("internal", "Roster intake receipt is missing.");
-    }
-    return {draft: applied, preview: receipt.preview, receipt, result};
-  }
-  return reviewResponse(draft, deps);
-}
-
 /**
  * Starts a review session for one file, or resumes the one already open for
  * it. A resumed session whose rows or mapping differ is revised to them.
@@ -266,9 +166,16 @@ export async function startHostRosterIntake(
   return draft;
 }
 
+export type HostRosterIntakeReview = {
+  draft: HostRosterIntakeDraft;
+  preview: ReturnType<typeof previewHostRosterIntake> | null;
+  receipt: HostRosterAppliedReview | null;
+  result: EventAttendeeImportResult | null;
+};
+
 /** The review (or the applied receipt) for one draft. */
 export async function reviewResponse(draft: HostRosterIntakeDraft,
-  deps: HostRosterIntakeManageDeps): Promise<ManageHostRosterIntakeResponse> {
+  deps: HostRosterIntakeManageDeps): Promise<HostRosterIntakeReview> {
   if (draft.state === "applied") {
     const receipt = await deps.store.getAppliedReview({
       sessionId: draft.sessionId, hostUid: draft.hostUid,
@@ -278,58 +185,6 @@ export async function reviewResponse(draft: HostRosterIntakeDraft,
   const currentRows = await deps.loadInitialCurrentRows(draft);
   return {draft, preview: previewHostRosterIntake({draft, currentRows}),
     receipt: null, result: null};
-}
-
-function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    throw new HttpsError("invalid-argument", "Roster intake data is invalid.");
-  }
-  return value as Record<string, unknown>;
-}
-
-function stringValue(value: unknown, field: string): string {
-  if (typeof value !== "string") {
-    throw new HttpsError("invalid-argument", `${field} is invalid.`);
-  }
-  return value;
-}
-
-function integerValue(value: unknown, field: string): number {
-  if (!Number.isSafeInteger(value)) {
-    throw new HttpsError("invalid-argument", `${field} is invalid.`);
-  }
-  return value as number;
-}
-
-function stringArray(value: unknown, field: string): string[] {
-  if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) {
-    throw new HttpsError("invalid-argument", `${field} is invalid.`);
-  }
-  return value;
-}
-
-function objectArray(value: unknown, field: string): Record<string, unknown>[] {
-  if (!Array.isArray(value) || value.some((item) => !item ||
-      typeof item !== "object" || Array.isArray(item))) {
-    throw new HttpsError("invalid-argument", `${field} is invalid.`);
-  }
-  return value as Record<string, unknown>[];
-}
-
-function numberMap(value: unknown, field: string): Record<string, number> {
-  const data = record(value);
-  if (Object.values(data).some((item) => !Number.isSafeInteger(item))) {
-    throw new HttpsError("invalid-argument", `${field} is invalid.`);
-  }
-  return data as Record<string, number>;
-}
-
-function enumValue<T extends string>(value: unknown, values: readonly T[],
-  field: string): T {
-  if (typeof value !== "string" || !values.includes(value as T)) {
-    throw new HttpsError("invalid-argument", `${field} is invalid.`);
-  }
-  return value as T;
 }
 
 function managerAuthorizer(db: Firestore): AuthorizeHostRosterSession {

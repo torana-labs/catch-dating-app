@@ -87,8 +87,6 @@ class OnboardingProfilePromptsState {
     return answerTexts[index];
   }
 
-  int answerLengthForSlot(int index) => answerTextForSlot(index).length;
-
   List<String> availablePromptIds(int index) {
     final currentPromptId = selectedPromptIdForSlot(index);
     final usedPromptIds = {
@@ -110,13 +108,6 @@ class OnboardingProfilePromptsState {
   OnboardingProfilePromptsSubmitIntent? submitIntent() {
     if (!canContinue) return null;
     return OnboardingProfilePromptsSubmitIntent(prompts: promptAnswers);
-  }
-
-  static List<String> defaultPromptIds() {
-    return List<String>.generate(
-      maxProfilePromptAnswers,
-      defaultPromptIdForSlot,
-    );
   }
 
   static List<String> normalizeSelectedPromptIds(Iterable<String> promptIds) {

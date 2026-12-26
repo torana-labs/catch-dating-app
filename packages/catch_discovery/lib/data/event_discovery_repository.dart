@@ -418,15 +418,6 @@ bool _matchesDistance(Event event, EventDiscoveryQuery query) {
   return center.distanceTo(eventLocation) / 1000 <= maxDistanceKm;
 }
 
-String eventDiscoveryGeoCellFor({
-  required double latitude,
-  required double longitude,
-}) {
-  final latBucket = (latitude / eventDiscoveryGeoCellSizeDegrees).floor();
-  final lngBucket = (longitude / eventDiscoveryGeoCellSizeDegrees).floor();
-  return '$latBucket:$lngBucket';
-}
-
 List<String> eventDiscoveryGeoCellsForRadius({
   required LocationCoordinate? center,
   required double? radiusKm,

@@ -77,22 +77,5 @@ void main() {
       expect(data?.containsKey('reactionTargetId'), isFalse);
       expect(data?.containsKey('comment'), isFalse);
     });
-
-    test('fetchSwipedUserIds reads profile decision paths', () async {
-      final firestore = FakeFirebaseFirestore();
-      final repository = SwipeRepository(firestore);
-
-      await firestore
-          .collection('profileDecisions')
-          .doc('runner-1')
-          .collection('outgoing')
-          .doc('runner-2')
-          .set({'targetId': 'runner-2'});
-
-      await expectLater(
-        repository.fetchSwipedUserIds(uid: 'runner-1'),
-        completion({'runner-2'}),
-      );
-    });
   });
 }

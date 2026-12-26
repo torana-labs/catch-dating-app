@@ -157,36 +157,4 @@ extension EventDraftX on EventDraft {
     return RouteEventPlan.tryFromJson(routePlan) ==
         RouteEventPlan.defaultForActivity(activity);
   }
-
-  String get summary {
-    final parts = <String>[];
-    if (name != null) parts.add(name!);
-    if (distance != null) {
-      var distPart = '${distance!}km';
-      if (paceName != null) distPart += ' $paceName';
-      parts.add(distPart);
-    } else if (customActivityLabel != null) {
-      parts.add(customActivityLabel!);
-    } else if (activityKind != null && activityKind != 'socialRun') {
-      parts.add(_activityLabel(activityKind!));
-    } else if (paceName != null) {
-      parts.add(paceName!);
-    }
-    if (meetingPoint != null) parts.add(meetingPoint!);
-    if (selectedDateMillis != null) {
-      final d = DateTime.fromMillisecondsSinceEpoch(selectedDateMillis!);
-      parts.add('${d.day}/${d.month}');
-    }
-    if (parts.isEmpty) return 'Empty draft';
-    return parts.join(' · ');
-  }
-}
-
-String _activityLabel(String name) {
-  return ActivityKind.values
-      .firstWhere(
-        (activityKind) => activityKind.name == name,
-        orElse: () => ActivityKind.openActivity,
-      )
-      .label;
 }

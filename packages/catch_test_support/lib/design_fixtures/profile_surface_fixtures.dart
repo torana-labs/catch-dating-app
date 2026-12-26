@@ -284,7 +284,7 @@ final class ProfileSurfaceFixtures {
     required String seed,
   }) {
     return List<ProfilePhoto>.generate(5, (index) {
-      final definition = defaultPhotoPromptForIndex(index);
+      final definition = photoPromptCatalog[index % photoPromptCatalog.length];
       final url =
           'https://images.unsplash.com/photo-${_photoSeeds[index]}?w=900&q=80';
       return ProfilePhoto.uploaded(
@@ -411,9 +411,6 @@ class ProfileFixtureUserProfileRepository implements UserProfileRepository {
     required double longitude,
     String? city,
   }) async {}
-
-  @override
-  Future<void> setProfileComplete({required String uid}) async {}
 }
 
 class ProfileFixturePublicProfileRepository implements PublicProfileRepository {
@@ -424,10 +421,6 @@ class ProfileFixturePublicProfileRepository implements PublicProfileRepository {
   @override
   Stream<PublicProfile?> watchPublicProfile({required String uid}) =>
       Stream<PublicProfile?>.value(profiles[uid]);
-
-  @override
-  Future<PublicProfile?> fetchPublicProfile({required String uid}) async =>
-      profiles[uid];
 
   @override
   Future<List<PublicProfile>> fetchPublicProfiles(List<String> uids) async => [
@@ -442,10 +435,6 @@ class ProfileFixtureSafetyRepository implements SafetyRepository {
   @override
   Stream<List<BlockedUser>> watchBlockedUsers({required String uid}) =>
       const Stream<List<BlockedUser>>.empty();
-
-  @override
-  Future<Set<String>> fetchBlockedUserIds({required String uid}) async =>
-      const <String>{};
 
   @override
   Future<void> blockUser({

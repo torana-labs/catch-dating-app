@@ -6,10 +6,8 @@ import {Timestamp} from "firebase-admin/firestore";
 import {projectEventPreferences, updatePrivateEventPreferences} from
   "./preferences";
 import {createPrivateEventSetup, ProgressiveSetupDependencies} from "./service";
-import {getManagerEventSetupDefaults} from
-  "../../organizers/eventSetupDefaults/service";
-import {eventSetupDefaultsDependencies} from
-  "../../organizers/eventSetupDefaults/dependencies";
+import {reviewedDefaults} from
+  "../../organizers/eventSetupDefaults/testDefaults";
 import type {UpdatePrivateEventPreferencesCallablePayload} from
   "../../shared/generated/updatePrivateEventPreferencesCallablePayload";
 
@@ -71,8 +69,7 @@ async function setup() {
       timezone: {mode: "set", value: "Asia/Kolkata"},
     },
   }});
-  const defaults = await getManagerEventSetupDefaults({actorUid: "host1",
-    organizerId: "org1", deps: eventSetupDefaultsDependencies(db)});
+  const defaults = await reviewedDefaults(db);
   const command: UpdatePrivateEventPreferencesCallablePayload = {
     organizerId: "org1", eventId: "event1", requestId: "preferences-1",
     expectedSetupRevision: 1, expectedPreferencesRevision: 0,
@@ -276,8 +273,7 @@ test("an event takes the organizer's payment link", async () => {
       paymentLink: {enabled: true, url},
       localTransfer: {enabled: false, rail: null, payee: null},
       cash: {enabled: false}}}});
-  const defaults = await getManagerEventSetupDefaults({actorUid: "host1",
-    organizerId: "org1", deps: eventSetupDefaultsDependencies(h.db)});
+  const defaults = await reviewedDefaults(h.db);
   const intents = without(h.command.intents, "reusablePaymentPage");
   await h.save({reviewedDefaultsHash: defaults.preferencesHash,
     intents: {...intents, paymentLink: {mode: "inherit"}}});

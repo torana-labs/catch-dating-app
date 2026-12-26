@@ -242,26 +242,6 @@ void main() {
       );
     });
 
-    test('watchOrganizersByLocationSortedByRating orders by rating', () async {
-      final lowerRated = buildOrganizer(
-        id: 'club-low',
-        location: 'in-dl-delhi-ncr',
-        rating: 3.8,
-      );
-      final topOrganizer = buildOrganizer(
-        id: 'club-top',
-        location: 'in-dl-delhi-ncr',
-        rating: 4.9,
-      );
-      await _seedOrganizer(firestore, lowerRated);
-      await _seedOrganizer(firestore, topOrganizer);
-
-      await expectLater(
-        repository.watchOrganizersByLocationSortedByRating('in-dl-delhi-ncr'),
-        emits([topOrganizer, lowerRated]),
-      );
-    });
-
     test('watchOrganizersByIds hides app-hidden search matches', () async {
       final visible = buildOrganizer(id: 'visible');
       final hidden = buildOrganizer(
@@ -569,11 +549,6 @@ void main() {
         (_, _) {},
         fireImmediately: true,
       );
-      final ratingSubscription = container.listen(
-        watchOrganizersByLocationSortedByRatingProvider('in-mh-mumbai'),
-        (_, _) {},
-        fireImmediately: true,
-      );
       final hostedSubscription = container.listen(
         watchOrganizersHostedByProvider('host-1'),
         (_, _) {},
@@ -581,13 +556,11 @@ void main() {
       );
       addTearDown(organizerSubscription.close);
       addTearDown(locationSubscription.close);
-      addTearDown(ratingSubscription.close);
       addTearDown(hostedSubscription.close);
       await container.pump();
 
       expect(organizerSubscription.read().value, organizer);
       expect(locationSubscription.read().value, [organizer, topOrganizer]);
-      expect(ratingSubscription.read().value?.first.id, 'club-top');
       expect(hostedSubscription.read().value, [organizer, topOrganizer]);
       expect(
         await container.read(fetchOrganizerProvider(organizer.id).future),

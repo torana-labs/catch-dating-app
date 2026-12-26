@@ -22,10 +22,6 @@ class PickedOrganizerImage {
   final Uint8List bytes;
 }
 
-class PickedOrganizerPhoto extends PickedOrganizerImage {
-  const PickedOrganizerPhoto({required super.image, required super.bytes});
-}
-
 class PickedOrganizerProfileImage extends PickedOrganizerImage {
   const PickedOrganizerProfileImage({
     required super.image,
@@ -62,23 +58,6 @@ class CreateOrganizerController extends _$CreateOrganizerController {
 
   @override
   void build() {}
-
-  Future<List<PickedOrganizerPhoto>> pickOrganizerPhotos({
-    int imageQuality = 85,
-    int? limit,
-  }) async {
-    final images = await ref
-        .read(imageUploadRepositoryProvider)
-        .pickImages(
-          purpose: ImageUploadPurpose.organizerPhoto,
-          imageQuality: imageQuality,
-          limit: limit,
-        );
-    return [
-      for (final image in images)
-        PickedOrganizerPhoto(image: image, bytes: await image.readAsBytes()),
-    ];
-  }
 
   Future<PickedOrganizerProfileImage?> pickProfileImage({
     int imageQuality = 85,

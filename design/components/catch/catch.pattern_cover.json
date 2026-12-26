@@ -4,7 +4,7 @@
     "vehicle": "widgetbook-contract",
     "reason": "The Widgetbook contract shows the pattern alone, with a centred mark and at a compact square; catch_pattern_cover_test pins that the cover fills its space, centres its child and compares its colours by value."
   },
-  "name": "CatchPatternCover",
+  "name": "CatchActivityCover",
   "status": "active",
   "kind": "composite",
   "tier": "T3",
@@ -13,7 +13,7 @@
     "CoverArtwork",
     "GeneratedCover"
   ],
-  "summary": "Artwork for a cover that has no photo: a diagonal wash, a hairline grid, two soft blocks and a route with two stops under a light-to-dark scrim, with an optional centred child. The caller picks the five colours, usually from a stable seed.",
+  "summary": "Artwork for an event that has no photo: a duotone in the activity's two colors, its line pattern in white over it and its glyph large in a corner, with a third band for dense thumbnails. catch_events' EventBackdropImage passes an activity's colors, pattern and glyph to it.",
   "design": {
     "figma": {
       "status": "unmapped",
@@ -33,24 +33,69 @@
   "contract": {
     "props": [
       {
-        "name": "colors",
-        "type": "object",
+        "name": "accent",
+        "type": "color",
         "required": true,
-        "dartType": "CatchPatternCoverColors",
-        "notes": "start and end are the diagonal wash, line the route and grid, block the two soft shapes, and accent the two route stops."
+        "dartType": "Color"
       },
       {
-        "name": "child",
-        "type": "widget",
+        "name": "deep",
+        "type": "color",
+        "required": true,
+        "dartType": "Color"
+      },
+      {
+        "name": "variant",
+        "type": "object",
+        "required": true,
+        "dartType": "CatchActivityCoverVariant"
+      },
+      {
+        "name": "icon",
+        "type": "object",
+        "required": true,
+        "dartType": "IconData"
+      },
+      {
+        "name": "dense",
+        "type": "bool",
         "required": false,
-        "dartType": "Widget?",
-        "notes": "Centred over the pattern and under the scrim, such as an icon tile."
+        "default": false,
+        "dartType": "bool"
+      },
+      {
+        "name": "iconAlignment",
+        "type": "object",
+        "required": false,
+        "default": "Alignment.bottomRight",
+        "dartType": "Alignment"
+      },
+      {
+        "name": "iconSize",
+        "type": "number",
+        "required": false,
+        "default": 132,
+        "dartType": "double"
+      },
+      {
+        "name": "iconOpacity",
+        "type": "number",
+        "required": false,
+        "default": "CatchOpacity.activityArtworkGlyph",
+        "dartType": "double"
+      },
+      {
+        "name": "patternOpacity",
+        "type": "number",
+        "required": false,
+        "default": "CatchOpacity.activityArtworkPattern",
+        "dartType": "double"
       }
     ],
     "states": [
-      "pattern",
-      "with-mark",
-      "compact"
+      "full-artwork",
+      "dense",
+      "activity-pigment"
     ],
     "slots": [
       "child"
@@ -60,11 +105,7 @@
       "theme.light.color.surface"
     ],
     "dartRoles": [
-      "CatchTokens.editorialWhite",
-      "CatchTokens.editorialBlack",
-      "CatchOpacity.organizerCoverHighlightOverlay",
-      "CatchOpacity.organizerCoverLowScrim",
-      "CatchStroke.hairline"
+      "CatchActivityCoverVariant"
     ],
     "goldens": [],
     "accessibility": {
@@ -85,7 +126,7 @@
   "handoff": {
     "allowedChildren": [],
     "notes": [
-      "The organizer cover draws one when an organizer has no photo, with colours picked from the organizer so the same organizer always gets the same cover.",
+      "EventBackdropImage in catch_events passes the activity's colors, pattern and glyph; screens use that.",
       "It is decoration: give the surrounding image or card its label."
     ]
   },
@@ -103,19 +144,19 @@
     "conceptId": "catch.pattern_cover"
   },
   "dart": {
-    "symbol": "CatchPatternCover",
-    "file": "packages/catch_ui/lib/src/components/catch_pattern_cover.dart",
+    "symbol": "CatchActivityCover",
+    "file": "packages/catch_ui/lib/src/components/catch_activity_cover.dart",
     "constructors": [
-      "CatchPatternCover"
+      "CatchActivityCover"
     ]
   },
   "level": "L3",
   "roleNoun": "Cover",
   "naming": {
-    "useCase": "Pattern",
+    "useCase": "Activity",
     "comparedWith": [
-      "catch.club_cover"
+      "catch.graded_image"
     ],
-    "reason": "The club cover resolves an organizer's photo, grade and fallback. A pattern cover is only the fallback artwork, drawn from colours the caller picks, with no photo or organizer of its own."
+    "reason": "Draws the motif of an event's activity, one of sixteen, from the activity's two colors, with its glyph. GradedImage tints a photo."
   }
 }

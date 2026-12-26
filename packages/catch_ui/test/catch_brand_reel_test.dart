@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('CatchBrandReelTimeline', () {
     test('runs the canvas script: nine phrases in about seven seconds', () {
-      expect(CatchBrandReelScript.phrases, [
+      expect(_phrases(), [
         'out more',
         'out tonight',
         'out together',
@@ -48,7 +48,7 @@ void main() {
     });
 
     test('lights each phrase on the seam while it sits there', () {
-      final starts = CatchBrandReelTimeline.phraseStartsMs;
+      final starts = _phraseStartsMs();
       var t = 0;
       var b = 0;
       for (var k = 0; k < starts.length; k += 1) {
@@ -238,4 +238,37 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+}
+
+/// Each phrase as the seam spells it: the reel's words, one swapped a beat.
+List<String> _phrases() {
+  const top = ['out', 'run', 'dance', 'meet', 'out'];
+  const bottom = ['more', 'tonight', 'together', 'again', 'more'];
+  var t = 0;
+  var b = 0;
+  return [
+    '${top[t]} ${bottom[b]}',
+    for (final beat in CatchBrandReelScript.beats)
+      if (beat.line == CatchBrandReelPlacement.top)
+        '${top[++t]} ${bottom[b]}'
+      else
+        '${top[t]} ${bottom[++b]}',
+  ];
+}
+
+/// When each phrase comes to rest: after the lead, every earlier hold and
+/// every earlier change.
+List<int> _phraseStartsMs() {
+  var at = CatchBrandReelTimeline.leadMs;
+  return [
+    for (final (k, hold) in CatchBrandReelTimeline.holdsMs.indexed)
+      () {
+        final start = at;
+        at += hold;
+        if (k < CatchBrandReelTimeline.changesMs.length) {
+          at += CatchBrandReelTimeline.changesMs[k];
+        }
+        return start;
+      }(),
+  ];
 }

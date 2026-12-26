@@ -64,28 +64,14 @@ Future<PageCursor<Event>> timelineEventCursor(String id) async {
 
 class PagedEventRepository extends Fake implements EventRepository {
   PagedEventRepository({
-    required this.activeSteps,
     required this.pastSteps,
     this.cancelledSteps = const [],
   });
 
-  final List<TimelinePageStep> activeSteps;
   final List<TimelinePageStep> pastSteps;
   final List<TimelinePageStep> cancelledSteps;
   final List<PageCursor<Event>?> cancelledStartAfterCalls = [];
-  final List<PageCursor<Event>?> activeStartAfterCalls = [];
   final List<PageCursor<Event>?> pastStartAfterCalls = [];
-
-  @override
-  Future<TimelinePage> fetchActiveEventsPage({
-    required String organizerId,
-    required DateTime sessionBoundary,
-    PageCursor<Event>? startAfter,
-    int limit = ReadLimitPolicy.directoryPage,
-  }) {
-    activeStartAfterCalls.add(startAfter);
-    return activeSteps.removeAt(0)();
-  }
 
   @override
   Future<TimelinePage> fetchPastEventsPage({
@@ -125,27 +111,13 @@ HostEventsTimelineControllerProvider timelineProvider(
 // Drain queued provider publications through the shared deterministic helper.
 Future<void> flushTimeline() => flushTestEventQueue();
 
-enum TimelineSource { active, past, cancelled }
+enum TimelineSource { past, cancelled }
 
 class PendingTimelineReads {
   PendingTimelineReads(this.prefix);
   final String prefix;
-  final active = Completer<TimelinePage>();
   final past = Completer<TimelinePage>();
   final cancelled = Completer<TimelinePage>();
-
-  void completeUpcoming({
-    TimelineSource? failure,
-    Object? error,
-    Map<TimelineSource, Object> failures = const {},
-  }) {
-    final errors = {...failures, ?failure: error!};
-    completeTimelineRead(
-      active,
-      TimelinePage(items: [buildEvent(id: '$prefix-active')], hasMore: false),
-      errors[TimelineSource.active],
-    );
-  }
 
   void completeHistory({
     TimelineSource? failure,
@@ -185,7 +157,6 @@ void completeTimelineRead<T>(Completer<T> completer, T value, Object? error) {
 
 PagedEventRepository timelineRepositoryFor(List<PendingTimelineReads> reads) =>
     PagedEventRepository(
-      activeSteps: [for (final read in reads) () => read.active.future],
       pastSteps: [for (final read in reads) () => read.past.future],
       cancelledSteps: [for (final read in reads) () => read.cancelled.future],
     );

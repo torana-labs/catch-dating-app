@@ -11,14 +11,8 @@ export const organizerListingCopy = {
     suppressed: {compact: "Unavailable", label: "Listing unavailable"},
     unknown: {compact: "Unknown", label: "Status unavailable"},
   },
-  eventActions: {
-    readOrganizerReviews: "Read organizer reviews",
-  },
   claims: {
     runtimeUnavailable: "Claim submission needs the website Firebase/App Check config.",
-    introEyebrow: "For organizers",
-    introTitle: "Help guests find the right details.",
-    introBody: `${brand.name} builds unclaimed profiles from public sources. The organizer can claim this page to manage what appears here.`,
   },
   detail: {
     aboutTitle: (name: string) => `About ${name}`,
@@ -28,23 +22,6 @@ export const organizerListingCopy = {
       // Some labels name one ("Supper club") and some the kind ("Run clubs").
       return `${name} is listed under ${kind} in ${city}. This profile is built from public sources and hasn’t been confirmed by the organizer yet.`;
     },
-    claimStateLabel: "Claim state",
-    eventsEyebrow: "Events",
-    formatsLabel: "What they do",
-    freshnessLabel: "Freshness",
-    organizerEyebrow: "Organizer",
-    ownershipLabel: "Ownership",
-    railAriaLabel: (name: string) => `${name} listing actions`,
     shareAction: "Share",
-    sourceCountLabel: "Source count",
-    sourcesEyebrow: "Sources",
-    viewEventsAction: "View events",
-    viewSourcesAction: "View sources",
-  },
-  reviews: {
-    unavailableLabel: "Reviews unavailable",
-    unavailableTitle: "Public reviews are not available for this listing.",
-    pendingAcknowledgement: "Review submitted for moderation.",
-    runtimeUnavailable: "Review submission is unavailable in this website build.",
   },
 } as const;

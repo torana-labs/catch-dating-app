@@ -15,10 +15,8 @@ import {readFileSync} from "node:fs";
 import {dirname, resolve} from "node:path";
 import {DEMO_MAPPINGS_SCHEMA, DEMO_PREVIEW_SCHEMA, DEMO_READ_FORM_SCHEMA,
   DEMO_REVIEW_SCHEMA, DEMO_SCHEMAS} from "./demoSchemas";
-import {
-  allowedRedirectUri, decideConnectionRequest, handleOAuth, issuerFor,
-  readConnectionRequest, type ConnectionDecision,
-} from "./oauth";
+import {decideConnectionRequest, handleOAuth, readConnectionRequest, type ConnectionDecision} from "./oauth";
+import {allowedRedirectUri} from "../platform/agentAccess/oauth";
 
 const NOW = new Date("2026-12-21T10:00:00.000Z");
 const ISSUER = "https://admin.example.test";
@@ -247,9 +245,10 @@ test("metadata names the Admin origin as issuer and the MCP resource", async () 
   assert.deepEqual((server.reply.body as Data).code_challenge_methods_supported,
     ["S256"]);
   // A forged host never becomes the issuer.
-  assert.equal(issuerFor({headers: {"x-forwarded-host": "evil.example"},
-    protocol: "https"} as unknown as DoorRequest, HOSTS),
-  BRAND.web.adminOrigin);
+  const forged = call("GET", "/.well-known/oauth-authorization-server",
+    {headers: {"x-forwarded-host": "evil.example"}});
+  await handleOAuth(forged.req, forged.res, f.oauthDeps);
+  assert.equal((forged.reply.body as Data).issuer, BRAND.web.adminOrigin);
 });
 
 test("only https, loopback and app redirect URIs register", () => {

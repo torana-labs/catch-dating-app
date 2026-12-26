@@ -2289,6 +2289,24 @@ description:
 - the released Host clients expose provider unavailability and setup blockers
   rather than enabling a campaign composer optimistically.
 
+#### Before switching WhatsApp replies on for another number or project
+
+Each of these is checked by a person, apart from the setup scripts:
+
+1. Audit the saved message history and where it came from for every STOP.
+2. Verify the deployed function that records STOP in one step, and the exact
+   time it took over.
+3. Verify the current staff member, recipient, preferences and permanent STOP
+   state.
+4. Approve how readiness is granted, when it expires and how it is revoked.
+5. Approve the exact deployment change and the settings it needs.
+6. Verify the pinned sender credential's metadata and that few can read it.
+7. Review one inbound message and its exact reply through the signed-in App
+   Check path.
+8. After an unknown outcome keep the consumed claim; never reset it to retry.
+
+#### Follower updates
+
 Follower updates on WhatsApp (route `organizerFollowerWhatsapp`) need one more
 step per organiser, after their number is connected and its test message is
 delivered: the organiser submits the `organizer_follower_update` template on

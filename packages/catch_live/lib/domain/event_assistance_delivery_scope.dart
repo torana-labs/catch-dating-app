@@ -52,11 +52,7 @@ final class EventAssistanceDeliveryQuery {
   final String organizerId;
   final String eventId;
   final String? cursor;
-  Map<String, Object?> get context => {
-    'mode': 'live',
-    'organizerId': organizerId,
-    'eventId': eventId,
-  };
+
   EventAssistanceDeliveryScope scopeFor(String messageId) =>
       EventAssistanceDeliveryScope(
         organizerId: organizerId,

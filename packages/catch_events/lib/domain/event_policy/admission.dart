@@ -107,8 +107,6 @@ class EventPrivateAccessPolicy {
   final String? inviteCodeHint;
   final bool privateLinkEnabled;
 
-  bool get requiresInviteCode => mode == EventPrivateAccessMode.inviteCode;
-
   factory EventPrivateAccessPolicy.fromJson(Map<String, dynamic> json) {
     return EventPrivateAccessPolicy(
       mode: _enumFromName(

@@ -1,7 +1,6 @@
 import {generatedWebsiteCities, generatedWebsiteCountries} from "./generated/catalog";
 import {inMarket} from "./in";
 import type {MarketCity} from "./types";
-import {interpolateContent} from "../interpolate";
 import type {CatchPhoneCountryCode} from "@catch/web-ui/phone";
 
 export const activeMarket = inMarket;
@@ -31,20 +30,3 @@ export const activeEventLiveCities = activeMarket.cities.filter(
 export const activeFeaturedCity = activeMarket.cities.find(
   (city) => city.id === activeMarket.featuredCityId
 )!;
-
-const liveCityList = activeEventLiveCities.map((city) => city.label);
-
-export const activeMarketCopy = {
-  heroEyebrow: interpolateContent(activeMarket.heroEyebrowTemplate, {
-    cities: liveCityList.join(" · ").toLocaleUpperCase(activeMarket.locale),
-  }),
-  heroTicketLabel: interpolateContent(activeMarket.heroTicketLabelTemplate, {
-    city: activeFeaturedCity.label.toLocaleUpperCase(activeMarket.locale),
-  }),
-  downloadBody: interpolateContent(activeMarket.downloadBodyTemplate, {
-    cities: new Intl.ListFormat(activeMarket.locale, {
-      style: "long",
-      type: "conjunction",
-    }).format(liveCityList),
-  }),
-} as const;

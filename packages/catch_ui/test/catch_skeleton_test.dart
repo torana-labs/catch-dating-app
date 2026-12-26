@@ -62,11 +62,6 @@ void main() {
                   hasContext: true,
                   hasBadge: true,
                 ),
-                const CatchConversationLayout.placeholder(
-                  hasTimestamp: true,
-                  hasContext: true,
-                  hasActivity: true,
-                ),
               ],
             ),
           ),
@@ -75,7 +70,6 @@ void main() {
       await tester.pump();
       expect(find.text(CatchSkeleton.sampleRecordTitle), findsOneWidget);
       expect(find.text(CatchSkeleton.samplePersonName), findsOneWidget);
-      expect(find.text(CatchSkeleton.sampleConversationName), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp('Loading')), findsNothing);
       expect(tester.takeException(), isNull);
     } finally {

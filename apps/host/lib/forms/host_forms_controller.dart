@@ -7,11 +7,9 @@ import 'package:catch_forms/domain/forms/host_form_configuration.dart';
 import 'package:catch_forms/domain/forms/host_form_conversion.dart';
 import 'package:catch_forms/domain/forms/host_form_definition.dart';
 import 'package:catch_forms/domain/forms/host_form_editor.dart';
-import 'package:catch_forms/domain/forms/host_form_export.dart';
 import 'package:catch_forms/domain/forms/host_form_logic.dart';
 import 'package:catch_forms/domain/forms/host_form_payment.dart';
 import 'package:catch_forms/domain/forms/host_form_question.dart';
-import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/domain/forms/host_form_section.dart';
 import 'package:catch_forms/domain/forms/host_form_share.dart';
 import 'package:catch_forms/domain/forms/host_form_summary.dart';
@@ -358,7 +356,13 @@ class HostFormEditorController extends _$HostFormEditorController
   void addOption(int sectionIndex, int questionIndex) => _mutate((definition) {
     final currentSection = definition.sections[sectionIndex];
     final currentQuestion = currentSection.questions[questionIndex];
-    final ordinal = currentQuestion.options.length + 1;
+    // Past any "Option 4" still there after another choice was removed.
+    var ordinal = currentQuestion.options.length + 1;
+    while (currentQuestion.options.any(
+      (option) => option.label == 'Option $ordinal',
+    )) {
+      ordinal++;
+    }
     final question = currentQuestion.addOption(
       HostFormQuestionOption.create(
         optionId: _newId('option'),
@@ -371,11 +375,13 @@ class HostFormEditorController extends _$HostFormEditorController
     );
   });
 
+  /// Takes a choice out of a question that has more than two. The draft
+  /// changes; people keep the choices of the version they answered.
   void removeOption(int sectionIndex, int questionIndex, int optionIndex) =>
       _mutate((definition) {
         final currentSection = definition.sections[sectionIndex];
         final currentQuestion = currentSection.questions[questionIndex];
-        if (currentQuestion.options.length <= 2) return definition;
+        if (!currentQuestion.canRemoveOption) return definition;
         final question = currentQuestion.removeOption(optionIndex);
         return definition.replaceSection(
           sectionIndex,
@@ -631,6 +637,8 @@ class HostFormsController {
     title: title,
   );
 
+  /// A new draft with the same questions as [source].
+  /// @internal Waiting for the owner: should hosts duplicate a form again?
   Future<HostFormEditor> duplicate({
     required HostFormSummary source,
     required String requestId,
@@ -640,22 +648,16 @@ class HostFormsController {
     requestId: requestId,
   );
 
+  /// Deletes a form that was never published ([HostFormSummary.canDeleteDraft]).
+  /// @internal Waiting for the owner: should hosts delete draft forms again?
   Future<void> deleteDraft(HostFormSummary form) => _repository.deleteDraft(
     organizerId: form.organizerId,
     formId: form.formId,
     expectedRevision: form.draftRevision,
   );
 
-  Future<void> setLifecycle({
-    required HostFormSummary form,
-    required HostFormLifecycleAction action,
-  }) => _repository.setLifecycle(
-    organizerId: form.organizerId,
-    formId: form.formId,
-    expectedStatus: form.status,
-    action: action,
-  );
-
+  /// A share link of its own, so the answers it brings can be counted.
+  /// @internal Waiting for the owner: should hosts make named share links again?
   Future<HostFormShareLink> createShareLink({
     required String organizerId,
     required String formId,
@@ -668,22 +670,6 @@ class HostFormsController {
     label: label,
     source: source,
     requestId: requestId,
-  );
-
-  Future<HostFormExportReceipt> requestExport({
-    required String organizerId,
-    required String formId,
-    required String requestId,
-    required HostFormExportFormat format,
-    required Set<HostFormResponseStatus> statuses,
-    String? versionId,
-  }) => _repository.requestExport(
-    organizerId: organizerId,
-    formId: formId,
-    requestId: requestId,
-    format: format,
-    statuses: statuses,
-    versionId: versionId,
   );
 
   Future<HostFormConversionPreview> previewConversion({

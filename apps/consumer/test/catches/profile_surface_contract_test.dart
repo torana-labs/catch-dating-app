@@ -54,7 +54,6 @@ void main() {
     );
 
     // Running preferences are not part of the profile: no pace or distance.
-    expect(find.byType(CatchMetricSection), findsNothing);
     expect(find.text('PACE'), findsNothing);
     expect(
       find.text('Shared run context from the same event.'),

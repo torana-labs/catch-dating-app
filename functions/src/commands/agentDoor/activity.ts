@@ -9,7 +9,7 @@ import {usedToday} from "./limits";
 // The organizer door's activity (README.md, Activity): the shared log, with
 // what the connection used today, for the people who may see it.
 
-export {AGENT_ACTIVITY, type ActivityOutcome} from
+export {type ActivityOutcome} from
   "../../platform/agentAccess/activity";
 
 export const recordActivity = (deps: OAuthDeps, entry: ActivityEntry &

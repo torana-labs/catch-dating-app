@@ -1,7 +1,7 @@
+import 'package:catch_bookings/domain/viewer_event_availability.dart';
 import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/domain/event_constraints.dart';
 import 'package:catch_events/domain/event_eligibility.dart';
-import 'package:catch_events/domain/event_service.dart';
 import 'package:catch_profiles/domain/user_profile.dart';
 import 'package:catch_test_support/events_test_helpers.dart'
     show cohortCountsFromGenderCounts, storedPolicyForTerms;
@@ -67,6 +67,17 @@ void main() {
     );
   }
 
+  /// What the event page tells a viewer with no booking yet.
+  EventEligibility? eligibilityFor(
+    Event event,
+    UserProfile user, {
+    required DateTime now,
+  }) => resolveViewerEventAvailability(
+    event: event,
+    userProfile: user,
+    now: now,
+  ).eligibility;
+
   test(
     'minimal identity can book unrestricted events without age or photos',
     () {
@@ -77,7 +88,7 @@ void main() {
         phoneNumber: '+919876543210',
       );
       expect(
-        EventService.eligibilityFor(buildEvent(), user, now: referenceNow),
+        eligibilityFor(buildEvent(), user, now: referenceNow),
         isA<Eligible>(),
       );
       for (final constraints in [
@@ -85,7 +96,7 @@ void main() {
         const EventConstraints(maxMen: 5),
       ]) {
         expect(
-          EventService.eligibilityFor(
+          eligibilityFor(
             buildEvent(constraints: constraints),
             user,
             now: referenceNow,
@@ -105,10 +116,7 @@ void main() {
       final event = buildEvent(
         startTime: referenceNow.subtract(const Duration(hours: 2)),
       );
-      expect(
-        EventService.eligibilityFor(event, user, now: referenceNow),
-        isA<EventPast>(),
-      );
+      expect(eligibilityFor(event, user, now: referenceNow), isA<EventPast>());
     },
   );
 
@@ -117,13 +125,9 @@ void main() {
     final user = buildUser();
     final event = buildEvent(startTime: now.add(const Duration(minutes: 30)));
 
-    expect(EventService.eligibilityFor(event, user, now: now), isA<Eligible>());
+    expect(eligibilityFor(event, user, now: now), isA<Eligible>());
     expect(
-      EventService.eligibilityFor(
-        event,
-        user,
-        now: now.add(const Duration(hours: 1)),
-      ),
+      eligibilityFor(event, user, now: now.add(const Duration(hours: 1))),
       isA<EventPast>(),
     );
   });
@@ -134,7 +138,7 @@ void main() {
     // User born 5 years ago → age ~5; minAge = 18
     final user = buildUser(birthYear: DateTime.now().year - 5);
     final event = buildEvent(constraints: const EventConstraints(minAge: 18));
-    final result = EventService.eligibilityFor(event, user, now: referenceNow);
+    final result = eligibilityFor(event, user, now: referenceNow);
     expect(result, isA<AgeTooYoung>());
     expect((result as AgeTooYoung).minAge, 18);
   });
@@ -145,7 +149,7 @@ void main() {
     // User born 60 years ago → age ~60; maxAge = 40
     final user = buildUser(birthYear: DateTime.now().year - 60);
     final event = buildEvent(constraints: const EventConstraints(maxAge: 40));
-    final result = EventService.eligibilityFor(event, user, now: referenceNow);
+    final result = eligibilityFor(event, user, now: referenceNow);
     expect(result, isA<AgeTooOld>());
     expect((result as AgeTooOld).maxAge, 40);
   });
@@ -160,10 +164,7 @@ void main() {
         constraints: const EventConstraints(maxMen: 2),
         genderCounts: {'man': 2}, // at cap
       );
-      expect(
-        EventService.eligibilityFor(event, user, now: referenceNow),
-        isA<EventFull>(),
-      );
+      expect(eligibilityFor(event, user, now: referenceNow), isA<EventFull>());
     },
   );
 
@@ -173,10 +174,7 @@ void main() {
       constraints: const EventConstraints(maxMen: 5),
       genderCounts: {'man': 4},
     );
-    expect(
-      EventService.eligibilityFor(event, user, now: referenceNow),
-      isA<Eligible>(),
-    );
+    expect(eligibilityFor(event, user, now: referenceNow), isA<Eligible>());
   });
 
   // ── #18: EventFull ──────────────────────────────────────────────────────────
@@ -186,10 +184,7 @@ void main() {
     () {
       final user = buildUser();
       final event = buildEvent(capacityLimit: 2, bookedCount: 2);
-      expect(
-        EventService.eligibilityFor(event, user, now: referenceNow),
-        isA<EventFull>(),
-      );
+      expect(eligibilityFor(event, user, now: referenceNow), isA<EventFull>());
     },
   );
 
@@ -201,46 +196,7 @@ void main() {
       final user = buildUser();
       final event =
           buildEvent(); // all defaults: future, 20 capacity, 0 sign-ups
-      expect(
-        EventService.eligibilityFor(event, user, now: referenceNow),
-        isA<Eligible>(),
-      );
+      expect(eligibilityFor(event, user, now: referenceNow), isA<Eligible>());
     },
   );
-
-  // ── #20: statusFor maps fresh-viewer eligibility to EventSignUpStatus ──────
-
-  group('#20 statusFor', () {
-    test('EventPast → EventSignUpStatus.past', () {
-      final user = buildUser();
-      final event = buildEvent(
-        startTime: referenceNow.subtract(const Duration(days: 1)),
-      );
-      expect(event.statusFor(user, now: referenceNow), EventSignUpStatus.past);
-    });
-
-    test('EventFull → EventSignUpStatus.full', () {
-      final user = buildUser();
-      final event = buildEvent(capacityLimit: 1, bookedCount: 1);
-      expect(event.statusFor(user, now: referenceNow), EventSignUpStatus.full);
-    });
-
-    test('Eligible → EventSignUpStatus.eligible', () {
-      final user = buildUser();
-      final event = buildEvent();
-      expect(
-        event.statusFor(user, now: referenceNow),
-        EventSignUpStatus.eligible,
-      );
-    });
-
-    test('Waitlistable cohort cap → EventSignUpStatus.full', () {
-      final user = buildUser();
-      final event = buildEvent(
-        constraints: const EventConstraints(maxMen: 1),
-        genderCounts: {'man': 1},
-      );
-      expect(event.statusFor(user, now: referenceNow), EventSignUpStatus.full);
-    });
-  });
 }

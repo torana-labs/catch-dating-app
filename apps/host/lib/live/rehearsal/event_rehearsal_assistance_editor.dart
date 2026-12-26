@@ -5,14 +5,11 @@ import 'package:catch_account/data/authenticated_session.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_assistance_view_model.dart';
 import 'package:catch_host_app/live/rehearsal/event_rehearsal_movement_view_model.dart';
 import 'package:catch_live/data/event_rehearsal_repository.dart';
-import 'package:catch_live/domain/event_assistance_case_change.dart';
 import 'package:catch_live/domain/event_rehearsal.dart';
 import 'package:catch_live/domain/event_rehearsal_assistance_command.dart';
-import 'package:catch_live/domain/event_rehearsal_help_requests.dart';
 import 'package:catch_live/domain/event_rehearsal_publication.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_rehearsal_assistance_editor.g.dart';
@@ -81,7 +78,6 @@ final class RehearsalAssistanceForm extends RehearsalAssistanceEditorState {
 /// it never promotes an accepted send or reported intention into delivery/arrival.
 @riverpod
 class EventRehearsalAssistanceEditor extends _$EventRehearsalAssistanceEditor {
-  static final applyMutation = Mutation<EventRehearsalBootstrap>();
   int _epoch = 0;
   AuthenticatedSession? _account;
   Future<EventRehearsalBootstrap>? _inFlight;
@@ -239,17 +235,6 @@ class EventRehearsalAssistanceEditor extends _$EventRehearsalAssistanceEditor {
       throw rehearsalReviewExpired;
     }
   }
-
-  void selectHelpResolution(
-    RehearsalOpenHelpCase request,
-    AssistanceCaseDecision decision,
-  ) => _select(
-    () => RehearsalResolveAssistance(
-      snapshot: request,
-      actorUid: _review.account.uid,
-      decision: decision,
-    ),
-  );
 
   void _select(
     RehearsalAssistanceCommand? Function() resolve, {

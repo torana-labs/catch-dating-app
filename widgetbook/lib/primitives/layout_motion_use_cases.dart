@@ -2,53 +2,10 @@ import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import 'package:widgetbook_workspace/preview_layout_contracts.dart';
 import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
 import '../support/widgetbook_frame.dart';
-import 'package:widgetbook_workspace/preview_layout_contracts.dart';
-
-@widgetbook.UseCase(
-  name: 'Fraction and absolute cap',
-  type: CatchFractionalViewport,
-  path: '[Core primitives]/Layout',
-)
-Widget fractionalWidthStates(BuildContext context) => WidgetbookCatalogFrame(
-  title: 'Fractional content width',
-  catalogId: 'catch.screen_body.fractional_max_width',
-  children: [
-    for (final fraction in [0.5, 1.0])
-      CatchFractionalViewport(
-        fraction: fraction,
-        maxWidth: 280,
-        child: WidgetbookFrame(
-          child: CatchText(
-            'Fraction $fraction; maximum 280',
-            variant: CatchTextVariant.bodySmall,
-            tone: CatchTextTone.primary,
-          ),
-        ),
-      ),
-  ],
-);
-
-@widgetbook.UseCase(
-  name: 'Editable pager content',
-  type: CatchPagerFocusViewport,
-  path: '[Core primitives]/Layout',
-)
-Widget pagerFocusStates(BuildContext context) => WidgetbookCatalogFrame(
-  title: 'Pager focus boundary',
-  catalogId: 'catch.screen_body.pager_focus_boundary',
-  children: const [
-    CatchPagerFocusViewport(
-      child: WidgetbookFrame(
-        child: TextField(
-          decoration: InputDecoration(labelText: 'Pager message'),
-        ),
-      ),
-    ),
-  ],
-);
 
 @widgetbook.UseCase(
   name: 'Resting and transition poses',

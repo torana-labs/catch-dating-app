@@ -3,7 +3,6 @@ import test from "node:test";
 import {hash, PARTNER_TERMS_VERSION, type PartnerDeps} from "../partners/model";
 import {FakeFirestore} from "../operations/testFirestore";
 import {
-  getPartnerDemoReview,
   partnerDemoPreviewMaterial,
   projectPartnerDemoReview,
   type PartnerDemoReviewGrant,
@@ -222,13 +221,12 @@ test(
       },
     };
     const rejected = assert.rejects(
-      getPartnerDemoReview(
+      listPartnerDemoReviews(
         deps,
         {uid: scope.actorUid, roles: []},
         {
           organizerId: scope.organizerId,
           expectedAssignmentRevision: scope.assignmentRevision,
-          blueprintId: source.blueprintId,
         },
       ),
       /revoked Auth/u,
@@ -563,12 +561,9 @@ test(
       await assert.rejects(
         proposePartnerDemoWording(f.deps, f.actor, f.proposalInput),
       );
-      await assert.rejects(
-        getPartnerDemoReview(f.deps, f.actor, {
-          ...f.listInput,
-          blueprintId: f.source.blueprintId,
-        }),
-      );
+      const shown = await listPartnerDemoReviews(f.deps, f.actor, f.listInput)
+        .then((list) => list.rows, () => []);
+      assert.deepEqual(shown, []);
       assert.deepEqual(f.fake.entries(), before);
     }
   },

@@ -13,26 +13,6 @@ abstract final class HostCampaignBlockers {
   static const scheduleInPast = 'scheduleInPast';
 }
 
-String? hostCampaignBridgeBlocker({
-  required bool hasPersistableAudience,
-  required HostMessagingSetup? messagingSetup,
-  required bool audienceCoverageComplete,
-}) {
-  if (!hasPersistableAudience) {
-    return HostCampaignBlockers.noReachableRecipients;
-  }
-  if (!audienceCoverageComplete) {
-    return HostCampaignBlockers.audienceCoveragePartial;
-  }
-  if (messagingSetup?.providerConfigured == false) {
-    return HostCampaignBlockers.providerSetupRequired;
-  }
-  if (messagingSetup?.connection?.isActive != true) {
-    return HostCampaignBlockers.senderInactive;
-  }
-  return null;
-}
-
 bool hostCampaignTemplateUsesInvite(HostWhatsappTemplate template) =>
     template.variableNames.any(hostCampaignIsInviteVariable);
 

@@ -67,6 +67,4 @@ class CatchNoticeData {
 
   /// Whether the caller chose an icon, rather than the default.
   bool get hasIcon => _icon != null;
-
-  bool get isPersistent => duration == null;
 }

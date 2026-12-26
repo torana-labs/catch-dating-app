@@ -80,7 +80,10 @@ export function adminManageAdMatchingOptOutSpec(
   };
 }
 
-/** The deployed path of adminManageAdMatchingOptOut, for tests. */
+/**
+ * The deployed path of adminManageAdMatchingOptOut, for tests.
+ * @internal Its tests call the deployed path here.
+ */
 export function adminManageAdMatchingOptOutHandler(
   request: CallableRequest<unknown>, deps: AdMatchingOptOutDeps = defaultDeps):
   Promise<Response> {

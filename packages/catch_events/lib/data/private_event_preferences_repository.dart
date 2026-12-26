@@ -44,35 +44,6 @@ final _idPattern = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$');
 final _requestPattern = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{7,127}$');
 final _hashPattern = RegExp(r'^[a-f0-9]{64}$');
 
-/// Parses a Host-entered override before constructing the full ten-field
-/// command. URL reuse still requires separate, explicit Host attestation.
-Map<String, Object?> privateEventPreferenceSetIntentForInput(
-  String field,
-  String value,
-) {
-  final trimmed = value.trim();
-  if (trimmed.isEmpty) throw const FormatException('Empty event preference');
-  switch (field) {
-    case 'usualDurationMinutes':
-    case 'offerValidityMinutes':
-    case 'expectedAmountMinor':
-      final minutesOrAmount = int.tryParse(trimmed);
-      if (minutesOrAmount == null) {
-        throw const FormatException('Invalid numeric event preference');
-      }
-      return {'mode': 'set', 'value': minutesOrAmount};
-    case 'currency':
-      return {'mode': 'set', 'value': trimmed.toUpperCase()};
-    case 'paymentLink':
-      if (!isCanonicalPublicPaymentPageUrl(trimmed)) {
-        throw const FormatException('Invalid event payment link');
-      }
-      return {'mode': 'set', 'value': PaymentLink.on(trimmed).toJson()};
-    default:
-      return {'mode': 'set', 'value': trimmed};
-  }
-}
-
 /// The first ten event-local intentions are required by the command; a null
 /// field there has no meaning: inherit, set and clear must remain
 /// distinguishable. The optional intents ([bookingMode]) are null when left
@@ -112,25 +83,6 @@ class PrivateEventPreferenceIntents {
 
   /// Whether the event takes a waitlist when full; null leaves it out.
   final EventSetupValue<bool>? waitlistEnabled;
-
-  /// A copy with the optional intents replaced; null keeps each.
-  PrivateEventPreferenceIntents withOptional({
-    EventSetupValue<String>? bookingMode,
-    EventSetupValue<bool>? waitlistEnabled,
-  }) => PrivateEventPreferenceIntents(
-    usualDurationMinutes: usualDurationMinutes,
-    preferredVenueId: preferredVenueId,
-    offerValidityMinutes: offerValidityMinutes,
-    collectionPreference: collectionPreference,
-    currency: currency,
-    offerMessageTemplate: offerMessageTemplate,
-    paymentInstructions: paymentInstructions,
-    paymentLink: paymentLink,
-    admissionPreset: admissionPreset,
-    expectedAmountMinor: expectedAmountMinor,
-    bookingMode: bookingMode ?? this.bookingMode,
-    waitlistEnabled: waitlistEnabled ?? this.waitlistEnabled,
-  );
 
   /// A copy with [bookingMode] replaced.
   PrivateEventPreferenceIntents withBookingMode(

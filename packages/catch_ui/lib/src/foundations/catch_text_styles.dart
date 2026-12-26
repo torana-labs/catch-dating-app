@@ -1,24 +1,8 @@
-// catch_ui: export hide catchWelcomeTextStyle
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/src/foundations/catch_fonts.dart';
 import 'package:catch_ui/src/foundations/catch_root.dart';
 import 'package:catch_ui/src/primitives/catch_text_variant.dart';
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-
-/// Package-internal welcome paint; use CatchWelcomeText from the public API.
-/// The welcome reel is set exactly as the native launch mark draws `Outmore_`
-/// (`tool/branding/generate_catch_icon.swift`), so the two read as one line.
-@internal
-TextStyle catchWelcomeTextStyle(Color color) => CatchFonts.voice(
-  fontSize: CatchWelcomeTokens.welcomeLineFontSize,
-  height: 1,
-  fontWeight: FontWeight(CatchWelcomeTokens.welcomeLineWeight.round()),
-  letterSpacing:
-      CatchWelcomeTokens.welcomeLineTrackingEm *
-      CatchWelcomeTokens.welcomeLineFontSize,
-  color: color,
-);
 
 /// Catch's typographic scale — the system's type roles (blueprint D22), which
 /// `GeneratedCatchTypeRoleTokens` carries: Archivo for the display roles and the
@@ -87,14 +71,6 @@ abstract final class CatchTextStyles {
     letterSpacing: 0,
   );
 
-  /// Prominent measured quantity, aligned with tabular figures.
-  static TextStyle metric(BuildContext context, {Color? color}) => _tabular(
-    _functionProfile(
-      CatchPlatformTokens.typography.metric,
-      color: color ?? CatchTokens.of(context).ink,
-    ),
-  );
-
   // ===========================================================================
   // DISPLAY — Archivo (brand display and deliberate poster moments)
   // ===========================================================================
@@ -106,54 +82,6 @@ abstract final class CatchTextStyles {
     quiet: CatchTextVariant.displaySm,
     color: color ?? _ink(context),
   );
-
-  /// 30px display (`display-section`): event and club titles in lists and hero
-  /// bars.
-  static TextStyle displayS(BuildContext context, {Color? color}) => _display(
-    GeneratedCatchTypeRoleTokens.displaySection,
-    context,
-    quiet: CatchTextVariant.displaySection,
-    color: color ?? _ink(context),
-  );
-
-  /// 38px display (`display-title`): page heroes and the welcome reel.
-  static TextStyle displayM(BuildContext context, {Color? color}) => _display(
-    GeneratedCatchTypeRoleTokens.displayTitle,
-    context,
-    quiet: CatchTextVariant.displayTitle,
-    color: color ?? _ink(context),
-  );
-
-  /// 48px display (`display-lg`): celebration and live-countdown moments.
-  static TextStyle displayL(BuildContext context, {Color? color}) => _display(
-    GeneratedCatchTypeRoleTokens.displayLg,
-    context,
-    quiet: CatchTextVariant.displayLg,
-    color: color ?? _ink(context),
-  );
-
-  /// 64px display (`display-xl`): poster-scale moments.
-  static TextStyle displayXl(BuildContext context, {Color? color}) => _display(
-    GeneratedCatchTypeRoleTokens.displayXl,
-    context,
-    quiet: CatchTextVariant.displayXl,
-    color: color ?? _ink(context),
-  );
-
-  /// 96px display (`display-hero`): the largest poster moment.
-  static TextStyle displayXxl(BuildContext context, {Color? color}) => _display(
-    GeneratedCatchTypeRoleTokens.displayHero,
-    context,
-    quiet: CatchTextVariant.displayHero,
-    color: color ?? _ink(context),
-  );
-
-  /// System title scale for functional root-screen headings.
-  static TextStyle headline(BuildContext context, {Color? color}) =>
-      _functionProfile(
-        CatchPlatformTokens.typography.headline,
-        color: color ?? CatchTokens.of(context).ink,
-      );
 
   // ===========================================================================
   // FUNCTION — platform system font (UI titles, body, labels, controls)
@@ -271,12 +199,6 @@ abstract final class CatchTextStyles {
         color: color ?? CatchTokens.of(context).ink,
       ).copyWith(fontWeight: FontWeight.w600);
 
-  static TextStyle buttonLg(BuildContext context, {Color? color}) =>
-      _functionProfile(
-        CatchPlatformTokens.typography.body,
-        color: color ?? CatchTokens.of(context).ink,
-      ).copyWith(fontWeight: FontWeight.w600);
-
   /// Count badge on overlapping avatars (parametric size).
   static TextStyle avatarCount(
     BuildContext context, {
@@ -330,15 +252,6 @@ abstract final class CatchTextStyles {
     color: color,
   );
 
-  /// Compact tabular stat figure (sans).
-  static TextStyle statCompact(BuildContext context, {Color? color}) =>
-      _tabular(
-        _functionProfile(
-          CatchPlatformTokens.typography.secondary,
-          color: color ?? CatchTokens.of(context).ink,
-        ).copyWith(fontWeight: FontWeight.w700),
-      );
-
   static TextStyle transparentInput() =>
       const TextStyle(color: Colors.transparent);
 
@@ -378,13 +291,6 @@ abstract final class CatchTextStyles {
     color: color ?? CatchTokens.of(context).ink2,
   );
 
-  /// Label for an owner that also enforces uppercase (`label-kicker`).
-  static TextStyle monoCapsLabel(BuildContext context, {Color? color}) =>
-      _label(
-        GeneratedCatchTypeRoleTokens.labelKicker,
-        color: color ?? CatchTokens.of(context).ink2,
-      );
-
   /// Smallest label — date-rail weekday/month, micro meta (`label-badge`).
   static TextStyle monoLabelS(BuildContext context, {Color? color}) => _label(
     GeneratedCatchTypeRoleTokens.labelBadge,
@@ -398,12 +304,6 @@ abstract final class CatchTextStyles {
         height: 1.40,
         color: color ?? CatchTokens.of(context).ink,
       );
-
-  /// Tabular numerals for prominent quantities (`title-row`: `6/6`, `2.3 km`).
-  static TextStyle numericLarge(BuildContext context, {Color? color}) => _label(
-    GeneratedCatchTypeRoleTokens.titleRow,
-    color: color ?? CatchTokens.of(context).ink,
-  );
 
   /// Smaller tabular figure for inline meta (`7 km · 4 min walk`).
   static TextStyle numericMeta(BuildContext context, {Color? color}) =>
@@ -432,45 +332,12 @@ abstract final class CatchTextStyles {
     color: color ?? CatchTokens.of(context).ink,
   );
 
-  /// Oversized tabular stat number.
-  static TextStyle statDisplay(BuildContext context, {Color? color}) =>
-      CatchFonts.mono(
-        fontSize: 36,
-        fontWeight: FontWeight.w700,
-        height: 1,
-        color: color ?? CatchTokens.of(context).ink,
-      );
-
-  /// Compact numeric seal on club cards.
-  static TextStyle organizerMemberSeal(BuildContext context, {Color? color}) =>
-      statusLabel(context, color: color).copyWith(height: 1.05);
-
   static TextStyle debugDetails(BuildContext context, {Color? color}) =>
       CatchFonts.mono(
         fontSize: 12,
         height: 1.35,
         color: color ?? CatchTokens.of(context).ink2,
       );
-
-  /// Icon-font style for raster-only art such as native map marker PNGs.
-  ///
-  /// This is deliberately not an app-text role. It preserves the font metadata
-  /// carried by [icon] while keeping icon rasterization inside the design-system
-  /// boundary instead of allowing feature-owned raw [TextStyle] construction.
-  static TextStyle iconRasterGlyph({
-    required IconData icon,
-    required double size,
-    required Color color,
-    List<Shadow> shadows = const <Shadow>[],
-  }) => TextStyle(
-    color: color,
-    fontFamily: icon.fontFamily,
-    package: icon.fontPackage,
-    fontFamilyFallback: icon.fontFamilyFallback,
-    fontSize: size,
-    height: 1,
-    shadows: shadows,
-  );
 
   /// Material fallback slots for unstyled framework widgets.
   ///

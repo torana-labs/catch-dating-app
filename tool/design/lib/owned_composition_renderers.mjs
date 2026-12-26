@@ -11,7 +11,7 @@ function declare(file, library, owner, names, returns) {
     declarations.push({file, library, owner, name, returnType});
   }
 }
-for (const owner of ["CatchFieldLayout", "CatchRecordLayout", "CatchPersonLayout", "CatchConversationLayout"]) {
+for (const owner of ["CatchFieldLayout", "CatchRecordLayout", "CatchPersonLayout"]) {
   declare(`${ui}components/catch_field_layout.dart`, field, owner,
     ["_leading", "_body"], ["Widget", "Widget?"]);
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:catch_account/data/auth_repository.dart';
 import 'package:catch_consumer_app/onboarding/onboarding_flow_state.dart';
@@ -330,7 +331,7 @@ class _OnboardingUploadFailureSeederState
             .run(ref, (tx) async {
               await tx
                   .get(photoUploadControllerProvider.notifier)
-                  .pickAndUpload(0);
+                  .savePhoto(index: 0, imageBytes: Uint8List(1));
             })
             .catchError((_) {}),
       );

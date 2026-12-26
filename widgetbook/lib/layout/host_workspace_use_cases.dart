@@ -2,6 +2,7 @@ import 'package:catch_host_app/forms/offer_settings_screen.dart';
 import 'package:catch_host_app/routing/host_navigation_workspace.dart';
 import 'package:catch_host_app/routing/host_router.dart';
 import 'package:catch_platform/routing/route_contract.dart';
+import 'package:catch_test_support/workspace_pane.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
@@ -23,14 +24,14 @@ Widget hostNavigationWorkspace(BuildContext context) =>
       ),
       child: HostNavigationWorkspace(
         spec: HostEditorWorkspace(
-          editor: const CatchWorkspacePaneScaffold(
+          editor: const WorkspacePane(
             title: CatchTopBar(
               variant: CatchTopBarVariant.tabHome,
               title: 'Organizer',
             ),
             body: CatchEmptyState(title: 'Organizer editor'),
           ),
-          preview: const CatchWorkspacePaneScaffold(
+          preview: const WorkspacePane(
             title: CatchTopBar(
               variant: CatchTopBarVariant.tabHome,
               title: 'Preview',
@@ -42,11 +43,11 @@ Widget hostNavigationWorkspace(BuildContext context) =>
     );
 
 @widgetbook.UseCase(
-  name: 'Aligned pane chrome',
-  type: CatchWorkspacePaneScaffold,
+  name: 'Content-driven header alignment',
+  type: CatchWorkspaceHeaderLayout,
   path: '[Core patterns]/Viewport',
 )
-Widget workspacePaneScaffold(BuildContext context) =>
+Widget workspaceHeaderGroup(BuildContext context) =>
     // Laid out as an expanded Host window, then scaled to the canvas, so the
     // sidebar sits beside the 56 px pane bars it ships with.
     WidgetbookViewportFrame.scaledDevice(
@@ -70,7 +71,7 @@ Widget workspacePaneScaffold(BuildContext context) =>
                 panes: [
                   CatchWorkspacePane(
                     id: 'events',
-                    child: CatchWorkspacePaneScaffold(
+                    child: WorkspacePane(
                       title: CatchTopBar(
                         variant: CatchTopBarVariant.tabHome,
                         title: 'Events',
@@ -84,7 +85,7 @@ Widget workspacePaneScaffold(BuildContext context) =>
                   ),
                   const CatchWorkspacePane(
                     id: 'program',
-                    child: CatchWorkspacePaneScaffold(
+                    child: WorkspacePane(
                       title: CatchTopBar(
                         variant: CatchTopBarVariant.tool,
                         title: 'Program',
@@ -102,14 +103,6 @@ Widget workspacePaneScaffold(BuildContext context) =>
     );
 
 @widgetbook.UseCase(
-  name: 'Content-driven header alignment',
-  type: CatchWorkspaceHeaderLayout,
-  path: '[Core patterns]/Viewport',
-)
-Widget workspaceHeaderGroup(BuildContext context) =>
-    workspacePaneScaffold(context);
-
-@widgetbook.UseCase(
   name: 'Local pane presentation',
   type: CatchWorkspacePaneScope,
   path: '[Core patterns]/Viewport',
@@ -124,7 +117,13 @@ Widget workspacePaneScope(BuildContext context) =>
         isSinglePane: true,
         child: Builder(
           builder: (context) => CatchEmptyState(
-            title: CatchWorkspacePaneScope.isSinglePaneOf(context) == true
+            title:
+                context
+                        .dependOnInheritedWidgetOfExactType<
+                          CatchWorkspacePaneScope
+                        >()
+                        ?.isSinglePane ==
+                    true
                 ? 'Single pane'
                 : 'Concurrent panes',
           ),
@@ -145,7 +144,7 @@ Widget workspaceBackScope(BuildContext context) =>
       ),
       child: CatchWorkspaceBackScope(
         onBack: () {},
-        child: const CatchWorkspacePaneScaffold(
+        child: const WorkspacePane(
           title: CatchTopBar(
             variant: CatchTopBarVariant.tool,
             title: 'Nested detail',
@@ -172,7 +171,7 @@ Widget hostWorkspaceRouteScope(BuildContext context) =>
         panes: const [
           CatchWorkspacePane(
             id: 'selected',
-            child: CatchWorkspacePaneScaffold(
+            child: WorkspacePane(
               title: CatchTopBar(
                 variant: CatchTopBarVariant.tool,
                 title: 'Selected program',
@@ -184,7 +183,7 @@ Widget hostWorkspaceRouteScope(BuildContext context) =>
         ],
         child: const HostNavigationWorkspace(
           spec: HostTaskWorkspace(
-            content: CatchWorkspacePaneScaffold(
+            content: WorkspacePane(
               title: CatchTopBar(
                 variant: CatchTopBarVariant.tabHome,
                 title: 'Events',
@@ -201,7 +200,7 @@ Widget hostWorkspaceRouteScope(BuildContext context) =>
   type: CatchWorkspaceHeader,
   path: '[Core patterns]/Viewport',
 )
-Widget workspaceHeader(BuildContext context) => workspacePaneScaffold(context);
+Widget workspaceHeader(BuildContext context) => workspaceHeaderGroup(context);
 
 @widgetbook.UseCase(
   name: 'Shared Today route index',
@@ -236,7 +235,7 @@ Widget hostWorkspaceRouteFrame(BuildContext context) =>
       child: HostWorkspaceRouteLayout(
         index: const HostNavigationWorkspace(
           spec: HostTaskWorkspace(
-            content: CatchWorkspacePaneScaffold(
+            content: WorkspacePane(
               title: CatchTopBar(
                 variant: CatchTopBarVariant.tabHome,
                 title: 'Events',
@@ -249,7 +248,7 @@ Widget hostWorkspaceRouteFrame(BuildContext context) =>
           id: 'editor',
           builder: (context) => const HostNavigationWorkspace(
             spec: HostEditorWorkspace(
-              editor: CatchWorkspacePaneScaffold(
+              editor: WorkspacePane(
                 title: CatchTopBar(
                   variant: CatchTopBarVariant.tool,
                   title: 'Event editor',
@@ -257,7 +256,7 @@ Widget hostWorkspaceRouteFrame(BuildContext context) =>
                 ),
                 body: CatchEmptyState(title: 'Draft event'),
               ),
-              preview: CatchWorkspacePaneScaffold(
+              preview: WorkspacePane(
                 title: CatchTopBar(
                   variant: CatchTopBarVariant.tool,
                   title: 'Preview',

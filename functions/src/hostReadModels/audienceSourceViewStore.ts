@@ -13,10 +13,9 @@ type Tx = FirebaseFirestore.Transaction;
 
 /**
  * One organizer's audience sources, read only: the forms, filterable form
- * questions, events and manual tags listOrganizerSavedAudiences returned as
- * filterOptions (each tag's id and label only). When a source exceeds the
- * callable's bounds the view keeps no options and the reason the callable
- * gave, so the app fails as the callable did. Null when the organizer is gone.
+ * questions, events and manual tags (each tag's id and label only). When a
+ * source exceeds its bounds the view keeps no options and the reason, which
+ * the app shows. Null when the organizer is gone.
  * @param {Db} db Firestore.
  * @param {Tx} tx The transaction to read in.
  * @param {string} organizerId The organizer.

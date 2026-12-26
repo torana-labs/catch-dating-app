@@ -17,17 +17,4 @@ class HostFormsDirectoryState {
   final Object? loadMoreError;
 
   bool get canLoadMore => hasMore && !loadingMore;
-
-  HostFormsDirectoryState copyWith({
-    bool? loadingMore,
-    Object? loadMoreError,
-    bool clearLoadMoreError = false,
-  }) => HostFormsDirectoryState(
-    forms: forms,
-    hasMore: hasMore,
-    loadingMore: loadingMore ?? this.loadingMore,
-    loadMoreError: clearLoadMoreError
-        ? null
-        : loadMoreError ?? this.loadMoreError,
-  );
 }

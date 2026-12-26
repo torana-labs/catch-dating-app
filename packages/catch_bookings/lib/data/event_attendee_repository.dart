@@ -8,7 +8,6 @@ import 'package:catch_platform/schema_contracts/generated/callable_request_dtos.
     show
         CreateEventRosterHandoffCallableRequest,
         ImportEventAttendeesCallableRequest,
-        MarkEventAttendeeAttendanceCallableRequest,
         SetEventAttendeeAttendanceCallableRequest;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -108,33 +107,6 @@ class EventAttendeeRepository {
             ).toJson(),
           );
       return EventAttendeeAttendanceResult.fromCallableData(result.data);
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'mark operational attendee attendance',
-      resource: _collectionPath,
-    ),
-  );
-
-  /// Compatibility boundary for released clients. New Host code must use
-  /// [setAttendance] so retries never invert state.
-  @Deprecated('Use setAttendance with an absolute desired state.')
-  Future<bool> markAttendance({
-    required String eventId,
-    required String attendeeId,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable('markEventAttendeeAttendance')
-          .call<Object?>(
-            MarkEventAttendeeAttendanceCallableRequest(
-              eventId: eventId,
-              attendeeId: attendeeId,
-            ).toJson(),
-          );
-      final data = result.data;
-      if (data case {'attended': final bool attended}) return attended;
-      throw const FormatException('Invalid operational attendance response.');
     },
     context: const BackendErrorContext(
       service: BackendService.functions,

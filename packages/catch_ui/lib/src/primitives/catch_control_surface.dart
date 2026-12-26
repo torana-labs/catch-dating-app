@@ -16,7 +16,6 @@ abstract final class CatchControlMetrics {
   static const double floatingIconExtent = CatchSpacing.s10;
   static const double compactIconExtent = compactMinHeight;
   static const double mdIconExtent = mdMinHeight;
-  static const double stepperIconExtent = CatchSpacing.s11;
 
   static double minHeight(CatchControlSurfaceSize size) =>
       math.max(CatchPlatformTokens.minimumInteractiveExtent, switch (size) {

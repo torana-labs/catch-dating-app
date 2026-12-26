@@ -1,7 +1,6 @@
 import {cleanup, fireEvent, render} from "@testing-library/react";
 import {afterEach, describe, expect, it} from "vitest";
 import {CatchAvatar, catchAvatarColorOf, catchAvatarColorPalette, catchAvatarInitialsOf} from "./CatchAvatar";
-import {CatchAvatarRow} from "./CatchAvatarRow";
 
 afterEach(cleanup);
 
@@ -108,22 +107,5 @@ describe("CatchAvatar", () => {
     cleanup();
     const large = render(<CatchAvatar borderWidth={4} ground="coral" initials="CR" recipe="monogram" size={88} />);
     expect(surface(large.container).dataset.display).toBe("true");
-  });
-});
-
-describe("CatchAvatarRow", () => {
-  it("shows named slots up to the limit, then veiled slots, then the overflow", () => {
-    const {container} = render(
-      <CatchAvatarRow countLabelBuilder={(value) => `+${value}`} items={[{name: "Aanya Rao"}, {name: "Kabir Mehta"}]}
-        limit={4} totalCount={24} veiledColors={colors} veiledCount={5} />,
-    );
-    const avatars = [...root(container).children] as HTMLElement[];
-    expect(avatars.map((avatar) => avatar.dataset.recipe)).toEqual(["default", "default", "veiled", "veiled", "count"]);
-    expect(avatars.at(-1)!.textContent).toBe("+20");
-  });
-
-  it("renders nothing when there is nothing to show", () => {
-    const {container} = render(<CatchAvatarRow countLabelBuilder={String} items={[]} />);
-    expect(container.childElementCount).toBe(0);
   });
 });

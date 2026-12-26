@@ -6,7 +6,11 @@ import {createPastSalesFlow, type PastSalesFlow, type PastSalesFlowDeps, type Pa
 export type PastSalesToolDeps = Omit<PastSalesFlowDeps, "client"> & Partial<Pick<PastSalesFlowDeps, "client">>;
 const pastSalesDepsContext = createContext<PastSalesToolDeps>({});
 
-/** Gives the report tool inside `children` these dependencies (Storybook answers the commands itself). */
+/**
+ * Gives the report tool inside `children` these dependencies.
+ *
+ * @internal stories and tests answer the commands themselves
+ */
 export function providePastSalesDeps(deps: PastSalesToolDeps, children: ReactNode): ReactNode {
   return createElement(pastSalesDepsContext.Provider, {value: deps}, children);
 }

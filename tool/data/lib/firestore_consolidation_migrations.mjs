@@ -922,10 +922,17 @@ async function newStaffView(db, programId, uid) {
   const existing = await db.collection("programStaffViews")
     .doc(`${programId}__${uid}`).get();
   if (existing.exists) return null;
+  const {programStaffView} = functionsProgramStaffViews();
+  if (typeof programStaffView !== "function") {
+    throw new Error("The program-staff-views migration needs programStaffView from compiled Functions.");
+  }
   try {
-    return await db.runTransaction((tx) =>
-      functionsProgramStaffViews().readProgramStaffView(db, tx, programId, uid,
-        programStaffNowMillis));
+    return await db.runTransaction(async (tx) => {
+      const program = await tx.get(db.collection("organizerPrograms").doc(programId));
+      const grant = await tx.get(db.collection("programStaffGrants").doc(`${programId}__${uid}`));
+      if (!program.exists || !grant.exists) return null;
+      return programStaffView(program.data(), programId, grant.data(), programStaffNowMillis);
+    });
   } catch {
     // A source that fails its contract gets no view, as in the trigger.
     return null;

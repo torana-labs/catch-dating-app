@@ -468,26 +468,11 @@ check-in timestamp precision, independently of the attendance revision), event
 closure changes and changed cited guest intention supersede earlier decisions.
 A fresh review is required before a new decision can commit.
 
-The native `EventAttendanceDispositionRepository` now reads and submits through
-these callables with generated request DTOs. Its domain has separate sealed
-unreviewed, recorded, cleared, source-changed and superseded states; private
-constructors preserve server-reviewed evidence. The parser rejects foreign
-scope, malformed values, contradictory availability, future evidence and
-inconsistent receipts. The prepared command freezes both revisions, source
-hash, actor expectation and decision. A later replay correction stays
-separate from the original operation revision.
-
-`EventAttendanceDisposition` binds each guest review to the shared uninterrupted
-authenticated session, hides previous values while loading and exposes backend
-failures without inventing attendance. `EventAttendanceDispositionEditor`
-starts without a choice, validates the selected evidence/reason, shares one
-future across duplicate taps and retains the exact command after uncertainty.
-Source conflicts require a fresh review. Sign-out, auth errors or an account
-switch permanently revoke the old form, including after the same UID returns;
-late responses cannot restore it. An in-flight submission retains its owner
-until the result is reconciled. Success refreshes that guest's closeout review
-and the exact event/account attendance report. Pending, failed or old-account
-submissions cannot optimistically change counts or refresh another report.
+In the Host app, `EventAttendanceReportRepository.recordNoShow` is the only
+caller. Close out reads the guest's current decision, stops when the server says
+one cannot be recorded, and otherwise sends the host-confirmed record with the
+revisions and source hash it just read. The app has no control for clearing a
+decision or citing a guest's own answer.
 
 `getEventAttendanceReport` projects the current unified `eventAttendees` roster
 through the same authority, source-validation and disposition policy as the
@@ -510,26 +495,9 @@ individual closeout review; the aggregate grants no mutation authority. The
 callable is App-Check-protected, current-manager-only and limited to ten reads
 per minute. It neither writes report caches nor changes scorecard semantics.
 
-The native `EventAttendanceReportRepository` reads the callable with a generated
-request DTO. `EventAttendanceReportView` preserves sealed classifications,
-separate evidence/review/admission enums and typed count records. It reuses
-`AttendanceClosure`, rejects unknown fields and unsafe values, and requires
-unique members with matching coverage, roster length and every count bucket.
-Event cancellation and open-event states cannot carry contradictory no-shows.
-Parsed member collections are immutable. Each member supplies only its scoped
-id for the existing individual review; report evidence labels cannot form a
-closeout command or substitute for the guest episode/revision evidence.
-
-`EventAttendanceReport` binds the snapshot to the same uninterrupted Host auth
-period as individual closeout. Loading, reload, backend failure, sign-out or auth
-failure hides the prior report. An account switch or a later login with the same
-UID cannot restore an old response. Reads have explicit reload and no automatic
-retry. Successful closeout, including an exact replay, invalidates only the
-matching event/account report and waits for new server totals.
-
-Host roster and recap UI integration remain pending.
-Existing report no-show counts retain their current semantics until their
-separate aggregation and UI integration use this explicit decision model.
+The Host app does not call it. `EventAttendanceReportRepository.watch` listens to
+the same report as `hostEventAttendanceReports/{eventId}`, and
+`event_close_out_screen.dart` shows it.
 
 ### Participation commands
 
@@ -558,40 +526,15 @@ stop never reactivate a guest. Other programme/round return points require their
 canonical unit reader before they become selectable. The shared late-join policy
 requires known active participation; unknown participation waits, and inactive
 participation cancels its proposed work. Missing guest records remain uninitialized
-on reads. The Flutter `EventAssistanceParticipationRepository` now exposes
-typed reads and changes through these callables. Its sealed participation
-values permit a return point only for a break; commands retain the reviewed
-source hash, episode, revision and operation ID across retries. Strict response
-parsing rejects another event/organizer/attendee, rehearsal mode, malformed
-revisions and inconsistent state. Replayed receipt revisions stay separate
-from the current view. Missing deployment is a visible unavailable error,
-never an empty or active guest.
-Automatic enrollment's first saved guest revision is zero. The client
-distinguishes that current (or source-changed) record from uninitialized state
-by its episode, and retains revision zero in the first reviewed host command.
+on reads.
+Automatic enrollment's first saved guest revision is zero. A current (or
+source-changed) record differs from uninitialized state by its episode.
 
-The participation review now uses the shared uninterrupted authentication
-session. Loading, reload, errors and account transitions remove prior data;
-obsolete or foreign reviews cannot create a command. The scope-owned
-`EventAssistanceParticipationEditor` retains one unresolved decision across page
-refresh and sheet closure. It starts with no implicit selection, offers itinerary
-return points only for a temporary break, and clears the point on another choice.
-Duplicate and reentrant triggers share one future. An uncertain result permits
-only the exact retry; it cannot reload or replace the command. Definitive
-conflicts release the pending action and require new authority. A temporary
-strong auth subscription also clears detached pending state on sign-out,
-same-UID re-entry or auth failure; late responses cannot restore it.
-
-Both the repository and action owner verify the resulting scope, receipt
-revision and, for an applied result, the requested state/return point, source
-hash and unchanged attendance fact. A replay preserves the original receipt
-revision and displays the newer authoritative view. Success refreshes the guest
-review and Host assistance projection without calling attendance or inferring
-presence. These are controller guarantees; the live sheet must bind controls,
-retry and route dismissal to this owner and handle its returned errors.
-The live roster controls, module-specific opt-outs, future allocation exclusion,
-and rehearsal adapters remain integration work. Moving-group
-membership now has its own scoped command boundary below. The new command receipts need terminal retention before activation.
+The Host app has no control for these commands today; its first one was retired
+with the old host event screen. Module-specific opt-outs and future allocation
+exclusion remain integration work. Moving-group membership has its own scoped
+command boundary below. The new command receipts need terminal retention before
+activation.
 
 ### Host assistance guest read
 
@@ -621,29 +564,10 @@ policy, publish, schedule or send.
 
 Coverage is explicitly `selectedAttendees` for `lateJoin`; a selection cannot
 claim an event-wide all-clear or execution coverage for the other 45 workflows.
-The Flutter `EventAssistanceHostGuestsRepository` consumes this callable using
-the generated request DTO. Its ordered value-equality selection is immutable and
-bounded to 50 guests. Strict parsing rejects missing, duplicate, reordered or
-foreign rows, unknown states, extra fields, unsafe numbers, future observation
-times and inconsistent terminal work. Sealed guest, participation, intention,
-destination, decision and observation types retain the backend distinctions.
-Contract-driven tests enumerate every current live-work observation and
-late-join reason; adding a server variant requires a client parsing decision.
-No production JSON-schema interpreter or direct Firestore reader is added.
-
-`EventAssistanceHostGuests` owns the presentation read state and explicit reload
-action. Screens must consume this outer provider: it hides previous guest data
-immediately during sign-out, authentication failure or account changes. Its
-internal async family separates caches by account and ordered selection and
-checks the account again after I/O. Late completions cannot replace a newer
-account or reload. Successful participation commands invalidate assistance read
-queries as well as the individual participation view; no optimistic check-in or
-automation result is synthesized. Missing deployment, permission and malformed
-responses remain visible read errors.
-
-Host attention/roster presentation, rehearsal projection and activation remain
-integration work. The existing runtime and participation commands retain their
-own reviewed mutation boundaries.
+The Host app does not call it: the live console listens to
+`hostEventAccountabilityViews`, `hostEventMembershipViews`,
+`hostEventAssistanceSettingViews` and `hostEventRuntimeViews` through
+`event_assistance_guest_views.dart`.
 
 ### Practical guest-help queue and handling
 
@@ -1887,27 +1811,10 @@ The duty permission map now authorizes progress, departure, membership and
 accountability and checkpoint commands. Delegated staff controls and receipt
 retention remain implementation work. Group duties alone do not grant the existing event-wide live-location publishing permission.
 
-The native group-staff boundary now supplies an explicit phone lookup, verified
-account review and typed assign/remove decisions. Lookup requires a country code;
-provider labels show only the last four digits. The view separates the selected
-recorded duty from current authority and exposes event-wide operator expiry
-independently. Expired, revoked and changed-group records can be reviewed for
-removal without being treated as active duties. Pacer is offered only for a saved
-pace group; assignment expiry is checked locally against the reviewed time and
-rechecked by the server against event closeout and staff limits.
-
-`EventAssistanceGroupStaffController` owns one pending decision per group and
-verified staff UID. The full phone lookup, expected UID, source hash, staff revision,
-actor and request ID remain frozen for an uncertain retry across lookup refresh
-and sheet closure within the app session. A later phone lookup cannot silently
-retarget that decision. Account transitions retire old reviews and pending state;
-late results cannot restore them. Applied results must confirm the selected duty
-and preserve still-valid event-wide operator access. Replays display the latest
-duty record rather than restoring an older assignment. Successful writes invalidate
-staff lookups because all duties for a person share the same staff revision.
-The read uses a generated callable DTO; the nested assign/remove write union has
-a handwritten typed adapter checked against the generated canonical schema.
-Native setup screen mounting and delegated live controls remain integration work.
+The live Host app has no control for assigning group staff today; the first one
+was retired with the old host event screen. Rehearsal keeps the same decisions
+through `event_rehearsal_staff_controller.dart` and the
+`event_assistance_group_staff.dart` model.
 
 ### Typed accountability commands
 
@@ -1991,8 +1898,8 @@ the exact physical check-in and source generations. Successful writes invalidate
 accountability and Host guest reviews. Rate-limited retries preserve the original
 unconfirmed request; throttling does not prove an earlier save failed.
 
-The live runtime now uses `EventAssistanceLiveSweepSection` to open one guest's
-`EventAssistanceVisitSheet`. Rehearsal mounts the same `EventAssistanceSweepSection`
+The live runtime opens one guest's `EventAssistanceVisitSheet` from the
+checkpoint request sheet. Rehearsal shows `EventAssistanceSweepSection`
 and `EventAssistanceVisitSection` through synthetic adapters. Both show the current
 recorded result, explicit returned/departed/unmarked actions, saving, unconfirmed
 retry, changed-review and saved states. Dismissal preserves the pending owner;
@@ -4100,11 +4007,10 @@ explicitly selects `saveAsCatchPrefill`, the server fills only missing
 ### Runtime access state machine
 
 ```text
-anonymous -> phoneVerified -> rosterClaimed | hostApprovalPending
+anonymous -> phoneVerified -> rosterClaimed | pendingApproval
   -> needsInput | ready -> checkedIn -> active -> completed
 
 Any linked state -> revoked
-needsInput -> optedOut (for optional private modules only)
 ```
 
 Phone verification is Firebase Auth, not proof of one roster row. Claim
@@ -4123,11 +4029,10 @@ window, capability, hidden safety state and deterministic ids.
 | Operation | Required behavior |
 |---|---|
 | `getEventRuntimeBootstrap` | Accept opaque public runtime id; return sanitized event, required fields, auth/claim/readiness state and current moment. Never return roster or raw contacts. |
-| `claimEventRuntimeAccess` | Link/reuse exactly one attendee row, create/update runtime participant, and return `ready`, `needsInput` or `hostApprovalPending`. |
+| `claimEventRuntimeAccess` | Link/reuse exactly one attendee row, create/update runtime participant, and return `ready`, `needsInput` or `pendingApproval`. |
 | `submitEventRuntimeProfile` | Accept only required fields, validate consent/version, recompute completeness and optionally fill missing onboarding draft fields. |
 | `heartbeatEventSuccessPresence` | Accept only a checked-in caller and record a server-timestamped liveness heartbeat. Return the active configurable cadence and thresholds. |
 | `setEventSuccessAccountabilityResolution` | Organizer-manager-only returned/departed/unresolved write for one currently checked-in operational attendee on a `sweep` event. Bind the result to that exact check-in timestamp. |
-| `setEventRuntimeModuleOptOut` | Purpose-scoped opt-out that does not cancel attendance or identity. |
 | `checkInEventRuntime` | Redeem a current signed Host venue session after identity/profile readiness and apply absolute attendance; never a blind toggle. |
 | `approveEventRuntimeClaim` | Host approves one pending UID-to-attendee claim or rejects it with a bounded reason. |
 
@@ -4512,12 +4417,10 @@ Web retains the metadata for parity and ships no per-attendee audio.
   one asset, and the catalog's idle-pulse period drives playback. The former
   stage, arrival-ring, and reveal `CustomPainter` implementations are deleted;
   they are not retained as a parallel path.
-- **Idle pulse + touch microinteractions.** `_StagePanel` breathes on a 6s
-  sine border-glow. `_StageGlyph` runs an entry spring tween then a
-  continuous 4s breath modulating scale + accent glow blur. `_StageBouncyPress`
-  + `_StageBouncyChip` give chips and tap targets a 220ms scale-down +
-  elastic spring-back + glow flare instead of Material's ink ripple.
-  Questionnaire and First Hello answer chips now use the kinetic variants.
+- **Idle pulse.** `CompanionStageMotifImage` plays the motif's vector art at the
+  catalog's idle-pulse period, and `CompanionStageTransitionViewport` fades,
+  lifts and scales one moment into the next. Answer choices are ordinary
+  `CatchChip` controls.
 - **Audio infrastructure.** `audioplayers ^6.6.0` ships a multi-channel
   controller in `event_success_live_effects_controller.dart`. One persistent
   ambient bed player (looped) and one reusable low-latency one-shot player
@@ -4527,7 +4430,7 @@ Web retains the metadata for parity and ships no per-attendee audio.
   assets are caught + memoized so the UI never blocks on the sound designer.
   Six curated stock sounds to source are documented in
   `assets/audio/event_success/README.md`.
-- **Reveal cinematic (the marquee).** `_RevealCinematicOverlay` composes the
+- **Reveal cinematic (the marquee).** `RevealCinematicOverlay` composes the
   portable vector assets with ordinary Flutter widgets over the full stage:
   anticipation (vignette darkens 0.18→0.6, 14 gold spokes rotate with
   acceleration `pow(anticipation, 1.4) × 2π × 1.8`, and the contracted particle
@@ -4537,26 +4440,23 @@ Web retains the metadata for parity and ships no per-attendee audio.
   transition and remains inside the 250ms cross-runtime gate.
 - **Co-presence layer.** Three surfaces wired off the existing
   `Event.checkedInCount` (denormalized + maintained by Cloud Functions — no
-  new Firestore listeners): `_LiveArrivalRing` on arrival moments (140×140
-  Lottie-backed ring with 24 anonymous dot slots, big tabular numeral in center,
-  scale-pulse on increment), `_LiveOthersInRoomLine` on the questionnaire
-  progress rail (pill with chip pulse on count climb), and a shared
-  anonymous-dot ring inside the reveal cinematic pulsing on the same
-  server-derived tick clock so every attendee's screen pulses on the *same* shared
-  rhythm during the countdown.
+  new Firestore listeners): `CompanionArrivalSection` on arrival moments (the
+  arrival count over its caption, with a short heartbeat when it climbs),
+  `CompanionOthersInRoomText` on the questionnaire, and the check-in dots inside
+  the reveal cinematic, which pulse on the same server-derived clock so every
+  guest's screen keeps one rhythm during the countdown.
 - **First Hello completion celebration.** When the answer submits, the
   card overlays a sunrise gradient sweep (triangle-wave alpha to 0.62 over
   800ms), `guideComplete` haptic + chime fires, and the animation runs in
   parallel with the network call so the gradient never snaps off
   mid-animation when the moment transitions.
-- **Afterglow paced reveal.** `_AfterglowBeatGrid` is Stateful: beats slide
+- **Afterglow paced reveal.** `AfterglowBeatGrid` is stateful: beats slide
   in from below + fade with a 1.4s stagger between rows. Beats can carry an
   optional `countValue` (the "X people remembered" beat uses it) — the
   first run of digits in the value string animates 0→countValue over 600ms
   on an easeOutCubic curve.
-- **Test-mode animation gate.** All repeating Tickers (portable motif playback,
-  panel pulse, glyph breath, cinematic tick, arrival ring pulse, others-in-
-  room pulse) check `_kStageAnimationsEnabled =
+- **Test-mode animation gate.** Repeating animations (motif playback, cinematic
+  tick, arrival and others-in-room heartbeats) check `_kStageAnimationsEnabled =
   !Platform.environment.containsKey('FLUTTER_TEST')` before `.repeat()`.
   Production runs fully kinetic; widget tests get a static surface and
   `pumpAndSettle` resolves.

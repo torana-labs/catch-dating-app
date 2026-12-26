@@ -83,11 +83,6 @@ class ProgramStay {
   final DateTime? roomReadyAt;
   final DateTime? hotelArrivedAt;
   final int revision;
-
-  bool get consumesRoom =>
-      status == ProgramStayStatus.held ||
-      status == ProgramStayStatus.confirmed ||
-      status == ProgramStayStatus.checkedIn;
 }
 
 /// A guest routed to this hotel with no live stay — the desk's work queue.

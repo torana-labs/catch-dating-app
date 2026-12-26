@@ -24,6 +24,13 @@ const trafficSourceStorageKey = "catch_host_analytics_traffic_source_v1";
 const pendingViews = new Map<string, symbol>();
 let consentEpoch = 0;
 
+/**
+ * Counts an organizer shown in search results, once per organizer and set of
+ * filters. Explore does not call it yet: the server accepts this event only
+ * from /organizers/ (functions/src/shared/publicOrganizerPage.ts), so both
+ * change together.
+ * @feature organizer-search-appearances
+ */
 export function trackOrganizerSearchAppearance(
   listing: HostListing,
   appearanceContext: string
@@ -102,10 +109,10 @@ function hostAnalyticsSessionId(): string | null {
   try {
     const existing = window.sessionStorage.getItem(sessionStorageKey);
     if (existing) return existing;
-    const next =
-      typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? crypto.randomUUID()
-        : `session_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    // getRandomValues works where randomUUID is missing: older browsers and pages without HTTPS.
+    const next = typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : `session_${Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("")}`;
     window.sessionStorage.setItem(sessionStorageKey, next);
     return next;
   } catch {

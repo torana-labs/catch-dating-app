@@ -375,12 +375,6 @@ class ProgramCannedReply {
           .firstOrNull
           ?.text ??
       variants.first.text;
-
-  static List<ProgramCannedReply> listFromCallableData(Object? value) =>
-      mapList(
-        requiredMap(value, 'saved replies')['cannedReplies'],
-        'cannedReplies',
-      ).map(ProgramCannedReply.fromMap).toList(growable: false);
 }
 
 /// A program staff member who can take escalations.

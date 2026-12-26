@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
-import {CatchGrid} from "./CatchGrid";
+import {CatchStack} from "./CatchStack";
 import {CatchRoot} from "./CatchRoot";
 import {CatchRouteCard} from "./CatchRouteCard";
 import {CatchSurface} from "./CatchSurface";
@@ -19,17 +19,17 @@ export const Contract: Story = {
   render: (args) => (
     <CatchRoot theme="day">
       <CatchSurface block="band">
-        <CatchGrid columns={3}>
+        <CatchStack columns={3}>
           <CatchRouteCard {...args} ground="coral" />
           <CatchRouteCard {...args} ground="mint" />
           <CatchRouteCard {...args} ground="ink" />
-        </CatchGrid>
-        <CatchGrid columns={4}>
+        </CatchStack>
+        <CatchStack columns={4}>
           <CatchRouteCard {...args} action={{label: "Primary", href: "#"}} ground="coral" kicker="Sample label" kind="button" />
           <CatchRouteCard {...args} action={{label: "Secondary", href: "#", variant: "secondary"}} kicker="Sample label" kind="button" />
           <CatchRouteCard {...args} action={{label: "Primary", href: "#"}} ground="mint" kicker="Sample label" kind="button" />
           <CatchRouteCard {...args} action={{label: "Light", href: "#", variant: "light"}} ground="ink" kicker="Sample label" kind="button" />
-        </CatchGrid>
+        </CatchStack>
       </CatchSurface>
     </CatchRoot>
   ),

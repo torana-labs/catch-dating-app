@@ -35,7 +35,6 @@ class HostOrganizerDefaultsSaver extends ChangeNotifier {
 
   OrganizerHostDefaults get optimistic => _optimistic;
   String? get errorMessage => _errorMessage;
-  bool get isSaving => _flushing || _queued != null;
 
   void reconcile(OrganizerHostDefaults value) {
     if (_flushing || _queued != null || value == _confirmed) return;

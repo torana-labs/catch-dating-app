@@ -105,7 +105,10 @@ void main() {
       );
 
       final button = find.widgetWithText(CatchButton, 'Create event');
-      expect(tester.widget<CatchButton>(button).isTextAction, isTrue);
+      expect(
+        tester.widget<CatchButton>(button).variant,
+        CatchButtonVariant.quiet,
+      );
       expect(
         tester.getRect(button).left,
         greaterThanOrEqualTo(
@@ -171,83 +174,8 @@ void main() {
 
     await pump(800);
     expect(tester.widget(key), isA<CatchButton>());
-    expect(tester.widget<CatchButton>(key).isTextAction, isTrue);
+    expect(tester.widget<CatchButton>(key).variant, CatchButtonVariant.quiet);
     expect(find.text('Departures'), findsOneWidget);
     semantics.dispose();
-  });
-
-  testWidgets('CatchSliverHeader naturally sizes title above pinned bottom', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => CustomScrollView(
-              slivers: [
-                ...const CatchSliverHeader(
-                  bottomHeight: 48,
-                  title: Padding(
-                    key: ValueKey('natural-sliver-title'),
-                    padding: EdgeInsets.all(16),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Sticky title'),
-                        SizedBox(height: 12),
-                        Text('Subtitle'),
-                      ],
-                    ),
-                  ),
-                  bottom: ColoredBox(
-                    key: ValueKey('pinned-sliver-bottom'),
-                    color: Colors.white,
-                    child: Center(child: Text('Pinned bottom')),
-                  ),
-                ).buildSlivers(context),
-                const SliverToBoxAdapter(child: SizedBox(height: 400)),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pump();
-
-    expect(tester.takeException(), isNull);
-    final initialTitleTop = tester.getTopLeft(find.text('Sticky title')).dy;
-    final initialBottomTop = tester
-        .getTopLeft(find.byKey(const ValueKey('pinned-sliver-bottom')))
-        .dy;
-    final initialTitleBottom = tester
-        .getBottomLeft(find.byKey(const ValueKey('natural-sliver-title')))
-        .dy;
-
-    expect(initialBottomTop, greaterThanOrEqualTo(initialTitleBottom));
-    expect(initialBottomTop - initialTitleBottom, lessThanOrEqualTo(1));
-
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -48));
-    await tester.pump();
-
-    expect(tester.takeException(), isNull);
-    expect(
-      tester.getTopLeft(find.text('Sticky title')).dy,
-      lessThan(initialTitleTop),
-    );
-    expect(
-      tester.getTopLeft(find.byKey(const ValueKey('pinned-sliver-bottom'))).dy,
-      lessThan(initialBottomTop),
-    );
-
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -120));
-    await tester.pump();
-
-    expect(
-      tester.getBottomLeft(find.text('Sticky title')).dy,
-      lessThan(tester.getTopLeft(find.text('Pinned bottom')).dy),
-    );
-    expect(find.text('Pinned bottom').hitTestable(), findsOneWidget);
   });
 }

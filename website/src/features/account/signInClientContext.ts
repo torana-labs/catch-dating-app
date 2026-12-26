@@ -18,7 +18,11 @@ const siteSignInClient: SignInClient = {
 
 const signInClientContext = createContext<Partial<SignInClient>>({});
 
-/** Gives the sign-in sheets inside `children` this client. */
+/**
+ * Gives the sign-in sheets inside `children` this client.
+ *
+ * @internal stories and tests sign in without Firebase
+ */
 export function provideSignInClient(client: Partial<SignInClient>, children: ReactNode): ReactNode {
   return createElement(signInClientContext.Provider, {value: client}, children);
 }

@@ -224,6 +224,7 @@
         "endTime": {"type": ["string", "null"]},
         "timezone": {"$ref": "#/definitions/nonEmptyString"},
         "date": {"$ref": "#/definitions/nonEmptyString"},
+        "city": {"$ref": "#/definitions/nonEmptyString", "description": "The city the event is held in, which need not be the organizer's. Pages built before it shipped omit it; readers use the organizer's city."},
         "location": {"$ref": "#/definitions/nonEmptyString"},
         "locationDetails": {"type": "string"},
         "summary": {"type": "string"},

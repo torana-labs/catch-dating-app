@@ -255,6 +255,40 @@ test("staff edits and replay require current assignment and Auth", async () => {
   assert.equal(db.docs.get("organizerSalesAccounts/org-1")?.revision, 2);
 });
 
+test("a private field takes only values of its own type", async () => {
+  const {db, deps} = fixture();
+  await executeSalesAction(employee, "hosts.create", create, deps);
+  const cases: Array<[string, unknown[], unknown[], string[]?]> = [
+    ["string", ["Notes", null], [4, "x".repeat(501)]],
+    ["number", [3], ["3", Number.POSITIVE_INFINITY]],
+    ["boolean", [false], ["no"]],
+    ["date", ["2026-12-25"], ["25 Dec", "2026-02-30", 20261225]],
+    ["enum", ["warm"], ["hot"], ["warm", "cold"]],
+  ];
+  for (const [type, good, bad, enumOptions] of cases) {
+    const fieldId = `sales.synthetic_${type}`;
+    await executeSalesAction(employee, "fields.create", {
+      requestId: `req-field-${type}-0001`,
+      field: {fieldId, label: `Synthetic ${type}`, type, recordType: "account",
+        ...(enumOptions ? {enumOptions} : {})}}, deps);
+    let expectedRevision = 0;
+    for (const [index, value] of good.entries()) {
+      await executeSalesAction(employee, "fields.setValue", {
+        requestId: `req-good-${type}-000${index}`, organizerId: "org-1",
+        fieldId, value, expectedRevision: expectedRevision++}, deps);
+      assert.deepEqual(db.docs.get(
+        `organizerSalesAccounts/org-1/customValues/${fieldId}`)?.value, value);
+    }
+    for (const [index, value] of bad.entries()) {
+      await assert.rejects(executeSalesAction(employee, "fields.setValue", {
+        requestId: `req-wrong-${type}-000${index}`, organizerId: "org-1",
+        fieldId, value, expectedRevision}, deps),
+      (error: unknown) => error instanceof HttpsError &&
+        error.code === "invalid-argument", `${type} ${String(value)}`);
+    }
+  }
+});
+
 test("staff needs operation-specific fresh Auth hooks", async () => {
   const {deps} = fixture();
   const staff: SalesPrincipal = {uid: "staff-1", roles: ["salesStaff"],

@@ -92,27 +92,6 @@ class HostContactsRepository {
     return reads.watch(eventId);
   }
 
-  /// One page of [query] from the directory read model. A query the read
-  /// model cannot serve (see [HostContactSummaryReads.supports]) is an
-  /// [ArgumentError]: no Function evaluates directory queries any more.
-  Future<HostAudiencePage> listContacts(
-    String organizerId, {
-    HostAudienceQuery query = const HostAudienceQuery(),
-    int limit = ReadLimitPolicy.directoryPage,
-  }) => summaries.list(organizerId, query: query, limit: limit);
-
-  Future<({int count, HostAudienceMatchCountCoverage coverage})> countContacts(
-    String organizerId, {
-    HostAudienceQuery query = const HostAudienceQuery(),
-  }) async {
-    final count = await summaries.count(organizerId, query);
-    if (count != null) {
-      return (count: count, coverage: HostAudienceMatchCountCoverage.exact);
-    }
-    final page = await listContacts(organizerId, query: query, limit: 1);
-    return (count: page.matchCount, coverage: page.matchCountCoverage);
-  }
-
   /// One person's directory row, while it is listened to.
   Stream<HostContactSummaryRow> watchContactSummary(
     String organizerId,
@@ -437,15 +416,6 @@ Stream<HostEventRosterInsights> hostEventRosterInsights(
   String eventId,
 ) =>
     ref.watch(hostContactsRepositoryProvider).watchEventRosterInsights(eventId);
-
-@riverpod
-Future<HostAudiencePage> hostAudience(
-  Ref ref,
-  String organizerId,
-  HostAudienceQuery query,
-) => ref
-    .watch(hostContactsRepositoryProvider)
-    .listContacts(organizerId, query: query);
 
 /// One person's directory row: name, endpoints, tags and revision. It is a
 /// Firestore listener: writes never invalidate it, the server's projector

@@ -12,9 +12,9 @@ code that loads or calls the first-party Google tag and Meta Pixel (see
 [First-party browser transport](#first-party-browser-transport)). Public page
 classes, consent versions and click-identifier capture live in
 `website/src/analytics/catchMeasurement.ts`. The older host-only contract in the
-same file (`createCatchMeasurementController`, with the synthetic adapters in
-`website/src/shared/analytics/catchProviders.ts`) still has no transport and
-sends nothing. Server delivery, customer lists, spend and policy changes are
+same file (`createCatchMeasurementController`, tested with synthetic adapters
+in `website/src/shared/analytics/catchMeasurement.test.ts`) still has no
+transport and sends nothing. Server delivery, customer lists, spend and policy changes are
 off by default. This document is the contract each change to that state must
 follow; the `Status` column of the event map records what is wired today.
 

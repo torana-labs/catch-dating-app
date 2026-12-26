@@ -255,8 +255,6 @@
     ],
     "notes": [
       "CatchEventCard is the system EventCard: pass the format and formatted strings, counts as CatchMetricValue and people as CatchPersonAvatarItem. The spotlight sets the format scope for everything inside it. Screens and bindings map an event onto it; it never takes an event.",
-      "Ticket, spotlight, and compact are named constructors on one event card API, not separate public card classes.",
-      "EventThumbnail is an event-card media member rather than a competing product concept.",
       "Use activity visuals for no-photo event states so cards, thumbnails, map sheets, and detail headers share event-type color semantics."
     ]
   },
@@ -279,9 +277,9 @@
   "naming": {
     "useCase": "Event",
     "comparedWith": [
-      "catch.event_card.ticket"
+      "catch.surface.staff_hotel_trip"
     ],
-    "reason": "The system EventCard API (variant, format, formatLabel, when, place, counts, people, peopleTotal) as a domain-free library card: callers pass formatted strings and a CatchFormat, and it draws through CatchSurface, CatchBadge, CatchText and CatchAvatarRow. EventCard binds an event to the CatchTicket recipe with ActivityKind artwork; it stays the ticket member until the cover and compact variants arrive with their first screens."
+    "reason": "The system EventCard API (variant, format, formatLabel, when, place, counts, people, peopleTotal) as a domain-free library card: callers pass formatted strings and a CatchFormat, and it draws through CatchSurface, CatchBadge, CatchText and CatchAvatarRow. StaffHotelTripCard binds one wedding car and its guests to a card with an arrival action."
   },
   "surfaceComparisons": [
     {
@@ -298,33 +296,13 @@
     },
     {
       "entry": "website:shared_review_item",
-      "reason": "One review as an article named by the reviewer: stars, a verification badge slot, the text, the organiser's reply and a footer slot. Its stars are a catch.rating it renders, not a rating it draws. It sets its lines in CatchLegacyText and implements no text contract itself. Its name shares the item role noun with catch.index_row, catch.analytics_metric, catch.event_card, catch.icon_tile, catch.meta_row and catch.option_card, but it is one reviewer's article: no list row's leading and trailing slots, no metric, event, icon tile, meta line or selectable option."
+      "reason": "One review as an article named by the reviewer: stars, a verification badge slot, the text, the organiser's reply and a footer slot. Its stars are a catch.rating it renders, not a rating it draws. It sets its lines in CatchLegacyText and implements no text contract itself. Its name shares the item role noun with catch.index_row, catch.metric_strip, catch.event_card, catch.icon_tile, catch.meta_row and catch.option_card, but it is one reviewer's article: no list row's leading and trailing slots, no metric, event, icon tile, meta line or selectable option."
     },
     {
       "entry": "website:shared_story_card",
       "reason": "One story in a grid of stories: a 4:3 photo, a meta line, the title, a body and a figure at the foot. It places a CatchHeroImage and CatchText in a card and implements neither the detail media nor the text contract. Nor is it a catch.event_card: it tells a story, with no date, place or booking state."
     }
   ],
-  "react": {
-    "symbol": "CatchEventCard",
-    "file": "packages/web-ui/src/components/CatchEventCard.tsx",
-    "api": "styled",
-    "storybook": {
-      "status": "ready",
-      "story": "packages/web-ui/src/components/CatchEventCard.stories.tsx",
-      "exportName": "Contract",
-      "states": [
-        "poster",
-        "poster-counts-people",
-        "cover",
-        "cover-no-photo",
-        "compact",
-        "external",
-        "statuses"
-      ]
-    },
-    "notes": "The system EventCard in all four variants: poster (a format spotlight with the when badge, kicker, title, place, counts and faces), cover and compact (photo-led, or the format colour with the title when there is no photo or it fails), and external (a tile that links out). Faces use CatchAvatarRow with a +N count. CatchPlanCard stays as the Website v2 card until its pages migrate."
-  },
   "system": {
     "name": "EventCard",
     "states": [

@@ -73,22 +73,6 @@ CatchPrivacyBadgeCopy catchPrivacyBadgeCopy(AppLocalizations l10n) =>
       ),
     );
 
-/// Formats avatar overflow counts at the app's localization boundary.
-String Function(int) catchAvatarCountLabelBuilder(AppLocalizations l10n) =>
-    (count) => l10n.coreCatchPersonAvatarTextCount(count: count);
-
-/// Resolves person-row text and count semantics without app imports in the UI package.
-CatchPersonRowCopy catchPersonRowCopy(AppLocalizations l10n) =>
-    CatchPersonRowCopy(
-      typingLabel: l10n.coreCatchPersonRowTextTyping,
-      newMatchLabel: l10n.coreCatchPersonRowLabelNewMatch,
-      unreadCountLabel: (count) => count == 1
-          ? l10n.coreCatchPersonRowLabelUnreadChat
-          : l10n.coreCatchPersonRowLabelLabelUnreadChats(
-              label: catchCountLabel(count),
-            ),
-    );
-
 /// Resolves the date picker's fixed toolbar and default-title copy.
 CatchPickerCopy catchDatePickerCopy(AppLocalizations l10n) => CatchPickerCopy(
   title: l10n.coreCatchAdaptivePickerVisiblecopySelectDate,
@@ -109,17 +93,6 @@ CatchDialogCopy catchDialogCopy(AppLocalizations l10n) => CatchDialogCopy(
   confirmLabel: l10n.coreCatchAdaptiveDialogVisiblecopyConfirm,
 );
 
-/// Resolves form-review statuses at the app's localization boundary.
-String Function(CatchFormStepListStatus) catchFormStepStatusLabelBuilder(
-  AppLocalizations l10n,
-) =>
-    (status) => switch (status) {
-      CatchFormStepListStatus.complete => l10n.hostsWizardStatusComplete,
-      CatchFormStepListStatus.needsInformation =>
-        l10n.hostsWizardStatusNeedsInformation,
-      CatchFormStepListStatus.optional => l10n.hostsWizardStatusOptional,
-    };
-
 /// Formats a wizard counter without coupling shared headers to app copy.
 String Function(int step, int total) catchStepHeaderLabelBuilder(
   AppLocalizations l10n,
@@ -128,16 +101,6 @@ String Function(int step, int total) catchStepHeaderLabelBuilder(
       clampedStep: step,
       total: total,
     );
-
-/// Supplies the compact counter used when the caller enables large text.
-String Function(int step, int total) catchStepHeaderCompactLabelBuilder(
-  AppLocalizations l10n,
-) =>
-    (step, total) =>
-        l10n.coreCatchStepFlowHeaderTextCompactStepClampedstepTotal(
-          clampedStep: step,
-          total: total,
-        );
 
 /// Resolves search defaults and action tooltips without app imports in shared UI.
 CatchSearchFieldCopy catchSearchFieldCopy(AppLocalizations l10n) =>

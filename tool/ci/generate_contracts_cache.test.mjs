@@ -19,6 +19,7 @@ const CACHE_ALLOWED = new Set([
   "app-build-matrix.yml",
   "firestore-rules-ci.yml",
   "operations-ci.yml",
+  "planted-faults.yml",
   "react-surface-validation.yml",
   "tools-ci.yml",
   "visual-integration-ci.yml",

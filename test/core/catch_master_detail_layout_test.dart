@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_test_support/catch_test_fonts.dart';
 import 'package:catch_test_support/tooltip_finder.dart';
+import 'package:catch_test_support/workspace_pane.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/rendering.dart';
@@ -238,7 +239,7 @@ void main() {
                     for (final id in ['index', 'preview'])
                       CatchWorkspacePane(
                         id: id,
-                        child: CatchWorkspacePaneScaffold(
+                        child: WorkspacePane(
                           title: CatchTopBar(
                             variant: CatchTopBarVariant.tabHome,
                             title: id,

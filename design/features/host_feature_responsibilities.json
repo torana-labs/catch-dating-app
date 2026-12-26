@@ -393,8 +393,8 @@
                 "testName": "static lists reject foreign identities, cycles and mixed rules"
               },
               {
-                "path": "apps/host/test/hosts/host_customers_screen_state_test.dart",
-                "testName": "campaign bridge stays hidden for all customers and live search"
+                "path": "functions/src/shared/contactPermissions.test.ts",
+                "testName": "a withdrawal is optedOut at every number"
               }
             ]
           }
@@ -469,8 +469,8 @@
         },
         {
           "id": "customers_directory",
-          "file": "apps/host/lib/people/host_customers_controller.dart",
-          "symbol": "HostCustomersDirectoryController",
+          "file": "apps/host/lib/people/people_controller.dart",
+          "symbol": "HostPeopleDirectory",
           "role": "Actions: load_more."
         },
         {

@@ -45,6 +45,7 @@ const PAGE_ID = /^[A-Za-z0-9_-]{1,160}$/u;
  * A form's public page. `version` is the published version people answer:
  * its identityPolicy decides whether the link is anonymous, and a missing or
  * unknown policy counts as anonymous.
+ * @feature tracked-links
  */
 export function formDestination(publicFormId: string,
   version: {definition?: {identityPolicy?: unknown}}): LinkDestination {

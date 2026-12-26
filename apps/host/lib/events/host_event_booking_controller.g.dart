@@ -43,7 +43,7 @@ final class HostEventBookingControllerProvider
 }
 
 String _$hostEventBookingControllerHash() =>
-    r'a3ad880895581aa3bb65b649baf9bd0d46a55407';
+    r'42083dda817814c9f30a3f07f8718e993a87d08e';
 
 abstract class _$HostEventBookingController extends $Notifier<void> {
   void build();

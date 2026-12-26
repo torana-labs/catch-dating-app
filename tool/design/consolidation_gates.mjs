@@ -118,21 +118,6 @@ const flutterSkip = (file) => /\.(?:g|freezed|mocks)\.dart$/u.test(file) ||
   ["packages/platform/lib/theme/", "packages/catch_test_support/lib/design_fixtures/"].some((prefix) => file.startsWith(prefix)) ||
   /^lib\/firebase_options/u.test(file);
 
-const unusedCodeBaseline = "tool/audit/unused_code_baseline.json";
-const webWorkspaces = {website: "website/", admin: "admin/", "web-ui": "packages/web-ui/"};
-
-/** Unused exports and whole unused files per web workspace, from knip's shrink-only baseline. */
-export function knipUnusedByWorkspace(baseline) {
-  const counts = Object.fromEntries(Object.keys(webWorkspaces).map((name) => [name, 0]));
-  for (const key of baseline.findings ?? []) {
-    const [kind, file] = key.split(" ");
-    if (kind !== "export" && kind !== "file") continue;
-    const workspace = Object.entries(webWorkspaces).find(([, prefix]) => file?.startsWith(prefix))?.[0];
-    if (workspace) counts[workspace] += 1;
-  }
-  return counts;
-}
-
 function bySurface(values) {
   return {value: Object.values(values).reduce((total, value) => total + value, 0), bySurface: values};
 }
@@ -186,9 +171,7 @@ export function measureAll({root = repoRoot, priorityIds = [], similarity = fals
     headlessControls: {value: registry.headlessControls.length, ids: registry.headlessControls},
     t1WithoutCatalogParity: {value: registry.t1WithoutCatalogParity.length, ids: registry.t1WithoutCatalogParity, problems: registry.parityProblems},
     webAdapters: inventoryCount("adapter"),
-    webDeadExports: fs.existsSync(path.join(root, unusedCodeBaseline))
-      ? {...bySurface(knipUnusedByWorkspace(JSON.parse(read(unusedCodeBaseline)))), source: "knip"}
-      : {...inventoryCount("delete"), source: "react-inventory"},
+    webDeadExports: {enforced: true, note: "audit:unused-code (Knip) fails CI on any; there is no list of allowed ones"},
     webSingleUseShared: inventoryCount("t4-move"),
     webBareMarkup: {enforced: true, note: "ESLint fails CI on any raw element in website or Admin source; no suppression file is allowed"},
     webPageCssLines: bySurface({

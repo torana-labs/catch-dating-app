@@ -58,12 +58,7 @@ abstract final class CatchFieldTokens {
 
   static const double chipHorizontalGap = CatchSpacing.s2;
   static const double chipVerticalGap = CatchSpacing.s2;
-  static const double chipVisualMinHeight = 30;
   static const double chipRunSpacing = chipVerticalGap;
-  static const double chipHorizontalPadding = CatchSpacing.micro14;
-  static const double chipVerticalPadding = CatchSpacing.s2;
-  static const double chipSelectedGlyphExtent = CatchSpacing.s3;
-  static const double chipSelectedGlyphGap = CatchSpacing.micro6;
 
   static const double actionButtonHorizontalPadding = CatchSpacing.micro18;
   static const double actionButtonVerticalPadding = CatchSpacing.micro10;
@@ -72,10 +67,7 @@ abstract final class CatchFieldTokens {
 
   static const double stepperHitExtent = CatchSpacing.s11;
   static const double stepperVisualExtent = CatchSpacing.s8;
-  static const double stepperVisualEdgeInset =
-      (stepperHitExtent - stepperVisualExtent) / 2;
   static const double stepperGap = CatchSpacing.s4;
-  static const double stepperLayoutGap = stepperGap - stepperVisualEdgeInset;
   static const double stepperValueMinWidth = 30;
 
   /// The grey step chip inside a field's box, the height of the dial-code
@@ -89,14 +81,12 @@ abstract final class CatchFieldTokens {
 
   /// Room beside the longest number in a stepper field, for the cursor.
   static const double stepperValueSlack = CatchSpacing.s1;
-  static const double stepperValueFontSize = 15;
   static const double stepperGlyphExtent = 15;
 
   static const double toggleTrackWidth = CatchSpacing.s11;
   static const double toggleTrackHeight = 26;
   static const double toggleTrackInset = CatchSpacing.micro3;
   static const double toggleKnobExtent = 20;
-  static const double toggleKnobOnOffset = 21;
 
   static const double tileRadius = CatchRadius.interactiveTile;
   static const double sectionRadius = CatchRadius.md;
@@ -104,10 +94,6 @@ abstract final class CatchFieldTokens {
   static const double sectionRuleGap = CatchSpacing.s2;
   static const double containedSectionFooterTopPadding = CatchSpacing.micro2;
   static const double dividedSectionFooterTopPadding = CatchSpacing.s2;
-  static const double sectionCountFontSize = 12;
-  static const double sectionCountLetterSpacing = 0;
-  static const double sectionKickerFontSize = 13;
-  static const double sectionKickerLetterSpacing = 0;
 
   static double get valueFontSize =>
       CatchPlatformTokens.typography.fieldValue.fontSize!;
@@ -117,10 +103,6 @@ abstract final class CatchFieldTokens {
       GeneratedCatchTypeRoleTokens.bodyMeta.fontSize!;
   static double get contentBodyFontSize =>
       CatchPlatformTokens.typography.secondary.fontSize!;
-  static double get chipFontSize =>
-      CatchPlatformTokens.typography.control.fontSize!;
-  static double get actionButtonFontSize =>
-      CatchPlatformTokens.typography.control.fontSize!;
   static double get valueLineHeight =>
       CatchPlatformTokens.typography.fieldValue.height!;
   static double get multilineValueLineHeight => valueLineHeight;
@@ -152,7 +134,6 @@ abstract final class CatchFieldTokens {
   static const double boundedStepperOpacity = 0.32;
   static const double savingCancelOpacity = 0.45;
   static const double savingToggleOpacity = 0.55;
-  static const double chipPressedScale = 0.97;
   static const double stepperPressedScale = 0.92;
   static const Duration fast = Duration(milliseconds: 150);
   static const Duration standard = Duration(milliseconds: 200);

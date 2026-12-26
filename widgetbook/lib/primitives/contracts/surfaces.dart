@@ -7,7 +7,6 @@ import 'package:catch_ui/src/primitives/catch_paint_surface.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
 import 'package:widgetbook_workspace/support/contract_preview.dart';
-import 'package:widgetbook_workspace/support/widgetbook_harness.dart';
 
 import '../../preview_layout_contracts.dart';
 
@@ -66,7 +65,7 @@ Widget catchInternalPaintSurfaceContract(BuildContext context) {
         label: 'semantic-border',
         child: CatchPaintSurface(
           borderRole: CatchBorderRole.boundary,
-          padding: CatchInsets.contentRelaxed,
+          padding: const EdgeInsets.all(CatchSpacing.s5),
           child: CatchText(
             'Boundary role resolves color and width together.',
             variant: CatchTextVariant.bodySmall,
@@ -78,7 +77,7 @@ Widget catchInternalPaintSurfaceContract(BuildContext context) {
         label: 'focused',
         child: CatchPaintSurface(
           borderRole: CatchBorderRole.focus,
-          padding: CatchInsets.contentRelaxed,
+          padding: const EdgeInsets.all(CatchSpacing.s5),
           child: CatchText(
             'Focus role is intentionally thicker and geometry-stable.',
             variant: CatchTextVariant.bodySmall,
@@ -99,110 +98,6 @@ Widget catchInternalPaintSurfaceContract(BuildContext context) {
               label: 'Overlay',
               emphasis: CatchSurfaceEmphasis.floating,
             ),
-          ],
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Contract states',
-  type: CatchTicket,
-  path: '[Core primitives]/Entity material',
-)
-Widget catchTicketContractStates(BuildContext context) {
-  final t = CatchTokens.of(context);
-  return WidgetbookContractFrame(
-    title: 'Ticket material',
-    contractId: 'catch.ticket',
-    states: const ['compact', 'expanded', 'large-text', 'card'],
-    children: [
-      WidgetbookContractStateCard(
-        label: 'card recipe',
-        child: SizedBox(
-          width: WidgetbookPreviewLayout.ticketPreviewWidth,
-          child: CatchTicket.card(
-            onTap: () {},
-            mediaBuilder: (context, _) => ColoredBox(
-              color: t.bg,
-              child: Center(
-                child: Text(
-                  'Card media',
-                  style: CatchTextStyles.statusLabel(context, color: t.ink),
-                ),
-              ),
-            ),
-            bodyBuilder: (context, _) => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Card body',
-                  style: CatchTextStyles.statusLabel(context, color: t.ink),
-                ),
-                gapH8,
-                Text(
-                  'Width-driven ticket with a notched outline',
-                  style: CatchTextStyles.supporting(context, color: t.ink2),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-      for (final height in [359.0, 360.0])
-        WidgetbookContractStateCard(
-          label: '${height.toInt()} px hero',
-          child: WidgetbookViewportFrame.device(
-            size: Size(WidgetbookPreviewLayout.ticketPreviewWidth, height),
-            child: CatchTicket.hero(
-              mediaBuilder: (context, compact) => ColoredBox(
-                color: t.bg,
-                child: Center(
-                  child: Text(
-                    compact ? 'Compact visual' : 'Expanded visual',
-                    style: CatchTextStyles.statusLabel(context, color: t.ink),
-                  ),
-                ),
-              ),
-              bodyBuilder: (context, compact) => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    compact ? 'Compact body' : 'Expanded body',
-                    style: CatchTextStyles.statusLabel(context, color: t.ink),
-                  ),
-                  gapH8,
-                  Text(
-                    'Admission confirmed',
-                    style: CatchTextStyles.supporting(context, color: t.ink2),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      WidgetbookContractStateCard(
-        label: 'Perforation geometry and color',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            CatchTicketDivider(
-              height: WidgetbookPreviewLayout.ticketDividerPreviewHeight,
-              notchRadius: 14,
-              lineColor: t.primary,
-            ),
-            for (final radius in [4.0, 10.0, 14.0])
-              CustomPaint(
-                size: const Size(
-                  WidgetbookPreviewLayout.perforationSampleWidth,
-                  WidgetbookPreviewLayout.perforationSampleHeight,
-                ),
-                painter: CatchTicketPerforationPainter(
-                  lineColor: t.line2,
-                  notchRadius: radius,
-                ),
-              ),
           ],
         ),
       ),

@@ -101,8 +101,8 @@ Map<String, Object?> membershipAppliedWire(
   final wire = membershipWire();
   final view = wire['view']! as Map<String, Object?>;
   final old = change.snapshot;
-  final accepted = old.accepted;
-  final proposal = old.transfer?.proposal;
+  final accepted = old.facts.accepted;
+  final proposal = old.facts.transfer?.proposal;
   Map<String, Object?>? saved = accepted == null
       ? null
       : {
@@ -127,7 +127,7 @@ Map<String, Object?> membershipAppliedWire(
           'resolvedAt': null,
         };
   const now = 2000;
-  if (old.transfer case AssistanceClosedTransfer(
+  if (old.facts.transfer case AssistanceClosedTransfer(
     :final state,
     :final resolvedAt,
     :final resolvedBy,
@@ -182,9 +182,9 @@ Map<String, Object?> membershipAppliedWire(
       });
     case AssistanceLeaveGroup():
       saved = null;
-      if (old.membership is AssistanceChangedMembership) {
+      if (old.facts.membership is AssistanceChangedMembership) {
         transfer = null;
-      } else if (old.transfer is AssistancePendingTransfer) {
+      } else if (old.facts.transfer is AssistancePendingTransfer) {
         transfer!.addAll({
           'status': 'cancelled',
           'resolvedBy': change.actorUid,
@@ -198,7 +198,7 @@ Map<String, Object?> membershipAppliedWire(
     'freshness': 'current',
     'sourceHash': old.sourceHash,
     'episodeId': old.episodeId,
-    'participationRevision': old.participationRevision,
+    'participationRevision': old.facts.participationRevision,
     'accepted': saved,
     'transfer': transfer,
     'transferState': transfer?['status'] ?? 'none',

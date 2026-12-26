@@ -324,16 +324,6 @@ class FakeOrganizersRepository implements OrganizersRepository {
       Stream.value(organizersByLocation[location] ?? const []);
 
   @override
-  Stream<List<Organizer>> watchOrganizersByLocationSortedByRating(
-    String location,
-  ) {
-    final organizers = <Organizer>[
-      ...(organizersByLocation[location] ?? const <Organizer>[]),
-    ]..sort((a, b) => b.rating.compareTo(a.rating));
-    return Stream.value(organizers);
-  }
-
-  @override
   Stream<List<Organizer>> watchOrganizersHostedBy(String uid) => Stream.value(
     organizersById.values
         .where((organizer) => organizer.isHostedBy(uid))
@@ -489,19 +479,6 @@ class FakeImageUploadRepository implements ImageUploadRepository {
   }
 
   @override
-  Future<String> upload({
-    required String storagePath,
-    required XFile image,
-    ImageUploadPurpose purpose = ImageUploadPurpose.profilePhoto,
-  }) async {
-    if (uploadError != null) {
-      throw uploadError!;
-    }
-    lastUploadedImage = image;
-    return uploadResult;
-  }
-
-  @override
   Future<UploadedImage> uploadWithMetadata({
     required String storagePath,
     required XFile image,
@@ -509,7 +486,6 @@ class FakeImageUploadRepository implements ImageUploadRepository {
     Map<String, String>? customMetadata,
     ValueChanged<ImageUploadProgress>? onProgress,
     ImageUploadCancellationToken? cancellationToken,
-    bool requireJpeg = false,
     bool resolveDownloadUrl = true,
   }) async {
     if (uploadError != null) {
@@ -605,68 +581,6 @@ class FakeImageUploadRepository implements ImageUploadRepository {
   }
 
   @override
-  Future<String> uploadOrganizerCover({
-    required String uid,
-    required String organizerId,
-    required XFile image,
-  }) async {
-    if (uploadError != null) {
-      throw uploadError!;
-    }
-    lastUploadUid = uid;
-    lastUploadOrganizerId = organizerId;
-    lastUploadedImage = image;
-    return uploadResult;
-  }
-
-  @override
-  Future<String> uploadOrganizerProfileImage({
-    required String uid,
-    required String organizerId,
-    required XFile image,
-  }) async {
-    if (uploadError != null) {
-      throw uploadError!;
-    }
-    lastUploadUid = uid;
-    lastUploadOrganizerId = organizerId;
-    lastUploadedImage = image;
-    return uploadResult;
-  }
-
-  @override
-  Future<String> uploadEventPhoto({
-    String? uid,
-    String? organizerId,
-    required String eventId,
-    int position = 0,
-    required XFile image,
-  }) async {
-    if (uploadError != null) {
-      throw uploadError!;
-    }
-    lastUploadUid = uid;
-    lastUploadOrganizerId = organizerId;
-    lastUploadEventId = eventId;
-    lastUploadPosition = position;
-    lastUploadedImage = image;
-    return uploadResult;
-  }
-
-  @override
-  Future<UploadedImage> uploadEventPhotoForRecovery({
-    required String eventId,
-    required int position,
-    required XFile image,
-    required String mediaId,
-  }) => uploadEventPhotoWithMetadata(
-    eventId: eventId,
-    position: position,
-    image: image,
-    mediaId: mediaId,
-  );
-
-  @override
   Future<UploadedImage> uploadEventPhotoWithMetadata({
     required String eventId,
     required int position,
@@ -689,19 +603,6 @@ class FakeImageUploadRepository implements ImageUploadRepository {
   }
 
   @override
-  Future<String> uploadUserPhoto({
-    required String uid,
-    required int index,
-    required XFile image,
-  }) async {
-    if (uploadError != null) {
-      throw uploadError!;
-    }
-    lastUploadedImage = image;
-    return uploadResult;
-  }
-
-  @override
   Future<UploadedImage> uploadUserProfilePhoto({
     required String uid,
     required int index,
@@ -718,19 +619,6 @@ class FakeImageUploadRepository implements ImageUploadRepository {
       storagePath: 'users/$uid/photos/${index}_test.jpg',
     );
   }
-
-  @override
-  Future<String> uploadChatImage({
-    required String matchId,
-    required String messageId,
-    required String uploaderUid,
-    required XFile image,
-  }) async => (await uploadChatImageWithMetadata(
-    matchId: matchId,
-    messageId: messageId,
-    uploaderUid: uploaderUid,
-    image: image,
-  )).url;
 
   @override
   Future<UploadedImage> uploadChatImageWithMetadata({
@@ -750,10 +638,6 @@ class FakeImageUploadRepository implements ImageUploadRepository {
   }
 
   final deletedStoragePaths = <String>[];
-
-  @override
-  Future<void> deleteByPathChecked(String storagePath) =>
-      deleteByPath(storagePath);
 
   @override
   Future<void> deleteByPath(String storagePath) async {

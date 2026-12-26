@@ -59,8 +59,8 @@ void main() {
         roster: const EventRosterSnapshot(
           bookedCountsByCohort: {EventCohortIds.menInterestedInWomen: 1},
         ),
-      ).isBookable,
-      isFalse,
+      ).type,
+      EventAdmissionDecisionType.waitlisted,
     );
     final restored = EventPolicyBundle.fromJson(policy.toJson());
     expect(restored.admissionPolicy.approvedMembersSkipReview, isTrue);
@@ -354,39 +354,6 @@ void main() {
   });
 
   group('EventCancellationPolicy', () {
-    test('uses bounded attendee cancellation windows', () {
-      const policy = EventCancellationPolicy.standard();
-      const paidAmount = MoneyAmount.inPaise(40000);
-
-      final early = policy.quoteFor(
-        const EventCancellationRequest(
-          actor: EventCancellationActor.attendee,
-          paidAmount: paidAmount,
-          beforeStart: Duration(hours: 30),
-        ),
-      );
-      final afterCutoff = policy.quoteFor(
-        const EventCancellationRequest(
-          actor: EventCancellationActor.attendee,
-          paidAmount: paidAmount,
-          beforeStart: Duration(hours: 8),
-        ),
-      );
-      final tooLate = policy.quoteFor(
-        const EventCancellationRequest(
-          actor: EventCancellationActor.attendee,
-          paidAmount: paidAmount,
-          beforeStart: Duration(hours: 2),
-        ),
-      );
-
-      expect(early.remedy, EventCancellationRemedy.fullRefund);
-      expect(early.refundAmount.inPaise, 40000);
-      expect(afterCutoff.remedy, EventCancellationRemedy.noRefund);
-      expect(afterCutoff.refundAmount.inPaise, 0);
-      expect(tooLate.remedy, EventCancellationRemedy.noRefund);
-    });
-
     test('says full refund or no refund, as the published terms do', () {
       const windows = {
         EventCancellationPolicy.flexible(): 6,
@@ -402,41 +369,6 @@ void main() {
         );
       }
     });
-
-    test('host cancellations make attendees complete before host payout', () {
-      const policy = EventCancellationPolicy.strict();
-
-      final quote = policy.quoteFor(
-        const EventCancellationRequest(
-          actor: EventCancellationActor.host,
-          paidAmount: MoneyAmount.inPaise(100000),
-          beforeStart: Duration(hours: 1),
-        ),
-      );
-
-      expect(
-        quote.remedy,
-        EventCancellationRemedy.platformMakesAttendeeComplete,
-      );
-      expect(quote.refundAmount.inPaise, 100000);
-      expect(quote.userLabel, 'Made complete');
-    });
-
-    test('waitlisted attendees can leave without payment logic', () {
-      const policy = EventCancellationPolicy.standard();
-
-      final quote = policy.quoteFor(
-        const EventCancellationRequest(
-          actor: EventCancellationActor.attendee,
-          paidAmount: MoneyAmount.inPaise(0),
-          beforeStart: Duration.zero,
-          isWaitlisted: true,
-        ),
-      );
-
-      expect(quote.remedy, EventCancellationRemedy.waitlistRelease);
-      expect(quote.userLabel, 'Free waitlist removal');
-    });
   });
 
   test('free policy bundles derive no cancellation policy', () {
@@ -448,7 +380,6 @@ void main() {
       policy.cancellationPolicy.id,
       EventCancellationPolicyId.notApplicable,
     );
-    expect(policy.hasCancellationPolicy, isFalse);
     expect(
       policy.settlementPolicy.hostPayoutTiming,
       EventHostPayoutTiming.afterEventCompletion,
@@ -462,14 +393,6 @@ void main() {
     );
 
     expect(policy.cancellationPolicy.id, EventCancellationPolicyId.standard);
-    expect(policy.hasCancellationPolicy, isTrue);
-  });
-
-  test('migration status flags the production policy snapshot', () {
-    expect(
-      eventPolicyEngineDevelopmentStatus,
-      'production_migration_policy_snapshot_v1',
-    );
   });
 }
 

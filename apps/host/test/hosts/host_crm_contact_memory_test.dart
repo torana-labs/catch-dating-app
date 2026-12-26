@@ -224,12 +224,10 @@ void main() {
     },
   );
 
-  test('manual tag is part of audience pagination query identity', () {
-    const first = HostAudienceQuery(manualTagId: 'tag-1', cursor: 'cursor-1');
-    const second = HostAudienceQuery(manualTagId: 'tag-2', cursor: 'cursor-1');
-
-    expect(first, isNot(second));
-    expect(first.copyWith(clearCursor: true).cursor, isNull);
-    expect(first.copyWith(clearManualTag: true).manualTagId, isNull);
+  test('a manual tag is part of the directory query identity', () {
+    expect(
+      const HostAudienceQuery(manualTagId: 'tag-1'),
+      isNot(const HostAudienceQuery(manualTagId: 'tag-2')),
+    );
   });
 }

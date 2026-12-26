@@ -11,18 +11,12 @@ import 'package:catch_formats/domain/event_success_playbooks.dart';
 import 'package:catch_formats/domain/event_success_structure.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_live/domain/event_success_plan.dart';
+import 'package:catch_test_support/event_success_samples.dart';
 import 'package:catch_test_support/events_test_helpers.dart' show buildEvent;
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('EventSuccessPlaybookLibrary', () {
-    test('marks the event success layer as live-wired and iterating', () {
-      expect(
-        eventSuccessLayerDevelopmentStatus,
-        'live_wired_with_preview_lab_and_iterating',
-      );
-    });
-
     test('includes playbooks beyond clubs', () {
       final activities = EventSuccessPlaybookLibrary.all
           .map((playbook) => playbook.activityType)
@@ -71,12 +65,13 @@ void main() {
       }
     });
 
-    test('catalog owns the complete non-configurable module set', () {
+    test('hosts cannot turn off the tools every event needs', () {
       expect(
-        EventSuccessModuleCatalog.all
-            .where((module) => !module.hostConfigurable)
-            .map((module) => module.id)
-            .toSet(),
+        {
+          for (final playbook in EventSuccessPlaybookLibrary.all)
+            for (final module in playbook.modules)
+              if (!module.hostConfigurable) module.id,
+        },
         {
           EventSuccessModuleCatalog.crowdBalance.id,
           EventSuccessModuleCatalog.checkIn.id,
@@ -121,9 +116,13 @@ void main() {
         }
       }
 
-      final runDraft = EventSuccessHostDraft.fromPlaybook(
-        EventSuccessPlaybookLibrary.socialRun,
-      ).toggleModule(EventSuccessModuleCatalog.compatibilityQuestionnaire.id);
+      final runDraft =
+          EventSuccessHostDraft.fromPlaybook(
+            EventSuccessPlaybookLibrary.socialRun,
+          ).withModuleSelection(
+            EventSuccessModuleCatalog.compatibilityQuestionnaire.id,
+            true,
+          );
 
       expect(
         runDraft.selectedModuleIds,
@@ -167,39 +166,28 @@ void main() {
         isNot(contains(EventSuccessModuleCatalog.firstHelloCheckIn.id)),
       );
       expect(
-        mixerProfile
-            .recommendationFor(EventSuccessModuleCatalog.firstHelloCheckIn.id)
-            ?.reason,
+        _recommended(
+          mixerProfile,
+          EventSuccessModuleCatalog.firstHelloCheckIn,
+        ).reason,
         contains('location-verified first hello'),
-      );
-    });
-
-    test('module lookup throws for unknown module ids', () {
-      expect(
-        EventSuccessModuleCatalog.byId(
-          EventSuccessModuleCatalog.wingmanRequests.id,
-        ),
-        EventSuccessModuleCatalog.wingmanRequests,
-      );
-      expect(
-        () => EventSuccessModuleCatalog.byId('not_a_module'),
-        throwsArgumentError,
       );
     });
 
     test('groups legacy modules into the simplified product layers', () {
       final socialRun = EventSuccessPlaybookLibrary.socialRun;
-      final layers = socialRun.modulesByProductLayer;
+      Iterable<EventSuccessModule> layer(EventSuccessProductLayer layer) =>
+          socialRun.modules.where((module) => module.productLayer == layer);
 
       expect(
-        layers[EventSuccessProductLayer.rosterAttendance],
+        layer(EventSuccessProductLayer.rosterAttendance),
         containsAll([
           EventSuccessModuleCatalog.crowdBalance,
           EventSuccessModuleCatalog.checkIn,
         ]),
       );
       expect(
-        layers[EventSuccessProductLayer.assignments],
+        layer(EventSuccessProductLayer.assignments),
         contains(EventSuccessModuleCatalog.microPods),
       );
       expect(
@@ -281,7 +269,7 @@ void main() {
       },
     );
 
-    test('estimates group count and size ranges from actual attendance', () {
+    test('estimates group count from actual attendance', () {
       const autoTeams = EventSuccessStructureConfig(
         unitKind: EventSuccessUnitKind.teams,
         unitSize: 5,
@@ -292,19 +280,11 @@ void main() {
         unitCount: 4,
       );
 
-      final fullAttendance = autoTeams.estimateForAttendance(50);
-      final partialAttendance = autoTeams.estimateForAttendance(37);
-      final fixedAttendance = fixedTeams.estimateForAttendance(11);
-
-      expect(fullAttendance.unitCount, 10);
-      expect(fullAttendance.minPeoplePerUnit, 5);
-      expect(fullAttendance.maxPeoplePerUnit, 5);
-      expect(partialAttendance.unitCount, 8);
-      expect(partialAttendance.minPeoplePerUnit, 4);
-      expect(partialAttendance.maxPeoplePerUnit, 5);
-      expect(fixedAttendance.unitCount, 4);
-      expect(fixedAttendance.minPeoplePerUnit, 2);
-      expect(fixedAttendance.maxPeoplePerUnit, 3);
+      expect(autoTeams.estimatedUnitCount(50), 10);
+      expect(autoTeams.estimatedUnitCount(37), 8);
+      // Four fixed teams of eleven people; never a team of one.
+      expect(fixedTeams.estimatedUnitCount(11), 4);
+      expect(fixedTeams.estimatedUnitCount(3), 2);
     });
 
     test('round trips primitive assignment controls in structure config', () {
@@ -948,10 +928,6 @@ void main() {
       expect(config.arrivalGroupPolicy, EventSuccessArrivalGroupPolicy.spread);
       expect(EventSuccessStructureConfig.fromJson(config.toJson()), config);
       expect(config.toJson()['arrivalGroupPolicy'], 'spread');
-      expect(
-        EventSuccessActivityAssignmentAttribute.activitySignals,
-        isNot(contains(EventSuccessActivityAssignmentAttribute.gender)),
-      );
       expect(EventSuccessActivityAssignmentAttribute.gender.sensitive, isTrue);
       for (final activity in ActivityKind.values) {
         final structure = EventSuccessActivityProfile.forActivity(
@@ -999,7 +975,9 @@ void main() {
                 structureConfig:
                     const EventSuccessStructureConfig.legacyDefault(),
               )
-              .normalizeForActivity(ActivityKind.pickleball);
+              .normalizeForFormat(
+                EventFormatSnapshot.fromActivityKind(ActivityKind.pickleball),
+              );
 
       expect(
         normalizedDraft.structureConfig.unitKind,
@@ -1016,7 +994,7 @@ void main() {
     test('prioritizes safety before growth recommendations', () {
       final brief = coach.analyze(
         playbook: EventSuccessPlaybookLibrary.socialRun,
-        scorecard: EventSuccessSampleScorecards.safetyReviewRequired,
+        scorecard: SampleEventScorecards.safetyReviewRequired,
       );
 
       expect(brief.recommendations.first.id, 'safety_first');
@@ -1029,7 +1007,7 @@ void main() {
     test('detects weak arrival and weak mixing loops', () {
       final brief = coach.analyze(
         playbook: EventSuccessPlaybookLibrary.socialRun,
-        scorecard: EventSuccessSampleScorecards.needsStructure,
+        scorecard: SampleEventScorecards.needsStructure,
       );
 
       expect(
@@ -1051,7 +1029,7 @@ void main() {
     test('recognizes strong loops as strengths', () {
       final brief = coach.analyze(
         playbook: EventSuccessPlaybookLibrary.socialRun,
-        scorecard: EventSuccessSampleScorecards.strongSocialRun,
+        scorecard: SampleEventScorecards.strongSocialRun,
       );
 
       expect(
@@ -1076,3 +1054,8 @@ void main() {
     });
   });
 }
+
+EventSuccessModuleRecommendation _recommended(
+  EventSuccessActivityProfile profile,
+  EventSuccessModule module,
+) => profile.recommendations.singleWhere((r) => r.module.id == module.id);

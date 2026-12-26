@@ -215,12 +215,6 @@ void _registerCatchPrimitivesErrorAsyncTests() {
         return tester.getCenter(content).dy - tester.getCenter(viewport).dy;
       }
 
-      final emptyOffset = await pumpState(
-        const CatchSliverEmptyState(title: 'Nothing here'),
-        find.byType(CatchEmptyState),
-      );
-      expect(emptyOffset, closeTo(-50, 1));
-
       final errorOffset = await pumpState(
         const CatchSliverErrorState(
           title: 'Unavailable',

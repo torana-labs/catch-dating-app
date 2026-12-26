@@ -102,25 +102,6 @@ class HostSavedAudienceRepository {
       )
       .map((data) => _activeAudience(data, organizerId, audienceId));
 
-  /// Load one active definition after the user selects its summary.
-  /// Never fall back to the supplied revision when it is missing or unavailable.
-  Future<HostSavedAudience> reloadSavedAudience({
-    required String organizerId,
-    required String audienceId,
-    required bool Function() isCurrent,
-  }) async {
-    if (!isCurrent()) throw StateError('Saved group refresh was superseded.');
-    await summaries.activatedReadiness(organizerId, groupMarker);
-    if (!isCurrent()) throw StateError('Saved group refresh was superseded.');
-    final data = await summaries.document(
-      collection: 'hostGroupDetails',
-      scopeId: organizerId,
-      id: audienceId,
-    );
-    if (!isCurrent()) throw StateError('Saved group refresh was superseded.');
-    return _activeAudience(data, organizerId, audienceId);
-  }
-
   static HostSavedAudience _activeAudience(
     Map<String, dynamic>? data,
     String organizerId,

@@ -41,17 +41,6 @@ void main() {
                   ),
                 ],
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: CatchSelectionMenu<String>.control(
-                  title: 'Sort people',
-                  tooltip: 'Sort people',
-                  items: _choices,
-                  value: 'recent',
-                  labelBuilder: (item) => item.label,
-                  onSelected: _select,
-                ),
-              ),
               const Align(
                 alignment: Alignment.centerLeft,
                 child: Padding(

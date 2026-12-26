@@ -3,6 +3,7 @@ import 'package:catch_bookings/domain/weekly_activity_summary.dart';
 import 'package:catch_events/events.dart';
 import 'package:catch_kernel/brand.dart';
 
+/// @feature health-activity
 WeeklyActivitySnapshot buildCatchAttendanceWeeklyActivitySnapshot({
   required List<Event> attendedEvents,
   required WeeklyActivitySnapshot platformSnapshot,

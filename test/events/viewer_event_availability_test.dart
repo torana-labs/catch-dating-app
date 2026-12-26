@@ -118,7 +118,7 @@ void main() {
       );
 
       expect(availability.status, ViewerEventAvailabilityStatus.inviteRequired);
-      expect(availability.isBlocked, isTrue);
+      expect(availability.canBookNow, isFalse);
     });
 
     test('non-binary viewers resolve to inclusive cohort, not binary caps', () {
@@ -170,7 +170,6 @@ void main() {
         availability.status,
         ViewerEventAvailabilityStatus.waitlistAvailable,
       );
-      expect(availability.canJoinWaitlist, isTrue);
     });
 
     test('legacy aggregate occupancy still makes full events waitlistable', () {
@@ -190,7 +189,6 @@ void main() {
         availability.status,
         ViewerEventAvailabilityStatus.waitlistAvailable,
       );
-      expect(availability.canJoinWaitlist, isTrue);
     });
   });
 }

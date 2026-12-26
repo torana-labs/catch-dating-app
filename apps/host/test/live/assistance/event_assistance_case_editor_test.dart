@@ -92,7 +92,7 @@ void main() {
       expect(form().phase, AssistanceCaseEditorPhase.submitting);
       expect(form().canDismiss, isFalse);
       expect(form().canReload, isFalse);
-      expect(form().canEdit, isFalse);
+      expect(form().canSelect, isFalse);
       expect(form().canSubmit, isFalse);
       editor.select(const AssistanceCaseDecision.decline());
       expect(form().decision, isA<AssistanceCaseResolve>());
@@ -145,7 +145,7 @@ void main() {
       expect(form().phase, AssistanceCaseEditorPhase.retryRequired);
       expect(form().canSubmit, isFalse);
       expect(form().canRetry, isTrue);
-      expect(form().canEdit, isFalse);
+      expect(form().canSelect, isFalse);
       expect(form().canDismiss, isTrue);
       expect(form().canReload, isFalse);
       editor.select(const AssistanceCaseDecision.resolve());

@@ -15,11 +15,9 @@ import 'package:catch_host_app/people/conversation/conversation_screen.dart';
 import 'package:catch_messaging/data/conversation_repository.dart';
 import 'package:catch_messaging/domain/chat_message.dart';
 import 'package:catch_pages/inbox/chats_list_view_model.dart';
-import 'package:catch_platform/firebase/cursor_page.dart';
 import 'package:catch_platform/firebase/live_pages.dart';
 import 'package:catch_platform/theme/app_theme.dart';
 import 'package:catch_programmes/data/organizer_program_views_repository.dart';
-import 'package:catch_programmes/data/program_guest_directory_repository.dart';
 import 'package:catch_programmes/data/program_setup_repository.dart';
 import 'package:catch_programmes/domain/program_models.dart';
 import 'package:catch_test_support/events_test_helpers.dart';
@@ -34,7 +32,6 @@ import 'conversation_fixtures.dart';
 class _Programs extends Fake implements ProgramSetupRepository {
   final details = <String, Completer<OrganizerProgramDetail>>{};
   final reads = <String>[];
-  final guestReads = <String>[];
 
   @override
   Future<OrganizerProgramDetail> getProgram(String programId) {
@@ -68,37 +65,6 @@ class _Programs extends Fake implements ProgramSetupRepository {
   }
 }
 
-/// The guest directory pages, recorded on [programs] beside its reads.
-class _Guests extends Fake implements ProgramGuestDirectoryRepository {
-  _Guests(this.programs);
-
-  final _Programs programs;
-
-  @override
-  Future<CursorPage<ProgramGuestRow, String>> guestPage(
-    String programId, {
-    int limit = ProgramGuestDirectoryRepository.pageSize,
-    String? cursor,
-  }) async {
-    programs.guestReads.add(programId);
-    return const CursorPage(
-      items: [
-        ProgramGuestRow(
-          guestId: 'shared-guest',
-          displayName: 'Same name',
-          contactId: 'contact',
-          groupIds: [],
-          invitationStatus: 'sent',
-          rsvpStatus: 'unknown',
-          revision: 1,
-        ),
-      ],
-      hasMore: true,
-      nextCursor: 'truncated-guests',
-    );
-  }
-}
-
 class _Conversations extends Fake implements ConversationRepository {
   int markedRead = 0;
   @override
@@ -129,10 +95,7 @@ void main() {
       overrides: [
         uidProvider.overrideWithValue(const AsyncData('host')),
         programSetupRepositoryProvider.overrideWithValue(programs),
-        programGuestDirectoryRepositoryProvider.overrideWithValue(
-          _Guests(programs),
-        ),
-        // The audience reads the exact program's view; it arrives with the
+        // The inbox reads the exact program's view; it arrives with the
         // pending detail, so late or denied programs stay contained.
         organizerProgramViewStreamProvider.overrideWith(
           (ref, programId) => Stream.fromFuture(
@@ -245,7 +208,6 @@ void main() {
     expect(find.byType(HostConversationThreadSection), findsNothing);
     expect(find.byType(CatchComposerInput), findsNothing);
     expect(find.text('Private event history'), findsNothing);
-    expect(find.text('Same name'), findsNothing);
     expect(conversations.markedRead, 0);
   }
 
@@ -309,7 +271,6 @@ void main() {
       programs.details['a']!.completeError(StateError('denied'));
       await pumpFeatureUi(tester);
       expect(find.byType(CatchErrorState), findsOneWidget);
-      expect(programs.guestReads, isEmpty);
       expectContained(harness.conversations);
       route.value = (
         organizer: 'other-org',
@@ -320,7 +281,6 @@ void main() {
       programs.allow('b');
       await pumpFeatureUi(tester);
       expect(find.byType(CatchErrorState), findsOneWidget);
-      expect(programs.guestReads, isEmpty);
       expectContained(harness.conversations);
     },
   );
@@ -334,11 +294,9 @@ void main() {
       await pumpFeatureUi(tester);
       programs.details['a'] = Completer();
       // A revoked read reaches the listener as an error on the program's
-      // view, which the audience then surfaces.
+      // view, which the inbox then surfaces.
       harness.container.invalidate(organizerProgramViewStreamProvider('a'));
-      harness.container.invalidate(
-        hostInboxProgramAudiencePagesProvider('org', 'a'),
-      );
+      harness.container.invalidate(hostInboxProgramProvider('org', 'a'));
       await tester.pump();
       programs.details['a']!.completeError(StateError('revoked'));
       await pumpFeatureUi(tester);

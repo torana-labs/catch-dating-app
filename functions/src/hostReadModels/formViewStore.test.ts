@@ -6,11 +6,8 @@ import {contractValidator} from "../shared/contractTestValidators";
 import type {OrganizerFormVersionDocument} from
   "../shared/generated/firestoreAdminTypes";
 import {AudienceTestStore} from "../organizers/organizerAudienceTestStore";
-import {createOrganizerFormHandler, getOrganizerFormEditorHandler,
-  publishOrganizerFormHandler, updateOrganizerFormDraftHandler} from
-  "../organizers/organizerForms";
-import {getOrganizerFormAnalyticsHandler} from
-  "../organizers/organizerFormOperations";
+import {createOrganizerFormHandler, publishOrganizerFormHandler,
+  updateOrganizerFormDraftHandler} from "../organizers/organizerForms";
 import {
   reconcileFormAnalyticsView,
   reconcileFormEditorView,
@@ -50,7 +47,7 @@ async function publishedForm(h: ReturnType<typeof fixture>) {
   return {formId, versionId: published.activeVersionId!};
 }
 
-test("the editor view is the callable's editor, kept on every save",
+test("the editor view holds the summary, draft and issues, kept on every save",
   async () => {
     const h = fixture();
     const created = await createOrganizerFormHandler(h.request({
@@ -61,21 +58,29 @@ test("the editor view is the callable's editor, kept on every save",
     const view = h.store.docs[`hostFormEditorViews/${formId}`];
     assert.equal(validateEditor(view), true,
       JSON.stringify(validateEditor.errors));
-    const callable = await getOrganizerFormEditorHandler(h.request({formId}),
-      h.deps);
-    assert.deepEqual(view.form, callable.form);
-    assert.deepEqual(view.validationIssues, callable.validationIssues);
-    assert.equal(view.organizerId, "org1");
-    assert.equal(view.version, 1);
-    const definition = view.definition as typeof callable.definition;
-    assert.deepEqual({...definition, availability: null},
-      {...callable.definition, availability: null});
+    assert.deepEqual(view, {organizerId: "org1", formId, version: 1,
+      form: {organizerId: "org1", formId, title: "Event application",
+        description: "Review interest and fit before confirming a place.",
+        purpose: "application", status: "draft",
+        templateId: "event-application",
+        publicFormId: "public_form_12345678901234567890",
+        defaultTargetKind: "organizer", defaultTargetId: null,
+        activeVersionId: null, draftRevision: 1, publishedVersion: 0,
+        submittedResponseCount: 0, consequences: {coverage: "exact",
+          identityPolicy: "phoneVerified", enabledAutomationActionKinds: []},
+        updatedAtMillis: now.toMillis(), publishedAtMillis: null,
+        lastResponseAtMillis: null},
+      definition: h.store.docs[`organizerFormDrafts/${formId}`].definition,
+      validationIssues: []});
+    const {definition} = created;
+    assert.deepEqual((view.definition as typeof definition).sections,
+      definition.sections);
 
     const closesAt = Timestamp.fromDate(new Date("2026-12-01T00:00:00Z"));
     await updateOrganizerFormDraftHandler(h.request({formId,
-      expectedRevision: 1, definition: {...callable.definition,
+      expectedRevision: 1, definition: {...definition,
         title: "Autumn application",
-        availability: {...callable.definition.availability,
+        availability: {...definition.availability,
           closesAt: {_seconds: closesAt.seconds, _nanoseconds: 0}}}}),
     h.deps);
     await reconcileFormEditorView(h.db, formId);
@@ -83,8 +88,7 @@ test("the editor view is the callable's editor, kept on every save",
     assert.equal((saved.form as {draftRevision: number}).draftRevision, 2);
     assert.equal((saved.definition as {title: string}).title,
       "Autumn application");
-    // The view keeps a Firestore timestamp where the callable sent its wire
-    // shape.
+    // The view keeps a Firestore timestamp, not the wire shape saves use.
     const stored = (saved.definition as {availability: {closesAt: Timestamp}})
       .availability.closesAt;
     assert.equal(stored.toMillis(), closesAt.toMillis());
@@ -144,15 +148,20 @@ test("the analytics view applies the privacy threshold in the trigger",
     const view = h.store.docs[`hostFormAnalyticsViews/${versionId}`];
     assert.equal(validateAnalytics(view), true,
       JSON.stringify(validateAnalytics.errors));
-    const callable = await getOrganizerFormAnalyticsHandler(h.request({formId,
-      versionId: null}), h.deps);
-    const {version: formVersion, ...rest} = callable;
-    assert.deepEqual({...view, sources: rest.sources},
-      {...rest, formVersion, version: 1});
-    const byId = new Map((view.questions as Array<{questionId: string;
-      choiceCounts: unknown[]}>).map((row) => [row.questionId, row]));
-    assert.equal(byId.get(choice.questionId)!.choiceCounts.length, 1);
-    assert.deepEqual(byId.get(text.questionId)!.choiceCounts, []);
+    const row = (question: typeof choice, choiceCounts: unknown[]) => ({
+      questionId: question.questionId, label: question.label,
+      kind: question.kind, privacyClass: question.privacyClass,
+      responseCount: 10, choiceCounts, numericCount: 0, numericSum: 0,
+      numericMin: null, numericMax: null});
+    const byId = (rows: unknown) => new Map((rows as Array<{
+      questionId: string}>).map((item) => [item.questionId, item]));
+    assert.deepEqual({...view, questions: byId(view.questions)}, {
+      organizerId: "org1", formId, versionId, formVersion: 1, version: 1,
+      opens: 40, starts: 20, submissions: 10, withdrawals: 0,
+      completionRate: 0.5, medianCompletionMillis: 60_000,
+      privacyThreshold: 5, questions: byId([
+        row(choice, [{value: "yes", label: "Yes", count: 7}]),
+        row(text, [])])});
 
     // Below the threshold a counted question keeps only its count.
     h.store.docs[`organizerFormAggregates/${versionId}_${choice.questionId}`] =
@@ -200,9 +209,6 @@ test("the source view holds each link's counters and never its token",
     const view = h.store.docs[`hostFormSourceViews/${formId}`];
     assert.equal(validateSources(view), true,
       JSON.stringify(validateSources.errors));
-    const callable = await getOrganizerFormAnalyticsHandler(h.request({formId,
-      versionId: null}), h.deps);
-    assert.deepEqual(view.sources, callable.sources);
     assert.deepEqual(view.sources, [{sourceLinkId: "link1", label: "Poster",
       opens: 9, starts: 4, submissions: 2}]);
     assert.equal(JSON.stringify(view).includes("a".repeat(64)), false);

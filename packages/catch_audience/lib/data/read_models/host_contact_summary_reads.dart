@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_audience/domain/crm/host_audience_query.dart';
 import 'package:catch_audience/domain/crm/host_crm_summary.dart';
@@ -55,15 +53,8 @@ class HostContactSummaryReads {
       .watchActivatedReadiness(organizerId, marker)
       .map(HostContactDirectory.new);
 
-  /// The exact count, or null when the directory cannot count this query.
-  Future<int?> count(String organizerId, HostAudienceQuery query) async {
-    if (!HostContactDirectory.countable(query)) return null;
-    final data = await reader.activatedReadiness(organizerId, marker);
-    return HostContactDirectory(data).count(query);
-  }
-
   /// The contacts of a query [supports] accepts, [pageSize] at a time,
-  /// every row shown kept live: the same filters and order as [list].
+  /// every row shown kept live.
   LivePager<HostAudienceContact> watchPages(
     String organizerId, {
     required HostAudienceQuery query,
@@ -97,45 +88,6 @@ class HostContactSummaryReads {
     final search = query.search?.trim().toLowerCase() ?? '';
     return search.isEmpty ? null : search;
   }
-
-  /// One page of a query [supports] accepts.
-  Future<HostAudiencePage> list(
-    String organizerId, {
-    required HostAudienceQuery query,
-    required int limit,
-  }) async {
-    final spec = _ContactQuerySpec(query);
-    final directory = await reader.activatedReadiness(organizerId, marker);
-    final page = await reader.page(
-      collection: 'hostContactSummaries',
-      scopeId: organizerId,
-      orderField: spec.orderField,
-      descending: spec.descending,
-      queryKey: spec.queryKey,
-      limit: limit,
-      arrayField: spec.arrayField,
-      arrayValues: spec.arrayValues,
-      prefix: spec.search,
-      cursor: query.cursor,
-    );
-    final directoryCount = HostContactDirectory(directory).count(query);
-    // One page with nothing after it is the whole match.
-    final count =
-        directoryCount ??
-        (query.cursor == null && page.nextCursor == null
-            ? page.documents.length
-            : null);
-    return HostAudiencePage.fromCallableData({
-      'organizerId': organizerId,
-      'contacts': page.documents.map((doc) => doc['row']).toList(),
-      'nextCursor': page.nextCursor,
-      'matchCount': count ?? page.documents.length,
-      'matchCountCoverage': count == null ? 'atLeast' : 'exact',
-      'manualTagVocabulary': directory['manualTagVocabulary'],
-      'sourceCoverage': directory['sourceCoverage'],
-      'projectionVersion': directory['projectionVersion'],
-    });
-  }
 }
 
 /// How one supported contact query reads `hostContactSummaries`.
@@ -158,7 +110,6 @@ class _ContactQuerySpec {
         HostAudienceSort.name => 'searchName',
       },
       descending: sort != HostAudienceSort.name,
-      queryKey: jsonEncode([sort.name, segments, tags, search]),
       arrayField: segments.isNotEmpty
           ? 'row.segmentIds'
           : tags.isNotEmpty
@@ -172,7 +123,6 @@ class _ContactQuerySpec {
   const _ContactQuerySpec._({
     required this.orderField,
     required this.descending,
-    required this.queryKey,
     required this.arrayField,
     required this.arrayValues,
     required this.search,
@@ -180,7 +130,6 @@ class _ContactQuerySpec {
 
   final String orderField;
   final bool descending;
-  final String queryKey;
   final String? arrayField;
   final List<String> arrayValues;
   final String? search;

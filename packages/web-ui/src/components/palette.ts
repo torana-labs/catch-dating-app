@@ -83,14 +83,18 @@ export function catchFormatAccentOf(activityKind: string): PaletteAccent | null 
 
 const kebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 
+/** @internal The colour tests read each token by it. */
 export const paletteVar = (color: PaletteColor) => `--catch-palette-${kebab(color)}`;
+/** @internal The colour tests read each ground by it. */
 export const groundVar = (ground: Ground, role: GroundRole) => `--catch-ground-${kebab(ground)}-${kebab(role)}`;
+/** @internal The colour tests read each format by it. */
 export const formatVar = (format: Format, role: (typeof formatRoles)[number]) =>
   `--catch-format-${kebab(format)}-${kebab(role)}`;
 
 /**
  * The palette colours each ground is meant to carry as text. Every pair must
  * clear the WCAG AA floor for body text (--catch-accessibility-minimum-text-contrast).
+ * @internal The contrast tests check every pair it names.
  */
 export function groundTextColors(ground: Ground): readonly PaletteColor[] {
   switch (ground) {
@@ -112,7 +116,10 @@ export function groundTextColors(ground: Ground): readonly PaletteColor[] {
   }
 }
 
-/** Text on the night surface, which sits on the ink ground. */
+/**
+ * Text on the night surface, which sits on the ink ground.
+ * @internal The contrast tests check each of these colours.
+ */
 export const nightSurfaceTextColors: readonly PaletteColor[] = ["nightInk", "nightSecondary", ...paletteAccents];
 
 function relativeLuminance(hex: string) {
@@ -124,7 +131,10 @@ function relativeLuminance(hex: string) {
   return 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0);
 }
 
-/** WCAG 2 contrast ratio of two opaque #RRGGBB colours. */
+/**
+ * WCAG 2 contrast ratio of two opaque #RRGGBB colours.
+ * @internal The contrast tests measure every text colour with it.
+ */
 export function contrastRatio(first: string, second: string) {
   const [lighter, darker] = [relativeLuminance(first), relativeLuminance(second)].sort((a, b) => b - a);
   return (lighter + 0.05) / (darker + 0.05);

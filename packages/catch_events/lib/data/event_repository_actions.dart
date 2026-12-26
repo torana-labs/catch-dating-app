@@ -1,72 +1,9 @@
 part of 'event_repository.dart';
 
-/// Exact UTF-8 wire admission before an attachment can have an unknown outcome.
-Map<String, Object?> boundedEventPhotoAttachmentPayload({
-  required Event event,
-  required String requestId,
-  required String expectedMediaHash,
-}) {
-  final fields = <String, Object?>{
-    'photoUrl': event.eventPhotos.first.url,
-    'eventPhotos': [
-      for (final photo in event.eventPhotos)
-        {
-          ...photo.toJson(),
-          'createdAt': firestoreCallableJsonValue(photo.createdAt),
-          'updatedAt': firestoreCallableJsonValue(photo.updatedAt),
-        },
-    ],
-  };
-  final mediaRecovery = <String, Object?>{
-    'organizerId': event.organizerId,
-    'requestId': requestId,
-    'expectedMediaHash': expectedMediaHash,
-  };
-  final payload = UpdateEventCallableRequest(
-    eventId: event.id,
-    mediaRecovery: mediaRecovery,
-    fields: fields,
-  ).toJson();
-  // Match updateEventMediaRecovery's byte admission, including UTF-8 strings.
-  if (utf8.encode(jsonEncode([mediaRecovery, fields])).length > 64 * 1024) {
-    throw const ValidationException(
-      'These photos exceed the saved-event photo request limit. '
-      'Select fewer photos and retry on this event.',
-      code: 'event-photo-request-too-large',
-    );
-  }
-  return payload;
-}
-
 mixin EventRepositoryActions {
   FirebaseFunctions get _functions;
 
   // ── Write ─────────────────────────────────────────────────────────────────
-
-  Future<void> createEvent({
-    required Event event,
-    String? inviteCode,
-    EventSuccessDefaults? eventSuccessDefaults,
-    ExternalEventOriginInput? externalOrigin,
-    EventRuntimeWalkInPolicy? runtimeWalkInPolicy,
-  }) => withBackendErrorContext(
-    () => _functions
-        .httpsCallable('createEvent')
-        .call(
-          createEventCallableRequestFromEvent(
-            event,
-            inviteCode: inviteCode,
-            eventSuccessDefaults: eventSuccessDefaults,
-            externalOrigin: externalOrigin,
-            runtimeWalkInPolicy: runtimeWalkInPolicy,
-          ).toJson(),
-        ),
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'create event',
-      resource: _collectionPath,
-    ),
-  );
 
   Future<void> updateEventDetails({
     required Event event,
@@ -85,35 +22,6 @@ mixin EventRepositoryActions {
     context: const BackendErrorContext(
       service: BackendService.functions,
       action: 'update event',
-      resource: _collectionPath,
-    ),
-  );
-
-  /// Media-only recovery for an already committed legacy create. Request ID
-  /// and reviewed media identity survive ambiguous responses unchanged.
-  Future<Map<Object?, Object?>> attachEventPhotos({
-    required Event event,
-    required String requestId,
-    required String expectedMediaHash,
-  }) => withBackendErrorContext(
-    () async {
-      final payload = boundedEventPhotoAttachmentPayload(
-        event: event,
-        requestId: requestId,
-        expectedMediaHash: expectedMediaHash,
-      );
-      final result = await _functions
-          .httpsCallable('updateEvent')
-          .call<Object?>(payload);
-      final data = result.data;
-      if (data is! Map || data['updated'] != true || data['receipt'] is! Map) {
-        throw const FormatException('Invalid event photo attachment response');
-      }
-      return Map<Object?, Object?>.from(data['receipt'] as Map);
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'attach saved event photos',
       resource: _collectionPath,
     ),
   );
@@ -458,33 +366,6 @@ mixin EventRepositoryActions {
     context: const BackendErrorContext(
       service: BackendService.functions,
       action: 'review join request',
-      resource: _collectionPath,
-    ),
-  );
-
-  /// Toggles attendance for a single user via the [markEventAttendance] Cloud
-  /// Function. Only callable by the club's host.
-  /// Returns `true` if the user is now marked attended, `false` if removed.
-  Future<bool> markAttendance({
-    required String eventId,
-    required String userId,
-  }) => withBackendErrorContext(
-    () async {
-      final result = await _functions
-          .httpsCallable('markEventAttendance')
-          .call(
-            MarkEventAttendanceCallableRequest(
-              eventId: eventId,
-              userId: userId,
-            ).toJson(),
-          );
-      return MarkEventAttendanceCallableResponse.fromCallableData(
-        result.data,
-      ).attended;
-    },
-    context: const BackendErrorContext(
-      service: BackendService.functions,
-      action: 'mark attendance',
       resource: _collectionPath,
     ),
   );

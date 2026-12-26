@@ -133,10 +133,13 @@ PrivateEventBasics createBasicsFor(
 }
 
 /// [patch] without its format, for an event whose format commitments lock.
+/// Its distance and pace may still change.
 PrivateEventDetailsPatch createPatchWithoutFormat(
   PrivateEventDetailsPatch patch,
 ) => PrivateEventDetailsPatch(
   description: patch.description,
+  distanceKm: patch.distanceKm,
+  pace: patch.pace,
   durationMinutes: patch.durationMinutes,
   meetingLocation: patch.meetingLocation,
   itinerary: patch.itinerary,

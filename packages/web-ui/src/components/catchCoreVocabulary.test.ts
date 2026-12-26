@@ -3,7 +3,6 @@ import fs from "node:fs";
 import {fileURLToPath} from "node:url";
 import {describe, expect, it} from "vitest";
 import {
-  catchFormatTokenName,
   catchFormats,
   catchSizeClassForWidth,
   catchSizeClassMinWidths,
@@ -34,10 +33,9 @@ describe("core library vocabulary", () => {
     expect([...catchFormats]).toEqual(Object.keys(formatAccents));
     for (const format of catchFormats) {
       for (const role of ["accent", "deep", "ink", "ink-secondary"]) {
-        expect(value(`--catch-format-${catchFormatTokenName(format)}-${role}`), `${format} ${role}`).toBeDefined();
+        expect(value(`--catch-format-${format.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}-${role}`), `${format} ${role}`).toBeDefined();
       }
     }
-    expect(catchFormatTokenName("nightsOut")).toBe("nights-out");
   });
 
   it("lists the 22 type roles in the token source's order, each with its five metrics", () => {

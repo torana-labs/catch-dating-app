@@ -1,6 +1,7 @@
 import {withoutDatingFraming} from "./publicDatingFraming";
 import {opensOrganizerCheckout} from "./paymentMarkets";
 import {publicExperienceActivities} from "./publicExperience";
+import {websiteCities} from "../../content/markets";
 import {matchesJsonSchema} from "../../shared/contracts/jsonSchema";
 import {publicEventDisplaySchemas as displaySchemas} from "../../shared/contracts/generated/publicEventDisplaySchemas";
 import type {HostListing} from "./types";
@@ -55,6 +56,7 @@ export function projectLivePublicCatchEvent(id: string, raw: unknown,
       !count(data.bookedCount) || price === null ||
       price > 100_000_000 || !/^[A-Z]{3}$/u.test(currency)) return null;
   const timezone = text(data.eventTimezone) || "Asia/Kolkata";
+  const city = websiteCities.find((item) => item.id === data.eventMarketId)?.label;
   const policy = record(data.eventPolicy);
   const admission = record(policy?.admission);
   const pricing = record(policy?.pricing);
@@ -91,13 +93,15 @@ export function projectLivePublicCatchEvent(id: string, raw: unknown,
       activityKind, timeline: (end ?? start) >= now ? "upcoming" : "past",
       startTime: new Date(start).toISOString(), endTime: end === null ? null : new Date(end).toISOString(),
       timezone, date: end === null ? dates.format(start) : dates.formatRange(start, end),
+      ...(city ? {city} : {}),
       location, locationDetails: text(venue?.notes || data.locationDetails),
       summary: text(data.description), capacityLimit: data.capacityLimit,
       photoUrl: publicPhotoUrl(data),
       ...(publicExperienceActivities(data.catchExperienceActivities).length ? {catchExperienceActivities: publicExperienceActivities(data.catchExperienceActivities)} : {}),
       ...(matchesJsonSchema(data.meetingLocation, displaySchemas.meetingLocation)
         ? {meetingLocation: data.meetingLocation as PublicCatchEvent["meetingLocation"]} : {}),
-      ...(matchesJsonSchema(data.itinerary, displaySchemas.itinerary)
+      // The host's "Guests see the plan" switch covers the running order too.
+      ...(data.planVisibleToGuests !== false && matchesJsonSchema(data.itinerary, displaySchemas.itinerary)
         ? {itinerary: data.itinerary as PublicCatchEvent["itinerary"]} : {}),
       ...publicGuestDetails(data, format, admission, constraints),
       ...publicGuestSettings(data, mode),

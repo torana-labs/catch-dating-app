@@ -2,12 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {FakeFirestore} from "../shared/testing/programFirestore";
 import {
-  listOrganizerMomentsHandler,
   upsertOrganizerMomentHandler,
   type MomentCallablesDeps,
 } from "./momentCallables";
 import {MOMENT_RUNS_COLLECTION, MOMENTS_COLLECTION} from "./momentDocuments";
-import {momentToWire} from "./momentWire";
+import {planAnchorFor, type MomentDefinition} from "./momentModel";
 import {
   reconcileOrganizerMomentView,
   tallyRuns,
@@ -41,12 +40,33 @@ test("runs tally sends of dispatched runs and the earliest planned run",
       {status: "dispatched", sent: 3},
       {status: "dispatched", sent: 2},
       {status: "failed", sent: 9},
+      {status: "superseded", dueAtMillis: 4_000},
       {status: "planned", dueAtMillis: 9_000},
       {status: "planned", dueAtMillis: 7_000},
     ]), {sent: 5, nextDueAtMillis: 7_000});
   });
 
-test("a moment row is the listed moment and its plan, without the state",
+test("anchors default from the initiation when none is stored", () => {
+  const anchor = (initiation: MomentDefinition["initiation"],
+    stored?: MomentDefinition["anchor"]) =>
+    planAnchorFor({initiation, anchor: stored} as MomentDefinition);
+  const scheduled = {kind: "scheduled", atMillis: 5_000} as const;
+  assert.deepEqual([
+    anchor({kind: "anchored", anchorKind: "functionStart",
+      anchorId: "sangeet", offsetMinutes: -60}),
+    anchor({kind: "anchored", anchorKind: "travelLegTime",
+      anchorId: null, offsetMinutes: -120}),
+    anchor(scheduled),
+    anchor(scheduled, {kind: "flight", id: "leg1"}),
+  ], [
+    {kind: "function", id: "sangeet"},
+    {kind: "flight", id: null},
+    {kind: "date", id: null},
+    {kind: "flight", id: "leg1"},
+  ]);
+});
+
+test("a moment row is the moment and its plan, without the board state",
   async () => {
     const db = new FakeFirestore({});
     const {moment} = await upsertOrganizerMomentHandler(deps(db), {
@@ -59,17 +79,21 @@ test("a moment row is the listed moment and its plan, without the state",
     await reconcileOrganizerMomentView(db as never, moment.momentId);
     const view = db.getDoc(`organizerMomentViews/${moment.momentId}`) as
       Record<string, unknown>;
-    const listed = await listOrganizerMomentsHandler(deps(db), {
-      actorUid: "mgr", scope: {kind: "program", programId: "prog"}});
-    assert.deepEqual(view.moment, momentToWire(listed.moments[0]));
-    const plan: Record<string, unknown> = {...listed.plans[0]};
-    delete plan.state;
-    delete plan.momentId;
+    assert.deepEqual(view.moment, {
+      momentId: moment.momentId, name: "Sangeet starts soon",
+      scope: {kind: "program", eventId: null, programId: "prog",
+        organizerId: null},
+      initiation: {kind: "scheduled", atMillis: 5_000_000, anchorKind: null,
+        anchorId: null, offsetMinutes: null, offsetDays: null,
+        offsetMonths: null, triggerKind: null, functionId: null},
+      sense: "audience",
+      audience: {kind: "households", rsvpPendingOnly: false},
+      action: {kind: "sendTemplate", connectionId: "conn1",
+        templateId: "tpl", variables: {}},
+      status: "draft", approval: null, origin: "organizer", revision: 1});
     // A draft has nothing planned to show; the sends still count.
-    assert.deepEqual(view.plan, plan);
-    assert.equal((view.plan as {sentCount: number}).sentCount, 4);
-    assert.equal((view.plan as {nextRunAtMillis: null}).nextRunAtMillis,
-      null);
+    assert.deepEqual(view.plan, {anchor: {kind: "date", id: null},
+      sentCount: 4, nextRunAtMillis: null});
     assert.equal(view.scopeKind, "program");
     assert.equal(view.programId, "prog");
     assert.equal(view.eventId, null);

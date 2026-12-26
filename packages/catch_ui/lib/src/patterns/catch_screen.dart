@@ -100,10 +100,6 @@ class CatchScreenScope extends InheritedWidget {
   static bool scrolledOf(BuildContext context) =>
       maybeOf(context)?.scrolled ?? false;
 
-  /// False outside a screen.
-  static bool contentBelowOf(BuildContext context) =>
-      maybeOf(context)?.contentBelow ?? false;
-
   @override
   bool updateShouldNotify(CatchScreenScope oldWidget) => data != oldWidget.data;
 }

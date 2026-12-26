@@ -57,11 +57,15 @@ final class HealthActivityRepositoryProvider
 String _$healthActivityRepositoryHash() =>
     r'3ec65634923853e87d4bbf5b44ea13db380bbb53';
 
+/// @feature health-activity
+
 @ProviderFor(weeklyActivity)
 @Deprecated(
   'Home no longer renders weekly activity; retained for insights/compatibility.',
 )
 final weeklyActivityProvider = WeeklyActivityProvider._();
+
+/// @feature health-activity
 
 @Deprecated(
   'Home no longer renders weekly activity; retained for insights/compatibility.',
@@ -76,6 +80,7 @@ final class WeeklyActivityProvider
     with
         $FutureModifier<WeeklyActivitySnapshot>,
         $FutureProvider<WeeklyActivitySnapshot> {
+  /// @feature health-activity
   WeeklyActivityProvider._()
     : super(
         from: null,

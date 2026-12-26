@@ -8,6 +8,5 @@ export {
   catchPhoneDialCode,
   catchPhoneDisplay,
   catchPhoneE164,
-  catchPhoneSupportsCountry,
 } from "./catchPhone";
 export type {CatchPhoneCheck, CatchPhoneCountry, CatchPhoneCountryCode, CatchPhoneProblem} from "./catchPhone";

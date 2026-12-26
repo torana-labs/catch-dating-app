@@ -10,8 +10,8 @@ import {parseCatchWhatsappWebhook, WEBHOOK_RETENTION_MILLIS} from
 import {catchEndpointHash, catchReplyHash, catchReplyId,
   CATCH_SUPPORT_WINDOW_MS} from
   "./whatsappReply";
-import {CATCH_RECEIPTS, CATCH_REPLY_OPERATIONS, readCatchOperation} from
-  "./whatsappReplyStore";
+import {CATCH_REPLY_OPERATIONS, readCatchOperation} from "./whatsappReplyStore";
+import {CATCH_RECEIPTS} from "./whatsappEndpointStops";
 import {consumeCatchReplyStatus, advanceCatchDelivery,
   processCatchWhatsappReceipt, reconcileCatchReplyStatuses,
   needsCatchStatusReconciliation, onCatchWhatsappReplyOperationWritten} from

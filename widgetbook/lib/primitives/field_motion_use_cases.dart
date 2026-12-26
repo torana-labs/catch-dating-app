@@ -5,6 +5,7 @@ import 'package:catch_ui/catch_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:widgetbook/widgetbook.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart' as widgetbook;
+import '../support/gallery_title.dart';
 import '../support/widgetbook_frame.dart';
 
 @widgetbook.UseCase(
@@ -103,10 +104,7 @@ class _MotionReviewScreen extends StatelessWidget {
         child: ListView(
           padding: CatchInsets.pageBody,
           children: [
-            Text(
-              'Approved field motion',
-              style: CatchTextStyles.headline(context),
-            ),
+            Text('Approved field motion', style: galleryTitleStyle(context)),
             gapH8,
             Text(
               'Owner-approved on 2026-07-19. Four moments only. Production '

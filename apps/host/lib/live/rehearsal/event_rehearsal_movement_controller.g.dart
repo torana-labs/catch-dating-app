@@ -72,7 +72,7 @@ final class EventRehearsalMovementControllerProvider
 }
 
 String _$eventRehearsalMovementControllerHash() =>
-    r'7806d25166548f3f2180b8dfec7b6882dbc8bbaa';
+    r'711a576de5219c24701fdff320f5659a45df49b7';
 
 /// A group owns one pending departure, report or checkpoint decision across
 /// refresh and sheet closure. It is never keyed to an arbitrary guest.

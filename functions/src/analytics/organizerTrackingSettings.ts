@@ -2,7 +2,6 @@ import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
 import {checkRateLimit} from "../shared/rateLimit";
-import {checkInstanceRateLimit} from "../shared/instanceRateLimit";
 import {requireOrganizerManager} from "../shared/organizerManagerAuthority";
 import {validateCallableWithAjv} from "../shared/validation";
 import {organizerTrackingPublicationPolicy,
@@ -10,8 +9,6 @@ import {organizerTrackingPublicationPolicy,
 import type {OrganizerDocument} from "../shared/generated/firestoreAdminTypes";
 import type {OrganizerTrackingSettingsDocument} from
   "../shared/generated/organizerTrackingSettingsDocument";
-import {validateGetOrganizerTrackingSettingsCallablePayload} from
-  "../shared/generated/validators/getOrganizerTrackingSettingsInput";
 import {validateSetOrganizerTrackingSettingsCallablePayload} from
   "../shared/generated/validators/setOrganizerTrackingSettingsInput";
 import {validateOrganizerTrackingSettingsDocument} from
@@ -37,7 +34,7 @@ const defaultDeps: TrackingSettingsDependencies = {
 // saved fields nor claim approval lift it.
 const {publicationAllowed} = organizerTrackingPublicationPolicy;
 
-function projection(organizerId: string, stored: unknown, canEdit = true) {
+function projection(organizerId: string, stored: unknown) {
   if (stored !== undefined && !validateOrganizerTrackingSettingsDocument(
     stored)) {
     throw new HttpsError("internal", "Tracking settings need review.");
@@ -50,34 +47,12 @@ function projection(organizerId: string, stored: unknown, canEdit = true) {
     metaPixelId: settings?.metaPixelId ?? null,
     googleMeasurementId: settings?.googleMeasurementId ?? null,
     enabled: publicationAllowed, publicationAllowed,
-    policyReason: organizerTrackingPublicationPolicy.blockedReason, canEdit,
-    editBlockedReason: canEdit ? "none" as const : "unclaimed" as const};
+    policyReason: organizerTrackingPublicationPolicy.blockedReason,
+    canEdit: true, editBlockedReason: "none" as const};
   if (!validateOrganizerTrackingSettingsCallableResponse(result)) {
     throw new HttpsError("internal", "Tracking settings need review.");
   }
   return result;
-}
-
-export async function getOrganizerTrackingSettingsHandler(
-  request: CallableRequest<unknown>, deps = defaultDeps
-) {
-  const actorUid = requireAuth(request);
-  const {organizerId} = validateCallableWithAjv(request,
-    validateGetOrganizerTrackingSettingsCallablePayload);
-  const db = deps.firestore();
-  checkInstanceRateLimit(actorUid, "getOrganizerTrackingSettings", {
-    maxRequests: 60, windowMs: 60 * 1000,
-  });
-  return db.runTransaction(async (transaction) => {
-    await requireOrganizerManager({db, organizerId, actorUid, transaction});
-    const stored = await transaction.get(db.collection(
-      "organizerTrackingSettings")
-      .doc(organizerId));
-    const organizer = await transaction.get(db.collection("organizers").doc(
-      organizerId));
-    return projection(organizerId, stored.exists ? stored.data() : undefined,
-      trackingConfigurationEligible(organizer.data() as OrganizerDocument));
-  });
 }
 
 export async function setOrganizerTrackingSettingsHandler(

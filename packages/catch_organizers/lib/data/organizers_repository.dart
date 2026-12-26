@@ -124,26 +124,6 @@ class OrganizersRepository {
         ),
       );
 
-  // firestore-index: publicOrganizers (locationMarketId:ASCENDING, appVisibility:ASCENDING, rating:DESCENDING)
-  Stream<List<Organizer>> watchOrganizersByLocationSortedByRating(
-    String location,
-  ) => withBackendErrorStream(
-    () => _publicOrganizersRef
-        .where('locationMarketId', isEqualTo: location)
-        .where('appVisibility', isEqualTo: _discoverable)
-        .orderBy('rating', descending: true)
-        .limit(ReadLimitPolicy.directoryPage)
-        .snapshots()
-        .map(
-          (snap) => _appDiscoverableOrganizers(snap.docs.map((d) => d.data())),
-        ),
-    context: const BackendErrorContext(
-      service: BackendService.firestore,
-      action: 'watch organizers by rating',
-      resource: _publicCollectionPath,
-    ),
-  );
-
   Stream<List<Organizer>> watchOrganizersHostedBy(String uid) =>
       withBackendErrorStream(
         () => _organizersRef
@@ -446,15 +426,6 @@ Stream<Organizer?> watchOrganizer(Ref ref, String id) {
 Stream<List<Organizer>> watchOrganizersByLocation(Ref ref, String location) {
   final repository = ref.watch(organizersRepositoryProvider);
   return repository.watchOrganizersByLocation(location);
-}
-
-@riverpod
-Stream<List<Organizer>> watchOrganizersByLocationSortedByRating(
-  Ref ref,
-  String location,
-) {
-  final repository = ref.watch(organizersRepositoryProvider);
-  return repository.watchOrganizersByLocationSortedByRating(location);
 }
 
 @riverpod

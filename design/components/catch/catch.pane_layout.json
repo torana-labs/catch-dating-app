@@ -14,9 +14,6 @@
     "ListDetailLayout",
     "WorkspaceLayout"
   ],
-  "absorbs": [
-    "CatchWorkspacePaneScaffold"
-  ],
   "summary": "One layout for workspace screens: queue (a table and a 440/480px inspector that replaces the table when narrow), list-detail (a 360px list and the detail), feed and reading (with a 360px side pane; feed panes take their content's height, 40px apart, and feed stacks its side column under the main one 24px apart when narrow), wide-table, editor (the 600px form lane with a 320px preview and the step list from 960px), operations (capped at 1040px with a 360px live pane from 960px) and browse (a wide grid of 280px-minimum cells that never splits), measured on the layout's own width.",
   "dart": {
     "symbol": "CatchPaneLayout",

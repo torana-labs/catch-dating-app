@@ -111,7 +111,7 @@ void main() {
 
     test('EventPolicyBundle decodes event_common fixture shape directly', () {
       final policy = EventPolicyBundle.fromJson(_eventPolicyBundleFixture());
-      expect(policy.capacityLimit, 12);
+      expect(policy.admissionPolicy.capacityLimit, 12);
       expect(policy.basePriceInPaise, 49900);
       expect(policy.usesInviteOnly, isFalse);
       expect(policy.usesDemandPricing, isFalse);

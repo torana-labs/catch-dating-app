@@ -38,7 +38,7 @@ void main() {
   test('interactive hover and press do not change border geometry', () {
     for (final tokens in <CatchTokens>[
       CatchTokens.editorialLight,
-      CatchTokens.editorialDark,
+      CatchTokens.dark,
     ]) {
       final resting = CatchBorder.interactive(
         tokens,
@@ -63,7 +63,7 @@ void main() {
   test('interactive boundaries meet contrast in light and dark themes', () {
     for (final tokens in <CatchTokens>[
       CatchTokens.editorialLight,
-      CatchTokens.editorialDark,
+      CatchTokens.dark,
     ]) {
       for (final background in <Color>[tokens.bg, tokens.surface]) {
         for (final role in <CatchBorderRole>[

@@ -18,11 +18,13 @@ List<CatalogPaymentProvider> providersForCountry(String countryIsoCode) {
 }
 
 /// Whether an organizer in [countryIsoCode] can connect [provider].
+/// @feature payment-method-suggestions
 bool offersProvider(String countryIsoCode, CatalogPaymentProvider provider) =>
     providersForCountry(countryIsoCode).contains(provider);
 
 /// The currency the market in a country prices in, or null for a country
 /// with no market.
+/// @feature payment-method-suggestions
 String? currencyForCountry(String countryIsoCode) {
   final country = countryIsoCode.trim().toUpperCase();
   for (final market in defaultCityOptions) {

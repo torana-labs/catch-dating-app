@@ -2,9 +2,9 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {useState} from "react";
 import {expect, userEvent, waitFor, within} from "storybook/test";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
+import {CatchSurface} from "./CatchSurface";
 import {CatchButton} from "./CatchButton";
-import {CatchGap} from "./CatchGap";
+import {CatchStack} from "./CatchStack";
 import {CatchSheet, type CatchSheetProps} from "./CatchSheet";
 import {CatchLegacyText} from "./CatchLegacyText";
 
@@ -60,11 +60,11 @@ function Launcher({label, props}: Variant) {
 export const Contract: Story = {
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Sheets" pb="compact" pt="compact">
-        <CatchGap direction="horizontal" size="inline" wrap>
+      <CatchSurface aria-label="Sheets" as="section" block="band" padding="compact">
+        <CatchStack direction="row" gap={8} wrap>
           {variants.map((variant) => <Launcher key={variant.label} {...variant} />)}
-        </CatchGap>
-      </CatchBand>
+        </CatchStack>
+      </CatchSurface>
     </StoryPage>
   ),
   play: async ({canvasElement}) => {

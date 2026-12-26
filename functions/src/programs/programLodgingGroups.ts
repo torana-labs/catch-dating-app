@@ -1,4 +1,4 @@
-import type {LodgingGroup, MembershipDecision, MembershipSuggestion}
+import type {LodgingGroup, MembershipDecision}
   from "./programLodgingTypes";
 
 /** Validate the entire graph, including currently empty social groups. */
@@ -26,24 +26,6 @@ export function groupAncestors(groups: readonly LodgingGroup[]):
   };
   for (const group of groups) visit(group.id);
   return result;
-}
-
-/** Re-import replaces only this contributor's suggestions. Decisions are a
- * separate ledger and are deliberately not rewritten by this operation. */
-export function replaceMembershipSuggestions(
-  existing: readonly MembershipSuggestion[], sourceId: string,
-  incoming: readonly MembershipSuggestion[],
-): MembershipSuggestion[] {
-  if (incoming.some((row) => row.sourceId !== sourceId)) {
-    throw new Error("A contributor can replace only their own suggestions.");
-  }
-  const rows = new Map<string, MembershipSuggestion>();
-  for (const row of [...existing.filter((r) => r.sourceId !== sourceId),
-    ...incoming]) {
-    const key = JSON.stringify([row.sourceId, row.guestId, row.groupId]);
-    rows.set(key, {...row});
-  }
-  return [...rows.values()];
 }
 
 /** An explicit exclusion of an ancestor also blocks inherited membership.

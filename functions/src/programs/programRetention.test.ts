@@ -16,8 +16,9 @@ import {
   type RetentionDeps,
 } from "./programRetention";
 import {updateOrganizerProgramHandler} from "./programs";
-import {listProgramGuestsHandler, upsertProgramGuestHandler} from
-  "./programGuests";
+import {reconcileProgramGuestDirectoryRow} from
+  "./programGuestDirectoryViews";
+import {upsertProgramGuestHandler} from "./programGuests";
 import {getProgramAttendanceReportHandler} from "./attendanceReportView";
 import {validateProgramGuestDocument} from
   "../shared/generated/validators/programGuestDocument";
@@ -532,9 +533,11 @@ test("archived programs reject mutations but stay readable", async () => {
       deps),
     (error: unknown) =>
       (error as {code?: string}).code === "failed-precondition");
-  const list = await listProgramGuestsHandler(
-    request({programId: "program-1"}, "manager-1"), deps);
-  assert.equal(list.guests.length, 2);
+  for (const id of ["guest-1", "guest-2"]) {
+    await reconcileProgramGuestDirectoryRow(
+      db as unknown as FirebaseFirestore.Firestore, "guest", id);
+    assert.ok(db.getDoc(`programGuestDirectoryViews/guest__${id}`));
+  }
 });
 
 function assertRetainedContracts(db: FakeFirestore) {

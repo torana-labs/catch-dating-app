@@ -164,33 +164,6 @@ class EventSuccessActivityProfile {
       .toSet();
 
   bool isSelectable(String moduleId) => selectableModuleIds.contains(moduleId);
-
-  EventSuccessModuleRecommendation? recommendationFor(String moduleId) {
-    for (final recommendation in recommendations) {
-      if (recommendation.module.id == moduleId) return recommendation;
-    }
-    return null;
-  }
-
-  List<EventSuccessModuleRecommendation> recommendationsFor(
-    EventSuccessRecommendationLevel level,
-  ) => recommendations
-      .where((recommendation) => recommendation.level == level)
-      .toList(growable: false);
-
-  Map<EventSuccessRecommendationLevel, List<EventSuccessModuleRecommendation>>
-  get recommendationsByLevel {
-    final grouped =
-        <
-          EventSuccessRecommendationLevel,
-          List<EventSuccessModuleRecommendation>
-        >{};
-    for (final level in EventSuccessRecommendationLevel.values) {
-      final items = recommendationsFor(level);
-      if (items.isNotEmpty) grouped[level] = items;
-    }
-    return grouped;
-  }
 }
 
 class EventSuccessAssignmentResolution {

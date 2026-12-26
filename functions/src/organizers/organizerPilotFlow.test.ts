@@ -8,8 +8,9 @@ import {beginOrganizerFormResponseHandler,
   saveOrganizerFormResponseDraftHandler,
   submitOrganizerFormResponseHandler} from "./organizerFormResponses";
 import {projectApplicationPurposeResponse} from "./organizerFormAutomations";
-import {getOrganizerApplicationDetailHandler, reviewOrganizerApplicationHandler}
-  from "./organizerApplications";
+import {readHostApplicationDetailView} from
+  "../hostReadModels/applicationDetailViewStore";
+import {reviewOrganizerApplicationHandler} from "./organizerApplications";
 import {genericFormApplicationId} from "./organizerApplicationAccess";
 import {convertOrganizerFormResponseHandler,
   previewOrganizerFormConversionHandler}
@@ -167,9 +168,11 @@ for (const rsvp of [true, false]) {
     "submit, review, and admit the same CRM person", async () => {
     const h = await submittedPilot(rsvp);
     const applicationId = genericFormApplicationId(h.responseId);
-    const detail = await getOrganizerApplicationDetailHandler(host({
-      organizerId: "org-1", applicationId,
-    }), h.deps);
+    const db = h.store.asFirestore();
+    const view = await db.runTransaction((tx) =>
+      readHostApplicationDetailView(db, tx, applicationId));
+    assert.ok(view);
+    const {detail} = view;
     assert.equal(detail.answers.length, pilotQuestions(rsvp).length);
     assert.equal(detail.outreach.phoneE164, "+919876543210");
     assert.equal(detail.outreach.instagramUrl, "https://www.instagram.com/pilot/");

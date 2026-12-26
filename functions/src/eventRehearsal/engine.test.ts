@@ -16,7 +16,6 @@ import {
   momentForStep,
   resolveRehearsalControl,
   rehearsalActorConnectionState,
-  statusAfterBehavior,
 } from "./engine";
 
 const now = admin.firestore.Timestamp.fromMillis(
@@ -240,8 +239,6 @@ test("connection faults never change attendance, placement or safety state",
         helpRequested: true, confirmedLayoutUnitId: "table-1",
         keepApartActorIds: ["actor-02"]});
     }
-    assert.equal(statusAfterBehavior("disconnect"), null);
-    assert.equal(statusAfterBehavior("reconnect"), null);
   });
 
 test("legacy reconnection cannot invent an arrival", () => {

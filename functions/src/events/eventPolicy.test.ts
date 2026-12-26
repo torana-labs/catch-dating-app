@@ -8,7 +8,7 @@ import {
   assertPolicyAllowsSignup,
   signupPolicyDecision,
   quotePriceInPaise,
-  quoteAttendeeCancellation,
+  attendeeRefundInPaise,
   normalizePolicy,
   initialPolicyFromTerms,
 } from "./eventPolicy";
@@ -44,69 +44,21 @@ test("normalizePolicy derives cancellation applicability from price", () => {
   }).cancellation.policyId, "standard");
 });
 
-test("quoteAttendeeCancellation follows attendee policy windows", () => {
-  const startTimeMillis = Date.parse("2026-05-02T12:00:00.000Z");
-
-  assert.deepEqual(
-    quoteAttendeeCancellation({
-      policy: policy("standard"),
+test("a guest gets everything back until the cutoff, then nothing", () => {
+  const startTimeMillis = Date.parse("2026-05-10T12:00:00.000Z");
+  const cutoffHours = {flexible: 6, standard: 24, strict: 72} as const;
+  for (const [id, hours] of Object.entries(cutoffHours)) {
+    const refundAt = (nowMillis: number) => attendeeRefundInPaise({
+      policy: policy(id as keyof typeof cutoffHours),
       paidAmountInPaise: 40000,
       startTimeMillis,
-      nowMillis: Date.parse("2026-05-01T11:00:00.000Z"),
-    }),
-    {
-      remedy: "fullRefund",
-      refundAmountInPaise: 40000,
-      creditAmountInPaise: 0,
-    }
-  );
-  assert.deepEqual(
-    quoteAttendeeCancellation({
-      policy: policy("standard"),
-      paidAmountInPaise: 40000,
-      startTimeMillis,
-      nowMillis: Date.parse("2026-05-02T05:00:00.000Z"),
-    }),
-    {
-      remedy: "platformCredit",
-      refundAmountInPaise: 0,
-      creditAmountInPaise: 20000,
-    }
-  );
-  assert.deepEqual(
-    quoteAttendeeCancellation({
-      policy: policy("standard"),
-      paidAmountInPaise: 40000,
-      startTimeMillis,
-      nowMillis: Date.parse("2026-05-02T07:00:00.000Z"),
-    }),
-    {
-      remedy: "noRefund",
-      refundAmountInPaise: 0,
-      creditAmountInPaise: 0,
-    }
-  );
-});
-
-test(
-  "quoteAttendeeCancellation releases waitlisted attendees without payment",
-  () => {
-    assert.deepEqual(
-      quoteAttendeeCancellation({
-        policy: policy("strict"),
-        paidAmountInPaise: 40000,
-        startTimeMillis: Date.parse("2026-05-02T12:00:00.000Z"),
-        nowMillis: Date.parse("2026-05-02T11:00:00.000Z"),
-        isWaitlisted: true,
-      }),
-      {
-        remedy: "waitlistRelease",
-        refundAmountInPaise: 0,
-        creditAmountInPaise: 0,
-      }
-    );
+      nowMillis,
+    });
+    const cutoff = startTimeMillis - hours * 60 * 60 * 1000;
+    assert.equal(refundAt(cutoff), 40000, `${id} at its cutoff`);
+    assert.equal(refundAt(cutoff + 1), 0, `${id} just after`);
   }
-);
+});
 
 test("quotePriceInPaise includes same-cohort waitlist demand", () => {
   assert.equal(

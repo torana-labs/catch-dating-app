@@ -318,12 +318,3 @@ export function applySeatPlan(tx: SeatTransaction,
   }
   return plan.result as SeatResult;
 }
-
-/** Convenience for callers that finished every authority read already. */
-export async function applySeatCommand<Subject>(params: {
-  tx: SeatTransaction;
-  command: SeatCommand<Subject>;
-  resolveIdentity: (subject: Subject) => Promise<CanonicalSeatIdentity>;
-}): Promise<SeatResult> {
-  return applySeatPlan(params.tx, await prepareSeatCommand(params));
-}

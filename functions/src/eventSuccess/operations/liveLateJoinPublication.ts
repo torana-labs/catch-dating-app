@@ -91,7 +91,10 @@ export async function prepareLiveLateJoinPublication(db: Firestore,
     }};
 }
 
-/** Atomic source/policy evaluation plus the existing private message/thread. */
+/**
+ * Atomic source/policy evaluation plus the existing private message/thread.
+ * @internal Its tests publish without a live provider.
+ */
 export class LiveLateJoinPublisher {
   constructor(private readonly db: Firestore,
     private readonly clock: () => number = Date.now) {}

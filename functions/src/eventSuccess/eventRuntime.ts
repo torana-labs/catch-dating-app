@@ -109,11 +109,7 @@ import {eventAttendeeId, normalizeRosterPhone} from
 import {eventGuests, eventTeam, publicCallable, withPhone}
   from "../platform/callables/policies";
 import {callable, callableWithSecrets} from "../platform/callables/callable";
-export {
-  completedRuntimeFieldIds,
-  optionalRuntimeFieldIds,
-  requiredRuntimeFieldIds,
-} from "./runtimeProfile";
+
 
 interface EventRuntimeDeps {
   firestore: () => FirebaseFirestore.Firestore;

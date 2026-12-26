@@ -27,5 +27,4 @@ abstract final class CatchStroke {
   static const double underline = GeneratedCatchStrokeTokens.underline;
   static const double focusRing = GeneratedCatchStrokeTokens.focusRing;
   static const double selection = GeneratedCatchStrokeTokens.selection;
-  static const double passProgress = GeneratedCatchStrokeTokens.passProgress;
 }

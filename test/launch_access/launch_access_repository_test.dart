@@ -16,8 +16,11 @@ void main() {
       repository = LaunchAccessRepository(firestore);
     });
 
-    test('fetchApplication returns null before submission', () async {
-      expect(await repository.fetchApplication(uid: 'runner-1'), isNull);
+    test('watchApplication gives null before submission', () async {
+      await expectLater(
+        repository.watchApplication(uid: 'runner-1'),
+        emits(isNull),
+      );
     });
 
     test('submitApplication creates a pending access application', () async {
@@ -26,7 +29,7 @@ void main() {
         draft: buildLaunchAccessDraft(),
       );
 
-      final application = await repository.fetchApplication(uid: 'runner-1');
+      final application = await _saved(repository);
 
       expect(application, isNotNull);
       expect(application!.uid, 'runner-1');
@@ -60,7 +63,7 @@ void main() {
         ),
       );
 
-      final application = await repository.fetchApplication(uid: 'runner-1');
+      final application = await _saved(repository);
 
       expect(application!.status, LaunchAccessApplicationStatus.waitlisted);
       expect(application.city, 'pune');
@@ -90,7 +93,7 @@ void main() {
           throwsA(isA<ValidationException>()),
         );
 
-        final application = await repository.fetchApplication(uid: 'runner-1');
+        final application = await _saved(repository);
         expect(
           application!.status,
           LaunchAccessApplicationStatus.approvedForProfile,
@@ -111,9 +114,7 @@ void main() {
         draft: buildLaunchAccessDraft(city: 'in-dl-delhi-ncr'),
       );
 
-      final application = await providerRepository.fetchApplication(
-        uid: 'runner-1',
-      );
+      final application = await _saved(providerRepository);
       expect(application!.city, 'in-dl-delhi-ncr');
     });
   });
@@ -132,4 +133,12 @@ LaunchAccessApplicationDraft buildLaunchAccessDraft({
     },
     whyCatch: 'I want to meet people through better hosted events.',
   );
+}
+
+/// The application the screen shows once the write has reached its listener.
+Future<LaunchAccessApplication?> _saved(
+  LaunchAccessRepository repository,
+) async {
+  await pumpEventQueue();
+  return repository.watchApplication(uid: 'runner-1').first;
 }

@@ -1,8 +1,8 @@
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
-import {CatchGrid} from "./CatchGrid";
+import {CatchSurface} from "./CatchSurface";
+import {CatchStack} from "./CatchStack";
 import {CatchPlanCard, type CatchPlanCardProps} from "./CatchPlanCard";
 
 const meta = {
@@ -33,9 +33,9 @@ const plans: CatchPlanCardProps[] = [
 ];
 
 const grid = (
-  <CatchGrid columns={4} compactColumns={1}>
+  <CatchStack columns={4}>
     {plans.map((plan) => <CatchPlanCard key={plan.href} {...plan} />)}
-  </CatchGrid>
+  </CatchStack>
 );
 
 /** Photo and poster media, every format colour, a full plan, and a plan with no format or availability. */
@@ -43,7 +43,7 @@ export const Plans: Story = {
   parameters: {catchComponent: {id: "shared_plan_card", routeIds: storyRoutes, states: ["photo", "poster", "formats", "full", "no-format", "long-title", "compact-row"]}},
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Plan cards" ground="paper" pb="compact" pt="compact">{grid}</CatchBand>
+      <CatchSurface aria-label="Plan cards" as="section" block="band" color="tile" padding="compact">{grid}</CatchSurface>
     </StoryPage>
   ),
 };
@@ -69,11 +69,11 @@ export const WithBadge: Story = {
   parameters: {catchComponent: {id: "shared_plan_card", routeIds: storyRoutes, states: ["badge"]}},
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Plan cards with a badge" ground="paper" pb="compact" pt="compact">
-        <CatchGrid columns={4} compactColumns={1}>
+      <CatchSurface aria-label="Plan cards with a badge" as="section" block="band" color="tile" padding="compact">
+        <CatchStack columns={4}>
           {badged.map((plan) => <CatchPlanCard key={plan.href} {...plan} />)}
-        </CatchGrid>
-      </CatchBand>
+        </CatchStack>
+      </CatchSurface>
     </StoryPage>
   ),
 };
@@ -86,7 +86,7 @@ export const BoardReference: Story = {
       desktop={{capture: "home/mumbai_live/1280", height: 700, y: 1880}}
       label="Plan cards"
       phone={{capture: "home/mumbai_live/390", height: 760, y: 2050}}
-      render={() => <CatchBand aria-label="Plan cards" ground="paper" pb="none" pt="none">{grid}</CatchBand>}
+      render={() => <CatchSurface aria-label="Plan cards" as="section" block="band" color="tile" padding="none">{grid}</CatchSurface>}
     />
   ),
 };

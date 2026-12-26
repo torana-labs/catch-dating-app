@@ -9,7 +9,6 @@ import 'package:catch_live/domain/event_assistance_membership_change.dart';
 import 'package:catch_live/domain/event_assistance_participation.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
-import 'package:flutter_riverpod/experimental/mutation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'event_assistance_membership_controller.g.dart';
@@ -21,11 +20,6 @@ enum MembershipPhase {
   refreshRequired,
   saved,
 }
-
-typedef MembershipMutationKey = ({
-  EventAssistanceGuestScope scope,
-  AuthenticatedSession account,
-});
 
 sealed class MembershipEditorState {
   const MembershipEditorState();
@@ -82,11 +76,6 @@ final class MembershipForm extends MembershipEditorState {
 @riverpod
 class EventAssistanceMembershipController
     extends _$EventAssistanceMembershipController {
-  static final changeMutation = Mutation<EventAssistanceMembershipResult>();
-  static MembershipMutationKey mutationKey(
-    EventAssistanceMembershipSession review,
-  ) => (scope: review.view.scope, account: review.account);
-
   int _epoch = 0;
   AuthenticatedSession? _account;
   Future<EventAssistanceMembershipResult>? _inFlight;

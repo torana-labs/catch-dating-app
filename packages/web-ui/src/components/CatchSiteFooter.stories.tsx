@@ -2,7 +2,7 @@ import {brand} from "@catch/brand";
 import type {Meta, StoryObj} from "@storybook/react-vite";
 import {PageFrame, ReferenceComparison} from "../stories/referenceScreens";
 import {CatchButton} from "./CatchButton";
-import {CatchGap} from "./CatchGap";
+import {CatchStack} from "./CatchStack";
 import {CatchSiteFooter, type CatchSiteFooterProps} from "./CatchSiteFooter";
 
 const meta = {
@@ -50,11 +50,11 @@ export const Widths: Story = {
   parameters: {catchComponent: {id: "shared_catch_site_footer", routeIds: storyRoutes, states: ["wide", "compact", "soon-notes"]}},
   render: () => (
     // Each frame is a section, so its footer is not a second content info landmark.
-    <CatchGap size="section">
+    <CatchStack gap={28}>
       <section aria-label="1280px page"><PageFrame width={1280}><CatchSiteFooter {...footer} /></PageFrame></section>
       <section aria-label="820px page"><PageFrame width={820}><CatchSiteFooter {...footer} navLabel="Footer, tablet" /></PageFrame></section>
       <section aria-label="390px page"><PageFrame width={390}><CatchSiteFooter {...footer} navLabel="Footer, phone" /></PageFrame></section>
-    </CatchGap>
+    </CatchStack>
   ),
 };
 
@@ -102,7 +102,7 @@ const footnotes = ["1. A sample footnote that names its source.", "2. A second s
 export const Contract: Story = {
   render: () => (
     // Each frame is a section, so its footer is not a second content info landmark.
-    <CatchGap size="section">
+    <CatchStack gap={28}>
       <section aria-label="Default four columns"><PageFrame width={1280}><CatchSiteFooter {...sample} /></PageFrame></section>
       <section aria-label="Five columns with a header and footnotes">
         <PageFrame width={1440}>
@@ -115,6 +115,6 @@ export const Contract: Story = {
         </PageFrame>
       </section>
       <section aria-label="No groups"><PageFrame width={1280}><CatchSiteFooter {...sample} groups={[]} /></PageFrame></section>
-    </CatchGap>
+    </CatchStack>
   ),
 };

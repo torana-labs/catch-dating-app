@@ -2,8 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {CallableRequest} from "firebase-functions/v2/https";
 import type {OrganizerDocument} from "../shared/generated/firestoreAdminTypes";
-import {getOrganizerTrackingSettingsHandler,
-  setOrganizerTrackingSettingsHandler, TrackingSettingsDependencies} from
+import {setOrganizerTrackingSettingsHandler, TrackingSettingsDependencies} from
   "./organizerTrackingSettings";
 import {organizerTrackingEventPolicyReason, trackingConfigurationEligible} from
   "./organizerTrackingPublicationPolicy";
@@ -64,9 +63,6 @@ const command = {organizerId: "org-1", expectedRevision: 0,
 
 test("manager saves disabled IDs; projection omits audit", async () => {
   const {deps, docs} = fixture();
-  const defaults = await getOrganizerTrackingSettingsHandler(request(
-    {organizerId: "org-1"}), deps);
-  assert.equal(defaults.revision, 0);
   const result = await setOrganizerTrackingSettingsHandler(request(command),
     deps);
   assert.equal(result.revision, 1);
@@ -82,15 +78,13 @@ test("wrong tenant, event staff and unauthenticated access denied", async (
 ) => {
   const {deps} = fixture();
   for (const uid of ["foreign-owner", "event-staff"]) {
-    await assert.rejects(getOrganizerTrackingSettingsHandler(request(
-      {organizerId: "org-1"}, uid), deps), {code: "permission-denied"});
     await assert.rejects(setOrganizerTrackingSettingsHandler(request(
       command, uid), deps), {code: "permission-denied"});
   }
-  await assert.rejects(getOrganizerTrackingSettingsHandler(request(
-    {organizerId: "org-1"}, ""), deps), {code: "unauthenticated"});
-  await assert.rejects(getOrganizerTrackingSettingsHandler(request(
-    {organizerId: "missing"}), deps), {code: "not-found"});
+  await assert.rejects(setOrganizerTrackingSettingsHandler(request(
+    command, ""), deps), {code: "unauthenticated"});
+  await assert.rejects(setOrganizerTrackingSettingsHandler(request(
+    {...command, organizerId: "missing"}), deps), {code: "not-found"});
 });
 test("live enable and invalid/unclaimed writes blocked", async () => {
   const {deps, docs} = fixture();
@@ -103,8 +97,6 @@ test("live enable and invalid/unclaimed writes blocked", async () => {
   }
   docs["organizers/org-1"].ownership = {state: "programmatic"};
   docs["organizers/org-1"].claim = {state: "claimed"};
-  assert.equal((await getOrganizerTrackingSettingsHandler(request(
-    {organizerId: "org-1"}), deps)).canEdit, false);
   await assert.rejects(setOrganizerTrackingSettingsHandler(request(command),
     deps), {code: "failed-precondition"});
 });

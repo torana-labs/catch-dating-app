@@ -71,12 +71,6 @@ final class LateJoinSettingDraft {
   LateJoinSettingDraft withRules(AssistanceLateJoinRules value) =>
       LateJoinSettingDraft(mode: mode, rules: value);
 
-  LateJoinDraftIssue? issueFor(LateJoinSettingView view) => issueForSetup(
-    groupId: view.scope.groupId,
-    serverTime: view.serverTime,
-    setup: view.setup,
-  );
-
   LateJoinDraftIssue? issueForSetup({
     required String groupId,
     required int serverTime,

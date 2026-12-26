@@ -400,7 +400,7 @@ schema says what the client writes; the rules still decide whether it may.
 | `ChatController.sendImage` / `ChatRepository.sendImageMessage` | Storage `matches/{matchId}/images/*`, then `matches/{matchId}/messages/{id}` | Shared `ImageUploadRepository` picks/compresses/uploads the chat image; repository writes the image message. | Storage rules prove match participation from `user1Id`/`user2Id` with legacy `participantIds` fallback; message create rules prove active match participation before Firestore write. | Yes. Media picking/compression is centralized with profile/onboarding/event-club image upload policy. | `create_chat_message` |
 | `MatchRepository.resetUnread` | `matches/{matchId}.unreadCounts.{uid}` | Reset own unread count to zero. | Participant narrow update. | Yes. | `reset_match_unread_count` |
 | `ActivityNotificationRepository` mark read | `notifications/{uid}/items/{notificationId}` | Mark one of the user's notifications read. | Owner narrow `readAt` update. | Yes. | `mark_notification_read` |
-| `EventSuccessRepository.ensurePlanForEvent` | `eventSuccessPlans/{eventId}` | Create the default live event guide in a transaction that writes only when it is absent. | Host-only create in setup status with no live-control fields. | Yes. | `create_event_success_plan` |
+| Released Host builds (`EventSuccessRepository.ensurePlanForEvent`) | `eventSuccessPlans/{eventId}` | Create the default live event guide in a transaction that writes only when it is absent. | Host-only create in setup status with no live-control fields. | Yes. | `create_event_success_plan` |
 | Host builds released before #2195 (`EventSuccessRepository.savePlan`) | `eventSuccessPlans/{eventId}` | Revision-checked partial update of setup-owned plan fields before the event is live. Current builds call `saveEventSuccessPlanSetup` instead. | Host-only setup update; participant activity, event start, live status, or `frozenAt` freezes setup fields. | Only until the Host minimum version passes #2195; then deny the client update and delete the contract. | `update_event_success_plan` |
 | `EventSuccessRepository` feedback | `eventSuccessFeedback/{eventId_uid}` | A checked-in guest's post-event feedback. | Guest create/update with validated ratings after the event ends. | Yes. | `upsert_event_success_feedback` |
 | `EventSuccessRepository` preferences | `eventSuccessPreferences/{eventId_uid}` | A guest's live-module opt-outs. | Guest create/update with validated shape. | Yes. | `upsert_event_success_preference` |
@@ -454,12 +454,7 @@ per function and households replied, with no guest or household names.
 The household RSVP view and every web link read return the programme's
 optional `branding`; the RSVP view also says whether the programme
 collects guest IDs (`collectsGuestIds`, from the accommodation capability).
-`listOrganizerMoments` adds per-moment plans (anchor, sent count, next run,
-board state) and the programme's active WhatsApp sender (current Host builds
-read the moments and plans from `organizerMomentViews`, see the read paths
-below);
-`listOrganizerPrograms` rows add bounded guest, flying-in and replied
-counts; `updateOrganizerProgram` sets or clears optional `branding`.
+`updateOrganizerProgram` sets or clears optional `branding`.
 
 ## Programme read paths (#1339)
 
@@ -467,9 +462,8 @@ The owner approved moving the programme screens from read callables to
 Firestore listeners on 18 November 2026. Each read is decided on its own, in
 batches by screen area: the access view and rules helpers first, then the live
 board and door, arrivals, departures and hotel, guests and staff, and last
-WhatsApp, photos and the lists. Every old callable stays deployed for older
-builds and is listed as retire-later when its screen moves; the reads no
-current Host build calls were retired in Nov 2026 (listed below).
+WhatsApp, photos and the lists. The callables these reads replaced were retired
+in Nov 2026 and are listed below, except where a paragraph says one stays.
 
 `getProgramWorkAccess` moves to a listener on the caller's own
 `programAccessViews/{programId__uid}` document. A trigger keeps the view from
@@ -641,34 +635,22 @@ and name them from every function label of the programme (read under the same
 communications gate), and sign the cover and the albums' first photos and the
 photos shown in calls of at most 60.
 
-`listOrganizerPrograms` and `getOrganizerProgram` move to
-`organizerProgramViews`: the programme object, its creator, the function count
-and the function, pickup point and hotel setup lists, kept by triggers on the
-programme and those three collections. Rules admit exactly what
+`organizerProgramViews` holds the programme object, its creator, the function
+count, the function, pickup point and hotel setup lists, and the list's guest,
+flying-in and replied counts. Triggers on the programme and those collections
+keep it, and a nightly recount corrects the counts. Rules admit exactly what
 `requireProgramSetupAccess` admits: the creator (listing by `createdBy`), the
 organizer's current managers (listing by `organizerId`) and a live
 `programAdmin` duty (one programme by id); a deleted account reads nothing. A
 function's expected and checked-in counts are not in the view (they move with
-every check-in); the phone reads them from `programResourceViews`. The list is
-the organizer's programmes ordered on the phone by start. Both callables stay
-deployed for older builds, retire-later.
+every check-in); the phone reads them from `programResourceViews`. The planner
+home and the Events tab read their rows from this view
+(`OrganizerProgramViewsRepository`).
 
-**Read path decision (Nov 2026, #1339): server-trust.** The guest, flying-in and
-replied counts of a `listOrganizerPrograms` row, and the guest, household,
-inbound journey and active staff counts of `getOrganizerProgram`, stay on those
-callables. They are tallies over every guest, household and journey of the
-programme, which change with each RSVP, import and flight update; stored copies
-would need a counter that every one of those writes contends on, or a recount of
-thousands of documents per write. Current Host builds read the programme and
-the organiser's list (`OrganizerProgramViewsRepository`) from
-`organizerProgramViews` by `organizerId`; the programme's detail asks
-`getOrganizerProgram` for its counts alongside, and shows without them when that
-fails. The Events tab (`hostEventsPrograms`) paints its programme rows from
-`organizerProgramViews` first and lays the counts of the first
-`listOrganizerPrograms` page over them when that read returns; it falls back to
-the callable's rows when the views read fails. The planner home
-(`programmesOverview`) still reads whole rows from the first
-`listOrganizerPrograms` page and waits for it. The Inbox programme audience
+**Read path decision (Nov 2026, #1339): server-trust.** The guest, household,
+inbound journey and active staff counts of a programme's detail stay on
+`getOrganizerProgram`; the detail reads everything else from the view and shows
+without the counts when that call fails. The Inbox programme audience
 checks the programme's identity and title from its `organizerProgramViews`
 document before it asks for guest pages. Rules end these reads online. Offline
 the phone gates them on the account's access views (#2175): an organiser
@@ -680,51 +662,36 @@ a live `programAdmin` duty); the list shows only the rows whose programme's view
 is the creator's or an organiser manager's, read with one query on the
 account's own views naming its uid and the organiser.
 
-`getProgramHotelRooms` moves to `programHotelRoomViews/{programId}__{hotelId}`:
-one board per hotel, exactly the callable's reply without the caller's access
-expiry and the read time (the room blocks with their peak occupancy and rooms
+`programHotelRoomViews/{programId}__{hotelId}` holds one board per hotel (the room blocks with their peak occupancy and rooms
 left, every stay with the guest's display name and its revision, and the
 routed guests with no live stay with the block the allocation policy
 suggests), kept by triggers on stays, room blocks, the hotel, inbound
 journeys, guests' names and groups and the programme's time zone. The hotel
 desk covering the hotel (coordinators and the owner too) reads it by id; a
-board past the callable's complete-read caps is written as `overflow` with
-empty lists and the phone says so, as the callable refused it. The stay
+board past the complete-read caps is written as `overflow` with empty lists
+and the phone says so. The stay
 revision the phone sends to `upsertProgramStay` comes from the board, so a
 board that has not caught up with a write is refused by the fence and reloads
-live. The callable stays deployed for older builds, retire-later.
+live.
 
-`listMyHostAssignments` moves to `hostAssignmentViews/{uid}__{kind}_{scopeId}`:
-one row per programme staff grant, event staff grant and organiser team
-membership of an account, with the title, the organiser's name and the duties
-the callable listed, plus the facts its clock-dependent filtering used (status,
-the owner approval instant, the grant's expiry and each duty's own expiry;
+`hostAssignmentViews/{uid}__{kind}_{scopeId}` holds one row per programme staff grant, event staff grant and organiser team
+membership of an account, with the title, the organiser's name and the duties,
+plus the facts that depend on the clock (status, the owner approval instant, the grant's expiry and each duty's own expiry;
 duties already expired are left out). Only that account reads its rows (a query
 naming `uid`); the phone keeps the live ones at its clock, ends access at the
 grant's or soonest live duty's expiry, and lands an account with an active team
-membership in the manager shell, as the callable's shell entry did. The rows
-grant nothing: every destination re-checks its own authority. The callable
-stays deployed for older builds, retire-later.
+membership in the manager shell. The rows grant nothing: every destination
+re-checks its own authority.
 
-`listOrganizerMoments` splits in two. The moment rows and their plan summary
-move to `organizerMomentViews/{momentId}`: the moment exactly as the callable
-returned it and its sent count and next planned run (while armed) from
+`organizerMomentViews/{momentId}` holds a moment with its sent count and next planned run (while armed) from
 `organizerMomentRuns`, kept by triggers on moments and runs; the phone works out
 the board state that compares moments (which armed moment runs next).
 Programme rows are read by the owner and the communications duty (a query naming
 `scopeKind` and `programId`), event rows by the event organiser's current
 managers (a query naming `scopeKind` and `eventId`); organiser-scope automation
 moments have no row. The event Moments screen and the programme's planned
-messages read them through listeners. The callable stays deployed for older
-builds, retire-later for its moment rows.
-
-**Read path decision (Nov 2026, #1339): server-trust.** The
-`senderConnectionId` of `listOrganizerMoments` (the organiser's active WhatsApp
-sender that new planned messages send through) stays on that callable: it is
-resolved from `organizerSenderConnections`, which holds credential references
-and stays server-only, and no view of it exists. The planned message screen
-asks the callable for it alongside the listener, and saves only once it has
-answered.
+messages read them through listeners. The sender that new planned messages go
+out through comes from `programSenderViews`.
 
 **Retired programme reads (Nov 2026).** No Host build since 1.0.5 calls them,
 and they are listed in `functions/retired-functions.json`:

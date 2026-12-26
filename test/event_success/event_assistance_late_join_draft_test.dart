@@ -90,7 +90,7 @@ void main() {
     final draft = LateJoinSettingDraft.fromView(view);
     expect(draft.mode, LateJoinDraftMode.prepare);
     expect(draft.rules!.destination, isA<LateJoinConfirmedProgress>());
-    expect(draft.issueFor(view), isNull);
+    expect(issueIn(view, draft), isNull);
     expect(view.own, isNull);
     expect(view.effective, isNull);
     final group = sample('initial', 'easy');
@@ -98,7 +98,7 @@ void main() {
     expect(inherited.mode, LateJoinDraftMode.inherit);
     expect(inherited.preferenceFor(group), isA<LateJoinInherit>());
     expect(
-      draft.withMode(LateJoinDraftMode.inherit).issueFor(view),
+      issueIn(view, draft.withMode(LateJoinDraftMode.inherit)),
       LateJoinDraftIssue.eventInheritance,
     );
   });
@@ -142,10 +142,10 @@ void main() {
         expectedScope: view.scope,
       );
       final draft = LateJoinSettingDraft.fromView(legacy);
-      expect(draft.issueFor(legacy), LateJoinDraftIssue.setupUnavailable);
+      expect(issueIn(legacy, draft), LateJoinDraftIssue.setupUnavailable);
       expect(() => draft.preferenceFor(legacy), throwsStateError);
       expect(
-        draft.withMode(LateJoinDraftMode.disabled).issueFor(legacy),
+        issueIn(legacy, draft.withMode(LateJoinDraftMode.disabled)),
         isNull,
       );
     },
@@ -171,9 +171,9 @@ void main() {
         final draft = base.withRules(
           base.rules!.copyWith(destination: destination),
         );
-        expect(draft.issueFor(view), LateJoinDraftIssue.destinationChanged);
+        expect(issueIn(view, draft), LateJoinDraftIssue.destinationChanged);
         expect(
-          draft.withMode(LateJoinDraftMode.disabled).issueFor(view),
+          issueIn(view, draft.withMode(LateJoinDraftMode.disabled)),
           isNull,
         );
         expect(draft.rules!.destination.toJson(), destination.toJson());
@@ -186,24 +186,27 @@ void main() {
     final base = LateJoinSettingDraft.fromView(view);
     for (final at in [0, view.serverTime, view.setup!.eventEnd + 1]) {
       expect(
-        base
-            .withRules(base.rules!.copyWith(cutoff: LateJoinAtTime(at)))
-            .issueFor(view),
+        issueIn(
+          view,
+          base.withRules(base.rules!.copyWith(cutoff: LateJoinAtTime(at))),
+        ),
         LateJoinDraftIssue.invalidCutoff,
       );
     }
     expect(
-      base
-          .withRules(
-            base.rules!.copyWith(cutoff: LateJoinAtTime(view.setup!.eventEnd)),
-          )
-          .issueFor(view),
+      issueIn(
+        view,
+        base.withRules(
+          base.rules!.copyWith(cutoff: LateJoinAtTime(view.setup!.eventEnd)),
+        ),
+      ),
       isNull,
     );
     expect(
-      base
-          .withRules(base.rules!.copyWith(cutoff: const LateJoinEventEnd()))
-          .issueFor(view),
+      issueIn(
+        view,
+        base.withRules(base.rules!.copyWith(cutoff: const LateJoinEventEnd())),
+      ),
       isNull,
     );
   });
@@ -232,3 +235,12 @@ void main() {
     },
   );
 }
+
+LateJoinDraftIssue? issueIn(
+  LateJoinSettingView view,
+  LateJoinSettingDraft draft,
+) => draft.issueForSetup(
+  groupId: view.scope.groupId,
+  serverTime: view.serverTime,
+  setup: view.setup,
+);

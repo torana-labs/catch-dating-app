@@ -316,13 +316,3 @@ class HostWhatsappThreadPages extends _$HostWhatsappThreadPages {
   /// Opens the next page, or retries the one that failed.
   void loadMore() => _pager.loadMore();
 }
-
-/// The WhatsApp threads opened so far, live: the first page until the
-/// inbox asks for more.
-@riverpod
-Future<List<HostWhatsappThreadSummary>> hostWhatsappThreads(
-  Ref ref,
-  String organizerId,
-) async => (await ref.watch(
-  hostWhatsappThreadPagesProvider(organizerId).future,
-)).items;

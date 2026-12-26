@@ -31,7 +31,6 @@ describe("CatchChip Dart parity", () => {
       expect(css).toContain(`--catch-chip-${web}: ${value}px;`);
     }
     expect(css).toContain("--catch-chip-check-size: 12px;");
-    expect(read("../../../catch_tokens/lib/src/components/catch_field_tokens.dart")).toContain("chipSelectedGlyphExtent = CatchSpacing.s3");
   });
   it("uses the native text roles and token padding instead of surface typography", () => {
     expect(dart).toMatch(/CatchTextStyles\.(labelL|titleS)\(context, color: foreground\)/);

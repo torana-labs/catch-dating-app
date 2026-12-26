@@ -93,7 +93,8 @@ describe("useEventRehearsalController", () => {
         publicRehearsalId: "practice_12345678901234567890",
         slotToken: bootstrap.slotToken,
         action: "checkIn",
-        clientActionId: expect.stringMatching(/^guest_/u),
+        // The shape the callable accepts (contracts/callables/*_event_rehearsal_*).
+        clientActionId: expect.stringMatching(/^guest_[A-Za-z0-9_-]{2,114}$/u),
       })
     );
     unmount();

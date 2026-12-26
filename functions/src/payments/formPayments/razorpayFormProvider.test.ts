@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import {createHmac} from "node:crypto";
 import test from "node:test";
-import {isCapturedProviderPayment, RazorpayFormProvider} from
-  "./razorpayFormProvider";
+import {RazorpayFormProvider} from "./razorpayFormProvider";
 import {formWebhookEvents} from "./razorpayWebhookEvents";
 import {PaymentProviderError, PROVIDER_CAPABILITIES} from "../providerPort";
 import {BRAND} from "../../shared/generated/brand";
@@ -165,17 +164,8 @@ test("order reconciliation rejects another order's payments", async () => {
     "order_other"));
 });
 
-test("only exact captured, unrefunded INR payment is eligible", async () => {
+test("an answer about another payment is refused", async () => {
   const {provider} = fixture(paymentResponse);
-  const payment = await provider.fetchPayment("merchant-token", "pay_one");
-  const expected = {orderId: "order_one", amount: 10000, currency: "INR"};
-  assert.equal(isCapturedProviderPayment(payment, expected), true);
-  for (const patch of [{status: "authorized" as const}, {captured: false},
-    {orderId: "order_other"}, {currency: "USD"}, {amount: 20000},
-    {amountRefunded: 1}, {status: "refunded" as const}]) {
-    assert.equal(isCapturedProviderPayment({...payment, ...patch}, expected),
-      false);
-  }
   await assert.rejects(provider.fetchPayment("merchant-token", "pay_other"));
   await assert.rejects(provider.fetchPayment("merchant-token",
     "../../accounts"));

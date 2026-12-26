@@ -3,34 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('fractional max width preserves the smaller local limit', (
-    tester,
-  ) async {
-    const childKey = Key('fractional-child');
-
-    Future<void> pump(double laneWidth) => tester.pumpWidget(
-      MaterialApp(
-        home: Align(
-          alignment: Alignment.topLeft,
-          child: SizedBox(
-            width: laneWidth,
-            child: const CatchFractionalViewport(
-              fraction: 0.8,
-              maxWidth: 300,
-              child: SizedBox(key: childKey, width: 500, height: 20),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    await pump(500);
-    expect(tester.getSize(find.byKey(childKey)).width, 300);
-
-    await pump(200);
-    expect(tester.getSize(find.byKey(childKey)).width, 160);
-  });
-
   Future<void> pumpPane(WidgetTester tester, Widget child) => tester.pumpWidget(
     MaterialApp(
       home: Align(

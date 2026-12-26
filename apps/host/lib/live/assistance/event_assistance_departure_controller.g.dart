@@ -45,7 +45,7 @@ final class EventAssistanceDepartureControllerProvider
 }
 
 String _$eventAssistanceDepartureControllerHash() =>
-    r'f707dcf015fa0babb3c931a491d3dc1e3467c517';
+    r'f649eea01bb35ea976f7a6d0b88ac7127e44daae';
 
 abstract class _$EventAssistanceDepartureController extends $Notifier<void> {
   void build();

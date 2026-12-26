@@ -243,8 +243,6 @@ class HostSalesSummary {
   /// What reached the organizer's provider account.
   int get netMinor => amountMinor - refundedMinor - providerFeeMinor;
 
-  bool get isEmpty => paymentCount == 0;
-
   @override
   bool operator ==(Object other) =>
       other is HostSalesSummary &&

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/pump_helpers.dart';
 import 'support/tooltip_finder.dart';
+import 'support/workspace_pane.dart';
 
 List<CatchTabBarItem<String>> _items({bool pinned = false}) => [
   CatchTabBarItem<String>(
@@ -391,7 +392,7 @@ Future<void> _pumpWorkspace(
                 panes: [
                   CatchWorkspacePane(
                     id: 'events',
-                    child: CatchWorkspacePaneScaffold(
+                    child: WorkspacePane(
                       title: CatchTopBar(
                         variant: CatchTopBarVariant.tabHome,
                         title: 'Events',
@@ -405,7 +406,7 @@ Future<void> _pumpWorkspace(
                   ),
                   const CatchWorkspacePane(
                     id: 'program',
-                    child: CatchWorkspacePaneScaffold(
+                    child: WorkspacePane(
                       title: CatchTopBar(
                         variant: CatchTopBarVariant.tool,
                         title: 'Program',

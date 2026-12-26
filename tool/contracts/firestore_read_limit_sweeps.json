@@ -338,12 +338,6 @@
       "reason": "Event Success reads every matches row of one event (or module), bounded by its capacity; the computation needs the whole set."
     },
     {
-      "path": "functions/src/moments/momentCallables.ts",
-      "function": "listOrganizerMomentsHandler",
-      "collection": "MOMENTS_COLLECTION",
-      "reason": "Debt: lists every moment of one organizer or programme scope on the moments screen; page it."
-    },
-    {
       "path": "functions/src/moments/momentDocuments.ts",
       "function": "guestsByIds",
       "collection": "programGuests",
@@ -408,12 +402,6 @@
       "function": "staffGrantsFor",
       "collection": "eventStaffGrants",
       "reason": "Always empty: organizer scope queries eventId == \"\" so it returns no staff grants."
-    },
-    {
-      "path": "functions/src/moments/momentPlans.ts",
-      "function": "tallyMomentRuns",
-      "collection": "MOMENT_RUNS_COLLECTION",
-      "reason": "Tallies every run of the listed moments (an in-list) for the plan summary."
     },
     {
       "path": "functions/src/moments/momentRunner.ts",
@@ -483,28 +471,10 @@
       "reason": "Syncs every companion moment, and its runs, of one automation scope."
     },
     {
-      "path": "functions/src/organizers/organizerContactMergeReview.ts",
-      "function": "loadEdges",
-      "collection": "organizerContactEventEdges",
-      "reason": "Merge review reads every event edge of the contacts it merges (an in-list)."
-    },
-    {
-      "path": "functions/src/organizers/organizerContactMergeReview.ts",
-      "function": "loadSupportingLinks",
-      "collection": "organizerContactIdentityLinks",
-      "reason": "Merge review reads every identity link with the matched hashes (an in-list)."
-    },
-    {
       "path": "functions/src/organizers/organizerContacts.ts",
       "function": "getOrganizerContactDetailHandler",
       "collection": "organizerBroadcastSummaries",
       "reason": "Debt: reads one contact's whole broadcast history for the detail screen; page it."
-    },
-    {
-      "path": "functions/src/organizers/organizerFormOperations.ts",
-      "function": "getOrganizerFormAnalyticsHandler",
-      "collection": "organizerFormAggregates",
-      "reason": "Reads the aggregate shards of one form version; the totals need every shard."
     },
     {
       "path": "functions/src/organizers/organizerPosts.ts",
@@ -575,12 +545,6 @@
       "function": "upsertProgramGuestGroupHandler",
       "collection": "programGuestGroups",
       "reason": "Reads one programme's guest groups to keep group names unique."
-    },
-    {
-      "path": "functions/src/programs/programGuests.ts",
-      "function": "listFunctionGuestRows",
-      "collection": "programFunctionGuests",
-      "reason": "Reads one programme's function rows for the listed guests (an in-list)."
     },
     {
       "path": "functions/src/programs/programManifestImport.ts",

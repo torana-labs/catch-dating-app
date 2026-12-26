@@ -4,8 +4,7 @@ import * as admin from "firebase-admin";
 import {CallableRequest} from "firebase-functions/v2/https";
 import {AudienceTestStore} from
   "../organizers/organizerAudienceTestStore";
-import {queryOrganizerFormResponsesHandler,
-  resolveOrganizerResponseSelectionHandler} from "./callable";
+import {queryOrganizerFormResponsesHandler} from "./callable";
 
 const query = {organizerId: "org-1", formId: "form-1",
   versionId: "version-1", statuses: ["submitted"], predicate: null,
@@ -45,9 +44,9 @@ function request(data: unknown, uid: string | null = "host-1") {
     CallableRequest<unknown>;
 }
 
-test("callable page matches Host gateway DTO and selection rechecks result",
+test("callable page matches Host gateway DTO",
   async () => {
-    const {store, deps, calls} = fixture();
+    const {deps, calls} = fixture();
     const page = await queryOrganizerFormResponsesHandler(
       request(query), deps);
     assert.equal(page.form.title, "Signup");
@@ -62,18 +61,6 @@ test("callable page matches Host gateway DTO and selection rechecks result",
       {principal: "org-1", action: "queryOrganizerFormResponsesOrg",
         maxRequests: 60},
     ]);
-    const selection = {query, requestedIds: ["one"],
-      expectedResultHash: page.resultHash};
-    assert.deepEqual(await resolveOrganizerResponseSelectionHandler(
-      request(selection), deps), {responseIds: ["one"],
-      resultHash: page.resultHash});
-    store.docs["organizerFormResponses/one"] = {
-      ...store.docs["organizerFormResponses/one"],
-      status: "withdrawn",
-      withdrawnAt: admin.firestore.Timestamp.fromMillis(2000)};
-    await assert.rejects(resolveOrganizerResponseSelectionHandler(
-      request(selection), deps), {code: "aborted", details: {
-      reason: "response-query-stale", action: "refresh"}});
   });
 
 test("callable denies unauthenticated, deleted and revoked managers",
@@ -94,17 +81,4 @@ test("callable denies unauthenticated, deleted and revoked managers",
       request(query), deps), {code: "permission-denied"});
     assert.equal(calls.at(-1)?.action, "queryOrganizerFormResponses",
       "outsider cannot spend organizer budget");
-  });
-
-test("selection preflight rejects malformed intents before scanning",
-  async () => {
-    const {deps, calls} = fixture();
-    await assert.rejects(resolveOrganizerResponseSelectionHandler(
-      request({query, requestedIds: ["one"], expectedResultHash: "bad"}),
-      deps), {code: "invalid-argument"});
-    await assert.rejects(resolveOrganizerResponseSelectionHandler(
-      request({query, requestedIds: Array(5_001).fill("one"),
-        expectedResultHash: "a".repeat(64)}), deps),
-    {code: "invalid-argument"});
-    assert.deepEqual(calls, []);
   });

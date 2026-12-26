@@ -15,7 +15,6 @@ import {
   leadFirstName,
 } from "../catchMessaging/catchTemplates";
 import {
-  hostAppLinkMessageId,
   sendHostAppLinkForLead,
   type HostLeadTemplateDeps,
 } from "./hostLeadTemplates";
@@ -135,10 +134,10 @@ test("an app link lead gets the Host app link once, recorded on the lead " +
   assert.deepEqual(h.sent, [{to: PHONE, template: "host_app_link",
     variables: {}}]);
   const record = h.intent().appLinkWhatsapp as Record<string, unknown>;
-  const messageId = hostAppLinkMessageId(scope, LEAD);
+  const messageId = String(record.messageId);
+  assert.match(messageId, /^cwapplink_[\w-]+$/u);
   assert.equal(record.state, "accepted");
   assert.equal(record.providerMessageId, "wamid.tpl1");
-  assert.equal(record.messageId, messageId);
   assert.equal(record.conversationId, conversationId);
   const message = h.message(messageId)!;
   assert.equal(message.direction, "outbound");
@@ -224,7 +223,7 @@ test("a refused or unconfirmed app link is recorded and never retried",
     const record = refused.intent().appLinkWhatsapp as Record<string, unknown>;
     assert.equal(record.state, "failed");
     assert.equal(record.deliveryErrorCode, 131026);
-    assert.equal(refused.message(hostAppLinkMessageId(scope, LEAD))!
+    assert.equal(refused.message(String(record.messageId))!
       .deliveryState, "failed");
     assert.deepEqual(refused.warnings, ["Host app link refused by WhatsApp."]);
     refused.fail(null);

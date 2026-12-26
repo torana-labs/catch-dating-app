@@ -318,38 +318,6 @@ Widget catchStateViewportSliverCatalogStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Catalog states',
-  type: CatchSliverEmptyState,
-  path: '[Core catalog]/Feedback',
-)
-Widget catchSliverEmptyStateCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'CatchSliverEmptyState',
-    catalogId: 'core.widgets.catch_sliver_empty_state',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'cardless terminal empty state',
-        child: SizedBox(
-          height: WidgetbookPreviewLayout.feedbackViewportHeight,
-          child: CustomScrollView(
-            slivers: [
-              CatchSliverEmptyState(
-                icon: CatchIcons.eventUnavailable,
-                title: 'Nothing scheduled',
-                message: 'Create an event to start filling this list.',
-                actions: [
-                  CatchButton(label: 'New event', onPressed: widgetbookNoop),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
   type: CatchErrorState,
   path: '[Core catalog]/Feedback',
 )

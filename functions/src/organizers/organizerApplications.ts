@@ -2,8 +2,6 @@ import * as admin from "firebase-admin";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {readApplicantCommunityMembership} from
   "../memberships/communityMembershipSummary";
-import type {GetOrganizerApplicationDetailCallablePayload} from
-  "../shared/generated/getOrganizerApplicationDetailCallablePayload";
 import type {GetOrganizerApplicationDetailCallableResponse} from
   "../shared/generated/getOrganizerApplicationDetailCallableResponse";
 import type {ReviewOrganizerApplicationCallablePayload} from
@@ -15,10 +13,6 @@ import type {
   OrganizerApplicationResponseDocument,
   OrganizerContactDocument,
 } from "../shared/generated/firestoreAdminTypes";
-import {
-  validateGetOrganizerApplicationDetailCallablePayload,
-} from
-  "../shared/generated/validators/getOrganizerApplicationDetailInput";
 import {
   validateReviewOrganizerApplicationCallablePayload,
 } from
@@ -78,66 +72,25 @@ export function customerApplicationAccountUid(
   return contact.identityState === "verified" ? contact.linkedUid : null;
 }
 
-/** Gets one manager-visible application answer snapshot. */
-export async function getOrganizerApplicationDetailHandler(
-  request: CallableRequest<unknown>,
-  deps: OrganizerApplicationDeps = defaultDeps
-): Promise<GetOrganizerApplicationDetailCallableResponse> {
-  const actorUid = requireAuth(request);
-  const data = validateCallableWithAjv<
-    GetOrganizerApplicationDetailCallablePayload
-  >(
-    request,
-    validateGetOrganizerApplicationDetailCallablePayload,
-    normalizeDetailPayload
-  );
-  const db = deps.firestore();
-  await deps.checkRateLimit(
-    db,
-    actorUid,
-    "getOrganizerApplicationDetail",
-    {maxRequests: 60, windowMs: 60 * 1000}
-  );
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
-  const applicationSnap = await db.collection("organizerApplications")
-    .doc(data.applicationId).get();
-  if (!applicationSnap.exists) {
-    throw new HttpsError("not-found", "Application not found.");
-  }
-  const application = requireDoc<OrganizerApplicationDocument>(
-    applicationSnap,
-    "OrganizerApplicationDocument"
-  );
-  if (application.organizerId !== data.organizerId) {
-    throw new HttpsError("not-found", "Application not found.");
-  }
-  return organizerApplicationDetail({
-    db, applicationId: data.applicationId, application,
-  });
-}
-
 /**
  * One application as its managers see it: the exact submitted answers of a
  * generic-form response or the immutable imported snapshot, the outreach
  * actions validated from them, the current People link and the applicant's
  * community membership. A withdrawn or unreadable response returns no
- * answers, no outreach and no membership. The callable and the
- * hostApplicationDetailViews read model share this projection; with a
- * transaction every source is read in it.
- * @param {object} params The application and where to read its sources.
- * @return {Promise<object>} The detail getOrganizerApplicationDetail returns.
+ * answers, no outreach and no membership.
+ * @param {object} params The application and the transaction every source is
+ *     read in.
+ * @return {Promise<object>} The detail hostApplicationDetailViews holds.
  */
 export async function organizerApplicationDetail(params: {
   db: FirebaseFirestore.Firestore;
   applicationId: string;
   application: OrganizerApplicationDocument;
-  transaction?: FirebaseFirestore.Transaction;
+  transaction: FirebaseFirestore.Transaction;
 }): Promise<GetOrganizerApplicationDetailCallableResponse> {
   const {db, applicationId, application, transaction} = params;
-  const read = transaction ?
-    (collection: string, id: string) =>
-      transaction.get(db.collection(collection).doc(id)) :
-    undefined;
+  const read = (collection: string, id: string) =>
+    transaction.get(db.collection(collection).doc(id));
   const visible = await organizerApplicationAccess({
     db, applicationId, application, transaction,
   });
@@ -337,15 +290,6 @@ function safeHttpUrl(value: string): string | null {
   } catch {
     return null;
   }
-}
-
-function normalizeDetailPayload(value: unknown): unknown {
-  if (!isRecord(value)) return value;
-  return {
-    ...value,
-    organizerId: normalizedString(value.organizerId),
-    applicationId: normalizedString(value.applicationId),
-  };
 }
 
 function normalizeReviewPayload(value: unknown): unknown {

@@ -1,16 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {Timestamp} from "firebase-admin/firestore";
-import {FakeFirestore} from "../shared/testing/programFirestore";
-import {baseSeed} from "../shared/testing/programFixtures";
 import type {
   OrganizerProgramDocument,
   ProgramStaffGrantDocument,
 } from "../shared/generated/firestoreAdminTypes";
-import {
-  programStaffView,
-  reconcileProgramStaffView,
-} from "./programStaffViews";
+import {programStaffView} from "./programStaffViews";
 
 const at = (millis: number) => Timestamp.fromMillis(millis);
 const now = 1_800_000_000_000;
@@ -82,29 +77,4 @@ test("anonymized grants carry no name or digits", () => {
     grant({displayName: null, phoneLastFour: null}), now)!;
   assert.equal(row.displayName, null);
   assert.equal(row.phoneLastFour, null);
-});
-
-test("reconcile writes on change only and follows the grant", async () => {
-  const store = new FakeFirestore(baseSeed());
-  const db = store as unknown as FirebaseFirestore.Firestore;
-  const path = "programStaffViews/program-1__greeter-1";
-  await reconcileProgramStaffView(db, "program-1", "greeter-1", now);
-  assert.equal((store.getDoc(path) as {displayName: string}).displayName,
-    "Arjun");
-  let writes = 0;
-  const setDoc = store.setDoc.bind(store);
-  store.setDoc = (...args: Parameters<typeof setDoc>) => {
-    writes++;
-    return setDoc(...args);
-  };
-  await reconcileProgramStaffView(db, "program-1", "greeter-1", now);
-  assert.equal(writes, 0, "a no-op writes nothing");
-  store.updateDoc("programStaffGrants/program-1__greeter-1", {
-    status: "revoked", revokedBy: "manager-1", revokedAt: at(now),
-    revision: 2});
-  await reconcileProgramStaffView(db, "program-1", "greeter-1", now);
-  assert.equal((store.getDoc(path) as {revoked: boolean}).revoked, true);
-  store.deleteDoc("programStaffGrants/program-1__greeter-1");
-  await reconcileProgramStaffView(db, "program-1", "greeter-1", now);
-  assert.equal(store.getDoc(path), undefined);
 });

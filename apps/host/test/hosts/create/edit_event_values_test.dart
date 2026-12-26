@@ -1,4 +1,5 @@
 import 'package:catch_events/domain/event.dart';
+import 'package:catch_events/domain/event_constraints.dart';
 import 'package:catch_events/domain/event_draft.dart';
 import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:catch_events/domain/event_policy.dart';
@@ -287,6 +288,107 @@ void main() {
     expect(editAdmissionPreset(reread), EventAdmissionPreset.balancedSingles);
     expect(reread.dynamicPricingStep, '250');
     expect(reread.dynamicPricingMax, '1500');
+  });
+
+  test('a draft becomes the policy its admission preset names', () {
+    ({EventPolicyBundle eventPolicy, EventConstraints constraints}) terms(
+      EventDraft Function(EventDraft draft) change, {
+      EventCancellationPolicyId cancellation =
+          EventCancellationPolicyId.standard,
+      int pairs = 0,
+    }) => editPolicyTermsOfDraft(
+      change(
+        EventDraft(
+          id: 'draft-1',
+          organizerId: 'club-1',
+          savedAt: DateTime(2026, 5, 22),
+        ),
+      ),
+      currencyCode: 'INR',
+      capacityLimit: 20,
+      basePriceInPaise: 24950,
+      cancellationPolicyId: cancellation,
+      crossPathsPairCapacity: pairs,
+    );
+    String? hintFor(String code) => terms(
+      (draft) => draft.copyWith(
+        admissionPreset: EventAdmissionPreset.inviteOnly.name,
+        inviteCode: code,
+      ),
+    ).eventPolicy.admissionPolicy.privateAccessPolicy.inviteCodeHint;
+
+    expect(hintFor('CATCH-DELHI'), 'CA...HI');
+    expect(hintFor('ABCD'), 'ABCD');
+    expect(hintFor(''), isNull);
+
+    final request = editPolicyTermsOfDraft(
+      EventDraft(
+        id: 'draft-1',
+        organizerId: 'club-1',
+        savedAt: DateTime(2026, 5, 22),
+        admissionPreset: EventAdmissionPreset.requestToJoin.name,
+      ),
+      currencyCode: 'INR',
+      capacityLimit: 12,
+      basePriceInPaise: 0,
+      cancellationPolicyId: EventCancellationPolicyId.strict,
+    ).eventPolicy;
+    expect(request.admissionPolicy.format, EventAdmissionFormat.manualApproval);
+    expect(
+      request.cancellationPolicy.id,
+      EventCancellationPolicyId.notApplicable,
+      reason: 'a free event has nothing to refund',
+    );
+
+    expect(
+      terms(
+        (draft) => draft,
+        pairs: 4,
+      ).eventPolicy.admissionPolicy.crossPathsPairInventory,
+      isA<CrossPathsPairInventoryPolicy>()
+          .having((pairs) => pairs.isEnabled, 'isEnabled', isTrue)
+          .having((pairs) => pairs.reservedPairCapacity, 'reserved', 4),
+    );
+    expect(
+      terms((draft) => draft, pairs: 90)
+          .eventPolicy
+          .admissionPolicy
+          .crossPathsPairInventory
+          .reservedPairCapacity,
+      20,
+      reason: 'no more pairs than places',
+    );
+  });
+
+  test('changing who can book clears what only the old choice used', () {
+    final draft = EventDraft(
+      id: 'draft-1',
+      organizerId: 'club-1',
+      savedAt: DateTime(2026, 5, 22),
+      admissionPreset: EventAdmissionPreset.balancedSingles.name,
+      dynamicPricingEnabled: true,
+    );
+
+    final invite = editDraftWithAdmission(
+      draft,
+      EventAdmissionPreset.inviteOnly,
+    );
+    expect(invite.dynamicPricingEnabled, isFalse);
+    expect(
+      editDraftWithAdmission(
+        draft,
+        EventAdmissionPreset.balancedSingles,
+      ).dynamicPricingEnabled,
+      isTrue,
+    );
+    final capped = editDraftWithCohortCaps(draft, true);
+    expect(editCohortCapsEnabled(capped), isTrue);
+    expect(
+      editCohortCapsEnabled(
+        editDraftWithAdmission(capped, EventAdmissionPreset.inviteOnly),
+      ),
+      isFalse,
+    );
   });
 
   test('editEventProblems checks only what is unlocked', () {

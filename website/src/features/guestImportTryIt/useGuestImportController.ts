@@ -16,7 +16,11 @@ export function browserGuestFile(file: File): GuestImportFile {
 export type GuestImportToolDeps = Partial<GuestImportFlowDeps>;
 const guestImportDepsContext = createContext<GuestImportToolDeps>({});
 
-/** Gives every guest-list tool inside `children` these dependencies (Storybook and tests answer the commands themselves). */
+/**
+ * Gives every guest-list tool inside `children` these dependencies.
+ *
+ * @internal stories and tests answer the commands themselves
+ */
 export function provideGuestImportDeps(deps: GuestImportToolDeps, children: ReactNode): ReactNode {
   return createElement(guestImportDepsContext.Provider, {value: deps}, children);
 }

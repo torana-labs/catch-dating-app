@@ -40,7 +40,7 @@ void main() {
       final schemaFields = (fieldsSchema['properties'] as Map<String, Object?>)
           .keys
           .toSet();
-      final patchKeys = allSet.keys.toSet();
+      final patchKeys = allSet.toFieldsJson().keys.toSet();
 
       final missingFromPatch = schemaFields.difference(patchKeys);
       final extraInPatch = patchKeys.difference(schemaFields);

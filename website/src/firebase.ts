@@ -13,8 +13,6 @@ export type {
   User,
 } from "./services/firebase/runtime";
 export {
-  beginClaimPhoneLink,
-  signInOrLinkClaimGoogle,
   watchSalesDemoAuthState,
   watchEventRuntimeAuthState,
   watchPublicFormAuthState,
@@ -69,7 +67,6 @@ export type {
 } from "./services/firebase/forms";
 export {
   deriveEventSuccessMomentSeed,
-  eventSuccessMomentPresentationCatalog,
   eventSuccessMomentPresentationFor,
   eventSuccessSocialMissionPromptFor,
   resolveEventSuccessCeremonyTimeline,
@@ -89,7 +86,6 @@ export {
   submitEventRuntimeWingmanRequest,
   withdrawEventRuntimeWingmanRequest,
   watchEventRuntimeLiveState,
-  eventRuntimeTimestampMillis,
   saveEventRuntimeCompatibilityAnswers,
   saveEventRuntimeFeedback,
   getEventRehearsalGuestBootstrap,

@@ -1,5 +1,6 @@
 import 'package:catch_audience/domain/crm/host_audience_contact.dart';
 import 'package:catch_audience/domain/crm/host_contact_merge.dart';
+import 'package:catch_audience/domain/crm/host_customer_memory.dart';
 import 'package:catch_host_app/people/duplicates/duplicates_state.dart';
 import 'package:catch_host_app/people/parts/people_duplicates_row.dart';
 import 'package:catch_host_app/people/people_body.dart';
@@ -32,6 +33,8 @@ class HostPeopleDesktopBody extends StatelessWidget {
     required this.onRetryPerson,
     this.messaging = false,
     this.undoing = false,
+    this.personMenu,
+    this.onEditNote,
     this.onUndoMerge,
     this.duplicates,
     this.onOpenDuplicates,
@@ -56,6 +59,12 @@ class HostPeopleDesktopBody extends StatelessWidget {
 
   /// A merge into the selected person is being undone.
   final bool undoing;
+
+  /// The selected person's other actions, beside Message.
+  final Widget? personMenu;
+
+  /// Change the selected person's note.
+  final ValueChanged<HostCustomerNote>? onEditNote;
 
   /// Undo one merge into the selected person.
   final ValueChanged<HostActiveContactMerge>? onUndoMerge;
@@ -126,6 +135,8 @@ class HostPeopleDesktopBody extends StatelessWidget {
                 pane: true,
                 messaging: messaging,
                 undoing: undoing,
+                menu: personMenu,
+                onEditNote: onEditNote,
                 onUndoMerge: onUndoMerge,
                 onMessage: onMessagePerson,
                 onAddTag: onAddTag,

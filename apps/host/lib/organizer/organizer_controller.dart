@@ -32,7 +32,6 @@ class HostOrganizerScope {
   final Organizer? organizer;
 
   bool get isOwner => organizer?.isOwnedBy(uid) ?? false;
-  bool get canSwitch => organizer != null && organizers.length > 1;
 }
 
 /// The organizer screens' common read: a scope, or why there is none yet.

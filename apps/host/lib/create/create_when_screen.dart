@@ -42,6 +42,8 @@ class CreateWhenScreen extends StatelessWidget {
     onStart: handlers.onStart,
     onEnd: handlers.onEnd,
     onPlace: handlers.onPlace,
+    onSavedPlaces: handlers.onSavedPlaces,
+    onSavePlace: handlers.onSavePlace,
     onDirections: handlers.onDirections,
     onRepeat: handlers.onRepeat,
   );

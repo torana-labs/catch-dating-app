@@ -2,7 +2,7 @@ import 'package:catch_events/domain/event_itinerary.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('round-trips break entries and resolves offsets from event start', () {
+  test('round-trips break entries', () {
     const item = EventItineraryItem(
       id: 'water-stop',
       kind: EventItineraryKind.breakTime,
@@ -16,9 +16,5 @@ void main() {
 
     expect(json['kind'], 'break');
     expect(restored, item);
-    expect(
-      restored.startsAt(DateTime(2026, 8, 25, 6)),
-      DateTime(2026, 8, 25, 6, 35),
-    );
   });
 }

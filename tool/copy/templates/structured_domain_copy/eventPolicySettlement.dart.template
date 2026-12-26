@@ -19,17 +19,4 @@ class EventSettlementPolicy {
   }
 
   Map<String, Object?> toJson() => {'hostPayoutTiming': hostPayoutTiming.name};
-
-  String get title {
-    return switch (hostPayoutTiming) {
-      EventHostPayoutTiming.afterEventCompletion => 'After event completion',
-    };
-  }
-
-  String get summary {
-    return switch (hostPayoutTiming) {
-      EventHostPayoutTiming.afterEventCompletion =>
-        'Platform holds attendee payments until the event is completed, so host cancellations can be refunded without clawbacks.',
-    };
-  }
 }

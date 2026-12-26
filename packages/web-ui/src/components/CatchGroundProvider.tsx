@@ -1,14 +1,9 @@
 "use client";
 
-import {useContext, useMemo, type ReactNode} from "react";
+import {useMemo, type ReactNode} from "react";
 import type {CatchFormat, CatchGround, CatchThemeMode} from "./catchCoreVocabulary";
 import {CatchContext, catchThemeAttribute, useCatch, type CatchContextValue} from "./catchRootContext";
 import styles from "./CatchGroundProvider.module.css";
-
-/** The ground the component sits on: what the nearest Surface (or CatchRoot) tells it. */
-export function useGround(): CatchGround {
-  return useContext(CatchContext).ground;
-}
 
 export interface CatchGroundProviderProps {
   ground: CatchGround;

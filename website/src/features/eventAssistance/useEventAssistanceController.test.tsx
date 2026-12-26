@@ -8,7 +8,7 @@ vi.mock("../../firebase", () => ({
   getEventAssistanceGuestView: getView, submitEventAssistanceGuestChoice: submitReply,
 }));
 import {useEventAssistanceController} from "./useEventAssistanceController";
-import {guestUpdateFixture as view} from "../../content/eventAssistance";
+import {guestUpdateFixture as view} from "../../stories/fixtures/eventAssistance";
 import {assistanceCredential, guestSnapshot, newerGuestSnapshot} from "./eventAssistanceModel";
 
 const credential = {linkId: "a".repeat(32), secret: "b".repeat(43)};

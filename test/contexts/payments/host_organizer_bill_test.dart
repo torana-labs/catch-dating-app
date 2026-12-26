@@ -45,18 +45,16 @@ Map<String, Object?> _bill({
 void main() {
   setUpAll(() => initializeDateFormatting('en'));
 
-  test('kept is sales after refunds, less Razorpay fees and the bill', () {
+  test('sales leave out refunds', () {
     final bill = HostOrganizerBill.fromJson(_bill());
     expect(bill.month, DateTime(2026, 10));
     expect(bill.salesMinor, 16000000);
-    expect(bill.keptMinor, 16000000 - 377600 - 640000);
   });
 
-  test('a written-off or free bill takes nothing from what was kept', () {
+  test('a written-off or free bill charges nothing', () {
     for (final status in ['writtenOff', 'free']) {
       final bill = HostOrganizerBill.fromJson(_bill(status: status));
       expect(bill.billMinor, 0, reason: status);
-      expect(bill.keptMinor, 16000000 - 377600, reason: status);
     }
   });
 
@@ -65,7 +63,6 @@ void main() {
       _bill(status: 'paid', paid: 600000),
     );
     expect(bill.billMinor, 600000);
-    expect(bill.canPay, isFalse);
   });
 
   test('only a sent bill past its due date is overdue', () {
@@ -80,11 +77,6 @@ void main() {
       ).isOverdueAt(after),
       isFalse,
     );
-  });
-
-  test('a sent bill without its link cannot be paid in the app', () {
-    expect(HostOrganizerBill.fromJson(_bill()).canPay, isTrue);
-    expect(HostOrganizerBill.fromJson(_bill(url: null)).canPay, isFalse);
   });
 
   // Admin's test reads the same file, so the two surfaces can't drift apart on
@@ -104,7 +96,6 @@ void main() {
         );
         expect(bill.salesMinor, expected['salesMinor']);
         expect(bill.billMinor, expected['billMinor']);
-        expect(bill.keptMinor, expected['keptMinor']);
       });
     }
   });
@@ -190,7 +181,6 @@ void main() {
     });
     final paid = await updates.first;
     expect(paid.first.status, HostOrganizerBillStatus.paid);
-    expect(paid.first.canPay, isFalse);
   });
 
   group('billing status from the owner view', () {

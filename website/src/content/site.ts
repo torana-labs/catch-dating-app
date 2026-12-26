@@ -27,10 +27,6 @@ export const whatsappChatCopy = {
   chat: "Chat on WhatsApp",
 } as const;
 
-export const ownerGatedSiteDestinations = {
-  contactHref: `mailto:${brand.support.email}`,
-} as const;
-
 export const siteFooterLegalLinks = [
   {href: "/privacy/", label: "Privacy"},
   {href: "/terms/", label: "Terms"},

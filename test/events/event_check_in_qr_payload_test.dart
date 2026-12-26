@@ -2,11 +2,12 @@ import 'package:catch_bookings/domain/event_check_in_qr_payload.dart';
 import 'package:catch_pages/check_in/event_check_in_qr_viewport.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-void main() {
-  test('event check-in QR payload round trips event id', () {
-    const payload = EventCheckInQrPayload(eventId: 'event-1');
+/// A printed door code, as it reads on paper.
+const _doorCode = '{"kind":"catch:event-check-in","v":1,"eventId":"event-1"}';
 
-    final parsed = EventCheckInQrPayload.tryParse(payload.encode());
+void main() {
+  test('event check-in QR payload names its event', () {
+    final parsed = EventCheckInQrPayload.tryParse(_doorCode);
 
     expect(parsed?.eventId, 'event-1');
   });
@@ -19,22 +20,20 @@ void main() {
   test(
     'event check-in QR scan classifier keeps scanner plugin details hidden',
     () {
-      const payload = EventCheckInQrPayload(eventId: 'event-1');
-
       expect(
-        classifyEventCheckInQrCode(payload.encode(), eventId: 'event-1'),
+        parseEventCheckInQrCode(_doorCode, eventId: 'event-1').result,
         EventCheckInQrScanResult.printableJoinOnly,
       );
       expect(
-        classifyEventCheckInQrCode(payload.encode(), eventId: 'event-2'),
+        parseEventCheckInQrCode(_doorCode, eventId: 'event-2').result,
         EventCheckInQrScanResult.wrongEvent,
       );
       expect(
-        classifyEventCheckInQrCode('not json', eventId: 'event-1'),
+        parseEventCheckInQrCode('not json', eventId: 'event-1').result,
         EventCheckInQrScanResult.invalid,
       );
       expect(
-        classifyEventCheckInQrCode(null, eventId: 'event-1'),
+        parseEventCheckInQrCode(null, eventId: 'event-1').result,
         EventCheckInQrScanResult.ignored,
       );
     },

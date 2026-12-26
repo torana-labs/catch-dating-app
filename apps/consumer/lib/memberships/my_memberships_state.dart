@@ -70,9 +70,4 @@ class MyMembershipsState {
   final List<MyMembershipsSavedTotal> savedTotals;
 
   bool get isEmpty => rows.isEmpty;
-
-  List<HostMembership> get currentMemberships => [
-    for (final row in rows)
-      if (row.membership.isCurrent) row.membership,
-  ];
 }

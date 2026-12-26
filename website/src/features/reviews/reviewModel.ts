@@ -90,30 +90,8 @@ export function buildListingReviewSummary(
   };
 }
 
-export function mergeReviews(
-  incoming: HostListingReview[],
-  existing: HostListingReview[]
-): HostListingReview[] {
-  const seen = new Set<string>();
-  const merged: HostListingReview[] = [];
-  for (const review of [...incoming, ...existing]) {
-    const key = reviewKey(review);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    merged.push(review);
-  }
-  return merged.sort(
-    (a, b) => reviewTime(b.createdAt) - reviewTime(a.createdAt)
-  );
-}
-
-export function reviewKey(review: HostListingReview): string {
+function reviewKey(review: HostListingReview): string {
   return review.id ?? `${review.reviewerName}-${review.createdAt}`;
-}
-
-function reviewTime(value: string): number {
-  const parsed = Date.parse(value);
-  return Number.isNaN(parsed) ? 0 : parsed;
 }
 
 function reviewDateLabel(value: string): string {

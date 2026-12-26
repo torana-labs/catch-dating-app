@@ -38,7 +38,6 @@ import 'package:catch_forms/domain/forms/host_form_response.dart';
 import 'package:catch_forms/domain/forms/host_form_summary.dart';
 import 'package:catch_host_app/create/create_basics_screen.dart';
 import 'package:catch_host_app/create/create_editor_screen.dart';
-import 'package:catch_host_app/create/create_event_draft_controller.dart';
 import 'package:catch_host_app/create/create_flow_state.dart';
 import 'package:catch_host_app/create/create_handlers.dart';
 import 'package:catch_host_app/create/create_plan_body.dart';
@@ -94,7 +93,6 @@ import 'package:catch_host_app/people/add_person_screen.dart';
 import 'package:catch_host_app/people/conversation/conversation_people.dart';
 import 'package:catch_host_app/people/messages_state.dart';
 import 'package:catch_host_app/people/people_state.dart';
-import 'package:catch_host_app/presentation/event_management/create/create_event_controller.dart';
 import 'package:catch_host_app/today/host_today_screen.dart';
 import 'package:catch_insights/domain/host_attention_item.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
@@ -121,8 +119,6 @@ import 'package:catch_platform/device/connectivity_service.dart';
 import 'package:catch_platform/device/device_location.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
-import 'package:catch_platform/persistence/command_journal_provider.dart';
-import 'package:catch_platform/persistence/memory_command_journal_storage.dart';
 import 'package:catch_profiles/data/public_profile_repository.dart';
 import 'package:catch_profiles/data/user_profile_repository.dart';
 import 'package:catch_profiles/domain/public_profile.dart';
@@ -1075,93 +1071,6 @@ class _HostCreateOrganizerMutationCaptureState
   Widget build(BuildContext context) => widget.child;
 }
 
-enum _HostCreateEventMutationCaptureMode {
-  saveDraftPending,
-  saveDraftError,
-  saveDraftOffline,
-  submitPending,
-  submitError,
-  submitOffline,
-}
-
-class _HostCreateEventMutationCapture extends ConsumerStatefulWidget {
-  const _HostCreateEventMutationCapture({
-    required this.mode,
-    required this.child,
-  });
-
-  final _HostCreateEventMutationCaptureMode mode;
-  final Widget child;
-
-  @override
-  ConsumerState<_HostCreateEventMutationCapture> createState() =>
-      _HostCreateEventMutationCaptureState();
-}
-
-class _HostCreateEventMutationCaptureState
-    extends ConsumerState<_HostCreateEventMutationCapture> {
-  bool _started = false;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _started) return;
-      _started = true;
-      CreateEventController.submitMutation.reset(ref);
-      CreateEventDraftController.saveDraftMutation.reset(ref);
-      switch (widget.mode) {
-        case _HostCreateEventMutationCaptureMode.saveDraftPending:
-          _runPending(CreateEventDraftController.saveDraftMutation);
-          break;
-        case _HostCreateEventMutationCaptureMode.saveDraftError:
-          _runError(
-            CreateEventDraftController.saveDraftMutation,
-            StateError('Capture event draft save failed'),
-          );
-          break;
-        case _HostCreateEventMutationCaptureMode.saveDraftOffline:
-          _runError(
-            CreateEventDraftController.saveDraftMutation,
-            obviousOfflineException(),
-          );
-          break;
-        case _HostCreateEventMutationCaptureMode.submitPending:
-          _runPending(CreateEventController.submitMutation);
-          break;
-        case _HostCreateEventMutationCaptureMode.submitError:
-          _runError(
-            CreateEventController.submitMutation,
-            StateError('Capture event submit failed'),
-          );
-          break;
-        case _HostCreateEventMutationCaptureMode.submitOffline:
-          _runError(
-            CreateEventController.submitMutation,
-            obviousOfflineException(),
-          );
-          break;
-      }
-    });
-  }
-
-  void _runPending<T>(Mutation<T> mutation) {
-    final completer = Completer<T>();
-    unawaited(mutation.run(ref, (_) => completer.future));
-  }
-
-  void _runError<T>(Mutation<T> mutation, Object error) {
-    unawaited(
-      mutation
-          .run(ref, (_) async => throw error)
-          .then<void>((_) {}, onError: (_) {}),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) => widget.child;
-}
-
 List<Object> _hostCreateEventProviderOverrides({
   Organizer? organizer,
   AsyncValue<Organizer?>? organizerValue,
@@ -1189,12 +1098,6 @@ List<Object> _hostCreateEventProviderOverrides({
       HostFixtureEventDraftRepository(drafts: drafts),
     ),
     eventRepositoryProvider.overrideWith((ref) => FakeEventRepository()),
-    // Saved-event photo recovery restores before the wizard renders; captures
-    // start from an empty in-memory journal instead of device storage.
-    commandJournalStorageProvider.overrideWith((ref) {
-      final storage = MemoryCommandJournalStorage();
-      return () async => storage;
-    }),
   ];
 }
 

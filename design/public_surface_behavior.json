@@ -70,11 +70,25 @@
         "contains": [
           "export function organizerPolicyForListing",
           "const canRequestClaim = isPubliclyReadable",
-          "const canReadPublicReviews = isPubliclyReadable",
-          "const canWritePublicReview = canReadPublicReviews"
+          "const canReadPublicReviews = isPubliclyReadable"
         ]
       },
-      "notes": "One fail-closed website resolver translates canonical authority and four independent capabilities into trust, claim, review-target, review-read, and review-write policy facts."
+      "notes": "One fail-closed website resolver translates canonical authority and independent capabilities into trust, claim, review-target, and review-read policy facts. Who may post a review is the organizer page's own rule (website.organizerPageView)."
+    },
+    {
+      "id": "website.organizerPageView",
+      "kind": "resolver",
+      "appliesToSurfaceIds": [
+        "web.organizerListing"
+      ],
+      "evidence": {
+        "path": "website/src/features/organizers/organizerPageView.ts",
+        "contains": [
+          "export function organizerPageView",
+          "writable: readable && record.capabilities.supply.reviewPolicy === \"after_event_end\" && record.pastMoments.length > 0"
+        ]
+      },
+      "notes": "The organizer page's one model. Anyone may post a review, marked unverified, on an unclaimed page whose reviews are readable once one of its events has passed (supply rule R7); a claimed page takes reviews only from people who attended, in the app."
     }
   ],
   "dimensions": [
@@ -5123,9 +5137,10 @@
       ],
       "evidence": [
         {
-          "path": "website/src/features/organizers/publicDiscovery.test.ts",
+          "path": "website/src/features/home/homeDiscovery.test.ts",
           "contains": [
-            "deduplicates format suggestions and normalizes activity kinds"
+            "uses the owner's defaults for a city document built before the rules",
+            "shows organisers not on Catch only where the rules allow, surface by surface"
           ]
         }
       ],
@@ -5286,10 +5301,10 @@
       ],
       "evidence": [
         {
-          "path": "website/src/features/organizers/useOrganizerDirectoryController.test.tsx",
+          "path": "website/src/features/home/ExplorePage.test.tsx",
           "contains": [
-            "hydrates filters from the URL and composes functional updates",
-            "tracks submitted result appearances and resets the URL-owned filters"
+            "keeps search, format and date in the URL, and clears them together",
+            "searches organisers in the organisers view, which the directory redirects to"
           ]
         }
       ],
@@ -5312,7 +5327,7 @@
       "id": "web.organizerListing",
       "platform": "web",
       "coverageKind": "matrix",
-      "coverageRationale": "The canonical organizer listing and legacy alias expose claim, review, account-backed follow, event navigation, and provenance actions. Following opens inline account completion when needed and persists under the authenticated account.",
+      "coverageRationale": "The canonical organizer listing and legacy alias expose claim, review, account-backed follow, event navigation, and provenance actions. Claiming opens the claim page, which owns the claim form and its unavailable state (web.claim). Following opens inline account completion when needed and persists under the authenticated account.",
       "routeIds": [
         "organizer_listing_canonical",
         "organizer_listing_legacy"
@@ -5324,18 +5339,20 @@
         "organizer.verificationStatus",
         "website.claimRequestCapability",
         "website.publicReviewTargetCapability",
-        "website.claimRuntimeAvailability",
         "website.publicReviewReadCapability",
-        "website.publicReviewWriteCapability",
         "website.reviewRuntimeAvailability",
-        "event.supply"
+        "event.supply",
+        "event.lifecycle"
       ],
       "invariantDimensions": [
         "viewer.session",
-        "organizer.appVisibility"
+        "organizer.appVisibility",
+        "website.claimRuntimeAvailability",
+        "website.publicReviewWriteCapability"
       ],
       "compositionIds": [
-        "website.organizerPolicySelectors"
+        "website.organizerPolicySelectors",
+        "website.organizerPageView"
       ],
       "elements": [
         {
@@ -5351,32 +5368,22 @@
         {
           "id": "organizer.claim",
           "kind": "action",
-          "description": "Claim an eligible organizer page."
-        },
-        {
-          "id": "claim.submit",
-          "kind": "action",
-          "description": "Authenticate and submit the embedded organizer claim form."
-        },
-        {
-          "id": "claim.fallback",
-          "kind": "action",
-          "description": "Open the founding-host fallback when the embedded claim runtime is unavailable."
+          "description": "Open the claim page for an eligible organizer."
         },
         {
           "id": "review.read",
           "kind": "content",
-          "description": "Read published public and verified attendee review lanes."
+          "description": "Read the latest public and verified attendee reviews; the section is absent when there are none to show."
         },
         {
           "id": "review.write",
           "kind": "action",
-          "description": "Submit a public web review without app authentication; moderation may delay publication."
+          "description": "Submit a public web review, marked unverified, without app authentication; moderation may delay publication."
         },
         {
           "id": "event.catchAction",
           "kind": "action",
-          "description": "Navigate to the Catch event anchor and app-download path."
+          "description": "Open the event's own page on the website."
         },
         {
           "id": "event.externalAction",
@@ -5403,12 +5410,11 @@
             "organizer.claimState": "unclaimed",
             "organizer.verificationStatus": "sourceBacked",
             "website.claimRequestCapability": "enabled",
-            "website.claimRuntimeAvailability": "available",
             "website.publicReviewReadCapability": "enabled",
-            "website.publicReviewWriteCapability": "enabled",
             "website.reviewRuntimeAvailability": "available",
             "event.supply": "catchNative",
-            "website.publicReviewTargetCapability": "enabled"
+            "website.publicReviewTargetCapability": "enabled",
+            "event.lifecycle": "upcoming"
           },
           "expectations": {
             "route.access": {
@@ -5422,20 +5428,14 @@
               "disposition": "visibleWeb",
               "target": "/claim/?listing=:id"
             },
-            "claim.submit": {
-              "disposition": "visibleWeb",
-              "target": "#claim"
-            },
             "review.read": {
               "disposition": "visibleReadOnly"
             },
             "review.write": {
-              "disposition": "visibleDisabled",
-              "variant": "event-specific-review-required"
+              "disposition": "hidden"
             },
             "event.catchAction": {
-              "disposition": "visibleExternal",
-              "variant": "app-download"
+              "disposition": "visibleWeb"
             },
             "event.externalAction": {
               "disposition": "hidden"
@@ -5445,9 +5445,6 @@
             },
             "organizer.share": {
               "disposition": "visibleWeb"
-            },
-            "claim.fallback": {
-              "disposition": "hidden"
             }
           },
           "implementationStatus": "verified",
@@ -5463,12 +5460,11 @@
             "organizer.claimState": "claimed",
             "organizer.verificationStatus": "ownerVerified",
             "website.claimRequestCapability": "disabled",
-            "website.claimRuntimeAvailability": "available",
             "website.publicReviewReadCapability": "enabled",
-            "website.publicReviewWriteCapability": "enabled",
             "website.reviewRuntimeAvailability": "available",
             "event.supply": "catchNative",
-            "website.publicReviewTargetCapability": "enabled"
+            "website.publicReviewTargetCapability": "enabled",
+            "event.lifecycle": "upcoming"
           },
           "expectations": {
             "route.access": {
@@ -5481,19 +5477,14 @@
             "organizer.claim": {
               "disposition": "hidden"
             },
-            "claim.submit": {
-              "disposition": "hidden"
-            },
             "review.read": {
               "disposition": "visibleReadOnly"
             },
             "review.write": {
-              "disposition": "visibleWeb",
-              "target": "#reviews"
+              "disposition": "hidden"
             },
             "event.catchAction": {
-              "disposition": "visibleExternal",
-              "variant": "app-download"
+              "disposition": "visibleWeb"
             },
             "event.externalAction": {
               "disposition": "hidden"
@@ -5503,9 +5494,6 @@
             },
             "organizer.share": {
               "disposition": "visibleWeb"
-            },
-            "claim.fallback": {
-              "disposition": "hidden"
             }
           },
           "implementationStatus": "verified",
@@ -5521,12 +5509,11 @@
             "organizer.claimState": "verified",
             "organizer.verificationStatus": "ownerVerified",
             "website.claimRequestCapability": "disabled",
-            "website.claimRuntimeAvailability": "available",
             "website.publicReviewReadCapability": "enabled",
-            "website.publicReviewWriteCapability": "enabled",
             "website.reviewRuntimeAvailability": "available",
             "event.supply": "catchNative",
-            "website.publicReviewTargetCapability": "enabled"
+            "website.publicReviewTargetCapability": "enabled",
+            "event.lifecycle": "past"
           },
           "expectations": {
             "route.access": {
@@ -5539,19 +5526,14 @@
             "organizer.claim": {
               "disposition": "hidden"
             },
-            "claim.submit": {
-              "disposition": "hidden"
-            },
             "review.read": {
               "disposition": "visibleReadOnly"
             },
             "review.write": {
-              "disposition": "visibleWeb",
-              "target": "#reviews"
+              "disposition": "hidden"
             },
             "event.catchAction": {
-              "disposition": "visibleExternal",
-              "variant": "app-download"
+              "disposition": "hidden"
             },
             "event.externalAction": {
               "disposition": "hidden"
@@ -5561,15 +5543,13 @@
             },
             "organizer.share": {
               "disposition": "visibleWeb"
-            },
-            "claim.fallback": {
-              "disposition": "hidden"
             }
           },
           "implementationStatus": "verified",
           "proofHarnessIds": [
             "web.publicSurfaceBehavior"
-          ]
+          ],
+          "notes": "Its events have passed, and it still takes no public review: only people who attended can review it, in the app."
         },
         {
           "id": "web.organizerListing.crawledExternalEnabled",
@@ -5579,12 +5559,11 @@
             "organizer.claimState": "unclaimed",
             "organizer.verificationStatus": "sourceBacked",
             "website.claimRequestCapability": "enabled",
-            "website.claimRuntimeAvailability": "available",
             "website.publicReviewReadCapability": "enabled",
-            "website.publicReviewWriteCapability": "enabled",
             "website.reviewRuntimeAvailability": "available",
             "event.supply": "external",
-            "website.publicReviewTargetCapability": "enabled"
+            "website.publicReviewTargetCapability": "enabled",
+            "event.lifecycle": "upcoming"
           },
           "expectations": {
             "route.access": {
@@ -5598,16 +5577,11 @@
               "disposition": "visibleWeb",
               "target": "/claim/?listing=:id"
             },
-            "claim.submit": {
-              "disposition": "visibleWeb",
-              "target": "#claim"
-            },
             "review.read": {
               "disposition": "visibleReadOnly"
             },
             "review.write": {
-              "disposition": "visibleDisabled",
-              "variant": "event-specific-review-required"
+              "disposition": "hidden"
             },
             "event.catchAction": {
               "disposition": "hidden"
@@ -5621,9 +5595,6 @@
             },
             "organizer.share": {
               "disposition": "visibleWeb"
-            },
-            "claim.fallback": {
-              "disposition": "hidden"
             }
           },
           "implementationStatus": "verified",
@@ -5639,12 +5610,11 @@
             "organizer.claimState": "unclaimed",
             "organizer.verificationStatus": "unverified",
             "website.claimRequestCapability": "disabled",
-            "website.claimRuntimeAvailability": "available",
             "website.publicReviewReadCapability": "enabled",
-            "website.publicReviewWriteCapability": "enabled",
             "website.reviewRuntimeAvailability": "available",
             "event.supply": "catchNative",
-            "website.publicReviewTargetCapability": "enabled"
+            "website.publicReviewTargetCapability": "enabled",
+            "event.lifecycle": "upcoming"
           },
           "expectations": {
             "route.access": {
@@ -5657,19 +5627,14 @@
             "organizer.claim": {
               "disposition": "hidden"
             },
-            "claim.submit": {
-              "disposition": "hidden"
-            },
             "review.read": {
               "disposition": "visibleReadOnly"
             },
             "review.write": {
-              "disposition": "visibleDisabled",
-              "variant": "event-specific-review-required"
+              "disposition": "hidden"
             },
             "event.catchAction": {
-              "disposition": "visibleExternal",
-              "variant": "app-download"
+              "disposition": "visibleWeb"
             },
             "event.externalAction": {
               "disposition": "hidden"
@@ -5679,9 +5644,6 @@
             },
             "organizer.share": {
               "disposition": "visibleWeb"
-            },
-            "claim.fallback": {
-              "disposition": "hidden"
             }
           },
           "implementationStatus": "verified",
@@ -5690,19 +5652,18 @@
           ]
         },
         {
-          "id": "web.organizerListing.claimRuntimeUnavailable",
+          "id": "web.organizerListing.crawledExternalPast",
           "values": {
             "organizer.publishStatus": "published",
             "organizer.ownershipState": "programmatic",
             "organizer.claimState": "unclaimed",
             "organizer.verificationStatus": "sourceBacked",
             "website.claimRequestCapability": "enabled",
-            "website.claimRuntimeAvailability": "unavailable",
             "website.publicReviewReadCapability": "enabled",
-            "website.publicReviewWriteCapability": "enabled",
             "website.reviewRuntimeAvailability": "available",
-            "event.supply": "catchNative",
-            "website.publicReviewTargetCapability": "enabled"
+            "event.supply": "external",
+            "website.publicReviewTargetCapability": "enabled",
+            "event.lifecycle": "past"
           },
           "expectations": {
             "route.access": {
@@ -5716,19 +5677,15 @@
               "disposition": "visibleWeb",
               "target": "/claim/?listing=:id"
             },
-            "claim.submit": {
-              "disposition": "hidden"
-            },
             "review.read": {
               "disposition": "visibleReadOnly"
             },
             "review.write": {
-              "disposition": "visibleDisabled",
-              "variant": "event-specific-review-required"
+              "disposition": "visibleWeb",
+              "target": "#reviews"
             },
             "event.catchAction": {
-              "disposition": "visibleExternal",
-              "variant": "app-download"
+              "disposition": "hidden"
             },
             "event.externalAction": {
               "disposition": "hidden"
@@ -5738,11 +5695,6 @@
             },
             "organizer.share": {
               "disposition": "visibleWeb"
-            },
-            "claim.fallback": {
-              "disposition": "visibleWeb",
-              "target": "/host/#founding-hosts",
-              "variant": "runtime-unavailable"
             }
           },
           "implementationStatus": "verified",
@@ -5751,19 +5703,18 @@
           ]
         },
         {
-          "id": "web.organizerListing.reviewReadOnly",
+          "id": "web.organizerListing.crawledCatchPast",
           "values": {
             "organizer.publishStatus": "published",
             "organizer.ownershipState": "programmatic",
             "organizer.claimState": "unclaimed",
             "organizer.verificationStatus": "sourceBacked",
             "website.claimRequestCapability": "enabled",
-            "website.claimRuntimeAvailability": "available",
             "website.publicReviewReadCapability": "enabled",
-            "website.publicReviewWriteCapability": "disabled",
             "website.reviewRuntimeAvailability": "available",
             "event.supply": "catchNative",
-            "website.publicReviewTargetCapability": "enabled"
+            "website.publicReviewTargetCapability": "enabled",
+            "event.lifecycle": "past"
           },
           "expectations": {
             "route.access": {
@@ -5777,20 +5728,15 @@
               "disposition": "visibleWeb",
               "target": "/claim/?listing=:id"
             },
-            "claim.submit": {
-              "disposition": "visibleWeb",
-              "target": "#claim"
-            },
             "review.read": {
               "disposition": "visibleReadOnly"
             },
             "review.write": {
-              "disposition": "visibleDisabled",
-              "variant": "review-write-unavailable"
+              "disposition": "visibleWeb",
+              "target": "#reviews"
             },
             "event.catchAction": {
-              "disposition": "visibleExternal",
-              "variant": "app-download"
+              "disposition": "hidden"
             },
             "event.externalAction": {
               "disposition": "hidden"
@@ -5800,9 +5746,6 @@
             },
             "organizer.share": {
               "disposition": "visibleWeb"
-            },
-            "claim.fallback": {
-              "disposition": "hidden"
             }
           },
           "implementationStatus": "verified",
@@ -5818,12 +5761,11 @@
             "organizer.claimState": "unclaimed",
             "organizer.verificationStatus": "sourceBacked",
             "website.claimRequestCapability": "enabled",
-            "website.claimRuntimeAvailability": "available",
             "website.publicReviewReadCapability": "enabled",
-            "website.publicReviewWriteCapability": "enabled",
             "website.reviewRuntimeAvailability": "unavailable",
             "event.supply": "catchNative",
-            "website.publicReviewTargetCapability": "enabled"
+            "website.publicReviewTargetCapability": "enabled",
+            "event.lifecycle": "past"
           },
           "expectations": {
             "route.access": {
@@ -5837,20 +5779,14 @@
               "disposition": "visibleWeb",
               "target": "/claim/?listing=:id"
             },
-            "claim.submit": {
-              "disposition": "visibleWeb",
-              "target": "#claim"
-            },
             "review.read": {
               "disposition": "visibleReadOnly"
             },
             "review.write": {
-              "disposition": "visibleDisabled",
-              "variant": "runtime-unavailable"
+              "disposition": "hidden"
             },
             "event.catchAction": {
-              "disposition": "visibleExternal",
-              "variant": "app-download"
+              "disposition": "hidden"
             },
             "event.externalAction": {
               "disposition": "hidden"
@@ -5860,9 +5796,6 @@
             },
             "organizer.share": {
               "disposition": "visibleWeb"
-            },
-            "claim.fallback": {
-              "disposition": "hidden"
             }
           },
           "implementationStatus": "verified",
@@ -5878,12 +5811,11 @@
             "organizer.claimState": "unclaimed",
             "organizer.verificationStatus": "sourceBacked",
             "website.claimRequestCapability": "enabled",
-            "website.claimRuntimeAvailability": "available",
             "website.publicReviewReadCapability": "disabled",
-            "website.publicReviewWriteCapability": "disabled",
             "website.reviewRuntimeAvailability": "available",
             "event.supply": "catchNative",
-            "website.publicReviewTargetCapability": "enabled"
+            "website.publicReviewTargetCapability": "enabled",
+            "event.lifecycle": "past"
           },
           "expectations": {
             "route.access": {
@@ -5897,20 +5829,14 @@
               "disposition": "visibleWeb",
               "target": "/claim/?listing=:id"
             },
-            "claim.submit": {
-              "disposition": "visibleWeb",
-              "target": "#claim"
-            },
             "review.read": {
-              "disposition": "visibleDisabled",
-              "variant": "reviews-unavailable"
+              "disposition": "hidden"
             },
             "review.write": {
               "disposition": "hidden"
             },
             "event.catchAction": {
-              "disposition": "visibleExternal",
-              "variant": "app-download"
+              "disposition": "hidden"
             },
             "event.externalAction": {
               "disposition": "hidden"
@@ -5920,9 +5846,6 @@
             },
             "organizer.share": {
               "disposition": "visibleWeb"
-            },
-            "claim.fallback": {
-              "disposition": "hidden"
             }
           },
           "implementationStatus": "verified",
@@ -5938,12 +5861,11 @@
             "organizer.claimState": "unclaimed",
             "organizer.verificationStatus": "sourceBacked",
             "website.claimRequestCapability": "enabled",
-            "website.claimRuntimeAvailability": "available",
-            "website.publicReviewReadCapability": "enabled",
-            "website.publicReviewWriteCapability": "enabled",
+            "website.publicReviewReadCapability": "disabled",
             "website.reviewRuntimeAvailability": "available",
             "event.supply": "catchNative",
-            "website.publicReviewTargetCapability": "disabled"
+            "website.publicReviewTargetCapability": "disabled",
+            "event.lifecycle": "past"
           },
           "expectations": {
             "route.access": {
@@ -5957,20 +5879,14 @@
               "disposition": "visibleWeb",
               "target": "/claim/?listing=:id"
             },
-            "claim.submit": {
-              "disposition": "visibleWeb",
-              "target": "#claim"
-            },
             "review.read": {
-              "disposition": "visibleDisabled",
-              "variant": "review-target-unavailable"
+              "disposition": "hidden"
             },
             "review.write": {
               "disposition": "hidden"
             },
             "event.catchAction": {
-              "disposition": "visibleExternal",
-              "variant": "app-download"
+              "disposition": "hidden"
             },
             "event.externalAction": {
               "disposition": "hidden"
@@ -5980,9 +5896,6 @@
             },
             "organizer.share": {
               "disposition": "visibleWeb"
-            },
-            "claim.fallback": {
-              "disposition": "hidden"
             }
           },
           "implementationStatus": "verified",
@@ -5999,12 +5912,11 @@
             "organizer.claimState": "unclaimed",
             "organizer.verificationStatus": "sourceBacked",
             "website.claimRequestCapability": "enabled",
-            "website.claimRuntimeAvailability": "available",
             "website.publicReviewReadCapability": "enabled",
-            "website.publicReviewWriteCapability": "enabled",
             "website.reviewRuntimeAvailability": "available",
             "event.supply": "catchNative",
-            "website.publicReviewTargetCapability": "enabled"
+            "website.publicReviewTargetCapability": "enabled",
+            "event.lifecycle": "upcoming"
           },
           "expectations": {
             "route.access": {
@@ -6015,9 +5927,6 @@
               "disposition": "hidden"
             },
             "organizer.claim": {
-              "disposition": "hidden"
-            },
-            "claim.submit": {
               "disposition": "hidden"
             },
             "review.read": {
@@ -6036,9 +5945,6 @@
               "disposition": "hidden"
             },
             "organizer.share": {
-              "disposition": "hidden"
-            },
-            "claim.fallback": {
               "disposition": "hidden"
             }
           },
@@ -6055,12 +5961,11 @@
             "organizer.claimState": "suppressed",
             "organizer.verificationStatus": "sourceBacked",
             "website.claimRequestCapability": "enabled",
-            "website.claimRuntimeAvailability": "available",
             "website.publicReviewReadCapability": "enabled",
-            "website.publicReviewWriteCapability": "enabled",
             "website.reviewRuntimeAvailability": "available",
             "event.supply": "catchNative",
-            "website.publicReviewTargetCapability": "enabled"
+            "website.publicReviewTargetCapability": "enabled",
+            "event.lifecycle": "upcoming"
           },
           "expectations": {
             "route.access": {
@@ -6071,9 +5976,6 @@
               "disposition": "hidden"
             },
             "organizer.claim": {
-              "disposition": "hidden"
-            },
-            "claim.submit": {
               "disposition": "hidden"
             },
             "review.read": {
@@ -6092,9 +5994,6 @@
               "disposition": "hidden"
             },
             "organizer.share": {
-              "disposition": "hidden"
-            },
-            "claim.fallback": {
               "disposition": "hidden"
             }
           },
@@ -6112,20 +6011,16 @@
             "follows a signed-in visitor through their account, and records the save",
             "follows a signed-out visitor by phone, with WhatsApp only when ticked",
             "resumes the requested follow after account completion",
-            "reads an existing follow on a new page mount"
+            "reads an existing follow on a new page mount",
+            "offers the review form only on an unclaimed page with a past event",
+            "checks a review before posting it, then says it is waiting for moderation"
           ]
         },
         {
-          "path": "website/src/features/reviews/useListingReviewsController.test.tsx",
+          "path": "website/src/features/organizers/organizerPageView.test.ts",
           "contains": [
-            "keeps disabled listing routes read-only",
-            "publishes configured reviews and shows them until the page's next read"
-          ]
-        },
-        {
-          "path": "website/src/features/organizers/publicDiscovery.test.ts",
-          "contains": [
-            "builds eligible event cards with stable deep links"
+            "counts down to the next event and describes it wherever it is sold",
+            "marks reviews verified or unverified, with the organizer's reply"
           ]
         }
       ],
@@ -6143,12 +6038,14 @@
         },
         "organizer.verificationStatus": {},
         "website.claimRequestCapability": {},
-        "website.claimRuntimeAvailability": {},
         "website.publicReviewReadCapability": {},
-        "website.publicReviewWriteCapability": {},
         "website.reviewRuntimeAvailability": {},
         "event.supply": {},
-        "website.publicReviewTargetCapability": {}
+        "website.publicReviewTargetCapability": {},
+        "event.lifecycle": {
+          "live": "An event under way is still in the calendar, as an upcoming one is.",
+          "cancelled": "A cancelled event keeps its own page but stays off the organizer page, which reads as if it were not there."
+        }
       }
     },
     {
@@ -6883,8 +6780,8 @@
         "web.organizerListing.firstParty",
         "web.organizerListing.crawledExternalEnabled",
         "web.organizerListing.claimCapabilityDisabled",
-        "web.organizerListing.claimRuntimeUnavailable",
-        "web.organizerListing.reviewReadOnly",
+        "web.organizerListing.crawledExternalPast",
+        "web.organizerListing.crawledCatchPast",
         "web.organizerListing.reviewRuntimeUnavailable",
         "web.organizerListing.reviewsUnavailable",
         "web.organizerListing.reviewTargetUnavailable",

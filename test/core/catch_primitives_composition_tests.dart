@@ -632,7 +632,6 @@ void _registerCatchPrimitivesCompositionTests() {
     expect(find.text('PB'), findsOneWidget);
     expect(find.byType(CatchAvatarViewport), findsNWidgets(4));
     expect(find.byType(CatchAvatarInitialsSurface), findsNWidgets(2));
-    expect(CatchAvatar.initialsOf('Social run'), 'SR');
   });
 
   testWidgets('CatchAvatar composes obscured initials fallback renderers', (
@@ -693,7 +692,7 @@ void _registerCatchPrimitivesCompositionTests() {
     await tester.pumpWidget(
       _wrap(
         CatchAvatarRow(
-          countLabelBuilder: catchAvatarCountLabelBuilder(AppLocalizationsEn()),
+          countLabelBuilder: (count) => '+$count',
           items: const [CatchPersonAvatarItem(name: 'Asha Shah')],
           totalCount: 4,
           size: 42,

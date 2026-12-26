@@ -2,9 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   AssignmentParticipant,
-  buildOptimizedGroups,
-  buildOptimizedRotationRounds,
-  optimizeEventSuccessAssignments,
   plannerUnitSpec,
   runAssignmentEngine,
 } from "./assignmentOptimizer";
@@ -19,7 +16,7 @@ import {
 } from "../domain/formats/formatPrimitives";
 import {
   DEFAULT_EVENT_SUCCESS_EXCLUSION_ALERT_THRESHOLD_MINUTES,
-  affinityConstraintScopeForPair,
+  assignmentConstraintPairKey,
   affinityRepeatPairScoreAdjustment,
   normalizeAssignmentConstraints,
 } from "./assignmentConstraints";
@@ -269,7 +266,7 @@ test("exclusion configuration uses safe defaults", () => {
 });
 
 test("groups sparse mutual-orientation attendees together", () => {
-  const groups = buildOptimizedGroups({
+  const {groups} = runAssignmentEngine({
     participants: [
       participant("gay-man-1", "man", ["man"]),
       participant("gay-man-2", "man", ["man"]),
@@ -279,21 +276,31 @@ test("groups sparse mutual-orientation attendees together", () => {
       participant("straight-woman-2", "woman", ["man"]),
     ],
     blockedPairs: new Set(),
-    groupCount: 2,
-    maxGroupSize: 3,
+    topology: {
+      unitKind: "pods",
+      unitSize: 3,
+      groupCount: 2,
+      maxGroupSize: 3,
+      rotationIntervalMinutes: null,
+      rotationsEnabled: false,
+    },
+    assignmentAlgorithm: "socialPods",
+    compatibilityPolicy: "mutualInterestOnly",
+    matchingObjective: "romantic",
   });
 
   assert.equal(groups.length, 2);
+  const members = groups.map((group) =>
+    group.participants.map((item) => item.uid));
   assert.ok(
-    groups.some((group) =>
-      group.map((item) => item.uid).includes("gay-man-1") &&
-      group.map((item) => item.uid).includes("gay-man-2")
+    members.some((group) =>
+      group.includes("gay-man-1") && group.includes("gay-man-2")
     )
   );
 });
 
 test("rotation rounds use mutual pairs before fallback pairings", () => {
-  const rounds = buildOptimizedRotationRounds({
+  const {rotationRounds: rounds} = runAssignmentEngine({
     participants: [
       participant("man-1", "man", ["woman"]),
       participant("woman-1", "woman", ["man"]),
@@ -301,7 +308,18 @@ test("rotation rounds use mutual pairs before fallback pairings", () => {
       participant("woman-2", "woman", ["man"]),
     ],
     blockedPairs: new Set(),
-    roundCount: 1,
+    topology: {
+      unitKind: "pairs",
+      unitSize: 2,
+      groupCount: 2,
+      maxGroupSize: 2,
+      rotationIntervalMinutes: 15,
+      rotationsEnabled: true,
+    },
+    assignmentAlgorithm: "pairRotations",
+    compatibilityPolicy: "mutualInterestOnly",
+    matchingObjective: "romantic",
+    rotationRoundCount: 1,
     allowOrientationFallback: true,
   });
 
@@ -346,7 +364,7 @@ test("affinity and novelty optimize opposite questionnaire signals", () => {
 });
 
 test("unified optimizer uses topology primitives for pair rotations", () => {
-  const plan = optimizeEventSuccessAssignments({
+  const plan = runAssignmentEngine({
     participants: [
       participant("man-1", "man", ["woman"]),
       participant("woman-1", "woman", ["man"]),
@@ -812,10 +830,12 @@ test("affinity constraints retain value and this-round or pinned scope", () => {
     ],
   });
 
-  assert.equal(affinityConstraintScopeForPair("b", "a", constraints),
-    "pinned");
-  assert.equal(affinityConstraintScopeForPair("c", "d", constraints),
-    "thisRound");
+  assert.equal(constraints.affinityConstraintsByPair.get(
+    assignmentConstraintPairKey("b", "a"))?.scope,
+  "pinned");
+  assert.equal(constraints.affinityConstraintsByPair.get(
+    assignmentConstraintPairKey("c", "d"))?.scope,
+  "thisRound");
   assert.equal(constraints.keepTogetherPairs.has("a__b"), true);
   assert.equal(constraints.avoidRepeatPairs.has("c__d"), true);
   assert.equal(constraints.keepTogetherPairs.has("e__f"), false);
@@ -1119,7 +1139,7 @@ test("activity attributes report missing data relaxations", () => {
 });
 
 test("team balancer runs its own engine instead of micro-pods", () => {
-  const plan = optimizeEventSuccessAssignments({
+  const plan = runAssignmentEngine({
     participants: [
       participant("gay-man-1", "man", ["man"]),
       participant("gay-man-2", "man", ["man"]),
@@ -1156,7 +1176,7 @@ test("team balancer runs its own engine instead of micro-pods", () => {
 
 test("table seating rotates tables by course without repeating tablemates",
   () => {
-    const plan = optimizeEventSuccessAssignments({
+    const plan = runAssignmentEngine({
       participants: [
         participant("man-1", "man", ["woman"]),
         participant("man-2", "man", ["woman"]),
@@ -1189,14 +1209,24 @@ test("table seating rotates tables by course without repeating tablemates",
   });
 
 test("fallback rotations pair socially when no romantic dyad exists", () => {
-  const rounds = buildOptimizedRotationRounds({
+  const {rotationRounds: rounds} = runAssignmentEngine({
     participants: [
       participant("man-1", "man", ["woman"]),
       participant("man-2", "man", ["woman"]),
     ],
     blockedPairs: new Set(),
-    roundCount: 1,
+    topology: {
+      unitKind: "pairs",
+      unitSize: 2,
+      groupCount: 1,
+      maxGroupSize: 2,
+      rotationIntervalMinutes: 15,
+      rotationsEnabled: true,
+    },
+    assignmentAlgorithm: "pairRotations",
     compatibilityPolicy: "mutualInterestOnly",
+    matchingObjective: "romantic",
+    rotationRoundCount: 1,
     allowOrientationFallback: true,
   });
 

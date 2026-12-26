@@ -100,24 +100,6 @@ Widget profilePromptStates(BuildContext context) {
 }
 
 @widgetbook.UseCase(
-  name: 'Running stat states',
-  type: CatchMetricTile,
-  path: '[P1 product surfaces]/Catches/Sections',
-)
-Widget runningStatStates(BuildContext context) {
-  return const WidgetbookPageCatalogFrame(
-    title: 'CatchMetricTile',
-    contractId: 'screen.catches.profile.running_stat',
-    children: [
-      WidgetbookPageStateCard(
-        label: 'pace',
-        child: CatchMetricTile(label: 'Pace', value: '5:30/km'),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
   name: 'Facts states',
   type: ProfileFactsSection,
   path: '[P1 product surfaces]/Catches/Sections',

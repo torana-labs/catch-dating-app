@@ -7,10 +7,12 @@ import 'package:catch_events/data/private_event_details_journal.dart';
 import 'package:catch_events/data/private_event_details_repository.dart';
 import 'package:catch_events/data/private_event_setup_repository.dart';
 import 'package:catch_events/data/read_model_follower.dart';
+import 'package:catch_host_app/create/event_photos.dart';
 import 'package:catch_host_app/create/private_event_media_service.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/media/uploaded_photo.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'private_event_details_controller.freezed.dart';
@@ -35,6 +37,9 @@ abstract class PrivateEventDetailsState with _$PrivateEventDetailsState {
     @Default(false) bool uploading,
     @Default(true) bool actorAvailable,
     @Default(false) bool photoUploadAvailable,
+
+    /// Picked photos that failed and wait for a retry.
+    @Default(0) int photosWaiting,
   }) = _PrivateEventDetailsState;
 
   bool get canEdit =>
@@ -48,6 +53,27 @@ abstract class PrivateEventDetailsState with _$PrivateEventDetailsState {
       !uploading;
   bool get canEditFormat => canEdit && event?.canEditBasics == true;
   bool get canAddPhotos => canEdit && photoUploadAvailable;
+
+  /// A photo change that was sent and got no answer.
+  bool get photoChangeUnsaved =>
+      !saving && pending?.details.eventPhotos != null;
+
+  /// Photos the host picked that are not known to be on the event, also after
+  /// a restart, when only the unanswered change is left of them.
+  int get photosNotAdded {
+    final sent = photoChangeUnsaved
+        ? pending!.details.eventPhotos!
+        : const <UploadedPhoto>[];
+    final onEvent = {
+      for (final photo
+          in event?.eventDetails.eventPhotos ?? const <UploadedPhoto>[])
+        photo.url,
+    };
+    return max(
+      photosWaiting,
+      sent.where((photo) => !onEvent.contains(photo.url)).length,
+    );
+  }
 }
 
 /// Commands and services. The event and the organizer defaults are read
@@ -58,13 +84,18 @@ class PrivateEventDetailsDependencies {
     required this.write,
     this.journal = const PrivateEventDetailsJournal(),
     this.currentUserId,
-    this.pickAndUploadPhotos,
+    this.pickPhotos,
+    this.uploadPhotos,
   });
   final WritePrivateEventDetails write;
   final PrivateEventDetailsJournal journal;
   final String? Function()? currentUserId;
-  final Future<List<UploadedPhoto>> Function(PrivateEventDetailsScope, int)?
-  pickAndUploadPhotos;
+  final Future<List<XFile>> Function(PrivateEventDetailsScope)? pickPhotos;
+  final Future<EventPhotoUploads> Function(
+    PrivateEventDetailsScope,
+    List<XFile>,
+  )?
+  uploadPhotos;
 }
 
 @riverpod
@@ -75,10 +106,11 @@ PrivateEventDetailsDependencies privateEventDetailsDependencies(Ref ref) {
   return PrivateEventDetailsDependencies(
     write: details.update,
     currentUserId: ref.readSignedInUid,
-    pickAndUploadPhotos: (scope, position) => media.pickAndUpload(
+    pickPhotos: (scope) => media.pick(userId: scope.userId),
+    uploadPhotos: (scope, photos) => media.upload(
       userId: scope.userId,
       eventId: scope.eventId,
-      position: position,
+      photos: photos,
     ),
   );
 }
@@ -96,6 +128,7 @@ class PrivateEventDetailsController extends _$PrivateEventDetailsController {
   late ReadModelFollower<ManagerEventSetupDefaultsView> _defaultsView;
   bool _journalLoaded = false;
   Object? _listenerError;
+  final _photos = EventPhotoQueue();
 
   @override
   PrivateEventDetailsState build(PrivateEventDetailsScope scope) {
@@ -119,7 +152,7 @@ class PrivateEventDetailsController extends _$PrivateEventDetailsController {
       if (next.asData?.value != scope.userId) invalidateActor();
     });
     return PrivateEventDetailsState(
-      photoUploadAvailable: dependencies.pickAndUploadPhotos != null,
+      photoUploadAvailable: dependencies.pickPhotos != null,
     );
   }
 
@@ -155,8 +188,14 @@ class PrivateEventDetailsController extends _$PrivateEventDetailsController {
   void invalidateActor() {
     _eventView.close();
     _defaultsView.close();
+    _photos.clear();
     _update(
-      (s) => s.copyWith(actorAvailable: false, event: null, defaults: null),
+      (s) => s.copyWith(
+        actorAvailable: false,
+        event: null,
+        defaults: null,
+        photosWaiting: 0,
+      ),
     );
   }
 
@@ -220,7 +259,14 @@ class PrivateEventDetailsController extends _$PrivateEventDetailsController {
       return;
     }
     if (view.isComplete) {
-      _update((s) => s.copyWith(event: view.summary));
+      final event = view.summary;
+      if (event != null) _photos.onEvent(event.eventDetails.eventPhotos);
+      _update(
+        (s) => s.copyWith(
+          event: event,
+          photosWaiting: min(s.photosWaiting, _photos.length),
+        ),
+      );
       _clearListenerError();
     }
     _settleLoading();
@@ -279,35 +325,95 @@ class PrivateEventDetailsController extends _$PrivateEventDetailsController {
     }
   }
 
+  /// Picks photos and puts them on the event. The ones that fail stay in
+  /// the queue for [retryPhotos]; the others are added without them.
   Future<void> addPhotos() async {
-    final upload = _dependencies.pickAndUploadPhotos;
-    if (!_canEdit || upload == null) return;
-    final snapshot = _event!;
-    _update((s) => s.copyWith(uploading: true));
-    _update((s) => s.copyWith(error: null));
+    final pick = _dependencies.pickPhotos;
+    if (!_canEdit || pick == null) return;
+    await _photoWork(() async {
+      final picked = await pick(scope);
+      if (!_actorAvailable || picked.isEmpty) return null;
+      _photos.add(picked);
+      return _uploadAndAttach();
+    });
+  }
 
+  /// Sends what is still missing: a photo change that got no answer first,
+  /// exactly as it was, then only the photos that are not on the event.
+  Future<void> retryPhotos() async {
+    if (_pending != null) {
+      await retryPending();
+      if (_pending != null || state.error != null) return;
+    }
+    if (!_canEdit || _photos.isEmpty) return;
+    await _photoWork(_uploadAndAttach);
+  }
+
+  /// Moves the photo at [url], makes it the cover or takes it off the event.
+  /// The server keeps the file of a photo that was taken off.
+  Future<void> changePhoto(String url, EventPhotoAction action) async {
+    if (!_canEdit) return;
+    final photos = eventPhotosAfter(
+      _event!.eventDetails.eventPhotos,
+      url,
+      action,
+    );
+    if (photos == null) return;
+    await save(PrivateEventDetailsPatch(eventPhotos: photos));
+  }
+
+  /// Runs [work], which answers with a failure to show, if any. It ends in one
+  /// change of state, so a save waiting for it starts from a settled event.
+  Future<void> _photoWork(Future<Object?> Function() work) async {
+    // The host may leave the page meanwhile. Listening from the container
+    // keeps this controller and its own listeners running until it is done.
+    final running = ref.container.listen(
+      privateEventDetailsControllerProvider(scope),
+      (_, _) {},
+    );
+    _update((s) => s.copyWith(uploading: true, photosWaiting: 0, error: null));
+    Object? failure;
     try {
-      final photos = await upload(
-        scope,
-        snapshot.eventDetails.eventPhotos.length,
-      );
-      _update((s) => s.copyWith(uploading: false));
-      if (!_actorAvailable || photos.isEmpty) return;
-      if (!_canEdit || _event?.setupRevision != snapshot.setupRevision) {
-        throw StateError('Event changed while photos were uploading.');
-      }
-      // The exact attachment command is journaled before sending. Never delete
-      // uploaded media after an uncertain write: a replay may already own it.
-      await save(
-        PrivateEventDetailsPatch(
-          eventPhotos: [...snapshot.eventDetails.eventPhotos, ...photos],
+      failure = await work();
+    } on Object catch (cause) {
+      failure = cause;
+    } finally {
+      _update(
+        (s) => s.copyWith(
+          uploading: false,
+          saving: false,
+          photosWaiting: _photos.length,
+          error: failure ?? s.error,
         ),
       );
-    } catch (cause) {
-      if (_actorAvailable) _update((s) => s.copyWith(error: cause));
-    } finally {
-      _update((s) => s.copyWith(uploading: false));
+      running.close();
     }
+  }
+
+  Future<Object?> _uploadAndAttach() async {
+    final upload = _dependencies.uploadPhotos;
+    if (upload == null) return null;
+    final result = await upload(scope, _photos.toUpload);
+    if (!_actorAvailable) return null;
+    _photos.settle(result);
+    if (_photos.uploaded.isEmpty) return result.error;
+    final event = _event;
+    if (event == null || _defaults == null || _pending != null) {
+      return state.error ?? StateError('This event cannot be changed now.');
+    }
+    _update((s) => s.copyWith(uploading: false, saving: true));
+    // Added to the photos the event has now, which may have changed since the
+    // upload began. Never delete uploaded media after an uncertain write: a
+    // replay may already own it.
+    await _commit(
+      PrivateEventDetailsPatch(
+        eventPhotos: numberedEventPhotos([
+          ...event.eventDetails.eventPhotos,
+          ..._photos.uploaded,
+        ]),
+      ),
+    );
+    return result.error;
   }
 
   Future<void> save(PrivateEventDetailsPatch details) async {
@@ -318,6 +424,20 @@ class PrivateEventDetailsController extends _$PrivateEventDetailsController {
       );
       return;
     }
+    _update((s) => s.copyWith(saving: true, error: null));
+
+    try {
+      await _commit(details);
+    } catch (cause) {
+      _update((s) => s.copyWith(error: cause));
+    } finally {
+      _update((s) => s.copyWith(saving: false));
+    }
+  }
+
+  /// Journals the exact command before it is sent, against the event and the
+  /// defaults as they are now.
+  Future<void> _commit(PrivateEventDetailsPatch details) async {
     final request = PrivateEventDetailsUpdateRequest(
       organizerId: _organizerId,
       eventId: _eventId,
@@ -326,27 +446,11 @@ class PrivateEventDetailsController extends _$PrivateEventDetailsController {
       reviewedDefaultsHash: _defaults!.preferencesHash,
       details: details,
     );
-    if (!request.isValid) {
-      _update(
-        (s) => s.copyWith(error: ArgumentError.value(details, 'details')),
-      );
-
-      return;
-    }
-    _update((s) => s.copyWith(saving: true));
-    _update((s) => s.copyWith(error: null));
-
-    try {
-      await _journal.save(userId: _userId, request: request);
-      _update((s) => s.copyWith(pending: request));
-
-      if (!_actorAvailable) return;
-      await _sendPending(request);
-    } catch (cause) {
-      _update((s) => s.copyWith(error: cause));
-    } finally {
-      _update((s) => s.copyWith(saving: false));
-    }
+    if (!request.isValid) throw ArgumentError.value(details, 'details');
+    await _journal.save(userId: _userId, request: request);
+    _update((s) => s.copyWith(pending: request));
+    if (!_actorAvailable) return;
+    await _sendPending(request);
   }
 
   Future<void> retryPending() async {

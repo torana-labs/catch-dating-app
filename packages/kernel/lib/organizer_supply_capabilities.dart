@@ -71,11 +71,6 @@ class OrganizerSupplyCapabilities {
   final bool claimable;
   final OrganizerReviewPolicy reviewPolicy;
 
-  bool reviewableAt({required DateTime eventEnd, required DateTime now}) {
-    return reviewPolicy == OrganizerReviewPolicy.afterEventEnd &&
-        !eventEnd.isAfter(now);
-  }
-
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||

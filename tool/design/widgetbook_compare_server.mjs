@@ -1109,8 +1109,6 @@ function buildCandidates() {
       "Review the event visual primitives as one set: event cards, ticket card, thumbnail/media treatment, graded image, hero backdrop, map pin, and viewport frame.",
     recommended: "catch.event_visuals / catch.event_card / catch.media",
     previewNames: [
-      "EventCard",
-      "EventThumbnail",
       "CatchGradedImage",
       "CatchHeroImage",
       "ActivityMapPin",
@@ -1526,7 +1524,6 @@ function buildCandidates() {
       tags: ["forms", "wizard"],
       names: [
         "CatchPageBody",
-        "CatchStepHeader",
         "CatchStepFlowHeader",
         "CreateEventStepHeader",
         "OrganizerBasicsStep",
@@ -1655,7 +1652,6 @@ function buildCandidates() {
       recommended: "catch.metric_grid",
       tags: ["metrics", "analytics"],
       names: [
-        "CatchMetricSection",
         "EventStatsGrid",
         "HostAnalyticsMetricGrid",
         "HostOrganizerMetricGrid",
@@ -1839,7 +1835,6 @@ function buildCandidates() {
         "EventCompactRow",
         "EventAgendaTile",
         "EventFocusRail",
-        "EventCard",
         "AttendedEventTile",
       ],
     },

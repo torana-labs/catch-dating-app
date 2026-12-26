@@ -562,16 +562,19 @@ final class HostFormResponseReadBackFamily extends $Family
 }
 
 /// Applies the immutable response version's server-side conversion rules.
+/// @internal Waiting for the owner: should an answer have Start review again?
 
 @ProviderFor(hostFormResponseCanApply)
 final hostFormResponseCanApplyProvider = HostFormResponseCanApplyFamily._();
 
 /// Applies the immutable response version's server-side conversion rules.
+/// @internal Waiting for the owner: should an answer have Start review again?
 
 final class HostFormResponseCanApplyProvider
     extends $FunctionalProvider<AsyncValue<bool>, bool, FutureOr<bool>>
     with $FutureModifier<bool>, $FutureProvider<bool> {
   /// Applies the immutable response version's server-side conversion rules.
+  /// @internal Waiting for the owner: should an answer have Start review again?
   HostFormResponseCanApplyProvider._({
     required HostFormResponseCanApplyFamily super.from,
     required ({String organizerId, String responseId}) super.argument,
@@ -624,6 +627,7 @@ String _$hostFormResponseCanApplyHash() =>
     r'2caee51fc6ac1b5b8da0c4bce617122ea8fa2ebd';
 
 /// Applies the immutable response version's server-side conversion rules.
+/// @internal Waiting for the owner: should an answer have Start review again?
 
 final class HostFormResponseCanApplyFamily extends $Family
     with
@@ -641,6 +645,7 @@ final class HostFormResponseCanApplyFamily extends $Family
       );
 
   /// Applies the immutable response version's server-side conversion rules.
+  /// @internal Waiting for the owner: should an answer have Start review again?
 
   HostFormResponseCanApplyProvider call({
     required String organizerId,
@@ -827,7 +832,7 @@ final class HostFormAutomationsControllerProvider
 }
 
 String _$hostFormAutomationsControllerHash() =>
-    r'e125c7cd730173cc8ffe038ba19d549a90ab7ee2';
+    r'4b06590bc952deb3b53cb9728a1a7acd02244187';
 
 /// The automation rules and run history of an organizer, or of one form
 /// when `formId` is set, from listeners: a rule saved or switched elsewhere

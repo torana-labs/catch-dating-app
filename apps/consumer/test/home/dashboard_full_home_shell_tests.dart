@@ -629,7 +629,7 @@ void _dashboardFullHomeShellTests() {
       expect(review, findsOneWidget);
       expect(find.text('How was Harbour supper club?'), findsOneWidget);
       expect(
-        find.text('A short review helps the organiser plan the next one'),
+        find.text('A short review helps the organizer plan the next one'),
         findsOneWidget,
       );
     });

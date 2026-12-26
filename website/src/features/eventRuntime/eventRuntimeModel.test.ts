@@ -2,11 +2,14 @@ import fs from "node:fs";
 import path from "node:path";
 import {describe, expect, it} from "vitest";
 import {
-  eventRuntimeTimestampMillis,
-  eventSuccessMomentPresentationCatalog,
   eventSuccessMomentPresentationFor,
   type EventRuntimeLiveState,
+  type EventSuccessCeremonyTimeline,
+  type EventSuccessDisclosureLevel,
+  type EventSuccessInteractionModel,
+  type EventSuccessMomentPresentationContract,
 } from "../../firebase";
+import {eventRuntimeTimestampMillis} from "../../services/firebase/eventRuntime";
 import {
   eventRuntimeStageForParticipant,
   eventRuntimePreEventFieldId,
@@ -36,13 +39,27 @@ const layoutCatalog = JSON.parse(fs.readFileSync(path.resolve(
 const momentPresentationCatalog = JSON.parse(fs.readFileSync(path.resolve(
   process.cwd(),
   "../contracts/catalogs/event_success_moment_presentations.json"
-), "utf8")) as typeof eventSuccessMomentPresentationCatalog;
+), "utf8")) as {
+  moments: EventSuccessMomentPresentationContract[];
+  socialMissionPromptSets: {
+    interactionModel: EventSuccessInteractionModel;
+    prompts: {promptId: string; disclosureLevel: EventSuccessDisclosureLevel}[];
+  }[];
+  parityFixture: {
+    eventId: string;
+    activeRevealRoundIndex: number;
+    serverAnchorMillis: number;
+    revealCountdownMs: number;
+    expected: EventSuccessCeremonyTimeline & {seed: number};
+  };
+};
 
 describe("eventRuntimeModel", () => {
-  it("round-trips the generated moment presentation contract", () => {
-    expect(eventSuccessMomentPresentationCatalog)
-      .toEqual(momentPresentationCatalog);
-    for (const presentation of eventSuccessMomentPresentationCatalog.moments) {
+  it("presents every moment exactly as the contract catalog says", () => {
+    expect(momentPresentationCatalog.moments.length).toBeGreaterThan(0);
+    for (const moment of momentPresentationCatalog.moments) {
+      const presentation = eventSuccessMomentPresentationFor(moment.momentKind);
+      expect(presentation).toEqual(moment);
       expect(presentation.paletteTokenId.length).toBeGreaterThan(0);
       expect(presentation.motifId.length).toBeGreaterThan(0);
       expect(presentation.phaseDurationsMs.anticipation).toBeGreaterThanOrEqual(0);
@@ -59,7 +76,7 @@ describe("eventRuntimeModel", () => {
     expect(reveal.clockReferenceId)
       .toBe("revealStartedAtPlusStructureRevealCountdown");
     expect(reveal.particleDensity).toBeGreaterThan(0);
-    expect(eventSuccessMomentPresentationCatalog.moments
+    expect(momentPresentationCatalog.moments
       .filter((presentation) => presentation.momentKind !== "liveReveal")
       .every((presentation) =>
         presentation.clockReferenceId === "none" &&

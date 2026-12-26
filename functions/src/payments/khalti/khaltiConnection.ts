@@ -79,7 +79,10 @@ export function manageOrganizerKhaltiConnectionSpec(
   };
 }
 
-/** The deployed path of manageOrganizerKhaltiConnection, for tests. */
+/**
+ * The deployed path of manageOrganizerKhaltiConnection, for tests.
+ * @internal Its tests call the deployed path here.
+ */
 export function manageOrganizerKhaltiConnectionHandler(
   request: CallableRequest<unknown>,
   deps: KhaltiConnectionDeps = defaultKhaltiConnectionDeps,

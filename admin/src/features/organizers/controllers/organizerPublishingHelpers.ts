@@ -217,12 +217,6 @@ export function completePublishChecklist(
     checklist.ownerContactVerified;
 }
 
-export function countIncompletePublishChecklist(
-  checklist: PublishChecklistState
-): number {
-  return publishChecklistItems.filter((item) => !checklist[item.key]).length;
-}
-
 export function updateOrganizerLaunchMarket(
   form: OrganizerPublishingFormState,
   marketId: string

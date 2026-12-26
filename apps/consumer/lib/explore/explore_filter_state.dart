@@ -57,25 +57,6 @@ class ExploreFilterSheetState {
     );
   }
 
-  ExploreFilterSheetState withLiveResults({
-    required ExploreFilterSelection filters,
-    required ExploreFeedViewModel? viewModel,
-    required bool feedLoading,
-    required AppLocalizations l10n,
-  }) {
-    return ExploreFilterSheetState(
-      activeCount: activeExploreFilterCount(filters),
-      distanceOptions: distanceOptions,
-      areaOptions: areaOptions,
-      actionLabel: _exploreFilterSheetActionLabel(
-        viewModel,
-        feedLoading: feedLoading,
-        l10n: l10n,
-      ),
-      actionLoading: feedLoading && viewModel == null,
-    );
-  }
-
   final int activeCount;
   final List<ExploreDistanceFilterOption> distanceOptions;
   final List<String> areaOptions;

@@ -69,31 +69,8 @@ class ProgramSetupRepository {
     },
   );
 
-  Future<ProgramMutationResult> createProgram({
-    required String organizerId,
-    required String kind,
-    required String title,
-    required String timezone,
-    required DateTime startsAt,
-    required DateTime endsAt,
-    List<String> capabilities = const ['arrivalsTransport'],
-    Map<String, Object?>? transportSettings,
-  }) => _call(
-    name: 'createOrganizerProgram',
-    payload: CreateOrganizerProgramCallableRequest(
-      organizerId: organizerId,
-      kind: kind,
-      title: title,
-      timezone: timezone,
-      startsAtMillis: startsAt.millisecondsSinceEpoch,
-      endsAtMillis: endsAt.millisecondsSinceEpoch,
-      capabilities: capabilities,
-      transportSettings: transportSettings,
-    ).toJson(),
-    action: 'create the program',
-    parse: ProgramMutationResult.fromCallableData,
-  );
-
+  /// Changes the program's title, status or transport settings.
+  /// @feature wedding-setup-forms
   Future<ProgramMutationResult> updateProgramSettings({
     required String programId,
     required int expectedRevision,
@@ -110,33 +87,6 @@ class ProgramSetupRepository {
       transportSettings: transportSettings,
     ).toJson(),
     action: 'update the program',
-    parse: ProgramMutationResult.fromCallableData,
-  );
-
-  /// Grants are keyed by verified phone number; the callable resolves the
-  /// phone to a UID and writes one grant per staff member.
-  Future<ProgramMutationResult> grantStaff({
-    required String programId,
-    required String phoneNumber,
-    required List<ProgramDutyAssignment> duties,
-    required DateTime expiresAt,
-  }) => _call(
-    name: 'grantProgramStaff',
-    payload: GrantProgramStaffCallableRequest(
-      programId: programId,
-      phoneNumber: phoneNumber,
-      duties: duties
-          .map(
-            (duty) => {
-              'duty': duty.duty.name,
-              'pickupPointIds': duty.pickupPointIds.toList()..sort(),
-              'hotelIds': duty.hotelIds.toList()..sort(),
-            },
-          )
-          .toList(growable: false),
-      expiresAtMillis: expiresAt.millisecondsSinceEpoch,
-    ).toJson(),
-    action: 'grant program staff access',
     parse: ProgramMutationResult.fromCallableData,
   );
 
@@ -169,6 +119,7 @@ class ProgramSetupRepository {
     parse: ProgramMutationResult.fromCallableData,
   );
 
+  /// Cancels a staff invite nobody has accepted yet.
   Future<ProgramMutationResult> revokeStaffInvite({
     required String programId,
     required String inviteId,
@@ -315,6 +266,8 @@ class ProgramSetupRepository {
     parse: ProgramMutationResult.fromCallableData,
   );
 
+  /// Adds or changes a household.
+  /// @feature wedding-setup-forms
   Future<ProgramMutationResult> upsertHousehold({
     required String programId,
     required String label,
@@ -547,6 +500,8 @@ class ProgramSetupRepository {
     parse: ProgramMutationResult.fromCallableData,
   );
 
+  /// Adds or changes a guest's travel leg.
+  /// @feature wedding-setup-forms
   Future<ProgramMutationResult> upsertTravelLeg({
     required String programId,
     required String guestId,

@@ -10,10 +10,8 @@ import {
   grantProgramStaffHandler,
 } from "../programs/programStaff";
 import {upsertProgramGuestHandler} from "../programs/programGuests";
-import {
-  getProgramTransportPlanHandler,
-  setProgramTravelReadinessHandler,
-} from "./programArrivals";
+import {getProgramTransportPlanHandler} from "./programArrivals";
+import {setProgramTravelReadinessHandler} from "./programReadiness";
 import {
   dispatchProgramTripHandler,
   voidProgramTripHandler,

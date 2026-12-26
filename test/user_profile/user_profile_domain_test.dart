@@ -1,3 +1,4 @@
+import 'package:catch_pages/onboarding/onboarding_profile_draft.dart';
 import 'package:catch_profiles/domain/profile_photo.dart';
 import 'package:catch_profiles/domain/profile_prompts.dart';
 import 'package:catch_profiles/domain/profile_readiness.dart';
@@ -43,7 +44,6 @@ void main() {
     expect(profile.ageOn(DateTime(2026)), isNull);
     expect(profile.toJson().containsKey('dateOfBirth'), isFalse);
     expect(profile.toJson().containsKey('gender'), isFalse);
-    expect(profile.hasAccountReadyIdentity, isTrue);
     expect(profile.hasBookingReadyIdentityOn(DateTime(2026)), isTrue);
     expect(
       profile.hasBookingReadyIdentityOn(DateTime(2026), ageRestricted: true),
@@ -96,13 +96,15 @@ void main() {
     ];
 
     test('account readiness does not require social profile details', () {
-      final user = buildUser(
-        dateOfBirth: DateTime(2015),
-      ).copyWith(profileComplete: false, interestedInGenders: const []);
-      expect(user.hasAccountReadyIdentity, isTrue);
-      expect(user.hasSocialReadyProfileOn(today), isFalse);
-      expect(user.copyWith(phoneNumber: '').hasAccountReadyIdentity, isFalse);
-      expect(user.copyWith(name: '').hasAccountReadyIdentity, isFalse);
+      const draft = OnboardingProfileDraft(
+        firstName: 'Asha',
+        phoneNumber: '+910000000000',
+      );
+      List<String> missing(OnboardingProfileDraft draft) =>
+          draft.missingFields('account', today: today);
+      expect(missing(draft), isEmpty);
+      expect(missing(draft.copyWith(phoneNumber: '')), ['phoneNumber']);
+      expect(missing(draft.copyWith(firstName: '')), ['name']);
     });
 
     test('booking-ready identity does not require photos or prompts', () {
@@ -331,31 +333,6 @@ void main() {
         'greenFlag',
       ]);
       expect(updated[1].answer, 'Trail loops.');
-    });
-
-    test('replacePhotoPromptAnswer makes the edited photo index win', () {
-      final updated = replacePhotoPromptAnswer(
-        current: [
-          photoPromptAnswerFor(
-            photoIndex: 0,
-            definition: photoPromptDefinition('proofIRun'),
-            caption: 'Track day',
-          ),
-          photoPromptAnswerFor(
-            photoIndex: 1,
-            definition: photoPromptDefinition('postRunGlow'),
-            caption: 'Cafe stop',
-          ),
-        ],
-        photoIndex: 1,
-        definition: photoPromptDefinition('proofIRun'),
-        caption: 'Finish line',
-      );
-
-      expect(updated, hasLength(1));
-      expect(updated.single.photoIndex, 1);
-      expect(updated.single.promptId, 'proofIRun');
-      expect(updated.single.caption, 'Finish line');
     });
   });
 

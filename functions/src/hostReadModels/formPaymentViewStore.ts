@@ -15,9 +15,8 @@ const nonEmpty = (value: unknown): value is string =>
 /**
  * Reads one form fee payment's view from the ledger inside a transaction,
  * without writing, or null when the document is absent, is another kind of
- * checkout, or has no organizer or form. The row is exactly what
- * listOrganizerFormPayments returns for it: no answers, respondent identity,
- * connection, account or hashes.
+ * checkout, or has no organizer or form. The row carries no answers,
+ * respondent identity, connection, account or hashes.
  * @param {FirebaseFirestore.Firestore} db Firestore.
  * @param {FirebaseFirestore.Transaction} tx The read transaction.
  * @param {string} paymentId The guestPayments id.

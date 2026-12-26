@@ -1,7 +1,6 @@
 import 'package:catch_account/account.dart';
 import 'package:catch_platform/errors/app_exception.dart';
 import 'package:catch_platform/errors/backend_error_util.dart';
-import 'package:catch_platform/firebase/cursor_page.dart';
 import 'package:catch_platform/firebase/firebase_providers.dart';
 import 'package:catch_platform/firebase/firestore_converters.dart';
 import 'package:catch_platform/firebase/read_limit_policy.dart';
@@ -41,22 +40,6 @@ class ReviewsRepository {
 
   // ── Read ──────────────────────────────────────────────────────────────────
 
-  Stream<List<Review>> watchReviewsForOrganizer(String organizerId) =>
-      withBackendErrorStream(
-        () => _reviewsRef
-            .where('organizerId', isEqualTo: organizerId)
-            .where('moderationStatus', isEqualTo: _publishedModerationStatus)
-            .orderBy('createdAt', descending: true)
-            .limit(ReadLimitPolicy.historyPage)
-            .snapshots()
-            .map((s) => s.docs.map((d) => d.data()).toList()),
-        context: const BackendErrorContext(
-          service: BackendService.firestore,
-          action: 'watch organizer reviews',
-          resource: _collectionPath,
-        ),
-      );
-
   Stream<List<Review>> watchReviewsForEvent(String eventId) =>
       withBackendErrorStream(
         () => _reviewsRef
@@ -87,76 +70,6 @@ class ReviewsRepository {
           resource: _collectionPath,
         ),
       );
-
-  Future<CursorPage<Review, PageCursor<Review>>> fetchOrganizerReviewsPage({
-    required String organizerId,
-    PageCursor<Review>? startAfter,
-    int limit = ReadLimitPolicy.historyPage,
-  }) => _fetchReviewsPage(
-    _reviewsRef
-        .where('organizerId', isEqualTo: organizerId)
-        .where('moderationStatus', isEqualTo: _publishedModerationStatus)
-        .orderBy('createdAt', descending: true),
-    startAfter: startAfter,
-    limit: limit,
-    action: 'fetch organizer review page',
-  );
-
-  Future<CursorPage<Review, PageCursor<Review>>> fetchEventReviewsPage({
-    required String eventId,
-    PageCursor<Review>? startAfter,
-    int limit = ReadLimitPolicy.historyPage,
-  }) => _fetchReviewsPage(
-    _reviewsRef
-        .where('eventId', isEqualTo: eventId)
-        .where('moderationStatus', isEqualTo: _publishedModerationStatus)
-        .orderBy('createdAt', descending: true),
-    startAfter: startAfter,
-    limit: limit,
-    action: 'fetch event review page',
-  );
-
-  Future<CursorPage<Review, PageCursor<Review>>> fetchUserReviewsPage({
-    required String reviewerUserId,
-    PageCursor<Review>? startAfter,
-    int limit = ReadLimitPolicy.historyPage,
-  }) => _fetchReviewsPage(
-    _reviewsRef
-        .where('reviewerUserId', isEqualTo: reviewerUserId)
-        .orderBy('createdAt', descending: true),
-    startAfter: startAfter,
-    limit: limit,
-    action: 'fetch user review page',
-  );
-
-  Future<CursorPage<Review, PageCursor<Review>>> _fetchReviewsPage(
-    Query<Review> query, {
-    required PageCursor<Review>? startAfter,
-    required int limit,
-    required String action,
-  }) => withBackendErrorContext(
-    () async {
-      final page = await query.fetchDocumentCursorPage(
-        limit: limit,
-        startAfter: startAfter,
-        errorContext: BackendErrorContext(
-          service: BackendService.firestore,
-          action: action,
-          resource: _collectionPath,
-        ),
-      );
-      return CursorPage(
-        items: List.unmodifiable(page.items.map((document) => document.data())),
-        nextCursor: page.nextCursor,
-        hasMore: page.hasMore,
-      );
-    },
-    context: BackendErrorContext(
-      service: BackendService.firestore,
-      action: action,
-      resource: _collectionPath,
-    ),
-  );
 
   /// Watches the review this user wrote for a specific event (null if none).
   Stream<Review?> watchUserReviewForEvent({
@@ -289,10 +202,6 @@ ReviewsRepository reviewsRepository(Ref ref) => ReviewsRepository(
   ref.watch(firebaseFunctionsProvider),
 );
 
-@riverpod
-Stream<List<Review>> watchReviewsForOrganizer(Ref ref, String organizerId) =>
-    ref.watch(reviewsRepositoryProvider).watchReviewsForOrganizer(organizerId);
-
 /// The event's published reviews plus the signed-in viewer's own review of
 /// it, so an author whose review is pending or rejected still finds it on
 /// the event page and edits it instead of trying to write a second one.
@@ -326,12 +235,3 @@ List<Review> withOwnEventReview(List<Review> reviews, Review? own) {
 @riverpod
 Stream<List<Review>> watchReviewsByUser(Ref ref, String reviewerUserId) =>
     ref.watch(reviewsRepositoryProvider).watchReviewsByUser(reviewerUserId);
-
-@riverpod
-Stream<Review?> watchUserReviewForEvent(
-  Ref ref, {
-  required String eventId,
-  required String reviewerUserId,
-}) => ref
-    .watch(reviewsRepositoryProvider)
-    .watchUserReviewForEvent(eventId: eventId, reviewerUserId: reviewerUserId);

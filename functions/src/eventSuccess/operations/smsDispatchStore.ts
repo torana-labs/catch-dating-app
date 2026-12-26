@@ -25,8 +25,7 @@ import {newSmsReportCredential} from
 import {
   parseSmsConfig, renderEventSms, RenderedSms, SmsConfig,
 } from "./smsProtocol";
-export {smsCollections, smsPermissionId, parseSmsPermission} from
-  "./smsPermissionRecords";
+
 import {smsCollections} from "./smsPermissionRecords";
 import {newSmsWithdrawalGrant, parseSmsWithdrawalGrant,
   smsWithdrawalMatchesPermission, SMS_WITHDRAWAL_GRANTS} from

@@ -36,9 +36,10 @@ void main() {
     final view = projectProgramArrival(
       arrivalRow(),
       ProgramOperationOutboxSummary([
-        observation(
-          'claim',
-        ).copyWith(status: ProgramOperationOutboxStatus.needsReview),
+        ProgramOperationOutboxEntry.fromJson({
+          ...observation('claim').toJson(),
+          'status': ProgramOperationOutboxStatus.needsReview.name,
+        }),
         observation('markReady'),
       ]),
     );

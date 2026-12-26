@@ -2,7 +2,6 @@
 
 import type {CSSProperties, ReactNode} from "react";
 import {CatchAvatar} from "./CatchAvatar";
-import type {CatchPersonAvatarItem} from "./CatchAvatarRow";
 import type {CatchIconName} from "../icons/catchIconRoles";
 import {CatchButton} from "./CatchButton";
 import {CatchIcon} from "./CatchIcon";
@@ -11,6 +10,13 @@ import {CatchText} from "./CatchText";
 import styles from "./CatchNotice.module.css";
 
 /** Flutter `CatchNoticeTone`: status is the system's info tone; neutral the grey tile. */
+/** The person a notice is about: Flutter `CatchPersonAvatarItem`. */
+export interface CatchPersonAvatarItem {
+  imageUrl?: string;
+  initials?: string;
+  name: string;
+}
+
 export type CatchNoticeTone = "status" | "success" | "warning" | "danger" | "event" | "neutral";
 
 /** Flutter `CatchNoticeAction`: the quiet button under an inline notice's copy. */

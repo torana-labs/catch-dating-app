@@ -38,7 +38,7 @@ void main() {
       );
       expect(find.text('Pay ₹500'), findsOneWidget);
       expect(
-        find.textContaining('goes to the event’s organiser'),
+        find.textContaining('goes to the event’s organizer'),
         findsOneWidget,
       );
       expect(

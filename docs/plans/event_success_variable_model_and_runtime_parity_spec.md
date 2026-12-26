@@ -54,8 +54,8 @@ Findings from a 2026-08-13 read of the tree. Do not re-derive these.
    `EventSuccessRecommendationLevel` (including `unsupported`).
    [event_success_structure.dart](../../packages/catch_formats/lib/domain/event_success_structure.dart)
    declares `EventSuccessUnitKind`, `EventSuccessRotationRepeatStrategy`, and
-   `EventSuccessActivityAssignmentAttribute` with distinct `balanceLabel`
-   (spread) and `clusterLabel` (cluster) semantics.
+   `EventSuccessActivityAssignmentAttribute`; the live group editor words
+   spreading and clustering.
 
 2. **Declared algorithms exceed implemented algorithms.**
    `EventSuccessAssignmentAlgorithm` declares six values (`none`, `pacePods`,
@@ -159,9 +159,8 @@ accidental behavior where the social constant collapses scoring to fairness
 ordering alone.
 
 `balance` and `spread` read `EventSuccessActivityAssignmentAttribute`
-(`paceBand`, `skillBand`, `roleBand`) and reuse the existing `balanceLabel` /
-`clusterLabel` semantics for host-facing copy. Do not introduce new attribute
-enums.
+(`paceBand`, `skillBand`, `roleBand`) and reuse the live group editor's words
+for host-facing copy. Do not introduce new attribute enums.
 
 ## A.4 New variable — `resourceCapacity`
 

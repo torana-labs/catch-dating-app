@@ -94,10 +94,3 @@ export function availableEventRehearsalGuestActions(
   if (!bootstrap.actor.promptCompleted) actions.push("completePrompt");
   return actions;
 }
-
-export function eventRehearsalGuestActionClientId(
-  clientInstanceId: string,
-  nowMicros: number
-): string {
-  return `guest_${clientInstanceId.slice(0, 18)}_${nowMicros.toString(36)}`;
-}

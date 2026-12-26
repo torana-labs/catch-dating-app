@@ -82,42 +82,14 @@ HostAudienceQuery _intersecting({
 );
 
 void main() {
-  test('audience query identity and copies retain the server sort order', () {
-    const query = HostAudienceQuery(
-      search: 'asha',
-      sort: HostAudienceSort.mostAttended,
-      cursor: 'page-2',
-    );
-
-    expect(
-      query,
-      const HostAudienceQuery(
-        search: 'asha',
-        sort: HostAudienceSort.mostAttended,
-        cursor: 'page-2',
-      ),
-    );
-    expect(
-      query.copyWith(clearCursor: true),
-      const HostAudienceQuery(
-        search: 'asha',
-        sort: HostAudienceSort.mostAttended,
-      ),
-    );
-    expect(
-      query.copyWith(sort: HostAudienceSort.name, clearCursor: true),
-      const HostAudienceQuery(search: 'asha', sort: HostAudienceSort.name),
-    );
-  });
-
   test(
     'a query the directory cannot serve fails without calling a Function',
     () async {
       final functions = _TestFirebaseFunctions();
       final repository = _contacts(functions);
 
-      await expectLater(
-        repository.listContacts('organizer-1', query: _intersecting()),
+      expect(
+        () => repository.watchContacts('organizer-1', query: _intersecting()),
         throwsArgumentError,
       );
       expect(functions.callables, isEmpty);
@@ -147,10 +119,7 @@ void main() {
       },
       manualTagIds: {'a' * 32, 'b' * 32},
     );
-    await repository.exportContacts(
-      'organizer-1',
-      query: query.copyWith(cursor: 'next'),
-    );
+    await repository.exportContacts('organizer-1', query: query);
     final exportPayload = exporting.calls.single as Map;
     expect(exportPayload['query'], 'asha');
     expect(exportPayload['segmentIds'], [
@@ -159,7 +128,6 @@ void main() {
       'repeat_attendee',
     ]);
     expect(exportPayload['manualTagIds'], ['a' * 32, 'b' * 32]);
-    expect(exportPayload.containsKey('cursor'), isFalse);
   });
 
   test('saved audience writes only the closed Customers definition', () async {
@@ -542,42 +510,31 @@ void main() {
   test(
     'parses audience contacts with explainable segments and permissions',
     () {
-      final page = HostAudiencePage.fromCallableData({
-        'organizerId': 'organizer-1',
-        'contacts': [
-          {
-            'contactId': 'contact-1',
-            'displayName': 'Asha Shah',
-            'phoneE164': '+919876543210',
-            'email': null,
-            'identityState': 'verified',
-            'identityConfidence': 'verifiedPhone',
-            'ambiguousCandidateCount': 0,
-            'attendedEventCount': 4,
-            'expectedEventCount': 5,
-            'lastAttendedAtMillis': 1786460400000,
-            'segmentIds': [
-              'repeat_attendee',
-              'reliable_attendee',
-              'needs_confirmation',
-              'whatsapp_reachable',
-              'sms_reachable',
-            ],
-            'whatsappStatus': 'optedIn',
-            'whatsappAdminSuppressed': false,
-            'smsStatus': 'unknown',
-            'sourceCoverage': 'exact',
-            'revision': 3,
-          },
+      final contact = HostAudienceContact.fromMap({
+        'contactId': 'contact-1',
+        'displayName': 'Asha Shah',
+        'phoneE164': '+919876543210',
+        'email': null,
+        'identityState': 'verified',
+        'identityConfidence': 'verifiedPhone',
+        'ambiguousCandidateCount': 0,
+        'attendedEventCount': 4,
+        'expectedEventCount': 5,
+        'lastAttendedAtMillis': 1786460400000,
+        'segmentIds': [
+          'repeat_attendee',
+          'reliable_attendee',
+          'needs_confirmation',
+          'whatsapp_reachable',
+          'sms_reachable',
         ],
-        'nextCursor': 'contact-1',
-        'matchCount': 37,
-        'matchCountCoverage': 'atLeast',
+        'whatsappStatus': 'optedIn',
+        'whatsappAdminSuppressed': false,
+        'smsStatus': 'unknown',
         'sourceCoverage': 'exact',
-        'projectionVersion': 1,
+        'revision': 3,
       });
 
-      final contact = page.contacts.single;
       expect(contact.displayName, 'Asha Shah');
       expect(contact.identityState, HostAudienceIdentityState.verified);
       expect(contact.whatsappStatus, HostAudiencePermissionStatus.optedIn);
@@ -586,9 +543,6 @@ void main() {
       expect(contact.segments, contains(HostAudienceSegment.whatsappReachable));
       expect(contact.segments, contains(HostAudienceSegment.needsConfirmation));
       expect(contact.segments, contains(HostAudienceSegment.smsReachable));
-      expect(page.nextCursor, 'contact-1');
-      expect(page.matchCount, 37);
-      expect(page.matchCountCoverage, HostAudienceMatchCountCoverage.atLeast);
     },
   );
 
@@ -627,7 +581,7 @@ void main() {
       ],
     });
 
-    expect(setup.embeddedSignup.isConfigured, isTrue);
+    expect(setup.embeddedSignup.configId, 'config-1');
     expect(setup.connection?.isActive, isTrue);
     expect(setup.approvedTemplates.single.variableNames, [
       'first_name',

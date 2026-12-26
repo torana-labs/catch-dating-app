@@ -4,7 +4,8 @@ import {Timestamp} from "firebase-admin/firestore";
 import type {PaymentDocument} from "../shared/generated/firestoreAdminTypes";
 import {planLegacyCancellationRefund} from "./legacyRefunds/intent";
 import {retainedNativePaymentAmount} from "./paymentAmounts";
-import {summarizeContactRevenue} from "../organizers/organizerContacts";
+import {contactPaymentRevenueFacts, summarizeContactRevenueFacts} from
+  "../organizers/organizerContacts";
 import {catchSpendProjection} from "../organizers/eventRosterInsights";
 
 function partialRefund(): PaymentDocument {
@@ -26,8 +27,8 @@ function partialRefund(): PaymentDocument {
 test("CRM and roster spend subtract confirmed partial refunds", () => {
   const payment = partialRefund();
   assert.equal(retainedNativePaymentAmount(payment), 700);
-  const revenue = summarizeContactRevenue([payment], new Set(["event1"]),
-    "exact");
+  const {revenue} = summarizeContactRevenueFacts({coverage: "exact",
+    facts: contactPaymentRevenueFacts([payment], new Set(["event1"]))});
   assert.equal(revenue.amounts[0].amountMinor, 700);
   const spend = catchSpendProjection([payment], 1000);
   assert.equal(spend.byUid.get("user1")?.[0].amountMinor, 700);

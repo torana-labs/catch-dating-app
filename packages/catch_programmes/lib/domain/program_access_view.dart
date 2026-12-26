@@ -197,12 +197,6 @@ class ProgramAccessView {
   bool holdsDuty(ProgramStaffDuty duty, DateTime now) =>
       isLiveAt(now) && (isManager || _live(duties[duty.name], now));
 
-  bool coversPickup(ProgramStaffDuty duty, String id, DateTime now) =>
-      isLiveAt(now) &&
-      (isManager ||
-          _live(pickupAll[duty.name], now) ||
-          _live(pickupScoped['${duty.name}__$id'], now));
-
   bool coversHotel(ProgramStaffDuty duty, String id, DateTime now) =>
       isLiveAt(now) &&
       (isManager ||
@@ -230,23 +224,6 @@ class ProgramAccessView {
   bool holdsInbox(DateTime now) =>
       holdsDuty(ProgramStaffDuty.communications, now) ||
       holdsDuty(ProgramStaffDuty.guestRelations, now);
-
-  /// Whether the work shell lists this pickup point, hotel or function.
-  bool listsPickup(String id, DateTime now) =>
-      isLiveAt(now) &&
-      (isManager ||
-          _live(workPickup[allKey], now) ||
-          _live(workPickup[id], now));
-
-  bool listsHotel(String id, DateTime now) =>
-      isLiveAt(now) &&
-      (isManager || _live(workHotel[allKey], now) || _live(workHotel[id], now));
-
-  bool listsFunction(String id, DateTime now) =>
-      isLiveAt(now) &&
-      (isManager ||
-          _live(workFunction[allKey], now) ||
-          _live(workFunction[id], now));
 
   Iterable<MapEntry<String, DateTime>> get _instantEntries sync* {
     for (final map in [

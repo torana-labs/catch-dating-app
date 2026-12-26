@@ -322,7 +322,16 @@ void main() {
         );
 
     final history = await repository.watchSends(_org).pages.first;
-    expect(history.items.map((send) => send.id), ['draft', 'sent', 'b1']);
+    expect(
+      history.items.map(
+        (send) => switch (send) {
+          HostCampaignSendSummary() => send.campaignId,
+          HostAnnouncementSendSummary() => send.broadcastId,
+          HostFollowerUpdateSendSummary() => send.postId,
+        },
+      ),
+      ['draft', 'sent', 'b1'],
+    );
     expect(history.items.last, isA<HostAnnouncementSendSummary>());
 
     final drafts = await repository.watchDraftCampaigns(_org).pages.first;

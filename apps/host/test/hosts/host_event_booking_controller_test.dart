@@ -202,21 +202,6 @@ void main() {
       expect(fakeEventRepository.decidedJoinRequestDecision, 'decline');
     });
 
-    test('markAttendance delegates to the event repository', () async {
-      final fakeEventRepository = FakeEventRepository();
-      final container = buildHostControllerContainer(
-        eventRepository: fakeEventRepository,
-      );
-      await primeUidProvider(container);
-
-      await container
-          .read(hostEventBookingControllerProvider.notifier)
-          .markAttendance(eventId: 'event-42', userId: 'runner-9');
-
-      expect(fakeEventRepository.markedAttendanceEventId, 'event-42');
-      expect(fakeEventRepository.markedAttendanceUserId, 'runner-9');
-    });
-
     test('throws before deleting when the user is not signed in', () async {
       final fakeEventRepository = FakeEventRepository();
       final container = buildHostControllerContainer(

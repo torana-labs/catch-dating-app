@@ -7,7 +7,6 @@ import {validateHostMembershipDocument} from
 import {
   nextMembershipState,
   nextPrepaidState,
-  tenureMillis,
   type MembershipSeed,
   type PrepaidMembershipIntent,
 } from "./stateMachine";
@@ -161,7 +160,8 @@ test("tenure accumulates across pause, expiry and rejoin", () => {
   assert.equal(paused.tenure.stretchStartedAtMillis, null);
   const resumed = apply(paused, "active", now + 20 * dayMillis).next!;
   const expired = apply(resumed, "cancelled", now + 25 * dayMillis).next!;
-  assert.equal(tenureMillis(expired, now + 99 * dayMillis), 15 * dayMillis);
+  assert.deepEqual(expired.tenure, {accumulatedMillis: 15 * dayMillis,
+    stretchStartedAtMillis: null});
   // Rejoining with a new subscription keeps member-since and tenure.
   const rejoined = nextMembershipState({current: expired,
     snapshot: subscription({id: "sub_TestSub2", status: "active"}),
@@ -172,8 +172,8 @@ test("tenure accumulates across pause, expiry and rejoin", () => {
   assert.equal(rejoined.next?.memberSinceMillis, now);
   assert.equal(rejoined.next?.providerSubscriptionId, "sub_TestSub2");
   assert.equal(rejoined.next?.lastCheckoutId, "hmc_ZyXwVuTsRqPoNmLkJiHg");
-  assert.equal(tenureMillis(rejoined.next!, now + 31 * dayMillis),
-    16 * dayMillis);
+  assert.deepEqual(rejoined.next?.tenure, {accumulatedMillis: 15 * dayMillis,
+    stretchStartedAtMillis: now + 30 * dayMillis});
 });
 
 test("transitions carry the trigger-owned savings totals", () => {

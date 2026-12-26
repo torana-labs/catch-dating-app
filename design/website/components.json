@@ -156,9 +156,7 @@
         ]
       },
       "notes": "Canonical public chrome: the one header every public route renders, in three variants (the playbook kit's KitHeader). guest: What's on, New to the city where the page has one, Safety and For hosts, then the guest app. host: What's on, the For hosts menu (CatchNavMenu with the canvas's titled columns: Product, By format, By organisation, Programmes, Where you are), Pricing and Help, a WhatsApp link and Start free trial. minimal: the wordmark alone, for one-job flows (booking, invitation, offer, public form). An optional offer strip (CatchBanner) above the bar shows only when a page passes one, and an optional breadcrumb row (CatchBreadcrumbRow) sits below it. Route-specific links live in the page (for example the Host section navigation row); transactional/private route shells (event runtime, rehearsal, assistance, RSVP, programmes, sales demo) do not use this owner.",
-      "comparedWith": [
-        "website:shared_catch_site_header"
-      ],
+      "comparedWith": [],
       "comparisonReason": "Site navigation chrome (brand, nav, menu, actions); Flutter's equivalent is the native top bar, which is T3. Not a workspace pane header: it heads the public site, not one pane of a queue or directory. The redesign folds it into TopBar variant site when its first redesigned consumer lands; it does not implement that contract today. It lines up the account control and actions with CatchStack (catch.stack) rather than being a stack: the header owns the brand, navigation and menu around that row. It sets the breadcrumb row on a plain catch.surface band so the row takes the page gutter; it is not a surface. It is not CatchSiteHeader (website:shared_catch_site_header) either: that Website v2 header lost its last route in the one-header change and awaits retirement, and this header replaced it."
     },
     {
@@ -259,40 +257,6 @@
         ]
       },
       "notes": "The homepage's bands in the board's order, private to one assembly: the header with the city picker; the hero (CatchHeroSection: the phone in the canvas bezel, the notify card until the app is on a store, and the soonest real plan as the floating chip); the entry tiles (CatchCardGrid entry); this week's or the next two weeks' plans as dated plan cards with the action across from the header (CatchCardGrid plan, a rail on phones) or the launching-soon notice (CatchCtaSection); the host band (CatchSplitSection; third in a thin or launching city, after the proof in a busy one); the formats (CatchCardGrid format, with chips); how a night works and the proof (CatchSplitSection); organisers (CatchCardGrid); the app band as the bento grid (CatchCtaSection tiles); the mint refer panel (CatchCtaSection, its introduction on WhatsApp); the FAQ (CatchFaqSection); the footer; and the phone action bar (CatchSiteDock). Each band arranges library parts and binds the controller's view of the city (D18)."
-    },
-    {
-      "id": "shared_privacy_choices_button",
-      "kind": "supporting-component",
-      "routeIds": [
-        "home",
-        "visitor_discovery",
-        "host",
-        "claim",
-        "claim_lookup",
-        "privacy",
-        "terms",
-        "help",
-        "not_found",
-        "organizer_search",
-        "organizer_listing_canonical",
-        "organizer_listing_legacy",
-        "event_detail_canonical",
-        "weddings",
-        "weddings_apply"
-      ],
-      "owner": "shared/site",
-      "source": "website/src/shared/site/PublicSiteChrome.tsx",
-      "exportName": "PrivacyChoicesButton",
-      "css": [
-        "packages/web-ui/src/components/CatchButton.module.css"
-      ],
-      "storybook": {
-        "status": "planned",
-        "states": [
-          "footer-legal-link"
-        ]
-      },
-      "notes": "\"Privacy choices\" in each footer's legal area. It reopens the consent banner through marketingConsentOpenEvent, so no control floats over the page once a choice exists."
     },
     {
       "id": "route_host",
@@ -815,7 +779,7 @@
       "exportName": "OrganizerPhotosSection",
       "css": [
         "packages/web-ui/src/components/CatchSection.module.css",
-        "packages/web-ui/src/components/CatchGrid.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
         "packages/web-ui/src/components/CatchPhotoTile.module.css"
       ],
       "storybook": {
@@ -993,11 +957,10 @@
       "css": [
         "packages/web-ui/src/components/CatchSection.module.css",
         "packages/web-ui/src/components/CatchField.module.css",
-        "packages/web-ui/src/components/CatchGrid.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
         "packages/web-ui/src/components/CatchPhotoTile.module.css",
         "packages/web-ui/src/components/CatchButton.module.css",
-        "packages/web-ui/src/components/CatchText.module.css",
-        "packages/web-ui/src/components/CatchStack.module.css"
+        "packages/web-ui/src/components/CatchText.module.css"
       ],
       "storybook": {
         "status": "ready",
@@ -3505,12 +3468,10 @@
       "source": "website/src/features/home/sections/explorePageSections.tsx",
       "exportName": "ExplorePageSections",
       "css": [
-        "packages/web-ui/src/components/CatchSplit.module.css",
         "packages/web-ui/src/components/CatchStack.module.css",
         "packages/web-ui/src/components/CatchSearchField.module.css",
         "packages/web-ui/src/components/CatchChoiceInput.module.css",
         "packages/web-ui/src/components/CatchChip.module.css",
-        "packages/web-ui/src/components/CatchGrid.module.css",
         "packages/web-ui/src/components/CatchPlanCard.module.css",
         "packages/web-ui/src/components/CatchOrganizerCard.module.css",
         "packages/web-ui/src/components/CatchEmptyState.module.css",
@@ -3563,7 +3524,7 @@
       "source": "website/src/features/home/sections/citiesPageSections.tsx",
       "exportName": "CitiesPageSections",
       "css": [
-        "packages/web-ui/src/components/CatchGrid.module.css",
+        "packages/web-ui/src/components/CatchStack.module.css",
         "packages/web-ui/src/components/CatchSurface.module.css",
         "packages/web-ui/src/components/CatchButton.module.css"
       ],
@@ -3620,7 +3581,7 @@
       "source": "website/src/features/home/sections/cityChrome.tsx",
       "exportName": "CitySiteChrome",
       "css": [
-        "packages/web-ui/src/components/CatchSiteHeader.module.css",
+        "packages/web-ui/src/components/CatchTopBar.module.css",
         "packages/web-ui/src/components/CatchMenu.module.css",
         "packages/web-ui/src/components/CatchButton.module.css",
         "packages/web-ui/src/components/CatchSiteFooter.module.css",
@@ -4053,291 +4014,6 @@
       "notes": "Website T4 under D18 (G6 activity cover). Twin of the Flutter member catch.event_card.activity_backdrop (Flutter EventBackdropImage): the activity's duotone ground and line pattern, drawn at its rendered size. Pure geometry and the server-side SVG live in activityArtwork.ts (@catch/web-ui/artwork); activityArtworkParity.test.ts pins both to the Flutter painter."
     },
     {
-      "id": "shared_event_thumbnail",
-      "kind": "supporting-component",
-      "routeIds": [
-        "home",
-        "visitor_discovery",
-        "event_detail_canonical"
-      ],
-      "owner": "shared/media",
-      "source": "packages/web-ui/src/components/EventThumbnail.tsx",
-      "exportName": "EventThumbnail",
-      "aliases": [
-        "EventImage",
-        "EventMedia",
-        "EventPhoto",
-        "PosterImage"
-      ],
-      "css": [
-        "packages/web-ui/src/components/EventThumbnail.module.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "packages/web-ui/src/components/EventThumbnail.stories.tsx",
-        "exportName": "Photo",
-        "states": [
-          "photo",
-          "activity-fallback"
-        ]
-      },
-      "notes": "Website T4 under D18. Twin of the Flutter member catch.event_card.thumbnail (Flutter EventThumbnail): the event's uploaded photo, or EventBackdropImage when there is none or it fails to load. Never a stand-in photo."
-    },
-    {
-      "id": "shared_club_placeholder_cover",
-      "kind": "supporting-component",
-      "routeIds": [
-        "home",
-        "organizer_listing_canonical"
-      ],
-      "owner": "shared/media",
-      "source": "packages/web-ui/src/components/OrganizerPlaceholderCover.tsx",
-      "exportName": "OrganizerPlaceholderCover",
-      "aliases": [
-        "OrganiserCover",
-        "TypographicCover",
-        "OrganizerFallback",
-        "Monogram"
-      ],
-      "css": [
-        "packages/web-ui/src/components/OrganizerPlaceholderCover.module.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "packages/web-ui/src/components/OrganizerPlaceholderCover.stories.tsx",
-        "exportName": "Card",
-        "states": [
-          "card",
-          "hero",
-          "long-name",
-          "compact"
-        ]
-      },
-      "notes": "Website T4 under D18 (G7 typographic organiser cover). Twin of the Flutter member catch.organizer_poster.artwork (Flutter OrganizerPlaceholderCover): the organiser's name and city over its activity artwork, initials when compact; deterministic per organiser. The Flutter artwork does not set type yet; converging it on this recipe is a follow-up."
-    },
-    {
-      "id": "shared_club_cover",
-      "kind": "supporting-component",
-      "routeIds": [
-        "home",
-        "organizer_listing_canonical"
-      ],
-      "owner": "shared/media",
-      "source": "packages/web-ui/src/components/OrganizerCover.tsx",
-      "exportName": "OrganizerCover",
-      "aliases": [
-        "OrganizerImage"
-      ],
-      "css": [
-        "packages/web-ui/src/components/EventThumbnail.module.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "packages/web-ui/src/components/OrganizerCover.stories.tsx",
-        "exportName": "Photo",
-        "states": [
-          "photo",
-          "fallback"
-        ]
-      },
-      "notes": "Website T4 under D18. Same symbol as Flutter OrganizerCover (catch.club_cover); becomes its react record when that registry is free: the organiser's photo, or OrganizerPlaceholderCover when there is none or it fails to load. Never a stand-in photo or a grey box. Flutter binds a Club; the website binds the public listing's name, city and activity."
-    },
-    {
-      "id": "shared_band",
-      "kind": "supporting-component",
-      "routeIds": [
-        "home",
-        "host",
-        "organizer_listing_canonical",
-        "event_detail_canonical"
-      ],
-      "owner": "shared/layout",
-      "source": "packages/web-ui/src/components/CatchBand.tsx",
-      "exportName": "CatchBand",
-      "aliases": [
-        "PageSection",
-        "Section",
-        "SectionBand",
-        "ColorBand",
-        "ColourBlock",
-        "GroundSection",
-        "FullBleedSection",
-        "Stripe"
-      ],
-      "css": [
-        "packages/web-ui/src/components/CatchBand.module.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "packages/web-ui/src/components/CatchBand.stories.tsx",
-        "exportName": "Grounds",
-        "states": [
-          "grounds",
-          "ink-dark-theme",
-          "spacing-roles",
-          "phone-rhythm",
-          "full-width",
-          "board-reference"
-        ]
-      },
-      "notes": "Website T4 under D18 (CAT-248). A full-width Website v2 section on the white, paper, ink or an accent ground from the CAT-245 palette tokens; it remaps the theme ink roles to the ground's inks, resolves the ink ground through the dark theme, sets the 112/64/32px section rhythm, and declares the catch-page container that CatchSplit, CatchGrid, CatchScroller and CatchScrollStory query for their phone arrangement below 840px."
-    },
-    {
-      "id": "shared_split",
-      "kind": "supporting-component",
-      "routeIds": [
-        "home",
-        "host",
-        "organizer_listing_canonical",
-        "event_detail_canonical"
-      ],
-      "owner": "shared/layout",
-      "source": "packages/web-ui/src/components/CatchSplit.tsx",
-      "exportName": "CatchSplit",
-      "aliases": [
-        "TwoColumn",
-        "TwoColumns",
-        "Columns",
-        "SplitLayout",
-        "SideBySide",
-        "Sidebar",
-        "SidebarLayout",
-        "RailLayout"
-      ],
-      "css": [
-        "packages/web-ui/src/components/CatchSplit.module.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "packages/web-ui/src/components/CatchSplit.stories.tsx",
-        "exportName": "Ratios",
-        "states": [
-          "ratios",
-          "rails",
-          "phone-stack",
-          "gaps",
-          "stretch",
-          "board-reference-organiser",
-          "board-reference-event"
-        ]
-      },
-      "notes": "Website T4 under D18 (CAT-248). Two columns at 1:1, 7:5, or a 380px (booking) or 420px (organiser) rail on either side; they stack in source order when the page is narrower than 840px, snapped from the boards' 900px to the expanded window size."
-    },
-    {
-      "id": "shared_grid",
-      "kind": "supporting-component",
-      "routeIds": [
-        "home",
-        "host",
-        "organizer_listing_canonical",
-        "event_detail_canonical",
-        "city_format",
-        "new_to_city"
-      ],
-      "owner": "shared/layout",
-      "source": "packages/web-ui/src/components/CatchGrid.tsx",
-      "exportName": "CatchGrid",
-      "aliases": [
-        "GridLayout",
-        "ResponsiveGrid",
-        "TileGrid",
-        "Columns",
-        "MasonryGrid"
-      ],
-      "css": [
-        "packages/web-ui/src/components/CatchGrid.module.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "packages/web-ui/src/components/CatchGrid.stories.tsx",
-        "exportName": "Columns",
-        "states": [
-          "columns",
-          "compact-columns",
-          "list",
-          "start-aligned",
-          "board-reference"
-        ]
-      },
-      "notes": "Website T4 under D18 (CAT-248). Two, three or four equal columns, one or two on a page narrower than 840px, spaced with a CatchGaps role; as ul or ol it wraps each child in a list item."
-    },
-    {
-      "id": "shared_scroller",
-      "kind": "supporting-component",
-      "routeIds": [
-        "home",
-        "host"
-      ],
-      "owner": "shared/layout",
-      "source": "packages/web-ui/src/components/CatchScroller.tsx",
-      "exportName": "CatchScroller",
-      "aliases": [
-        "Carousel",
-        "HorizontalScroll",
-        "Rail",
-        "Slider",
-        "ScrollRow",
-        "Shelf",
-        "HorizontalList",
-        "Swiper"
-      ],
-      "css": [
-        "packages/web-ui/src/components/CatchScroller.module.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "packages/web-ui/src/components/CatchScroller.stories.tsx",
-        "exportName": "ItemWidths",
-        "states": [
-          "item-widths",
-          "page-edge",
-          "grow",
-          "keyboard-focus",
-          "no-edge",
-          "board-reference"
-        ]
-      },
-      "notes": "Website T4 under D18 (CAT-248). A keyboard-focusable sideways rail whose items snap to its start; a page-edge rail pads its first item to the content edge of a full-width CatchBand while items scroll to the viewport edge. It overlaps catch.rail (a content-width row that fades its hidden edge and wraps into a grid on desktops); folding page-edge bleed into CatchRail and retiring CatchScroller is a follow-up."
-    },
-    {
-      "id": "shared_scroll_story",
-      "kind": "supporting-component",
-      "routeIds": [
-        "home",
-        "host"
-      ],
-      "owner": "shared/layout",
-      "source": "packages/web-ui/src/components/CatchScrollStory.tsx",
-      "exportName": "CatchScrollStory",
-      "aliases": [
-        "ScrollytellingSection",
-        "StickyStory",
-        "PinnedMedia",
-        "Walkthrough",
-        "StepThrough",
-        "FeatureTour",
-        "Chapters"
-      ],
-      "css": [
-        "packages/web-ui/src/components/CatchScrollStory.module.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "packages/web-ui/src/components/CatchScrollStory.stories.tsx",
-        "exportName": "OnInk",
-        "states": [
-          "ink-ground",
-          "media-end",
-          "light-ground",
-          "media-start",
-          "arrows",
-          "controlled",
-          "board-reference"
-        ]
-      },
-      "notes": "Website T4 under D18 (CAT-248). Pinned media beside chapters: the chapter crossing the viewport's middle becomes active, arrows step through chapters with a polite position announcement, inactive chapters recede to the ground's secondary ink (AA), and below 840px the media and controls pin to the top of the band."
-    },
-    {
       "id": "shared_date_tile",
       "kind": "supporting-component",
       "routeIds": [
@@ -4440,77 +4116,6 @@
       "notes": "Website T4 under D18 (CAT-249): the FAQ list on the home and host pages, on native details and summary. One answer is open at a time by default (the name attribute), with a plus that turns to a minus, a hairline between questions and the question in titleL. Website-only: the app draws no FAQ."
     },
     {
-      "id": "shared_fact_tile",
-      "kind": "supporting-component",
-      "routeIds": [
-        "organizer_listing_canonical",
-        "event_detail_canonical"
-      ],
-      "owner": "shared/parts",
-      "source": "packages/web-ui/src/components/CatchFactTile.tsx",
-      "exportName": "CatchFactTile",
-      "aliases": [
-        "MetricTile",
-        "StatTile",
-        "StatCard",
-        "FactCard",
-        "KpiTile",
-        "InfoTile",
-        "KeyFact"
-      ],
-      "css": [
-        "packages/web-ui/src/components/CatchFactTile.module.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "packages/web-ui/src/components/CatchFactTile.stories.tsx",
-        "exportName": "States",
-        "states": [
-          "fact",
-          "stat",
-          "positive-note",
-          "no-note",
-          "phone-size",
-          "board-reference"
-        ]
-      },
-      "notes": "Website T4 under D18 (CAT-249). A label, its value and an optional note on a ground: the event page facts (When, Where, Price) and, as a stat on the displayS step, the owner view numbers with a positive change note. Nearest concept: catch.metric_strip (CatchMetricSection and CatchMetricTile), which sets the value above its label in the mono or metric role; the v2 tile leads with the label, so it is not a CatchMetricTile recipe."
-    },
-    {
-      "id": "shared_share_bar",
-      "kind": "supporting-component",
-      "routeIds": [
-        "organizer_listing_canonical"
-      ],
-      "owner": "shared/parts",
-      "source": "packages/web-ui/src/components/CatchShareBar.tsx",
-      "exportName": "CatchShareBar",
-      "aliases": [
-        "StackedBar",
-        "ProportionBar",
-        "SplitBar",
-        "PercentBar",
-        "SourceBreakdown",
-        "ShareChart"
-      ],
-      "css": [
-        "packages/web-ui/src/components/CatchShareBar.module.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "packages/web-ui/src/components/CatchShareBar.stories.tsx",
-        "exportName": "States",
-        "states": [
-          "sources",
-          "even",
-          "single",
-          "empty",
-          "board-reference"
-        ]
-      },
-      "notes": "Website T4 under D18 (CAT-249). One pill split into ground-coloured segments by share, with a legend that reads each segment and its formatted share; the bar itself is hidden from assistive technology. The owner view uses it for visitor sources. Nearest concept: catch.mini_bar_chart (CatchBarIndicator), one vertical bar against a maximum; a share bar divides one whole, so it is not a CatchBarIndicator recipe."
-    },
-    {
       "id": "shared_profile_header",
       "kind": "supporting-component",
       "routeIds": [
@@ -4602,82 +4207,6 @@
       "notes": "Website T4 under D18 (CAT-251). A rounded card on one Website v2 ground that holds what the page arranges in it: the share card, a form step, the claim pitch and its points. Library text inside takes the ground's inks, ink resolves through the dark theme, and an outlined card draws the emphasis stroke in its ground's ink at opacity.groundCardOutline (the boards' white cards). Field contract: a CatchField in the card draws the boards' boxed input at rest (a white fill and the emphasis stroke at field.restLineAlpha; a field.restTintOnDarkAlpha tint on ink) through --catch-field-rest-*; outside a card a field stays the quiet row. Nearest concept: catch.surface (CatchSurface), whose tones are theme surfaces, not palette grounds."
     },
     {
-      "id": "shared_link_tile",
-      "kind": "supporting-component",
-      "routeIds": [
-        "organizer_listing_canonical"
-      ],
-      "owner": "shared/parts",
-      "source": "packages/web-ui/src/components/CatchLinkTile.tsx",
-      "exportName": "CatchLinkTile",
-      "aliases": [
-        "LinkButton",
-        "LinkCard",
-        "LinkRow",
-        "BioLink",
-        "LinkInBio",
-        "LinkItem",
-        "LinktreeLink"
-      ],
-      "css": [
-        "packages/web-ui/src/components/CatchLinkTile.module.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "packages/web-ui/src/components/CatchLinkTile.stories.tsx",
-        "exportName": "Guest",
-        "states": [
-          "pinned",
-          "plain",
-          "new-tab",
-          "subtitle",
-          "owner-stats",
-          "pinned-stats",
-          "accents",
-          "title-only",
-          "board-reference",
-          "no-icon"
-        ]
-      },
-      "notes": "Website T4 under D18 (CAT-249). One link in an organiser's link-in-bio list: an optional icon tile, title, subtitle, an optional owner stats line and an outward arrow; a pinned link takes an accent ground. A new-tab link carries rel noopener and a screen-reader note."
-    },
-    {
-      "id": "shared_rating_summary",
-      "kind": "supporting-component",
-      "routeIds": [
-        "organizer_listing_canonical"
-      ],
-      "owner": "shared/parts",
-      "source": "packages/web-ui/src/components/CatchRatingSummary.tsx",
-      "exportName": "CatchRatingSummary",
-      "aliases": [
-        "RatingBreakdown",
-        "RatingHistogram",
-        "ReviewSummary",
-        "ScoreSummary",
-        "StarDistribution",
-        "RatingBars"
-      ],
-      "css": [
-        "packages/web-ui/src/components/CatchRatingSummary.module.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "packages/web-ui/src/components/CatchRatingSummary.stories.tsx",
-        "exportName": "Distributions",
-        "states": [
-          "many-reviews",
-          "few-reviews",
-          "empty-rows",
-          "without-note",
-          "on-paper",
-          "on-ink",
-          "board-reference"
-        ]
-      },
-      "notes": "Website T4 under D18 (CAT-249). An average rating in the displayXxl step over its star distribution: one coral bar per star count, scaled to the largest row and read by the caller's row label, with an optional policy note."
-    },
-    {
       "id": "shared_review_item",
       "kind": "supporting-component",
       "routeIds": [
@@ -4756,73 +4285,6 @@
       "notes": "Website T4 under D18 (CAT-249). A past moment: a graded photo under the detail-hero scrim (CatchHeroImage, the catch.detail_media twin) with white copy, or a ground when there is no photo, with an optional displayXl figure, a title and a caption at its foot. 220px tall, 170px below 840px. Nearest concept: catch.organizer_poster (CatchPoster), whose photo layout carries a kicker and a display title over the media; the v2 tile leads with a figure and a small title, so it is not a CatchPoster recipe."
     },
     {
-      "id": "shared_preview_card",
-      "kind": "supporting-component",
-      "routeIds": [
-        "organizer_listing_canonical",
-        "event_detail_canonical"
-      ],
-      "owner": "shared/parts",
-      "source": "packages/web-ui/src/components/CatchPreviewCard.tsx",
-      "exportName": "CatchPreviewCard",
-      "aliases": [
-        "EventCard",
-        "EventTile",
-        "MoreCard",
-        "TeaserCard",
-        "SummaryCard",
-        "LinkCard"
-      ],
-      "css": [
-        "packages/web-ui/src/components/CatchPreviewCard.module.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "packages/web-ui/src/components/CatchPreviewCard.stories.tsx",
-        "exportName": "Grounds",
-        "states": [
-          "grounds",
-          "no-meta",
-          "phone-size",
-          "board-reference",
-          "feature",
-          "tag",
-          "action"
-        ]
-      },
-      "notes": "Website T4 under D18 (CAT-249). One link on a ground: a status-role label, a displayXs title and a meta line held to the foot, at least 150px tall (sized to its copy below 840px). The event page uses it for \"More from\" the organiser; the organiser page's \"Next up\" card is its feature size on ink, with a tag, a detail line and an action label (CAT-251). Nearest concepts: catch.event_card (EventCard, the app ticket with an activity backdrop and clock) and catch.organizer_poster (CatchPoster); the v2 card has no media, so it is neither."
-    },
-    {
-      "id": "shared_event_poster",
-      "kind": "supporting-component",
-      "routeIds": [
-        "event_detail_canonical"
-      ],
-      "owner": "shared/parts",
-      "source": "packages/web-ui/src/components/CatchEventPoster.tsx",
-      "exportName": "CatchEventPoster",
-      "aliases": [
-        "PosterCover",
-        "TypePoster",
-        "NoPhotoCover"
-      ],
-      "css": [
-        "packages/web-ui/src/components/CatchEventPoster.module.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "packages/web-ui/src/components/CatchEventPoster.stories.tsx",
-        "exportName": "Grounds",
-        "states": [
-          "grounds",
-          "long-title",
-          "phone-size",
-          "board-reference"
-        ]
-      },
-      "notes": "Website T4 under D18 (CAT-252). An event without a photo, set in type on a ground: the kicker and date on the top line, a displayXxl title and the place at the foot, in CatchHeroImage's framed geometry (16:10 at radius lg, 4:3 below 840px). It repeats the page's own words, so it is hidden from screen readers. Nearest concepts: catch.detail_media (CatchHeroImage, whose fallback is a branded gradient without words) and catch.organizer_poster (CatchPoster, organiser material with media)."
-    },
-    {
       "id": "shared_qr_code",
       "kind": "supporting-component",
       "routeIds": [
@@ -4896,37 +4358,6 @@
         ]
       },
       "notes": "Website T4 under D18 (CAT-249), proposal L8. A link to the Catch app in the App Store or Google Play drawn with the store's official badge artwork (Apple's black SVG, Google's cropped PNG; Apple's and Google's guidelines forbid a drawn button), never recoloured, stretched or overlaid, at the D20 large (48px) or medium (40px) height. The site hosts the files (website/public/assets/store-badges, with provenance); a store with no link yet (stores.* null in packages/brand/brand.json) draws a “Coming soon on …” chip with the badge's footprint, as a button that records the press."
-    },
-    {
-      "id": "shared_catch_site_header",
-      "kind": "supporting-component",
-      "routeIds": [
-        "home",
-        "visitor_discovery"
-      ],
-      "owner": "shared/parts",
-      "source": "packages/web-ui/src/components/CatchSiteHeader.tsx",
-      "exportName": "CatchSiteHeader",
-      "aliases": [
-        "TopBar",
-        "NavBar",
-        "Masthead"
-      ],
-      "css": [
-        "packages/web-ui/src/components/CatchSiteHeader.module.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "packages/web-ui/src/components/CatchSiteHeader.stories.tsx",
-        "exportName": "Widths",
-        "states": [
-          "wide",
-          "compact",
-          "current-link",
-          "board-reference"
-        ]
-      },
-      "notes": "Website T4 under D18 (CAT-260). The Website v2 site header: the wordmark, the main links and the page's own controls (a city picker, Get the app) on one 84px row at the content width. Links not marked compact and the wide actions leave the bar below 840px; the footer carries every link. Nearest concept: shared_public_site_header (PublicSiteChrome), the legacy chrome it replaces. Since the one-header change (Explore and the city pages moved to PublicSiteHeader) no route renders it; retire it with its story and test."
     },
     {
       "id": "shared_catch_site_footer",
@@ -5021,45 +4452,6 @@
         ]
       },
       "notes": "Website T4 under D18 (CAT-260). The homepage hero art: a rounded panel on one ground with the app in a device frame and up to three decorative plan stickers, which are hidden from assistive technology and leave pages narrower than 840px. Nearest concept: CatchHeroImage, a photo hero without a device."
-    },
-    {
-      "id": "shared_format_tile",
-      "kind": "supporting-component",
-      "routeIds": [
-        "home",
-        "visitor_discovery"
-      ],
-      "owner": "shared/parts",
-      "source": "packages/web-ui/src/components/CatchFormatTile.tsx",
-      "exportName": "CatchFormatTile",
-      "aliases": [
-        "FormatCard",
-        "CategoryTile",
-        "ActivityTile",
-        "FilterTile"
-      ],
-      "css": [
-        "packages/web-ui/src/components/CatchFormatTile.module.css"
-      ],
-      "storybook": {
-        "status": "ready",
-        "story": "packages/web-ui/src/components/CatchFormatTile.stories.tsx",
-        "exportName": "Formats",
-        "states": [
-          "run",
-          "dinner",
-          "games",
-          "courts",
-          "nights-out",
-          "pressed",
-          "accent-only",
-          "photo",
-          "link",
-          "coming-soon",
-          "board-reference"
-        ]
-      },
-      "notes": "Website T4 under D18 (CAT-260). One activity format on its accent: a count line, the format's name and line, and a plan photo at its foot when there is one. It is a pressed toggle when it filters and a link when it navigates. Nearest concept: catch.chip.field (CatchChip choice), the compact filter it pairs with."
     },
     {
       "id": "shared_band_header",
@@ -6320,7 +5712,6 @@
         "packages/web-ui/src/components/CatchStack.module.css",
         "packages/web-ui/src/components/CatchBandHeader.module.css",
         "packages/web-ui/src/components/CatchFeatureTile.module.css",
-        "packages/web-ui/src/components/CatchGrid.module.css",
         "packages/web-ui/src/components/CatchChip.module.css",
         "packages/web-ui/src/components/CatchButton.module.css",
         "packages/web-ui/src/components/CatchCardGrid.module.css",
@@ -6360,7 +5751,6 @@
         "packages/web-ui/src/components/CatchStack.module.css",
         "packages/web-ui/src/components/CatchBandHeader.module.css",
         "packages/web-ui/src/components/CatchFeatureTile.module.css",
-        "packages/web-ui/src/components/CatchGrid.module.css",
         "packages/web-ui/src/components/CatchCardGrid.module.css",
         "packages/web-ui/src/components/CatchPlanCard.module.css",
         "packages/web-ui/src/components/CatchSplitSection.module.css",
@@ -6442,7 +5832,6 @@
         "packages/web-ui/src/components/CatchSurface.module.css",
         "packages/web-ui/src/components/CatchStack.module.css",
         "packages/web-ui/src/components/CatchBandHeader.module.css",
-        "packages/web-ui/src/components/CatchGrid.module.css",
         "packages/web-ui/src/components/CatchOrganizerCard.module.css",
         "packages/web-ui/src/components/CatchFeatureTile.module.css",
         "packages/web-ui/src/components/CatchButton.module.css"

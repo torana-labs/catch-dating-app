@@ -67,6 +67,7 @@ export interface ProviderFit {
  * The country's providers, best fit first for the organizer type: most
  * formats fully supported, then most supported at all, then catalog order.
  * A recommendation to show at sign-up, never a restriction.
+ * @feature payment-method-suggestions
  */
 export function recommendProviders(countryIsoCode: string,
   organizerType: CatalogOrganizerType): ProviderFit[] {
@@ -111,6 +112,7 @@ export interface CountryCollectionMethods {
   cash: true;
 }
 
+/** @feature payment-method-suggestions */
 export function collectionMethodsForCountry(countryIsoCode: string):
   CountryCollectionMethods {
   return {providerCheckout: providersForCountry(countryIsoCode),
@@ -145,6 +147,7 @@ export function referenceLooksRight(rail: TransferRail,
  * The text to encode in a payment QR for a rail whose QR Catch builds, or
  * null when the rail's QR is uploaded or absent, the payee does not fit, or
  * the currency is not in the market catalog.
+ * @feature payment-method-suggestions
  */
 export function transferQrPayload(rail: TransferRail, input: {
   payee: string; payeeName: string; amountMinor: number; currency: string;

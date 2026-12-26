@@ -61,17 +61,13 @@ void main() {
         startTime: DateTime(2025, 4, 23, 6, 30),
         endTime: DateTime(2025, 4, 23, 7, 45),
         distanceKm: 5.5,
-        bookedCount: 2,
       );
 
       expect(event.shortDateLabel, 'Wed, 23 Apr');
       expect(event.longDateLabel, 'Wednesday, 23 Apr');
       expect(event.timeRangeLabel, '6:30 AM – 7:45 AM');
       expect(event.compactTimeRangeLabel, '6:30 AM–7:45 AM');
-      expect(event.distanceLabel, '5.5km');
-      expect(event.distanceValueLabel, '5.5');
       expect(event.activitySummaryLabel, '5.5km · Easy');
-      expect(event.spotsLabel, '2/20');
     });
 
     test('uses activity labels for non-distance event formats', () {
@@ -80,8 +76,6 @@ void main() {
         distanceKm: 0,
       );
 
-      expect(event.distanceLabel, 'Dinner');
-      expect(event.distanceValueLabel, 'Dinner');
       expect(event.activitySummaryLabel, 'Dinner');
     });
   });

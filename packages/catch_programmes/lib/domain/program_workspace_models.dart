@@ -4,8 +4,8 @@ part of 'program_models.dart';
 /// class parses only the fields the scoped callable actually returns; the
 /// generated contracts remain the source of truth.
 
-/// One row of `listOrganizerPrograms` — includes the lifecycle fields the
-/// archive affordance needs (`revision` fences the mutation).
+/// One row of the organizer's program list, with the lifecycle fields the
+/// archive action needs (`revision` fences the mutation).
 class OrganizerProgramListRow {
   const OrganizerProgramListRow({
     required this.programId,
@@ -100,45 +100,12 @@ class OrganizerProgramListRow {
 
   bool get isArchived => status == 'archived';
 
+  /// Whether the program can still be restored at [now].
   bool canUnarchiveAt(DateTime now) =>
       canUnarchive &&
       isArchived &&
       anonymizedAt == null &&
       (anonymizeAt == null || anonymizeAt!.isAfter(now));
-}
-
-/// An authorized inventory response handed from creation to Events. The route
-/// rechecks account and organizer before rendering it; URL reopen reads the ID.
-class OrganizerProgramListAnchor {
-  const OrganizerProgramListAnchor({
-    required this.accountId,
-    required this.organizerId,
-    required this.row,
-  });
-  final String accountId;
-  final String organizerId;
-  final OrganizerProgramListRow row;
-}
-
-class OrganizerProgramInventoryPage {
-  const OrganizerProgramInventoryPage({
-    required this.programs,
-    this.nextCursor,
-  });
-
-  factory OrganizerProgramInventoryPage.fromCallableData(Object? value) {
-    final map = requiredMap(value, 'program inventory');
-    return OrganizerProgramInventoryPage(
-      programs: mapList(
-        map['programs'],
-        'programs',
-      ).map(OrganizerProgramListRow.fromMap).toList(growable: false),
-      nextCursor: map['nextCursor'] as String?,
-    );
-  }
-
-  final List<OrganizerProgramListRow> programs;
-  final String? nextCursor;
 }
 
 class OrganizerProgramSummary {
@@ -161,13 +128,6 @@ class OrganizerProgramSummary {
   final DateTime? archivedAt;
   final DateTime? anonymizeAt;
   final DateTime? anonymizedAt;
-
-  bool get isArchived => status == ProgramStatus.archived;
-
-  bool canUnarchiveAt(DateTime now) =>
-      isArchived &&
-      anonymizedAt == null &&
-      (anonymizeAt == null || anonymizeAt!.isAfter(now));
 }
 
 class OrganizerProgramSettings {
@@ -569,13 +529,6 @@ Map<Object?, Object?>? _directoryRow(
   if (row['programId'] != programId || row['kind'] != kind) return null;
   return requiredMap(row[kind], 'program guest directory $kind');
 }
-
-/// One `programGuestDirectoryViews` guest row as a [ProgramGuestRow].
-ProgramGuestRow programGuestRowFromDirectory(Map<Object?, Object?> row) =>
-    ProgramGuestRow.fromMap({
-      ...requiredMap(row['guest'], 'program guest directory guest'),
-      'guestId': requiredString(row, 'sourceId'),
-    });
 
 /// Field keys for the manifest import column mapper. Labels are resolved
 /// server-side; `groupLabels` accepts a comma/semicolon-separated list.

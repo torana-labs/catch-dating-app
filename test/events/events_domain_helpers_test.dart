@@ -21,33 +21,8 @@ void main() {
     });
   });
 
-  group('EventConstraints display helpers', () {
-    test('detects whether an event has requirements', () {
-      expect(const EventConstraints().hasRequirements, isFalse);
-      expect(const EventConstraints(minAge: 21).hasRequirements, isTrue);
-    });
-
-    test('builds requirement labels for each supported case', () {
-      expect(
-        const EventConstraints(
-          minAge: 21,
-          maxAge: 35,
-          maxMen: 8,
-          maxWomen: 10,
-        ).requirementLabels,
-        ['Age 21–35', 'Max 8 men', 'Max 10 women'],
-      );
-      expect(const EventConstraints(minAge: 21).requirementLabels, [
-        '21+ years',
-      ]);
-      expect(const EventConstraints(maxAge: 35).requirementLabels, [
-        'Up to 35 years',
-      ]);
-    });
-  });
-
   group('Event derived helpers', () {
-    test('exposes spots remaining and requirement presence', () {
+    test('spots remaining never drops below zero', () {
       final event = Event(
         id: 'event-1',
         organizerId: 'club-1',
@@ -67,11 +42,9 @@ void main() {
         description: 'A event',
         priceInPaise: 0,
         bookedCount: 3,
-        constraints: const EventConstraints(minAge: 21),
       );
 
       expect(event.spotsRemaining, 0);
-      expect(event.hasRequirements, isTrue);
     });
   });
 }

@@ -14,16 +14,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _UnusedFunctions extends Fake implements FirebaseFunctions {}
 
-// The exact strings `organizerFormEmbedAssets` (functions/src/organizers/
-// organizerFormEmbed.ts) returns for this URL, title and id, captured from
-// the server builder. A change to either builder must change both.
+// The exact strings for this URL, title and id. Organizers have pasted this
+// code into their own sites, which load form-embed-resize.js for its frame id.
 const _site = 'https://forms.example';
 const _canonical = '$_site/f/public_form_1234567890/';
 const _title = 'Run & "Brunch" <Sign-up> it\'s on';
 const _embedId = 'embed_Fixed-ID_123';
-const _serverEmbedUrl =
+const _expectedEmbedUrl =
     '$_site/f/public_form_1234567890/?embed=1&embedId=embed_Fixed-ID_123';
-const _serverSnippet =
+const _expectedSnippet =
     '<iframe id="catch-form-embed_Fixed-ID_123" '
     'src="https://forms.example/f/public_form_1234567890/'
     '?embed=1&amp;embedId=embed_Fixed-ID_123" '
@@ -75,7 +74,7 @@ Map<String, Object?> _summary({
 
 void main() {
   group('embed builder', () {
-    test('matches the server builder string for string', () {
+    test('builds the exact link, embed URL and escaped snippet', () {
       final assets = HostFormShareAssets.forPublicForm(
         site: Uri.parse(_site),
         publicFormId: 'public_form_1234567890',
@@ -84,8 +83,8 @@ void main() {
       );
 
       expect(assets.canonicalUrl, _canonical);
-      expect(assets.embedUrl, _serverEmbedUrl);
-      expect(assets.embedSnippet, _serverSnippet);
+      expect(assets.embedUrl, _expectedEmbedUrl);
+      expect(assets.embedSnippet, _expectedSnippet);
     });
 
     test('draws 12 random bytes as a 16-character base64url id', () {

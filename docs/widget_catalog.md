@@ -16,8 +16,8 @@ vertical scrolling or viewport caps. Multi-select filters use wrapped
 Close action. Native wheel and share-card recipes retain
 their specific transaction and capture behavior.
 
-Independent measurements use `CatchMetricSection.grid`; source-completeness
-states use `.dataQuality` with the same adaptive tile geometry. Do not recreate
+Independent measurements use `CatchMetricTile.stat` in a `CatchStack` row with
+`equal` set. Do not recreate
 organizer summary strips or wrap the tile grid in a second surface. Large text
 uses one column and natural-height labels. See the containment doctrine in
 `docs/design_language.md` for the metric-only exception.
@@ -79,7 +79,6 @@ persistent context stack.
 | `CatchSection.contained` | Fixed, shadowless frame around a related collection; semantic boundary, focus and error treatment belong to the section. | No paint or spacing overrides; ordinary information stays flat. |
 | `CatchSection.action` | One bounded task: title, optional facts, explanation and a full-width primary, secondary or destructive CTA. | No arbitrary surface knobs, field lists in details, or card merely for an empty state. |
 | `CatchSection.plain` | Flat information in an existing content lane, including Public reviews; enclosing composition owns section spacing. | Do not add a frame merely because information is empty or explanatory. |
-| `CatchSliverEmptyState` | `packages/catch_ui/lib/src/patterns/catch_sliver_empty_state.dart:8` | Sliver placement of the canonical empty-state content and shared bottom-overlay accounting. |
 | `CatchEmptyState` | It is content, not a section decision. Inside a section, leave `surface: false` and let the enclosing section own padding and chrome. A standalone route/pane may opt into `surface: true` only when that bounded region itself is the approved surface. | Do not change containment because data is absent; empty state must inherit the same owner as loaded content. |
 | Semantic borders | Choose `CatchBorderRole.separator`, `boundary`, `control`, `selected`, `focus`, `danger`, or `warning`; higher-level primitives own interaction mapping. Focus is 2 px, selected/status is 1.5 px, and resting lines are 1 px with theme-aware contrast. | Do not pair raw border colors and widths in product UI, change outline geometry for hover/press, or make an error/loading branch invent containment. |
 

@@ -3,12 +3,12 @@ import {type CSSProperties,useState} from "react";
 import {expect,userEvent,within} from "storybook/test";
 import {CatchCheckboxInput} from "./CatchCheckboxInput";
 import {CatchPageBody} from "./CatchPageBody";
-import {CatchGap} from "./CatchGap";
+import {CatchStack} from "./CatchStack";
 const noop=()=>{};
 const meta={title:"Web UI/CatchCheckboxInput",component:CatchCheckboxInput,args:{value:false,onChanged:noop,label:"I acknowledge the venue rules"}} satisfies Meta<typeof CatchCheckboxInput>;
 export default meta;
 type Story=StoryObj<typeof CatchCheckboxInput>;
-function States(){return <CatchPageBody constrainToContentWidth><CatchGap size="formField">
+function States(){return <CatchPageBody constrainToContentWidth><CatchStack gap={16}>
   <CatchCheckboxInput value={false} onChanged={noop} label="Unchecked acknowledgement" />
   <CatchCheckboxInput value onChanged={noop} label="Checked acknowledgement" />
   <CatchCheckboxInput value={false} onChanged={null} label="Disabled acknowledgement" />
@@ -16,7 +16,7 @@ function States(){return <CatchPageBody constrainToContentWidth><CatchGap size="
   <CatchCheckboxInput value={false} onChanged={noop} label="Confirm attendee details" description="This applies to everyone in the booking." />
   <CatchCheckboxInput value onChanged={noop} label="Agree" semanticLabel="Acknowledge venue rules" />
   <CatchCheckboxInput value={false} onChanged={noop} label="I acknowledge the complete venue and attendee conduct requirements." description="Full details remain readable and are never truncated." />
-</CatchGap></CatchPageBody>;}
+</CatchStack></CatchPageBody>;}
 export const Contract:Story={render:()=> <><States /><div data-catch-theme="dark" style={{background:"var(--catch-theme-bg)"}}><States /></div></>};
 export const Unchecked:Story={};
 export const Checked:Story={args:{value:true}};

@@ -74,58 +74,19 @@ enum HostAnalyticsTrafficSource {
   other,
 }
 
-/// Wire keys for [HostAnalyticsTrendPoint.metrics], as emitted by
-/// `functions/src/analytics/hostAnalytics.ts`.
+/// The wire key for [HostAnalyticsTrendPoint.metrics] that Insights draws, as
+/// emitted by `functions/src/analytics/hostAnalytics.ts`; every key sent is
+/// kept in the map.
 abstract final class HostAnalyticsTrendKeys {
-  static const eventCount = 'eventCount';
   static const bookings = 'bookings';
-  static const checkedIn = 'checkedIn';
-  static const revenueMinor = 'revenueMinor';
-  static const checkoutStarted = 'checkoutStarted';
-  static const checkoutDropoff = 'checkoutDropoff';
-  static const demand = 'demand';
-  static const reviews = 'reviews';
-  static const matches = 'matches';
-  static const chats = 'chats';
-  static const eventSaves = 'eventSaves';
-  static const listingViews = 'listingViews';
-  static const eventViews = 'eventViews';
-  static const organizerSaves = 'organizerSaves';
-
-  static const values = <String>{
-    eventCount,
-    bookings,
-    checkedIn,
-    revenueMinor,
-    checkoutStarted,
-    checkoutDropoff,
-    demand,
-    reviews,
-    matches,
-    chats,
-    eventSaves,
-    listingViews,
-    eventViews,
-    organizerSaves,
-  };
 }
 
-/// Stable summary-card ids emitted by the host analytics callable.
+/// The summary-card ids Insights draws, as emitted by the host analytics
+/// callable; cards with other ids are kept too.
 abstract final class HostAnalyticsMetricIds {
   static const listingViews = 'listingViews';
-  static const eventViews = 'eventViews';
   static const bookings = 'bookings';
-  static const attendanceRate = 'attendanceRate';
-  static const rosterGuests = 'rosterGuests';
-  static const rosterAttendanceRate = 'rosterAttendanceRate';
   static const revenue = 'revenue';
-  static const checkoutDropoff = 'checkoutDropoff';
-  static const checkoutConversionRate = 'checkoutConversionRate';
-  static const newReviews = 'newReviews';
-  static const connections = 'connections';
-  static const chats = 'chats';
-  static const combinedViews = 'combinedViews';
-  static const eventSaves = 'eventSaves';
 
   /// Booked guests who had been to one of the organizer's events before.
   static const cameBackRate = 'cameBackRate';
@@ -334,11 +295,6 @@ class HostAnalyticsEventRow {
   final int operationalAttendeeCount;
   final int operationalCheckedInCount;
   final Map<String, int> attendeeSources;
-
-  int get externalAttendeeCount =>
-      (attendeeSources['hostImport'] ?? 0) +
-      (attendeeSources['hostManual'] ?? 0) +
-      (attendeeSources['webOtp'] ?? 0);
 }
 
 class HostAnalyticsReviewSummary {

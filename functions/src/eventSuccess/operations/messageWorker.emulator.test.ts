@@ -8,8 +8,12 @@ import {harness, worker, keys, start, queuedStatus} from
   "./whatsappTestHarness";
 import {EventMessageWorker} from "./messageWorker";
 import {EventSmsWorker} from "./smsWorker";
-import {SmsDispatchStore, smsBudgetId, smsBudgetScopes, smsCollections} from
-  "./smsDispatchStore";
+import {
+  SmsDispatchStore,
+  smsBudgetId,
+  smsBudgetScopes,
+} from "./smsDispatchStore";
+import {smsCollections} from "./smsPermissionRecords";
 import {SmsPreferenceStore} from "./smsPreferenceStore";
 import {GupshupSmsProvider} from "./gupshupSmsProvider";
 import type {SmsConfig} from "./smsProtocol";

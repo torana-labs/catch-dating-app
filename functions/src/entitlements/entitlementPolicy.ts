@@ -65,6 +65,7 @@ export function grantIsActive(
   return grantRemaining(grant) > 0;
 }
 
+/** @feature plan-limits */
 export function selectConsumableGrant(
   doc: EntitlementDocumentLike,
   target: {sku: string; unit: string},
@@ -82,6 +83,7 @@ export function selectConsumableGrant(
   return active[0];
 }
 
+/** @feature plan-limits */
 export function resolveSkuLimits(
   catalog: EntitlementSkuCatalog,
   sku: string,
@@ -91,6 +93,7 @@ export function resolveSkuLimits(
   return entry.limits;
 }
 
+/** @feature plan-limits */
 export function evaluateSoftLimit(input: {
   used: number;
   limit: number | null;

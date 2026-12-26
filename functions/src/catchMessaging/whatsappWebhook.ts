@@ -8,12 +8,11 @@ import type {CatchWebhookEvent} from "./whatsappWebhookProtocol";
 import {validateCatchWhatsappWebhookEventDocument} from
   "../shared/generated/validators/catchWhatsappWebhookEventDocument";
 
-import {CATCH_RECEIPTS, isCatchStopReceipt} from
+import {isCatchStopReceipt} from
   "./whatsappEndpointStops";
 import {CatchIngressDeniedError, persistCatchVerifiedIngressEvent} from
   "./whatsappIngressStore";
 
-export const CATCH_WEBHOOK_COLLECTION = CATCH_RECEIPTS;
 const appSecret = defineSecret("CATCH_WHATSAPP_APP_SECRET");
 const verifyToken = defineSecret("CATCH_WHATSAPP_WEBHOOK_VERIFY_TOKEN");
 const wabaId = defineString("CATCH_WHATSAPP_WABA_ID", {default: ""});

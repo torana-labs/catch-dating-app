@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  assertOrganizerCapability,
   organizerSupplyCapabilitiesFor,
   verifiedOrganizerSupplyCapabilities,
 } from "./organizerSupplyCapabilities";
@@ -21,10 +20,6 @@ test("unclaimed organizers are read-only, claimable, and reviewable after end",
       claimable: true,
       reviewPolicy: "after_event_end",
     });
-    assert.throws(
-      () => assertOrganizerCapability(capabilities, "booking"),
-      (error) => (error as {code?: string}).code === "failed-precondition"
-    );
   });
 
 test("claimed organizers receive the managed capability ceiling", () => {
@@ -35,9 +30,7 @@ test("claimed organizers receive the managed capability ceiling", () => {
   assert.equal(capabilities.mode, "claimed_managed");
   assert.equal(capabilities.bookable, true);
   assert.equal(capabilities.claimable, false);
-  assert.doesNotThrow(
-    () => assertOrganizerCapability(capabilities, "host_contact")
-  );
+  assert.equal(capabilities.hostContactEnabled, true);
 });
 
 test("stored capability broadening fails closed", () => {

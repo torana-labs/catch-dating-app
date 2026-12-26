@@ -46,12 +46,14 @@ function store() {
     functionGuest("fn-sangeet"));
   fake.setDoc("programFunctionGuests/fn-mehndi_guest-1",
     functionGuest("fn-mehndi", {rsvpStatus: "declined", partySize: null}));
+  fake.setDoc("programFunctionGuests/fn-sangeet_guest-2",
+    functionGuest("fn-sangeet", {guestId: "guest-2", partySize: 5}));
   return fake;
 }
 const dbOf = (fake: FakeFirestore) =>
   fake as unknown as FirebaseFirestore.Firestore;
 
-test("a guest row is the callable's guest with its function rows", async () => {
+test("a guest row holds the guest with its own function rows", async () => {
   const fake = store();
   await reconcileProgramGuestDirectoryRow(dbOf(fake), "guest", "guest-1");
   const row = fake.getDoc("programGuestDirectoryViews/guest__guest-1")!;
@@ -84,7 +86,7 @@ test("contacts come from the selected assertions, not the flattened copy",
   async () => {
     const fake = store();
     // A flattened value that no assertion backs is restricted, so it is
-    // never disclosed, exactly as listProgramGuests resolves it.
+    // never disclosed.
     fake.updateDoc("programGuests/guest-1", {phoneE164: "+910000000000"});
     await reconcileProgramGuestDirectoryRow(dbOf(fake), "guest", "guest-1");
     const row = fake.getDoc("programGuestDirectoryViews/guest__guest-1")!;

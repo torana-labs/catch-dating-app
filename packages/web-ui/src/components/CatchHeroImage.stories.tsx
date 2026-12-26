@@ -2,9 +2,8 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import type {ReactNode} from "react";
 import {ReferenceComparison} from "../stories/referenceScreens";
 import {StoryPage} from "../stories/websiteV2Story";
-import {CatchBand} from "./CatchBand";
-import {CatchGap} from "./CatchGap";
-import {CatchGrid} from "./CatchGrid";
+import {CatchSurface} from "./CatchSurface";
+import {CatchStack} from "./CatchStack";
 import {CatchHeroImage} from "./CatchHeroImage";
 import {CatchLegacyText} from "./CatchLegacyText";
 
@@ -22,21 +21,21 @@ const alt = "Runners on the Carter Road promenade at sunset";
 
 function State({children, label}: {children: ReactNode; label: string}) {
   return (
-    <CatchGap size="related">
+    <CatchStack gap={12}>
       <span style={{display: "block", height: 180}}>{children}</span>
       <CatchLegacyText as="span" color="ink2" variant="bodyS">{label}</CatchLegacyText>
-    </CatchGap>
+    </CatchStack>
   );
 }
 
 function States() {
   return (
-    <CatchGrid columns={4} compactColumns={2}>
+    <CatchStack columns={4} compactColumns={2}>
       <State label="photo, scrim"><CatchHeroImage imageUrl={photo} semanticLabel={alt} /></State>
       <State label="no-scrim"><CatchHeroImage imageUrl={photo} semanticLabel={alt} showScrim={false} /></State>
       <State label="image-error"><CatchHeroImage imageUrl="/assets/events/missing-photo.jpg" semanticLabel={alt} /></State>
       <State label="fallback-gradient"><CatchHeroImage /></State>
-    </CatchGrid>
+    </CatchStack>
   );
 }
 
@@ -44,8 +43,8 @@ function States() {
 export const Contract: Story = {
   render: () => (
     <StoryPage>
-      <CatchBand aria-label="Light" pb="compact" pt="compact"><States /></CatchBand>
-      <CatchBand aria-label="Dark" ground="ink" pb="compact" pt="compact"><States /></CatchBand>
+      <CatchSurface aria-label="Light" as="section" block="band" padding="compact"><States /></CatchSurface>
+      <CatchSurface aria-label="Dark" as="section" block="band" color="ink" padding="compact"><States /></CatchSurface>
     </StoryPage>
   ),
 };

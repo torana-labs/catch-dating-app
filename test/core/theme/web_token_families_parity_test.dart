@@ -53,7 +53,6 @@ void main() {
       'progressIndicator': CatchStroke.progressIndicator,
       'avatarRing': CatchStroke.avatarRing,
       'selection': CatchStroke.selection,
-      'passProgress': CatchStroke.passProgress,
     };
     for (final MapEntry(:key, :value) in strokes.entries) {
       expect(number('catch-stroke-${kebab(key)}'), value, reason: key);
@@ -163,15 +162,10 @@ void main() {
             ),
             'sectionCount': CatchTextStyles.sectionCount(context, color: color),
             'monoLabel': CatchTextStyles.monoLabel(context, color: color),
-            'monoCapsLabel': CatchTextStyles.monoCapsLabel(
-              context,
-              color: color,
-            ),
             'monoLabelS': CatchTextStyles.monoLabelS(context, color: color),
             'meta': CatchTextStyles.meta(context, color: color),
             'badge': CatchTextStyles.badge(context, color: color),
             'badgeCaps': CatchTextStyles.badgeCaps(context, color: color),
-            'numericLarge': CatchTextStyles.numericLarge(context, color: color),
           };
           return const SizedBox.shrink();
         },
@@ -200,11 +194,6 @@ void main() {
           const color = Color(0xFF000000);
           steps = {
             'displayXs': CatchTextStyles.displaySm(context, color: color),
-            'displayS': CatchTextStyles.displayS(context, color: color),
-            'displayM': CatchTextStyles.displayM(context, color: color),
-            'displayL': CatchTextStyles.displayL(context, color: color),
-            'displayXl': CatchTextStyles.displayXl(context, color: color),
-            'displayXxl': CatchTextStyles.displayXxl(context, color: color),
           };
           return const SizedBox.shrink();
         },

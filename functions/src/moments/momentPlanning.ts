@@ -438,22 +438,6 @@ export function nominalDueAtMillis(
   return run.dueAtMillis;
 }
 
-export function selectDueRuns(
-  runs: ReadonlyArray<RunRecord>,
-  nowMillis: number,
-  limit: number,
-): RunRecord[] {
-  requireMillis(nowMillis);
-  if (!Number.isSafeInteger(limit) || limit <= 0) {
-    throw new RangeError("Due-run limit must be a positive safe integer.");
-  }
-  return runs
-    .filter((run) => run.status === "planned" && run.dueAtMillis <= nowMillis)
-    .sort((a, b) => a.dueAtMillis - b.dueAtMillis ||
-      a.runId.localeCompare(b.runId))
-    .slice(0, limit);
-}
-
 export function resolveFireDisposition(
   run: RunRecord,
   moment: MomentDefinition,

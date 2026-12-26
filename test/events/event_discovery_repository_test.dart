@@ -459,7 +459,7 @@ Future<void> _seedDiscoverableEvent(
     'discoveryCityName': cityName,
     'discoveryMarketId': marketId,
     'discoveryActivityKind': event.activityKind.name,
-    'discoveryGeoCell': eventDiscoveryGeoCellFor(
+    'discoveryGeoCell': _serverGeoCell(
       latitude: latitude!,
       longitude: longitude!,
     ),
@@ -474,3 +474,8 @@ Future<void> _seedDiscoverableEvent(
     'discoveryMaxAge': event.constraints.maxAge,
   });
 }
+
+/// The cell the server writes on a listed event (`eventDiscoveryGeoCell` in
+/// `functions/src/events/eventDiscoveryProjection.ts`).
+String _serverGeoCell({required double latitude, required double longitude}) =>
+    '${(latitude / 0.08).floor()}:${(longitude / 0.08).floor()}';

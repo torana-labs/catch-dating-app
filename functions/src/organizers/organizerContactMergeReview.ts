@@ -4,23 +4,16 @@ import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {requireAuth} from "../shared/auth";
 import type {
   OrganizerContactDocument,
-  OrganizerContactEventEdgeDocument,
   OrganizerContactIdentityClaimDocument,
   OrganizerContactIdentityLinkDocument,
   OrganizerContactMergeReviewDecisionDocument,
 } from "../shared/generated/firestoreAdminTypes";
-import type {ListOrganizerContactMergeCandidatesCallablePayload} from
-  "../shared/generated/listOrganizerContactMergeCandidatesCallablePayload";
 import type {ListOrganizerContactMergeCandidatesCallableResponse} from
   "../shared/generated/listOrganizerContactMergeCandidatesCallableResponse";
 import type {ReviewOrganizerContactMergeCandidateCallablePayload} from
   "../shared/generated/reviewOrganizerContactMergeCandidateCallablePayload";
 import type {ReviewOrganizerContactMergeCandidateCallableResponse} from
   "../shared/generated/reviewOrganizerContactMergeCandidateCallableResponse";
-import {
-  validateListOrganizerContactMergeCandidatesCallablePayload,
-} from
-  "../shared/generated/validators/listOrganizerContactMergeCandidatesInput";
 import {
   validateReviewOrganizerContactMergeCandidateCallablePayload,
 } from
@@ -32,12 +25,9 @@ import {validateCallableWithAjv} from "../shared/validation";
 import {organizerManagers} from "../platform/callables/policies";
 import {callableWithLimits} from "../platform/callables/callable";
 
-const defaultPageSize = 20;
-const maxPageSize = 50;
 const maxClaimScan = 200;
 const maxLinkScan = 500;
 const maxCandidateScan = 200;
-const firestoreInLimit = 30;
 
 type Candidate =
   ListOrganizerContactMergeCandidatesCallableResponse["candidates"][number];
@@ -63,96 +53,6 @@ export interface CandidateSeed {
   identityHashes: Set<string>;
   confidence: Candidate["confidence"];
   updatedAtMillis: number;
-}
-
-interface MergeReviewCursor {
-  version: 1;
-  updatedAtMillis: number;
-  candidateId: string;
-}
-
-/** Lists verified UID/phone ambiguity pairs with evidence derived on read. */
-export async function listOrganizerContactMergeCandidatesHandler(
-  request: CallableRequest<unknown>,
-  deps: MergeReviewDeps = defaultDeps
-): Promise<ListOrganizerContactMergeCandidatesCallableResponse> {
-  const actorUid = requireAuth(request);
-  const data = validateCallableWithAjv<
-    ListOrganizerContactMergeCandidatesCallablePayload
-  >(
-    request,
-    validateListOrganizerContactMergeCandidatesCallablePayload,
-    normalizeListPayload
-  );
-  const db = deps.firestore();
-  await deps.checkRateLimit(
-    db,
-    actorUid,
-    "listOrganizerContactMergeCandidates",
-    {maxRequests: 60, windowMs: 60 * 1000}
-  );
-  await requireOrganizerManager({db, organizerId: data.organizerId, actorUid});
-
-  const [claimSnap, proposedLinkSnap] = await Promise.all([
-    db.collection("organizerContactIdentityClaims")
-      .where("organizerId", "==", data.organizerId)
-      .where("state", "==", "conflicted")
-      .orderBy("updatedAt", "desc")
-      .orderBy(admin.firestore.FieldPath.documentId(), "desc")
-      .limit(maxClaimScan + 1)
-      .get(),
-    db.collection("organizerContactIdentityLinks")
-      .where("organizerId", "==", data.organizerId)
-      .where("confidence", "==", "proposed")
-      .orderBy("updatedAt", "desc")
-      .orderBy(admin.firestore.FieldPath.documentId(), "desc")
-      .limit(maxLinkScan + 1)
-      .get(),
-  ]);
-  const seeds = mergeCandidateSeeds([
-    ...verifiedCandidateSeeds(
-      data.organizerId,
-      claimSnap.docs.slice(0, maxClaimScan).map((document) => ({
-        id: document.id,
-        data: document.data() as OrganizerContactIdentityClaimDocument,
-      }))
-    ),
-    ...proposedCandidateSeeds(
-      data.organizerId,
-      proposedLinkSnap.docs.slice(0, maxLinkScan).map((document) => ({
-        id: document.id,
-        data: document.data() as OrganizerContactIdentityLinkDocument,
-      }))
-    ),
-  ]).slice(0, maxCandidateScan + 1);
-  const cursor = decodeCursor(data.cursor ?? null);
-  const afterCursor = seeds.filter((seed) => candidateIsAfter(seed, cursor));
-  const requestedLimit = Math.min(data.limit ?? defaultPageSize, maxPageSize);
-  const selectedSeeds = afterCursor.slice(0, requestedLimit);
-  const candidates = await hydrateCandidates({
-    db,
-    organizerId: data.organizerId,
-    actorUid,
-    seeds: selectedSeeds,
-  });
-  const visible = candidates.filter((candidate) =>
-    candidate.decisionState !== "differentPeople"
-  );
-  const dismissed = candidates.filter((candidate) =>
-    candidate.decisionState === "differentPeople"
-  );
-  const hasMore = afterCursor.length > selectedSeeds.length ||
-    seeds.length > maxCandidateScan || claimSnap.size > maxClaimScan ||
-    proposedLinkSnap.size > maxLinkScan;
-  const last = selectedSeeds.at(-1);
-  return {
-    organizerId: data.organizerId,
-    candidates: visible,
-    dismissedCandidates: dismissed,
-    nextCursor: hasMore && last ? encodeCursor(last) : null,
-    truncated: seeds.length > maxCandidateScan ||
-      claimSnap.size > maxClaimScan || proposedLinkSnap.size > maxLinkScan,
-  };
 }
 
 /** Stores or reverses a durable different-people decision for one real pair. */
@@ -395,7 +295,7 @@ function mergeCandidateSeeds(seeds: CandidateSeed[]): CandidateSeed[] {
   return [...byId.values()].sort(compareSeeds);
 }
 
-/** Deterministic pair id shared by listing and review mutations. */
+/** Deterministic pair id shared by the pair's view and its review. */
 export function organizerContactMergeCandidateId(
   organizerId: string,
   contactIds: readonly string[]
@@ -406,58 +306,9 @@ export function organizerContactMergeCandidateId(
     .digest("hex").slice(0, 48)}`;
 }
 
-async function hydrateCandidates(params: {
-  db: FirebaseFirestore.Firestore;
-  organizerId: string;
-  actorUid: string;
-  seeds: CandidateSeed[];
-}): Promise<Candidate[]> {
-  if (params.seeds.length === 0) return [];
-  const contactIds = [...new Set(params.seeds.flatMap((seed) =>
-    seed.contactIds))];
-  const contactSnapshots = await params.db.getAll(...contactIds.map(
-    (contactId) => params.db.collection("organizerContacts").doc(contactId)
-  ));
-  const contactEntries = contactSnapshots.map((snapshot) => [
-    snapshot.id,
-    snapshot.data() as OrganizerContactDocument | undefined,
-  ] as const);
-  const contacts = new Map(contactEntries.filter((entry) => {
-    const contact = entry[1];
-    return contact?.organizerId === params.organizerId &&
-      contact.deletedAt === null && contact.hiddenAt == null &&
-      contact.identityState !== "merged";
-  }) as Array<readonly [string, OrganizerContactDocument]>);
-  const [edges, links, decisions] = await Promise.all([
-    loadEdges(params.db, params.organizerId, [...contacts.keys()]),
-    loadSupportingLinks(params.db, params.organizerId, params.seeds),
-    params.db.getAll(...params.seeds.map((seed) => params.db
-      .collection("organizerContactMergeReviewDecisions")
-      .doc(seed.candidateId))),
-  ]);
-  const decisionById = new Map(decisions.map((snapshot) => [
-    snapshot.id,
-    snapshot.data() as
-      OrganizerContactMergeReviewDecisionDocument | undefined,
-  ] as const));
-  const result: Candidate[] = [];
-  for (const seed of params.seeds) {
-    if (!contacts.has(seed.contactIds[0]) ||
-        !contacts.has(seed.contactIds[1])) continue;
-    const decision = decisionById.get(seed.candidateId);
-    const row = mergeCandidateRow({organizerId: params.organizerId, seed,
-      contacts, events: edges, supportingLinks: links, decision});
-    result.push({...row,
-      canReopen: row.decisionState === "differentPeople" &&
-        decision?.reviewedByUid === params.actorUid});
-  }
-  return result;
-}
-
 /**
- * One candidate pair with its evidence, as listOrganizerContactMergeCandidates
- * returns it, except the reader-specific canReopen. Shared with the
- * hostContactMergeCandidateViews trigger.
+ * One candidate pair with its evidence, as hostContactMergeCandidateViews
+ * holds it. Whether a dismissed pair can be reopened depends on the reader.
  * @param {object} params The seed and the facts read for it.
  * @return {Omit<Candidate, "canReopen">} The candidate row.
  */
@@ -514,51 +365,6 @@ export function mergeCandidateRow(params: {
     decisionState: validDecision?.state ?? "none",
     decisionRevision: validDecision?.revision ?? null,
   };
-}
-
-async function loadEdges(
-  db: FirebaseFirestore.Firestore,
-  organizerId: string,
-  contactIds: string[]
-): Promise<Map<string, Set<string>>> {
-  const eventsByContact = new Map<string, Set<string>>();
-  for (const batch of chunks(contactIds, firestoreInLimit)) {
-    if (batch.length === 0) continue;
-    const snapshot = await db.collection("organizerContactEventEdges")
-      .where("contactId", "in", batch).get();
-    for (const document of snapshot.docs) {
-      const edge = document.data() as OrganizerContactEventEdgeDocument;
-      if (edge.organizerId !== organizerId || !batch.includes(edge.contactId)) {
-        continue;
-      }
-      const eventIds = eventsByContact.get(edge.contactId) ?? new Set<string>();
-      eventIds.add(edge.eventId);
-      eventsByContact.set(edge.contactId, eventIds);
-    }
-  }
-  return eventsByContact;
-}
-
-async function loadSupportingLinks(
-  db: FirebaseFirestore.Firestore,
-  organizerId: string,
-  seeds: CandidateSeed[]
-): Promise<OrganizerContactIdentityLinkDocument[]> {
-  const hashes = [...new Set(seeds.flatMap((seed) =>
-    [...seed.identityHashes]))];
-  const result: OrganizerContactIdentityLinkDocument[] = [];
-  for (const batch of chunks(hashes, firestoreInLimit)) {
-    if (batch.length === 0) continue;
-    const snapshot = await db.collection("organizerContactIdentityLinks")
-      .where("identityHash", "in", batch).get();
-    for (const document of snapshot.docs) {
-      const link = document.data() as OrganizerContactIdentityLinkDocument;
-      if (link.organizerId === organizerId) {
-        result.push(link);
-      }
-    }
-  }
-  return result;
 }
 
 async function assertActiveContacts(
@@ -618,46 +424,11 @@ async function candidatePairExists(
   ).some((seed) => samePair(seed.contactIds, contactIds));
 }
 
-function candidateIsAfter(
-  seed: CandidateSeed,
-  cursor: MergeReviewCursor | null
-): boolean {
-  if (!cursor) return true;
-  if (seed.updatedAtMillis !== cursor.updatedAtMillis) {
-    return seed.updatedAtMillis < cursor.updatedAtMillis;
-  }
-  return seed.candidateId.localeCompare(cursor.candidateId) < 0;
-}
-
 function compareSeeds(left: CandidateSeed, right: CandidateSeed): number {
   if (left.updatedAtMillis !== right.updatedAtMillis) {
     return right.updatedAtMillis - left.updatedAtMillis;
   }
   return right.candidateId.localeCompare(left.candidateId);
-}
-
-function encodeCursor(seed: CandidateSeed): string {
-  return Buffer.from(JSON.stringify({
-    version: 1,
-    updatedAtMillis: seed.updatedAtMillis,
-    candidateId: seed.candidateId,
-  } satisfies MergeReviewCursor)).toString("base64url");
-}
-
-function decodeCursor(value: string | null): MergeReviewCursor | null {
-  if (!value) return null;
-  try {
-    const parsed = JSON.parse(Buffer.from(value, "base64url").toString()) as
-      Partial<MergeReviewCursor>;
-    if (parsed.version !== 1 ||
-        !Number.isSafeInteger(parsed.updatedAtMillis) ||
-        Number(parsed.updatedAtMillis) < 0 ||
-        typeof parsed.candidateId !== "string" ||
-        !/^ocmc_[a-f0-9]{48}$/.test(parsed.candidateId)) throw new Error();
-    return parsed as MergeReviewCursor;
-  } catch {
-    throw new HttpsError("invalid-argument", "Merge review cursor is invalid.");
-  }
 }
 
 function sortedPair(contactIds: readonly string[]): [string, string] {
@@ -683,18 +454,6 @@ function nextRevision(
   now: FirebaseFirestore.Timestamp
 ): number {
   return Math.max(current + 1, now.toMillis(), 1);
-}
-
-function chunks<T>(values: T[], size: number): T[][] {
-  const result: T[][] = [];
-  for (let start = 0; start < values.length; start += size) {
-    result.push(values.slice(start, start + size));
-  }
-  return result;
-}
-
-function normalizeListPayload(value: unknown): unknown {
-  return normalizePayloadStrings(value, ["organizerId", "cursor"]);
 }
 
 function normalizeReviewPayload(value: unknown): unknown {

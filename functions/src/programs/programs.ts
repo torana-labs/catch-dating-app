@@ -21,7 +21,6 @@
 ) */
 import {createHash} from "node:crypto";
 import * as admin from "firebase-admin";
-import {FieldPath} from "firebase-admin/firestore";
 import {CallableRequest, HttpsError} from "firebase-functions/v2/https";
 import {logger} from "firebase-functions";
 import {requireAuth} from "../shared/auth";
@@ -38,12 +37,10 @@ import {
   nextRevision,
   requireProgramMutable,
 } from "../shared/programAuthority";
-import {loadProgramOverviewCounts} from "./programOverviewCounts";
 import {stageCoManagerViews, stageProgramAuthority} from
   "./programAuthorityWrites";
 import {replanProgramMoments} from "../moments/momentRunner";
 import type {
-  OrganizerDocument,
   OrganizerProgramDocument,
   ProgramFunctionDocument,
   ProgramHotelDocument,
@@ -53,14 +50,10 @@ import type {CreateOrganizerProgramCallablePayload} from
   "../shared/generated/createOrganizerProgramCallablePayload";
 import type {UpdateOrganizerProgramCallablePayload} from
   "../shared/generated/updateOrganizerProgramCallablePayload";
-import type {ListOrganizerProgramsCallablePayload} from
-  "../shared/generated/listOrganizerProgramsCallablePayload";
 import type {ProgramIdCallablePayload} from
   "../shared/generated/programIdCallablePayload";
 import type {OrganizerProgramCallableResponse} from
   "../shared/generated/organizerProgramCallableResponse";
-import type {OrganizerProgramListCallableResponse} from
-  "../shared/generated/organizerProgramListCallableResponse";
 import type {ProgramMutationCallableResponse} from
   "../shared/generated/programMutationCallableResponse";
 import {
@@ -70,7 +63,6 @@ import {
   validateUpdateOrganizerProgramCallablePayload,
 } from "../shared/generated/validators/updateOrganizerProgramInput";
 import {
-  validateListOrganizerProgramsCallablePayload,
 } from "../shared/generated/validators/listOrganizerProgramsInput";
 import {
   validateProgramIdCallablePayload,
@@ -390,170 +382,6 @@ export async function updateOrganizerProgramHandler(
   };
 }
 
-export async function listOrganizerProgramsHandler(
-  request: CallableRequest<unknown>,
-  deps: ProgramDeps = defaultDeps
-): Promise<OrganizerProgramListCallableResponse> {
-  const actorUid = requireAuth(request);
-  const data =
-    validateCallableWithAjv<ListOrganizerProgramsCallablePayload>(
-      request,
-      validateListOrganizerProgramsCallablePayload,
-      normalizeProgramPayload
-    );
-  const db = deps.firestore();
-  await deps.checkRateLimit(db, actorUid, "listOrganizerPrograms", {
-    maxRequests: 60, windowMs: 60 * 1000,
-  });
-  const pageSize = data.limit ?? 50;
-  const {programDocs, hasMore} =
-    await db.runTransaction(async (tx) => {
-      await requireActiveProgramAccount({db, actorUid, transaction: tx});
-      const organizerSnap = await tx.get(
-        db.collection("organizers").doc(data.organizerId));
-      if (!organizerSnap.exists) {
-        throw new HttpsError("not-found", "Organizer not found.");
-      }
-      const organizer = requireDoc<OrganizerDocument>(
-        organizerSnap, "OrganizerDocument");
-      const isManager = isOrganizerManager(organizer, actorUid);
-      if (data.programId !== undefined) {
-        const program = await tx.get(
-          db.collection("organizerPrograms").doc(data.programId)
-        );
-        if (!program.exists ||
-            program.data()?.organizerId !== data.organizerId) {
-          throw new HttpsError(
-            "not-found", "Program is unavailable in this organizer."
-          );
-        }
-        await requireProgramSetupAccess({
-          db, programId: data.programId, actorUid,
-          transaction: tx, now: deps.now(),
-        });
-        return {programDocs: [program], hasMore: false};
-      }
-      let query = db.collection("organizerPrograms")
-        .where("organizerId", "==", data.organizerId);
-      // Apply creator ownership before the read bound; never fetch an organizer
-      // page and filter afterward, which can omit the creator's own programs.
-      if (!isManager) query = query.where("createdBy", "==", actorUid);
-      query = query
-        .orderBy("startsAt", "desc")
-        .orderBy(FieldPath.documentId(), "desc");
-      if (data.cursor !== undefined) {
-        const stableCursor = decodeProgramInventoryCursor(data.cursor);
-        const cursorId = stableCursor?.programId ?? data.cursor;
-        const cursor = await tx.get(
-          db.collection("organizerPrograms").doc(cursorId)
-        );
-        if (!cursor.exists || cursor.data()?.organizerId !== data.organizerId ||
-            (!isManager && cursor.data()?.createdBy !== actorUid)) {
-          throw new HttpsError(
-            "not-found", "Program inventory cursor is unavailable."
-          );
-        }
-        query = stableCursor === null ? query.startAfter(cursor) :
-          query.startAfter(
-            admin.firestore.Timestamp.fromMillis(stableCursor.startsAtMillis),
-            stableCursor.programId
-          );
-      }
-      const snap = await tx.get(query.limit(pageSize + 1));
-      if (!isManager && data.cursor === undefined && snap.empty) {
-        throw new HttpsError("permission-denied",
-          "This account has no created programs in this organizer.");
-      }
-      return {
-        programDocs: snap.docs.slice(0, pageSize),
-        hasMore: snap.size > pageSize,
-      };
-    });
-  // Batch only the authorized inventory IDs. Bound work to two reads for the
-  // canonical 50-row inventory; partial or failed counts never conceal rows.
-  const functionCounts = new Map<string, number>();
-  const countReadLimit = 2000;
-  for (let offset = 0; offset < programDocs.length; offset += 30) {
-    const ids = programDocs.slice(offset, offset + 30).map((doc) => doc.id);
-    try {
-      const functions = await db.collection("programFunctions")
-        .where("organizerId", "==", data.organizerId)
-        .where("programId", "in", ids).limit(countReadLimit + 1).get();
-      if (functions.size > countReadLimit) continue;
-      for (const id of ids) functionCounts.set(id, 0);
-      for (const doc of functions.docs) {
-        const value = doc.data();
-        if (value.organizerId === data.organizerId &&
-            functionCounts.has(value.programId)) {
-          functionCounts.set(value.programId,
-            functionCounts.get(value.programId)! + 1);
-        }
-      }
-    } catch (error) {
-      logger.warn("Program inventory count unavailable", {error});
-    }
-  }
-  const overview = await loadProgramOverviewCounts(db, data.organizerId,
-    programDocs.map((doc) => doc.id));
-  let exactProgram: OrganizerProgramDocument | null = null;
-  if (data.programId !== undefined) {
-    const programId = data.programId;
-    // Count reads can outlive a grant, approval, account or organizer role.
-    // Read current authority again; cached expiry alone cannot prove access.
-    const setup = await db.runTransaction(async (tx) => {
-      await requireActiveProgramAccount({db, actorUid, transaction: tx});
-      const current = await requireProgramSetupAccess({
-        db, programId, actorUid, transaction: tx, now: deps.now(),
-      });
-      if (current.program.organizerId !== data.organizerId) {
-        throw new HttpsError(
-          "not-found", "Program is unavailable in this organizer.");
-      }
-      return current;
-    });
-    exactProgram = setup.program;
-    // Sample time after the final awaited read, with no later awaits before
-    // returning the row from the same freshly authorized program version.
-    if (setup.administration !== null) {
-      programAdministrationDeadline(
-        setup.administration, deps.now().toMillis());
-    }
-  }
-  const lastProgram = hasMore ? requireDoc<OrganizerProgramDocument>(
-    programDocs.at(-1)!, "OrganizerProgramDocument") : null;
-  return {
-    nextCursor: lastProgram === null ? null : encodeProgramInventoryCursor({
-      startsAtMillis: lastProgram.startsAt.toMillis(),
-      programId: programDocs.at(-1)!.id,
-    }),
-    programs: programDocs.map((doc) => {
-      const program = exactProgram ?? requireDoc<OrganizerProgramDocument>(
-        doc, "OrganizerProgramDocument");
-      return {
-        programId: doc.id,
-        kind: program.kind,
-        title: program.title,
-        status: program.status,
-        timezone: program.timezone,
-        startsAtMillis: program.startsAt.toMillis(),
-        endsAtMillis: program.endsAt.toMillis(),
-        capabilities: program.capabilities,
-        canArchive: program.createdBy === actorUid &&
-          program.status !== "archived",
-        canUnarchive: program.createdBy === actorUid &&
-          program.status === "archived",
-        ...(functionCounts.has(doc.id) ?
-          {functionCount: functionCounts.get(doc.id)!} : {}),
-        ...(overview.get(doc.id) ?? {}),
-        archivedAtMillis: program.archivedAt?.toMillis() ?? null,
-        anonymizeAtMillis: program.anonymizeAt?.toMillis() ?? null,
-        anonymizedAtMillis: program.anonymizedAt?.toMillis() ?? null,
-        revision: program.revision,
-      };
-    }),
-  };
-}
-
 export async function getOrganizerProgramHandler(
   request: CallableRequest<unknown>,
   deps: ProgramDeps = defaultDeps
@@ -693,44 +521,6 @@ function canonicalProgramCreateJson(value: unknown): string {
       .join(",")}}`;
   }
   return JSON.stringify(value);
-}
-
-type ProgramInventoryCursor = {
-  startsAtMillis: number;
-  programId: string;
-};
-
-function encodeProgramInventoryCursor(cursor: ProgramInventoryCursor): string {
-  const payload = JSON.stringify({
-    v: 1,
-    s: cursor.startsAtMillis,
-    i: cursor.programId,
-  });
-  return `v1.${Buffer.from(payload).toString("base64url")}`;
-}
-
-function decodeProgramInventoryCursor(
-  value: string
-): ProgramInventoryCursor | null {
-  if (!value.startsWith("v1.")) return null;
-  try {
-    const decoded = JSON.parse(
-      Buffer.from(value.slice(3), "base64url").toString("utf8")
-    ) as {v?: unknown; s?: unknown; i?: unknown};
-    if (decoded.v !== 1 || !Number.isSafeInteger(decoded.s) ||
-        (decoded.s as number) < 0 || typeof decoded.i !== "string" ||
-        decoded.i.length < 1 || decoded.i.length > 180) {
-      throw new Error("Invalid cursor payload.");
-    }
-    return {
-      startsAtMillis: decoded.s as number,
-      programId: decoded.i,
-    };
-  } catch {
-    throw new HttpsError(
-      "invalid-argument", "Program inventory cursor is invalid."
-    );
-  }
 }
 
 function isIanaTimeZone(value: string): boolean {

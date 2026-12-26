@@ -413,14 +413,6 @@ export function nextPrepaidState(params: {
     outcome: "applied"};
 }
 
-/** Tenure in milliseconds at a point in time. */
-export function tenureMillis(membership: Pick<HostMembershipDocument,
-  "tenure">, nowMillis: number): number {
-  const {accumulatedMillis, stretchStartedAtMillis} = membership.tenure;
-  return accumulatedMillis + (stretchStartedAtMillis === null ? 0 :
-    Math.max(0, nowMillis - stretchStartedAtMillis));
-}
-
 const dayMillis = 24 * 60 * 60 * 1000;
 
 /**

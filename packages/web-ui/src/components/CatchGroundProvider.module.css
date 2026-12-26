@@ -41,7 +41,7 @@
   --catch-accent-ink-secondary: var(--catch-format-nights-out-ink-secondary);
 }
 
-/* On a colour the theme's inks become the format's, as CatchBand remaps them
+/* On a colour the theme's inks become the format's, as a CatchSurface band remaps them
  * for its grounds: secondary copy must read on the colour, not on paper. */
 .ground[data-ground="colour"] {
   --catch-theme-ink: var(--catch-accent-ink);

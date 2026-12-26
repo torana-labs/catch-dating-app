@@ -391,52 +391,6 @@ Widget catchTabBarIdentityContractStates(BuildContext context) {
   );
 }
 
-@widgetbook.UseCase(
-  name: 'Contract states',
-  type: CatchPageIndicator,
-  path: '[Core primitives]/Navigation',
-)
-Widget catchPageDotsContractStates(BuildContext context) {
-  return const WidgetbookContractFrame(
-    title: 'CatchPageIndicator',
-    contractId: 'catch.page_dots',
-    states: [
-      'first-selected',
-      'middle-selected',
-      'semantic-label',
-      'custom-size',
-    ],
-    children: [
-      WidgetbookContractStateCard(
-        label: 'first-selected',
-        child: CatchPageIndicator(selectedIndex: 0, itemCount: 4),
-      ),
-      WidgetbookContractStateCard(
-        label: 'middle-selected',
-        child: CatchPageIndicator(selectedIndex: 2, itemCount: 4),
-      ),
-      WidgetbookContractStateCard(
-        label: 'semantic-label',
-        child: CatchPageIndicator(
-          selectedIndex: 1,
-          itemCount: 3,
-          semanticLabel: 'Page 2 of 3',
-        ),
-      ),
-      WidgetbookContractStateCard(
-        label: 'custom-size',
-        child: CatchPageIndicator(
-          selectedIndex: 1,
-          itemCount: 3,
-          selectedWidth: 32,
-          dotWidth: 8,
-          dotHeight: 8,
-        ),
-      ),
-    ],
-  );
-}
-
 final _contractFourTabBarItems = [
   CatchTabBarItem<String>(
     id: 'home',

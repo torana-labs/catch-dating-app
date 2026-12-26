@@ -16,34 +16,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('the summary names its likely departures', () {
-    const summary = EventSuccessPresenceSummary(
-      liveControlRevision: 3,
-      nextRoundIndex: 2,
-      policy: EventSuccessPresencePolicy(
-        heartbeatIntervalSeconds: 30,
-        presentWindowSeconds: 90,
-        likelyDepartedAfterSeconds: 300,
-      ),
-      entries: [
-        EventSuccessPresenceEntry(
-          uid: 'present-1',
-          displayName: 'Present guest',
-          state: EventSuccessPresenceState.present,
-          heartbeatAtMillis: 900,
-        ),
-        EventSuccessPresenceEntry(
-          uid: 'departed-1',
-          displayName: 'Departed guest',
-          state: EventSuccessPresenceState.likelyDeparted,
-          heartbeatAtMillis: 1,
-        ),
-      ],
-      lateArrivals: [],
-    );
-    expect(summary.likelyDeparted.single.uid, 'departed-1');
-  });
-
   test('the heartbeat response carries the catalog policy', () {
     final heartbeat = EventSuccessPresenceHeartbeat.fromJson({
       'presenceState': 'present',
@@ -145,8 +117,8 @@ void main() {
         );
         async.elapse(const Duration(seconds: 210));
         expect(
-          container.read(provider).requireValue.likelyDeparted.single.uid,
-          'guest-1',
+          container.read(provider).requireValue.entries.single.state,
+          EventSuccessPresenceState.likelyDeparted,
         );
         expect(heartbeatListens, 1);
       });

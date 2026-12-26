@@ -60,11 +60,6 @@ class EventSuccessCompanionLaunchRegistry {
   }) {
     _launchedKeys.add(_launchKey(eventId: eventId, moment: moment));
   }
-
-  void reset() {
-    _openEventIdsByUid.clear();
-    _launchedKeys.clear();
-  }
 }
 
 /// Session lifetime, like the registry it records launches in: a launch

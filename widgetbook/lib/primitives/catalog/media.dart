@@ -1,10 +1,7 @@
-import 'package:catch_events/domain/event.dart';
 import 'package:catch_events/parts/activity_map_pin.dart';
 import 'package:catch_events/parts/event_activity_badge.dart';
 import 'package:catch_events/parts/event_activity_visuals.dart';
 import 'package:catch_events/parts/event_backdrop_image.dart';
-import 'package:catch_events/parts/event_card.dart';
-import 'package:catch_events/parts/event_thumbnail.dart';
 import 'package:catch_kernel/activity_taxonomy.dart';
 import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
@@ -116,51 +113,6 @@ Widget catchHeroImageCatalogStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Catalog states',
-  type: EventThumbnail,
-  path: '[Core catalog]/Media',
-)
-Widget catchEventThumbnailCatalogStates(BuildContext context) {
-  return const WidgetbookCatalogFrame(
-    title: 'EventThumbnail',
-    catalogId: 'core.widgets.event_thumbnail',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'fallback / scrims',
-        child: WidgetbookContractWrap(
-          crossAxisAlignment: WrapCrossAlignment.start,
-          children: [
-            _ThumbnailBox(
-              child: EventThumbnail(
-                photoUrl: null,
-                pace: PaceLevel.easy,
-                activityKind: ActivityKind.socialRun,
-              ),
-            ),
-            _ThumbnailBox(
-              child: EventThumbnail(
-                photoUrl: null,
-                pace: PaceLevel.moderate,
-                activityKind: ActivityKind.dinner,
-                scrim: CatchMediaOverlayVariant.full,
-              ),
-            ),
-            _ThumbnailBox(
-              child: EventThumbnail(
-                photoUrl: null,
-                pace: PaceLevel.fast,
-                activityKind: ActivityKind.pickleball,
-                scrim: CatchMediaOverlayVariant.none,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
   type: CatchGradedImage,
   path: '[Core catalog]/Media',
 )
@@ -222,51 +174,6 @@ Widget eventActivityBackdropCatalogStates(BuildContext context) {
 
 @widgetbook.UseCase(
   name: 'Catalog states',
-  type: EventCard,
-  path: '[Core catalog]/Event cards',
-)
-Widget catchEventCardCatalogStates(BuildContext context) {
-  return WidgetbookCatalogFrame(
-    title: 'EventCard',
-    catalogId: 'core.widgets.event_card',
-    children: [
-      WidgetbookCatalogStateCard(
-        label: 'ticket / status / compact width',
-        child: WidgetbookContractWrap(
-          crossAxisAlignment: WrapCrossAlignment.start,
-          children: [
-            EventCard(
-              width: WidgetbookPreviewLayout.compactComponentWidth,
-              title: 'Bandra easy 5K',
-              subtitle: 'Hosted by Catch Run Club',
-              timeLabel: '7:30 PM',
-              countdownLabel: 'Tonight',
-              priceLabel: 'Free',
-              capacityLabel: '12 going / 4 left',
-              activityKind: ActivityKind.socialRun,
-              statusLabel: "You're in",
-              onTap: widgetbookNoop,
-            ),
-            EventCard(
-              width: WidgetbookPreviewLayout.compactComponentWidth,
-              title: 'Pickleball doubles mixer',
-              subtitle: 'Courtside social rotations',
-              timeLabel: '6 PM',
-              countdownLabel: 'Sat',
-              priceLabel: '₹799',
-              capacityLabel: '8 going / 2 left',
-              activityKind: ActivityKind.pickleball,
-              onTap: widgetbookNoop,
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
-}
-
-@widgetbook.UseCase(
-  name: 'Catalog states',
   type: EventActivityBadge,
   path: '[Core catalog]/Event cards',
 )
@@ -277,16 +184,10 @@ Widget eventVisualAtomsCatalogStates(BuildContext context) {
     catalogId: 'core.widgets.event_activity_badge',
     children: [
       WidgetbookCatalogStateCard(
-        label: 'stamp / clock / status pill',
+        label: 'stamp / status pill',
         child: WidgetbookContractWrap(
           children: [
             EventActivityBadge(visual: visual),
-            CatchClockIndicator(
-              accent: visual.accent,
-              time: const TimeOfDay(hour: 18, minute: 30),
-              size: 42,
-              centerDotRadius: 2,
-            ),
             CatchBadge.ticketStatus(label: 'Going', color: visual.accent),
             CatchBadge.ticketStatus(
               label: 'Full',
@@ -298,24 +199,6 @@ Widget eventVisualAtomsCatalogStates(BuildContext context) {
       ),
     ],
   );
-}
-
-class _ThumbnailBox extends StatelessWidget {
-  const _ThumbnailBox({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(CatchRadius.md),
-      child: SizedBox(
-        width: WidgetbookPreviewLayout.narrowComponentWidth,
-        height: WidgetbookPreviewLayout.catalogThumbnailHeight,
-        child: child,
-      ),
-    );
-  }
 }
 
 class _GradeSample extends StatelessWidget {

@@ -107,17 +107,12 @@ final class HostNewOrganizerPhotoInput extends HostOrganizerMediaInput {
   final XFile image;
   final UploadedPhoto? uploadedPhoto;
 
-  bool get isUploaded => uploadedPhoto != null;
-
   HostNewOrganizerPhotoInput copyWith({UploadedPhoto? uploadedPhoto}) =>
       HostNewOrganizerPhotoInput(
         id: id,
         image: image,
         uploadedPhoto: uploadedPhoto ?? this.uploadedPhoto,
       );
-
-  HostNewOrganizerPhotoInput clearUpload() =>
-      HostNewOrganizerPhotoInput(id: id, image: image);
 
   @override
   UploadedPhoto get resolvedPhoto => uploadedPhoto!;
@@ -154,7 +149,6 @@ class HostOrganizerEditController implements HostOrganizerEditActions {
 
   static final updateOrganizerMutation = Mutation<void>();
   static final updateMediaMutation = Mutation<HostOrganizerMediaSaveResult>();
-  static final publicationMutation = Mutation<void>();
 
   final Ref _ref;
 

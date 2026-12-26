@@ -2,7 +2,6 @@ import type {Meta, StoryObj} from "@storybook/react-vite";
 import {type CSSProperties, type ReactNode, useState} from "react";
 import {expect, userEvent, within} from "storybook/test";
 import {CatchChip, type CatchChipData} from "./CatchChip";
-import {CatchGap} from "./CatchGap";
 import {CatchPageBody} from "./CatchPageBody";
 import {CatchRoot} from "./CatchRoot";
 import {CatchStack} from "./CatchStack";
@@ -15,8 +14,8 @@ const meta = {title: "Web UI/CatchChip", component: CatchChip, args: {recipe: "t
 export default meta;
 type Story = StoryObj<typeof meta>;
 function States() {
-  return <CatchGap size="formField">
-    <CatchGap direction="horizontal" size="inline" wrap>
+  return <CatchStack gap={16}>
+    <CatchStack direction="row" gap={8} wrap>
       <CatchChip recipe="tag" label="Tonight" /><CatchChip recipe="tag" label="Weekend" leading={glyph} />
       <CatchChip recipe="selectable" label="Resting" selected={false} onChanged={noop} />
       <CatchChip recipe="selectable" label="Selected" selected onChanged={noop} />
@@ -26,16 +25,16 @@ function States() {
       <CatchChip recipe="removable" label="Rooftop" onRemove={noop} />
       <CatchChip recipe="activity" data={data} /><CatchChip recipe="activity" data={data} emphasis="solid" />
       <CatchChip recipe="activity" data={{...data, label: "Dinner", accent: "dinner"}} onTap={noop} />
-    </CatchGap>
-    <CatchGap direction="horizontal" size="inline" wrap role="radiogroup" aria-label="Single choice">
+    </CatchStack>
+    <CatchStack direction="row" gap={8} wrap role="radiogroup" aria-label="Single choice">
       <CatchChip recipe="choice" label="Single" mode="single" selected onPressed={noop} />
-    </CatchGap>
-    <CatchGap direction="horizontal" size="inline" wrap>
+    </CatchStack>
+    <CatchStack direction="row" gap={8} wrap>
       <CatchChip recipe="choice" label="Multiple" mode="multiple" selected onPressed={noop} />
       <CatchChip recipe="choice" label="Disabled choice" mode="multiple" selected={false} onPressed={null} />
-    </CatchGap>
+    </CatchStack>
     <div style={{maxWidth: "180px"}}><CatchChip recipe="tag" label="A very long passive metadata label" /></div>
-  </CatchGap>;
+  </CatchStack>;
 }
 function InteractiveChip() {
   const [selected, setSelected] = useState(false);
@@ -98,12 +97,12 @@ export const Interactive: Story = {
 // Every pigment and affected recipe participates in browser contrast enforcement.
 export const AllActivities: Story = {render: () => <>
   {(["light", "dark"] as const).map((theme) => <div key={theme} data-catch-theme={theme} style={{background: "var(--catch-theme-bg)"}}>
-    <CatchPageBody constrainToContentWidth><CatchGap size="formField">
-      {(["social-run", "running", "walking", "pickleball", "padel", "tennis", "badminton", "cycling", "spin-class", "yoga", "strength-training", "dinner", "pub-quiz", "bar-crawl", "singles-mixer", "open-activity"] as const).map((accent) => <CatchGap key={accent} direction="horizontal" size="inline" wrap>
+    <CatchPageBody constrainToContentWidth><CatchStack gap={16}>
+      {(["social-run", "running", "walking", "pickleball", "padel", "tennis", "badminton", "cycling", "spin-class", "yoga", "strength-training", "dinner", "pub-quiz", "bar-crawl", "singles-mixer", "open-activity"] as const).map((accent) => <CatchStack key={accent} direction="row" gap={8} wrap>
         <CatchChip recipe="activity" data={{label: `${accent} soft`, icon: glyph, accent}} />
         <CatchChip recipe="activity" data={{label: `${accent} solid`, icon: glyph, accent}} emphasis="solid" />
         <CatchChip recipe="selectable" label={`${accent} selected`} selected accent={accent} onChanged={noop} />
-      </CatchGap>)}
-    </CatchGap></CatchPageBody>
+      </CatchStack>)}
+    </CatchStack></CatchPageBody>
   </div>)}
 </>};

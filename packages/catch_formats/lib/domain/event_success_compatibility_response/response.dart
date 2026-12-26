@@ -43,10 +43,4 @@ final class EventSuccessCompatibilityResponse {
     'createdAt': firestoreTimestampFromDateTime(createdAt),
     'updatedAt': firestoreTimestampFromDateTime(updatedAt),
   };
-
-  String? answerIdFor(String questionId) =>
-      EventSuccessCompatibilityQuestionnaire.answerIdForQuestion(
-        answerIds,
-        questionId,
-      );
 }

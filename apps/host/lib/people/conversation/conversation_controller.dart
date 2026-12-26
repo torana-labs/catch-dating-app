@@ -16,6 +16,7 @@ import 'package:catch_pages/inbox/chats_list_view_model.dart';
 import 'package:catch_platform/cache/app_clock.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_profiles/data/public_profiles_lookup.dart';
+import 'package:catch_programmes/data/organizer_program_views_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -75,20 +76,18 @@ HostConversationState hostConversationController(
   final organizerId = request.organizerId;
   final requestedProgramId = request.scope?.programId;
   if (requestedProgramId != null) {
-    final program = catchAsyncStateFromAsyncValue(
-      ref.watch(
-        hostInboxProgramAudiencePagesProvider(organizerId, requestedProgramId),
-      ),
+    final read = catchAsyncStateFromAsyncValue(
+      ref.watch(hostInboxProgramProvider(organizerId, requestedProgramId)),
     );
-    if (program.hasError || program.hasStaleError) {
+    if (read.hasError || read.hasStaleError) {
       return HostConversationState(
         status: HostConversationStatus.error,
         scope: request.scope,
-        error: program.error,
+        error: read.error,
       );
     }
-    final page = program.value;
-    return page == null
+    final program = read.value;
+    return program == null
         ? HostConversationState(
             status: HostConversationStatus.loading,
             scope: request.scope,
@@ -96,7 +95,7 @@ HostConversationState hostConversationController(
         : HostConversationState(
             status: HostConversationStatus.program,
             scope: request.scope,
-            programTitle: page.program.title,
+            programTitle: program.title,
           );
   }
   final now = ref.watch(appClockProvider).now();
@@ -527,9 +526,7 @@ class HostConversationReadActions {
   ) {
     final organizerId = request.organizerId;
     if (request.scope?.programId case final programId?) {
-      _ref.invalidate(
-        hostInboxProgramAudiencePagesProvider(organizerId, programId),
-      );
+      _ref.invalidate(organizerProgramViewStreamProvider(programId));
       return;
     }
     final person = state.person;

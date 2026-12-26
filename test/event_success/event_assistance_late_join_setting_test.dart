@@ -31,7 +31,7 @@ void main() {
     expect(view.status, AssistanceSettingStatus.unconfigured);
     expect(view.effective, isNull);
     expect(view.suggested!.setting, isA<AssistanceTemplateEnabled>());
-    expect(view.suggested!.destination, isA<LateJoinConfirmedProgress>());
+    expect(view.suggested!.rules.destination, isA<LateJoinConfirmedProgress>());
   });
 
   test(
@@ -191,9 +191,10 @@ void main() {
               as Map)['destination'] =
           'foreign destination';
       expect(change.toJson(), before);
-      expect((template.destination as LateJoinItinerary).permittedStopIds, [
-        'one',
-      ]);
+      expect(
+        (template.rules.destination as LateJoinItinerary).permittedStopIds,
+        ['one'],
+      );
       expect(
         () => destination.permittedStopIds.add('three'),
         throwsUnsupportedError,

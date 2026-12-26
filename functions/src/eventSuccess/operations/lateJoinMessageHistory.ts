@@ -5,8 +5,7 @@ import {MessageRecord, parseMessageRecord} from "./messageOutbox";
 import type {LateJoinSourceScope} from "./lateJoinSourceReader";
 import {MAX_LATE_JOIN_HISTORY, projectLateJoinMessageHistory,
   LateJoinMessageHistory} from "./lateJoinHistoryProjection";
-export {MAX_LATE_JOIN_HISTORY, projectLateJoinMessageHistory,
-  LateJoinMessageHistory} from "./lateJoinHistoryProjection";
+export {LateJoinMessageHistory} from "./lateJoinHistoryProjection";
 export type LateJoinHistoryScope = LateJoinSourceScope & {episodeId: string};
 
 /** All occurrences and lifecycle states of this guest's late-join episode. */

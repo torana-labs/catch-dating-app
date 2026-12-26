@@ -1,4 +1,5 @@
 import 'package:catch_bookings/domain/event_attendee.dart';
+import 'package:catch_events/domain/event.dart';
 import 'package:catch_formats/domain/event_success_compatibility_response.dart';
 import 'package:catch_formats/domain/event_success_feature_state.dart';
 import 'package:catch_formats/domain/event_success_playbooks.dart';
@@ -25,37 +26,25 @@ void main() {
       repository = EventSuccessRepository(firestore, functions: functions);
     });
 
-    test('creates a default host plan for an event once', () async {
-      final event = buildEvent(capacityLimit: 28);
-
-      final plan = await repository.ensurePlanForEvent(event);
-      final samePlan = await repository.ensurePlanForEvent(event);
-
-      expect(plan.eventId, 'event-1');
-      expect(plan.organizerId, event.organizerId);
-      expect(plan.targetAttendeeCount, 28);
-      expect(plan.playbookId, EventSuccessPlaybookLibrary.socialRun.id);
-      expect(
-        plan.selectedModuleIds,
-        containsAll(plan.playbook.nonConfigurableModuleIds),
+    /// The plan the server saves when an event is published.
+    Future<EventSuccessPlan> savedPlan(Event event) async {
+      final plan = EventSuccessPlan.defaultForEvent(
+        event,
+        now: event.startTime,
       );
-      expect(samePlan.createdAt, plan.createdAt);
-      final rawPlan = await firestore
+      await firestore
           .collection('eventSuccessPlans')
           .doc(event.id)
-          .get();
-      expect(rawPlan.data(), isNot(contains('liveControlRevision')));
-      expect(rawPlan.data(), isNot(contains('assignmentDraftRevision')));
-      expect(rawPlan.data(), isNot(contains('publishedRotationRoundIndex')));
-      expect(rawPlan.data(), isNot(contains('publishedRevealRoundIndex')));
-    });
+          .set(plan.toJson());
+      return plan;
+    }
 
     test('fetches a saved plan by event id', () async {
       final event = buildEvent();
 
       expect(await repository.fetchPlan(event.id), isNull);
 
-      final plan = await repository.ensurePlanForEvent(event);
+      final plan = await savedPlan(event);
       final fetched = await repository.fetchPlan(event.id);
 
       expect(fetched?.eventId, plan.eventId);
@@ -67,18 +56,17 @@ void main() {
       'saves host setup and live steps through the fenced callables',
       () async {
         final event = buildEvent();
-        final plan = await repository.ensurePlanForEvent(event);
-        final draft = plan.hostDraft
-            .withModuleSelection('wingman_requests', false)
-            .copyWith(
-              conversationGraphConsentMode:
-                  EventSuccessConversationGraphConsentMode.optOut,
-            );
-
-        await repository.savePlan(
-          plan.copyWithDraft(draft, updatedAt: plan.updatedAt),
-          expectedUpdatedAt: plan.updatedAt,
+        final plan = await savedPlan(event);
+        final edited = plan.copyWith(
+          selectedModuleIds: [
+            for (final id in plan.selectedModuleIds)
+              if (id != 'wingman_requests') id,
+          ],
+          conversationGraphConsentMode:
+              EventSuccessConversationGraphConsentMode.optOut,
         );
+
+        await repository.savePlan(edited, expectedUpdatedAt: plan.updatedAt);
         await repository.updateActiveStep(
           eventId: event.id,
           activeStepIndex: 2,
@@ -87,7 +75,6 @@ void main() {
 
         // The setup goes to the server with exactly the fields the plan
         // screen used to write; the client no longer writes the plan.
-        final edited = plan.copyWithDraft(draft, updatedAt: plan.updatedAt);
         final save =
             functions.httpsCallable('saveEventSuccessPlanSetup')
                 as TestHttpsCallable;

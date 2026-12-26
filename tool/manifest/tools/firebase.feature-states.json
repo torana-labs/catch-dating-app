@@ -26,6 +26,7 @@
     "tool/firebase/feature_states.json",
     "tool/firebase/feature_states.test.mjs",
     "tool/firebase/list_firebase_function_targets.mjs",
+    "tool/lib/github_issues.mjs",
     "website/src/**/*.ts",
     "website/src/**/*.tsx"
   ],
