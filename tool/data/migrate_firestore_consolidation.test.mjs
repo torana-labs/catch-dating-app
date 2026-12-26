@@ -1939,7 +1939,7 @@ function fakeDb(seed) {
       limit: (value) => query(after, value, filters),
       startAfter: (doc) => query(doc.id, limit, filters),
       where: (field, op, value) => {
-        assert.ok(op === "==" || op === "array-contains", op);
+        assert.ok(["==", "in", "array-contains"].includes(op), op);
         return query(after, limit, [...filters, [field, value, op]]);
       },
       async get() {
@@ -1951,7 +1951,7 @@ function fakeDb(seed) {
           .filter((doc) => filters.every(([field, value, op]) => {
             const actual = field.split(".").reduce((item, key) => item?.[key], doc.data());
             return op === "array-contains" ? Array.isArray(actual) && actual.includes(value) :
-              actual === value;
+              op === "in" ? value.includes(actual) : actual === value;
           }))
           .slice(0, limit ?? Infinity);
         return {docs, empty: docs.length === 0};

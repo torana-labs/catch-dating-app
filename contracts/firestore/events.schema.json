@@ -735,77 +735,23 @@
           },
           "waitlistedCount": {
             "const": 0
-          }
-        },
-        "not": {
-          "anyOf": [
-            {
-              "required": [
-                "eventCityId"
-              ]
-            },
-            {
-              "required": [
-                "eventMarketId"
-              ]
-            },
-            {
-              "required": [
-                "setupDefaults"
-              ]
-            },
-            {
-              "required": [
-                "seriesId"
-              ]
-            },
-            {
-              "required": [
-                "eventOrigin"
-              ]
-            },
-            {
-              "required": [
-                "runtimeAccess"
-              ]
-            },
-            {
-              "required": [
-                "publicRegistrationMode"
-              ]
-            },
-            {
-              "required": [
-                "listing"
-              ]
-            },
-            {
-              "required": [
-                "firstPublishedAt"
-              ]
-            },
-            {
-              "required": [
-                "discoveryMarketId"
-              ]
-            }
-          ]
+          },
+          "eventCityId": false,
+          "eventMarketId": false,
+          "setupDefaults": false,
+          "seriesId": false,
+          "eventOrigin": false,
+          "runtimeAccess": false,
+          "publicRegistrationMode": false,
+          "listing": false,
+          "firstPublishedAt": false,
+          "discoveryMarketId": false
         }
       },
       "else": {
-        "not": {
-          "anyOf": [
-            {
-              "required": [
-                "programId"
-              ]
-            },
-            {
-              "required": [
-                "programDetails"
-              ]
-            }
-          ]
+        "properties": {
+          "programId": false,
+          "programDetails": false
         }
       }
     },
