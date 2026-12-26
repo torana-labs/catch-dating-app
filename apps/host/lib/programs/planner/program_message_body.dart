@@ -218,7 +218,9 @@ class HostProgramMessageBody extends StatelessWidget {
             CatchChatBubble(
               text: hostProgramMessageTemplatePreview(l10n, draft.template),
               variant: CatchChatBubbleVariant.host,
-              format: CatchFormat.nightsOut,
+              format:
+                  CatchRootScope.maybeOf(context)?.format ??
+                  CatchFormat.nightsOut,
               author: CatchChatAuthor(name: hostName),
             ),
           ],

@@ -5,7 +5,7 @@ import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
 import 'package:catch_programmes/data/program_planner_repository.dart';
-import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,7 +35,7 @@ class HostProgramMessagesScreen extends ConsumerWidget {
               ? HostProgramStatus.ready
               : HostProgramStatus.loading);
     return CatchRoot(
-      format: CatchFormat.nightsOut,
+      format: programFormat(program.program),
       child: CatchScreen(
         key: const ValueKey<String>('host-programme-messages-screen'),
         topBar: CatchTopBar(

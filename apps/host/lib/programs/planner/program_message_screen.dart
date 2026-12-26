@@ -16,7 +16,7 @@ import 'package:catch_programmes/data/program_planner_repository.dart';
 import 'package:catch_programmes/data/program_transport_views_repository.dart';
 import 'package:catch_programmes/domain/program_message_models.dart';
 import 'package:catch_programmes/domain/program_models.dart';
-import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -174,7 +174,7 @@ class _HostProgramMessageScreenState
     final canSave =
         draft != null && draft.isComplete && sender != null && !_saving;
     return CatchRoot(
-      format: CatchFormat.nightsOut,
+      format: programFormat(program.program),
       child: CatchScreen(
         key: const ValueKey<String>('host-programme-message-screen'),
         topBar: CatchTopBar(

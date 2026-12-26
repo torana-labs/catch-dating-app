@@ -5,6 +5,7 @@ import 'package:catch_host_app/programs/planner/lodging/program_lodging_controll
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_membership_body.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_setup_body.dart';
 import 'package:catch_host_app/programs/planner/lodging/program_lodging_state.dart';
+import 'package:catch_host_app/programs/planner/program_format.dart';
 import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/errors/app_error_message.dart';
 import 'package:catch_platform/riverpod_ui/catch_async_value_adapter.dart';
@@ -13,7 +14,6 @@ import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/data/program_projection_lifetime.dart';
 import 'package:catch_programmes/domain/program_lodging_board.dart';
 import 'package:catch_programmes/domain/program_lodging_setup.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -189,7 +189,7 @@ class _HostProgramLodgingScreenState
       ),
     };
     return CatchRoot(
-      format: CatchFormat.nightsOut,
+      format: ref.watch(hostProgramFormatProvider(widget.programId)),
       // The board's list and rooms are panes that scroll themselves; the
       // frame scrolls every other view.
       child: body is HostProgramLodgingBody

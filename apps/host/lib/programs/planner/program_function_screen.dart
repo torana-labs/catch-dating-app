@@ -8,7 +8,7 @@ import 'package:catch_l10n/l10n.dart';
 import 'package:catch_platform/l10n/catch_ui_copy.dart';
 import 'package:catch_platform/routing/route_contract.dart';
 import 'package:catch_programmes/domain/program_models.dart';
-import 'package:catch_tokens/catch_tokens.dart';
+import 'package:catch_programmes/parts/program_brand_format.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,7 +47,7 @@ class _HostProgramFunctionScreenState
     final function = state.function(widget.functionId);
     final program = state.program;
     return CatchRoot(
-      format: CatchFormat.nightsOut,
+      format: programFormat(program),
       child: CatchScreen(
         key: const ValueKey<String>('host-programme-function-screen'),
         topBar: CatchTopBar(

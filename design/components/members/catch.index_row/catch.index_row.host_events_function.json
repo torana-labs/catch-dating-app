@@ -1,0 +1,26 @@
+{
+  "id": "catch.index_row.host_events_function",
+  "symbol": "HostEventsFunctionRow",
+  "file": "packages/catch_programmes/lib/parts/host_events_function_row.dart",
+  "summary": "One program function among the organizer's events as a system row: the date tile in the program's color, the function's name, its program, time and venue.",
+  "states": [
+    "coming",
+    "tonight"
+  ],
+  "governance": {
+    "conceptRole": "member",
+    "conceptId": "catch.index_row",
+    "parentConceptId": "catch.index_row",
+    "qualifier": "adapter",
+    "decisionRef": "contract-family:catch.index_row"
+  },
+  "level": "L5",
+  "roleNoun": "Row",
+  "naming": {
+    "useCase": "HostEventsFunction",
+    "comparedWith": [
+      "catch.index_row"
+    ],
+    "reason": "Binds a program function to the system row beside ordinary events. CatchIndexRow owns the row anatomy, density and tap target; this member adds no layout or painting of its own."
+  }
+}
