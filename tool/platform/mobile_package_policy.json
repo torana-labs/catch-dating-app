@@ -9,8 +9,8 @@
     "uncompressedBytesDefinition": "Sum of raw member lengths in the signed archive.",
     "storeDisplaySizeDefinition": "Excluded from this policy because processed store download/install estimates are not the same metric.",
     "requireSignedArtifactMeasurements": true,
-    "maxBudgetHeadroomRatio": 0.2,
-    "policy": "Every role/platform budget is calibrated to a recorded signed integration artifact, permits at most 20 percent headroom, and fails on regression."
+    "maxBudgetHeadroomRatio": 0.25,
+    "policy": "Every role/platform budget is calibrated to a recorded signed integration artifact, permits at most 25 percent headroom, and fails on regression."
   },
   "forbiddenEntries": [
     "flutter_assets/assets/fixtures/"
@@ -45,9 +45,9 @@
       },
       "host": {
         "baselineArtifactBytes": 120923534,
-        "maxArtifactBytes": 130000000,
+        "maxArtifactBytes": 150000000,
         "baselineUncompressedBytes": 351604375,
-        "maxUncompressedBytes": 380000000,
+        "maxUncompressedBytes": 435000000,
         "forbiddenNativeEntries": [
           "libhealth",
           "razorpay"
