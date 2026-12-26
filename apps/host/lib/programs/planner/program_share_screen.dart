@@ -1,8 +1,8 @@
 import 'package:catch_host_app/programs/planner/program_controller.dart';
+import 'package:catch_host_app/programs/planner/program_format.dart';
 import 'package:catch_host_app/programs/planner/program_reports_controller.dart';
 import 'package:catch_host_app/programs/planner/program_share_body.dart';
 import 'package:catch_l10n/l10n.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,7 +20,7 @@ class HostProgramShareScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final state = ref.watch(hostProgramShareControllerProvider(programId));
     return CatchRoot(
-      format: CatchFormat.nightsOut,
+      format: watchProgramFormat(ref, programId),
       child: CatchScreen(
         key: const ValueKey<String>('host-programme-share-screen'),
         topBar: CatchTopBar(

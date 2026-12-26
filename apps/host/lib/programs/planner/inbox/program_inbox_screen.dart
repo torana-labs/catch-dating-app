@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:catch_host_app/programs/planner/inbox/program_inbox_body.dart';
+import 'package:catch_host_app/programs/planner/program_format.dart';
 import 'package:catch_host_app/programs/planner/program_routes.dart';
 import 'package:catch_host_app/programs/planner/program_state.dart';
 import 'package:catch_l10n/l10n.dart';
@@ -15,7 +16,6 @@ import 'package:catch_programmes/data/program_inbox_views_repository.dart';
 import 'package:catch_programmes/data/program_snapshot_reader.dart';
 import 'package:catch_programmes/data/program_work_repository.dart';
 import 'package:catch_programmes/domain/program_whatsapp_models.dart';
-import 'package:catch_tokens/catch_tokens.dart';
 import 'package:catch_ui/catch_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -219,7 +219,7 @@ class _HostProgramInboxScreenState
         ? HostProgramStatus.loading
         : HostProgramStatus.ready;
     return CatchRoot(
-      format: CatchFormat.nightsOut,
+      format: watchProgramFormat(ref, widget.programId),
       child: CatchScreen.fixed(
         key: const ValueKey<String>('host-programme-inbox-screen'),
         // Once the inbox is ready its pane header carries the title, back

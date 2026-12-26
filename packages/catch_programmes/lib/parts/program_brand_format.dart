@@ -13,7 +13,14 @@ CatchFormat programBrandFormat(ProgramBrandColor color) => switch (color) {
 
 /// The solid block colour of a program's tile and headers.
 CatchSurfaceColor programBrandSurface(ProgramBrandColor color) =>
-    CatchSurfaceColor.values.byName(programBrandFormat(color).name);
+    programFormatSurface(programBrandFormat(color));
+
+/// The solid block colour of a page drawn in [format]; the standard one for
+/// a page with none.
+CatchSurfaceColor programFormatSurface(CatchFormat? format) =>
+    CatchSurfaceColor.values.byName(
+      (format ?? programBrandFormat(ProgramBranding.standard.color)).name,
+    );
 
 /// The colour a program's own pages are drawn in; the standard one until the
 /// program is read.
