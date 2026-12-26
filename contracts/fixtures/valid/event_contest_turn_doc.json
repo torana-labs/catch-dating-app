@@ -1,0 +1,38 @@
+{
+  "eventId": "event-1",
+  "organizerId": "organizer-1",
+  "stage": "turn",
+  "poolIndex": null,
+  "roundIndex": 0,
+  "order": 0,
+  "sides": [
+    {
+      "entryId": "entry-1",
+      "fromContestId": null
+    }
+  ],
+  "resourceUnitId": null,
+  "startsAt": {
+    "_seconds": 1786620000,
+    "_nanoseconds": 0
+  },
+  "endsAt": null,
+  "status": "final",
+  "result": {
+    "scores": [
+      8.5
+    ],
+    "winnerEntryId": null,
+    "reportedByUid": "host-1",
+    "confirmedByUid": "host-1"
+  },
+  "revision": 2,
+  "createdAt": {
+    "_seconds": 1786620000,
+    "_nanoseconds": 0
+  },
+  "updatedAt": {
+    "_seconds": 1786620000,
+    "_nanoseconds": 0
+  }
+}

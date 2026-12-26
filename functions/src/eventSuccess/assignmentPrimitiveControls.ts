@@ -1,5 +1,15 @@
-import type {UserProfileDocument} from
-  "../shared/generated/firestoreAdminTypes";
+import {HttpsError} from "firebase-functions/v2/https";
+import {
+  eventRunSettingsFor,
+  eventRunSettingsNotBuilt,
+  eventRunSettingsProblems,
+  type EventGroupingRule,
+  type EventRunSettingsPlan,
+} from "../domain/formats/eventRunSettings";
+import type {
+  EventFormatSnapshot,
+  UserProfileDocument,
+} from "../shared/generated/firestoreAdminTypes";
 import {runningPreferencesFromUserProfileDoc} from
   "../shared/profileProjection";
 import type {AssignmentConstraintConfig} from "./assignmentConstraints";
@@ -9,9 +19,6 @@ import type {
   AssignmentRotationRepeatStrategy,
 } from "./assignmentOptimizer";
 import type {PlannerArrivalGroupPolicy} from "./assignmentPlanner";
-
-export type AssignmentPrimitiveActivityAttribute =
-  "paceBand" | "skillBand" | "roleBand" | "gender" | "ageBand";
 
 /** Profile signals an event must name explicitly before they are read. */
 export type AssignmentOptInProfileAttribute = "gender" | "ageBand";
@@ -25,16 +32,6 @@ export interface AssignmentPrimitiveStructureConfig {
   arrivalGroupPolicy?: unknown;
 }
 
-const VALID_ACTIVITY_ATTRIBUTES =
-  new Set<AssignmentPrimitiveActivityAttribute>([
-    "paceBand",
-    "skillBand",
-    "roleBand",
-    "gender",
-    "ageBand",
-  ]);
-const OPT_IN_PROFILE_ATTRIBUTES =
-  new Set<AssignmentOptInProfileAttribute>(["gender", "ageBand"]);
 const DEFAULT_MAX_PAIR_MEETINGS = 2;
 const CURRENT_RUN_PREFERENCES_VERSION = 1;
 const DEFAULT_PACE_MIN_SECS_PER_KM = 300;
@@ -66,19 +63,46 @@ export interface StructureConfigRosterEntry {
 }
 
 /**
- * Maps saved structure controls to every engine input they drive.
- * @param {AssignmentPrimitiveStructureConfig} config Saved structure config.
+ * Maps a saved plan to every engine input it drives. Its grouping rules come
+ * from the event's run settings, whichever fields they were saved in.
+ * @param {object} plan The saved plan.
+ * @param {EventFormatSnapshot | undefined} eventFormat The event's format.
  * @return {StructureConfigEngineInputs} Engine inputs.
  */
-export function engineInputsForStructureConfig(
-  config?: AssignmentPrimitiveStructureConfig
+export function engineInputsForPlan(
+  plan: EventRunSettingsPlan & {
+    structureConfig?: AssignmentPrimitiveStructureConfig;
+  },
+  eventFormat?: EventFormatSnapshot
 ): StructureConfigEngineInputs {
+  const settings = eventRunSettingsFor(plan, eventFormat);
+  const formRuleIds = new Set(
+    (plan.assignmentFeatureRules ?? []).map((rule) => rule.featureId));
+  // Older plans carry only what the engine already does.
+  const problems = plan.runSettings === undefined ? [] : [
+    ...eventRunSettingsProblems(settings, formRuleIds),
+    ...eventRunSettingsNotBuilt(settings),
+  ];
+  if (problems.length > 0) {
+    throw new HttpsError("failed-precondition", problems.join(" "));
+  }
+  // Form rules reach the engine with each guest's permission, separately.
+  const rules = settings.rules.filter(({fact}) => fact.source !== "form");
+  const named = (mode: EventGroupingRule["mode"]) => rules
+    .filter((rule) => rule.mode === mode).map(({fact}) => fact.key);
+  const balanceAttributes = named("balance");
+  const clusterAttributes = named("together");
   return {
-    constraints: assignmentConstraintsForStructureConfig(config),
-    rotationPolicy: rotationPolicyForStructureConfig(config),
-    attributeObjectives: attributeObjectivesForStructureConfig(config),
-    arrivalGroupPolicy: arrivalGroupPolicyForStructureConfig(config),
-    optInProfileAttributes: optInProfileAttributesForStructureConfig(config),
+    constraints: balanceAttributes.length + clusterAttributes.length === 0 ?
+      {} : {activity: {balanceAttributes, clusterAttributes}},
+    rotationPolicy: rotationPolicyForStructureConfig(plan.structureConfig),
+    attributeObjectives: named("oneOfEach")
+      .map((attribute) => ({attribute, mode: "cover", weight: 40})),
+    arrivalGroupPolicy:
+      arrivalGroupPolicyForStructureConfig(plan.structureConfig),
+    optInProfileAttributes: new Set(rules
+      .filter(({fact}) => fact.source === "profile")
+      .map(({fact}) => fact.key as AssignmentOptInProfileAttribute)),
   };
 }
 
@@ -123,85 +147,16 @@ export function rotationPolicyForStructureConfig(
 }
 
 /**
- * Maps saved structure controls to optimizer assignment constraints.
- * @param {AssignmentPrimitiveStructureConfig} config Saved structure config.
- * @return {AssignmentConstraintConfig} Optimizer constraints.
- */
-export function assignmentConstraintsForStructureConfig(
-  config?: AssignmentPrimitiveStructureConfig
-): AssignmentConstraintConfig {
-  const balanceAttributes = sanitizeActivityAttributes(
-    config?.balanceActivityAttributes
-  );
-  const clusterAttributes = sanitizeActivityAttributes(
-    config?.clusterActivityAttributes,
-    new Set(balanceAttributes)
-  );
-  if (balanceAttributes.length === 0 && clusterAttributes.length === 0) {
-    return {};
-  }
-  return {
-    activity: {
-      balanceAttributes,
-      clusterAttributes,
-    },
-  };
-}
-
-/**
- * Maps saved cover controls to generic objectives. Balance and cluster stay
- * on the constraint path so legacy pod and pair events keep their scorer.
- * @param {AssignmentPrimitiveStructureConfig} config Saved structure config.
- * @return {AssignmentAttributeObjectiveConfig[]} Objective configs.
- */
-export function attributeObjectivesForStructureConfig(
-  config?: AssignmentPrimitiveStructureConfig
-): AssignmentAttributeObjectiveConfig[] {
-  const claimed = new Set([
-    ...sanitizeActivityAttributes(config?.balanceActivityAttributes),
-    ...sanitizeActivityAttributes(config?.clusterActivityAttributes),
-  ]);
-  return sanitizeActivityAttributes(config?.coverActivityAttributes, claimed)
-    .map((attribute) => ({attribute, mode: "cover", weight: 40}));
-}
-
-/**
  * Reads the saved arrival-group policy; undefined means unit-kind default.
  * @param {AssignmentPrimitiveStructureConfig} config Saved structure config.
  * @return {PlannerArrivalGroupPolicy | undefined} Policy.
  */
-export function arrivalGroupPolicyForStructureConfig(
+function arrivalGroupPolicyForStructureConfig(
   config?: AssignmentPrimitiveStructureConfig
 ): PlannerArrivalGroupPolicy | undefined {
   const value = config?.arrivalGroupPolicy;
   return value === "keepTogether" || value === "spread" ||
     value === "ignore" ? value : undefined;
-}
-
-/**
- * Returns the sensitive profile attributes this event explicitly named.
- * Nothing is returned for an event that did not opt in.
- * @param {AssignmentPrimitiveStructureConfig} config Saved structure config.
- * @return {Set<AssignmentOptInProfileAttribute>} Opted-in attributes.
- */
-export function optInProfileAttributesForStructureConfig(
-  config?: AssignmentPrimitiveStructureConfig
-): Set<AssignmentOptInProfileAttribute> {
-  const named = new Set<AssignmentOptInProfileAttribute>();
-  for (const raw of [
-    config?.balanceActivityAttributes,
-    config?.clusterActivityAttributes,
-    config?.coverActivityAttributes,
-  ]) {
-    for (const attribute of sanitizeActivityAttributes(raw)) {
-      if (OPT_IN_PROFILE_ATTRIBUTES.has(
-        attribute as AssignmentOptInProfileAttribute
-      )) {
-        named.add(attribute as AssignmentOptInProfileAttribute);
-      }
-    }
-  }
-  return named;
 }
 
 /**
@@ -317,42 +272,6 @@ export function paceBandForRange(
   if (average <= 360) return "fast";
   if (average <= 420) return "moderate";
   return "easy";
-}
-
-/**
- * Returns whether a supported activity attribute key was selected.
- * @param {unknown} value Raw attribute key.
- * @return {boolean} Whether the key is supported.
- */
-function isActivityAttribute(
-  value: unknown
-): value is AssignmentPrimitiveActivityAttribute {
-  const candidate = value as AssignmentPrimitiveActivityAttribute;
-  return typeof value === "string" &&
-    VALID_ACTIVITY_ATTRIBUTES.has(candidate);
-}
-
-/**
- * Sanitizes a raw activity attribute list for optimizer use.
- * @param {unknown} raw Raw Firestore value.
- * @param {Set<string>} excluded Attribute names already claimed.
- * @return {string[]} Sanitized attributes.
- */
-function sanitizeActivityAttributes(
-  raw: unknown,
-  excluded: Set<string> = new Set()
-): string[] {
-  if (!Array.isArray(raw)) return [];
-  const seen = new Set<string>();
-  const attributes: string[] = [];
-  for (const item of raw) {
-    if (!isActivityAttribute(item) || excluded.has(item) || seen.has(item)) {
-      continue;
-    }
-    seen.add(item);
-    attributes.push(item);
-  }
-  return attributes;
 }
 
 /**

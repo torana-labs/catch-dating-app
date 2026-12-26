@@ -1,0 +1,321 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/shared/event_run_settings.schema.json",
+  "title": "Event run settings",
+  "definitions": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "minMembers",
+        "maxMembers",
+        "placeSolo"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "person",
+            "pair",
+            "team"
+          ]
+        },
+        "minMembers": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "maxMembers": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "placeSolo": {
+          "type": "boolean",
+          "description": "Whether someone who comes alone is put into a pair or team."
+        }
+      },
+      "description": "Who enters: one person, a pair or a team."
+    },
+    "groupingFact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "key"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "activity",
+            "profile",
+            "form",
+            "contactTag",
+            "attendance"
+          ],
+          "description": "activity: pace, skill or role. profile: gender or age band, used only when a rule names it. form: an answer mapped in assignmentFeatureRules. contactTag: a tag on the organizer's contact. attendance: past events with this organizer."
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "The fact's id within its source. For form, the featureId in assignmentFeatureRules, which keeps the question and its options."
+        }
+      }
+    },
+    "groupingRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fact",
+        "mode",
+        "strength"
+      ],
+      "properties": {
+        "fact": {
+          "$ref": "#/definitions/groupingFact"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "together",
+            "split",
+            "balance",
+            "oneOfEach"
+          ]
+        },
+        "strength": {
+          "type": "string",
+          "enum": [
+            "light",
+            "medium",
+            "strong"
+          ]
+        }
+      },
+      "description": "One wish about who is grouped with whom, whatever the fact's source."
+    },
+    "progression": {
+      "description": "How the event moves on.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "continuous"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "rounds"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "poolSize"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "pools"
+            },
+            "poolSize": {
+              "type": "integer",
+              "minimum": 3,
+              "maximum": 12
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "thirdPlace"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "knockout"
+            },
+            "thirdPlace": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "poolSize",
+            "advancePerPool",
+            "thirdPlace"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "poolsThenKnockout"
+            },
+            "poolSize": {
+              "type": "integer",
+              "minimum": 3,
+              "maximum": 12
+            },
+            "advancePerPool": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "thirdPlace": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "turnMinutes",
+            "changeoverMinutes"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "turns"
+            },
+            "turnMinutes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60
+            },
+            "changeoverMinutes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 30
+            }
+          }
+        }
+      ]
+    },
+    "result": {
+      "description": "What is recorded.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "none",
+                "completion",
+                "points",
+                "rank"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "allowDraw"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "match"
+            },
+            "allowDraw": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "minimumMark",
+            "maximumMark"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "judged"
+            },
+            "minimumMark": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "maximumMark": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        }
+      ]
+    },
+    "runSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "entry",
+        "rules",
+        "progression",
+        "result"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1
+        },
+        "entry": {
+          "$ref": "#/definitions/entry"
+        },
+        "rules": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/definitions/groupingRule"
+          }
+        },
+        "progression": {
+          "$ref": "#/definitions/progression"
+        },
+        "result": {
+          "$ref": "#/definitions/result"
+        }
+      },
+      "description": "How one event runs. Kept beside structureConfig, not inside it: older Host apps rewrite structureConfig whole and would drop fields they do not know."
+    }
+  }
+}

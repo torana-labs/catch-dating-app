@@ -1,0 +1,16 @@
+{
+  "eventId": "event-1",
+  "organizerId": "organizer-1",
+  "contestId": "contest-1",
+  "scorerUid": "judge-1",
+  "mark": 8.5,
+  "note": "Clear demo.",
+  "createdAt": {
+    "_seconds": 1786620000,
+    "_nanoseconds": 0
+  },
+  "updatedAt": {
+    "_seconds": 1786620000,
+    "_nanoseconds": 0
+  }
+}

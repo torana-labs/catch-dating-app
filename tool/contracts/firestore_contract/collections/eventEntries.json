@@ -1,0 +1,17 @@
+{
+  "id": "eventEntries",
+  "path": "eventEntries/{entryId}",
+  "rulesMatch": "/eventEntries/{entryId}",
+  "typescriptInterface": "EventEntryDocument",
+  "rulesTestFile": "functions/test/rules/event_success.rules.test.cjs",
+  "owner": "event entry callables",
+  "writerContext": "live",
+  "read": "server only",
+  "write": "server only",
+  "newCollectionRationale": {
+    "whyNotAnExistingCollection": "eventAttendees holds one person each, and arrivalGroup only labels who came together. A pair or team needs its own name, seed, captain and open or full state, which would otherwise be copied onto every member and drift.",
+    "readers": [
+      "functions/src/safety/accountDeletionEventData.ts"
+    ]
+  }
+}

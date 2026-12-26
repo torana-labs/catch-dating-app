@@ -4,21 +4,22 @@ import {
   activityAttributesForProfile,
   activityAttributesForRosterEntry,
   activityAttributesForRuntimeProfile,
-  assignmentConstraintsForStructureConfig,
-  engineInputsForStructureConfig,
+  engineInputsForPlan,
   paceBandForRange,
   rotationPolicyForStructureConfig,
 } from "./assignmentPrimitiveControls";
+import type {EventRunSettings} from
+  "../domain/formats/eventRunSettings";
 
 test("builds every structure engine input from one saved config", () => {
-  const inputs = engineInputsForStructureConfig({
+  const inputs = engineInputsForPlan({structureConfig: {
     rotationRepeatStrategy: "allowWhenExhausted",
     maxPairMeetings: 3,
     balanceActivityAttributes: ["paceBand"],
     clusterActivityAttributes: ["gender"],
     coverActivityAttributes: ["skillBand", "paceBand"],
     arrivalGroupPolicy: "spread",
-  });
+  }});
   assert.deepEqual(inputs.constraints, {
     activity: {balanceAttributes: ["paceBand"], clusterAttributes: ["gender"]},
   });
@@ -31,7 +32,7 @@ test("builds every structure engine input from one saved config", () => {
   assert.equal(inputs.arrivalGroupPolicy, "spread");
   assert.deepEqual([...inputs.optInProfileAttributes], ["gender"]);
 
-  const empty = engineInputsForStructureConfig(undefined);
+  const empty = engineInputsForPlan({});
   assert.deepEqual(empty.constraints, {});
   assert.deepEqual(empty.attributeObjectives, []);
   assert.equal(empty.arrivalGroupPolicy, undefined);
@@ -46,20 +47,20 @@ test("roster attributes gain gender or age band only on opt-in", () => {
   };
   const atMillis = Date.UTC(2026, 4, 21);
   const none = activityAttributesForRosterEntry(entry,
-    engineInputsForStructureConfig({
+    engineInputsForPlan({structureConfig: {
       clusterActivityAttributes: ["skillBand"],
-    }), atMillis);
+    }}), atMillis);
   assert.equal(none, entry.activityAttributes,
     "no opt-in returns the bag untouched");
   assert.deepEqual(none, {skillBand: "beginner"});
   assert.deepEqual(activityAttributesForRosterEntry(entry,
-    engineInputsForStructureConfig({
+    engineInputsForPlan({structureConfig: {
       coverActivityAttributes: ["gender"],
-    }), atMillis), {skillBand: "beginner", gender: "woman"});
+    }}), atMillis), {skillBand: "beginner", gender: "woman"});
   assert.deepEqual(activityAttributesForRosterEntry(entry,
-    engineInputsForStructureConfig({
+    engineInputsForPlan({structureConfig: {
       balanceActivityAttributes: ["ageBand"],
-    }), atMillis), {skillBand: "beginner", ageBand: "30-34"});
+    }}), atMillis), {skillBand: "beginner", ageBand: "30-34"});
 });
 
 test("sanitizes saved rotation repeat policy controls", () => {
@@ -87,7 +88,7 @@ test("sanitizes saved rotation repeat policy controls", () => {
 
 test("sanitizes saved activity assignment controls", () => {
   assert.deepEqual(
-    assignmentConstraintsForStructureConfig({
+    engineInputsForPlan({structureConfig: {
       balanceActivityAttributes: [
         "skillBand",
         "bad",
@@ -95,7 +96,7 @@ test("sanitizes saved activity assignment controls", () => {
         "skillBand",
       ],
       clusterActivityAttributes: ["paceBand", "roleBand", "roleBand"],
-    }),
+    }}).constraints,
     {
       activity: {
         balanceAttributes: ["skillBand", "paceBand"],
@@ -157,3 +158,28 @@ test("buckets pace ranges for assignment clustering", () => {
   assert.equal(paceBandForRange(450, 510), "easy");
   assert.equal(paceBandForRange(0, 420), undefined);
 });
+
+test("saved run settings drive the engine, or are refused with a reason",
+  () => {
+    const rule = {fact: {source: "activity" as const, key: "skillBand"},
+      mode: "balance" as const, strength: "medium" as const};
+    const runSettings: EventRunSettings = {version: 1,
+      entry: {kind: "person", minMembers: 1, maxMembers: 1, placeSolo: true},
+      rules: [rule], progression: {kind: "rounds"}, result: {kind: "points"}};
+    assert.deepEqual(engineInputsForPlan({runSettings,
+      structureConfig: {clusterActivityAttributes: ["paceBand"]},
+    }).constraints, {activity: {balanceAttributes: ["skillBand"],
+      clusterAttributes: []}});
+    const refused = (change: Partial<EventRunSettings>, reason: RegExp) =>
+      assert.throws(() => engineInputsForPlan({
+        runSettings: {...runSettings, ...change}}), reason);
+    refused({entry: {kind: "pair", minMembers: 1, maxMembers: 2,
+      placeSolo: true}}, /Pairs and teams can't enter together yet/u);
+    refused({progression: {kind: "knockout", thirdPlace: false},
+      result: {kind: "match", allowDraw: false}}, /knockouts/u);
+    refused({rules: [{...rule, mode: "split"}]}, /grouping rules/u);
+    refused({rules: [{...rule, strength: "strong"}]}, /grouping rules/u);
+    refused({rules: [{...rule, fact: {source: "contactTag",
+      key: "member"}}]}, /grouping rules/u);
+    refused({result: {kind: "match", allowDraw: false}}, /needs pools/u);
+  });

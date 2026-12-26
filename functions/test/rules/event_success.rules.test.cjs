@@ -1067,6 +1067,30 @@ describe("firestore.rules", () => {
         "eventAssignmentFeatureConsents")));
     });
 
+    it("keeps entries, contests and judges' marks server-only", async () => {
+      await seed(["organizers", "club-1"], organizer());
+      await seed(["events", "event-1"], event());
+      await seed(
+        ["eventBookings", "event-1_runner-1"],
+        eventParticipation({status: "signedUp"}),
+      );
+      for (const name of [
+        "eventEntries", "eventContests", "eventContestMarks",
+      ]) {
+        await seed([name, "one"], {
+          eventId: "event-1", organizerId: "club-1", captainUid: "runner-1",
+          scorerUid: "runner-1",
+        });
+        for (const uid of ["runner-1", "host-1", "other-1"]) {
+          const ref = doc(authedDb(uid), name, "one");
+          await assertFails(getDoc(ref));
+          await assertFails(setDoc(ref, {eventId: "event-1"}));
+          await assertFails(deleteDoc(ref));
+        }
+        await assertFails(getDocs(collection(authedDb("host-1"), name)));
+      }
+    });
+
     it("keeps presence manager-only and scopes late-arrival outcomes", async () => {
       await seed(["organizers", "club-1"], organizer());
       await seed(["events", "event-1"], event());

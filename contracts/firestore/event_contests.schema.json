@@ -1,0 +1,226 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://catch.app/contracts/firestore/event_contests.schema.json",
+  "title": "EventContestDocument",
+  "description": "One match, or one entry's turn on stage, stored at eventContests/{contestId}. A match has two sides; a turn has one. Each is its own record, so several people can save results at once. Sides name eventEntries records only, so no guest's name or account is stored here.",
+  "type": "object",
+  "additionalProperties": false,
+  "x-firestore-collection": "eventContests",
+  "x-firestore-path": "eventContests/{contestId}",
+  "x-document-id-field": "id",
+  "x-owner": "event contest callables",
+  "required": [
+    "eventId",
+    "organizerId",
+    "stage",
+    "poolIndex",
+    "roundIndex",
+    "order",
+    "sides",
+    "resourceUnitId",
+    "startsAt",
+    "endsAt",
+    "status",
+    "result",
+    "revision",
+    "createdAt",
+    "updatedAt"
+  ],
+  "properties": {
+    "eventId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+      "x-catch-ownership": "callable-owned"
+    },
+    "organizerId": {
+      "$ref": "../shared/event_common.schema.json#/definitions/documentId",
+      "x-catch-ownership": "callable-owned"
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "pool",
+        "knockout",
+        "turn"
+      ],
+      "x-catch-ownership": "callable-owned"
+    },
+    "poolIndex": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 66,
+      "x-catch-ownership": "callable-owned"
+    },
+    "roundIndex": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "x-catch-ownership": "callable-owned"
+    },
+    "order": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2000,
+      "x-catch-ownership": "callable-owned"
+    },
+    "sides": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "entryId",
+          "fromContestId"
+        ],
+        "properties": {
+          "entryId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "An eventEntries id. Null until it is known."
+          },
+          "fromContestId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 180,
+            "description": "The earlier contest whose winner fills this side."
+          }
+        }
+      },
+      "x-catch-ownership": "callable-owned"
+    },
+    "resourceUnitId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$",
+      "x-catch-ownership": "callable-owned"
+    },
+    "startsAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/nullableTimestamp",
+      "x-catch-ownership": "callable-owned"
+    },
+    "endsAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/nullableTimestamp",
+      "x-catch-ownership": "callable-owned"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "waiting",
+        "scheduled",
+        "called",
+        "underway",
+        "reported",
+        "final",
+        "walkover",
+        "cancelled"
+      ],
+      "x-catch-ownership": "callable-owned"
+    },
+    "result": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scores",
+            "winnerEntryId",
+            "reportedByUid",
+            "confirmedByUid"
+          ],
+          "properties": {
+            "scores": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 2,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1000000
+              }
+            },
+            "winnerEntryId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "reportedByUid": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "confirmedByUid": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        }
+      ],
+      "x-catch-ownership": "callable-owned"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647,
+      "x-catch-ownership": "callable-owned"
+    },
+    "createdAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp",
+      "x-catch-ownership": "callable-owned"
+    },
+    "updatedAt": {
+      "$ref": "../shared/event_common.schema.json#/definitions/timestamp",
+      "x-catch-ownership": "callable-owned"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "stage": {
+            "const": "turn"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "sides": {
+            "maxItems": 1
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "sides": {
+            "minItems": 2
+          }
+        }
+      }
+    }
+  ]
+}

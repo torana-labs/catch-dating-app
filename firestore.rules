@@ -3982,6 +3982,20 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Pairs and teams, their matches or stage turns, and each judge's private
+    // mark. Server only.
+    match /eventEntries/{entryId} {
+      allow read, write: if false;
+    }
+
+    match /eventContests/{contestId} {
+      allow read, write: if false;
+    }
+
+    match /eventContestMarks/{markId} {
+      allow read, write: if false;
+    }
+
     match /eventSuccessStandings/{eventId} {
       // Standings not worked out yet read as missing to the people there.
       allow get: if isAuthed() && resource == null
