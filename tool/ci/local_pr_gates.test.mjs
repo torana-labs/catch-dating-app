@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import {fileURLToPath} from "node:url";
-import {JOBS, affectedPlan, dartPlan, jobPlan, kitPlan, parseArgs, PICTURE_SUITES, picturesPlan, runPlan} from "./local_pr_gates.mjs";
+import {JOBS, affectedPlan, dartPlan, jobPlan, kitPlan, parseArgs, PICTURE_SUITES, picturesPlan, runPlan, webPlan} from "./local_pr_gates.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const realPlan = (id) => jobPlan(fs.readFileSync(path.join(repoRoot, JOBS[id].workflow), "utf8"), JOBS[id].name);
@@ -68,6 +68,27 @@ test("runPlan stops at the first failure and skips installs that are present", (
   assert.deepEqual(outcome, {ok: false, failed: "b", status: 3});
 });
 
+test("an independent step's failure does not hide the next one", () => {
+  const ran = [];
+  const step = (label) => ({label, command: label, independent: true});
+  const outcome = runPlan([step("a"), step("b"), step("c")], {exists: () => false, exec: (command) => {
+    ran.push(command);
+    return command === "b" ? 0 : 2;
+  }});
+  assert.deepEqual(ran, ["a", "b", "c"]);
+  assert.deepEqual(outcome, {ok: false, failed: "a, c", status: 2});
+});
+
+test("the web job runs each surface's CI tests when its code changed", () => {
+  const plan = webPlan(fs.readFileSync(path.join(repoRoot, JOBS.web.workflow), "utf8"));
+  assert.deepEqual(plan.map(({label}) => label), ["Shared web tests and types", "Admin tests and types", "Website tests and types"]);
+  for (const step of plan) {
+    assert.ok(step.independent);
+    assert.match(step.command, /git diff --quiet origin\/main -- .*packages\/web-ui/u);
+  }
+  assert.throws(() => webPlan("jobs: {}\n"), /no longer runs/u);
+});
+
 test("parseArgs takes --only with a known job and --list", () => {
   assert.deepEqual(parseArgs(["--only", "generated", "--list"]), {only: "generated", list: true});
   assert.throws(() => parseArgs(["--only", "other"]), /--only takes/u);
@@ -79,7 +100,8 @@ test("the real affected tool checks job still runs affected-tools --check, so th
   const commands = plan.map((step) => step.command).join("\n");
   assert.ok(commands.includes("node tool/impact/import_owners.mjs"));
   assert.match(commands, /affected-tools --base origin\/main --head HEAD --mode pr .*--check/u);
-  assert.match(commands, /mode === "full"/u, "leaves full-matrix changes to CI's bucket jobs");
+  assert.match(commands, /mode === "full"/u, "a full-matrix change is recognized");
+  assert.match(commands, /node tool\/ci\/local_tool_matrix\.mjs/u, "and every tool check runs here");
   assert.equal(plan[0].needs, "tool/impact/node_modules", "installs tool/impact only when missing");
 });
 
@@ -94,7 +116,7 @@ test("the affected plan fails when the workflow stops running affected-tools --c
 
 test("--only takes the affected job", () => {
   assert.equal(parseArgs(["--only", "affected"]).only, "affected");
-  assert.throws(() => parseArgs(["--only", "nope"]), /semantic, generated, affected, dart, kit, pictures/u);
+  assert.throws(() => parseArgs(["--only", "nope"]), /semantic, generated, affected, dart, kit, web, pictures/u);
 });
 
 test("the dart job analyzes every package the way CI does, when Dart changed", () => {
@@ -113,10 +135,12 @@ test("the pictures job compares every picture suite the macOS goldens job runs",
     assert.match(step.command, /git diff --quiet origin\/main -- '/u, "runs only when what it draws changed");
     assert.doesNotMatch(step.command, /update-goldens/u, "never refreshes a picture by itself");
   }
-  assert.match(steps.at(-1).command, /build_runner build && flutter test --concurrency=1 test\/primitive_goldens_test\.dart/u);
+  // The whole gallery suite: a preview that can't load its data draws no picture.
+  assert.match(steps.at(-1).command, /build_runner build && flutter test --concurrency=4 test\)/u);
   // A golden suite added to CI has to be added here too, or main finds it first.
+  // The gallery's second pass repeats part of its first.
   const inCi = [...text.matchAll(/flutter test --concurrency=1 [^\s)]+/gu)].map(([command]) => command)
-    .filter((command) => !/ test$/u.test(command));
+    .filter((command) => !command.endsWith(" test/primitive_goldens_test.dart"));
   assert.deepEqual([...new Set(inCi)].sort(), [...new Set(PICTURE_SUITES.map(({test}) => test))].sort());
   // Every folder that keeps pictures belongs to one of them.
   const kept = fs.globSync(["test/goldens", "{apps,packages}/*/test/goldens"], {cwd: repoRoot}).sort();

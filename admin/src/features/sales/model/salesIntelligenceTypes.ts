@@ -1,5 +1,8 @@
+import type {AdminBuildSalesOutreachInputResponse} from
+  "../../../generated/contracts/adminBuildSalesOutreachInputResponse";
 import type {DraftSourceRequest, DraftArtifact, DraftJob} from "../../../shared/domain/salesOutreach";
 export type {DraftSourceRequest, DraftArtifact, DraftJob} from "../../../shared/domain/salesOutreach";
+export type DraftFacts = AdminBuildSalesOutreachInputResponse;
 import type {SalesAccountDetail, SalesContact, SalesEvidence,
   SalesPage} from "./salesTypes";
 
@@ -110,6 +113,8 @@ export interface IntelligenceApi {
     expectedRevision: number; decision: "approve" | "withdraw";
     partnerCitations?: Array<{evidenceId: string; sourceHash: string}>}):
     Promise<{clause: ApprovedClause}>;
+  /** The facts and approved wording a draft would be written from; refused when this host can't be drafted for. */
+  draftFacts(sourceRequest: DraftSourceRequest): Promise<DraftFacts>;
   generate(input: {requestId: string; sourceRequest: DraftSourceRequest}):
     Promise<{status: "running" | "completed" | "failed";
       result?: {draftId: string; contentHash: string} | null;

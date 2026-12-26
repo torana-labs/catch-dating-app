@@ -1,4 +1,5 @@
 import type {InboxItem, InboxScope, InboxType} from "../api/inboxRepository";
+import {replyDeadline} from "./replyDeadline";
 
 export const inboxScopeLabels: Record<Exclude<InboxScope, "working">, string> = {
   waiting: "Waiting", mine: "Mine", snoozed: "Snoozed", done: "Done",
@@ -26,9 +27,17 @@ export function waitingTone(since: string, now: number = Date.now()): "warning" 
   return hours >= 72 ? "danger" : hours >= 48 ? "warning" : undefined;
 }
 
-/** The note under the queue title: "oldest 3 days · 6 ready to decide". */
+/** The colour of an item's wait: a lead goes by its reply deadline, everything else by how long it has waited. */
+export function itemTone(item: InboxItem, now: number = Date.now()): "warning" | "danger" | undefined {
+  const deadline = replyDeadline(item, now);
+  return deadline ? deadline.overdue ? "danger" : deadline.soon ? "warning" : undefined : waitingTone(item.waitingSince, now);
+}
+
+/** The note under the queue title: "oldest 3 days · 2 replies overdue · 6 ready to decide". */
 export function queueNote(items: readonly InboxItem[], oldestWaitingSince: string | null, now: number = Date.now()) {
   const ready = items.filter((item) => item.state.code === "ready").length;
+  const overdue = items.filter((item) => replyDeadline(item, now)?.overdue).length;
   return [oldestWaitingSince ? `oldest ${waitingLabel(oldestWaitingSince, now)}` : null,
+    overdue ? `${overdue} ${overdue === 1 ? "reply" : "replies"} overdue` : null,
     ready ? `${ready} ready to decide` : null].filter(Boolean).join(" · ") || null;
 }

@@ -394,7 +394,7 @@ function DraftPanel({c, organizerId}: {c: Controller; organizerId: string}) {
         hasPreviousContacts: c.contactHistory.length > 0,
         onNextContacts: c.nextContactPage,
         onPreviousContacts: c.previousContactPage,
-        onGenerate: c.generate})}
+        onCheckFacts: c.draftFacts, onGenerate: c.generate})}
       {c.jobRequestId ? <CatchStack gap={8}>
         <CatchText as="p" variant="body-small" role="status">Preparation status: {
           c.job.data?.status === "completed" ? "Ready for review" :

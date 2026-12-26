@@ -1,5 +1,6 @@
 import {cleanup, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {afterEach, beforeAll, describe, expect, it, vi} from "vitest";
+import type {InboxItem} from "../api/inboxRepository";
 import {InboxScreen, type InboxScreenModel} from "./InboxScreen";
 
 const stuck = {itemId: "supply-saffron-table", type: "stuck", sourceKind: "supplyIntakeRequest", sourceId: "saffron-table",
@@ -20,7 +21,7 @@ function model(fillInByHand = vi.fn(async () => true)) {
   updateItem: vi.fn(), fillInByHand} as unknown as InboxScreenModel;
 }
 
-const draw = (inbox: InboxScreenModel, canFillIn: boolean) => render(<InboxScreen canFillIn={canFillIn} model={inbox}
+const draw = (inbox: InboxScreenModel, canFillIn: boolean) => render(<InboxScreen canFillIn={canFillIn} canSettleWalkthroughs model={inbox}
   onSelect={vi.fn()} selectedItemId={stuck.itemId} uid="uid-1" />);
 
 describe("a stuck nomination in the inbox", () => {
@@ -76,7 +77,7 @@ describe("a website lead in the inbox", () => {
   it("closes only with what staff replied on WhatsApp", () => {
     const inbox = {...model(), items: [lead], detail: {item: lead, journey: [], canWork: true, canDecideClaim: false}} as
       unknown as InboxScreenModel;
-    render(<InboxScreen canFillIn={false} model={inbox} onSelect={vi.fn()} selectedItemId={lead.itemId} uid="uid-1" />);
+    render(<InboxScreen canFillIn={false} canSettleWalkthroughs model={inbox} onSelect={vi.fn()} selectedItemId={lead.itemId} uid="uid-1" />);
     expect(screen.getByText(/Reply on WhatsApp first/u)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", {name: "Close"}));
     expect(inbox.updateItem).not.toHaveBeenCalled();
@@ -98,7 +99,7 @@ describe("a host enquiry in the inbox", () => {
   it("closes as not a fit only with a note, and nothing is linked", () => {
     const inbox = {...model(), items: [enquiry], linkEnquiry: vi.fn(),
       detail: {item: enquiry, journey: [], canWork: true, canDecideClaim: false}} as unknown as InboxScreenModel;
-    render(<InboxScreen canFillIn={false} model={inbox} onSelect={vi.fn()} selectedItemId={enquiry.itemId} uid="uid-1" />);
+    render(<InboxScreen canFillIn={false} canSettleWalkthroughs model={inbox} onSelect={vi.fn()} selectedItemId={enquiry.itemId} uid="uid-1" />);
     fireEvent.click(screen.getByRole("button", {name: "Close"}));
     expect(inbox.updateItem).not.toHaveBeenCalled();
     fireEvent.change(screen.getByRole("textbox", {name: /Note for the record/u}), {target: {value: "Meta test lead, not a host"}});
@@ -112,7 +113,7 @@ describe("a host enquiry in the inbox", () => {
     const sendFollowUp = vi.fn(async () => true);
     const inbox = {...model(), items: [enquiry], sendFollowUp, isSendingFollowUp: false,
       detail: {item: enquiry, journey: [], canWork: true, canDecideClaim: false}} as unknown as InboxScreenModel;
-    render(<InboxScreen canFillIn={false} model={inbox} onSelect={vi.fn()} selectedItemId={enquiry.itemId} uid="uid-1" />);
+    render(<InboxScreen canFillIn={false} canSettleWalkthroughs model={inbox} onSelect={vi.fn()} selectedItemId={enquiry.itemId} uid="uid-1" />);
     expect(screen.getByText(/at most once a week to a number/u)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", {name: "Send follow-up"}));
     expect(sendFollowUp).toHaveBeenCalledWith("meta-1");
@@ -122,7 +123,7 @@ describe("a host enquiry in the inbox", () => {
     const closed = {...enquiry, status: "done", state: {code: "dismissed", label: "Dismissed", tone: "neutral"}};
     const inbox = {...model(), items: [closed],
       detail: {item: closed, journey: [], canWork: false, canDecideClaim: false}} as unknown as InboxScreenModel;
-    render(<InboxScreen canFillIn={false} model={inbox} onSelect={vi.fn()} selectedItemId={closed.itemId} uid="uid-1" />);
+    render(<InboxScreen canFillIn={false} canSettleWalkthroughs model={inbox} onSelect={vi.fn()} selectedItemId={closed.itemId} uid="uid-1" />);
     expect(screen.queryByRole("button", {name: "Close"})).toBeNull();
     expect(screen.queryByRole("button", {name: "Send follow-up"})).toBeNull();
     fireEvent.click(screen.getByRole("button", {name: "Back in the inbox"}));
@@ -152,7 +153,7 @@ describe("a listing Catch sourced, in review", () => {
     const inbox = {...model(), items: [listing], approveListing, isApproving: false,
       detail: {item: listing, journey: [], canWork: true, canDecideClaim: false},
       listingReview: {review: {...review(kind), ...patch}, canApprove: true}} as unknown as InboxScreenModel;
-    render(<InboxScreen canFillIn={false} model={inbox} onSelect={vi.fn()} selectedItemId={listing.itemId} uid="uid-1" />);
+    render(<InboxScreen canFillIn={false} canSettleWalkthroughs model={inbox} onSelect={vi.fn()} selectedItemId={listing.itemId} uid="uid-1" />);
     return approveListing;
   };
   const formatLabels = new Set(["Run clubs", "Racket sports", "Pickleball", "Padel", "Tennis", "Badminton", "Supper clubs",
@@ -224,5 +225,81 @@ describe("a listing Catch sourced, in review", () => {
     expect([input.cohortId, input.salesRecords, (input.checklist as Record<string, unknown>).cityEvidenceReviewed])
       .toEqual([undefined, undefined, undefined]);
     expect(input.formats).toEqual(["runClubs"]);
+  });
+});
+
+// A kind the server adds has no row here, so this stops compiling until someone says what staff do with it.
+const decisions: Record<InboxItem["sourceKind"], {type: InboxItem["type"]; button: string; note?: string; calls: string}> = {
+  supplyIntakeRequest: {type: "listing", button: "Review and approve", calls: "openListingReview"},
+  organizerClaimRequest: {type: "claim", button: "Recommend approval", note: "Phone verified", calls: "recommendClaim"},
+  salesInboundIntent: {type: "enquiry", button: "Link to Quayside Supper Club", calls: "linkEnquiry"},
+  accessApplication: {type: "access", button: "Approve", note: "Fits", calls: "decideAccess"},
+  externalEvent: {type: "event", button: "Review and publish", calls: "openEventReview"},
+  walkthroughBooking: {type: "enquiry", button: "I confirmed it", calls: "settleWalkthrough"},
+  takedownRequest: {type: "takedown", button: "Pick it up", calls: "updateItem"},
+};
+
+describe("what each kind of inbox item is decided with", () => {
+  afterEach(cleanup);
+
+  it.each(Object.entries(decisions))("%s", (sourceKind, {type, button, note, calls}) => {
+    const item = {...stuck, itemId: `item-${sourceKind}`, type, sourceKind, sourceId: "source-1",
+      listingEvent: {intakeRequestId: "request-1", eventWorkItemId: "work-1"}};
+    const actions = Object.fromEntries(Object.values(decisions).map((row) => [row.calls, vi.fn(async () => true)]));
+    const inbox = {...model(), ...actions, items: [item], hostQuery: "Quay",
+      hostMatches: [{organizerId: "quayside", name: "Quayside Supper Club", city: null}],
+      detail: {item, journey: [], canWork: true, canDecideClaim: false}} as unknown as InboxScreenModel;
+    render(<InboxScreen canFillIn canSettleWalkthroughs model={inbox} onSelect={vi.fn()} selectedItemId={item.itemId} uid="uid-1" />);
+    if (type === "enquiry" && calls === "linkEnquiry") fireEvent.click(screen.getByText("Quayside Supper Club"));
+    if (note) fireEvent.change(screen.getByRole("textbox", {name: /Note/u}), {target: {value: note}});
+    fireEvent.click(screen.getByRole("button", {name: button}));
+    for (const [name, action] of Object.entries(actions)) expect(action, name).toHaveBeenCalledTimes(name === calls ? 1 : 0);
+  });
+});
+
+describe("a booked walkthrough in the inbox", () => {
+  afterEach(cleanup);
+
+  const booking = {...stuck, itemId: `walkthrough-wt-${"a".repeat(40)}`, type: "enquiry", sourceKind: "walkthroughBooking",
+    sourceId: `wt-${"a".repeat(40)}`, title: "Kavya Rao", state: {code: "confirm_on_whatsapp", label: "Confirm on WhatsApp", tone: "warning"}};
+  const drawBooking = (canSettleWalkthroughs: boolean) => {
+    const settleWalkthrough = vi.fn(async () => true);
+    const inbox = {...model(), items: [booking], settleWalkthrough,
+      detail: {item: booking, journey: [], canWork: true, canDecideClaim: false}} as unknown as InboxScreenModel;
+    render(<InboxScreen canFillIn={false} canSettleWalkthroughs={canSettleWalkthroughs} model={inbox} onSelect={vi.fn()}
+      selectedItemId={booking.itemId} uid="uid-1" />);
+    return settleWalkthrough;
+  };
+
+  it("cancels only with a reason, and never offers to link a host", () => {
+    const settle = drawBooking(true);
+    expect(screen.queryByText("Which host is it?")).toBeNull();
+    fireEvent.click(screen.getByRole("button", {name: "Cancel it"}));
+    expect(settle).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByRole("textbox", {name: /Note for the record/u}), {target: {value: "They asked us to"}});
+    fireEvent.click(screen.getByRole("button", {name: "Cancel it"}));
+    expect(settle).toHaveBeenCalledWith({bookingId: booking.sourceId, action: "cancel", note: "They asked us to"}, "Kavya Rao");
+  });
+
+  it("tells support who can confirm it, since the server refuses them", () => {
+    drawBooking(false);
+    expect(screen.queryByRole("button", {name: "I confirmed it"})).toBeNull();
+    expect(screen.getByRole("button", {name: "Pick it up"})).toBeTruthy();
+    expect(screen.getByText(/Only an admin or the owner/u)).toBeTruthy();
+  });
+});
+
+describe("a lead's reply deadline", () => {
+  afterEach(cleanup);
+
+  it("shows a late reply on the item and in the count above the queue", () => {
+    const lead = {...stuck, itemId: "lead-1", type: "lead", sourceKind: "salesInboundIntent", sourceId: "1",
+      waitingSince: "2026-10-19T07:00:00.000Z"};
+    const inbox = {...model(), items: [lead], detail: {item: lead, journey: [], canWork: true, canDecideClaim: false}} as
+      unknown as InboxScreenModel;
+    render(<InboxScreen canFillIn={false} canSettleWalkthroughs model={inbox} onSelect={vi.fn()} selectedItemId={lead.itemId} uid="uid-1" />);
+    expect(screen.getByText("Reply was due")).toBeTruthy();
+    expect(screen.getByText(/20 Oct.*12:30/u)).toBeTruthy();
+    expect(screen.getByText(/1 reply overdue/u)).toBeTruthy();
   });
 });

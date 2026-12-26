@@ -44,10 +44,10 @@ import {adminRoles} from "../platform/callables/policies";
 import {callableWithLimits, checkedByHandler} from
   "../platform/callables/callable";
 
-// Staff side of walkthrough booking, for adminOwner and admin. These are
-// control-plane actions (contracts/admin/actions/walkthroughs.json) until an
-// Admin screen is built: set the staff calendar, see the bookings, and record
-// a WhatsApp confirmation or cancel for a host. Every change is audited.
+// Staff side of walkthrough booking, for adminOwner and admin: set the staff
+// calendar, see the bookings, and record a WhatsApp confirmation or cancel for
+// a host. Admin's Walkthroughs page and connected assistants
+// (contracts/admin/actions/walkthroughs.json) use them. Every change is audited.
 // Until staff save a calendar, slots come from the built-in default
 // (calendar.ts DEFAULT_AVAILABILITY); the list says which one is in use.
 

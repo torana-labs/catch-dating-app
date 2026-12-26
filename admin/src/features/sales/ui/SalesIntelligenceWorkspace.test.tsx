@@ -52,6 +52,7 @@ function fixture() {
         outputTokens: 0, costMicros: 0}}, sentences: []}})),
   job: vi.fn(), assess: vi.fn(), savePolicy: vi.fn(),
   saveClause: vi.fn(), reviewClause: vi.fn(),
+  draftFacts: vi.fn(),
   generate: vi.fn(async () => ({status: "completed" as const,
     result: {draftId: "draft-one", contentHash: hash}})),
   copy: vi.fn(async () => ({draftId: "draft-one",

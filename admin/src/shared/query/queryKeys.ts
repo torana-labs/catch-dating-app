@@ -14,8 +14,13 @@ export const adminQueryKeys = {
     detail: (applicationUid: string) =>
       [...adminQueryKeys.all, "access", "detail", applicationUid] as const,
   },
+  inbox: () => ["inbox"] as const,
   assistantRequests: {
     waiting: () => [...adminQueryKeys.all, "assistant-requests", "waiting"] as const,
+  },
+  walkthroughs: {
+    all: () => [...adminQueryKeys.all, "walkthroughs"] as const,
+    list: (range: string) => [...adminQueryKeys.walkthroughs.all(), "list", range] as const,
   },
   dataQuality: {
     source: (sourceId: string) =>
